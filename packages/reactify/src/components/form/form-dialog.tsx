@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { DefaultValues } from "react-hook-form";
+import { get, type DefaultValues, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button } from "../actions/button/button";
 import { Alert } from "../feedback/alert/alert";
 import { confirm } from "../feedback/confirm-dialog/confirm-dialog";
 import { Skeleton } from "../feedback/skeleton/skeleton";
-import type { FieldConfig, FormSection } from "./field-types";
+import { sectionEntries, withRepeatDefaults, type FormSection } from "./form-sections";
 import { FormBody, type FormBuilderProps } from "./form-builder";
 import { isFieldVisible, useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
@@ -58,8 +58,25 @@ function resolveSteps<V extends z.ZodObject>(
   );
 }
 
-function stepFields(sections: FormSection[]): FieldConfig[] {
-  return sections.flatMap((section) => section.fields);
+/**
+ * O que a etapa valida ao avançar: `names` são os campos visíveis e as seções
+ * repetíveis (o array inteiro); `paths`, os caminhos de campo na ordem da
+ * tela (os de cada item da repetível, item a item), onde o foco procura o
+ * primeiro erro.
+ */
+function stepTargets(sections: FormSection[], values: FieldValues) {
+  const entries = sectionEntries(sections).filter(
+    (entry) => entry.type === "repeat" || isFieldVisible(entry, values),
+  );
+  const paths = entries.flatMap((entry) => {
+    if (entry.type !== "repeat") return [entry.name];
+    const items: unknown = get(values, entry.name);
+    const count = Array.isArray(items) ? items.length : 0;
+    return Array.from({ length: count }, (_, index) =>
+      entry.fields.map((field) => `${entry.name}.${index}.${field.name}`),
+    ).flat();
+  });
+  return { names: entries.map((entry) => entry.name), paths };
 }
 
 /**
@@ -120,22 +137,24 @@ export function FormDialog<S extends z.ZodObject>({
   }
 
   // A carga lê a config mais recente sem reabrir a sessão a cada render.
-  const latest = useRef({ defaultValues, loadDefaults });
+  const latest = useRef({ defaultValues, loadDefaults, sections });
   useEffect(() => {
-    latest.current = { defaultValues, loadDefaults };
+    latest.current = { defaultValues, loadDefaults, sections };
   });
 
   useEffect(() => {
     if (session === 0) return;
     const { defaultValues: initial, loadDefaults: loader } = latest.current;
-    form.reset(initial);
+    // Os itens vazios das seções repetíveis entram como valor inicial.
+    const config = latest.current.sections as FormSection[];
+    form.reset(withRepeatDefaults(config, initial));
     if (!loader) return;
     let current = true;
     loader().then(
       (loaded) => {
         if (!current) return;
         // `reset` com o carregado: valor que veio do servidor não conta como alteração.
-        form.reset({ ...initial, ...loaded });
+        form.reset(withRepeatDefaults(config, { ...initial, ...loaded }));
         setLoad("ready");
       },
       () => current && setLoad("error"),
@@ -164,11 +183,13 @@ export function FormDialog<S extends z.ZodObject>({
   const isLast = stepIndex === pages.length - 1;
 
   const goNext = async () => {
-    const values = form.getValues();
-    const names = stepFields(pages[stepIndex] as FormSection[])
-      .filter((field) => isFieldVisible(field, values))
-      .map((field) => field.name);
-    if (await form.trigger(names, { shouldFocus: true })) setStepIndex(stepIndex + 1);
+    const { names, paths } = stepTargets(pages[stepIndex] as FormSection[], form.getValues());
+    if (await form.trigger(names)) return setStepIndex(stepIndex + 1);
+    // Como no envio: treme e abre a seção recolhida com erro; só então o
+    // foco vai ao primeiro campo com erro, na ordem da tela.
+    controller.revealInvalid();
+    const first = paths.find((path) => form.getFieldState(path).invalid);
+    if (first) form.setFocus(first);
   };
 
   const submit = async () => {
@@ -176,7 +197,7 @@ export function FormDialog<S extends z.ZodObject>({
     if (pages.length === 1) return;
     // Erro do servidor em campo de outra etapa: leva a pessoa até ele.
     const withError = pages.findIndex((page) =>
-      stepFields(page as FormSection[]).some((field) => form.getFieldState(field.name).invalid),
+      sectionEntries(page as FormSection[]).some((entry) => form.getFieldState(entry.name).invalid),
     );
     if (withError !== -1 && withError !== stepIndex) setStepIndex(withError);
   };

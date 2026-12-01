@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { ConfirmHost } from "../feedback/confirm-dialog/confirm-dialog";
 import { FormDialog } from "./form-dialog";
-import type { FormSection } from "./field-types";
+import type { FormSection } from "./form-sections";
 
 const schema = z.object({
   name: z.string().min(1),

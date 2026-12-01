@@ -1,17 +1,38 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, type MotionProps } from "motion/react";
-import { Controller, useWatch } from "react-hook-form";
+import { ChevronDownIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  Controller,
+  get,
+  useFieldArray,
+  useFormState,
+  useWatch,
+  type FieldError,
+  type FieldValues,
+} from "react-hook-form";
 import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
+import { Card } from "../content/card/card";
 import { Alert } from "../feedback/alert/alert";
-import type { ColSpan, FieldConfig, FormSection } from "./field-types";
+import { Section } from "../shell/section/section";
+import type { ColSpan, FieldConfig } from "./field-types";
 import { rendererFor } from "./field-registry";
+import { fieldErrorMessages } from "./form-error-map";
+import { describedBy, errorId, FieldErrorText, FieldFrame } from "./fields/field-frame";
+import {
+  sectionEntries,
+  type FormEntry,
+  type FormSection,
+  type RepeatConfig,
+} from "./form-sections";
 import { isFieldVisible, useFormController, type FormController } from "./use-form-controller";
 import { EASING, MOTION } from "../../foundations/motion";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
+import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
 
 export interface FormBuilderProps<S extends z.ZodObject> {
   /** Validação inteira: o schema Zod do contrato (gerado pelo Orval, quando existe). */
@@ -50,6 +71,12 @@ const colSpanClass: Record<ColSpan, string> = {
  * Formulário repetitivo usa este; o caso complexo se escreve à mão com os
  * mesmos campos do kit. A config não carrega regra de negócio: `show` é a
  * única lógica, uma função pura dos valores.
+ *
+ * Seções se aninham (`sections`) e podem ser recolhíveis; uma entrada
+ * `type: "repeat"` é a seção repetível. Qualquer campo aceita `component`
+ * (controle próprio). Campo com vários erros mostra o primeiro e o selo
+ * "+N"; o envio com erro faz os campos com erro tremerem (fora do movimento
+ * reduzido) e leva o foco ao primeiro.
  */
 export function FormBuilder<S extends z.ZodObject>({
   schema,
@@ -124,9 +151,9 @@ export function FormBody<S extends z.ZodObject>({
 }: FormBodyProps<S>) {
   const generatedId = useId();
   const formId = id ?? generatedId;
-  const { form, formErrors, submit } = controller;
+  const { formErrors, submit } = controller;
   const { messages } = useKit();
-  const values = useWatch({ control: form.control });
+  const values = useWatch({ control: controller.form.control });
 
   return (
     <form id={formId} noValidate onSubmit={onSubmit ?? submit} className="flex flex-col gap-6">
@@ -143,49 +170,300 @@ export function FormBody<S extends z.ZodObject>({
           )}
         </Alert>
       )}
-      {sections.map((section, index) => (
-        <section
+      {(sections as FormSection[]).map((section, index) => (
+        <FormSectionView
           key={section.id ?? index}
-          aria-labelledby={section.title ? `${formId}-section-${index}` : undefined}
-          className={cn("flex flex-col gap-4", index > 0 && "border-t border-border pt-6")}
-        >
-          {section.title && (
-            <header className="flex flex-col gap-1">
-              <h3 id={`${formId}-section-${index}`} className="text-title font-semibold">
-                {section.title}
-              </h3>
-              {section.description && (
-                <p className="text-ui text-muted-foreground">{section.description}</p>
-              )}
-            </header>
-          )}
-          {/* Sem `gap-y`: o vão entre linhas é o `pb-5` de cada campo, que entra
-              na altura animada e recolhe junto quando o campo sai. A margem
-              negativa tira o vão da última linha. */}
-          <div className="-mb-5 grid grid-cols-12 gap-x-4 empty:mb-0">
-            <AnimatePresence initial={false}>
-              {(section.fields as FieldConfig[])
-                .filter((field) => isFieldVisible(field, values))
-                .map((field) => (
-                  <motion.div
-                    key={field.name}
-                    {...fieldPresence()}
-                    className={cn(
-                      "col-span-12 min-w-0 overflow-clip [overflow-clip-margin:3px]",
-                      colSpanClass[field.colSpan ?? 12],
-                    )}
-                  >
-                    <div className="pb-5">
-                      <FieldSlot controller={controller} field={field} formId={formId} />
-                    </div>
-                  </motion.div>
-                ))}
-            </AnimatePresence>
-          </div>
-        </section>
+          controller={controller}
+          section={section}
+          formId={formId}
+          values={values}
+          level={3}
+        />
       ))}
       {children}
     </form>
+  );
+}
+
+interface SectionViewProps {
+  controller: FormController;
+  section: FormSection;
+  formId: string;
+  /** Valores atuais, para o `show` de cada campo. */
+  values: FieldValues;
+  /** Nível do título: `3` na seção do formulário, `4` nas de dentro. */
+  level: 3 | 4;
+}
+
+/**
+ * Uma seção do formulário, desenhada pela `Section` do kit: título e
+ * descrição opcionais, os campos em grade e as seções de dentro. Recolhível,
+ * o título vira o botão que a abre e fecha.
+ */
+function FormSectionView({ controller, section, formId, values, level }: SectionViewProps) {
+  const content = (
+    <>
+      <EntryGrid controller={controller} entries={section.fields} formId={formId} values={values} />
+      {section.sections?.map((child, index) => (
+        <FormSectionView
+          key={child.id ?? index}
+          controller={controller}
+          section={child}
+          formId={formId}
+          values={values}
+          level={4}
+        />
+      ))}
+    </>
+  );
+  if (section.collapsible) {
+    return (
+      <CollapsibleFormSection controller={controller} section={section} level={level}>
+        {content}
+      </CollapsibleFormSection>
+    );
+  }
+  return (
+    <Section title={section.title} description={section.description} headingLevel={level}>
+      {content}
+    </Section>
+  );
+}
+
+/** Algum campo da seção (ou das de dentro) tem erro agora. */
+function sectionHasError(section: FormSection, controller: FormController) {
+  return sectionEntries([section]).some(
+    (entry) => controller.form.getFieldState(entry.name).invalid,
+  );
+}
+
+/**
+ * Seção recolhível: o título é um botão de abrir e fechar (`aria-expanded`,
+ * `aria-controls`). Recolher é só visual: o painel fica montado e escondido,
+ * com os campos registrados e os valores intactos. A tentativa de envio com
+ * erro dentro da seção recolhida a abre, antes de o foco ir ao campo.
+ */
+function CollapsibleFormSection({
+  controller,
+  section,
+  level,
+  children,
+}: {
+  controller: FormController;
+  section: FormSection;
+  level: 3 | 4;
+  children: ReactNode;
+}) {
+  const panelId = useId();
+  const [open, setOpen] = useState(true);
+  // Abre na tentativa com erro (contada pelo `controller`), durante o render
+  // que a conta: o foco só procura o campo depois.
+  const [seenAttempt, setSeenAttempt] = useState(controller.invalidAttempt);
+  if (seenAttempt !== controller.invalidAttempt) {
+    setSeenAttempt(controller.invalidAttempt);
+    if (!open && sectionHasError(section, controller)) setOpen(true);
+  }
+  const toggle = (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={panelId}
+      onClick={() => setOpen(!open)}
+      // 44px de alvo no celular; a partir de `sm`, a altura do título.
+      className="-mx-1 inline-flex min-h-11 items-center gap-2 rounded-xs px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-0"
+    >
+      {section.title}
+      <ChevronDownIcon
+        aria-hidden
+        className={cn(
+          "size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) ease-enter",
+          !open && "-rotate-90",
+        )}
+      />
+    </button>
+  );
+  return (
+    <Section title={toggle} description={section.description} headingLevel={level}>
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleContent id={panelId} keepMounted>
+          <div className="flex flex-col gap-4">{children}</div>
+        </CollapsibleContent>
+      </Collapsible>
+    </Section>
+  );
+}
+
+/** Campos e seções repetíveis em grade de 12 colunas. */
+function EntryGrid({
+  controller,
+  entries,
+  formId,
+  values,
+}: {
+  controller: FormController;
+  entries: readonly FormEntry[];
+  formId: string;
+  values: FieldValues;
+}) {
+  return (
+    // Sem `gap-y`: o vão entre linhas é o `pb-5` de cada campo, que entra na
+    // altura animada e recolhe junto quando o campo sai. A margem negativa
+    // tira o vão da última linha.
+    <div className="-mb-5 grid grid-cols-12 gap-x-4 empty:mb-0">
+      <AnimatePresence initial={false}>
+        {entries.map((entry) => {
+          if (entry.type === "repeat") {
+            return (
+              <div key={entry.name} className="col-span-12 min-w-0 pb-5">
+                <RepeatEntry controller={controller} config={entry} formId={formId} />
+              </div>
+            );
+          }
+          if (!isFieldVisible(entry, values)) return null;
+          return (
+            <FieldCell
+              key={entry.name}
+              controller={controller}
+              field={entry}
+              name={entry.name}
+              formId={formId}
+            />
+          );
+        })}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** `id` do controle de um campo, derivado do formulário e do caminho. */
+function controlId(formId: string, name: string) {
+  return `${formId}-${name.replaceAll(".", "-")}`;
+}
+
+/**
+ * Seção repetível sobre o `useFieldArray`: cada item é um `Card` com título,
+ * ações e o remover; os campos ficam em `nome.índice.campo`. O adicionar
+ * some no `max` e o remover, no `min`. Adicionar leva o foco ao primeiro
+ * campo do item novo (pelo próprio `useFieldArray`); remover o leva ao
+ * primeiro campo do item anterior (ou do novo primeiro) e, sem item, ao
+ * adicionar.
+ */
+function RepeatEntry({
+  controller,
+  config,
+  formId,
+}: {
+  controller: FormController;
+  config: RepeatConfig;
+  formId: string;
+}) {
+  const { messages } = useKit();
+  const { control } = controller.form;
+  const { fields: items, append, remove } = useFieldArray({ control, name: config.name });
+  const { errors } = useFormState({ control, name: config.name });
+  const addRef = useRef<HTMLButtonElement>(null);
+  const min = config.min ?? 0;
+  const canAdd = config.max === undefined || items.length < config.max;
+  const canRemove = items.length > min;
+  const firstField = config.fields[0]?.name;
+  // Erro do array em si (o `min` do schema), não de um campo do item.
+  const arrayError = get(errors, config.name) as (FieldError & { root?: FieldError }) | undefined;
+  const arrayMessage = arrayError?.message ?? arrayError?.root?.message;
+  const arrayId = controlId(formId, config.name);
+
+  const removeAt = (index: number) => {
+    // Desenha já sem o item, para o foco achar o campo que fica.
+    flushSync(() => remove(index));
+    const remaining = items.length - 1;
+    if (remaining === 0 || firstField === undefined) {
+      addRef.current?.focus();
+      return;
+    }
+    const target = Math.max(index - 1, 0);
+    document.getElementById(controlId(formId, `${config.name}.${target}.${firstField}`))?.focus();
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {items.map((item, index) => (
+        <RepeatItem
+          key={item.id}
+          title={config.renderItemTitle?.(index) ?? messages.repeatItemTitle(index + 1)}
+          actions={
+            <>
+              {config.renderItemActions?.(index)}
+              {canRemove && (
+                <Button
+                  variant="text"
+                  color="neutral"
+                  size="icon"
+                  aria-label={messages.removeItem(index + 1)}
+                  onClick={() => removeAt(index)}
+                >
+                  <Trash2Icon aria-hidden />
+                </Button>
+              )}
+            </>
+          }
+        >
+          <div className="-mb-5 grid grid-cols-12 gap-x-4">
+            {/* O item entra inteiro, sem a altura de cada campo crescer de 0. */}
+            <AnimatePresence initial={false}>
+              {config.fields.map((field) => (
+                <FieldCell
+                  key={field.name}
+                  controller={controller}
+                  field={field}
+                  name={`${config.name}.${index}.${field.name}`}
+                  formId={formId}
+                />
+              ))}
+            </AnimatePresence>
+          </div>
+        </RepeatItem>
+      ))}
+      {arrayMessage && <FieldErrorText id={arrayId} error={[arrayMessage]} />}
+      {canAdd && (
+        <Button
+          ref={addRef}
+          variant="outlined"
+          color="neutral"
+          // O erro do array (o mínimo de itens) descreve o botão que o resolve.
+          aria-describedby={arrayMessage ? errorId(arrayId) : undefined}
+          prependIcon={<PlusIcon aria-hidden />}
+          className="self-start"
+          onClick={() => append({})}
+        >
+          {config.addLabel ?? messages.addItem}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Um item da seção repetível: grupo nomeado pelo título, num `Card` compacto. */
+function RepeatItem({
+  title,
+  actions,
+  children,
+}: {
+  title: ReactNode;
+  actions: ReactNode;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <div role="group" aria-labelledby={titleId}>
+      <Card density="compact">
+        <div className="flex min-h-11 items-center justify-between gap-3 sm:min-h-9">
+          <p id={titleId} className="min-w-0 text-ui font-medium text-foreground">
+            {title}
+          </p>
+          <div className="flex shrink-0 items-center gap-1">{actions}</div>
+        </div>
+        {children}
+      </Card>
+    </div>
   );
 }
 
@@ -212,31 +490,118 @@ function fieldPresence(): MotionProps {
   };
 }
 
-function FieldSlot({
+/**
+ * A célula do campo na grade. Na tentativa de envio com erro, a célula do
+ * campo com erro treme (`motion-shake`); as duas classes alternam a cada
+ * tentativa para a animação recomeçar sem remontar o campo. O erro que
+ * aparece depois, ao digitar, não treme: só conta o erro do momento da
+ * tentativa. Nada espera o fim da animação.
+ */
+function FieldCell({
   controller,
   field,
+  name,
   formId,
 }: {
   controller: FormController;
   field: FieldConfig;
+  /** Caminho no formulário (no item repetido, `nome.índice.campo`). */
+  name: string;
   formId: string;
 }) {
-  const Renderer = rendererFor(field);
+  const attempt = controller.invalidAttempt;
+  const [shake, setShake] = useState({ attempt, invalid: false });
+  if (shake.attempt !== attempt) {
+    setShake({ attempt, invalid: controller.form.getFieldState(name).invalid });
+  }
+  return (
+    <motion.div
+      {...fieldPresence()}
+      className={cn(
+        "col-span-12 min-w-0 overflow-clip [overflow-clip-margin:3px]",
+        colSpanClass[field.colSpan ?? 12],
+        shake.invalid && (attempt % 2 === 0 ? "motion-shake" : "motion-shake-again"),
+      )}
+    >
+      <div className="pb-5">
+        <FieldSlot controller={controller} field={field} name={name} formId={formId} />
+      </div>
+    </motion.div>
+  );
+}
+
+function FieldSlot({
+  controller,
+  field,
+  name,
+  formId,
+}: {
+  controller: FormController;
+  field: FieldConfig;
+  name: string;
+  formId: string;
+}) {
+  // O renderizador recebe a config com o caminho inteiro (o `name` do item
+  // repetido é relativo ao item).
+  const config = useMemo(() => (field.name === name ? field : { ...field, name }), [field, name]);
+  const id = controlId(formId, name);
+  // O valor vem do `useWatch` sem padrão, não do `control.value`: este cai de
+  // volta no valor inicial quando o campo vira `undefined` (o vazio de número,
+  // data e autocomplete), e o campo limpo voltaria a mostrar o valor antigo.
+  const value = useWatch({ control: controller.form.control, name });
   return (
     <Controller
       control={controller.form.control}
-      name={field.name}
-      render={({ field: control, fieldState }) => (
-        <Renderer
-          config={field}
-          id={`${formId}-${field.name.replaceAll(".", "-")}`}
-          value={control.value}
-          onChange={control.onChange}
-          onBlur={control.onBlur}
-          inputRef={control.ref}
-          error={fieldState.error?.message}
-        />
-      )}
+      name={name}
+      render={({ field: control, fieldState }) => {
+        const error = fieldErrorMessages(fieldState.error);
+        if (config.component) {
+          const Custom = config.component;
+          const custom = (
+            <Custom
+              id={id}
+              name={name}
+              value={value}
+              onChange={control.onChange}
+              onBlur={control.onBlur}
+              error={error}
+              describedBy={
+                config.customErrorHandling
+                  ? undefined
+                  : describedBy(id, { hint: config.hint, error })
+              }
+              disabled={control.disabled ?? false}
+              readonly={"readonly" in config && config.readonly === true}
+            />
+          );
+          // O foco do envio com erro chega ao controle que leva o `id`.
+          const focusTarget = { focus: () => document.getElementById(id)?.focus() };
+          return (
+            <div ref={(node) => control.ref(node ? focusTarget : null)}>
+              {config.customErrorHandling ? (
+                custom
+              ) : (
+                <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
+                  {custom}
+                </FieldFrame>
+              )}
+            </div>
+          );
+        }
+        const Renderer = rendererFor(config);
+        return (
+          <Renderer
+            config={config}
+            id={id}
+            value={value}
+            onChange={control.onChange}
+            onBlur={control.onBlur}
+            inputRef={control.ref}
+            error={error}
+            uploads={controller.uploadsOf(name)}
+          />
+        );
+      }}
     />
   );
 }

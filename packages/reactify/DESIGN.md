@@ -355,7 +355,7 @@ Firmes e macios: caixa arredondada de botão (`md`), rótulo em peso 500, afunda
 - **Shape:** cantos arredondados (12px, `md`).
 - **`flat` + `primary`:** vermelho de ação com texto branco, sem sombra; 44px de altura no celular, 36px a partir de 640px, 16px de padding lateral. Uma por área.
 - **Hover / Focus:** hover escurece o fundo 12% em direção ao preto (duração rápida, curva de entrada); foco é contorno de 2px no vermelho da marca, afastado 2px. Pressionado afunda para 97% na duração de toque e volta; no movimento reduzido não afunda. Desabilitado fica a 55%.
-- **Carregando:** não esmaece, segue focável e marca `aria-busy`. Com ícone à esquerda, o indicador toma o lugar do ícone; sem ícone, cobre o rótulo, que fica transparente; em `text` e `plain` sem ícone, entra antes do rótulo visível. O rótulo não muda ("Salvar" continua "Salvar"), então a largura não muda.
+- **Carregando:** não esmaece, segue focável e marca `aria-busy`. Com ícone à esquerda, o indicador toma o lugar do ícone; sem ícone, cobre o rótulo, que fica transparente; em `text` e `plain` sem ícone, entra antes do rótulo visível. O rótulo não muda ("Salvar" continua "Salvar"), então a largura não muda. Com `loadingVariant="border"`, nenhum indicador gira: um traço na cor do texto percorre a borda do botão, no raio dele, e o conteúdo fica à vista.
 - **Sucesso:** ✓ e um rótulo curto ("Salvo" por padrão; só o ✓ no tamanho `icon`) na mesma célula do conteúdo normal, de modo que a largura é a da camada maior e não salta. O conteúdo sai na duração rápida com a curva de saída; o sucesso entra na duração base, com fade e 4px de subida, a partir da metade da saída, para os rótulos não parecerem duplicados. Uma região `polite` fora do botão anuncia o rótulo; quem usa controla a volta ao normal (o kit sugere 1,6s).
 - **`outlined` (padrão, `color="neutral"`):** sem fundo, com fio de campo (`input`) e tinta; hover vai para papel batido (`accent`) e o fio não muda.
 - **`text`:** sem caixa; hover em papel batido (`accent`). Para barra, linha e cabeçalho de coluna ordenável.
@@ -385,6 +385,9 @@ Firmes e macios: caixa arredondada de botão (`md`), rótulo em peso 500, afunda
 - **Error / Disabled:** inválido troca a borda para tijolo com halo tijolo a 20%; desabilitado esmaece a 50%. O campo numérico usa algarismos tabulares e botões de passo de 44px.
 - **Filled:** variante de fundo tingido (`muted`) com só o fio de baixo, em texto apagado (o fio de campo não chega a 3:1 sobre `muted`), e cantos de baixo retos, mesmo com raio pedido (que vale só em cima). Foco e erro iguais aos do padrão.
 - **Moldura:** densidade (`compact` 32px, `default` 36px, `comfortable` 40px a partir de 768px; 44, 44 e 48px no celular), raio sobrescrevível e ícones decorativos antes e depois do controle, dentro da moldura; clicar no ícone foca o campo.
+- **Props comuns:** todo campo aceita `hint` (apoio sob o campo, na descrição acessível) e `label` em componente (o nome acessível é o texto renderizado). Nos campos com moldura: `readonly` (text, textarea, number, currency, autocomplete, date, secret) não esmaece, segue focável e com o valor selecionável; a moldura troca o fio cheio pelo tracejado e perde a sombra. `clearable` (text, textarea, number, currency, autocomplete, date) mostra "Limpar" dentro da moldura, antes do ícone de depois, só com valor e fora do `readonly`; limpar devolve o foco ao campo. `counter` (text, textarea) mostra o total de caracteres ou "atual/máximo" em texto de metadado, à direita da ajuda; só mostra, o limite é do schema. `prefix`/`suffix` (text, number) são texto fixo apagado dentro da moldura, fora do valor, e entram na descrição acessível. `mask` (text) mostra o valor sempre mascarado (preset, padrão ou função) e entrega só o digitado nos tokens, ou o mascarado com `preserveMask`.
+- **Campos com formato:** a **data** se digita com máscara no formato do `locale` ou se escolhe no calendário pelo ícone (`range` só no calendário); texto que não serve mostra o motivo ao sair. A **moeda** mostra o número simples ao focar e o valor formatado no `locale` e na `currency` ao sair, e guarda o número puro. O **OTP** tem uma moldura por casa, avança ao digitar e aceita colar o código inteiro. O **arquivo** é uma área de soltar que também é botão, com a lista dos arquivos, o erro de cada recusado e, com `upload`, a barra de progresso e "Tentar de novo".
+- **Carregando:** os campos com moldura aceitam `loading`: o traço da borda de carregamento percorre a moldura, no raio dela, e o controle fica `aria-busy`; o campo segue editável. Checkbox, switch, radio e slider não têm moldura nem `loading`.
 
 ### Navigation
 
@@ -407,7 +410,7 @@ Peça de assinatura do chat: quadro (`xl`) com fio, até 576px; ícone de ferram
 
 ### Movimento
 
-Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estado faz isso com uma transição curta, só quando ajuda a entender o que aconteceu. As durações são toque (90ms), rápida (150ms), base (220ms) e lenta (320ms, reservada; nenhuma peça a usa ainda). A entrada usa a curva de desaceleração exponencial; a saída, uma aceleração moderada que some sem arrancar no fim. CSS (primitivos, pelos estados de início e fim do Base UI) e a lib `motion` (presença, layout e gesto) leem os mesmos tokens.
+Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estado faz isso com uma transição curta, só quando ajuda a entender o que aconteceu. As durações são toque (90ms), rápida (150ms), base (220ms) e lenta (320ms, o teto; hoje só o tremor do campo com erro), mais o ciclo contínuo (1600ms, ritmo constante), só para animação que se repete enquanto um estado dura. A entrada usa a curva de desaceleração exponencial; a saída, uma aceleração moderada que some sem arrancar no fim; o tremor, uma curva simétrica (acelera e desacelera) em cada trecho. CSS (primitivos, pelos estados de início e fim do Base UI) e a lib `motion` (presença, layout e gesto) leem os mesmos tokens.
 
 - **Popup ancorado** (menu, select, combobox, autocomplete, popover, tooltip): cresce a partir do gatilho, com origem no lado dele, fade, escala de 0,96 e 4px de deslocamento vindo do gatilho. O select aberto por cima do gatilho, alinhado ao item escolhido, abre e fecha sem transição, como o nativo; aberto pelo teclado ou fechado com Esc, a troca é direta.
 - **Dialog e paleta:** fundo em fade; a caixa em fade com escala de 0,97 a partir do centro. **Sheet** desliza inteiro da borda de onde vem; **drawer** segue o dedo.
@@ -415,13 +418,16 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 - **Abas:** o indicador desliza até a aba ativa na duração base.
 - **Troca no lugar** (painel de aba, esqueleto para conteúdo, faixa de alterações não salvas, sucesso do botão): fade com 4px de subida.
 - **Listas que ganham ou perdem item** (List, RunTimeline, mensagens do chat, chips de filtro): o item entra com fade e 4px de subida, sai com fade, e os vizinhos deslizam para a posição nova. A primeira renderização não anima; mensagem em stream cresce sem animar a altura.
+- **Borda de carregamento** (Button com `loadingVariant="border"`, campo com `loading`): um traço de 2px na cor do texto dá voltas pela borda, por dentro dela, no raio da peça (papel, `rounded`, pílula). O traço anda por comprimento de borda, não por ângulo: mesma velocidade e mesmo tamanho em toda a volta, também em campo largo. No campo `filled`, o traço corre só no fio de baixo. Uma volta dura o ciclo contínuo (1600ms, ritmo constante).
+- **Indicador do radio:** a marca cresce de 50% com fade na duração rápida e na curva de entrada; sai na duração de toque e na curva de saída.
+- **Tremor do campo com erro:** enviar com erro faz cada campo com erro tremer uma vez, 4px na horizontal amortecendo, na duração lenta (320ms), com a curva simétrica em cada ida e volta; cada nova tentativa treme de novo, e o erro que surge ao digitar não treme. O foco vai ao primeiro campo com erro sem esperar o tremor.
 - **Gesto, sempre com o botão junto:** arrastar o alerta dispensável para o lado além de 80px o dispensa e, abaixo disso, ele volta ao lugar (o X fica visível); arrastar o toast para o lado o dispensa pelo limiar do próprio toast (o botão de fechar, de 24px com área de toque de 44px, fica sempre); arrastar o drawer para baixo o fecha. Nenhum gesto é vertical sobre área que rola.
-- **Movimento reduzido:** as durações zeram e toda animação ou transição termina no primeiro quadro; o toque não afunda e o fade de entrada não roda. Nenhum estado fica esperando fim de animação.
+- **Movimento reduzido:** as durações zeram e toda animação ou transição termina no primeiro quadro; o toque não afunda, o fade de entrada não roda e o campo com erro não treme; a borda de carregamento não tem traço: o fio que a peça já tem passa à cor do texto (no `filled`, só o fio de baixo), e o `aria-busy` segue dizendo que carrega. Nenhum estado fica esperando fim de animação.
 - **Sem transição de rota.**
 
 ### Named Rules
 
-**The Saída Mais Curta Rule.** Entrar usa a duração base e a curva de entrada; sair usa a duração rápida e a curva de saída. Nada passa de 320ms.
+**The Saída Mais Curta Rule.** Entrar usa a duração base e a curva de entrada; sair usa a duração rápida e a curva de saída. Nenhuma transição nem entrada passa de 320ms; só a animação contínua (o ciclo de 1600ms da borda de carregamento) passa, porque uma volta em 320ms piscaria em vez de percorrer a borda.
 
 **The Gesto Com Botão Rule.** Todo gesto tem um botão que faz o mesmo, visível o tempo todo; o gesto é atalho, nunca o único caminho.
 
@@ -436,7 +442,7 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 - **Do** usar a escala por papel (caption, meta, ui, body, title, heading) e nunca texto corrido abaixo de 14px.
 - **Do** manter 44px de alvo de toque no celular em botões, itens de navegação e campos.
 - **Do** tirar o raio do token do papel da peça (`xs` 6px a `xl` 16px, pílula para estado) e, em peça aninhada, descontar o padding do contêiner.
-- **Do** ler duração e curva dos tokens de movimento (90, 150, 220, 320ms; entrada em desaceleração exponencial, saída em aceleração moderada), que o movimento reduzido zera.
+- **Do** ler duração e curva dos tokens de movimento (90, 150, 220, 320ms; entrada em desaceleração exponencial, saída em aceleração moderada, tremor em curva simétrica), que o movimento reduzido zera.
 - **Do** dar ao botão o estado carregando e o de sucesso sem mudar a largura, com o resultado anunciado ao leitor de tela.
 
 ### Don't:
@@ -448,4 +454,4 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 - **Don't** depender só de cor para comunicar estado.
 - **Don't** fixar raio em pixel na peça nem usar sombra dura deslocada; a sombra é curta e macia.
 - **Don't** criar gesto sem o botão equivalente, nem gesto vertical sobre área que rola.
-- **Don't** animar troca de rota nem passar de 320ms.
+- **Don't** animar troca de rota nem passar de 320ms em transição ou entrada (o ciclo contínuo é a exceção).

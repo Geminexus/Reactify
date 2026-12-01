@@ -1,34 +1,77 @@
-import type { MouseEvent, ReactNode } from "react";
-import { CircleAlertIcon } from "lucide-react";
+import { Fragment, type MouseEvent, type ReactNode } from "react";
+import { CircleAlertIcon, XIcon } from "lucide-react";
 
 import type { FieldBoxStyle, FieldVariant } from "../field-types";
-import { densityClass, roundedClass, roundedTopClass } from "../../../foundations/vocabulary";
+import { Button } from "../../actions/button/button";
+import {
+  densityClass,
+  roundedClass,
+  roundedTopClass,
+  type KitDensity,
+} from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
+import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
+import { useKit } from "../../../lib/kit-provider";
+import type { KitMessages } from "../../../lib/messages";
+import { Popover } from "../../overlay/popover/popover";
 import { cn } from "../../../lib/utils";
 import { Field, FieldDescription, FieldLabel, FieldTitle } from "../../../primitives/field";
 
-export const helpId = (id: string) => `${id}-help`;
+export const hintId = (id: string) => `${id}-hint`;
 export const errorId = (id: string) => `${id}-error`;
 export const labelId = (id: string) => `${id}-label`;
+export const counterId = (id: string) => `${id}-counter`;
+export const prefixId = (id: string) => `${id}-prefix`;
+export const suffixId = (id: string) => `${id}-suffix`;
 
-/** `aria-describedby` do controle: a ajuda e, se houver, o erro. */
-export function describedBy(id: string, help?: string, error?: string) {
-  return [help && helpId(id), error && errorId(id)].filter(Boolean).join(" ") || undefined;
+/** O que existe em volta do controle e entra na descrição acessível dele. */
+interface DescribedParts {
+  prefix?: ReactNode;
+  suffix?: ReactNode;
+  hint?: ReactNode;
+  counter?: boolean | number;
+  error?: readonly string[];
 }
 
 /**
- * Marca o controle principal dentro da `FieldBox`: o foco nele acende o anel
- * da moldura, e o clique no ícone ou na borda leva o foco até ele.
+ * `aria-describedby` do controle: o prefixo e o sufixo (o "R$" ou o "kg" dão
+ * sentido ao número), a ajuda, o contador e, se houver, o erro.
  */
-export const fieldControlAttr = { "data-field-control": "" } as const;
+export function describedBy(id: string, { prefix, suffix, hint, counter, error }: DescribedParts) {
+  return (
+    [
+      prefix && prefixId(id),
+      suffix && suffixId(id),
+      hint && hintId(id),
+      counter && counterId(id),
+      error && errorId(id),
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined
+  );
+}
+
+/**
+ * Atributos do controle principal dentro da `FieldBox`. A marca faz o foco
+ * nele acender o anel da moldura e o clique no ícone ou na borda levar o foco
+ * até ele; com `loading`, o controle fica `aria-busy` (o traço na borda é só
+ * visual) e segue editável.
+ */
+export function fieldControlAttrs(loading?: boolean) {
+  return { "data-field-control": "", "aria-busy": loading || undefined } as const;
+}
 
 /**
  * Tira do controle a caixa própria (fio, fundo, sombra, anel, raio e altura)
  * para ele preencher a `FieldBox`, que passa a desenhar a moldura. O padding
  * interno do controle fica: é ele que afasta o texto da borda e do ícone.
+ *
+ * Texto em 16px abaixo de `md` (menos que isso, o Safari do iOS dá zoom ao
+ * focar) e no papel `body` (15px) a partir dele. O `md:text-body` vence o
+ * `md:text-sm` do primitivo no merge, por ser a mesma variante.
  */
 export const fieldControlClass =
-  "h-auto min-w-0 flex-1 self-stretch rounded-none border-0 bg-transparent text-body shadow-none outline-none focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
+  "h-auto min-w-0 flex-1 self-stretch rounded-none border-0 bg-transparent text-base shadow-none outline-none md:text-body focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
 
 // Foco e erro acendem a moldura inteira. O anel só segue o controle marcado,
 // para um botão interno (passo do número, limpar do autocomplete) não
@@ -46,6 +89,17 @@ const boxVariantClasses: Record<FieldVariant, string> = {
   filled: "rounded-b-none border-transparent border-b-muted-foreground bg-muted",
 };
 
+// Raio do traço da borda de carregamento na pílula: metade da altura mínima
+// de cada densidade (a do celular e a de `md`, como em `densityClass`).
+const pillLoadingRadiusClasses: Record<KitDensity, string> = {
+  default:
+    "[--loading-radius:calc(var(--spacing)*5.5)] md:[--loading-radius:calc(var(--spacing)*4.5)]",
+  comfortable:
+    "[--loading-radius:calc(var(--spacing)*6)] md:[--loading-radius:calc(var(--spacing)*5)]",
+  compact:
+    "[--loading-radius:calc(var(--spacing)*5.5)] md:[--loading-radius:calc(var(--spacing)*4)]",
+};
+
 // Clique fora de um controle interativo (no ícone, na borda) leva o foco ao
 // controle marcado; o clique num botão ou campo interno segue com ele.
 function focusControl(event: MouseEvent<HTMLDivElement>) {
@@ -60,15 +114,23 @@ export function fieldBoxStyle({
   rounded,
   prependIcon,
   appendIcon,
+  loading,
 }: FieldBoxStyle): FieldBoxStyle {
-  return { variant, density, rounded, prependIcon, appendIcon };
+  return { variant, density, rounded, prependIcon, appendIcon, loading };
 }
 
 /**
  * Moldura do controle de um campo de texto: fio, fundo, raio, altura da
- * densidade, anel de foco e de erro, e os ícones antes e depois do controle.
- * O controle dentro dela leva `fieldControlAttr` e `fieldControlClass`. O
- * rótulo continua no `FieldFrame`, ligado ao controle pelo `id`.
+ * densidade, anel de foco e de erro, os ícones antes e depois do controle e,
+ * com `loading`, o traço que percorre a borda (no `filled`, o fio de baixo).
+ * O controle dentro dela leva `fieldControlAttrs(loading)` e
+ * `fieldControlClass`. O rótulo continua no `FieldFrame`, ligado ao controle
+ * pelo `id`.
+ *
+ * Com `readonly`, o fio fica tracejado e sem sombra: o campo não esmaece
+ * (segue legível e focável), só deixa de parecer editável. Com `onClear`,
+ * mostra o botão "Limpar" antes do `appendIcon`; o campo decide quando passar
+ * (há valor e não é só leitura). Depois de limpar, o foco volta ao controle.
  */
 export function FieldBox({
   variant = "outlined",
@@ -76,13 +138,23 @@ export function FieldBox({
   rounded,
   prependIcon,
   appendIcon,
+  loading,
+  readonly,
+  onClear,
   className,
   children,
-}: FieldBoxStyle & { className?: string; children: ReactNode }) {
+}: FieldBoxStyle & {
+  readonly?: boolean;
+  onClear?: () => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const { messages } = useKit();
   return (
     <div
       data-slot="field-box"
       data-variant={variant}
+      data-readonly={readonly || undefined}
       onClick={focusControl}
       className={cn(
         boxBaseClass,
@@ -90,35 +162,149 @@ export function FieldBox({
         densityClass(density, "field"),
         // No `filled`, o raio pedido vale só em cima: o fio de baixo segue reto.
         rounded && (variant === "filled" ? roundedTopClass(rounded) : roundedClass(rounded)),
+        readonly && "border-dashed shadow-none",
+        // No `filled`, o traço anda só no fio de baixo.
+        loading &&
+          (variant === "filled"
+            ? "motion-loading-line"
+            : [
+                "motion-loading-border",
+                rounded === "full"
+                  ? pillLoadingRadiusClasses[density]
+                  : loadingRadiusClass(rounded ?? "sm"),
+              ]),
         className,
       )}
     >
+      {loading && <LoadingBorder shape={variant === "filled" ? "line" : "box"} />}
       {prependIcon && <IconSlot className="pl-2.5 text-muted-foreground">{prependIcon}</IconSlot>}
       {children}
+      {onClear && (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          aria-label={messages.clearInput}
+          // Cabe na moldura compacta (32px) a partir de `md`; 44px no celular.
+          className="mx-0.5 self-center md:size-8"
+          onClick={(event) => {
+            const box = event.currentTarget.closest("[data-slot=field-box]");
+            onClear();
+            box?.querySelector<HTMLElement>("[data-field-control]")?.focus();
+          }}
+        >
+          <XIcon aria-hidden />
+        </Button>
+      )}
       {appendIcon && <IconSlot className="pr-2.5 text-muted-foreground">{appendIcon}</IconSlot>}
     </div>
   );
 }
 
-export function FieldErrorText({ id, error }: { id: string; error?: string }) {
-  if (!error) return null;
+/**
+ * Texto fixo antes ou depois do valor (`R$`, `kg`), dentro da moldura. Não é
+ * decorativo: o `id` entra no `aria-describedby` do controle (ver
+ * `describedBy`), para quem usa leitor de tela ouvir a unidade.
+ */
+export function FieldAffix({
+  id,
+  side,
+  children,
+}: {
+  id: string;
+  side: "prefix" | "suffix";
+  children: ReactNode;
+}) {
   return (
-    <p
-      id={errorId(id)}
-      className="flex items-start gap-1.5 text-ui text-destructive"
-      data-slot="field-error"
+    <span
+      id={id}
+      data-slot={`field-${side}`}
+      className={cn(
+        "flex shrink-0 items-center text-base whitespace-nowrap text-muted-foreground select-none md:text-body",
+        side === "prefix" ? "pl-2.5" : "pr-2.5",
+      )}
     >
-      <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span className="break-words">{error}</span>
-    </p>
+      {children}
+    </span>
+  );
+}
+
+/** Texto do contador (`counter`) para o valor atual; `undefined` sem contador. */
+export function counterText(
+  messages: KitMessages,
+  counter: boolean | number | undefined,
+  text: string,
+): string | undefined {
+  if (counter === undefined || counter === false) return undefined;
+  return messages.characterCount(text.length, counter === true ? undefined : counter);
+}
+
+/**
+ * Erros do campo: o primeiro à vista e, havendo mais, o selo "+N", que abre
+ * um popover com os demais. Todos os textos ficam no elemento `errorId` (os
+ * demais só para o leitor de tela), que o controle cita no
+ * `aria-describedby`: quem não vê o selo ouve todos os erros.
+ */
+export function FieldErrorText({ id, error }: { id: string; error?: readonly string[] }) {
+  const { messages } = useKit();
+  if (!error || error.length === 0) return null;
+  const [first, ...rest] = error;
+  return (
+    <div className="flex items-start gap-2" data-slot="field-error">
+      <p id={errorId(id)} className="flex min-w-0 items-start gap-1.5 text-ui text-destructive">
+        <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span className="break-words">
+          {first}
+          {/* O espaço fica fora do `sr-only`: dentro, a descrição o descarta. */}
+          {rest.map((message, index) => (
+            <Fragment key={index}>
+              {" "}
+              <span className="sr-only">{message}</span>
+            </Fragment>
+          ))}
+        </span>
+      </p>
+      {rest.length > 0 && (
+        <Popover
+          title={messages.moreErrorsTitle}
+          align="end"
+          trigger={
+            <Button
+              variant="tonal"
+              color="danger"
+              size="sm"
+              aria-label={messages.moreErrors(rest.length)}
+              // Selo de 24px; no celular, a área de toque cresce até 44px. A margem
+              // negativa centra o selo na linha de 20px do texto sem crescer a linha:
+              // o erro empilhado ocupa a mesma altura que o erro único.
+              className="relative -my-0.5 ml-auto h-6 shrink-0 rounded-xl px-2 text-meta tabular-nums after:absolute after:-inset-2.5 sm:after:hidden"
+            >
+              {`+${rest.length}`}
+            </Button>
+          }
+        >
+          <ul className="flex flex-col gap-1.5 text-ui text-destructive">
+            {rest.map((message, index) => (
+              <li key={index} className="flex items-start gap-1.5">
+                <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span className="break-words">{message}</span>
+              </li>
+            ))}
+          </ul>
+        </Popover>
+      )}
+    </div>
   );
 }
 
 interface FieldFrameProps {
   id: string;
-  label: string;
-  help?: string;
-  error?: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  /** Texto do contador de caracteres (`messages.characterCount`), ao lado da ajuda. */
+  counter?: string;
+  /** Erros do campo, na ordem do schema (ver `FieldErrorText`). */
+  error?: readonly string[];
   /**
    * `control`: `<label for>` aponta para o controle. `group`: o rótulo é um
    * título com id (`labelId`), que o grupo (radio, slider) usa em
@@ -130,18 +316,24 @@ interface FieldFrameProps {
 }
 
 /**
- * Casca de um campo: rótulo, controle, ajuda e erro (ícone + texto). Nos
- * campos de texto, o controle vai dentro de uma `FieldBox`.
+ * Casca de um campo: rótulo, controle, ajuda, contador e erro (ícone +
+ * texto). Nos campos de texto, o controle vai dentro de uma `FieldBox`.
  */
 export function FieldFrame({
   id,
   label,
-  help,
+  hint,
+  counter,
   error,
   labelMode = "control",
   children,
   className,
 }: FieldFrameProps) {
+  const hintText = hint && (
+    <FieldDescription id={hintId(id)} className="text-ui">
+      {hint}
+    </FieldDescription>
+  );
   return (
     <Field data-invalid={!!error || undefined} className={cn("gap-2", className)}>
       {labelMode === "control" && (
@@ -155,10 +347,19 @@ export function FieldFrame({
         </FieldTitle>
       )}
       {children}
-      {help && (
-        <FieldDescription id={helpId(id)} className="text-ui">
-          {help}
-        </FieldDescription>
+      {counter === undefined ? (
+        hintText
+      ) : (
+        // A ajuda à esquerda e o contador encostado à direita, na mesma linha.
+        <div className="flex items-start gap-3">
+          {hintText}
+          <p
+            id={counterId(id)}
+            className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums"
+          >
+            {counter}
+          </p>
+        </div>
       )}
       <FieldErrorText id={id} error={error} />
     </Field>

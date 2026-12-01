@@ -49,6 +49,25 @@ describe("Button carregando", () => {
     },
   );
 
+  // Com a borda animada, o andamento aparece na borda: o rótulo fica à vista
+  // e o botão segue bloqueado e marcado como ocupado.
+  it("com a borda: mantém o rótulo visível, marca aria-busy e não dispara clique", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Button variant="flat" color="primary" loading loadingVariant="border" onClick={onClick}>
+        Salvar
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Salvar" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByText("Salvar")).toBeVisible();
+
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it("volta a disparar o clique quando termina de carregar", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

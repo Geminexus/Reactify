@@ -1,3 +1,4 @@
+import type { FieldError } from "react-hook-form";
 import { z } from "zod";
 
 import type { KitMessages } from "../../lib/messages";
@@ -22,6 +23,8 @@ export function createFormErrorMap(messages: KitMessages, locale: string): z.cor
     if (issue.code === "invalid_type" && isEmpty(issue.input)) {
       return issue.expected === "array" ? messages.chooseAtLeastOne : messages.required;
     }
+    // `Date` inválido: o texto do campo de data que não virou data.
+    if (issue.code === "invalid_type" && issue.input instanceof Date) return messages.invalidDate;
     if (issue.code === "invalid_value") {
       // `z.literal(true)`: o aceite que precisa estar marcado.
       if (issue.values.length === 1 && issue.values[0] === true) return messages.mustCheck;
@@ -49,4 +52,21 @@ export function createFormErrorMap(messages: KitMessages, locale: string): z.cor
     }
     return ptLocale(issue);
   };
+}
+
+/**
+ * Os erros do campo, do primeiro ao último, sem repetir texto. Com
+ * `criteriaMode: "all"`, o react-hook-form guarda cada erro do schema em
+ * `types` (um texto ou uma lista por código); `message` é o primeiro.
+ */
+export function fieldErrorMessages(error: FieldError | undefined): string[] | undefined {
+  if (!error) return undefined;
+  const all = [
+    error.message,
+    ...Object.values(error.types ?? {}).flatMap((value) =>
+      Array.isArray(value) ? value : [value],
+    ),
+  ].filter((message): message is string => typeof message === "string" && message !== "");
+  const unique = [...new Set(all)];
+  return unique.length > 0 ? unique : undefined;
 }

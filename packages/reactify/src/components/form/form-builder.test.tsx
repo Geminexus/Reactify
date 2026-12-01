@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "./form-builder";
-import type { FormSection } from "./field-types";
+import type { FormSection } from "./form-sections";
 import { FormSubmitError } from "./form-submit-error";
 
 const schema = z.object({

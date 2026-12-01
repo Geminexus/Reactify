@@ -5,7 +5,7 @@ import { ArchiveIcon, CopyIcon, PlayIcon, PlusIcon, SquareIcon, Trash2Icon } fro
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
-import type { FieldConfig } from "../../form/field-types";
+import type { FilterFieldConfig } from "../table-filters";
 
 interface RunRow {
   id: string;
@@ -113,7 +113,7 @@ const columns: ColumnConfig<RunRow>[] = [
   },
 ];
 
-const filterFields: FieldConfig[] = [
+const filterFields: FilterFieldConfig[] = [
   { type: "text", name: "title", label: "Buscar execução", placeholder: "Nome da execução" },
   {
     type: "select",

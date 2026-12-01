@@ -210,3 +210,150 @@
     translate: 0 4px;
   }
 }
+
+/* Borda de carregamento: um traço que percorre a borda enquanto a peça
+   carrega. A peça leva `motion-loading-border` (a caixa inteira) ou
+   `motion-loading-line` (só o fio de baixo, no campo `filled`) e desenha o
+   `LoadingBorder` dentro dela: um SVG `aria-hidden` com o traço em
+   `motion-loading-stroke`.
+
+   O traço anda por comprimento, não por ângulo: o caminho tem
+   `pathLength="100"`, o traço ocupa 22 dele e anda de 100 a 0 no
+   `stroke-dashoffset`. A velocidade e o comprimento ficam iguais em toda a
+   volta, em caixa estreita ou larga.
+
+   O SVG fica 1px para dentro da área de padding, e o traço de 2px cobre os
+   2px de dentro do fio: uma moldura com `overflow-hidden` (número, data)
+   recortaria um traço posto sobre o fio. O raio do traço é o `--loading-radius`
+   da peça (o raio do papel, o `rounded` pedido ou metade da altura na
+   pílula) menos esses 2px. O raio vai por `rx`/`ry` em CSS, e não com um
+   valor enorme: o SVG limita `rx` e `ry` cada um à sua metade da caixa, e a
+   pílula ficaria com as pontas elípticas.
+
+   A cor é a do texto (`currentColor`): o contraste dela com o fundo da peça
+   já é o do rótulo. A volta usa `--duration-loop` e `--ease-loop`.
+
+   Movimento reduzido: o traço não aparece (o `LoadingBorder` some) e o fio
+   que a peça já tem passa à cor do texto; no `filled`, só o fio de baixo.
+   Quem anuncia o carregamento é o `aria-busy` da peça. O `:nth-child(n)`
+   (casa sempre) sobe a especificidade para vencer a cor de fio da peça
+   (`border-input`, `border-transparent`), que vem depois na folha. */
+@utility motion-loading-border {
+  position: relative;
+
+  @media (prefers-reduced-motion: reduce) {
+    &:nth-child(n) {
+      border-color: currentColor;
+    }
+  }
+}
+
+@utility motion-loading-line {
+  position: relative;
+
+  @media (prefers-reduced-motion: reduce) {
+    &:nth-child(n) {
+      border-bottom-color: currentColor;
+    }
+  }
+}
+
+@utility motion-loading-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--loading-border-width);
+  stroke-dasharray: 22 78;
+  rx: max(0px, calc(var(--loading-radius, 0px) - var(--loading-border-width)));
+  ry: max(0px, calc(var(--loading-radius, 0px) - var(--loading-border-width)));
+  animation: motion-loading-stroke var(--duration-loop) var(--ease-loop) infinite;
+}
+
+/* Espessura do traço: 2px, o dobro do fio, para se ler sobre ele. */
+@property --loading-border-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 2px;
+}
+
+@keyframes motion-loading-stroke {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Marca que aparece dentro de um controle (indicador do radio): cresce de
+   50% a 100% com fade, na duração rápida e na curva de entrada; sai mais
+   curto, na duração de toque e na curva de saída. Usa `scale`, então não
+   mexe no layout; no movimento reduzido a duração zera e a troca é direta. */
+@utility motion-indicator {
+  transition-property: opacity, scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-enter);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--ease-exit);
+  }
+}
+
+/* Tremor do campo com erro na tentativa de envio: três idas e vindas de 4px
+   na horizontal, que amortecem até parar, na duração lenta (320ms, o teto do
+   kit), com a curva simétrica `--ease-shake` em cada trecho entre dois
+   extremos. Anima `translate` (não `transform`), sem brigar com quem já move a
+   peça. A célula do campo recorta com 3px de folga; o tremor move a própria
+   célula, então nada some no recorte.
+
+   Duas classes com o mesmo movimento, alternadas a cada tentativa: trocar o
+   nome da animação a faz recomeçar sem remontar o campo. Só roda sem
+   preferência por movimento reduzido; ali, o erro aparece sem tremor. Nada
+   espera o fim da animação. */
+@utility motion-shake {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-shake var(--duration-slow) var(--ease-shake);
+  }
+}
+
+@utility motion-shake-again {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-shake-again var(--duration-slow) var(--ease-shake);
+  }
+}
+
+@keyframes motion-shake {
+  20% {
+    translate: -4px 0;
+  }
+  40% {
+    translate: 4px 0;
+  }
+  60% {
+    translate: -2px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+
+@keyframes motion-shake-again {
+  20% {
+    translate: -4px 0;
+  }
+  40% {
+    translate: 4px 0;
+  }
+  60% {
+    translate: -2px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}

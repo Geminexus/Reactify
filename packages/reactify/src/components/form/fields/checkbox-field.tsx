@@ -17,7 +17,7 @@ export function CheckboxField({
   error,
 }: FieldRendererProps<CheckboxConfig>) {
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error} labelMode="none">
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="none">
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ui text-foreground md:min-h-8">
         <Checkbox
           id={id}
@@ -27,7 +27,7 @@ export function CheckboxField({
           onBlur={onBlur}
           inputRef={inputRef as Ref<HTMLInputElement>}
           aria-invalid={!!error || undefined}
-          aria-describedby={describedBy(id, config.help, error)}
+          aria-describedby={describedBy(id, { hint: config.hint, error })}
         />
         {config.label}
       </label>

@@ -128,6 +128,10 @@
      moderada (ease-in cúbico: some sem arrancar no fim). */
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  /* Tremor do campo com erro: curva simétrica (acelera e desacelera) em cada
+     trecho entre dois extremos. A de entrada, aplicada a cada trecho, chega
+     quase de uma vez e para: vira trancos com pausas. */
+  --ease-shake: cubic-bezier(0.37, 0, 0.63, 1);
 
   /* `transition`, `transition-colors` etc. sem `duration-*`/`ease-*` próprios
      usam a duração rápida e a curva de entrada, não o padrão do Tailwind
@@ -144,6 +148,12 @@
   --duration-fast: 150ms;
   --duration-base: 220ms;
   --duration-slow: 320ms;
+
+  /* Ciclo de animação contínua (a borda de carregamento): uma volta inteira,
+     em ritmo constante. Não é transição nem entrada, por isso passa dos
+     320ms: uma volta nesse tempo piscaria em vez de percorrer a borda. */
+  --duration-loop: 1600ms;
+  --ease-loop: linear;
 
   /* Marca: #EC1940, só para logo, acento, foco e marcas pequenas. */
   --brand: oklch(0.603 0.233 20.55);
@@ -294,6 +304,7 @@
     --duration-fast: 0ms;
     --duration-base: 0ms;
     --duration-slow: 0ms;
+    --duration-loop: 0ms;
   }
 
   /* Cobre também a animação que não lê os tokens (tw-animate-css, `animate-pulse`,

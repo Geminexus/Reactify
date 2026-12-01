@@ -17,7 +17,7 @@ export function SwitchField({
   error,
 }: FieldRendererProps<SwitchConfig>) {
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error} labelMode="none">
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="none">
       <label className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground md:min-h-8">
         {config.label}
         <Switch
@@ -28,7 +28,7 @@ export function SwitchField({
           onBlur={onBlur}
           inputRef={inputRef as Ref<HTMLInputElement>}
           aria-invalid={!!error || undefined}
-          aria-describedby={describedBy(id, config.help, error)}
+          aria-describedby={describedBy(id, { hint: config.hint, error })}
         />
       </label>
     </FieldFrame>

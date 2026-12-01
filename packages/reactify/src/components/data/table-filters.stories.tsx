@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 
 import { TableFilters, type TableFiltersProps } from "./table-filters";
 import { Button } from "../actions/button/button";
-import type { FieldConfig } from "../form/field-types";
+import type { FilterFieldConfig } from "./table-filters";
 
 interface RunFilters {
   q?: string;
@@ -13,7 +13,7 @@ interface RunFilters {
   since?: Date;
 }
 
-const fields: FieldConfig<RunFilters>[] = [
+const fields: FilterFieldConfig<RunFilters>[] = [
   { type: "text", name: "q", label: "Buscar execução", placeholder: "Nome da execução" },
   {
     type: "select",
@@ -27,9 +27,10 @@ const fields: FieldConfig<RunFilters>[] = [
     ],
   },
   {
-    type: "multiselect",
+    type: "autocomplete",
     name: "agents",
     label: "Agentes",
+    multiple: true,
     options: [
       { value: "atendente", label: "Atendente" },
       { value: "conferente", label: "Conferente" },

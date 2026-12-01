@@ -1,5 +1,25 @@
+import type { ReactNode } from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "../lib/utils";
+
+/** Marca na régua: o valor onde ela fica e, opcional, o texto embaixo dela. */
+export interface SliderMark {
+  value: number;
+  label?: ReactNode;
+}
+
+type SliderProps = SliderPrimitive.Root.Props & {
+  /** Um nome acessível por polegar (intervalo: "Mínimo", "Máximo"). */
+  thumbLabels?: readonly string[];
+  /**
+   * Balão com o valor em cima do polegar. `always` fica sempre à vista; `drag`
+   * aparece ao arrastar, ao passar o mouse e ao focar pelo teclado.
+   */
+  showValue?: "always" | "drag";
+  formatValue?: (value: number) => string;
+  /** Marcas sob a régua, com o rótulo quando houver. */
+  marks?: readonly SliderMark[];
+};
 
 /**
  * Quem tem `role="slider"` é o THUMB, não a `Root`. Por isso `aria-label` e
@@ -15,17 +35,28 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  thumbLabels,
+  showValue,
+  formatValue = String,
+  marks,
   ...props
-}: SliderPrimitive.Root.Props) {
+}: SliderProps) {
   const _values = Array.isArray(value)
     ? value
     : Array.isArray(defaultValue)
       ? defaultValue
       : [min, max];
+  const span = max - min;
+  const labelled = marks?.filter((mark) => mark.label !== undefined) ?? [];
 
   return (
     <SliderPrimitive.Root
-      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+      className={cn(
+        "[--slider-thumb:--spacing(4)] data-horizontal:w-full data-vertical:h-full",
+        // O balão em cima do polegar reserva a faixa onde aparece: sem salto de layout.
+        showValue && "pt-8",
+        className,
+      )}
       data-slot="slider"
       defaultValue={defaultValue}
       value={value}
@@ -48,12 +79,57 @@ function Slider({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            aria-label={ariaLabel}
+            aria-label={thumbLabels?.[index] ?? ariaLabel}
             aria-describedby={ariaDescribedBy}
-            className="block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
-          />
+            className="group/thumb relative block size-(--slider-thumb) shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 has-[:focus-visible]:ring-4 has-disabled:pointer-events-none has-disabled:opacity-50"
+          >
+            {showValue && (
+              <span
+                aria-hidden
+                data-slot="slider-value"
+                className={cn(
+                  "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-2 py-0.5 text-meta whitespace-nowrap text-background tabular-nums transition-opacity",
+                  showValue === "always"
+                    ? "opacity-100"
+                    : "opacity-0 group-hover/thumb:opacity-100 group-has-[:focus-visible]/thumb:opacity-100 group-data-dragging/thumb:opacity-100",
+                )}
+              >
+                {formatValue(_values[index] ?? min)}
+              </span>
+            )}
+          </SliderPrimitive.Thumb>
         ))}
       </SliderPrimitive.Control>
+      {marks && marks.length > 0 && span > 0 && (
+        <div data-slot="slider-marks" aria-hidden className="relative mt-1 h-9">
+          {marks.map((mark) => {
+            const percent = ((mark.value - min) / span) * 100;
+            // O polegar se mantém dentro da régua (`thumbAlignment="edge"`): a marca
+            // acompanha o centro dele, não a porcentagem crua da largura.
+            const left = `calc(${percent}% + (0.5 - ${percent / 100}) * var(--slider-thumb))`;
+            // Rótulo em 0% ancora à esquerda, em 100% à direita, no meio centraliza.
+            const shift = `translateX(-${percent}%)`;
+            // Com mais de 3 rótulos, só o primeiro e o último cabem no celular.
+            const edge = mark === labelled[0] || mark === labelled[labelled.length - 1];
+            return (
+              <span key={mark.value} className="absolute top-0" style={{ left }}>
+                <span className="absolute top-0 h-1.5 w-px -translate-x-1/2 bg-border" />
+                {mark.label !== undefined && (
+                  <span
+                    className={cn(
+                      "absolute top-2 text-meta whitespace-nowrap text-muted-foreground tabular-nums",
+                      labelled.length > 3 && !edge && "max-md:hidden",
+                    )}
+                    style={{ transform: shift }}
+                  >
+                    {mark.label}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
     </SliderPrimitive.Root>
   );
 }

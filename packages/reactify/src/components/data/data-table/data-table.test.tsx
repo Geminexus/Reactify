@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
-import type { FieldConfig } from "../../form/field-types";
+import type { FilterFieldConfig } from "../table-filters";
 
 interface AgentRow {
   id: string;
@@ -26,7 +26,7 @@ const columns: ColumnConfig<AgentRow>[] = [
   { id: "runs", header: "Execuções", type: "number", format: "integer", sortable: true },
 ];
 
-const nameFilter: FieldConfig[] = [{ type: "text", name: "name", label: "Buscar por nome" }];
+const nameFilter: FilterFieldConfig[] = [{ type: "text", name: "name", label: "Buscar por nome" }];
 
 const successQuery = {
   status: "success" as const,

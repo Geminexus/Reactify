@@ -12,7 +12,7 @@ import {
   describedBy,
   FieldBox,
   fieldBoxStyle,
-  fieldControlAttr,
+  fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
 } from "./field-frame";
@@ -33,7 +33,7 @@ export function SelectField({
 }: FieldRendererProps<SelectConfig>) {
   const { messages } = useKit();
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error}>
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
       <FieldBox {...fieldBoxStyle(config)}>
         <Select
           name={config.name}
@@ -43,11 +43,11 @@ export function SelectField({
           inputRef={inputRef as Ref<HTMLInputElement>}
         >
           <SelectTrigger
-            {...fieldControlAttr}
+            {...fieldControlAttrs(config.loading)}
             id={id}
             onBlur={onBlur}
             aria-invalid={!!error || undefined}
-            aria-describedby={describedBy(id, config.help, error)}
+            aria-describedby={describedBy(id, { hint: config.hint, error })}
             // A altura do `data-size` do primitivo vence `h-auto` na
             // especificidade: anula na mesma variante para o gatilho preencher a
             // moldura. Sem o `py-2` do primitivo, a altura é a da densidade.

@@ -17,7 +17,7 @@ export function RadioField({
   error,
 }: FieldRendererProps<RadioConfig>) {
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error} labelMode="group">
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
       <RadioGroup
         id={id}
         name={config.name}
@@ -26,7 +26,7 @@ export function RadioField({
         inputRef={inputRef as Ref<HTMLInputElement>}
         aria-labelledby={labelId(id)}
         aria-invalid={!!error || undefined}
-        aria-describedby={describedBy(id, config.help, error)}
+        aria-describedby={describedBy(id, { hint: config.hint, error })}
         className="gap-1"
       >
         {config.options.map((option) => (

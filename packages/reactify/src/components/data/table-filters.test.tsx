@@ -4,13 +4,15 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { TableFilters } from "./table-filters";
-import type { FieldConfig } from "../form/field-types";
+import type { FilterFieldConfig } from "./table-filters";
 
 interface Filters {
   q?: string;
 }
 
-const fields: FieldConfig<Filters>[] = [{ type: "text", name: "q", label: "Buscar execução" }];
+const fields: FilterFieldConfig<Filters>[] = [
+  { type: "text", name: "q", label: "Buscar execução" },
+];
 
 /** Dono dos filtros, contando cada valor que chega (cada um vira navegação e query na tela). */
 function Controlled({ onCommit }: { onCommit: (values: Partial<Filters>) => void }) {
@@ -56,7 +58,7 @@ describe("TableFilters: pílulas", () => {
     fields: list,
     values,
   }: {
-    fields: FieldConfig[];
+    fields: FilterFieldConfig[];
     values: Record<string, unknown>;
   }) {
     return <TableFilters fields={list} values={values} onChange={vi.fn()} />;
@@ -66,7 +68,7 @@ describe("TableFilters: pílulas", () => {
     render(
       <Static
         fields={[{ type: "date", name: "from", label: "Desde" }]}
-        values={{ from: "2026-03-09" }}
+        values={{ from: new Date(2026, 2, 9) }}
       />,
     );
     const pills = screen.getByRole("list", { name: "Filtros aplicados" });
@@ -93,5 +95,43 @@ describe("TableFilters: pílulas", () => {
     );
     const pills = screen.getByRole("list", { name: "Filtros aplicados" });
     expect(await within(pills).findByText("Responsável: Ana Souza")).toBeInTheDocument();
+  });
+});
+
+describe("TableFilters: data digitada", () => {
+  function DateFilter({ onCommit }: { onCommit: (values: Record<string, unknown>) => void }) {
+    const [values, setValues] = useState<Record<string, unknown>>({});
+    return (
+      <TableFilters
+        fields={[{ type: "date", name: "since", label: "Desde" }]}
+        values={values}
+        onChange={(next) => {
+          onCommit(next);
+          setValues(next);
+        }}
+      />
+    );
+  }
+
+  it("data incompleta não aplica filtro nem cria pílula", async () => {
+    const onCommit = vi.fn();
+    render(<DateFilter onCommit={onCommit} />);
+    const input = screen.getByRole("textbox", { name: "Desde" });
+
+    await userEvent.type(input, "1503");
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(screen.queryByRole("list", { name: "Filtros aplicados" })).not.toBeInTheDocument();
+    expect(input).toHaveValue("15/03");
+  });
+
+  it("data completa aplica o filtro uma vez", async () => {
+    const onCommit = vi.fn();
+    render(<DateFilter onCommit={onCommit} />);
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Desde" }), "15032026");
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith({ since: new Date(2026, 2, 15) });
   });
 });

@@ -1,9 +1,11 @@
 import type { FieldConfig, FieldRenderer, FieldType } from "./field-types";
 import { AutocompleteField } from "./fields/autocomplete-field";
 import { CheckboxField } from "./fields/checkbox-field";
+import { CurrencyField } from "./fields/currency-field";
 import { DateField } from "./fields/date-field";
-import { MultiselectField } from "./fields/multiselect-field";
+import { FileField } from "./fields/file-field";
 import { NumberField } from "./fields/number-field";
+import { OtpField } from "./fields/otp-field";
 import { RadioField } from "./fields/radio-field";
 import { SecretField } from "./fields/secret-field";
 import { SelectField } from "./fields/select-field";
@@ -23,15 +25,17 @@ export const fieldRegistry = {
   text: TextField,
   textarea: TextareaField,
   number: NumberField,
+  currency: CurrencyField,
+  otp: OtpField,
   select: SelectField,
   autocomplete: AutocompleteField,
-  multiselect: MultiselectField,
   checkbox: CheckboxField,
   switch: SwitchField,
   radio: RadioField,
   slider: SliderField,
   date: DateField,
   secret: SecretField,
+  file: FileField,
 } satisfies FieldRegistry;
 
 /** Renderizador da config, com o tipo estreitado pela chave. */

@@ -25,9 +25,8 @@ import { FilterXIcon } from "lucide-react";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { cellValue, type ColumnConfig } from "./columns";
 import { CardSortSelect, RowCard, cardBodyClass, cardHeadClass, cardTableClass } from "./row-card";
-import { TableFilters, isEmptyFilter } from "../table-filters";
+import { TableFilters, isEmptyFilter, type FilterFieldConfig } from "../table-filters";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
-import type { FieldConfig } from "../../form/field-types";
 import type { DataState } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -70,7 +69,7 @@ interface DataTableBaseProps<R> {
   /** Lista vazia por causa dos filtros; ganha sempre "Limpar filtros". */
   emptyFiltered?: EmptyConfig;
   /** Campos de filtro acima da tabela; o `name` de cada campo é a chave em `state.filters`. */
-  filters?: FieldConfig[];
+  filters?: FilterFieldConfig[];
 }
 
 /**

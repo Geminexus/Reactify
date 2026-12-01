@@ -13,13 +13,13 @@ const plainClass =
   "flex min-w-0 flex-col gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0";
 
 export interface SectionProps {
-  title?: string;
-  description?: string;
+  title?: ReactNode;
+  description?: ReactNode;
   /** Ações da seção, alinhadas ao título. */
   actions?: ReadonlyArray<ActionConfig>;
   variant?: "plain" | "card";
-  /** Nível do título; `2` dentro de uma `Page`, `3` dentro de outra seção. */
-  headingLevel?: 2 | 3;
+  /** Nível do título; `2` dentro de uma `Page`, `3` dentro de outra seção, `4` na seção dentro desta. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
   children: ReactNode;
 }
@@ -38,7 +38,7 @@ export function Section({
   children,
 }: SectionProps) {
   const headingId = useId();
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const Heading = (["h2", "h3", "h4"] as const)[headingLevel - 2];
   const hasHeader = Boolean(title || description || (actions && actions.length > 0));
 
   const header = hasHeader && (

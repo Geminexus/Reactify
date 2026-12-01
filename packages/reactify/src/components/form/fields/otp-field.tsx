@@ -1,0 +1,162 @@
+import { useRef, type ClipboardEvent, type KeyboardEvent, type Ref } from "react";
+
+import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { Input } from "../../../primitives/input";
+import {
+  describedBy,
+  FieldBox,
+  fieldControlAttrs,
+  fieldControlClass,
+  FieldFrame,
+  labelId,
+} from "./field-frame";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+
+type OtpConfig = Extract<FieldConfig, { type: "otp" }>;
+
+const onlyDigits = (text: string) => text.replace(/\D/g, "");
+
+/**
+ * Código de N dígitos, uma casa por dígito. O valor é a string inteira e
+ * sempre contínua: a casa vazia só aceita foco se as anteriores estão
+ * preenchidas (o clique adiante vai para a primeira vazia). Digitar avança de
+ * casa, Backspace numa casa vazia apaga a anterior, Delete apaga a casa e as
+ * setas andam entre as casas. Colar (ou o preenchimento automático do
+ * celular) espalha o código pelas casas.
+ *
+ * O grupo é uma parada de Tab só (a casa da vez) e leva o rótulo do campo;
+ * cada casa tem o próprio nome ("Dígito 1 de 6").
+ */
+export function OtpField({
+  config,
+  id,
+  value,
+  onChange,
+  onBlur,
+  inputRef,
+  error,
+}: FieldRendererProps<OtpConfig>) {
+  const { messages } = useKit();
+  const { length } = config;
+  const code = typeof value === "string" ? value.slice(0, length) : "";
+  const boxes = useRef<Array<HTMLInputElement | null>>([]);
+  // O código mais novo, já antes de o formulário redesenhar: o foco que segue
+  // a digitação consulta este, não o da renderização anterior.
+  const latest = useRef(code);
+  latest.current = code;
+  const current = Math.min(code.length, length - 1);
+
+  const focusBox = (index: number) => boxes.current[Math.min(index, length - 1)]?.focus();
+
+  // Escreve os dígitos a partir da casa `index`, sobrepondo os que já estavam.
+  const write = (index: number, text: string) => {
+    const digits = onlyDigits(text);
+    if (digits === "") return;
+    const previous = latest.current;
+    const next = (previous.slice(0, index) + digits + previous.slice(index + digits.length)).slice(
+      0,
+      length,
+    );
+    latest.current = next;
+    onChange(next);
+    focusBox(index + digits.length);
+  };
+
+  const erase = (index: number) => {
+    const previous = latest.current;
+    // Casa preenchida: apaga ela mesma. Vazia: volta e apaga a anterior.
+    const target = index < previous.length ? index : index - 1;
+    if (target < 0) return;
+    const next = previous.slice(0, target) + previous.slice(target + 1);
+    latest.current = next;
+    onChange(next);
+    focusBox(target);
+  };
+
+  const keyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+    switch (event.key) {
+      case "Backspace":
+        event.preventDefault();
+        erase(index);
+        return;
+      case "Delete":
+        // Só apaga a própria casa; vazia, não há o que apagar.
+        event.preventDefault();
+        if (index < latest.current.length) erase(index);
+        return;
+      case "ArrowLeft":
+        event.preventDefault();
+        if (index > 0) focusBox(index - 1);
+        return;
+      case "ArrowRight":
+        event.preventDefault();
+        focusBox(index + 1);
+        return;
+    }
+  };
+
+  const paste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
+    event.preventDefault();
+    write(index, event.clipboardData.getData("text"));
+  };
+
+  return (
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
+      <div
+        role="group"
+        aria-labelledby={labelId(id)}
+        aria-describedby={describedBy(id, { hint: config.hint, error })}
+        className="flex flex-wrap gap-2"
+      >
+        {Array.from({ length }, (_, index) => (
+          <FieldBox
+            key={index}
+            variant={config.variant}
+            density={config.density}
+            rounded={config.rounded}
+            className="w-11 md:w-9"
+          >
+            <Input
+              {...fieldControlAttrs()}
+              id={index === 0 ? id : undefined}
+              ref={(element) => {
+                boxes.current[index] = element;
+                if (index === 0 && inputRef) assignRef(inputRef as Ref<HTMLInputElement>, element);
+              }}
+              name={index === 0 ? config.name : undefined}
+              value={code[index] ?? ""}
+              inputMode="numeric"
+              autoComplete={index === 0 ? "one-time-code" : "off"}
+              aria-label={messages.otpDigit(index + 1, length)}
+              aria-invalid={!!error || undefined}
+              tabIndex={index === current ? 0 : -1}
+              onFocus={(event) => {
+                if (index > latest.current.length) focusBox(latest.current.length);
+                else event.currentTarget.select();
+              }}
+              onChange={(event) => write(index, typedIn(code[index], event.target.value))}
+              onKeyDown={(event) => keyDown(index, event)}
+              onPaste={(event) => paste(index, event)}
+              onBlur={onBlur}
+              className={cn(fieldControlClass, "px-0 text-center tabular-nums")}
+            />
+          </FieldBox>
+        ))}
+      </div>
+    </FieldFrame>
+  );
+}
+
+// Casa preenchida e sem seleção: o input traz o dígito antigo junto do novo.
+// Fica só o novo, para a tecla trocar a casa em vez de invadir a seguinte.
+function typedIn(previous: string | undefined, text: string) {
+  if (previous === undefined || text.length !== 2) return text;
+  return text.startsWith(previous) ? text.slice(1) : text.slice(0, 1);
+}
+
+// O `ref` do formulário (foco no erro) fica na primeira casa.
+function assignRef<T>(ref: Ref<T>, element: T | null) {
+  if (typeof ref === "function") ref(element);
+  else if (ref) ref.current = element;
+}

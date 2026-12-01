@@ -1,19 +1,30 @@
-import type { Ref } from "react";
+import { useLayoutEffect, useMemo, useRef, type Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Input } from "../../../primitives/input";
 import {
+  counterText,
   describedBy,
+  FieldAffix,
   FieldBox,
   fieldBoxStyle,
-  fieldControlAttr,
+  fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  prefixId,
+  suffixId,
 } from "./field-frame";
+import { useKit } from "../../../lib/kit-provider";
+import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
+import { cn } from "../../../lib/utils";
 
 type TextConfig = Extract<FieldConfig, { type: "text" }>;
 
-/** Texto de uma linha, sobre o `Input` dos primitivos. */
+/**
+ * Texto de uma linha, sobre o `Input` dos primitivos. Com `mask`, o motor de
+ * máscara formata a cada digitação: o input mostra o valor mascarado e o
+ * formulário recebe o valor cru (ou o mascarado, com `preserveMask`).
+ */
 export function TextField({
   config,
   id,
@@ -23,22 +34,77 @@ export function TextField({
   inputRef,
   error,
 }: FieldRendererProps<TextConfig>) {
+  const { messages } = useKit();
+  const text = typeof value === "string" ? value : "";
+  const mask = useMemo(() => (config.mask ? createMask(config.mask) : undefined), [config.mask]);
+  const display = mask ? mask.masked(text) : text;
+  // Onde o cursor estava, em caracteres digitados, na última digitação. A
+  // máscara remontada muda o texto e o React leva o cursor para o fim; depois
+  // de desenhar, ele volta para depois do mesmo caractere digitado.
+  const caret = useRef<{ input: HTMLInputElement; tokens: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const pending = caret.current;
+    caret.current = null;
+    if (!pending || !mask || pending.input !== document.activeElement) return;
+    const position = caretAfterTokens(mask, pending.input.value, pending.tokens);
+    pending.input.setSelectionRange(position, position);
+  });
+
+  const change = (input: HTMLInputElement) => {
+    const typed = input.value;
+    if (!mask) {
+      onChange(typed);
+      return;
+    }
+    caret.current = {
+      input,
+      tokens: countTokens(mask, typed.slice(0, input.selectionStart ?? typed.length)),
+    };
+    const masked = mask.masked(typed);
+    onChange(config.preserveMask ? masked : mask.unmasked(masked));
+  };
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error}>
-      <FieldBox {...fieldBoxStyle(config)}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      counter={counterText(messages, config.counter, text)}
+      error={error}
+    >
+      <FieldBox
+        {...fieldBoxStyle(config)}
+        readonly={config.readonly}
+        onClear={
+          config.clearable && !config.readonly && text !== "" ? () => onChange("") : undefined
+        }
+      >
+        {config.prefix && (
+          <FieldAffix id={prefixId(id)} side="prefix">
+            {config.prefix}
+          </FieldAffix>
+        )}
         <Input
-          {...fieldControlAttr}
+          {...fieldControlAttrs(config.loading)}
           id={id}
           ref={inputRef as Ref<HTMLInputElement>}
           name={config.name}
-          value={typeof value === "string" ? value : ""}
-          onChange={(event) => onChange(event.target.value)}
+          value={display}
+          onChange={(event) => change(event.target)}
           onBlur={onBlur}
+          readOnly={config.readonly}
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}
-          aria-describedby={describedBy(id, config.help, error)}
-          className={fieldControlClass}
+          aria-describedby={describedBy(id, { ...config, error })}
+          // Com prefixo ou sufixo, o texto encosta neles em vez de abrir o
+          // padding inteiro de novo.
+          className={cn(fieldControlClass, config.prefix && "pl-1.5", config.suffix && "pr-1.5")}
         />
+        {config.suffix && (
+          <FieldAffix id={suffixId(id)} side="suffix">
+            {config.suffix}
+          </FieldAffix>
+        )}
       </FieldBox>
     </FieldFrame>
   );

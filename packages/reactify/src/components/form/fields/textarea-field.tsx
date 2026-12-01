@@ -3,13 +3,15 @@ import type { Ref } from "react";
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Textarea } from "../../../primitives/textarea";
 import {
+  counterText,
   describedBy,
   FieldBox,
   fieldBoxStyle,
-  fieldControlAttr,
+  fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
 } from "./field-frame";
+import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 type TextareaConfig = Extract<FieldConfig, { type: "textarea" }>;
@@ -24,21 +26,36 @@ export function TextareaField({
   inputRef,
   error,
 }: FieldRendererProps<TextareaConfig>) {
+  const { messages } = useKit();
+  const text = typeof value === "string" ? value : "";
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error}>
-      <FieldBox {...fieldBoxStyle(config)}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      counter={counterText(messages, config.counter, text)}
+      error={error}
+    >
+      <FieldBox
+        {...fieldBoxStyle(config)}
+        readonly={config.readonly}
+        onClear={
+          config.clearable && !config.readonly && text !== "" ? () => onChange("") : undefined
+        }
+      >
         <Textarea
-          {...fieldControlAttr}
+          {...fieldControlAttrs(config.loading)}
           id={id}
           ref={inputRef as Ref<HTMLTextAreaElement>}
           name={config.name}
           rows={config.rows ?? 4}
-          value={typeof value === "string" ? value : ""}
+          value={text}
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
+          readOnly={config.readonly}
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}
-          aria-describedby={describedBy(id, config.help, error)}
+          aria-describedby={describedBy(id, { ...config, error })}
           // 94px + o fio da moldura = os 96px de sempre.
           className={cn(fieldControlClass, "min-h-23.5")}
         />

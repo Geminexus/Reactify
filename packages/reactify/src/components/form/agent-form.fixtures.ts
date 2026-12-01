@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import type { FieldOption, FormSection } from "./field-types";
+import type { FieldOption } from "./field-types";
+import type { FormSection } from "./form-sections";
 
 /*
  * Dados fictícios das stories do formulário. O schema segue a forma do
@@ -23,7 +24,7 @@ export const agentSchema = z.object({
   maxIterations: z.number().int().min(2).max(50).optional(),
   notifyOnFinish: z.boolean().optional(),
   usesOwnKey: z.boolean().optional(),
-  reviewAt: z.string().optional(),
+  reviewAt: z.date().optional(),
 });
 
 export type AgentFormValues = z.infer<typeof agentSchema>;
@@ -56,6 +57,12 @@ export async function searchPeople(query: string): Promise<FieldOption[]> {
   return people.filter((person) => person.label.toLocaleLowerCase("pt-BR").includes(needle));
 }
 
+/** Rótulo fictício de um valor já salvo, para o autocomplete abrir a edição com o nome. */
+export async function findPerson(value: string): Promise<FieldOption | null> {
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  return people.find((person) => person.value === value) ?? null;
+}
+
 export const agentSections: FormSection<AgentFormValues>[] = [
   {
     id: "identity",
@@ -68,13 +75,14 @@ export const agentSections: FormSection<AgentFormValues>[] = [
         name: "ownerId",
         label: "Responsável",
         loadOptions: searchPeople,
+        loadOption: findPerson,
         colSpan: 4,
       },
       {
         type: "textarea",
         name: "description",
         label: "Descrição",
-        help: "Uma frase sobre o que ele resolve. Só documenta; não muda a execução.",
+        hint: "Uma frase sobre o que ele resolve. Só documenta; não muda a execução.",
         rows: 3,
       },
     ],
@@ -94,7 +102,7 @@ export const agentSections: FormSection<AgentFormValues>[] = [
         type: "slider",
         name: "modelConfig.temperature",
         label: "Temperatura",
-        help: "Mais baixo repete respostas; mais alto varia mais.",
+        hint: "Mais baixo repete respostas; mais alto varia mais.",
         min: 0,
         max: 2,
         step: 0.1,
@@ -125,10 +133,11 @@ export const agentSections: FormSection<AgentFormValues>[] = [
     title: "Capacidades",
     fields: [
       {
-        type: "multiselect",
+        type: "autocomplete",
         name: "capabilities",
         label: "Capacidades",
-        help: "O que o agente pode fazer durante a execução.",
+        hint: "O que o agente pode fazer durante a execução.",
+        multiple: true,
         options: capabilityOptions,
       },
       { type: "switch", name: "usesOwnKey", label: "Usar chave própria do provedor" },
@@ -136,7 +145,7 @@ export const agentSections: FormSection<AgentFormValues>[] = [
         type: "secret",
         name: "apiKey",
         label: "Chave de API",
-        help: "Guardada cifrada; ninguém consegue ler depois de salva.",
+        hint: "Guardada cifrada; ninguém consegue ler depois de salva.",
         show: (values) => values.usesOwnKey === true,
       },
     ],
@@ -177,5 +186,5 @@ export const savedAgent: Partial<AgentFormValues> = {
   maxIterations: 12,
   notifyOnFinish: true,
   usesOwnKey: true,
-  reviewAt: "2027-01-15",
+  reviewAt: new Date(2027, 0, 15),
 };

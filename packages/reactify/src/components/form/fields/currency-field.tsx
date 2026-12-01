@@ -1,0 +1,94 @@
+import { useRef, useState, type Ref } from "react";
+
+import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { Input } from "../../../primitives/input";
+import {
+  describedBy,
+  FieldBox,
+  fieldBoxStyle,
+  fieldControlAttrs,
+  fieldControlClass,
+  FieldFrame,
+} from "./field-frame";
+import { formatMoney, formatMoneyInput, parseMoney } from "../../../lib/format";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+
+type CurrencyConfig = Extract<FieldConfig, { type: "currency" }>;
+
+/**
+ * Dinheiro no `locale` do `KitProvider` e na `currency` do campo (padrão
+ * BRL). Fora do foco, o valor aparece formatado ("R$ 1.234,50"). Ao ganhar
+ * foco, vira o número simples para editar ("1234,50"); enquanto a pessoa
+ * digita, o input mostra o texto como ela escreveu (sem reformatar a cada
+ * tecla, para o cursor não pular) e o formulário já recebe o número lido,
+ * arredondado às casas da moeda; ao sair, volta a aparecer formatado. O
+ * formulário guarda o número puro, sempre igual ao que aparece formatado;
+ * vazio vai como `undefined`.
+ */
+export function CurrencyField({
+  config,
+  id,
+  value,
+  onChange,
+  onBlur,
+  inputRef,
+  error,
+}: FieldRendererProps<CurrencyConfig>) {
+  const { locale } = useKit();
+  const currency = config.currency ?? "BRL";
+  const amount = typeof value === "number" ? value : undefined;
+  // O valor mais novo, já antes de o formulário redesenhar: limpar devolve o
+  // foco ao input, e o foco consulta este, não o da renderização anterior.
+  const latest = useRef(amount);
+  latest.current = amount;
+  // O texto em edição; `null` fora da edição, quando o input mostra o valor formatado.
+  const [draft, setDraft] = useState<string | null>(null);
+  const display = draft ?? (amount === undefined ? "" : formatMoney(amount, locale, currency));
+
+  return (
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
+      <FieldBox
+        {...fieldBoxStyle(config)}
+        readonly={config.readonly}
+        onClear={
+          config.clearable && !config.readonly && amount !== undefined
+            ? () => {
+                latest.current = undefined;
+                onChange(undefined);
+              }
+            : undefined
+        }
+      >
+        <Input
+          {...fieldControlAttrs(config.loading)}
+          id={id}
+          ref={inputRef as Ref<HTMLInputElement>}
+          name={config.name}
+          inputMode="decimal"
+          value={display}
+          onFocus={() => {
+            if (config.readonly) return;
+            const current = latest.current;
+            setDraft(current === undefined ? "" : formatMoneyInput(current, locale, currency));
+          }}
+          onChange={(event) => {
+            const next = parseMoney(event.target.value, locale, currency);
+            latest.current = next;
+            setDraft(event.target.value);
+            onChange(next);
+          }}
+          onBlur={() => {
+            setDraft(null);
+            onBlur();
+          }}
+          readOnly={config.readonly}
+          placeholder={config.placeholder}
+          aria-invalid={!!error || undefined}
+          aria-describedby={describedBy(id, { hint: config.hint, error })}
+          className={cn(fieldControlClass, "tabular-nums")}
+        />
+      </FieldBox>
+    </FieldFrame>
+  );
+}

@@ -33,7 +33,11 @@ export interface KitContextValue {
   messages: KitMessages;
   linkRenderer: LinkRenderer;
   /**
-   * Locale das mensagens de validação dos formulários. Datas, números e
+   * Locale das mensagens de validação e dos campos de número, de moeda, de
+   * data e de arquivo dos formulários (o formato da data digitada e o idioma
+   * do calendário; o tamanho do arquivo). O calendário conhece pt-BR, pt-PT,
+   * en-US, en e es, e outro locale faz o campo de data falhar ao montar. As datas exibidas fora dos campos
+   * (`formatDate`), os números exibidos fora dos campos (`formatNumber`) e a
    * ordenação da DataTable seguem fixos em pt-BR.
    */
   locale: string;

@@ -1,0 +1,338 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { z } from "zod";
+
+import type { FieldConfig } from "../field-types";
+import { FormBuilder } from "../form-builder";
+import { FormDialog } from "../form-dialog";
+
+const schema = z.object({ files: z.array(z.instanceof(File)) });
+type Values = z.infer<typeof schema>;
+
+function pdf(name: string, bytes = 10) {
+  return new File(["x".repeat(bytes)], name, { type: "application/pdf" });
+}
+
+function renderFile(field: Partial<Extract<FieldConfig<Values>, { type: "file" }>>) {
+  const onSubmit = vi.fn(async (_values: Values) => {});
+  render(
+    <FormBuilder
+      schema={schema}
+      sections={[{ fields: [{ type: "file", name: "files", label: "Anexos", ...field }] }]}
+      defaultValues={{ files: [] }}
+      onSubmit={onSubmit}
+      submitLabel="Salvar"
+    />,
+  );
+  return { onSubmit };
+}
+
+const dropZone = () => screen.getByRole("button", { name: /Anexos/ });
+
+function drop(files: File[]) {
+  fireEvent.drop(dropZone(), { dataTransfer: { files, types: ["Files"] } });
+}
+
+/** O item da lista com o nome do arquivo. */
+function item(name: string) {
+  const items = screen.getAllByRole("listitem");
+  const found = items.find((element) => within(element).queryByText(name));
+  if (!found) throw new Error(`Sem item para ${name}.`);
+  return found;
+}
+
+describe("campo de arquivo: limites", () => {
+  it("soltar 3 arquivos com maxFiles 2 aceita 2 e mostra o erro no terceiro", async () => {
+    const [a, b, c] = [pdf("a.pdf"), pdf("b.pdf"), pdf("c.pdf")];
+    const { onSubmit } = renderFile({ multiple: true, maxFiles: 2 });
+
+    drop([a, b, c]);
+
+    expect(within(item("c.pdf")).getByText("Envie no máximo 2 arquivos.")).toBeInTheDocument();
+    expect(within(item("a.pdf")).queryByText(/Envie no máximo/)).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [a, b] });
+  });
+
+  it("arquivo acima de maxSize mostra o erro nele e fica fora do valor", async () => {
+    const small = pdf("pequeno.pdf", 100);
+    const big = pdf("grande.pdf", 2048);
+    const { onSubmit } = renderFile({ multiple: true, maxSize: 1024 });
+
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("Sem input de arquivo.");
+    await userEvent.upload(input, [small, big]);
+
+    expect(within(item("grande.pdf")).getByText("Maior que o limite de 1 KB.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [small] });
+  });
+
+  it("tipo fora de accept mostra o erro no arquivo", () => {
+    renderFile({ multiple: true, accept: "image/*,.pdf" });
+
+    drop([pdf("ok.pdf"), new File(["x"], "nota.txt", { type: "text/plain" })]);
+
+    expect(
+      within(item("nota.txt")).getByText("Tipo não aceito. Use image/*,.pdf."),
+    ).toBeInTheDocument();
+    expect(within(item("ok.pdf")).queryByText(/Tipo não aceito/)).toBeNull();
+  });
+
+  it("remover tira o arquivo do valor", async () => {
+    const [a, b] = [pdf("a.pdf"), pdf("b.pdf")];
+    const { onSubmit } = renderFile({ multiple: true });
+
+    drop([a, b]);
+    await userEvent.click(screen.getByRole("button", { name: "Remover a.pdf" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ files: [b] });
+  });
+
+  it("sem multiple, a nova escolha substitui a anterior", async () => {
+    const [a, b] = [pdf("a.pdf"), pdf("b.pdf")];
+    const { onSubmit } = renderFile({});
+
+    drop([a]);
+    drop([b]);
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ files: [b] });
+  });
+
+  it("Enter na área de soltar abre o seletor de arquivos", async () => {
+    renderFile({ multiple: true });
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("Sem input de arquivo.");
+    const open = vi.spyOn(input, "click");
+
+    dropZone().focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(open).toHaveBeenCalled();
+  });
+});
+
+describe("campo de arquivo: upload", () => {
+  it("upload que rejeita mostra Tentar de novo, e o clique chama upload de novo", async () => {
+    const file = pdf("relatorio.pdf");
+    const upload = vi
+      .fn<(file: File, onProgress: (ratio: number) => void) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("rede"))
+      .mockResolvedValueOnce(undefined);
+    const { onSubmit } = renderFile({ multiple: true, upload });
+
+    drop([file]);
+    const retry = await within(item("relatorio.pdf")).findByRole("button", {
+      name: "Tentar de novo",
+    });
+    expect(within(item("relatorio.pdf")).getByText("Não foi possível enviar.")).toBeVisible();
+
+    // Falhou: o envio do formulário para, com o motivo no campo.
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("Há arquivos que não foram enviados. Tente de novo ou remova-os."),
+    ).toBeVisible();
+
+    await userEvent.click(retry);
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(upload).toHaveBeenLastCalledWith(file, expect.any(Function));
+    await waitFor(() =>
+      expect(
+        within(item("relatorio.pdf")).queryByRole("button", { name: "Tentar de novo" }),
+      ).toBeNull(),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [file] });
+  });
+
+  it("o envio do formulário espera o upload terminar, com o progresso à vista", async () => {
+    const file = pdf("planilha.pdf");
+    let finish: () => void = () => {};
+    const upload = vi.fn(
+      (_file: File, onProgress: (ratio: number) => void) =>
+        new Promise<void>((resolve) => {
+          onProgress(0.4);
+          finish = resolve;
+        }),
+    );
+    const { onSubmit } = renderFile({ multiple: true, upload });
+
+    drop([file]);
+    expect(within(item("planilha.pdf")).getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "40",
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(await screen.findByText("Espere o envio dos arquivos terminar.")).toBeVisible();
+
+    finish();
+    await waitFor(() =>
+      expect(screen.queryByText("Espere o envio dos arquivos terminar.")).toBeNull(),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [file] });
+  });
+});
+
+describe("campo de arquivo: upload sobrevive à remontagem", () => {
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+  });
+
+  const wizardSchema = z.object({ name: z.string().min(1), files: z.array(z.instanceof(File)) });
+
+  it("upload que falhou numa etapa segue bloqueando depois de Voltar e Próximo", async () => {
+    const onSubmit = vi.fn(async () => {});
+    const upload = vi.fn(async () => {
+      throw new Error("rede");
+    });
+    render(
+      <FormDialog
+        open
+        onOpenChange={() => {}}
+        title="Nova proposta"
+        submitLabel="Enviar"
+        schema={wizardSchema}
+        sections={[
+          { id: "basics", fields: [{ type: "text", name: "name", label: "Nome" }] },
+          {
+            id: "files",
+            fields: [{ type: "file", name: "files", label: "Anexos", multiple: true, upload }],
+          },
+        ]}
+        steps={[
+          { title: "Básico", sectionIds: ["basics"] },
+          { title: "Arquivos", sectionIds: ["files"] },
+        ]}
+        defaultValues={{ name: "", files: [] }}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "Proposta");
+    await userEvent.click(screen.getByRole("button", { name: "Próximo" }));
+    await screen.findByRole("button", { name: /Anexos/ });
+    drop([pdf("anexo.pdf")]);
+    await within(item("anexo.pdf")).findByRole("button", { name: "Tentar de novo" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Próximo" }));
+
+    // Remontou com o estado real: o arquivo segue com falha.
+    await within(item("anexo.pdf")).findByRole("button", { name: "Tentar de novo" });
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(
+      await screen.findByText("Há arquivos que não foram enviados. Tente de novo ou remova-os."),
+    ).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("upload que termina com o campo escondido aparece pronto ao mostrar de novo", async () => {
+    const file = pdf("laudo.pdf");
+    let finish: () => void = () => {};
+    const upload = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ attach: z.boolean().optional(), files: z.array(z.instanceof(File)) })}
+        sections={[
+          {
+            fields: [
+              { type: "checkbox", name: "attach", label: "Anexar laudo" },
+              {
+                type: "file",
+                name: "files",
+                label: "Anexos",
+                multiple: true,
+                upload,
+                show: (values) => values.attach === true,
+              },
+            ],
+          },
+        ]}
+        defaultValues={{ attach: true, files: [] }}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+
+    drop([file]);
+    expect(within(item("laudo.pdf")).getByRole("progressbar")).toBeInTheDocument();
+
+    const toggle = () => userEvent.click(screen.getByRole("checkbox", { name: "Anexar laudo" }));
+    const gone = () =>
+      waitFor(() => expect(screen.queryByRole("button", { name: /Anexos/ })).toBeNull());
+
+    // Esconder e mostrar com o envio em andamento: segue enviando e bloqueando.
+    await toggle();
+    await gone();
+    await toggle();
+    await screen.findByRole("button", { name: /Anexos/ });
+    expect(within(item("laudo.pdf")).getByRole("progressbar")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // O envio termina com o campo escondido; ao mostrar, o arquivo está pronto.
+    await toggle();
+    await gone();
+    await act(async () => finish());
+    await toggle();
+
+    await screen.findByRole("button", { name: /Anexos/ });
+    expect(within(item("laudo.pdf")).queryByRole("progressbar")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ attach: true, files: [file] });
+  });
+});
+
+describe("campo de arquivo: casos de borda", () => {
+  it("upload que lança antes de devolver a promessa vira falha com Tentar de novo", async () => {
+    const upload = vi.fn(() => {
+      throw new Error("sem token");
+    });
+    renderFile({ multiple: true, upload });
+
+    drop([pdf("nota.pdf")]);
+
+    await within(item("nota.pdf")).findByRole("button", { name: "Tentar de novo" });
+    expect(within(item("nota.pdf")).queryByRole("progressbar")).toBeNull();
+  });
+
+  it("sem multiple, a escolha recusada não tira o arquivo válido atual", async () => {
+    const valid = pdf("valido.pdf", 100);
+    const { onSubmit } = renderFile({ maxSize: 1024 });
+
+    drop([valid]);
+    drop([pdf("enorme.pdf", 4096)]);
+
+    expect(within(item("enorme.pdf")).getByText("Maior que o limite de 1 KB.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [valid] });
+  });
+
+  it("loading marca a área de soltar como ocupada e segue usável", () => {
+    renderFile({ multiple: true, loading: true });
+
+    expect(dropZone()).toHaveAttribute("aria-busy", "true");
+    drop([pdf("a.pdf")]);
+    expect(item("a.pdf")).toBeInTheDocument();
+  });
+});

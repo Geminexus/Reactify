@@ -1,7 +1,7 @@
 import { useThemeTokens } from "./use-theme-tokens";
 
-const DURATIONS = ["press", "fast", "base", "slow"] as const;
-const EASINGS = ["enter", "exit"] as const;
+const DURATIONS = ["press", "fast", "base", "slow", "loop"] as const;
+const EASINGS = ["enter", "exit", "shake", "loop"] as const;
 
 /** Durações e curvas de movimento, lidas do CSS (zeradas com movimento reduzido). */
 export function MotionTokens() {

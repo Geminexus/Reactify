@@ -86,8 +86,12 @@ Três peças vão uma vez só, na raiz do app (no monorepo de origem,
 - `<KitProvider>` (`lib/kit-provider.tsx`):
   - `messages`: troca qualquer texto embutido (`KitMessages`, em
     `lib/messages.ts`); o que não vier fica no padrão pt-BR.
-  - `locale`: o locale de formatação; padrão `"pt-BR"`. Hoje só os números
-    das mensagens de validação o seguem; `lib/format.ts` ainda formata em pt-BR.
+  - `locale`: o locale dos formulários; padrão `"pt-BR"`. Seguem o `locale`
+    as mensagens de validação e os campos de número, moeda, data (o formato
+    da data digitada e o idioma do calendário) e arquivo (o tamanho, por
+    `formatBytes`). O calendário conhece pt-BR, pt-PT, en-US, en e es; outro
+    locale faz o campo de data falhar ao montar. Fora dos campos, `formatDate`,
+    `formatNumber` e a ordenação da DataTable seguem fixos em pt-BR.
   - `linkRenderer`: o único tipo de link do kit,
     `LinkRenderer = (href, children, props) => ReactElement`. Espalhe `props`
     (classe, `aria-current`, `tabIndex`) no `Link` do router e devolva um
@@ -124,6 +128,19 @@ const agents = useListAgents();
   {(data) => <AgentList agents={data} />}
 </QueryState>;
 ```
+
+## Formulário: o que bloqueia o envio
+
+`FormBuilder` e `FormDialog` validam com o schema zod do consumidor
+(`useFormController`). Além das regras do schema, dois casos seguram o envio:
+
+- **Data em digitação:** o campo de data põe um `Date` inválido no valor
+  enquanto o texto não é uma data aceita. Quem barra é o `z.date()` do schema;
+  um schema sem `z.date()` na chave deixa a data inválida passar.
+- **Arquivo:** enquanto um arquivo do valor está enviando, ou teve o envio
+  falho, o campo de arquivo tem erro e o envio não sai.
+
+O detalhe fica no TSDoc de `useFormController`.
 
 ## Vocabulário de props
 

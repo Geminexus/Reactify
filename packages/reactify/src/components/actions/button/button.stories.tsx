@@ -368,6 +368,32 @@ export const Carregando: Story = {
   ),
 };
 
+export const CarregandoComBorda: Story = {
+  name: "Carregando com borda",
+  args: { loading: true, loadingVariant: "border", children: "Publicar agente" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`loadingVariant="border"`: um traço percorre a borda do botão, no raio dele, e o conteúdo fica à vista, sem indicador girando. O botão segue focável, com `aria-busy` e sem aceitar novo clique. Com movimento reduzido, sem traço: o fio do botão passa à cor do texto.',
+      },
+    },
+  },
+  render: ({ children, ...args }) => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button {...args} variant="flat" color="primary">
+        {children}
+      </Button>
+      <Button {...args} variant="outlined" color="neutral" prependIcon={<SaveIcon />}>
+        Salvar alterações
+      </Button>
+      <Button {...args} variant="tonal" color="primary" rounded="full">
+        Gerar relatório
+      </Button>
+    </div>
+  ),
+};
+
 type SaveStep = "normal" | "carregando" | "sucesso";
 
 /** Tempo de mentira do "servidor" na story. */

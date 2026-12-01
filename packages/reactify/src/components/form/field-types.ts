@@ -1,12 +1,13 @@
-import type { ReactNode, Ref } from "react";
+import type { ComponentType, ReactNode, Ref } from "react";
 import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
+import type { MaskPattern } from "../../lib/masks";
 
 /** Largura do campo na grade de 12 colunas (a partir de `md`; no celular ocupa a linha). */
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
-/** Opção de select, radio, multiselect e autocomplete. O `value` é o que vai no formulário. */
+/** Opção de select, radio e autocomplete. O `value` é o que vai no formulário. */
 export interface FieldOption {
   value: string;
   label: string;
@@ -15,9 +16,13 @@ export interface FieldOption {
 
 interface FieldBase<V extends FieldValues> {
   name: Path<V>;
-  label: string;
-  /** Frase de apoio sob o campo. */
-  help?: string;
+  /**
+   * Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado
+   * ao controle: o nome acessível é o texto que ele renderiza.
+   */
+  label: ReactNode;
+  /** Texto de apoio sob o campo; entra na descrição acessível do controle. */
+  hint?: ReactNode;
   placeholder?: string;
   colSpan?: ColSpan;
   /**
@@ -25,6 +30,43 @@ interface FieldBase<V extends FieldValues> {
    * Não é linguagem de regras: nada de efeito entre campos.
    */
   show?: (values: V) => boolean;
+  /**
+   * Controle próprio no lugar do controle do `type`. O valor continua passando
+   * pelo formulário (validação, estado de alterado, `show`); o `type` segue
+   * dizendo que valor é esse. Ver `CustomFieldProps`.
+   */
+  component?: ComponentType<CustomFieldProps>;
+  /**
+   * Só com `component`: o próprio componente desenha rótulo, ajuda e erros.
+   * Sem ele, o `FormBuilder` desenha os três em volta do componente, com o
+   * rótulo ligado ao `id`.
+   */
+  customErrorHandling?: boolean;
+}
+
+/**
+ * O que o `component` de um campo recebe. O controle focável leva o `id`: é
+ * nele que o rótulo se liga e que o foco chega quando o envio acha um erro.
+ */
+export interface CustomFieldProps {
+  id: string;
+  /** Caminho do campo no formulário (`contatos.0.email`). */
+  name: string;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  onBlur: () => void;
+  /** Erros do campo, na ordem do schema; `undefined` sem erro. */
+  error?: string[];
+  /**
+   * Sem `customErrorHandling`: os `id` da ajuda e dos erros que o FormBuilder
+   * desenha, para o `aria-describedby` do controle que leva o `id`.
+   * `undefined` com `customErrorHandling` (o componente desenha os dele) ou
+   * sem ajuda nem erro.
+   */
+  describedBy: string | undefined;
+  disabled: boolean;
+  /** O `readonly` da config, nos campos que o aceitam. */
+  readonly: boolean;
 }
 
 /**
@@ -49,52 +91,319 @@ export interface FieldBoxStyle {
   prependIcon?: ReactNode;
   /** Ícone depois do controle, dentro da moldura. Decorativo. */
   appendIcon?: ReactNode;
+  /**
+   * Carregando (opções, validação no servidor): um traço percorre a borda da
+   * moldura e o controle fica `aria-busy`. O campo segue editável.
+   */
+  loading?: boolean;
+}
+
+/*
+ * Props comuns dos campos de texto (os que têm moldura). `hint` e `label`
+ * valem para todo campo (`FieldBase`); as demais, por campo:
+ *
+ * | prop               | text | textarea | number | currency | autocomplete | date | secret |
+ * | ------------------ | ---- | -------- | ------ | -------- | ------------ | ---- | ------ |
+ * | `readonly`         | sim  | sim      | sim    | sim      | sim          | sim  | sim    |
+ * | `clearable`        | sim  | sim      | sim    | sim      | sim          | sim  | —      |
+ * | `counter`          | sim  | sim      | —      | —        | —            | —    | —      |
+ * | `prefix`/`suffix`  | sim  | —        | sim    | —        | —            | —    | —      |
+ * | `mask`             | sim  | —        | —      | —        | —            | —    | —      |
+ *
+ * O `otp` tem uma moldura por casa e aceita só `variant`, `density` e `rounded`.
+ */
+
+/** Só leitura: o valor aparece inteiro, dá para focar e selecionar, mas não editar. */
+interface ReadonlyConfig {
+  /**
+   * Não editável e não esmaecido (diferente de desabilitado): o controle segue
+   * focável, o valor pode ser selecionado e a moldura troca o fio cheio pelo
+   * tracejado. Esconde o botão de limpar.
+   */
+  readonly?: boolean;
+}
+
+interface ClearableConfig {
+  /**
+   * Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há
+   * valor (e o campo não é `readonly`). Limpa pelo formulário (validação e
+   * estado de alterado acompanham) e devolve o foco ao controle.
+   */
+  clearable?: boolean;
+}
+
+interface CounterConfig {
+  /**
+   * Contador de caracteres sob o campo: `true` mostra quantos há; um número
+   * mostra "atual/máximo". Só mostra: o limite em si é regra do schema
+   * (`max`), e o campo não corta a digitação.
+   */
+  counter?: boolean | number;
+}
+
+interface AffixConfig {
+  /**
+   * Texto fixo antes do valor, dentro da moldura (`R$`, `https://`). Não faz
+   * parte do valor; entra na descrição acessível do controle.
+   */
+  prefix?: ReactNode;
+  /** Texto fixo depois do valor (`kg`, `%`), com as mesmas regras do `prefix`. */
+  suffix?: ReactNode;
 }
 
 interface RangeConfig {
   min?: number;
   max?: number;
+  /** Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`. */
   step?: number;
 }
 
+interface MaskConfig {
+  /**
+   * Máscara da digitação: um preset (`cpf`, `cnpj`, `phone` com 10 ou 11
+   * dígitos, `cep`), um padrão (`#` dígito, `A` letra, `X` qualquer; o resto é
+   * fixo, como em `"AAA-####"`) ou uma função que recebe o texto digitado e
+   * devolve o padrão. O campo sempre mostra o valor mascarado.
+   */
+  mask?: MaskPattern;
+  /**
+   * `true` guarda o valor com a máscara ("123.456.789-01"); o padrão guarda só
+   * o que foi digitado nos tokens ("12345678901").
+   */
+  preserveMask?: boolean;
+}
+
+/** Feriado do campo de data: o nome do dia, que aparece em tooltip e no nome acessível. */
+export interface DateHoliday {
+  date: Date;
+  name: string;
+}
+
+/**
+ * Valor do campo de data com `range`. Sem `range`, o valor é um `Date` (dia,
+ * à meia-noite local). Vazio, nos dois casos, é `undefined`; texto digitado
+ * que não serve é um `Date` inválido, que o `z.date()` recusa.
+ *
+ * Na fronteira com a API, serialize com `format(date, "yyyy-MM-dd")`
+ * (date-fns), não com `JSON.stringify`/`toISOString`, que convertem a
+ * meia-noite local para UTC e podem mudar o dia. Valor que volta da API, da
+ * URL ou de search params é texto: leia-o para `Date` antes de chegar ao
+ * campo, que falha com qualquer outro tipo.
+ */
+export interface DateRangeValue {
+  from: Date;
+  to: Date;
+}
+
+/** Estado da opção que o `renderItem` do autocomplete recebe. */
+export interface AutocompleteItemState {
+  /** A opção está no valor do campo. */
+  selected: boolean;
+  /** A opção está destacada (teclado ou ponteiro): Enter a escolhe. */
+  active: boolean;
+}
+
+/**
+ * De onde vêm as opções do autocomplete: uma lista fixa, filtrada no próprio
+ * campo, ou o servidor, por `loadOptions`. Uma das duas, nunca as duas.
+ */
+type AutocompleteSource =
+  | {
+      /** Opções fixas; o texto digitado as filtra pelo rótulo. */
+      options: readonly FieldOption[];
+      loadOptions?: never;
+      loadOption?: never;
+    }
+  | {
+      options?: never;
+      /**
+       * Busca as opções no servidor: ao abrir a lista (com o texto digitado
+       * até ali, vazio na primeira vez) e a cada tecla com ela aberta. Vale a
+       * resposta da busca mais recente; o campo fica `loading` enquanto ela
+       * não chega, e o erro aparece na lista.
+       */
+      loadOptions: (query: string) => Promise<FieldOption[]>;
+      /**
+       * Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição).
+       * Sem ela, o campo mostra o próprio valor.
+       */
+      loadOption?: (value: string) => Promise<FieldOption | null>;
+    };
+
 export type FieldConfig<V extends FieldValues = FieldValues> =
-  | (FieldBase<V> & FieldBoxStyle & { type: "text" })
-  | (FieldBase<V> & FieldBoxStyle & { type: "textarea"; rows?: number })
-  | (FieldBase<V> & FieldBoxStyle & RangeConfig & { type: "number" })
+  | (FieldBase<V> &
+      FieldBoxStyle &
+      ReadonlyConfig &
+      ClearableConfig &
+      CounterConfig &
+      AffixConfig &
+      MaskConfig & { type: "text" })
+  | (FieldBase<V> &
+      FieldBoxStyle &
+      ReadonlyConfig &
+      ClearableConfig &
+      CounterConfig & { type: "textarea"; rows?: number })
+  | (FieldBase<V> &
+      FieldBoxStyle &
+      ReadonlyConfig &
+      ClearableConfig &
+      AffixConfig &
+      RangeConfig & {
+        type: "number";
+        /** Casas decimais fixas na exibição, no `locale` do `KitProvider`. */
+        precision?: number;
+      })
+  | (FieldBase<V> &
+      FieldBoxStyle &
+      ReadonlyConfig &
+      ClearableConfig & {
+        type: "currency";
+        /**
+         * Código ISO 4217 da moeda; padrão `"BRL"`. O valor aparece no formato
+         * do `locale` do `KitProvider` ("R$ 1.234,50" em pt-BR) e vai ao
+         * formulário como número puro (`1234.5`); vazio vai como `undefined`.
+         */
+        currency?: string;
+      })
+  | (FieldBase<V> &
+      Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
+        type: "otp";
+        /**
+         * Quantos dígitos o código tem, uma casa para cada. O valor é a string
+         * inteira ("123456"); colar o código preenche todas as casas.
+         */
+        length: number;
+      })
   | (FieldBase<V> & FieldBoxStyle & { type: "select"; options: readonly FieldOption[] })
   | (FieldBase<V> &
-      FieldBoxStyle & {
+      FieldBoxStyle &
+      ReadonlyConfig &
+      ClearableConfig &
+      AutocompleteSource & {
         type: "autocomplete";
-        /** Busca as opções para o texto digitado (o texto vazio traz as primeiras). */
-        loadOptions: (query: string) => Promise<FieldOption[]>;
-        /** Rótulo de um valor que a busca não trouxe (valor inicial na edição). */
-        loadOption?: (value: string) => Promise<FieldOption | null>;
+        /**
+         * Várias escolhas: o valor vira a lista dos `value`, na ordem em que
+         * foram escolhidos, e cada escolha aparece como um Chip com fechar.
+         * Padrão `false` (um `value` só).
+         */
+        multiple?: boolean;
+        /**
+         * Desenha a opção da lista (ícone, checkbox, componente próprio). O
+         * padrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida.
+         * O papel de opção e a escolha pelo teclado continuam do campo.
+         */
+        renderItem?: (option: FieldOption, state: AutocompleteItemState) => ReactNode;
+        /**
+         * Aceita valor novo (tags): Enter com um texto que não é rótulo de
+         * nenhuma opção guarda o próprio texto como `value`.
+         */
+        allowCreate?: boolean;
       })
-  | (FieldBase<V> & FieldBoxStyle & { type: "multiselect"; options: readonly FieldOption[] })
   | (FieldBase<V> & { type: "checkbox" })
   | (FieldBase<V> & { type: "switch" })
   | (FieldBase<V> & { type: "radio"; options: readonly FieldOption[] })
-  | (FieldBase<V> & RangeConfig & { type: "slider" })
-  | (FieldBase<V> & FieldBoxStyle & { type: "date" })
   | (FieldBase<V> &
-      FieldBoxStyle & {
+      RangeConfig & {
+        type: "slider";
+        /**
+         * Marcas sob a régua, com rótulo opcional. Em telas estreitas, com mais
+         * de 3 rótulos, só o primeiro e o último aparecem.
+         */
+        marks?: readonly { value: number; label?: ReactNode }[];
+        /** Prende o valor às `marks` (teclado e ponteiro). Sem marcas, não faz nada. */
+        snap?: boolean;
+        /**
+         * Dois polegares: o valor é um par `[de, até]`, com "Mínimo" e "Máximo"
+         * como nomes acessíveis. O schema do formulário valida o par (`de ≤ até`).
+         */
+        range?: boolean;
+        /**
+         * Balão com o valor sobre o polegar. `drag` (padrão) mostra ao arrastar,
+         * passar o mouse e focar pelo teclado; `always` fica sempre à vista.
+         */
+        showValue?: "always" | "drag";
+      })
+  | (FieldBase<V> &
+      FieldBoxStyle &
+      ReadonlyConfig &
+      ClearableConfig & {
+        /** Data sem hora: um `Date` (ou `DateRangeValue` com `range`); ver `DateRangeValue`. */
+        type: "date";
+        /**
+         * Primeiro dia aceito. Antes dele, o dia fica desabilitado no
+         * calendário, a navegação para e a data digitada mostra erro.
+         */
+        min?: Date;
+        /** Último dia aceito, com as mesmas regras do `min`. */
+        max?: Date;
+        /**
+         * Dias que não se escolhem (fim de semana, dia sem expediente):
+         * desabilitados no calendário e com erro se digitados.
+         */
+        isDateDisabled?: (date: Date) => boolean;
+        /**
+         * Intervalo: o valor vira `{ from: Date; to: Date }`. O primeiro clique
+         * no calendário marca uma ponta e o segundo fecha o intervalo (e o
+         * calendário). O campo mostra "dd/mm/aaaa – dd/mm/aaaa" e não aceita
+         * digitação: o intervalo se escolhe no calendário. Não atravessa dia de
+         * `isDateDisabled`: o segundo clique depois de um bloqueio recomeça dali.
+         */
+        range?: boolean;
+        /**
+         * Feriados: o dia ganha uma marca e o nome aparece em tooltip e no nome
+         * acessível do dia. Não bloqueia (para isso, `isDateDisabled`).
+         */
+        holidays?: readonly DateHoliday[];
+      })
+  | (FieldBase<V> &
+      FieldBoxStyle &
+      ReadonlyConfig & {
         type: "secret";
         /**
          * Já existe um valor guardado no servidor. O campo mostra "Definido" e
          * um botão para substituir; o valor em si nunca chega à tela.
          */
         configured?: boolean;
-      });
+        /**
+         * Botão de mostrar e ocultar dentro da moldura: troca o texto entre
+         * oculto e à vista. Só muda a exibição; o valor é o mesmo.
+         */
+        revealable?: boolean;
+      })
+  | (FieldBase<V> & {
+      /**
+       * Arquivos: área de soltar que também abre o seletor (clique, Enter ou
+       * espaço). O valor é `File[]` (vazio, `[]`); o kit não sobe nada sozinho.
+       * Arquivo fora de `accept`, acima de `maxSize` ou além de `maxFiles` fica
+       * na lista com o próprio erro e fora do valor; os demais entram.
+       */
+      type: "file";
+      /** Vários arquivos. Sem ele, cada escolha substitui a anterior. */
+      multiple?: boolean;
+      /** Tipos aceitos, como no `<input type="file">`: `"image/*,.pdf"`. */
+      accept?: string;
+      /** Tamanho máximo de cada arquivo, em bytes. */
+      maxSize?: number;
+      /** Quantos arquivos o valor aceita, no total. */
+      maxFiles?: number;
+      /**
+       * Sobe cada arquivo aceito assim que ele entra, com o progresso de 0 a 1
+       * em `onProgress`. O arquivo mostra a barra de progresso e, se a promessa
+       * rejeitar, o erro e "Tentar de novo". O arquivo segue no valor; enquanto
+       * algum envio estiver em andamento ou tiver falhado, o formulário não
+       * envia (o campo mostra o motivo), para nunca seguir um arquivo que não
+       * subiu. O estado do envio é do formulário: sobrevive ao campo desmontar
+       * (etapa do `FormDialog`, `show`).
+       */
+      upload?: FileUpload;
+      /**
+       * Carregando: um traço percorre a borda da área de soltar e ela fica
+       * `aria-busy`. Segue usável.
+       */
+      loading?: boolean;
+    });
 
 export type FieldType = FieldConfig["type"];
-
-export interface FormSection<V extends FieldValues = FieldValues> {
-  /** Obrigatório quando o `FormDialog` usa `steps` (as etapas citam as seções por id). */
-  id?: string;
-  title?: string;
-  description?: string;
-  fields: FieldConfig<V>[];
-}
 
 /** O que o `FormBuilder` entrega a cada renderizador de campo. */
 export interface FieldRendererProps<C extends FieldConfig = FieldConfig> {
@@ -105,7 +414,40 @@ export interface FieldRendererProps<C extends FieldConfig = FieldConfig> {
   onChange: (value: unknown) => void;
   onBlur: () => void;
   inputRef: Ref<HTMLElement>;
-  error?: string;
+  /**
+   * Erros do campo, na ordem do schema; `undefined` sem erro (nunca lista
+   * vazia). O primeiro fica à vista e os demais, no selo "+N".
+   */
+  error?: string[];
+  /** O envio dos arquivos do campo, guardado no formulário (ver `FieldUploads`). */
+  uploads: FieldUploads;
+}
+
+/** Sobe um arquivo e informa o progresso de 0 a 1 (o `upload` do campo de arquivo). */
+export type FileUpload = (file: File, onProgress: (ratio: number) => void) => Promise<void>;
+
+/** Estado do envio de um arquivo. */
+export type FileUploadState =
+  { status: "uploading"; ratio: number } | { status: "failed" } | { status: "done" };
+
+/**
+ * O envio dos arquivos, guardado no controller do formulário e não no
+ * componente: o campo que desmonta (etapa do `FormDialog`, `show`) e remonta
+ * encontra o estado real, e o envio que termina com o campo desmontado ainda
+ * chega aqui. O estado é de cada `File`: o arquivo que muda de caminho (item
+ * da seção repetível que sobe) leva o envio junto. Enquanto um arquivo do
+ * valor estiver enviando ou tiver falhado, a validação do campo falha e o
+ * formulário não envia.
+ */
+export interface FieldUploads {
+  states: ReadonlyMap<File, FileUploadState>;
+  /** Sobe o arquivo (de novo, no "Tentar de novo") com o `upload` dado. */
+  start: (file: File, upload: FileUpload) => void;
+  /**
+   * Recebe o valor atual do campo e esquece o envio dos arquivos que não
+   * estão mais no valor de nenhum campo.
+   */
+  keepOnly: (files: readonly File[]) => void;
 }
 
 export type FieldRenderer<C extends FieldConfig = FieldConfig> = (

@@ -1,14 +1,57 @@
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Slider } from "../../../primitives/slider";
+import type { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { formatCount } from "../../../lib/format";
-import { describedBy, FieldFrame } from "./field-frame";
+import { useKit } from "../../../lib/kit-provider";
+import { describedBy, FieldFrame, labelId } from "./field-frame";
 
 type SliderConfig = Extract<FieldConfig, { type: "slider" }>;
 
+function isPair(value: unknown): value is [number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value.every((item) => typeof item === "number" && Number.isFinite(item))
+  );
+}
+
+function nearestMark(value: number, marks: readonly number[]): number {
+  return marks.reduce((best, mark) =>
+    Math.abs(mark - value) < Math.abs(best - value) ? mark : best,
+  );
+}
+
 /**
- * Valor numa faixa contínua, com o número à vista (tabular). Sem valor, o
- * controle parte do mínimo, mas o formulário só recebe número quando a pessoa
- * mexe.
+ * Prende cada polegar às marcas. Pelo teclado, a seta anda até a marca
+ * vizinha na direção do movimento (o passo do Base UI, de 1, não chegaria a
+ * lugar nenhum entre marcas distantes); `Home` e `End` caem nas pontas. Pelo
+ * ponteiro, vale a marca mais próxima de onde ele está.
+ */
+function snapToMarks(
+  next: readonly number[],
+  previous: readonly number[],
+  marks: readonly number[],
+  byKeyboard: boolean,
+): number[] {
+  const first = marks[0];
+  const last = marks[marks.length - 1];
+  return next.map((value, index) => {
+    const before = previous[index] ?? value;
+    if (value === before) return nearestMark(value, marks);
+    if (!byKeyboard || value <= first || value >= last) return nearestMark(value, marks);
+    const neighbour =
+      value > before
+        ? marks.find((mark) => mark > before)
+        : marks.filter((mark) => mark < before).pop();
+    return neighbour ?? nearestMark(value, marks);
+  });
+}
+
+/**
+ * Valor numa faixa contínua (ou preso às marcas, com `snap`), com o número
+ * num balão sobre o polegar. Com `range`, o valor é um par `[de, até]`. Sem
+ * valor, o controle parte do mínimo (do mínimo ao máximo no intervalo), mas o
+ * formulário só recebe número quando a pessoa mexe.
  */
 export function SliderField({
   config,
@@ -18,26 +61,64 @@ export function SliderField({
   onBlur,
   error,
 }: FieldRendererProps<SliderConfig>) {
-  const min = config.min ?? 0;
-  const max = config.max ?? 100;
-  const current = typeof value === "number" ? value : undefined;
+  const { messages } = useKit();
+  const markValues = (config.marks ?? []).map((mark) => mark.value).sort((a, b) => a - b);
+  const snapping = config.snap === true && markValues.length > 0;
+  const min = config.min ?? (snapping ? markValues[0] : 0);
+  const max = config.max ?? (snapping ? markValues[markValues.length - 1] : 100);
+  const range = config.range === true;
+
+  const unset = value === undefined;
+
+  if (range && !unset && !isPair(value)) {
+    throw new Error(`Slider "${config.name}" em intervalo exige um par [número, número].`);
+  }
+  if (!range && !unset && (typeof value !== "number" || !Number.isFinite(value))) {
+    throw new Error(`Slider "${config.name}" exige um número.`);
+  }
+  const current: number[] = range
+    ? isPair(value)
+      ? value
+      : [min, max]
+    : [typeof value === "number" ? value : min];
+  // Com snap, o valor guardado tem de estar numa marca: senão a tela mostraria
+  // um valor e o formulário enviaria outro.
+  if (snapping && !unset) {
+    const off = current.find((item) => !markValues.includes(item));
+    if (off !== undefined) {
+      throw new Error(
+        `Slider "${config.name}" com snap recebeu ${off}, fora das marcas [${markValues.join(", ")}].`,
+      );
+    }
+  }
+
+  function handleChange(
+    next: number | readonly number[],
+    reason: SliderPrimitive.Root.ChangeEventReason,
+  ) {
+    const list = Array.isArray(next) ? next : [next];
+    const snapped = snapping ? snapToMarks(list, current, markValues, reason === "keyboard") : list;
+    onChange(range ? [snapped[0], snapped[1]] : snapped[0]);
+  }
+
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error} labelMode="group">
-      <div className="flex min-h-11 items-center gap-4 md:min-h-8">
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
+      <div className="flex min-h-11 items-center md:min-h-8">
         <Slider
-          value={[current ?? min]}
+          value={current}
           min={min}
           max={max}
           step={config.step ?? 1}
-          onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : next)}
+          marks={config.marks}
+          showValue={config.showValue ?? "drag"}
+          formatValue={unset ? () => "—" : formatCount}
+          thumbLabels={range ? [messages.rangeMin, messages.rangeMax] : undefined}
+          onValueChange={(next, details) => handleChange(next, details.reason)}
           onValueCommitted={onBlur}
-          aria-label={config.label}
-          aria-describedby={describedBy(id, config.help, error)}
+          aria-labelledby={labelId(id)}
+          aria-describedby={describedBy(id, { hint: config.hint, error })}
           className="flex-1"
         />
-        <output aria-live="off" className="min-w-10 text-right text-ui font-medium tabular-nums">
-          {current === undefined ? "—" : formatCount(current)}
-        </output>
       </div>
     </FieldFrame>
   );

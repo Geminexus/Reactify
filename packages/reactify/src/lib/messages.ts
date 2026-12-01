@@ -59,21 +59,74 @@ export interface KitMessages {
 
   // Campos.
   selectPlaceholder: string;
-  datePlaceholder: string;
+  /** As letras de cada parte no padrão de digitação ("dd/mm/aaaa"). */
+  datePartLetters: (part: "day" | "month" | "year") => string;
+  /** Intervalo de datas, no campo e no padrão ("dd/mm/aaaa – dd/mm/aaaa"). */
+  dateRange: (from: string, to: string) => string;
+  dateInvalid: (pattern: string) => string;
+  /** Erro do schema para o `Date` inválido (texto de data que não serve). */
+  invalidDate: string;
+  dateMin: (min: string) => string;
+  dateMax: (max: string) => string;
+  dateUnavailable: string;
+  openCalendar: string;
+  calendarMonths: (year: string) => string;
+  calendarYears: (from: string, to: string) => string;
+  calendarPreviousYear: string;
+  calendarNextYear: string;
+  calendarPreviousYears: string;
+  calendarNextYears: string;
   searchPlaceholder: string;
   searching: string;
   searchError: string;
   nothingFound: string;
-  multiselectPlaceholder: string;
-  noOptionFound: string;
+  createOption: (text: string) => string;
   removeOption: (label: string) => string;
   clearInput: string;
+  characterCount: (count: number, max?: number) => string;
   openOptions: string;
   decrease: string;
   increase: string;
+  otpDigit: (position: number, length: number) => string;
+  rangeMin: string;
+  rangeMax: string;
   secretSet: string;
   secretReplace: string;
   secretKeep: string;
+  /**
+   * Nome fixo do botão do segredo `revealable`; o `aria-pressed` diz se o
+   * texto está à vista.
+   */
+  secretReveal: string;
+  /** Texto da área de soltar do campo de arquivo; `multiple` aceita vários. */
+  fileDropPrompt: (multiple: boolean) => string;
+  /** A área de soltar enquanto um arquivo é arrastado sobre ela. */
+  fileDropActive: string;
+  fileList: string;
+  removeFile: (name: string) => string;
+  /** Arquivo acima de `maxSize`; recebe o limite formatado ("5 MB"). */
+  fileTooLarge: (max: string) => string;
+  /** Tipo fora do `accept`; recebe o `accept` do campo. */
+  fileTypeNotAccepted: (accept: string) => string;
+  /** Arquivo além de `maxFiles`. */
+  fileTooMany: (max: number) => string;
+  /** Nome acessível da barra de progresso do envio de um arquivo. */
+  fileUploading: (name: string) => string;
+  fileUploadFailed: string;
+  /** Erro do campo no envio do formulário com upload ainda em andamento. */
+  fileUploadPending: string;
+  /** Erro do campo no envio do formulário com upload que falhou. */
+  fileUploadNotSent: string;
+  /** Nome acessível do selo "+N" de um campo com vários erros; recebe quantos faltam ver. */
+  moreErrors: (count: number) => string;
+  /** Título do popover com os demais erros do campo. */
+  moreErrorsTitle: string;
+  /** Botão de adicionar item da seção repetível (sem `addLabel`). */
+  addItem: string;
+  /** Nome acessível do remover de um item; recebe a posição (de 1). */
+  removeItem: (position: number) => string;
+  /** Título padrão de um item da seção repetível; recebe a posição (de 1). */
+  repeatItemTitle: (position: number) => string;
 
   // Dados: filtros, tabela, métrica.
   filters: string;
@@ -177,21 +230,59 @@ export const defaultMessages: KitMessages = {
   lessThan: (max) => `Use um valor menor que ${max}.`,
 
   selectPlaceholder: "Escolha uma opção",
-  datePlaceholder: "Escolha uma data",
+  datePartLetters: (part) => ({ day: "dd", month: "mm", year: "aaaa" })[part],
+  dateRange: (from, to) => `${from} – ${to}`,
+  dateInvalid: (pattern) => `Digite uma data válida, no formato ${pattern}.`,
+  invalidDate: "Digite uma data válida.",
+  dateMin: (min) => `Use uma data a partir de ${min}.`,
+  dateMax: (max) => `Use uma data até ${max}.`,
+  dateUnavailable: "Esta data não está disponível. Escolha outra.",
+  openCalendar: "Abrir calendário",
+  calendarMonths: (year) => `Meses de ${year}`,
+  calendarYears: (from, to) => `Anos de ${from} a ${to}`,
+  calendarPreviousYear: "Ano anterior",
+  calendarNextYear: "Próximo ano",
+  calendarPreviousYears: "Anos anteriores",
+  calendarNextYears: "Próximos anos",
   searchPlaceholder: "Digite para buscar",
   searching: "Buscando…",
   searchError: "Não foi possível buscar. Digite de novo para tentar.",
   nothingFound: "Nada encontrado.",
-  multiselectPlaceholder: "Buscar e escolher",
-  noOptionFound: "Nenhuma opção encontrada.",
+  createOption: (text) => `Enter adiciona “${text}”.`,
   removeOption: (label) => `Remover ${label}`,
   clearInput: "Limpar",
+  characterCount: (count, max) =>
+    max === undefined ? formatCount(count) : `${formatCount(count)}/${formatCount(max)}`,
   openOptions: "Abrir opções",
   decrease: "Diminuir",
   increase: "Aumentar",
+  otpDigit: (position, length) => `Dígito ${position} de ${length}`,
+  rangeMin: "Mínimo",
+  rangeMax: "Máximo",
   secretSet: "Definido",
   secretReplace: "Substituir",
   secretKeep: "Manter o atual",
+  secretReveal: "Mostrar valor",
+  fileDropPrompt: (multiple) =>
+    multiple
+      ? "Solte os arquivos aqui ou clique para escolher"
+      : "Solte o arquivo aqui ou clique para escolher",
+  fileDropActive: "Solte para adicionar",
+  fileList: "Arquivos",
+  removeFile: (name) => `Remover ${name}`,
+  fileTooLarge: (max) => `Maior que o limite de ${max}.`,
+  fileTypeNotAccepted: (accept) => `Tipo não aceito. Use ${accept}.`,
+  fileTooMany: (max) =>
+    max === 1 ? "Envie só um arquivo." : `Envie no máximo ${formatCount(max)} arquivos.`,
+  fileUploading: (name) => `Enviando ${name}`,
+  fileUploadFailed: "Não foi possível enviar.",
+  fileUploadPending: "Espere o envio dos arquivos terminar.",
+  fileUploadNotSent: "Há arquivos que não foram enviados. Tente de novo ou remova-os.",
+  moreErrors: (count) => (count === 1 ? "Mais 1 erro" : `Mais ${formatCount(count)} erros`),
+  moreErrorsTitle: "Outros erros",
+  addItem: "Adicionar",
+  removeItem: (position) => `Remover item ${formatCount(position)}`,
+  repeatItemTitle: (position) => `Item ${formatCount(position)}`,
 
   filters: "Filtros",
   appliedFilters: "Filtros aplicados",

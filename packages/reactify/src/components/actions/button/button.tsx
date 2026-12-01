@@ -5,6 +5,7 @@ import { CheckIcon, Loader2Icon } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { IconSlot } from "../../../lib/icon-slot";
+import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
 import {
   roundedClass,
   surfaceProps,
@@ -46,6 +47,15 @@ const sizeClasses = {
 } as const;
 
 type ButtonSize = keyof typeof sizeClasses;
+
+// Raio do traço da borda de carregamento na pílula: metade da altura de cada
+// tamanho (a do celular e a de mesa, como em `sizeClasses`).
+const pillLoadingRadiusClasses: Record<ButtonSize, string> = {
+  sm: "[--loading-radius:calc(var(--spacing)*4)]",
+  md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
+  lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
+  icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
+};
 
 // `plain` é o texto solto, com a cara de link: sublinhado da marca, sem caixa.
 // No celular, o `after` estende a área de toque a 44px sem mudar a altura do
@@ -116,6 +126,14 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
    */
   loading?: boolean;
   /**
+   * Como o `loading` aparece. `spinner` (padrão): o indicador girando, como
+   * descrito em `loading`. `border`: um traço percorre a borda do botão e o
+   * conteúdo fica como está, à vista; o botão segue bloqueado, focável e com
+   * `aria-busy`. Para a ação cujo rótulo precisa continuar legível enquanto
+   * corre.
+   */
+  loadingVariant?: "spinner" | "border";
+  /**
    * A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no
    * `size="icon"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é
    * anunciado ao leitor de tela. Quem controla a volta ao normal é quem usa.
@@ -167,6 +185,7 @@ export function Button({
   prependIcon,
   appendIcon,
   loading = false,
+  loadingVariant = "spinner",
   success,
   successLabel,
   disabled,
@@ -180,21 +199,23 @@ export function Button({
   const savedLabel = successLabel ?? messages.saved;
   const prepend = prependIcon ? <IconSlot>{prependIcon}</IconSlot> : null;
   const append = appendIcon ? <IconSlot>{appendIcon}</IconSlot> : null;
-  const content = loading ? (
-    <LoadingContent
-      inline={variant === "text" || variant === "plain"}
-      hasPrepend={prepend !== null}
-      append={append}
-    >
-      {children}
-    </LoadingContent>
-  ) : (
-    <>
-      {prepend}
-      {children}
-      {append}
-    </>
-  );
+  const borderLoading = loading && loadingVariant === "border";
+  const content =
+    loading && !borderLoading ? (
+      <LoadingContent
+        inline={variant === "text" || variant === "plain"}
+        hasPrepend={prepend !== null}
+        append={append}
+      >
+        {children}
+      </LoadingContent>
+    ) : (
+      <>
+        {prepend}
+        {children}
+        {append}
+      </>
+    );
   const showSuccess = success === true && !loading;
   const look = buttonStyle({ variant, color, size, rounded });
   const button = (
@@ -206,10 +227,18 @@ export function Button({
       disabled={disabled || loading}
       // Carregando continua focável: o foco não some do meio do formulário.
       focusableWhenDisabled={loading || focusableWhenDisabled}
-      className={cn(look.className, className)}
+      className={cn(
+        look.className,
+        borderLoading && [
+          "motion-loading-border",
+          rounded === "full" ? pillLoadingRadiusClasses[size] : loadingRadiusClass(rounded ?? "md"),
+        ],
+        className,
+      )}
       style={mergeStyle(look.style, style)}
       {...props}
     >
+      {borderLoading && <LoadingBorder shape="box" />}
       {success === undefined ? (
         content
       ) : (

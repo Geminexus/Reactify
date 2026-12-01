@@ -4,15 +4,28 @@ import { XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Button } from "../actions/button/button";
-import type { FieldConfig } from "../form/field-types";
+import type { DateRangeValue, FieldConfig, FieldUploads } from "../form/field-types";
 import { rendererFor } from "../form/field-registry";
 import { formatDate } from "../../lib/format";
 import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
+import type { KitMessages } from "../../lib/messages";
+
+/**
+ * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
+ * O rótulo vira o texto da pílula aplicada e o nome acessível do botão que a
+ * remove, então não aceita componente. Também não aceita controle próprio
+ * (`component`): o filtro desenha o controle do `type`.
+ */
+export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig<V> & {
+  label: string;
+  component?: never;
+  customErrorHandling?: never;
+};
 
 export interface TableFiltersProps<V extends FieldValues> {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
-  fields: FieldConfig<V>[];
+  fields: FilterFieldConfig<V>[];
   values: Partial<V>;
   /** Recebe os filtros inteiros, sem as chaves vazias. */
   onChange: (values: Partial<V>) => void;
@@ -43,26 +56,45 @@ export function compactFilters<V extends Record<string, unknown>>(values: V): Pa
 
 /**
  * Texto do valor aplicado, na língua da tela: rótulo da opção, data como
- * data, o "sim" das mensagens (`yesLabel`). No autocomplete, o rótulo vem de `resolved` (pedido a
- * `loadOption`); enquanto não chega, o próprio valor.
+ * data (o intervalo como "de – até"), o "sim" das mensagens. No autocomplete,
+ * o rótulo vem de `resolved` (pedido a `loadOption`); enquanto não chega, o
+ * próprio valor.
  */
 function valueLabel(
   field: FieldConfig,
   value: unknown,
   resolved: ReadonlyMap<string, string>,
-  yesLabel: string,
+  messages: KitMessages,
 ): string {
-  if (field.type === "date") return formatDate(value, "date") ?? String(value);
-  if (field.type === "autocomplete" && typeof value === "string") {
-    return resolved.get(labelKey(field.name, value)) ?? value;
+  if (field.type === "date" && field.range && isDateRange(value)) {
+    return messages.dateRange(
+      formatDate(value.from, "date") ?? String(value.from),
+      formatDate(value.to, "date") ?? String(value.to),
+    );
   }
+  if (field.type === "date") return formatDate(value, "date") ?? String(value);
   const options = "options" in field ? field.options : undefined;
   const label = (raw: unknown) =>
-    options?.find((option) => option.value === raw)?.label ?? String(raw);
+    options?.find((option) => option.value === raw)?.label ??
+    (field.type === "autocomplete" && typeof raw === "string"
+      ? resolved.get(labelKey(field.name, raw))
+      : undefined) ??
+    String(raw);
   if (Array.isArray(value)) return value.map(label).join(", ");
-  if (value === true) return yesLabel;
+  if (value === true) return messages.yes;
   if (value instanceof Date) return formatDate(value, "date") ?? String(value);
   return label(value);
+}
+
+function isDateRange(value: unknown): value is DateRangeValue {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "from" in value &&
+    "to" in value &&
+    value.from instanceof Date &&
+    value.to instanceof Date
+  );
 }
 
 function labelKey(name: string, value: string): string {
@@ -80,9 +112,14 @@ function useAutocompleteLabels(
   const [labels, setLabels] = useState<ReadonlyMap<string, string>>(new Map());
   const asked = useRef(new Set<string>());
   const pending = fields.flatMap((field) => {
-    const value = values[field.name];
-    if (field.type !== "autocomplete" || !field.loadOption || typeof value !== "string") return [];
-    return [{ key: labelKey(field.name, value), value, loadOption: field.loadOption }];
+    if (field.type !== "autocomplete" || !field.loadOption) return [];
+    const { loadOption } = field;
+    const raw = values[field.name];
+    // Com `multiple`, cada valor da lista pede o próprio rótulo.
+    const chosen = (Array.isArray(raw) ? raw : [raw]).filter(
+      (item): item is string => typeof item === "string",
+    );
+    return chosen.map((value) => ({ key: labelKey(field.name, value), value, loadOption }));
   });
   const pendingKeys = pending.map((item) => item.key).join("\n");
 
@@ -122,7 +159,7 @@ export function TableFilters<V extends FieldValues>({
 }: TableFiltersProps<V>) {
   const baseId = useId();
   const { messages } = useKit();
-  const all = fields as FieldConfig[];
+  const all = fields as FilterFieldConfig[];
   const current = values as Record<string, unknown>;
   const applied = all.filter((field) => !isEmptyFilter(current[field.name]));
   const resolved = useAutocompleteLabels(applied, current);
@@ -153,7 +190,14 @@ export function TableFilters<V extends FieldValues>({
                   field={field}
                   id={id}
                   value={current[field.name]}
-                  onChange={(value) => setValue(field.name, value)}
+                  onChange={(value) => {
+                    // Data em digitação chega como `Date` inválido (no
+                    // formulário, quem barra é o schema). Aqui não há schema:
+                    // o filtro anterior fica até a data valer. Não vira vazio,
+                    // senão o campo apagaria o texto que está sendo digitado.
+                    if (value instanceof Date && Number.isNaN(value.getTime())) return;
+                    setValue(field.name, value);
+                  }}
                 />
               )}
             </div>
@@ -172,7 +216,7 @@ export function TableFilters<V extends FieldValues>({
           >
             <AnimatePresence initial={false}>
               {applied.map((field) => {
-                const text = `${field.label}: ${valueLabel(field, current[field.name], resolved, messages.yes)}`;
+                const text = `${field.label}: ${valueLabel(field, current[field.name], resolved, messages)}`;
                 return (
                   <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
                     <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted py-0.5 pr-0.5 pl-2 text-ui">
@@ -206,6 +250,15 @@ export function TableFilters<V extends FieldValues>({
   );
 }
 
+// Filtro aplica na hora e não tem campo de arquivo: nada sobe, nada bloqueia.
+const noUploads: FieldUploads = {
+  states: new Map(),
+  start: () => {
+    throw new Error("Filtro de tabela não envia arquivos.");
+  },
+  keepOnly: () => {},
+};
+
 function FilterField({
   field,
   id,
@@ -226,6 +279,7 @@ function FilterField({
       onChange={onChange}
       onBlur={() => {}}
       inputRef={() => {}}
+      uploads={noUploads}
     />
   );
 }

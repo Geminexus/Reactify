@@ -1,38 +1,237 @@
-import { useState, type Ref } from "react";
-import { format, isValid, parse } from "date-fns";
+import { useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
+import { eachDayOfInterval, isAfter, isBefore, startOfDay } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { ptBR } from "react-day-picker/locale";
+import type { Matcher } from "react-day-picker";
+import { z } from "zod";
 
-import type { FieldConfig, FieldRendererProps } from "../field-types";
+import type { DateRangeValue, FieldConfig, FieldRendererProps } from "../field-types";
 import { Button } from "../../actions/button/button";
-import { formatDate } from "../../../lib/format";
+import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/format";
+import { IconSlot } from "../../../lib/icon-slot";
+import { useKit } from "../../../lib/kit-provider";
+import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
-import { Calendar } from "../../../primitives/calendar";
+import { Calendar, calendarLocale } from "../../../primitives/calendar";
+import { Input } from "../../../primitives/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover";
 import {
   describedBy,
   FieldBox,
   fieldBoxStyle,
-  fieldControlAttr,
+  fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
 } from "./field-frame";
-import { useKit } from "../../../lib/kit-provider";
 
 type DateConfig = Extract<FieldConfig, { type: "date" }>;
 
-/** Formato do valor no formulário: data sem hora, ISO (`2026-12-01`). */
-const VALUE_FORMAT = "yyyy-MM-dd";
+// O valor que chega do formulário passa por aqui antes de virar data: `Date`
+// inválido ou texto ("2026-03-15") não são valor do campo.
+const singleSchema = z.date().optional();
+const rangeSchema = z.object({ from: z.date(), to: z.date() }).optional();
 
-function toDate(value: unknown): Date | undefined {
-  if (typeof value !== "string") return undefined;
-  const date = parse(value, VALUE_FORMAT, new Date());
-  return isValid(date) ? date : undefined;
+function readValue<T>(schema: z.ZodType<T>, value: unknown, name: string, expected: string): T {
+  const parsed = schema.safeParse(value ?? undefined);
+  if (!parsed.success) {
+    throw new Error(
+      `O campo de data "${name}" recebeu um valor que não é ${expected}: ${String(value)}.`,
+    );
+  }
+  return parsed.data;
 }
 
 /**
- * Data sem hora: gatilho com a data por extenso curto (pt-BR), dentro da
- * moldura, que abre o `calendar` num popover. O valor vai ao formulário como `yyyy-MM-dd`.
+ * Chave de comparação do valor de data: o mesmo dia dá a mesma chave mesmo
+ * em instâncias diferentes de `Date` (o formulário copia o valor).
+ */
+function valueKey(value: unknown): string {
+  if (value instanceof Date) return `date:${value.getTime()}`;
+  if (value === undefined || value === null) return "empty";
+  return "other";
+}
+
+/** Os dias que não se escolhem: antes de `min`, depois de `max` e os de `isDateDisabled`. */
+function disabledDays(config: DateConfig): Matcher[] {
+  const disabled: Matcher[] = [];
+  if (config.min) disabled.push({ before: config.min });
+  if (config.max) disabled.push({ after: config.max });
+  if (config.isDateDisabled) disabled.push(config.isDateDisabled);
+  return disabled;
+}
+
+/**
+ * A digitação da data: máscara do formato do locale, cursor preservado, o
+ * texto em edição (`draft`) e o motivo de ele não virar valor. Texto completo
+ * de uma data aceita vai ao formulário como a data; vazio, como `undefined`;
+ * qualquer outro texto, como um `Date` inválido,
+ * que o schema recusa. O motivo aparece ao sair (`leave`).
+ */
+function useDateTyping(
+  config: DateConfig,
+  current: unknown,
+  onChange: (value: Date | undefined) => void,
+) {
+  const { messages, locale } = useKit();
+  const inputFormat = useMemo(() => dateInputFormat(locale), [locale]);
+  const mask = useMemo(() => createMask(inputFormat.mask), [inputFormat]);
+  // "dd/mm/aaaa": o padrão do locale com as letras das mensagens.
+  const pattern = inputFormat.parts
+    .map((part) => (part.type === "literal" ? part.value : messages.datePartLetters(part.type)))
+    .join("");
+  // O texto em edição; `null` fora dela, quando o campo mostra o valor.
+  const [draft, setDraft] = useState<string | null>(null);
+  const [typedError, setTypedError] = useState<string>();
+  // O valor que este campo pôs no formulário por último (`valueKey`). Valor
+  // que muda sem ter vindo daqui (`form.reset`, nova sessão do diálogo) tira
+  // o texto em edição e o erro dele: valem o valor novo.
+  const currentKey = valueKey(current);
+  const [emittedKey, setEmittedKey] = useState(currentKey);
+  const [seenKey, setSeenKey] = useState(currentKey);
+  if (seenKey !== currentKey) {
+    setSeenKey(currentKey);
+    if (currentKey !== emittedKey) {
+      setDraft(null);
+      setTypedError(undefined);
+    }
+  }
+  // Cursor em caracteres digitados, como no campo de texto com máscara: a
+  // máscara remontada leva o cursor ao fim, e ele volta ao mesmo algarismo.
+  const caret = useRef<{ input: HTMLInputElement; tokens: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const pending = caret.current;
+    caret.current = null;
+    if (!pending || pending.input !== document.activeElement) return;
+    const position = caretAfterTokens(mask, pending.input.value, pending.tokens);
+    pending.input.setSelectionRange(position, position);
+  });
+
+  const write = (date: Date) => formatDateInput(date, inputFormat);
+
+  // O motivo de uma data que existe não ser aceita, na ordem min, max, bloqueio.
+  const rejection = (date: Date): string | undefined => {
+    if (config.min && isBefore(date, startOfDay(config.min))) {
+      return messages.dateMin(write(config.min));
+    }
+    if (config.max && isAfter(date, startOfDay(config.max))) {
+      return messages.dateMax(write(config.max));
+    }
+    if (config.isDateDisabled?.(date)) return messages.dateUnavailable;
+    return undefined;
+  };
+
+  const type = (input: HTMLInputElement) => {
+    const typed = input.value;
+    caret.current = {
+      input,
+      tokens: countTokens(mask, typed.slice(0, input.selectionStart ?? typed.length)),
+    };
+    const masked = mask.masked(typed);
+    setDraft(masked);
+    setTypedError(undefined);
+    const date = parseDateInput(masked, inputFormat);
+    const accepted = date && !rejection(date) ? date : undefined;
+    // Texto que não serve vai ao formulário como o `Date` inválido do campo:
+    // o `z.date()` do schema (opcional ou não) o recusa e o envio para, em vez
+    // de sair sem a data (ou apagar a que estava salva).
+    const next = masked === "" ? undefined : (accepted ?? new Date(Number.NaN));
+    const same =
+      next === current ||
+      (next instanceof Date &&
+        current instanceof Date &&
+        Object.is(next.getTime(), current.getTime()));
+    if (same) return;
+    setEmittedKey(valueKey(next));
+    onChange(next);
+  };
+
+  const leave = () => {
+    if (draft === "") setDraft(null);
+    if (!draft) return;
+    const date = parseDateInput(draft, inputFormat);
+    const problem = date ? rejection(date) : messages.dateInvalid(pattern);
+    if (problem) setTypedError(problem);
+    else setDraft(null);
+  };
+
+  const reset = () => {
+    setDraft(null);
+    setTypedError(undefined);
+  };
+
+  return { pattern, draft, typedError, write, type, leave, reset };
+}
+
+/**
+ * O calendário do popover. No `range`, guarda a ponta do primeiro clique e
+ * entrega o intervalo no segundo (em ordem, qualquer que seja a do clique).
+ * Remonta a cada abertura, então a ponta pendente some ao fechar.
+ */
+function FieldCalendar({
+  config,
+  single,
+  range,
+  onPick,
+}: {
+  config: DateConfig;
+  single: Date | undefined;
+  range: DateRangeValue | undefined;
+  onPick: (value: Date | DateRangeValue) => void;
+}) {
+  const [rangeStart, setRangeStart] = useState<Date>();
+  const common = {
+    startMonth: config.min,
+    endMonth: config.max,
+    disabled: disabledDays(config),
+    holidays: config.holidays,
+  };
+  if (!config.range) {
+    return (
+      <Calendar
+        mode="single"
+        required
+        selected={single}
+        defaultMonth={single}
+        onSelect={onPick}
+        {...common}
+      />
+    );
+  }
+  return (
+    <Calendar
+      mode="range"
+      selected={rangeStart ? { from: rangeStart, to: undefined } : range}
+      defaultMonth={range?.from}
+      onSelect={(_, day) => {
+        if (!rangeStart) {
+          setRangeStart(day);
+          return;
+        }
+        const [from, to] = isBefore(day, rangeStart) ? [day, rangeStart] : [rangeStart, day];
+        // Intervalo não atravessa dia bloqueado: o segundo clique recomeça
+        // dali, como uma ponta nova. (`min` e `max` já ficam fora das pontas.)
+        const blocked = config.isDateDisabled;
+        if (blocked && eachDayOfInterval({ start: from, end: to }).some((date) => blocked(date))) {
+          setRangeStart(day);
+          return;
+        }
+        onPick({ from, to });
+      }}
+      {...common}
+    />
+  );
+}
+
+/**
+ * Data sem hora, digitada com máscara no formato do `locale` do `KitProvider`
+ * ("dd/mm/aaaa" em pt-BR, "mm/dd/yyyy" em en-US) ou escolhida no calendário,
+ * que o botão de ícone abre. O valor é um `Date` (meia-noite local); com
+ * `range`, `{ from, to }`, escolhido só no calendário (o texto é só leitura).
+ *
+ * Só texto completo, de uma data que existe e aceita (`min`, `max`,
+ * `isDateDisabled`), vira valor; qualquer outro texto vai ao formulário como
+ * `Date` inválido, que o `z.date()` do schema recusa (o envio para). Ao sair
+ * do campo, o texto que não serve fica à vista com o erro do motivo.
  */
 export function DateField({
   config,
@@ -43,53 +242,131 @@ export function DateField({
   inputRef,
   error,
 }: FieldRendererProps<DateConfig>) {
-  const { messages } = useKit();
+  const { messages, locale } = useKit();
+  // Locale que o calendário não conhece falha já na montagem do campo, não
+  // só quando alguém abre o calendário.
+  calendarLocale(locale);
+  const typing = useDateTyping(config, value, onChange);
+  // Texto digitado que não serve vai ao formulário como `Date` inválido (o
+  // schema o recusa). O campo pode remontar com ele (etapa do diálogo, `show`)
+  // já sem o texto: fica vazio, com erro, e o envio segue bloqueado. Valor de
+  // fora com outro formato (texto, objeto) continua sendo erro.
+  const invalidValue = value instanceof Date && Number.isNaN(value.getTime());
+  const single =
+    config.range || invalidValue
+      ? undefined
+      : readValue(singleSchema, value, config.name, "um Date");
+  const range = config.range
+    ? readValue(rangeSchema, value, config.name, "{ from: Date; to: Date }")
+    : undefined;
   const [open, setOpen] = useState(false);
-  const selected = toDate(value);
+  const anchor = useRef<HTMLDivElement>(null);
+
+  const display = range
+    ? messages.dateRange(typing.write(range.from), typing.write(range.to))
+    : (typing.draft ?? (single ? typing.write(single) : ""));
+  const shownError = typing.typedError
+    ? [typing.typedError]
+    : (error ?? (invalidValue && typing.draft === null ? [messages.invalidDate] : undefined));
+
   return (
-    <FieldFrame id={id} label={config.label} help={config.help} error={error}>
+    <FieldFrame id={id} label={config.label} hint={config.hint} error={shownError}>
       <Popover
         open={open}
         onOpenChange={(next) => {
+          // Só leitura: o calendário não abre.
+          if (next && config.readonly) return;
           setOpen(next);
-          if (!next) onBlur();
+          if (!next) {
+            typing.leave();
+            onBlur();
+          }
         }}
       >
-        <FieldBox {...fieldBoxStyle(config)} className="overflow-hidden">
-          <PopoverTrigger
-            render={
-              // O Button do kit (`text`: hover e press dele) sem a caixa própria: a
-              // moldura desenha fio, raio e anel; a altura vem da densidade.
-              <Button
-                {...fieldControlAttr}
-                id={id}
-                ref={inputRef as Ref<HTMLButtonElement>}
-                variant="text"
-                color="neutral"
-                aria-invalid={!!error || undefined}
-                aria-describedby={describedBy(id, config.help, error)}
-                className={cn(
-                  fieldControlClass,
-                  "justify-start font-normal tabular-nums focus-visible:outline-0 sm:h-auto",
-                  !selected && "text-muted-foreground",
-                )}
-              />
+        <div
+          ref={anchor}
+          // O texto se julga quando o foco sai da moldura inteira (do input ou
+          // dos botões de calendário e de limpar), não quando passa do input
+          // para um desses botões: o erro abriria espaço sob o campo e
+          // deslocaria o botão entre o pressionar e o soltar do clique. Foco
+          // que vai para o calendário aberto também não julga; o calendário
+          // julga ao fechar.
+          onBlur={(event) => {
+            const next = event.relatedTarget;
+            if (event.currentTarget.contains(next)) return;
+            if (open || next?.closest("[data-slot=popover-content]")) return;
+            typing.leave();
+          }}
+        >
+          <FieldBox
+            {...fieldBoxStyle(config)}
+            readonly={config.readonly}
+            onClear={
+              config.clearable && !config.readonly && (display !== "" || invalidValue)
+                ? () => {
+                    typing.reset();
+                    onChange(undefined);
+                  }
+                : undefined
             }
           >
-            <CalendarIcon aria-hidden />
-            {selected
-              ? formatDate(selected, "date")
-              : (config.placeholder ?? messages.datePlaceholder)}
-          </PopoverTrigger>
-        </FieldBox>
-        <PopoverContent align="start" className="w-auto p-0">
-          <Calendar
-            mode="single"
-            locale={ptBR}
-            selected={selected}
-            defaultMonth={selected}
-            onSelect={(date) => {
-              onChange(date ? format(date, VALUE_FORMAT) : undefined);
+            {config.readonly ? (
+              <IconSlot className="pl-2.5 text-muted-foreground">
+                <CalendarIcon />
+              </IconSlot>
+            ) : (
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="text"
+                    color="neutral"
+                    size="icon"
+                    aria-label={messages.openCalendar}
+                    // Cabe na moldura compacta (32px) a partir de `md`; 44px no celular.
+                    className="mx-0.5 self-center md:size-8"
+                  />
+                }
+              >
+                <CalendarIcon aria-hidden />
+              </PopoverTrigger>
+            )}
+            <Input
+              {...fieldControlAttrs(config.loading)}
+              id={id}
+              ref={inputRef as Ref<HTMLInputElement>}
+              name={config.name}
+              value={display}
+              inputMode={config.range ? undefined : "numeric"}
+              onChange={(event) => typing.type(event.target)}
+              // Enter envia o formulário sem sair do campo: o texto se julga antes,
+              // para o erro ser o do motivo (fora do limite, data que não existe).
+              onKeyDown={(event) => {
+                if (event.key === "Enter") typing.leave();
+              }}
+              onBlur={onBlur}
+              // O intervalo se escolhe no calendário: clicar no texto o abre.
+              onClick={() => {
+                if (config.range && !config.readonly) setOpen(true);
+              }}
+              readOnly={config.readonly || config.range}
+              placeholder={
+                config.placeholder ??
+                (config.range ? messages.dateRange(typing.pattern, typing.pattern) : typing.pattern)
+              }
+              aria-invalid={!!shownError || undefined}
+              aria-describedby={describedBy(id, { hint: config.hint, error: shownError })}
+              className={cn(fieldControlClass, "pl-0.5 tabular-nums")}
+            />
+          </FieldBox>
+        </div>
+        <PopoverContent anchor={anchor} align="start" className="w-auto p-0">
+          <FieldCalendar
+            config={config}
+            single={single}
+            range={range}
+            onPick={(picked) => {
+              typing.reset();
+              onChange(picked);
               setOpen(false);
             }}
           />
