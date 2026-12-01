@@ -1,0 +1,26 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { FontFamilies, TypeScale } from "./type-blocks";
+
+<Meta title="Fundamentos/Tipografia" />
+
+# Tipografia
+
+Uma família sans de trabalho (Public Sans) e uma mono (JetBrains Mono). A mono
+é só para código e identificadores. Custo, tokens e duração usam
+`tabular-nums`.
+
+<FontFamilies />
+
+## Escala por papel
+
+A escala é por papel, não por tamanho: escolha pelo que o texto é. Ela não
+remapeia `text-xs` nem `text-sm` do Tailwind; as telas antigas seguem com a
+escala do Tailwind até serem refeitas.
+
+- Texto corrido tem 14px no mínimo (`meta` ou `body`).
+- A `caption` é só para carimbo de estado e cabeçalho de coluna.
+
+Cada amostra abaixo está escrita no papel que descreve, com o tamanho, a
+linha e o peso lidos do CSS ao lado.
+
+<TypeScale />

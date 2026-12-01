@@ -1,0 +1,10 @@
+/* Entrada do `build:css` (`make kit:css`): o CSS compilado do kit, para quem
+   não usa Tailwind. Quem usa Tailwind 4 importa `styles/theme.css` e aponta o
+   `@source` para o kit; não importa o compilado. */
+@import "tailwindcss" source(none);
+@source "./src";
+/* Story, teste e páginas da vitrine não vão para a página do consumidor. */
+@source not "./src/**/*.stories.tsx";
+@source not "./src/**/*.test.{ts,tsx}";
+@source not "./src/docs";
+@import "./src/styles/theme.css";

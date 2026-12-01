@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-vega",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/foundations/tokens.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "rtl": false,
+  "aliases": {
+    "components": "@geminexus/reactify/components",
+    "utils": "@geminexus/reactify/lib/utils",
+    "ui": "@geminexus/reactify/primitives",
+    "lib": "@geminexus/reactify/lib",
+    "hooks": "@geminexus/reactify/lib"
+  },
+  "registries": {}
+}

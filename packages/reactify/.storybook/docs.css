@@ -1,0 +1,241 @@
+/*
+ * Páginas de docs da vitrine no mundo do kit: fundo, tinta e fonte vêm dos
+ * tokens de `src/foundations/tokens.css`, para que o escuro seja o
+ * preto quente inteiro, e não uma página branca com cartões escuros.
+ *
+ * O Storybook estiliza a prosa com seletores do emotion de especificidade
+ * alta; o prefixo `.sbdocs.sbdocs-*` empata e a ordem de carga decide. Os
+ * blocos do kit levam `sb-unstyled`, a marca com que o próprio Storybook tira
+ * um trecho da prosa dele (sem ela, a fonte e o corpo da prosa vencem as
+ * classes do Tailwind nos blocos); estas regras os deixam de fora também.
+ */
+
+.sbdocs.sbdocs-wrapper,
+.sbdocs.sbdocs-wrapper .sbdocs-content {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.sbdocs.sbdocs-content :where(p, li, td, th):not(.sb-unstyled *) {
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Títulos de seção: peso e corpo de `--text-heading`, fio de 1px do kit. */
+.sbdocs.sbdocs-content h2:not(.sbdocs-subtitle, .sb-unstyled *) {
+  font-family: var(--font-sans);
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
+  letter-spacing: var(--text-heading--letter-spacing);
+  font-weight: var(--text-heading--font-weight);
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.sbdocs.sbdocs-content h1:not(.sb-unstyled *) {
+  font-family: var(--font-sans);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  font-weight: var(--text-display--font-weight);
+  color: var(--foreground);
+}
+
+.sbdocs.sbdocs-content h3:not(.sb-unstyled *) {
+  font-family: var(--font-sans);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  font-weight: var(--text-title--font-weight);
+  color: var(--foreground);
+}
+
+/* Código em linha: chip neutro de papel, sem o azul padrão. */
+.sbdocs.sbdocs-content :not(pre, .sb-unstyled *) > code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--foreground);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.0625rem 0.3125rem;
+}
+
+.sbdocs.sbdocs-content a:not(.sb-unstyled *) {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-underline-offset: 4px;
+}
+
+/* A linha de propósito logo abaixo do título: corpo, não um segundo título. */
+.sbdocs.sbdocs-content .sbdocs-subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 400;
+  color: var(--foreground);
+  margin-bottom: 1.5rem;
+}
+
+/* Índice lateral: tinta apagada, item ativo em tinta cheia e peso, sem azul. */
+.sbdocs.sbdocs-toc--custom a.toc-link {
+  color: var(--muted-foreground);
+}
+
+.sbdocs.sbdocs-toc--custom a.toc-link.is-active-link {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Quadro do exemplo: no escuro o Storybook pinta o fundo de branco e a tinta
+ * clara do kit some; o quadro usa o fundo do próprio tema. */
+.sbdocs .docs-story {
+  background: var(--background);
+}
+
+/* Linha de propósito do template de docs (`docs-page.tsx`): o primeiro
+ * parágrafo da descrição, com o mesmo corpo do subtítulo. */
+.sbdocs.sbdocs-content .kit-purpose p {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--foreground);
+  margin: 0 0 1.5rem;
+}
+
+/*
+ * Moldura do exemplo, barra de ferramentas do quadro, tabela de props e
+ * controles e a barra "Show code / Copy code": o Storybook as pinta com o
+ * próprio tema (claro), e no escuro ficavam faixas brancas com tinta cinza.
+ * Aqui elas seguem os tokens do kit nos dois temas.
+ */
+.sbdocs.sbdocs-preview {
+  background: var(--background);
+  border-color: var(--border);
+  box-shadow: none;
+  /* Papel de quadro (spec D3): o `appBorderRadius` do tema não chega aqui. */
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+/* Barra de ferramentas do quadro (zoom, abrir em nova aba). */
+.sbdocs.sbdocs-preview > div:not(.docs-story) {
+  background: var(--card);
+  color: var(--muted-foreground);
+  border-color: var(--border);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.sbdocs.sbdocs-preview > div:not(.docs-story) :is(button, a) {
+  color: var(--muted-foreground);
+}
+
+.sbdocs.sbdocs-preview > div:not(.docs-story) :is(button, a):hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/*
+ * "Show code / Copy code" no pé do quadro. A barra é irmã do
+ * `.sbdocs-preview`, não filha: sem seletor próprio ela herdava o cinza do
+ * tema do Storybook, ilegível no escuro (3,26:1).
+ */
+.sbdocs.sbdocs-preview-actions {
+  color: var(--muted-foreground);
+}
+
+.sbdocs.sbdocs-preview-actions button {
+  color: var(--muted-foreground);
+}
+
+.sbdocs.sbdocs-preview-actions button:hover {
+  color: var(--foreground);
+}
+
+/* Tabela de props e controles. */
+.sbdocs .docblock-argstable {
+  color: var(--foreground);
+}
+
+.sbdocs .docblock-argstable thead th {
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+
+.sbdocs .docblock-argstable tbody tr td,
+.sbdocs .docblock-argstable tbody tr th {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.sbdocs .docblock-argstable tbody tr {
+  border-color: var(--border);
+}
+
+.sbdocs .docblock-argstable tbody {
+  box-shadow: 0 0 0 1px var(--border);
+  border-radius: var(--radius-md);
+}
+
+.sbdocs .docblock-argstable :is(span, p, div):not(code) {
+  color: inherit;
+}
+
+.sbdocs .docblock-argstable code {
+  color: var(--foreground);
+  background: var(--muted);
+  border-color: var(--border);
+}
+
+.sbdocs .docblock-argstable :is(input, textarea, select) {
+  background: var(--background);
+  color: var(--foreground);
+  border-color: var(--input);
+}
+
+/*
+ * Tabelas da prosa e dos blocos de Fundamentos. O Storybook pinta toda tabela
+ * fora de `.sb-unstyled` com zebrado claro fixo (`tr:nth-of-type(2n)`), que no
+ * escuro virava faixa branca com tinta clara (1,1:1). Aqui a tabela segue os
+ * tokens do kit nos dois temas: sem zebrado, só o fio de `--border` entre as
+ * linhas. Ficam de fora a tabela de props (acima) e as tabelas dos exemplos,
+ * que são peças do kit com estilo próprio.
+ */
+.sbdocs.sbdocs-content table:not(.docblock-argstable, .docs-story *) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: calc(var(--spacing) * 4) 0;
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+}
+
+.sbdocs.sbdocs-content table:not(.docblock-argstable, .docs-story *) tr {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sbdocs.sbdocs-content table:not(.docblock-argstable, .docs-story *) :is(th, td) {
+  background: transparent;
+  border: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4) calc(var(--spacing) * 2) 0;
+  text-align: left;
+  vertical-align: top;
+  color: var(--foreground);
+}
+
+.sbdocs.sbdocs-content table:not(.docblock-argstable, .docs-story *) th {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+/* Controle de objeto e o link "Setup controls" da tabela de props: o
+ * Storybook os pinta de azul fixo, 3,8:1 no escuro. */
+.sbdocs .docblock-argstable :is(a, .rejt-accordion-button) {
+  color: var(--foreground);
+}

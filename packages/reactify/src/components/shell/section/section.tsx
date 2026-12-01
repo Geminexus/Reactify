@@ -1,0 +1,86 @@
+import { useId, type ReactNode } from "react";
+
+import { Card } from "../../content/card/card";
+import { ActionBar } from "../../actions/action-bar/action-bar";
+import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import { cn } from "../../../lib/utils";
+
+// Bloco da página separado por fio, sem caixa. A variante `card` não tem
+// estilo próprio: desenha um `Card` (densidade compacta, 16px de respiro),
+// assentado com a sombra curta da seção em quadro e com 20px de respiro a
+// partir de 768px, como pede o DESIGN.md.
+const plainClass =
+  "flex min-w-0 flex-col gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0";
+
+export interface SectionProps {
+  title?: string;
+  description?: string;
+  /** Ações da seção, alinhadas ao título. */
+  actions?: ReadonlyArray<ActionConfig>;
+  variant?: "plain" | "card";
+  /** Nível do título; `2` dentro de uma `Page`, `3` dentro de outra seção. */
+  headingLevel?: 2 | 3;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * Bloco com título dentro de uma página. `plain` separa por fio; `card` é o
+ * quadro, desenhado pelo `Card` do kit. Não aninhe `card` dentro de `card`.
+ */
+export function Section({
+  title,
+  description,
+  actions,
+  variant = "plain",
+  headingLevel = 2,
+  className,
+  children,
+}: SectionProps) {
+  const headingId = useId();
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const hasHeader = Boolean(title || description || (actions && actions.length > 0));
+
+  const header = hasHeader && (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        {title && (
+          <Heading
+            id={headingId}
+            className="text-title text-balance [overflow-wrap:anywhere] text-foreground"
+          >
+            {title}
+          </Heading>
+        )}
+        {description && (
+          <p className="max-w-[70ch] text-meta text-pretty text-muted-foreground">{description}</p>
+        )}
+      </div>
+      {actions && actions.length > 0 && (
+        <div className="shrink-0">
+          <ActionBar actions={actions} />
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <section
+      data-slot="section"
+      aria-labelledby={title ? headingId : undefined}
+      className={cn(variant === "card" ? "min-w-0" : plainClass, className)}
+    >
+      {variant === "card" ? (
+        <Card density="compact" className="shadow-xs md:p-5">
+          {header}
+          {children}
+        </Card>
+      ) : (
+        <>
+          {header}
+          {children}
+        </>
+      )}
+    </section>
+  );
+}

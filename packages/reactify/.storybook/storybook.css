@@ -1,0 +1,8 @@
+/* Tema da vitrine do kit: o mesmo que o app monta no `styles.css` dele
+   (Tailwind, fontes e o tema do kit), com o `@source` apontando só para o
+   código do kit. */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "../src/styles/theme.css";

@@ -1,0 +1,342 @@
+import type { CSSProperties } from "react";
+
+/**
+ * Vocabulário comum de props do kit (spec D2): `variant` diz o estilo, nunca o
+ * papel; `color` diz o papel (um tom do kit) ou uma cor livre; `density`, a
+ * altura e o espaçamento; `rounded`, o raio. Cada componente documenta quais
+ * destas props aceita.
+ *
+ * As classes vivem em mapas de strings completas, sem montar nome de classe
+ * por concatenação: o Tailwind só gera a classe que encontra escrita inteira.
+ */
+
+/**
+ * Estilo da superfície.
+ * - `flat`: fundo sólido do tom, texto na cor própria para ele.
+ * - `tonal`: fundo suave tingido, texto no tom.
+ * - `outlined`: sem fundo; contorno e texto no tom.
+ * - `text`: sem fundo nem contorno; texto no tom e tinta suave no hover.
+ * - `plain`: só o texto no tom, sem tinta no hover (mínimo, como um link).
+ */
+export type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";
+
+/**
+ * Tons do kit. `progress` é azul (andamento) e `info` é rosa; `danger` é o
+ * estado de erro e `destructive`, a ação que apaga ou interrompe.
+ */
+export const kitTones = [
+  "primary",
+  "neutral",
+  "info",
+  "progress",
+  "success",
+  "warning",
+  "danger",
+  "destructive",
+] as const;
+
+export type KitTone = (typeof kitTones)[number];
+
+/**
+ * Um tom do kit ou uma cor CSS livre (`#3366ff`, `oklch(...)`, `var(--x)`).
+ *
+ * Com cor livre, o kit deriva fundo, hover e contorno por `color-mix` a partir
+ * dela, e o contraste AA do texto é responsabilidade de quem passa a cor: o kit
+ * não tem como verificá-lo. No `flat`, o texto é branco; escolha uma cor
+ * escura o bastante. Valor inválido não quebra a renderização: ele só vira o
+ * valor de uma variável CSS, que o navegador ignora. No `flat`, isso deixa o
+ * fundo sem cor com o texto ainda branco: sobre fundo claro, o rótulo some.
+ */
+export type KitColor = KitTone | (string & {});
+
+/** Altura e espaçamento. `default` é o tamanho atual do kit. */
+export type KitDensity = "default" | "comfortable" | "compact";
+
+/** Papel da escala de raio (`--radius-*`) ou `full` (pílula). */
+export type KitRounded = "xs" | "sm" | "md" | "lg" | "xl" | "full";
+
+/**
+ * Escala a que a densidade se aplica: campo de formulário, linha de lista ou
+ * tabela, bloco. O Button não usa densidade: a altura dele vem de `size`.
+ */
+export type KitDensityScale = "field" | "row" | "block";
+
+const toneSet: ReadonlySet<string> = new Set(kitTones);
+
+export function isKitTone(value: string): value is KitTone {
+  return toneSet.has(value);
+}
+
+// Cada entrada separa a cor de repouso (`base`) do hover, para a superfície
+// estática (cartão, chip sem ação) sair sem tinta no hover.
+interface SurfaceClasses {
+  base: string;
+  hover: string;
+}
+
+// Hover só onde a peça não está desabilitada (`data-disabled` do Base UI). Os
+// hovers de `outlined` e `text` reusam fundos tonais cujo par já passa AA em
+// `contrast.test.ts`, assim como o hover do `tonal` da primária e do
+// destrutivo; o hover do `tonal` dos estados e o do `flat` são misturas em
+// `color-mix`, fora dessa verificação.
+const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
+  primary: {
+    flat: {
+      base: "bg-primary text-primary-foreground",
+      hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--primary),black_12%)]",
+    },
+    tonal: {
+      base: "bg-primary/10 text-primary-outline dark:bg-primary/20",
+      hover: "hover:not-data-disabled:bg-primary/15 dark:hover:not-data-disabled:bg-primary/25",
+    },
+    outlined: {
+      base: "border-primary-outline text-primary-outline",
+      hover: "hover:not-data-disabled:bg-primary/10 dark:hover:not-data-disabled:bg-primary/20",
+    },
+    text: {
+      base: "text-primary-outline",
+      hover: "hover:not-data-disabled:bg-primary/10 dark:hover:not-data-disabled:bg-primary/20",
+    },
+    plain: { base: "text-primary-outline", hover: "" },
+  },
+  neutral: {
+    flat: {
+      base: "bg-foreground text-background",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--foreground),var(--background)_12%)]",
+    },
+    tonal: {
+      base: "bg-secondary text-secondary-foreground",
+      hover: "hover:not-data-disabled:bg-accent",
+    },
+    outlined: { base: "border-input text-foreground", hover: "hover:not-data-disabled:bg-accent" },
+    text: { base: "text-foreground", hover: "hover:not-data-disabled:bg-accent" },
+    plain: { base: "text-foreground", hover: "" },
+  },
+  info: {
+    flat: {
+      base: "bg-state-info-solid text-state-info-solid-foreground",
+      hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-info-solid),black_12%)]",
+    },
+    tonal: {
+      base: "bg-state-info text-state-info-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-info),var(--state-info-solid)_15%)]",
+    },
+    outlined: {
+      base: "border-state-info-foreground text-state-info-foreground",
+      hover: "hover:not-data-disabled:bg-state-info",
+    },
+    text: { base: "text-state-info-foreground", hover: "hover:not-data-disabled:bg-state-info" },
+    plain: { base: "text-state-info-foreground", hover: "" },
+  },
+  progress: {
+    flat: {
+      base: "bg-state-progress-solid text-state-progress-solid-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-progress-solid),black_12%)]",
+    },
+    tonal: {
+      base: "bg-state-progress text-state-progress-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-progress),var(--state-progress-solid)_15%)]",
+    },
+    outlined: {
+      base: "border-state-progress-foreground text-state-progress-foreground",
+      hover: "hover:not-data-disabled:bg-state-progress",
+    },
+    text: {
+      base: "text-state-progress-foreground",
+      hover: "hover:not-data-disabled:bg-state-progress",
+    },
+    plain: { base: "text-state-progress-foreground", hover: "" },
+  },
+  success: {
+    flat: {
+      base: "bg-state-success-solid text-state-success-solid-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-success-solid),black_12%)]",
+    },
+    tonal: {
+      base: "bg-state-success text-state-success-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-success),var(--state-success-solid)_15%)]",
+    },
+    outlined: {
+      base: "border-state-success-foreground text-state-success-foreground",
+      hover: "hover:not-data-disabled:bg-state-success",
+    },
+    text: {
+      base: "text-state-success-foreground",
+      hover: "hover:not-data-disabled:bg-state-success",
+    },
+    plain: { base: "text-state-success-foreground", hover: "" },
+  },
+  warning: {
+    flat: {
+      base: "bg-state-warning-solid text-state-warning-solid-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-warning-solid),black_12%)]",
+    },
+    tonal: {
+      base: "bg-state-warning text-state-warning-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-warning),var(--state-warning-solid)_15%)]",
+    },
+    outlined: {
+      base: "border-state-warning-foreground text-state-warning-foreground",
+      hover: "hover:not-data-disabled:bg-state-warning",
+    },
+    text: {
+      base: "text-state-warning-foreground",
+      hover: "hover:not-data-disabled:bg-state-warning",
+    },
+    plain: { base: "text-state-warning-foreground", hover: "" },
+  },
+  danger: {
+    flat: {
+      base: "bg-state-danger-solid text-state-danger-solid-foreground",
+      hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-danger-solid),black_12%)]",
+    },
+    tonal: {
+      base: "bg-state-danger text-state-danger-foreground",
+      hover:
+        "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--state-danger),var(--state-danger-solid)_15%)]",
+    },
+    outlined: {
+      base: "border-state-danger-foreground text-state-danger-foreground",
+      hover: "hover:not-data-disabled:bg-state-danger",
+    },
+    text: {
+      base: "text-state-danger-foreground",
+      hover: "hover:not-data-disabled:bg-state-danger",
+    },
+    plain: { base: "text-state-danger-foreground", hover: "" },
+  },
+  destructive: {
+    flat: {
+      base: "bg-destructive text-destructive-foreground",
+      hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--destructive),black_12%)]",
+    },
+    tonal: {
+      base: "bg-destructive/10 text-destructive dark:bg-destructive/20",
+      hover:
+        "hover:not-data-disabled:bg-destructive/15 dark:hover:not-data-disabled:bg-destructive/25",
+    },
+    outlined: {
+      base: "border-destructive text-destructive",
+      hover:
+        "hover:not-data-disabled:bg-destructive/10 dark:hover:not-data-disabled:bg-destructive/20",
+    },
+    text: {
+      base: "text-destructive",
+      hover:
+        "hover:not-data-disabled:bg-destructive/10 dark:hover:not-data-disabled:bg-destructive/20",
+    },
+    plain: { base: "text-destructive", hover: "" },
+  },
+};
+
+// Cor livre: tudo deriva de `--kit-color`, que `surfaceProps` põe no `style`.
+const freeColorClasses: Record<KitVariant, SurfaceClasses> = {
+  flat: {
+    base: "bg-(--kit-color) text-white",
+    hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color),black_12%)]",
+  },
+  tonal: {
+    base: "bg-[color-mix(in_oklch,var(--kit-color)_14%,transparent)] text-(--kit-color)",
+    hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color)_22%,transparent)]",
+  },
+  outlined: {
+    base: "border-(--kit-color) text-(--kit-color)",
+    hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color)_12%,transparent)]",
+  },
+  text: {
+    base: "text-(--kit-color)",
+    hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color)_12%,transparent)]",
+  },
+  plain: { base: "text-(--kit-color)", hover: "" },
+};
+
+/**
+ * Classes de cor da superfície para `variant` e `color` e, para cor livre, a
+ * variável `--kit-color` que as classes leem por color-mix.
+ *
+ * Só cor: a largura do contorno fica com o componente (`border
+ * border-transparent` na base, para `outlined` não mudar o tamanho da peça).
+ * Cor livre não é validada; o AA do texto dela fica com quem passa a cor, e
+ * no `flat` um valor inválido deixa o texto branco sem fundo (ver `KitColor`).
+ *
+ * `interactive` (padrão `true`) inclui a tinta de hover; superfície estática
+ * (cartão, chip sem ação) passa `false` para não parecer clicável.
+ */
+export function surfaceProps(
+  variant: KitVariant,
+  color: KitColor,
+  { interactive = true }: { interactive?: boolean } = {},
+): { className: string; style?: CSSProperties } {
+  if (isKitTone(color)) return { className: joinSurface(toneClasses[color][variant], interactive) };
+  const style: CSSProperties & { "--kit-color": string } = { "--kit-color": color };
+  return { className: joinSurface(freeColorClasses[variant], interactive), style };
+}
+
+// Junta duas strings literais inteiras; nenhum nome de classe é montado.
+function joinSurface({ base, hover }: SurfaceClasses, interactive: boolean): string {
+  return interactive && hover ? `${base} ${hover}` : base;
+}
+
+// `default` repete o tamanho de hoje: campo como a moldura dos campos de formulário
+// (44px no celular, altura de mesa a partir de `md`, como diz o DESIGN.md),
+// linha como a célula da DataTable, bloco como o espaçamento do cartão.
+// `compact` mantém os 44px do campo no celular. O campo usa
+// altura mínima: o de várias linhas (textarea, chips) cresce com o conteúdo.
+const densityClasses: Record<KitDensityScale, Record<KitDensity, string>> = {
+  field: {
+    default: "min-h-11 md:min-h-9",
+    comfortable: "min-h-12 md:min-h-10",
+    compact: "min-h-11 md:min-h-8",
+  },
+  row: {
+    default: "py-2",
+    comfortable: "py-3",
+    compact: "py-1",
+  },
+  block: {
+    default: "p-6",
+    comfortable: "p-8",
+    compact: "p-4",
+  },
+};
+
+/** Classes de altura e espaçamento da densidade na escala pedida. */
+export function densityClass(density: KitDensity, scale: KitDensityScale): string {
+  return densityClasses[scale][density];
+}
+
+const roundedClasses: Record<KitRounded, string> = {
+  xs: "rounded-xs",
+  sm: "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  full: "rounded-full",
+};
+
+/** Classe do raio pedido, no lugar do raio do papel da peça. */
+export function roundedClass(rounded: KitRounded): string {
+  return roundedClasses[rounded];
+}
+
+const roundedTopClasses: Record<KitRounded, string> = {
+  xs: "rounded-t-xs",
+  sm: "rounded-t-sm",
+  md: "rounded-t-md",
+  lg: "rounded-t-lg",
+  xl: "rounded-t-xl",
+  full: "rounded-t-full",
+};
+
+/** Classe do raio pedido só nos cantos de cima (peça com fio só embaixo). */
+export function roundedTopClass(rounded: KitRounded): string {
+  return roundedTopClasses[rounded];
+}

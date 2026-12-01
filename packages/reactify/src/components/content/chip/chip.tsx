@@ -1,0 +1,108 @@
+import type { ReactNode } from "react";
+import { XIcon } from "lucide-react";
+
+import { cn } from "../../../lib/utils";
+import { useKit } from "../../../lib/kit-provider";
+import { IconSlot } from "../../../lib/icon-slot";
+import {
+  surfaceProps,
+  type KitColor,
+  type KitDensity,
+  type KitVariant,
+} from "../../../foundations/vocabulary";
+import { Button } from "../../actions/button/button";
+
+export interface ChipProps {
+  /** Estilo da superfície. Padrão: `tonal`. */
+  variant?: KitVariant;
+  /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */
+  color?: KitColor;
+  /** Altura e espaçamento. */
+  density?: KitDensity;
+  /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */
+  prependIcon?: ReactNode;
+  /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */
+  appendIcon?: ReactNode;
+  /** Mostra o botão de fechar, que chama `onClose`. */
+  closable?: boolean;
+  onClose?: () => void;
+  /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
+  closeLabel?: string;
+  children: ReactNode;
+}
+
+// A altura de uma linha fica sempre em até 32px, o dobro do `--radius-xl`
+// (16px). Com isso, o mesmo `rounded-xl` desenha a pílula numa linha (o
+// navegador reduz o raio maior que meia altura até virar semicírculo) e os
+// cantos de cartão quando o rótulo quebra: a troca de forma sai só do CSS, sem
+// medir linhas em JS. `comfortable` é o teto: 20px de linha, 10px de padding
+// e os 2px do fio (o `border` transparente que segura o `outlined`).
+const densityClasses: Record<KitDensity, string> = {
+  compact: "gap-1 px-2 py-0.5",
+  default: "gap-1.5 px-2.5 py-1",
+  comfortable: "gap-1.5 px-3 py-[calc(--spacing(1.5)-1px)]",
+};
+
+// Com o fechar, o lado final encolhe: o círculo do botão já dá o respiro.
+const closableEnd: Record<KitDensity, string> = {
+  compact: "pe-0.5",
+  default: "pe-1",
+  comfortable: "pe-1.5",
+};
+
+/**
+ * Rótulo curto num tom: atributo, filtro aplicado, etiqueta. É superfície
+ * estática (sem tinta no hover); só o botão de fechar é interativo.
+ *
+ * Numa linha, é pílula. Sem espaço, o rótulo quebra e a pílula vira cantos
+ * de cartão; o texto nunca é cortado. Os ícones ficam centrados na primeira
+ * linha do rótulo.
+ */
+export function Chip({
+  variant = "tonal",
+  color = "neutral",
+  density = "default",
+  prependIcon,
+  appendIcon,
+  closable = false,
+  onClose,
+  closeLabel,
+  children,
+}: ChipProps) {
+  const { messages } = useKit();
+  const surface = surfaceProps(variant, color, { interactive: false });
+  return (
+    <span
+      data-slot="chip"
+      data-variant={variant}
+      data-color={color}
+      className={cn(
+        "inline-flex max-w-full items-start rounded-xl border border-transparent text-ui",
+        densityClasses[density],
+        closable && closableEnd[density],
+        surface.className,
+      )}
+      style={surface.style}
+    >
+      {prependIcon ? <IconSlot className="h-lh">{prependIcon}</IconSlot> : null}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+      {appendIcon ? <IconSlot className="h-lh">{appendIcon}</IconSlot> : null}
+      {closable ? (
+        <span className="inline-flex h-lh shrink-0 items-center">
+          <Button
+            variant="text"
+            size="icon"
+            rounded="full"
+            aria-label={closeLabel ?? messages.chipClose}
+            onClick={onClose}
+            // O botão herda a tinta do chip (serve a qualquer variant e cor) e
+            // cabe na linha; no celular, o `after` leva a área de toque a 44px.
+            className="size-5 text-current after:absolute after:-inset-3 hover:not-data-disabled:bg-current/15 sm:size-5 sm:after:hidden"
+          >
+            <XIcon className="size-3.5" />
+          </Button>
+        </span>
+      ) : null}
+    </span>
+  );
+}

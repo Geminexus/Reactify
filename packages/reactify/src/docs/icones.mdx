@@ -1,0 +1,65 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { ForeignIcon, IconCatalog, IconSizes, IconUsage } from "./icon-blocks";
+
+<Meta title="Fundamentos/Ícones" />
+
+# Ícones
+
+As peças do kit desenham os ícones internos (fechar, seta, ✓, carregando) com
+o `lucide-react`, em traço padrão. Onde a peça recebe um ícone de quem usa
+(`prependIcon`, `appendIcon`, o filho de um botão só de ícone), a prop é
+`ReactNode`: qualquer SVG serve.
+
+Ícone nunca é a única pista: erro, sucesso e andamento sempre vêm com texto.
+
+## Catálogo
+
+Os ícones que o kit já usa, com o uso de cada um. Prefira estes para a mesma
+ideia, para o mesmo desenho dizer a mesma coisa em todas as telas.
+
+<IconCatalog />
+
+## Tamanhos por papel
+
+O kit dimensiona o ícone que recebe pelo papel da casa onde ele entra (16px
+num botão ou campo); um `size-*` explícito no ícone vence.
+
+<IconSizes />
+
+## Ícone com texto e ícone sozinho
+
+- **Com texto:** o ícone é decorativo e fica fora do nome acessível; quem
+  nomeia é o rótulo. Passe-o em `prependIcon` ou `appendIcon`.
+- **Sozinho:** o botão leva `size="icon"` e `aria-label`, que vira o nome
+  dele; sem `aria-label`, o tipo não compila. O ícone leva `aria-hidden`.
+
+<IconUsage />
+
+```tsx
+<Button prependIcon={<PlusIcon />}>Criar agente</Button>
+
+<Button size="icon" aria-label="Excluir arquivo" color="destructive">
+  <Trash2Icon aria-hidden />
+</Button>
+```
+
+## Ícone de outra biblioteca
+
+Como as props de ícone são `ReactNode`, o kit não prende o produto ao
+`lucide-react`: passe o componente de outra biblioteca, ou um SVG próprio, do
+mesmo jeito. Use `currentColor` no traço ou no preenchimento, para o ícone
+seguir a cor da peça, e deixe o tamanho para o kit.
+
+<ForeignIcon />
+
+```tsx
+function SparkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+    </svg>
+  );
+}
+
+<Button prependIcon={<SparkIcon />}>Gerar resumo</Button>;
+```

@@ -1,0 +1,13 @@
+/* Tema do kit para quem usa Tailwind 4: variantes do shadcn, animações, tokens
+   e movimento. O consumidor importa o `tailwindcss` antes deste arquivo, aponta
+   um `@source` para o código do kit e carrega as fontes (ver README do pacote):
+   elas ficam fora daqui porque o CSS compilado não leva os arquivos de fonte. */
+@import "tw-animate-css";
+/* Variantes que os primitivos (shadcn sobre Base UI) usam: `data-horizontal:`,
+   `data-open:`, `data-checked:` etc. Sem este import elas viram seletores de
+   atributo que o Base UI não emite. */
+@import "shadcn/tailwind.css";
+/* Cor, tipografia, raio, sombra e movimento. */
+@import "../foundations/tokens.css";
+/* Utilitários de movimento por tipo de peça (`motion-pop`, `motion-dialog`...). */
+@import "../foundations/motion.css";

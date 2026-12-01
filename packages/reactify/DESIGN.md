@@ -1,0 +1,451 @@
+---
+name: monorepo de origem
+description: Kit de interface para o trabalho diário com agentes — papel quente, tinta preta, vermelho da marca só nos detalhes.
+colors:
+  brand: "oklch(0.603 0.233 20.55)"
+  primary: "oklch(0.56 0.225 20.55)"
+  primary-foreground: "oklch(1 0 0)"
+  background: "oklch(0.985 0.004 85)"
+  foreground: "oklch(0.2 0.008 55)"
+  card: "oklch(0.995 0.002 85)"
+  popover: "oklch(1 0 0)"
+  secondary: "oklch(0.935 0.008 80)"
+  muted: "oklch(0.955 0.006 80)"
+  muted-foreground: "oklch(0.48 0.012 60)"
+  accent: "oklch(0.925 0.01 80)"
+  destructive: "oklch(0.5 0.17 40)"
+  destructive-foreground: "oklch(1 0 0)"
+  border: "oklch(0.885 0.008 75)"
+  input: "oklch(0.64 0.01 70)"
+  sidebar: "oklch(0.965 0.006 80)"
+  sidebar-accent: "oklch(0.92 0.01 80)"
+  state-warning: "oklch(0.92 0.11 98)"
+  state-warning-foreground: "oklch(0.38 0.08 75)"
+  state-info: "oklch(0.91 0.06 355)"
+  state-info-foreground: "oklch(0.4 0.12 355)"
+  state-progress: "oklch(0.91 0.05 245)"
+  state-progress-foreground: "oklch(0.4 0.11 250)"
+  state-success: "oklch(0.91 0.07 155)"
+  state-success-foreground: "oklch(0.38 0.08 155)"
+  state-danger: "oklch(0.92 0.05 40)"
+  state-danger-foreground: "oklch(0.44 0.15 38)"
+  background-dark: "oklch(0.165 0.004 60)"
+  foreground-dark: "oklch(0.95 0.006 85)"
+  card-dark: "oklch(0.195 0.005 60)"
+  popover-dark: "oklch(0.215 0.005 60)"
+  secondary-dark: "oklch(0.265 0.006 60)"
+  muted-dark: "oklch(0.235 0.005 60)"
+  muted-foreground-dark: "oklch(0.72 0.01 75)"
+  accent-dark: "oklch(0.285 0.007 60)"
+  destructive-dark: "oklch(0.72 0.15 40)"
+  destructive-foreground-dark: "oklch(0.165 0.004 60)"
+  border-dark: "oklch(0.3 0.006 60)"
+  input-dark: "oklch(0.51 0.008 60)"
+  sidebar-dark: "oklch(0.185 0.005 60)"
+  sidebar-accent-dark: "oklch(0.27 0.007 60)"
+  state-warning-dark: "oklch(0.34 0.07 90)"
+  state-warning-foreground-dark: "oklch(0.92 0.1 95)"
+  state-info-dark: "oklch(0.32 0.07 355)"
+  state-info-foreground-dark: "oklch(0.91 0.06 355)"
+  state-progress-dark: "oklch(0.32 0.07 250)"
+  state-progress-foreground-dark: "oklch(0.9 0.06 245)"
+  state-success-dark: "oklch(0.32 0.06 155)"
+  state-success-foreground-dark: "oklch(0.9 0.08 155)"
+  state-danger-dark: "oklch(0.32 0.08 35)"
+  state-danger-foreground-dark: "oklch(0.88 0.08 40)"
+typography:
+  display:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: "2.25rem"
+    letterSpacing: "-0.02em"
+  heading:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 650
+    lineHeight: "1.75rem"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: "1.5rem"
+  body:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: "1.5rem"
+  ui:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: "1.25rem"
+  meta:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: "1.25rem"
+  caption:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: "1.125rem"
+    letterSpacing: "0.04em"
+  mono:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: "1.25rem"
+rounded:
+  xs: "6px"
+  sm: "10px"
+  md: "12px"
+  lg: "14px"
+  xl: "16px"
+  full: "9999px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "5": "20px"
+  "7": "28px"
+  "8": "32px"
+components:
+  button-flat-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "44px"
+  button-flat-primary-desktop:
+    height: "36px"
+  button-outlined:
+    backgroundColor: "transparent"
+    borderColor: "{colors.input}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "44px"
+  button-outlined-hover:
+    backgroundColor: "{colors.accent}"
+  button-text:
+    textColor: "{colors.foreground}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+  button-text-hover:
+    backgroundColor: "{colors.accent}"
+  button-flat-destructive:
+    backgroundColor: "{colors.destructive}"
+    textColor: "{colors.destructive-foreground}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+  button-sm:
+    height: "32px"
+    padding: "0 12px"
+  status-stamp-running:
+    backgroundColor: "{colors.state-progress}"
+    textColor: "{colors.state-progress-foreground}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "1px 6px"
+  status-stamp-waiting:
+    backgroundColor: "{colors.state-warning}"
+    textColor: "{colors.state-warning-foreground}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "1px 6px"
+  status-stamp-success:
+    backgroundColor: "{colors.state-success}"
+    textColor: "{colors.state-success-foreground}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "1px 6px"
+  status-stamp-danger:
+    backgroundColor: "{colors.state-danger}"
+    textColor: "{colors.state-danger-foreground}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "1px 6px"
+  status-badge:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.full}"
+    padding: "2px 6px"
+  input:
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    rounded: "{rounded.sm}"
+    padding: "4px 10px"
+    height: "44px"
+  input-desktop:
+    height: "36px"
+  section-card:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.xl}"
+    padding: "16px"
+  table-header:
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.meta}"
+    padding: "0 12px"
+    height: "40px"
+  nav-item:
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "44px"
+  nav-item-active:
+    backgroundColor: "{colors.sidebar-accent}"
+    textColor: "{colors.foreground}"
+    padding: "0 12px 0 16px"
+  tool-call-card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.xl}"
+    width: "576px"
+---
+
+# Design System: monorepo de origem
+
+## Overview
+
+**Creative North Star: "O Talão de Ordem de Serviço"**
+
+A estrutura é a que todo mundo já sabe usar: barra lateral, chat ao centro, administração em tabelas. O kit não inventa layout; põe o acabamento nos detalhes de um talão de ordem de serviço. Cada registro tem um código curto em mono tabular ("Nº 4F2A9C"), cada etapa recebe um carimbo de estado em caixa alta com fio, formulários e tabelas são pautados por fios finos de 1px, e a hierarquia vem de peso, caixa e fio, não de cor ou tamanho grande.
+
+O material é papel quase branco e quente com tinta preta no tema claro, e preto quente com texto cor de papel no escuro. O vermelho da marca aparece pouco e com função: foco, cursor de texto, sublinhado de link, seleção, alça de fluxo. A ação principal usa um vermelho derivado um pouco mais escuro, para passar contraste AA com texto branco. Estados são cores chapadas e claras, como as vias coloridas de um talão, sempre acompanhadas de ícone e rótulo.
+
+A densidade é de ferramenta de trabalho: escala de texto entre 13px e 20px nas peças, linhas de tabela de 40px, botões de 36px na mesa e 44px no celular. O ritmo é calmo, sem gradiente, sem brilho e sem cartão solto flutuando no vazio.
+
+**Key Characteristics:**
+
+- Papel quente e tinta preta; vermelho da marca só em marcas pequenas e no foco.
+- Fios de 1px como estrutura: cabeçalho de página, divisão de seção, pauta de tabela, contorno de carimbo.
+- Carimbo de estado em caixa alta com fio na cor da tinta do estado.
+- Forma arredondada com raio por papel (6px a 16px; pílula no estado) e sombra curta e macia.
+- Movimento curto e perceptível: popup cresce do gatilho, lista reacomoda, gesto sempre com botão junto.
+- Algarismos tabulares em custo, tokens, contagem e duração; mono só em código e identificadores.
+- Alvo de toque de 44px no celular, que volta à altura de mesa a partir de 640px.
+
+## Colors
+
+Papel quente e tinta preta em OKLCH, com um único vermelho de marca e cinco vias de estado chapadas; cada token tem par no tema escuro (sufixo `-dark` no frontmatter, classe `.dark` no código).
+
+### Primary
+
+- **Vermelho da Marca** (brand; o `#EC1940` da organização): logo, anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas. Nunca é fundo de botão nem cor de erro.
+- **Vermelho de Ação** (primary): fundo do botão principal e do primeiro gráfico. É a marca escurecida o bastante para texto branco passar AA; no hover escurece mais 12% em direção ao preto.
+
+### Neutral
+
+- **Papel Quente** (background): fundo da aplicação no claro. **Preto Quente** (background-dark) no escuro.
+- **Tinta** (foreground / foreground-dark): todo texto principal.
+- **Folha** (card): cartão, seção em quadro, card de chamada de ferramenta. **Popover** é branco puro no claro, um degrau acima do cartão no escuro.
+- **Papel Batido** (secondary, muted, accent): três degraus de cinza quente para hover, faixa de seleção em massa, item ativo e selo neutro.
+- **Tinta Apagada** (muted-foreground): metadados, cabeçalho de coluna, descrição, rótulo de grupo da navegação.
+- **Fio** (border): o fio de 1px de toda divisão estrutural.
+- **Fio de Campo** (input): borda de campo e do botão secundário, mais firme que o fio para atingir 3:1 sobre fundo e cartão (WCAG 1.4.11).
+- **Barra Lateral** (sidebar, sidebar-accent): fundo da navegação lateral e do item ativo, um degrau abaixo do papel.
+- **Tijolo** (destructive): erro e ação destrutiva, num tom diferente do vermelho da marca; no escuro clareia e passa a levar texto escuro.
+
+### Vias de estado
+
+- **Via Azul** (state-progress): em andamento. É azul para nunca se confundir com a primária vermelha nem com o erro.
+- **Via Amarela** (state-warning): aguardando a pessoa (pergunta, aprovação).
+- **Via Verde** (state-success): concluído, dado baixa.
+- **Via Salmão** (state-danger): falhou. Fundo claro de tom tijolo, tinta tijolo escura.
+- **Via Rosa** (state-info): aviso informativo (Alert `info`).
+
+Cada via tem um fundo chapado e uma tinta própria (`-foreground`); o par é verificado por teste de contraste nos dois temas.
+
+### Named Rules
+
+**The Marca Pequena Rule.** O vermelho `brand` vive em foco, link, cursor, seleção e marcas pequenas. Superfície grande vermelha só existe no botão principal, com o vermelho de ação, e há um por área.
+
+**The Cor Nunca Sozinha Rule.** Todo estado leva ícone e rótulo em palavras além da cor; erro e ação destrutiva levam ícone e texto.
+
+**The Erro Não É Marca Rule.** Erro usa o tijolo (`destructive`, `state-danger`), nunca o vermelho da marca.
+
+## Typography
+
+**Display Font:** Public Sans Variable (com ui-sans-serif, system-ui)
+**Body Font:** Public Sans Variable (com ui-sans-serif, system-ui)
+**Label/Mono Font:** JetBrains Mono Variable (com ui-monospace), só para código e identificadores
+
+**Character:** Uma única sans de trabalho, neutra e legível, cuja hierarquia vem do peso (400 a 700) e do tracking negativo nos títulos; a mono entra como a tinta do carimbo de numeração, nunca como decoração.
+
+### Hierarchy
+
+- **Display** (700, 28px, 36px, -0.02em): reservado para o número ou título de maior destaque; definido na escala e mostrado na vitrine, ainda sem uso nas peças.
+- **Heading** (650, 20px, 28px, -0.01em): título da página (`h1` do Page) e valor de métrica.
+- **Title** (600, 16px, 24px): título de seção e de diálogo; também o rótulo do botão `lg`.
+- **Body** (400, 15px, 24px): texto corrido, mensagens do chat, descrição da página com no máximo 70ch.
+- **UI** (500, 14px, 20px): rótulo de botão, item de navegação, célula de tabela, nome da chamada de ferramenta.
+- **Meta** (400, 14px, 20px): metadados, linha de identificação do registro, descrição de seção, paginação, selo discreto.
+- **Caption** (600, 13px, 18px, 0.04em, caixa alta): carimbo de estado, cabeçalho de coluna e rótulos curtos de dado ou de grupo. Texto corrido nunca desce abaixo de 14px.
+- **Mono** (JetBrains Mono, no tamanho do papel em que aparece): código, identificador de registro, nome técnico de ferramenta.
+
+### Named Rules
+
+**The Algarismo Tabular Rule.** Custo, tokens, duração, contagem, data e código de registro usam algarismos tabulares (`tabular-nums`), para colunas e contadores não dançarem.
+
+**The Mono É Identificador Rule.** A mono aparece só em código, identificador e nome técnico; título, rótulo e valor nunca são mono.
+
+**The Piso de 14px Rule.** Texto corrido usa body (15px) ou meta (14px); o caption de 13px é só para rótulo curto em caixa alta.
+
+## Layout
+
+Estrutura conhecida: no desktop (a partir de 768px), barra lateral fixa de 240px com fio à direita e conteúdo à direita; no celular, cabeçalho fixo de 56px no topo e barra inferior fixa com respeito à área segura. A página tem margem de 16px e topo de 20px no celular, 32px e 28px a partir de 768px, com 20px entre cabeçalho e conteúdo. O cabeçalho da página fecha com um fio de 1px e 16px de folga.
+
+O ritmo segue a grade de 4px do Tailwind (4, 8, 12, 16, 20, 28, 32px). Seções em sequência se separam por fio superior e 20px; seções em quadro têm 16px de padding (20px a partir de 768px). Tabelas viram cartões empilhados quando o contêiner fica estreito (consulta de contêiner, abaixo de 672px), e o carimbo desce para baixo do nome em coluna estreita.
+
+Alvo de toque: no celular botões, itens de navegação e campos têm 44px de altura; a partir de 640px (botões) ou 768px (campos e navegação) voltam a 36px. Título longo quebra linha inteiro e palavra longa (id, nome de arquivo) quebra em qualquer ponto, sem corte.
+
+## Elevation & Depth
+
+O sistema é quase plano: a profundidade vem de fio, degrau tonal (papel, folha, popover) e de uma sombra curta, macia e deslocada para baixo, na cor da tinta. Não há sombra dura, brilho ou desfoque de fundo.
+
+### Shadow Vocabulary
+
+- **Assentado** (`box-shadow: 0 1px 1px var(--shadow-color)`): botões preenchidos e secundários, campos, seção em quadro. A peça encosta no papel.
+- **Leve** (`box-shadow: 0 1px 2px var(--shadow-color), 0 1px 1px var(--shadow-color)`): realce discreto.
+- **Flutuante** (`box-shadow: 0 4px 10px -2px var(--shadow-color), 0 1px 2px var(--shadow-color)`): menus e popovers.
+- **Sobreposto** (`box-shadow: 0 12px 28px -8px var(--shadow-strong), 0 2px 4px var(--shadow-color)`): diálogos e gavetas.
+
+A cor da sombra é a tinta a 7% (14% no forte) no claro e preto a 30% (50%) no escuro.
+
+### Named Rules
+
+**The Fio Antes da Sombra Rule.** Estrutura se marca com fio de 1px; sombra só assenta peça interativa ou levanta camada sobreposta.
+
+## Shapes
+
+Forma arredondada, com o raio escolhido pelo papel da peça e não por gosto: quanto maior e mais externa a peça, maior o raio. O contrato de direção ainda fala em "raio pequeno"; vale a decisão do dono de 2026-12-01 (opção C, arredondada), que é o que o kit entrega.
+
+| Papel           | Token  | Peças                                                                                                   |
+| --------------- | ------ | ------------------------------------------------------------------------------------------------------- |
+| Detalhe pequeno | `xs`   | checkbox, `kbd`, código em linha                                                                        |
+| Campo e item    | `sm`   | input, select, textarea, combobox, composer do chat, item de menu e de navegação, foco de link          |
+| Botão           | `md`   | botão, grupo de botões, abas, caixa de ícone do cabeçalho de página                                     |
+| Popup           | `lg`   | menu, popover, tooltip, combobox aberto                                                                 |
+| Quadro          | `xl`   | cartão, seção em quadro, dialog, drawer, alerta, toast, bloco de código, faixa de seleção da tabela     |
+| Pílula          | `full` | carimbo e selo de estado, chip de filtro, avatar, contador, switch, anexo e botões de ícone do composer |
+
+Os contornos são fios de 1px; o carimbo usa a própria tinta do estado a 60% como fio.
+
+### Named Rules
+
+**The Raio Por Papel Rule.** Toda peça tira o raio do token do seu papel (`xs` a `xl`, ou `full`); nenhuma fixa raio em pixel.
+
+**The Raio Aninhado Rule.** Peça encostada dentro de um quadro usa o raio do contêiner menos o padding, em `calc()` sobre o token: o bloco de código no corpo de 12px do card de chamada de ferramenta fica com 16px menos 12px.
+
+## Components
+
+### Buttons
+
+Firmes e macios: caixa arredondada de botão (`md`), rótulo em peso 500, afundam 3% ao pressionar.
+
+- **Shape:** cantos arredondados (12px, `md`).
+- **`flat` + `primary`:** vermelho de ação com texto branco, sem sombra; 44px de altura no celular, 36px a partir de 640px, 16px de padding lateral. Uma por área.
+- **Hover / Focus:** hover escurece o fundo 12% em direção ao preto (duração rápida, curva de entrada); foco é contorno de 2px no vermelho da marca, afastado 2px. Pressionado afunda para 97% na duração de toque e volta; no movimento reduzido não afunda. Desabilitado fica a 55%.
+- **Carregando:** não esmaece, segue focável e marca `aria-busy`. Com ícone à esquerda, o indicador toma o lugar do ícone; sem ícone, cobre o rótulo, que fica transparente; em `text` e `plain` sem ícone, entra antes do rótulo visível. O rótulo não muda ("Salvar" continua "Salvar"), então a largura não muda.
+- **Sucesso:** ✓ e um rótulo curto ("Salvo" por padrão; só o ✓ no tamanho `icon`) na mesma célula do conteúdo normal, de modo que a largura é a da camada maior e não salta. O conteúdo sai na duração rápida com a curva de saída; o sucesso entra na duração base, com fade e 4px de subida, a partir da metade da saída, para os rótulos não parecerem duplicados. Uma região `polite` fora do botão anuncia o rótulo; quem usa controla a volta ao normal (o kit sugere 1,6s).
+- **`outlined` (padrão, `color="neutral"`):** sem fundo, com fio de campo (`input`) e tinta; hover vai para papel batido (`accent`) e o fio não muda.
+- **`text`:** sem caixa; hover em papel batido (`accent`). Para barra, linha e cabeçalho de coluna ordenável.
+- **`color="destructive"`:** tijolo (em `flat`, com texto branco), sempre com ícone e texto.
+- **`plain`:** tinta com sublinhado de 1px no vermelho da marca, 4px abaixo; hover engrossa o sublinhado para 2px.
+- **Tamanhos:** `sm` 32px para lista densa; `lg` 48px (40px na mesa) com rótulo em title; `icon` quadrado de 44px (36px na mesa), sempre com nome acessível.
+
+### Chips (Carimbo e Selo de Estado)
+
+- **Carimbo** (`stamp`): pílula em caixa alta em caption, fio de 1px na tinta do estado a 60%, fundo na via chapada, ícone de 14px. Para o estado de um pedido (execução, aprovação, chamada de ferramenta).
+- **Selo:** mesma pílula e mesmo par de cores em meta peso 500, sem fio; para atributos. O tom apagado sem fundo recebe o fio do tema para não sumir.
+- **Chip de filtro:** pílula em papel batido com fio, rótulo em UI e botão de remover redondo; entra e sai da lista com presença (ver Movimento).
+- **Tons:** neutro, em andamento (azul), aguardando (amarela), concluído (verde), falhou (salmão), apagado.
+
+### Cards / Containers
+
+- **Corner Style:** quadro (16px, `xl`); peça encostada dentro segue a Raio Aninhado Rule.
+- **Background:** folha (`card`).
+- **Shadow Strategy:** assentado em seção em quadro; card de chamada de ferramenta sem sombra, só fio.
+- **Border:** fio de 1px.
+- **Internal Padding:** 16px (20px a partir de 768px) na seção; 12px no card de chamada de ferramenta, com corpo expansível separado por fio.
+
+### Inputs / Fields
+
+- **Style:** fio de campo de 1px, fundo transparente (no escuro, o fio de campo a 30%), cantos de campo (10px, `sm`), sombra assentada; 44px no celular e 36px a partir de 768px.
+- **Focus:** a borda passa ao vermelho da marca e um halo de 3px no mesmo vermelho a 50% envolve o campo.
+- **Error / Disabled:** inválido troca a borda para tijolo com halo tijolo a 20%; desabilitado esmaece a 50%. O campo numérico usa algarismos tabulares e botões de passo de 44px.
+- **Filled:** variante de fundo tingido (`muted`) com só o fio de baixo, em texto apagado (o fio de campo não chega a 3:1 sobre `muted`), e cantos de baixo retos, mesmo com raio pedido (que vale só em cima). Foco e erro iguais aos do padrão.
+- **Moldura:** densidade (`compact` 32px, `default` 36px, `comfortable` 40px a partir de 768px; 44, 44 e 48px no celular), raio sobrescrevível e ícones decorativos antes e depois do controle, dentro da moldura; clicar no ícone foca o campo.
+
+### Navigation
+
+- **Barra lateral:** 240px, fundo de barra lateral, fio à direita. Grupos com rótulo curto em caption caixa alta e tinta apagada.
+- **Item:** UI peso 500 em tinta apagada, cantos de item (10px, `sm`), 44px no celular e 36px na mesa; hover vai à tinta cheia sobre o fundo do item ativo.
+- **Ativo:** fundo do item ativo, peso 600, tinta cheia e um recuo de 4px para dentro (o padding esquerdo sobe de 12px para 16px).
+- **Celular:** cabeçalho fixo de 56px e barra inferior fixa com até alguns destinos.
+
+### Tabela de dados
+
+Pautada como talão: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em meta peso 600 caixa alta com tracking largo e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido a 50%; selecionada em papel batido. Seleção em massa abre uma faixa em quadro (`xl`) em papel batido com a contagem em tabular. Em contêiner estreito, cada linha vira um cartão com fio.
+
+### Cabeçalho de página (Page)
+
+O título em heading, ao lado de um ícone opcional numa caixa de 36px com fio e cantos de botão (`md`); abaixo, a linha de identificação do registro (código curto em mono tabular e o carimbo) em meta; depois a descrição em body até 70ch. Ações à direita; o cabeçalho fecha com fio de 1px. Alterações não salvas aparecem numa faixa fixa no rodapé, com fio superior, que entra com fade e 4px de subida e traz Descartar e Salvar (este com o estado carregando).
+
+### Card de chamada de ferramenta (ToolCallCard)
+
+Peça de assinatura do chat: quadro (`xl`) com fio, até 576px; ícone de ferramenta, nome em UI peso 500, nome técnico em mono caption e o carimbo de estado à direita (desce em coluna estreita). O detalhe abre abaixo de um fio, com gatilho de 44px no celular.
+
+### Movimento
+
+Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estado faz isso com uma transição curta, só quando ajuda a entender o que aconteceu. As durações são toque (90ms), rápida (150ms), base (220ms) e lenta (320ms, reservada; nenhuma peça a usa ainda). A entrada usa a curva de desaceleração exponencial; a saída, uma aceleração moderada que some sem arrancar no fim. CSS (primitivos, pelos estados de início e fim do Base UI) e a lib `motion` (presença, layout e gesto) leem os mesmos tokens.
+
+- **Popup ancorado** (menu, select, combobox, autocomplete, popover, tooltip): cresce a partir do gatilho, com origem no lado dele, fade, escala de 0,96 e 4px de deslocamento vindo do gatilho. O select aberto por cima do gatilho, alinhado ao item escolhido, abre e fecha sem transição, como o nativo; aberto pelo teclado ou fechado com Esc, a troca é direta.
+- **Dialog e paleta:** fundo em fade; a caixa em fade com escala de 0,97 a partir do centro. **Sheet** desliza inteiro da borda de onde vem; **drawer** segue o dedo.
+- **Painel recolhível** (Collapsible, Accordion): anima a altura e recorta o conteúdo; o painel não leva padding nem borda, que vão num bloco interno sem margem vertical, para abrir e fechar sem salto.
+- **Abas:** o indicador desliza até a aba ativa na duração base.
+- **Troca no lugar** (painel de aba, esqueleto para conteúdo, faixa de alterações não salvas, sucesso do botão): fade com 4px de subida.
+- **Listas que ganham ou perdem item** (List, RunTimeline, mensagens do chat, chips de filtro): o item entra com fade e 4px de subida, sai com fade, e os vizinhos deslizam para a posição nova. A primeira renderização não anima; mensagem em stream cresce sem animar a altura.
+- **Gesto, sempre com o botão junto:** arrastar o alerta dispensável para o lado além de 80px o dispensa e, abaixo disso, ele volta ao lugar (o X fica visível); arrastar o toast para o lado o dispensa pelo limiar do próprio toast (o botão de fechar, de 24px com área de toque de 44px, fica sempre); arrastar o drawer para baixo o fecha. Nenhum gesto é vertical sobre área que rola.
+- **Movimento reduzido:** as durações zeram e toda animação ou transição termina no primeiro quadro; o toque não afunda e o fade de entrada não roda. Nenhum estado fica esperando fim de animação.
+- **Sem transição de rota.**
+
+### Named Rules
+
+**The Saída Mais Curta Rule.** Entrar usa a duração base e a curva de entrada; sair usa a duração rápida e a curva de saída. Nada passa de 320ms.
+
+**The Gesto Com Botão Rule.** Todo gesto tem um botão que faz o mesmo, visível o tempo todo; o gesto é atalho, nunca o único caminho.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** reservar o vermelho `brand` para foco, link, cursor, seleção e marcas pequenas, e usar o vermelho de ação só no botão principal, um por área.
+- **Do** marcar estrutura com fio de 1px (`border`) e campo com o fio de campo (`input`), que mantém 3:1.
+- **Do** dar a todo estado ícone e rótulo em palavras, com o carimbo em caixa alta para o estado de um pedido.
+- **Do** usar algarismos tabulares em custo, tokens, duração, contagem e código de registro.
+- **Do** usar a escala por papel (caption, meta, ui, body, title, heading) e nunca texto corrido abaixo de 14px.
+- **Do** manter 44px de alvo de toque no celular em botões, itens de navegação e campos.
+- **Do** tirar o raio do token do papel da peça (`xs` 6px a `xl` 16px, pílula para estado) e, em peça aninhada, descontar o padding do contêiner.
+- **Do** ler duração e curva dos tokens de movimento (90, 150, 220, 320ms; entrada em desaceleração exponencial, saída em aceleração moderada), que o movimento reduzido zera.
+- **Do** dar ao botão o estado carregando e o de sucesso sem mudar a largura, com o resultado anunciado ao leitor de tela.
+
+### Don't:
+
+- **Don't** usar gradiente, neon, brilho ou o painel escuro azulado de "cockpit" com cartões soltos.
+- **Don't** usar o vermelho da marca para erro; erro é tijolo.
+- **Don't** pintar superfície grande com o vermelho `brand`.
+- **Don't** usar mono em título, rótulo ou valor; ela é só para código e identificador.
+- **Don't** depender só de cor para comunicar estado.
+- **Don't** fixar raio em pixel na peça nem usar sombra dura deslocada; a sombra é curta e macia.
+- **Don't** criar gesto sem o botão equivalente, nem gesto vertical sobre área que rola.
+- **Don't** animar troca de rota nem passar de 320ms.

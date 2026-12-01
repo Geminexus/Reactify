@@ -1,0 +1,166 @@
+import { useId, type ReactNode } from "react";
+import { EllipsisIcon, TriangleAlertIcon } from "lucide-react";
+
+import { Button } from "../button/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../../../primitives/dropdown-menu";
+import { useKit } from "../../../lib/kit-provider";
+import { IconSlot } from "../../../lib/icon-slot";
+
+interface ActionBase {
+  /** Chave estável da ação na lista. */
+  id: string;
+  /** Verbo do que acontece ("Duplicar", "Exportar"); é o nome acessível. */
+  label: string;
+  /** Ícone (elemento de qualquer biblioteca). Ação destrutiva sem ícone recebe o de alerta. */
+  icon?: ReactNode;
+  /** `false` tira a ação da tela (sem permissão, sem sentido no contexto). */
+  show?: boolean;
+  /**
+   * `true` desabilita. Um texto desabilita e explica o porquê: na barra vira
+   * tooltip; no menu, uma linha abaixo do rótulo.
+   */
+  disabled?: boolean | string;
+  /** Apaga ou interrompe: tom de erro, ícone e texto, sempre no fim do menu. */
+  destructive?: boolean;
+}
+
+/**
+ * Uma ação descrita por configuração; a mesma forma serve ao menu, à barra e à
+ * paleta de comandos. Com `href`, a ação é navegação e vira um link de verdade
+ * (pelo `KitProvider`): abre em nova aba, mostra o destino e o leitor de tela
+ * a anuncia como link.
+ */
+export type ActionConfig = ActionBase &
+  (
+    | { onSelect: () => void; href?: undefined }
+    | {
+        /** Destino da navegação. */
+        href: string;
+        /** Efeito extra ao seguir o link (registro, fechar um painel). */
+        onSelect?: () => void;
+      }
+  );
+
+/** Ações que aparecem: as com `show: false` saem. */
+export function visibleActions(actions: ReadonlyArray<ActionConfig>): ActionConfig[] {
+  return actions.filter((action) => action.show !== false);
+}
+
+/** Motivo de uma ação desabilitada, quando `disabled` é texto. */
+export function disabledReason(action: ActionConfig): string | undefined {
+  return typeof action.disabled === "string" ? action.disabled : undefined;
+}
+
+/** Ícone a desenhar: a destrutiva nunca fica só no texto. */
+export function actionIcon(action: ActionConfig): ReactNode {
+  return action.icon ?? (action.destructive ? <TriangleAlertIcon /> : undefined);
+}
+
+export interface ActionMenuProps {
+  actions: ReadonlyArray<ActionConfig>;
+  /** Nome acessível do botão que abre o menu. Sem ele, o `moreActions` das mensagens. */
+  label?: string;
+}
+
+/**
+ * Menu de ações atrás do botão de reticências. As destrutivas vão para o fim,
+ * separadas das demais. Sem ação visível, não desenha nada.
+ */
+export function ActionMenu({ actions, label }: ActionMenuProps) {
+  const { messages } = useKit();
+  const visible = visibleActions(actions);
+  if (visible.length === 0) return null;
+  const regular = visible.filter((action) => !action.destructive);
+  const destructive = visible.filter((action) => action.destructive);
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="text"
+            color="neutral"
+            size="icon"
+            aria-label={label ?? messages.moreActions}
+          >
+            <EllipsisIcon aria-hidden />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" className="w-auto max-w-80 min-w-52">
+        {regular.map((action) => (
+          <ActionMenuItem key={action.id} action={action} />
+        ))}
+        {regular.length > 0 && destructive.length > 0 && <DropdownMenuSeparator />}
+        {destructive.map((action) => (
+          <ActionMenuItem key={action.id} action={action} />
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ActionMenuItem({ action }: { action: ActionConfig }) {
+  const labelId = useId();
+  const reasonId = useId();
+  const { linkRenderer: renderLink } = useKit();
+  const icon = actionIcon(action);
+  const reason = disabledReason(action);
+  const content = (
+    <>
+      {icon && <IconSlot className="mt-0.5">{icon}</IconSlot>}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span id={labelId}>{action.label}</span>
+        {reason && (
+          <span id={reasonId} className="text-meta font-normal whitespace-normal">
+            {reason}
+          </span>
+        )}
+      </span>
+    </>
+  );
+  // O motivo precisa ser legível: no lugar da opacidade do primitivo, só o
+  // rótulo e o ícone ficam apagados.
+  const className =
+    "min-h-11 items-start py-2 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9";
+  const variant = action.destructive ? "destructive" : "default";
+
+  // Navegação habilitada vira link; desabilitada, item comum (link não tem
+  // estado desabilitado).
+  if (action.href !== undefined && !action.disabled) {
+    return (
+      <DropdownMenuLinkItem
+        variant={variant}
+        // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props do
+        // elemento devolvido vencem as do item.
+        render={renderLink(action.href, content, {})}
+        closeOnClick
+        onClick={action.onSelect}
+        aria-labelledby={labelId}
+        className={className}
+      >
+        {content}
+      </DropdownMenuLinkItem>
+    );
+  }
+
+  return (
+    <DropdownMenuItem
+      variant={variant}
+      disabled={Boolean(action.disabled)}
+      onClick={action.onSelect}
+      aria-labelledby={labelId}
+      aria-describedby={reason ? reasonId : undefined}
+      className={className}
+    >
+      {content}
+    </DropdownMenuItem>
+  );
+}

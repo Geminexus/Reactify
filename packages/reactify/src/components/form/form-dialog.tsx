@@ -1,0 +1,326 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import type { DefaultValues } from "react-hook-form";
+import type { z } from "zod";
+
+import { Button } from "../actions/button/button";
+import { Alert } from "../feedback/alert/alert";
+import { confirm } from "../feedback/confirm-dialog/confirm-dialog";
+import { Skeleton } from "../feedback/skeleton/skeleton";
+import type { FieldConfig, FormSection } from "./field-types";
+import { FormBody, type FormBuilderProps } from "./form-builder";
+import { isFieldVisible, useFormController } from "./use-form-controller";
+import { Stepper } from "../navigation/stepper/stepper";
+import { ResponsiveDialog } from "../overlay/responsive-dialog/responsive-dialog";
+import { useKit } from "../../lib/kit-provider";
+
+export interface FormDialogStep {
+  title: string;
+  /** `id` das seções desta etapa, na ordem. */
+  sectionIds: string[];
+}
+
+export interface FormDialogProps<S extends z.ZodObject> extends Omit<
+  FormBuilderProps<S>,
+  "submitLabel"
+> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  /** Verbo do envio ("Criar agente"); o diálogo fecha quando o `onSubmit` resolve. */
+  submitLabel: string;
+  /** Valores iniciais buscados ao abrir (edição); enquanto carrega, mostra o esqueleto. */
+  loadDefaults?: () => Promise<DefaultValues<z.infer<S>>>;
+  /**
+   * Wizard: cada etapa agrupa seções. "Próximo" (ou Enter num campo) valida só
+   * os campos visíveis da etapa e avança; o `onSubmit` só roda na última.
+   */
+  steps?: FormDialogStep[];
+}
+
+type LoadState = "loading" | "ready" | "error";
+
+/** Seções de cada etapa; id desconhecido falha explícito. */
+function resolveSteps<V extends z.ZodObject>(
+  sections: FormSection<z.infer<V>>[],
+  steps: FormDialogStep[] | undefined,
+): FormSection<z.infer<V>>[][] {
+  if (!steps) return [sections];
+  return steps.map((step) =>
+    step.sectionIds.map((sectionId) => {
+      const section = sections.find((candidate) => candidate.id === sectionId);
+      if (!section)
+        throw new Error(
+          `FormDialog: a etapa "${step.title}" cita a seção "${sectionId}", que não existe.`,
+        );
+      return section;
+    }),
+  );
+}
+
+function stepFields(sections: FormSection[]): FieldConfig[] {
+  return sections.flatMap((section) => section.fields);
+}
+
+/**
+ * Formulário num `ResponsiveDialog`: abre com valores iniciais (inclusive
+ * assíncronos, `loadDefaults`), envia, trata etapas e protege contra perder
+ * alterações.
+ *
+ * Fechar com alteração pendente (Esc, clique fora, botão Fechar ou Cancelar,
+ * arrastar o bottom-sheet) pede "Descartar alterações?"; enquanto envia, não
+ * fecha. O estado do formulário vive acima do diálogo, então nada se perde se
+ * ele trocar de forma. O gesto "voltar" do celular não é interceptado: o kit
+ * não conhece o histórico do navegador; se a tela precisar, o guard fica na
+ * rota.
+ */
+export function FormDialog<S extends z.ZodObject>({
+  open,
+  onOpenChange,
+  title,
+  description,
+  submitLabel,
+  loadDefaults,
+  steps,
+  schema,
+  sections,
+  defaultValues,
+  onSubmit,
+  id,
+}: FormDialogProps<S>) {
+  const generatedId = useId();
+  const formId = id ?? generatedId;
+  const controller = useFormController({
+    schema,
+    sections,
+    defaultValues,
+    onSubmit,
+    onSubmitted: () => onOpenChange(false),
+  });
+  const { form } = controller;
+  // Ler `isDirty` no render assina o formulário a ele (o proxy do
+  // react-hook-form só calcula o que foi lido); o guard de fechar o usa.
+  const { isDirty: _subscribeDirty, isSubmitting } = form.formState;
+
+  const pages = resolveSteps<S>(sections, steps);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [load, setLoad] = useState<LoadState>("ready");
+  const { messages } = useKit();
+  const [session, setSession] = useState(0);
+  const [wasOpen, setWasOpen] = useState(false);
+
+  // Ao abrir, começa uma sessão nova: primeira etapa e, se houver, a carga.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setSession((current) => current + 1);
+      setStepIndex(0);
+      setLoad(loadDefaults ? "loading" : "ready");
+    }
+  }
+
+  // A carga lê a config mais recente sem reabrir a sessão a cada render.
+  const latest = useRef({ defaultValues, loadDefaults });
+  useEffect(() => {
+    latest.current = { defaultValues, loadDefaults };
+  });
+
+  useEffect(() => {
+    if (session === 0) return;
+    const { defaultValues: initial, loadDefaults: loader } = latest.current;
+    form.reset(initial);
+    if (!loader) return;
+    let current = true;
+    loader().then(
+      (loaded) => {
+        if (!current) return;
+        // `reset` com o carregado: valor que veio do servidor não conta como alteração.
+        form.reset({ ...initial, ...loaded });
+        setLoad("ready");
+      },
+      () => current && setLoad("error"),
+    );
+    return () => {
+      current = false;
+    };
+  }, [session, form]);
+
+  const attemptClose = async () => {
+    if (form.formState.isSubmitting) return false;
+    if (!form.formState.isDirty) return true;
+    return confirm({
+      title: messages.discardChangesTitle,
+      description: messages.discardChangesDescription,
+      confirmLabel: messages.discard,
+      cancelLabel: messages.keepEditing,
+      destructive: true,
+    });
+  };
+
+  const requestClose = async () => {
+    if (await attemptClose()) onOpenChange(false);
+  };
+
+  const isLast = stepIndex === pages.length - 1;
+
+  const goNext = async () => {
+    const values = form.getValues();
+    const names = stepFields(pages[stepIndex] as FormSection[])
+      .filter((field) => isFieldVisible(field, values))
+      .map((field) => field.name);
+    if (await form.trigger(names, { shouldFocus: true })) setStepIndex(stepIndex + 1);
+  };
+
+  const submit = async () => {
+    await controller.submit();
+    if (pages.length === 1) return;
+    // Erro do servidor em campo de outra etapa: leva a pessoa até ele.
+    const withError = pages.findIndex((page) =>
+      stepFields(page as FormSection[]).some((field) => form.getFieldState(field.name).invalid),
+    );
+    if (withError !== -1 && withError !== stepIndex) setStepIndex(withError);
+  };
+
+  // "Próximo" e o envio são os dois `type="submit"` do form: clicar neles ou
+  // dar Enter num campo cai aqui. Na etapa intermediária, valida a etapa e
+  // avança (nada vai ao `onSubmit`); na última, envia.
+  const handleFormSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void (isLast ? submit() : goNext());
+  };
+
+  const footer = (
+    <FormDialogFooter
+      formId={formId}
+      submitLabel={submitLabel}
+      isLast={isLast}
+      canGoBack={stepIndex > 0}
+      submitting={isSubmitting}
+      ready={load === "ready"}
+      onCancel={() => void requestClose()}
+      onBack={() => setStepIndex(stepIndex - 1)}
+    />
+  );
+
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onAttemptClose={attemptClose}
+      title={title}
+      description={description}
+      size="lg"
+      footer={footer}
+    >
+      <div className="flex flex-col gap-6 py-1">
+        {steps && (
+          <Stepper
+            steps={steps.map((step, index) => ({ id: String(index), label: step.title }))}
+            current={String(stepIndex)}
+          />
+        )}
+        {load === "loading" && <LoadingFields />}
+        {load === "error" && (
+          <LoadError
+            onRetry={() => {
+              setLoad("loading");
+              setSession((current) => current + 1);
+            }}
+          />
+        )}
+        {load === "ready" && (
+          <FormBody
+            controller={controller}
+            sections={pages[stepIndex]}
+            id={formId}
+            onSubmit={handleFormSubmit}
+          />
+        )}
+      </div>
+    </ResponsiveDialog>
+  );
+}
+
+interface FormDialogFooterProps {
+  formId: string;
+  submitLabel: string;
+  isLast: boolean;
+  canGoBack: boolean;
+  submitting: boolean;
+  /** Valores iniciais prontos; antes disso, nada avança nem envia. */
+  ready: boolean;
+  onCancel: () => void;
+  onBack: () => void;
+}
+
+/** Cancelar, Voltar e o principal (Próximo ou o envio, na última etapa). */
+function FormDialogFooter({
+  formId,
+  submitLabel,
+  isLast,
+  canGoBack,
+  submitting,
+  ready,
+  onCancel,
+  onBack,
+}: FormDialogFooterProps) {
+  const { messages } = useKit();
+  return (
+    <>
+      <Button variant="outlined" color="neutral" onClick={onCancel}>
+        {messages.cancel}
+      </Button>
+      {canGoBack && (
+        <Button variant="outlined" color="neutral" onClick={onBack}>
+          {messages.back}
+        </Button>
+      )}
+      {isLast ? (
+        <Button
+          type="submit"
+          form={formId}
+          variant="flat"
+          color="primary"
+          loading={submitting}
+          disabled={!ready}
+        >
+          {submitLabel}
+        </Button>
+      ) : (
+        // Submit também: Enter em qualquer campo da etapa avança (o form decide).
+        <Button type="submit" form={formId} variant="flat" color="primary" disabled={!ready}>
+          {messages.next}
+        </Button>
+      )}
+    </>
+  );
+}
+
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  const { messages } = useKit();
+  return (
+    <Alert tone="danger" title={messages.formLoadErrorTitle}>
+      <div className="flex flex-col items-start gap-2">
+        <span>{messages.formLoadErrorDescription}</span>
+        <Button variant="outlined" color="neutral" onClick={onRetry}>
+          {messages.retry}
+        </Button>
+      </div>
+    </Alert>
+  );
+}
+
+/** Esqueleto no formato de rótulo + campo; o `role="status"` anuncia a carga. */
+function LoadingFields() {
+  const { messages } = useKit();
+  return (
+    <div role="status" aria-label={messages.loadingData} className="flex flex-col gap-5">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-11 w-full md:h-9" />
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,350 @@
+import { Children, isValidElement, type CSSProperties, type ReactNode } from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { CheckIcon, Loader2Icon } from "lucide-react";
+
+import { cn } from "../../../lib/utils";
+import { useKit } from "../../../lib/kit-provider";
+import { IconSlot } from "../../../lib/icon-slot";
+import {
+  roundedClass,
+  surfaceProps,
+  type KitColor,
+  type KitRounded,
+  type KitVariant,
+} from "../../../foundations/vocabulary";
+
+/**
+ * Classes do botão que não dependem de estilo nem de cor: forma, tipografia,
+ * foco, estados e movimento. A cor vem de `surfaceProps` (vocabulário do kit);
+ * o `primitives/button.tsx` (vocabulário do shadcn) segue só para os
+ * primitivos e as telas antigas.
+ *
+ * No celular, `md`, `lg` e `icon` têm 44px de altura (alvo de toque); a partir
+ * de `sm:` (640px) voltam à altura de mesa. O `plain` mantém a altura do texto
+ * e ganha 44px só de área de toque. `sm` é para listas densas e não
+ * serve como alvo principal no celular.
+ */
+const baseClass = [
+  "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent",
+  "font-sans text-ui whitespace-nowrap select-none",
+  // Afunda 3% ao pressionar (`motion-press`). Esta lista vence a do
+  // `motion-press` na cascata, então repete a duração dele para a escala
+  // (entra e volta em `--duration-press`); a troca de cor segue na rápida.
+  "motion-press transition-[background-color,border-color,color,scale] ease-enter",
+  "duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-press)]",
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+  // Carregando não esmaece: o rótulo precisa seguir legível (contraste AA).
+  "data-disabled:cursor-not-allowed data-disabled:not-aria-busy:opacity-55 aria-busy:cursor-progress",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+].join(" ");
+
+const sizeClasses = {
+  sm: "h-8 px-3",
+  md: "h-11 px-4 sm:h-9",
+  lg: "h-12 px-5 text-title sm:h-10",
+  icon: "size-11 sm:size-9",
+} as const;
+
+type ButtonSize = keyof typeof sizeClasses;
+
+// `plain` é o texto solto, com a cara de link: sublinhado da marca, sem caixa.
+// No celular, o `after` estende a área de toque a 44px sem mudar a altura do
+// texto; a partir de `sm:` volta ao tamanho do rótulo.
+const plainClass =
+  "h-auto! px-0! underline decoration-brand decoration-1 underline-offset-4 hover:not-data-disabled:decoration-2 after:absolute after:inset-x-0 after:-inset-y-3 sm:after:hidden";
+
+/**
+ * Classes e `style` (a variável `--kit-color` da cor livre) do visual do
+ * botão. Serve ao `Button` e a quem precisa de um link com a cara do botão
+ * (o `ActionBar`).
+ */
+export function buttonStyle({
+  variant = "outlined",
+  color = "neutral",
+  size = "md",
+  rounded,
+}: {
+  variant?: KitVariant;
+  color?: KitColor;
+  size?: ButtonSize;
+  rounded?: KitRounded;
+}): { className: string; style?: CSSProperties } {
+  const surface = surfaceProps(variant, color);
+  return {
+    className: cn(
+      baseClass,
+      sizeClasses[size],
+      rounded && roundedClass(rounded),
+      surface.className,
+      variant === "plain" && plainClass,
+    ),
+    style: surface.style,
+  };
+}
+
+interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "color"> {
+  /**
+   * Estilo da superfície (vocabulário do kit). `outlined` (padrão): as ações
+   * comuns. `flat`: a ação principal da área, uma por vez. `text`: ação
+   * discreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação
+   * dentro do texto, com o sublinhado da marca.
+   */
+  variant?: KitVariant;
+  /**
+   * Papel da ação: um tom do kit ou uma cor livre. `primary` para a ação
+   * principal; `destructive` apaga ou interrompe (sempre com ícone e texto).
+   * Padrão: `neutral`.
+   */
+  color?: KitColor;
+  /** Raio no lugar do raio do papel do botão. */
+  rounded?: KitRounded;
+  /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */
+  prependIcon?: ReactNode;
+  /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */
+  appendIcon?: ReactNode;
+  /**
+   * Em andamento: bloqueia novos cliques sem tirar o foco do botão. Com ícone
+   * à esquerda (`prependIcon` ou o primeiro filho elemento), o indicador toma o
+   * lugar dele; sem ícone, o indicador cobre o conteúdo, que fica transparente,
+   * para a largura não mudar. Em `text` e `plain` sem ícone, que não têm caixa,
+   * o indicador entra antes do rótulo, que continua visível.
+   *
+   * O rótulo fica o mesmo enquanto carrega: trocar o texto ("Salvar" →
+   * "Salvando") muda a largura do botão. O indicador e o `aria-busy` dizem que
+   * a ação está em andamento; o resultado se anuncia depois (`success` ou o
+   * erro da tela).
+   */
+  loading?: boolean;
+  /**
+   * A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no
+   * `size="icon"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é
+   * anunciado ao leitor de tela. Quem controla a volta ao normal é quem usa.
+   * `loading` vence se os dois vierem.
+   *
+   * Passe `success={false}` desde a montagem, nunca `undefined` até o
+   * sucesso: a prop presente liga o estado, com as camadas normal e de sucesso
+   * na mesma célula (a maior define a largura, que não muda na troca) e a
+   * região de anúncio montada vazia, condição para o leitor de tela perceber
+   * a mudança. Ir de `undefined` para `true` remonta o conteúdo e a largura
+   * salta.
+   *
+   * Com `success` definido, o Button renderiza um irmão `sr-only` (a região de
+   * anúncio) ao lado do `<button>`. Evite pais sensíveis à posição dos filhos
+   * (`ButtonGroup`, `last:`, `space-x-*`): o irmão conta como filho.
+   */
+  success?: boolean;
+  /** Rótulo curto do sucesso. Padrão: o `saved` das mensagens do kit ("Salvo"). */
+  successLabel?: string;
+  className?: string;
+}
+
+interface TextButtonProps extends ButtonOwnProps {
+  /** `sm` para listas densas; `md` é o padrão; `lg` para a ação de uma tela vazia. */
+  size?: "sm" | "md" | "lg";
+}
+
+interface IconButtonProps extends ButtonOwnProps {
+  /** Só ícone. Exige `aria-label`, que vira o nome acessível do botão. */
+  size: "icon";
+  "aria-label": string;
+}
+
+/** Botão só de ícone exige `aria-label` no tipo: sem ele, não compila. */
+export type ButtonProps = TextButtonProps | IconButtonProps;
+
+/** Quanto tempo o sucesso fica à vista antes de o botão voltar ao normal. */
+export const SUCCESS_VISIBLE_MS = 1600;
+
+/**
+ * Botão do kit, sobre o `Button` do Base UI. `render` troca o elemento
+ * (um `<a>` de navegação, por exemplo; nesse caso passe `nativeButton={false}`).
+ */
+export function Button({
+  variant = "outlined",
+  color = "neutral",
+  size = "md",
+  rounded,
+  prependIcon,
+  appendIcon,
+  loading = false,
+  success,
+  successLabel,
+  disabled,
+  focusableWhenDisabled,
+  className,
+  style,
+  children,
+  ...props
+}: ButtonProps) {
+  const { messages } = useKit();
+  const savedLabel = successLabel ?? messages.saved;
+  const prepend = prependIcon ? <IconSlot>{prependIcon}</IconSlot> : null;
+  const append = appendIcon ? <IconSlot>{appendIcon}</IconSlot> : null;
+  const content = loading ? (
+    <LoadingContent
+      inline={variant === "text" || variant === "plain"}
+      hasPrepend={prepend !== null}
+      append={append}
+    >
+      {children}
+    </LoadingContent>
+  ) : (
+    <>
+      {prepend}
+      {children}
+      {append}
+    </>
+  );
+  const showSuccess = success === true && !loading;
+  const look = buttonStyle({ variant, color, size, rounded });
+  const button = (
+    <ButtonPrimitive
+      data-slot="button"
+      data-variant={variant}
+      data-color={color}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      // Carregando continua focável: o foco não some do meio do formulário.
+      focusableWhenDisabled={loading || focusableWhenDisabled}
+      className={cn(look.className, className)}
+      style={mergeStyle(look.style, style)}
+      {...props}
+    >
+      {success === undefined ? (
+        content
+      ) : (
+        <SuccessLayers showSuccess={showSuccess} label={savedLabel} iconOnly={size === "icon"}>
+          {content}
+        </SuccessLayers>
+      )}
+    </ButtonPrimitive>
+  );
+  if (success === undefined) return button;
+  // A região de anúncio fica fora do botão: dentro dele seria filho
+  // apresentacional e o leitor de tela não a anunciaria.
+  return (
+    <>
+      {button}
+      <span role="status" aria-live="polite" className="sr-only">
+        {showSuccess ? savedLabel : ""}
+      </span>
+    </>
+  );
+}
+
+type ButtonStyle = ButtonPrimitive.Props["style"];
+
+// O `style` do Base UI também pode ser função do estado; a cor livre do kit
+// entra por baixo, e o que quem usa passa vence.
+function mergeStyle(base: CSSProperties | undefined, own: ButtonStyle): ButtonStyle {
+  if (!base) return own;
+  if (typeof own === "function") return (state) => ({ ...base, ...own(state) });
+  return { ...base, ...own };
+}
+
+/**
+ * Camadas do botão com estado de sucesso. A que entra usa a duração base e
+ * `--ease-enter`; a que sai, a rápida e `--ease-exit` (sair é mais curto).
+ * A que entra só começa na metade da saída: juntas, as duas camadas somariam
+ * quase o dobro da opacidade no meio da troca e o rótulo pareceria duplicado.
+ */
+const layerClass =
+  "col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-opacity";
+const layerIn = "duration-(--duration-base) delay-[calc(var(--duration-fast)/2)] ease-enter";
+const layerOut = "opacity-0 duration-(--duration-fast) ease-exit";
+
+/**
+ * Conteúdo de botão com estado de sucesso. O normal (ou carregando) e o
+ * sucesso ocupam a mesma célula da grade, então a largura é a da maior camada
+ * e não pula na troca. A camada inativa fica transparente e `aria-hidden`; a
+ * ativa dá o nome ao botão (no `size="icon"`, o `aria-label` segue valendo).
+ */
+function SuccessLayers({
+  showSuccess,
+  label,
+  iconOnly,
+  children,
+}: {
+  showSuccess: boolean;
+  label: string;
+  iconOnly: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span className="grid">
+      <span
+        aria-hidden={showSuccess || undefined}
+        className={cn(layerClass, showSuccess ? layerOut : layerIn)}
+      >
+        {children}
+      </span>
+      <span
+        data-slot="button-success"
+        aria-hidden={!showSuccess || undefined}
+        className={cn(layerClass, showSuccess ? cn(layerIn, "motion-fade-in") : layerOut)}
+      >
+        <CheckIcon aria-hidden />
+        {iconOnly ? null : label}
+      </span>
+    </span>
+  );
+}
+
+const spinnerClass = "animate-spin motion-reduce:animate-none";
+
+/**
+ * Conteúdo do botão carregando. O `prependIcon` ou, sem ele, o primeiro filho
+ * elemento (não texto) é tido como o ícone à esquerda e dá lugar ao
+ * indicador; sem nenhum, o indicador fica por cima do conteúdo transparente,
+ * sem deslocar o layout.
+ *
+ * `inline` (text e plain): sem caixa para dar forma ao botão, o indicador
+ * sozinho não diz o que acontece; ele entra antes do rótulo, que segue visível.
+ */
+function LoadingContent({
+  children,
+  inline,
+  hasPrepend,
+  append,
+}: {
+  children: ReactNode;
+  inline: boolean;
+  hasPrepend: boolean;
+  append: ReactNode;
+}) {
+  const [first, ...rest] = Children.toArray(children);
+  if (hasPrepend || (inline && !isValidElement(first))) {
+    return (
+      <>
+        <Loader2Icon data-slot="button-spinner" aria-hidden className={spinnerClass} />
+        {children}
+        {append}
+      </>
+    );
+  }
+  if (isValidElement(first)) {
+    return (
+      <>
+        <Loader2Icon data-slot="button-spinner" aria-hidden className={spinnerClass} />
+        {rest}
+        {append}
+      </>
+    );
+  }
+  return (
+    <>
+      {/* `contents` não cria caixa: o `gap` do botão segue valendo. A cor
+          transparente herdada esconde o texto mantendo a largura; `invisible`
+          tiraria o rótulo do nome acessível. */}
+      <span className="contents text-transparent">
+        {children}
+        {append}
+      </span>
+      <Loader2Icon
+        data-slot="button-spinner"
+        aria-hidden
+        className={cn(spinnerClass, "absolute inset-0 m-auto")}
+      />
+    </>
+  );
+}

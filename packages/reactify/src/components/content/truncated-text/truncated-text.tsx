@@ -1,0 +1,98 @@
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+
+import { cn } from "../../../lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../../primitives/tooltip";
+
+/** Atraso dos tooltips de texto cortado, igual ao do `Tooltip` do kit. */
+const DELAY_MS = 300;
+
+const GroupContext = createContext(false);
+
+/**
+ * Um provider para vários textos cortados (as células de uma tabela): os
+ * tooltips dividem o atraso, e passar de um ao outro abre na hora. Sem ele,
+ * cada `TruncatedText` traz o próprio provider.
+ */
+export function TruncatedTextGroup({ children }: { children: ReactNode }) {
+  return (
+    <TooltipProvider delay={DELAY_MS}>
+      <GroupContext.Provider value>{children}</GroupContext.Provider>
+    </TooltipProvider>
+  );
+}
+
+/**
+ * O elemento está cortado (o texto não cabe)? A medida acompanha a largura,
+ * para a troca de layout (tabela ↔ cartão, girar o celular) mudar o corte.
+ */
+export function useIsClipped(element: HTMLElement | null, content: unknown): boolean {
+  const [clipped, setClipped] = useState(false);
+  useLayoutEffect(() => {
+    if (!element) return;
+    const measure = () =>
+      setClipped(
+        element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight,
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, content]);
+  return clipped;
+}
+
+export interface TruncatedTextProps {
+  text: string;
+  className?: string;
+  /**
+   * Elemento a desenhar no lugar do `<span>` (um link, o título de uma peça):
+   * ele é que trunca, recebe o foco quando cortado e abre o tooltip.
+   */
+  render?: ReactElement;
+}
+
+/**
+ * Texto de uma linha que trunca quando não cabe. Cortado, o tooltip com o
+ * texto inteiro abre no mouse e no foco (o `<span>` vira parada de Tab só
+ * quando cortado); inteiro, nada muda. O texto completo fica sempre no DOM
+ * para o leitor de tela. Funciona solto ou dentro de um `TruncatedTextGroup`.
+ */
+export function TruncatedText({ text, className, render }: TruncatedTextProps) {
+  const grouped = useContext(GroupContext);
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const clipped = useIsClipped(element, text);
+  const [open, setOpen] = useState(false);
+
+  const tooltip = (
+    <Tooltip open={open && clipped} onOpenChange={setOpen}>
+      <TooltipTrigger
+        ref={setElement}
+        data-slot="truncated-text"
+        render={render ?? <span />}
+        // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
+        tabIndex={clipped ? 0 : undefined}
+        className={cn(
+          "block min-w-0 truncate rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-ring",
+          className,
+        )}
+      >
+        {text}
+      </TooltipTrigger>
+      <TooltipContent className="text-meta break-words">{text}</TooltipContent>
+    </Tooltip>
+  );
+
+  return grouped ? tooltip : <TooltipProvider delay={DELAY_MS}>{tooltip}</TooltipProvider>;
+}

@@ -1,0 +1,6 @@
+node_modules
+dist
+storybook-static
+coverage
+# Capturas das revisões do impeccable (fora do git, ver .impeccable/review/.gitignore).
+.impeccable/review

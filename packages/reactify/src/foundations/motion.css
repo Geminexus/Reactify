@@ -1,0 +1,212 @@
+/*
+ * Utilitários de movimento do kit, um por tipo de peça. Todos leem as durações
+ * e curvas de `tokens.css`: entrada com `--ease-enter` e a duração base, saída
+ * com `--ease-exit` e a duração rápida (sair é sempre mais curto que entrar).
+ *
+ * Os primitivos do Base UI marcam o primeiro e o último quadro com
+ * `data-starting-style` / `data-ending-style`; a transição vai desses estados
+ * ao estado normal. Como é transição (não `@keyframes`), fechar no meio da
+ * abertura volta suave de onde está.
+ *
+ * Movimento reduzido zera `--duration-*`: tudo vira troca direta, e o Base UI
+ * desmonta na hora porque não há animação a esperar.
+ */
+
+/* Popup ancorado (menu, select, combobox, autocomplete, popover, tooltip):
+   cresce a partir do gatilho, com 4px de deslocamento vindo do lado dele. */
+@utility motion-pop {
+  transform-origin: var(--transform-origin);
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-enter);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-exit);
+  }
+
+  /* O popup fica do lado oposto ao gatilho; vem 4px de lá. `inline-*` segue
+     a escrita da esquerda para a direita do app. */
+  &[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 -4px;
+  }
+  &[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 4px;
+  }
+  &:is([data-side="right"], [data-side="inline-end"]):is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    translate: -4px 0;
+  }
+  &:is([data-side="left"], [data-side="inline-start"]):is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    translate: 4px 0;
+  }
+
+  /* Select alinhado ao item escolhido cobre o gatilho: abre e fecha sem
+     transição, como o select nativo. Um fade aqui mostraria o texto do
+     gatilho e o do item escolhido sobrepostos. */
+  &[data-side="none"] {
+    scale: none;
+    translate: none;
+    transition-duration: 0ms;
+  }
+
+  /* O Base UI pede troca direta ao abrir pelo teclado ou fechar com Esc. */
+  &[data-instant] {
+    transition-duration: 0ms;
+  }
+}
+
+/* Fundo de dialog, alert dialog, sheet e paleta: só o fade. */
+@utility motion-overlay {
+  transition-property: opacity;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-enter);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-exit);
+  }
+}
+
+/* Dialog centrado e paleta: fade com escala 0,97 a partir do centro. Usa a
+   propriedade `scale`, que não briga com o `translate` que centraliza. */
+@utility motion-dialog {
+  transition-property: opacity, scale;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-enter);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-exit);
+  }
+}
+
+/* Sheet: desliza inteiro a partir da borda de onde vem; um utilitário por
+   borda. */
+@utility motion-sheet-top {
+  @apply motion-sheet-base;
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: 0 -100%;
+  }
+}
+
+@utility motion-sheet-right {
+  @apply motion-sheet-base;
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: 100% 0;
+  }
+}
+
+@utility motion-sheet-bottom {
+  @apply motion-sheet-base;
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: 0 100%;
+  }
+}
+
+@utility motion-sheet-left {
+  @apply motion-sheet-base;
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: -100% 0;
+  }
+}
+
+/* Tempo comum às quatro bordas do sheet. */
+@utility motion-sheet-base {
+  transition-property: translate;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-enter);
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-exit);
+  }
+}
+
+/* Toque: afunda 3% enquanto pressionado e volta na duração de toque. No
+   movimento reduzido não afunda: com a duração zerada, seria um salto. */
+@utility motion-press {
+  transition-property: scale;
+  transition-duration: var(--duration-press);
+  transition-timing-function: var(--ease-enter);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not([data-disabled], :disabled) {
+      scale: 0.97;
+    }
+  }
+}
+
+/* Painel que abre e fecha (Collapsible, Accordion): anima a altura medida
+   pelo Base UI e recorta o conteúdo enquanto cresce.
+
+   O painel não leva padding nem borda: a altura 0 não desce abaixo deles e o
+   fechamento termina num salto. Espaçamento e fio vão num `div` interno, e
+   esse conteúdo não usa margem vertical (só padding): a margem fica fora da
+   altura que o Base UI mede e o painel salta no fim da abertura.
+
+   `clip` com margem de 3px (a largura do anel de foco, `ring-3`) deixa o anel
+   de um campo encostado na borda aparecer inteiro. Onde
+   `overflow-clip-margin` não é suportado (Safari), vale como `hidden`. */
+@utility motion-height {
+  height: var(--collapsible-panel-height, var(--accordion-panel-height));
+  overflow: clip;
+  overflow-clip-margin: 3px;
+  transition-property: height;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-enter);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-exit);
+  }
+}
+
+/* Conteúdo que troca no lugar (painel de aba, esqueleto → conteúdo): fade
+   curto com 4px de subida ao montar. */
+@utility motion-fade-in {
+  animation: motion-fade-in var(--duration-base) var(--ease-enter);
+
+  /* No movimento reduzido não roda animação nenhuma, nem a de duração zero. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}

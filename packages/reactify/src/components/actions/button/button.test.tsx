@@ -1,0 +1,170 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { CheckIcon, SaveIcon } from "lucide-react";
+
+import { Button } from "./button";
+
+/**
+ * Carregando, o botão bloqueia novo clique mas segue no foco e com o nome:
+ * quem estava no meio do formulário não perde o lugar, e o leitor de tela
+ * continua lendo o que acontece. Vale com e sem o ícone à esquerda, que seguem
+ * caminhos diferentes na troca pelo indicador.
+ */
+describe("Button carregando", () => {
+  const cases = [
+    {
+      name: "sem ícone",
+      renderButton: (onClick: () => void) => (
+        <Button variant="flat" color="primary" loading onClick={onClick}>
+          Salvando
+        </Button>
+      ),
+    },
+    {
+      name: "com ícone",
+      renderButton: (onClick: () => void) => (
+        <Button variant="flat" color="primary" loading onClick={onClick}>
+          <SaveIcon aria-hidden />
+          Salvando
+        </Button>
+      ),
+    },
+  ];
+
+  it.each(cases)(
+    "$name: não dispara clique, continua focável e mantém o nome",
+    async ({ renderButton }) => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      render(renderButton(onClick));
+
+      const button = screen.getByRole("button", { name: "Salvando" });
+      await user.tab();
+      expect(button).toHaveFocus();
+
+      await user.keyboard("{Enter}");
+      await user.click(button);
+      expect(onClick).not.toHaveBeenCalled();
+    },
+  );
+
+  it("volta a disparar o clique quando termina de carregar", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <Button loading onClick={onClick}>
+        Salvando
+      </Button>,
+    );
+    rerender(<Button onClick={onClick}>Salvar</Button>);
+
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
+ * Sucesso: o botão troca o conteúdo pelo ✓ e um rótulo curto e anuncia esse
+ * rótulo ao leitor de tela; carregando sempre vence, porque a ação ainda não
+ * terminou.
+ */
+describe("Button em sucesso", () => {
+  it("mostra e anuncia o rótulo padrão", () => {
+    render(<Button success>Salvar</Button>);
+
+    const button = screen.getByRole("button", { name: "Salvo" });
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Salvo");
+    // Dentro do botão, a região vira filho apresentacional e o anúncio se perde.
+    expect(button).not.toContainElement(status);
+  });
+
+  it("anuncia só quando o sucesso chega, não antes", () => {
+    const { rerender } = render(<Button success={false}>Salvar</Button>);
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("");
+
+    rerender(<Button success>Salvar</Button>);
+    expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+  });
+
+  it("successLabel troca o texto", () => {
+    render(
+      <Button success successLabel="Publicado">
+        Publicar
+      </Button>,
+    );
+
+    expect(screen.getByRole("button", { name: "Publicado" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Publicado");
+  });
+
+  it("com loading junto, fica só o carregando", () => {
+    render(
+      <Button loading success>
+        Salvando
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Salvando" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("");
+  });
+
+  it('com size="icon", mantém o aria-label e anuncia o sucesso', () => {
+    render(
+      <Button size="icon" aria-label="Salvar rascunho" success>
+        <SaveIcon aria-hidden />
+      </Button>,
+    );
+
+    expect(screen.getByRole("button", { name: "Salvar rascunho" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+  });
+});
+
+/**
+ * `variant` diz o estilo e `color` o papel. Os ícones entram antes e depois do
+ * rótulo e ficam fora do nome acessível, que segue sendo só o texto.
+ */
+describe("Button com variant, color e ícones", () => {
+  it("põe o prependIcon antes do rótulo e mantém o nome acessível", () => {
+    render(
+      <Button variant="tonal" color="success" prependIcon={<CheckIcon data-testid="i" />}>
+        Ok
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Ok" });
+    const [first, last] = Array.from(button.childNodes);
+    expect(first).toContainElement(screen.getByTestId("i"));
+    expect(last).toHaveTextContent("Ok");
+  });
+
+  it("põe o appendIcon depois do rótulo", () => {
+    render(<Button appendIcon={<CheckIcon data-testid="i" />}>Ok</Button>);
+
+    const [first, last] = Array.from(screen.getByRole("button", { name: "Ok" }).childNodes);
+    expect(first).toHaveTextContent("Ok");
+    expect(last).toContainElement(screen.getByTestId("i"));
+  });
+
+  it("cor livre vira --kit-color no style, junto do style de quem usa", () => {
+    render(
+      <Button variant="flat" color="#3366ff" style={{ marginTop: 4 }}>
+        Marca
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Marca" });
+    expect(button.style.getPropertyValue("--kit-color")).toBe("#3366ff");
+    expect(button.style.marginTop).toBe("4px");
+  });
+
+  it('size="icon" sem aria-label segue sendo erro de tipo', () => {
+    // @ts-expect-error `aria-label` é obrigatório com `size="icon"`.
+    const missing = <Button size="icon" />;
+    expect(missing).toBeDefined();
+  });
+});

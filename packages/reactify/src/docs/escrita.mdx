@@ -1,0 +1,43 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Escrita" />
+
+# Escrita
+
+Guia de texto de interface: rótulo, mensagem de erro, estado vazio, aviso e
+confirmação. Ele não trata de documentação nem de texto de marketing. As
+regras abaixo valem para qualquer produto que use o kit; o vocabulário de cada
+produto (os nomes das coisas dele) fica no próprio produto, fora do pacote.
+
+O texto que o kit escreve sozinho (o "Salvo" do botão, o "Remover" do chip)
+vem das mensagens do `KitProvider`, e o produto pode trocá-lo.
+
+## Regras
+
+- **Português do Brasil, com acentuação, em linguagem simples.** Frase curta,
+  voz ativa, sem abreviação inventada.
+- **Sem jargão.** Termo de infraestrutura (protocolo, fila, código de status)
+  fica fora da tela. Use as palavras de quem usa o produto.
+- **Diga o que está acontecendo.** Carregando, esperando resposta ou com erro:
+  a pessoa nunca fica diante de uma tela muda.
+- **Erro com causa e próxima ação.** Não basta "Algo deu errado". Diga o que
+  falhou e o que fazer agora.
+- **Nenhum beco sem saída.** Estado vazio explica o que aparece ali e oferece
+  o próximo passo.
+- **Um jeito de fazer cada coisa.** O mesmo verbo para a mesma ação em todas
+  as telas: o botão que cria diz "Criar", o que guarda diz "Salvar".
+- **Verbo no botão.** O rótulo diz o que acontece ("Enviar pedido"), não
+  "OK" nem "Confirmar".
+- **O rótulo não muda enquanto carrega.** "Salvar" continua "Salvar": o
+  indicador diz que está em andamento, e o resultado se anuncia depois.
+- **Sem dado inventado.** Exemplos usam conteúdo realista, nunca métricas ou
+  depoimentos fabricados.
+
+## Exemplos
+
+| Em vez de                  | Escreva                                                   |
+| -------------------------- | --------------------------------------------------------- |
+| Falha na requisição (500)  | Não deu para salvar as alterações. Tente de novo.         |
+| Nenhum registro encontrado | Nada por aqui ainda. Crie o primeiro item.                |
+| Erro: campo obrigatório    | Informe o e-mail para continuar.                          |
+| Tem certeza? [OK]          | Excluir o arquivo? Ele some para todos. [Excluir arquivo] |

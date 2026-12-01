@@ -1,0 +1,137 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { ActionBar } from "./action-bar";
+import type { ActionConfig } from "../action-menu/action-menu";
+
+/**
+ * A barra decide o que fica à vista e o que vai para "Mais ações" pela própria
+ * largura (`overflowBelow`). O jsdom não faz layout: o dublê de
+ * `ResizeObserver` entrega, ao observar, a largura pedida.
+ */
+function stubBarWidth(width: number) {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
+      observe(target: Element) {
+        this.callback(
+          [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+          this as unknown as ResizeObserver,
+        );
+      }
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function buildActions() {
+  const onSelect = {
+    run: vi.fn(),
+    duplicate: vi.fn(),
+    export: vi.fn(),
+    history: vi.fn(),
+    archive: vi.fn(),
+  };
+  const primary: ActionConfig = { id: "run", label: "Executar agente", onSelect: onSelect.run };
+  const actions: ActionConfig[] = [
+    { id: "duplicate", label: "Duplicar", onSelect: onSelect.duplicate },
+    { id: "export", label: "Exportar instruções", onSelect: onSelect.export },
+    { id: "history", label: "Ver execuções", onSelect: onSelect.history },
+    { id: "archive", label: "Arquivar", onSelect: onSelect.archive },
+    { id: "share", label: "Compartilhar", onSelect: vi.fn(), show: false },
+  ];
+  return { primary, actions, onSelect };
+}
+
+describe("ActionBar", () => {
+  it("com a barra mais estreita que overflowBelow, mostra só a primária e leva as demais para Mais ações", async () => {
+    stubBarWidth(390);
+    const user = userEvent.setup();
+    const { primary, actions, onSelect } = buildActions();
+
+    render(<ActionBar primary={primary} actions={actions} overflowBelow={640} />);
+
+    expect(screen.getByRole("button", { name: "Executar agente" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Duplicar" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    const menu = await screen.findByRole("menu");
+    const items = within(menu).getAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Duplicar",
+      "Exportar instruções",
+      "Ver execuções",
+      "Arquivar",
+    ]);
+    expect(within(menu).queryByRole("menuitem", { name: "Compartilhar" })).not.toBeInTheDocument();
+
+    await user.click(within(menu).getByRole("menuitem", { name: "Exportar instruções" }));
+    expect(onSelect.export).toHaveBeenCalledTimes(1);
+  });
+
+  it("com a barra mais larga que overflowBelow, mostra as ações na barra, sem Mais ações", () => {
+    stubBarWidth(1280);
+    const { primary, actions } = buildActions();
+
+    render(<ActionBar primary={primary} actions={actions} overflowBelow={640} />);
+
+    for (const name of [
+      "Executar agente",
+      "Duplicar",
+      "Exportar instruções",
+      "Ver execuções",
+      "Arquivar",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("button", { name: "Compartilhar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
+  });
+
+  it("ação desabilitada com motivo não dispara e descreve o motivo", async () => {
+    stubBarWidth(1280);
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+
+    render(
+      <ActionBar
+        primary={{
+          id: "run",
+          label: "Executar agente",
+          onSelect,
+          disabled: "Conecte uma credencial antes de executar.",
+        }}
+        actions={[]}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "Executar agente" });
+    expect(button).toHaveAccessibleDescription("Conecte uma credencial antes de executar.");
+    await user.click(button);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("ação com href vira link na barra", () => {
+    render(
+      <ActionBar
+        primary={{ id: "new", label: "Criar agente", onSelect: vi.fn() }}
+        actions={[{ id: "runs", label: "Ver execuções", href: "/execucoes" }]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Ver execuções" })).toHaveAttribute(
+      "href",
+      "/execucoes",
+    );
+  });
+});
