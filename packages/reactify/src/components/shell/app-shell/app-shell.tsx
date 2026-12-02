@@ -69,7 +69,7 @@ export function AppShell({ nav, activeId, brand, user, label, children }: AppShe
     <div data-slot="app-shell" className="flex min-h-dvh w-full flex-col bg-background md:flex-row">
       <a
         href="#conteudo"
-        className="sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:outline-2 focus:outline-ring"
+        className="sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:focus-outline"
       >
         {messages.skipToContent}
       </a>
@@ -183,9 +183,9 @@ function SidebarSections({
                 <li key={item.id}>
                   {renderLink(item.href, <SidebarItemContent item={item} />, {
                     className: cn(
-                      "flex h-11 items-center gap-3 rounded-sm px-3 text-ui text-muted-foreground outline-none md:h-9",
+                      "flex h-11 items-center gap-3 rounded-sm px-3 text-ui text-muted-foreground md:h-9",
                       "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
-                      "hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                      "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
                       // Ativo: peso, tinta cheia e deslocamento para dentro.
                       active && "bg-sidebar-accent pl-4 font-semibold text-foreground",
                     ),
@@ -236,7 +236,7 @@ function renderBottomLink(item: NavItem, active: boolean, renderLink: LinkRender
   );
   return renderLink(item.href, content, {
     className: cn(
-      "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-meta text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+      "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-meta text-muted-foreground focus-visible:focus-outline-inset",
       active && "font-semibold text-foreground",
     ),
     ...(active ? { "aria-current": "page" as const } : {}),

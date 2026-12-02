@@ -1,30 +1,57 @@
+import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Progress } from "./progress";
+import { Card } from "../../content/card/card";
+import { kitTones } from "../../../foundations/vocabulary";
 
 const meta = {
   title: "Feedback/Progress",
   component: Progress,
-  args: { label: "Importando arquivos", value: 40, showValue: true },
+  args: { label: "Importando pedidos", value: 40, showValue: true, variant: "linear" },
   argTypes: {
     label: { control: "text", description: "O que está andando; é o nome acessível." },
     value: {
       control: { type: "range", min: 0, max: 100 },
-      description: "0 a 100; `null` é indeterminado.",
+      description: "0 a 100; ausente é indeterminado.",
     },
-    showValue: { control: "boolean", description: "Mostra a porcentagem." },
+    variant: {
+      control: "inline-radio",
+      options: ["linear", "circular"],
+      description: "`linear` (barra, padrão) ou `circular` (anel).",
+    },
+    showValue: {
+      control: "boolean",
+      description: "Mostra a porcentagem: ao lado do rótulo ou no centro do anel.",
+    },
+    hideLabel: {
+      control: "boolean",
+      description: "Rótulo só para leitor de tela, quando o lugar já diz o que carrega.",
+    },
+    color: {
+      control: "text",
+      description: "Tom do kit ou cor CSS livre. Padrão `progress` (azul de andamento).",
+    },
   },
   parameters: {
     docs: {
       description: {
-        component: `Barra de progresso de uma tarefa longa.
+        component: `Progresso de uma tarefa longa: barra (\`linear\`) ou anel (\`circular\`), com valor conhecido ou indeterminado.
 
 **Quando usar**
-- Importação, geração de relatório ou execução com porcentagem conhecida.
+- Importação, envio de arquivo ou geração de relatório com porcentagem conhecida.
+- Sem saber quanto falta, omita \`value\`: a barra mostra um traço que percorre a trilha e o anel, um arco que gira.
+- O anel cabe onde não há largura (ao lado de um título, dentro de um item de lista).
 
 **Quando não usar**
 - Carregar uma tela: use \`Skeleton\`.
-- Ação curta de botão: use \`Button loading\`.`,
+- Ação curta de botão: use \`Button loading\`.
+
+**Comportamento**
+- A cor padrão é o azul de andamento (\`progress\`), nunca o vermelho da marca; \`color\` aceita outro tom ou uma cor livre.
+- A mudança de valor anima com a duração base; com movimento reduzido, troca direto. O indeterminado fica parado, cheio e esmaecido.
+- O leitor de tela ouve o rótulo e o valor (\`aria-valuenow\`); sem valor, nenhum número.
+- Não muda de layout por tamanho de tela: a barra ocupa a largura do contêiner e o anel tem 56px em qualquer tela (\`--progress-size\` muda o tamanho).`,
       },
     },
   },
@@ -33,16 +60,132 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {};
+export const Playground: Story = {
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
+};
 
-export const Exemplos: Story = {
+export const Linear: Story = {
   render: () => (
     <div className="flex w-full max-w-md flex-col gap-4">
-      <Progress label="Importando arquivos" value={40} />
-      <Progress label="Concluído" value={100} />
-      <Progress label="Executando agente" value={null} />
+      <Progress label="Importando pedidos" value={40} />
+      <Progress label="Exportando faturas de março" value={100} />
+      <Progress label="Conferindo estoque" value={8} showValue={false} />
+      <Progress label="Gerando relatório de vendas" />
     </div>
   ),
+};
+
+export const Circular: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Progress variant="circular" label="Sincronizando clientes" value={40} />
+      <Progress variant="circular" label="Backup concluído" value={100} />
+      <Progress variant="circular" label="Calculando frete" />
+      <Progress variant="circular" label="Enviando catálogo" value={65} hideLabel />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: "O último esconde o rótulo: o leitor de tela ainda ouve “Enviando catálogo”.",
+      },
+    },
+  },
+};
+
+export const Cores: Story = {
+  render: () => (
+    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      {kitTones.map((tone) => (
+        <Progress key={tone} label={`Tom ${tone}`} value={60} color={tone} />
+      ))}
+      <Progress label="Cor livre #2f6f5e" value={60} color="#2f6f5e" />
+      <Progress label="Cor livre no anel" value={60} color="#2f6f5e" variant="circular" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Todos os tons do kit e uma cor livre. Use a cor para o significado (sucesso, aviso), não para enfeitar: o padrão serve para quase tudo.",
+      },
+    },
+  },
+};
+
+// Valor que sobe sozinho, para ver o preenchimento animar entre os passos.
+function useClimbingValue(): number {
+  const [value, setValue] = useState(10);
+  useEffect(() => {
+    const id = window.setInterval(() => setValue((v) => (v >= 100 ? 10 : v + 15)), 1200);
+    return () => window.clearInterval(id);
+  }, []);
+  return Math.min(100, value);
+}
+
+function Animated() {
+  const value = useClimbingValue();
+  return (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <Progress label="Processando pagamentos" value={value} />
+      <Progress variant="circular" label="Processando pagamentos" value={value} />
+    </div>
+  );
+}
+
+export const Animado: Story = {
+  render: () => <Animated />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O valor muda a cada 1,2s e o preenchimento anda com a duração base. Com movimento reduzido, salta direto.",
+      },
+    },
+  },
+};
+
+const uploads = [
+  { name: "contrato-fornecedor-2026.pdf", value: 82 },
+  { name: "fotos-do-produto-lote-14-com-nome-de-arquivo-bem-longo.zip", value: 37 },
+  { name: "planilha-de-precos.xlsx", value: undefined },
+];
+
+export const EmContexto: Story = {
+  name: "Em contexto",
+  render: () => (
+    <Card title="Anexos do pedido 1042" className="w-full max-w-md">
+      <ul className="flex flex-col gap-3">
+        {uploads.map((file) => (
+          <li key={file.name} className="flex items-center gap-3">
+            <Progress
+              variant="circular"
+              label={`Enviando ${file.name}`}
+              value={file.value}
+              showValue={false}
+              hideLabel
+              className="shrink-0 [--progress-size:--spacing(10)]"
+            />
+            <span className="min-w-0 text-ui break-all">{file.name}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Anel de 40px (`[--progress-size:--spacing(10)]`) sem porcentagem ao lado de cada arquivo, nome longo quebrando; o terceiro ainda não sabe o tamanho e fica indeterminado.",
+      },
+    },
+  },
 };
 
 export const Celular: Story = {
@@ -54,5 +197,5 @@ export const Celular: Story = {
       </div>
     ),
   ],
-  render: Exemplos.render,
+  render: Linear.render,
 };

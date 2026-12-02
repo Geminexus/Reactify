@@ -13,3 +13,26 @@ describe("cn do kit", () => {
     expect(cn("text-sm", "text-caption")).toBe("text-caption");
   });
 });
+
+describe("cn do kit — contorno de foco", () => {
+  it("o contorno sem estilo, na mesma variante, apaga o contorno de foco do kit, e vice-versa", () => {
+    expect(cn("focus-visible:focus-outline-flush", "focus-visible:outline-none")).toBe(
+      "focus-visible:outline-none",
+    );
+    expect(cn("focus-visible:outline-none", "focus-visible:focus-outline")).toBe(
+      "focus-visible:focus-outline",
+    );
+  });
+
+  it("variantes diferentes não se apagam", () => {
+    expect(cn("outline-none", "focus-visible:focus-outline")).toBe(
+      "outline-none focus-visible:focus-outline",
+    );
+  });
+
+  it("as três formas do contorno de foco se substituem", () => {
+    expect(cn("focus-visible:focus-outline", "focus-visible:focus-outline-inset")).toBe(
+      "focus-visible:focus-outline-inset",
+    );
+  });
+});

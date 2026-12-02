@@ -216,7 +216,7 @@ export const Superficies: Story = {
     docs: {
       description: {
         story:
-          "`variant` escolhe a superfície do cartão próprio dos filtros: `outlined` (padrão, folha com fio), `tonal` (papel batido, sem fio) e `flat` (folha sem fio, sobre fundo que já a destaca). `density` muda o espaçamento interno.",
+          "`variant` escolhe a superfície do cartão próprio dos filtros: `outlined` (padrão, folha com fio), `tonal` (papel batido, sem fio; as pílulas aplicadas viram folha com fio, para não sumir no fundo) e `flat` (folha sem fio, sobre fundo que já a destaca). `density` muda o espaçamento interno.",
       },
     },
   },

@@ -7,6 +7,13 @@
  * sem o fundo de baixo, então falha explícito, como qualquer outra notação.
  */
 
+import {
+  mutedBadgePairs,
+  progressPairs,
+  toastIconPairs,
+  toneOutlinePairs,
+} from "./contrast-groups";
+
 /** Tokens de cor de `tokens.css` que entram em algum par de contraste. */
 export const TOKEN_NAMES = [
   "background",
@@ -28,6 +35,7 @@ export const TOKEN_NAMES = [
   "brand",
   "ring",
   "input",
+  "border",
   "sidebar",
   "sidebar-foreground",
   "sidebar-accent",
@@ -92,24 +100,6 @@ export interface ContrastPair {
    */
   tintOver?: TokenName;
 }
-
-// Selo apagado do `StatusBadge` (preset `muted`): o texto apagado sobre o
-// próprio tom a 14% (o `tonal` de cor livre, `color-mix` com transparente),
-// sobre o fundo e sobre o cartão (a tabela dentro de um `Card`).
-const mutedBadgePairs: ReadonlyArray<ContrastPair> = (
-  [
-    ["fundo", "background"],
-    ["cartão", "card"],
-  ] as const
-).map(([surface, tintOver]) => ({
-  area: "tones" as const,
-  name: `selo apagado sobre o ${surface} (texto apagado tingido a 14%)`,
-  fg: "muted-foreground" as const,
-  bg: "muted-foreground" as const,
-  min: 4.5 as const,
-  bgTint: { light: 0.14, dark: 0.14 },
-  tintOver,
-}));
 
 export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
   { area: "surfaces", name: "texto sobre fundo", fg: "foreground", bg: "background", min: 4.5 },
@@ -358,12 +348,15 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
     min: 4.5,
     bgTint: { light: 0.15, dark: 0.25 },
   },
-  // Item escolhido da List: o fundo `accent` (o da linha marcada da tabela e
-  // do destaque do teclado) sob o texto (par "texto sobre accent") e o texto
-  // secundário ("texto apagado sobre accent"), com o fio interno em
-  // `muted-foreground`, marca de estado que pede 3:1 contra o fundo do item
-  // (o fio de campo, `input`, não chega a 3:1 sobre `accent`).
   ...mutedBadgePairs,
+  ...toastIconPairs,
+  ...progressPairs,
+  // Item atual da List (`aria-current`, um só): o fundo `accent` (o do
+  // destaque do teclado; a linha marcada da tabela, por caixa de seleção, usa
+  // `muted`) sob o texto (par "texto sobre accent") e o texto secundário
+  // ("texto apagado sobre accent"), com o fio interno em `muted-foreground`,
+  // marca de estado que pede 3:1 contra o fundo do item (o fio de campo,
+  // `input`, não chega a 3:1 sobre `accent`).
   {
     area: "focus",
     name: "fio do item escolhido da List sobre accent",
@@ -379,76 +372,7 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
     min: 4.5,
     bgTint: { light: 0.15, dark: 0.25 },
   },
-  {
-    area: "tones",
-    name: "contorno de aviso sobre fundo",
-    fg: "state-warning-foreground",
-    bg: "background",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de aviso sobre cartão",
-    fg: "state-warning-foreground",
-    bg: "card",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de informação sobre fundo",
-    fg: "state-info-foreground",
-    bg: "background",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de informação sobre cartão",
-    fg: "state-info-foreground",
-    bg: "card",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de andamento sobre fundo",
-    fg: "state-progress-foreground",
-    bg: "background",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de andamento sobre cartão",
-    fg: "state-progress-foreground",
-    bg: "card",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de sucesso sobre fundo",
-    fg: "state-success-foreground",
-    bg: "background",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de sucesso sobre cartão",
-    fg: "state-success-foreground",
-    bg: "card",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de erro de estado sobre fundo",
-    fg: "state-danger-foreground",
-    bg: "background",
-    min: 4.5,
-  },
-  {
-    area: "tones",
-    name: "contorno de erro de estado sobre cartão",
-    fg: "state-danger-foreground",
-    bg: "card",
-    min: 4.5,
-  },
+  ...toneOutlinePairs,
 ];
 
 type LinearRgb = readonly [number, number, number];

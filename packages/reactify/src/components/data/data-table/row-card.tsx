@@ -169,6 +169,7 @@ export function RowCard<R>({
   onExpandedChange,
   onClick,
   clickHintId,
+  fixedLayout,
 }: {
   row: R;
   columns: ColumnConfig<R>[];
@@ -185,6 +186,8 @@ export function RowCard<R>({
   onClick?: () => void;
   /** Id da pista "Enter abre" da tabela (`RowClickHint`). */
   clickHintId?: string;
+  /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
+  fixedLayout?: boolean;
 }) {
   const { messages } = useKit();
   const panelId = useId();
@@ -240,9 +243,12 @@ export function RowCard<R>({
               // a tabela rola. No cartão ele pode quebrar se o rótulo não couber.
               column.type === "status" && "whitespace-nowrap @max-2xl:whitespace-normal",
               // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
-              // texto inteiro e empurra as outras para fora do quadro.
+              // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
+              // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
               column.type === "text" &&
-                "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none",
+                (fixedLayout
+                  ? "[&_[data-slot=truncated-text]]:max-w-full"
+                  : "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none"),
               column.type === "actions"
                 ? cn("w-12", actionsCellDensityClass[density], cardActionsCellClass)
                 : cn(cellDensityClass[density], cardDataCellClass(column, column === menuColumn)),

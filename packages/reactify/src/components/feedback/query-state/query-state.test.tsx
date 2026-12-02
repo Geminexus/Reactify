@@ -58,7 +58,7 @@ describe("QueryState", () => {
 
   it("outro erro mostra texto genérico e 'Tentar de novo' chama refetch", async () => {
     const query = renderState({ status: "error", error: new Error("Failed to fetch") });
-    expect(screen.getByText("Não foi possível carregar.")).toBeInTheDocument();
+    expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
     expect(screen.queryByText("Failed to fetch")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(query.refetch).toHaveBeenCalledTimes(1);
@@ -71,7 +71,7 @@ describe("QueryState", () => {
         problem: { status: 502, detail: "O conector não respondeu." },
       }),
     });
-    expect(screen.getByText("Não foi possível carregar.")).toBeInTheDocument();
+    expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
     expect(screen.getByText("O conector não respondeu.")).toBeInTheDocument();
     expect(screen.queryByText("Bad Gateway")).not.toBeInTheDocument();
   });
@@ -102,7 +102,7 @@ describe("QueryState", () => {
       error: new Error("Failed to fetch"),
     });
     expect(screen.getByRole("list", { name: "Agentes" })).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar");
     await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(query.refetch).toHaveBeenCalledTimes(1);
   });

@@ -31,6 +31,8 @@ export interface KitMessages {
   // Avisos e notificações.
   dismissAlert: string;
   closeNotification: string;
+  /** Título do toast de erro quando a própria mensagem de erro do `toast.promise` falha. */
+  toastFallbackError: string;
 
   // Diálogo.
   /** Nome da alça do sheet no celular: o botão alterna a tela inteira (com `aria-expanded`). */
@@ -187,6 +189,11 @@ export interface KitMessages {
   stepDone: string;
   stepCurrent: string;
   stepUpcoming: string;
+  /** Botões de rolar a lista de abas quando ela não cabe. */
+  tabsScrollPrevious: string;
+  tabsScrollNext: string;
+  /** Nome acessível da aba com contagem; recebe o rótulo e a contagem formatada. */
+  tabWithCount: (label: string, count: string) => string;
   commandPaletteTitle: string;
   commandPaletteDescription: string;
   commandPalettePlaceholder: string;
@@ -207,7 +214,7 @@ export const defaultMessages: KitMessages = {
   loadingData: "Carregando dados",
   refreshing: "Atualizando",
   retry: "Tentar de novo",
-  loadError: "Não foi possível carregar.",
+  loadError: "Não foi possível carregar",
   noAccessTitle: "Sem acesso",
   noAccessDescription:
     "Você não tem permissão para ver isto. Peça acesso a quem administra o espaço.",
@@ -226,6 +233,7 @@ export const defaultMessages: KitMessages = {
 
   dismissAlert: "Dispensar aviso",
   closeNotification: "Fechar notificação",
+  toastFallbackError: "Algo deu errado.",
 
   dialogFullscreen: "Tela inteira",
 
@@ -355,6 +363,9 @@ export const defaultMessages: KitMessages = {
   stepDone: "concluída",
   stepCurrent: "em andamento",
   stepUpcoming: "pendente",
+  tabsScrollPrevious: "Abas anteriores",
+  tabsScrollNext: "Próximas abas",
+  tabWithCount: (label, count) => `${label}, ${count}`,
   commandPaletteTitle: "Paleta de comandos",
   commandPaletteDescription: "Busque uma ação e tecle Enter para executar.",
   commandPalettePlaceholder: "Buscar ação…",

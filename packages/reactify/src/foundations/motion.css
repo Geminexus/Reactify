@@ -442,3 +442,28 @@
     translate: 250% 0;
   }
 }
+
+/* Anel indeterminado (`Progress variant="circular"` sem valor): um arco de um
+   quarto do anel gira em ritmo constante no ciclo `--duration-loop`. O
+   círculo gira em torno do próprio centro (`fill-box`).
+
+   Movimento reduzido: o arco não gira. O anel fica cheio e esmaecido,
+   parado, como a barra. */
+@utility motion-indeterminate-ring {
+  stroke-dasharray: 25 75;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: motion-indeterminate-ring var(--duration-loop) var(--ease-loop) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    stroke-dasharray: none;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+@keyframes motion-indeterminate-ring {
+  to {
+    rotate: 360deg;
+  }
+}

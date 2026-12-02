@@ -24,10 +24,12 @@ interface ColumnBase<R> {
    * `<colgroup>` à tabela com dados e à da primeira carga. Com largura em
    * toda coluna de dados (a de ações já tem a sua), a tabela usa layout fixo:
    * as colunas não mudam quando as linhas chegam no lugar do esqueleto, e o
-   * texto maior que a coluna corta (com tooltip). Sem `width` em alguma
-   * coluna, o layout é automático: as colunas se ajustam ao conteúdo, e a
-   * troca do esqueleto pelas linhas pode mexer nas larguras. No cartão
-   * (abaixo de `@2xl`) não pesa.
+   * texto maior que a coluna corta (com tooltip). No layout fixo, `width`
+   * funciona como peso mínimo e proporção, não como largura exata: a sobra do
+   * quadro se reparte entre as colunas na proporção das larguras declaradas.
+   * Sem `width` em alguma coluna, o layout é automático: as colunas se ajustam
+   * ao conteúdo, e a troca do esqueleto pelas linhas pode mexer nas larguras.
+   * No cartão (abaixo de `@2xl`) não pesa.
    */
   width?: string;
 }

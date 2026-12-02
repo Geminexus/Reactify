@@ -83,10 +83,7 @@ export function TruncatedText({ text, className, render }: TruncatedTextProps) {
         render={render ?? <span />}
         // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
         tabIndex={clipped ? 0 : undefined}
-        className={cn(
-          "block min-w-0 truncate rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-ring",
-          className,
-        )}
+        className={cn("block min-w-0 truncate rounded-sm focus-visible:focus-outline", className)}
       >
         {text}
       </TooltipTrigger>

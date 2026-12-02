@@ -12,6 +12,7 @@ import {
 } from "../../../primitives/dropdown-menu";
 import { useKit } from "../../../lib/kit-provider";
 import { IconSlot } from "../../../lib/icon-slot";
+import type { KitRounded } from "../../../foundations/vocabulary";
 
 interface ActionBase {
   /** Chave estável da ação na lista. */
@@ -67,13 +68,15 @@ export interface ActionMenuProps {
   actions: ReadonlyArray<ActionConfig>;
   /** Nome acessível do botão que abre o menu. Sem ele, o `moreActions` das mensagens. */
   label?: string;
+  /** Raio do botão de reticências no lugar do raio do papel do botão (dentro de um quadro, o raio aninhado). */
+  rounded?: KitRounded;
 }
 
 /**
  * Menu de ações atrás do botão de reticências. As destrutivas vão para o fim,
  * separadas das demais. Sem ação visível, não desenha nada.
  */
-export function ActionMenu({ actions, label }: ActionMenuProps) {
+export function ActionMenu({ actions, label, rounded }: ActionMenuProps) {
   const { messages } = useKit();
   const visible = visibleActions(actions);
   if (visible.length === 0) return null;
@@ -88,6 +91,7 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
             variant="text"
             color="neutral"
             size="icon"
+            rounded={rounded}
             aria-label={label ?? messages.moreActions}
           >
             <EllipsisIcon aria-hidden />

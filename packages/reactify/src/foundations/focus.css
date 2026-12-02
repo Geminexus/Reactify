@@ -1,0 +1,35 @@
+/*
+ * Foco visível do kit: contorno sólido de 2px na cor `ring` (o vermelho da
+ * marca). É a única fonte do desenho do foco; a peça escolhe o gatilho
+ * (`focus-visible:`, `has-[…:focus-visible]:`, `group-…`) e aplica a classe:
+ *
+ *   focus-visible:focus-outline
+ *
+ * - `focus-outline`: afastado 2px da peça. O padrão (botão, link, aba, etapa).
+ * - `focus-outline-inset`: 2px para dentro, para a peça encostada numa borda
+ *   que corta o que passa dela (linha de tabela, item de barra ou de menu
+ *   lateral, área que rola).
+ * - `focus-outline-flush`: rente à borda, para os campos que já têm o anel
+ *   translúcido (`ring-3 ring-ring/50`) e a borda em `ring`. O contorno cobre
+ *   os 2px de dentro do anel e sobra 1px de halo por fora: um anel só, sólido,
+ *   em vez de dois anéis separados por um vão.
+ *
+ * Contorno (e não sombra): o `outline` aparece no modo de cores forçadas do
+ * sistema, na cor que o sistema escolhe; o anel de `box-shadow` some lá.
+ * O `outline` usa a forma da peça (o raio dela), então não precisa de raio
+ * próprio.
+ */
+@utility focus-outline {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+@utility focus-outline-inset {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+@utility focus-outline-flush {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 0;
+}

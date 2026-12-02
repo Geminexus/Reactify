@@ -76,6 +76,47 @@ describe("Alert dispensável", () => {
   });
 });
 
+describe("Alert com ícone, título e ações", () => {
+  it("icon={false} não renderiza ícone", () => {
+    render(
+      <Alert tone="success" title="Fatura paga" icon={false}>
+        O comprovante foi enviado ao cliente.
+      </Alert>,
+    );
+
+    expect(screen.getByRole("status").querySelector("svg")).toBeNull();
+  });
+
+  it("ícone próprio substitui o do tom", () => {
+    render(
+      <Alert
+        tone="info"
+        title="Pedido em separação"
+        icon={<svg data-testid="icone-proprio" aria-hidden />}
+      />,
+    );
+
+    const icons = screen.getByRole("status").querySelectorAll("svg");
+    expect(icons).toHaveLength(1);
+    expect(icons[0]).toBe(screen.getByTestId("icone-proprio"));
+  });
+
+  it("as ações do aviso recebem o próprio clique", async () => {
+    const onRetry = vi.fn();
+    render(
+      <Alert
+        tone="danger"
+        title="Não deu para emitir a nota"
+        actions={<button onClick={onRetry}>Tentar de novo</button>}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
 // O arrasto do `motion` lê coordenadas de página que o jsdom não calcula; a
 // decisão do limiar fica numa função pura, e o gesto se prova na story.
 describe("getDismissDirection", () => {

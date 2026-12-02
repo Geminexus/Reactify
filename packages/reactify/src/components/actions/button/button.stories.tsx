@@ -186,9 +186,9 @@ const stateColumns = [
 type VariantRow = (typeof variantRows)[number];
 type VariantState = (typeof stateColumns)[number]["state"];
 
-// Foco desenhado sem foco real: o mesmo anel do `focus-visible`, para a tabela
+// Foco desenhado sem foco real: o mesmo contorno do `focus-visible`, para a tabela
 // mostrar o estado parado.
-const forcedFocus = "outline-solid outline-2 outline-offset-2 outline-ring";
+const forcedFocus = "focus-outline";
 
 function VariantButton({ row, state }: { row: VariantRow; state: VariantState }) {
   return (

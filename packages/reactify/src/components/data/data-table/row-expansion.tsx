@@ -76,8 +76,7 @@ export function RowClickHint({ id }: { id: string }) {
 }
 
 /** Linha clicável: mão no cursor e anel de foco por dentro (a linha encosta nas vizinhas). */
-export const clickableRowClass =
-  "cursor-pointer outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+export const clickableRowClass = "cursor-pointer focus-visible:focus-outline-inset";
 
 /**
  * Lugar da célula de expandir (a real e a do esqueleto): na tabela larga, a

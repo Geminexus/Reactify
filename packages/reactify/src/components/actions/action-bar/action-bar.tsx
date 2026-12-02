@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useState, type HTMLAttributes } from "react";
 
 import { Button, buttonStyle } from "../button/button";
 import {
@@ -12,8 +12,18 @@ import { useKit } from "../../../lib/kit-provider";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../primitives/tooltip";
+import type { KitRounded } from "../../../foundations/vocabulary";
 
-export interface ActionBarProps {
+/**
+ * Superfície da barra. `plain`: solta, sem fundo, para o cabeçalho de uma
+ * página ou o rodapé de um painel. `bar`: barra de ferramentas com fundo de
+ * folha (`card`), fio e raio `lg`, para ficar sobre a área que ela comanda.
+ */
+export type ActionBarVariant = "plain" | "bar";
+
+export interface ActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** Superfície da barra. Padrão: `plain`. */
+  variant?: ActionBarVariant;
   /** A ação principal da área; sempre à vista, no fim da barra (recolhida, logo antes de "Mais ações"). */
   primary?: ActionConfig;
   /** As demais ações, na ordem em que aparecem. */
@@ -32,7 +42,14 @@ export interface ActionBarProps {
  * lado com a primária: vai sempre para "Mais ações", no fim do menu. Se a
  * destrutiva precisa ficar à vista, ela é a `primary` (com `destructive`).
  */
-export function ActionBar({ primary, actions, overflowBelow }: ActionBarProps) {
+export function ActionBar({
+  variant = "plain",
+  primary,
+  actions,
+  overflowBelow,
+  className,
+  ...props
+}: ActionBarProps) {
   // Ref por estado: a barra pode nascer vazia (null) e aparecer depois.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   const width = useElementWidth(bar);
@@ -41,35 +58,53 @@ export function ActionBar({ primary, actions, overflowBelow }: ActionBarProps) {
   const inline = collapsed ? [] : visible.filter((action) => !action.destructive);
   const overflow = collapsed ? visible : visible.filter((action) => action.destructive);
   const showPrimary = primary && primary.show !== false;
+  // Raio aninhado: dentro da barra (`lg`, 14px, com `p-1`), os botões ficam
+  // com 14 − 4 = 10px (`sm`); a borda de carregamento acompanha o raio.
+  const innerRounded = variant === "bar" ? "sm" : undefined;
 
   if (!showPrimary && visible.length === 0) return null;
 
   return (
     <div
+      {...props}
       ref={setBar}
       data-slot="action-bar"
+      data-variant={variant}
       // Sempre na largura do contêiner: a medida não depende do conteúdo, e o
-      // recolher não oscila.
+      // recolher não oscila. Como barra, a medida é a da área de dentro (sem
+      // fio nem padding), a mesma que os botões disputam.
       className={cn(
         "flex w-full items-center justify-end gap-2",
         collapsed ? "flex-nowrap" : "flex-wrap",
+        // O `--surface` repete o fundo para peças fixas de dentro cobrirem o
+        // que rola sem destoar, como no `Card`.
+        variant === "bar" &&
+          "rounded-lg border border-border bg-card p-1 text-card-foreground [--surface:var(--card)]",
+        className,
       )}
     >
       {inline.map((action) => (
-        <ActionButton key={action.id} action={action} variant="outlined" color="neutral" />
+        <ActionButton
+          key={action.id}
+          action={action}
+          variant="outlined"
+          color="neutral"
+          rounded={innerRounded}
+        />
       ))}
-      {!collapsed && <ActionMenu actions={overflow} />}
+      {!collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
       {showPrimary && (
         <ActionButton
           action={primary}
           variant="flat"
           color={primary.destructive ? "destructive" : "primary"}
+          rounded={innerRounded}
           // Recolhida no celular, a primária ocupa a linha (alvo grande no polegar).
           className={collapsed ? "max-sm:flex-1" : undefined}
         />
       )}
       {/* Recolhida, "Mais ações" vai ao fim, na mesma linha da primária. */}
-      {collapsed && <ActionMenu actions={overflow} />}
+      {collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
     </div>
   );
 }
@@ -78,11 +113,13 @@ function ActionButton({
   action,
   variant,
   color,
+  rounded,
   className,
 }: {
   action: ActionConfig;
   variant: "flat" | "outlined";
   color: "primary" | "neutral" | "destructive";
+  rounded?: KitRounded;
   className?: string;
 }) {
   const reasonId = useId();
@@ -102,7 +139,7 @@ function ActionButton({
     return (
       <span onClick={action.onSelect} className="contents">
         {renderLink(action.href, content, {
-          className: cn(buttonStyle({ variant, color }).className, className),
+          className: cn(buttonStyle({ variant, color, rounded }).className, className),
         })}
       </span>
     );
@@ -112,6 +149,7 @@ function ActionButton({
     <Button
       variant={variant}
       color={color}
+      rounded={rounded}
       disabled={Boolean(action.disabled)}
       // Com motivo, o botão desabilitado segue focável e com ponteiro, para o
       // tooltip abrir no teclado e no mouse.

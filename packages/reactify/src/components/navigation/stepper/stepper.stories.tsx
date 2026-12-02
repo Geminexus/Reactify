@@ -1,40 +1,106 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stepper } from "./stepper";
+import { Stepper, type StepConfig, type StepperVariant } from "./stepper";
 
-const steps = [
-  { id: "model", label: "Modelo", description: "Escolha o modelo e a autonomia." },
-  { id: "tools", label: "Capacidades", description: "O que o agente pode fazer." },
-  { id: "review", label: "Revisão", description: "Confira antes de criar." },
-];
+const checkout = [
+  { id: "cart", title: "Carrinho", description: "Confira itens e quantidades." },
+  { id: "shipping", title: "Entrega", description: "Endereço e prazo do frete." },
+  { id: "payment", title: "Pagamento", description: "Cartão, boleto ou Pix." },
+  { id: "confirm", title: "Confirmação", description: "Revise e feche o pedido." },
+] satisfies StepConfig[];
+
+const customerSignup = [
+  {
+    id: "personal",
+    title: "Dados pessoais",
+    description:
+      "Nome completo, CPF e data de nascimento, exatamente como aparecem no documento de identidade.",
+  },
+  {
+    id: "address",
+    title: "Endereço de cobrança",
+    description:
+      "Usado na nota fiscal e nas faturas mensais; pode ser diferente do endereço de entrega.",
+  },
+  {
+    id: "contact",
+    title: "Contato",
+    description: "E-mail e telefone para avisos de pedido, cobrança e suporte.",
+  },
+  { id: "review", title: "Revisão" },
+] satisfies StepConfig[];
+
+const invoiceFlow = [
+  { id: "draft", title: "Rascunho" },
+  { id: "items", title: "Itens" },
+  { id: "taxes", title: "Impostos" },
+  { id: "discounts", title: "Descontos" },
+  { id: "approval", title: "Aprovação" },
+  { id: "issue", title: "Emissão" },
+  { id: "send", title: "Envio" },
+  { id: "paid", title: "Pagamento" },
+] satisfies StepConfig[];
 
 const meta = {
   title: "Navegação/Stepper",
   component: Stepper,
-  args: { steps, current: "tools", label: "Etapas da criação do agente" },
+  args: { steps: checkout, current: "payment", label: "Etapas do pedido", variant: "default" },
   argTypes: {
-    steps: { control: "object", description: "Etapas: `id`, `label`, `description?`." },
+    steps: {
+      control: "object",
+      description: "Etapas: `id`, `title` e `description?` (aceitam `ReactNode`).",
+    },
     current: {
       control: "inline-radio",
-      options: steps.map((step) => step.id),
-      description: "`id` da etapa em andamento.",
+      options: checkout.map((step) => step.id),
+      description: "`id` da etapa em andamento; as anteriores contam como concluídas.",
     },
+    variant: {
+      control: "inline-radio",
+      options: ["default", "compact", "vertical"] satisfies StepperVariant[],
+      description:
+        "`default` horizontal com seta; `compact` com fio no topo; `vertical` em coluna.",
+      table: { defaultValue: { summary: "default" } },
+    },
+    clickable: {
+      control: false,
+      description: "Cada etapa vira botão: clicar (ir ou voltar) chama `onStepChange` com o `id`.",
+    },
+    onStepChange: { control: false, description: "Obrigatório com `clickable`." },
     label: {
       control: "text",
       description: "Nome acessível da lista.",
       table: { defaultValue: { summary: "Etapas" } },
     },
+    className: { control: "text", description: "Classes da lista (`ol`)." },
   },
   parameters: {
+    // Ocupa a largura toda, como numa página: os fios crescem com o espaço.
+    layout: "padded",
     docs: {
       description: {
         component: `Mostra em que etapa de um fluxo a pessoa está.
 
 **Quando usar**
-- Criação guiada com ordem fixa (agente, automação).
+- Fluxo com ordem fixa (checkout, cadastro em etapas, emissão de fatura).
 
 **Quando não usar**
-- Para seções que se alternam livremente: use \`Tabs\`.`,
+- Para seções que se alternam livremente: use \`Tabs\`.
+
+**Variantes**
+- \`default\`: horizontal, com bolinha, título, descrição opcional e seta entre as etapas.
+- \`compact\`: etapas lado a lado com um fio no topo, para espaço apertado (o \`FormDialog\` com \`steps\` usa esta).
+- \`vertical\`: coluna, com a linha de ligação entre as bolinhas; boa para descrições longas e barras laterais.
+
+**Clicável**
+- Com \`clickable\`, cada etapa é um botão nativo (Tab e Enter) e o clique chama \`onStepChange(id)\`, para frente ou para trás. Sem ele, nenhuma etapa é botão.
+- A barra de ligação, em tinta, enche ao avançar (duração base, curva de entrada) e esvazia ao voltar (duração rápida, curva de saída); com movimento reduzido a troca é direta.
+
+**Responsividade**
+- \`default\`: abaixo de 768px (\`md\`) empilha como o \`vertical\`; a partir de 768px fica em linha, com o texto de cada etapa limitado a 240px. Em linha, se as etapas não cabem nem com os fios no mínimo (24px), a linha rola na horizontal.
+- \`compact\`: abaixo de 768px vira lista em coluna sem o fio; a partir de 768px, lado a lado com o fio no topo (e rola na horizontal se não couber).
+- \`vertical\`: igual em todo tamanho.`,
       },
     },
   },
@@ -45,7 +111,62 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Concluido: Story = { name: "Última etapa", args: { current: "review" } };
+export const UltimaEtapa: Story = { name: "Última etapa", args: { current: "confirm" } };
+
+export const DescricaoLonga: Story = {
+  name: "Descrição longa",
+  args: { steps: customerSignup, current: "address", label: "Cadastro de cliente" },
+};
+
+export const MuitasEtapas: Story = {
+  name: "Muitas etapas",
+  args: { steps: invoiceFlow, current: "approval", label: "Emissão de fatura" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com muitas etapas, prefira títulos curtos e sem descrição: no `default`, cada fio (com a seta) encolhe até 24px e o título nunca fica mais estreito que a palavra mais longa dele. Se ainda faltar espaço (oito etapas em 768px, por exemplo), a linha rola na horizontal.",
+      },
+    },
+  },
+};
+
+function ClickableDemo({ steps, variant }: { steps: StepConfig[]; variant: StepperVariant }) {
+  const [current, setCurrent] = useState(steps[1].id);
+  return (
+    <Stepper
+      steps={steps}
+      current={current}
+      variant={variant}
+      label="Etapas clicáveis"
+      clickable
+      onStepChange={setCurrent}
+    />
+  );
+}
+
+export const Clicavel: Story = {
+  name: "Clicável",
+  render: () => <ClickableDemo steps={checkout} variant="default" />,
+};
+
+export const Compacto: Story = {
+  args: { variant: "compact", steps: checkout.map(({ id, title }) => ({ id, title })) },
+};
+
+export const CompactoClicavel: Story = {
+  name: "Compacto clicável",
+  render: () => <ClickableDemo steps={invoiceFlow.slice(0, 5)} variant="compact" />,
+};
+
+export const Vertical: Story = {
+  args: { variant: "vertical", steps: customerSignup, current: "contact" },
+};
+
+export const VerticalClicavel: Story = {
+  name: "Vertical clicável",
+  render: () => <ClickableDemo steps={customerSignup} variant="vertical" />,
+};
 
 export const Celular: Story = {
   globals: { viewport: { value: "celular", isRotated: false } },

@@ -33,7 +33,7 @@ const baseClass = [
   // (entra e volta em `--duration-press`); a troca de cor segue na rápida.
   "motion-press transition-[background-color,border-color,color,scale] ease-enter",
   "duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-press)]",
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+  "focus-visible:focus-outline",
   // Carregando não esmaece: o rótulo precisa seguir legível (contraste AA).
   "data-disabled:cursor-not-allowed data-disabled:not-aria-busy:opacity-55 aria-busy:cursor-progress",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

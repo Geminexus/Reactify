@@ -270,7 +270,7 @@ function CollapsibleFormSection({
       aria-controls={panelId}
       onClick={() => setOpen(!open)}
       // 44px de alvo no celular; a partir de `sm`, a altura do título.
-      className="-mx-1 inline-flex min-h-11 items-center gap-2 rounded-xs px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-0"
+      className="-mx-1 inline-flex min-h-11 items-center gap-2 rounded-xs px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush sm:min-h-0"
     >
       {section.title}
       <ChevronDownIcon

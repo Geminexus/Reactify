@@ -134,4 +134,34 @@ describe("ActionBar", () => {
       "/execucoes",
     );
   });
+
+  it("como barra, repassa as props nativas e recolhe pela própria largura", async () => {
+    stubBarWidth(320);
+    const user = userEvent.setup();
+    const onExport = vi.fn();
+
+    render(
+      <ActionBar
+        variant="bar"
+        role="group"
+        aria-label="Ferramentas da lista de pedidos"
+        primary={{ id: "new", label: "Novo pedido", onSelect: vi.fn() }}
+        actions={[
+          { id: "import", label: "Importar planilha", onSelect: vi.fn() },
+          { id: "export", label: "Exportar CSV", onSelect: onExport },
+        ]}
+        overflowBelow={480}
+      />,
+    );
+
+    const toolbar = screen.getByRole("group", { name: "Ferramentas da lista de pedidos" });
+    expect(within(toolbar).getByRole("button", { name: "Novo pedido" })).toBeInTheDocument();
+    expect(
+      within(toolbar).queryByRole("button", { name: "Importar planilha" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(within(toolbar).getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Exportar CSV" }));
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,18 +1,221 @@
-import { toast as sonnerToast, type ExternalToast } from "sonner";
+import type { ReactNode } from "react";
+import { toast as sonnerToast, type ToasterProps as SonnerToasterProps } from "sonner";
+import {
+  CircleCheckIcon,
+  InfoIcon,
+  Loader2Icon,
+  OctagonXIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 
+import { Button } from "../../actions/button/button";
+import { IconSlot } from "../../../lib/icon-slot";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
 import { Toaster as ToasterPrimitive } from "../../../primitives/sonner";
 
-/**
- * Notificação passageira. Erro e sucesso levam ícone e texto (o ícone vem do
- * `Toaster`). Monte um `<Toaster />` uma vez na raiz do app.
- */
-export const toast = {
-  success: (message: string, options?: ExternalToast) => sonnerToast.success(message, options),
-  error: (message: string, options?: ExternalToast) => sonnerToast.error(message, options),
-  warning: (message: string, options?: ExternalToast) => sonnerToast.warning(message, options),
-  info: (message: string, options?: ExternalToast) => sonnerToast.info(message, options),
-  dismiss: (id?: string | number) => sonnerToast.dismiss(id),
+/** Tom do toast: escolhe o ícone e a cor dele. `loading` é o estado do `toast.promise`. */
+export type ToastTone = "success" | "info" | "warning" | "danger" | "loading";
+
+export type ToastId = string | number;
+
+/** Ação do toast: um botão ao lado do texto. Clicar roda `onClick` e dispensa o toast. */
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export interface ToastOptions {
+  /** Id estável: um toast novo com o mesmo id substitui o que está na tela. */
+  id?: ToastId;
+  /** Detalhe e próximo passo, abaixo do título. */
+  description?: ReactNode;
+  /** Ação rápida ligada ao que aconteceu ("Desfazer", "Ver pedido"). */
+  action?: ToastAction;
+  /** Tempo na tela em ms. Padrão: o do `Toaster` (4s). `Infinity` fica até dispensar. */
+  duration?: number;
+}
+
+/** Texto de cada fase do `toast.promise`; sucesso e erro podem ler o resultado. */
+export interface ToastPromiseMessages<T> {
+  loading: ReactNode;
+  success: ReactNode | ((value: T) => ReactNode);
+  error: ReactNode | ((reason: unknown) => ReactNode);
+}
+
+// Cor do ícone por tom; o texto fica na cor do popover. `loading` usa o
+// texto apagado: andamento não é estado de sucesso nem de erro.
+const toneIconClasses: Record<ToastTone, string> = {
+  success: "text-state-success-foreground",
+  info: "text-state-info-foreground",
+  warning: "text-state-warning-foreground",
+  danger: "text-state-danger-foreground",
+  loading: "text-muted-foreground",
 };
 
+const toneIcons: Record<ToastTone, ReactNode> = {
+  success: <CircleCheckIcon />,
+  info: <InfoIcon />,
+  warning: <TriangleAlertIcon />,
+  danger: <OctagonXIcon />,
+  loading: <Loader2Icon className="animate-spin motion-reduce:animate-none" />,
+};
+
+interface ToastCardProps {
+  id: ToastId;
+  tone: ToastTone;
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ToastAction;
+}
+
+function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
+  const { messages } = useKit();
+  return (
+    // Atrás na pilha recolhida, o sonner dá ao toast a altura do da frente: o
+    // cartão a acompanha (`h-full`), corta o excesso e apaga o conteúdo, para
+    // só a borda espiar atrás do toast da frente.
+    <div
+      className={cn(
+        // `font-sans`: o host do sonner fixa a fonte do sistema.
+        "flex h-full w-full items-start gap-3 rounded-xl border border-border bg-popover p-4 font-sans text-ui text-popover-foreground shadow-lg",
+        // Some atrás da pilha na duração rápida com a curva de saída; volta à
+        // frente na base com a de entrada.
+        "*:transition-opacity *:duration-(--duration-base) *:ease-enter",
+        "group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:duration-(--duration-fast) group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:ease-exit",
+        "group-data-[expanded=false]/toast:group-data-[front=false]/toast:overflow-hidden group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0",
+      )}
+    >
+      <IconSlot className={cn("h-5", toneIconClasses[tone])}>{toneIcons[tone]}</IconSlot>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="font-semibold break-words">{title}</div>
+        {description && <div className="break-words text-muted-foreground">{description}</div>}
+        {action && (
+          <div className="mt-1">
+            <Button
+              variant="outlined"
+              size="sm"
+              onClick={() => {
+                action.onClick();
+                sonnerToast.dismiss(id);
+              }}
+            >
+              {action.label}
+            </Button>
+          </div>
+        )}
+      </div>
+      {/* A margem negativa encaixa o alvo de toque (44px no celular) no
+          respiro do toast, sem aumentar a altura dele. */}
+      <Button
+        variant="text"
+        size="icon"
+        aria-label={messages.closeNotification}
+        className="-my-3 -me-3 sm:-my-2 sm:-me-2"
+        onClick={() => sonnerToast.dismiss(id)}
+      >
+        <XIcon aria-hidden />
+      </Button>
+    </div>
+  );
+}
+
+function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): ToastId {
+  const { id, description, action, duration } = options;
+  return sonnerToast.custom(
+    (toastId) => (
+      <ToastCard id={toastId} tone={tone} title={title} description={description} action={action} />
+    ),
+    // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
+    // → sucesso), um valor ausente herdaria o `Infinity` do carregando. O `id`
+    // só vai quando existe: uma chave `id: undefined` sobrescreveria o id que
+    // o sonner gerou, e fechar, ação e promessa perderiam o toast.
+    id === undefined ? { duration } : { id, duration },
+  );
+}
+
+/** Texto genérico de erro, lido das mensagens do kit na hora de desenhar. */
+function FallbackErrorTitle() {
+  const { messages } = useKit();
+  return messages.toastFallbackError;
+}
+
+function resolveMessage<V>(message: ReactNode | ((value: V) => ReactNode), value: V): ReactNode {
+  return typeof message === "function" ? message(value) : message;
+}
+
+/**
+ * Notificação passageira. Cada tom tem ícone e texto (a cor nunca é a única
+ * pista); o fechar fica sempre visível, além do gesto de arrastar para o lado.
+ * Monte um `<Toaster />` uma vez na raiz do app.
+ */
+export const toast = {
+  success: (title: ReactNode, options?: ToastOptions) => show("success", title, options),
+  info: (title: ReactNode, options?: ToastOptions) => show("info", title, options),
+  warning: (title: ReactNode, options?: ToastOptions) => show("warning", title, options),
+  error: (title: ReactNode, options?: ToastOptions) => show("danger", title, options),
+  /**
+   * Um toast só acompanha a promessa: fica em carregando até ela terminar e
+   * então vira o de sucesso ou o de erro. Devolve a própria promessa, para
+   * quem chama seguir com o resultado (ou tratar a falha).
+   *
+   * `description` vale nas três fases; `action` aparece só no sucesso (no
+   * carregando ainda não há resultado e, no erro, a ação ligada ao resultado
+   * não faz sentido).
+   *
+   * Dispensar o carregando antes de a promessa terminar não a cancela: quando
+   * ela termina, o resultado volta como um toast novo. Se `success` ou `error`
+   * (a função) lançar, o toast vira o de erro: o de sucesso cai no `error` com
+   * o que foi lançado, e o `error` que lança cai num texto genérico do kit.
+   */
+  promise<T>(
+    promise: Promise<T>,
+    messages: ToastPromiseMessages<T>,
+    options: Omit<ToastOptions, "duration"> = {},
+  ): Promise<T> {
+    const { action, ...phaseOptions } = options;
+    const id = show("loading", messages.loading, { ...phaseOptions, duration: Infinity });
+    // A mensagem que lança não pode deixar o toast preso em carregando nem
+    // virar rejeição solta: a de sucesso cai no erro com o que ela lançou, e a
+    // de erro cai no texto genérico do kit.
+    const showError = (reason: unknown) => {
+      let title: ReactNode;
+      try {
+        title = resolveMessage(messages.error, reason);
+      } catch {
+        title = <FallbackErrorTitle />;
+      }
+      show("danger", title, { ...phaseOptions, id, duration: undefined });
+    };
+    promise.then((value) => {
+      let title: ReactNode;
+      try {
+        title = resolveMessage(messages.success, value);
+      } catch (error) {
+        showError(error);
+        return;
+      }
+      show("success", title, { ...phaseOptions, action, id, duration: undefined });
+    }, showError);
+    return promise;
+  },
+  /** Dispensa o toast do id; sem id, todos. */
+  dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
+};
+
+export type ToastPosition = NonNullable<SonnerToasterProps["position"]>;
+
+export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
+  /**
+   * Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de
+   * 600px, o toast ocupa a largura da tela (menos a margem) e só o lado de
+   * cima ou de baixo vale.
+   */
+  position?: ToastPosition;
+}
+
 /** Host dos toasts, com as cores dos tokens. Um por app, na raiz. */
-export const Toaster = ToasterPrimitive;
+export function Toaster({ position = "bottom-right", ...props }: ToasterProps) {
+  return <ToasterPrimitive position={position} {...props} />;
+}

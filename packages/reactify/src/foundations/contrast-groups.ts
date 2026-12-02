@@ -1,0 +1,89 @@
+import type { ContrastPair } from "./contrast";
+import { progressToneTokens } from "./progress-colors";
+import { kitTones } from "./vocabulary";
+
+/*
+ * Grupos de pares de contraste gerados por componente, separados da lista
+ * principal de `contrast.ts`. Cada grupo entra em `CONTRAST_PAIRS`.
+ */
+
+// Selo apagado do `StatusBadge` (preset `muted`): o texto apagado sobre o
+// próprio tom a 14% (o `tonal` de cor livre, `color-mix` com transparente),
+// sobre o fundo e sobre o cartão (a tabela dentro de um `Card`).
+export const mutedBadgePairs: ReadonlyArray<ContrastPair> = (
+  [
+    ["fundo", "background"],
+    ["cartão", "card"],
+  ] as const
+).map(([surface, tintOver]) => ({
+  area: "tones" as const,
+  name: `selo apagado sobre o ${surface} (texto apagado tingido a 14%)`,
+  fg: "muted-foreground" as const,
+  bg: "muted-foreground" as const,
+  min: 4.5 as const,
+  bgTint: { light: 0.14, dark: 0.14 },
+  tintOver,
+}));
+
+// Ícone do tom no toast (`toast.*`): a cor do tom sobre o popover, marca não
+// textual que pede 3:1 (o texto do toast é o par "texto sobre popover"). O
+// Alert não precisa de par novo: `tonal` é o par de estado, `flat` o do
+// sólido e `outlined` o contorno sobre fundo e cartão, já declarados.
+export const toastIconPairs: ReadonlyArray<ContrastPair> = (
+  [
+    ["sucesso", "state-success-foreground"],
+    ["informação", "state-info-foreground"],
+    ["aviso", "state-warning-foreground"],
+    ["erro de estado", "state-danger-foreground"],
+  ] as const
+).map(([tone, fg]) => ({
+  area: "tones" as const,
+  name: `ícone de ${tone} do toast sobre popover`,
+  fg,
+  bg: "popover" as const,
+  min: 3 as const,
+}));
+
+// Contorno (`outlined`) e texto de cada tom de estado sobre o fundo e sobre o
+// cartão: texto na cor do tom, então AA (4,5:1).
+const outlineTones = [
+  ["aviso", "state-warning-foreground"],
+  ["informação", "state-info-foreground"],
+  ["andamento", "state-progress-foreground"],
+  ["sucesso", "state-success-foreground"],
+  ["erro de estado", "state-danger-foreground"],
+] as const;
+
+export const toneOutlinePairs: ReadonlyArray<ContrastPair> = outlineTones.flatMap(([tone, fg]) =>
+  (
+    [
+      ["fundo", "background"],
+      ["cartão", "card"],
+    ] as const
+  ).map(([surface, bg]) => ({
+    area: "tones" as const,
+    name: `contorno de ${tone} sobre ${surface}`,
+    fg,
+    bg,
+    min: 4.5 as const,
+  })),
+);
+
+// Traço do `Progress` em cada tom do kit (`progressToneTokens`): marca gráfica
+// que pede 3:1 contra o trilho (`border`) e contra as superfícies em volta,
+// para a parte feita se ler sem depender do trilho.
+const progressSurfaces = [
+  ["trilho", "border"],
+  ["fundo", "background"],
+  ["cartão", "card"],
+] as const;
+
+export const progressPairs: ReadonlyArray<ContrastPair> = kitTones.flatMap((tone) =>
+  progressSurfaces.map(([surface, bg]) => ({
+    area: "tones" as const,
+    name: `traço do progresso (${tone}) sobre o ${surface}`,
+    fg: progressToneTokens[tone],
+    bg,
+    min: 3 as const,
+  })),
+);

@@ -233,7 +233,7 @@ function CronField({
         onBlur={onBlur}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="h-11 rounded-sm border border-input bg-transparent px-2.5 font-mono text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:h-9 md:text-body"
+        className="h-11 rounded-sm border border-input bg-transparent px-2.5 font-mono text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush aria-invalid:border-destructive md:h-9 md:text-body"
       />
       <div className="flex flex-wrap gap-2">
         {cronPresets.map((preset) => (
@@ -270,7 +270,7 @@ function SlugField({ id, value, onChange, onBlur, error }: CustomFieldProps) {
           onBlur={onBlur}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-own-error` : undefined}
-          className="min-w-0 flex-1 rounded-xs border-b border-input bg-transparent text-foreground outline-none focus-visible:border-ring"
+          className="min-w-0 flex-1 rounded-xs border-b border-input bg-transparent text-foreground outline-none focus-visible:border-ring focus-visible:focus-outline-flush"
         />
       </div>
       {error && (

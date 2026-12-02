@@ -47,8 +47,10 @@ export interface ListItemContent {
   href?: string;
   /**
    * Item atual (o aberto ao lado, o escolhido): o fundo de destaque neutro
-   * (`accent`, o mesmo da linha marcada da tabela), fio interno no raio do
-   * item, título no peso 600 e `aria-current="true"` para o leitor de tela.
+   * (`accent`), fio interno no raio do item, título no peso 600 e
+   * `aria-current="true"` para o leitor de tela. Marcada (caixa de seleção,
+   * várias, como na tabela) = `muted`; atual (`aria-current`, uma) =
+   * `accent` + fio.
    */
   selected?: boolean;
 }
@@ -98,7 +100,7 @@ const mediaVariants = cva(
 // o link do título: um link dentro de `meta` ou do conteúdo extra tem o
 // próprio anel e não acende o item.
 const itemVariants = cva(
-  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:outline-2 has-[[data-slot=list-item-title]_a:focus-visible]:outline-ring",
+  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline",
   {
     variants: {
       variant: {
@@ -114,10 +116,11 @@ const itemVariants = cva(
       selected: { true: "", false: "" },
     },
     compoundVariants: [
-      // Escolhido: o destaque neutro (`accent`, o da linha marcada da tabela),
-      // na linha e no cartão, com um fio interno no raio do item: a escolha
-      // não depende só do fundo nem do peso do título. A primária fica para a
-      // ação principal. No cartão, o fio é a própria borda, que escurece.
+      // Escolhido (atual, `aria-current`, um só): o destaque neutro (`accent`;
+      // a linha marcada da tabela, várias, usa `muted`), na linha e no cartão,
+      // com um fio interno no raio do item: a escolha não depende só do fundo
+      // nem do peso do título. A primária fica para a ação principal. No
+      // cartão, o fio é a própria borda, que escurece.
       {
         variant: ["simple", "media"],
         selected: true,

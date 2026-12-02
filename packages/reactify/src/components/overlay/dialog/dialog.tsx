@@ -570,7 +570,7 @@ function SheetHandle({ maximized, onToggle, onMaximize, onRestore, onDismiss }: 
       onClick={handleClick}
       className={cn(
         "relative flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center rounded-t-xl active:cursor-grabbing",
-        "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        "focus-visible:focus-outline-inset",
         // Área de toque de 44px, maior que a faixa visível.
         "before:absolute before:inset-x-0 before:-inset-y-2.5",
         "after:block after:h-1.5 after:w-24 after:rounded-full after:bg-input",

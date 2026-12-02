@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toast, Toaster } from "./toast";
 
@@ -12,19 +12,201 @@ beforeEach(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
+// O estado dos toasts é global (do sonner): cada teste começa sem nenhum.
+afterEach(() => {
+  act(() => {
+    toast.dismiss();
+  });
+});
+
+// Promessa que o teste resolve ou rejeita na hora que quiser.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 describe("Toast", () => {
   it("dispensa pelo botão de fechar, além do gesto", async () => {
     render(<Toaster />);
 
     act(() => {
-      toast.success("Agente salvo");
+      toast.success("Cliente salvo");
     });
 
-    expect(await screen.findByText("Agente salvo")).toBeInTheDocument();
+    expect(await screen.findByText("Cliente salvo")).toBeInTheDocument();
     // `fireEvent`: o `pointerdown` do userEvent dispara o arrasto do sonner, que
     // pede `setPointerCapture`, ausente no jsdom.
     fireEvent.click(screen.getByRole("button", { name: "Fechar notificação" }));
 
-    await waitFor(() => expect(screen.queryByText("Agente salvo")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Cliente salvo")).not.toBeInTheDocument());
+  });
+
+  it("toast.promise mostra o texto de carregando e depois o de sucesso", async () => {
+    render(<Toaster />);
+    const upload = deferred<{ total: number }>();
+
+    act(() => {
+      void toast.promise(upload.promise, {
+        loading: "Enviando faturas",
+        success: (result) => `${result.total} faturas enviadas`,
+        error: "Não deu para enviar as faturas",
+      });
+    });
+
+    expect(await screen.findByText("Enviando faturas")).toBeInTheDocument();
+
+    await act(async () => {
+      upload.resolve({ total: 3 });
+      await upload.promise;
+    });
+
+    expect(await screen.findByText("3 faturas enviadas")).toBeInTheDocument();
+    expect(screen.queryByText("Enviando faturas")).not.toBeInTheDocument();
+  });
+
+  it("toast.promise rejeitada troca o carregando pelo erro", async () => {
+    render(<Toaster />);
+    const upload = deferred<void>();
+
+    act(() => {
+      toast
+        .promise(upload.promise, {
+          loading: "Gerando relatório de vendas",
+          success: "Relatório pronto",
+          error: (reason) => `Falhou: ${String(reason)}`,
+        })
+        .catch(() => {});
+    });
+
+    expect(await screen.findByText("Gerando relatório de vendas")).toBeInTheDocument();
+
+    await act(async () => {
+      upload.reject("tempo esgotado");
+      await upload.promise.catch(() => {});
+    });
+
+    expect(await screen.findByText("Falhou: tempo esgotado")).toBeInTheDocument();
+    expect(screen.queryByText("Gerando relatório de vendas")).not.toBeInTheDocument();
+    expect(screen.queryByText("Relatório pronto")).not.toBeInTheDocument();
+  });
+
+  it("toast.promise mostra a ação só no sucesso", async () => {
+    render(<Toaster />);
+    const exportJob = deferred<void>();
+
+    act(() => {
+      void toast.promise(
+        exportJob.promise,
+        { loading: "Exportando clientes", success: "Clientes exportados", error: "Falhou" },
+        { action: { label: "Baixar arquivo", onClick: () => {} } },
+      );
+    });
+
+    expect(await screen.findByText("Exportando clientes")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Baixar arquivo" })).not.toBeInTheDocument();
+
+    await act(async () => {
+      exportJob.resolve();
+      await exportJob.promise;
+    });
+
+    expect(await screen.findByRole("button", { name: "Baixar arquivo" })).toBeInTheDocument();
+  });
+
+  it("toast.promise rejeitada não mostra a ação do sucesso", async () => {
+    render(<Toaster />);
+    const exportJob = deferred<void>();
+
+    act(() => {
+      toast
+        .promise(
+          exportJob.promise,
+          {
+            loading: "Exportando produtos",
+            success: "Produtos exportados",
+            error: "Exportação falhou",
+          },
+          { action: { label: "Baixar arquivo", onClick: () => {} } },
+        )
+        .catch(() => {});
+    });
+
+    await act(async () => {
+      exportJob.reject(new Error("sem rede"));
+      await exportJob.promise.catch(() => {});
+    });
+
+    expect(await screen.findByText("Exportação falhou")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Baixar arquivo" })).not.toBeInTheDocument();
+  });
+
+  it("toast.promise com a mensagem de sucesso que lança cai no erro, sem ficar carregando", async () => {
+    render(<Toaster />);
+    const job = deferred<{ total: number }>();
+
+    act(() => {
+      void toast.promise(job.promise, {
+        loading: "Importando tarefas",
+        success: () => {
+          throw new Error("formato inesperado");
+        },
+        error: (reason) => `Importação falhou: ${(reason as Error).message}`,
+      });
+    });
+
+    await act(async () => {
+      job.resolve({ total: 3 });
+      await job.promise;
+    });
+
+    expect(await screen.findByText("Importação falhou: formato inesperado")).toBeInTheDocument();
+    expect(screen.queryByText("Importando tarefas")).not.toBeInTheDocument();
+  });
+
+  it("toast.promise com a mensagem de erro que lança mostra o erro genérico do kit", async () => {
+    render(<Toaster />);
+    const job = deferred<void>();
+
+    act(() => {
+      toast
+        .promise(job.promise, {
+          loading: "Fechando o caixa",
+          success: "Caixa fechado",
+          error: () => {
+            throw new Error("mensagem quebrada");
+          },
+        })
+        .catch(() => {});
+    });
+
+    await act(async () => {
+      job.reject(new Error("sem rede"));
+      await job.promise.catch(() => {});
+    });
+
+    expect(await screen.findByText("Algo deu errado.")).toBeInTheDocument();
+    expect(screen.queryByText("Fechando o caixa")).not.toBeInTheDocument();
+  });
+
+  it("a ação roda o callback e dispensa o toast", async () => {
+    render(<Toaster />);
+    const onUndo = vi.fn();
+
+    act(() => {
+      toast.info("Pedido arquivado", {
+        description: "Ele sai da lista de pedidos abertos.",
+        action: { label: "Desfazer", onClick: onUndo },
+      });
+    });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Desfazer" }));
+
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByText("Pedido arquivado")).not.toBeInTheDocument());
   });
 });

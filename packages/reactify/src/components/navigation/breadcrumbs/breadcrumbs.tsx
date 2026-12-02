@@ -37,7 +37,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
                 {isLast || !item.href ? (
                   <TruncatedText
                     text={item.label}
-                    className="max-w-64 rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-ring"
+                    className="max-w-64 rounded-sm focus-visible:focus-outline"
                     render={<BreadcrumbPage />}
                   />
                 ) : (
@@ -45,7 +45,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
                   // tooltip com o nome inteiro.
                   <TruncatedText
                     text={item.label}
-                    className="max-w-48 rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    className="max-w-48 rounded-sm transition-colors hover:text-foreground focus-visible:focus-outline"
                     render={renderLink(item.href, item.label, {})}
                   />
                 )}

@@ -64,7 +64,7 @@ function CodeFallback({ code }: { code: string }) {
 }
 
 const linkClass =
-  "rounded-sm text-foreground underline decoration-brand underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring";
+  "rounded-sm text-foreground underline decoration-brand underline-offset-4 hover:decoration-2 focus-visible:focus-outline";
 
 const components: Components = {
   h1: ({ children }) => (

@@ -71,13 +71,13 @@ export function fieldControlAttrs(loading?: boolean) {
  * `md:text-sm` do primitivo no merge, por ser a mesma variante.
  */
 export const fieldControlClass =
-  "h-auto min-w-0 flex-1 self-stretch rounded-none border-0 bg-transparent text-base shadow-none outline-none md:text-body focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
+  "h-auto min-w-0 flex-1 self-stretch rounded-none border-0 bg-transparent text-base shadow-none outline-none md:text-body focus-visible:outline-none focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
 
 // Foco e erro acendem a moldura inteira. O anel só segue o controle marcado,
 // para um botão interno (passo do número, limpar do autocomplete) não
 // acender a moldura junto com o anel dele.
 const boxBaseClass =
-  "group/field-box flex w-full min-w-0 items-stretch rounded-sm border transition-[color,box-shadow] has-[[data-field-control]:focus-visible]:border-ring has-[[data-field-control]:focus-visible]:ring-3 has-[[data-field-control]:focus-visible]:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40";
+  "group/field-box flex w-full min-w-0 items-stretch rounded-sm border transition-[color,box-shadow] has-[[data-field-control]:focus-visible]:border-ring has-[[data-field-control]:focus-visible]:ring-3 has-[[data-field-control]:focus-visible]:ring-ring/50 has-[[data-field-control]:focus-visible]:focus-outline-flush has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40";
 
 // `outlined` é a moldura de sempre: fio de campo em volta, sombra assentada.
 // `filled` tinge o fundo com `muted` e deixa só o fio de baixo, em

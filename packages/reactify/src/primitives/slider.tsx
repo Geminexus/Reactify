@@ -81,7 +81,7 @@ function Slider({
             key={index}
             aria-label={thumbLabels?.[index] ?? ariaLabel}
             aria-describedby={ariaDescribedBy}
-            className="group/thumb relative block size-(--slider-thumb) shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 has-[:focus-visible]:ring-4 has-disabled:pointer-events-none has-disabled:opacity-50"
+            className="group/thumb relative block size-(--slider-thumb) shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 has-[:focus-visible]:ring-4 has-[:focus-visible]:focus-outline-flush has-disabled:pointer-events-none has-disabled:opacity-50"
           >
             {showValue && (
               <span

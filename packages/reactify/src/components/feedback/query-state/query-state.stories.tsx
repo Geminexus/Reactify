@@ -1,19 +1,24 @@
+import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { BotIcon, PlusIcon } from "lucide-react";
+import { PackageIcon, PlusIcon } from "lucide-react";
 
-import { QueryState } from "./query-state";
+import { QueryState, type EmptyConfig } from "./query-state";
 import type { DataState } from "../../../lib/data-state";
 import { Skeleton } from "../skeleton/skeleton";
 
-type Agents = string[];
+type Orders = string[];
 
-const agents: Agents = ["Triagem de chamados", "Resumo de execuções", "Conferência de arquivos"];
+const orders: Orders = [
+  "Pedido 1042 · Ana Souza",
+  "Pedido 1043 · Loja Centro",
+  "Pedido 1044 · Bruno Lima",
+];
 
-function query(overrides: Partial<DataState<Agents>>): DataState<Agents> {
+function query(overrides: Partial<DataState<Orders>>): DataState<Orders> {
   return {
     status: "success",
-    data: agents,
+    data: orders,
     error: null,
     isFetching: false,
     refetch: fn(),
@@ -21,7 +26,7 @@ function query(overrides: Partial<DataState<Agents>>): DataState<Agents> {
   };
 }
 
-function AgentList({ data }: { data: Agents }) {
+function OrderList({ data }: { data: Orders }) {
   return (
     <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
       {data.map((name) => (
@@ -33,19 +38,29 @@ function AgentList({ data }: { data: Agents }) {
   );
 }
 
+const emptyOrders: EmptyConfig = {
+  icon: <PackageIcon />,
+  title: "Nenhum pedido ainda",
+  description: "Os pedidos aparecem aqui assim que a loja vender o primeiro.",
+  action: { id: "create", label: "Registrar pedido", icon: <PlusIcon />, onSelect: fn() },
+};
+
+const orderSkeleton = (
+  <div role="status" aria-label="Carregando pedidos" className="flex flex-col gap-2">
+    <Skeleton className="h-11 w-full" />
+    <Skeleton className="h-11 w-full" />
+    <Skeleton className="h-11 w-full" />
+  </div>
+);
+
 const meta = {
   title: "Feedback/QueryState",
-  component: QueryState<Agents>,
+  component: QueryState<Orders>,
   args: {
     query: query({}),
-    empty: {
-      icon: <BotIcon />,
-      title: "Nenhum agente ainda",
-      description: "Crie o primeiro agente para automatizar uma tarefa.",
-      action: { id: "create", label: "Criar agente", icon: <PlusIcon />, onSelect: fn() },
-    },
-    isEmpty: (data: Agents) => data.length === 0,
-    children: (data: Agents) => <AgentList data={data} />,
+    empty: emptyOrders,
+    isEmpty: (data: Orders) => data.length === 0,
+    children: (data: Orders) => <OrderList data={data} />,
   },
   argTypes: {
     query: {
@@ -61,10 +76,20 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Decide o que a tela de uma query mostra: carregando, sem acesso, erro, vazio ou conteúdo.
+        component: `Decide o que a tela de uma busca de dados mostra. Recebe o estado da busca (\`DataState\`: \`status\`, \`data\`, \`error\`, \`isFetching\`, \`refetch\`) e escolhe um destes cinco, sem que cada tela repita a mesma árvore de \`if\`:
+
+| Estado | Quando | O que mostra |
+| --- | --- | --- |
+| Carregando | \`status: "pending"\`, primeira busca | O \`skeleton\` passado (com o formato do conteúdo) ou um bloco genérico. |
+| Vazio | Busca concluída e \`isEmpty(data)\` verdadeiro | Ícone, título, descrição e a ação que resolve (\`empty\`). |
+| Sem acesso | Erro com status 403 | Cadeado e "sem acesso", sem "Tentar de novo": repetir não muda a resposta. |
+| Erro | Qualquer outro erro | O motivo (o \`detail\` do servidor, nunca a mensagem crua) e "Tentar de novo". |
+| Conteúdo | Busca concluída com dado | \`children(data)\`. Numa nova busca o conteúdo fica e aparece "Atualizando". |
+
+Se uma nova busca falha com dado já em tela, o dado fica e um aviso com "Tentar de novo" aparece acima dele.
 
 **Quando usar**
-- Em toda lista ou página que lê uma query do TanStack Query.
+- Em toda lista ou página que lê dados do servidor.
 - Quando o 403 precisa aparecer como "sem acesso", sem botão de tentar de novo.
 
 **Quando não usar**
@@ -73,12 +98,88 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof QueryState<Agents>>;
+} satisfies Meta<typeof QueryState<Orders>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+function StateCell({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex min-w-0 flex-col gap-3">
+      <header className="flex flex-col gap-1">
+        <h3 className="text-title text-foreground">{title}</h3>
+        <p className="text-meta text-muted-foreground">{description}</p>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+const forbidden = Object.assign(new Error("Forbidden"), { problem: { status: 403 } });
+const serverDown = Object.assign(new Error("Failed to fetch"), {
+  problem: { status: 503, detail: "O servidor de pedidos está em manutenção." },
+});
+
+export const Estados: Story = {
+  name: "Estados lado a lado",
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "Os cinco estados com a mesma lista de pedidos. Abaixo de 768px (`md`) fica uma coluna; de 768px a 1279px, duas; a partir de 1280px (`xl`), três.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="grid w-full gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <StateCell
+        title="Carregando"
+        description="Primeira busca: o esqueleto tem o formato do conteúdo."
+      >
+        <QueryState
+          {...args}
+          query={query({ status: "pending", data: undefined })}
+          skeleton={orderSkeleton}
+        />
+      </StateCell>
+      <StateCell title="Vazio" description="Busca concluída sem itens: o que falta e a ação.">
+        <QueryState {...args} query={query({ data: [] })} />
+      </StateCell>
+      <StateCell title="Sem acesso" description="Erro 403: sem “Tentar de novo”.">
+        <QueryState
+          {...args}
+          query={query({ status: "error", data: undefined, error: forbidden })}
+        />
+      </StateCell>
+      <StateCell title="Erro" description="Outro erro: o motivo do servidor e “Tentar de novo”.">
+        <QueryState
+          {...args}
+          query={query({ status: "error", data: undefined, error: serverDown })}
+        />
+      </StateCell>
+      <StateCell title="Conteúdo" description="Dado carregado: o conteúdo de quem usa.">
+        <QueryState {...args} />
+      </StateCell>
+      <StateCell
+        title="Conteúdo atualizando"
+        description="Nova busca com dado em tela: o conteúdo fica, com a marca."
+      >
+        <QueryState {...args} query={query({ isFetching: true })} />
+      </StateCell>
+    </div>
+  ),
+};
 
 export const Atualizando: Story = {
   args: { query: query({ isFetching: true }) },
@@ -91,18 +192,7 @@ export const Atualizando: Story = {
 
 export const Carregando: Story = {
   args: { query: query({ status: "pending", data: undefined }) },
-  render: (args) => (
-    <QueryState
-      {...args}
-      skeleton={
-        <div role="status" aria-label="Carregando agentes" className="flex flex-col gap-2">
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-11 w-full" />
-        </div>
-      }
-    />
-  ),
+  render: (args) => <QueryState {...args} skeleton={orderSkeleton} />,
 };
 
 export const Vazio: Story = { args: { query: query({ data: [] }) } };
@@ -117,14 +207,22 @@ export const Erro: Story = {
   },
 };
 
+export const ErroComDado: Story = {
+  name: "Erro com dado em tela",
+  args: { query: query({ status: "error", error: serverDown }) },
+  parameters: {
+    docs: {
+      description: {
+        story: "A nova busca falhou: o dado antigo continua, com o aviso e “Tentar de novo”.",
+      },
+    },
+  },
+};
+
 export const SemAcesso: Story = {
   name: "Sem acesso",
   args: {
-    query: query({
-      status: "error",
-      data: undefined,
-      error: Object.assign(new Error("Forbidden"), { problem: { status: 403 } }),
-    }),
+    query: query({ status: "error", data: undefined, error: forbidden }),
   },
 };
 
@@ -144,8 +242,8 @@ export const TextosLongos: Story = {
   args: {
     query: query({
       data: [
-        "Agente de conferência de notas fiscais eletrônicas de fornecedores internacionais com revisão manual obrigatória",
-        "Resumo semanal das execuções com falha por limite de custo em automações de atendimento",
+        "Pedido 1045 · Distribuidora de materiais de construção e acabamento do litoral norte, entrega agendada",
+        "Pedido 1046 · Cliente com endereço de entrega extenso e observação sobre portaria e horário",
       ],
     }),
   },

@@ -402,7 +402,7 @@ export function AutocompleteField({
                 {selected.map((option) => (
                   <ComboboxPrimitive.Chip
                     key={option.value}
-                    className="inline-flex max-w-full rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="inline-flex max-w-full rounded-xl focus-visible:focus-outline"
                   >
                     <Chip
                       density="compact"

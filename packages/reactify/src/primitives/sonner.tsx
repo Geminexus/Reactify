@@ -22,7 +22,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         info: <InfoIcon className="size-4" />,
         warning: <TriangleAlertIcon className="size-4" />,
         error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        loading: <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" />,
       }}
       style={
         {
@@ -43,15 +43,21 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // tokens (e zeram com movimento reduzido). Entrar usa a duração base;
           // sair (dispensar, tempo esgotado, botão, arrasto) usa a rápida, que
           // termina antes de o sonner desmontar o toast (200ms).
+          // `w-(--width)` e `group/toast`: o toast sem estilo do sonner (o
+          // `toast.custom`, que o `toast` do kit usa) não ganha largura nem
+          // esconde o conteúdo quando fica atrás na pilha; quem desenha o
+          // conteúdo lê o estado da pilha pelo grupo. Abaixo de 600px a
+          // largura vem do próprio sonner.
           toast: cn(
-            "cn-toast [transition-duration:var(--duration-base)]! [transition-timing-function:var(--ease-enter)]!",
+            "cn-toast group/toast w-(--width)",
+            "[transition-duration:var(--duration-base)]! [transition-timing-function:var(--ease-enter)]!",
             "data-[removed=true]:[transition-duration:var(--duration-fast)]! data-[removed=true]:[transition-timing-function:var(--ease-exit)]!",
             "data-[swipe-out=true]:[animation-duration:var(--duration-fast)]!",
           ),
           // Pílula de 24px com área de toque de 44px; as cores seguem as
           // variáveis `--normal-*` do toast.
           closeButton:
-            "size-6! rounded-full! after:absolute after:-inset-2.5 [transition-duration:var(--duration-fast)]! [transition-timing-function:var(--ease-enter)]! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-3.5",
+            "size-6! rounded-full! after:absolute after:-inset-2.5 [transition-duration:var(--duration-fast)]! [transition-timing-function:var(--ease-enter)]! focus-visible:focus-outline! [&_svg]:size-3.5",
         },
       }}
       {...props}

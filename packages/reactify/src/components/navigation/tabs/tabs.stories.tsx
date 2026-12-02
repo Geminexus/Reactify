@@ -1,53 +1,108 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ActivityIcon, FileTextIcon, SettingsIcon } from "lucide-react";
+import {
+  CreditCardIcon,
+  FileTextIcon,
+  HistoryIcon,
+  MessageSquareIcon,
+  PackageIcon,
+  ReceiptIcon,
+  RotateCcwIcon,
+  TruckIcon,
+  UserIcon,
+} from "lucide-react";
 
-import { Tabs } from "./tabs";
+import { Button } from "../../actions/button/button";
+import { Tabs, type TabConfig } from "./tabs";
+
+function Panel({ children }: { children: string }) {
+  return <p className="py-4 text-body">{children}</p>;
+}
+
+const orderTabs: TabConfig[] = [
+  {
+    value: "summary",
+    label: "Resumo",
+    icon: <FileTextIcon />,
+    content: <Panel>Pedido feito em 12/03, pago no cartão, entrega prevista para 18/03.</Panel>,
+  },
+  {
+    value: "items",
+    label: "Itens",
+    icon: <PackageIcon />,
+    count: 12,
+    content: <Panel>12 itens em 3 volumes.</Panel>,
+  },
+  {
+    value: "payment",
+    label: "Pagamento",
+    icon: <CreditCardIcon />,
+    content: <Panel>Cartão final 4021, em 3 parcelas sem juros.</Panel>,
+  },
+  {
+    value: "shipping",
+    label: "Entrega",
+    icon: <TruckIcon />,
+    content: <Panel>Saiu do centro de distribuição; chega em 2 dias úteis.</Panel>,
+  },
+  {
+    value: "history",
+    label: "Histórico",
+    icon: <HistoryIcon />,
+    count: 1284,
+    content: <Panel>1.284 eventos desde a criação do pedido.</Panel>,
+  },
+];
+
+/** Muitas seções de um cliente: a lista não cabe e rola, com os botões nas pontas. */
+const customerTabs: TabConfig[] = [
+  { value: "profile", label: "Perfil", icon: <UserIcon /> },
+  { value: "orders", label: "Pedidos", icon: <PackageIcon />, count: 48 },
+  { value: "invoices", label: "Faturas", icon: <ReceiptIcon />, count: 7 },
+  { value: "returns", label: "Devoluções", icon: <RotateCcwIcon />, count: 2 },
+  { value: "messages", label: "Mensagens", icon: <MessageSquareIcon />, count: 135 },
+  { value: "addresses", label: "Endereços de entrega" },
+  { value: "payment", label: "Formas de pagamento" },
+  { value: "notes", label: "Anotações internas" },
+  { value: "history", label: "Histórico de alterações", icon: <HistoryIcon /> },
+].map((tab) => ({ ...tab, content: <Panel>{`Seção ${tab.label} do cliente.`}</Panel> }));
 
 const meta = {
   title: "Navegação/Tabs",
   component: Tabs,
   args: {
-    label: "Seções do agente",
+    label: "Seções do pedido",
     variant: "line",
-    tabs: [
-      {
-        value: "runs",
-        label: "Execuções",
-        icon: <ActivityIcon />,
-        count: 128,
-        content: <p className="py-4 text-body">128 execuções neste mês.</p>,
-      },
-      {
-        value: "files",
-        label: "Arquivos",
-        icon: <FileTextIcon />,
-        count: 14,
-        content: <p className="py-4 text-body">14 arquivos gerados.</p>,
-      },
-      {
-        value: "settings",
-        label: "Configurações",
-        icon: <SettingsIcon />,
-        content: <p className="py-4 text-body">Modelo, instruções e capacidades.</p>,
-      },
-    ],
+    grow: false,
+    tabs: orderTabs,
   },
   argTypes: {
     label: { control: "text", description: "Nome acessível da lista de abas." },
     variant: {
       control: "inline-radio",
-      options: ["default", "line"],
+      options: ["line", "pill"],
       table: { defaultValue: { summary: "line" } },
-      description: "`line` é o padrão do produto; `default` em fundo de cartão.",
+      description:
+        "`line`: fio sob a aba ativa (o padrão). `pill`: abas em pílula, a ativa preenchida; para filtros de uma lista ou um conjunto curto de visões.",
+    },
+    grow: {
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+      description: "As abas dividem a largura toda da lista.",
     },
     tabs: {
       control: "object",
-      description: "Abas: `value`, `label`, `icon?`, `count?`, `disabled?`, `content?`.",
+      description:
+        'Abas: `value`, `label`, `icon?`, `count?` (entra no nome acessível: "Itens, 12"), `disabled?`, `content?`.',
     },
     value: { control: false, description: "Controlado; sem ele a primeira aba começa ativa." },
     onValueChange: { action: "onValueChange" },
+    className: { control: false, description: "Classes da raiz (lista e painéis)." },
   },
   parameters: {
+    // Largura da tela inteira: com `centered`, a raiz toma a largura do
+    // conteúdo e a lista nunca estoura.
+    layout: "padded",
     docs: {
       description: {
         component: `Abas a partir de uma lista de configuração.
@@ -57,7 +112,18 @@ const meta = {
 
 **Quando não usar**
 - Para etapas em sequência: use \`Stepper\`.
-- Para destinos diferentes do app: use a navegação principal.`,
+- Para destinos diferentes do app: use a navegação principal.
+
+**Largura e tela**
+- A rolagem não depende de breakpoint: sempre que as abas não cabem na
+  largura (muitas abas ou tela estreita), a lista rola na horizontal, com o
+  gesto de arrastar ou rolar e com os botões "Abas anteriores" e "Próximas
+  abas" nas pontas. Cada botão aparece só enquanto há abas escondidas do seu
+  lado: no início, só "Próximas"; no fim, só "Anteriores".
+- Trocar de aba traz a ativa para a vista rolando só a lista, sem mover a
+  página.
+- Abaixo de \`md\` (768px), cada aba tem 44px de altura (alvo de toque); a
+  partir de \`md\`, 36px.`,
       },
     },
   },
@@ -68,31 +134,140 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Pilula: Story = {
+  name: "Pílula",
+  args: {
+    variant: "pill",
+    label: "Visões das faturas",
+    tabs: [
+      { value: "open", label: "Em aberto", count: 23 },
+      { value: "overdue", label: "Vencidas", count: 4 },
+      { value: "paid", label: "Pagas", count: 312 },
+      { value: "canceled", label: "Canceladas" },
+    ],
+  },
+};
+
+export const Grow: Story = {
+  name: "Largura toda (grow)",
+  args: {
+    grow: true,
+    label: "Período do relatório",
+    tabs: [
+      { value: "day", label: "Dia", content: <Panel>Vendas de hoje.</Panel> },
+      { value: "week", label: "Semana", content: <Panel>Vendas dos últimos 7 dias.</Panel> },
+      { value: "month", label: "Mês", content: <Panel>Vendas dos últimos 30 dias.</Panel> },
+    ],
+  },
+};
+
+export const PilulaGrow: Story = {
+  name: "Pílula com largura toda",
+  args: {
+    variant: "pill",
+    grow: true,
+    label: "Modo de entrega",
+    tabs: [
+      { value: "delivery", label: "Entrega", icon: <TruckIcon /> },
+      { value: "pickup", label: "Retirada na loja", icon: <PackageIcon /> },
+    ],
+  },
+};
+
+export const MuitasAbas: Story = {
+  name: "Muitas abas (rola com botões)",
+  args: { label: "Seções do cliente", tabs: customerTabs },
+  decorators: [
+    (Story) => (
+      <div className="max-w-xl">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export const MuitasAbasPilula: Story = {
+  name: "Muitas abas em pílula",
+  args: { label: "Seções do cliente", variant: "pill", tabs: customerTabs },
+  decorators: [
+    (Story) => (
+      <div className="max-w-xl">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export const SoTexto: Story = {
+  name: "Só texto",
+  args: {
+    label: "Seções do produto",
+    tabs: [
+      {
+        value: "description",
+        label: "Descrição",
+        content: <Panel>Caneca de cerâmica, 350 ml.</Panel>,
+      },
+      {
+        value: "specs",
+        label: "Especificações",
+        content: <Panel>Vai ao micro-ondas e à lava-louças.</Panel>,
+      },
+      { value: "reviews", label: "Avaliações", count: 89, content: <Panel>Nota média 4,7.</Panel> },
+    ],
+  },
+};
+
 export const ComDesabilitada: Story = {
   name: "Com aba desabilitada",
   args: {
+    label: "Seções da tarefa",
     tabs: [
-      { value: "runs", label: "Execuções", content: <p className="py-4 text-body">Lista.</p> },
-      { value: "files", label: "Arquivos", disabled: true },
+      {
+        value: "details",
+        label: "Detalhes",
+        content: <Panel>Revisar o contrato do fornecedor.</Panel>,
+      },
+      { value: "comments", label: "Comentários", count: 3 },
+      { value: "attachments", label: "Anexos", disabled: true },
     ],
+  },
+};
+
+/** Controlado: a tela guarda a aba e pode trocá-la de fora; a ativa entra na vista. */
+function ControlledTabs() {
+  const [value, setValue] = useState("profile");
+  return (
+    <div className="flex max-w-xl flex-col gap-3">
+      <Button className="self-start" onClick={() => setValue("history")}>
+        Ir para o histórico
+      </Button>
+      <Tabs label="Seções do cliente" tabs={customerTabs} value={value} onValueChange={setValue} />
+    </div>
+  );
+}
+
+export const Controlado: Story = {
+  name: "Controlado (troca de fora)",
+  render: () => <ControlledTabs />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A tela guarda a aba (`value` + `onValueChange`) e pode trocá-la de fora, como o botão acima. A aba ativa entra na vista com `scrollIntoView({ inline: "nearest", block: "nearest" })`: com a lista à vista, só ela rola; com a lista fora da vista (rolada para fora da tela), o `block: "nearest"` rola a página o mínimo para mostrá-la.',
+      },
+    },
   },
 };
 
 export const Celular: Story = {
   name: "Celular (lista rola)",
   globals: { viewport: { value: "celular", isRotated: false } },
-  args: {
-    tabs: [
-      "Execuções",
-      "Arquivos",
-      "Automações",
-      "Capacidades",
-      "Configurações",
-      "Histórico de alterações",
-    ].map((label, index) => ({
-      value: `t${index}`,
-      label,
-      content: <p className="py-4 text-body">{label}</p>,
-    })),
-  },
+  args: { label: "Seções do cliente", tabs: customerTabs },
+};
+
+export const CelularPilula: Story = {
+  name: "Celular em pílula",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: { label: "Seções do pedido", variant: "pill", tabs: orderTabs },
 };

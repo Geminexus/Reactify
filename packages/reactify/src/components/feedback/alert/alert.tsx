@@ -1,41 +1,37 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { motion, useAnimate, useDragControls, type PanInfo } from "motion/react";
-import { cva } from "class-variance-authority";
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-  XIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { EASING, MOTION } from "../../../foundations/motion";
+import { surfaceProps, type KitColor } from "../../../foundations/vocabulary";
+import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 
-const alertVariants = cva(
-  "flex w-full items-start gap-3 rounded-xl border border-border px-4 py-3 text-ui",
-  {
-    variants: {
-      tone: {
-        info: "bg-state-info text-state-info-foreground",
-        success: "bg-state-success text-state-success-foreground",
-        warning: "bg-state-warning text-state-warning-foreground",
-        danger: "bg-state-danger text-state-danger-foreground",
-      },
-    },
-  },
-);
+export type AlertTone = "info" | "success" | "warning" | "danger";
 
-type AlertTone = "info" | "success" | "warning" | "danger";
+/**
+ * Superfície do aviso (vocabulário do kit, sem tinta de hover: o aviso não é
+ * clicável). `tonal` (padrão): fundo suave do tom com o fio de estrutura.
+ * `outlined`: sem fundo, contorno e texto no tom. `flat`: fundo sólido do tom.
+ */
+export type AlertVariant = "tonal" | "outlined" | "flat";
 
-const toneIcons: Record<AlertTone, LucideIcon> = {
-  info: InfoIcon,
-  success: CircleCheckIcon,
-  warning: TriangleAlertIcon,
-  danger: OctagonXIcon,
+// Ícone padrão de cada tom: a cor nunca é a única pista do tom.
+const toneIcons: Record<AlertTone, ReactNode> = {
+  info: <InfoIcon />,
+  success: <CircleCheckIcon />,
+  warning: <TriangleAlertIcon />,
+  danger: <OctagonXIcon />,
+};
+
+// Largura do contorno fixa em toda variante (a peça não muda de tamanho); só
+// a cor do fio muda. O `tonal` mantém o fio de estrutura; o `flat` o esconde.
+const variantBorder: Record<AlertVariant, string> = {
+  tonal: "border-border",
+  outlined: "",
+  flat: "border-transparent",
 };
 
 /** Distância do arrasto (spec D4, "Gesto") a partir da qual soltar dispensa. */
@@ -80,9 +76,34 @@ function moveFocusOutOf(element: HTMLElement) {
 }
 
 export interface AlertProps {
+  /**
+   * Tom do aviso: escolhe o ícone padrão, a cor e o anúncio (`danger` e
+   * `warning` são anunciados na hora). Padrão: `info`.
+   */
   tone?: AlertTone;
-  title: string;
+  /**
+   * Cor no lugar da cor do tom: outro tom do kit (`primary`, `neutral`,
+   * `progress`...) ou uma cor CSS livre. O ícone e o anúncio continuam os do
+   * `tone`. Com cor livre, o contraste AA do texto fica com quem passa a cor.
+   */
+  color?: KitColor;
+  /** Superfície. Padrão: `tonal`. */
+  variant?: AlertVariant;
+  /**
+   * Ícone no lugar do ícone do tom (elemento de qualquer biblioteca), ou
+   * `false` para tirar o ícone. Sem ícone, o título carrega o tom sozinho:
+   * escreva-o de modo que o sentido não dependa da cor.
+   */
+  icon?: ReactNode | false;
+  /** Frase curta do que aconteceu, em destaque. */
+  title?: ReactNode;
+  /** Detalhe e próximo passo. */
   children?: ReactNode;
+  /**
+   * Ações do aviso, abaixo do texto (botões do kit, links). Para a ação herdar
+   * a cor do aviso em qualquer variante, use `color="currentColor"` no Button.
+   */
+  actions?: ReactNode;
   className?: string;
   /**
    * Torna o aviso dispensável: aparece o X e arrastar para o lado (toque ou
@@ -102,14 +123,19 @@ export interface AlertProps {
  */
 export function Alert({
   tone = "info",
+  color,
+  variant = "tonal",
+  icon,
   title,
   children,
+  actions,
   className,
   onDismiss,
   dismissLabel,
 }: AlertProps) {
   const { messages } = useKit();
-  const Icon = toneIcons[tone];
+  const surface = surfaceProps(variant, color ?? tone, { interactive: false });
+  const iconNode = icon === false ? null : (icon ?? toneIcons[tone]);
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const dragControls = useDragControls();
   const dismissingRef = useRef(false);
@@ -173,8 +199,11 @@ export function Alert({
     <motion.div
       ref={scope}
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
+      style={surface.style}
       className={cn(
-        alertVariants({ tone }),
+        "flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-ui",
+        variantBorder[variant],
+        surface.className,
         // `pan-y`: o arrasto é só horizontal e a rolagem vertical segue livre.
         onDismiss && "touch-pan-y",
         // Com `dragListener={false}` o motion não bloqueia a seleção: só
@@ -190,10 +219,11 @@ export function Alert({
       onDragStart={() => setDragging(true)}
       onDragEnd={handleDragEnd}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      {iconNode && <IconSlot className="h-5">{iconNode}</IconSlot>}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-semibold break-words">{title}</p>
+        {title && <div className="font-semibold break-words">{title}</div>}
         {children && <div className="break-words">{children}</div>}
+        {actions && <div className="mt-2 flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {onDismiss && (
         // A margem negativa encaixa o alvo de toque (44px no celular) no

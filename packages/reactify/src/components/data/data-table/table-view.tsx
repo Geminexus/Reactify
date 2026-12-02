@@ -143,12 +143,7 @@ export function TableView<R extends RowData>({
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
       <div className="relative">
         {refreshing && (
-          <Progress
-            label={messages.refreshing}
-            value={null}
-            hideLabel
-            className={refreshBarClass}
-          />
+          <Progress label={messages.refreshing} hideLabel className={refreshBarClass} />
         )}
         <div
           aria-busy={refreshing || loading || undefined}
@@ -209,6 +204,7 @@ export function TableView<R extends RowData>({
                     onExpandedChange={(open) => setRowExpanded(row.id, open)}
                     onClick={onRowClick && (() => onRowClick(row.original))}
                     clickHintId={clickHintId}
+                    fixedLayout={fixedLayout}
                   />
                 ))}
               </tbody>

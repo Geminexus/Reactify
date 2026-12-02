@@ -245,6 +245,10 @@ export function TableFilters<V extends FieldValues>({
                   return (
                     <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
                       <Chip
+                        // No quadro tonal (papel batido) a pílula tonal sumiria no
+                        // fundo: ela vira folha (`card`) com fio.
+                        {...(variant === "tonal" &&
+                          !insideCard && { variant: "outlined", className: "bg-card" })}
                         closable
                         closeLabel={messages.removeFilter(field.label)}
                         onClose={() => setValue(field.name, undefined)}

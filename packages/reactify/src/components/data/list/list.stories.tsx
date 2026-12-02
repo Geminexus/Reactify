@@ -368,7 +368,7 @@ export const ItemEscolhido: Story = {
     docs: {
       description: {
         story:
-          "`selected` marca o item atual (o aberto ao lado, por exemplo): fundo de destaque neutro (`accent`, o mesmo da linha marcada da tabela), fio interno no raio do item, título no peso 600 e `aria-current` para o leitor de tela. A cor da marca fica para a ação principal.",
+          "`selected` marca o item atual (o aberto ao lado, por exemplo): fundo de destaque neutro (`accent`), fio interno no raio do item, título no peso 600 e `aria-current` para o leitor de tela. Marcada (caixa de seleção, várias, como na tabela) = `muted`; atual (`aria-current`, uma) = `accent` + fio. A cor da marca fica para a ação principal.",
       },
     },
   },
