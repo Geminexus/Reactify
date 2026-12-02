@@ -124,7 +124,7 @@
   /* Escala por papel, em rem: o `font-size` do `html` escala tudo junto. Não
      remapeia `text-xs`/`text-sm`: as telas antigas mantêm a escala do
      Tailwind até serem refeitas. A legenda é só para carimbo de estado e
-     cabeçalho de coluna, em caixa alta; texto corrido usa `body` (15px) ou
+     rótulo de grupo, em caixa alta; texto corrido usa `body` (15px) ou
      `meta` (14px), nunca menos. */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;

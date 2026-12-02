@@ -33,7 +33,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Listas completas em domínios diferentes. As props estão em Dados/List. Abaixo de 640px (`sm`), o selo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 1280px (`xl`).",
+          "Listas completas em domínios diferentes. As props estão em Dados/List. Abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 1280px (`xl`).",
       },
     },
   },

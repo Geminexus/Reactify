@@ -71,7 +71,7 @@ function CodeFallback({ code }: { code: string }) {
 function TaskCheckbox({ checked, disabled }: { checked?: boolean; disabled?: boolean }) {
   const { icons } = useKit();
   return (
-    <span className="relative mt-[0.1875rem] inline-flex size-4 shrink-0">
+    <span className="relative mt-1 inline-flex size-4 shrink-0">
       <input
         type="checkbox"
         checked={checked}
@@ -220,8 +220,8 @@ function imageRenderer(
 }
 
 /**
- * Markdown (resposta de chat, descrição de produto, arquivo .md). É o único
- * renderizador do kit: o Markdown em stream do chat compõe esta peça.
+ * Markdown (mensagem de conversa, descrição de produto, arquivo .md). É o
+ * único renderizador do kit; quem exibe texto em stream compõe esta peça.
  *
  * HTML cru no texto não é executado: sai como texto (sem `rehype-raw`), e
  * links `javascript:` são descartados pela regra de URL do `react-markdown`.

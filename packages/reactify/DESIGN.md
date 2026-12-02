@@ -29,6 +29,13 @@ colors:
   state-success-foreground: "oklch(0.38 0.08 155)"
   state-danger: "oklch(0.92 0.05 40)"
   state-danger-foreground: "oklch(0.44 0.15 38)"
+  primary-outline: "oklch(0.5 0.2 20.55)"
+  state-warning-solid: "oklch(0.84 0.15 92)"
+  state-warning-solid-foreground: "oklch(0.3 0.06 75)"
+  state-info-solid: "oklch(0.5 0.16 355)"
+  state-progress-solid: "oklch(0.5 0.14 250)"
+  state-success-solid: "oklch(0.48 0.11 155)"
+  state-danger-solid: "oklch(0.52 0.18 32)"
   background-dark: "oklch(0.165 0.004 60)"
   foreground-dark: "oklch(0.95 0.006 85)"
   card-dark: "oklch(0.195 0.005 60)"
@@ -53,6 +60,12 @@ colors:
   state-success-foreground-dark: "oklch(0.9 0.08 155)"
   state-danger-dark: "oklch(0.32 0.08 35)"
   state-danger-foreground-dark: "oklch(0.88 0.08 40)"
+  primary-outline-dark: "oklch(0.74 0.15 20.55)"
+  state-warning-solid-dark: "oklch(0.84 0.13 92)"
+  state-info-solid-dark: "oklch(0.78 0.11 355)"
+  state-progress-solid-dark: "oklch(0.78 0.1 245)"
+  state-success-solid-dark: "oklch(0.78 0.12 155)"
+  state-danger-solid-dark: "oklch(0.74 0.14 38)"
 typography:
   display:
     fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
@@ -86,6 +99,17 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: "1.25rem"
+  meta-medium:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: "1.25rem"
+  column-header:
+    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: "1.25rem"
+    letterSpacing: "0.025em"
   caption:
     fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
@@ -110,6 +134,7 @@ spacing:
   "3": "12px"
   "4": "16px"
   "5": "20px"
+  "6": "24px"
   "7": "28px"
   "8": "32px"
 components:
@@ -124,7 +149,6 @@ components:
     height: "36px"
   button-outlined:
     backgroundColor: "transparent"
-    borderColor: "{colors.input}"
     textColor: "{colors.foreground}"
     typography: "{typography.ui}"
     rounded: "{rounded.md}"
@@ -172,10 +196,10 @@ components:
     typography: "{typography.caption}"
     rounded: "{rounded.xl}"
     padding: "2px 8px"
-  status-badge:
+  status-seal-neutral:
     backgroundColor: "{colors.secondary}"
     textColor: "{colors.foreground}"
-    typography: "{typography.meta}"
+    typography: "{typography.meta-medium}"
     rounded: "{rounded.xl}"
     padding: "2px 8px"
   input:
@@ -186,13 +210,23 @@ components:
     height: "44px"
   input-desktop:
     height: "36px"
+  card-outlined:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  card-tonal:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
   section-card:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.xl}"
     padding: "16px"
   table-header:
     textColor: "{colors.muted-foreground}"
-    typography: "{typography.meta}"
+    typography: "{typography.column-header}"
     padding: "0 12px"
     height: "40px"
   table-row:
@@ -220,11 +254,6 @@ components:
     backgroundColor: "{colors.sidebar-accent}"
     textColor: "{colors.foreground}"
     padding: "0 12px 0 16px"
-  tool-call-card:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.xl}"
-    width: "576px"
 ---
 
 # Design System: UI Kit
@@ -233,9 +262,9 @@ components:
 
 **Creative North Star: "O Talão de Ordem de Serviço"**
 
-A estrutura é a que todo mundo já sabe usar: barra lateral, chat ao centro, administração em tabelas. O kit não inventa layout; põe o acabamento nos detalhes de um talão de ordem de serviço. Cada registro tem um código curto em mono tabular ("Nº 4F2A9C"), cada etapa recebe um carimbo de estado em caixa alta com fio, formulários e tabelas são pautados por fios finos de 1px, e a hierarquia vem de peso, caixa e fio, não de cor ou tamanho grande.
+A estrutura é a que todo mundo já sabe usar: barra lateral, página com cabeçalho, administração em tabelas, listas e formulários. O kit não inventa layout; põe o acabamento nos detalhes de um talão de ordem de serviço. Cada registro tem um código curto em mono tabular ("Nº 4F2A9C"), cada etapa recebe um carimbo de estado em caixa alta com fio, formulários e tabelas são pautados por fios finos de 1px, e a hierarquia vem de peso, caixa e fio, não de cor ou tamanho grande.
 
-O material é papel quase branco e quente com tinta preta no tema claro, e preto quente com texto cor de papel no escuro. O vermelho da marca aparece pouco e com função: foco, cursor de texto, sublinhado de link, seleção, alça de fluxo. A ação principal usa um vermelho derivado um pouco mais escuro, para passar contraste AA com texto branco. Estados são cores chapadas e claras, como as vias coloridas de um talão, sempre acompanhadas de ícone e rótulo.
+O material é papel quase branco e quente com tinta preta no tema claro, e preto quente com texto cor de papel no escuro. O vermelho da marca é o token `brand` do tema padrão e aparece pouco e com função: foco, cursor de texto, sublinhado de link, seleção e marcas pequenas. Um tema próprio troca a marca sem mexer nas peças (ver Customization Layers). A ação principal usa um vermelho derivado um pouco mais escuro, para passar contraste AA com texto branco. Estados são cores chapadas e claras, como as vias coloridas de um talão, sempre acompanhadas de ícone e rótulo.
 
 A densidade é de ferramenta de trabalho: escala de texto entre 13px e 20px nas peças, linhas de tabela de 53px no padrão (45px na compacta, 61px na confortável) sob um cabeçalho de 40px, botões de 36px na mesa e 44px no celular. O ritmo é calmo, sem gradiente, sem brilho e sem cartão solto flutuando no vazio.
 
@@ -246,7 +275,8 @@ A densidade é de ferramenta de trabalho: escala de texto entre 13px e 20px nas 
 - Carimbo de estado em caixa alta com fio na cor da tinta do estado.
 - Forma arredondada com raio por papel (6px a 16px; pílula no estado) e sombra curta e macia.
 - Movimento curto e perceptível: popup cresce do gatilho, lista reacomoda, gesto sempre com botão junto.
-- Algarismos tabulares em custo, tokens, contagem e duração; mono só em código e identificadores.
+- Algarismos tabulares em valor, quantidade, contagem, data e duração; mono só em código e identificadores.
+- Um vocabulário de props em toda peça (`variant`, `color`, `density`, `rounded`) e um foco visível só.
 - Alvo de toque de 44px no celular, que volta à altura de mesa a partir de 640px.
 
 ## Colors
@@ -255,14 +285,15 @@ Papel quente e tinta preta em OKLCH, com um único vermelho de marca e cinco via
 
 ### Primary
 
-- **Vermelho da Marca** (brand; o `#EC1940` da organização): logo, anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas. Nunca é fundo de botão nem cor de erro.
-- **Vermelho de Ação** (primary): fundo do botão principal e do primeiro gráfico. É a marca escurecida o bastante para texto branco passar AA; no hover escurece mais 12% em direção ao preto.
+- **Vermelho da Marca** (brand; `#EC1940` no tema padrão): logo, anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas (o feriado no calendário). Nunca é fundo de botão nem cor de erro.
+- **Vermelho de Ação** (primary): fundo do botão principal. É a marca escurecida o bastante para texto branco passar AA; no hover escurece mais 12% em direção ao preto.
+- **Vermelho de Contorno** (primary-outline): texto e contorno da primária nas variantes sem fundo sólido (`tonal`, `outlined`, `text`, `plain`) e a etapa atual do Stepper; no escuro clareia para ler sobre o preto quente.
 
 ### Neutral
 
 - **Papel Quente** (background): fundo da aplicação no claro. **Preto Quente** (background-dark) no escuro.
 - **Tinta** (foreground / foreground-dark): todo texto principal.
-- **Folha** (card): cartão, seção em quadro, card de chamada de ferramenta. **Popover** é branco puro no claro, um degrau acima do cartão no escuro.
+- **Folha** (card): cartão, seção em quadro, cartão de linha da tabela. **Popover** é branco puro no claro, um degrau acima do cartão no escuro.
 - **Superfície** (surface): não é cor própria, é o fundo do contêiner em volta. Peça fixa que cobre o que rola (cabeçalho e rodapé da DataTable) pinta `bg-surface`: o `Card` define `--surface` com o próprio fundo e, fora dele, vale o papel.
 - **Papel Batido** (secondary, muted, accent): três degraus de cinza quente para hover, faixa de seleção em massa, item ativo e selo neutro.
 - **Tinta Apagada** (muted-foreground): metadados, cabeçalho de coluna, descrição, rótulo de grupo da navegação.
@@ -280,6 +311,10 @@ Papel quente e tinta preta em OKLCH, com um único vermelho de marca e cinco via
 - **Via Rosa** (state-info): aviso informativo (Alert `info`).
 
 Cada via tem um fundo chapado e uma tinta própria (`-foreground`); o par é verificado por teste de contraste nos dois temas.
+
+### Tons sólidos
+
+Cada estado tem também um sólido (`state-*-solid`) para a variante `flat`: escuro com texto branco no claro (o amarelo leva tinta escura), claro com texto em preto quente no escuro. Os tons do vocabulário são `primary`, `neutral`, `info`, `progress`, `success`, `warning`, `danger` (o estado de erro) e `destructive` (a ação que apaga); `color` aceita também uma cor livre, de que fundo, hover e contorno saem por `color-mix`, com o AA do texto por conta de quem passa a cor.
 
 ### Named Rules
 
@@ -308,15 +343,15 @@ As famílias e os pesos são tokens. `--font-display` é a família de `heading`
 - **Display** (700, 28px, 36px, -0.02em): reservado para o número ou título de maior destaque; definido na escala e mostrado na vitrine, ainda sem uso nas peças.
 - **Heading** (650, 20px, 28px, -0.01em): título da página (`h1` do Page) e valor de métrica.
 - **Title** (600, 16px, 24px): título de seção e de diálogo; também o rótulo do botão `lg`.
-- **Body** (400, 15px, 24px): texto corrido, mensagens do chat, descrição da página com no máximo 70ch.
-- **UI** (500, 14px, 20px): rótulo de botão, item de navegação, célula de tabela, nome da chamada de ferramenta.
+- **Body** (400, 15px, 24px): texto corrido, descrição da página com no máximo 70ch, título do cartão de linha.
+- **UI** (500, 14px, 20px): rótulo de botão, item de navegação, célula de tabela, rótulo de chip, texto de aviso e de toast.
 - **Meta** (400, 14px, 20px): metadados, linha de identificação do registro, descrição de seção, paginação, selo discreto.
-- **Caption** (600, 13px, 18px, 0.04em, caixa alta): carimbo de estado, cabeçalho de coluna e rótulos curtos de dado ou de grupo. Texto corrido nunca desce abaixo de 14px.
-- **Mono** (JetBrains Mono, no tamanho do papel em que aparece): código, identificador de registro, nome técnico de ferramenta.
+- **Caption** (600, 13px, 18px, 0.04em, caixa alta): carimbo de estado e rótulos curtos de dado ou de grupo, como o rótulo de grupo da navegação. O cabeçalho de coluna da tabela é meta em peso 600, caixa alta. Texto corrido nunca desce abaixo de 14px.
+- **Mono** (JetBrains Mono, no tamanho do papel em que aparece): código, identificador de registro, nome técnico.
 
 ### Named Rules
 
-**The Algarismo Tabular Rule.** Custo, tokens, duração, contagem, data e código de registro usam algarismos tabulares (`tabular-nums`), para colunas e contadores não dançarem.
+**The Algarismo Tabular Rule.** Valor, quantidade, duração, contagem, data e código de registro usam algarismos tabulares (`tabular-nums`), para colunas e contadores não dançarem.
 
 **The Mono É Identificador Rule.** A mono aparece só em código, identificador e nome técnico; título, rótulo e valor nunca são mono.
 
@@ -324,9 +359,9 @@ As famílias e os pesos são tokens. `--font-display` é a família de `heading`
 
 ## Layout
 
-Estrutura conhecida: no desktop (a partir de 768px), barra lateral fixa de 240px com fio à direita e conteúdo à direita; no celular, cabeçalho fixo de 56px no topo e barra inferior fixa com respeito à área segura. A página tem margem de 16px e topo de 20px no celular, 32px e 28px a partir de 768px, com 20px entre cabeçalho e conteúdo. O cabeçalho da página fecha com um fio de 1px e 16px de folga.
+Estrutura conhecida (AppShell): no desktop (a partir de 768px), barra lateral fixa de 240px com fio à direita e conteúdo à direita; no celular, cabeçalho fixo de 56px no topo e, conforme o app, barra inferior fixa de 64px com respeito à área segura ou menu lateral de 288px aberto pelo botão do cabeçalho. A página tem margem de 16px e topo de 20px no celular, 32px e 28px a partir de 768px, com 20px entre cabeçalho e conteúdo. O cabeçalho da página fecha com um fio de 1px e 16px de folga.
 
-O ritmo segue a grade de 4px do Tailwind (4, 8, 12, 16, 20, 28, 32px). Seções em sequência se separam por fio superior e 20px; seções em quadro têm 16px de padding (20px a partir de 768px). Tabelas viram cartões empilhados quando o contêiner fica estreito (consulta de contêiner, abaixo de 672px), e o carimbo desce para baixo do nome em coluna estreita.
+O ritmo segue a grade de 4px do Tailwind (4, 8, 12, 16, 20, 24, 28, 32px; 24px é o padding padrão do Card). Seções em sequência se separam por fio superior e 20px; seções em quadro têm 16px de padding (20px a partir de 768px). Tabelas viram cartões empilhados quando o contêiner fica estreito (consulta de contêiner, abaixo de 672px), e o carimbo desce para baixo do nome em coluna estreita.
 
 Alvo de toque: no celular botões, itens de navegação e campos têm 44px de altura; a partir de 640px (botões) ou 768px (campos e navegação) voltam a 36px. Título longo quebra linha inteiro e palavra longa (id, nome de arquivo) quebra em qualquer ponto, sem corte.
 
@@ -336,7 +371,7 @@ O sistema é quase plano: a profundidade vem de fio, degrau tonal (papel, folha,
 
 ### Shadow Vocabulary
 
-- **Assentado** (`box-shadow: 0 1px 1px var(--shadow-color)`): botões preenchidos e secundários, campos, seção em quadro. A peça encosta no papel.
+- **Assentado** (`box-shadow: 0 1px 1px var(--shadow-color)`): campos com moldura, checkbox, switch, seção em quadro e cartão da grade da List. A peça encosta no papel. O Button do kit não leva sombra.
 - **Leve** (`box-shadow: 0 1px 2px var(--shadow-color), 0 1px 1px var(--shadow-color)`): realce discreto.
 - **Flutuante** (`box-shadow: 0 4px 10px -2px var(--shadow-color), 0 1px 2px var(--shadow-color)`): menus e popovers.
 - **Sobreposto** (`box-shadow: 0 12px 28px -8px var(--shadow-strong), 0 2px 4px var(--shadow-color)`): diálogos e gavetas.
@@ -349,16 +384,16 @@ A cor da sombra é a tinta a 7% (14% no forte) no claro e preto a 30% (50%) no e
 
 ## Shapes
 
-Forma arredondada, com o raio escolhido pelo papel da peça e não por gosto: quanto maior e mais externa a peça, maior o raio. O contrato de direção ainda fala em "raio pequeno"; vale a decisão do dono de 2026-12-01 (opção C, arredondada), que é o que o kit entrega.
+Forma arredondada, com o raio escolhido pelo papel da peça e não por gosto: quanto maior e mais externa a peça, maior o raio. A prop `rounded` troca o raio do papel por outro degrau da escala numa instância; o campo `filled` aplica o raio pedido só em cima.
 
 | Papel           | Token  | Peças                                                                                               |
 | --------------- | ------ | --------------------------------------------------------------------------------------------------- |
 | Detalhe pequeno | `xs`   | checkbox, `kbd`, código em linha                                                                    |
-| Campo e item    | `sm`   | input, select, textarea, combobox, composer do chat, item de menu e de navegação, foco de link      |
+| Campo e item    | `sm`   | input, select, textarea, combobox, item de menu, de lista e de navegação, foco de link              |
 | Botão           | `md`   | botão, grupo de botões, abas, caixa de ícone do cabeçalho de página                                 |
 | Popup           | `lg`   | menu, popover, tooltip, combobox aberto                                                             |
 | Quadro          | `xl`   | cartão, seção em quadro, dialog, drawer, alerta, toast, bloco de código, faixa de seleção da tabela |
-| Pílula          | `full` | avatar, contador, switch, anexo e botões de ícone do composer                                       |
+| Pílula          | `full` | avatar, contador, switch, botão de remover do chip, aba `pill`                                      |
 
 Os contornos são fios de 1px; o carimbo usa a própria tinta do estado a 60% como fio.
 
@@ -368,9 +403,19 @@ O Chip (carimbo, selo de estado, chip de filtro) usa o raio de quadro (`xl`, 16p
 
 **The Raio Por Papel Rule.** Toda peça tira o raio do token do seu papel (`xs` a `xl`, ou `full`); nenhuma fixa raio em pixel.
 
-**The Raio Aninhado Rule.** Peça encostada dentro de um quadro usa o raio do contêiner menos o padding, em `calc()` sobre o token: o bloco de código no corpo de 12px do card de chamada de ferramenta fica com 16px menos 12px.
+**The Raio Aninhado Rule.** Peça encostada dentro de um quadro usa o raio do contêiner menos o padding, em `calc()` sobre o token: o bloco de código encostado num quadro de 12px de padding fica com 16px menos 12px; a mídia do anexo (`xl` menos o respiro dele) e o indicador das abas (`md` menos 3px) seguem a mesma conta.
 
 ## Components
+
+### Vocabulário de props
+
+Toda peça fala a mesma língua (`foundations/vocabulary.ts`); cada componente diz quais props aceita.
+
+- **`variant`** diz o estilo, nunca o papel: `flat` (fundo sólido do tom), `tonal` (fundo suave tingido, texto no tom), `outlined` (sem fundo, contorno e texto no tom), `text` (sem caixa, tinta suave no hover) e `plain` (só o texto, sem tinta no hover, como um link). O contorno é sempre 1px, transparente quando não há, para a peça não mudar de tamanho entre variantes.
+- **`color`** diz o papel: um tom do kit (ver Tons sólidos) ou uma cor livre.
+- **`density`** (`compact`, `default`, `comfortable`) mexe na altura e no respiro em três escalas: campo, linha e bloco. O Button não tem densidade: a altura dele vem de `size`.
+- **`rounded`** (`xs` a `xl`, `full`) troca o raio do papel.
+- Superfície estática (cartão, chip, aviso) não ganha tinta de hover; só o que se clica escurece.
 
 ### Buttons
 
@@ -398,21 +443,23 @@ Secundárias em `outlined` neutro, "Mais ações" (reticências, `text`) e a pri
 
 ### Chips (Carimbo e Selo de Estado)
 
-O StatusBadge é um preset do Chip na densidade `compact`: 2px de padding vertical, 8px lateral, raio `xl` (pílula numa linha), ícone de 14px antes do rótulo. O rótulo longo quebra quantas linhas precisar, com cantos de cartão, e nunca é cortado.
+O StatusBadge é um preset do Chip, `tonal` na densidade `compact` por padrão: 2px de padding vertical, 8px lateral, raio `xl` (pílula numa linha), ícone de 14px antes do rótulo. O rótulo longo quebra quantas linhas precisar, com cantos de cartão, e nunca é cortado. O mapa padrão traz estados genéricos de processo (`neutral`, `running`, `waiting`, `success`, `danger`, `muted`), com rótulo das mensagens do kit; a tela estende ou sobrescreve com `statuses`, e status fora do mapa é erro explícito. O ícone de `running` gira devagar (parado no movimento reduzido).
 
 - **Carimbo** (`stamp`): caixa alta em caption, fio de 1px na tinta do estado a 60%, fundo na via chapada. Para o estado de um pedido (pagamento, aprovação, entrega).
-- **Selo:** mesmo par de cores em meta peso 500, sem fio; para atributos.
+- **Selo** (sem `stamp`, o padrão): mesmo par de cores em meta peso 500, sem fio; para atributos.
 - **Apagado** (`muted`): a tinta apagada sobre ela mesma a 14% (fundo tingido, não chapado); o par passa AA sobre o fundo e sobre o cartão, nos dois temas.
 - **Chip de filtro:** Chip tonal neutro (papel batido `secondary`, sem fio) na densidade padrão (4px por 10px), rótulo em UI e botão de remover redondo no fim; entra e sai da lista com presença (ver Movimento).
 - **Tons:** neutro, em andamento (azul), aguardando (amarela), concluído (verde), falhou (salmão), apagado.
 
 ### Cards / Containers
 
+O `Card` é o quadro do kit: título (title), descrição (meta, tinta apagada, até 70ch), conteúdo e ações alinhadas ao fim, com 16px entre as áreas.
+
 - **Corner Style:** quadro (16px, `xl`); peça encostada dentro segue a Raio Aninhado Rule.
-- **Background:** folha (`card`).
-- **Shadow Strategy:** assentado em seção em quadro; card de chamada de ferramenta sem sombra, só fio.
-- **Border:** fio de 1px.
-- **Internal Padding:** 16px (20px a partir de 768px) na seção; 12px no card de chamada de ferramenta, com corpo expansível separado por fio.
+- **Variantes:** `outlined` (padrão) é a folha (`card`) com fio de 1px; `flat`, a folha sem fio; `tonal`, papel batido (`secondary`). Cada uma define `--surface` com o próprio fundo.
+- **Shadow Strategy:** o `Card` não tem sombra; a `Section` em quadro o assenta com a sombra curta.
+- **Internal Padding:** a densidade de bloco: 24px (`default`), 16px (`compact`), 32px (`comfortable`); a `Section` em quadro usa 16px, 20px a partir de 768px.
+- **Quadro dentro de quadro não:** a peça que abriria o próprio cartão (os filtros da tabela) vira faixa com fio quando já está num `Card`.
 
 ### Inputs / Fields
 
@@ -448,7 +495,7 @@ Pautada como talão: fio de 1px entre linhas (a última sem fio), cabeçalho de 
 
 ### Lista (List)
 
-Linhas de registro sobre o `ListItem`: mídia ou ícone, título (UI), descrição (meta, tinta apagada, quebra inteira), linha de dados em meta tabular, selo e menu de ações à direita (abaixo de 640px o selo desce para baixo do texto).
+Linhas de registro sobre o `ListItem`: mídia ou ícone, título (UI), descrição (meta, tinta apagada, quebra inteira), linha de dados em meta tabular, carimbo (ou selo, sem `stamp`) e menu de ações à direita (abaixo de 640px o carimbo desce para baixo do texto).
 
 - **Variantes:** `simple` e `media` são linhas com 12px de padding lateral e 12px de respiro (densidade `comfortable`); `grid` é uma grade de cartões (16px de raio, fio, sombra assentada, 16px por 8px de padding), com uma coluna, duas a partir de 640px e três a partir de 1280px.
 - **Mídia:** placa de 40px, cantos `md`; neutra (papel batido com fio) ou tingida na via de um estado (`accent`), como reforço do tipo do registro.
@@ -515,10 +562,6 @@ Bloco em papel batido (`muted`), cantos `md`, pulsando em opacidade (parado no m
 
 O título em heading, ao lado de um ícone opcional numa caixa de 36px com fio e cantos de botão (`md`); abaixo, a linha de identificação do registro (código curto em mono tabular e o carimbo) em meta; depois a descrição em body até 70ch. Ações à direita; o cabeçalho fecha com fio de 1px. Alterações não salvas aparecem numa faixa fixa no rodapé, com fio superior, que entra com fade e 4px de subida e traz Descartar e Salvar (este com o estado carregando).
 
-### Card de chamada de ferramenta (ToolCallCard)
-
-Peça de assinatura do chat: quadro (`xl`) com fio, até 576px; ícone de ferramenta, nome em UI peso 500, nome técnico em mono caption e o carimbo de estado à direita (desce em coluna estreita). O detalhe abre abaixo de um fio, com gatilho de 44px no celular.
-
 ### Movimento
 
 Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estado faz isso com uma transição curta, só quando ajuda a entender o que aconteceu. As durações são toque (90ms), rápida (150ms), base (220ms) e lenta (320ms, o teto; só o tremor do campo com erro e maximizar o sheet do Dialog), mais o ciclo contínuo (1600ms, ritmo constante), só para animação que se repete enquanto um estado dura. A entrada usa a curva de desaceleração exponencial; a saída, uma aceleração moderada que some sem arrancar no fim; o tremor, uma curva simétrica (acelera e desacelera) em cada trecho. CSS (primitivos, pelos estados de início e fim do Base UI) e a lib `motion` (presença, layout e gesto) leem os mesmos tokens.
@@ -532,7 +575,7 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 - **Esqueleto para conteúdo** (List, DataTable): a região que chega entra com o fade de 4px de subida na duração base; numa nova busca o nó fica o mesmo e o conteúdo não pisca de novo. Na DataTable o cabeçalho e as colunas da carga são os da tabela pronta, mas a região inteira (cabeçalho incluso) entra com o fade.
 - **Barra de recarga** (DataTable com dado na tela): uma barra linear indeterminada de 4px corre centrada no fio de baixo do cabeçalho (no cartão, no vão entre o total e o primeiro cartão), em ciclo contínuo; sobreposta, aparece e some sem mudar a altura de nada, e as linhas seguem à vista. Com movimento reduzido, fica cheia, esmaecida e parada.
 - **Progresso** (`Progress`, barra ou anel): a cor padrão é o azul de andamento, nunca o vermelho da marca. Com valor, o preenchimento anda até o valor novo na duração base, com a curva de entrada; sem valor, a barra tem um traço de 40% que percorre a trilha e o anel, um arco de um quarto que gira, os dois no ciclo contínuo. Com movimento reduzido, o valor troca direto e o indeterminado fica cheio, esmaecido e parado. A trilha é o fio (`border`), que se lê em fundo e cartão nos dois temas; o traço passa 3:1 contra a trilha e as superfícies (a `primary` usa `primary-outline`). O número dentro do anel usa espaçamento normal, com algarismos tabulares.
-- **Listas que ganham ou perdem item** (List, RunTimeline, mensagens do chat, chips de filtro): o item entra com fade e 4px de subida, sai com fade, e os vizinhos deslizam para a posição nova. A primeira renderização não anima; mensagem em stream cresce sem animar a altura.
+- **Listas que ganham ou perdem item** (List, chips de filtro, arquivos do campo de arquivo, campos que aparecem no FormBuilder): o item entra com fade e 4px de subida, sai com fade, e os vizinhos deslizam para a posição nova. A primeira renderização não anima.
 - **Borda de carregamento** (Button com `loadingVariant="border"`, campo com `loading`): um traço de 2px na cor do texto dá voltas pela borda, por dentro dela, no raio da peça (papel, `rounded`, pílula). O traço anda por comprimento de borda, não por ângulo: mesma velocidade e mesmo tamanho em toda a volta, também em campo largo. No campo `filled`, o traço corre só no fio de baixo. Uma volta dura o ciclo contínuo (1600ms, ritmo constante).
 - **Indicador do radio:** a marca cresce de 50% com fade na duração rápida e na curva de entrada; sai na duração de toque e na curva de saída.
 - **Tremor do campo com erro:** enviar com erro faz cada campo com erro tremer uma vez, 4px na horizontal amortecendo, na duração lenta (320ms), com a curva simétrica em cada ida e volta; cada nova tentativa treme de novo, e o erro que surge ao digitar não treme. O foco vai ao primeiro campo com erro sem esperar o tremor.
@@ -572,7 +615,8 @@ Ao lado das camadas, o `KitProvider` leva os `icons` (por papel; o kit dimension
 - **Do** reservar o vermelho `brand` para foco, link, cursor, seleção e marcas pequenas, e usar o vermelho de ação só no botão principal, um por área.
 - **Do** marcar estrutura com fio de 1px (`border`) e campo com o fio de campo (`input`), que mantém 3:1.
 - **Do** dar a todo estado ícone e rótulo em palavras, com o carimbo em caixa alta para o estado de um pedido.
-- **Do** usar algarismos tabulares em custo, tokens, duração, contagem e código de registro.
+- **Do** usar algarismos tabulares em valor, quantidade, duração, contagem, data e código de registro.
+- **Do** escolher o estilo por `variant` e o papel por `color`, e mudar o visual do app na camada mais alta que resolve (tema antes de `className`).
 - **Do** usar a escala por papel (caption, meta, ui, body, title, heading) e nunca texto corrido abaixo de 14px.
 - **Do** manter 44px de alvo de toque no celular em botões, itens de navegação e campos.
 - **Do** tirar o raio do token do papel da peça (`xs` 6px a `xl` 16px, pílula para estado) e, em peça aninhada, descontar o padding do contêiner.

@@ -38,7 +38,7 @@ const presetIconClass = "[&_svg]:size-3.5!";
  * Cor e ícone de cada status padrão, sem o rótulo. Para montar o próprio mapa
  * com a aparência do kit: `{ paid: { ...statusPresets.success, label: "Pago" } }`.
  *
- * `danger` usa a via rosada de erro, nunca o vermelho da marca (que é o da
+ * `danger` usa a via salmão/tijolo de erro, nunca o vermelho da marca (que é o da
  * ação principal); `waiting` é a via amarela e `running`, o azul de
  * andamento, com o ícone girando (parado com movimento reduzido). `muted`
  * tinge o fundo com o texto apagado do tema (a 14%); o par passa AA nos dois

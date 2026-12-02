@@ -137,7 +137,7 @@ const meta = {
     render: {
       control: false,
       description:
-        "Converte o registro no conteúdo do item (`ListItemContent`): título, descrição, mídia, meta, selo, ações, link e `selected`.",
+        "Converte o registro no conteúdo do item (`ListItemContent`): título, descrição, mídia, meta, carimbo de situação, ações, link e `selected`.",
     },
     query: { control: "object", description: "Estado da busca: carregando, erro, atualizando." },
     empty: { control: "object", description: "O que a lista vazia mostra e a ação que resolve." },
@@ -153,7 +153,7 @@ const meta = {
 O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título, em qualquer largura: com descrição longa, a mídia não desce para o meio.
 
 **No celular (abaixo de \`sm\`, 640px)**
-- O selo de estado sai da ponta direita e desce para baixo do texto; a ponta fica só com o menu de ações.
+- O carimbo de situação sai da ponta direita e desce para baixo do texto; a ponta fica só com o menu de ações.
 - A grade vira uma coluna (duas a partir de \`sm\`, três a partir de \`xl\`, 1280px).
 
 **Quando usar**
@@ -404,7 +404,7 @@ export const Celular: Story = {
     docs: {
       description: {
         story:
-          "Abaixo de 640px (`sm`), o selo desce para baixo do texto; a mídia continua no topo do item.",
+          "Abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a mídia continua no topo do item.",
       },
     },
   },
@@ -513,13 +513,13 @@ export const ItensQueEntramESaem: Story = {
   render: (args) => <ListWithPresence {...args} />,
 };
 
-export const SoComSelo: Story = {
-  name: "Só com selo",
+export const SoComCarimbo: Story = {
+  name: "Só com carimbo",
   parameters: {
     docs: {
       description: {
         story:
-          "Itens com selo e sem ações. Abaixo de 640px (`sm`) o selo desce para baixo do texto e a ponta direita some, sem deixar vão.",
+          "Itens com carimbo de situação (`stamp`) e sem ações. Abaixo de 640px (`sm`) o carimbo desce para baixo do texto e a ponta direita some, sem deixar vão.",
       },
     },
   },

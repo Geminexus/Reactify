@@ -41,6 +41,11 @@ export interface ListItemContent {
   accent?: ListAccent;
   /** Linha discreta com dados secundários (cliente, data, valor). */
   meta?: ReactNode;
+  /**
+   * Situação do registro, como `StatusBadge`. Nas listas da vitrine entra
+   * como carimbo (`stamp: true`); sem `stamp` é o selo simples, para um
+   * atributo discreto.
+   */
   status?: Pick<StatusBadgeProps, "status" | "statuses" | "stamp">;
   actions?: ReadonlyArray<ActionConfig>;
   /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */
@@ -226,10 +231,10 @@ function ListRow({
     <div className={mediaVariants({ accent: accent ?? "none" })}>{media}</div>
   );
   const hasActions = actions !== undefined && actions.length > 0;
-  // Selo e ações ficam acima do link esticado, para seguirem clicáveis.
+  // Carimbo e ações ficam acima do link esticado, para seguirem clicáveis.
   const trailing = (status || hasActions) && (
     <div className="relative z-10 flex shrink-0 items-center gap-1">
-      {/* Abaixo de `sm` (640px) o selo desce para baixo do texto, e a linha
+      {/* Abaixo de `sm` (640px) o carimbo desce para baixo do texto, e a linha
           fica para o título. */}
       {status && <StatusBadge {...status} className="max-sm:hidden" />}
       {hasActions && <ActionMenu actions={actions} label={messages.actionsOf(title)} />}
@@ -249,7 +254,7 @@ function ListRow({
       })}
     >
       <ListItem
-        // Só com selo, abaixo de `sm` a ponta fica vazia (o selo desceu): some
+        // Só com carimbo, abaixo de `sm` a ponta fica vazia (o carimbo desceu): some
         // com ela, para o texto não perder o vão do `gap`.
         className={
           status && !hasActions ? "max-sm:[&>[data-slot=list-item-actions]]:hidden" : undefined

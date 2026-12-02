@@ -21,7 +21,7 @@ export interface ListItemProps {
   meta?: ReactNode;
   /** Botões do item, na ponta direita. */
   actions?: ReactNode;
-  /** Conteúdo extra sob a descrição (linha de dados, selo). */
+  /** Conteúdo extra sob a descrição (linha de dados, carimbo). */
   children?: ReactNode;
   /**
    * Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`

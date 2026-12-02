@@ -25,7 +25,7 @@ export interface CodeBlockProps {
  * linhas novas são coloridas: o que já apareceu não pisca.
  *
  * O destaque usa shiki, carregado sob demanda (motor e cada linguagem na
- * primeira vez). Fora do chat, importe a peça com `React.lazy` para o shiki
+ * primeira vez). Fora de uma conversa, importe a peça com `React.lazy` para o shiki
  * não entrar no pacote da tela:
  *
  * ```tsx

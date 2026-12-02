@@ -60,8 +60,8 @@ const meta = {
         component: `Código com destaque de sintaxe (shiki, carregado sob demanda) e botão de copiar. Em stream, só as linhas novas são coloridas.
 
 **Quando usar**
-- Entrada e saída de ferramenta, configuração em JSON, trechos de código.
-- Fora do chat, importe com \`React.lazy\` para o shiki não entrar no pacote da tela.
+- Saída de comando, requisição e resposta de API, configuração em JSON, trechos de código.
+- Fora de uma conversa, importe com \`React.lazy\` para o shiki não entrar no pacote da tela.
 
 **Quando não usar**
 - Para identificador curto no meio do texto: use \`code\` inline (o \`Markdown\` já faz).

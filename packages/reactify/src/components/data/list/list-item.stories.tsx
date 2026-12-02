@@ -36,7 +36,7 @@ const meta = {
     },
     children: {
       control: false,
-      description: "Conteúdo extra sob a descrição (linha de dados, selo).",
+      description: "Conteúdo extra sob a descrição (linha de dados, carimbo).",
     },
     className: { control: false, description: "Classe extra no item." },
     density: {

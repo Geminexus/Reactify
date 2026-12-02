@@ -4,9 +4,9 @@ import { useThemeTokens } from "./use-theme-tokens";
 
 // Cada amostra se escreve no próprio papel: diz para que ele serve.
 const ROLES = [
-  { role: "display", cls: "text-display", sample: "Display: o título da página" },
-  { role: "heading", cls: "text-heading", sample: "Heading: o título de uma seção" },
-  { role: "title", cls: "text-title", sample: "Title: o título de um cartão ou item" },
+  { role: "display", cls: "text-display", sample: "Display: reservado, sem uso nas peças" },
+  { role: "heading", cls: "text-heading", sample: "Heading: o título da página" },
+  { role: "title", cls: "text-title", sample: "Title: o título de uma seção" },
   {
     role: "body",
     cls: "text-body",

@@ -67,12 +67,16 @@ export type Product = (typeof products)[number];
 const stockLabel = (stock: number) =>
   stock === 0 ? "Sem estoque" : `${stock.toLocaleString("pt-BR")} em estoque`;
 
-/** Cartão de produto com a imagem de ponta a ponta no topo. */
+/**
+ * Cartão de produto com a imagem de ponta a ponta no topo. O nome é um
+ * heading de nível 2 (abaixo do `h1` da página).
+ */
 export function ProductCard({
   product,
   ...props
 }: { product: Product } & Pick<CardProps, "variant" | "density">) {
   const soldOut = product.stock === 0;
+  const Heading = "h2";
   return (
     <Card
       {...props}
@@ -84,7 +88,7 @@ export function ProductCard({
     >
       <img src={productImage(product.image)} alt={product.alt} className={edgeMediaClass} />
       <div className="flex flex-1 flex-col gap-1">
-        <h3 className="text-title text-balance">{product.name}</h3>
+        <Heading className="text-title text-balance">{product.name}</Heading>
         <p className="text-meta text-muted-foreground">{stockLabel(product.stock)}</p>
         <span className="mt-auto pt-2 text-title">{product.price}</span>
       </div>

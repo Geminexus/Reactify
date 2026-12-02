@@ -80,7 +80,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: `Renderizador único de Markdown do kit: respostas de chat, descrições de produto, notas de versão, arquivos \`.md\`. HTML cru não é executado.
+        component: `Renderizador único de Markdown do kit: mensagens de conversa, descrições de produto, notas de versão, arquivos \`.md\`. HTML cru não é executado.
 
 **Quando usar**
 - Todo texto que chega em Markdown, parado ou em stream (\`streaming\`).
