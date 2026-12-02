@@ -181,6 +181,8 @@ export const enUSMessages: KitMessages = {
   openMenu: "Open menu",
   closeMenu: "Close menu",
   toggleSidebar: "Toggle sidebar",
+  sidebarTitle: "Sidebar",
+  sidebarDescription: "Shows the sidebar on mobile.",
   menu: "Menu",
   skipToContent: "Skip to content",
 };

@@ -25,9 +25,9 @@ describe("TruncatedText", () => {
 
   it("inteiro, não vira parada de Tab", () => {
     stubWidths(120, 120);
-    render(<TruncatedText text="Curador" />);
+    render(<TruncatedText text="Caneca" />);
 
-    const text = screen.getByText("Curador");
+    const text = screen.getByText("Caneca");
     act(() => text.focus());
 
     expect(text).not.toHaveFocus();

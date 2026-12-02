@@ -4,6 +4,7 @@ import {
   CopyIcon,
   DownloadIcon,
   HistoryIcon,
+  MapPinIcon,
   PencilIcon,
   SquareIcon,
   Trash2Icon,
@@ -12,14 +13,14 @@ import { fn } from "storybook/test";
 
 import { ActionMenu, type ActionConfig } from "./action-menu";
 
-const agentActions: ActionConfig[] = [
-  { id: "edit", label: "Editar instruções", icon: <PencilIcon />, onSelect: fn() },
+const customerActions: ActionConfig[] = [
+  { id: "edit", label: "Editar cadastro", icon: <PencilIcon />, onSelect: fn() },
   { id: "duplicate", label: "Duplicar", icon: <CopyIcon />, onSelect: fn() },
-  { id: "history", label: "Ver execuções", icon: <HistoryIcon />, onSelect: fn() },
+  { id: "history", label: "Ver pedidos", icon: <HistoryIcon />, onSelect: fn() },
   { id: "archive", label: "Arquivar", icon: <ArchiveIcon />, onSelect: fn() },
   {
     id: "delete",
-    label: "Excluir agente",
+    label: "Excluir cliente",
     icon: <Trash2Icon />,
     destructive: true,
     onSelect: fn(),
@@ -30,7 +31,7 @@ const meta = {
   title: "Ações/ActionMenu",
   component: ActionMenu,
   args: {
-    actions: agentActions,
+    actions: customerActions,
     label: "Mais ações",
   },
   argTypes: {
@@ -45,6 +46,10 @@ const meta = {
     docs: {
       description: {
         component: `Reúne as ações de uma entidade atrás do botão de reticências. As ações vêm por configuração; \`show: false\` tira a ação, e \`disabled\` com texto explica por que ela não está disponível.
+
+**Responsividade**
+- Abaixo de 640px de tela (\`sm\`), cada item tem 44px de altura, alvo para o polegar; a partir de 640px, 36px.
+- O motivo de uma ação desabilitada fica sempre abaixo do rótulo, em qualquer tela, porque tooltip não abre no toque.
 
 **Quando usar**
 - Na linha de uma tabela ou no cartão de uma entidade, com três ou mais ações.
@@ -64,14 +69,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const NaLinhaDaExecucao: Story = {
-  name: "Na linha de uma execução",
+export const NaLinhaDaEntrega: Story = {
+  name: "Na linha de uma entrega",
   render: (args) => (
-    <div className="flex w-[34rem] items-center justify-between gap-4 rounded-md border bg-card px-4 py-2">
+    <div className="flex w-full max-w-[34rem] items-center justify-between gap-4 rounded-md border bg-card px-4 py-2">
       <div className="flex min-w-0 flex-col">
-        <span className="text-ui text-foreground">Resumo semanal de chamados</span>
-        <span className="text-meta text-muted-foreground tabular-nums">
-          Concluído · 2 min 14 s · US$ 0,031
+        <span className="text-ui text-foreground">Entrega ENT-2291 · Papelaria Aurora</span>
+        <span className="text-meta text-muted-foreground">
+          Em rota · 3 volumes · previsão 14h30
         </span>
       </div>
       <ActionMenu {...args} />
@@ -79,9 +84,51 @@ export const NaLinhaDaExecucao: Story = {
   ),
   args: {
     actions: [
-      { id: "open", label: "Abrir execução", icon: <HistoryIcon />, onSelect: fn() },
-      { id: "download", label: "Baixar arquivos", icon: <DownloadIcon />, onSelect: fn() },
-      { id: "rerun", label: "Executar de novo", icon: <CopyIcon />, onSelect: fn() },
+      { id: "open", label: "Abrir entrega", icon: <HistoryIcon />, onSelect: fn() },
+      { id: "track", label: "Ver no mapa", icon: <MapPinIcon />, onSelect: fn() },
+      { id: "label", label: "Baixar etiqueta", icon: <DownloadIcon />, onSelect: fn() },
+    ],
+  },
+};
+
+export const EmUmaListaDeContatos: Story = {
+  name: "Em uma lista de contatos",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Cada linha leva o próprio menu; o rótulo acessível diz de quem são as ações, para o leitor de tela distinguir os botões.",
+      },
+    },
+  },
+  render: (args) => (
+    <ul className="flex w-full max-w-[30rem] flex-col divide-y divide-border rounded-md border bg-card">
+      {[
+        { name: "Ana Ribeiro", role: "Compras · Mercado Central" },
+        { name: "Bruno Tavares", role: "Financeiro · Café do Porto" },
+        { name: "Carla Nunes", role: "Diretoria · Papelaria Aurora" },
+      ].map((contact) => (
+        <li key={contact.name} className="flex items-center justify-between gap-4 px-4 py-2">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-ui text-foreground">{contact.name}</span>
+            <span className="text-meta text-muted-foreground">{contact.role}</span>
+          </div>
+          <ActionMenu {...args} label={`Ações de ${contact.name}`} />
+        </li>
+      ))}
+    </ul>
+  ),
+  args: {
+    actions: [
+      { id: "edit", label: "Editar contato", icon: <PencilIcon />, onSelect: fn() },
+      { id: "copy", label: "Copiar e-mail", icon: <CopyIcon />, onSelect: fn() },
+      {
+        id: "remove",
+        label: "Remover contato",
+        icon: <Trash2Icon />,
+        destructive: true,
+        onSelect: fn(),
+      },
     ],
   },
 };
@@ -98,20 +145,20 @@ export const ComMotivo: Story = {
   },
   args: {
     actions: [
-      { id: "edit", label: "Editar instruções", icon: <PencilIcon />, onSelect: fn() },
+      { id: "edit", label: "Editar endereço", icon: <PencilIcon />, onSelect: fn() },
       {
         id: "stop",
-        label: "Interromper execução",
+        label: "Cancelar entrega",
         icon: <SquareIcon />,
         destructive: true,
-        disabled: "A execução já terminou.",
+        disabled: "A entrega já foi concluída.",
         onSelect: fn(),
       },
       {
         id: "download",
-        label: "Baixar arquivos",
+        label: "Baixar comprovante",
         icon: <DownloadIcon />,
-        disabled: "Esta execução não gerou arquivos.",
+        disabled: "O comprovante sai depois da assinatura do destinatário.",
         onSelect: fn(),
       },
     ],
@@ -128,7 +175,7 @@ export const ComAcaoOculta: Story = {
     },
   },
   args: {
-    actions: agentActions.map((action) =>
+    actions: customerActions.map((action) =>
       action.id === "delete" ? { ...action, show: false } : action,
     ),
   },

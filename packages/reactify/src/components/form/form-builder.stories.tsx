@@ -3,12 +3,12 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { z } from "zod";
 
 import {
-  agentDefaults,
-  agentSchema,
-  agentSections,
-  savedAgent,
-  type AgentFormValues,
-} from "./agent-form.fixtures";
+  productDefaults,
+  productSchema,
+  productSections,
+  savedProduct,
+  type ProductFormValues,
+} from "./product-form.fixtures";
 import { Button } from "../actions/button/button";
 import type { CustomFieldProps } from "./field-types";
 import type { FormSection } from "./form-sections";
@@ -19,7 +19,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const meta = {
   title: "Formulário/FormBuilder",
-  component: FormBuilder<typeof agentSchema>,
+  component: FormBuilder<typeof productSchema>,
   decorators: [
     (Story) => (
       <div className="w-full max-w-3xl">
@@ -28,20 +28,20 @@ const meta = {
     ),
   ],
   args: {
-    // Na tela, o schema é o gerado pelo Orval (ver agent-form.fixtures.ts).
-    schema: agentSchema,
-    sections: agentSections,
-    defaultValues: agentDefaults,
+    // Na tela, o schema vem do contrato da API (ver product-form.fixtures.ts).
+    schema: productSchema,
+    sections: productSections,
+    defaultValues: productDefaults,
     onSubmit: fn(async () => {
       await wait(800);
     }),
-    submitLabel: "Criar agente",
+    submitLabel: "Cadastrar produto",
   },
   argTypes: {
     schema: {
       control: false,
       description:
-        "Schema Zod do contrato (gerado pelo Orval quando existe). É a validação inteira: a config não repete `required` nem `max`.",
+        "Schema Zod do contrato (gerado a partir da API quando existe). É a validação inteira: a config não repete `required` nem `max`.",
     },
     sections: {
       control: "object",
@@ -65,16 +65,21 @@ const meta = {
         component: `Formulário montado a partir de seções e campos tipados, validado pelo schema Zod, com react-hook-form por baixo. A tela nunca chama \`useForm\`.
 
 **Quando usar**
-- Formulário repetitivo de cadastro e edição (agentes, capacidades, credenciais, automações).
-- Erro do servidor por campo: o adaptador do app converte Problem Details em \`FormSubmitError\`.
+- Formulário repetitivo de cadastro e edição (produtos, clientes, fornecedores, endereços).
+- Erro do servidor por campo: o app consumidor converte a resposta de erro da API dele em \`FormSubmitError\`.
 
 **Quando não usar**
 - Formulário com lógica entre campos além de mostrar ou esconder: escreva à mão com os campos do kit.
-- Dentro de um diálogo: use o \`FormDialog\`, que já protege contra perder alterações.`,
+- Dentro de um diálogo: use o \`FormDialog\`, que já protege contra perder alterações.
+
+**Responsividade**
+- A partir de 768px (\`md\`): grade de 12 colunas, e o \`colSpan\` de cada campo vale.
+- Abaixo de 768px: uma coluna, cada campo na linha inteira; os controles têm 44px de altura (36px a partir de 768px).
+- O título da seção recolhível e o cabeçalho do item repetível têm 44px de área de toque abaixo de 640px (\`sm\`).`,
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof agentSchema>>;
+} satisfies Meta<typeof FormBuilder<typeof productSchema>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -84,20 +89,20 @@ export const Playground: Story = {};
 export const Edicao: Story = {
   name: "Edição",
   args: {
-    defaultValues: savedAgent,
-    submitLabel: "Salvar agente",
-    sections: agentSections.map((section) => ({
+    defaultValues: savedProduct,
+    submitLabel: "Salvar produto",
+    sections: productSections.map((section) => ({
       ...section,
       fields: section.fields.map((field) =>
         field.type === "secret" ? { ...field, configured: true } : field,
       ),
-    })) as FormSection<AgentFormValues>[],
+    })) as FormSection<ProductFormValues>[],
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Agente já salvo: o segredo mostra só "Definido" e o botão Substituir; o valor nunca vem para a tela.',
+          'Produto já salvo: o segredo mostra só "Definido" e o botão Substituir; o valor nunca vem para a tela.',
       },
     },
   },
@@ -107,7 +112,7 @@ export const ErrosDeValidacao: Story = {
   name: "Erros de validação",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Criar agente" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar produto" }));
     await expect(await canvas.findByRole("textbox", { name: "Nome" })).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -125,14 +130,14 @@ export const ErrosDeValidacao: Story = {
 export const ErroDoServidor: Story = {
   name: "Erro do servidor",
   args: {
-    defaultValues: { ...savedAgent, usesOwnKey: false },
-    submitLabel: "Salvar agente",
+    defaultValues: { ...savedProduct, syncsSupplier: false },
+    submitLabel: "Salvar produto",
     onSubmit: fn(async () => {
       await wait(500);
       throw new FormSubmitError({
         fieldErrors: {
-          name: "Já existe um agente com este nome.",
-          "executionPolicy.timeoutMs": "O tempo máximo passa do limite do plano.",
+          name: "Já existe um produto com este nome.",
+          "pricing.costPrice": "O custo passa do preço de venda.",
         },
       });
     }),
@@ -149,27 +154,27 @@ export const ErroDoServidor: Story = {
 
 const conditionalSchema = z.object({
   name: z.string().min(1),
-  usesOwnKey: z.boolean().optional(),
-  apiKey: z.string().min(20),
+  invoiceByEmail: z.boolean().optional(),
+  invoiceEmail: z.email("Use um e-mail válido."),
 });
 
 export const CampoCondicional: StoryObj<typeof FormBuilder<typeof conditionalSchema>> = {
   name: "Campo condicional",
   args: {
     schema: conditionalSchema,
-    defaultValues: { name: "Resumo diário", usesOwnKey: false },
+    defaultValues: { name: "Loja Centro", invoiceByEmail: false },
     onSubmit: fn(async () => {}),
     submitLabel: "Salvar",
     sections: [
       {
         fields: [
-          { type: "text", name: "name", label: "Nome" },
-          { type: "switch", name: "usesOwnKey", label: "Usar chave própria do provedor" },
+          { type: "text", name: "name", label: "Filial" },
+          { type: "switch", name: "invoiceByEmail", label: "Enviar a nota fiscal por e-mail" },
           {
-            type: "secret",
-            name: "apiKey",
-            label: "Chave de API",
-            show: (values) => values.usesOwnKey === true,
+            type: "text",
+            name: "invoiceEmail",
+            label: "E-mail para a nota",
+            show: (values) => values.invoiceByEmail === true,
           },
         ],
       },
@@ -179,7 +184,7 @@ export const CampoCondicional: StoryObj<typeof FormBuilder<typeof conditionalSch
     docs: {
       description: {
         story:
-          "`show` é uma função pura dos valores. Escondido, o campo sai da validação: aqui dá para salvar sem chave até ligar a opção.",
+          "`show` é uma função pura dos valores. Escondido, o campo sai da validação: aqui dá para salvar sem e-mail até ligar a opção.",
       },
     },
   },
@@ -189,17 +194,24 @@ export const TextosLongos: Story = {
   name: "Textos longos",
   args: {
     defaultValues: {
-      ...savedAgent,
-      name: "Conferência de notas fiscais eletrônicas de fornecedores internacionais",
+      ...savedProduct,
+      name: "Jogo de panelas antiaderentes com tampa de vidro temperado e cabo removível",
       description:
-        "Confere cada nota fiscal recebida por e-mail contra o pedido de compra, aponta divergência de valor, imposto ou quantidade e abre um chamado para o financeiro com o arquivo anexado e o resumo da diferença encontrada.",
-      capabilities: ["web-search", "read-files", "send-email", "open-ticket", "query-crm"],
+        "Cinco peças com revestimento cerâmico, fundo triplo para indução, tampas com saída de vapor e cabos que se soltam para ir ao forno; acompanha um guia de cuidados e garantia estendida de dois anos.",
+      channels: ["online-store", "marketplace", "physical-store", "wholesale", "phone-sales"],
     },
   },
 };
 
 export const Celular: Story = {
   globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story: "Abaixo de 768px: uma coluna, campos na linha inteira e controles de 44px.",
+      },
+    },
+  },
 };
 
 // Controle próprio de quem usa o kit: agenda em cron, com atalhos. O campo
@@ -262,7 +274,7 @@ function SlugField({ id, value, onChange, onBlur, error }: CustomFieldProps) {
         Endereço público
       </label>
       <div className="flex items-center gap-1 font-mono text-ui text-muted-foreground">
-        <span>monorepo de origem.app/a/</span>
+        <span>loja.exemplo.com/p/</span>
         <input
           id={id}
           value={slug}
@@ -305,7 +317,7 @@ export const CampoCustomizado: StoryObj<typeof FormBuilder<typeof customSchema>>
           {
             type: "text",
             name: "schedule",
-            label: "Agenda",
+            label: "Agenda do relatório de vendas",
             hint: "Minuto, hora, dia, mês e dia da semana; ou um atalho.",
             component: CronField,
           },
@@ -348,7 +360,7 @@ export const Secoes: StoryObj<typeof FormBuilder<typeof sectionsSchema>> = {
     sections: [
       {
         title: "Responsável",
-        description: "Quem responde pelas execuções deste agente.",
+        description: "Quem recebe os pedidos desta filial.",
         fields: [{ type: "text", name: "name", label: "Nome" }],
         sections: [
           {
@@ -401,8 +413,8 @@ export const SecaoRepetivel: StoryObj<typeof FormBuilder<typeof repeatSchema>> =
     submitLabel: "Salvar",
     sections: [
       {
-        title: "Contatos de alerta",
-        description: "De 1 a 3 pessoas recebem o aviso quando uma execução falha.",
+        title: "Contatos de cobrança",
+        description: "De 1 a 3 pessoas recebem a fatura e o aviso de atraso.",
         fields: [
           {
             type: "repeat",
@@ -445,7 +457,7 @@ export const ErrosEmpilhados: StoryObj<typeof FormBuilder<typeof stackedSchema>>
     defaultValues: { password: "senha" },
     onSubmit: fn(async () => {}),
     submitLabel: "Salvar",
-    sections: [{ fields: [{ type: "text", name: "password", label: "Senha do cofre" }] }],
+    sections: [{ fields: [{ type: "text", name: "password", label: "Senha de acesso" }] }],
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -466,7 +478,7 @@ export const Tremor: Story = {
   name: "Tremor no envio com erro",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Criar agente" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar produto" }));
     await expect(canvas.getByRole("textbox", { name: "Nome" })).toHaveFocus();
   },
   parameters: {

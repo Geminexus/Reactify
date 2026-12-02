@@ -1,0 +1,101 @@
+import { fn } from "storybook/test";
+import { PencilIcon, PlusIcon, PrinterIcon, TruckIcon, XIcon } from "lucide-react";
+
+import type { PageProps } from "./page";
+import { Section } from "../section/section";
+import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
+import { StatusBadge } from "../../data/status-badge/status-badge";
+
+/*
+ * Página de um pedido, completa, para a vitrine: a story "Página completa" da
+ * Page e o conteúdo da casca do app (AppShell) usam a mesma.
+ */
+const orderItems = [
+  { sku: "CAN-350", name: "Caneca de cerâmica 350 ml", quantity: 24, total: "R$ 957,60" },
+  { sku: "LUM-0042", name: "Luminária de mesa articulada", quantity: 2, total: "R$ 378,00" },
+  { sku: "CXO-M", name: "Caixa organizadora média", quantity: 10, total: "R$ 545,00" },
+];
+
+export const orderPage = {
+  breadcrumbs: (
+    <Breadcrumbs
+      items={[
+        { label: "Início", href: "#/" },
+        { label: "Pedidos", href: "#/pedidos" },
+        { label: "PED-1042" },
+      ]}
+    />
+  ),
+  title: "Reposição das lojas de Goiânia",
+  meta: (
+    <>
+      <span className="font-mono text-foreground">PED-1042</span>
+      <StatusBadge stamp status="waiting" />
+      <span>Criado em 28/11 às 09:12</span>
+    </>
+  ),
+  description: "Pedido com entrega expressa, até 3 dias úteis.",
+  primaryAction: { id: "invoice", label: "Faturar pedido", onSelect: fn() },
+  actions: [
+    { id: "edit", label: "Editar", icon: <PencilIcon />, onSelect: fn() },
+    { id: "print", label: "Imprimir", icon: <PrinterIcon />, onSelect: fn() },
+    { id: "delivery", label: "Agendar entrega", icon: <TruckIcon />, onSelect: fn() },
+    {
+      id: "cancel",
+      label: "Cancelar pedido",
+      icon: <XIcon />,
+      destructive: true,
+      onSelect: fn(),
+    },
+  ],
+  tabs: {
+    label: "Seções do pedido",
+    tabs: [
+      { value: "summary", label: "Resumo" },
+      { value: "items", label: "Itens", count: 3 },
+      { value: "history", label: "Histórico", count: 7 },
+    ],
+  },
+  alerts: [
+    {
+      id: "payment",
+      tone: "warning",
+      title: "O boleto vence amanhã.",
+      children: "Sem o pagamento, o pedido volta para o estoque em 48 horas.",
+    },
+  ],
+  children: (
+    <div className="flex flex-col gap-5">
+      <Section
+        title="Itens"
+        description="Três produtos, 36 unidades."
+        actions={[{ id: "add", label: "Adicionar item", icon: <PlusIcon />, onSelect: fn() }]}
+      >
+        <ul className="flex flex-col divide-y divide-border text-ui">
+          {orderItems.map((item) => (
+            <li key={item.sku} className="flex items-baseline justify-between gap-4 py-2">
+              {/* Código e quantidade numa linha meta: nada fica órfão no celular. */}
+              <span className="flex min-w-0 flex-col">
+                {item.name}
+                <span className="text-meta text-muted-foreground">
+                  <span className="font-mono">{item.sku}</span> · {item.quantity} un.
+                </span>
+              </span>
+              <span className="shrink-0 tabular-nums">{item.total}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title="Entrega" variant="card" headingLevel={3}>
+        <p className="text-body">
+          Rua das Palmeiras, 120 · Setor Bueno · Goiânia (GO) · expresso, até 3 dias úteis.
+        </p>
+      </Section>
+      <Section title="Observações">
+        <p className="max-w-[70ch] text-body text-muted-foreground">
+          Entregar na doca 3, das 8h às 12h. Conferir as caixas na frente do motorista.
+        </p>
+      </Section>
+    </div>
+  ),
+} satisfies PageProps;

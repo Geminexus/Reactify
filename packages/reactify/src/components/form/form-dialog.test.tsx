@@ -38,8 +38,8 @@ function Harness(props: {
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Editar agente"
-        submitLabel="Salvar agente"
+        title="Editar contato"
+        submitLabel="Salvar contato"
         schema={schema}
         sections={sections}
         defaultValues={{ name: "" }}
@@ -69,7 +69,7 @@ const DISCARD = { name: "Descartar alterações?" };
 describe("FormDialog com alteração pendente", () => {
   it("Esc pede confirmação; Continuar editando mantém o valor e o foco no formulário", async () => {
     render(<Harness />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
     await userEvent.keyboard("{Escape}");
     const confirmation = await screen.findByRole("alertdialog", DISCARD);
@@ -77,9 +77,9 @@ describe("FormDialog com alteração pendente", () => {
 
     await waitFor(() => expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument());
     expect(screen.getByText("estado: aberto")).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Triagem");
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Joana");
     await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "Editar agente" })).toContainElement(
+      expect(screen.getByRole("dialog", { name: "Editar contato" })).toContainElement(
         document.activeElement as HTMLElement,
       ),
     );
@@ -87,7 +87,7 @@ describe("FormDialog com alteração pendente", () => {
 
   it("Esc pede confirmação; Descartar fecha", async () => {
     render(<Harness />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
     await userEvent.keyboard("{Escape}");
     const confirmation = await screen.findByRole("alertdialog", DISCARD);
@@ -98,7 +98,7 @@ describe("FormDialog com alteração pendente", () => {
 
   it("clique fora pede confirmação antes de fechar", async () => {
     render(<Harness />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
     const backdrop = document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]');
     expect(backdrop).not.toBeNull();
@@ -112,7 +112,7 @@ describe("FormDialog com alteração pendente", () => {
 
   it("o X (Fechar) pede confirmação", async () => {
     render(<Harness />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
@@ -122,7 +122,7 @@ describe("FormDialog com alteração pendente", () => {
 
   it("o Cancelar fecha sem perguntar", async () => {
     render(<Harness />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
@@ -132,9 +132,9 @@ describe("FormDialog com alteração pendente", () => {
 
   it("o envio bem-sucedido fecha sem perguntar", async () => {
     render(<Harness />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
-    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar contato" }));
 
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
     expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
@@ -144,8 +144,8 @@ describe("FormDialog com alteração pendente", () => {
     let finish!: () => void;
     const onSubmit = () => new Promise<void>((done) => (finish = done));
     render(<Harness onSubmit={onSubmit} />);
-    await typeName("Triagem");
-    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+    await typeName("Joana");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar contato" }));
 
     const close = screen.getByRole("button", { name: "Fechar" });
     await waitFor(() => expect(close).toBeDisabled());
@@ -163,8 +163,8 @@ describe("FormDialog com alteração pendente", () => {
     const onSubmit = () =>
       new Promise<void>((_done, reject) => (fail = () => reject(new Error("rede"))));
     render(<Harness onSubmit={onSubmit} />);
-    await typeName("Triagem");
-    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+    await typeName("Joana");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar contato" }));
     const close = screen.getByRole("button", { name: "Fechar" });
     await waitFor(() => expect(close).toBeDisabled());
 
@@ -179,7 +179,7 @@ describe("FormDialog com alteração pendente", () => {
 
   it("confirmOnClose={false} fecha com Esc mesmo alterado", async () => {
     render(<Harness confirmOnClose={false} />);
-    await typeName("Triagem");
+    await typeName("Joana");
 
     await userEvent.keyboard("{Escape}");
 
@@ -207,9 +207,9 @@ describe("FormDialog com loadDefaults", () => {
     expect(await screen.findByRole("status", { name: "Carregando dados" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Nome" })).not.toBeInTheDocument();
 
-    await act(async () => resolve({ name: "Triagem de chamados" }));
+    await act(async () => resolve({ name: "Joana Ribeiro" }));
 
-    expect(await screen.findByRole("textbox", { name: "Nome" })).toHaveValue("Triagem de chamados");
+    expect(await screen.findByRole("textbox", { name: "Nome" })).toHaveValue("Joana Ribeiro");
     // Valor carregado não conta como alteração: fecha sem pedir confirmação.
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
@@ -230,13 +230,13 @@ describe("FormDialog em etapas", () => {
     expect(screen.getByRole("textbox", { name: "Nome" })).toHaveAttribute("aria-invalid", "true");
     expect(screen.queryByRole("textbox", { name: "Papel" })).not.toBeInTheDocument();
 
-    await typeName("Triagem");
+    await typeName("Joana");
     await userEvent.click(screen.getByRole("button", { name: "Próximo" }));
     await userEvent.type(await screen.findByRole("textbox", { name: "Papel" }), "Atendimento");
-    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar contato" }));
 
     await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ name: "Triagem", role: "Atendimento" }),
+      expect(onSubmit).toHaveBeenCalledWith({ name: "Joana", role: "Atendimento" }),
     );
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
   });
@@ -247,7 +247,7 @@ describe("FormDialog em etapas", () => {
 
     // O jsdom/user-event não faz o envio implícito por botão de fora do form
     // (`form={id}`); o navegador faz. Aqui, o submit direto.
-    await typeName("Triagem");
+    await typeName("Joana");
     fireEvent.submit(screen.getByRole("textbox", { name: "Nome" }).closest("form")!);
 
     expect(await screen.findByRole("textbox", { name: "Papel" })).toBeInTheDocument();

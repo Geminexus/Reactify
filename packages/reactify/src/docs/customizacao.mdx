@@ -29,7 +29,7 @@ locale e moeda.
 
 ## Como escolher a camada
 
-Para agentes e pessoas: percorra as perguntas de cima para baixo e pare na
+Para quem escreve o código, pessoa ou ferramenta: percorra as perguntas de cima para baixo e pare na
 primeira que responder "sim". A camada mais alta que resolve é a certa.
 
 1. **Muda a cor, o raio ou a sombra do app inteiro ou de uma área?** Tema:
@@ -90,22 +90,24 @@ setTheme(resolvedTheme === "dark" ? "light" : "dark");
 </ThemeScope>;
 ```
 
-**Tema próprio:** redefina os tokens sob `[data-theme="nome"]` (e, para o
-escuro, sob `.dark[data-theme="nome"], .dark [data-theme="nome"]`) e marque o
-`<html>` ou um trecho com o atributo. Confira o contraste com
+**Tema próprio:** redefina os tokens sob `.light[data-theme="nome"]` e
+`.dark[data-theme="nome"]` (só seletores compostos, nunca o descendente nem o
+`[data-theme]` sozinho, que depende da ordem do CSS) e ponha o atributo no mesmo elemento da classe do tema: o `<html>`
+ou um `ThemeScope`, que o repassa. Confira o contraste com
 `checkThemeContrast` (`foundations/theme-contrast`), que usa os mesmos pares
 que os temas do kit passam; `kitThemeTokens` (`foundations/contrast`) lista
 os tokens obrigatórios.
 
 ```css
-[data-theme="ocean"] {
+.light[data-theme="ocean"] {
   --primary: oklch(0.45 0.09 220);
   --primary-foreground: oklch(0.985 0 0);
   --primary-outline: oklch(0.45 0.09 220);
   --ring: oklch(0.55 0.09 220);
 }
-.dark[data-theme="ocean"],
-.dark [data-theme="ocean"] {
+.dark[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
   --primary-outline: oklch(0.78 0.09 220);
   --ring: oklch(0.7 0.09 220);
 }
@@ -314,8 +316,11 @@ travar uma prop, ponha-a depois do `{...props}`.
 
 ### Tema próprio
 
-1. Escreva os tokens sob `[data-theme="nome"]` (e
-   `.dark[data-theme="nome"], .dark [data-theme="nome"]` para o escuro).
+1. Escreva os tokens sob `.light[data-theme="nome"]` para o claro e
+   `.dark[data-theme="nome"]` para o escuro. Só seletores compostos: nunca
+   `[data-theme="nome"]` sozinho nem o descendente `.dark [data-theme]`.
 2. Confira com `checkThemeContrast` num teste do app, com os valores
    resolvidos de todos os tokens de `kitThemeTokens`.
-3. Marque o `<html>` (o app todo) ou um trecho com `data-theme="nome"`.
+3. Ponha `data-theme="nome"` no mesmo elemento da classe do tema: o `<html>` (o
+   app todo) ou um `ThemeScope` (um trecho). Num app com tema próprio, todo
+   `ThemeScope` repete o `data-theme`; sem ele, o trecho volta aos tokens do kit.

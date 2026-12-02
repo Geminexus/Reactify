@@ -3,9 +3,29 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CodeBlock } from "./code-block";
 
 const sample = `{
-  "agente": "Conferente",
-  "entrada": { "notas": 42, "pedido": "PC-2026-0911" },
-  "politica": { "limiteDeCusto": 0.5, "aprovacao": "humana" }
+  "pedido": "PC-2026-0911",
+  "cliente": { "nome": "Mercado Central", "cidade": "Goiânia" },
+  "itens": [
+    { "sku": "CAN-350", "quantidade": 24, "preco": 39.9 },
+    { "sku": "LUM-0042", "quantidade": 2, "preco": 189.0 }
+  ],
+  "entrega": { "prazoDias": 3, "frete": "expresso" }
+}`;
+
+const typescriptSample = `type InvoiceStatus = "draft" | "sent" | "paid";
+
+interface Invoice {
+  id: string;
+  customer: string;
+  total: number;
+  status: InvoiceStatus;
+}
+
+// Soma o que ainda falta receber dos clientes.
+export function openBalance(invoices: Invoice[]): number {
+  return invoices
+    .filter((invoice) => invoice.status !== "paid")
+    .reduce((sum, invoice) => sum + invoice.total, 0);
 }`;
 
 const meta = {
@@ -66,9 +86,26 @@ export const ComTitulo: Story = {
   },
 };
 
+export const ArquivoTypeScript: Story = {
+  name: "Arquivo TypeScript",
+  parameters: {
+    docs: {
+      description: {
+        story: "Um arquivo inteiro, com título, linhas numeradas e comentário.",
+      },
+    },
+  },
+  args: {
+    title: "invoices.ts",
+    language: "ts",
+    lineNumbers: true,
+    code: typescriptSample,
+  },
+};
+
 export const SemLinguagem: Story = {
   name: "Sem linguagem",
-  args: { language: undefined, code: "Erro 422: o campo modelo é obrigatório." },
+  args: { language: undefined, code: "Erro 422: o campo CEP de entrega é obrigatório." },
 };
 
 export const Celular: Story = { globals: { viewport: { value: "celular", isRotated: false } } };
@@ -77,7 +114,7 @@ export const TextosLongos: Story = {
   name: "Linhas longas",
   args: {
     language: "bash",
-    code: "curl -X POST https://example.com/api/agentes/ag_7q3k/execucoes -H 'Content-Type: application/json' -d '{\"entrada\":\"Conferir as notas fiscais do pedido PC-2026-0911 contra o recebimento\"}'",
+    code: "curl -X POST https://example.com/api/pedidos/PC-2026-0911/entregas -H 'Content-Type: application/json' -d '{\"observacao\":\"Entregar na doca 3, das 8h às 12h, com conferência das notas fiscais no recebimento\"}'",
   },
 };
 

@@ -96,7 +96,7 @@ export function Page({
               {title}
             </h1>
             {meta && (
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground tabular-nums">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
                 {meta}
               </div>
             )}

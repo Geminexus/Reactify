@@ -15,7 +15,7 @@ const previewLink: LinkRenderer = (href, children, props) => (
 // sem gravar, para uma escolha feita numa story não prender a barra.
 const toolbarTheme: Partial<Record<string, KitTheme>> = { claro: "light", escuro: "dark" };
 
-// Decorators comuns à vitrine do kit e ao Storybook de Domínio do client.
+// Decorators comuns à vitrine do kit e ao Storybook do app consumidor.
 export const kitDecorators: Decorator[] = [
   (Story, context) => (
     <KitProvider

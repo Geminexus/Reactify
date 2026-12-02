@@ -47,7 +47,7 @@ function field(value: unknown, key: string): unknown {
 /**
  * Status HTTP do erro, lido por estrutura (o kit não conhece o tipo de erro do
  * app): `error.status`, ou `error.problem.status` quando o erro carrega um
- * Problem Details (RFC 7807). O `ProblemDetailsError` do app expõe `.problem`.
+ * Problem Details (RFC 7807) em `.problem`.
  */
 function errorStatus(error: unknown): number | undefined {
   const status = field(error, "status") ?? field(field(error, "problem"), "status");

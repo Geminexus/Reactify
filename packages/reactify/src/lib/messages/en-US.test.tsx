@@ -19,6 +19,7 @@ import {
 } from "../../primitives/pagination";
 import { Spinner } from "../../primitives/spinner";
 import { Breadcrumb } from "../../primitives/breadcrumb";
+import { Command, CommandDialog, CommandList } from "../../primitives/command";
 import { KitProvider } from "../kit-provider";
 import { enUSMessages } from "./en-US";
 
@@ -85,5 +86,19 @@ describe("enUSMessages", () => {
     expect(screen.getByLabelText("Next page")).toHaveTextContent("Next");
     expect(screen.getByText("Scroll to start")).toBeInTheDocument();
     expect(screen.getByText("Scroll to end")).toBeInTheDocument();
+  });
+
+  it("o CommandDialog sem título nem descrição usa os do pacote", async () => {
+    render(
+      <KitProvider messages={enUSMessages} locale="en-US" themeStorageKey={null}>
+        <CommandDialog open>
+          <Command>
+            <CommandList />
+          </Command>
+        </CommandDialog>
+      </KitProvider>,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Command palette" });
+    expect(dialog).toHaveAccessibleDescription("Search for an action and press Enter to run it.");
   });
 });

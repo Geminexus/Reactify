@@ -63,6 +63,32 @@ function CodeFallback({ code }: { code: string }) {
   );
 }
 
+/**
+ * Caixa da lista de tarefas do GFM (`- [x]`): continua o `<input>` nativo
+ * (desabilitado, só leitura), com o desenho do `Checkbox` do kit (mesmos
+ * tokens de borda, fundo e visto) no lugar do cinza do navegador.
+ */
+function TaskCheckbox({ checked, disabled }: { checked?: boolean; disabled?: boolean }) {
+  const { icons } = useKit();
+  return (
+    <span className="relative mt-[0.1875rem] inline-flex size-4 shrink-0">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        readOnly
+        className="peer size-4 appearance-none rounded-xs border border-input bg-transparent shadow-xs checked:border-primary checked:bg-primary dark:bg-input/30 dark:checked:bg-primary"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 hidden place-content-center text-primary-foreground peer-checked:grid [&>svg]:size-3.5"
+      >
+        {icons.check}
+      </span>
+    </span>
+  );
+}
+
 const linkClass =
   "rounded-sm text-foreground underline decoration-brand underline-offset-4 hover:decoration-2 focus-visible:focus-outline";
 
@@ -78,9 +104,36 @@ const components: Components = {
   ),
   h4: ({ children }) => <h4 className="text-ui font-semibold text-foreground">{children}</h4>,
   p: ({ children }) => <p className="text-pretty">{children}</p>,
-  ul: ({ children }) => <ul className="flex list-disc flex-col gap-1 pl-5">{children}</ul>,
+  // Lista de tarefas do GFM (`contains-task-list` / `task-list-item`): a caixa
+  // faz o papel do marcador, então o item perde o ponto e o recuo.
+  ul: ({ children, className }) => (
+    <ul
+      className={cn(
+        "flex flex-col gap-1",
+        className?.includes("contains-task-list") ? "list-none" : "list-disc pl-5",
+      )}
+    >
+      {children}
+    </ul>
+  ),
   ol: ({ children }) => <ol className="flex list-decimal flex-col gap-1 pl-5">{children}</ol>,
-  li: ({ children }) => <li className="pl-0.5 marker:text-muted-foreground">{children}</li>,
+  li: ({ children, className }) => (
+    <li
+      className={cn(
+        className?.includes("task-list-item")
+          ? "flex items-start gap-2"
+          : "pl-0.5 marker:text-muted-foreground",
+      )}
+    >
+      {children}
+    </li>
+  ),
+  input: ({ type, checked, disabled }) =>
+    type === "checkbox" ? (
+      <TaskCheckbox checked={checked} disabled={disabled} />
+    ) : (
+      <input type={type} disabled={disabled} />
+    ),
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
   a: ({ children, href }) => (
     <a href={href} target="_blank" rel="noreferrer noopener" className={linkClass}>
@@ -167,7 +220,7 @@ function imageRenderer(
 }
 
 /**
- * Markdown (saída de agentes, descrição de skill, arquivo .md). É o único
+ * Markdown (resposta de chat, descrição de produto, arquivo .md). É o único
  * renderizador do kit: o Markdown em stream do chat compõe esta peça.
  *
  * HTML cru no texto não é executado: sai como texto (sem `rehype-raw`), e

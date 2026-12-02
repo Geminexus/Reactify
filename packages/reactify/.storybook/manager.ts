@@ -7,7 +7,7 @@ import { FONT_BASE, FONT_CODE, THEME_HEX } from "./theme-colors";
 const light = THEME_HEX.light;
 const theme = create({
   base: "light",
-  brandTitle: "monorepo de origem UI",
+  brandTitle: "UI Kit",
   colorPrimary: light.brand,
   colorSecondary: light.primary,
   appBg: light.sidebar,

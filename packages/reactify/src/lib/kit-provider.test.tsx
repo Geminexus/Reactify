@@ -8,7 +8,7 @@ import type { DataState } from "./data-state";
 import { QueryState } from "../components/feedback/query-state/query-state";
 import { ActionBar } from "../components/actions/action-bar/action-bar";
 
-const empty = { title: "Nenhum agente ainda" };
+const empty = { title: "Nenhum pedido ainda" };
 
 function failed(error: unknown): DataState<string[]> {
   return { status: "error", data: undefined, error, isFetching: false, refetch: vi.fn() };
@@ -48,8 +48,8 @@ describe("KitProvider", () => {
   });
 
   it("sem provider, a ação com href do ActionBar vira um <a href> comum", () => {
-    render(<ActionBar actions={[{ id: "history", label: "Ver execuções", href: "/runs" }]} />);
-    expect(screen.getByRole("link", { name: "Ver execuções" })).toHaveAttribute("href", "/runs");
+    render(<ActionBar actions={[{ id: "history", label: "Ver pedidos", href: "/orders" }]} />);
+    expect(screen.getByRole("link", { name: "Ver pedidos" })).toHaveAttribute("href", "/orders");
   });
 });
 

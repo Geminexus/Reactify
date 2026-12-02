@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { BotIcon, FilePlusIcon, PlayIcon, SettingsIcon, UsersIcon } from "lucide-react";
+import { FilePlusIcon, SendIcon, SettingsIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
 import { fn, userEvent, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
@@ -12,23 +12,23 @@ const meta = {
   args: {
     open: false,
     onOpenChange: fn(),
-    recent: ["settings", "run"],
+    recent: ["settings", "send"],
     groups: [
       {
-        id: "agents",
-        label: "Agentes",
+        id: "orders",
+        label: "Pedidos",
         items: [
           {
-            id: "run",
-            label: "Executar agente",
-            icon: <PlayIcon />,
+            id: "send",
+            label: "Enviar pedido",
+            icon: <SendIcon />,
             shortcut: ["Ctrl", "Enter"],
             onSelect: fn(),
           },
           {
             id: "new",
-            label: "Criar agente",
-            icon: <BotIcon />,
+            label: "Criar pedido",
+            icon: <ShoppingCartIcon />,
             shortcut: ["Ctrl", "Shift", "N"],
             onSelect: fn(),
           },
@@ -84,7 +84,12 @@ const meta = {
       description: {
         component: `Busca e executa ações de qualquer ponto. Ctrl+K / ⌘K abre e fecha (também com o foco num campo); o botão Fechar, Esc ou clique fora fecham, e o foco volta para onde estava. Enter executa o comando ativo e fecha.
 
-Os comandos usados por último (\`recent\`) sobem para o grupo Recentes, sem repetir no grupo de origem. O atalho de cada comando (\`shortcut\`) só aparece: quem o liga é o app. No celular, a caixa fica no alto da tela, longe do teclado virtual.
+Os comandos usados por último (\`recent\`) sobem para o grupo Recentes, sem repetir no grupo de origem. O atalho de cada comando (\`shortcut\`) só aparece: quem o liga é o app.
+
+**Responsividade**
+- Abaixo de 768px de tela (\`md\`), a caixa fica a 16px do topo, longe do teclado virtual; a partir de 768px, desce para um terço da altura.
+- A partir de 640px (\`sm\`), a caixa tem no máximo 576px de largura; abaixo disso, ocupa a largura da tela menos a margem.
+- Os itens têm 44px de altura abaixo de 768px e 36px a partir de 768px.
 
 **Quando usar**
 - Muitas ações espalhadas pelo app que a pessoa conhece pelo nome.

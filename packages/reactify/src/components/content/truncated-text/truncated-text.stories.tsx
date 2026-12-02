@@ -26,7 +26,7 @@ const meta = {
         component: `Texto de uma linha que corta com reticências quando não cabe; cortado, o texto inteiro abre num tooltip no mouse e no foco.
 
 **Quando usar**
-- Nome de execução, agente ou arquivo numa célula, trilha ou cartão estreito.
+- Nome de cliente, produto ou arquivo numa célula, trilha ou cartão estreito.
 - Vários na mesma área (as células de uma tabela): envolva com \`TruncatedTextGroup\`.
 
 **Quando não usar**
@@ -47,7 +47,7 @@ export const Inteiro: Story = {
   parameters: {
     docs: { description: { story: "Sem corte, não há tooltip nem parada de Tab." } },
   },
-  args: { text: "Curador" },
+  args: { text: "Caneca" },
 };
 
 export const EmGrupo: Story = {
@@ -63,9 +63,9 @@ export const EmGrupo: Story = {
     <TruncatedTextGroup>
       <ul className="flex flex-col gap-2 text-ui">
         {[
-          "Triagem dos chamados de suporte da central de atendimento",
+          "Contrato de fornecimento de mobiliário sob medida para a loja do centro",
           "Resumo diário das vendas por região e canal",
-          "Curador",
+          "Caneca",
         ].map((text) => (
           <li key={text}>
             <TruncatedText {...args} text={text} />
@@ -87,7 +87,7 @@ export const ComoLink: Story = {
   },
   args: {
     render: (
-      <a href="#/execucoes/4f2a9c" className="underline decoration-brand underline-offset-4" />
+      <a href="#/clientes/4f2a9c" className="underline decoration-brand underline-offset-4" />
     ),
   },
 };

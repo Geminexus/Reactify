@@ -26,7 +26,7 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  /** Verbo do envio ("Criar agente"); o diálogo fecha quando o `onSubmit` resolve. */
+  /** Verbo do envio ("Cadastrar produto"); o diálogo fecha quando o `onSubmit` resolve. */
   submitLabel: string;
   /** Valores iniciais buscados ao abrir (edição); enquanto carrega, mostra o esqueleto. */
   loadDefaults?: () => Promise<DefaultValues<z.infer<S>>>;

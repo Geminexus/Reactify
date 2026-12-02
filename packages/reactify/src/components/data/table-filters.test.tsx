@@ -12,9 +12,7 @@ interface Filters {
   q?: string;
 }
 
-const fields: FilterFieldConfig<Filters>[] = [
-  { type: "text", name: "q", label: "Buscar execução" },
-];
+const fields: FilterFieldConfig<Filters>[] = [{ type: "text", name: "q", label: "Buscar pedido" }];
 
 /** Dono dos filtros, contando cada valor que chega (cada um vira navegação e query na tela). */
 function Controlled({ onCommit }: { onCommit: (values: Partial<Filters>) => void }) {
@@ -36,7 +34,7 @@ describe("TableFilters", () => {
     const onCommit = vi.fn();
     render(<Controlled onCommit={onCommit} />);
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Buscar execução" }), "fatura");
+    await userEvent.type(screen.getByRole("textbox", { name: "Buscar pedido" }), "fatura");
     expect(onCommit).not.toHaveBeenCalled();
 
     await waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1));
@@ -45,9 +43,9 @@ describe("TableFilters", () => {
 
   it("remover a pílula esvazia o campo", async () => {
     render(<Controlled onCommit={vi.fn()} />);
-    const input = screen.getByRole("textbox", { name: "Buscar execução" });
+    const input = screen.getByRole("textbox", { name: "Buscar pedido" });
     await userEvent.type(input, "fatura");
-    const remove = await screen.findByRole("button", { name: "Remover filtro Buscar execução" });
+    const remove = await screen.findByRole("button", { name: "Remover filtro Buscar pedido" });
 
     await userEvent.click(remove);
 

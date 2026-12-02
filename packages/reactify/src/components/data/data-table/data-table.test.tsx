@@ -8,23 +8,23 @@ import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
 import { statusPresets } from "../status-badge/status-badge";
 
-interface AgentRow {
+interface ProductRow {
   id: string;
   name: string;
-  runs: number;
+  sold: number;
 }
 
-const agents: AgentRow[] = [
-  { id: "a1", name: "Revisor de contratos", runs: 12 },
-  { id: "a2", name: "Atendimento", runs: 40 },
-  { id: "a3", name: "Curador de notícias", runs: 3 },
-  { id: "a4", name: "Revisor de código", runs: 7 },
-  { id: "a5", name: "Bot de faturas", runs: 21 },
+const products: ProductRow[] = [
+  { id: "p1", name: "Caderno pautado", sold: 12 },
+  { id: "p2", name: "Abajur de mesa", sold: 40 },
+  { id: "p3", name: "Cabide de madeira", sold: 3 },
+  { id: "p4", name: "Caderno espiral", sold: 7 },
+  { id: "p5", name: "Bule de cerâmica", sold: 21 },
 ];
 
-const columns: ColumnConfig<AgentRow>[] = [
+const columns: ColumnConfig<ProductRow>[] = [
   { id: "name", header: "Nome", type: "text", accessor: (row) => row.name, sortable: true },
-  { id: "runs", header: "Execuções", type: "number", format: "integer", sortable: true },
+  { id: "sold", header: "Vendidos", type: "number", format: "integer", sortable: true },
 ];
 
 const nameFilter: FilterFieldConfig[] = [{ type: "text", name: "name", label: "Buscar por nome" }];
@@ -38,27 +38,27 @@ const successQuery = {
 
 const initialState: TableState = { page: 1, pageSize: 10, filters: {} };
 
-type HarnessProps = Partial<DataTableProps<AgentRow>> & { onChange?: (s: TableState) => void };
+type HarnessProps = Partial<DataTableProps<ProductRow>> & { onChange?: (s: TableState) => void };
 
-/** Dono do estado, como a tela faria com `useTableSearch`. */
+/** Dono do estado, como a tela do app consumidor faria (ligada à URL, por exemplo). */
 function Harness({ onChange, state: start = initialState, ...props }: HarnessProps) {
   const [state, setState] = useState(start);
   // O teste escolhe o modo e o `total` por props; o cast junta os padrões à união.
   const tableProps = {
     mode: "client",
-    rows: agents,
+    rows: products,
     columns,
-    getRowId: (row: AgentRow) => row.id,
+    getRowId: (row: ProductRow) => row.id,
     query: successQuery,
-    empty: { title: "Nenhum agente ainda" },
+    empty: { title: "Nenhum produto ainda" },
     ...props,
     state,
     onStateChange: (next: TableState) => {
       onChange?.(next);
       setState(next);
     },
-  } as DataTableProps<AgentRow>;
-  return <DataTable<AgentRow> {...tableProps} />;
+  } as DataTableProps<ProductRow>;
+  return <DataTable<ProductRow> {...tableProps} />;
 }
 
 /** Texto da primeira coluna de dados de cada linha do corpo, na ordem da tela. */
@@ -74,21 +74,21 @@ describe("DataTable no modo cliente", () => {
   // texto começa de A a Z.
   it("ordena pela coluna ordenável e inverte no segundo clique", async () => {
     render(<Harness />);
-    await userEvent.click(screen.getByRole("button", { name: "Execuções" }));
+    await userEvent.click(screen.getByRole("button", { name: "Vendidos" }));
     expect(firstColumn()).toEqual([
-      "Atendimento",
-      "Bot de faturas",
-      "Revisor de contratos",
-      "Revisor de código",
-      "Curador de notícias",
+      "Abajur de mesa",
+      "Bule de cerâmica",
+      "Caderno pautado",
+      "Caderno espiral",
+      "Cabide de madeira",
     ]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Execuções" }));
-    expect(firstColumn()[0]).toBe("Curador de notícias");
+    await userEvent.click(screen.getByRole("button", { name: "Vendidos" }));
+    expect(firstColumn()[0]).toBe("Cabide de madeira");
 
     await userEvent.click(screen.getByRole("button", { name: "Nome" }));
-    expect(firstColumn()[0]).toBe("Atendimento");
-    expect(firstColumn()[4]).toBe("Revisor de contratos");
+    expect(firstColumn()[0]).toBe("Abajur de mesa");
+    expect(firstColumn()[4]).toBe("Caderno pautado");
   });
 
   it("coluna de texto com ordem padrão decrescente inverte no clique, sem perder a ordem", async () => {
@@ -96,14 +96,14 @@ describe("DataTable no modo cliente", () => {
     render(
       <Harness state={{ ...initialState, sort: { id: "name", desc: true } }} onChange={onChange} />,
     );
-    expect(firstColumn()[0]).toBe("Revisor de contratos");
+    expect(firstColumn()[0]).toBe("Caderno pautado");
 
     await userEvent.click(screen.getByRole("button", { name: "Nome" }));
 
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ sort: { id: "name", desc: false } }),
     );
-    expect(firstColumn()[0]).toBe("Atendimento");
+    expect(firstColumn()[0]).toBe("Abajur de mesa");
   });
 
   it("filtrar reduz as linhas e volta à página 1", async () => {
@@ -117,13 +117,11 @@ describe("DataTable no modo cliente", () => {
       />,
     );
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Buscar por nome" }), "revisor");
+    await userEvent.type(screen.getByRole("textbox", { name: "Buscar por nome" }), "caderno");
 
-    await waitFor(() =>
-      expect(firstColumn()).toEqual(["Revisor de contratos", "Revisor de código"]),
-    );
+    await waitFor(() => expect(firstColumn()).toEqual(["Caderno pautado", "Caderno espiral"]));
     expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, filters: { name: "revisor" } }),
+      expect.objectContaining({ page: 1, filters: { name: "caderno" } }),
     );
   });
 
@@ -140,7 +138,7 @@ describe("DataTable no modo cliente", () => {
     await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
 
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
-    expect(firstColumn()).toEqual(["Curador de notícias", "Revisor de código"]);
+    expect(firstColumn()).toEqual(["Cabide de madeira", "Caderno espiral"]);
   });
 
   it("página fora do intervalo volta à última página válida", () => {
@@ -154,7 +152,7 @@ describe("DataTable no modo cliente", () => {
     );
 
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ page: 3 }));
-    expect(firstColumn()).toEqual(["Bot de faturas"]);
+    expect(firstColumn()).toEqual(["Bule de cerâmica"]);
   });
 });
 
@@ -170,10 +168,10 @@ describe("DataTable no modo server", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: "Execuções" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("columnheader", { name: "Execuções" }));
+    expect(screen.queryByRole("button", { name: "Vendidos" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("columnheader", { name: "Vendidos" }));
 
-    expect(firstColumn()[0]).toBe("Revisor de contratos");
+    expect(firstColumn()[0]).toBe("Caderno pautado");
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Página 3" })).toHaveAttribute(
       "aria-current",
@@ -195,17 +193,17 @@ describe("DataTable: seleção", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Atendimento" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Bot de faturas" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Bule de cerâmica" }));
     await userEvent.click(screen.getByRole("button", { name: "Arquivar" }));
 
-    expect(archive).toHaveBeenCalledWith(["a2", "a5"]);
+    expect(archive).toHaveBeenCalledWith(["p2", "p5"]);
   });
 
   it("linha que sai da lista sai da seleção", async () => {
     /** Dono das linhas: arquivar tira as marcadas da lista, como após a mutação. */
     function ArchivingTable() {
-      const [rows, setRows] = useState(agents);
+      const [rows, setRows] = useState(products);
       return (
         <Harness
           rows={rows}
@@ -223,12 +221,12 @@ describe("DataTable: seleção", () => {
     }
     render(<ArchivingTable />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Atendimento" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Bot de faturas" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Bule de cerâmica" }));
     await userEvent.click(screen.getByRole("button", { name: "Arquivar" }));
 
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Curador de notícias" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Cabide de madeira" }));
     expect(screen.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "1 selecionada",
     );
@@ -248,7 +246,7 @@ describe("DataTable: seleção", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Atendimento" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
     await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
 
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
@@ -257,7 +255,7 @@ describe("DataTable: seleção", () => {
   it("trocar a ordenação limpa a seleção", async () => {
     render(<Harness selection={{ bulkActions: () => [] }} />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Atendimento" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
     await userEvent.click(screen.getByRole("button", { name: "Nome" }));
 
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
@@ -274,7 +272,7 @@ describe("DataTable: seleção", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Atendimento" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
     await userEvent.click(screen.getByRole("button", { name: "Marcar como revisados" }));
 
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
@@ -285,7 +283,7 @@ describe("DataTable: estados", () => {
   it("sem linhas e sem filtro mostra o vazio", () => {
     render(<Harness rows={[]} emptyFiltered={{ title: "Nada com esses filtros" }} />);
 
-    expect(screen.getByText("Nenhum agente ainda")).toBeInTheDocument();
+    expect(screen.getByText("Nenhum produto ainda")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument();
   });
 

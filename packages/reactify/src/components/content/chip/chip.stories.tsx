@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { BotIcon, CircleCheckIcon, TagIcon } from "lucide-react";
+import { CircleCheckIcon, TagIcon, TruckIcon } from "lucide-react";
 
 import { kitTones, type KitVariant } from "../../../foundations/vocabulary";
 import { Chip } from "./chip";
@@ -103,8 +103,8 @@ export const IconesEFechar: Story = {
   name: "Ícones e fechar",
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
-      <Chip {...args} prependIcon={<BotIcon />}>
-        Conferente
+      <Chip {...args} prependIcon={<TruckIcon />}>
+        Frete expresso
       </Chip>
       <Chip {...args} color="success" appendIcon={<CircleCheckIcon />}>
         Publicado
@@ -166,7 +166,7 @@ export const Celular: Story = {
         {longLabel}
       </Chip>
       <Chip {...args} variant="outlined">
-        Conferente
+        Frete expresso
       </Chip>
     </div>
   ),

@@ -12,24 +12,24 @@ function codeBlocksText(container: HTMLElement): string[] {
 describe("Markdown em stream (Review Focus 4)", () => {
   it("cerca de código aberta: o código já recebido aparece como código, sem o fechamento pela metade", async () => {
     const { container, rerender } = render(
-      <Markdown streaming>{"Veja a consulta:\n\n```txt\nselect * from runs;\n``"}</Markdown>,
+      <Markdown streaming>{"Veja a consulta:\n\n```txt\nselect * from pedidos;\n``"}</Markdown>,
     );
     await screen.findByRole("button", { name: "Copiar código" });
 
     expect(screen.getByText("Veja a consulta:")).toBeInTheDocument();
-    expect(codeBlocksText(container)).toEqual(["select * from runs;"]);
+    expect(codeBlocksText(container)).toEqual(["select * from pedidos;"]);
 
     rerender(
       <Markdown streaming>
         {
-          "Veja a consulta:\n\n```txt\nselect * from runs;\n```\n\nPronto, a consulta lista as execuções."
+          "Veja a consulta:\n\n```txt\nselect * from pedidos;\n```\n\nPronto, a consulta lista os pedidos."
         }
       </Markdown>,
     );
 
     // Ao chegar o fechamento, o bloco segue um só, sem duplicar nem perder texto.
-    expect(codeBlocksText(container)).toEqual(["select * from runs;"]);
-    expect(screen.getByText("Pronto, a consulta lista as execuções.")).toBeInTheDocument();
+    expect(codeBlocksText(container)).toEqual(["select * from pedidos;"]);
+    expect(screen.getByText("Pronto, a consulta lista os pedidos.")).toBeInTheDocument();
   });
 
   it("abertura de cerca sem a linguagem completa não desenha bloco vazio", () => {
@@ -41,17 +41,17 @@ describe("Markdown em stream (Review Focus 4)", () => {
   });
 
   it("tabela pela metade: segura o cabeçalho até a linha separadora e então vira tabela", () => {
-    const header = "Resumo da semana:\n\n| Agente | Custo |";
+    const header = "Resumo da semana:\n\n| Produto | Preço |";
     const { rerender } = render(<Markdown streaming>{header}</Markdown>);
 
     expect(screen.getByText("Resumo da semana:")).toBeInTheDocument();
-    expect(screen.queryByText(/\| Agente/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\| Produto/)).not.toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
 
-    rerender(<Markdown streaming>{`${header}\n| --- | --- |\n| Curador | 0,0119 |\n`}</Markdown>);
+    rerender(<Markdown streaming>{`${header}\n| --- | --- |\n| Caneca | 39,90 |\n`}</Markdown>);
 
-    expect(screen.getByRole("columnheader", { name: "Agente" })).toBeInTheDocument();
-    expect(screen.getByRole("cell", { name: "Curador" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Produto" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Caneca" })).toBeInTheDocument();
   });
 
   it("com o stream encerrado, o texto aparece como veio", () => {
@@ -137,5 +137,17 @@ describe("Markdown: imagens", () => {
       </Markdown>,
     );
     expect(screen.getByRole("img", { name: "Capa" })).toBeInTheDocument();
+  });
+});
+
+describe("Markdown: lista de tarefas", () => {
+  it("cada item vira uma caixa só de leitura, marcada ou não como no texto", () => {
+    render(<Markdown>{"- [x] Fazer backup do tema\n- [ ] Avisar o atendimento"}</Markdown>);
+
+    const boxes = screen.getAllByRole("checkbox");
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0]).toBeChecked();
+    expect(boxes[1]).not.toBeChecked();
+    for (const box of boxes) expect(box).toBeDisabled();
   });
 });

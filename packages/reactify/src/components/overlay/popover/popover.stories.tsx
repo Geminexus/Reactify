@@ -1,15 +1,23 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { FilterIcon } from "lucide-react";
+import { FilterIcon, MailIcon, PhoneIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
+import { Checkbox } from "../../../primitives/checkbox";
 import { Popover } from "./popover";
+
+const statuses = [
+  { id: "pending", label: "Aguardando pagamento", count: 12, checked: true },
+  { id: "picking", label: "Em separação", count: 8, checked: true },
+  { id: "shipped", label: "Enviado", count: 31, checked: false },
+  { id: "canceled", label: "Cancelado", count: 2, checked: false },
+];
 
 const meta = {
   title: "Overlay/Popover",
   component: Popover,
   args: {
-    title: "Filtrar execuções",
-    description: "Mostra só o que combina com o período.",
+    title: "Filtrar pedidos",
+    description: "Mostra só os pedidos nos estados marcados.",
     side: "bottom",
     align: "start",
     trigger: <span />,
@@ -41,6 +49,7 @@ const meta = {
 
 **Quando usar**
 - Controles pequenos que não merecem uma página: filtros, ajustes rápidos.
+- Um resumo de contexto (o contato de um cliente) sem sair da tela.
 
 **Quando não usar**
 - Para só um texto de ajuda: use \`Tooltip\`.
@@ -65,7 +74,78 @@ export const Playground: Story = {
           </Button>
         }
       >
-        <p className="text-body">Últimos 7 dias · 128 execuções</p>
+        <div className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2">
+            {statuses.map((status) => (
+              <li key={status.id}>
+                <label className="flex items-center gap-2 text-ui">
+                  <Checkbox defaultChecked={status.checked} />
+                  <span className="flex-1">{status.label}</span>
+                  <span className="text-meta text-muted-foreground tabular-nums">
+                    {status.count}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-end gap-2 border-t border-border pt-3">
+            <Button variant="text" color="neutral" size="sm">
+              Limpar
+            </Button>
+            <Button variant="flat" color="primary" size="sm">
+              Aplicar
+            </Button>
+          </div>
+        </div>
+      </Popover>
+    </div>
+  ),
+};
+
+export const CartaoDeContato: Story = {
+  name: "Cartão de contato",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Ancorado ao nome do responsável numa lista de pedidos: mostra o contato e oferece as ações mais comuns, sem abrir o cadastro.",
+      },
+    },
+  },
+  args: {
+    title: "Ana Ribeiro",
+    description: "Gerente de compras · Mercado Central",
+  },
+  render: (args) => (
+    <div className="p-4">
+      <Popover
+        {...args}
+        trigger={
+          <Button variant="plain" color="neutral">
+            Ana Ribeiro
+          </Button>
+        }
+      >
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-ui">
+          <dt>
+            <MailIcon aria-hidden className="size-4 text-muted-foreground" />
+            <span className="sr-only">E-mail</span>
+          </dt>
+          <dd className="[overflow-wrap:anywhere]">ana.ribeiro@example.com</dd>
+          <dt>
+            <PhoneIcon aria-hidden className="size-4 text-muted-foreground" />
+            <span className="sr-only">Telefone</span>
+          </dt>
+          <dd className="tabular-nums">(62) 3200-1234</dd>
+        </dl>
+        <div className="mt-3 flex justify-end gap-2">
+          <Button variant="outlined" color="neutral" size="sm">
+            Ver pedidos
+          </Button>
+          <Button variant="flat" color="primary" size="sm">
+            Enviar e-mail
+          </Button>
+        </div>
       </Popover>
     </div>
   ),

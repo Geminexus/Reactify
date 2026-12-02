@@ -162,7 +162,9 @@ export interface KitProviderProps {
  * passa (mensagens e ícones chave a chave) e vale só na própria subárvore,
  * como um quadro em outro locale. O tema continua o do app (ver `theme`).
  *
- * Monta também o host do `confirm()`: sem provider, `confirm()` rejeita.
+ * Monta também o host do `confirm()`, só no provider da raiz (como o tema): o
+ * `confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`
+ * rejeita.
  */
 export function KitProvider({
   messages,
@@ -191,6 +193,7 @@ export function KitProvider({
   // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e
   // `themeStorageKey`).
   const parentTheme = useOptionalTheme();
+  const isRoot = !parentTheme;
   const content = (
     // Os padrões do provider são o nível mais externo: todo `KitDefaults` da
     // árvore fica dentro deles e os vence. Sempre montado (vazio sem
@@ -198,17 +201,20 @@ export function KitProvider({
     // `defaults` aparece ou some.
     <KitDefaults value={defaults ?? noDefaults}>
       {children}
-      <ConfirmHost />
+      {/* Host do confirm(): um só, na raiz, como o tema; o aninhado não monta
+          outro. Fica dentro dos padrões para os botões do confirm() seguirem
+          `defaults` (ex.: `global.rounded`). */}
+      {isRoot && <ConfirmHost />}
     </KitDefaults>
   );
   return (
     <KitContext.Provider value={value}>
-      {parentTheme ? (
-        content
-      ) : (
+      {isRoot ? (
         <AppTheme theme={theme} storageKey={themeStorageKey}>
           {content}
         </AppTheme>
+      ) : (
+        content
       )}
     </KitContext.Provider>
   );

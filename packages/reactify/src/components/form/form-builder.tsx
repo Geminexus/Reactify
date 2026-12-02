@@ -35,7 +35,7 @@ import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
 
 export interface FormBuilderProps<S extends z.ZodObject> {
-  /** Validação inteira: o schema Zod do contrato (gerado pelo Orval, quando existe). */
+  /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
   schema: S;
   sections: FormSection<z.infer<S>>[];
   defaultValues?: DefaultValues<z.infer<S>>;

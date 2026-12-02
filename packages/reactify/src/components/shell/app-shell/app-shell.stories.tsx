@@ -1,46 +1,56 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 import {
-  ActivityIcon,
-  BotIcon,
-  FilesIcon,
+  BarChart3Icon,
+  BoxesIcon,
+  FileTextIcon,
   KeyRoundIcon,
-  MessagesSquareIcon,
+  PackageIcon,
   PlugIcon,
-  SparklesIcon,
+  PlusIcon,
+  ShoppingCartIcon,
+  TruckIcon,
   UsersIcon,
-  WorkflowIcon,
-  WrenchIcon,
+  WarehouseIcon,
 } from "lucide-react";
 
 import { AppShell, type NavSection } from "./app-shell";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { Page } from "../page/page";
+import { orderPage } from "../page/order-page.fixtures";
+import { ProductGrid } from "../../content/card/product-card.fixtures";
 
-const productNav: NavSection[] = [
+const storeNav: NavSection[] = [
   {
-    id: "product",
+    id: "store",
     items: [
-      { id: "conversations", label: "Conversas", icon: <MessagesSquareIcon />, href: "/conversas" },
-      { id: "files", label: "Arquivos", icon: <FilesIcon />, href: "/arquivos" },
-      { id: "automations", label: "Automações", icon: <WorkflowIcon />, href: "/automacoes" },
-      { id: "activity", label: "Atividade", icon: <ActivityIcon />, href: "/atividade", badge: 3 },
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "/pedidos", badge: 3 },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "/clientes" },
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "/faturas" },
+      { id: "reports", label: "Relatórios", icon: <BarChart3Icon />, href: "/relatorios" },
     ],
   },
 ];
 
 const adminNav: NavSection[] = [
   {
-    id: "build",
-    label: "Construção",
+    id: "catalog",
+    label: "Cadastros",
     items: [
-      { id: "agents", label: "Agentes", icon: <BotIcon />, href: "/admin/agentes" },
-      { id: "skills", label: "Skills", icon: <SparklesIcon />, href: "/admin/skills" },
+      { id: "products", label: "Produtos", icon: <PackageIcon />, href: "/admin/produtos" },
+      { id: "stock", label: "Estoque", icon: <BoxesIcon />, href: "/admin/estoque" },
       {
-        id: "capabilities",
-        label: "Capacidades",
-        icon: <WrenchIcon />,
-        href: "/admin/capacidades",
+        id: "warehouses",
+        label: "Depósitos",
+        icon: <WarehouseIcon />,
+        href: "/admin/depositos",
+      },
+      {
+        id: "carriers",
+        label: "Transportadoras",
+        icon: <TruckIcon />,
+        href: "/admin/transportadoras",
       },
     ],
   },
@@ -48,23 +58,24 @@ const adminNav: NavSection[] = [
     id: "access",
     label: "Integração e acesso",
     items: [
-      { id: "connectors", label: "Conectores", icon: <PlugIcon />, href: "/admin/conectores" },
+      { id: "integrations", label: "Integrações", icon: <PlugIcon />, href: "/admin/integracoes" },
       {
-        id: "credentials",
-        label: "Credenciais",
+        id: "api-keys",
+        label: "Chaves de API",
         icon: <KeyRoundIcon />,
-        href: "/admin/credenciais",
+        href: "/admin/chaves",
       },
       { id: "users", label: "Usuários", icon: <UsersIcon />, href: "/admin/usuarios" },
     ],
   },
 ];
 
+/** Marca neutra de exemplo: um sinal na cor de marca e um nome fictício. */
 function Brand() {
   return (
     <span className="flex items-center gap-2 text-title text-foreground">
       <span aria-hidden className="size-2.5 rounded-sm bg-brand" />
-      monorepo de origem
+      Acme
     </span>
   );
 }
@@ -104,11 +115,24 @@ function ShellDemo({ nav, initial }: { nav: NavSection[]; initial: string }) {
   return (
     <KitProvider linkRenderer={renderLink}>
       <AppShell nav={nav} activeId={activeId} brand={<Brand />} user={<UserChip />}>
-        <Page
-          title={active?.label ?? ""}
-          icon={active?.icon}
-          description="Conteúdo da página aberta."
-        />
+        {activeId === "orders" ? (
+          <Page {...orderPage} />
+        ) : activeId === "products" ? (
+          <Page
+            title="Produtos"
+            icon={active?.icon}
+            description="Seis produtos ativos no catálogo."
+            primaryAction={{ id: "new", label: "Novo produto", icon: <PlusIcon />, onSelect: fn() }}
+          >
+            <ProductGrid />
+          </Page>
+        ) : (
+          <Page
+            title={active?.label ?? ""}
+            icon={active?.icon}
+            description="Conteúdo da página aberta."
+          />
+        )}
       </AppShell>
     </KitProvider>
   );
@@ -118,8 +142,8 @@ const meta = {
   title: "Cascas/AppShell",
   component: AppShell,
   args: {
-    nav: productNav,
-    activeId: "conversations",
+    nav: storeNav,
+    activeId: "orders",
     children: null,
   },
   argTypes: {
@@ -143,8 +167,13 @@ const meta = {
       description: {
         component: `Casca do app com navegação por configuração. Barra lateral no desktop; no celular, barra inferior com até cinco itens ou menu lateral com mais.
 
+**Responsividade**
+- A partir de 768px de tela (\`md\`): barra lateral fixa de 240px à esquerda, com a marca, os grupos e a conta.
+- Abaixo de 768px: a lateral some e entra uma barra no topo, de 56px, com a marca e a conta. Com até cinco itens, a navegação vira barra inferior (ao alcance do polegar) e o conteúdo ganha respiro embaixo para não ficar atrás dela; com mais de cinco, um botão "Abrir menu" no topo abre a navegação num painel lateral.
+- Abaixo de 768px, cada item tem 44px de altura; a partir de 768px, 36px.
+
 **Quando usar**
-- Uma vez, na raiz de cada superfície (Produto e Admin), com a config de navegação dela.
+- Uma vez, na raiz de cada área do app (a loja e a administração, por exemplo), com a config de navegação dela.
 
 **Quando não usar**
 - Para abas dentro de uma página: use as abas da \`Page\`.
@@ -160,29 +189,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Produto: Story = {
+export const Loja: Story = {
   parameters: {
     docs: {
-      description: { story: "Superfície de quem usa os agentes: quatro itens, sem grupos." },
+      description: {
+        story:
+          "Área de quem vende: quatro itens, sem grupos, um com contador. Aberta na página de um pedido (a mesma da story “Página completa” da Page).",
+      },
     },
   },
-  args: { nav: productNav, activeId: "conversations" },
+  args: { nav: storeNav, activeId: "orders" },
 };
 
 export const Admin: Story = {
   parameters: {
-    docs: { description: { story: "Superfície de quem configura: seis itens em dois grupos." } },
+    docs: {
+      description: {
+        story:
+          "Área de quem configura: sete itens em dois grupos. Aberta no catálogo, com a grade de produtos do Card.",
+      },
+    },
   },
-  args: { nav: adminNav, activeId: "agents" },
+  args: { nav: adminNav, activeId: "products" },
 };
 
-export const ProdutoCelular: Story = {
-  name: "Produto no celular",
+export const LojaCelular: Story = {
+  name: "Loja no celular",
   parameters: {
     docs: { description: { story: "Até cinco itens: barra inferior ao alcance do polegar." } },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
-  args: { nav: productNav, activeId: "activity" },
+  args: { nav: storeNav, activeId: "reports" },
 };
 
 export const AdminCelular: Story = {
@@ -191,5 +228,5 @@ export const AdminCelular: Story = {
     docs: { description: { story: "Mais de cinco itens: menu lateral pela barra do topo." } },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
-  args: { nav: adminNav, activeId: "credentials" },
+  args: { nav: adminNav, activeId: "api-keys" },
 };

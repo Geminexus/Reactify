@@ -1,21 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { PencilIcon } from "lucide-react";
+import { DownloadIcon, PencilIcon, PlusIcon } from "lucide-react";
 
 import { Section } from "./section";
+import { Button } from "../../actions/button/button";
 
 const meta = {
   title: "Cascas/Section",
   component: Section,
   args: {
-    title: "Capacidades",
-    description: "O que o agente pode fazer além de conversar.",
+    title: "Endereços de entrega",
+    description: "Onde o cliente recebe os pedidos.",
     variant: "plain",
-    actions: [{ id: "edit", label: "Editar capacidades", icon: <PencilIcon />, onSelect: fn() }],
+    actions: [{ id: "edit", label: "Editar endereços", icon: <PencilIcon />, onSelect: fn() }],
     children: (
       <ul className="flex flex-col gap-1 text-body">
-        <li>Buscar na central de ajuda</li>
-        <li>Abrir chamado no suporte</li>
+        <li>Matriz · Rua das Palmeiras, 120 · Goiânia (GO)</li>
+        <li>Filial · Avenida Brasil, 2.300 · Anápolis (GO)</li>
       </ul>
     ),
   },
@@ -43,6 +44,10 @@ const meta = {
       description: {
         component: `Bloco com título dentro de uma página; \`card\` é o quadro com fio.
 
+**Responsividade**
+- Abaixo de 640px de tela (\`sm\`), o cabeçalho empilha: título e descrição em cima, ações embaixo. A partir de 640px, as ações ficam à direita do título.
+- No \`card\`, o quadro ganha 20px de respiro a partir de 768px (\`md\`).
+
 **Quando usar**
 - \`plain\` para dividir uma página longa em blocos.
 - \`card\` para agrupar um resumo ou um formulário na lateral.
@@ -64,13 +69,44 @@ export const Quadro: Story = { name: "Quadro", args: { variant: "card" } };
 
 export const Empilhadas: Story = {
   name: "Seções empilhadas",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Uma página de cadastro dividida em blocos: cada seção com o próprio título, descrição e ações, separadas por fio.",
+      },
+    },
+  },
   render: () => (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Section title="Instruções">
-        <p className="text-body">Responda em português, com frases curtas.</p>
+      <Section
+        title="Dados do produto"
+        description="Nome, código e categoria que aparecem no catálogo."
+        actions={[{ id: "edit", label: "Editar", icon: <PencilIcon />, onSelect: fn() }]}
+      >
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-ui">
+          <dt className="text-muted-foreground">Nome</dt>
+          <dd>Caneca de cerâmica 350 ml</dd>
+          <dt className="text-muted-foreground">SKU</dt>
+          <dd className="font-mono">CAN-350</dd>
+          <dt className="text-muted-foreground">Categoria</dt>
+          <dd>Cozinha · Canecas e xícaras</dd>
+        </dl>
       </Section>
-      <Section title="Modelo">
-        <p className="text-body">Modelo rápido, temperatura baixa.</p>
+      <Section
+        title="Preço e estoque"
+        description="Atualizados a cada venda."
+        actions={[
+          { id: "export", label: "Exportar histórico", icon: <DownloadIcon />, onSelect: fn() },
+          { id: "restock", label: "Repor estoque", icon: <PlusIcon />, onSelect: fn() },
+        ]}
+      >
+        <p className="text-body">R$ 39,90 · 214 unidades em 2 depósitos</p>
+      </Section>
+      <Section title="Fornecedores" description="Nenhum fornecedor vinculado a este produto.">
+        <Button variant="outlined" color="neutral" prependIcon={<PlusIcon />}>
+          Vincular fornecedor
+        </Button>
       </Section>
     </div>
   ),
@@ -80,7 +116,7 @@ export const TextosLongos: Story = {
   name: "Textos longos",
   args: {
     title:
-      "Capacidades de integração com os sistemas financeiros das filiais da região Centro-Oeste",
+      "Integração com os sistemas financeiros das filiais da região Centro-Oeste e conciliação dos extratos",
     variant: "card",
   },
   render: (args) => (

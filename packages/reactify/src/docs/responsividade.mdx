@@ -1,0 +1,118 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Responsividade" />
+
+# Responsividade
+
+Índice de onde cada componente muda com o tamanho. O detalhe de cada um fica na
+descrição da story dele, no bloco **Responsividade**. Componente que não aparece
+aqui não muda de layout por tamanho: ocupa a largura do contêiner e quebra
+linha quando não cabe.
+
+## Cortes
+
+Os cortes são os do Tailwind. Há dois tipos:
+
+- **Tela** (`sm:`, `md:`…): segue a largura da janela.
+- **Contêiner** (`@md:`, `@2xl:`…): segue a largura do elemento com
+  `@container`. A peça se adapta ao lugar onde está, como um painel estreito
+  ou um diálogo, e não à tela.
+
+| Corte  | Largura | Tipo      | Papel no kit                                                              |
+| ------ | ------- | --------- | ------------------------------------------------------------------------- |
+| `sm`   | 640px   | tela      | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha           |
+| `md`   | 768px   | tela      | o celular do kit (`useIsMobile`): casca, diálogo e campos de mesa         |
+| `lg`   | 1024px  | tela      | `SplitLayout` lado a lado; `Grid` (de `shell/stack`) com todas as colunas |
+| `xl`   | 1280px  | tela      | terceira coluna da grade da `List`                                        |
+| `@md`  | 448px   | contêiner | duas colunas de filtros                                                   |
+| `@2xl` | 672px   | contêiner | a `DataTable` deixa de ser cartões e vira tabela                          |
+| `@3xl` | 768px   | contêiner | quatro colunas de filtros                                                 |
+
+Dois cortes ficam fora da escala: o toast muda em 600px de tela (o corte do
+`sonner`), e a `ActionBar` recolhe pela largura da própria barra, abaixo de
+`overflowBelow`.
+
+No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
+640px de tela; em campos, opções, abas e itens de navegação, abaixo de 768px.
+
+## Ações
+
+| Componente   | Corte                | O que muda                                                                                      |
+| ------------ | -------------------- | ----------------------------------------------------------------------------------------------- |
+| `Button`     | 640px de tela        | abaixo, 44px de altura (48px no `size="lg"`); a partir dele, 36px (40px no `lg`)                |
+| `ActionBar`  | `overflowBelow` (px) | abaixo da largura dada à barra, só a primária fica à vista e as demais vão para "Mais ações"    |
+| `ActionBar`  | 640px de tela        | recolhida, a primária ocupa a linha inteira; botões de 44px abaixo, 36px a partir dele          |
+| `ActionMenu` | 640px de tela        | itens de 44px abaixo, 36px a partir dele; o motivo do desabilitado fica sempre abaixo do rótulo |
+
+## Formulário
+
+| Componente              | Corte         | O que muda                                                                                                                                |
+| ----------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Campos de texto, select | 768px de tela | abaixo, moldura de 44px (48px em `comfortable`) e texto de 16px; a partir dele, 36px (40px em `comfortable`, 32px em `compact`) e o corpo |
+| Opções                  | 768px de tela | opções de select, autocomplete, radio, checkbox e switch com 44px de toque abaixo                                                         |
+| `slider` com `marks`    | 768px de tela | abaixo, com mais de 3 rótulos, só o primeiro e o último                                                                                   |
+| `date`                  | 768px de tela | dias do calendário de 44px abaixo, 32px a partir dele                                                                                     |
+| `FormBuilder`           | 768px de tela | a partir dele, grade de 12 colunas com o `colSpan`; abaixo, uma coluna                                                                    |
+| `FormBuilder`           | 640px de tela | título da seção recolhível e cabeçalho do item repetível com 44px de toque abaixo                                                         |
+| `FormDialog`            | 768px de tela | abaixo, bottom sheet com alça e uma coluna; a partir dele, caixa centrada e `colSpan`                                                     |
+
+## Dados
+
+| Componente     | Corte                      | O que muda                                                                                     |
+| -------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `DataTable`    | 672px de contêiner         | abaixo, cada linha vira cartão; a ordenação vai para um seletor; o rodapé segue o fim da lista |
+| `TableFilters` | 448px e 768px de contêiner | uma coluna, duas a partir de 448px e quatro a partir de 768px                                  |
+| `List`         | 640px de tela              | abaixo, o selo desce para baixo do texto; grade com duas colunas a partir dele                 |
+| `List`         | 1280px de tela             | grade com três colunas                                                                         |
+
+## Feedback
+
+| Componente      | Corte              | O que muda                                                           |
+| --------------- | ------------------ | -------------------------------------------------------------------- |
+| `Alert`         | 640px de tela      | o X do dispensável ganha 44px de toque abaixo                        |
+| `ConfirmDialog` | 640px de tela      | botões de 44px abaixo; centrado em toda tela, sem bottom sheet       |
+| `Toast`         | 600px de tela      | abaixo, ocupa a largura da tela e só vale o lado de cima ou de baixo |
+| `Skeleton`      | 672px de contêiner | o preset de tabela vira cartões abaixo, como a `DataTable`           |
+
+## Sobreposição
+
+| Componente | Corte         | O que muda                                                                                |
+| ---------- | ------------- | ----------------------------------------------------------------------------------------- |
+| `Dialog`   | 768px de tela | abaixo, bottom sheet com alça (`mobile="sheet"`), caixa (`mobile="dialog"`) ou tela cheia |
+| `Dialog`   | 640px de tela | a partir dele, vale a largura máxima de `size` (384px, 448px ou 672px)                    |
+
+## Navegação
+
+| Componente       | Corte         | O que muda                                                                                        |
+| ---------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| `Breadcrumbs`    | 640px de tela | 6px entre item e separador abaixo, 8px a partir dele; a trilha quebra linha em toda tela          |
+| `CommandPalette` | 768px de tela | abaixo, a caixa fica a 16px do topo e os itens têm 44px; a partir dele, um terço da altura e 36px |
+| `CommandPalette` | 640px de tela | a partir dele, no máximo 576px de largura; abaixo, a largura da tela menos a margem               |
+| `Pagination`     | 640px de tela | abaixo, só as setas e "Página X de Y"; a partir dele, os números da janela                        |
+| `Stepper`        | 768px de tela | `default` empilha abaixo; `compact` vira lista em coluna; `vertical` é igual em toda tela         |
+| `Tabs`           | 768px de tela | abas de 44px abaixo, 36px a partir dele; a lista rola na horizontal em qualquer largura           |
+
+## Cascas
+
+| Componente                | Corte                  | O que muda                                                                                                 |
+| ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `AppShell`                | 768px de tela          | abaixo, barra no topo e navegação na barra inferior (até cinco itens) ou num painel lateral; itens de 44px |
+| `Page`                    | 768px de tela          | margem lateral de 16px abaixo, 32px a partir dele                                                          |
+| `Page`                    | 640px de tela          | abaixo, o cabeçalho empilha e os botões da barra de salvar dividem a largura                               |
+| `Section`                 | 640px de tela          | abaixo, o cabeçalho empilha; a partir dele, ações à direita do título                                      |
+| `Section`                 | 768px de tela          | no `card`, o quadro ganha 20px de respiro a partir dele                                                    |
+| `SplitLayout`             | 1024px de tela         | abaixo, empilha com a lateral depois do conteúdo e nada fica preso                                         |
+| `Grid` (de `shell/stack`) | 640px e 1024px de tela | uma coluna abaixo de 640px; duas a partir dele; com `columns` 3 ou 4, todas a partir de 1024px             |
+
+## Conteúdo
+
+| Componente | Corte         | O que muda                                                                                 |
+| ---------- | ------------- | ------------------------------------------------------------------------------------------ |
+| `Chip`     | 640px de tela | o botão de remover ganha 44px de toque abaixo                                              |
+| `Card`     | nenhum        | ocupa a largura do contêiner; as ações quebram linha; quem monta a grade decide as colunas |
+
+## Conferir
+
+A barra de ferramentas da vitrine tem três larguras de conferência: Celular 390,
+Tablet 768 e Desktop 1280. O Tablet cai exatamente no corte `md`, então já
+mostra o layout de mesa.

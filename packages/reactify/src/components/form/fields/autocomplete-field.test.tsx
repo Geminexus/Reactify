@@ -12,10 +12,10 @@ const people: FieldOption[] = [
   { value: "u-05", label: "Caio Prado" },
 ];
 
-const capabilities: FieldOption[] = [
-  { value: "web-search", label: "Busca na web" },
-  { value: "read-files", label: "Ler arquivos" },
-  { value: "send-email", label: "Enviar e-mail" },
+const tagOptions: FieldOption[] = [
+  { value: "urgent", label: "Urgente" },
+  { value: "wholesale", label: "Atacado" },
+  { value: "gift", label: "Presente" },
 ];
 
 const schema = z.object({ ownerId: z.string().min(1) });
@@ -53,9 +53,9 @@ function setupMultiple(
             {
               type: "autocomplete",
               name: "tags",
-              label: "Capacidades",
+              label: "Etiquetas",
               multiple: true,
-              options: capabilities,
+              options: tagOptions,
               ...field,
             },
           ],
@@ -233,29 +233,29 @@ describe("campo autocomplete com multiple e busca no servidor", () => {
 describe("campo autocomplete com multiple", () => {
   it("cada opção escolhida vira um chip, e fechar o chip tira o valor", async () => {
     const { onSubmit } = setupMultiple({});
-    const input = screen.getByRole("combobox", { name: "Capacidades" });
+    const input = screen.getByRole("combobox", { name: "Etiquetas" });
 
     await userEvent.click(input);
-    await userEvent.click(await screen.findByRole("option", { name: "Busca na web" }));
-    await userEvent.click(await screen.findByRole("option", { name: "Ler arquivos" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Urgente" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Atacado" }));
     await userEvent.keyboard("{Escape}");
 
-    expect(screen.getByRole("button", { name: "Remover Busca na web" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Remover Ler arquivos" }));
-    expect(screen.queryByRole("button", { name: "Remover Ler arquivos" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remover Urgente" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Remover Atacado" }));
+    expect(screen.queryByRole("button", { name: "Remover Atacado" })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["web-search"] }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["urgent"] }));
   });
 
   it("Backspace no campo vazio tira o último chip", async () => {
-    const { onSubmit } = setupMultiple({}, ["web-search", "read-files"]);
+    const { onSubmit } = setupMultiple({}, ["urgent", "wholesale"]);
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Capacidades" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Etiquetas" }));
     await userEvent.keyboard("{Escape}{Backspace}");
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["web-search"] }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["urgent"] }));
   });
 
   it("renderItem recebe selected: true para a opção já escolhida", async () => {
@@ -268,21 +268,19 @@ describe("campo autocomplete com multiple", () => {
           </span>
         ),
       },
-      ["read-files"],
+      ["wholesale"],
     );
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Capacidades" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Etiquetas" }));
 
-    expect(
-      await screen.findByRole("option", { name: "Ler arquivos (escolhida)" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Busca na web" })).toBeInTheDocument();
+    expect(await screen.findByRole("option", { name: "Atacado (escolhida)" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Urgente" })).toBeInTheDocument();
   });
 
   it("allowCreate: digitar um texto novo e Enter adiciona o texto ao valor", async () => {
-    const { onSubmit } = setupMultiple({ allowCreate: true }, ["web-search"]);
+    const { onSubmit } = setupMultiple({ allowCreate: true }, ["urgent"]);
 
-    const input = screen.getByRole("combobox", { name: "Capacidades" });
+    const input = screen.getByRole("combobox", { name: "Etiquetas" });
 
     await userEvent.type(input, "nova{Enter}");
 
@@ -293,7 +291,7 @@ describe("campo autocomplete com multiple", () => {
     expect(screen.getByRole("button", { name: "Remover nova" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["web-search", "nova"] }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["urgent", "nova"] }));
   });
 
   it("allowCreate sem multiple: Enter guarda o texto e fecha a lista", async () => {

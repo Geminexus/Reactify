@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { ArchiveIcon, CopyIcon, PlayIcon, PlusIcon, SquareIcon, Trash2Icon } from "lucide-react";
+import { ArchiveIcon, CopyIcon, MailIcon, PlusIcon, ReceiptIcon, Trash2Icon } from "lucide-react";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
@@ -10,85 +10,77 @@ import { OrdersTable, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
 import { statusPresets } from "../status-badge/status-badge";
 
-interface RunRow {
+interface InvoiceRow {
   id: string;
-  /** Código curto da execução, como o número de uma ordem de serviço. */
+  /** Número curto da fatura, o que a pessoa cita ao telefone. */
   code: string;
-  title: string;
-  agent: string;
-  status: "running" | "waiting" | "completed" | "failed" | "cancelled";
-  startedAt: string;
-  /** Total faturado, em reais (formato `currency` com a moeda do `KitProvider`). */
+  customer: string;
+  seller: string;
+  status: "collecting" | "open" | "paid" | "overdue" | "cancelled";
+  issuedAt: string;
+  /** Total da fatura, em reais (formato `currency` com a moeda do `KitProvider`). */
   total: number;
 }
 
-const titles = [
-  "Triagem dos chamados de suporte",
-  "Resumo diário das vendas",
-  "Conferência de notas fiscais",
-  "Curadoria de notícias do setor",
-  "Revisão de contrato de fornecedor",
-  "Atualização da base de conhecimento",
-  "Classificação de e-mails recebidos",
+const customers = [
+  "Mercado Bom Preço",
+  "Papelaria Central",
+  "Casa & Jardim Ltda.",
+  "Padaria Pão Quente",
+  "Oficina Dois Irmãos",
+  "Farmácia Vida Plena",
+  "Livraria do Bairro",
 ];
-const agentNames = [
-  "Atendente",
-  "Analista de vendas",
-  "Conferente",
-  "Curador",
-  "Revisor jurídico",
-  "Classificador",
-];
-const statuses: RunRow["status"][] = ["completed", "completed", "running", "failed", "waiting"];
+const sellers = ["Ana Lima", "Bruno Reis", "Carla Dias", "Diego Rocha", "Elisa Prado"];
+const statuses: InvoiceRow["status"][] = ["paid", "paid", "collecting", "overdue", "open"];
 
-const runs: RunRow[] = Array.from({ length: 42 }, (_, index) => ({
-  id: `run_${(9_871 - index).toString(36)}`,
-  // No app, o código sai do id por `shortCode`; aqui, o mesmo formato à mão.
+const invoices: InvoiceRow[] = Array.from({ length: 42 }, (_, index) => ({
+  id: `inv_${(9_871 - index).toString(36)}`,
   code: (0x4f2a9c - index * 7_919).toString(16).toUpperCase().padStart(6, "0"),
-  title: titles[index % titles.length],
-  agent: agentNames[index % agentNames.length],
+  customer: customers[index % customers.length],
+  seller: sellers[index % sellers.length],
   status: index === 6 ? "cancelled" : statuses[index % statuses.length],
-  startedAt: new Date(Date.UTC(2026, 10, 30, 18, 40) - index * 47 * 60_000).toISOString(),
+  issuedAt: new Date(Date.UTC(2026, 10, 30, 18, 40) - index * 47 * 60_000).toISOString(),
   total: [42.9, 318.5, 2475, 119.9, 610.2, 87.1, 9.9][index % 7],
 }));
 
 const statusLabels = {
-  running: "Executando",
-  waiting: "Aguardando aprovação",
-  completed: "Concluído",
-  failed: "Falhou",
-  cancelled: "Cancelado",
+  collecting: "Em cobrança",
+  open: "Em aberto",
+  paid: "Paga",
+  overdue: "Vencida",
+  cancelled: "Cancelada",
 };
 
-const columns: ColumnConfig<RunRow>[] = [
+const columns: ColumnConfig<InvoiceRow>[] = [
   {
     id: "code",
     header: "Nº",
     type: "custom",
     priority: 2,
-    // O número que a pessoa cita: mono e tabular, como na ordem de serviço.
+    // O número que a pessoa cita: mono e tabular, como na nota impressa.
     cell: (row) => (
       <span className="font-mono text-meta whitespace-nowrap text-muted-foreground tabular-nums">
         {row.code}
       </span>
     ),
   },
-  { id: "title", header: "Execução", type: "text", priority: 1, sortable: true },
-  { id: "agent", header: "Agente", type: "text", priority: 2, sortable: true },
+  { id: "customer", header: "Cliente", type: "text", priority: 1, sortable: true },
+  { id: "seller", header: "Vendedor", type: "text", priority: 2, sortable: true },
   {
     id: "status",
-    header: "Estado",
+    header: "Situação",
     type: "status",
     priority: 2,
     statuses: {
-      running: { ...statusPresets.running, label: statusLabels.running },
-      waiting: { ...statusPresets.waiting, label: statusLabels.waiting },
-      completed: { ...statusPresets.success, label: statusLabels.completed },
-      failed: { ...statusPresets.danger, label: statusLabels.failed },
+      collecting: { ...statusPresets.running, label: statusLabels.collecting },
+      open: { ...statusPresets.waiting, label: statusLabels.open },
+      paid: { ...statusPresets.success, label: statusLabels.paid },
+      overdue: { ...statusPresets.danger, label: statusLabels.overdue },
       cancelled: { ...statusPresets.muted, label: statusLabels.cancelled },
     },
   },
-  { id: "startedAt", header: "Início", type: "date", sortable: true },
+  { id: "issuedAt", header: "Emissão", type: "date", sortable: true },
   {
     id: "total",
     header: "Total",
@@ -102,37 +94,37 @@ const columns: ColumnConfig<RunRow>[] = [
     header: "Ações",
     type: "actions",
     actions: (row) => [
-      { id: "rerun", label: "Executar de novo", icon: <PlayIcon />, onSelect: fn() },
-      { id: "copy", label: "Copiar id", icon: <CopyIcon />, onSelect: fn() },
+      { id: "resend", label: "Enviar segunda via", icon: <MailIcon />, onSelect: fn() },
+      { id: "copy", label: "Copiar número", icon: <CopyIcon />, onSelect: fn() },
       {
-        id: "stop",
-        label: "Interromper",
-        icon: <SquareIcon />,
+        id: "cancel",
+        label: "Cancelar fatura",
+        icon: <Trash2Icon />,
         destructive: true,
         onSelect: fn(),
-        disabled: row.status === "running" ? false : "Só execuções em andamento podem parar.",
+        disabled: row.status === "open" ? false : "Só faturas em aberto podem ser canceladas.",
       },
     ],
   },
 ];
 
 const filterFields: FilterFieldConfig[] = [
-  { type: "text", name: "title", label: "Buscar execução", placeholder: "Nome da execução" },
+  { type: "text", name: "customer", label: "Buscar cliente", placeholder: "Nome do cliente" },
   {
     type: "select",
     name: "status",
-    label: "Estado",
+    label: "Situação",
     options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
   },
   {
     type: "select",
-    name: "agent",
-    label: "Agente",
-    options: agentNames.map((name) => ({ value: name, label: name })),
+    name: "seller",
+    label: "Vendedor",
+    options: sellers.map((name) => ({ value: name, label: name })),
   },
 ];
 
-const success: DataTableProps<RunRow>["query"] = {
+const success: DataTableProps<InvoiceRow>["query"] = {
   status: "success",
   error: null,
   isFetching: false,
@@ -142,12 +134,13 @@ const success: DataTableProps<RunRow>["query"] = {
 const initialState: TableState = { page: 1, pageSize: 10, filters: {} };
 
 /**
- * Dono do estado na story, como o `useTableSearch` faz na tela. No modo
+ * Dono do estado na story, como o app consumidor faz na tela (ligando o
+ * estado à URL, por exemplo). No modo
  * server, simula o servidor: devolve só a página pedida e o total.
  */
-function ControlledTable(props: DataTableProps<RunRow>) {
+function ControlledTable(props: DataTableProps<InvoiceRow>) {
   const [state, setState] = useState(props.state);
-  const tableProps: DataTableProps<RunRow> =
+  const tableProps: DataTableProps<InvoiceRow> =
     props.mode === "server"
       ? {
           ...props,
@@ -156,7 +149,7 @@ function ControlledTable(props: DataTableProps<RunRow>) {
         }
       : props;
   return (
-    <DataTable<RunRow>
+    <DataTable<InvoiceRow>
       {...tableProps}
       state={state}
       onStateChange={(next) => {
@@ -169,7 +162,7 @@ function ControlledTable(props: DataTableProps<RunRow>) {
 
 const meta = {
   title: "Dados/DataTable",
-  component: DataTable<RunRow>,
+  component: DataTable<InvoiceRow>,
   // Moldura própria, mais fina que o `padded` (ver `layout`): as colunas padrão
   // cabem no quadro da página de docs a 1440 sem rolagem lateral.
   render: (args) => (
@@ -179,21 +172,21 @@ const meta = {
   ),
   args: {
     mode: "client",
-    rows: runs,
+    rows: invoices,
     columns,
     state: initialState,
     onStateChange: fn(),
-    getRowId: (row: RunRow) => row.id,
+    getRowId: (row: InvoiceRow) => row.id,
     query: success,
     empty: {
-      icon: <PlayIcon />,
-      title: "Nenhuma execução ainda",
-      description: "Execute um agente ou uma automação para ver o histórico aqui.",
-      action: { id: "new-run", label: "Nova execução", icon: <PlusIcon />, onSelect: fn() },
+      icon: <ReceiptIcon />,
+      title: "Nenhuma fatura ainda",
+      description: "Fature um pedido para ver o histórico de cobranças aqui.",
+      action: { id: "new-invoice", label: "Nova fatura", icon: <PlusIcon />, onSelect: fn() },
     },
     emptyFiltered: {
-      title: "Nenhuma execução com esses filtros",
-      description: "Troque o estado ou o agente, ou limpe os filtros para ver todas.",
+      title: "Nenhuma fatura com esses filtros",
+      description: "Troque a situação ou o vendedor, ou limpe os filtros para ver todas.",
     },
   },
   argTypes: {
@@ -210,7 +203,7 @@ const meta = {
     columns: {
       control: "object",
       description:
-        "Colunas por configuração: `text`, `status`, `date`, `number`, `actions` ou `custom`, com `priority` para o cartão do celular.",
+        "Colunas por configuração: `text`, `status`, `date`, `number`, `actions` ou `custom`, com `priority` para o cartão do celular. A coluna `date` aceita `format` (`date`, `datetime` ou `time`; padrão `datetime`) e `number` exige o `format` do número.",
     },
     state: {
       control: "object",
@@ -259,16 +252,22 @@ const meta = {
         component: `Lista em tabela, por configuração de colunas, com ordenação, filtros, paginação, seleção e ações de linha. Num contêiner estreito, cada linha vira um cartão.
 
 **Quando usar**
-- Para listas de registros que a pessoa compara, ordena ou filtra (execuções, agentes, credenciais).
-- Quando a lista precisa guardar página e filtros na URL (com \`useTableSearch\` no app).
+- Para listas de registros que a pessoa compara, ordena ou filtra (faturas, pedidos, clientes).
+- Quando a lista precisa guardar página e filtros na URL: o app consumidor liga o \`state\` e o \`onStateChange\` à URL.
 
 **Quando não usar**
 - Para poucos itens sem comparação entre colunas: use uma lista simples.
-- Para conteúdo rico por item (prévia, descrição longa): use grade de cartões.`,
+- Para conteúdo rico por item (prévia, descrição longa): use grade de cartões.
+
+**Responsividade**
+A forma segue a largura do contêiner (\`@container\`), não a da tela:
+- A partir de 672px (\`@2xl\`): tabela com cabeçalho, rolagem lateral se as colunas não cabem, cabeçalho e rodapé presos na rolagem.
+- Abaixo de 672px: cada linha vira um cartão. A coluna de \`priority\` 1 é o título, as de 2 aparecem com rótulo e as de 3 somem; a ordenação vai para um seletor; o texto longo quebra linha em vez de cortar; o rodapé segue o fim da lista.
+- Os filtros (\`filters\`) têm uma coluna, duas a partir de 448px e quatro a partir de 768px de contêiner.`,
       },
     },
   },
-} satisfies Meta<typeof DataTable<RunRow>>;
+} satisfies Meta<typeof DataTable<InvoiceRow>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -289,12 +288,12 @@ export const Cliente: Story = {
 
 export const Server: Story = {
   // O `total` real sai do `ControlledTable`, que pagina a lista como o servidor faria.
-  args: { mode: "server", total: runs.length },
+  args: { mode: "server", total: invoices.length },
   parameters: {
     docs: {
       description: {
         story:
-          "A página vem do servidor e o total dá o número de páginas; os cabeçalhos não ordenam, porque nenhum endpoint aceita `sort` ainda.",
+          "A página vem do servidor e o total dá o número de páginas; os cabeçalhos não ordenam: a ordem é a que o servidor devolve.",
       },
     },
   },
@@ -323,7 +322,7 @@ export const SelecaoELote: Story = {
 export const Filtros: Story = {
   args: {
     filters: filterFields,
-    state: { page: 1, pageSize: 10, filters: { status: "failed" } },
+    state: { page: 1, pageSize: 10, filters: { status: "overdue" } },
   },
   parameters: {
     docs: {
@@ -341,7 +340,7 @@ export const VazioPorFiltro: Story = {
   name: "Vazio por filtro",
   args: {
     filters: filterFields,
-    state: { page: 1, pageSize: 10, filters: { title: "reembolso internacional" } },
+    state: { page: 1, pageSize: 10, filters: { customer: "distribuidora internacional" } },
   },
 };
 
@@ -372,20 +371,21 @@ export const Celular: Story = {
   },
 };
 
-const longRuns: RunRow[] = runs.slice(0, 4).map((run, index) => ({
-  ...run,
-  title: [
-    "Conferência mensal das notas fiscais eletrônicas de fornecedores internacionais com revisão manual obrigatória",
-    "Resumo semanal das execuções com falha por limite de custo nas automações de atendimento ao cliente",
-    run.title,
-    "Classificação automática dos e-mails recebidos pela central de relacionamento com o consumidor",
+const longInvoices: InvoiceRow[] = invoices.slice(0, 4).map((invoice, index) => ({
+  ...invoice,
+  customer: [
+    "Rede de Supermercados Bom Preço Distribuidora Regional de Alimentos e Bebidas do Centro-Oeste",
+    "Cooperativa dos Produtores Rurais e Agroindústrias Familiares do Vale do Rio Pardo",
+    invoice.customer,
+    "Associação Comercial e Industrial dos Lojistas do Centro Histórico e Adjacências",
   ][index],
-  agent: index === 1 ? "Analista de conformidade regulatória e auditoria de contratos" : run.agent,
+  seller:
+    index === 1 ? "Maria Aparecida dos Santos Oliveira de Albuquerque Cavalcanti" : invoice.seller,
 }));
 
 export const TextosLongos: Story = {
   name: "Textos longos",
-  args: { rows: longRuns },
+  args: { rows: longInvoices },
   parameters: {
     docs: {
       description: {
@@ -398,7 +398,7 @@ export const TextosLongos: Story = {
 
 export const TextosLongosCelular: Story = {
   name: "Textos longos no celular",
-  args: { rows: longRuns },
+  args: { rows: longInvoices },
   globals: { viewport: { value: "celular", isRotated: false } },
 };
 

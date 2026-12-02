@@ -36,17 +36,21 @@ afterEach(() => {
 
 function buildActions() {
   const onSelect = {
-    run: vi.fn(),
+    invoice: vi.fn(),
     duplicate: vi.fn(),
     export: vi.fn(),
     history: vi.fn(),
     archive: vi.fn(),
   };
-  const primary: ActionConfig = { id: "run", label: "Executar agente", onSelect: onSelect.run };
+  const primary: ActionConfig = {
+    id: "invoice",
+    label: "Faturar pedido",
+    onSelect: onSelect.invoice,
+  };
   const actions: ActionConfig[] = [
     { id: "duplicate", label: "Duplicar", onSelect: onSelect.duplicate },
-    { id: "export", label: "Exportar instruções", onSelect: onSelect.export },
-    { id: "history", label: "Ver execuções", onSelect: onSelect.history },
+    { id: "export", label: "Exportar itens", onSelect: onSelect.export },
+    { id: "history", label: "Ver entregas", onSelect: onSelect.history },
     { id: "archive", label: "Arquivar", onSelect: onSelect.archive },
     { id: "share", label: "Compartilhar", onSelect: vi.fn(), show: false },
   ];
@@ -61,7 +65,7 @@ describe("ActionBar", () => {
 
     render(<ActionBar primary={primary} actions={actions} overflowBelow={640} />);
 
-    expect(screen.getByRole("button", { name: "Executar agente" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Faturar pedido" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Duplicar" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Mais ações" }));
@@ -69,13 +73,13 @@ describe("ActionBar", () => {
     const items = within(menu).getAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual([
       "Duplicar",
-      "Exportar instruções",
-      "Ver execuções",
+      "Exportar itens",
+      "Ver entregas",
       "Arquivar",
     ]);
     expect(within(menu).queryByRole("menuitem", { name: "Compartilhar" })).not.toBeInTheDocument();
 
-    await user.click(within(menu).getByRole("menuitem", { name: "Exportar instruções" }));
+    await user.click(within(menu).getByRole("menuitem", { name: "Exportar itens" }));
     expect(onSelect.export).toHaveBeenCalledTimes(1);
   });
 
@@ -86,10 +90,10 @@ describe("ActionBar", () => {
     render(<ActionBar primary={primary} actions={actions} overflowBelow={640} />);
 
     for (const name of [
-      "Executar agente",
+      "Faturar pedido",
       "Duplicar",
-      "Exportar instruções",
-      "Ver execuções",
+      "Exportar itens",
+      "Ver entregas",
       "Arquivar",
     ]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
@@ -106,17 +110,17 @@ describe("ActionBar", () => {
     render(
       <ActionBar
         primary={{
-          id: "run",
-          label: "Executar agente",
+          id: "invoice",
+          label: "Faturar pedido",
           onSelect,
-          disabled: "Conecte uma credencial antes de executar.",
+          disabled: "Cadastre o endereço de cobrança antes de faturar.",
         }}
         actions={[]}
       />,
     );
 
-    const button = screen.getByRole("button", { name: "Executar agente" });
-    expect(button).toHaveAccessibleDescription("Conecte uma credencial antes de executar.");
+    const button = screen.getByRole("button", { name: "Faturar pedido" });
+    expect(button).toHaveAccessibleDescription("Cadastre o endereço de cobrança antes de faturar.");
     await user.click(button);
     expect(onSelect).not.toHaveBeenCalled();
   });
@@ -124,15 +128,12 @@ describe("ActionBar", () => {
   it("ação com href vira link na barra", () => {
     render(
       <ActionBar
-        primary={{ id: "new", label: "Criar agente", onSelect: vi.fn() }}
-        actions={[{ id: "runs", label: "Ver execuções", href: "/execucoes" }]}
+        primary={{ id: "new", label: "Criar pedido", onSelect: vi.fn() }}
+        actions={[{ id: "deliveries", label: "Ver entregas", href: "/entregas" }]}
       />,
     );
 
-    expect(screen.getByRole("link", { name: "Ver execuções" })).toHaveAttribute(
-      "href",
-      "/execucoes",
-    );
+    expect(screen.getByRole("link", { name: "Ver entregas" })).toHaveAttribute("href", "/entregas");
   });
 
   it("como barra, repassa as props nativas e recolhe pela própria largura", async () => {

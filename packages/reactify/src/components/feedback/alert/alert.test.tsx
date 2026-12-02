@@ -14,7 +14,7 @@ describe("Alert dispensável", () => {
     const onDismiss = vi.fn();
     render(
       <Alert title="Custo perto do limite" onDismiss={onDismiss}>
-        A automação usou 90% do orçamento.
+        O projeto usou 90% do orçamento.
       </Alert>,
     );
 
@@ -37,7 +37,7 @@ describe("Alert dispensável", () => {
   });
 
   it("sem onDismiss não há botão de dispensar", () => {
-    render(<Alert title="Execução agendada" />);
+    render(<Alert title="Entrega agendada" />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

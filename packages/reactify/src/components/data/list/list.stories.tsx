@@ -89,7 +89,7 @@ function toItem(order: OrderRow): ListItemContent {
         <span>{currency.format(order.total)}</span>
       </>
     ),
-    status: { status: order.status, statuses: orderStatuses },
+    status: { status: order.status, statuses: orderStatuses, stamp: true },
     href: `#/pedidos/${order.id}`,
     actions: orderActions,
   };

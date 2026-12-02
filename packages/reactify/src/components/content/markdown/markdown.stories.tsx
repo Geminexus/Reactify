@@ -9,9 +9,9 @@ Foram conferidos **1.284 lançamentos** de 3 filiais. Duas divergências passam 
 
 | Filial | Lançamentos | Divergência |
 | --- | ---: | ---: |
-| Goiânia | 612 | US$ 0,0000 |
-| Cuiabá | 431 | US$ 18,4275 |
-| Campo Grande | 241 | US$ 2,1052 |
+| Goiânia | 612 | R$ 0,00 |
+| Cuiabá | 431 | R$ 1.842,75 |
+| Campo Grande | 241 | R$ 210,52 |
 
 ### Próximos passos
 
@@ -27,7 +27,38 @@ where conciliado = false
 group by filial;
 \`\`\`
 
-> O relatório completo está em [Arquivos da execução](https://example.com/arquivos).`;
+> O relatório completo está em [Arquivos do fechamento](https://example.com/arquivos).`;
+
+const releaseNotes = `# Loja online · versão 4.2
+
+Esta versão muda o **checkout** e o cálculo de frete. Leia antes de atualizar o tema da loja.
+
+## Novidades
+
+- Pagamento por Pix com QR Code na própria página do pedido.
+- Cupom de desconto aplicado também ao frete, quando a regra permitir.
+- Etiqueta de envio gerada em lote, até 200 pedidos por vez.
+
+## Checklist da atualização
+
+- [x] Fazer backup do tema atual
+- [x] Conferir as regras de cupom ativas
+- [ ] Testar o checkout com um pedido de R$ 1,00
+- [ ] Avisar o time de atendimento
+
+## Configuração
+
+O frete grátis passa a ser configurado no arquivo \`loja.config.json\`:
+
+\`\`\`json
+{
+  "freteGratis": { "acimaDe": 299.9, "regioes": ["Sul", "Sudeste"] }
+}
+\`\`\`
+
+---
+
+Dúvidas? Escreva para *suporte@example.com* ou abra um chamado na [central de ajuda](https://example.com/ajuda).`;
 
 const meta = {
   title: "Conteúdo/Markdown",
@@ -49,7 +80,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: `Renderizador único de Markdown do kit: respostas de agentes, descrições de skill, arquivos \`.md\`. HTML cru não é executado.
+        component: `Renderizador único de Markdown do kit: respostas de chat, descrições de produto, notas de versão, arquivos \`.md\`. HTML cru não é executado.
 
 **Quando usar**
 - Todo texto que chega em Markdown, parado ou em stream (\`streaming\`).
@@ -66,6 +97,24 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const NotasDeVersao: Story = {
+  name: "Notas de versão",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Documento completo: títulos, lista, lista de tarefas, código com botão de copiar, separador, ênfase e link.",
+      },
+    },
+  },
+  args: { children: releaseNotes },
+  render: (args) => (
+    <div className="max-w-2xl">
+      <Markdown {...args} />
+    </div>
+  ),
+};
 
 /** Simula o stream: alguns caracteres por vez, em loop. */
 function StreamingDemo() {
@@ -127,7 +176,7 @@ export const TextosLongos: Story = {
   name: "Textos longos",
   args: {
     children:
-      "Arquivo gerado: `relatorio_conciliacao_bancaria_filiais_centro_oeste_2026_11_30_versao_final_revisada.xlsx`\n\nLink: https://example.com/arquivos/execucoes/EXE-7Q3K/relatorio_conciliacao_bancaria_filiais_centro_oeste.xlsx",
+      "Arquivo gerado: `relatorio_conciliacao_bancaria_filiais_centro_oeste_2026_11_30_versao_final_revisada.xlsx`\n\nLink: https://example.com/arquivos/fechamentos/FEC-7Q3K/relatorio_conciliacao_bancaria_filiais_centro_oeste.xlsx",
   },
   render: (args) => (
     <div className="w-80 border border-dashed border-border p-3">

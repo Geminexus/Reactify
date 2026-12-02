@@ -23,7 +23,7 @@ function Harness({ onOpenChange, ...props }: HarnessProps) {
           onOpenChange?.(next);
           setOpen(next);
         }}
-        title="Editar agente"
+        title="Editar produto"
         description="Alterações ainda não salvas."
       >
         <input aria-label="Nome" />
@@ -77,7 +77,7 @@ describe.each([
   it("Esc abre a confirmação e o diálogo segue aberto", async () => {
     const onOpenChange = vi.fn();
     render(<Harness confirmOnClose onOpenChange={onOpenChange} />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.keyboard("{Escape}");
 
@@ -89,7 +89,7 @@ describe.each([
   it("Continuar editando mantém aberto, com o valor, e o foco volta ao diálogo", async () => {
     render(<Harness confirmOnClose />);
     const input = await screen.findByRole("textbox", { name: "Nome" });
-    await userEvent.type(input, "Triagem");
+    await userEvent.type(input, "Caneca");
 
     await userEvent.keyboard("{Escape}");
     const confirmation = await screen.findByRole("alertdialog", DISCARD);
@@ -97,9 +97,9 @@ describe.each([
 
     await waitFor(() => expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument());
     expect(screen.getByText("estado: aberto")).toBeInTheDocument();
-    expect(input).toHaveValue("Triagem");
+    expect(input).toHaveValue("Caneca");
     await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "Editar agente" })).toContainElement(
+      expect(screen.getByRole("dialog", { name: "Editar produto" })).toContainElement(
         document.activeElement as HTMLElement,
       ),
     );
@@ -107,7 +107,7 @@ describe.each([
 
   it("Descartar fecha", async () => {
     render(<Harness confirmOnClose />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.keyboard("{Escape}");
     const confirmation = await screen.findByRole("alertdialog", DISCARD);
@@ -118,7 +118,7 @@ describe.each([
 
   it("o X (Fechar) também pede confirmação", async () => {
     render(<Harness confirmOnClose />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
@@ -128,7 +128,7 @@ describe.each([
 
   it("a função é lida na hora de fechar: false fecha direto", async () => {
     render(<Harness confirmOnClose={() => false} />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.keyboard("{Escape}");
 
@@ -141,7 +141,7 @@ describe("Dialog com confirmOnClose: clique fora (desktop)", () => {
   it("clique no fundo abre a confirmação", async () => {
     setViewport(DESKTOP);
     render(<Harness confirmOnClose />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!);
 
@@ -159,7 +159,7 @@ describe.each([
   it("o X fica desabilitado e Esc não fecha nem pergunta", async () => {
     const onOpenChange = vi.fn();
     render(<Harness busy confirmOnClose onOpenChange={onOpenChange} />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     expect(screen.getByRole("button", { name: "Fechar" })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
@@ -175,7 +175,7 @@ describe("Dialog com confirmOnClose e persistent (desktop)", () => {
 
   it("Esc não fecha nem pergunta (o persistent recusa)", async () => {
     render(<Harness confirmOnClose persistent />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.keyboard("{Escape}");
 
@@ -185,7 +185,7 @@ describe("Dialog com confirmOnClose e persistent (desktop)", () => {
 
   it("o X pergunta antes de fechar", async () => {
     render(<Harness confirmOnClose persistent />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
@@ -203,12 +203,12 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
       setViewport(from);
       render(<Harness />);
       const input = await screen.findByRole("textbox", { name: "Nome" });
-      await userEvent.type(input, "Triagem");
+      await userEvent.type(input, "Caneca");
 
       resizeTo(to);
 
       expect(screen.getByRole("textbox", { name: "Nome" })).toBe(input);
-      expect(input).toHaveValue("Triagem");
+      expect(input).toHaveValue("Caneca");
       // Segue no modo em que abriu, mesmo depois do corte.
       expect(document.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
     },
@@ -217,7 +217,7 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
   it("abre já no modo certo: celular abre direto como sheet", async () => {
     setViewport(PHONE);
     render(<Harness />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
     expect(document.querySelector('[data-slot="drawer-popup"]')).not.toBeNull();
     expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
   });
@@ -225,7 +225,7 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
   it('mobile="dialog" abre o diálogo centrado também no celular', async () => {
     setViewport(PHONE);
     render(<Harness mobile="dialog" />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
     expect(document.querySelector('[data-slot="dialog-content"]')).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Tela inteira" })).toBeNull();
   });
@@ -240,7 +240,7 @@ describe.each([
   it("Esc não chama onOpenChange(false) e o diálogo segue aberto", async () => {
     const onOpenChange = vi.fn();
     render(<Harness persistent onOpenChange={onOpenChange} />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.keyboard("{Escape}");
 
@@ -250,7 +250,7 @@ describe.each([
 
   it("o botão Fechar ainda fecha", async () => {
     render(<Harness persistent />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
@@ -263,7 +263,7 @@ describe("Dialog persistent: clique fora (desktop)", () => {
     setViewport(DESKTOP);
     const onOpenChange = vi.fn();
     render(<Harness persistent onOpenChange={onOpenChange} />);
-    await screen.findByRole("dialog", { name: "Editar agente" });
+    await screen.findByRole("dialog", { name: "Editar produto" });
 
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!);
 
@@ -383,7 +383,7 @@ describe("Dialog fullscreen", () => {
   ] as const)("fullscreen %s", async (_n, fullscreen, width, expected) => {
     setViewport(width);
     render(<Harness fullscreen={fullscreen} />);
-    const dialog = await screen.findByRole("dialog", { name: "Editar agente" });
+    const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
     if (expected) expect(dialog).toHaveAttribute("data-fullscreen");
     else expect(dialog).not.toHaveAttribute("data-fullscreen");
   });

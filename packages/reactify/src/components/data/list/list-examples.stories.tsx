@@ -1,0 +1,276 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
+import {
+  CheckIcon,
+  ClipboardListIcon,
+  MapPinIcon,
+  PencilIcon,
+  RotateCcwIcon,
+  StarIcon,
+  TruckIcon,
+  UserPlusIcon,
+} from "lucide-react";
+
+import { List, type ListProps } from "./list";
+import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
+
+/*
+ * Listas de ponta a ponta, em domínios diferentes da página principal:
+ * tarefas de uma equipe, entregas do dia e escolha de plano em grade.
+ */
+
+const success: ListProps<unknown>["query"] = {
+  status: "success",
+  error: null,
+  isFetching: false,
+  refetch: fn(),
+};
+
+const meta = {
+  title: "Dados/List/Exemplos",
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        component:
+          "Listas completas em domínios diferentes. As props estão em Dados/List. Abaixo de 640px (`sm`), o selo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 1280px (`xl`).",
+      },
+    },
+  },
+} satisfies Meta;
+
+export default meta;
+
+interface TaskRow {
+  id: string;
+  title: string;
+  notes?: string;
+  assignee?: string;
+  due: string;
+  status: "todo" | "doing" | "blocked" | "done";
+}
+
+const tasks: TaskRow[] = [
+  {
+    id: "t1",
+    title: "Conferir o inventário do Depósito Sul",
+    notes: "Contar as prateleiras A a F e anotar as divergências na planilha do mês.",
+    assignee: "Carla Mendonça",
+    due: "hoje",
+    status: "doing",
+  },
+  {
+    id: "t2",
+    title: "Renovar o contrato com a transportadora",
+    assignee: "Bruno Takahashi",
+    due: "amanhã",
+    status: "blocked",
+  },
+  {
+    id: "t3",
+    title: "Atualizar as fotos da coleção de verão",
+    due: "sex., 11 dez",
+    status: "todo",
+  },
+  {
+    id: "t4",
+    title: "Enviar o fechamento de novembro ao financeiro",
+    assignee: "Ana Lúcia Ferreira",
+    due: "ontem",
+    status: "done",
+  },
+];
+
+const taskStatuses = {
+  todo: { ...statusPresets.neutral, label: "A fazer" },
+  doing: { ...statusPresets.running, label: "Em andamento" },
+  blocked: { ...statusPresets.danger, label: "Bloqueada" },
+  done: { ...statusPresets.success, label: "Concluída" },
+} satisfies Record<TaskRow["status"], StatusDefinition>;
+
+export const Tarefas: StoryObj = {
+  name: "Tarefas da equipe",
+  render: () => (
+    <List
+      variant="simple"
+      divider="line"
+      label="Tarefas"
+      items={tasks}
+      query={success}
+      empty={{ icon: <ClipboardListIcon />, title: "Nenhuma tarefa por aqui" }}
+      render={(task) => ({
+        id: task.id,
+        title: task.title,
+        description: task.notes,
+        meta: (
+          <>
+            <span>{task.assignee ?? "Sem responsável"}</span>
+            <span>Prazo: {task.due}</span>
+          </>
+        ),
+        status: { status: task.status, statuses: taskStatuses, stamp: true },
+        actions: [
+          {
+            id: "done",
+            label: "Concluir",
+            icon: <CheckIcon />,
+            onSelect: fn(),
+            disabled: task.status === "done" ? "A tarefa já está concluída." : false,
+          },
+          { id: "assign", label: "Atribuir", icon: <UserPlusIcon />, onSelect: fn() },
+          { id: "edit", label: "Editar", icon: <PencilIcon />, onSelect: fn() },
+        ],
+      })}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Variante `simple` com fio entre as linhas: título, nota opcional, responsável e prazo na meta, carimbo de situação (`stamp`, como em toda a vitrine para o estado de um registro) e ações. A ação indisponível diz o motivo.",
+      },
+    },
+  },
+};
+
+interface DeliveryRow {
+  id: string;
+  recipient: string;
+  address: string;
+  window: string;
+  status: "route" | "delivered" | "failed";
+}
+
+const deliveries: DeliveryRow[] = [
+  {
+    id: "d1",
+    recipient: "Mercado Bom Preço",
+    address: "Rua das Flores, 120 · Centro",
+    window: "8h–10h",
+    status: "delivered",
+  },
+  {
+    id: "d2",
+    recipient: "Padaria Pão Quente",
+    address: "Av. Brasil, 2.045 · Jardim América",
+    window: "10h–12h",
+    status: "route",
+  },
+  {
+    id: "d3",
+    recipient: "Farmácia Vida Plena",
+    address: "Rua Sete de Setembro, 88, sala 4 · Vila Nova",
+    window: "13h–15h",
+    status: "failed",
+  },
+];
+
+const deliveryStatuses = {
+  route: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "Em rota" },
+  delivered: { ...statusPresets.success, label: "Entregue" },
+  failed: { ...statusPresets.danger, label: "Ausente" },
+} satisfies Record<DeliveryRow["status"], StatusDefinition>;
+
+const deliveryAccent = { route: "progress", delivered: "success", failed: "danger" } as const;
+
+export const Entregas: StoryObj = {
+  name: "Entregas do dia",
+  render: () => (
+    <List
+      variant="media"
+      divider="inset"
+      label="Entregas de hoje"
+      items={deliveries}
+      query={success}
+      empty={{ icon: <TruckIcon />, title: "Nenhuma entrega hoje" }}
+      render={(delivery) => ({
+        id: delivery.id,
+        title: delivery.recipient,
+        description: delivery.address,
+        media: <MapPinIcon aria-hidden />,
+        accent: deliveryAccent[delivery.status],
+        meta: <span>Janela {delivery.window}</span>,
+        status: { status: delivery.status, statuses: deliveryStatuses, stamp: true },
+        href: `#/entregas/${delivery.id}`,
+        actions:
+          delivery.status === "failed"
+            ? [{ id: "retry", label: "Reagendar", icon: <RotateCcwIcon />, onSelect: fn() }]
+            : undefined,
+      })}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Variante `media` com fio recuado: a placa do ícone ganha a cor da situação (`accent`), como reforço do carimbo. Só a entrega com ausência tem ação.",
+      },
+    },
+  },
+};
+
+interface PlanRow {
+  id: string;
+  name: string;
+  summary: string;
+  price: string;
+  highlight?: boolean;
+}
+
+const plans: PlanRow[] = [
+  {
+    id: "basic",
+    name: "Básico",
+    summary: "Uma loja, até 300 pedidos por mês e relatório semanal.",
+    price: "R$ 49/mês",
+  },
+  {
+    id: "pro",
+    name: "Profissional",
+    summary: "Até 3 lojas, pedidos sem limite, estoque por depósito e emissão de nota fiscal.",
+    price: "R$ 149/mês",
+    highlight: true,
+  },
+  {
+    id: "network",
+    name: "Rede",
+    summary: "Lojas sem limite, transferência entre depósitos e atendimento dedicado.",
+    price: "Sob consulta",
+  },
+];
+
+export const Planos: StoryObj = {
+  name: "Escolha de plano em grade",
+  render: () => (
+    <List
+      variant="grid"
+      label="Planos"
+      items={plans}
+      query={success}
+      empty={{ title: "Nenhum plano disponível" }}
+      render={(plan) => ({
+        id: plan.id,
+        title: plan.name,
+        description: plan.summary,
+        media: plan.highlight ? <StarIcon aria-hidden /> : undefined,
+        meta: <span>{plan.price}</span>,
+        href: `#/planos/${plan.id}`,
+        selected: plan.id === "pro",
+      })}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Variante `grid` para escolher entre poucos itens: o plano atual fica escolhido (`selected`). A grade tem uma coluna abaixo de 640px, duas a partir de 640px e três a partir de 1280px.",
+      },
+    },
+  },
+};
+
+export const PlanosCelular: StoryObj = {
+  ...Planos,
+  name: "Escolha de plano no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+};

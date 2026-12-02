@@ -80,7 +80,7 @@ export function FontFamilies() {
         <p className="text-caption font-mono normal-case tracking-normal text-muted-foreground">
           {tokens["font-mono"]}
         </p>
-        <p className="font-mono text-heading">run_8f3a21 0123</p>
+        <p className="font-mono text-heading">ped_8f3a21 0123</p>
       </div>
     </div>
   );

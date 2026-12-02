@@ -1,7 +1,12 @@
 # @geminexus/reactify
 
-Kit de UI do monorepo de origem, escrito para ser reaproveitado em outros projetos: só
-depende de pacotes npm, nunca de rota, API ou domínio do app.
+Kit de UI genérico para React: componentes, tema e vitrine, prontos para
+qualquer app. Só depende de pacotes npm, nunca de rota, API ou domínio de quem
+o usa.
+
+O nome `@geminexus/reactify` é provisório: o pacote vai ganhar repositório e
+nome próprios. Até lá, o nome aparece só no `package.json`, na instalação e nos
+caminhos de import.
 
 Comandos pela raiz do monorepo (nunca de dentro do pacote):
 
@@ -20,24 +25,25 @@ pela raiz (`make deps:install`):
 ```
 
 Não há build de JS: o pacote publica o TypeScript-fonte pelos subcaminhos de
-`exports`, e o consumidor precisa de um bundler que compile TS (Vite, como no
-client). Os subcaminhos são `.`, `./components/*`, `./lib/*`,
+`exports`, e o consumidor precisa de um bundler que compile TS (Vite, por
+exemplo). Os subcaminhos são `.`, `./components/*`, `./lib/*`,
 `./foundations/*`, `./primitives/*`, `./styles/*.css` e `./storybook/*` (os
-blocos da vitrine, para o Storybook de Domínio do client).
+blocos da vitrine, para o Storybook do consumidor).
 
 ```tsx
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 ```
 
 O TypeScript não completa extensão em alvo de `exports`, então o consumidor
-espelha os subcaminhos TS em `compilerOptions.paths` (ver `client/tsconfig.json`).
+espelha os subcaminhos TS em `compilerOptions.paths` do `tsconfig.json` dele.
 
 ## Estilo
 
 ### Com Tailwind 4 (a forma principal)
 
 O consumidor importa o Tailwind, aponta um `@source` para o código do kit,
-carrega as fontes e importa o tema. São as linhas do `client/src/styles.css`:
+carrega as fontes e importa o tema. Exemplo de CSS de entrada de um app em
+`app/src/styles.css`, num monorepo com o kit em `packages/ui-kit/`:
 
 ```css
 @import "tailwindcss" source(none);
@@ -80,8 +86,8 @@ o `@source` da seção anterior.
 
 ## `KitProvider`: a fronteira com o app
 
-Duas peças vão uma vez só, na raiz do app (no monorepo de origem,
-`client/src/components/AppShell.tsx`):
+Duas peças vão uma vez só, na raiz do app consumidor (o componente que monta
+a casca, acima das rotas):
 
 - `<Toaster />` (`components/feedback/toast`): o host dos toasts do `toast.*`.
 - `<KitProvider>` (`lib/kit-provider.tsx`):
@@ -145,15 +151,15 @@ a página.
 
 List, DataTable e QueryState recebem o estado da busca como `DataState`
 (`lib/data-state.ts`: `status`, `data`, `error`, `isFetching`, `refetch`), sem
-depender da biblioteca que busca. O app adapta a query dele a esse formato. No
-monorepo de origem, `toDataState` (`client/src/lib/kit/to-data-state.ts`) adapta uma
-query do TanStack Query:
+depender da biblioteca que busca. O app consumidor adapta a query dele a esse
+formato. Com o TanStack Query, um `toDataState` do app mapeia `status`,
+`data`, `error`, `isFetching` e `refetch` da query:
 
 ```tsx
-const agents = useListAgents();
+const orders = useOrders();
 
-<QueryState query={toDataState(agents)} empty={{ title: "Nenhum agente ainda" }}>
-  {(data) => <AgentList agents={data} />}
+<QueryState query={toDataState(orders)} empty={{ title: "Nenhum pedido ainda" }}>
+  {(data) => <OrderList orders={data} />}
 </QueryState>;
 ```
 
@@ -182,8 +188,8 @@ densidade estão na página **Fundamentos/Vocabulário** da vitrine
 (`src/docs/vocabulario.mdx`).
 
 ```tsx
-<Button variant="flat" color="primary" prependIcon={<PlayIcon aria-hidden />}>
-  Executar agente
+<Button variant="flat" color="primary" prependIcon={<PlusIcon aria-hidden />}>
+  Criar pedido
 </Button>
 ```
 
@@ -194,7 +200,7 @@ biblioteca; o kit dimensiona o ícone por CSS.
 
 As peças feitas sobre o Base UI aceitam `render`, que troca o elemento
 desenhado sem perder comportamento nem visual: o Button que navega é
-`<Button nativeButton={false} render={<Link to="/execucoes" />}>`. Use `render`
+`<Button nativeButton={false} render={<Link to="/pedidos" />}>`. Use `render`
 para mudar a tag ou pôr uma peça dentro de outra, nunca para mudar o visual.
 Exemplos na página **Fundamentos/Composição** da vitrine
 (`src/docs/composicao.mdx`).
@@ -288,7 +294,8 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
 
 1. `const meta = { ... } satisfies Meta<typeof X>; export default meta; type Story = StoryObj<typeof meta>;`
 2. `title: "<Seção>/<Componente>"`, com a seção da vitrine, e `component: X`.
-3. `args` completos, com valores realistas (agentes, execuções, arquivos), e
+3. `args` completos, com valores realistas de domínio genérico (pedidos,
+   clientes, produtos, faturas, tarefas), e
    `argTypes` para toda prop:
    - `control` (`inline-radio` para união fechada; `object` para config; `false` para `render`);
    - `description` em pt-BR;

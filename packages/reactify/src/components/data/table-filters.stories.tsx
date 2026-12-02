@@ -7,42 +7,42 @@ import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import type { FilterFieldConfig } from "./table-filters";
 
-interface RunFilters {
+interface DeliveryFilters {
   q?: string;
   status?: string;
-  agents?: string[];
+  carriers?: string[];
   since?: Date;
 }
 
-const fields: FilterFieldConfig<RunFilters>[] = [
-  { type: "text", name: "q", label: "Buscar execução", placeholder: "Nome da execução" },
+const fields: FilterFieldConfig<DeliveryFilters>[] = [
+  { type: "text", name: "q", label: "Buscar entrega", placeholder: "Código ou destinatário" },
   {
     type: "select",
     name: "status",
-    label: "Estado",
+    label: "Situação",
     options: [
-      { value: "running", label: "Executando" },
-      { value: "waiting", label: "Aguardando aprovação" },
-      { value: "completed", label: "Concluído" },
-      { value: "failed", label: "Falhou" },
+      { value: "in-transit", label: "Em rota" },
+      { value: "awaiting-pickup", label: "Aguardando coleta" },
+      { value: "delivered", label: "Entregue" },
+      { value: "returned", label: "Devolvida" },
     ],
   },
   {
     type: "autocomplete",
-    name: "agents",
-    label: "Agentes",
+    name: "carriers",
+    label: "Transportadoras",
     multiple: true,
     options: [
-      { value: "atendente", label: "Atendente" },
-      { value: "conferente", label: "Conferente" },
-      { value: "curador", label: "Curador" },
+      { value: "rapido-sul", label: "Rápido Sul" },
+      { value: "via-norte", label: "Via Norte" },
+      { value: "expresso-centro", label: "Expresso Centro" },
     ],
   },
   { type: "date", name: "since", label: "Desde" },
 ];
 
 /** Dono dos valores na story; na tela, é o `state.filters` da tabela. */
-function ControlledFilters(props: TableFiltersProps<RunFilters>) {
+function ControlledFilters(props: TableFiltersProps<DeliveryFilters>) {
   const [values, setValues] = useState(props.values);
   return (
     <div className="@container w-full">
@@ -60,9 +60,13 @@ function ControlledFilters(props: TableFiltersProps<RunFilters>) {
 
 const meta = {
   title: "Dados/TableFilters",
-  component: TableFilters<RunFilters>,
+  component: TableFilters<DeliveryFilters>,
   render: (args) => <ControlledFilters {...args} />,
-  args: { fields, values: { status: "failed", agents: ["atendente", "curador"] }, onChange: fn() },
+  args: {
+    fields,
+    values: { status: "returned", carriers: ["rapido-sul", "expresso-centro"] },
+    onChange: fn(),
+  },
   argTypes: {
     fields: {
       control: "object",
@@ -95,11 +99,14 @@ const meta = {
 
 **Quando não usar**
 - Para uma busca única de texto: um campo de busca basta.
-- Para editar dados: use o \`FormBuilder\`.`,
+- Para editar dados: use o \`FormBuilder\`.
+
+**Responsividade**
+A grade dos campos segue a largura do contêiner (\`@container\`), não a da tela: uma coluna, duas a partir de 448px (\`@md\`) e quatro a partir de 768px (\`@3xl\`). As pílulas quebram linha.`,
       },
     },
   },
-} satisfies Meta<typeof TableFilters<RunFilters>>;
+} satisfies Meta<typeof TableFilters<DeliveryFilters>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -110,24 +117,29 @@ export const SemFiltro: Story = { name: "Sem filtro", args: { values: {} } };
 
 export const Celular: Story = {
   globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: { story: "Abaixo de 448px de contêiner, os campos ficam em uma coluna." },
+    },
+  },
 };
 
 // Filtros que o botão "Adicionar" aplica, um por vez, na ordem.
-const presenceSteps: Partial<RunFilters>[] = [
-  { status: "failed" },
-  { agents: ["atendente"] },
+const presenceSteps: Partial<DeliveryFilters>[] = [
+  { status: "returned" },
+  { carriers: ["via-norte"] },
   { since: new Date(2026, 10, 1) },
-  { q: "fechamento" },
+  { q: "Campinas" },
 ];
 
 /** Aplica e tira filtros por botão, para ver a pílula entrar e sair. */
-function FiltersWithPresence(props: TableFiltersProps<RunFilters>) {
-  const [values, setValues] = useState<Partial<RunFilters>>({});
+function FiltersWithPresence(props: TableFiltersProps<DeliveryFilters>) {
+  const [values, setValues] = useState<Partial<DeliveryFilters>>({});
   const next = presenceSteps.find((step) => {
-    const [key] = Object.keys(step) as (keyof RunFilters)[];
+    const [key] = Object.keys(step) as (keyof DeliveryFilters)[];
     return values[key] === undefined;
   });
-  const appliedKeys = Object.keys(values) as (keyof RunFilters)[];
+  const appliedKeys = Object.keys(values) as (keyof DeliveryFilters)[];
   return (
     <div className="@container flex w-full flex-col gap-4">
       <div className="flex gap-2">

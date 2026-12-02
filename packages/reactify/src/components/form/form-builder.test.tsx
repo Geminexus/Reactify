@@ -9,22 +9,22 @@ import { FormSubmitError } from "./form-submit-error";
 
 const schema = z.object({
   name: z.string().min(1),
-  useCredential: z.boolean().optional(),
-  credentialName: z.string().min(1),
+  useCoupon: z.boolean().optional(),
+  couponCode: z.string().min(1),
 });
 type Values = z.infer<typeof schema>;
 
 const sections: FormSection<Values>[] = [
   {
-    title: "Agente",
+    title: "Cliente",
     fields: [
       { type: "text", name: "name", label: "Nome" },
-      { type: "checkbox", name: "useCredential", label: "Usar credencial" },
+      { type: "checkbox", name: "useCoupon", label: "Aplicar cupom" },
       {
         type: "text",
-        name: "credentialName",
-        label: "Credencial",
-        show: (values) => values.useCredential === true,
+        name: "couponCode",
+        label: "Cupom",
+        show: (values) => values.useCoupon === true,
       },
     ],
   },
@@ -35,12 +35,14 @@ function setup(onSubmit: (values: Values) => Promise<void>) {
     <FormBuilder
       schema={schema}
       sections={sections}
-      defaultValues={{ name: "", useCredential: false }}
+      defaultValues={{ name: "", useCoupon: false }}
       onSubmit={onSubmit}
-      submitLabel="Criar agente"
+      submitLabel="Cadastrar cliente"
     />,
   );
-  return { submit: () => userEvent.click(screen.getByRole("button", { name: "Criar agente" })) };
+  return {
+    submit: () => userEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" })),
+  };
 }
 
 describe("FormBuilder", () => {
@@ -60,24 +62,24 @@ describe("FormBuilder", () => {
     const onSubmit = vi.fn(async () => {});
     const { submit } = setup(onSubmit);
 
-    expect(screen.queryByRole("textbox", { name: "Credencial" })).not.toBeInTheDocument();
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    expect(screen.queryByRole("textbox", { name: "Cupom" })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await submit();
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit).toHaveBeenCalledWith({ name: "Triagem", useCredential: false });
+    expect(onSubmit).toHaveBeenCalledWith({ name: "Mercado Bom Preço", useCoupon: false });
   });
 
   it("ligar a opção mostra o campo e desligar o tira do DOM sem nó preso", async () => {
     setup(async () => {});
-    const option = screen.getByRole("checkbox", { name: "Usar credencial" });
+    const option = screen.getByRole("checkbox", { name: "Aplicar cupom" });
 
     await userEvent.click(option);
-    expect(await screen.findByRole("textbox", { name: "Credencial" })).toBeInTheDocument();
+    expect(await screen.findByRole("textbox", { name: "Cupom" })).toBeInTheDocument();
 
     await userEvent.click(option);
     await waitFor(() =>
-      expect(screen.queryByRole("textbox", { name: "Credencial" })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("textbox", { name: "Cupom" })).not.toBeInTheDocument(),
     );
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
   });
@@ -89,15 +91,15 @@ describe("FormBuilder", () => {
     document.head.append(motion);
     try {
       setup(async () => {});
-      const option = screen.getByRole("checkbox", { name: "Usar credencial" });
+      const option = screen.getByRole("checkbox", { name: "Aplicar cupom" });
       await userEvent.click(option);
-      await screen.findByRole("textbox", { name: "Credencial" });
+      await screen.findByRole("textbox", { name: "Cupom" });
 
       await userEvent.click(option);
 
-      expect(screen.getByRole("textbox", { name: "Credencial" })).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Cupom" })).toBeInTheDocument();
       await waitFor(() =>
-        expect(screen.queryByRole("textbox", { name: "Credencial" })).not.toBeInTheDocument(),
+        expect(screen.queryByRole("textbox", { name: "Cupom" })).not.toBeInTheDocument(),
       );
     } finally {
       motion.remove();
@@ -108,26 +110,26 @@ describe("FormBuilder", () => {
     const onSubmit = vi.fn(async () => {});
     const { submit } = setup(onSubmit);
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
-    await userEvent.click(screen.getByRole("checkbox", { name: "Usar credencial" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Aplicar cupom" }));
     await submit();
 
-    const credential = await screen.findByRole("textbox", { name: "Credencial" });
-    await waitFor(() => expect(credential).toHaveAttribute("aria-invalid", "true"));
+    const coupon = await screen.findByRole("textbox", { name: "Cupom" });
+    await waitFor(() => expect(coupon).toHaveAttribute("aria-invalid", "true"));
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("FormSubmitError com fieldErrors mostra a mensagem no campo", async () => {
     const { submit } = setup(async () => {
-      throw new FormSubmitError({ fieldErrors: { name: "Já existe um agente com este nome." } });
+      throw new FormSubmitError({ fieldErrors: { name: "Já existe um cliente com este nome." } });
     });
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await submit();
 
     await waitFor(() =>
       expect(screen.getByRole("textbox", { name: "Nome" })).toHaveAccessibleDescription(
-        "Já existe um agente com este nome.",
+        "Já existe um cliente com este nome.",
       ),
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -136,25 +138,25 @@ describe("FormBuilder", () => {
   it("fieldErrors de campo que não existe no formulário vai para o erro geral", async () => {
     const { submit } = setup(async () => {
       throw new FormSubmitError({
-        fieldErrors: { "modelConfig.provider": "Provedor indisponível." },
+        fieldErrors: { "address.zipCode": "CEP fora da área de entrega." },
       });
     });
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await submit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Provedor indisponível.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("CEP fora da área de entrega.");
   });
 
   it("fieldErrors de campo escondido também vai para o erro geral", async () => {
     const { submit } = setup(async () => {
-      throw new FormSubmitError({ fieldErrors: { credentialName: "Credencial revogada." } });
+      throw new FormSubmitError({ fieldErrors: { couponCode: "Cupom expirado." } });
     });
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await submit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Credencial revogada.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Cupom expirado.");
   });
 
   it("erro que não é FormSubmitError vira o erro geral genérico", async () => {
@@ -162,7 +164,7 @@ describe("FormBuilder", () => {
       throw new TypeError("Failed to fetch");
     });
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo");
@@ -171,10 +173,10 @@ describe("FormBuilder", () => {
   it("campo aninhado escondido não bloqueia o envio e o default do schema continua", async () => {
     const nested = z.object({
       name: z.string().min(1),
-      modelConfig: z.object({
-        model: z.string().default("claude-sonnet"),
-        usesOwnKey: z.boolean().optional(),
-        apiKey: z.string().min(20),
+      billing: z.object({
+        method: z.string().default("boleto"),
+        usesPortal: z.boolean().optional(),
+        portalToken: z.string().min(20),
       }),
     });
     const onSubmit = vi.fn(async () => {});
@@ -185,29 +187,29 @@ describe("FormBuilder", () => {
           {
             fields: [
               { type: "text", name: "name", label: "Nome" },
-              { type: "checkbox", name: "modelConfig.usesOwnKey", label: "Usar chave própria" },
+              { type: "checkbox", name: "billing.usesPortal", label: "Acessar pelo portal" },
               {
                 type: "secret",
-                name: "modelConfig.apiKey",
-                label: "Chave de API",
-                show: (values) => values.modelConfig?.usesOwnKey === true,
+                name: "billing.portalToken",
+                label: "Token do portal",
+                show: (values) => values.billing?.usesPortal === true,
               },
             ],
           },
         ]}
-        defaultValues={{ name: "", modelConfig: { usesOwnKey: false } }}
+        defaultValues={{ name: "", billing: { usesPortal: false } }}
         onSubmit={onSubmit}
         submitLabel="Salvar"
       />,
     );
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
-        name: "Triagem",
-        modelConfig: { model: "claude-sonnet", usesOwnKey: false },
+        name: "Mercado Bom Preço",
+        billing: { method: "boleto", usesPortal: false },
       }),
     );
   });
@@ -215,8 +217,8 @@ describe("FormBuilder", () => {
   it("show com schema refinado falha na montagem, não no envio", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const refined = z
-      .object({ name: z.string(), usesOwnKey: z.boolean().optional(), apiKey: z.string() })
-      .refine((values) => values.name !== values.apiKey);
+      .object({ name: z.string(), usesPortal: z.boolean().optional(), portalToken: z.string() })
+      .refine((values) => values.name !== values.portalToken);
 
     expect(() =>
       render(
@@ -227,9 +229,9 @@ describe("FormBuilder", () => {
               fields: [
                 {
                   type: "text",
-                  name: "apiKey",
-                  label: "Chave",
-                  show: (values) => values.usesOwnKey === true,
+                  name: "portalToken",
+                  label: "Token",
+                  show: (values) => values.usesPortal === true,
                 },
               ],
             },
@@ -246,9 +248,9 @@ describe("FormBuilder", () => {
     try {
       setup(async () => {});
       fireEvent.change(screen.getByRole("textbox", { name: "Nome" }), {
-        target: { value: "Triagem" },
+        target: { value: "Mercado Bom Preço" },
       });
-      fireEvent.click(screen.getByRole("button", { name: "Criar agente" }));
+      fireEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
       // Deixa a validação e o `onSubmit` assíncronos terminarem sem andar o relógio.
       await act(() => vi.advanceTimersByTimeAsync(0));
 
@@ -258,7 +260,7 @@ describe("FormBuilder", () => {
       await act(() => vi.advanceTimersByTimeAsync(1599));
       expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(1));
-      expect(screen.getByRole("button", { name: "Criar agente" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("");
     } finally {
       vi.useRealTimers();
@@ -270,9 +272,9 @@ describe("FormBuilder", () => {
     try {
       setup(async () => {});
       fireEvent.change(screen.getByRole("textbox", { name: "Nome" }), {
-        target: { value: "Triagem" },
+        target: { value: "Mercado Bom Preço" },
       });
-      fireEvent.click(screen.getByRole("button", { name: "Criar agente" }));
+      fireEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
       await act(() => vi.advanceTimersByTimeAsync(0));
       expect(screen.getByRole("status")).toHaveTextContent("Salvo");
 
@@ -284,7 +286,7 @@ describe("FormBuilder", () => {
       expect(screen.getByRole("status")).toHaveTextContent("Salvo");
       await act(() => vi.advanceTimersByTimeAsync(1));
       expect(screen.getByRole("status")).toHaveTextContent("");
-      expect(screen.getByRole("button", { name: "Criar agente" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
@@ -299,9 +301,9 @@ describe("FormBuilder", () => {
         if (attempt > 1) throw new TypeError("Failed to fetch");
       });
       fireEvent.change(screen.getByRole("textbox", { name: "Nome" }), {
-        target: { value: "Triagem" },
+        target: { value: "Mercado Bom Preço" },
       });
-      fireEvent.click(screen.getByRole("button", { name: "Criar agente" }));
+      fireEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
       await act(() => vi.advanceTimersByTimeAsync(0));
       expect(screen.getByRole("status")).toHaveTextContent("Salvo");
 
@@ -310,7 +312,7 @@ describe("FormBuilder", () => {
       await act(() => vi.advanceTimersByTimeAsync(0));
 
       expect(screen.getByRole("alert")).toHaveTextContent("Tente de novo");
-      expect(screen.getByRole("button", { name: "Criar agente" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("");
     } finally {
       vi.useRealTimers();
@@ -322,11 +324,11 @@ describe("FormBuilder", () => {
       throw new TypeError("Failed to fetch");
     });
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
     await submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo");
-    expect(screen.getByRole("button", { name: "Criar agente" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("");
   });
 
@@ -335,7 +337,7 @@ describe("FormBuilder", () => {
     const onSubmit = vi.fn(() => new Promise<void>((done) => (finish = done)));
     setup(onSubmit);
     const name = screen.getByRole("textbox", { name: "Nome" });
-    await userEvent.type(name, "Triagem");
+    await userEvent.type(name, "Mercado Bom Preço");
     const form = name.closest("form")!;
 
     // Enter no campo com o botão em "carregando" (aria-disabled) ainda submete o form.

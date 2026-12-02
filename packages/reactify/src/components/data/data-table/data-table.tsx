@@ -17,7 +17,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 
-/** Estado de uma tabela; é o que o adaptador do app liga à URL. */
+/** Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. */
 export interface TableState {
   /** Página atual, a partir de 1. */
   page: number;

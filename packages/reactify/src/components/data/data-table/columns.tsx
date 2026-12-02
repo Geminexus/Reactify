@@ -18,7 +18,7 @@ interface ColumnBase<R> {
    * (o padrão) só aparece na tabela larga.
    */
   priority?: 1 | 2 | 3;
-  /** Ordena pelo cabeçalho. Ignorado no modo server (nenhum endpoint aceita `sort`). */
+  /** Ordena pelo cabeçalho. Ignorado no modo server (a ordem é a que o servidor devolve). */
   sortable?: boolean;
   /**
    * Largura da coluna na tabela larga (CSS, como `"12rem"`), aplicada por

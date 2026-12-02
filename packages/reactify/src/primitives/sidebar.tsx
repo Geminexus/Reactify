@@ -156,6 +156,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { messages } = useKit();
 
   if (collapsible === "none") {
     return (
@@ -189,8 +190,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Menu lateral</SheetTitle>
-            <SheetDescription>Mostra o menu lateral no celular.</SheetDescription>
+            <SheetTitle>{messages.sidebarTitle}</SheetTitle>
+            <SheetDescription>{messages.sidebarDescription}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>

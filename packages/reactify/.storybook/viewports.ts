@@ -1,5 +1,5 @@
 // Larguras de conferência das revisões (celular, tablet e desktop). Fonte única
-// para a vitrine do kit e o Storybook de Domínio do client.
+// para a vitrine do kit e o Storybook do app consumidor.
 export const KIT_VIEWPORTS = {
   celular: {
     name: "Celular 390",

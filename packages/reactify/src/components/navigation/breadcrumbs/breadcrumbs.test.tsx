@@ -5,19 +5,19 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { KitProvider } from "../../../lib/kit-provider";
 
 const items = [
-  { label: "Agentes", href: "/agentes" },
-  { label: "Triagem de chamados", href: "/agentes/1" },
-  { label: "Execuções", href: "/agentes/1/execucoes" },
+  { label: "Clientes", href: "/clientes" },
+  { label: "Mercado Central", href: "/clientes/1" },
+  { label: "Pedidos", href: "/clientes/1/pedidos" },
 ];
 
 describe("Breadcrumbs", () => {
   it("o último item é a página atual, sem link", () => {
     render(<Breadcrumbs items={items} />);
 
-    expect(screen.getByRole("link", { name: "Agentes" })).toHaveAttribute("href", "/agentes");
-    expect(screen.getByText("Execuções")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Clientes" })).toHaveAttribute("href", "/clientes");
+    expect(screen.getByText("Pedidos")).toHaveAttribute("aria-current", "page");
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).not.toContain(
-      "/agentes/1/execucoes",
+      "/clientes/1/pedidos",
     );
   });
 
@@ -34,8 +34,8 @@ describe("Breadcrumbs", () => {
       </KitProvider>,
     );
 
-    const link = screen.getByRole("link", { name: "Agentes" });
+    const link = screen.getByRole("link", { name: "Clientes" });
     expect(link).toHaveAttribute("data-router", "1");
-    expect(link).toHaveAttribute("href", "/agentes");
+    expect(link).toHaveAttribute("href", "/clientes");
   });
 });

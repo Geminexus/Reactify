@@ -11,14 +11,14 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
-function agentGroups(onRun = vi.fn(), onCreate = vi.fn()): CommandGroupConfig[] {
+function orderGroups(onSend = vi.fn(), onCreate = vi.fn()): CommandGroupConfig[] {
   return [
     {
-      id: "agents",
-      label: "Agentes",
+      id: "orders",
+      label: "Pedidos",
       items: [
-        { id: "run", label: "Executar agente", onSelect: onRun },
-        { id: "new", label: "Criar agente", onSelect: onCreate },
+        { id: "send", label: "Enviar pedido", onSelect: onSend },
+        { id: "new", label: "Criar pedido", onSelect: onCreate },
       ],
     },
     {
@@ -30,7 +30,7 @@ function agentGroups(onRun = vi.fn(), onCreate = vi.fn()): CommandGroupConfig[] 
 }
 
 /** Paleta controlada pelo próprio teste, como num app: o atalho abre e fecha. */
-function Harness({ groups = agentGroups() }: { groups?: CommandGroupConfig[] }) {
+function Harness({ groups = orderGroups() }: { groups?: CommandGroupConfig[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -55,17 +55,17 @@ describe("CommandPalette", () => {
   });
 
   it("digitar filtra os itens", async () => {
-    render(<CommandPalette open onOpenChange={vi.fn()} groups={agentGroups()} />);
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={orderGroups()} />);
 
     await userEvent.type(screen.getByRole("combobox"), "criar");
 
-    expect(screen.getByRole("option", { name: "Criar agente" })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: "Executar agente" })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Criar pedido" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Enviar pedido" })).not.toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Abrir configurações" })).not.toBeInTheDocument();
   });
 
   it("a busca casa só com o rótulo, nunca com o id interno", async () => {
-    render(<CommandPalette open onOpenChange={vi.fn()} groups={agentGroups()} />);
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={orderGroups()} />);
 
     // "settings" é só o id de "Abrir configurações".
     await userEvent.type(screen.getByRole("combobox"), "settings");
@@ -116,7 +116,7 @@ describe("CommandPalette", () => {
   });
 
   it("sem resultado, mostra o estado vazio", async () => {
-    render(<CommandPalette open onOpenChange={vi.fn()} groups={agentGroups()} />);
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={orderGroups()} />);
 
     await userEvent.type(screen.getByRole("combobox"), "zzz");
 
@@ -125,17 +125,18 @@ describe("CommandPalette", () => {
   });
 
   it("Enter executa o item ativo e fecha", async () => {
-    const onRun = vi.fn();
+    const onSend = vi.fn();
     const onCreate = vi.fn();
     const onOpenChange = vi.fn();
     render(
-      <CommandPalette open onOpenChange={onOpenChange} groups={agentGroups(onRun, onCreate)} />,
+      <CommandPalette open onOpenChange={onOpenChange} groups={orderGroups(onSend, onCreate)} />,
     );
 
-    await userEvent.type(screen.getByRole("combobox"), "agente{ArrowDown}{Enter}");
+    // "criar" casa com um item só: o ativo não depende da ordenação da busca.
+    await userEvent.type(screen.getByRole("combobox"), "criar{Enter}");
 
     expect(onCreate).toHaveBeenCalledTimes(1);
-    expect(onRun).not.toHaveBeenCalled();
+    expect(onSend).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -144,13 +145,13 @@ describe("CommandPalette", () => {
       <CommandPalette
         open
         onOpenChange={vi.fn()}
-        groups={agentGroups()}
+        groups={orderGroups()}
         recent={["settings", "new", "removido"]}
       />,
     );
 
     const names = screen.getAllByRole("option").map((option) => option.textContent);
-    expect(names).toEqual(["Abrir configurações", "Criar agente", "Executar agente"]);
+    expect(names).toEqual(["Abrir configurações", "Criar pedido", "Enviar pedido"]);
     const recent = screen.getByRole("group", { name: "Recentes" });
     expect(within(recent).getAllByRole("option")).toHaveLength(2);
     // O grupo que ficou sem item (todos foram para os recentes) some.
@@ -165,10 +166,10 @@ describe("CommandPalette", () => {
         recent={["secret"]}
         groups={[
           {
-            id: "agents",
-            label: "Agentes",
+            id: "orders",
+            label: "Pedidos",
             items: [
-              { id: "run", label: "Executar agente", onSelect: vi.fn() },
+              { id: "send", label: "Enviar pedido", onSelect: vi.fn() },
               { id: "secret", label: "Ação restrita", show: false, onSelect: vi.fn() },
             ],
           },
@@ -231,17 +232,17 @@ describe("CommandPalette", () => {
             {
               id: "go",
               label: "Ir para",
-              items: [{ id: "runs", label: "Execuções", href: "/execucoes" }],
+              items: [{ id: "invoices", label: "Faturas", href: "/faturas" }],
             },
           ]}
         />
       </KitProvider>,
     );
 
-    await userEvent.type(screen.getByRole("combobox"), "exec{Enter}");
+    await userEvent.type(screen.getByRole("combobox"), "fat{Enter}");
 
     expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(onNavigate).toHaveBeenCalledWith("/execucoes");
+    expect(onNavigate).toHaveBeenCalledWith("/faturas");
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

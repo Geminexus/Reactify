@@ -217,6 +217,10 @@ export interface KitMessages {
   closeMenu: string;
   /** Alça e botão que recolhem o `Sidebar` (primitivo). */
   toggleSidebar: string;
+  /** Título (para leitor de tela) da gaveta do `Sidebar` (primitivo) no celular. */
+  sidebarTitle: string;
+  /** Descrição (para leitor de tela) da gaveta do `Sidebar` (primitivo) no celular. */
+  sidebarDescription: string;
   menu: string;
   skipToContent: string;
 }
@@ -400,6 +404,8 @@ export const defaultMessages: KitMessages = {
   openMenu: "Abrir menu",
   closeMenu: "Fechar menu",
   toggleSidebar: "Alternar menu lateral",
+  sidebarTitle: "Menu lateral",
+  sidebarDescription: "Mostra o menu lateral no celular.",
   menu: "Menu",
   skipToContent: "Pular para o conteúdo",
 };

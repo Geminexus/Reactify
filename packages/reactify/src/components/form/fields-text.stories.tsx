@@ -1,0 +1,431 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { AtSignIcon } from "lucide-react";
+import { z } from "zod";
+
+import { fieldsSchema, oneField } from "./field-stories.fixtures";
+import { FormBuilder } from "./form-builder";
+import { searchPeople } from "./product-form.fixtures";
+import { KitProvider } from "../../lib/kit-provider";
+
+const meta = {
+  title: "Formulário/Campos/Texto e número",
+  component: FormBuilder<typeof fieldsSchema>,
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-md">
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    schema: fieldsSchema,
+    sections: oneField("textarea").sections,
+    onSubmit: fn(async () => {}),
+    submitLabel: "Validar",
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "`text`, `textarea`, `number`, `currency` e `otp`, com as props comuns dos campos de texto (`hint`, `clearable`, `counter`, `prefix`/`suffix`, `mask`). A visão geral e a responsividade estão em Formulário/Campos.",
+      },
+    },
+  },
+} satisfies Meta<typeof FormBuilder<typeof fieldsSchema>>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Textarea: Story = {};
+
+export const Numero: Story = {
+  name: "Número",
+  args: { ...oneField("number"), defaultValues: { number: 12 } },
+};
+
+const numberSchema = z.object({
+  batch: z.number().optional(),
+  weight: z.number().optional(),
+});
+
+export const NumeroComPasso: Story = {
+  name: "Número com step e precision",
+  render: () => (
+    <FormBuilder
+      schema={numberSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "number",
+              name: "batch",
+              label: "Tamanho do lote",
+              hint: "De 5 em 5, entre 5 e 100.",
+              step: 5,
+              min: 5,
+              max: 100,
+            },
+            {
+              type: "number",
+              name: "weight",
+              label: "Peso por unidade (kg)",
+              step: 0.05,
+              min: 0,
+              max: 2,
+              precision: 2,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ batch: 10, weight: 0.7 }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByRole("button", { name: "Aumentar" })[0]!);
+    await expect(canvas.getByLabelText("Tamanho do lote")).toHaveValue("15");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`step` (padrão 1) vale para os botões e para as setas do teclado, que param em `min` e `max`. `precision` fixa as casas decimais na exibição, no `locale` do `KitProvider`.",
+      },
+    },
+  },
+};
+
+const maskSchema = z.object({
+  cpf: z.string().optional(),
+  cnpj: z.string().optional(),
+  phone: z.string().optional(),
+  cep: z.string().optional(),
+  plate: z.string().optional(),
+  cpfMasked: z.string().optional(),
+});
+
+export const Mascara: Story = {
+  name: "Máscara",
+  render: () => (
+    <FormBuilder
+      schema={maskSchema}
+      sections={[
+        {
+          title: "Presets",
+          fields: [
+            { type: "text", name: "cpf", label: "CPF", mask: "cpf", colSpan: 6 },
+            { type: "text", name: "cnpj", label: "CNPJ", mask: "cnpj", colSpan: 6 },
+            {
+              type: "text",
+              name: "phone",
+              label: "Telefone",
+              hint: "Fixo com 10 dígitos ou celular com 11.",
+              mask: "phone",
+              colSpan: 6,
+            },
+            { type: "text", name: "cep", label: "CEP", mask: "cep", colSpan: 6 },
+          ],
+        },
+        {
+          title: "Padrão próprio e preserveMask",
+          fields: [
+            {
+              type: "text",
+              name: "plate",
+              label: "Placa",
+              hint: "Padrão AAA#A##: três letras, um dígito, uma letra e dois dígitos.",
+              mask: "AAA#A##",
+              colSpan: 6,
+            },
+            {
+              type: "text",
+              name: "cpfMasked",
+              label: "CPF com a máscara no valor",
+              mask: "cpf",
+              preserveMask: true,
+              colSpan: 6,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ cpf: "12345678901", phone: "11987654321" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText("CEP"), "01310100");
+    await expect(canvas.getByLabelText("CEP")).toHaveValue("01310-100");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`mask` aceita um preset (`cpf`, `cnpj`, `phone`, `cep`), um padrão (`#` dígito, `A` letra, `X` qualquer; o resto é fixo) ou uma função que devolve o padrão para o texto digitado. O campo sempre mostra o valor mascarado; o formulário recebe só o que foi digitado nos tokens ("12345678901"), ou o valor mascarado com `preserveMask`.',
+      },
+    },
+  },
+};
+
+const currencySchema = z.object({ budget: z.number().optional() });
+
+export const Moeda: Story = {
+  render: () => (
+    <FormBuilder
+      schema={currencySchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "currency",
+              name: "budget",
+              label: "Limite de crédito mensal",
+              clearable: true,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ budget: 1234.5 }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`currency` (padrão: a `currency` do `KitProvider`, `"BRL"` sem ela) no formato do `locale` do `KitProvider`. Ao focar, vira o número simples ("1234,50"); enquanto se digita, o texto fica como foi escrito; ao sair, aparece formatado. O formulário guarda o número puro (`1234.5`), arredondado às casas da moeda: o que se guarda é o que aparece.',
+      },
+    },
+  },
+};
+
+export const MoedaEmOutroLocale: Story = {
+  name: "Moeda em outro locale",
+  render: () => (
+    <KitProvider locale="en-US">
+      <FormBuilder
+        schema={currencySchema}
+        sections={[
+          {
+            fields: [
+              { type: "currency", name: "budget", label: "Monthly budget", currency: "USD" },
+            ],
+          },
+        ]}
+        defaultValues={{ budget: 1234.5 }}
+        onSubmit={fn(async () => {})}
+        submitLabel="Validar"
+      />
+    </KitProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `KitProvider locale="en-US"` e `currency: "USD"`, o mesmo valor aparece como "$1,234.50", e a vírgula passa a separar milhar na digitação.',
+      },
+    },
+  },
+};
+
+export const Codigo: Story = {
+  name: "Código (OTP)",
+  args: oneField("otp"),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByLabelText("Dígito 1 de 6"));
+    await userEvent.paste("482913");
+    await expect(canvas.getByLabelText("Dígito 6 de 6")).toHaveValue("3");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`length` casas, uma por dígito; o valor é a string inteira. Digitar avança, Backspace volta, e colar o código (ou o preenchimento automático do celular) preenche todas as casas. O grupo leva o rótulo do campo e cada casa tem o próprio nome.",
+      },
+    },
+  },
+};
+
+/*
+ * Props comuns dos campos de texto, uma story por grupo. Cada campo é
+ * opcional, para a story mostrar a aparência sem erro.
+ */
+
+const hintSchema = z.object({ name: z.string().optional(), webhook: z.string().optional() });
+
+export const AjudaERotulo: Story = {
+  name: "Ajuda e rótulo",
+  render: () => (
+    <FormBuilder
+      schema={hintSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "text",
+              name: "name",
+              label: "Nome da loja",
+              hint: "Aparece nas notas fiscais e nos relatórios.",
+            },
+            {
+              type: "text",
+              name: "webhook",
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <AtSignIcon className="size-4 text-muted-foreground" aria-hidden />
+                  Endereço de aviso <em className="text-muted-foreground not-italic">(opcional)</em>
+                </span>
+              ),
+              hint: (
+                <>
+                  Recebe um POST a cada pedido pago. <a href="#formato">Ver o formato</a>.
+                </>
+              ),
+            },
+          ],
+        },
+      ]}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`hint` é o texto de apoio sob o campo (aceita link) e entra na descrição acessível do controle. Todo campo aceita `hint`. O `label` aceita componente; o nome acessível é o texto que ele renderiza.",
+      },
+    },
+  },
+};
+
+const clearableSchema = z.object({
+  text: z.string().optional(),
+  textarea: z.string().optional(),
+  number: z.number().optional(),
+  autocomplete: z.string().optional(),
+  date: z.date().optional(),
+});
+
+export const Limpar: Story = {
+  render: () => (
+    <FormBuilder
+      schema={clearableSchema}
+      sections={[
+        {
+          fields: [
+            { type: "text", name: "text", label: "Nome do cliente", clearable: true },
+            { type: "textarea", name: "textarea", label: "Observações", clearable: true, rows: 2 },
+            { type: "number", name: "number", label: "Quantidade por caixa", clearable: true },
+            {
+              type: "autocomplete",
+              name: "autocomplete",
+              label: "Responsável",
+              loadOptions: searchPeople,
+              clearable: true,
+            },
+            { type: "date", name: "date", label: "Repor em", clearable: true },
+          ],
+        },
+      ]}
+      defaultValues={{
+        text: "Mercado Bom Preço",
+        textarea: "Entregar pela doca 2, das 8h às 12h.",
+        number: 12,
+        autocomplete: "u-02",
+        date: new Date(2027, 0, 15),
+      }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("textbox", { name: "Nome do cliente" });
+    const [clear] = canvas.getAllByRole("button", { name: "Limpar" });
+    await userEvent.click(clear!);
+    await expect(input).toHaveValue("");
+    await expect(input).toHaveFocus();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`clearable` mostra o botão "Limpar" dentro da moldura, só quando há valor. Limpar passa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao campo. Vale para text, textarea, number, autocomplete e date.',
+      },
+    },
+  },
+};
+
+const counterSchema = z.object({
+  title: z.string().max(40).optional(),
+  summary: z.string().optional(),
+});
+
+export const Contador: Story = {
+  render: () => (
+    <FormBuilder
+      schema={counterSchema}
+      sections={[
+        {
+          fields: [
+            { type: "text", name: "title", label: "Título da campanha", counter: 40 },
+            { type: "textarea", name: "summary", label: "Resumo", counter: true, rows: 3 },
+          ],
+        },
+      ]}
+      defaultValues={{ title: "Liquidação de verão", summary: "" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`counter` mostra quantos caracteres há (`true`) ou "atual/máximo" (um número), ao lado da ajuda e ligado ao campo pela descrição acessível. Só mostra: o limite é regra do schema (`max`), e a digitação não é cortada. Vale para text e textarea.',
+      },
+    },
+  },
+};
+
+const affixSchema = z.object({
+  price: z.string().optional(),
+  site: z.string().optional(),
+  weight: z.number().optional(),
+});
+
+export const PrefixoESufixo: Story = {
+  name: "Prefixo e sufixo",
+  render: () => (
+    <FormBuilder
+      schema={affixSchema}
+      sections={[
+        {
+          fields: [
+            { type: "text", name: "price", label: "Frete fixo", prefix: "R$", suffix: "/pedido" },
+            { type: "text", name: "site", label: "Site", prefix: "https://" },
+            { type: "number", name: "weight", label: "Peso máximo", suffix: "kg" },
+          ],
+        },
+      ]}
+      defaultValues={{ price: "25,00", weight: 12 }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`prefix` e `suffix` são texto fixo dentro da moldura, fora do valor. Como dão sentido ao valor (a moeda, a unidade), entram na descrição acessível do campo. Vale para text e number.",
+      },
+    },
+  },
+};

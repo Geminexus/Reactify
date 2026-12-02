@@ -88,21 +88,24 @@ export function NestedScopeExample() {
 }
 
 // Tema de exemplo: só a ação muda (azul-petróleo). Os demais tokens chegam
-// herdados do tema de baixo.
-const oceanTheme = `[data-theme="ocean"] {
+// herdados do tema de baixo. Os dois seletores são compostos com a classe do
+// tema, então vencem `.light` e `.dark` do kit em qualquer ordem de CSS.
+const oceanTheme = `.light[data-theme="ocean"] {
   --primary: oklch(0.45 0.09 220);
   --primary-foreground: oklch(0.985 0 0);
   --primary-outline: oklch(0.45 0.09 220);
   --ring: oklch(0.55 0.09 220);
 }
-.dark[data-theme="ocean"],
-.dark [data-theme="ocean"] {
+.dark[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
   --primary-outline: oklch(0.78 0.09 220);
   --ring: oklch(0.7 0.09 220);
 }`;
 
-/** Um tema próprio por `[data-theme]`, aplicado a uma subárvore. */
+/** Um tema próprio por `[data-theme]`, no mesmo elemento da classe do tema (aqui, o `ThemeScope`). */
 export function CustomThemeExample() {
+  const { resolvedTheme } = useTheme();
   return (
     <Frame>
       <style>{oceanTheme}</style>
@@ -112,7 +115,11 @@ export function CustomThemeExample() {
         </Button>
         <span className="text-meta text-muted-foreground self-center">tema do kit</span>
       </div>
-      <div data-theme="ocean" className="flex flex-wrap gap-2">
+      <ThemeScope
+        theme={resolvedTheme}
+        data-theme="ocean"
+        className="flex flex-wrap gap-2 rounded-lg p-2"
+      >
         <Button variant="flat" color="primary">
           Emitir fatura
         </Button>
@@ -122,7 +129,7 @@ export function CustomThemeExample() {
         <span className="text-meta text-muted-foreground self-center">
           <code>data-theme="ocean"</code>
         </span>
-      </div>
+      </ThemeScope>
     </Frame>
   );
 }

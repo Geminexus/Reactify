@@ -1,6 +1,6 @@
 ---
-name: monorepo de origem
-description: Kit de interface para o trabalho diário com agentes — papel quente, tinta preta, vermelho da marca só nos detalhes.
+name: UI Kit
+description: Kit de interface para ferramentas de trabalho diário — papel quente, tinta preta, vermelho da marca só nos detalhes.
 colors:
   brand: "oklch(0.603 0.233 20.55)"
   primary: "oklch(0.56 0.225 20.55)"
@@ -227,7 +227,7 @@ components:
     width: "576px"
 ---
 
-# Design System: monorepo de origem
+# Design System: UI Kit
 
 ## Overview
 

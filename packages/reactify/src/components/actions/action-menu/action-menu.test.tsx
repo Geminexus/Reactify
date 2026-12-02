@@ -15,12 +15,12 @@ describe("ActionMenu", () => {
     render(
       <ActionMenu
         actions={[
-          { id: "delete", label: "Excluir agente", destructive: true, onSelect: vi.fn() },
+          { id: "delete", label: "Excluir cliente", destructive: true, onSelect: vi.fn() },
           { id: "duplicate", label: "Duplicar", onSelect: vi.fn() },
           {
             id: "download",
-            label: "Baixar arquivos",
-            disabled: "Esta execução não gerou arquivos.",
+            label: "Baixar contrato",
+            disabled: "Este cliente ainda não assinou contrato.",
             onSelect: onDownload,
           },
         ]}
@@ -31,12 +31,12 @@ describe("ActionMenu", () => {
     const menu = await screen.findByRole("menu");
     const items = within(menu).getAllByRole("menuitem");
     expect(items).toHaveLength(3);
-    ["Duplicar", "Baixar arquivos", "Excluir agente"].forEach((name, index) => {
+    ["Duplicar", "Baixar contrato", "Excluir cliente"].forEach((name, index) => {
       expect(items[index]).toHaveAccessibleName(name);
     });
 
-    const download = within(menu).getByRole("menuitem", { name: "Baixar arquivos" });
-    expect(download).toHaveAccessibleDescription("Esta execução não gerou arquivos.");
+    const download = within(menu).getByRole("menuitem", { name: "Baixar contrato" });
+    expect(download).toHaveAccessibleDescription("Este cliente ainda não assinou contrato.");
     await user.click(download);
     expect(onDownload).not.toHaveBeenCalled();
   });
@@ -63,7 +63,7 @@ describe("ActionMenu", () => {
       >
         <ActionMenu
           actions={[
-            { id: "open", label: "Abrir execução", href: "/execucoes/42" },
+            { id: "open", label: "Abrir cliente", href: "/clientes/42" },
             { id: "duplicate", label: "Duplicar", onSelect: vi.fn() },
           ]}
         />
@@ -71,8 +71,8 @@ describe("ActionMenu", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Mais ações" }));
-    const item = await screen.findByRole("menuitem", { name: "Abrir execução" });
-    expect(item).toHaveAttribute("href", "/execucoes/42");
+    const item = await screen.findByRole("menuitem", { name: "Abrir cliente" });
+    expect(item).toHaveAttribute("href", "/clientes/42");
     expect(item).toHaveAttribute("data-router", "1");
   });
 });

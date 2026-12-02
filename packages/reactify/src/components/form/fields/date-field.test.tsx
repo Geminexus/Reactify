@@ -387,7 +387,7 @@ describe("campo de data com valor inválido de fora do campo", () => {
       />,
     );
 
-    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "Triagem");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "Contrato anual");
     await userEvent.click(screen.getByRole("button", { name: "Próximo" }));
     await userEvent.type(await screen.findByRole("textbox", { name: "Revisar em" }), "1503");
     await userEvent.click(screen.getByRole("button", { name: "Voltar" }));

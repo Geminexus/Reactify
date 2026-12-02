@@ -104,21 +104,25 @@ segue o tema do app, não o do escopo.
 ## Tema próprio
 
 Um tema próprio redefine os tokens sob um seletor de atributo,
-`[data-theme="nome"]`. Os tokens que ele não redefine chegam herdados do tema
-de baixo. Para valer no escuro também, redefina o que precisa mudar sob
-`.dark[data-theme="nome"], .dark [data-theme="nome"]`: o primeiro casa o
-`<html>` que tem a classe e o atributo juntos; o segundo, um trecho marcado
-dentro do app escuro.
+`[data-theme="nome"]`. Ponha o atributo no mesmo elemento da classe do tema: o
+`<html>` (o app todo) ou o próprio `ThemeScope`, que repassa `data-theme`. Os
+tokens que o tema não redefine chegam herdados do tema de baixo. Escreva a
+regra clara sob `.light[data-theme="nome"]` e a escura sob
+`.dark[data-theme="nome"]` (o `KitProvider` põe `.light` ou `.dark` no
+`<html>`). Use só seletores compostos (`.dark[data-theme="nome"]`, `.light[data-theme="nome"]`),
+nunca o descendente (`.dark [data-theme="nome"]`): ele casa com qualquer ancestral
+`.dark` e vaza o escuro para um `ThemeScope theme="light"` dentro do app escuro.
 
 ```css
-[data-theme="ocean"] {
+.light[data-theme="ocean"] {
   --primary: oklch(0.45 0.09 220);
   --primary-foreground: oklch(0.985 0 0);
   --primary-outline: oklch(0.45 0.09 220);
   --ring: oklch(0.55 0.09 220);
 }
-.dark[data-theme="ocean"],
-.dark [data-theme="ocean"] {
+.dark[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
   --primary-outline: oklch(0.78 0.09 220);
   --ring: oklch(0.7 0.09 220);
 }
@@ -126,11 +130,16 @@ dentro do app escuro.
 
 <Canvas of={ThemeStories.TemaProprio} />
 
-Limite: a regra escura casa com qualquer ancestral `.dark`. Num
-`ThemeScope theme="light"` dentro do app escuro, o trecho com `data-theme`
-fica com os valores escuros do tema próprio. Para esse caso, repita os valores
-claros sob `.light[data-theme="nome"], .light [data-theme="nome"]`, depois da
-regra escura.
+Com o atributo no mesmo elemento da classe, cada `ThemeScope` (claro ou escuro)
+pega os valores do próprio tema, sem herdar os do escuro do app. Os seletores
+compostos vencem os do kit (`:root`, `.light`, `.dark`) por especificidade,
+então o CSS do tema vale em qualquer ordem. Um `[data-theme="nome"]` sozinho
+empata com eles e passa a depender de vir depois do CSS do kit.
+
+Num app com tema próprio, todo `ThemeScope` repete o `data-theme` do `<html>`
+(`<ThemeScope theme="dark" data-theme="ocean">`). Sem o atributo, a classe do
+escopo casa só com a regra do kit (`.dark`) e o trecho volta aos tokens do kit,
+sem os do tema próprio.
 
 ### Conferir o contraste
 

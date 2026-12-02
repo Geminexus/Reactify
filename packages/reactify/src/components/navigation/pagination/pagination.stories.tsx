@@ -21,8 +21,12 @@ const meta = {
       description: {
         component: `Troca de página com janela de números e reticências.
 
+**Responsividade**
+- Abaixo de 640px de tela (\`sm\`), a janela de números some: ficam as setas de anterior e próxima e o texto "Página X de Y" entre elas.
+- A partir de 640px, aparecem os números da janela, com reticências nos saltos.
+
 **Quando usar**
-- Lista que o servidor entrega por página (execuções, arquivos).
+- Lista que o servidor entrega por página (pedidos, faturas, arquivos).
 
 **Quando não usar**
 - Feed que carrega mais ao rolar.`,

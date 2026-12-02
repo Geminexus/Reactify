@@ -85,7 +85,7 @@ function OrderDetails({ row }: { row: OrderRow }) {
 }
 
 const meta = {
-  title: "Dados/DataTable: recursos",
+  title: "Dados/DataTable/Recursos",
   component: DataTable,
   parameters: {
     // A tabela ocupa a largura toda; cada story põe a própria moldura (`p-2`).

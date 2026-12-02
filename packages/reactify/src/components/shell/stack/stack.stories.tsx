@@ -20,9 +20,9 @@ const meta = {
     justify: "start",
     children: (
       <>
-        <Block>Instruções</Block>
-        <Block>Modelo</Block>
-        <Block>Capacidades</Block>
+        <Block>Dados do cliente</Block>
+        <Block>Endereços</Block>
+        <Block>Contatos</Block>
       </>
     ),
   },
@@ -59,6 +59,10 @@ const meta = {
       description: {
         component: `Espaçamento por variantes da escala: \`Stack\` empilha ou enfileira; \`Grid\` faz colunas iguais que viram uma no celular.
 
+**Responsividade**
+- \`Stack\` não muda por tela; a fileira (\`horizontal\`) quebra linha quando não cabe.
+- \`Grid\` tem uma coluna abaixo de 640px (\`sm\`). Com \`columns={2}\`, duas a partir de 640px. Com \`3\` ou \`4\`, duas a partir de 640px e todas a partir de 1024px (\`lg\`).
+
 **Quando usar**
 - Para espaço entre blocos sem classe solta: grupos apertados (\`xs\`, \`sm\`), separação generosa (\`lg\`, \`xl\`).
 - \`Grid\` para métricas e cartões lado a lado.
@@ -82,12 +86,14 @@ export const Grade: Story = {
   name: "Grade",
   parameters: {
     docs: {
-      description: { story: "Quatro colunas na tela larga, duas no tablet, uma no celular." },
+      description: {
+        story: "Quatro colunas a partir de 1024px, duas de 640px a 1023px, uma abaixo de 640px.",
+      },
     },
   },
   render: () => (
     <Grid columns={4} gap="md">
-      {["Execuções", "Custo", "Tokens", "Duração média"].map((label) => (
+      {["Pedidos", "Faturamento", "Ticket médio", "Prazo de entrega"].map((label) => (
         <Block key={label}>{label}</Block>
       ))}
     </Grid>

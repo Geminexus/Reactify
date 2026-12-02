@@ -12,7 +12,7 @@ describe("ListItem", () => {
     const onOpen = vi.fn();
     render(
       <ListItem
-        title="Conferente de contratos"
+        title="Conciliação de contratos"
         description={longDescription}
         meta="há 2 dias"
         actions={
@@ -23,7 +23,7 @@ describe("ListItem", () => {
       />,
     );
 
-    expect(screen.getByText("Conferente de contratos")).toBeInTheDocument();
+    expect(screen.getByText("Conciliação de contratos")).toBeInTheDocument();
     expect(screen.getByText(longDescription)).toBeInTheDocument();
     expect(screen.getByText("há 2 dias")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Abrir" }));

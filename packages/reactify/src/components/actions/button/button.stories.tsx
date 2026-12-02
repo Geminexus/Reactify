@@ -34,22 +34,12 @@ import {
 
 import { kitTones, type KitColor, type KitVariant } from "../../../foundations/vocabulary";
 import { Button, SUCCESS_VISIBLE_MS } from "./button";
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "../../../primitives/alert-dialog";
 
 const meta = {
   title: "Ações/Button",
   component: Button,
   args: {
-    children: "Criar agente",
+    children: "Criar projeto",
     variant: "flat",
     color: "primary",
     size: "md",
@@ -101,7 +91,7 @@ const meta = {
     docs: {
       page: ButtonDocsPage,
       subtitle:
-        'Dispara uma ação. O rótulo é um verbo que diz o que acontece ("Criar agente", "Salvar"), nunca "OK".',
+        'Dispara uma ação. O rótulo é um verbo que diz o que acontece ("Criar projeto", "Salvar"), nunca "OK".',
       description: {
         component: `**Quando usar**
 - \`variant="flat" color="primary"\` para a ação principal da área, uma só por vez.
@@ -163,12 +153,12 @@ const variants = [
 
 // Linhas da tabela de estados: cada estilo num papel que o mostra bem.
 const variantRows = [
-  { variant: "flat", color: "primary", icon: <PlayIcon />, label: "Executar agente" },
+  { variant: "flat", color: "primary", icon: <PlayIcon />, label: "Iniciar tarefa" },
   { variant: "tonal", color: "primary", icon: <SaveIcon />, label: "Salvar rascunho" },
   { variant: "outlined", color: "neutral", icon: <Settings2Icon />, label: "Configurar" },
-  { variant: "text", color: "neutral", icon: undefined, label: "Ver execuções" },
+  { variant: "text", color: "neutral", icon: undefined, label: "Ver histórico" },
   { variant: "plain", color: "neutral", icon: undefined, label: "Abrir arquivo" },
-  { variant: "flat", color: "destructive", icon: <Trash2Icon />, label: "Excluir agente" },
+  { variant: "flat", color: "destructive", icon: <Trash2Icon />, label: "Excluir projeto" },
 ] as const satisfies readonly {
   variant: KitVariant;
   color: KitColor;
@@ -330,7 +320,7 @@ export const Tamanhos: Story = {
       <Button size="md">Duplicar</Button>
       <Button size="lg" variant="flat" color="primary">
         <PlusIcon aria-hidden />
-        Criar o primeiro agente
+        Criar o primeiro projeto
       </Button>
     </div>
   ),
@@ -355,13 +345,7 @@ export const Carregando: Story = {
       <Button variant="outlined" color="neutral" loading>
         Gerar relatório
       </Button>
-      <Button
-        variant="outlined"
-        color="neutral"
-        size="icon"
-        aria-label="Atualizar execuções"
-        loading
-      >
+      <Button variant="outlined" color="neutral" size="icon" aria-label="Atualizar pedidos" loading>
         <RefreshCwIcon aria-hidden />
       </Button>
     </div>
@@ -370,7 +354,7 @@ export const Carregando: Story = {
 
 export const CarregandoComBorda: Story = {
   name: "Carregando com borda",
-  args: { loading: true, loadingVariant: "border", children: "Publicar agente" },
+  args: { loading: true, loadingVariant: "border", children: "Publicar catálogo" },
   parameters: {
     docs: {
       description: {
@@ -464,7 +448,7 @@ export const Estados: Story = {
 };
 
 export const Desabilitado: Story = {
-  args: { disabled: true, children: "Executar agente" },
+  args: { disabled: true, children: "Iniciar tarefa" },
   render: ({ children, ...args }) => (
     <div className="flex flex-wrap items-center gap-3">
       <Button {...args} size="md">
@@ -489,62 +473,13 @@ export const SoIcone: Story = {
   },
   render: () => (
     <div className="flex items-center gap-2">
-      <Button variant="outlined" color="neutral" size="icon" aria-label="Novo agente">
+      <Button variant="outlined" color="neutral" size="icon" aria-label="Novo projeto">
         <PlusIcon aria-hidden />
       </Button>
-      <Button variant="text" color="neutral" size="icon" aria-label="Configurar agente">
+      <Button variant="text" color="neutral" size="icon" aria-label="Configurar projeto">
         <Settings2Icon aria-hidden />
       </Button>
     </div>
-  ),
-};
-
-export const DestrutivaComConfirmacao: Story = {
-  name: "Destrutiva com confirmação",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Quando não dá para desfazer, o clique abre uma confirmação que diz o que se perde. O botão de confirmar repete o verbo.",
-      },
-    },
-  },
-  render: () => (
-    <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          <Button variant="flat" color="destructive">
-            <Trash2Icon aria-hidden />
-            Excluir agente
-          </Button>
-        }
-      />
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Excluir o agente Triagem de chamados?</AlertDialogTitle>
-          <AlertDialogDescription>
-            As 128 execuções e os arquivos gerados por ele também saem. Não dá para desfazer.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogPrimitive.Close
-            render={
-              <Button variant="outlined" color="neutral">
-                Cancelar
-              </Button>
-            }
-          />
-          <AlertDialogPrimitive.Close
-            render={
-              <Button variant="flat" color="destructive">
-                <Trash2Icon aria-hidden />
-                Excluir agente
-              </Button>
-            }
-          />
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   ),
 };
 
@@ -559,13 +494,8 @@ export const ComoLink: Story = {
     },
   },
   render: () => (
-    <Button
-      variant="outlined"
-      color="neutral"
-      nativeButton={false}
-      render={<a href="#execucoes" />}
-    >
-      Ver todas as execuções
+    <Button variant="outlined" color="neutral" nativeButton={false} render={<a href="#pedidos" />}>
+      Ver todos os pedidos
       <ArrowRightIcon aria-hidden />
     </Button>
   ),
@@ -588,7 +518,7 @@ export const IconesERaio: Story = {
       </Button>
       <Button appendIcon={<ArrowRightIcon />}>Continuar</Button>
       <Button variant="flat" color="primary" rounded="full" prependIcon={<PlusIcon />}>
-        Novo agente
+        Novo projeto
       </Button>
       <Button variant="flat" color="#3366ff">
         Cor livre

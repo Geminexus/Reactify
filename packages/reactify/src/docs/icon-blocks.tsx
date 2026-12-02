@@ -7,7 +7,6 @@ import {
   ArrowUpIcon,
   ArrowUpRightIcon,
   AtSignIcon,
-  BotIcon,
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -30,6 +29,7 @@ import {
   MenuIcon,
   MinusIcon,
   OctagonXIcon,
+  PackageIcon,
   PanelLeftIcon,
   PencilIcon,
   PlayIcon,
@@ -59,9 +59,9 @@ const ICONS: ReadonlyArray<{ Icon: LucideIcon; name: string; use: string }> = [
   { Icon: DownloadIcon, name: "DownloadIcon", use: "baixar arquivo" },
   { Icon: FilePlusIcon, name: "FilePlusIcon", use: "novo arquivo" },
   { Icon: FileTextIcon, name: "FileTextIcon", use: "arquivo, documento" },
-  { Icon: PlayIcon, name: "PlayIcon", use: "executar" },
-  { Icon: SquareIcon, name: "SquareIcon", use: "parar a execução" },
-  { Icon: BotIcon, name: "BotIcon", use: "agente" },
+  { Icon: PlayIcon, name: "PlayIcon", use: "iniciar, reproduzir" },
+  { Icon: SquareIcon, name: "SquareIcon", use: "parar" },
+  { Icon: PackageIcon, name: "PackageIcon", use: "produto, pacote" },
   { Icon: ActivityIcon, name: "ActivityIcon", use: "atividade, métrica" },
   { Icon: SearchIcon, name: "SearchIcon", use: "busca" },
   { Icon: FilterIcon, name: "FilterIcon", use: "filtrar" },
@@ -94,7 +94,7 @@ const ICONS: ReadonlyArray<{ Icon: LucideIcon; name: string; use: string }> = [
   { Icon: ArrowUpRightIcon, name: "ArrowUpRightIcon", use: "variação positiva, link externo" },
 ];
 
-// Busca sem acento e sem caixa: "execucao" acha "execução".
+// Busca sem acento e sem caixa: "configuracao" acha "configuração".
 function normalize(text: string) {
   return text
     .normalize("NFD")
@@ -166,9 +166,9 @@ export function IconSizes() {
 export function IconUsage() {
   return (
     <div className="sb-unstyled flex flex-wrap items-center gap-3">
-      <Button prependIcon={<PlusIcon />}>Criar agente</Button>
+      <Button prependIcon={<PlusIcon />}>Criar pedido</Button>
       <Button variant="text" appendIcon={<ChevronRightIcon />}>
-        Ver execuções
+        Ver pedidos
       </Button>
       <Button size="icon" aria-label="Excluir arquivo" color="destructive">
         <Trash2Icon aria-hidden />

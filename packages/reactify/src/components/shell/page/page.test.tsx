@@ -8,8 +8,8 @@ function renderPage(saveBar: { dirty: boolean; saving?: boolean }) {
   const onSave = vi.fn();
   const onReset = vi.fn();
   const view = render(
-    <Page title="Atendente" saveBar={{ ...saveBar, onSave, onReset }}>
-      <p>Configuração do agente</p>
+    <Page title="Política de frete" saveBar={{ ...saveBar, onSave, onReset }}>
+      <p>Regras de frete grátis</p>
     </Page>,
   );
   return { ...view, onSave, onReset };
@@ -28,8 +28,8 @@ describe("Page — barra de salvar", () => {
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
 
     rerender(
-      <Page title="Atendente" saveBar={{ dirty: false, onSave, onReset }}>
-        <p>Configuração do agente</p>
+      <Page title="Política de frete" saveBar={{ dirty: false, onSave, onReset }}>
+        <p>Regras de frete grátis</p>
       </Page>,
     );
     expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();

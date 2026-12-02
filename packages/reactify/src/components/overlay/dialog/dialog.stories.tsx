@@ -13,8 +13,8 @@ const meta = {
   args: {
     open: false,
     onOpenChange: fn(),
-    title: "Renomear agente",
-    description: "O nome aparece nas execuções e nas automações.",
+    title: "Renomear projeto",
+    description: "O nome aparece nas tarefas e nos relatórios.",
     size: "md",
     fullscreen: false,
     mobile: "sheet",
@@ -79,6 +79,10 @@ const meta = {
       description: {
         component: `Diálogo modal com título, corpo que rola e rodapé de ações. Abaixo de \`md\` vira bottom sheet com alça: arrastar a alça para cima maximiza, para baixo volta ao compacto (se maximizado) ou fecha, e tocar nela alterna maximizar.
 
+**Responsividade**
+- Abaixo de 768px de tela (\`md\`): bottom sheet com alça (\`mobile="sheet"\`, padrão) ou a caixa centrada (\`mobile="dialog"\`); com \`fullscreen="mobile"\`, tela cheia.
+- A partir de 768px: caixa centrada. A largura máxima de \`size\` vale a partir de 640px (\`sm\`): \`sm\` 384px, \`md\` 448px, \`lg\` 672px.
+
 **Quando usar**
 - Tarefa curta que precisa de foco: editar, confirmar, escolher.
 - Alteração que não pode se perder sem aviso: \`confirmOnClose\` (o \`FormDialog\` já liga).
@@ -100,7 +104,7 @@ function Demo(props: React.ComponentProps<typeof Dialog>) {
   return (
     <>
       <Button variant="flat" color="primary" onClick={() => setOpen(true)}>
-        Renomear agente
+        Renomear projeto
       </Button>
       <Dialog {...props} open={open} onOpenChange={setOpen} />
     </>
@@ -109,8 +113,8 @@ function Demo(props: React.ComponentProps<typeof Dialog>) {
 
 const nameField = (
   <input
-    aria-label="Nome do agente"
-    defaultValue="Triagem de chamados"
+    aria-label="Nome do projeto"
+    defaultValue="Reforma da loja"
     className="h-11 w-full rounded-md border border-input bg-background px-3 text-body"
   />
 );
@@ -196,7 +200,7 @@ function PersistentDemo(props: React.ComponentProps<typeof Dialog>) {
         }
       >
         <p className="text-body">
-          Os agentes deste espaço registram as execuções por 90 dias para auditoria.
+          Os projetos deste espaço guardam o histórico de alterações por 90 dias para auditoria.
         </p>
       </Dialog>
     </>
@@ -226,7 +230,7 @@ export const PersistenteNoCelular: Story = {
 /** Guarda o que foi digitado: com alteração, fechar sem o Cancelar pergunta. */
 function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("Triagem de chamados");
+  const [name, setName] = useState("Reforma da loja");
   const [saved, setSaved] = useState(name);
   return (
     <>
@@ -238,7 +242,7 @@ function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
           setOpen(true);
         }}
       >
-        Renomear agente
+        Renomear projeto
       </Button>
       <Dialog
         {...props}
@@ -264,7 +268,7 @@ function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
         }
       >
         <input
-          aria-label="Nome do agente"
+          aria-label="Nome do projeto"
           value={name}
           onChange={(event) => setName(event.target.value)}
           className="h-11 w-full rounded-md border border-input bg-background px-3 text-body"
@@ -298,8 +302,8 @@ export const TextosLongos: Story = {
   render: (args) => (
     <Demo
       {...args}
-      title="Renomear o agente de conferência de notas fiscais eletrônicas de fornecedores internacionais"
-      description="O nome novo aparece em todas as execuções, nas automações que dependem deste agente e nos relatórios mensais de custo."
+      title="Renomear o projeto de conferência de notas fiscais eletrônicas de fornecedores internacionais"
+      description="O nome novo aparece em todas as tarefas, nos documentos anexados a este projeto e nos relatórios mensais de custo."
       actions={saveAction}
     >
       <p className="text-body">

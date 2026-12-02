@@ -18,7 +18,7 @@ describe("campo de texto com ícone na moldura", () => {
               {
                 type: "text",
                 name: "query",
-                label: "Buscar agente",
+                label: "Buscar cliente",
                 prependIcon: <svg data-testid="search-icon" />,
               },
             ],
@@ -30,14 +30,14 @@ describe("campo de texto com ícone na moldura", () => {
       />,
     );
 
-    const input = screen.getByLabelText("Buscar agente");
+    const input = screen.getByLabelText("Buscar cliente");
     expect(input).toBeInstanceOf(HTMLInputElement);
 
     await userEvent.click(screen.getByTestId("search-icon"));
     expect(input).toHaveFocus();
 
-    await userEvent.keyboard("triagem");
-    expect(input).toHaveValue("triagem");
+    await userEvent.keyboard("mercado");
+    expect(input).toHaveValue("mercado");
   });
 });
 
@@ -47,7 +47,7 @@ describe("campo de texto carregando", () => {
       <FormBuilder
         schema={schema}
         sections={[
-          { fields: [{ type: "text", name: "query", label: "Buscar agente", loading: true }] },
+          { fields: [{ type: "text", name: "query", label: "Buscar cliente", loading: true }] },
         ]}
         defaultValues={{ query: "" }}
         onSubmit={vi.fn(async () => {})}
@@ -55,13 +55,13 @@ describe("campo de texto carregando", () => {
       />,
     );
 
-    const input = screen.getByLabelText("Buscar agente");
+    const input = screen.getByLabelText("Buscar cliente");
     expect(input).toHaveAttribute("aria-busy", "true");
     expect(input).toBeEnabled();
     expect(input).not.toHaveAttribute("readonly");
 
-    await userEvent.type(input, "triagem");
-    expect(input).toHaveValue("triagem");
+    await userEvent.type(input, "mercado");
+    expect(input).toHaveValue("mercado");
   });
 });
 
@@ -69,7 +69,7 @@ function renderText(field: Record<string, unknown>, query = "") {
   render(
     <FormBuilder
       schema={schema}
-      sections={[{ fields: [{ type: "text", name: "query", label: "Buscar agente", ...field }] }]}
+      sections={[{ fields: [{ type: "text", name: "query", label: "Buscar cliente", ...field }] }]}
       defaultValues={{ query }}
       onSubmit={vi.fn(async () => {})}
       submitLabel="Buscar"
@@ -84,14 +84,14 @@ describe("props comuns do campo de texto", () => {
         clearable: true,
         label: (
           <span>
-            Buscar <strong>agente</strong>
+            Buscar <strong>cliente</strong>
           </span>
         ),
       },
-      "triagem",
+      "mercado",
     );
 
-    const input = screen.getByLabelText("Buscar agente");
+    const input = screen.getByLabelText("Buscar cliente");
     await userEvent.click(screen.getByRole("button", { name: "Limpar" }));
 
     expect(input).toHaveValue("");
@@ -102,20 +102,20 @@ describe("props comuns do campo de texto", () => {
   it("counter com limite mostra quantos caracteres há de quantos cabem", async () => {
     renderText({ counter: 20 });
 
-    await userEvent.type(screen.getByLabelText("Buscar agente"), "abcde");
+    await userEvent.type(screen.getByLabelText("Buscar cliente"), "abcde");
 
     expect(screen.getByText("5/20")).toBeInTheDocument();
   });
 
   it("readonly não aceita digitação, não fica desabilitado e esconde o Limpar", async () => {
-    renderText({ readonly: true, clearable: true }, "triagem");
+    renderText({ readonly: true, clearable: true }, "mercado");
 
-    const input = screen.getByLabelText("Buscar agente");
+    const input = screen.getByLabelText("Buscar cliente");
     await userEvent.click(input);
     expect(input).toHaveFocus();
     await userEvent.keyboard("x");
 
-    expect(input).toHaveValue("triagem");
+    expect(input).toHaveValue("mercado");
     expect(input).toBeEnabled();
     expect(input).not.toHaveAttribute("aria-disabled");
     expect(screen.queryByRole("button", { name: "Limpar" })).not.toBeInTheDocument();

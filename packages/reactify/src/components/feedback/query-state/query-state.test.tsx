@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryState } from "./query-state";
 import type { DataState } from "../../../lib/data-state";
 
-const empty = { title: "Nenhum agente ainda", description: "Crie o primeiro agente." };
+const empty = { title: "Nenhum contato ainda", description: "Cadastre o primeiro contato." };
 
 function renderState(query: Partial<DataState<string[]>>, isEmpty?: (d: string[]) => boolean) {
   const full: DataState<string[]> = {
@@ -21,10 +21,10 @@ function renderState(query: Partial<DataState<string[]>>, isEmpty?: (d: string[]
       query={full}
       isEmpty={isEmpty}
       empty={empty}
-      skeleton={<div role="status" aria-label="Carregando agentes" />}
+      skeleton={<div role="status" aria-label="Carregando contatos" />}
     >
       {(data) => (
-        <ul aria-label="Agentes">
+        <ul aria-label="Contatos">
           {data.map((name) => (
             <li key={name}>{name}</li>
           ))}
@@ -38,7 +38,7 @@ function renderState(query: Partial<DataState<string[]>>, isEmpty?: (d: string[]
 describe("QueryState", () => {
   it("mostra o skeleton enquanto pendente sem dado", () => {
     renderState({ status: "pending" });
-    expect(screen.getByRole("status", { name: "Carregando agentes" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Carregando contatos" })).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
@@ -68,11 +68,11 @@ describe("QueryState", () => {
     renderState({
       status: "error",
       error: Object.assign(new Error("Bad Gateway"), {
-        problem: { status: 502, detail: "O conector não respondeu." },
+        problem: { status: 502, detail: "O serviço de frete não respondeu." },
       }),
     });
     expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
-    expect(screen.getByText("O conector não respondeu.")).toBeInTheDocument();
+    expect(screen.getByText("O serviço de frete não respondeu.")).toBeInTheDocument();
     expect(screen.queryByText("Bad Gateway")).not.toBeInTheDocument();
   });
 
@@ -87,21 +87,21 @@ describe("QueryState", () => {
           refetch: vi.fn(),
         }}
         empty={empty}
-        errorMessage="Não foi possível carregar os agentes."
+        errorMessage="Não foi possível carregar os contatos."
       >
         {() => null}
       </QueryState>,
     );
-    expect(screen.getByText("Não foi possível carregar os agentes.")).toBeInTheDocument();
+    expect(screen.getByText("Não foi possível carregar os contatos.")).toBeInTheDocument();
   });
 
   it("erro com dado em tela mantém o conteúdo e avisa com 'Tentar de novo'", async () => {
     const query = renderState({
       status: "error",
-      data: ["Triagem"],
+      data: ["Ana Ribeiro"],
       error: new Error("Failed to fetch"),
     });
-    expect(screen.getByRole("list", { name: "Agentes" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar");
     await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(query.refetch).toHaveBeenCalledTimes(1);
@@ -109,19 +109,19 @@ describe("QueryState", () => {
 
   it("dado vazio por isEmpty mostra o estado vazio", () => {
     renderState({ data: [] }, (d) => d.length === 0);
-    expect(screen.getByText("Nenhum agente ainda")).toBeInTheDocument();
+    expect(screen.getByText("Nenhum contato ainda")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
   it("dado presente mostra o conteúdo sem marca de atualizando", () => {
-    renderState({ data: ["Triagem"] }, (d) => d.length === 0);
-    expect(screen.getByRole("list", { name: "Agentes" })).toBeInTheDocument();
+    renderState({ data: ["Ana Ribeiro"] }, (d) => d.length === 0);
+    expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
     expect(screen.queryByText("Atualizando")).not.toBeInTheDocument();
   });
 
   it("isFetching com dado mostra o conteúdo mais a marca de atualizando", () => {
-    renderState({ data: ["Triagem"], isFetching: true });
-    expect(screen.getByRole("list", { name: "Agentes" })).toBeInTheDocument();
+    renderState({ data: ["Ana Ribeiro"], isFetching: true });
+    expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
     expect(screen.getByText("Atualizando")).toBeInTheDocument();
   });
 });

@@ -35,9 +35,11 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
             <Fragment key={`${index}-${item.label}`}>
               <BreadcrumbItem className="min-w-0">
                 {isLast || !item.href ? (
+                  // Sem teto próprio: a página atual só corta quando não cabe
+                  // na linha (a trilha quebra antes de cortar).
                   <TruncatedText
                     text={item.label}
-                    className="max-w-64 rounded-sm focus-visible:focus-outline"
+                    className="max-w-full rounded-sm focus-visible:focus-outline"
                     render={<BreadcrumbPage />}
                   />
                 ) : (

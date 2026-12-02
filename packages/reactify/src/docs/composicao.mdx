@@ -10,7 +10,7 @@ sobre eles aceitam a prop `render`: ela troca o elemento que a peça desenha
 sem perder o comportamento nem o visual dela. É o equivalente ao `asChild` de
 outras bibliotecas, mas explícito, na própria prop.
 
-- **Elemento:** `render={<a href="/execucoes" />}`. A peça junta as props dela
+- **Elemento:** `render={<a href="/pedidos" />}`. A peça junta as props dela
   (classe, atributos de acessibilidade, eventos) com as do elemento e desenha o
   elemento passado.
 - **Função:** `render={(props, state) => <a {...props} />}`, quando o elemento
@@ -29,13 +29,13 @@ cuida do papel e do teclado de botão no `<a>`.
 <ButtonAsLink />
 
 ```tsx
-<Button variant="outlined" nativeButton={false} render={<a href="/execucoes" />}>
-  Ver todas as execuções
+<Button variant="outlined" nativeButton={false} render={<a href="/pedidos" />}>
+  Ver todos os pedidos
 </Button>
 ```
 
 No app, com um router, o link do router entra no lugar do `<a>`
-(`render={<Link to="/execucoes" />}`).
+(`render={<Link to="/pedidos" />}`).
 
 ## Peça dentro de peça
 

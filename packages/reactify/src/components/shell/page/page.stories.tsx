@@ -1,9 +1,19 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { BotIcon, CopyIcon, DownloadIcon, PlayIcon, SquareIcon, Trash2Icon } from "lucide-react";
+import {
+  CopyIcon,
+  DownloadIcon,
+  PlusIcon,
+  StoreIcon,
+  Trash2Icon,
+  TruckIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react";
 
 import { Page } from "./page";
+import { orderPage } from "./order-page.fixtures";
 import { Section } from "../section/section";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
 import { StatusBadge } from "../../data/status-badge/status-badge";
@@ -12,26 +22,25 @@ const meta = {
   title: "Cascas/Page",
   component: Page,
   args: {
-    title: "Atendente",
-    description: "Responde dúvidas dos clientes com base na central de ajuda.",
-    icon: <BotIcon />,
-    primaryAction: { id: "run", label: "Executar agente", icon: <PlayIcon />, onSelect: fn() },
+    title: "Mercado Central",
+    description: "Cliente desde 2019 · rede de quatro lojas em Goiânia e Anápolis.",
+    icon: <StoreIcon />,
+    primaryAction: { id: "new-order", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
     actions: [
       { id: "duplicate", label: "Duplicar", icon: <CopyIcon />, onSelect: fn() },
       { id: "export", label: "Exportar", icon: <DownloadIcon />, onSelect: fn() },
       {
         id: "delete",
-        label: "Excluir agente",
+        label: "Excluir cliente",
         icon: <Trash2Icon />,
         destructive: true,
         onSelect: fn(),
       },
     ],
     children: (
-      <Section title="Instruções" description="O que o agente faz e como responde.">
+      <Section title="Contato principal" description="Quem recebe as faturas e os avisos.">
         <p className="max-w-[70ch] text-body">
-          Responda em português, com frases curtas. Quando não souber, diga que vai encaminhar a
-          dúvida ao time de suporte.
+          Ana Ribeiro, gerente de compras · ana.ribeiro@example.com · (62) 3200-1234
         </p>
       </Section>
     ),
@@ -45,7 +54,7 @@ const meta = {
     meta: {
       control: false,
       description:
-        "Linha de identificação: o código curto (“Nº 4F2A9C”, mono) e o carimbo de estado.",
+        "Linha de identificação: o código curto (“PED-1042”, mono) e o carimbo de estado.",
     },
     description: { control: "text", description: "Uma ou duas frases sobre a página." },
     icon: {
@@ -79,10 +88,15 @@ const meta = {
       description: {
         component: `Estrutura de uma página: cabeçalho com ícone, título, descrição e ações; avisos; abas; conteúdo; e a barra de salvar quando há pendência.
 
+**Responsividade**
+- Abaixo de 640px de tela (\`sm\`), o cabeçalho empilha: título em cima, ações embaixo. A partir de 640px, as ações ficam ao lado do título e ocupam no máximo metade da largura.
+- Abaixo de 768px (\`md\`), a página tem 16px de margem lateral; a partir de 768px, 32px.
+- Abaixo de 640px, os botões da barra de salvar dividem a largura da tela; a partir de 640px, ficam no tamanho do rótulo.
+
 **Quando usar**
 - Em toda página dentro do \`AppShell\`.
-- \`saveBar\` em página de edição sem diálogo (configuração do agente, ajustes).
-- \`fill\` quando o conteúdo ocupa a altura (conversa, editor de fluxo).
+- \`saveBar\` em página de edição sem diálogo (cadastro, ajustes).
+- \`fill\` quando o conteúdo ocupa a altura (mapa, editor, quadro de tarefas).
 
 **Quando não usar**
 - Dentro de diálogo ou painel lateral: use o título do próprio \`Dialog\`.
@@ -97,48 +111,43 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Execucao: Story = {
-  name: "Execução",
+export const Registro: Story = {
+  name: "Registro",
   parameters: {
     docs: {
       description: {
         story:
-          "Página de um registro: a trilha no topo e, ao lado do título, o código curto (como o número de uma ordem de serviço) e o carimbo de estado. No app, o código sai de `shortCode` e o carimbo é o `RunStatusStamp`.",
+          "Página de um registro: a trilha no topo e, ao lado do título, o código curto (como o número de um pedido) e o carimbo de estado.",
       },
     },
   },
   args: {
     breadcrumbs: (
-      <Breadcrumbs
-        items={[
-          { label: "Execuções", href: "#/execucoes" },
-          { label: "Triagem dos chamados de suporte" },
-        ]}
-      />
+      <Breadcrumbs items={[{ label: "Pedidos", href: "#/pedidos" }, { label: "PED-1042" }]} />
     ),
-    title: "Triagem dos chamados de suporte",
+    title: "Reposição de dezembro · Mercado Central",
     meta: (
       <>
-        <span className="font-mono text-foreground">Nº 4F2A9C</span>
+        <span className="font-mono text-foreground">PED-1042</span>
         <StatusBadge stamp status="running" />
-        <span>Atendente · iniciada às 18:40</span>
+        <span>Separação iniciada às 18:40</span>
       </>
     ),
     description: undefined,
     icon: undefined,
     primaryAction: {
-      id: "stop",
-      label: "Interromper",
-      icon: <SquareIcon />,
+      id: "cancel",
+      label: "Cancelar pedido",
+      icon: <XIcon />,
       destructive: true,
       onSelect: fn(),
     },
     actions: [
-      { id: "agent", label: "Abrir agente", icon: <BotIcon />, href: "#/agentes/atendente" },
+      { id: "customer", label: "Abrir cliente", icon: <UserIcon />, href: "#/clientes/42" },
     ],
     children: (
-      <Section title="Etapas" description="O que a execução já fez.">
-        <p className="text-body text-muted-foreground">A linha do tempo da execução entra aqui.</p>
+      <Section title="Itens" description="O que já foi separado no depósito.">
+        <p className="text-body text-muted-foreground">A lista de itens do pedido entra aqui.</p>
       </Section>
     ),
   },
@@ -148,35 +157,48 @@ export const ComAbasEAvisos: Story = {
   name: "Com abas e avisos",
   args: {
     tabs: {
-      label: "Seções do agente",
+      label: "Seções do cliente",
       tabs: [
-        { value: "config", label: "Configuração" },
-        { value: "runs", label: "Execuções", count: 1284 },
-        { value: "files", label: "Arquivos", count: 36 },
+        { value: "data", label: "Dados" },
+        { value: "orders", label: "Pedidos", count: 1284 },
+        { value: "invoices", label: "Faturas", count: 36 },
       ],
     },
     alerts: [
       {
-        id: "credential",
+        id: "certificate",
         tone: "warning",
-        title: "A credencial do conector de e-mail vence em 3 dias.",
-        children: "Atualize em Credenciais para o agente seguir enviando respostas.",
+        title: "O certificado de emissão de notas fiscais vence em 3 dias.",
+        children: "Renove em Configurações para seguir faturando os pedidos deste cliente.",
       },
     ],
   },
 };
 
+export const Completa: Story = {
+  name: "Página completa",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Tudo junto: trilha, código e carimbo, ações, abas, aviso e várias seções (uma em quadro). Veja no celular como o cabeçalho empilha.",
+      },
+    },
+  },
+  args: { ...orderPage, icon: undefined },
+};
+
 /** Edição com estado: alterar marca pendência; salvar e descartar a resolvem. */
 function EditingPage() {
-  const saved = "Responda em português, com frases curtas.";
+  const saved = "Frete grátis acima de R$ 299,90 para as regiões Sul e Sudeste.";
   const [value, setValue] = useState(saved);
   const [stored, setStored] = useState(saved);
   const [saving, setSaving] = useState(false);
   return (
     <Page
-      title="Atendente"
-      icon={<BotIcon />}
-      description="Altere as instruções para ver a barra de salvar."
+      title="Política de frete"
+      icon={<TruckIcon />}
+      description="Altere as regras para ver a barra de salvar."
       saveBar={{
         dirty: value !== stored,
         saving,
@@ -191,7 +213,7 @@ function EditingPage() {
       }}
     >
       <label className="flex max-w-xl flex-col gap-2 text-ui">
-        Instruções
+        Regras
         <textarea
           value={value}
           onChange={(event) => setValue(event.target.value)}
@@ -220,7 +242,7 @@ export const Preenchendo: Story = {
   parameters: {
     docs: {
       description: {
-        story: "`fill`: o conteúdo ocupa o espaço restante, como a conversa ou o editor de fluxo.",
+        story: "`fill`: o conteúdo ocupa o espaço restante, como um mapa ou um quadro de tarefas.",
       },
     },
   },
@@ -229,7 +251,7 @@ export const Preenchendo: Story = {
     actions: [],
     children: (
       <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-border text-meta text-muted-foreground">
-        Área da conversa
+        Mapa das entregas do dia
       </div>
     ),
   },
@@ -245,7 +267,7 @@ export const Celular: Story = {
 };
 
 const longTitle =
-  "Assistente de conciliação bancária das filiais da região Centro-Oeste com integração ao ERP_financeiro_consolidado_2026";
+  "Relatório de conciliação bancária das filiais da região Centro-Oeste com integração ao ERP_financeiro_consolidado_2026";
 
 export const TextosLongos: Story = {
   name: "Textos longos",

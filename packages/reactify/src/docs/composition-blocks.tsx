@@ -15,10 +15,10 @@ export function ButtonAsLink() {
         variant="outlined"
         nativeButton={false}
         // Na vitrine o link não sai da página.
-        render={<a href="#execucoes" onClick={(event) => event.preventDefault()} />}
+        render={<a href="#pedidos" onClick={(event) => event.preventDefault()} />}
         appendIcon={<ArrowRightIcon />}
       >
-        Ver todas as execuções
+        Ver todos os pedidos
       </Button>
     </div>
   );

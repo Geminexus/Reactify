@@ -1,35 +1,36 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentProps } from "react";
 import { fn } from "storybook/test";
+import { z } from "zod";
 
 import { Button } from "../actions/button/button";
 import {
-  agentDefaults,
-  agentSchema,
-  agentSections,
-  savedAgent,
-  type AgentFormValues,
-} from "./agent-form.fixtures";
+  productDefaults,
+  productSchema,
+  productSections,
+  savedProduct,
+  type ProductFormValues,
+} from "./product-form.fixtures";
 import { FormDialog } from "./form-dialog";
 import { FormSubmitError } from "./form-submit-error";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-type AgentFormDialogProps = ComponentProps<typeof FormDialog<typeof agentSchema>>;
+type ProductFormDialogProps = ComponentProps<typeof FormDialog<typeof productSchema>>;
 
 const meta = {
   title: "Formulário/FormDialog",
-  component: FormDialog<typeof agentSchema>,
+  component: FormDialog<typeof productSchema>,
   args: {
     open: false,
     onOpenChange: fn(),
-    title: "Criar agente",
-    description: "Ele fica em rascunho até você publicar.",
-    submitLabel: "Criar agente",
-    // Na tela, o schema é o gerado pelo Orval (ver agent-form.fixtures.ts).
-    schema: agentSchema,
-    sections: agentSections,
-    defaultValues: agentDefaults,
+    title: "Cadastrar produto",
+    description: "Ele fica fora do catálogo até você publicar.",
+    submitLabel: "Cadastrar produto",
+    // Na tela, o schema vem do contrato da API (ver product-form.fixtures.ts).
+    schema: productSchema,
+    sections: productSections,
+    defaultValues: productDefaults,
     onSubmit: fn(async () => {
       await wait(800);
     }),
@@ -72,23 +73,27 @@ const meta = {
         component: `Formulário num diálogo (bottom-sheet no celular): abre com valores iniciais, inclusive assíncronos, envia, trata etapas e pede "Descartar alterações?" antes de fechar com algo preenchido sem o Cancelar (Esc, clique fora, o X, arrastar o sheet). O Cancelar e o envio bem-sucedido fecham sem perguntar; \`confirmOnClose={false}\` desliga.
 
 **Quando usar**
-- Criar ou editar um item sem sair da lista (agente, credencial, automação).
+- Criar ou editar um item sem sair da lista (produto, cliente, endereço).
 - Cadastro em etapas curtas, com \`steps\`.
 
 **Quando não usar**
 - Formulário longo, que a pessoa preenche aos poucos: faça uma página com \`FormBuilder\`.
 - Pergunta de sim ou não: use \`confirm()\`.
 
+**Responsividade**
+- Abaixo de 768px (\`md\`): bottom sheet com alça, que arrasta para maximizar ou fechar; os campos ficam em uma coluna.
+- A partir de 768px: caixa centrada, e o \`colSpan\` dos campos vale.
+
 O gesto "voltar" do celular não é interceptado: o kit não conhece o histórico do navegador.`,
       },
     },
   },
-} satisfies Meta<typeof FormDialog<typeof agentSchema>>;
+} satisfies Meta<typeof FormDialog<typeof productSchema>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Demo({ trigger, ...props }: AgentFormDialogProps & { trigger: string }) {
+function Demo({ trigger, ...props }: ProductFormDialogProps & { trigger: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -108,26 +113,26 @@ function Demo({ trigger, ...props }: AgentFormDialogProps & { trigger: string })
 }
 
 export const Playground: Story = {
-  render: (args) => <Demo {...args} trigger="Criar agente" />,
+  render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
 };
 
 export const Edicao: Story = {
   name: "Edição",
   args: {
-    title: "Editar agente",
+    title: "Editar produto",
     description: undefined,
-    submitLabel: "Salvar agente",
+    submitLabel: "Salvar produto",
     loadDefaults: async () => {
       await wait(900);
-      return savedAgent;
+      return savedProduct;
     },
   },
-  render: (args) => <Demo {...args} trigger="Editar agente" />,
+  render: (args) => <Demo {...args} trigger="Editar produto" />,
   parameters: {
     docs: {
       description: {
         story:
-          "`loadDefaults` busca o agente ao abrir; o valor carregado não conta como alteração.",
+          "`loadDefaults` busca o produto ao abrir; o valor carregado não conta como alteração.",
       },
     },
   },
@@ -135,7 +140,7 @@ export const Edicao: Story = {
 
 export const AlteracaoNaoSalva: Story = {
   name: "Alteração não salva",
-  render: (args) => <Demo {...args} trigger="Criar agente" />,
+  render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
   parameters: {
     docs: {
       description: {
@@ -148,52 +153,52 @@ export const AlteracaoNaoSalva: Story = {
 
 export const Carregando: Story = {
   args: {
-    title: "Editar agente",
-    submitLabel: "Salvar agente",
-    loadDefaults: () => new Promise<Partial<AgentFormValues>>(() => {}),
+    title: "Editar produto",
+    submitLabel: "Salvar produto",
+    loadDefaults: () => new Promise<Partial<ProductFormValues>>(() => {}),
   },
-  render: (args) => <Demo {...args} trigger="Editar agente" />,
+  render: (args) => <Demo {...args} trigger="Editar produto" />,
 };
 
 export const ErroAoCarregar: Story = {
   name: "Erro ao carregar",
   args: {
-    title: "Editar agente",
-    submitLabel: "Salvar agente",
+    title: "Editar produto",
+    submitLabel: "Salvar produto",
     loadDefaults: async () => {
       await wait(400);
       throw new Error("offline");
     },
   },
-  render: (args) => <Demo {...args} trigger="Editar agente" />,
+  render: (args) => <Demo {...args} trigger="Editar produto" />,
 };
 
 export const ErroAoSalvar: Story = {
   name: "Erro ao salvar",
   args: {
-    title: "Editar agente",
-    submitLabel: "Salvar agente",
-    defaultValues: { ...savedAgent, usesOwnKey: false },
+    title: "Editar produto",
+    submitLabel: "Salvar produto",
+    defaultValues: { ...savedProduct, syncsSupplier: false },
     onSubmit: fn(async () => {
       await wait(500);
       throw new FormSubmitError({
-        fieldErrors: { name: "Já existe um agente com este nome." },
-        formError: "O agente foi alterado por outra pessoa enquanto você editava.",
+        fieldErrors: { name: "Já existe um produto com este nome." },
+        formError: "O produto foi alterado por outra pessoa enquanto você editava.",
       });
     }),
   },
-  render: (args) => <Demo {...args} trigger="Editar agente" />,
+  render: (args) => <Demo {...args} trigger="Editar produto" />,
 };
 
 export const Etapas: Story = {
   args: {
     steps: [
-      { title: "Identidade", sectionIds: ["identity"] },
-      { title: "Modelo", sectionIds: ["model"] },
-      { title: "Capacidades", sectionIds: ["capabilities", "execution"] },
+      { title: "Produto", sectionIds: ["identity"] },
+      { title: "Preço", sectionIds: ["pricing"] },
+      { title: "Venda e estoque", sectionIds: ["channels", "stock"] },
     ],
   },
-  render: (args) => <Demo {...args} trigger="Criar agente" />,
+  render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
   parameters: {
     docs: {
       description: {
@@ -204,23 +209,125 @@ export const Etapas: Story = {
   },
 };
 
+const deliverySchema = z.object({
+  recipient: z.string().min(1, "Informe quem recebe."),
+  phone: z.string().min(10, "Informe o telefone com DDD."),
+  zipCode: z.string().length(8, "O CEP tem 8 dígitos."),
+  street: z.string().min(1, "Informe a rua."),
+  number: z.string().min(1, "Informe o número."),
+  complement: z.string().optional(),
+  window: z.enum(["morning", "afternoon", "evening"]),
+  deliverOn: z.date({ error: "Escolha a data." }),
+  instructions: z.string().max(200).optional(),
+});
+
+export const EntregaEmEtapas: StoryObj<typeof FormDialog<typeof deliverySchema>> = {
+  name: "Agendar entrega em etapas",
+  args: {
+    open: false,
+    onOpenChange: fn(),
+    title: "Agendar entrega",
+    description: "Pedido 10.482 · 3 volumes",
+    submitLabel: "Agendar entrega",
+    schema: deliverySchema,
+    defaultValues: { window: "morning" },
+    onSubmit: fn(async () => {
+      await wait(800);
+    }),
+    steps: [
+      { title: "Destinatário", sectionIds: ["recipient"] },
+      { title: "Endereço", sectionIds: ["address"] },
+      { title: "Janela", sectionIds: ["window"] },
+    ],
+    sections: [
+      {
+        id: "recipient",
+        title: "Quem recebe",
+        fields: [
+          { type: "text", name: "recipient", label: "Nome", colSpan: 7 },
+          { type: "text", name: "phone", label: "Telefone", mask: "phone", colSpan: 5 },
+        ],
+      },
+      {
+        id: "address",
+        title: "Endereço",
+        fields: [
+          { type: "text", name: "zipCode", label: "CEP", mask: "cep", colSpan: 4 },
+          { type: "text", name: "street", label: "Rua", colSpan: 8 },
+          { type: "text", name: "number", label: "Número", colSpan: 4 },
+          { type: "text", name: "complement", label: "Complemento", colSpan: 8 },
+        ],
+      },
+      {
+        id: "window",
+        title: "Data e janela",
+        fields: [
+          { type: "date", name: "deliverOn", label: "Entregar em" },
+          {
+            type: "radio",
+            name: "window",
+            label: "Janela",
+            options: [
+              { value: "morning", label: "Manhã", description: "Das 8h às 12h." },
+              { value: "afternoon", label: "Tarde", description: "Das 13h às 18h." },
+              { value: "evening", label: "Noite", description: "Das 18h às 21h." },
+            ],
+          },
+          {
+            type: "textarea",
+            name: "instructions",
+            label: "Recado ao entregador",
+            rows: 2,
+            counter: 200,
+          },
+        ],
+      },
+    ],
+  },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button variant="flat" color="primary" onClick={() => setOpen(true)}>
+          Agendar entrega
+        </Button>
+        <FormDialog
+          {...args}
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            args.onOpenChange(next);
+          }}
+        />
+      </>
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Três etapas com campos variados: máscara de telefone e CEP, data, escolha à vista e observação com contador. Cada etapa valida só os próprios campos; Voltar mantém o que foi digitado.",
+      },
+    },
+  },
+};
+
 export const TextosLongos: Story = {
   name: "Textos longos",
   args: {
-    title:
-      "Editar o agente de conferência de notas fiscais eletrônicas de fornecedores internacionais",
+    title: "Editar o jogo de panelas antiaderentes com tampa de vidro temperado e cabo removível",
     description:
-      "As alterações valem para as próximas execuções; as que estão em andamento seguem com a configuração anterior.",
-    submitLabel: "Salvar agente",
+      "As alterações valem para os próximos pedidos; os que já foram faturados seguem com o preço e a descrição anteriores.",
+    submitLabel: "Salvar produto",
     defaultValues: {
-      ...savedAgent,
-      name: "Conferência de notas fiscais eletrônicas de fornecedores internacionais",
+      ...savedProduct,
+      name: "Jogo de panelas antiaderentes com tampa de vidro temperado e cabo removível",
     },
   },
-  render: (args) => <Demo {...args} trigger="Editar agente" />,
+  render: (args) => <Demo {...args} trigger="Editar produto" />,
 };
 
 export const Celular: Story = {
   globals: { viewport: { value: "celular", isRotated: false } },
-  render: (args) => <Demo {...args} trigger="Criar agente" />,
+  render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
 };

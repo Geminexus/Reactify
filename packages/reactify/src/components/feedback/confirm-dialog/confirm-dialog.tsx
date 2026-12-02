@@ -7,7 +7,7 @@ import { useKit } from "../../../lib/kit-provider";
 export interface ConfirmOptions {
   title: string;
   description?: string;
-  /** Verbo do que acontece ("Excluir agente"), nunca "OK". */
+  /** Verbo do que acontece ("Excluir fatura"), nunca "OK". */
   confirmLabel: string;
   /** Rótulo de quem desiste; o padrão é o `cancel` das mensagens do kit. */
   cancelLabel?: string;
