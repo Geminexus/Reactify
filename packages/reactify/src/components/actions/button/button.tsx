@@ -232,6 +232,10 @@ export function Button({
         borderLoading && [
           "motion-loading-border",
           rounded === "full" ? pillLoadingRadiusClasses[size] : loadingRadiusClass(rounded ?? "md"),
+          // No `flat` o fio recolorido some sobre o preenchimento sólido: no
+          // movimento reduzido, um contorno interno na cor do texto marca o
+          // carregamento. Só no `flat`; o `outlined` já tem o fio visível.
+          variant === "flat" && "motion-reduce:shadow-[inset_0_0_0_1px_currentColor]",
         ],
         className,
       )}

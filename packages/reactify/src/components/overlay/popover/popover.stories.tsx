@@ -44,7 +44,7 @@ const meta = {
 
 **Quando não usar**
 - Para só um texto de ajuda: use \`Tooltip\`.
-- Para tarefa com várias etapas: use \`ResponsiveDialog\`.`,
+- Para tarefa com várias etapas: use \`Dialog\`.`,
       },
     },
   },

@@ -1,5 +1,8 @@
 import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
 
+// Import circular (kit-provider → confirm-dialog → dialog → kit-provider): seguro
+// porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
+import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
 import { defaultMessages, type KitMessages } from "./messages";
 
 /** O que o kit entrega ao link além do destino: a aparência e o estado. */
@@ -66,6 +69,8 @@ export interface KitProviderProps {
  * uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e
  * `<a href>`). AppShell, List, Breadcrumbs e as ações com `href` (ActionBar,
  * ActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.
+ *
+ * Monta também o host do `confirm()`: sem provider, `confirm()` rejeita.
  */
 export function KitProvider({
   messages,
@@ -77,7 +82,12 @@ export function KitProvider({
     () => ({ messages: mergeMessages(messages), linkRenderer, locale }),
     [messages, linkRenderer, locale],
   );
-  return <KitContext.Provider value={value}>{children}</KitContext.Provider>;
+  return (
+    <KitContext.Provider value={value}>
+      {children}
+      <ConfirmHost />
+    </KitContext.Provider>
+  );
 }
 
 // Chave passada como `undefined` não apaga a mensagem padrão: só entram as

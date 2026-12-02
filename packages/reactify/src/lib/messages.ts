@@ -32,6 +32,10 @@ export interface KitMessages {
   dismissAlert: string;
   closeNotification: string;
 
+  // Diálogo.
+  /** Nome da alça do sheet no celular: o botão alterna a tela inteira (com `aria-expanded`). */
+  dialogFullscreen: string;
+
   // Alterações não salvas e formulário.
   unsavedChangesLabel: string;
   unsavedChanges: string;
@@ -171,6 +175,7 @@ export interface KitMessages {
   commandPaletteDescription: string;
   commandPalettePlaceholder: string;
   commandPaletteEmpty: string;
+  commandPaletteRecent: string;
 
   // Moldura do app.
   mainNavigation: string;
@@ -205,6 +210,8 @@ export const defaultMessages: KitMessages = {
 
   dismissAlert: "Dispensar aviso",
   closeNotification: "Fechar notificação",
+
+  dialogFullscreen: "Tela inteira",
 
   unsavedChangesLabel: "Alterações não salvas",
   unsavedChanges: "Há alterações não salvas.",
@@ -325,6 +332,7 @@ export const defaultMessages: KitMessages = {
   commandPaletteDescription: "Busque uma ação e tecle Enter para executar.",
   commandPalettePlaceholder: "Buscar ação…",
   commandPaletteEmpty: "Nenhuma ação encontrada.",
+  commandPaletteRecent: "Recentes",
 
   mainNavigation: "Navegação principal",
   openMenu: "Abrir menu",

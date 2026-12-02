@@ -1,71 +1,119 @@
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { confirm, ConfirmHost } from "./confirm-dialog";
+import { KitProvider } from "../../../lib/kit-provider";
+import { Dialog } from "../../overlay/dialog/dialog";
+import { confirm } from "./confirm-dialog";
 
 const options = { title: "Excluir o agente?", confirmLabel: "Excluir agente", destructive: true };
 
+/** O app só monta o `KitProvider`; o host do `confirm()` vem com ele. */
+function renderApp() {
+  return render(
+    <KitProvider>
+      <p>app</p>
+    </KitProvider>,
+  );
+}
+
+function ask(next = options) {
+  let result!: Promise<boolean>;
+  act(() => {
+    result = confirm(next);
+  });
+  return result;
+}
+
 describe("confirm()", () => {
   it("resolve true ao confirmar", async () => {
-    render(<ConfirmHost />);
-    let result!: Promise<boolean>;
-    act(() => {
-      result = confirm(options);
-    });
+    renderApp();
+    const result = ask();
     await userEvent.click(await screen.findByRole("button", { name: "Excluir agente" }));
     await expect(result).resolves.toBe(true);
   });
 
   it("resolve false ao cancelar", async () => {
-    render(<ConfirmHost />);
-    let result!: Promise<boolean>;
-    act(() => {
-      result = confirm(options);
-    });
+    renderApp();
+    const result = ask();
     await userEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
     await expect(result).resolves.toBe(false);
   });
 
   it("resolve false com Esc", async () => {
-    render(<ConfirmHost />);
-    let result!: Promise<boolean>;
-    act(() => {
-      result = confirm(options);
-    });
-    await screen.findByRole("alertdialog");
+    renderApp();
+    const result = ask();
+    await screen.findByRole("alertdialog", { name: "Excluir o agente?" });
     await userEvent.keyboard("{Escape}");
     await expect(result).resolves.toBe(false);
   });
 
-  it("rejeita sem host montado", async () => {
-    await expect(confirm(options)).rejects.toThrow(/ConfirmHost/);
+  it("o KitProvider monta um host só: abre um diálogo", async () => {
+    renderApp();
+    void ask();
+    await screen.findByRole("alertdialog", { name: "Excluir o agente?" });
+    expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+  });
+
+  it("rejeita sem KitProvider montado", async () => {
+    await expect(confirm(options)).rejects.toThrow(/KitProvider/);
   });
 
   it("uma segunda chamada resolve a primeira com false", async () => {
-    render(<ConfirmHost />);
-    let first!: Promise<boolean>;
-    let second!: Promise<boolean>;
-    act(() => {
-      first = confirm(options);
-    });
-    await screen.findByRole("alertdialog");
-    act(() => {
-      second = confirm({ ...options, title: "Excluir outro?" });
-    });
+    renderApp();
+    const first = ask();
+    await screen.findByRole("alertdialog", { name: "Excluir o agente?" });
+    const second = ask({ ...options, title: "Excluir outro?" });
     await expect(first).resolves.toBe(false);
     await userEvent.click(await screen.findByRole("button", { name: "Excluir agente" }));
     await expect(second).resolves.toBe(true);
   });
 
-  it("desmontar o host resolve a confirmação pendente com false", async () => {
-    const { unmount } = render(<ConfirmHost />);
-    let result!: Promise<boolean>;
-    act(() => {
-      result = confirm(options);
-    });
-    await screen.findByRole("alertdialog");
+  it("desmontar o provider resolve a confirmação pendente com false", async () => {
+    const { unmount } = renderApp();
+    const result = ask();
+    await screen.findByRole("alertdialog", { name: "Excluir o agente?" });
     unmount();
     await expect(result).resolves.toBe(false);
+  });
+});
+
+describe("confirm() com um Dialog aberto", () => {
+  function Screen() {
+    const [open, setOpen] = useState(true);
+    return (
+      <KitProvider>
+        <p>{open ? "estado: aberto" : "estado: fechado"}</p>
+        <Dialog open={open} onOpenChange={setOpen} title="Editar agente" confirmOnClose>
+          <input aria-label="Nome" />
+        </Dialog>
+      </KitProvider>
+    );
+  }
+
+  it("confirmar não fecha o Dialog de baixo nem dispara o confirmOnClose", async () => {
+    render(<Screen />);
+    await screen.findByRole("dialog", { name: "Editar agente" });
+    const result = ask();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir agente" }));
+
+    await expect(result).resolves.toBe(true);
+    expect(screen.queryByRole("alertdialog", { name: "Descartar alterações?" })).toBeNull();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+
+  it("Esc fecha só a confirmação", async () => {
+    render(<Screen />);
+    await screen.findByRole("dialog", { name: "Editar agente" });
+    const result = ask();
+    await screen.findByRole("alertdialog", { name: "Excluir o agente?" });
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect(result).resolves.toBe(false);
+    expect(screen.queryByRole("alertdialog", { name: "Descartar alterações?" })).toBeNull();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
   });
 });

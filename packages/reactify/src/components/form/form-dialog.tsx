@@ -4,13 +4,12 @@ import type { z } from "zod";
 
 import { Button } from "../actions/button/button";
 import { Alert } from "../feedback/alert/alert";
-import { confirm } from "../feedback/confirm-dialog/confirm-dialog";
 import { Skeleton } from "../feedback/skeleton/skeleton";
 import { sectionEntries, withRepeatDefaults, type FormSection } from "./form-sections";
 import { FormBody, type FormBuilderProps } from "./form-builder";
 import { isFieldVisible, useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
-import { ResponsiveDialog } from "../overlay/responsive-dialog/responsive-dialog";
+import { Dialog } from "../overlay/dialog/dialog";
 import { useKit } from "../../lib/kit-provider";
 
 export interface FormDialogStep {
@@ -36,6 +35,12 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
    * os campos visíveis da etapa e avança; o `onSubmit` só roda na última.
    */
   steps?: FormDialogStep[];
+  /**
+   * Com alteração não salva, fechar sem o Cancelar (Esc, clique fora, X,
+   * arrastar o sheet) pergunta "Descartar alterações?". Padrão `true`;
+   * `false` fecha sem perguntar.
+   */
+  confirmOnClose?: boolean;
 }
 
 type LoadState = "loading" | "ready" | "error";
@@ -80,16 +85,16 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
 }
 
 /**
- * Formulário num `ResponsiveDialog`: abre com valores iniciais (inclusive
+ * Formulário num `Dialog`: abre com valores iniciais (inclusive
  * assíncronos, `loadDefaults`), envia, trata etapas e protege contra perder
  * alterações.
  *
- * Fechar com alteração pendente (Esc, clique fora, botão Fechar ou Cancelar,
- * arrastar o bottom-sheet) pede "Descartar alterações?"; enquanto envia, não
- * fecha. O estado do formulário vive acima do diálogo, então nada se perde se
- * ele trocar de forma. O gesto "voltar" do celular não é interceptado: o kit
- * não conhece o histórico do navegador; se a tela precisar, o guard fica na
- * rota.
+ * Fechar com alteração pendente sem o Cancelar (Esc, clique fora, X, arrastar
+ * o bottom-sheet) pede "Descartar alterações?" (`confirmOnClose` do `Dialog`,
+ * lido do `isDirty`). O Cancelar e o envio bem-sucedido fecham sem perguntar.
+ * Enquanto envia, nada fecha (`busy`): o X e o Cancelar ficam desabilitados,
+ * e Esc, clique fora e o gesto pulsam. O estado do formulário vive acima do
+ * diálogo, então nada se perde se ele trocar de forma.
  */
 export function FormDialog<S extends z.ZodObject>({
   open,
@@ -104,6 +109,7 @@ export function FormDialog<S extends z.ZodObject>({
   defaultValues,
   onSubmit,
   id,
+  confirmOnClose = true,
 }: FormDialogProps<S>) {
   const generatedId = useId();
   const formId = id ?? generatedId;
@@ -116,13 +122,12 @@ export function FormDialog<S extends z.ZodObject>({
   });
   const { form } = controller;
   // Ler `isDirty` no render assina o formulário a ele (o proxy do
-  // react-hook-form só calcula o que foi lido); o guard de fechar o usa.
+  // react-hook-form só calcula o que foi lido); o `confirmOnClose` o lê ao fechar.
   const { isDirty: _subscribeDirty, isSubmitting } = form.formState;
 
   const pages = resolveSteps<S>(sections, steps);
   const [stepIndex, setStepIndex] = useState(0);
   const [load, setLoad] = useState<LoadState>("ready");
-  const { messages } = useKit();
   const [session, setSession] = useState(0);
   const [wasOpen, setWasOpen] = useState(false);
 
@@ -164,22 +169,6 @@ export function FormDialog<S extends z.ZodObject>({
     };
   }, [session, form]);
 
-  const attemptClose = async () => {
-    if (form.formState.isSubmitting) return false;
-    if (!form.formState.isDirty) return true;
-    return confirm({
-      title: messages.discardChangesTitle,
-      description: messages.discardChangesDescription,
-      confirmLabel: messages.discard,
-      cancelLabel: messages.keepEditing,
-      destructive: true,
-    });
-  };
-
-  const requestClose = async () => {
-    if (await attemptClose()) onOpenChange(false);
-  };
-
   const isLast = stepIndex === pages.length - 1;
 
   const goNext = async () => {
@@ -218,22 +207,25 @@ export function FormDialog<S extends z.ZodObject>({
       canGoBack={stepIndex > 0}
       submitting={isSubmitting}
       ready={load === "ready"}
-      onCancel={() => void requestClose()}
+      onCancel={() => onOpenChange(false)}
       onBack={() => setStepIndex(stepIndex - 1)}
     />
   );
 
   return (
-    <ResponsiveDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      onAttemptClose={attemptClose}
+      // Lido na hora de fechar: só pergunta com alteração pendente.
+      confirmOnClose={confirmOnClose && (() => form.formState.isDirty)}
+      // Enviando, nada fecha nem pergunta: o X desabilita e o resto pulsa.
+      busy={isSubmitting}
       title={title}
       description={description}
       size="lg"
-      footer={footer}
+      actions={footer}
     >
-      <div className="flex flex-col gap-6 py-1">
+      <div className="flex flex-col gap-6">
         {steps && (
           <Stepper
             steps={steps.map((step, index) => ({ id: String(index), label: step.title }))}
@@ -258,7 +250,7 @@ export function FormDialog<S extends z.ZodObject>({
           />
         )}
       </div>
-    </ResponsiveDialog>
+    </Dialog>
   );
 }
 
@@ -288,7 +280,7 @@ function FormDialogFooter({
   const { messages } = useKit();
   return (
     <>
-      <Button variant="outlined" color="neutral" onClick={onCancel}>
+      <Button variant="outlined" color="neutral" disabled={submitting} onClick={onCancel}>
         {messages.cancel}
       </Button>
       {canGoBack && (

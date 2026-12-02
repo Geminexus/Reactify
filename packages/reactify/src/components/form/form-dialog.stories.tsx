@@ -3,7 +3,6 @@ import { useState, type ComponentProps } from "react";
 import { fn } from "storybook/test";
 
 import { Button } from "../actions/button/button";
-import { ConfirmHost } from "../feedback/confirm-dialog/confirm-dialog";
 import {
   agentDefaults,
   agentSchema,
@@ -21,14 +20,6 @@ type AgentFormDialogProps = ComponentProps<typeof FormDialog<typeof agentSchema>
 const meta = {
   title: "Formulário/FormDialog",
   component: FormDialog<typeof agentSchema>,
-  decorators: [
-    (Story) => (
-      <>
-        <Story />
-        <ConfirmHost />
-      </>
-    ),
-  ],
   args: {
     open: false,
     onOpenChange: fn(),
@@ -68,11 +59,17 @@ const meta = {
         "Etapas (wizard): `{ title, sectionIds }[]`. Próximo só avança com a etapa válida.",
     },
     id: { control: "text", description: "`id` do `<form>`." },
+    confirmOnClose: {
+      control: "boolean",
+      table: { defaultValue: { summary: "true" } },
+      description:
+        'Com alteração não salva, Esc, clique fora, o X e arrastar o sheet perguntam "Descartar alterações?". O Cancelar e o envio fecham direto.',
+    },
   },
   parameters: {
     docs: {
       description: {
-        component: `Formulário num diálogo (bottom-sheet no celular): abre com valores iniciais, inclusive assíncronos, envia, trata etapas e pede "Descartar alterações?" antes de fechar com algo preenchido (Esc, clique fora, Cancelar, arrastar o sheet).
+        component: `Formulário num diálogo (bottom-sheet no celular): abre com valores iniciais, inclusive assíncronos, envia, trata etapas e pede "Descartar alterações?" antes de fechar com algo preenchido sem o Cancelar (Esc, clique fora, o X, arrastar o sheet). O Cancelar e o envio bem-sucedido fecham sem perguntar; \`confirmOnClose={false}\` desliga.
 
 **Quando usar**
 - Criar ou editar um item sem sair da lista (agente, credencial, automação).
@@ -131,6 +128,19 @@ export const Edicao: Story = {
       description: {
         story:
           "`loadDefaults` busca o agente ao abrir; o valor carregado não conta como alteração.",
+      },
+    },
+  },
+};
+
+export const AlteracaoNaoSalva: Story = {
+  name: "Alteração não salva",
+  render: (args) => <Demo {...args} trigger="Criar agente" />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Preencha um campo e tente fechar: Esc, clique fora, o X e arrastar o sheet pedem "Descartar alterações?". "Continuar editando" volta ao formulário com o que foi digitado; o Cancelar fecha direto.',
       },
     },
   },

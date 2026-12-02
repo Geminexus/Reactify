@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
-import { ConfirmHost } from "../feedback/confirm-dialog/confirm-dialog";
 import { FormDialog } from "./form-dialog";
 import type { FormSection } from "./form-sections";
 
@@ -30,6 +29,7 @@ function Harness(props: {
   loadDefaults?: () => Promise<Partial<Values>>;
   onSubmit?: (values: Values) => Promise<void>;
   steps?: { title: string; sectionIds: string[] }[];
+  confirmOnClose?: boolean;
 }) {
   const [open, setOpen] = useState(true);
   return (
@@ -46,8 +46,8 @@ function Harness(props: {
         onSubmit={props.onSubmit ?? (async () => {})}
         loadDefaults={props.loadDefaults}
         steps={props.steps}
+        confirmOnClose={props.confirmOnClose}
       />
-      <ConfirmHost />
     </>
   );
 }
@@ -64,18 +64,25 @@ async function typeName(text: string) {
   await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), text);
 }
 
+const DISCARD = { name: "Descartar alterações?" };
+
 describe("FormDialog com alteração pendente", () => {
-  it("Esc pede confirmação; Continuar editando mantém o que foi digitado", async () => {
+  it("Esc pede confirmação; Continuar editando mantém o valor e o foco no formulário", async () => {
     render(<Harness />);
     await typeName("Triagem");
 
     await userEvent.keyboard("{Escape}");
-    const confirmation = await screen.findByRole("alertdialog", { name: "Descartar alterações?" });
+    const confirmation = await screen.findByRole("alertdialog", DISCARD);
     await userEvent.click(within(confirmation).getByRole("button", { name: "Continuar editando" }));
 
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument());
     expect(screen.getByText("estado: aberto")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Triagem");
+    await waitFor(() =>
+      expect(screen.getByRole("dialog", { name: "Editar agente" })).toContainElement(
+        document.activeElement as HTMLElement,
+      ),
+    );
   });
 
   it("Esc pede confirmação; Descartar fecha", async () => {
@@ -83,7 +90,7 @@ describe("FormDialog com alteração pendente", () => {
     await typeName("Triagem");
 
     await userEvent.keyboard("{Escape}");
-    const confirmation = await screen.findByRole("alertdialog", { name: "Descartar alterações?" });
+    const confirmation = await screen.findByRole("alertdialog", DISCARD);
     await userEvent.click(within(confirmation).getByRole("button", { name: "Descartar" }));
 
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
@@ -97,10 +104,87 @@ describe("FormDialog com alteração pendente", () => {
     expect(backdrop).not.toBeNull();
     await userEvent.click(backdrop!);
 
-    const confirmation = await screen.findByRole("alertdialog", { name: "Descartar alterações?" });
+    const confirmation = await screen.findByRole("alertdialog", DISCARD);
     expect(screen.getByText("estado: aberto")).toBeInTheDocument();
     await userEvent.click(within(confirmation).getByRole("button", { name: "Descartar" }));
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+  });
+
+  it("o X (Fechar) pede confirmação", async () => {
+    render(<Harness />);
+    await typeName("Triagem");
+
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+
+    expect(await screen.findByRole("alertdialog", DISCARD)).toBeInTheDocument();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+
+  it("o Cancelar fecha sem perguntar", async () => {
+    render(<Harness />);
+    await typeName("Triagem");
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
+  });
+
+  it("o envio bem-sucedido fecha sem perguntar", async () => {
+    render(<Harness />);
+    await typeName("Triagem");
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
+  });
+
+  it("durante o envio, o X não fecha nem pergunta", async () => {
+    let finish!: () => void;
+    const onSubmit = () => new Promise<void>((done) => (finish = done));
+    render(<Harness onSubmit={onSubmit} />);
+    await typeName("Triagem");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+
+    const close = screen.getByRole("button", { name: "Fechar" });
+    await waitFor(() => expect(close).toBeDisabled());
+    await userEvent.click(close);
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+    await act(async () => finish());
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+  });
+
+  it("envio com falha: o X volta a funcionar, segue aberto e Esc pergunta", async () => {
+    let fail!: () => void;
+    const onSubmit = () =>
+      new Promise<void>((_done, reject) => (fail = () => reject(new Error("rede"))));
+    render(<Harness onSubmit={onSubmit} />);
+    await typeName("Triagem");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar agente" }));
+    const close = screen.getByRole("button", { name: "Fechar" });
+    await waitFor(() => expect(close).toBeDisabled());
+
+    await act(async () => fail());
+
+    await waitFor(() => expect(close).toBeEnabled());
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByRole("alertdialog", DISCARD)).toBeInTheDocument();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+
+  it("confirmOnClose={false} fecha com Esc mesmo alterado", async () => {
+    render(<Harness confirmOnClose={false} />);
+    await typeName("Triagem");
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
   });
 
   it("sem alteração, Esc fecha direto", async () => {
@@ -110,7 +194,7 @@ describe("FormDialog com alteração pendente", () => {
     await userEvent.keyboard("{Escape}");
 
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
   });
 });
 

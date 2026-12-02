@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { CommandPalette } from "./command-palette";
+import { CommandPalette, type CommandGroupConfig } from "./command-palette";
 import { KitProvider } from "../../../lib/kit-provider";
 
 beforeAll(() => {
@@ -10,20 +11,164 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
+function agentGroups(onRun = vi.fn(), onCreate = vi.fn()): CommandGroupConfig[] {
+  return [
+    {
+      id: "agents",
+      label: "Agentes",
+      items: [
+        { id: "run", label: "Executar agente", onSelect: onRun },
+        { id: "new", label: "Criar agente", onSelect: onCreate },
+      ],
+    },
+    {
+      id: "account",
+      label: "Conta",
+      items: [{ id: "settings", label: "Abrir configurações", onSelect: vi.fn() }],
+    },
+  ];
+}
+
+/** Paleta controlada pelo próprio teste, como num app: o atalho abre e fecha. */
+function Harness({ groups = agentGroups() }: { groups?: CommandGroupConfig[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <textarea aria-label="Notas" />
+      <CommandPalette open={open} onOpenChange={setOpen} groups={groups} />
+    </>
+  );
+}
+
 describe("CommandPalette", () => {
-  it("filtra por texto, executa a ação escolhida e fecha; ação oculta não aparece", async () => {
-    const onRun = vi.fn();
-    const onOpenChange = vi.fn();
+  it("Ctrl+K abre mesmo com o foco num campo, Esc fecha e o foco volta ao campo", async () => {
+    render(<Harness />);
+    const notes = screen.getByRole("textbox", { name: "Notas" });
+    await userEvent.click(notes);
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+    expect(await screen.findByRole("dialog", { name: "Paleta de comandos" })).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(notes).toHaveFocus());
+  });
+
+  it("digitar filtra os itens", async () => {
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={agentGroups()} />);
+
+    await userEvent.type(screen.getByRole("combobox"), "criar");
+
+    expect(screen.getByRole("option", { name: "Criar agente" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Executar agente" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Abrir configurações" })).not.toBeInTheDocument();
+  });
+
+  it("a busca casa só com o rótulo, nunca com o id interno", async () => {
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={agentGroups()} />);
+
+    // "settings" é só o id de "Abrir configurações".
+    await userEvent.type(screen.getByRole("combobox"), "settings");
+
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+
+  it("o botão Fechar fecha e devolve o foco para onde estava", async () => {
+    render(<Harness />);
+    const notes = screen.getByRole("textbox", { name: "Notas" });
+    await userEvent.click(notes);
+    await userEvent.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog", { name: "Paleta de comandos" });
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(notes).toHaveFocus());
+  });
+
+  it("comando desabilitado com motivo mostra o motivo e não executa", async () => {
+    const onExport = vi.fn();
     render(
       <CommandPalette
         open
-        onOpenChange={onOpenChange}
+        onOpenChange={vi.fn()}
         groups={[
           {
+            id: "files",
+            label: "Arquivos",
+            items: [
+              {
+                id: "export",
+                label: "Exportar",
+                disabled: "Sem permissão para exportar.",
+                onSelect: onExport,
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    const option = screen.getByRole("option", { name: /Exportar/ });
+    expect(within(option).getByText("Sem permissão para exportar.")).toBeInTheDocument();
+    await userEvent.click(option);
+    expect(onExport).not.toHaveBeenCalled();
+  });
+
+  it("sem resultado, mostra o estado vazio", async () => {
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={agentGroups()} />);
+
+    await userEvent.type(screen.getByRole("combobox"), "zzz");
+
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    expect(screen.getByText("Nenhuma ação encontrada.")).toBeInTheDocument();
+  });
+
+  it("Enter executa o item ativo e fecha", async () => {
+    const onRun = vi.fn();
+    const onCreate = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <CommandPalette open onOpenChange={onOpenChange} groups={agentGroups(onRun, onCreate)} />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox"), "agente{ArrowDown}{Enter}");
+
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onRun).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("recentes vêm primeiro, na ordem dada, sem repetir no grupo de origem", () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={agentGroups()}
+        recent={["settings", "new", "removido"]}
+      />,
+    );
+
+    const names = screen.getAllByRole("option").map((option) => option.textContent);
+    expect(names).toEqual(["Abrir configurações", "Criar agente", "Executar agente"]);
+    const recent = screen.getByRole("group", { name: "Recentes" });
+    expect(within(recent).getAllByRole("option")).toHaveLength(2);
+    // O grupo que ficou sem item (todos foram para os recentes) some.
+    expect(screen.queryByRole("group", { name: "Conta" })).not.toBeInTheDocument();
+  });
+
+  it("ação oculta não aparece, nem pelos recentes", () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        recent={["secret"]}
+        groups={[
+          {
+            id: "agents",
             label: "Agentes",
             items: [
-              { id: "run", label: "Executar agente", onSelect: onRun },
-              { id: "new", label: "Criar agente", onSelect: vi.fn() },
+              { id: "run", label: "Executar agente", onSelect: vi.fn() },
               { id: "secret", label: "Ação restrita", show: false, onSelect: vi.fn() },
             ],
           },
@@ -32,33 +177,18 @@ describe("CommandPalette", () => {
     );
 
     expect(screen.queryByRole("option", { name: "Ação restrita" })).not.toBeInTheDocument();
-    await userEvent.type(screen.getByRole("combobox"), "executar");
-    expect(screen.queryByRole("option", { name: "Criar agente" })).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("option", { name: "Executar agente" }));
-    expect(onRun).toHaveBeenCalledTimes(1);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByRole("group", { name: "Recentes" })).not.toBeInTheDocument();
   });
 
-  it("Ctrl+K alterna a abertura", async () => {
-    const onOpenChange = vi.fn();
-    render(<CommandPalette open={false} onOpenChange={onOpenChange} groups={[]} />);
-
-    await userEvent.keyboard("{Control>}k{/Control}");
-    expect(onOpenChange).toHaveBeenCalledWith(true);
-  });
-
-  it("ignora tecla repetida, campo de texto, defaultPrevented e shortcut desligado", () => {
+  it("ignora tecla repetida, Shift ou Alt junto, defaultPrevented e shortcut desligado", () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(
-      <>
-        <textarea aria-label="Notas" />
-        <CommandPalette open={false} onOpenChange={onOpenChange} groups={[]} />
-      </>,
+      <CommandPalette open={false} onOpenChange={onOpenChange} groups={[]} />,
     );
 
     fireEvent.keyDown(document.body, { key: "k", ctrlKey: true, repeat: true });
-    fireEvent.keyDown(screen.getByRole("textbox", { name: "Notas" }), { key: "k", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "K", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(document.body, { key: "k", metaKey: true, altKey: true });
     const prevented = new KeyboardEvent("keydown", {
       key: "k",
       ctrlKey: true,
@@ -99,6 +229,7 @@ describe("CommandPalette", () => {
           onOpenChange={onOpenChange}
           groups={[
             {
+              id: "go",
               label: "Ir para",
               items: [{ id: "runs", label: "Execuções", href: "/execucoes" }],
             },

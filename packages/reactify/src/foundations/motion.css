@@ -357,3 +357,61 @@
     translate: 2px 0;
   }
 }
+
+/* Pulso do dialog `persistent` (e do `busy`) quando Esc, clique fora ou o
+   gesto tentam fechar, na duração base (220ms), com a curva simétrica
+   `--ease-shake`.
+
+   - **Caixa centrada:** cresce 2% e volta. Anima `scale` (não `transform`),
+     que compõe com o `translate` do centro.
+   - **Sheet** (`data-swipe-direction="down"`): ocupa a largura inteira, então
+     crescer o empurraria para fora da tela. Ele sobe 6px e volta. Anima
+     `translate`, que não briga com o `transform` do arrasto do sheet.
+
+   Duas classes com o mesmo movimento, alternadas a cada tentativa: trocar o
+   nome da animação a faz recomeçar sem remontar o popup. Só roda sem
+   preferência por movimento reduzido; ali, o popup fica parado e o Dialog
+   reforça o anel (`data-refused`). Nada espera o fim da animação. */
+@utility motion-pulse {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-pulse var(--duration-base) var(--ease-shake);
+
+    &[data-swipe-direction="down"] {
+      animation-name: motion-nudge;
+    }
+  }
+}
+
+@utility motion-pulse-again {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-pulse-again var(--duration-base) var(--ease-shake);
+
+    &[data-swipe-direction="down"] {
+      animation-name: motion-nudge-again;
+    }
+  }
+}
+
+@keyframes motion-pulse {
+  50% {
+    scale: 1.02;
+  }
+}
+
+@keyframes motion-pulse-again {
+  50% {
+    scale: 1.02;
+  }
+}
+
+@keyframes motion-nudge {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes motion-nudge-again {
+  50% {
+    translate: 0 -6px;
+  }
+}

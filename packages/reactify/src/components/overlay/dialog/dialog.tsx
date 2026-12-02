@@ -1,14 +1,36 @@
-import type { ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import { Trash2Icon, XIcon } from "lucide-react";
 
+import { Button } from "../../actions/button/button";
 import {
   Dialog as DialogRoot,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "../../../primitives/dialog";
-import { useAttemptClose } from "../use-attempt-close";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "../../../primitives/drawer";
+import { matchesMobile } from "../../../hooks/use-mobile";
+import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 export type DialogSize = "sm" | "md" | "lg";
@@ -20,14 +42,70 @@ export interface DialogProps {
   description?: string;
   children?: ReactNode;
   /** Ações do rodapé; o botão principal é o último. */
-  footer?: ReactNode;
+  actions?: ReactNode;
   /**
-   * Chamado em toda tentativa de fechar (Esc, clique fora, botão Fechar).
-   * Devolver `false` (ou uma promessa de `false`) mantém aberto.
+   * Pergunta "Descartar alterações?" antes de fechar por Esc, clique fora, o
+   * gesto "voltar" do sistema (`close-watcher`), arrastar o sheet ou a alça
+   * para baixo e o X (Fechar). A função é lida na hora de fechar (o estado
+   * sujo do formulário, por exemplo). Ações do rodapé, como o Cancelar, e o
+   * fechar programático (`onOpenChange(false)` do próprio app) não perguntam.
    */
-  onAttemptClose?: () => boolean | Promise<boolean>;
+  confirmOnClose?: boolean | (() => boolean);
+  /** Largura máxima a partir de `sm`; não vale em tela cheia nem no sheet. */
   size?: DialogSize;
+  /** Tela cheia em qualquer tamanho (`true`) ou só no celular (`"mobile"`). */
+  fullscreen?: boolean | "mobile";
+  /**
+   * Forma no celular (abaixo de `md`): `"sheet"` é o bottom sheet com alça;
+   * `"dialog"` mantém a caixa centrada.
+   */
+  mobile?: "sheet" | "dialog";
+  /**
+   * Nenhuma via implícita fecha: Esc, clique fora, o gesto "voltar" do
+   * sistema (`close-watcher`), arrastar o sheet para baixo e arrastar a alça.
+   * A cada tentativa o dialog pulsa para avisar (com movimento reduzido, o
+   * anel do popup se reforça). Fecha só por um botão explícito (o Fechar ou
+   * uma ação que chame `onOpenChange(false)`). Com `confirmOnClose`, o
+   * Fechar ainda pergunta antes.
+   */
+  persistent?: boolean;
+  /**
+   * Trabalho em andamento (um envio): nenhuma via fecha nem pergunta. O X
+   * fica desabilitado, e Esc, clique fora, o gesto e a alça pulsam como no
+   * `persistent`. Só o fechar programático do app fecha.
+   */
+  busy?: boolean;
+  /**
+   * Papel do popup. `"alertdialog"` é das confirmações do próprio kit (o
+   * `confirm()` e o "Descartar alterações?"); o padrão é `"dialog"`.
+   */
+  role?: "dialog" | "alertdialog";
 }
+
+type ChangeReason = DialogPrimitive.Root.ChangeEventReason | DrawerPrimitive.Root.ChangeEventReason;
+
+interface ChangeDetails {
+  reason: ChangeReason;
+  cancel: () => void;
+}
+
+/** Vias de fechar sem botão: o `persistent` recusa todas elas. */
+const implicitCloseReasons: ReadonlySet<ChangeReason> = new Set<ChangeReason>([
+  "escape-key",
+  "outside-press",
+  "close-watcher",
+  "swipe",
+]);
+
+/**
+ * Vias que o `confirmOnClose` intercepta: as implícitas e o X (`close-press`),
+ * que para a pessoa também é "fechar sem o Cancelar". A alça do sheet fecha
+ * por `imperative-action` e pergunta antes de chamá-la (`dismissFromHandle`).
+ */
+const confirmedCloseReasons: ReadonlySet<ChangeReason> = new Set<ChangeReason>([
+  ...implicitCloseReasons,
+  "close-press",
+]);
 
 const sizeClass: Record<DialogSize, string> = {
   sm: "sm:max-w-sm",
@@ -35,30 +113,466 @@ const sizeClass: Record<DialogSize, string> = {
   lg: "sm:max-w-2xl",
 };
 
-/** Diálogo modal com título, descrição, corpo que rola e rodapé de ações. */
+/** A caixa ocupa a viewport inteira, sem raio nem moldura. */
+const fullscreenClass =
+  "top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 sm:max-w-none";
+
+/**
+ * Sheet maximizado: altura e teto viram a viewport inteira, o topo perde o
+ * raio e desce para fora do entalhe da tela (`safe-area-inset-top`). Os dois
+ * atributos no seletor vencem as variáveis do primitivo.
+ *
+ * O raio do topo e o teto (`max-height`) transicionam junto com a altura:
+ * nada estala, nem o raio nem os 6rem do teto do compacto ao restaurar.
+ * Maximizar anima os três na duração lenta (a distância é a maior do kit);
+ * restaurar, na base. A saída e o arrasto do Base UI trocam a duração
+ * inteira pelos seletores deles, mais específicos.
+ *
+ * Enquanto a alça arrasta (`data-sheet-dragging`), a altura segue o dedo sem
+ * transição, e o deslocamento amortecido que o arrasto do Base UI aplicaria
+ * ao subir fica zerado (`!` vence o estilo inline dele).
+ */
+const sheetClass = [
+  "transition-[transform,height,max-height,opacity,filter,border-radius]",
+  "duration-[var(--duration-base),var(--sheet-resize-duration,var(--duration-base)),var(--sheet-resize-duration,var(--duration-base)),var(--duration-base),var(--duration-base),var(--sheet-resize-duration,var(--duration-base))]",
+  "data-maximized:[--sheet-resize-duration:var(--duration-slow)]",
+  "data-maximized:data-[swipe-axis=y]:[--drawer-content-height:100dvh]",
+  "data-maximized:data-[swipe-axis=y]:[--drawer-content-max-height:100dvh]",
+  "data-maximized:data-[swipe-direction=down]:rounded-t-none",
+  "data-maximized:pt-[env(safe-area-inset-top)]",
+  "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:0px]!",
+];
+
+/** O que recebe foco com Tab; desabilitado e `tabindex="-1"` ficam de fora. */
+const tabbableSelector = [
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "button:not([disabled])",
+  "a[href]",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+/**
+ * Foco inicial do sheet: o primeiro campo do corpo, senão a primeira ação do
+ * rodapé, senão o próprio sheet; nunca a alça nem o Fechar. Aberto por toque,
+ * vai ao sheet, para o teclado virtual não subir sozinho.
+ */
+function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLElement | null {
+  if (!popup || openType === "touch") return popup;
+  const body = popup.querySelector('[data-slot="dialog-body"]');
+  const footer = popup.querySelector('[data-slot="drawer-footer"]');
+  return (
+    body?.querySelector<HTMLElement>(tabbableSelector) ??
+    footer?.querySelector<HTMLElement>(tabbableSelector) ??
+    popup
+  );
+}
+
+/**
+ * Diálogo modal com título, descrição, corpo que rola e rodapé de ações.
+ *
+ * No celular (abaixo de `md`) vira bottom sheet com alça (`mobile="sheet"`, o
+ * padrão): arrastar a alça para cima maximiza; para baixo volta ao compacto
+ * (se maximizado) ou fecha; tocar nela (ou Enter/Espaço) alterna maximizar.
+ * `fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com
+ * `"mobile"`; em tela cheia não há sheet.
+ *
+ * O modo é decidido uma vez, ao abrir (lido de `matchMedia` na hora, sem
+ * quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar
+ * com o diálogo aberto não troca a forma, então o que a pessoa digitou não se
+ * perde. O gesto "voltar" do sistema (`close-watcher`, o voltar do Android)
+ * segue o `persistent` e o `confirmOnClose` como o Esc; só a rota e o
+ * histórico do navegador são da tela, porque o kit não conhece o router.
+ */
 export function Dialog({
   open,
   onOpenChange,
   title,
   description,
   children,
-  footer,
-  onAttemptClose,
+  actions,
+  confirmOnClose = false,
   size = "md",
+  fullscreen = false,
+  mobile = "sheet",
+  persistent = false,
+  busy = false,
+  role = "dialog",
 }: DialogProps) {
-  const handleOpenChange = useAttemptClose(onOpenChange, onAttemptClose);
+  const [isMobile, setIsMobile] = useState(matchesMobile);
+  const [wasOpen, setWasOpen] = useState(open);
+  const [maximized, setMaximized] = useState(false);
+  const refusal = useRefusal();
+  const [confirming, setConfirming] = useState(false);
+  const rootActions = useRef<DrawerPrimitive.Root.Actions | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  // Ajuste de estado durante o render: o modo só é relido na abertura, e o
+  // sheet sempre abre na altura do conteúdo. Ao fechar, tudo permanece, então
+  // a animação de saída termina na mesma forma.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setIsMobile(matchesMobile());
+      setMaximized(false);
+      // Recusas de uma abertura anterior não pulsam de novo na entrada.
+      refusal.reset();
+      setConfirming(false);
+    }
+  }
+
+  const { refuse } = refusal;
+  const asksBeforeClose = () =>
+    typeof confirmOnClose === "function" ? confirmOnClose() : confirmOnClose;
+
+  const handleOpenChange = (next: boolean, details: ChangeDetails) => {
+    // Ocupado, nenhuma via do Base UI fecha; o `persistent` recusa as implícitas.
+    if (!next && (busy || (persistent && implicitCloseReasons.has(details.reason)))) {
+      details.cancel();
+      refuse();
+      return;
+    }
+    if (!next && confirmedCloseReasons.has(details.reason) && asksBeforeClose()) {
+      details.cancel();
+      setConfirming(true);
+      return;
+    }
+    onOpenChange(next);
+  };
+
+  const dismissFromHandle = () => {
+    if (persistent || busy) refuse();
+    else if (asksBeforeClose()) setConfirming(true);
+    else rootActions.current?.close();
+  };
+
+  // Só existe com `confirmOnClose`: a confirmação não tem, então não se repete.
+  const discardConfirmation = confirmOnClose !== false && (
+    <DiscardConfirmation
+      open={confirming}
+      onOpenChange={setConfirming}
+      onDiscard={() => {
+        setConfirming(false);
+        onOpenChange(false);
+      }}
+    />
+  );
+
+  const isFullscreen = fullscreen === true || (fullscreen === "mobile" && isMobile);
+
+  if (isMobile && mobile === "sheet" && !isFullscreen) {
+    return (
+      <Drawer open={open} onOpenChange={handleOpenChange} actionsRef={rootActions}>
+        <DrawerContent
+          role={role}
+          data-maximized={maximized ? "" : undefined}
+          ref={sheetRef}
+          initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
+          {...refusal.popupProps}
+          className={cn(sheetClass, refusal.className)}
+        >
+          {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
+              de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
+          <SheetHandle
+            maximized={maximized}
+            onToggle={() => setMaximized((current) => !current)}
+            onMaximize={() => setMaximized(true)}
+            onRestore={() => setMaximized(false)}
+            onDismiss={dismissFromHandle}
+          />
+          <DrawerHeader className="relative pr-14 pb-2 text-left">
+            {/* O cabeçalho do primitivo centraliza no eixo vertical; o título
+                fica à esquerda, como a descrição. */}
+            <DrawerTitle className="text-left text-title leading-snug text-balance">
+              {title}
+            </DrawerTitle>
+            {description && (
+              <DrawerDescription className="text-left">{description}</DrawerDescription>
+            )}
+            <CloseButton sheet disabled={busy} />
+          </DrawerHeader>
+          <div data-slot="dialog-body" className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+            {children}
+          </div>
+          {actions && <DrawerFooter className="pt-2">{actions}</DrawerFooter>}
+          {discardConfirmation}
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
+  // O recuo lateral sai da caixa e vai para cada faixa: o corpo ocupa a
+  // largura inteira, então a barra de rolagem fica na borda do diálogo, e o
+  // recuo, dentro do que rola, absorve o que vaza de leve do conteúdo (anel de
+  // foco, área de toque) sem abrir rolagem horizontal. O `py-1` do corpo faz o
+  // mesmo no topo e no fundo: o anel de 3px de um campo na borda não é cortado.
   return (
     <DialogRoot open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={cn("max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)_auto]", sizeClass[size])}
+        role={role}
+        showCloseButton={false}
+        data-fullscreen={isFullscreen ? "" : undefined}
+        {...refusal.popupProps}
+        className={cn(
+          "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
+          isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
+          refusal.className,
+        )}
       >
-        <DialogHeader className="pr-10">
+        <DialogHeader className="pr-16 pl-6">
           <DialogTitle className="text-title leading-snug text-balance">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
-        {footer && <DialogFooter>{footer}</DialogFooter>}
+        <div data-slot="dialog-body" className="min-h-0 overflow-y-auto px-6 py-1">
+          {children}
+        </div>
+        {actions && <DialogFooter className="px-6">{actions}</DialogFooter>}
+        {/* O X é daqui (não o do primitivo): o `busy` o desabilita. */}
+        <CloseButton disabled={busy} />
+        {discardConfirmation}
       </DialogContent>
     </DialogRoot>
+  );
+}
+
+/**
+ * Aviso de que a tentativa de fechar foi recusada (`persistent`, `busy`).
+ *
+ * Com movimento, o popup pulsa: `motion-pulse` e `motion-pulse-again`
+ * alternam pela paridade das recusas, e trocar o nome da animação a faz
+ * recomeçar. Com movimento reduzido não há pulso; o popup ganha
+ * `data-refused`, que reforça o anel (pista sem deslocamento), e a marca sai
+ * na próxima entrada de ponteiro ou tecla dentro dele. O Esc não a tira: ele
+ * é a própria tentativa.
+ */
+function useRefusal() {
+  const [refusals, setRefusals] = useState(0);
+  const [refused, setRefused] = useState(false);
+  const clear = () => {
+    if (refused) setRefused(false);
+  };
+  return {
+    refuse: () => {
+      setRefusals((count) => count + 1);
+      setRefused(true);
+    },
+    reset: () => {
+      setRefusals(0);
+      setRefused(false);
+    },
+    className: cn(
+      refusals > 0 && (refusals % 2 === 1 ? "motion-pulse" : "motion-pulse-again"),
+      "motion-reduce:data-refused:ring-2 motion-reduce:data-refused:ring-foreground/40",
+    ),
+    popupProps: {
+      "data-refused": refused ? "" : undefined,
+      onPointerDownCapture: clear,
+      onKeyDownCapture: (event: KeyboardEvent) => {
+        if (event.key !== "Escape") clear();
+      },
+    },
+  };
+}
+
+/** O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `busy`. */
+function CloseButton({ sheet = false, disabled }: { sheet?: boolean; disabled: boolean }) {
+  const { messages } = useKit();
+  const Close = sheet ? DrawerClose : DialogClose;
+  return (
+    <Close
+      disabled={disabled}
+      render={
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          aria-label={messages.close}
+          className={cn("absolute", sheet ? "top-2 right-2" : "top-3 right-3")}
+        />
+      }
+    >
+      <XIcon aria-hidden />
+    </Close>
+  );
+}
+
+interface DiscardConfirmationProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDiscard: () => void;
+}
+
+/**
+ * "Descartar alterações?" do `confirmOnClose`. Aninhada no diálogo: fica por
+ * cima, o Esc fecha só ela e, ao sair, o foco volta para onde estava no
+ * diálogo. Caixa centrada também no celular.
+ */
+function DiscardConfirmation({ open, onOpenChange, onDiscard }: DiscardConfirmationProps) {
+  const { messages } = useKit();
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={messages.discardChangesTitle}
+      description={messages.discardChangesDescription}
+      size="sm"
+      mobile="dialog"
+      role="alertdialog"
+      actions={
+        <>
+          <Button variant="outlined" color="neutral" onClick={() => onOpenChange(false)}>
+            {messages.keepEditing}
+          </Button>
+          <Button variant="flat" color="destructive" onClick={onDiscard}>
+            <Trash2Icon aria-hidden />
+            {messages.discard}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
+/** Distância (px) a partir da qual mexer a alça conta como arrasto, e não toque. */
+const HANDLE_DRAG_THRESHOLD = 24;
+
+/** Movimento (px) que ainda conta como toque na alça; além dele, é arrasto. */
+const HANDLE_TAP_SLOP = 8;
+
+interface SheetHandleProps {
+  maximized: boolean;
+  onToggle: () => void;
+  onMaximize: () => void;
+  onRestore: () => void;
+  onDismiss: () => void;
+}
+
+/** Arrasto em curso na alça. */
+interface HandleDrag {
+  startY: number;
+  /** Altura do popup no início, de onde a altura ao vivo parte. */
+  startHeight: number;
+  /** A alça cuida das duas direções (maximizado ou mouse); senão, só da subida. */
+  ownsBoth: boolean;
+  popup: HTMLElement | null;
+}
+
+/** Escreve (ou limpa, com `null`) a altura ao vivo do popup durante o arrasto. */
+function setLiveHeight(popup: HTMLElement | null, height: number | null) {
+  if (!popup) return;
+  if (height === null) {
+    delete popup.dataset.sheetDragging;
+    popup.style.removeProperty("--drawer-content-height");
+    popup.style.removeProperty("--drawer-content-max-height");
+    return;
+  }
+  // Estilo direto no elemento: a altura acompanha o ponteiro a cada quadro sem
+  // passar por render. O `data-sheet-dragging` tira a transição enquanto isso.
+  popup.dataset.sheetDragging = "";
+  popup.style.setProperty("--drawer-content-height", `${height}px`);
+  popup.style.setProperty("--drawer-content-max-height", "100dvh");
+}
+
+/**
+ * Alça do sheet. É um botão de verdade (o equivalente do gesto): tocar,
+ * Enter ou Espaço alternam maximizar, e o `aria-expanded` diz o estado.
+ *
+ * O sheet segue o dedo nas duas direções:
+ * - **Subir**, no compacto, é da alça: a altura cresce com o ponteiro, e
+ *   soltar além do limiar maximiza (aquém, volta).
+ * - **Descer**, no compacto e no toque, é do arrasto do próprio Drawer (o mesmo
+ *   do corpo do sheet), que fecha.
+ * - **Maximizado**, a alça cuida das duas: descer encolhe com o ponteiro e,
+ *   além do limiar, volta ao compacto, sem fechar.
+ * - **Mouse:** o Drawer não arrasta por botão, então a alça cuida das duas;
+ *   descer no compacto fecha ao soltar.
+ */
+function SheetHandle({ maximized, onToggle, onMaximize, onRestore, onDismiss }: SheetHandleProps) {
+  const { messages } = useKit();
+  const drag = useRef<HandleDrag | null>(null);
+  const dragged = useRef(false);
+
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    const popup = event.currentTarget.closest<HTMLElement>('[data-slot="drawer-popup"]');
+    const ownsBoth = maximized || event.pointerType === "mouse";
+    // Sem propagar, o arrasto do Drawer não começa; no compacto com toque,
+    // ele começa e fica com a descida.
+    if (ownsBoth) event.stopPropagation();
+    drag.current = {
+      startY: event.clientY,
+      startHeight: popup?.offsetHeight ?? 0,
+      ownsBoth,
+      popup,
+    };
+    dragged.current = false;
+    // Captura: o soltar chega à alça mesmo com o dedo já longe dela.
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = drag.current;
+    if (!current) return;
+    const deltaY = event.clientY - current.startY;
+    const followsPointer = maximized ? deltaY > 0 : deltaY < 0;
+    setLiveHeight(
+      current.popup,
+      followsPointer ? Math.min(window.innerHeight, current.startHeight - deltaY) : null,
+    );
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    setLiveHeight(current.popup, null);
+    const deltaY = event.clientY - current.startY;
+    // Passou da folga de toque: foi arrasto, e o clique que vem depois não
+    // alterna. Aquém do limiar, o sheet só volta para onde estava.
+    if (Math.abs(deltaY) >= HANDLE_TAP_SLOP) dragged.current = true;
+    if (Math.abs(deltaY) < HANDLE_DRAG_THRESHOLD) return;
+    if (maximized) {
+      if (deltaY > 0) onRestore();
+    } else if (deltaY < 0) onMaximize();
+    else if (current.ownsBoth) onDismiss();
+  };
+
+  const handlePointerCancel = () => {
+    setLiveHeight(drag.current?.popup ?? null, null);
+    drag.current = null;
+  };
+
+  // O clique que o navegador dispara ao soltar um arrasto não alterna de novo.
+  // Clique de teclado (`detail === 0`) sempre alterna.
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (dragged.current && event.detail !== 0) {
+      dragged.current = false;
+      return;
+    }
+    onToggle();
+  };
+
+  return (
+    <button
+      type="button"
+      data-slot="dialog-sheet-handle"
+      aria-label={messages.dialogFullscreen}
+      aria-expanded={maximized}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onTouchStart={(event) => {
+        if (drag.current?.ownsBoth) event.stopPropagation();
+      }}
+      onClick={handleClick}
+      className={cn(
+        "relative flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center rounded-t-xl active:cursor-grabbing",
+        "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        // Área de toque de 44px, maior que a faixa visível.
+        "before:absolute before:inset-x-0 before:-inset-y-2.5",
+        "after:block after:h-1.5 after:w-24 after:rounded-full after:bg-input",
+      )}
+    />
   );
 }

@@ -1,17 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import { Trash2Icon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
+import { Dialog } from "../../overlay/dialog/dialog";
 import { useKit } from "../../../lib/kit-provider";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "../../../primitives/alert-dialog";
 
 export interface ConfirmOptions {
   title: string;
@@ -28,23 +20,29 @@ interface Pending extends ConfirmOptions {
   resolve: (confirmed: boolean) => void;
 }
 
-// Um único host por app: o `confirm()` fala com ele por este ponteiro de módulo.
-let openConfirm: ((pending: Pending) => void) | null = null;
+type OpenConfirm = (pending: Pending) => void;
+
+// Hosts montados, na ordem de montagem; o `confirm()` fala com o último. Cada
+// `KitProvider` monta o seu, e um provider aninhado que sai não derruba o de fora.
+const hosts: OpenConfirm[] = [];
 
 /**
- * Abre a confirmação e resolve `true` (confirmou) ou `false` (cancelou, Esc ou
- * clique fora). Exige um `<ConfirmHost />` montado; sem ele, falha explícito.
+ * Abre a confirmação (o `Dialog` do kit, centrado também no celular) e resolve
+ * `true` (confirmou) ou `false` (cancelou, Esc ou clique fora). O host vem com
+ * o `KitProvider`; sem ele montado, rejeita explícito, em vez de ficar
+ * pendurado.
  */
 export function confirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
-    if (!openConfirm) {
-      throw new Error("confirm() exige um <ConfirmHost /> montado na raiz do app.");
+    const open = hosts.at(-1);
+    if (!open) {
+      throw new Error("confirm() exige o <KitProvider> montado na raiz do app.");
     }
-    openConfirm({ ...options, resolve });
+    open({ ...options, resolve });
   });
 }
 
-/** Monte uma vez na raiz do app, ao lado do `<Toaster />`. */
+/** Host do `confirm()`. Quem monta é o `KitProvider`; o app não monta outro. */
 export function ConfirmHost() {
   const { messages } = useKit();
   const [pending, setPending] = useState<Pending | null>(null);
@@ -53,15 +51,16 @@ export function ConfirmHost() {
   const pendingRef = useRef<Pending | null>(null);
 
   useEffect(() => {
-    openConfirm = (next) => {
+    const openConfirm: OpenConfirm = (next) => {
       // Uma confirmação nova cancela a anterior em aberto.
       pendingRef.current?.resolve(false);
       pendingRef.current = next;
       setPending(next);
       setOpen(true);
     };
+    hosts.push(openConfirm);
     return () => {
-      openConfirm = null;
+      hosts.splice(hosts.indexOf(openConfirm), 1);
       // Host desmontado: quem aguardava não fica pendurado.
       pendingRef.current?.resolve(false);
       pendingRef.current = null;
@@ -75,22 +74,19 @@ export function ConfirmHost() {
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !next && settle(false)}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{pending?.title}</AlertDialogTitle>
-          {pending?.description && (
-            <AlertDialogDescription>{pending.description}</AlertDialogDescription>
-          )}
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogPrimitive.Close
-            render={
-              <Button variant="outlined" color="neutral">
-                {pending?.cancelLabel ?? messages.cancel}
-              </Button>
-            }
-          />
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !next && settle(false)}
+      title={pending?.title ?? ""}
+      description={pending?.description}
+      size="sm"
+      mobile="dialog"
+      role="alertdialog"
+      actions={
+        <>
+          <Button variant="outlined" color="neutral" onClick={() => settle(false)}>
+            {pending?.cancelLabel ?? messages.cancel}
+          </Button>
           <Button
             variant="flat"
             color={pending?.destructive ? "destructive" : "primary"}
@@ -99,8 +95,8 @@ export function ConfirmHost() {
             {pending?.destructive && <Trash2Icon aria-hidden />}
             {pending?.confirmLabel}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </>
+      }
+    />
   );
 }

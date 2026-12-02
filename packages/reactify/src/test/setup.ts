@@ -12,6 +12,11 @@ if (typeof globalThis.ResizeObserver === "undefined") {
   };
 }
 
+// O jsdom não implementa a captura de ponteiro (alça do sheet do Dialog).
+if (typeof Element.prototype.setPointerCapture !== "function") {
+  Element.prototype.setPointerCapture = () => {};
+}
+
 // O jsdom não carrega o tokens.css, e a lib `motion` lê as durações e curvas
 // dele (`foundations/motion.ts` falha sem elas). Os tokens entram como no
 // movimento reduzido: durações zeradas, então nenhum teste espera animação.

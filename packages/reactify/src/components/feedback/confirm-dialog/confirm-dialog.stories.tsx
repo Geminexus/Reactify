@@ -5,27 +5,20 @@ import { Button } from "../../actions/button/button";
 import { confirm, ConfirmHost } from "./confirm-dialog";
 
 const meta = {
-  title: "Feedback/ConfirmDialog",
+  title: "Feedback/confirm()",
+  // O host vem com o `KitProvider` (o decorator da vitrine o monta).
   component: ConfirmHost,
-  decorators: [
-    (Story) => (
-      <>
-        <Story />
-        <ConfirmHost />
-      </>
-    ),
-  ],
   parameters: {
     docs: {
       description: {
-        component: `Confirmação imperativa: \`await confirm({ ... })\` resolve \`true\` ou \`false\`. Monte um \`<ConfirmHost />\` na raiz do app.
+        component: `Confirmação imperativa: \`await confirm({ title, description, confirmLabel, cancelLabel, destructive })\` resolve \`true\` ou \`false\`. Abre o \`Dialog\` do kit, centrado também no celular. O host vem com o \`KitProvider\`; sem ele, \`confirm()\` rejeita.
 
 **Quando usar**
 - Antes de apagar ou interromper algo que não dá para desfazer; o botão repete o verbo.
 
 **Quando não usar**
 - Para ação reversível: faça direto e ofereça desfazer num \`toast\`.
-- Para formulário com dados pendentes: use o guard do \`FormDialog\`.`,
+- Para diálogo com alteração não salva: use \`confirmOnClose\` do \`Dialog\` (o \`FormDialog\` já liga).`,
       },
     },
   },

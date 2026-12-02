@@ -77,13 +77,14 @@ o `@source` da seção anterior.
 
 ## `KitProvider`: a fronteira com o app
 
-Três peças vão uma vez só, na raiz do app (no monorepo de origem,
+Duas peças vão uma vez só, na raiz do app (no monorepo de origem,
 `client/src/components/AppShell.tsx`):
 
 - `<Toaster />` (`components/feedback/toast`): o host dos toasts do `toast.*`.
-- `<ConfirmHost />` (`components/feedback/confirm-dialog`): o host do
-  `confirm()`. Sem ele, `confirm()` falha explícito.
 - `<KitProvider>` (`lib/kit-provider.tsx`):
+  - monta o host do `confirm()` (`components/feedback/confirm-dialog`), que
+    abre o `Dialog` do kit. Sem provider, `confirm()` rejeita explícito;
+    não monte outro host.
   - `messages`: troca qualquer texto embutido (`KitMessages`, em
     `lib/messages.ts`); o que não vier fica no padrão pt-BR.
   - `locale`: o locale dos formulários; padrão `"pt-BR"`. Seguem o `locale`
