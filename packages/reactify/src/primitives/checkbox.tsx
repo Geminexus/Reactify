@@ -2,9 +2,16 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "../lib/utils";
-import { CheckIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: caixa de seleção do Base UI; o visto é o ícone `check` dos
+ * `icons` do kit. Num formulário, prefira o campo `checkbox` do FormBuilder
+ * (`components/form/fields/checkbox-field`), com rótulo, ajuda e erro; use o
+ * primitivo fora de formulário (seleção de linha, filtro).
+ */
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+  const { icons } = useKit();
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
@@ -18,7 +25,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         data-slot="checkbox-indicator"
         className="grid place-content-center text-current transition-[opacity,scale] duration-(--duration-fast) ease-enter data-ending-style:scale-50 data-ending-style:opacity-0 data-ending-style:ease-exit data-starting-style:scale-50 data-starting-style:opacity-0 [&>svg]:size-3.5"
       >
-        <CheckIcon />
+        {icons.check}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

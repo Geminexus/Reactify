@@ -1,5 +1,3 @@
-import { Columns3Icon } from "lucide-react";
-
 import { Button } from "../../actions/button/button";
 import type { ColumnConfig } from "./columns";
 import { useKit } from "../../../lib/kit-provider";
@@ -29,7 +27,7 @@ export function ColumnMenu<R>({
   hidden: ReadonlySet<string>;
   onHiddenChange: (hidden: ReadonlySet<string>) => void;
 }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   const hideable = hideableColumns(columns);
   const visibleCount = hideable.filter((column) => !hidden.has(column.id)).length;
 
@@ -45,7 +43,7 @@ export function ColumnMenu<R>({
       <DropdownMenuTrigger
         render={
           <Button variant="text" color="neutral" size="sm" className="@max-2xl:min-h-11">
-            <Columns3Icon aria-hidden />
+            {icons.columns}
             {messages.columns}
           </Button>
         }

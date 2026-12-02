@@ -1,6 +1,11 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: o `<textarea>` com a moldura dos campos. Num formulário, prefira
+ * o campo `textarea` do FormBuilder (`components/form/fields/textarea-field`),
+ * com contador, "Limpar" e erro; use o primitivo para um controle solto.
+ */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea

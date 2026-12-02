@@ -7,7 +7,7 @@ import { cn } from "../lib/utils";
 import { Button } from "./button";
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border bg-card text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/50 has-[:focus-visible]:focus-outline-flush has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border bg-card text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/50 has-[[data-slot=attachment-trigger]:focus-visible]:focus-outline-flush has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
   {
     variants: {
       size: {
@@ -24,6 +24,13 @@ const attachmentVariants = cva(
   },
 );
 
+/**
+ * Primitivo: cartão de um arquivo anexado (mídia, título, descrição e ações),
+ * com `state` (`idle`, `done`, `error`…) e `AttachmentTrigger` quando o cartão
+ * inteiro é clicável. Num formulário, prefira o campo `file` do FormBuilder
+ * (`components/form/fields/file-field`), que já envia e mostra erro; use o
+ * primitivo para mostrar anexos fora de formulário (uma mensagem, um pedido).
+ */
 function Attachment({
   className,
   state = "done",

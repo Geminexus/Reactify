@@ -37,6 +37,13 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * Primitivo: o botão do Base UI com as variantes próprias dos primitivos
+ * (`default`, `outline`, `ghost`…), fora do vocabulário do kit. Código novo
+ * usa o `Button` de `components/actions/button` (`variant`, `color`,
+ * `loading`, sucesso); este atende os outros primitivos e quem precisa só da
+ * caixa clicável.
+ */
 function Button({
   className,
   variant = "default",

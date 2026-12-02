@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { Command as CommandPrimitive, defaultFilter } from "cmdk";
-import { XIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import {
@@ -73,7 +72,7 @@ export function CommandPalette({
   placeholder,
   shortcut = true,
 }: CommandPaletteProps) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   useEffect(() => {
     if (!shortcut) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -123,7 +122,7 @@ export function CommandPalette({
               />
             }
           >
-            <XIcon aria-hidden />
+            {icons.close}
           </DialogClose>
         </div>
         <CommandList>
@@ -192,13 +191,13 @@ function ariaKeyShortcuts(keys: ReadonlyArray<string>) {
  * sintético não sobe ao item, para não escolher de novo.
  */
 function CommandPaletteItem({ item, onDone }: { item: CommandItemConfig; onDone: () => void }) {
-  const { linkRenderer: renderLink } = useKit();
+  const { linkRenderer: renderLink, icons } = useKit();
   const linkHost = useRef<HTMLSpanElement>(null);
   const keys = item.shortcut ?? [];
   const content = (
     <ListItem
       density="compact"
-      icon={actionIcon(item)}
+      icon={actionIcon(item, icons)}
       title={item.label}
       description={disabledReason(item)}
       disabled={Boolean(item.disabled)}

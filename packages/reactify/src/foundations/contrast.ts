@@ -14,8 +14,14 @@ import {
   toneOutlinePairs,
 } from "./contrast-groups";
 
-/** Tokens de cor de `tokens.css` que entram em algum par de contraste. */
-export const TOKEN_NAMES = [
+/**
+ * Tokens de cor que um tema precisa definir: os que entram em algum par de
+ * contraste (`CONTRAST_PAIRS`). Um tema próprio (`[data-theme="nome"]`)
+ * redefine estes; os demais tokens de cor (`chart-*`, `sidebar-border`,
+ * `sidebar-ring`, sombras) são opcionais e, sem redefinição, chegam herdados
+ * do tema de baixo. `checkThemeContrast` confere os valores.
+ */
+export const kitThemeTokens = [
   "background",
   "foreground",
   "card",
@@ -65,7 +71,7 @@ export const TOKEN_NAMES = [
   "state-danger-solid-foreground",
 ] as const;
 
-export type TokenName = (typeof TOKEN_NAMES)[number];
+export type KitThemeToken = (typeof kitThemeTokens)[number];
 
 /**
  * Áreas em que a página de Cor agrupa os pares, na ordem em que aparecem lá.
@@ -85,8 +91,8 @@ export type ContrastArea = (typeof CONTRAST_AREAS)[number];
 export interface ContrastPair {
   area: ContrastArea;
   name: string;
-  fg: TokenName;
-  bg: TokenName;
+  fg: KitThemeToken;
+  bg: KitThemeToken;
   /** 4,5 para texto; 3 para texto grande e para marcas não textuais (foco, acento). */
   min: 4.5 | 3;
   /**
@@ -98,7 +104,7 @@ export interface ContrastPair {
    * Base do fundo tingido quando não é `--background` (o selo apagado sobre
    * o `--card`, dentro de um cartão). Padrão: `background`.
    */
-  tintOver?: TokenName;
+  tintOver?: KitThemeToken;
 }
 
 export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [

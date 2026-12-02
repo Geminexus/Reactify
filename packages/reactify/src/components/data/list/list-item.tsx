@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 export interface ListItemProps {
   /** Ícone antes do texto, alinhado à primeira linha do título. Decorativo. */
@@ -22,7 +23,10 @@ export interface ListItemProps {
   actions?: ReactNode;
   /** Conteúdo extra sob a descrição (linha de dados, selo). */
   children?: ReactNode;
-  /** Respiro vertical, na escala de linha. Padrão: `default`. */
+  /**
+   * Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
+   * do ancestral (`default` sem nenhum).
+   */
   density?: KitDensity;
   /**
    * Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só
@@ -46,20 +50,25 @@ export interface ListItemProps {
  *
  * O ícone e a mídia ficam no topo, na altura da primeira linha do título, em
  * qualquer largura, e a descrição longa quebra quantas linhas precisar.
+ *
+ * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do
+ * ancestral.
  */
-export function ListItem({
-  icon,
-  media,
-  title,
-  description,
-  meta,
-  actions,
-  children,
-  density = "default",
-  selected = false,
-  disabled = false,
-  className,
-}: ListItemProps) {
+export function ListItem(allProps: ListItemProps) {
+  const {
+    icon,
+    media,
+    title,
+    description,
+    meta,
+    actions,
+    children,
+    density,
+    selected = false,
+    disabled = false,
+    className,
+  } = useKitDefaults("ListItem", allProps);
   return (
     <div
       data-slot="list-item"

@@ -3,8 +3,15 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { cn } from "../lib/utils";
 
 import { Button } from "./button";
-import { XIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: painel que desliza de uma borda (`SheetTrigger`, `SheetContent`
+ * com `side`, `SheetHeader`, `SheetFooter`); o X é o ícone `close` dos
+ * `icons` do kit. Prefira o `Dialog` de `components/overlay/dialog` para um
+ * diálogo e o `AppShell` para a navegação no celular; use o primitivo para um
+ * painel lateral fixo (filtros, detalhe).
+ */
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
@@ -44,6 +51,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
+  const { icons, messages } = useKit();
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -62,8 +70,8 @@ function SheetContent({
             data-slot="sheet-close"
             render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
           >
-            <XIcon />
-            <span className="sr-only">Fechar</span>
+            {icons.close}
+            <span className="sr-only">{messages.close}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

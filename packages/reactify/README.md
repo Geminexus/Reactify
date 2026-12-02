@@ -62,7 +62,10 @@ carrega as fontes e importa o tema. São as linhas do `client/src/styles.css`:
 - As fontes (Public Sans e JetBrains Mono, pelos pacotes
   `@fontsource-variable/*`, instalados no consumidor) ficam fora do tema: sem
   elas o texto cai na fonte do sistema.
-- O tema escuro é a classe `dark` no `<html>`; o claro é o padrão.
+- O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro),
+  aplicada pelo `KitProvider` (`theme`, `useTheme`, `ThemeScope` em
+  `lib/theme.tsx`). Receita sem piscar e tema próprio: Fundamentos/Tema na
+  vitrine.
 
 ### Sem Tailwind: CSS compilado
 
@@ -86,20 +89,42 @@ Duas peças vão uma vez só, na raiz do app (no monorepo de origem,
     abre o `Dialog` do kit. Sem provider, `confirm()` rejeita explícito;
     não monte outro host.
   - `messages`: troca qualquer texto embutido (`KitMessages`, em
-    `lib/messages.ts`); o que não vier fica no padrão pt-BR.
-  - `locale`: o locale dos formulários; padrão `"pt-BR"`. Seguem o `locale`
-    as mensagens de validação e os campos de número, moeda, data (o formato
-    da data digitada e o idioma do calendário) e arquivo (o tamanho, por
-    `formatBytes`). O calendário conhece pt-BR, pt-PT, en-US, en e es; outro
-    locale faz o campo de data falhar ao montar. Fora dos campos,
-    `formatDate(value, style, locale)` aceita o locale (pt-BR sem ele) e as
-    pílulas de filtro passam o do provider; a coluna de data e a ordenação da
-    DataTable e o `formatNumber` seguem fixos em pt-BR.
+    `lib/messages.ts`); o que não vier fica no padrão pt-BR. Para o kit
+    inteiro em inglês, passe `enUSMessages` (`lib/messages/en-US`), que traz
+    todas as chaves.
+  - `locale`: o locale de toda a formatação do kit; padrão `"pt-BR"`. Seguem
+    o `locale` os números, a moeda, as datas e os tamanhos (na DataTable, na
+    Metric, nas pílulas de filtro e nos campos), a ordenação de texto da
+    DataTable, as mensagens de validação e os campos de data (o formato da
+    data digitada e o idioma do calendário). O calendário conhece pt-BR,
+    pt-PT, en-US, en e es; outro locale faz o campo de data falhar ao montar.
+    O `locale` não troca os textos: esses vêm de `messages`.
+  - `currency`: a moeda (código ISO 4217) do formato `currency` dos números
+    e o padrão do campo de moeda; padrão `"BRL"`. Código inválido lança erro
+    ao formatar.
   - `linkRenderer`: o único tipo de link do kit,
     `LinkRenderer = (href, children, props) => ReactElement`. Espalhe `props`
     (classe, `aria-current`, `tabIndex`) no `Link` do router e devolva um
     elemento só. AppShell, List, Breadcrumbs e as ações com `href` (ActionBar,
     ActionMenu, CommandPalette) desenham o link por ele.
+  - `defaults`: padrões das props de vocabulário (`KitDefaults`, em
+    `lib/kit-defaults.tsx`): `global` (`variant`, `density`, `rounded`) e uma
+    chave por componente (`{ Button: { variant: "tonal" } }`). Para uma
+    subárvore, `<KitDefaults value={…}>`, que aninha. Vence a prop escrita,
+    depois o `KitDefaults` mais interno, os externos, o provider e o padrão do
+    componente; a precedência completa e os exemplos estão na vitrine,
+    Fundamentos/Padrões.
+  - `icons`: troca os ícones que o kit desenha por conta própria, por papel
+    (`KitIcons`, em `lib/icons.tsx`: `close`, `check`, `loading`, `prev`…);
+    o que não vier fica no padrão (lucide). O valor é um elemento de
+    qualquer biblioteca que desenhe um `<svg>` (fonte de ícones não se
+    dimensiona). O tamanho é decisão do kit, que dimensiona o `<svg>` por
+    CSS em cada lugar: passe o ícone sem tamanho, porque um `size-*` ou
+    `width` próprio é ignorado em alguns lugares e vence em outros. Passe um
+    objeto estável (constante de módulo ou `useMemo`): um objeto novo a cada
+    render recria o contexto do kit e redesenha tudo que o lê. Os primitivos
+    que desenham ícone próprio também leem daqui. A tabela das chaves está
+    na vitrine, Fundamentos/Ícones do kit.
 
 O kit funciona sem provider: textos em pt-BR e `<a href>` comum, que recarrega
 a página.
@@ -174,16 +199,30 @@ para mudar a tag ou pôr uma peça dentro de outra, nunca para mudar o visual.
 Exemplos na página **Fundamentos/Composição** da vitrine
 (`src/docs/composicao.mdx`).
 
+## Customização em camadas
+
+Da mais ampla à mais local: tema (tokens, `theme`, `ThemeScope`,
+`[data-theme]`), tipografia (`--font-*`), padrões (`defaults`, `KitDefaults`,
+`data-density`), props do vocabulário, `className` e `render`, primitivos.
+Escolha a camada de cima para baixo e pare na primeira que resolve. As
+camadas, a precedência, a troca de fonte em 3 passos e as receitas de preset
+(objeto `KitProviderProps`) e de alias (composição) estão na página
+**Fundamentos/Customização** da vitrine (`src/docs/customizacao.mdx`).
+
 ## Organização
 
 - `components/<seção>/`: a API do kit, agrupada pelas seções da vitrine
   (Ações, Formulário, Dados…). Cada componente tem pasta própria, com o
   código, a story e, quando há lógica, o teste.
-- `primitives/`: peças básicas sobre `@base-ui/react`, de que os componentes
-  são feitos. **Não são API do kit**: o subcaminho
-  `@geminexus/reactify/primitives/*` existe só para as telas antigas do Skill
-  Forge, até a etapa 4 trocá-las pelos componentes. O vocabulário vale para
-  `components`, não para os primitivos.
+- `primitives/`: peças básicas sobre `@base-ui/react` (e `cmdk`, `sonner`,
+  `react-day-picker`), de que os componentes são feitos. São API pública, pelo
+  subcaminho `@geminexus/reactify/primitives/<nome>`: o material e a saída
+  para quem não quer o componente pronto (uma estrutura própria, um controle
+  fora de formulário). O vocabulário de props (`variant`, `color`, `density`,
+  `rounded`) vale para `components`, não para os primitivos, que têm as
+  variantes deles; tokens, tema, `icons` e `className` valem para os dois.
+  Cada primitivo diz no TSDoc o que é e qual componente preferir; a lista com
+  um exemplo de cada está na vitrine, **Fundamentos/Primitivos**.
 - `foundations/`: tokens (`tokens.css`), tipografia, contraste, movimento e
   vocabulário.
 - `styles/theme.css`: o tema para quem usa Tailwind.
@@ -199,24 +238,36 @@ peça nova, procure na vitrine.
 Cor, tipografia, raio, sombra e movimento vêm dos tokens de
 `foundations/tokens.css`. Não escreva valor solto no componente: use o papel
 (`text-body`, `bg-primary`, durações de `foundations/motion.ts`).
-Todo par texto/fundo passa AA nos temas claro e escuro; custo, tokens e
+Todo par texto/fundo passa AA nos temas claro e escuro; números, valores e
 duração usam `tabular-nums`; fonte mono só em código e identificadores.
 
 ### Formatação e texto cortado
 
-- Número, data, tamanho de arquivo e contagem saem de `lib/format.ts`
-  (`formatNumber`, `formatDate(valor, "date" | "datetime" | "time")`,
-  `formatBytes`, `formatCount`). Componente não cria o próprio `Intl.*Format`.
+- Número, moeda, data, tamanho de arquivo, contagem e ordem de texto saem de
+  `lib/format.ts`. Componente não cria o próprio `Intl.*`.
+- Nos componentes, use `useFormat()` (`lib/use-format.ts`): ele entrega
+  `formatNumber`, `formatDate`, `formatCount`, `formatBytes` e `compareText`
+  já ligados ao `locale` e à `currency` do `KitProvider`.
+- As funções puras de `lib/format.ts` recebem o locale como argumento, sem
+  padrão: `formatNumber(formato, valor, { locale, currency })`,
+  `formatDate(valor, "date" | "datetime" | "time", locale)`,
+  `formatCount(valor, locale)`, `formatBytes(bytes, locale)` e
+  `compareText(a, b, locale)` (ordem do `Intl.Collator`, sem caixa nem
+  acento, números na ordem natural).
+- Formatos de número: `integer`, `currency` (a moeda dada, com as casas
+  dela; sem moeda, lança erro), `duration` (milissegundos) e `compact`
+  (contagem exata abaixo de 10 mil e compacta acima, como "48,2 mil").
 - Texto de uma linha que pode não caber usa o `TruncatedText`
   (`components/content/truncated-text`), que abre o texto inteiro num tooltip
   no mouse e no foco. `title` nativo não serve: não abre no teclado nem no toque.
 
 ### Qual Button e qual `cn`
 
-- Código novo e componentes do kit usam o Button de `components/actions`.
-  O `primitives/button` é interno: atende os primitivos que ainda não passaram
-  ao Button do kit e as telas antigas, e sai na etapa 4. Diálogo e diálogo de
-  alerta já usam o Button do kit nos botões de ação e de fechar.
+- Código novo e componentes do kit usam o Button de `components/actions`
+  (vocabulário, `loading`, sucesso). O `primitives/button` é o primitivo, com
+  as variantes dos primitivos (`default`, `outline`, `ghost`…): atende os
+  outros primitivos e quem precisa só da caixa clicável. Diálogo e diálogo
+  de alerta já usam o Button do kit nos botões de ação e de fechar.
 - `cn` vem de `lib/utils` do kit, nunca do pacote `cn` direto (o lint barra).
   O `cn` padrão lê a escala por papel (`text-ui`, `text-title`…) como cor e
   descarta `text-foreground` e afins no merge; o do kit conhece a escala.

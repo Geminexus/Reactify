@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from "react";
-import { EllipsisIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Button } from "../button/button";
 import {
@@ -11,6 +10,8 @@ import {
   DropdownMenuTrigger,
 } from "../../../primitives/dropdown-menu";
 import { useKit } from "../../../lib/kit-provider";
+import type { KitIcons } from "../../../lib/icons";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import type { KitRounded } from "../../../foundations/vocabulary";
 
@@ -59,9 +60,9 @@ export function disabledReason(action: ActionConfig): string | undefined {
   return typeof action.disabled === "string" ? action.disabled : undefined;
 }
 
-/** Ícone a desenhar: a destrutiva nunca fica só no texto. */
-export function actionIcon(action: ActionConfig): ReactNode {
-  return action.icon ?? (action.destructive ? <TriangleAlertIcon /> : undefined);
+/** Ícone a desenhar: a destrutiva nunca fica só no texto (ganha o `warning` do kit). */
+export function actionIcon(action: ActionConfig, icons: KitIcons): ReactNode {
+  return action.icon ?? (action.destructive ? icons.warning : undefined);
 }
 
 export interface ActionMenuProps {
@@ -75,9 +76,13 @@ export interface ActionMenuProps {
 /**
  * Menu de ações atrás do botão de reticências. As destrutivas vão para o fim,
  * separadas das demais. Sem ação visível, não desenha nada.
+ *
+ * `rounded` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `ActionMenu`, ou a `global`).
  */
-export function ActionMenu({ actions, label, rounded }: ActionMenuProps) {
-  const { messages } = useKit();
+export function ActionMenu(allProps: ActionMenuProps) {
+  const { actions, label, rounded } = useKitDefaults("ActionMenu", allProps);
+  const { messages, icons } = useKit();
   const visible = visibleActions(actions);
   if (visible.length === 0) return null;
   const regular = visible.filter((action) => !action.destructive);
@@ -94,7 +99,7 @@ export function ActionMenu({ actions, label, rounded }: ActionMenuProps) {
             rounded={rounded}
             aria-label={label ?? messages.moreActions}
           >
-            <EllipsisIcon aria-hidden />
+            {icons.more}
           </Button>
         }
       />
@@ -114,8 +119,8 @@ export function ActionMenu({ actions, label, rounded }: ActionMenuProps) {
 function ActionMenuItem({ action }: { action: ActionConfig }) {
   const labelId = useId();
   const reasonId = useId();
-  const { linkRenderer: renderLink } = useKit();
-  const icon = actionIcon(action);
+  const { linkRenderer: renderLink, icons } = useKit();
+  const icon = actionIcon(action, icons);
   const reason = disabledReason(action);
   const content = (
     <>

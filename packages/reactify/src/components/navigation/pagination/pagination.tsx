@@ -1,5 +1,3 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-
 import { Button } from "../../actions/button/button";
 import { useKit } from "../../../lib/kit-provider";
 import {
@@ -39,7 +37,7 @@ export function pageWindow(page: number, pageCount: number): PageSlot[] {
  * próxima; a partir de `sm`, a janela de números.
  */
 export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   if (pageCount <= 1) return null;
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
@@ -56,7 +54,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
             disabled={isFirst}
             onClick={() => onPageChange(page - 1)}
           >
-            <ChevronLeftIcon aria-hidden />
+            {icons.prev}
           </Button>
         </PaginationItem>
         <PaginationItem className="px-2 text-ui tabular-nums sm:hidden" aria-live="polite">
@@ -71,6 +69,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
             <PaginationItem key={slot} className="hidden sm:block">
               <Button
                 variant={slot === page ? "outlined" : "text"}
+                color="neutral"
                 size="icon"
                 aria-label={messages.pageNumber(slot)}
                 aria-current={slot === page ? "page" : undefined}
@@ -91,7 +90,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
             disabled={isLast}
             onClick={() => onPageChange(page + 1)}
           >
-            <ChevronRightIcon aria-hidden />
+            {icons.next}
           </Button>
         </PaginationItem>
       </PaginationContent>

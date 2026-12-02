@@ -11,7 +11,7 @@ import {
 } from "react-day-picker";
 import { enUS, es, pt, ptBR } from "react-day-picker/locale";
 import { format, isAfter, isBefore, isSameMonth, isSameYear, startOfMonth } from "date-fns";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { KitIcon } from "../lib/kit-icon";
 
 import { Button, buttonVariants } from "./button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
@@ -86,6 +86,10 @@ function clampMonth(month: Date, start?: Date, end?: Date): Date {
  * abre a grade de anos. Escolher um ano volta aos meses dele; escolher um mês
  * volta aos dias dele. Hoje tem um contorno fixo (continua à vista quando
  * selecionado). `startMonth` e `endMonth` limitam a navegação nas três vistas.
+ *
+ * Primitivo: num formulário, prefira o campo `date` do FormBuilder
+ * (`components/form/fields/date-field`), que digita com máscara e abre este
+ * calendário; use o primitivo para um calendário sempre aberto na tela.
  */
 function Calendar({
   className,
@@ -122,8 +126,8 @@ function Calendar({
 
   const rootClass = cn(
     "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(11)] md:[--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-    String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-    String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+    String.raw`rtl:**:[.rdp-button\_next>*]:rotate-180`,
+    String.raw`rtl:**:[.rdp-button\_previous>*]:rotate-180`,
     className,
   );
 
@@ -272,15 +276,14 @@ function useCalendarComponents(
       Root: ({ className, rootRef, ...rootProps }) => (
         <div data-slot="calendar" ref={rootRef} className={cn(className)} {...rootProps} />
       ),
-      Chevron: ({ className, orientation, ...chevronProps }) => {
-        if (orientation === "left") {
-          return <ChevronLeftIcon className={cn("size-4", className)} {...chevronProps} />;
-        }
-        if (orientation === "right") {
-          return <ChevronRightIcon className={cn("size-4", className)} {...chevronProps} />;
-        }
-        return <ChevronDownIcon className={cn("size-4", className)} {...chevronProps} />;
-      },
+      // O tamanho vem da classe, não da prop `size` da biblioteca: o ícone do
+      // kit pode ser de qualquer biblioteca.
+      Chevron: ({ className, orientation }) => (
+        <KitIcon
+          name={orientation === "left" ? "prev" : orientation === "right" ? "next" : "dropdown"}
+          className={cn("[&_svg]:size-4!", className)}
+        />
+      ),
       // O rótulo "março 2026" vira o botão que abre a grade de meses. O
       // `span` guarda o `role="status"` da biblioteca: a troca de mês se anuncia.
       CaptionLabel: ({ children, ...captionProps }) => (
@@ -288,11 +291,11 @@ function useCalendarComponents(
           <Button
             variant="ghost"
             size="sm"
-            className="h-(--cell-size) gap-1 px-2 text-sm font-medium [&>svg]:text-muted-foreground"
+            className="h-(--cell-size) gap-1 px-2 text-sm font-medium"
             onClick={onCaptionClick}
           >
             {children}
-            <ChevronDownIcon aria-hidden className="size-3.5" />
+            <KitIcon name="dropdown" className="text-muted-foreground [&_svg]:size-3.5!" />
           </Button>
         </span>
       ),
@@ -427,7 +430,7 @@ function CalendarGrid({
           disabled={header.previous.disabled}
           onClick={header.previous.go}
         >
-          <ChevronLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
+          <KitIcon name="prev" className="rtl:rotate-180 [&_svg]:size-4!" />
         </Button>
         {view === "months" ? (
           <Button
@@ -437,7 +440,7 @@ function CalendarGrid({
             onClick={onShowYears}
           >
             {yearText(year)}
-            <ChevronDownIcon aria-hidden className="size-3.5 text-muted-foreground" />
+            <KitIcon name="dropdown" className="text-muted-foreground [&_svg]:size-3.5!" />
           </Button>
         ) : (
           <span role="status" aria-live="polite" className="text-sm font-medium select-none">
@@ -452,7 +455,7 @@ function CalendarGrid({
           disabled={header.next.disabled}
           onClick={header.next.go}
         >
-          <ChevronRightIcon className="size-4 rtl:rotate-180" aria-hidden />
+          <KitIcon name="next" className="rtl:rotate-180 [&_svg]:size-4!" />
         </Button>
       </div>
       <div

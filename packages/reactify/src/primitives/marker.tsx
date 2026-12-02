@@ -18,6 +18,12 @@ const markerVariants = cva(
   },
 );
 
+/**
+ * Primitivo: marca de texto apagado numa linha (`MarkerIcon`,
+ * `MarkerContent`), solta, entre fios (`separator`) ou com fio embaixo
+ * (`border`): "Hoje", "Novas mensagens". O kit não tem componente
+ * equivalente: use o primitivo direto.
+ */
 function Marker({
   className,
   variant = "default",

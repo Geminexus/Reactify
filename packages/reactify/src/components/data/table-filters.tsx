@@ -13,6 +13,7 @@ import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
 import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
+import { useKitDefaults } from "../../lib/kit-defaults";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
@@ -168,16 +169,26 @@ export const TEXT_FILTER_DELAY_MS = 300;
  * Dentro de um `Card` (a tabela num cartão) os filtros não abrem outro
  * quadro: viram uma faixa separada do que vem abaixo por um fio, sem fundo,
  * raio nem sombra próprios.
+ *
+ * O cartão dos filtros é um `Card`: sem `variant` e `density`, valem os
+ * padrões do `Card` (`KitProvider` e `KitDefaults`, chave `Card`; a `global`
+ * só alcança a densidade). Não há chave própria `TableFilters`.
  */
 export function TableFilters<V extends FieldValues>({
   fields,
   values,
   onChange,
   showClearAll = true,
-  variant,
-  density,
+  variant: ownVariant,
+  density: ownDensity,
   className,
 }: TableFiltersProps<V>) {
+  // A superfície efetiva do cartão decide a pílula abaixo: resolvida aqui, e
+  // não só no `Card`, para a pílula saber quando o quadro é tonal.
+  const { variant, density } = useKitDefaults("Card", {
+    variant: ownVariant,
+    density: ownDensity,
+  });
   const baseId = useId();
   const insideCard = useInsideCard();
   const { messages, locale } = useKit();

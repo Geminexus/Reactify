@@ -6,6 +6,13 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 
+/**
+ * Primitivo: campo com peças encostadas (`InputGroupAddon` antes ou depois,
+ * `InputGroupButton`, `InputGroupText`, `InputGroupInput`,
+ * `InputGroupTextarea`) numa moldura só. Num formulário, prefira os campos do
+ * FormBuilder, que já têm `prefix`/`suffix`, ícones e "Limpar" na moldura;
+ * use o primitivo para um campo de busca ou um compositor fora de formulário.
+ */
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

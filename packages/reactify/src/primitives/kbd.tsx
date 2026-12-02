@@ -1,5 +1,9 @@
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: tecla de atalho (`<kbd>`), e `KbdGroup` para combinações. O kit
+ * não tem componente equivalente: use o primitivo direto.
+ */
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd

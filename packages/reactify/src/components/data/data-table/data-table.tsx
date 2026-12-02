@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
-import { FilterXIcon } from "lucide-react";
 
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import type { ColumnConfig } from "./columns";
@@ -14,6 +13,7 @@ import type { DataState } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 
@@ -133,29 +133,34 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * intervalo.
  * Abaixo de `@2xl` do contêiner (672px), cada linha vira cartão (ver
  * `row-card.tsx`), e o esqueleto também.
+ *
+ * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `DataTable`, ou a `global`). Não segue o `data-density` do ancestral: sem
+ * prop nem padrão, fica em `default`.
  */
-export function DataTable<R extends RowData>({
-  mode,
-  rows,
-  columns,
-  state,
-  onStateChange,
-  total,
-  getRowId,
-  selection,
-  query,
-  empty,
-  emptyFiltered,
-  filters,
-  density = "default",
-  pageSizeOptions = defaultPageSizeOptions,
-  stickyHeader = false,
-  columnVisibility = false,
-  renderExpanded,
-  onRowClick,
-  className,
-}: DataTableProps<R>) {
-  const { messages } = useKit();
+export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
+  const {
+    mode,
+    rows,
+    columns,
+    state,
+    onStateChange,
+    total,
+    getRowId,
+    selection,
+    query,
+    empty,
+    emptyFiltered,
+    filters,
+    density = "default",
+    pageSizeOptions = defaultPageSizeOptions,
+    stickyHeader = false,
+    columnVisibility = false,
+    renderExpanded,
+    onRowClick,
+    className,
+  } = useKitDefaults("DataTable", allProps);
+  const { messages, icons } = useKit();
   const isClient = mode === "client";
   const loaded = query.status === "success";
   const { table, changeState, selectedIds, clearSelection, filteredCount, pageCount, outOfRange } =
@@ -184,7 +189,7 @@ export function DataTable<R extends RowData>({
     changeState({ ...state, page: 1, filters: next });
 
   const emptyConfig = filtersActive
-    ? withClearFilters(emptyFiltered, messages, () => setFilters({}))
+    ? withClearFilters(emptyFiltered, messages, icons.clearFilters, () => setFilters({}))
     : empty;
 
   // A coluna escondida só fica no seletor enquanto é a ordenação ativa (ver `columnVisibility`).
@@ -298,6 +303,7 @@ export function DataTable<R extends RowData>({
 function withClearFilters(
   config: EmptyConfig | undefined,
   messages: KitMessages,
+  icon: ReactNode,
   clear: () => void,
 ): EmptyConfig {
   return {
@@ -308,7 +314,7 @@ function withClearFilters(
     action: {
       id: "clear-filters",
       label: messages.clearFilters,
-      icon: <FilterXIcon />,
+      icon,
       onSelect: clear,
     },
   };

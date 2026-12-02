@@ -311,7 +311,7 @@ export const Moeda: Story = {
     docs: {
       description: {
         story:
-          '`currency` (padrão `"BRL"`) no formato do `locale` do `KitProvider`. Ao focar, vira o número simples ("1234,50"); enquanto se digita, o texto fica como foi escrito; ao sair, aparece formatado. O formulário guarda o número puro (`1234.5`), arredondado às casas da moeda: o que se guarda é o que aparece.',
+          '`currency` (padrão: a `currency` do `KitProvider`, `"BRL"` sem ela) no formato do `locale` do `KitProvider`. Ao focar, vira o número simples ("1234,50"); enquanto se digita, o texto fica como foi escrito; ao sair, aparece formatado. O formulário guarda o número puro (`1234.5`), arredondado às casas da moeda: o que se guarda é o que aparece.',
       },
     },
   },

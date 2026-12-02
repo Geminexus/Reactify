@@ -23,6 +23,13 @@ function useDrawer() {
   return context;
 }
 
+/**
+ * Primitivo: gaveta que sai de uma borda e segue o dedo (`swipeDirection`,
+ * `snapPoints`), com `DrawerContent`, `DrawerSwipeHandle` e as partes de
+ * cabeçalho e rodapé. Prefira o `Dialog` de `components/overlay/dialog`, que
+ * já vira gaveta no celular; use o primitivo para uma gaveta em qualquer
+ * largura.
+ */
 function Drawer({
   modal = true,
   showSwipeHandle = false,

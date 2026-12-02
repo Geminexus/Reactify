@@ -83,7 +83,11 @@ export type FieldVariant = (typeof fieldVariants)[number];
  */
 export interface FieldBoxStyle {
   variant?: FieldVariant;
-  /** Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. */
+  /**
+   * Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem
+   * a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`
+   * do ancestral (`default` sem nenhum).
+   */
   density?: KitDensity;
   /** Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. */
   rounded?: KitRounded;
@@ -259,7 +263,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       ClearableConfig & {
         type: "currency";
         /**
-         * Código ISO 4217 da moeda; padrão `"BRL"`. O valor aparece no formato
+         * Código ISO 4217 da moeda; padrão: a `currency` do `KitProvider`
+         * (`"BRL"` sem ela). O valor aparece no formato
          * do `locale` do `KitProvider` ("R$ 1.234,50" em pt-BR) e vai ao
          * formulário como número puro (`1234.5`); vazio vai como `undefined`.
          */

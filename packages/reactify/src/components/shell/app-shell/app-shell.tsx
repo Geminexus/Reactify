@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { MenuIcon, XIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
@@ -52,7 +51,7 @@ const BOTTOM_BAR_MAX_ITEMS = 5;
 export function AppShell({ nav, activeId, brand, user, label, children }: AppShellProps) {
   const items = nav.flatMap((section) => section.items);
   const bottomBar = items.length <= BOTTOM_BAR_MAX_ITEMS;
-  const { linkRenderer: renderLink, messages } = useKit();
+  const { linkRenderer: renderLink, messages, icons } = useKit();
   const navLabel = label ?? messages.mainNavigation;
   const [menuOpen, setMenuOpen] = useState(false);
   const [lastActiveId, setLastActiveId] = useState(activeId);
@@ -97,7 +96,7 @@ export function AppShell({ nav, activeId, brand, user, label, children }: AppShe
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
           >
-            <MenuIcon aria-hidden />
+            {icons.menu}
           </Button>
         )}
         <div className={cn("flex min-w-0 flex-1 items-center", bottomBar && "pl-2")}>{brand}</div>
@@ -117,7 +116,7 @@ export function AppShell({ nav, activeId, brand, user, label, children }: AppShe
                     size="icon"
                     aria-label={messages.closeMenu}
                   >
-                    <XIcon aria-hidden />
+                    {icons.close}
                   </Button>
                 }
               />

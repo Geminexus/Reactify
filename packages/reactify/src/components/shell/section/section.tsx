@@ -4,6 +4,7 @@ import { Card } from "../../content/card/card";
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 // Bloco da página separado por fio, sem caixa. A variante `card` não tem
 // estilo próprio: desenha um `Card` (densidade compacta, 16px de respiro),
@@ -27,16 +28,20 @@ export interface SectionProps {
 /**
  * Bloco com título dentro de uma página. `plain` separa por fio; `card` é o
  * quadro, desenhado pelo `Card` do kit. Não aninhe `card` dentro de `card`.
+ *
+ * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `Section`).
  */
-export function Section({
-  title,
-  description,
-  actions,
-  variant = "plain",
-  headingLevel = 2,
-  className,
-  children,
-}: SectionProps) {
+export function Section(allProps: SectionProps) {
+  const {
+    title,
+    description,
+    actions,
+    variant = "plain",
+    headingLevel = 2,
+    className,
+    children,
+  } = useKitDefaults("Section", allProps);
   const headingId = useId();
   const Heading = (["h2", "h3", "h4"] as const)[headingLevel - 2];
   const hasHeader = Boolean(title || description || (actions && actions.length > 0));

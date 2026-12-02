@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import tokensCss from "./tokens.css?raw";
-import { CONTRAST_PAIRS, compositeOver, contrastRatio } from "./contrast";
+import { compositeOver, contrastRatio, kitThemeTokens, type KitThemeToken } from "./contrast";
+import { checkThemeContrast, type KitThemeValues } from "./theme-contrast";
 
 type Theme = "light" | "dark";
 
-const THEME_SELECTORS: Record<Theme, string> = { light: ":root", dark: ".dark" };
+// O claro vale no `:root` e em `.light` (claro numa subárvore dentro de `.dark`).
+const THEME_SELECTORS: Record<Theme, string> = { light: ":root,\n.light", dark: ".dark" };
 
 // Lê as declarações `--nome: valor;` do bloco de nível superior com o seletor
 // pedido. Os blocos de tema não têm chaves aninhadas, então a primeira `}`
@@ -40,6 +42,13 @@ function resolveToken(theme: Theme, name: string, depth = 0): string {
   return reference ? resolveToken(owner, reference[1], depth + 1) : value;
 }
 
+// Os valores resolvidos de um tema do kit, no formato de um tema próprio.
+function themeValues(theme: Theme): KitThemeValues {
+  return Object.fromEntries(
+    kitThemeTokens.map((name) => [name, resolveToken(theme, name)]),
+  ) as Record<KitThemeToken, string>;
+}
+
 describe("contraste dos tokens", () => {
   it("contrastRatio bate com valores conhecidos", () => {
     expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 5);
@@ -52,23 +61,41 @@ describe("contraste dos tokens", () => {
   });
 
   it("todo par declarado passa o mínimo nos temas claro e escuro", () => {
-    const failures: string[] = [];
-    for (const theme of ["light", "dark"] as const) {
-      for (const pair of CONTRAST_PAIRS) {
-        const solidBg = resolveToken(theme, pair.bg);
-        const bg = pair.bgTint
-          ? compositeOver(
-              solidBg,
-              pair.bgTint[theme],
-              resolveToken(theme, pair.tintOver ?? "background"),
-            )
-          : solidBg;
-        const ratio = contrastRatio(resolveToken(theme, pair.fg), bg);
-        if (ratio < pair.min) {
-          failures.push(`${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`);
-        }
-      }
-    }
+    const failures = (["light", "dark"] as const).flatMap((theme) =>
+      checkThemeContrast(themeValues(theme), theme).map(
+        ({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`,
+      ),
+    );
     expect(failures).toEqual([]);
+  });
+});
+
+describe("checkThemeContrast (tema próprio)", () => {
+  it("um tema com texto apagado quase da cor do fundo reprova nos pares desse texto", () => {
+    // Cinza #bbbbbb sobre branco: ~1,9:1, abaixo dos 4,5 de texto.
+    const values = {
+      ...themeValues("light"),
+      background: "#ffffff",
+      "muted-foreground": "#bbbbbb",
+    };
+    const failed = checkThemeContrast(values).map(({ pair }) => pair.name);
+    expect(failed).toContain("texto apagado sobre fundo");
+    expect(failed).not.toContain("texto sobre fundo");
+  });
+
+  it("o tingido do fundo segue o tema de baixo", () => {
+    // #c00000 sobre ele mesmo tingido no branco: ~5,4:1 com /10 (claro) e
+    // ~4,4:1 com /20 (escuro), abaixo dos 4,5.
+    const values = { ...themeValues("light"), background: "#ffffff", destructive: "#c00000" };
+    const tinted = "erro sobre o próprio tom tingido (botão e badge destrutivos)";
+    const names = (base: "light" | "dark") =>
+      checkThemeContrast(values, base).map(({ pair }) => pair.name);
+    expect(names("light")).not.toContain(tinted);
+    expect(names("dark")).toContain(tinted);
+  });
+
+  it("token sem valor falha explícito com o nome do token", () => {
+    const values = { ...themeValues("light"), ring: "" };
+    expect(() => checkThemeContrast(values)).toThrow("--ring");
   });
 });

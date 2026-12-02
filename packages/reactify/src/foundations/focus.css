@@ -5,14 +5,14 @@
  *
  *   focus-visible:focus-outline
  *
- * - `focus-outline`: afastado 2px da peça. O padrão (botão, link, aba, etapa).
+ * - `focus-outline`: afastado 2px da peça. O padrão (botão, link, etapa).
  * - `focus-outline-inset`: 2px para dentro, para a peça encostada numa borda
- *   que corta o que passa dela (linha de tabela, item de barra ou de menu
- *   lateral, área que rola).
- * - `focus-outline-flush`: rente à borda, para os campos que já têm o anel
- *   translúcido (`ring-3 ring-ring/50`) e a borda em `ring`. O contorno cobre
- *   os 2px de dentro do anel e sobra 1px de halo por fora: um anel só, sólido,
- *   em vez de dois anéis separados por um vão.
+ *   que corta o que passa dela ou na vizinha (linha de tabela, item de lista,
+ *   item de barra ou de menu lateral, área que rola).
+ * - `focus-outline-flush`: rente à borda, para os campos e as abas, que já
+ *   têm o anel translúcido (`ring-3 ring-ring/50`) e a borda em `ring`. O
+ *   contorno cobre os 2px de dentro do anel e sobra 1px de halo por fora: um
+ *   anel só, sólido, em vez de dois anéis separados por um vão.
  *
  * Contorno (e não sombra): o `outline` aparece no modo de cores forçadas do
  * sistema, na cor que o sistema escolhe; o anel de `box-shadow` some lá.

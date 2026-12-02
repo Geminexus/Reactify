@@ -1,27 +1,88 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  compareText,
   dateInputFormat,
   formatBytes,
   formatCount,
   formatDate,
   formatDateInput,
+  formatNumber,
   parseDateInput,
 } from "./format";
 
+// O `Intl` separa o símbolo da moeda e o "mil" do número com espaço rígido.
+const nbsp = "\u00a0";
+
 describe("formatDate", () => {
   it("data sem hora não muda de dia pelo fuso", () => {
-    expect(formatDate("2026-03-09", "date")).toBe("09/03/2026");
+    expect(formatDate("2026-03-09", "date", "pt-BR")).toBe("09/03/2026");
   });
 
   it("hora e data com hora", () => {
     const value = new Date(2026, 2, 9, 14, 5);
-    expect(formatDate(value, "time")).toBe("14:05");
-    expect(formatDate(value, "datetime")).toBe("09/03/2026, 14:05");
+    expect(formatDate(value, "time", "pt-BR")).toBe("14:05");
+    expect(formatDate(value, "datetime", "pt-BR")).toBe("09/03/2026, 14:05");
+  });
+
+  it("segue o locale pedido", () => {
+    const value = new Date(2026, 2, 9, 14, 5);
+    expect(formatDate(value, "date", "en-US")).toBe("3/9/26");
+    expect(formatDate(value, "time", "en-US")).toBe("02:05 PM");
   });
 
   it("texto que não é data vira undefined", () => {
-    expect(formatDate("ontem", "date")).toBeUndefined();
+    expect(formatDate("ontem", "date", "pt-BR")).toBeUndefined();
+  });
+});
+
+describe("formatNumber", () => {
+  it("moeda na moeda e no locale pedidos, com as casas da moeda", () => {
+    expect(formatNumber("currency", 1234.5, { locale: "pt-BR", currency: "BRL" })).toBe(
+      `R$${nbsp}1.234,50`,
+    );
+    expect(formatNumber("currency", 1234.5, { locale: "en-US", currency: "USD" })).toBe(
+      "$1,234.50",
+    );
+    expect(formatNumber("currency", 1234.5, { locale: "en-US", currency: "JPY" })).toBe("¥1,235");
+  });
+
+  it("moeda sem a moeda falha", () => {
+    expect(() => formatNumber("currency", 1, { locale: "pt-BR" })).toThrow(/moeda/);
+  });
+
+  it("inteiro, compacto e duração seguem o locale", () => {
+    expect(formatNumber("integer", 48210, { locale: "pt-BR" })).toBe("48.210");
+    expect(formatNumber("integer", 48210, { locale: "en-US" })).toBe("48,210");
+    expect(formatNumber("compact", 9_999, { locale: "en-US" })).toBe("9,999");
+    expect(formatNumber("compact", 48_210, { locale: "pt-BR" })).toBe(`48,2${nbsp}mil`);
+    expect(formatNumber("compact", 48_210, { locale: "en-US" })).toBe("48.2K");
+    expect(formatNumber("duration", 4200, { locale: "pt-BR" })).toBe("4,2 s");
+    expect(formatNumber("duration", 4200, { locale: "en-US" })).toBe("4.2 s");
+  });
+
+  it("valor que não é número finito vira undefined", () => {
+    expect(formatNumber("integer", "12", { locale: "pt-BR" })).toBeUndefined();
+    expect(formatNumber("integer", Number.NaN, { locale: "pt-BR" })).toBeUndefined();
+  });
+});
+
+describe("compareText", () => {
+  it("ignora caixa e acento e põe números na ordem natural", () => {
+    const names = ["zé", "Ágata", "item 10", "item 2", "Bruno"];
+    expect(names.sort((a, b) => compareText(a, b, "pt-BR"))).toEqual([
+      "Ágata",
+      "Bruno",
+      "item 2",
+      "item 10",
+      "zé",
+    ]);
+  });
+
+  it("segue a ordem alfabética do locale", () => {
+    // Em sueco, "Å" vem depois do "Z"; em inglês, junto do "A".
+    expect(["Zoe", "Åsa"].sort((a, b) => compareText(a, b, "en-US"))).toEqual(["Åsa", "Zoe"]);
+    expect(["Zoe", "Åsa"].sort((a, b) => compareText(a, b, "sv-SE"))).toEqual(["Zoe", "Åsa"]);
   });
 });
 
@@ -31,7 +92,7 @@ describe("formatBytes", () => {
     [839_680, "820 KB"],
     [1_258_291, "1,2 MB"],
   ])("%d bytes → %s", (bytes, text) => {
-    expect(formatBytes(bytes)).toBe(text);
+    expect(formatBytes(bytes, "pt-BR")).toBe(text);
   });
 
   it("segue o locale pedido", () => {
@@ -41,8 +102,9 @@ describe("formatBytes", () => {
 });
 
 describe("formatCount", () => {
-  it("separa milhar em pt-BR", () => {
-    expect(formatCount(48210)).toBe("48.210");
+  it("separa milhar no locale", () => {
+    expect(formatCount(48210, "pt-BR")).toBe("48.210");
+    expect(formatCount(48210, "en-US")).toBe("48,210");
   });
 });
 

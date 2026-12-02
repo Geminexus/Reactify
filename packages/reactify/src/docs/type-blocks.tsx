@@ -1,3 +1,5 @@
+import { useCallback, useState } from "react";
+
 import { useThemeTokens } from "./use-theme-tokens";
 
 // Cada amostra se escreve no próprio papel: diz para que ele serve.
@@ -29,15 +31,35 @@ export function TypeScale() {
             <code className="font-mono text-meta">text-{role}</code>
             <div className="text-caption font-mono normal-case tracking-normal text-muted-foreground tabular-nums">
               {tokens[`text-${role}`]} / {tokens[`text-${role}--line-height`]}
-              {tokens[`text-${role}--font-weight`]
-                ? ` / ${tokens[`text-${role}--font-weight`]}`
-                : ""}
+              {tokens[`text-${role}--font-weight`] ? (
+                <>
+                  {" / "}
+                  <RenderedWeight cls={cls} />
+                </>
+              ) : (
+                ""
+              )}
             </div>
           </div>
           <div className={cls}>{sample}</div>
         </div>
       ))}
     </div>
+  );
+}
+
+// O peso do papel pode ser uma conta sobre os `--font-weight-*` (o `heading`
+// fica entre semibold e bold): mostra o número que a amostra recebe.
+function RenderedWeight({ cls }: { cls: string }) {
+  const [weight, setWeight] = useState("");
+  const probe = useCallback((element: HTMLSpanElement | null) => {
+    if (element) setWeight(getComputedStyle(element).fontWeight);
+  }, []);
+  return (
+    <>
+      <span ref={probe} aria-hidden className={`${cls} hidden`} />
+      {weight}
+    </>
   );
 }
 

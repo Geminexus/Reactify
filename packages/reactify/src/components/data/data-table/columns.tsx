@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
 import { StatusBadge, type StatusMap } from "../status-badge/status-badge";
-import { formatDate, formatNumber, type NumberFormat } from "../../../lib/format";
+import type { DateFormat, NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
 
 interface ColumnBase<R> {
   /** Chave estável da coluna; no modo cliente, também a chave do filtro que a filtra. */
@@ -47,7 +48,11 @@ export type ColumnConfig<R> =
        */
       statuses: StatusMap;
     })
-  | (ColumnBase<R> & { type: "date" })
+  | (ColumnBase<R> & {
+      type: "date";
+      /** Dia e hora (`datetime`, o padrão), só o dia (`date`) ou só a hora (`time`). */
+      format?: DateFormat;
+    })
   | (ColumnBase<R> & { type: "number"; format: NumberFormat })
   | (ColumnBase<R> & { type: "actions"; actions: (row: R) => ActionConfig[] })
   | (ColumnBase<R> & { type: "custom"; cell: (row: R) => ReactNode });
@@ -81,6 +86,7 @@ export function CellContent<R>({
   rowLabel: string;
 }) {
   const { messages } = useKit();
+  const { formatDate, formatNumber } = useFormat();
   switch (column.type) {
     case "custom":
       return <>{column.cell(row)}</>;
@@ -100,7 +106,7 @@ export function CellContent<R>({
       );
     }
     case "date": {
-      const text = formatDate(cellValue(column, row));
+      const text = formatDate(cellValue(column, row), column.format ?? "datetime");
       return text === undefined ? (
         <Missing />
       ) : (

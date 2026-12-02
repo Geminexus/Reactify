@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
+import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
 
 export interface StepConfig {
   id: string;
@@ -28,7 +30,7 @@ interface StepperBaseProps {
    * de ligação entre as bolinhas.
    */
   variant?: StepperVariant;
-  /** Classes da lista (`ol`). */
+  /** Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno. */
   className?: string;
 }
 
@@ -93,7 +95,7 @@ function StepDot({ status, index }: { status: StepStatus; index: number }) {
         status === "upcoming" && "border-border text-muted-foreground",
       )}
     >
-      {status === "done" ? <CheckIcon className="size-4" /> : index + 1}
+      {status === "done" ? <KitIcon name="check" className="[&_svg]:size-4!" /> : index + 1}
     </span>
   );
 }
@@ -135,9 +137,15 @@ function StepHead({ step, status, index, onClick, className }: StepHeadProps) {
     </>
   );
   const layout = cn("flex items-start gap-3 text-start", className);
-  if (!onClick) return <span className={layout}>{content}</span>;
+  if (!onClick)
+    return (
+      <span data-slot="stepper-head" className={layout}>
+        {content}
+      </span>
+    );
   return (
     <button
+      data-slot="stepper-head"
       type="button"
       onClick={onClick}
       className={cn(
@@ -150,16 +158,21 @@ function StepHead({ step, status, index, onClick, className }: StepHeadProps) {
   );
 }
 
-/** Fio horizontal com seta entre duas etapas; enche quando a anterior conclui. */
+/**
+ * Fio horizontal com seta entre duas etapas; enche quando a anterior conclui.
+ * Parte de 64px (fio de 44px, vão de 4px e seta de 16px) e o fio sozinho nunca
+ * fica abaixo de 24px: o mínimo do conjunto (44px) sai do conteúdo.
+ */
 function HorizontalConnector({ filled, className }: { filled: boolean; className?: string }) {
   return (
-    <span aria-hidden className={cn("h-7 min-w-6 grow basis-12 items-center gap-1", className)}>
-      <span className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-border">
+    <span aria-hidden className={cn("h-7 grow basis-16 items-center gap-1", className)}>
+      <span className="relative h-0.5 min-w-6 flex-1 overflow-hidden rounded-full bg-border">
         <ConnectorFill filled={filled} axis="x" />
       </span>
-      <ChevronRightIcon
+      <KitIcon
+        name="separator"
         className={cn(
-          "size-4 shrink-0 transition-colors duration-(--duration-base) ease-enter rtl:rotate-180",
+          "shrink-0 transition-colors duration-(--duration-base) ease-enter rtl:rotate-180 [&_svg]:size-4!",
           filled ? "text-foreground" : "text-muted-foreground",
         )}
       />
@@ -182,26 +195,79 @@ function VerticalConnector({ filled, className }: { filled: boolean; className?:
   );
 }
 
-// Em linha (a partir de md), cada fio parte de 48px e divide o aperto com o
+/** Largura da ponta esmaecida (`--spacing(6)`): a etapa trazida para a vista para fora dela. */
+const EDGE_FADE_PX = 24;
+
+/**
+ * Traz a etapa atual para a vista rolando só a faixa, nunca a página (o
+ * `scrollIntoView` rolaria a página na montagem, com o Stepper fora da tela).
+ * Rola o mínimo para a etapa ficar fora da ponta esmaecida; já à vista, ou com
+ * tudo cabendo, não rola.
+ */
+function revealCurrentStep(scroller: HTMLElement) {
+  if (!overflowsInline(scroller)) return;
+  const head = scroller.querySelector('[aria-current="step"] [data-slot="stepper-head"]');
+  if (!head) return;
+  const view = scroller.getBoundingClientRect();
+  const step = head.getBoundingClientRect();
+  const hiddenBefore = view.left + EDGE_FADE_PX - step.left;
+  const hiddenAfter = step.right - (view.right - EDGE_FADE_PX);
+  if (hiddenBefore > 0) scroller.scrollBy({ left: -hiddenBefore });
+  else if (hiddenAfter > 0) scroller.scrollBy({ left: hiddenAfter });
+}
+
+// Em linha (a partir de md), cada fio parte de 64px e divide o aperto com o
 // título (os dois encolhem); o título nunca fica mais estreito que a palavra
 // mais longa dele, o fio não fica abaixo de 24px e, se faltar espaço (muitas
-// etapas numa tela estreita), a linha rola na horizontal em vez de sobrepor
-// texto e fio. O `p-2` com `-m-2` deixa à vista o contorno de foco da etapa
-// clicável, que a rolagem cortaria.
-const rowScroll = "md:-m-2 md:overflow-x-auto md:p-2";
+// etapas numa tela estreita), a faixa interna rola na horizontal em vez de
+// sobrepor texto e fio. O `p-2` com `-m-2` deixa à vista o contorno de foco da
+// etapa clicável, que a rolagem cortaria; fica na faixa, e não na raiz, para a
+// margem e o padding do consumidor valerem (a raiz é `flow-root`, então a
+// margem negativa da faixa não colapsa com a dela). A ponta com etapas
+// escondidas esmaece em 24px, como nas abas.
+const scrollerClass =
+  "md:-m-2 md:overflow-x-auto md:overscroll-x-contain md:p-2 md:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
 
-/** Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor. */
-export function Stepper({
-  steps,
-  current,
-  label,
-  variant = "default",
-  className,
-  clickable,
-  onStepChange,
-}: StepperProps) {
+/**
+ * Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor.
+ *
+ * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `Stepper`).
+ */
+export function Stepper(allProps: StepperProps) {
+  const {
+    steps,
+    current,
+    label,
+    variant = "default",
+    className,
+    clickable,
+    onStepChange,
+  } = useKitDefaults("Stepper", allProps);
   const { messages } = useKit();
   const statuses = stepStatuses(steps, current);
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const { edges, measure } = useOverflowEdges(scroller, steps);
+  // Na montagem, a cada troca de etapa e quando a faixa ou a lista muda de
+  // largura (fonte que carrega, janela que estreita), a atual entra na vista.
+  // Só a largura conta: aviso sem mudança de largura não desfaz a rolagem
+  // feita à mão.
+  useLayoutEffect(() => {
+    if (!scroller) return;
+    revealCurrentStep(scroller);
+    const widths = new Map<Element, number>();
+    const observer = new ResizeObserver((entries) => {
+      let widthChanged = false;
+      for (const { target, contentRect } of entries) {
+        if (widths.get(target) !== contentRect.width) widthChanged = true;
+        widths.set(target, contentRect.width);
+      }
+      if (widthChanged) revealCurrentStep(scroller);
+    });
+    observer.observe(scroller);
+    for (const child of scroller.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [scroller, current]);
   // Clicar na própria etapa atual não troca nada.
   const handleClick = (id: string) =>
     clickable
@@ -209,84 +275,113 @@ export function Stepper({
           if (id !== current) onStepChange(id);
         }
       : undefined;
+  const listLabel = label ?? messages.steps;
 
-  if (variant === "compact") {
+  if (variant === "vertical") {
     return (
-      <ol
-        aria-label={label ?? messages.steps}
-        className={cn("flex flex-col gap-4 md:flex-row md:gap-6", rowScroll, className)}
-      >
-        {steps.map((step, index) => {
-          const status = statuses[index];
-          return (
+      <div data-slot="stepper" className={className}>
+        <ol aria-label={listLabel} className="flex flex-col">
+          {steps.map((step, index) => (
             <li
               key={step.id}
-              aria-current={status === "current" ? "step" : undefined}
-              className="relative flex min-w-0 flex-1 md:min-w-auto md:pt-3.5"
-              data-status={status}
+              aria-current={statuses[index] === "current" ? "step" : undefined}
+              className={cn(
+                "relative flex min-w-0 items-start gap-3",
+                index < steps.length - 1 && "pb-6",
+              )}
+              data-status={statuses[index]}
             >
-              {/* Fio do topo (só a partir de md): cheio na concluída e na atual. */}
-              <span
-                aria-hidden
-                className="absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border md:block"
-              >
-                <ConnectorFill filled={status !== "upcoming"} axis="x" />
-              </span>
-              <StepHead step={step} status={status} index={index} onClick={handleClick(step.id)} />
+              <StepHead
+                step={step}
+                status={statuses[index]}
+                index={index}
+                onClick={handleClick(step.id)}
+              />
+              {index < steps.length - 1 && (
+                <VerticalConnector filled={statuses[index] === "done"} />
+              )}
             </li>
-          );
-        })}
-      </ol>
+          ))}
+        </ol>
+      </div>
     );
   }
 
-  const horizontal = variant === "default";
+  const compact = variant === "compact";
   return (
-    <ol
-      aria-label={label ?? messages.steps}
-      className={cn(
-        "flex flex-col",
-        horizontal && cn("md:flex-row md:gap-3", rowScroll),
-        className,
-      )}
-    >
-      {steps.map((step, index) => {
-        const status = statuses[index];
-        const last = index === steps.length - 1;
-        return (
-          <li
-            key={step.id}
-            aria-current={status === "current" ? "step" : undefined}
-            className={cn(
-              "relative flex min-w-0 items-start gap-3",
-              !last && "pb-6",
-              horizontal && "md:min-w-auto md:pb-0",
-              horizontal && !last && "md:flex-1",
-            )}
-            data-status={status}
-          >
-            {/* Em linha, o texto para em 240px e quebra; o resto vai para o fio. */}
-            <StepHead
-              step={step}
-              status={status}
-              index={index}
-              onClick={handleClick(step.id)}
-              className={horizontal ? "md:max-w-60" : undefined}
-            />
-            {!last && (
-              <>
-                {horizontal && (
-                  <HorizontalConnector filled={status === "done"} className="hidden md:flex" />
-                )}
-                <VerticalConnector
-                  filled={status === "done"}
-                  className={horizontal ? "md:hidden" : undefined}
+    <div data-slot="stepper" className={cn("flow-root", className)}>
+      <div
+        ref={setScroller}
+        data-slot="stepper-scroll"
+        onScroll={measure}
+        className={cn(
+          scrollerClass,
+          edges.start && "[--fade-start:--spacing(6)]",
+          edges.end && "[--fade-end:--spacing(6)]",
+        )}
+      >
+        {/* `min-w-min`: com estouro, a lista cresce até o mínimo das etapas e
+            a faixa rola, em vez de as etapas vazarem da lista. */}
+        <ol
+          aria-label={listLabel}
+          className={cn(
+            "flex flex-col md:min-w-min md:flex-row",
+            compact ? "gap-4 md:gap-6" : "md:gap-3",
+          )}
+        >
+          {steps.map((step, index) => {
+            const status = statuses[index];
+            const last = index === steps.length - 1;
+            return compact ? (
+              <li
+                key={step.id}
+                aria-current={status === "current" ? "step" : undefined}
+                className="relative flex min-w-0 flex-1 md:min-w-auto md:pt-3.5"
+                data-status={status}
+              >
+                {/* Fio do topo (só a partir de md): cheio na concluída e na atual. */}
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border md:block"
+                >
+                  <ConnectorFill filled={status !== "upcoming"} axis="x" />
+                </span>
+                <StepHead
+                  step={step}
+                  status={status}
+                  index={index}
+                  onClick={handleClick(step.id)}
                 />
-              </>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+              </li>
+            ) : (
+              <li
+                key={step.id}
+                aria-current={status === "current" ? "step" : undefined}
+                className={cn(
+                  "relative flex min-w-0 items-start gap-3 md:min-w-auto md:pb-0",
+                  !last && "pb-6 md:flex-1",
+                )}
+                data-status={status}
+              >
+                {/* Em linha, o texto para em 240px e quebra; o resto vai para o fio. */}
+                <StepHead
+                  step={step}
+                  status={status}
+                  index={index}
+                  onClick={handleClick(step.id)}
+                  className="md:max-w-60"
+                />
+                {!last && (
+                  <>
+                    <HorizontalConnector filled={status === "done"} className="hidden md:flex" />
+                    <VerticalConnector filled={status === "done"} className="md:hidden" />
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
   );
 }

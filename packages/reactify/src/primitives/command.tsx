@@ -4,8 +4,15 @@ import { cn } from "../lib/utils";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog";
 import { InputGroup, InputGroupAddon } from "./input-group";
-import { SearchIcon, CheckIcon } from "lucide-react";
+import { KitIcon } from "../lib/kit-icon";
 
+/**
+ * Primitivo: lista de comandos com busca (`cmdk`), com `CommandInput`,
+ * `CommandList`, `CommandGroup`, `CommandItem` e `CommandDialog`. Prefira a
+ * `CommandPalette` (`components/navigation/command-palette`), que recebe as
+ * ações e abre pelo atalho; use o primitivo para uma lista filtrável embutida
+ * na tela.
+ */
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
@@ -65,7 +72,7 @@ function CommandInput({
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <KitIcon name="search" className="opacity-50 [&_svg]:size-4!" />
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -142,7 +149,10 @@ function CommandItem({
       {...props}
     >
       {children}
-      <CheckIcon className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
+      <KitIcon
+        name="check"
+        className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
+      />
     </CommandPrimitive.Item>
   );
 }

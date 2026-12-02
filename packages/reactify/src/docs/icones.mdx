@@ -6,7 +6,9 @@ import { ForeignIcon, IconCatalog, IconSizes, IconUsage } from "./icon-blocks";
 # Ícones
 
 As peças do kit desenham os ícones internos (fechar, seta, ✓, carregando) com
-o `lucide-react`, em traço padrão. Onde a peça recebe um ícone de quem usa
+o `lucide-react`, em traço padrão. Cada um tem um papel (`KitIcons`) e o app
+troca qualquer papel pelo `icons` do `KitProvider`: a tabela das chaves e um
+exemplo estão em Fundamentos/Ícones do kit. Onde a peça recebe um ícone de quem usa
 (`prependIcon`, `appendIcon`, o filho de um botão só de ícone), a prop é
 `ReactNode`: qualquer SVG serve.
 

@@ -66,6 +66,13 @@ const fieldVariants = cva("group/field flex w-full gap-3 data-[invalid=true]:tex
   },
 });
 
+/**
+ * Primitivo: o arranjo de um campo de formulário (`FieldLabel`,
+ * `FieldDescription`, `FieldError`, `FieldSet`, `FieldGroup`), sem controle
+ * dentro. Prefira o FormBuilder (`components/form/form-builder`), cujos
+ * campos já trazem rótulo, ajuda, erro e moldura; use o primitivo para
+ * dispor um controle próprio como campo.
+ */
 function Field({
   className,
   orientation = "vertical",

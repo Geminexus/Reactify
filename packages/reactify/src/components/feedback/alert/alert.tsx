@@ -1,6 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { motion, useAnimate, useDragControls, type PanInfo } from "motion/react";
-import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { EASING, MOTION } from "../../../foundations/motion";
@@ -8,6 +7,7 @@ import { surfaceProps, type KitColor } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
@@ -17,14 +17,6 @@ export type AlertTone = "info" | "success" | "warning" | "danger";
  * `outlined`: sem fundo, contorno e texto no tom. `flat`: fundo sólido do tom.
  */
 export type AlertVariant = "tonal" | "outlined" | "flat";
-
-// Ícone padrão de cada tom: a cor nunca é a única pista do tom.
-const toneIcons: Record<AlertTone, ReactNode> = {
-  info: <InfoIcon />,
-  success: <CircleCheckIcon />,
-  warning: <TriangleAlertIcon />,
-  danger: <OctagonXIcon />,
-};
 
 // Largura do contorno fixa em toda variante (a peça não muda de tamanho); só
 // a cor do fio muda. O `tonal` mantém o fio de estrutura; o `flat` o esconde.
@@ -120,22 +112,28 @@ export interface AlertProps {
 /**
  * Aviso fixo na página. Todo tom tem ícone e texto (a cor nunca é a única
  * pista). `danger` e `warning` são anunciados na hora (`role="alert"`).
+ *
+ * `variant` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
+ * (chave `Alert`). Um `color` padrão vale como a prop: troca a cor de todo
+ * tom da subárvore, e o ícone e o anúncio continuam os do `tone`.
  */
-export function Alert({
-  tone = "info",
-  color,
-  variant = "tonal",
-  icon,
-  title,
-  children,
-  actions,
-  className,
-  onDismiss,
-  dismissLabel,
-}: AlertProps) {
-  const { messages } = useKit();
+export function Alert(allProps: AlertProps) {
+  const {
+    tone = "info",
+    color,
+    variant = "tonal",
+    icon,
+    title,
+    children,
+    actions,
+    className,
+    onDismiss,
+    dismissLabel,
+  } = useKitDefaults("Alert", allProps);
+  const { messages, icons } = useKit();
   const surface = surfaceProps(variant, color ?? tone, { interactive: false });
-  const iconNode = icon === false ? null : (icon ?? toneIcons[tone]);
+  // Ícone padrão de cada tom (`icons` do kit): a cor nunca é a única pista do tom.
+  const iconNode = icon === false ? null : (icon ?? icons[tone]);
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const dragControls = useDragControls();
   const dismissingRef = useRef(false);
@@ -236,7 +234,7 @@ export function Alert({
           className="-my-3 -me-3 text-current sm:-my-2 sm:-me-2"
           onClick={() => void dismiss(1)}
         >
-          <XIcon aria-hidden />
+          {icons.close}
         </Button>
       )}
     </motion.div>

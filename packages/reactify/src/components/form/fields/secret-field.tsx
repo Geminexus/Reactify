@@ -1,5 +1,4 @@
 import { useState, type Ref } from "react";
-import { EyeIcon, EyeOffIcon, KeyRoundIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import type { FieldConfig, FieldRendererProps } from "../field-types";
@@ -14,6 +13,7 @@ import {
   labelId,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 
 type SecretConfig = Extract<FieldConfig, { type: "secret" }>;
 
@@ -34,7 +34,7 @@ export function SecretField({
   inputRef,
   error,
 }: FieldRendererProps<SecretConfig>) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   // Remontou já com valor novo (etapa do wizard, por exemplo): segue substituindo.
   const [replacing, setReplacing] = useState(() => typeof value === "string" && value !== "");
   const editing = !config.configured || replacing;
@@ -52,7 +52,7 @@ export function SecretField({
             className="flex min-w-0 flex-1 items-center justify-between gap-3 px-3"
           >
             <span className="flex items-center gap-2 text-ui text-foreground">
-              <KeyRoundIcon className="size-4 text-muted-foreground" aria-hidden />
+              <KitIcon name="secret" className="text-muted-foreground [&_svg]:size-4!" />
               {messages.secretSet}
             </span>
             {/* Só leitura: nada a substituir. */}
@@ -108,7 +108,7 @@ export function SecretField({
               className="mx-0.5 self-center md:size-8"
               onClick={() => setRevealed((current) => !current)}
             >
-              {revealed ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+              {revealed ? icons.hide : icons.show}
             </Button>
           )}
         </FieldBox>

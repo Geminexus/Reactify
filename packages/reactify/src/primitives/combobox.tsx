@@ -7,8 +7,15 @@ import { useKit } from "../lib/kit-provider";
 
 import { Button } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
+import { KitIcon } from "../lib/kit-icon";
 
+/**
+ * Primitivo: combobox do Base UI (campo de busca com lista de opções), com
+ * `ComboboxInput`, `ComboboxContent`, `ComboboxList`, `ComboboxItem` e os
+ * chips da escolha múltipla. Num formulário, prefira o campo `autocomplete`
+ * do FormBuilder (`components/form/fields/autocomplete-field`), que busca no
+ * backend e mostra erro; use o primitivo para uma busca fora de formulário.
+ */
 const Combobox = ComboboxPrimitive.Root;
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
@@ -23,13 +30,16 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Tr
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+      <KitIcon
+        name="dropdown"
+        className="pointer-events-none text-muted-foreground [&_svg]:size-4!"
+      />
     </ComboboxPrimitive.Trigger>
   );
 }
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
@@ -39,7 +49,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
       className={cn("max-md:size-11", className)}
       {...props}
     >
-      <XIcon className="pointer-events-none" />
+      {icons.clear}
     </ComboboxPrimitive.Clear>
   );
 }
@@ -129,6 +139,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
 }
 
 function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.Props) {
+  const { icons } = useKit();
   return (
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
@@ -144,7 +155,7 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
         }
       >
-        <CheckIcon className="pointer-events-none" />
+        {icons.check}
       </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>
   );
@@ -217,6 +228,7 @@ function ComboboxChip({
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
 }) {
+  const { icons } = useKit();
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
@@ -233,7 +245,7 @@ function ComboboxChip({
           className="-ml-1 rounded-full opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
         >
-          <XIcon className="pointer-events-none" />
+          {icons.close}
         </ComboboxPrimitive.ChipRemove>
       )}
     </ComboboxPrimitive.Chip>

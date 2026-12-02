@@ -1,8 +1,17 @@
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "../lib/utils";
-import { ChevronRightIcon, CheckIcon } from "lucide-react";
+import { KitIcon } from "../lib/kit-icon";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: menu suspenso do Base UI (`DropdownMenuTrigger`,
+ * `DropdownMenuContent`, itens, grupos, submenus, itens de caixa e de rádio).
+ * Para as ações de um registro, prefira o `ActionMenu`
+ * (`components/actions/action-menu`), que recebe as ações por config, põe a
+ * destrutiva no fim e mostra o motivo de desabilitado; use o primitivo para
+ * menus de escolha (caixas, rádios, submenus).
+ */
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
@@ -137,7 +146,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <KitIcon name="submenu" className="ml-auto" />
     </MenuPrimitive.SubmenuTrigger>
   );
 }
@@ -175,6 +184,7 @@ function DropdownMenuCheckboxItem({
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean;
 }) {
+  const { icons } = useKit();
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -190,9 +200,7 @@ function DropdownMenuCheckboxItem({
         className="pointer-events-none absolute right-2 flex items-center justify-center"
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
-        <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon />
-        </MenuPrimitive.CheckboxItemIndicator>
+        <MenuPrimitive.CheckboxItemIndicator>{icons.check}</MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
     </MenuPrimitive.CheckboxItem>
@@ -211,6 +219,7 @@ function DropdownMenuRadioItem({
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
 }) {
+  const { icons } = useKit();
   return (
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -225,9 +234,7 @@ function DropdownMenuRadioItem({
         className="pointer-events-none absolute right-2 flex items-center justify-center"
         data-slot="dropdown-menu-radio-item-indicator"
       >
-        <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon />
-        </MenuPrimitive.RadioItemIndicator>
+        <MenuPrimitive.RadioItemIndicator>{icons.check}</MenuPrimitive.RadioItemIndicator>
       </span>
       {children}
     </MenuPrimitive.RadioItem>

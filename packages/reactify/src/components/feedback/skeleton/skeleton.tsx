@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
@@ -84,8 +85,16 @@ export type SkeletonProps =
  * Lugar do conteúdo enquanto ele carrega. O bloco simples (sem `preset`) é
  * decorativo; os presets são o placeholder de uma região inteira e anunciam o
  * carregamento com `messages.loading` (ou o `aria-label` recebido).
+ *
+ * O `density` do preset `table` aceita padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `Skeleton`, ou a `global`). Não segue o
+ * `data-density` do ancestral: sem prop nem padrão, fica em `default`.
  */
 export function Skeleton(props: SkeletonProps) {
+  // Só o preset `table` tem densidade; os demais ignoram o valor resolvido.
+  const { density: tableDensity = "default" } = useKitDefaults("Skeleton", {
+    density: props.preset === "table" ? props.density : undefined,
+  });
   switch (props.preset) {
     case undefined: {
       const { preset: _preset, ...blockProps } = props;
@@ -100,10 +109,10 @@ export function Skeleton(props: SkeletonProps) {
       );
     }
     case "table": {
-      const { preset: _preset, rows = 5, columns = 4, density = "default", ...regionProps } = props;
+      const { preset: _preset, rows = 5, columns = 4, density: _density, ...regionProps } = props;
       return (
         <LoadingRegion {...regionProps}>
-          <TableShape rows={rows} columns={columns} density={density} />
+          <TableShape rows={rows} columns={columns} density={tableDensity} />
         </LoadingRegion>
       );
     }

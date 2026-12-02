@@ -2,6 +2,12 @@ import * as React from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: foto redonda de pessoa ou marca, com `AvatarImage` e o
+ * `AvatarFallback` (iniciais) enquanto a imagem não carrega, mais
+ * `AvatarBadge` e `AvatarGroup`. O kit não tem componente de avatar: use o
+ * primitivo direto, ou passe-o como `icon` de um `ListItem`.
+ */
 function Avatar({
   className,
   size = "default",

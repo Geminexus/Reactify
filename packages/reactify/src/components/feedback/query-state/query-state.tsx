@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Loader2Icon, LockIcon, OctagonXIcon } from "lucide-react";
 
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
@@ -8,6 +7,7 @@ import { Skeleton } from "../skeleton/skeleton";
 import type { DataState } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import { IconSlot } from "../../../lib/icon-slot";
+import { KitIcon } from "../../../lib/kit-icon";
 import {
   Empty,
   EmptyContent,
@@ -123,7 +123,7 @@ export function QueryState<T>({
   children,
 }: QueryStateProps<T>) {
   const { status, data, error, isFetching, refetch } = query;
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;
 
   if (status === "pending") return <>{skeleton ?? <DefaultSkeleton />}</>;
@@ -155,9 +155,7 @@ export function QueryState<T>({
       return (
         <Empty className="border" role="alert">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <LockIcon aria-hidden />
-            </EmptyMedia>
+            <EmptyMedia variant="icon">{icons.forbidden}</EmptyMedia>
             <EmptyTitle>{messages.noAccessTitle}</EmptyTitle>
             <EmptyDescription>{messages.noAccessDescription}</EmptyDescription>
           </EmptyHeader>
@@ -168,7 +166,7 @@ export function QueryState<T>({
       <Empty className="border" role="alert">
         <EmptyHeader>
           <EmptyMedia variant="icon" className="text-destructive">
-            <OctagonXIcon aria-hidden />
+            {icons.danger}
           </EmptyMedia>
           <EmptyTitle>{errorTitle}</EmptyTitle>
           {detail && <EmptyDescription>{detail}</EmptyDescription>}
@@ -194,7 +192,10 @@ export function QueryState<T>({
           role="status"
           className="flex items-center gap-1.5 self-end text-meta text-muted-foreground"
         >
-          <Loader2Icon className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
+          <KitIcon
+            name="loading"
+            className="animate-spin motion-reduce:animate-none [&_svg]:size-3.5!"
+          />
           {messages.refreshing}
         </p>
       )}

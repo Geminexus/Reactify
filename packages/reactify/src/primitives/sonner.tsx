@@ -1,16 +1,17 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner";
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  TriangleAlertIcon,
-  OctagonXIcon,
-  Loader2Icon,
-} from "lucide-react";
 
 import { cn } from "../lib/utils";
+import { KitIcon } from "../lib/kit-icon";
 import { useKit } from "../lib/kit-provider";
 
-// O tema chega por prop (o app passa `theme`); sem `next-themes`, que o app não usa.
+// O tema chega por prop (o `Toaster` do kit passa o do `useTheme`); sem
+// `next-themes`: o tema do kit é o do `KitProvider`.
+/**
+ * Primitivo: o host do `sonner` com as cores dos tokens. Prefira o `Toaster`
+ * e o `toast` de `components/feedback/toast` (cartão do kit, tons, ação,
+ * `toast.promise`, tema do `KitProvider`); use o primitivo só para toasts do
+ * próprio `sonner`.
+ */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { messages } = useKit();
   return (
@@ -18,11 +19,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme="system"
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" />,
+        success: <KitIcon name="success" className="[&_svg]:size-4" />,
+        info: <KitIcon name="info" className="[&_svg]:size-4" />,
+        warning: <KitIcon name="warning" className="[&_svg]:size-4" />,
+        error: <KitIcon name="danger" className="[&_svg]:size-4" />,
+        loading: (
+          <KitIcon
+            name="loading"
+            className="animate-spin motion-reduce:animate-none [&_svg]:size-4"
+          />
+        ),
       }}
       style={
         {

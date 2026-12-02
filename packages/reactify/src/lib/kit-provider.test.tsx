@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { KitProvider } from "./kit-provider";
+import { KitProvider, type LinkRenderProps } from "./kit-provider";
+import { useFormat } from "./use-format";
 import type { DataState } from "./data-state";
 import { QueryState } from "../components/feedback/query-state/query-state";
 import { ActionBar } from "../components/actions/action-bar/action-bar";
@@ -56,5 +58,52 @@ describe("QueryState com DataState", () => {
     render(renderFailed({ status: 403 }));
     expect(screen.getByText(/sem acesso/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Tentar de novo" })).not.toBeInTheDocument();
+  });
+});
+
+function routerLink(href: string, children: ReactNode, props: LinkRenderProps) {
+  return (
+    <a href={href} data-router="" {...props}>
+      {children}
+    </a>
+  );
+}
+
+function FormattedTotal() {
+  const { formatNumber } = useFormat();
+  return <p>total: {formatNumber("integer", 1234)}</p>;
+}
+
+describe("KitProvider aninhado", () => {
+  it("herda do provider de fora o link, as mensagens e o locale que não passa", () => {
+    render(
+      <KitProvider linkRenderer={routerLink} messages={{ retry: "Recarregar" }} locale="en-US">
+        <KitProvider currency="USD">
+          {renderFailed(new Error("Failed to fetch"))}
+          <ActionBar actions={[{ id: "orders", label: "Ver pedidos", href: "/orders" }]} />
+          <FormattedTotal />
+        </KitProvider>
+      </KitProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Recarregar" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver pedidos" })).toHaveAttribute("data-router");
+    expect(screen.getByText("total: 1,234")).toBeInTheDocument();
+  });
+
+  it("o que o provider de dentro passa vale só dentro dele", () => {
+    render(
+      <KitProvider messages={{ retry: "Recarregar" }}>
+        <FormattedTotal />
+        <section aria-label="dentro">
+          <KitProvider locale="en-US" messages={{ dismissAlert: "Close" }}>
+            <FormattedTotal />
+            {renderFailed(new Error("Failed to fetch"))}
+          </KitProvider>
+        </section>
+      </KitProvider>,
+    );
+    expect(screen.getByText("total: 1.234")).toBeInTheDocument();
+    expect(screen.getByText("total: 1,234")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Recarregar" })).toBeInTheDocument();
   });
 });

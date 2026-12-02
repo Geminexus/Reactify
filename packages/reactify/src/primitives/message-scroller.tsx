@@ -10,8 +10,15 @@ import {
 import { cn } from "../lib/utils";
 
 import { Button } from "./button";
-import { ArrowDownIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: área de conversa que acompanha a mensagem nova e mostra o botão
+ * de ir ao fim (o ícone `scrollToEnd` dos `icons` do kit), com
+ * `MessageScroller`, `MessageScrollerViewport`, `MessageScrollerContent`,
+ * `MessageScrollerItem` e `MessageScrollerButton`. O kit não tem componente
+ * de chat: use o primitivo direto.
+ */
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
 ) {
@@ -91,6 +98,7 @@ function MessageScrollerButton({
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+  const { icons, messages } = useKit();
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
@@ -107,9 +115,9 @@ function MessageScrollerButton({
     >
       {children ?? (
         <>
-          <ArrowDownIcon />
+          {icons.scrollToEnd}
           <span className="sr-only">
-            {direction === "end" ? "Scroll to end" : "Scroll to start"}
+            {direction === "end" ? messages.scrollToEnd : messages.scrollToStart}
           </span>
         </>
       )}

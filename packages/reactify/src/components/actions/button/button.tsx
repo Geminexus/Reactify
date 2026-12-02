@@ -1,9 +1,10 @@
 import { Children, isValidElement, type CSSProperties, type ReactNode } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { CheckIcon, Loader2Icon } from "lucide-react";
 
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
 import {
@@ -176,25 +177,29 @@ export const SUCCESS_VISIBLE_MS = 1600;
 /**
  * Botão do kit, sobre o `Button` do Base UI. `render` troca o elemento
  * (um `<a>` de navegação, por exemplo; nesse caso passe `nativeButton={false}`).
+ *
+ * `variant`, `color` e `rounded` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `Button`).
  */
-export function Button({
-  variant = "outlined",
-  color = "neutral",
-  size = "md",
-  rounded,
-  prependIcon,
-  appendIcon,
-  loading = false,
-  loadingVariant = "spinner",
-  success,
-  successLabel,
-  disabled,
-  focusableWhenDisabled,
-  className,
-  style,
-  children,
-  ...props
-}: ButtonProps) {
+export function Button(allProps: ButtonProps) {
+  const {
+    variant = "outlined",
+    color = "neutral",
+    size = "md",
+    rounded,
+    prependIcon,
+    appendIcon,
+    loading = false,
+    loadingVariant = "spinner",
+    success,
+    successLabel,
+    disabled,
+    focusableWhenDisabled,
+    className,
+    style,
+    children,
+    ...props
+  } = useKitDefaults("Button", allProps);
   const { messages } = useKit();
   const savedLabel = successLabel ?? messages.saved;
   const prepend = prependIcon ? <IconSlot>{prependIcon}</IconSlot> : null;
@@ -303,6 +308,7 @@ function SuccessLayers({
   iconOnly: boolean;
   children: ReactNode;
 }) {
+  const { icons } = useKit();
   return (
     <span className="grid">
       <span
@@ -316,7 +322,7 @@ function SuccessLayers({
         aria-hidden={!showSuccess || undefined}
         className={cn(layerClass, showSuccess ? cn(layerIn, "motion-fade-in") : layerOut)}
       >
-        <CheckIcon aria-hidden />
+        {icons.check}
         {iconOnly ? null : label}
       </span>
     </span>
@@ -349,7 +355,7 @@ function LoadingContent({
   if (hasPrepend || (inline && !isValidElement(first))) {
     return (
       <>
-        <Loader2Icon data-slot="button-spinner" aria-hidden className={spinnerClass} />
+        <KitIcon name="loading" data-slot="button-spinner" className={spinnerClass} />
         {children}
         {append}
       </>
@@ -358,7 +364,7 @@ function LoadingContent({
   if (isValidElement(first)) {
     return (
       <>
-        <Loader2Icon data-slot="button-spinner" aria-hidden className={spinnerClass} />
+        <KitIcon name="loading" data-slot="button-spinner" className={spinnerClass} />
         {rest}
         {append}
       </>
@@ -373,10 +379,10 @@ function LoadingContent({
         {children}
         {append}
       </span>
-      <Loader2Icon
+      <KitIcon
+        name="loading"
         data-slot="button-spinner"
-        aria-hidden
-        className={cn(spinnerClass, "absolute inset-0 m-auto")}
+        className={cn(spinnerClass, "absolute inset-0 m-auto size-fit")}
       />
     </>
   );

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Trash2Icon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { Dialog } from "../../overlay/dialog/dialog";
@@ -44,7 +43,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
 
 /** Host do `confirm()`. Quem monta é o `KitProvider`; o app não monta outro. */
 export function ConfirmHost() {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
   // Espelho do pendente para resolvê-lo fora do ciclo de render (troca e desmontagem).
@@ -92,7 +91,7 @@ export function ConfirmHost() {
             color={pending?.destructive ? "destructive" : "primary"}
             onClick={() => settle(true)}
           >
-            {pending?.destructive && <Trash2Icon aria-hidden />}
+            {pending?.destructive && icons.delete}
             {pending?.confirmLabel}
           </Button>
         </>

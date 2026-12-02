@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { Stepper, stepStatuses } from "./stepper";
@@ -9,6 +9,83 @@ const steps = [
   { id: "shipping", title: "Entrega" },
   { id: "payment", title: "Pagamento" },
 ];
+
+const invoiceSteps = [
+  { id: "draft", title: "Rascunho" },
+  { id: "items", title: "Itens" },
+  { id: "taxes", title: "Impostos" },
+  { id: "discounts", title: "Descontos" },
+  { id: "approval", title: "Aprovação" },
+  { id: "issue", title: "Emissão" },
+  { id: "send", title: "Envio" },
+  { id: "paid", title: "Pagamento" },
+];
+
+/** Largura visível da faixa de rolagem nos testes de medida. */
+const VIEW_WIDTH = 400;
+/** Cada etapa ocupa 100px e começa 120px depois da anterior (8px de respiro). */
+const STEP_PITCH = 120;
+const STEP_WIDTH = 100;
+
+/**
+ * O jsdom não faz layout: a largura da faixa, a do conteúdo e a posição de
+ * cada etapa entram por dublê. A faixa vai de 0 a 400px; a etapa de índice i
+ * vai de `8 + 120i` a `108 + 120i`.
+ */
+function stubStepperLayout({ scrollWidth }: { scrollWidth: number }) {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(VIEW_WIDTH);
+  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(scrollWidth);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const item = this.closest("li");
+    if (!item?.parentElement) return new DOMRect(0, 0, VIEW_WIDTH, 40);
+    const index = Array.from(item.parentElement.children).indexOf(item);
+    return new DOMRect(8 + index * STEP_PITCH, 0, STEP_WIDTH, 40);
+  });
+}
+
+/**
+ * Troca o `ResizeObserver` (o do setup não avisa nada) por um que o teste
+ * dispara: cada chamada avisa todos os elementos observados com o tamanho dado.
+ */
+function stubResizeObserver() {
+  const observers: Array<{ callback: ResizeObserverCallback; targets: Element[] }> = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private entry: { callback: ResizeObserverCallback; targets: Element[] };
+      constructor(callback: ResizeObserverCallback) {
+        this.entry = { callback, targets: [] };
+        observers.push(this.entry);
+      }
+      observe(target: Element) {
+        this.entry.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {
+        this.entry.targets = [];
+      }
+    },
+  );
+  return ({ width, height }: { width: number; height: number }) => {
+    for (const { callback, targets } of observers) {
+      const entries = targets.map(
+        (target) =>
+          ({ target, contentRect: new DOMRect(0, 0, width, height) }) as ResizeObserverEntry,
+      );
+      act(() => callback(entries, {} as ResizeObserver));
+    }
+  };
+}
+
+// O jsdom não implementa a rolagem programática: o teste troca o método e ele
+// volta ao original depois.
+const originalScrollBy = HTMLElement.prototype.scrollBy;
+
+afterEach(() => {
+  HTMLElement.prototype.scrollBy = originalScrollBy;
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("Stepper", () => {
   it("marca anteriores como concluídas e a atual como etapa corrente", () => {
@@ -45,5 +122,49 @@ describe("Stepper", () => {
   it("sem clickable, nenhum passo é botão", () => {
     render(<Stepper steps={steps} current="shipping" />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("com a linha rolando, traz a etapa atual escondida para a vista já ao montar e a cada troca", () => {
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    stubStepperLayout({ scrollWidth: 1000 });
+
+    const { rerender } = render(<Stepper steps={invoiceSteps} current="send" />);
+    // "Envio" termina em 828px; a vista acaba em 400px menos os 24px da ponta esmaecida.
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 828 - (VIEW_WIDTH - 24) });
+
+    rerender(<Stepper steps={invoiceSteps} current="paid" />);
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 948 - (VIEW_WIDTH - 24) });
+  });
+
+  it("não rola quando a etapa atual já está à vista ou quando tudo cabe", () => {
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    stubStepperLayout({ scrollWidth: 1000 });
+    const { unmount } = render(<Stepper steps={invoiceSteps} current="items" />);
+    unmount();
+
+    stubStepperLayout({ scrollWidth: VIEW_WIDTH });
+    render(<Stepper steps={invoiceSteps} current="paid" />);
+
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("depois de montar, só volta a revelar a etapa atual quando a largura muda", () => {
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    stubStepperLayout({ scrollWidth: 1000 });
+    const resize = stubResizeObserver();
+    render(<Stepper steps={invoiceSteps} current="send" />);
+    resize({ width: VIEW_WIDTH, height: 40 });
+    scrollBy.mockClear();
+
+    // Só a altura mudou (ou nada): a rolagem feita à mão fica onde está.
+    resize({ width: VIEW_WIDTH, height: 80 });
+    expect(scrollBy).not.toHaveBeenCalled();
+
+    // A faixa estreitou: a etapa atual volta para a vista.
+    resize({ width: VIEW_WIDTH - 100, height: 80 });
+    expect(scrollBy).toHaveBeenCalledTimes(1);
   });
 });

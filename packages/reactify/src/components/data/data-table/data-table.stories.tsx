@@ -18,7 +18,8 @@ interface RunRow {
   agent: string;
   status: "running" | "waiting" | "completed" | "failed" | "cancelled";
   startedAt: string;
-  costUsd: number;
+  /** Total faturado, em reais (formato `currency` com a moeda do `KitProvider`). */
+  total: number;
 }
 
 const titles = [
@@ -48,7 +49,7 @@ const runs: RunRow[] = Array.from({ length: 42 }, (_, index) => ({
   agent: agentNames[index % agentNames.length],
   status: index === 6 ? "cancelled" : statuses[index % statuses.length],
   startedAt: new Date(Date.UTC(2026, 10, 30, 18, 40) - index * 47 * 60_000).toISOString(),
-  costUsd: [0.0042, 0.0318, 0.2475, 0.0119, 0.6102, 0.0871, 0.0009][index % 7],
+  total: [42.9, 318.5, 2475, 119.9, 610.2, 87.1, 9.9][index % 7],
 }));
 
 const statusLabels = {
@@ -89,8 +90,8 @@ const columns: ColumnConfig<RunRow>[] = [
   },
   { id: "startedAt", header: "Início", type: "date", sortable: true },
   {
-    id: "costUsd",
-    header: "Custo",
+    id: "total",
+    header: "Total",
     type: "number",
     format: "currency",
     priority: 2,
@@ -276,7 +277,7 @@ export const Playground: Story = {};
 
 export const Cliente: Story = {
   name: "Cliente",
-  args: { state: { page: 1, pageSize: 10, filters: {}, sort: { id: "costUsd", desc: true } } },
+  args: { state: { page: 1, pageSize: 10, filters: {}, sort: { id: "total", desc: true } } },
   parameters: {
     docs: {
       description: {

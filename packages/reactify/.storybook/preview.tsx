@@ -13,7 +13,14 @@ const preview: Preview = {
   parameters: {
     layout: "centered",
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
-    docs: { toc: true, container: ThemedDocsContainer, page: KitDocsPage },
+    docs: {
+      // O índice lateral lista as seções (h2) e as subseções (h3). Vale para
+      // toda página: numa MDX sem story o Storybook ignora o `toc` do `<Meta>`
+      // e lê só este.
+      toc: { headingSelector: "h2, h3" },
+      container: ThemedDocsContainer,
+      page: KitDocsPage,
+    },
     options: {
       // Inline: o Storybook lê o storySort estaticamente. Ordem da spec do kit (D5).
       storySort: {

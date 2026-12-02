@@ -4,6 +4,12 @@ import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: popover do Base UI (`PopoverTrigger`, `PopoverContent`,
+ * `PopoverHeader`, `PopoverTitle`, `PopoverDescription`). Prefira o
+ * `Popover` de `components/overlay/popover`; use o primitivo quando precisar
+ * das partes do Base UI (posição, foco, `render`) uma a uma.
+ */
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }

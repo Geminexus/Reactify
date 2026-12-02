@@ -2,6 +2,12 @@ import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: o `<input>` com a moldura dos campos. Num formulário, prefira o
+ * campo `text` do FormBuilder (`components/form/fields/text-field`), com
+ * rótulo, ajuda, erro, máscara e densidade; use o primitivo para um controle
+ * solto (busca numa barra, edição em linha).
+ */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <InputPrimitive

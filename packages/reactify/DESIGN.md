@@ -285,7 +285,7 @@ Cada via tem um fundo chapado e uma tinta própria (`-foreground`); o par é ver
 
 **The Marca Pequena Rule.** O vermelho `brand` vive em foco, link, cursor, seleção e marcas pequenas. Superfície grande vermelha só existe no botão principal, com o vermelho de ação, e há um por área.
 
-**The Foco Único Rule.** Todo foco de teclado é o mesmo contorno sólido de 2px na cor `ring` (o vermelho da marca), de uma fonte só (`focus-outline` em `foundations/focus.css`): afastado 2px na peça solta (botão, link, aba, etapa), 2px para dentro na peça encostada numa borda que corta (linha de tabela, item de barra) e rente à borda nos campos, que somam o anel translúcido e a borda em `ring`. Contorno, e não sombra, porque aparece também no modo de cores forçadas do sistema. Nunca `outline-none` sem um foco desenhado no lugar.
+**The Foco Único Rule.** Todo foco de teclado é o mesmo contorno sólido de 2px na cor `ring` (o vermelho da marca), de uma fonte só (`focus-outline` em `foundations/focus.css`): afastado 2px na peça solta (botão, link, etapa), 2px para dentro na peça encostada numa borda que corta ou na vizinha (linha de tabela, item de lista, item de barra) e rente à borda nos campos e nas abas, que somam o anel translúcido e a borda em `ring`. Contorno, e não sombra, porque aparece também no modo de cores forçadas do sistema. Nunca `outline-none` sem um foco desenhado no lugar.
 
 **The Andamento Em Tinta Rule.** O que já foi feito se pinta em tinta (`foreground`): a etapa concluída do `Stepper`, a barra de ligação e a seta. O vermelho fica só como marca pequena no anel e no número da etapa atual, no contorno da primária (`primary-outline`), para não disputar com o botão principal.
 
@@ -295,11 +295,13 @@ Cada via tem um fundo chapado e uma tinta própria (`-foreground`); o par é ver
 
 ## Typography
 
-**Display Font:** Public Sans Variable (com ui-sans-serif, system-ui)
-**Body Font:** Public Sans Variable (com ui-sans-serif, system-ui)
-**Label/Mono Font:** JetBrains Mono Variable (com ui-monospace), só para código e identificadores
+**Display Font:** Public Sans Variable (com ui-sans-serif, system-ui), pelo token `--font-display`
+**Body Font:** Public Sans Variable (com ui-sans-serif, system-ui), pelo token `--font-sans`
+**Label/Mono Font:** JetBrains Mono Variable (com ui-monospace), pelo token `--font-mono`, só para código e identificadores
 
 **Character:** Uma única sans de trabalho, neutra e legível, cuja hierarquia vem do peso (400 a 700) e do tracking negativo nos títulos; a mono entra como a tinta do carimbo de numeração, nunca como decoração.
+
+As famílias e os pesos são tokens. `--font-display` é a família de `heading` e `display` (hoje a mesma sans); a regra pega só a classe sem variante, então numa variante responsiva (`md:text-heading`) a peça soma `font-display`. Os pesos `--font-weight-normal`, `-medium`, `-semibold` e `-bold` (400, 500, 600, 700) têm os nomes do Tailwind, então `font-semibold` e o papel `title` leem o mesmo token; o `heading` usa a média de `semibold` e `bold` (650 na fonte variável). A escala está em `rem`: o `font-size` do `<html>` escala tudo junto.
 
 ### Hierarchy
 
@@ -454,6 +456,53 @@ Linhas de registro sobre o `ListItem`: mídia ou ícone, título (UI), descriç�
 - **Hover:** papel batido (`muted`) a 60% no item com link; a área de clique é o item inteiro e o contorno de foco (2px no vermelho do foco) acende o item quando o link do título recebe foco.
 - **Escolhido** (`selected`): fundo de destaque neutro (`accent`, o degrau mais escuro do papel batido), fio interno de 1px em tinta apagada (3:1 sobre `accent`; na grade, a borda do cartão escurece) e título no peso 600 na cor do texto; `aria-current` para o leitor de tela. Marcada (caixa de seleção, várias, como a linha da tabela) = `muted`; atual (`aria-current`, uma) = `accent` + fio. O vermelho fica para a ação principal: título vermelho leria como erro. No Autocomplete, a opção escolhida leva o peso 600 e um visto à direita; o destaque do teclado é o mesmo `accent`.
 
+### Aviso (Alert)
+
+Aviso fixo na página: quadro (`xl`) com fio de 1px, 16px por 12px de padding, texto em UI, ícone do tom à esquerda numa casa de 20px e 12px de vão; título em peso 600, detalhe abaixo e ações 8px abaixo do texto, com 8px entre elas.
+
+- **Tons:** `info` (via rosa), `success` (verde), `warning` (amarela) e `danger` (salmão), cada um com o próprio ícone (`icons` do kit). `color` troca a cor por outro tom do kit ou uma cor livre; o ícone e o anúncio continuam os do `tone`. `icon={false}` tira o ícone, e o título passa a carregar o sentido sozinho.
+- **Variantes:** `tonal` (padrão) é o fundo suave do tom com o fio de estrutura (`border`); `outlined` não tem fundo, com contorno e texto no tom; `flat` é o fundo sólido do tom, com o fio transparente. O fio tem a mesma largura em todas, e a peça não muda de tamanho. Sem tinta de hover: o aviso não é clicável.
+- **Anúncio:** `danger` e `warning` são `role="alert"` (anunciados na hora); os outros, `role="status"`.
+- **Dispensável** (`onDismiss`): o X é o Button do kit `text` só de ícone, encaixado no respiro por margem negativa (alvo de 44px no celular sem crescer o aviso). Arrastar para o lado além de 80px dispensa; abaixo disso volta ao lugar. Ao sair, desliza para o lado do arrasto e some na duração rápida, depois a altura (e o vão do contêiner) recolhe; o foco vai ao próximo focável da página.
+
+### Notificação (Toast)
+
+Cartão passageiro sobre a página: quadro (`xl`) em popover, fio de 1px, sombra de camada, 16px de padding, texto em UI. Ícone do tom à esquerda (a tinta do estado: `state-*-foreground`), título em peso 600, descrição em tinta apagada e, se houver, uma ação `outlined` `sm` abaixo; o fechar é o Button do kit `text` só de ícone, sempre visível.
+
+- **Tons:** `toast.success`, `toast.info`, `toast.warning`, `toast.error` (via salmão) e o carregando, com o ícone `loading` girando em tinta apagada (andamento não é sucesso nem erro).
+- **`toast.promise`:** um toast só fica em carregando até a promessa terminar e vira o de sucesso ou o de erro, no mesmo lugar.
+- **Posição:** `bottom-right` por padrão (`position` no `Toaster`). Abaixo de 600px de tela, o toast ocupa a largura menos a margem e só o lado de cima ou de baixo vale.
+- **Pilha:** atrás do toast da frente, os de trás ficam na altura dele e apagam o conteúdo (some na duração rápida, volta na base), para só a borda espiar. Arrastar para o lado dispensa, sempre com o fechar junto.
+
+### Etapas (Stepper)
+
+Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor. Cada etapa tem uma bolinha de 28px com o número em meta tabular e o título em UI (descrição em meta, tinta apagada).
+
+- **Estados:** concluída é a bolinha cheia em tinta com o ✓ (`check` do kit); atual tem o contorno e o número no vermelho de contorno da primária (`primary-outline`); futura tem o fio e o texto apagados. O leitor de tela ouve o estado junto do título, e a atual leva `aria-current="step"` (ver The Andamento Em Tinta Rule).
+- **`default`:** a partir de 768px (`md`) fica em linha, com um fio de 2px e a seta (`separator` do kit) entre as etapas: o conjunto parte de 64px, o fio nunca fica abaixo de 24px e o título para em 240px e quebra. Abaixo de 768px empilha como o `vertical`.
+- **`compact`:** etapas lado a lado com um fio de 2px no topo, cheio na concluída e na atual; abaixo de 768px empilha.
+- **`vertical`:** coluna, com a linha de ligação de 2px da bolinha até a próxima etapa e 24px entre etapas.
+- **Ligação:** enche em tinta na duração base com a curva de entrada e esvazia na rápida com a de saída.
+- **Estouro:** em linha, com etapas demais para a largura, a faixa rola na horizontal, a ponta com etapas escondidas esmaece em 24px e a etapa atual entra na vista sem rolar a página.
+- **Clicável** (`clickable`): cada etapa vira botão, com hover em papel batido (`muted`) e o foco afastado.
+
+### Duas colunas (SplitLayout)
+
+Conteúdo principal e uma lateral de 320px (`20rem`). A partir de 1024px (`lg`) ficam lado a lado, com 32px de vão; abaixo disso empilham, com a lateral depois do conteúdo e 24px de vão.
+
+- **Lado preso** (`sticky`): `end` prende a lateral e `start` o conteúdo, só a partir de 1024px. O lado preso para a `stickyOffset` do topo (padrão 16px, um token de espaçamento ou um valor CSS) e, mais alto que a tela, rola por dentro com 16px de folga embaixo.
+- A lateral é um `<aside>` com nome acessível (`asideLabel`).
+
+### Abas (Tabs)
+
+Abas a partir de uma lista de configuração, com 44px de altura no celular e 36px a partir de 768px, 12px de padding lateral e rótulo em UI; ícone antes do rótulo e contagem em meta tabular, apagada, depois dele (o nome acessível diz os dois: "Itens, 12").
+
+- **`line` (padrão):** fio de 2px em tinta sob a aba ativa, que desliza até ela na duração base.
+- **`pill`:** abas soltas em pílula (`full`); a ativa fica em papel batido (`accent`) com fio interno de 1px em tinta apagada, e a pílula desliza como o fio.
+- **`grow`:** as abas dividem a largura da lista; com estouro, cada uma volta ao tamanho do rótulo.
+- **Rolagem:** com abas demais para a largura (em qualquer largura, não num breakpoint), a lista rola na horizontal em vez de quebrar ou espremer. Nas pontas com abas escondidas aparecem botões `text` só de ícone (`prev` e `next` do kit) que rolam 80% da largura visível, fora da ordem do Tab (as setas do teclado percorrem as abas), e a ponta esmaece em 24px. Trocar de aba traz a ativa para a vista sem rolar a página.
+- **Foco:** rente à aba (ver The Foco Único Rule).
+
 ### Esqueleto (Skeleton)
 
 Bloco em papel batido (`muted`), cantos `md`, pulsando em opacidade (parado no movimento reduzido). Os presets ocupam o lugar de uma região inteira e anunciam "Carregando" uma vez (`role="status"`; um `aria-label` próprio troca o nome); as formas são decorativas.
@@ -496,6 +545,25 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 **The Saída Mais Curta Rule.** Entrar usa a duração base e a curva de entrada; sair usa a duração rápida e a curva de saída. Nenhuma transição nem entrada passa de 320ms; só a animação contínua (o ciclo de 1600ms da borda de carregamento) passa, porque uma volta em 320ms piscaria em vez de percorrer a borda.
 
 **The Gesto Com Botão Rule.** Todo gesto tem um botão que faz o mesmo, visível o tempo todo; o gesto é atalho, nunca o único caminho.
+
+## Customization Layers
+
+O kit é genérico: o app muda o visual em camadas, da mais ampla à mais local, sem editar o kit. A página **Fundamentos/Customização** da vitrine traz os exemplos e as receitas.
+
+1. **Tema:** os tokens de `foundations/tokens.css` (cor, raio, sombra, `--spacing`). O `KitProvider` aplica `.light` ou `.dark` no `<html>` (`theme`, `useTheme`); `ThemeScope` aplica um tema a uma subárvore; um tema próprio redefine os tokens sob `[data-theme="nome"]` e se confere com `checkThemeContrast`, pelos mesmos pares de contraste dos temas do kit.
+2. **Tipografia:** `--font-sans`, `--font-display`, `--font-mono`, os `--font-weight-*` e a escala `--text-*` em `rem` (ver Typography). Trocar a fonte é carregar a nova, redefinir as famílias depois do import do tema e, com fonte estática, ajustar os pesos.
+3. **Padrões:** `defaults` no `KitProvider` (`global` e uma chave por componente) e `KitDefaults` numa subárvore trocam o valor das props de vocabulário que não vêm no uso; `data-density` num ancestral ajusta, sem React, as peças por variável (campos com moldura, Card, ListItem).
+4. **Props do vocabulário:** `variant`, `color`, `density` e `rounded` numa instância.
+5. **`className` e `render`:** layout de uma instância e troca do elemento desenhado.
+6. **Primitivos:** `primitives/*`, o material dos componentes, para quem não quer o componente pronto. Seguem o tema, os `icons` e o `className`, mas não o vocabulário de props.
+
+Ao lado das camadas, o `KitProvider` leva os `icons` (por papel; o kit dimensiona o `<svg>`, então o ícone vem sem tamanho), as `messages`, o `locale` e a `currency`.
+
+**Precedência:** vence a mais local. Nas props de vocabulário: a prop escrita, o `KitDefaults` mais interno, os de fora, os `defaults` do `KitProvider` e o padrão do componente; em cada nível, a chave do componente vence a `global`. A densidade do React (prop ou padrão) vence o `data-density`. Nos tokens, vale o escopo mais próximo. No `className`, a classe do consumidor vence a do kit em conflito.
+
+### Named Rules
+
+**The Camada Mais Alta Rule.** A mudança vai na camada mais alta que a resolve: cor do app no tema, não em classe por instância; padrão de um trecho em `KitDefaults`, não em cada uso; cor, raio e tamanho de texto nunca em valor solto no `className`.
 
 ## Do's and Don'ts
 

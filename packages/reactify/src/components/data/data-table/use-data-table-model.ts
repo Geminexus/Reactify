@@ -24,6 +24,8 @@ import {
 import { cellValue, type ColumnConfig } from "./columns";
 import type { TableState } from "./data-table";
 import { isEmptyFilter } from "../table-filters";
+import { compareText } from "../../../lib/format";
+import { useKit } from "../../../lib/kit-provider";
 
 // O modelo da `DataTable` sobre o TanStack Table: colunas, filtro, ordem,
 // paginação e seleção a partir do `TableState`. Uso interno da tabela.
@@ -41,11 +43,11 @@ const features = tableFeatures({
 type Features = typeof features;
 
 /** Texto sem caixa nem acento, para "revisao" achar "Revisão". */
-function fold(text: string): string {
+function fold(text: string, locale: string): string {
   return text
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase("pt-BR");
+    .toLocaleLowerCase(locale);
 }
 
 /**
@@ -53,7 +55,7 @@ function fold(text: string): string {
  * trecho (sem caixa nem acento); lista aceita qualquer um dos valores; o resto
  * compara igual (estado "active" não casa com "inactive").
  */
-function matchesFilter(value: unknown, filter: unknown, isText: boolean): boolean {
+function matchesFilter(value: unknown, filter: unknown, isText: boolean, locale: string): boolean {
   if (Array.isArray(filter)) {
     return Array.isArray(value)
       ? value.some((item) => filter.includes(item))
@@ -62,21 +64,24 @@ function matchesFilter(value: unknown, filter: unknown, isText: boolean): boolea
   if (typeof filter === "string") {
     if (Array.isArray(value)) return value.includes(filter);
     if (!isText) return String(value ?? "") === filter;
-    return fold(String(value ?? "")).includes(fold(filter));
+    return fold(String(value ?? ""), locale).includes(fold(filter, locale));
   }
   return value === filter;
 }
 
-/** Ordem de texto em pt-BR: sem diferenciar caixa e acento, números na ordem natural. */
-const sortTextPtBr: SortFn<Features, RowData> = (a, b, columnId) =>
-  String(a.getValue(columnId) ?? "").localeCompare(String(b.getValue(columnId) ?? ""), "pt-BR", {
-    sensitivity: "base",
-    numeric: true,
-  });
+/**
+ * Ordem de texto no `locale` do `KitProvider`: sem diferenciar caixa e acento,
+ * números na ordem natural.
+ */
+function sortText<R extends RowData>(locale: string): SortFn<Features, R> {
+  return (a, b, columnId) =>
+    compareText(String(a.getValue(columnId) ?? ""), String(b.getValue(columnId) ?? ""), locale);
+}
 
 function toColumnDef<R extends RowData>(
   column: ColumnConfig<R>,
   sortable: boolean,
+  locale: string,
 ): ColumnDef<Features, R, unknown> {
   return {
     id: column.id,
@@ -88,9 +93,9 @@ function toColumnDef<R extends RowData>(
         ? "basic"
         : column.type === "date"
           ? "datetime"
-          : (sortTextPtBr as SortFn<Features, R>),
+          : sortText<R>(locale),
     filterFn: (row: Row<Features, R>, columnId: string, filter: unknown) =>
-      matchesFilter(row.getValue(columnId), filter, column.type === "text"),
+      matchesFilter(row.getValue(columnId), filter, column.type === "text", locale),
   } as ColumnDef<Features, R, unknown>;
 }
 
@@ -135,12 +140,15 @@ export function useDataTableModel<R extends RowData>({
   loaded: boolean;
 }) {
   const isClient = mode === "client";
+  const { locale } = useKit();
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const columnDefs = useMemo(
     () =>
-      columns.filter((column) => column.type !== "actions").map((c) => toColumnDef(c, isClient)),
-    [columns, isClient],
+      columns
+        .filter((column) => column.type !== "actions")
+        .map((c) => toColumnDef(c, isClient, locale)),
+    [columns, isClient, locale],
   );
   const columnIds = useMemo(() => new Set(columns.map((column) => column.id)), [columns]);
   const rowIds = useMemo(() => new Set(rows.map(getRowId)), [rows, getRowId]);

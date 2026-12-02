@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, XIcon } from "lucide-react";
 
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
@@ -7,6 +6,7 @@ import { Button } from "../../actions/button/button";
 import type { ColumnConfig } from "./columns";
 import { Pagination } from "../../navigation/pagination/pagination";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import { Checkbox } from "../../../primitives/checkbox";
@@ -31,7 +31,7 @@ export function BulkBar({
   actions: ActionConfig[];
   onClear: () => void;
 }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     <div
       role="region"
@@ -42,7 +42,7 @@ export function BulkBar({
         {messages.selectedCount(count)}
       </p>
       <Button variant="text" color="neutral" size="sm" onClick={onClear}>
-        <XIcon aria-hidden />
+        {icons.clear}
         {messages.clearSelection}
       </Button>
       <div className="ml-auto min-w-0 flex-1">
@@ -63,8 +63,8 @@ export function HeaderCell<R>({
   sorted: false | "asc" | "desc";
   onToggleSort?: (event: unknown) => void;
 }) {
-  const SortIcon =
-    sorted === "asc" ? ArrowUpIcon : sorted === "desc" ? ArrowDownIcon : ArrowUpDownIcon;
+  const sortIcon =
+    sorted === "asc" ? "sortAscending" : sorted === "desc" ? "sortDescending" : "sortable";
   const ariaSort = sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined;
   return (
     <th
@@ -88,7 +88,7 @@ export function HeaderCell<R>({
           onClick={onToggleSort}
         >
           {column.header}
-          <SortIcon aria-hidden className={cn("size-3.5", !sorted && "opacity-50")} />
+          <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
         </Button>
       ) : (
         column.header

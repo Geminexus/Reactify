@@ -49,7 +49,21 @@ export type KitTone = (typeof kitTones)[number];
  */
 export type KitColor = KitTone | (string & {});
 
-/** Altura e espaçamento. `default` é o tamanho atual do kit. */
+/**
+ * Altura e espaçamento. `default` é o tamanho atual do kit.
+ *
+ * A densidade chega por duas vias:
+ * - **Padrões do React** (`KitProvider defaults` e `KitDefaults`): valem em
+ *   toda peça com `density`.
+ * - **`data-density` num ancestral** (`foundations/density.css`, sem React):
+ *   vale só nas peças que leem as variáveis de `densityClass` (campos com
+ *   moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React
+ *   definem a densidade. A prop ou o padrão vencem o atributo.
+ *
+ * `DataTable`, `Chip`, `StatusBadge` e o esqueleto de tabela (`Skeleton`
+ * `preset="table"`) têm degraus próprios e seguem só a prop e os padrões do
+ * React; sem eles, ficam no padrão do componente.
+ */
 export type KitDensity = "default" | "comfortable" | "compact";
 
 /** Papel da escala de raio (`--radius-*`) ou `full` (pílula). */
@@ -285,31 +299,48 @@ function joinSurface({ base, hover }: SurfaceClasses, interactive: boolean): str
   return interactive && hover ? `${base} ${hover}` : base;
 }
 
-// `default` repete o tamanho de hoje: campo como a moldura dos campos de formulário
-// (44px no celular, altura de mesa a partir de `md`, como diz o DESIGN.md),
-// linha como a célula da DataTable, bloco como o espaçamento do cartão.
-// `compact` mantém os 44px do campo no celular. O campo usa
-// altura mínima: o de várias linhas (textarea, chips) cresce com o conteúdo.
+// Os valores vivem em `density.css`: campo como a moldura dos campos de
+// formulário (44px no celular, altura de mesa a partir de `md`, como diz o
+// DESIGN.md), linha como a célula da DataTable, bloco como o espaçamento do
+// cartão. O campo usa altura mínima: o de várias linhas (textarea, chips)
+// cresce com o conteúdo.
+//
+// Sem densidade pedida, a classe lê a variável da subárvore (`data-density` num
+// ancestral, ou `default` no `:root`). Com densidade pedida, lê a variável
+// daquela densidade: vence o ancestral e não muda o que está dentro da peça.
+const inheritedDensityClasses: Record<KitDensityScale, string> = {
+  field: "min-h-(--density-field-height)",
+  row: "py-(--density-row-padding-y)",
+  block: "p-(--density-block-padding)",
+};
+
 const densityClasses: Record<KitDensityScale, Record<KitDensity, string>> = {
   field: {
-    default: "min-h-11 md:min-h-9",
-    comfortable: "min-h-12 md:min-h-10",
-    compact: "min-h-11 md:min-h-8",
+    default: "min-h-(--density-default-field-height)",
+    comfortable: "min-h-(--density-comfortable-field-height)",
+    compact: "min-h-(--density-compact-field-height)",
   },
   row: {
-    default: "py-2",
-    comfortable: "py-3",
-    compact: "py-1",
+    default: "py-(--density-default-row-padding-y)",
+    comfortable: "py-(--density-comfortable-row-padding-y)",
+    compact: "py-(--density-compact-row-padding-y)",
   },
   block: {
-    default: "p-6",
-    comfortable: "p-8",
-    compact: "p-4",
+    default: "p-(--density-default-block-padding)",
+    comfortable: "p-(--density-comfortable-block-padding)",
+    compact: "p-(--density-compact-block-padding)",
   },
 };
 
-/** Classes de altura e espaçamento da densidade na escala pedida. */
-export function densityClass(density: KitDensity, scale: KitDensityScale): string {
+/**
+ * Classes de altura e espaçamento da densidade na escala pedida.
+ *
+ * `undefined` segue a densidade da subárvore (`data-density` num ancestral;
+ * `default` sem nenhum): é o que a peça usa quando nem a prop `density` nem um
+ * padrão do React (`KitDefaults`) a definem.
+ */
+export function densityClass(density: KitDensity | undefined, scale: KitDensityScale): string {
+  if (density === undefined) return inheritedDensityClasses[scale];
   return densityClasses[scale][density];
 }
 

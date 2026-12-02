@@ -1,10 +1,17 @@
 import * as React from "react";
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire";
 import { cn } from "../lib/utils";
+import { useKit } from "../lib/kit-provider";
 
 import { buttonVariants, type Button } from "./button";
-import { CheckIcon } from "lucide-react";
+import { KitIcon } from "../lib/kit-icon";
 
+/**
+ * Primitivo: perguntas de múltipla escolha em sequência (`QuestionnaireItem`,
+ * `QuestionnaireTitle`, `QuestionnaireChoices`, `QuestionnaireChoice`,
+ * `QuestionnaireProgress`). O kit não tem componente equivalente: use o
+ * primitivo direto; para um formulário com validação, use o FormBuilder.
+ */
 function Questionnaire({
   className,
   ...props
@@ -117,9 +124,10 @@ function QuestionnaireChoice({
           data-slot="questionnaire-choice-indicator-dot"
           className="hidden size-2 rounded-full bg-primary-foreground group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
         />
-        <CheckIcon
+        <KitIcon
+          name="check"
           data-slot="questionnaire-choice-indicator-check"
-          className="hidden size-3.5 group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
+          className="hidden group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block [&_svg]:size-3.5!"
         />
       </span>
       <QuestionnairePrimitive.ChoiceLabel
@@ -202,6 +210,7 @@ function QuestionnairePrevious({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  const { messages } = useKit();
   return (
     <QuestionnairePrimitive.Previous
       data-slot="questionnaire-previous"
@@ -214,7 +223,7 @@ function QuestionnairePrevious({
       )}
       {...props}
     >
-      {children ?? "Previous"}
+      {children ?? messages.back}
     </QuestionnairePrimitive.Previous>
   );
 }
@@ -227,6 +236,7 @@ function QuestionnaireSkip({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  const { messages } = useKit();
   return (
     <QuestionnairePrimitive.Skip
       data-slot="questionnaire-skip"
@@ -239,7 +249,7 @@ function QuestionnaireSkip({
       )}
       {...props}
     >
-      {children ?? "Skip"}
+      {children ?? messages.skip}
     </QuestionnairePrimitive.Skip>
   );
 }
@@ -252,6 +262,7 @@ function QuestionnaireNext({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  const { messages } = useKit();
   return (
     <QuestionnairePrimitive.Next
       data-slot="questionnaire-next"
@@ -264,7 +275,7 @@ function QuestionnaireNext({
       )}
       {...props}
     >
-      {children ?? "Next"}
+      {children ?? messages.next}
     </QuestionnairePrimitive.Next>
   );
 }
@@ -277,6 +288,7 @@ function QuestionnaireSubmit({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
   Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  const { messages } = useKit();
   return (
     <QuestionnairePrimitive.Submit
       data-slot="questionnaire-submit"
@@ -289,7 +301,7 @@ function QuestionnaireSubmit({
       )}
       {...props}
     >
-      {children ?? "Submit"}
+      {children ?? messages.submit}
     </QuestionnairePrimitive.Submit>
   );
 }

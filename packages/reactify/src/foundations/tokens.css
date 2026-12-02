@@ -8,11 +8,18 @@
  * vivem ao lado deles.
  *
  * O contraste de cada par texto/fundo é verificado por `contrast.test.ts`,
- * que lê os valores deste arquivo: os blocos `:root` e `.dark` precisam ficar
- * no nível superior, sem chaves aninhadas.
+ * que lê os valores deste arquivo: os blocos `:root, .light` e `.dark`
+ * precisam ficar no nível superior, sem chaves aninhadas.
  */
 
-@custom-variant dark (&:is(.dark *));
+/* `dark:` vale dentro de `.dark`, menos numa subárvore `.light` dentro dele (o
+   claro de volta), e volta a valer num `.dark` dentro desse `.light`. Cobre
+   três níveis (escuro, claro, escuro); um quarto nível (`.light` dentro do
+   `.dark` interno) fica claro, e um quinto (`.dark` de novo) também fica
+   claro — CSS não tem "ancestral mais próximo", então cada nível é uma
+   alternativa a mais no seletor. O `:where` não soma especificidade: a
+   variante pesa o mesmo que antes. */
+@custom-variant dark (&:is(.dark *):where(:not(.dark .light, .dark .light *), :is(.dark .light .dark *):not(.dark .light .dark .light, .dark .light .dark .light *)));
 
 /* Cores e sombras resolvem `var()` no elemento que usa a classe, para que um
    `.dark` em qualquer ancestral (app, Storybook) troque o tema. */
@@ -96,37 +103,53 @@
   --radius-lg: 14px;
   --radius-xl: 16px;
 
-  /* Uma família sans de trabalho; mono só para código e identificadores. */
+  /* Uma família sans de trabalho; mono só para código e identificadores.
+     `--font-display` é a dos papéis `heading` e `display` (hoje a mesma sans).
+     Trocar a fonte é redefinir estas variáveis depois do import do tema e
+     carregar a fonte nova; com fonte estática (sem eixo de peso), ajustar
+     também os `--font-weight-*` abaixo aos pesos que ela tem. */
   --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  /* Escala por papel. Não remapeia `text-xs`/`text-sm`: as telas antigas
-     mantêm a escala do Tailwind até serem refeitas. A legenda é só para
-     carimbo de estado e cabeçalho de coluna, em caixa alta; texto corrido usa
-     `body` (15px) ou `meta` (14px), nunca menos. */
+  /* Pesos de que os papéis da escala saem. São os nomes do Tailwind
+     (`normal`, `medium`, `semibold`, `bold`): `font-normal`, `font-semibold`
+     e afins leem daqui, então `font-semibold` e o papel `title` mudam
+     juntos. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Escala por papel, em rem: o `font-size` do `html` escala tudo junto. Não
+     remapeia `text-xs`/`text-sm`: as telas antigas mantêm a escala do
+     Tailwind até serem refeitas. A legenda é só para carimbo de estado e
+     cabeçalho de coluna, em caixa alta; texto corrido usa `body` (15px) ou
+     `meta` (14px), nunca menos. */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;
   --text-caption--letter-spacing: 0.04em;
-  --text-caption--font-weight: 600;
+  --text-caption--font-weight: var(--font-weight-semibold);
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.25rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.5rem;
   --text-ui: 0.875rem;
   --text-ui--line-height: 1.25rem;
-  --text-ui--font-weight: 500;
+  --text-ui--font-weight: var(--font-weight-medium);
   --text-title: 1rem;
   --text-title--line-height: 1.5rem;
-  --text-title--font-weight: 600;
+  --text-title--font-weight: var(--font-weight-semibold);
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.75rem;
   --text-heading--letter-spacing: -0.01em;
-  --text-heading--font-weight: 650;
+  /* Entre o semibold e o bold (650 na fonte variável). Com fonte estática, o
+     navegador arredonda para o peso mais forte disponível. */
+  --text-heading--font-weight: calc((var(--font-weight-semibold) + var(--font-weight-bold)) / 2);
   --text-display: 1.75rem;
   --text-display--line-height: 2.25rem;
   --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 700;
+  --text-display--font-weight: var(--font-weight-bold);
 
   /* Curvas: entrada em desaceleração exponencial, saída em aceleração
      moderada (ease-in cúbico: some sem arrancar no fim). */
@@ -158,7 +181,13 @@
      320ms: uma volta nesse tempo piscaria em vez de percorrer a borda. */
   --duration-loop: 1600ms;
   --ease-loop: linear;
+}
 
+/* Tema claro: no `:root` e em `.light`, para o claro voltar a valer numa
+   subárvore dentro de um `.dark`. O movimento fica fora daqui: um `.light`
+   repetiria as durações e desfaria o movimento reduzido na subárvore. */
+:root,
+.light {
   /* Marca: #EC1940, só para logo, acento, foco e marcas pequenas. */
   --brand: oklch(0.603 0.233 20.55);
 
@@ -335,6 +364,16 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+  }
+
+  /* Os papéis de título usam a família de display. O Tailwind não lê família
+     pela escala (`--text-*--font-family`), então ela entra aqui, na camada
+     base: um `font-*` explícito na mesma peça (`font-mono text-heading`)
+     continua vencendo. A regra pega só a classe sem variante: com
+     `md:text-heading`, a família não vem; some `font-display` na peça. */
+  .text-heading,
+  .text-display {
+    font-family: var(--font-display);
   }
 
   body {

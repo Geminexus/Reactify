@@ -1,4 +1,4 @@
-import type { TokenName } from "./contrast";
+import type { KitThemeToken } from "./contrast";
 import type { KitTone } from "./vocabulary";
 
 /**
@@ -20,4 +20,4 @@ export const progressToneTokens = {
   warning: "state-warning-foreground",
   danger: "state-danger-solid",
   destructive: "destructive",
-} as const satisfies Record<KitTone, TokenName>;
+} as const satisfies Record<KitTone, KitThemeToken>;

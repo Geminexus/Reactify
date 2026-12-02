@@ -22,6 +22,12 @@ const buttonGroupVariants = cva(
   },
 );
 
+/**
+ * Primitivo: botões encostados numa peça só (`role="group"`), com
+ * `ButtonGroupSeparator` e `ButtonGroupText`. Para as ações de uma tela,
+ * prefira a `ActionBar` (`components/actions/action-bar`), que recolhe no
+ * celular; use o primitivo para controles segmentados (zoom, alinhamento).
+ */
 function ButtonGroup({
   className,
   orientation,

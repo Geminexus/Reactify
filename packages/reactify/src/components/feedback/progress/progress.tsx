@@ -10,6 +10,7 @@ import {
 import { progressToneTokens } from "../../../foundations/progress-colors";
 import { isKitTone, type KitColor } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 export type ProgressVariant = "linear" | "circular";
 
@@ -107,16 +108,20 @@ function Ring({ value }: { value: number | null }) {
  * Progresso de uma tarefa longa: barra (`linear`) ou anel (`circular`), com
  * ou sem valor conhecido. O rótulo é o nome acessível (visível, ou só para
  * leitor de tela com `hideLabel`); `aria-valuenow` acompanha o valor.
+ *
+ * `variant` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
+ * (chave `Progress`).
  */
-export function Progress({
-  label,
-  value,
-  variant = "linear",
-  showValue = true,
-  hideLabel = false,
-  color = "progress",
-  className,
-}: ProgressProps) {
+export function Progress(allProps: ProgressProps) {
+  const {
+    label,
+    value,
+    variant = "linear",
+    showValue = true,
+    hideLabel = false,
+    color = "progress",
+    className,
+  } = useKitDefaults("Progress", allProps);
   const current = value ?? null;
   const valueShown = showValue && current !== null;
 

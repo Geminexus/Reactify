@@ -4,8 +4,15 @@ import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 
 import { Button } from "../components/actions/button/button";
-import { XIcon } from "lucide-react";
 
+/**
+ * Primitivo: diálogo modal do Base UI por partes (`DialogTrigger`,
+ * `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogClose`); o X é o
+ * ícone `close` dos `icons` do kit. Prefira o `Dialog` de
+ * `components/overlay/dialog` (vira bottom sheet no celular, pede
+ * confirmação com alteração não salva, `persistent`, `busy`); use o
+ * primitivo quando nada disso servir.
+ */
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -43,7 +50,7 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
 }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -69,7 +76,7 @@ function DialogContent({
               />
             }
           >
-            <XIcon />
+            {icons.close}
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

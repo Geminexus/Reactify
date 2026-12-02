@@ -53,6 +53,13 @@ const itemVariants = cva(
   },
 );
 
+/**
+ * Primitivo: linha de conteúdo por partes (`ItemMedia`, `ItemContent`,
+ * `ItemTitle`, `ItemDescription`, `ItemActions`), em `ItemGroup`. Para
+ * registros, prefira o `ListItem` e a `List` (`components/data/list`), com
+ * selo, link, ações e densidade; use o primitivo para uma linha de layout
+ * próprio.
+ */
 function Item({
   className,
   variant = "default",

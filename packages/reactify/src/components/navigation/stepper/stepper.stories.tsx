@@ -73,7 +73,11 @@ const meta = {
       description: "Nome acessível da lista.",
       table: { defaultValue: { summary: "Etapas" } },
     },
-    className: { control: "text", description: "Classes da lista (`ol`)." },
+    className: {
+      control: "text",
+      description:
+        "Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno.",
+    },
   },
   parameters: {
     // Ocupa a largura toda, como numa página: os fios crescem com o espaço.
@@ -98,8 +102,8 @@ const meta = {
 - A barra de ligação, em tinta, enche ao avançar (duração base, curva de entrada) e esvazia ao voltar (duração rápida, curva de saída); com movimento reduzido a troca é direta.
 
 **Responsividade**
-- \`default\`: abaixo de 768px (\`md\`) empilha como o \`vertical\`; a partir de 768px fica em linha, com o texto de cada etapa limitado a 240px. Em linha, se as etapas não cabem nem com os fios no mínimo (24px), a linha rola na horizontal.
-- \`compact\`: abaixo de 768px vira lista em coluna sem o fio; a partir de 768px, lado a lado com o fio no topo (e rola na horizontal se não couber).
+- \`default\`: abaixo de 768px (\`md\`) empilha como o \`vertical\`; a partir de 768px fica em linha, com o texto de cada etapa limitado a 240px e o conjunto fio e seta entre elas partindo de 64px (fio de 44px, vão de 4px e seta de 16px) e dividindo o aperto com os títulos. Em linha, se as etapas não cabem nem com os fios no mínimo (24px, fora a seta), a linha rola na horizontal: a etapa atual entra na vista ao abrir, a cada troca e quando a largura da linha muda (a rolagem feita à mão fica onde está), e a ponta com etapas escondidas esmaece.
+- \`compact\`: abaixo de 768px vira lista em coluna sem o fio; a partir de 768px, lado a lado com o fio no topo (e rola na horizontal se não couber, do mesmo jeito).
 - \`vertical\`: igual em todo tamanho.`,
       },
     },
@@ -125,7 +129,38 @@ export const MuitasEtapas: Story = {
     docs: {
       description: {
         story:
-          "Com muitas etapas, prefira títulos curtos e sem descrição: no `default`, cada fio (com a seta) encolhe até 24px e o título nunca fica mais estreito que a palavra mais longa dele. Se ainda faltar espaço (oito etapas em 768px, por exemplo), a linha rola na horizontal.",
+          "Com muitas etapas, prefira títulos curtos e sem descrição: no `default`, cada fio encolhe até 24px (fora a seta) e o título nunca fica mais estreito que a palavra mais longa dele. Se ainda faltar espaço (oito etapas em 768px, por exemplo), a linha rola na horizontal, a etapa atual entra na vista e a ponta com etapas escondidas esmaece.",
+      },
+    },
+  },
+};
+
+export const MuitasEtapasAtualNoFim: Story = {
+  name: "Muitas etapas, atual no fim",
+  args: { steps: invoiceFlow, current: "send", label: "Emissão de fatura" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Quando a linha rola, a etapa atual já abre à vista, sem rolar a página: a faixa anda o mínimo para ela sair da ponta esmaecida. As etapas escondidas do início ficam sob o esmaecimento da esquerda.",
+      },
+    },
+  },
+};
+
+export const ComMargem: Story = {
+  name: "Com margem e padding",
+  args: {
+    steps: invoiceFlow,
+    current: "approval",
+    label: "Emissão de fatura",
+    className: "my-6 rounded-xl border border-border px-6 py-4",
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O `className` vai na raiz: margem, padding, borda e largura do consumidor valem em todo tamanho, porque a rolagem fica num contêiner interno.",
       },
     },
   },

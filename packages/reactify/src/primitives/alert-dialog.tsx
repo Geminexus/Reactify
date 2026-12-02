@@ -6,6 +6,13 @@ import { cn } from "../lib/utils";
 
 import { Button, type ButtonProps } from "../components/actions/button/button";
 
+/**
+ * Primitivo: diálogo de alerta do Base UI (pede uma decisão e não fecha com
+ * clique fora), com as partes `AlertDialogTrigger`, `AlertDialogContent`,
+ * `AlertDialogHeader`, `AlertDialogFooter` e as ações. Para confirmar uma
+ * ação, prefira `confirm()` (`components/feedback/confirm-dialog`); use o
+ * primitivo quando o conteúdo do alerta for todo seu.
+ */
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
 }

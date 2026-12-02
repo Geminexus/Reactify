@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
 
@@ -12,7 +13,10 @@ export interface CardProps {
    * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.
    */
   variant?: CardVariant;
-  /** Espaçamento interno (escala de bloco). */
+  /**
+   * Espaçamento interno (escala de bloco). Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
+   * do ancestral (`default` sem nenhum).
+   */
   density?: KitDensity;
   /** Título do cartão. Para um título de seção, passe o próprio heading. */
   title?: ReactNode;
@@ -55,16 +59,20 @@ function cardSurface(variant: CardVariant): string {
  * Quadro dentro de quadro não: a peça do kit que abriria o próprio cartão
  * (os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está
  * num, e vira faixa separada por fio.
+ *
+ * `variant` e `density` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `Card`; a `global` só alcança a densidade).
  */
-export function Card({
-  variant = "outlined",
-  density = "default",
-  title,
-  subtitle,
-  actions,
-  children,
-  className,
-}: CardProps) {
+export function Card(allProps: CardProps) {
+  const {
+    variant = "outlined",
+    density,
+    title,
+    subtitle,
+    actions,
+    children,
+    className,
+  } = useKitDefaults("Card", allProps);
   const hasHeader = title != null || subtitle != null;
   return (
     <div

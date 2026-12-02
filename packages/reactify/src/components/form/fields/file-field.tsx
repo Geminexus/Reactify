@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type DragEvent, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CircleAlertIcon, FileIcon, RotateCcwIcon, UploadIcon, XIcon } from "lucide-react";
 import { z } from "zod";
 
 import type {
@@ -13,6 +12,7 @@ import { Button } from "../../actions/button/button";
 import { formatBytes } from "../../../lib/format";
 import { LoadingBorder } from "../../../lib/loading-border";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 import { listItemPresence } from "../../../lib/presence";
 import { cn } from "../../../lib/utils";
@@ -193,7 +193,7 @@ function FilePreview({ file }: { file: File }) {
       {image && url ? (
         <img src={url} alt="" className="size-full object-cover" />
       ) : (
-        <FileIcon className="size-5" aria-hidden />
+        <KitIcon name="file" className="[&_svg]:size-5!" />
       )}
     </span>
   );
@@ -212,7 +212,7 @@ function FileItem({
   onRetry?: () => void;
   onRemove: () => void;
 }) {
-  const { messages, locale } = useKit();
+  const { messages, locale, icons } = useKit();
   const id = useId();
   const nameId = `${id}-name`;
   const errorId = `${id}-error`;
@@ -245,7 +245,7 @@ function FileItem({
             role="alert"
             className="flex items-start gap-1.5 text-ui text-destructive"
           >
-            <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <KitIcon name="fieldError" className="mt-0.5 [&_svg]:size-4!" />
             <span className="break-words">{error}</span>
           </p>
         )}
@@ -260,7 +260,7 @@ function FileItem({
             className="self-start"
             onClick={onRetry}
           >
-            <RotateCcwIcon aria-hidden />
+            {icons.retry}
             {messages.retry}
           </Button>
         )}
@@ -273,7 +273,7 @@ function FileItem({
         className="md:size-8"
         onClick={onRemove}
       >
-        <XIcon aria-hidden />
+        {icons.close}
       </Button>
     </motion.li>
   );
@@ -352,7 +352,7 @@ export function FileField({
         )}
       >
         {config.loading && <LoadingBorder shape="box" />}
-        <UploadIcon className="size-5 text-muted-foreground" aria-hidden />
+        <KitIcon name="upload" className="text-muted-foreground [&_svg]:size-5!" />
         <span id={promptId} className="text-ui text-foreground">
           {dragging ? messages.fileDropActive : messages.fileDropPrompt(!!config.multiple)}
         </span>

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { XIcon } from "lucide-react";
 
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
+import { KitIcon } from "../../../lib/kit-icon";
 import {
   surfaceProps,
   type KitColor,
@@ -59,19 +60,24 @@ const closableEnd: Record<KitDensity, string> = {
  * Numa linha, é pílula. Sem espaço, o rótulo quebra e a pílula vira cantos
  * de cartão; o texto nunca é cortado. Os ícones ficam centrados na primeira
  * linha do rótulo.
+ *
+ * `variant`, `color` e `density` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `Chip`). A densidade não segue o `data-density` do
+ * ancestral: sem prop nem padrão, fica em `default`.
  */
-export function Chip({
-  variant = "tonal",
-  color = "neutral",
-  density = "default",
-  prependIcon,
-  appendIcon,
-  closable = false,
-  onClose,
-  closeLabel,
-  children,
-  className,
-}: ChipProps) {
+export function Chip(allProps: ChipProps) {
+  const {
+    variant = "tonal",
+    color = "neutral",
+    density = "default",
+    prependIcon,
+    appendIcon,
+    closable = false,
+    onClose,
+    closeLabel,
+    children,
+    className,
+  } = useKitDefaults("Chip", allProps);
   const { messages } = useKit();
   const surface = surfaceProps(variant, color, { interactive: false });
   return (
@@ -95,6 +101,7 @@ export function Chip({
         <span className="inline-flex h-lh shrink-0 items-center">
           <Button
             variant="text"
+            color="neutral"
             size="icon"
             rounded="full"
             aria-label={closeLabel ?? messages.chipClose}
@@ -103,7 +110,7 @@ export function Chip({
             // cabe na linha; no celular, o `after` leva a área de toque a 44px.
             className="size-5 text-current after:absolute after:-inset-3 hover:not-data-disabled:bg-current/15 sm:size-5 sm:after:hidden"
           >
-            <XIcon className="size-3.5" />
+            <KitIcon name="close" className="[&_svg]:size-3.5!" />
           </Button>
         </span>
       ) : null}

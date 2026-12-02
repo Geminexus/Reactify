@@ -26,6 +26,11 @@ type SliderProps = SliderPrimitive.Root.Props & {
  * `aria-describedby` são desviados do resto das props e entregues ao thumb:
  * espalhados na `Root`, o leitor de tela anuncia "slider, 12" sem dizer de quê,
  * e a proveniência do valor não chega ao controle.
+ *
+ * Primitivo: régua de valor do Base UI, com marcas (`SliderMark`). Num
+ * formulário, prefira o campo `slider` do FormBuilder
+ * (`components/form/fields/slider-field`); use o primitivo fora de
+ * formulário (zoom, volume).
  */
 function Slider({
   className,

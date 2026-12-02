@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { TableFilters } from "./table-filters";
 import type { FilterFieldConfig } from "./table-filters";
 import { KitProvider } from "../../lib/kit-provider";
+import { KitDefaults } from "../../lib/kit-defaults";
 
 interface Filters {
   q?: string;
@@ -74,6 +75,32 @@ describe("TableFilters: pílulas", () => {
     );
     const pills = screen.getByRole("list", { name: "Filtros aplicados" });
     expect(within(pills).getByText("Desde: 09/03/2026")).toBeInTheDocument();
+  });
+
+  it("com o cartão tonal por padrão, a pílula sai do tonal para não sumir no fundo", () => {
+    render(
+      <KitDefaults value={{ Card: { variant: "tonal" } }}>
+        <Static fields={[{ type: "text", name: "q", label: "Cliente" }]} values={{ q: "Ana" }} />
+      </KitDefaults>,
+    );
+    const pill = screen.getByText("Cliente: Ana").closest("[data-slot=chip]");
+    expect(pill).toHaveAttribute("data-variant", "outlined");
+  });
+
+  it("o cartão dos filtros segue o padrão de Card mais interno, não a global de fora", () => {
+    render(
+      <KitProvider defaults={{ global: { density: "compact" } }}>
+        <KitDefaults value={{ Card: { density: "comfortable", variant: "tonal" } }}>
+          <Static fields={[{ type: "text", name: "q", label: "Cliente" }]} values={{ q: "Ana" }} />
+        </KitDefaults>
+        <Static fields={[{ type: "text", name: "r", label: "Produto" }]} values={{ r: "Caneta" }} />
+      </KitProvider>,
+    );
+    const frameOf = (text: string) => screen.getByText(text).closest("[data-slot=card]");
+    // O interno define a superfície (tonal) e a densidade; fora dele, o cartão
+    // fica no padrão do componente (`outlined`).
+    expect(frameOf("Cliente: Ana")).toHaveAttribute("data-variant", "tonal");
+    expect(frameOf("Produto: Caneta")).toHaveAttribute("data-variant", "outlined");
   });
 
   it("a data da pílula segue o locale do KitProvider", () => {

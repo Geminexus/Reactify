@@ -35,8 +35,9 @@ export function CurrencyField({
   inputRef,
   error,
 }: FieldRendererProps<CurrencyConfig>) {
-  const { locale } = useKit();
-  const currency = config.currency ?? "BRL";
+  const kit = useKit();
+  const { locale } = kit;
+  const currency = config.currency ?? kit.currency;
   const amount = typeof value === "number" ? value : undefined;
   // O valor mais novo, já antes de o formulário redesenhar: limpar devolve o
   // foco ao input, e o foco consulta este, não o da renderização anterior.

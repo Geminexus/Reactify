@@ -1,6 +1,11 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: interruptor liga/desliga do Base UI. Num formulário, prefira o
+ * campo `switch` do FormBuilder (`components/form/fields/switch-field`); use
+ * o primitivo para uma preferência que vale na hora, fora de formulário.
+ */
 function Switch({
   className,
   size = "default",

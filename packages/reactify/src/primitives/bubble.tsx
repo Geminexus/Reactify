@@ -4,6 +4,11 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: grupo de balões de conversa (`Bubble`, `BubbleContent`,
+ * `BubbleReactions`), alinhados ao início ou ao fim. O kit não tem
+ * componente de chat: use o primitivo direto, junto do `Message`.
+ */
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

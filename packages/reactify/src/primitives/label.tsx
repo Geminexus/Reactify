@@ -1,6 +1,10 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: o `<label>` dos campos. Os campos do FormBuilder já desenham o
+ * rótulo; use o primitivo para rotular um controle solto.
+ */
 function Label({ className, ...props }: React.ComponentProps<"label">) {
   return (
     <label

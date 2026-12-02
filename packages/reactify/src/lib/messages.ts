@@ -20,6 +20,8 @@ export interface KitMessages {
   close: string;
   back: string;
   next: string;
+  skip: string;
+  submit: string;
   save: string;
   discard: string;
   saved: string;
@@ -176,12 +178,21 @@ export interface KitMessages {
   externalImage: string;
   copyCode: string;
   codeCopied: string;
+  /** Botões de rolar do `MessageScroller` (primitivo) até o começo e o fim. */
+  scrollToStart: string;
+  scrollToEnd: string;
 
   // Navegação.
   breadcrumbs: string;
+  /** Texto oculto das reticências do `BreadcrumbEllipsis` (primitivo). */
+  breadcrumbsMore: string;
   pagination: string;
   previousPage: string;
   nextPage: string;
+  /** Texto curto ao lado da seta do `PaginationPrevious` (primitivo). */
+  previousPageShort: string;
+  /** Texto curto ao lado da seta do `PaginationNext` (primitivo). */
+  nextPageShort: string;
   pageNumber: (page: number) => string;
   pageOf: (page: number, pageCount: number) => string;
   morePages: string;
@@ -204,11 +215,19 @@ export interface KitMessages {
   mainNavigation: string;
   openMenu: string;
   closeMenu: string;
+  /** Alça e botão que recolhem o `Sidebar` (primitivo). */
+  toggleSidebar: string;
   menu: string;
   skipToContent: string;
 }
 
-/** As mensagens em pt-BR, o padrão do kit. */
+// As contagens das mensagens saem no idioma delas, não no `locale` do provider.
+const ptBR = (value: number) => formatCount(value, "pt-BR");
+
+/**
+ * As mensagens em pt-BR, o padrão do kit. Em inglês, `enUSMessages`
+ * (`lib/messages/en-US`).
+ */
 export const defaultMessages: KitMessages = {
   loading: "Carregando",
   loadingData: "Carregando dados",
@@ -223,6 +242,8 @@ export const defaultMessages: KitMessages = {
   close: "Fechar",
   back: "Voltar",
   next: "Próximo",
+  skip: "Pular",
+  submit: "Enviar",
   save: "Salvar",
   discard: "Descartar",
   saved: "Salvo",
@@ -233,7 +254,7 @@ export const defaultMessages: KitMessages = {
 
   dismissAlert: "Dispensar aviso",
   closeNotification: "Fechar notificação",
-  toastFallbackError: "Algo deu errado.",
+  toastFallbackError: "Algo deu errado",
 
   dialogFullscreen: "Tela inteira",
 
@@ -282,8 +303,7 @@ export const defaultMessages: KitMessages = {
   createOption: (text) => `Enter adiciona “${text}”.`,
   removeOption: (label) => `Remover ${label}`,
   clearInput: "Limpar",
-  characterCount: (count, max) =>
-    max === undefined ? formatCount(count) : `${formatCount(count)}/${formatCount(max)}`,
+  characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),
   openOptions: "Abrir opções",
   decrease: "Diminuir",
   increase: "Aumentar",
@@ -304,16 +324,16 @@ export const defaultMessages: KitMessages = {
   fileTooLarge: (max) => `Maior que o limite de ${max}.`,
   fileTypeNotAccepted: (accept) => `Tipo não aceito. Use ${accept}.`,
   fileTooMany: (max) =>
-    max === 1 ? "Envie só um arquivo." : `Envie no máximo ${formatCount(max)} arquivos.`,
+    max === 1 ? "Envie só um arquivo." : `Envie no máximo ${ptBR(max)} arquivos.`,
   fileUploading: (name) => `Enviando ${name}`,
   fileUploadFailed: "Não foi possível enviar.",
   fileUploadPending: "Espere o envio dos arquivos terminar.",
   fileUploadNotSent: "Há arquivos que não foram enviados. Tente de novo ou remova-os.",
-  moreErrors: (count) => (count === 1 ? "Mais 1 erro" : `Mais ${formatCount(count)} erros`),
+  moreErrors: (count) => (count === 1 ? "Mais 1 erro" : `Mais ${ptBR(count)} erros`),
   moreErrorsTitle: "Outros erros",
   addItem: "Adicionar",
-  removeItem: (position) => `Remover item ${formatCount(position)}`,
-  repeatItemTitle: (position) => `Item ${formatCount(position)}`,
+  removeItem: (position) => `Remover item ${ptBR(position)}`,
+  repeatItemTitle: (position) => `Item ${ptBR(position)}`,
 
   filters: "Filtros",
   appliedFilters: "Filtros aplicados",
@@ -329,9 +349,8 @@ export const defaultMessages: KitMessages = {
   noSort: "Sem ordenação",
   sortAscending: (column) => `${column}, crescente`,
   sortDescending: (column) => `${column}, decrescente`,
-  selectedCount: (count) => (count === 1 ? "1 selecionada" : `${formatCount(count)} selecionadas`),
-  pageRange: (from, to, total) =>
-    `${formatCount(from)}–${formatCount(to)} de ${formatCount(total)}`,
+  selectedCount: (count) => (count === 1 ? "1 selecionada" : `${ptBR(count)} selecionadas`),
+  pageRange: (from, to, total) => `${ptBR(from)}–${ptBR(to)} de ${ptBR(total)}`,
   rowsPerPage: "Itens por página",
   columns: "Colunas",
   rowDetails: (label) => `Detalhes de ${label}`,
@@ -351,11 +370,16 @@ export const defaultMessages: KitMessages = {
   externalImage: "Imagem externa",
   copyCode: "Copiar código",
   codeCopied: "Código copiado",
+  scrollToStart: "Rolar até o começo",
+  scrollToEnd: "Rolar até o fim",
 
   breadcrumbs: "Trilha de navegação",
+  breadcrumbsMore: "Mais",
   pagination: "Paginação",
   previousPage: "Página anterior",
   nextPage: "Próxima página",
+  previousPageShort: "Anterior",
+  nextPageShort: "Próxima",
   pageNumber: (page) => `Página ${page}`,
   pageOf: (page, pageCount) => `Página ${page} de ${pageCount}`,
   morePages: "Mais páginas",
@@ -375,6 +399,7 @@ export const defaultMessages: KitMessages = {
   mainNavigation: "Navegação principal",
   openMenu: "Abrir menu",
   closeMenu: "Fechar menu",
+  toggleSidebar: "Alternar menu lateral",
   menu: "Menu",
   skipToContent: "Pular para o conteúdo",
 };

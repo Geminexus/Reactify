@@ -3,6 +3,13 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: tabela HTML com o estilo do kit (`TableHeader`, `TableBody`,
+ * `TableRow`, `TableHead`, `TableCell`, `TableFooter`, `TableCaption`). Para
+ * dados, prefira a `DataTable` (`components/data/data-table`): ordenação,
+ * filtros, seleção, paginação, carga e cartões no celular. Use o primitivo
+ * para uma tabela estática pequena.
+ */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div data-slot="table-container" className="relative w-full overflow-x-auto">

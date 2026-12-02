@@ -1,8 +1,8 @@
-import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react";
-
-import { formatNumber, type NumberFormat } from "../../../lib/format";
+import type { NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
+import { useFormat } from "../../../lib/use-format";
 
 export interface MetricDelta {
   /** Diferença em relação ao período de comparação, na mesma unidade do valor. */
@@ -10,8 +10,9 @@ export interface MetricDelta {
   /** Período de comparação ("vs. semana anterior"). */
   label?: string;
   /**
-   * Qual direção é boa. Custo e duração melhoram para baixo (`down`);
-   * execuções concluídas, para cima (`up`). Sem ela, a variação fica neutra.
+   * Qual direção é boa. Tempo de atendimento e devoluções melhoram para baixo
+   * (`down`); pedidos e receita, para cima (`up`). Sem ela, a variação fica
+   * neutra.
    */
   goodWhen?: "up" | "down";
 }
@@ -20,18 +21,22 @@ export interface MetricProps {
   label: string;
   /** Valor numérico; ausente ou inválido aparece como "—". */
   value: number | null | undefined;
-  /** Mesmos formatos da coluna `number` da `DataTable`. */
+  /**
+   * Mesmos formatos da coluna `number` da `DataTable`, no `locale` e na
+   * `currency` do `KitProvider`.
+   */
   format: NumberFormat;
   delta?: MetricDelta;
   className?: string;
 }
 
 /**
- * Um número com nome: custo do mês, execuções, duração média. Algarismos
- * tabulares para alinhar em fileira; a variação diz a direção em texto, não só
- * na cor.
+ * Um número com nome: receita do mês, pedidos, tempo médio de atendimento.
+ * Algarismos tabulares para alinhar em fileira; a variação diz a direção em
+ * texto, não só na cor.
  */
 export function Metric({ label, value, format, delta, className }: MetricProps) {
+  const { formatNumber } = useFormat();
   const text = formatNumber(format, value);
   const { messages } = useKit();
 
@@ -50,12 +55,13 @@ export function Metric({ label, value, format, delta, className }: MetricProps) 
 
 function Delta({ delta, format }: { delta: MetricDelta; format: NumberFormat }) {
   const { messages } = useKit();
+  const { formatNumber } = useFormat();
   const direction = delta.value > 0 ? "up" : delta.value < 0 ? "down" : "flat";
   const magnitude = formatNumber(format, Math.abs(delta.value));
   if (magnitude === undefined) return null;
 
-  const Icon =
-    direction === "up" ? ArrowUpRightIcon : direction === "down" ? ArrowDownRightIcon : MinusIcon;
+  const trendIcon =
+    direction === "up" ? "trendUp" : direction === "down" ? "trendDown" : "trendFlat";
   const good = direction !== "flat" && delta.goodWhen !== undefined && direction === delta.goodWhen;
   const bad = direction !== "flat" && delta.goodWhen !== undefined && direction !== delta.goodWhen;
   const sign = direction === "up" ? "+" : direction === "down" ? "−" : "";
@@ -77,7 +83,7 @@ function Delta({ delta, format }: { delta: MetricDelta; format: NumberFormat }) 
           !good && !bad && "bg-muted text-muted-foreground",
         )}
       >
-        <Icon aria-hidden className="size-3.5 shrink-0" />
+        <KitIcon name={trendIcon} className="[&_svg]:size-3.5!" />
         <span className="sr-only">{spoken}</span>
         <span aria-hidden className="tabular-nums">
           {`${sign}${magnitude}`}

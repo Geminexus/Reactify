@@ -7,6 +7,12 @@ function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Prop
   return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
 }
 
+/**
+ * Primitivo: tooltip do Base UI por partes (`TooltipTrigger`,
+ * `TooltipContent`, `TooltipProvider`). Prefira o `Tooltip` de
+ * `components/overlay/tooltip`, e o `TruncatedText` para texto cortado; use
+ * o primitivo quando precisar das partes uma a uma.
+ */
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }

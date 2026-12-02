@@ -1,6 +1,12 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: cartão por partes (`CardHeader`, `CardTitle`, `CardDescription`,
+ * `CardAction`, `CardContent`, `CardFooter`). Prefira o `Card` de
+ * `components/content/card` (`variant`, `density`, título e ações por prop,
+ * `--surface`); use o primitivo para um cartão de estrutura própria.
+ */
 function Card({
   className,
   size = "default",

@@ -4,6 +4,12 @@ import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible"
 
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: painel que abre e fecha (`CollapsibleTrigger`,
+ * `CollapsibleContent`), com a altura animada. O kit não tem componente de
+ * acordeão: use o primitivo direto (a seção repetível do FormBuilder já o
+ * usa por dentro).
+ */
 function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
 }

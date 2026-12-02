@@ -4,6 +4,12 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: grupo de opções exclusivas do Base UI (`RadioGroupItem`). Num
+ * formulário, prefira o campo `radio` do FormBuilder
+ * (`components/form/fields/radio-field`); use o primitivo fora de
+ * formulário.
+ */
 function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   return (
     <RadioGroupPrimitive

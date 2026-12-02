@@ -2,6 +2,13 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: abas do Base UI por partes (`TabsList` com `variant` `default`,
+ * `line` ou `pill`, `TabsTrigger`, `TabsContent`), com o indicador que
+ * desliza. Prefira as `Tabs` de `components/navigation/tabs` (lista por
+ * config, contagem, rolagem com botões nas pontas); use o primitivo para abas
+ * verticais ou o trilho segmentado (`default`).
+ */
 function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive.Root.Props) {
   return (
     <TabsPrimitive.Root

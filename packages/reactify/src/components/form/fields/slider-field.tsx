@@ -1,7 +1,7 @@
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Slider } from "../../../primitives/slider";
 import type { Slider as SliderPrimitive } from "@base-ui/react/slider";
-import { formatCount } from "../../../lib/format";
+import { useFormat } from "../../../lib/use-format";
 import { useKit } from "../../../lib/kit-provider";
 import { describedBy, FieldFrame, labelId } from "./field-frame";
 
@@ -62,6 +62,7 @@ export function SliderField({
   error,
 }: FieldRendererProps<SliderConfig>) {
   const { messages } = useKit();
+  const { formatCount } = useFormat();
   const markValues = (config.marks ?? []).map((mark) => mark.value).sort((a, b) => a - b);
   const snapping = config.snap === true && markValues.length > 0;
   const min = config.min ?? (snapping ? markValues[0] : 0);

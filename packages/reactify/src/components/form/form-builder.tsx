@@ -1,7 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion, type MotionProps } from "motion/react";
-import { ChevronDownIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import {
   Controller,
   get,
@@ -32,6 +31,7 @@ import { isFieldVisible, useFormController, type FormController } from "./use-fo
 import { EASING, MOTION } from "../../foundations/motion";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
+import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
 
 export interface FormBuilderProps<S extends z.ZodObject> {
@@ -273,10 +273,10 @@ function CollapsibleFormSection({
       className="-mx-1 inline-flex min-h-11 items-center gap-2 rounded-xs px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush sm:min-h-0"
     >
       {section.title}
-      <ChevronDownIcon
-        aria-hidden
+      <KitIcon
+        name="expand"
         className={cn(
-          "size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) ease-enter",
+          "text-muted-foreground transition-transform duration-(--duration-fast) ease-enter [&_svg]:size-4!",
           !open && "-rotate-90",
         )}
       />
@@ -357,7 +357,7 @@ function RepeatEntry({
   config: RepeatConfig;
   formId: string;
 }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   const { control } = controller.form;
   const { fields: items, append, remove } = useFieldArray({ control, name: config.name });
   const { errors } = useFormState({ control, name: config.name });
@@ -400,7 +400,7 @@ function RepeatEntry({
                   aria-label={messages.removeItem(index + 1)}
                   onClick={() => removeAt(index)}
                 >
-                  <Trash2Icon aria-hidden />
+                  {icons.delete}
                 </Button>
               )}
             </>
@@ -430,7 +430,7 @@ function RepeatEntry({
           color="neutral"
           // O erro do array (o mínimo de itens) descreve o botão que o resolve.
           aria-describedby={arrayMessage ? errorId(arrayId) : undefined}
-          prependIcon={<PlusIcon aria-hidden />}
+          prependIcon={icons.add}
           className="self-start"
           onClick={() => append({})}
         >

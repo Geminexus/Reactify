@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Tabs as TabsRoot, TabsContent, TabsList, TabsTrigger } from "../../../primitives/tabs";
 import { Button } from "../../actions/button/button";
-import { formatCount } from "../../../lib/format";
+import { useFormat } from "../../../lib/use-format";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 
 export interface TabConfig {
   value: string;
@@ -38,46 +39,8 @@ export interface TabsProps {
   className?: string;
 }
 
-/** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
-const EDGE_TOLERANCE_PX = 1;
 /** Quanto da largura visível cada clique nos botões rola. */
 const SCROLL_STEP_RATIO = 0.8;
-
-interface OverflowEdges {
-  /** Há abas escondidas antes do início da vista. */
-  start: boolean;
-  /** Há abas escondidas depois do fim da vista. */
-  end: boolean;
-}
-
-/**
- * Acompanha se a lista tem abas cortadas em cada ponta: mede ao montar, ao
- * mudar o tamanho da lista ou de uma aba, a cada troca da lista de abas e a
- * cada rolagem.
- */
-function useOverflowEdges(element: HTMLElement | null, content: unknown) {
-  const [edges, setEdges] = useState<OverflowEdges>({ start: false, end: false });
-  const measure = useCallback(() => {
-    if (!element) return;
-    const start = element.scrollLeft > EDGE_TOLERANCE_PX;
-    const end = element.scrollLeft + element.clientWidth < element.scrollWidth - EDGE_TOLERANCE_PX;
-    setEdges((current) =>
-      current.start === start && current.end === end ? current : { start, end },
-    );
-  }, [element]);
-  useLayoutEffect(() => {
-    if (!element) return;
-    measure();
-    // Observa também cada aba: a largura do conteúdo muda sem a lista mudar
-    // de tamanho (contagem que chega depois, fonte que carrega). Aba nova ou
-    // removida (`content`) refaz a medida e a lista de observados.
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    return () => observer.disconnect();
-  }, [element, measure, content]);
-  return { edges, measure };
-}
 
 /**
  * Abas a partir de uma lista de configuração. Com muitas abas ou tela estreita
@@ -89,17 +52,22 @@ function useOverflowEdges(element: HTMLElement | null, content: unknown) {
  * pelo nome ("Próximas abas"). Trocar de aba traz a ativa para a vista rolando só a
  * lista, sem mover a página enquanto a lista está à vista (fora dela, o
  * `block: "nearest"` rola a página o mínimo para mostrá-la).
+ *
+ * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `Tabs`).
  */
-export function Tabs({
-  tabs,
-  value,
-  onValueChange,
-  variant = "line",
-  grow = false,
-  label,
-  className,
-}: TabsProps) {
-  const { messages } = useKit();
+export function Tabs(allProps: TabsProps) {
+  const {
+    tabs,
+    value,
+    onValueChange,
+    variant = "line",
+    grow = false,
+    label,
+    className,
+  } = useKitDefaults("Tabs", allProps);
+  const { messages, icons } = useKit();
+  const { formatCount } = useFormat();
   const [uncontrolledValue, setUncontrolledValue] = useState(tabs[0]?.value);
   const activeValue = value ?? uncontrolledValue;
   const [list, setList] = useState<HTMLDivElement | null>(null);
@@ -135,7 +103,7 @@ export function Tabs({
       <div className="flex min-w-0 items-center gap-1">
         {edges.start && (
           <ScrollButton label={messages.tabsScrollPrevious} onClick={() => scrollByStep(-1)}>
-            <ChevronLeftIcon aria-hidden />
+            {icons.prev}
           </ScrollButton>
         )}
         {/* A ponta com abas escondidas esmaece em 24px (`--spacing(6)`), para a
@@ -180,7 +148,7 @@ export function Tabs({
         </TabsList>
         {edges.end && (
           <ScrollButton label={messages.tabsScrollNext} onClick={() => scrollByStep(1)}>
-            <ChevronRightIcon aria-hidden />
+            {icons.next}
           </ScrollButton>
         )}
       </div>
@@ -213,6 +181,7 @@ function ScrollButton({
   return (
     <Button
       variant="text"
+      color="neutral"
       size="icon"
       aria-label={label}
       tabIndex={-1}

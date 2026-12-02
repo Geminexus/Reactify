@@ -2,8 +2,15 @@ import * as React from "react";
 import { cn } from "../lib/utils";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible";
-import { ChevronRightIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: trilha de passos de um processo em linhas (`TraceLine` com
+ * `status`, `TraceIcon`, `TraceTitle`, `TraceDescription`) e linhas que
+ * abrem o detalhe (`TraceCollapsible`, com o ícone `expand` dos `icons` do
+ * kit). O kit não tem componente equivalente: use o primitivo direto; para
+ * etapas de um fluxo que a pessoa percorre, use o `Stepper`.
+ */
 function Trace({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -96,6 +103,7 @@ function TraceCollapsibleTrigger({
   children,
   ...props
 }: React.ComponentProps<typeof CollapsibleTrigger>) {
+  const { icons } = useKit();
   return (
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
@@ -106,8 +114,9 @@ function TraceCollapsibleTrigger({
       {...props}
     >
       {children}
-      <TraceIcon className="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
-        <ChevronRightIcon />
+      {/* O `expand` aponta para baixo: fechado, gira para apontar para o lado. */}
+      <TraceIcon className="-rotate-90 transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-0">
+        {icons.expand}
       </TraceIcon>
     </CollapsibleTrigger>
   );

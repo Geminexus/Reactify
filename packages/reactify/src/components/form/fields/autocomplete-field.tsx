@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import type { BaseUIEvent } from "@base-ui/react/types";
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 
 import type {
   AutocompleteItemState,
@@ -30,6 +29,7 @@ import { Chip } from "../../content/chip/chip";
 import { ListItem } from "../../data/list/list-item";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 
 type AutocompleteConfig = Extract<FieldConfig, { type: "autocomplete" }>;
@@ -50,7 +50,7 @@ function defaultRenderItem(option: FieldOption, { selected }: AutocompleteItemSt
       density="compact"
       title={option.label}
       description={option.description}
-      meta={selected ? <CheckIcon className="size-4" aria-hidden /> : undefined}
+      meta={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
       selected={selected}
     />
   );
@@ -193,7 +193,7 @@ function emptyMessage(messages: KitMessages, status: SearchStatus, creatable?: s
 
 /** Limpar (com valor e `clearable`) ou abrir a lista, na ponta da moldura. */
 function BoxAction({ clear, readonly }: { clear: boolean; readonly?: boolean }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   if (clear) {
     return (
       <ComboboxPrimitive.Clear
@@ -207,7 +207,7 @@ function BoxAction({ clear, readonly }: { clear: boolean; readonly?: boolean }) 
           />
         }
       >
-        <XIcon aria-hidden />
+        {icons.clear}
       </ComboboxPrimitive.Clear>
     );
   }
@@ -224,7 +224,7 @@ function BoxAction({ clear, readonly }: { clear: boolean; readonly?: boolean }) 
         />
       }
     >
-      <ChevronDownIcon aria-hidden />
+      {icons.dropdown}
     </ComboboxPrimitive.Trigger>
   );
 }

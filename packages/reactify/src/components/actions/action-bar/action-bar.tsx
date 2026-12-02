@@ -9,6 +9,7 @@ import {
   type ActionConfig,
 } from "../action-menu/action-menu";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../primitives/tooltip";
@@ -41,15 +42,21 @@ export interface ActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
  * Barra de ações de uma página ou painel. A ação destrutiva nunca fica lado a
  * lado com a primária: vai sempre para "Mais ações", no fim do menu. Se a
  * destrutiva precisa ficar à vista, ela é a `primary` (com `destructive`).
+ *
+ * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `ActionBar`). Os botões da barra têm variante e cor fixas (primária `flat`,
+ * demais `outlined`): os padrões de `variant` e `color` do `Button` não os
+ * alcançam.
  */
-export function ActionBar({
-  variant = "plain",
-  primary,
-  actions,
-  overflowBelow,
-  className,
-  ...props
-}: ActionBarProps) {
+export function ActionBar(allProps: ActionBarProps) {
+  const {
+    variant = "plain",
+    primary,
+    actions,
+    overflowBelow,
+    className,
+    ...props
+  } = useKitDefaults("ActionBar", allProps);
   // Ref por estado: a barra pode nascer vazia (null) e aparecer depois.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   const width = useElementWidth(bar);
@@ -113,7 +120,7 @@ function ActionButton({
   action,
   variant,
   color,
-  rounded,
+  rounded: ownRounded,
   className,
 }: {
   action: ActionConfig;
@@ -122,9 +129,12 @@ function ActionButton({
   rounded?: KitRounded;
   className?: string;
 }) {
+  // O raio padrão do `Button` vale também para a ação-link, que desenha a
+  // cara do botão por `buttonStyle` sem passar pelo `Button`.
+  const { rounded } = useKitDefaults("Button", { rounded: ownRounded });
   const reasonId = useId();
-  const { linkRenderer: renderLink } = useKit();
-  const icon = actionIcon(action);
+  const { linkRenderer: renderLink, icons } = useKit();
+  const icon = actionIcon(action, icons);
   const reason = disabledReason(action);
   const content = (
     <>

@@ -1,0 +1,161 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as ThemeStories from "./theme.stories";
+
+<Meta of={ThemeStories} />
+
+# Tema
+
+O tema é uma classe: `.dark` ou `.light` no `<html>` (sem classe, vale o
+claro). Os tokens de cor de `foundations/tokens.css` mudam com ela, e as
+peças do kit seguem sem prop nenhuma.
+
+## Trocar em runtime
+
+O `KitProvider` aplica a classe e guarda a escolha:
+
+- `theme`: `"light"`, `"dark"` ou `"system"` (padrão). `system` segue o
+  `prefers-color-scheme` e acompanha a troca do sistema.
+- `themeStorageKey`: a chave no `localStorage` (padrão `"kit-theme"`). A
+  escolha feita por `setTheme` fica gravada e vence a prop `theme` ao
+  recarregar. `null` não grava: o app guarda a escolha em outro lugar e a
+  passa por `theme`.
+- `useTheme()` devolve `{ theme, resolvedTheme, setTheme }`. `theme` é a
+  escolha; `resolvedTheme` é o tema em vigor (`light` ou `dark`).
+
+```tsx
+<KitProvider theme="system" themeStorageKey="pedidos-theme">
+  <App />
+</KitProvider>;
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  return (
+    <Button onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+      Trocar tema
+    </Button>
+  );
+}
+```
+
+<Canvas of={ThemeStories.Troca} />
+
+O `Toaster` segue o `resolvedTheme` do provider.
+
+Nesta página, cada exemplo tem o próprio `KitProvider` (o da vitrine), e todos
+dividem o mesmo `<html>`. Os botões acima trocam a página inteira, mas os
+outros exemplos só reparam na troca seguinte da barra do Storybook. Num app há
+um provider só.
+
+### Primeira pintura sem piscar
+
+O provider aplica a classe quando o React monta. Até lá, a página pinta no
+claro. Para sair no tema gravado desde a primeira pintura, ponha este script
+no `<head>`, antes do CSS. Ele é opcional e fica com o app: o kit não injeta
+script. Use a mesma chave e o mesmo tema padrão do provider.
+
+```html
+<script>
+  (function () {
+    var key = "kit-theme";
+    var fallback = "system";
+    var theme;
+    try {
+      theme = localStorage.getItem(key);
+    } catch (e) {}
+    if (theme !== "light" && theme !== "dark" && theme !== "system") theme = fallback;
+    if (theme === "system") {
+      theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.classList.add(theme);
+  })();
+</script>
+```
+
+Com renderização no servidor, o script muda a classe do `<html>` antes de o
+React hidratar. Marque o `<html>` com `suppressHydrationWarning`, para o React
+não acusar a diferença do atributo. O provider renderiza primeiro com a prop
+`theme`, igual ao servidor, e lê a escolha gravada logo depois de montar.
+
+Com um tema fixo, basta escrever a classe no `<html>` e passar o mesmo valor
+ao `theme` do provider, a partir de uma constante só, com
+`themeStorageKey={null}`: sem isso, uma escolha gravada antes venceria a
+constante.
+
+## Tema numa subárvore
+
+`<ThemeScope theme="dark">` aplica um tema a um trecho: um painel escuro numa
+tela clara, um quadro claro num app escuro. Ele pinta o próprio fundo e a cor
+do texto. Dentro dele, `useTheme().resolvedTheme` é o tema do escopo, e
+`setTheme` continua trocando o app.
+
+<Canvas of={ThemeStories.Subarvore} />
+
+Os escopos aninham. As classes `dark:` do kit acompanham até três níveis:
+escuro, claro dentro dele e escuro de novo. A partir do quarto nível, essas
+classes ficam no claro. CSS não sabe qual é o ancestral mais próximo, e cada
+nível é uma alternativa a mais no seletor. Os tokens, por outro lado, seguem o
+escopo mais interno em qualquer profundidade.
+
+<Canvas of={ThemeStories.Aninhado} />
+
+O que abre por portal (menu, diálogo, popover, toast) vai para o `<body>` e
+segue o tema do app, não o do escopo.
+
+## Tema próprio
+
+Um tema próprio redefine os tokens sob um seletor de atributo,
+`[data-theme="nome"]`. Os tokens que ele não redefine chegam herdados do tema
+de baixo. Para valer no escuro também, redefina o que precisa mudar sob
+`.dark[data-theme="nome"], .dark [data-theme="nome"]`: o primeiro casa o
+`<html>` que tem a classe e o atributo juntos; o segundo, um trecho marcado
+dentro do app escuro.
+
+```css
+[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-outline: oklch(0.45 0.09 220);
+  --ring: oklch(0.55 0.09 220);
+}
+.dark[data-theme="ocean"],
+.dark [data-theme="ocean"] {
+  --primary-outline: oklch(0.78 0.09 220);
+  --ring: oklch(0.7 0.09 220);
+}
+```
+
+<Canvas of={ThemeStories.TemaProprio} />
+
+Limite: a regra escura casa com qualquer ancestral `.dark`. Num
+`ThemeScope theme="light"` dentro do app escuro, o trecho com `data-theme`
+fica com os valores escuros do tema próprio. Para esse caso, repita os valores
+claros sob `.light[data-theme="nome"], .light [data-theme="nome"]`, depois da
+regra escura.
+
+### Conferir o contraste
+
+O kit exporta, em `foundations/contrast` e `foundations/theme-contrast`:
+
+- `kitThemeTokens`: os tokens de cor obrigatórios, os que entram em algum par
+  de contraste;
+- `checkThemeContrast(values, base?)`: confere os valores resolvidos (OKLCH ou
+  hex) contra os mesmos pares que os temas do kit passam. Devolve os pares que
+  reprovam; lista vazia é tema aprovado. `base` (`"light"`, padrão, ou
+  `"dark"`) é o tema de baixo, que decide a opacidade dos fundos tingidos.
+
+`values` leva o valor resolvido de **todos** os tokens de `kitThemeTokens`,
+não só os que o tema redefine: o contraste de um par depende dos dois lados.
+O kit não exporta os valores resolvidos dos próprios temas. Copie-os de
+`foundations/tokens.css` (`:root` para o claro, `.dark` para o escuro,
+seguindo cada `var()` até o valor) e troque os que o tema próprio redefine.
+
+```ts
+// Subcaminho `foundations/theme-contrast` do pacote do kit.
+import { checkThemeContrast } from "@geminexus/reactify/foundations/theme-contrast";
+
+// `oceanLight` tem um valor para cada nome de `kitThemeTokens`.
+it("o tema ocean passa o contraste no claro", () => {
+  const failures = checkThemeContrast(oceanLight, "light");
+  expect(failures.map(({ pair, ratio }) => `${pair.name}: ${ratio.toFixed(2)}`)).toEqual([]);
+});
+```

@@ -8,7 +8,6 @@ import {
 } from "react";
 import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
-import { Trash2Icon, XIcon } from "lucide-react";
 import { tabbable } from "tabbable";
 
 import { Button } from "../../actions/button/button";
@@ -114,6 +113,11 @@ const sizeClass: Record<DialogSize, string> = {
   lg: "sm:max-w-2xl",
 };
 
+// O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
+// dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
+// rola sem destoar, como no `Card`.
+const surfaceClass = "[--surface:var(--popover)]";
+
 /** A caixa ocupa a viewport inteira, sem raio nem moldura. */
 const fullscreenClass =
   "top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 sm:max-w-none";
@@ -134,6 +138,7 @@ const fullscreenClass =
  * ao subir fica zerado (`!` vence o estilo inline dele).
  */
 const sheetClass = [
+  surfaceClass,
   "transition-[transform,height,max-height,opacity,filter,border-radius]",
   "duration-[var(--duration-base),var(--sheet-resize-duration,var(--duration-base)),var(--sheet-resize-duration,var(--duration-base)),var(--duration-base),var(--duration-base),var(--sheet-resize-duration,var(--duration-base))]",
   "data-maximized:[--sheet-resize-duration:var(--duration-slow)]",
@@ -317,6 +322,7 @@ export function Dialog({
         {...refusal.popupProps}
         className={cn(
           "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
+          surfaceClass,
           isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
           refusal.className,
         )}
@@ -379,7 +385,7 @@ function useRefusal() {
 
 /** O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `busy`. */
 function CloseButton({ sheet = false, disabled }: { sheet?: boolean; disabled: boolean }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   const Close = sheet ? DrawerClose : DialogClose;
   return (
     <Close
@@ -394,7 +400,7 @@ function CloseButton({ sheet = false, disabled }: { sheet?: boolean; disabled: b
         />
       }
     >
-      <XIcon aria-hidden />
+      {icons.close}
     </Close>
   );
 }
@@ -411,7 +417,7 @@ interface DiscardConfirmationProps {
  * diálogo. Caixa centrada também no celular.
  */
 function DiscardConfirmation({ open, onOpenChange, onDiscard }: DiscardConfirmationProps) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     <Dialog
       open={open}
@@ -427,7 +433,7 @@ function DiscardConfirmation({ open, onOpenChange, onDiscard }: DiscardConfirmat
             {messages.keepEditing}
           </Button>
           <Button variant="flat" color="destructive" onClick={onDiscard}>
-            <Trash2Icon aria-hidden />
+            {icons.delete}
             {messages.discard}
           </Button>
         </>

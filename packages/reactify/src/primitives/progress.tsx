@@ -1,6 +1,13 @@
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: barra de progresso do Base UI (`ProgressTrack`,
+ * `ProgressIndicator`, `ProgressLabel`, `ProgressValue`). Prefira o
+ * `Progress` de `components/feedback/progress` (barra ou anel, `color`,
+ * indeterminado, movimento reduzido); use o primitivo para uma barra de
+ * partes próprias.
+ */
 function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
   return (
     <ProgressPrimitive.Root

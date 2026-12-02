@@ -2,11 +2,25 @@ import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "../lib/utils";
-import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: trilha de navegação por partes (`BreadcrumbList`,
+ * `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`,
+ * `BreadcrumbEllipsis`). Prefira o `Breadcrumbs`
+ * (`components/navigation/breadcrumbs`), que recebe a lista, recolhe o meio
+ * e desenha o link pelo `KitProvider`; use o primitivo para uma trilha
+ * montada à mão.
+ */
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
+  const { messages } = useKit();
   return (
-    <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
+    <nav
+      aria-label={messages.breadcrumbs}
+      data-slot="breadcrumb"
+      className={cn(className)}
+      {...props}
+    />
   );
 }
 
@@ -63,6 +77,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"li">) {
+  const { icons } = useKit();
   return (
     <li
       data-slot="breadcrumb-separator"
@@ -71,12 +86,13 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
       className={cn("[&>svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? <ChevronRightIcon />}
+      {children ?? icons.separator}
     </li>
   );
 }
 
 function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+  const { icons, messages } = useKit();
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -85,8 +101,8 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
       className={cn("flex size-5 items-center justify-center [&>svg]:size-4", className)}
       {...props}
     >
-      <MoreHorizontalIcon />
-      <span className="sr-only">Mais</span>
+      {icons.more}
+      <span className="sr-only">{messages.breadcrumbsMore}</span>
     </span>
   );
 }

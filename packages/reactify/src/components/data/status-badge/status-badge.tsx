@@ -1,15 +1,9 @@
 import type { ReactNode } from "react";
-import {
-  CircleCheckIcon,
-  CircleDotIcon,
-  CircleMinusIcon,
-  HourglassIcon,
-  LoaderCircleIcon,
-  OctagonXIcon,
-} from "lucide-react";
 
 import { cn } from "../../../lib/utils";
+import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import type { KitMessages } from "../../../lib/messages";
 import type { KitColor } from "../../../foundations/vocabulary";
 import { Chip, type ChipProps } from "../../content/chip/chip";
@@ -37,6 +31,9 @@ export const defaultStatusKeys = [
 
 export type DefaultStatus = (typeof defaultStatusKeys)[number];
 
+// O selo é miúdo: 14px vence o 16px que a casa de ícone do Chip daria.
+const presetIconClass = "[&_svg]:size-3.5!";
+
 /**
  * Cor e ícone de cada status padrão, sem o rótulo. Para montar o próprio mapa
  * com a aparência do kit: `{ paid: { ...statusPresets.success, label: "Pago" } }`.
@@ -46,19 +43,32 @@ export type DefaultStatus = (typeof defaultStatusKeys)[number];
  * andamento, com o ícone girando (parado com movimento reduzido). `muted`
  * tinge o fundo com o texto apagado do tema (a 14%); o par passa AA nos dois
  * temas, sobre o fundo e sobre o cartão (`mutedBadgePairs` em `contrast.ts`).
+ *
+ * O ícone de cada preset é o `status*` dos `icons` do kit, lido na hora de
+ * desenhar: trocar o ícone no `KitProvider` vale também para o mapa próprio
+ * que espalha o preset.
  */
 export const statusPresets: Record<DefaultStatus, Omit<StatusDefinition, "label">> = {
-  neutral: { color: "neutral", icon: <CircleDotIcon className="size-3.5" /> },
+  neutral: { color: "neutral", icon: <KitIcon name="statusNeutral" className={presetIconClass} /> },
   running: {
     color: "progress",
     icon: (
-      <LoaderCircleIcon className="size-3.5 animate-spin [animation-duration:2.4s] motion-reduce:animate-none" />
+      <KitIcon
+        name="statusRunning"
+        className={cn(
+          presetIconClass,
+          "animate-spin [animation-duration:2.4s] motion-reduce:animate-none",
+        )}
+      />
     ),
   },
-  waiting: { color: "warning", icon: <HourglassIcon className="size-3.5" /> },
-  success: { color: "success", icon: <CircleCheckIcon className="size-3.5" /> },
-  danger: { color: "danger", icon: <OctagonXIcon className="size-3.5" /> },
-  muted: { color: "var(--muted-foreground)", icon: <CircleMinusIcon className="size-3.5" /> },
+  waiting: { color: "warning", icon: <KitIcon name="statusWaiting" className={presetIconClass} /> },
+  success: { color: "success", icon: <KitIcon name="statusSuccess" className={presetIconClass} /> },
+  danger: { color: "danger", icon: <KitIcon name="statusDanger" className={presetIconClass} /> },
+  muted: {
+    color: "var(--muted-foreground)",
+    icon: <KitIcon name="statusMuted" className={presetIconClass} />,
+  },
 };
 
 function defaultStatuses(messages: KitMessages): Record<DefaultStatus, StatusDefinition> {
@@ -101,16 +111,21 @@ export interface StatusBadgeProps extends Pick<
  * linhas precisar, trocando a pílula por cantos de cartão; nunca é cortado
  * (sem limite de linhas). Numa linha flex ao lado de texto que pode truncar,
  * passe `shrink-0` para o texto vizinho ceder espaço.
+ *
+ * `variant` e `density` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `StatusBadge`, ou a `global`). Os padrões do `Chip`
+ * não o alcançam: sem prop nem padrão, fica `tonal` e `compact`.
  */
-export function StatusBadge({
-  status,
-  statuses,
-  stamp = false,
-  variant,
-  density = "compact",
-  appendIcon,
-  className,
-}: StatusBadgeProps) {
+export function StatusBadge(allProps: StatusBadgeProps) {
+  const {
+    status,
+    statuses,
+    stamp = false,
+    variant = "tonal",
+    density = "compact",
+    appendIcon,
+    className,
+  } = useKitDefaults("StatusBadge", allProps);
   const { messages } = useKit();
   const map: StatusMap = { ...defaultStatuses(messages), ...statuses };
   // Valor desconhecido falha explícito: o mapa é a fonte de todo status

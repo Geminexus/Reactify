@@ -3,13 +3,21 @@ import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 
 import { Button } from "./button";
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
+import { KitIcon } from "../lib/kit-icon";
 
+/**
+ * Primitivo: paginação por partes (`PaginationContent`, `PaginationItem`,
+ * `PaginationLink`, `PaginationPrevious`, `PaginationNext`,
+ * `PaginationEllipsis`). Prefira o `Pagination` de
+ * `components/navigation/pagination`, que calcula as páginas à vista; use o
+ * primitivo para uma paginação montada à mão.
+ */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  const { messages } = useKit();
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label={messages.pagination}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -57,42 +65,44 @@ function PaginationLink({ className, isActive, size = "icon", ...props }: Pagina
 
 function PaginationPrevious({
   className,
-  text = "Anterior",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const { messages } = useKit();
   return (
     <PaginationLink
-      aria-label="Ir para a página anterior"
+      aria-label={messages.previousPage}
       size="default"
       className={cn("pl-2!", className)}
       {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" />
-      <span className="hidden sm:block">{text}</span>
+      <KitIcon name="prev" data-icon="inline-start" />
+      <span className="hidden sm:block">{text ?? messages.previousPageShort}</span>
     </PaginationLink>
   );
 }
 
 function PaginationNext({
   className,
-  text = "Próxima",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const { messages } = useKit();
   return (
     <PaginationLink
-      aria-label="Ir para a próxima página"
+      aria-label={messages.nextPage}
       size="default"
       className={cn("pr-2!", className)}
       {...props}
     >
-      <span className="hidden sm:block">{text}</span>
-      <ChevronRightIcon data-icon="inline-end" />
+      <span className="hidden sm:block">{text ?? messages.nextPageShort}</span>
+      <KitIcon name="next" data-icon="inline-end" />
     </PaginationLink>
   );
 }
 
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     <span
       aria-hidden
@@ -103,7 +113,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       )}
       {...props}
     >
-      <MoreHorizontalIcon />
+      {icons.more}
       <span className="sr-only">{messages.morePages}</span>
     </span>
   );

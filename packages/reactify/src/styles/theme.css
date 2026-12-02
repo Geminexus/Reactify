@@ -9,6 +9,8 @@
 @import "shadcn/tailwind.css";
 /* Cor, tipografia, raio, sombra e movimento. */
 @import "../foundations/tokens.css";
+/* Densidade por CSS (`data-density` num ancestral). */
+@import "../foundations/density.css";
 /* Utilitários de movimento por tipo de peça (`motion-pop`, `motion-dialog`...). */
 @import "../foundations/motion.css";
 /* Foco visível do kit (`focus-outline`, `-inset`, `-flush`). */

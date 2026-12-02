@@ -196,7 +196,7 @@ function EditingPage() {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           rows={5}
-          className="rounded-md border border-input bg-card p-3 text-body focus-visible:focus-outline"
+          className="rounded-md border border-input bg-card p-3 text-body outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush"
         />
       </label>
     </Page>

@@ -11,7 +11,7 @@ import { Separator } from "./separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
-import { PanelLeftIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -41,6 +41,14 @@ function useSidebar() {
   return context;
 }
 
+/**
+ * Primitivo: barra lateral recolhível por partes (`Sidebar`, `SidebarHeader`,
+ * `SidebarContent`, `SidebarGroup`, `SidebarMenu`, `SidebarMenuButton`,
+ * `SidebarTrigger`…), com o estado aberto neste provider. Prefira o
+ * `AppShell` (`components/shell/app-shell`), que monta a navegação lateral,
+ * o cabeçalho e a gaveta do celular por config; use o primitivo para uma
+ * casca de estrutura própria.
+ */
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -238,6 +246,7 @@ function Sidebar({
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar();
+  const { icons, messages } = useKit();
 
   return (
     <Button
@@ -252,23 +261,24 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       }}
       {...props}
     >
-      <PanelLeftIcon />
-      <span className="sr-only">Alternar menu lateral</span>
+      {icons.sidebar}
+      <span className="sr-only">{messages.toggleSidebar}</span>
     </Button>
   );
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar();
+  const { messages } = useKit();
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Alternar menu lateral"
+      aria-label={messages.toggleSidebar}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Alternar menu lateral"
+      title={messages.toggleSidebar}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all duration-(--duration-fast) ease-enter group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

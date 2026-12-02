@@ -1,17 +1,11 @@
 import type { ReactNode } from "react";
 import { toast as sonnerToast, type ToasterProps as SonnerToasterProps } from "sonner";
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { IconSlot } from "../../../lib/icon-slot";
+import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { useOptionalTheme } from "../../../lib/theme";
 import { cn } from "../../../lib/utils";
 import { Toaster as ToasterPrimitive } from "../../../primitives/sonner";
 
@@ -54,14 +48,6 @@ const toneIconClasses: Record<ToastTone, string> = {
   loading: "text-muted-foreground",
 };
 
-const toneIcons: Record<ToastTone, ReactNode> = {
-  success: <CircleCheckIcon />,
-  info: <InfoIcon />,
-  warning: <TriangleAlertIcon />,
-  danger: <OctagonXIcon />,
-  loading: <Loader2Icon className="animate-spin motion-reduce:animate-none" />,
-};
-
 interface ToastCardProps {
   id: ToastId;
   tone: ToastTone;
@@ -71,7 +57,7 @@ interface ToastCardProps {
 }
 
 function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     // Atrás na pilha recolhida, o sonner dá ao toast a altura do da frente: o
     // cartão a acompanha (`h-full`), corta o excesso e apaga o conteúdo, para
@@ -87,7 +73,15 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
         "group-data-[expanded=false]/toast:group-data-[front=false]/toast:overflow-hidden group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0",
       )}
     >
-      <IconSlot className={cn("h-5", toneIconClasses[tone])}>{toneIcons[tone]}</IconSlot>
+      {/* O ícone do tom vem dos `icons` do kit (as chaves têm o nome do tom);
+          o de carregando gira. */}
+      <IconSlot className={cn("h-5", toneIconClasses[tone])}>
+        {tone === "loading" ? (
+          <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
+        ) : (
+          icons[tone]
+        )}
+      </IconSlot>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="font-semibold break-words">{title}</div>
         {description && <div className="break-words text-muted-foreground">{description}</div>}
@@ -95,6 +89,7 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
           <div className="mt-1">
             <Button
               variant="outlined"
+              color="neutral"
               size="sm"
               onClick={() => {
                 action.onClick();
@@ -110,12 +105,13 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
           respiro do toast, sem aumentar a altura dele. */}
       <Button
         variant="text"
+        color="neutral"
         size="icon"
         aria-label={messages.closeNotification}
         className="-my-3 -me-3 sm:-my-2 sm:-me-2"
         onClick={() => sonnerToast.dismiss(id)}
       >
-        <XIcon aria-hidden />
+        {icons.close}
       </Button>
     </div>
   );
@@ -215,7 +211,13 @@ export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
   position?: ToastPosition;
 }
 
-/** Host dos toasts, com as cores dos tokens. Um por app, na raiz. */
+/**
+ * Host dos toasts, com as cores dos tokens. Um por app, na raiz. Segue o tema
+ * do `KitProvider` (`useTheme`); a prop `theme` fixa outro.
+ */
 export function Toaster({ position = "bottom-right", ...props }: ToasterProps) {
-  return <ToasterPrimitive position={position} {...props} />;
+  const kitTheme = useOptionalTheme()?.resolvedTheme;
+  return (
+    <ToasterPrimitive {...props} position={position} theme={props.theme ?? kitTheme ?? "system"} />
+  );
 }

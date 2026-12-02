@@ -6,7 +6,6 @@ import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 
 import { Button } from "./button";
-import { CheckIcon, CopyIcon } from "lucide-react";
 
 const codeBlockVariants = cva(
   "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 has-[>[data-slot=code-block-content]:focus-visible]:focus-outline-flush data-[size=sm]:text-xs",
@@ -24,6 +23,12 @@ const codeBlockVariants = cva(
   },
 );
 
+/**
+ * Primitivo: bloco de código por partes (`CodeBlockHeader`, `CodeBlockTitle`,
+ * `CodeBlockCopyButton`, `CodeBlockContent`, `CodeBlockLine`…). Prefira o
+ * `CodeBlock` de `components/content/code-block`, que destaca a sintaxe e
+ * copia; use o primitivo para montar um bloco de linhas próprias.
+ */
 function CodeBlock({
   className,
   variant = "default",
@@ -89,7 +94,7 @@ function CodeBlockCopyButton({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {
@@ -119,7 +124,7 @@ function CodeBlockCopyButton({
         }}
         {...props}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? icons.check : icons.copy}
       </Button>
       <span aria-live="polite" className="sr-only">
         {copied ? messages.codeCopied : ""}

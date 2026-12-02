@@ -1,6 +1,5 @@
 import type { Ref } from "react";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
-import { MinusIcon, PlusIcon } from "lucide-react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import {
@@ -14,6 +13,7 @@ import {
   suffixId,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 
 type NumberConfig = Extract<FieldConfig, { type: "number" }>;
 
@@ -74,7 +74,7 @@ export function NumberField({
         >
           <NumberFieldPrimitive.Group className="flex flex-1 items-stretch">
             <NumberFieldPrimitive.Decrement aria-label={messages.decrease} className={stepButton}>
-              <MinusIcon className="size-4" aria-hidden />
+              <KitIcon name="decrement" className="[&_svg]:size-4!" />
             </NumberFieldPrimitive.Decrement>
             {/* Prefixo e sufixo ficam junto do número, entre os passos. */}
             <div className="flex min-w-0 flex-1 items-stretch border-x border-input">
@@ -98,7 +98,7 @@ export function NumberField({
               )}
             </div>
             <NumberFieldPrimitive.Increment aria-label={messages.increase} className={stepButton}>
-              <PlusIcon className="size-4" aria-hidden />
+              <KitIcon name="increment" className="[&_svg]:size-4!" />
             </NumberFieldPrimitive.Increment>
           </NumberFieldPrimitive.Group>
         </FieldBox>

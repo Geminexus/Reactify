@@ -1,5 +1,4 @@
 import { Fragment, type MouseEvent, type ReactNode } from "react";
-import { CircleAlertIcon, XIcon } from "lucide-react";
 
 import type { FieldBoxStyle, FieldVariant } from "../field-types";
 import { Button } from "../../actions/button/button";
@@ -12,9 +11,11 @@ import {
 import { IconSlot } from "../../../lib/icon-slot";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 import { Popover } from "../../overlay/popover/popover";
 import { cn } from "../../../lib/utils";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { Field, FieldDescription, FieldLabel, FieldTitle } from "../../../primitives/field";
 
 export const hintId = (id: string) => `${id}-hint`;
@@ -90,14 +91,12 @@ const boxVariantClasses: Record<FieldVariant, string> = {
 };
 
 // Raio do traço da borda de carregamento na pílula: metade da altura mínima
-// de cada densidade (a do celular e a de `md`, como em `densityClass`).
+// da densidade, pela mesma variável que `densityClass` lê (`density.css`).
+const inheritedPillLoadingRadiusClass = "[--loading-radius:calc(var(--density-field-height)/2)]";
 const pillLoadingRadiusClasses: Record<KitDensity, string> = {
-  default:
-    "[--loading-radius:calc(var(--spacing)*5.5)] md:[--loading-radius:calc(var(--spacing)*4.5)]",
-  comfortable:
-    "[--loading-radius:calc(var(--spacing)*6)] md:[--loading-radius:calc(var(--spacing)*5)]",
-  compact:
-    "[--loading-radius:calc(var(--spacing)*5.5)] md:[--loading-radius:calc(var(--spacing)*4)]",
+  default: "[--loading-radius:calc(var(--density-default-field-height)/2)]",
+  comfortable: "[--loading-radius:calc(var(--density-comfortable-field-height)/2)]",
+  compact: "[--loading-radius:calc(var(--density-compact-field-height)/2)]",
 };
 
 // Clique fora de um controle interativo (no ícone, na borda) leva o foco ao
@@ -131,25 +130,33 @@ export function fieldBoxStyle({
  * (segue legível e focável), só deixa de parecer editável. Com `onClear`,
  * mostra o botão "Limpar" antes do `appendIcon`; o campo decide quando passar
  * (há valor e não é só leitura). Depois de limpar, o foco volta ao controle.
+ *
+ * `variant`, `density` e `rounded` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `Field`, para todos os campos com moldura; a `global`
+ * alcança a densidade e o raio). A prop ou o padrão vencem o `data-density`
+ * do ancestral.
  */
-export function FieldBox({
-  variant = "outlined",
-  density = "default",
-  rounded,
-  prependIcon,
-  appendIcon,
-  loading,
-  readonly,
-  onClear,
-  className,
-  children,
-}: FieldBoxStyle & {
-  readonly?: boolean;
-  onClear?: () => void;
-  className?: string;
-  children: ReactNode;
-}) {
-  const { messages } = useKit();
+export function FieldBox(
+  allProps: FieldBoxStyle & {
+    readonly?: boolean;
+    onClear?: () => void;
+    className?: string;
+    children: ReactNode;
+  },
+) {
+  const {
+    variant = "outlined",
+    density,
+    rounded,
+    prependIcon,
+    appendIcon,
+    loading,
+    readonly,
+    onClear,
+    className,
+    children,
+  } = useKitDefaults("Field", allProps);
+  const { messages, icons } = useKit();
   return (
     <div
       data-slot="field-box"
@@ -170,7 +177,9 @@ export function FieldBox({
             : [
                 "motion-loading-border",
                 rounded === "full"
-                  ? pillLoadingRadiusClasses[density]
+                  ? density === undefined
+                    ? inheritedPillLoadingRadiusClass
+                    : pillLoadingRadiusClasses[density]
                   : loadingRadiusClass(rounded ?? "sm"),
               ]),
         className,
@@ -193,7 +202,7 @@ export function FieldBox({
             box?.querySelector<HTMLElement>("[data-field-control]")?.focus();
           }}
         >
-          <XIcon aria-hidden />
+          {icons.clear}
         </Button>
       )}
       {appendIcon && <IconSlot className="pr-2.5 text-muted-foreground">{appendIcon}</IconSlot>}
@@ -252,7 +261,7 @@ export function FieldErrorText({ id, error }: { id: string; error?: readonly str
   return (
     <div className="flex items-start gap-2" data-slot="field-error">
       <p id={errorId(id)} className="flex min-w-0 items-start gap-1.5 text-ui text-destructive">
-        <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <KitIcon name="fieldError" className="mt-0.5 [&_svg]:size-4!" />
         <span className="break-words">
           {first}
           {/* O espaço fica fora do `sr-only`: dentro, a descrição o descarta. */}
@@ -286,7 +295,7 @@ export function FieldErrorText({ id, error }: { id: string; error?: readonly str
           <ul className="flex flex-col gap-1.5 text-ui text-destructive">
             {rest.map((message, index) => (
               <li key={index} className="flex items-start gap-1.5">
-                <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <KitIcon name="fieldError" className="mt-0.5 [&_svg]:size-4!" />
                 <span className="break-words">{message}</span>
               </li>
             ))}

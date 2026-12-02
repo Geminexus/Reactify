@@ -3,6 +3,10 @@
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: fio de 1px horizontal ou vertical do Base UI. O kit não tem
+ * componente equivalente: use o primitivo direto.
+ */
 function Separator({ className, orientation = "horizontal", ...props }: SeparatorPrimitive.Props) {
   return (
     <SeparatorPrimitive

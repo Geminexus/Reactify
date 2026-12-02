@@ -98,9 +98,10 @@ const mediaVariants = cva(
 
 // O foco do link esticado do título aparece como contorno do item inteiro. Só
 // o link do título: um link dentro de `meta` ou do conteúdo extra tem o
-// próprio anel e não acende o item.
+// próprio anel e não acende o item. Para dentro (`-inset`): as linhas se
+// encostam, e o contorno afastado passaria por cima da vizinha.
 const itemVariants = cva(
-  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline",
+  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline-inset",
   {
     variants: {
       variant: {

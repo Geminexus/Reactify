@@ -1,6 +1,12 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: estado vazio por partes (`EmptyMedia`, `EmptyTitle`,
+ * `EmptyDescription`, `EmptyContent`). Para uma lista ou tabela sem dados,
+ * prefira o `QueryState` (`components/feedback/query-state`) ou o `empty` da
+ * List e da DataTable; use o primitivo para um vazio fora de busca.
+ */
 function Empty({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

@@ -3,7 +3,16 @@ import { createContext, useContext, useMemo, type ReactElement, type ReactNode }
 // Import circular (kit-provider → confirm-dialog → dialog → kit-provider): seguro
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
+import { defaultIcons, type KitIcons } from "./icons";
+import { KitDefaults } from "./kit-defaults";
 import { defaultMessages, type KitMessages } from "./messages";
+import {
+  defaultThemeStorageKey,
+  ThemeProvider,
+  useOptionalTheme,
+  useThemeState,
+  type KitTheme,
+} from "./theme";
 
 /** O que o kit entrega ao link além do destino: a aparência e o estado. */
 export interface LinkRenderProps {
@@ -36,83 +45,201 @@ export interface KitContextValue {
   messages: KitMessages;
   linkRenderer: LinkRenderer;
   /**
-   * Locale das mensagens de validação e dos campos de número, de moeda, de
-   * data e de arquivo dos formulários (o formato da data digitada e o idioma
-   * do calendário; o tamanho do arquivo) e das datas nas pílulas de filtro. O
-   * calendário conhece pt-BR, pt-PT, en-US, en e es, e outro locale faz o
-   * campo de data falhar ao montar. As demais datas exibidas fora dos campos
-   * (`formatDate`), os números exibidos fora dos campos (`formatNumber`) e a
-   * ordenação da DataTable seguem fixos em pt-BR.
+   * Locale de toda formatação do kit (`useFormat`): números, moeda, datas,
+   * tamanhos, a ordenação de texto da DataTable, os campos dos formulários (o
+   * formato da data digitada e o idioma do calendário) e as pílulas de
+   * filtro. Não troca os textos: esses vêm de `messages` (o kit traz
+   * `enUSMessages`). O calendário conhece pt-BR, pt-PT, en-US, en e es, e
+   * outro locale faz o campo de data falhar ao montar.
    */
   locale: string;
+  /**
+   * Moeda (código ISO 4217) do formato `currency` dos números e o padrão do
+   * campo de moeda. Código inválido falha ao formatar.
+   */
+  currency: string;
+  /** Os ícones que o kit desenha por conta própria, por papel (`KitIcons`). */
+  icons: KitIcons;
 }
 
 const defaultKit: KitContextValue = {
   messages: defaultMessages,
   linkRenderer: anchorLink,
   locale: "pt-BR",
+  currency: "BRL",
+  icons: defaultIcons,
 };
 
-const KitContext = createContext<KitContextValue>(defaultKit);
+// `null` sem provider: o provider aninhado sabe que tem um de fora e herda dele.
+const KitContext = createContext<KitContextValue | null>(null);
+
+// Nível vazio do provider sem `defaults`: constante, para o nível não mudar a
+// cada render.
+const noDefaults: KitDefaults = {};
 
 export interface KitProviderProps {
-  /** Mensagens a trocar; as que faltam ficam no padrão pt-BR. */
+  /**
+   * Mensagens a trocar; as que faltam ficam no padrão pt-BR (ou nas do
+   * provider de fora). Para o kit inteiro em inglês, passe `enUSMessages`
+   * (`lib/messages/en-US`).
+   */
   messages?: Partial<KitMessages>;
-  /** Link do router do app; sem ele, `<a href>` comum. */
+  /** Link do router do app; sem ele, o do provider de fora ou `<a href>` comum. */
   linkRenderer?: LinkRenderer;
-  /** Padrão "pt-BR". */
+  /**
+   * Locale da formatação (números, datas, ordenação). Sem ele, o do provider
+   * de fora ou `"pt-BR"`.
+   */
   locale?: string;
+  /**
+   * Moeda (ISO 4217) do formato `currency` e do campo de moeda. Sem ela, a do
+   * provider de fora ou `"BRL"`.
+   */
+  currency?: string;
+  /**
+   * Tema do app quando não há escolha gravada. Padrão `system`, que segue o
+   * `prefers-color-scheme` e acompanha a troca do sistema. A escolha feita
+   * por `useTheme().setTheme` fica gravada e vence esta prop ao recarregar;
+   * trocar a prop depois de montar troca a escolha (sem gravar). Para a prop
+   * ser a única fonte (prop controlada: tema fixo, ou escolha guardada pelo
+   * app em outro lugar), passe `themeStorageKey={null}`.
+   *
+   * Só vale no provider da raiz: o aninhado ignora `theme` e
+   * `themeStorageKey` e segue o tema do app. Para outro tema numa subárvore,
+   * use `ThemeScope`.
+   */
+  theme?: KitTheme;
+  /**
+   * Chave da escolha no `localStorage`. Padrão `"kit-theme"`. `null` não grava
+   * nem lê: a escolha vive só na memória (o app guarda em outro lugar, como o
+   * perfil da pessoa, e passa pela prop `theme`). Ignorada no provider
+   * aninhado.
+   */
+  themeStorageKey?: string | null;
+  /**
+   * Padrões de props do app inteiro: `global` para o vocabulário comum
+   * (`variant`, `density`, `rounded`) e uma chave por componente
+   * (`{ Button: { variant: "tonal" } }`). Perdem para a prop escrita no uso e
+   * para todo `KitDefaults` da árvore; a precedência completa está no tipo
+   * `KitDefaults` (`lib/kit-defaults`).
+   *
+   * Um `KitProvider` aninhado não recomeça os padrões: os `defaults` dele
+   * entram como mais um nível, dentro dos `KitDefaults` de fora, e os vencem.
+   * Para mudar padrões numa subárvore, prefira `KitDefaults`.
+   *
+   * Passe um objeto estável (constante de módulo ou `useMemo`): um objeto
+   * novo a cada render redesenha todo componente que lê padrões.
+   */
+  defaults?: KitDefaults;
+  /**
+   * Ícones a trocar, por papel (`{ close: <XIcon /> }`); os que faltam ficam
+   * no padrão (lucide). O ícone precisa desenhar um `<svg>`: o kit o
+   * dimensiona por CSS em cada lugar, e o tamanho é decisão dele. Passe o
+   * ícone sem tamanho (um `size-*` ou `width` próprio é ignorado em alguns
+   * lugares e vence em outros) e decorativo. As chaves e onde cada uma
+   * aparece estão no tipo `KitIcons` (`lib/icons`).
+   *
+   * Passe um objeto estável (constante de módulo ou `useMemo`): um objeto
+   * novo a cada render recria o contexto do kit e redesenha tudo que o lê.
+   */
+  icons?: Partial<KitIcons>;
   children: ReactNode;
 }
 
 /**
- * A fronteira do kit com o app: os textos, o tipo de link e o locale. Monte
- * uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e
+ * A fronteira do kit com o app: os textos, o tipo de link, o locale, os
+ * ícones e o tema.
+ * Monte uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e
  * `<a href>`). AppShell, List, Breadcrumbs e as ações com `href` (ActionBar,
  * ActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.
+ *
+ * O tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e
+ * troca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha
+ * no `<head>` um script que aplique a classe antes do React (receita na
+ * página Fundamentos/Tema da vitrine).
+ *
+ * Aninha: um `KitProvider` dentro de outro herda dele cada campo que não
+ * passa (mensagens e ícones chave a chave) e vale só na própria subárvore,
+ * como um quadro em outro locale. O tema continua o do app (ver `theme`).
  *
  * Monta também o host do `confirm()`: sem provider, `confirm()` rejeita.
  */
 export function KitProvider({
   messages,
-  linkRenderer = anchorLink,
-  locale = "pt-BR",
+  linkRenderer,
+  locale,
+  currency,
+  theme = "system",
+  themeStorageKey = defaultThemeStorageKey,
+  defaults,
+  icons,
   children,
 }: KitProviderProps) {
+  // Aninhado, o ponto de partida é o provider de fora; na raiz, os padrões.
+  const base = useContext(KitContext) ?? defaultKit;
   const value = useMemo<KitContextValue>(
-    () => ({ messages: mergeMessages(messages), linkRenderer, locale }),
-    [messages, linkRenderer, locale],
+    () => ({
+      messages: mergeDefined(base.messages, messages),
+      linkRenderer: linkRenderer ?? base.linkRenderer,
+      locale: locale ?? base.locale,
+      currency: currency ?? base.currency,
+      icons: mergeDefined(base.icons, icons),
+    }),
+    [base, messages, linkRenderer, locale, currency, icons],
+  );
+  // O tema é do app: só o provider da raiz guarda a escolha e escreve no
+  // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e
+  // `themeStorageKey`).
+  const parentTheme = useOptionalTheme();
+  const content = (
+    // Os padrões do provider são o nível mais externo: todo `KitDefaults` da
+    // árvore fica dentro deles e os vence. Sempre montado (vazio sem
+    // `defaults`), para a árvore não mudar de forma e remontar o app quando
+    // `defaults` aparece ou some.
+    <KitDefaults value={defaults ?? noDefaults}>
+      {children}
+      <ConfirmHost />
+    </KitDefaults>
   );
   return (
     <KitContext.Provider value={value}>
-      {children}
-      <ConfirmHost />
+      {parentTheme ? (
+        content
+      ) : (
+        <AppTheme theme={theme} storageKey={themeStorageKey}>
+          {content}
+        </AppTheme>
+      )}
     </KitContext.Provider>
   );
 }
 
-// Chave passada como `undefined` não apaga a mensagem padrão: só entram as
-// mensagens com valor.
-function mergeMessages(messages: Partial<KitMessages> | undefined): KitMessages {
-  const merged: KitMessages = { ...defaultMessages };
-  if (!messages) return merged;
-  // As chaves vêm do próprio `defaultMessages`, que é um `KitMessages` completo.
-  for (const key of Object.keys(defaultMessages) as Array<keyof KitMessages>) {
-    copyDefined(merged, messages, key);
+function AppTheme(props: { theme: KitTheme; storageKey: string | null; children: ReactNode }) {
+  const themeValue = useThemeState(props.theme, props.storageKey);
+  return <ThemeProvider value={themeValue}>{props.children}</ThemeProvider>;
+}
+
+// Mensagens e ícones: chave passada como `undefined` não apaga o padrão; só
+// entram as chaves com valor. Chave fora do padrão (só possível com cast) é
+// ignorada: as chaves vêm do próprio padrão, que é o objeto completo.
+function mergeDefined<T extends object>(base: T, patch: Partial<T> | undefined): T {
+  const merged: T = { ...base };
+  if (!patch) return merged;
+  for (const key of Object.keys(base) as Array<keyof T>) {
+    copyDefined(merged, patch, key);
   }
   return merged;
 }
 
-function copyDefined<K extends keyof KitMessages>(
-  target: KitMessages,
-  source: Partial<KitMessages>,
-  key: K,
-): void {
-  const message = source[key];
-  if (message !== undefined) target[key] = message;
+function copyDefined<T, K extends keyof T>(target: T, source: Partial<T>, key: K): void {
+  const value = source[key];
+  if (value !== undefined) target[key] = value as T[K];
 }
 
-/** As mensagens, o renderer de link e o locale em vigor (os do provider ou os padrões). */
+/**
+ * As mensagens, o renderer de link, o locale, a moeda e os ícones em vigor
+ * (os do provider ou os padrões). Para formatar, use `useFormat`.
+ */
 export function useKit(): KitContextValue {
-  return useContext(KitContext);
+  return useContext(KitContext) ?? defaultKit;
 }

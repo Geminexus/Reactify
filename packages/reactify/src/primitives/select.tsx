@@ -3,8 +3,15 @@
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "../lib/utils";
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
+import { useKit } from "../lib/kit-provider";
 
+/**
+ * Primitivo: select do Base UI (`SelectTrigger`, `SelectValue`,
+ * `SelectContent`, `SelectItem`, `SelectGroup`); a seta e o visto são os
+ * ícones `dropdown` e `check` dos `icons` do kit. Num formulário, prefira o
+ * campo `select` do FormBuilder (`components/form/fields/select-field`); use
+ * o primitivo fora de formulário (itens por página, ordenação).
+ */
 const Select = SelectPrimitive.Root;
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
@@ -35,6 +42,7 @@ function SelectTrigger({
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default";
 }) {
+  const { icons } = useKit();
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -46,9 +54,9 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={<ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />}
-      />
+      <SelectPrimitive.Icon className="pointer-events-none inline-flex shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4!">
+        {icons.dropdown}
+      </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 }
@@ -106,6 +114,7 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
 }
 
 function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+  const { icons } = useKit();
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -123,7 +132,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
         }
       >
-        <CheckIcon className="pointer-events-none" />
+        {icons.check}
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
@@ -143,6 +152,7 @@ function SelectScrollUpButton({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
+  const { icons } = useKit();
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
@@ -152,7 +162,7 @@ function SelectScrollUpButton({
       )}
       {...props}
     >
-      <ChevronUpIcon />
+      {icons.scrollUp}
     </SelectPrimitive.ScrollUpArrow>
   );
 }
@@ -161,6 +171,7 @@ function SelectScrollDownButton({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
+  const { icons } = useKit();
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
@@ -170,7 +181,7 @@ function SelectScrollDownButton({
       )}
       {...props}
     >
-      <ChevronDownIcon />
+      {icons.scrollDown}
     </SelectPrimitive.ScrollDownArrow>
   );
 }

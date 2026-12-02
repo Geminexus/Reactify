@@ -24,6 +24,11 @@ const toggleVariants = cva(
   },
 );
 
+/**
+ * Primitivo: botão que fica pressionado ou solto (`aria-pressed`) do Base UI,
+ * como negrito num editor. O kit não tem componente equivalente: use o
+ * primitivo direto (com o `ButtonGroup` para um grupo).
+ */
 function Toggle({
   className,
   variant = "default",

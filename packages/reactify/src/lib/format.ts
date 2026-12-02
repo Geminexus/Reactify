@@ -1,34 +1,47 @@
 /**
- * Formatação de números, datas e tamanhos do kit, em pt-BR. Fonte única:
- * tabela, filtros, campos, métricas e os componentes de domínio usam estas
- * funções, para custo, tokens, duração, data e tamanho de arquivo aparecerem
- * iguais em toda tela. Nenhum componente cria o próprio `Intl.*Format`. O
- * dinheiro do campo de moeda (`formatMoney`, `formatMoneyInput`, `parseMoney`) e
- * a data digitada do campo de data (`dateInputFormat`, `formatDateInput`,
- * `parseDateInput`) são a exceção ao pt-BR fixo: seguem o `locale` do `KitProvider`.
- * O `formatBytes` aceita o `locale`, para o campo de arquivo seguir o provider,
- * e o `formatDate` também, para as pílulas de filtro.
+ * Formatação de números, moeda, datas e tamanhos do kit, e a ordem de texto,
+ * no `locale` pedido. Fonte única: tabela, filtros, campos e métricas usam
+ * estas funções, para o mesmo valor aparecer igual em toda tela. Nenhum
+ * componente cria o próprio `Intl.*`. Toda função recebe o `locale` (e a
+ * moeda, quando formata dinheiro); nos componentes, `useFormat()` as entrega
+ * ligadas ao `locale` e à `currency` do `KitProvider`.
  */
 import { format as formatWithPattern, isValid, parse } from "date-fns";
 
-/** Como um número aparece: sempre com algarismos tabulares. */
-export type NumberFormat = "integer" | "currency" | "duration" | "tokens";
+/**
+ * Como um número aparece: inteiro com milhar, dinheiro na moeda dada,
+ * duração em milissegundos ou contagem compacta ("48,2 mil"). Sempre com
+ * algarismos tabulares.
+ */
+export type NumberFormat = "integer" | "currency" | "duration" | "compact";
 
-const integerFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
-// Custo de modelo vive na casa dos décimos de centavo: quatro casas fixas
-// mantêm a coluna alinhada e não escondem execução barata como "US$ 0,00".
-const currencyFormat = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 4,
-  maximumFractionDigits: 4,
-});
-const compactFormat = new Intl.NumberFormat("pt-BR", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-const decimalFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
-const countFormat = new Intl.NumberFormat("pt-BR");
+/** O locale do número e, para `currency`, a moeda (código ISO 4217, como `"BRL"`). */
+export interface NumberFormatOptions {
+  locale: string;
+  currency?: string;
+}
+
+const numberOptions = {
+  integer: { maximumFractionDigits: 0 },
+  decimal: { maximumFractionDigits: 1 },
+  compact: { notation: "compact", maximumFractionDigits: 1 },
+  count: {},
+} as const satisfies Record<string, Intl.NumberFormatOptions>;
+
+// Um formato por par locale + formato, criado uma vez: o kit não cria
+// `Intl.*Format` a cada chamada.
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+
+function numberFormatter(kind: keyof typeof numberOptions, locale: string): Intl.NumberFormat {
+  const key = `${locale}\u0000${kind}`;
+  let formatter = numberFormatCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, numberOptions[kind]);
+    numberFormatCache.set(key, formatter);
+  }
+  return formatter;
+}
+
 const dateFormatOptions = {
   date: { dateStyle: "short" },
   datetime: { dateStyle: "short", timeStyle: "short" },
@@ -53,35 +66,63 @@ function dateFormatter(format: DateFormat, locale: string): Intl.DateTimeFormat 
 }
 
 /** Duração em milissegundos, legível: "850 ms", "4,2 s", "3 min 05 s", "1 h 02 min". */
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${integerFormat.format(Math.max(0, Math.round(ms)))} ms`;
+function formatDuration(ms: number, locale: string): string {
+  if (ms < 1000) {
+    return `${numberFormatter("integer", locale).format(Math.max(0, Math.round(ms)))} ms`;
+  }
   const seconds = ms / 1000;
-  if (seconds < 60) return `${decimalFormat.format(seconds)} s`;
+  if (seconds < 60) return `${numberFormatter("decimal", locale).format(seconds)} s`;
   const totalSeconds = Math.round(seconds);
   const minutes = Math.floor(totalSeconds / 60);
   if (minutes < 60) return `${minutes} min ${String(totalSeconds % 60).padStart(2, "0")} s`;
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
 }
 
-/** Número no formato pedido; valor que não é número finito vira `undefined`. */
-export function formatNumber(format: NumberFormat, value: unknown): string | undefined {
+/**
+ * Número no formato pedido, no `locale` das opções; valor que não é número
+ * finito vira `undefined`. `currency` usa a moeda das opções com as casas
+ * dela ("R$ 1.234,50" em pt-BR/BRL, "¥1,235" em en-US/JPY) e falha sem ela.
+ */
+export function formatNumber(
+  format: NumberFormat,
+  value: unknown,
+  { locale, currency }: NumberFormatOptions,
+): string | undefined {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
   switch (format) {
     case "integer":
-      return integerFormat.format(value);
+      return numberFormatter("integer", locale).format(value);
     case "currency":
-      return currencyFormat.format(value);
+      if (!currency) throw new Error('formatNumber("currency") precisa da moeda (`currency`).');
+      return formatMoney(value, locale, currency);
     case "duration":
-      return formatDuration(value);
-    case "tokens":
+      return formatDuration(value, locale);
+    case "compact":
       // Abaixo de 10 mil o número exato ainda se lê de relance.
-      return value < 10_000 ? integerFormat.format(value) : compactFormat.format(value);
+      return numberFormatter(value < 10_000 ? "integer" : "compact", locale).format(value);
   }
 }
 
-/** Contagem (linhas, itens, execuções) com separador de milhar: "48.210". */
-export function formatCount(value: number): string {
-  return countFormat.format(value);
+/** Contagem (linhas, itens, pedidos) com separador de milhar: "48.210" em pt-BR. */
+export function formatCount(value: number, locale: string): string {
+  return numberFormatter("count", locale).format(value);
+}
+
+// Um comparador por locale, criado uma vez.
+const collatorCache = new Map<string, Intl.Collator>();
+
+/**
+ * Compara dois textos na ordem alfabética do `locale`, sem diferenciar caixa
+ * nem acento e com os números na ordem natural ("item 2" antes de "item 10").
+ * Serve ao `Array.prototype.sort` e à ordenação da `DataTable`.
+ */
+export function compareText(a: string, b: string, locale: string): number {
+  let collator = collatorCache.get(locale);
+  if (!collator) {
+    collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
+    collatorCache.set(locale, collator);
+  }
+  return collator.compare(a, b);
 }
 
 // Data sem hora em texto (`2026-03-09`, como chega de uma API): o `Date` a leria
@@ -102,16 +143,11 @@ function toDate(value: unknown): Date | undefined {
 }
 
 /**
- * Data no `locale` (pt-BR sem ele): `date` ("09/03/2026"), `datetime`
- * ("09/03/2026, 14:05", o padrão) ou `time` ("14:05"). As pílulas de filtro
- * passam o `locale` do `KitProvider` ("3/9/26" em en-US). Valor que não é
- * data vira `undefined`.
+ * Data no `locale`: `date` ("09/03/2026" em pt-BR, "3/9/26" em en-US),
+ * `datetime` ("09/03/2026, 14:05") ou `time` ("14:05"). Valor que não é data
+ * vira `undefined`.
  */
-export function formatDate(
-  value: unknown,
-  format: DateFormat = "datetime",
-  locale = "pt-BR",
-): string | undefined {
+export function formatDate(value: unknown, format: DateFormat, locale: string): string | undefined {
   const date = toDate(value);
   return date ? dateFormatter(format, locale).format(date) : undefined;
 }
@@ -119,41 +155,24 @@ export function formatDate(
 const sizeUnits = ["KB", "MB", "GB", "TB"] as const;
 
 /**
- * Tamanho de arquivo legível, em base 1024: "512 B", "820 KB", "1,2 MB". O
- * campo de arquivo passa o `locale` do `KitProvider` ("1.2 MB" em en-US); sem
- * ele, pt-BR.
+ * Tamanho de arquivo legível no `locale`, em base 1024: "512 B", "820 KB",
+ * "1,2 MB" em pt-BR ("1.2 MB" em en-US).
  */
-export function formatBytes(bytes: number, locale = "pt-BR"): string {
-  const { count, size } = sizeFormats(locale);
-  if (bytes < 1024) return `${count.format(Math.max(0, bytes))} B`;
+export function formatBytes(bytes: number, locale: string): string {
+  if (bytes < 1024) return `${formatCount(Math.max(0, bytes), locale)} B`;
   let value = bytes / 1024;
   let unit = 0;
   while (value >= 1024 && unit < sizeUnits.length - 1) {
     value /= 1024;
     unit += 1;
   }
-  return `${size.format(value)} ${sizeUnits[unit]}`;
-}
-
-// Um par de formatos por locale, criado uma vez: o kit não cria `Intl.*Format` a cada chamada.
-const sizeFormatCache = new Map<string, { count: Intl.NumberFormat; size: Intl.NumberFormat }>();
-
-function sizeFormats(locale: string) {
-  let formats = sizeFormatCache.get(locale);
-  if (!formats) {
-    formats = {
-      count: new Intl.NumberFormat(locale),
-      size: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
-    };
-    sizeFormatCache.set(locale, formats);
-  }
-  return formats;
+  return `${numberFormatter("decimal", locale).format(value)} ${sizeUnits[unit]}`;
 }
 
 /**
- * Valor de dinheiro digitado num campo, no `locale` e na `currency` dados:
- * "R$ 1.234,50" em pt-BR/BRL, "$1,234.50" em en-US/USD. Diferente do
- * `formatNumber("currency")`, que é o custo de modelo em pt-BR com quatro casas.
+ * Dinheiro no `locale` e na `currency` dados, com as casas da moeda:
+ * "R$ 1.234,50" em pt-BR/BRL, "$1,234.50" em en-US/USD. É o que o
+ * `formatNumber("currency")` e o campo de moeda mostram.
  */
 export function formatMoney(value: number, locale: string, currency: string): string {
   return moneyFormats(locale, currency).display.format(value);

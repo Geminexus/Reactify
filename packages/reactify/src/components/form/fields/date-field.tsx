@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import { eachDayOfInterval, isAfter, isBefore, startOfDay } from "date-fns";
-import { CalendarIcon } from "lucide-react";
 import type { Matcher } from "react-day-picker";
 import { z } from "zod";
 
@@ -242,7 +241,7 @@ export function DateField({
   inputRef,
   error,
 }: FieldRendererProps<DateConfig>) {
-  const { messages, locale } = useKit();
+  const { messages, locale, icons } = useKit();
   // Locale que o calendário não conhece falha já na montagem do campo, não
   // só quando alguém abre o calendário.
   calendarLocale(locale);
@@ -311,9 +310,7 @@ export function DateField({
             }
           >
             {config.readonly ? (
-              <IconSlot className="pl-2.5 text-muted-foreground">
-                <CalendarIcon />
-              </IconSlot>
+              <IconSlot className="pl-2.5 text-muted-foreground">{icons.calendar}</IconSlot>
             ) : (
               <PopoverTrigger
                 render={
@@ -327,7 +324,7 @@ export function DateField({
                   />
                 }
               >
-                <CalendarIcon aria-hidden />
+                {icons.calendar}
               </PopoverTrigger>
             )}
             <Input

@@ -1,0 +1,52 @@
+import { useMemo } from "react";
+
+import {
+  compareText,
+  formatBytes,
+  formatCount,
+  formatDate,
+  formatNumber,
+  type DateFormat,
+  type NumberFormat,
+} from "./format";
+import { useKit } from "./kit-provider";
+
+/** As funções de `format.ts` ligadas ao `locale` e à `currency` do `KitProvider`. */
+export interface KitFormat {
+  locale: string;
+  currency: string;
+  /** Número no formato pedido; `currency` usa a moeda do provider. */
+  formatNumber: (format: NumberFormat, value: unknown) => string | undefined;
+  /** Data; sem `format`, dia e hora. */
+  formatDate: (value: unknown, format?: DateFormat) => string | undefined;
+  formatCount: (value: number) => string;
+  formatBytes: (bytes: number) => string;
+  /** Comparador de texto do locale, pronto para o `sort`. */
+  compareText: (a: string, b: string) => number;
+}
+
+/**
+ * Formatadores no `locale` e na `currency` do `KitProvider` (pt-BR e BRL sem
+ * ele). Trocar o locale do provider muda números, moeda, datas e a ordem de
+ * texto de toda a árvore.
+ *
+ * @example
+ * const { formatNumber, formatDate } = useFormat();
+ * formatNumber("currency", 1234.5); // "R$ 1.234,50"
+ * formatDate(order.createdAt, "date"); // "09/03/2026"
+ */
+export function useFormat(): KitFormat {
+  const { locale, currency } = useKit();
+  return useMemo(
+    () => ({
+      locale,
+      currency,
+      formatNumber: (format, value) => formatNumber(format, value, { locale, currency }),
+      formatDate: (value, format = "datetime") => formatDate(value, format, locale),
+      formatCount: (value) => formatCount(value, locale),
+      formatBytes: (bytes) => formatBytes(bytes, locale),
+      compareText: (a, b) => compareText(a, b, locale),
+    }),
+    [locale, currency],
+  );
+}

@@ -1,0 +1,321 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Customização" />
+
+# Customização
+
+O kit se customiza em camadas, da mais ampla à mais local. Cada camada tem um
+lugar certo: a cor do app vai no tema, não numa classe em cada botão; o
+padrão de um formulário vai num `KitDefaults`, não em cada campo. Nenhuma
+camada pede editar o código do kit.
+
+{/* A tabela rola dentro da própria caixa no celular, sem estourar a página. */}
+
+<div style={{ overflowX: "auto" }}>
+
+| #   | Camada                 | Onde                                                          | Alcance          |
+| --- | ---------------------- | ------------------------------------------------------------- | ---------------- |
+| 1   | Tema                   | tokens CSS, `KitProvider theme`, `ThemeScope`, `[data-theme]` | app ou subárvore |
+| 2   | Tipografia             | tokens `--font-*` e `--text-*`                                | app              |
+| 3   | Padrões                | `KitProvider defaults`, `KitDefaults`, `data-density`         | app ou subárvore |
+| 4   | Props do vocabulário   | `variant`, `color`, `density`, `rounded`                      | uma instância    |
+| 5   | `className` e `render` | a instância                                                   | uma instância    |
+| 6   | Primitivos             | `@geminexus/reactify/primitives/*`                            | peça própria     |
+
+</div>
+
+Ao lado das camadas, o `KitProvider` leva o que é do app: ícones, textos,
+locale e moeda.
+
+## Como escolher a camada
+
+Para agentes e pessoas: percorra as perguntas de cima para baixo e pare na
+primeira que responder "sim". A camada mais alta que resolve é a certa.
+
+1. **Muda a cor, o raio ou a sombra do app inteiro ou de uma área?** Tema:
+   redefina os tokens (`[data-theme]`, `.dark`) ou use o `ThemeScope`.
+2. **Muda a fonte, os pesos ou o tamanho do texto?** Tipografia: os tokens
+   `--font-*`.
+3. **Muda o valor de uma prop de vocabulário em muitos usos?** Padrões:
+   `defaults` no `KitProvider` para o app, `KitDefaults` para um trecho,
+   `data-density` para a densidade sem React.
+4. **Muda um uso só?** A prop do vocabulário na instância.
+5. **Muda o lugar, a largura ou a tag de um uso?** `className` (layout) ou
+   `render` (tag e composição).
+6. **O componente não serve ou não existe?** Monte com os primitivos.
+
+Ícones e textos não são camada de visual: vão no `icons`, no `messages`, no
+`locale` e no `currency` do `KitProvider`.
+
+**Não faça:** `className` com cor, raio ou tamanho de texto solto
+(`bg-blue-600`, `rounded-[7px]`, `text-[13px]`) para algo que o tema, a escala
+ou uma prop resolvem; cópia do componente para mudar um padrão (use um
+preset ou um alias, abaixo); edição dos arquivos do kit.
+
+## Precedência
+
+Quando duas camadas dizem coisas diferentes, vence a mais local.
+
+- **Props de vocabulário:**
+  1. a prop escrita no uso;
+  2. o `KitDefaults` mais interno;
+  3. os `KitDefaults` de fora;
+  4. os `defaults` do `KitProvider`;
+  5. o padrão do componente.
+
+  Dentro de cada nível, a chave do componente (`Button`) vence a `global`.
+  Prop passada como `undefined` conta como não passada.
+
+- **Densidade:** a prop e os padrões do React vencem o `data-density` do
+  ancestral. O `data-density` vale quando nenhum dos dois diz nada, e só nas
+  peças por variável (campos com moldura, Card, ListItem).
+- **Tokens:** vale o escopo mais próximo. `ThemeScope`, `.light`, `.dark` e
+  `[data-theme]` num ancestral vencem o do `<html>`.
+- **`className`:** o `cn` do kit junta as classes com o `tailwind-merge`. Em
+  conflito (`p-4` contra `p-6`), vence a classe que o consumidor passa.
+
+## 1. Tema
+
+O tema é uma classe no `<html>` (`.light` ou `.dark`), aplicada pelo
+`KitProvider`. Os tokens de cor de `foundations/tokens.css` mudam com ela.
+
+```tsx
+<KitProvider theme="system">{app}</KitProvider>;
+
+const { resolvedTheme, setTheme } = useTheme();
+setTheme(resolvedTheme === "dark" ? "light" : "dark");
+
+<ThemeScope theme="dark">
+  <OrderSummary />
+</ThemeScope>;
+```
+
+**Tema próprio:** redefina os tokens sob `[data-theme="nome"]` (e, para o
+escuro, sob `.dark[data-theme="nome"], .dark [data-theme="nome"]`) e marque o
+`<html>` ou um trecho com o atributo. Confira o contraste com
+`checkThemeContrast` (`foundations/theme-contrast`), que usa os mesmos pares
+que os temas do kit passam; `kitThemeTokens` (`foundations/contrast`) lista
+os tokens obrigatórios.
+
+```css
+[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-outline: oklch(0.45 0.09 220);
+  --ring: oklch(0.55 0.09 220);
+}
+.dark[data-theme="ocean"],
+.dark [data-theme="ocean"] {
+  --primary-outline: oklch(0.78 0.09 220);
+  --ring: oklch(0.7 0.09 220);
+}
+```
+
+```ts
+expect(checkThemeContrast(oceanLight, "light")).toEqual([]);
+```
+
+`oceanLight` tem o valor resolvido de todos os tokens de `kitThemeTokens`,
+não só os redefinidos. O kit não exporta os valores dos próprios temas: copie
+os de `foundations/tokens.css` e troque os que o tema muda.
+
+Raio (`--radius-xs` a `--radius-xl`), sombra e espaçamento (`--spacing`)
+também são tokens: redefinidos no `:root` do app, valem no kit inteiro.
+Detalhes, a receita sem piscar e os escopos aninhados: **Fundamentos/Tema**.
+
+## 2. Tipografia
+
+A família, os pesos e a escala são tokens. A escala está em `rem`: o
+`font-size` do `<html>` escala o texto todo junto.
+
+**Trocar a fonte, em 3 passos:**
+
+1. Carregue a fonte no CSS do app, como as do kit:
+   `@import "@fontsource-variable/inter";`.
+2. Depois do import do tema, redefina a família:
+
+   ```css
+   :root {
+     --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+     --font-display: var(--font-sans); /* títulos (heading, display) */
+   }
+   ```
+
+3. Se a fonte for estática (sem eixo de peso), alinhe os pesos aos que ela
+   tem: `--font-weight-normal`, `-medium`, `-semibold`, `-bold` (padrão 400,
+   500, 600 e 700). O `heading` usa a média de `semibold` e `bold`; com fonte
+   estática, o navegador arredonda para o peso mais forte que houver.
+
+`--font-display` vale nas classes `text-heading` e `text-display`. Numa
+variante responsiva (`md:text-heading`), a família não vem junto: some
+`font-display` na mesma peça. A escala e os papéis: **Fundamentos/Tipografia**.
+
+## 3. Padrões
+
+Trocam o valor que o componente usa quando a prop não vem, sem tocar em cada
+uso. Valem só para as props de vocabulário de cada componente; chave
+desconhecida ou valor errado não compila.
+
+```tsx
+// O app inteiro.
+<KitProvider defaults={{ global: { density: "compact" }, Button: { variant: "tonal" } }}>
+  {app}
+</KitProvider>;
+
+// Um trecho: aninha e mescla prop a prop com o de fora.
+<KitDefaults value={{ Field: { variant: "filled" } }}>
+  <CustomerForm />
+</KitDefaults>;
+```
+
+Os botões internos dos componentes (fechar do Chip, do Toast e do Dialog,
+páginas da Pagination, setas das abas) têm cor fixa, `color="neutral"`: o
+padrão `Button.color` vale só para os botões que o app escreve.
+
+**Densidade sem React:** `data-density` num ancestral ajusta campos com
+moldura, Card e ListItem.
+
+```html
+<section data-density="compact">…</section>
+```
+
+Precedência completa e exemplos: **Fundamentos/Padrões**.
+
+## 4. Props do vocabulário
+
+`variant` (estilo), `color` (papel ou cor CSS livre), `density` e `rounded`,
+nos componentes que as têm. É a camada de um uso só.
+
+```tsx
+<Button variant="flat" color="primary" rounded="full">
+  Finalizar pedido
+</Button>
+```
+
+Com cor livre (`color="#0f766e"`), o contraste AA do texto fica com quem passa
+a cor. Tabela das props e dos tons: **Fundamentos/Vocabulário**.
+
+## 5. `className` e `render`
+
+`className` vai na raiz da peça: use para layout (margem, largura, posição no
+grid). `render` troca o elemento desenhado sem perder comportamento nem
+visual.
+
+```tsx
+<Card className="lg:col-span-2" title="Faturas do mês" />
+
+<Button nativeButton={false} render={<Link to="/pedidos" />}>
+  Ver pedidos
+</Button>;
+```
+
+Exemplos: **Fundamentos/Composição**.
+
+## 6. Primitivos
+
+Os primitivos são o material dos componentes e a saída para quem não quer o
+componente pronto. Não falam o vocabulário de props, mas seguem o tema, os
+`icons` e o `className`.
+
+```tsx
+import { Checkbox } from "@geminexus/reactify/primitives/checkbox";
+
+<Checkbox defaultChecked aria-label="Enviar nota fiscal por e-mail" />;
+```
+
+A lista, qual componente preferir e um exemplo de cada: **Fundamentos/Primitivos**.
+
+## Ícones
+
+`icons` troca os ícones que o kit desenha por conta própria, por papel
+(`close`, `check`, `dropdown`…). O ícone precisa desenhar um `<svg>`, sem
+tamanho: o kit dimensiona por CSS em cada lugar. Passe um objeto estável
+(constante de módulo): um objeto novo a cada render redesenha tudo que lê o
+kit.
+
+```tsx
+import { X, Check } from "outra-biblioteca-de-icones";
+
+const appIcons = { close: <X aria-hidden />, check: <Check aria-hidden /> };
+
+<KitProvider icons={appIcons}>{app}</KitProvider>;
+```
+
+As chaves: **Fundamentos/Ícones do kit**.
+
+## Locale, moeda e mensagens
+
+- `locale` (padrão `"pt-BR"`): números, datas, tamanhos e ordenação de texto.
+- `currency` (padrão `"BRL"`): o formato `currency` e o campo de moeda.
+- `messages`: os textos embutidos. `enUSMessages` traz o kit inteiro em
+  inglês; um objeto parcial troca só as chaves que vierem.
+
+```tsx
+import { enUSMessages } from "@geminexus/reactify/lib/messages/en-US";
+
+<KitProvider locale="en-US" currency="USD" messages={enUSMessages}>
+  {app}
+</KitProvider>;
+```
+
+Nos componentes do app, `useFormat()` entrega os formatadores já ligados ao
+provider. Exemplo lado a lado: **Fundamentos/Locale**.
+
+Um `KitProvider` dentro de outro herda dele cada campo que não passa (link,
+mensagens e ícones chave a chave, locale, moeda) e vale só no próprio trecho,
+como um quadro em outro idioma. O tema continua o do app: para outro tema num
+trecho, use o `ThemeScope`.
+
+## Receitas
+
+### Preset: um objeto de props
+
+Um conjunto de escolhas (padrões, ícones, idioma) que o app reaproveita é um
+objeto exportado e espalhado no provider. Não há API de preset: é TypeScript
+comum, com o tipo do provider conferindo as chaves.
+
+```tsx
+// kit-preset.ts, no app
+import type { KitProviderProps } from "@geminexus/reactify/lib/kit-provider";
+
+export const backofficePreset = {
+  defaults: { global: { density: "compact" }, Button: { variant: "tonal" } },
+  icons: appIcons,
+  locale: "en-US",
+  currency: "USD",
+  messages: enUSMessages,
+} satisfies Omit<KitProviderProps, "children">;
+
+// raiz do app
+<KitProvider {...backofficePreset} linkRenderer={renderLink}>
+  {app}
+</KitProvider>;
+```
+
+Defina o objeto fora do componente: assim ele não muda a cada render.
+
+### Alias: composição
+
+Um componente com props fixas é uma função de uma linha. Não há registro de
+aliases por nome: a composição é tipada e o fluxo fica explícito.
+
+```tsx
+import type { ButtonProps } from "@geminexus/reactify/components/actions/button/button";
+
+export const PrimaryButton = (props: ButtonProps) => (
+  <Button variant="flat" color="primary" {...props} />
+);
+
+<PrimaryButton onClick={checkout}>Finalizar pedido</PrimaryButton>;
+```
+
+As props espalhadas depois das fixas deixam o uso trocar qualquer uma. Para
+travar uma prop, ponha-a depois do `{...props}`.
+
+### Tema próprio
+
+1. Escreva os tokens sob `[data-theme="nome"]` (e
+   `.dark[data-theme="nome"], .dark [data-theme="nome"]` para o escuro).
+2. Confira com `checkThemeContrast` num teste do app, com os valores
+   resolvidos de todos os tokens de `kitThemeTokens`.
+3. Marque o `<html>` (o app todo) ou um trecho com `data-theme="nome"`.

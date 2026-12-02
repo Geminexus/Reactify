@@ -189,7 +189,7 @@ describe("Toast", () => {
       await job.promise.catch(() => {});
     });
 
-    expect(await screen.findByText("Algo deu errado.")).toBeInTheDocument();
+    expect(await screen.findByText("Algo deu errado")).toBeInTheDocument();
     expect(screen.queryByText("Fechando o caixa")).not.toBeInTheDocument();
   });
 

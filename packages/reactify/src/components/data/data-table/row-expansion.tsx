@@ -1,8 +1,8 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
-import { ChevronDownIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { useKit } from "../../../lib/kit-provider";
+import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
 
 // Linha expansível e clique na linha da `DataTable`. Uso interno da tabela.
@@ -119,8 +119,8 @@ export function ExpandCell({
         // recua só metade do padding: não encosta no fio do cartão.
         className="@min-2xl:w-8 @min-2xl:px-0 @max-2xl:-ml-1.5 @max-2xl:min-h-11 @max-2xl:px-1.5"
       >
-        <ChevronDownIcon
-          aria-hidden
+        <KitIcon
+          name="expand"
           className={cn(
             "transition-transform duration-(--duration-fast) motion-reduce:transition-none",
             expanded && "rotate-180",

@@ -62,6 +62,10 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   padding: 0.0625rem 0.3125rem;
+  /* Trecho longo (um objeto, um seletor) quebra na linha em vez de estourar
+   * a largura da página no celular. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .sbdocs.sbdocs-content a:not(.sb-unstyled *) {
@@ -238,4 +242,26 @@
  * Storybook os pinta de azul fixo, 3,8:1 no escuro. */
 .sbdocs .docblock-argstable :is(a, .rejt-accordion-button) {
   color: var(--foreground);
+}
+
+/*
+ * Listas da prosa: o preflight do Tailwind zera o marcador e o recuo de
+ * `ol` e `ul`, e a ordem é contrato em páginas como Customização (a
+ * precedência). Ficam de fora os blocos e os exemplos, que são peças do kit.
+ */
+.sbdocs.sbdocs-content ol:not(.sb-unstyled *, .docs-story *) {
+  list-style: decimal;
+  padding-inline-start: calc(var(--spacing) * 6);
+}
+
+.sbdocs.sbdocs-content ul:not(.sb-unstyled *, .docs-story *) {
+  list-style: disc;
+  padding-inline-start: calc(var(--spacing) * 6);
+}
+
+/* Bloco de código da prosa: rola dentro da própria caixa no celular, sem
+ * estourar a largura da página. */
+.sbdocs.sbdocs-content pre:not(.docs-story *) {
+  max-width: 100%;
+  overflow-x: auto;
 }

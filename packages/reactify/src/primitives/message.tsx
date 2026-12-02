@@ -1,6 +1,11 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
 
+/**
+ * Primitivo: mensagem de conversa por partes (`Message`, `MessageAvatar`,
+ * `MessageHeader`, `MessageContent`, `MessageFooter`), em `MessageGroup`. O
+ * kit não tem componente de chat: use o primitivo direto, com o `Bubble`.
+ */
 function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
