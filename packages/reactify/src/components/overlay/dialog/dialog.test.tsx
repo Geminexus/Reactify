@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { Dialog, type DialogProps } from "./dialog";
 
 type HarnessProps = Partial<Omit<DialogProps, "open" | "onOpenChange" | "title">> & {
@@ -291,6 +292,20 @@ describe("Dialog sheet no celular", () => {
     const input = await screen.findByRole("textbox", { name: "Nome" });
 
     await waitFor(() => expect(input).toHaveFocus());
+  });
+
+  it("com um grupo de rádio como primeiro campo, o foco vai ao rádio selecionado", async () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Visibilidade">
+        <RadioGroup defaultValue="team" name="visibility">
+          <RadioGroupItem value="private" aria-label="Privado" />
+          <RadioGroupItem value="team" aria-label="Equipe" />
+        </RadioGroup>
+      </Dialog>,
+    );
+    const selected = await screen.findByRole("radio", { name: "Equipe" });
+
+    await waitFor(() => expect(selected).toHaveFocus());
   });
 
   it("arrastar a alça para cima maximiza", async () => {

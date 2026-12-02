@@ -5,19 +5,56 @@ import { Skeleton } from "./skeleton";
 const meta = {
   title: "Feedback/Skeleton",
   component: Skeleton,
-  args: { className: "h-6 w-64" },
-  argTypes: { className: { control: "text", description: "Tamanho do bloco (largura e altura)." } },
+  argTypes: {
+    className: {
+      control: "text",
+      description:
+        "Sem `preset`, o tamanho do bloco (largura e altura); com `preset`, classes da região.",
+    },
+    preset: {
+      control: "select",
+      options: ["text", "table", "list", "card", "avatar"],
+      description:
+        "Forma pronta de uma região que carrega. Vazio (sem `preset`), é o bloco simples e decorativo.",
+    },
+    lines: { control: "number", description: "Linhas de texto (`text` e `card`)." },
+    rows: { control: "number", description: "Linhas da tabela ou itens da lista." },
+    columns: {
+      control: "object",
+      description:
+        "Tabela: quantidade de colunas ou a descrição das colunas reais (`header`, `width`, `height`, `align`, `shrink`).",
+    },
+    density: {
+      control: "inline-radio",
+      options: ["compact", "default", "comfortable"],
+      description: "Tabela: respiro das linhas, o mesmo da `DataTable` (a altura da linha bate).",
+    },
+    avatar: { control: "boolean", description: "Círculo à esquerda (`list` e `card`)." },
+    "aria-label": {
+      control: "text",
+      description: "Nome do carregamento nos presets; sem ele, “Carregando”.",
+    },
+  },
   parameters: {
     docs: {
       description: {
-        component: `Bloco no lugar do conteúdo que carrega.
+        component: `Lugar do conteúdo enquanto ele carrega.
+
+Sem \`preset\` é o bloco simples: só a forma, decorativo, e quem o usa anuncia o carregamento. Com \`preset\` é o lugar inteiro de uma região: anuncia "Carregando" para o leitor de tela e esconde as formas.
+
+- \`text\`: \`lines\` linhas, a última mais curta.
+- \`table\`: cabeçalho e \`rows\` linhas × \`columns\` colunas. Abaixo de 672px de contêiner vira cartões, como a \`DataTable\`.
+- \`list\`: \`rows\` itens, com ou sem \`avatar\`.
+- \`card\`: título e \`lines\` linhas, com ou sem \`avatar\`.
+- \`avatar\`: o círculo de 40px.
 
 **Quando usar**
-- Quando se conhece a forma do conteúdo (lista, cartão): o esqueleto copia essa forma.
+- Quando se conhece a forma do conteúdo (tabela, lista, cartão): o esqueleto copia essa forma.
 
 **Quando não usar**
 - Para ação em andamento: use \`Button loading\`.
-- Para tarefa longa com porcentagem: use \`Progress\`.`,
+- Para tarefa longa com porcentagem: use \`Progress\`.
+- Para recarga com dado na tela: mantenha o dado e mostre uma barra (\`Progress\` indeterminado), como a \`DataTable\`.`,
       },
     },
   },
@@ -26,36 +63,176 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {};
-
-export const Lista: Story = {
-  render: () => (
-    <div
-      role="status"
-      aria-label="Carregando execuções"
-      className="flex w-full max-w-md flex-col gap-3"
-    >
-      {[0, 1, 2].map((row) => (
-        <div key={row} className="flex items-center gap-3">
-          <Skeleton className="size-10 rounded-full" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-1/3" />
-          </div>
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-export const Celular: Story = {
-  globals: { viewport: { value: "celular", isRotated: false } },
+export const Playground: Story = {
+  args: { preset: "text", lines: 3 },
+  // Largura explícita: no quadro centrado, o preset encolheria até sumir.
   decorators: [
     (Story) => (
-      <div className="w-full max-w-[358px]">
+      <div className="w-3xl max-w-full">
         <Story />
       </div>
     ),
   ],
-  render: Lista.render,
+};
+
+export const Bloco: Story = {
+  name: "Bloco simples",
+  args: { className: "h-6 w-64" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sem `preset`: só a forma, no tamanho que `className` der. Decorativo; quem o usa anuncia o carregamento.",
+      },
+    },
+  },
+};
+
+export const Texto: Story = {
+  render: () => (
+    <div className="grid w-3xl max-w-full gap-8 sm:grid-cols-2">
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">Descrição do produto</h3>
+        <Skeleton preset="text" lines={4} />
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">Observação da fatura</h3>
+        <Skeleton preset="text" lines={1} />
+      </section>
+    </div>
+  ),
+};
+
+export const Tabela: Story = {
+  render: () => (
+    <div className="flex w-4xl max-w-full flex-col gap-8">
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">
+          Com as colunas reais (cabeçalho e largura)
+        </h3>
+        <Skeleton
+          preset="table"
+          rows={5}
+          columns={[
+            { header: "Fatura", width: "6rem" },
+            { header: "Cliente", width: "12rem" },
+            { header: "Vencimento", width: "6.5rem" },
+            { header: "Valor", width: "5rem", align: "end" },
+            { header: "Situação", width: "6rem" },
+          ]}
+        />
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">
+          Só pela quantidade (3 linhas × 4 colunas)
+        </h3>
+        <Skeleton preset="table" rows={3} columns={4} />
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">
+          Tarefas, densidade compacta, com coluna de ações
+        </h3>
+        <Skeleton
+          preset="table"
+          rows={4}
+          density="compact"
+          aria-label="Carregando tarefas"
+          columns={[
+            { header: "Tarefa", width: "14rem" },
+            { header: "Responsável", width: "8rem" },
+            { header: "Prazo", width: "6.5rem" },
+            { width: "2.25rem", height: "2.25rem", align: "end", shrink: true },
+          ]}
+        />
+      </section>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com a descrição das colunas, o cabeçalho é o texto real e cada coluna tem a largura do seu traço; `align: "end"` encosta à direita e não varia por linha (número, ações); `height` dá a altura de um controle (o botão de ações) e `density` o respiro da linha, como na `DataTable`. Um `aria-label` próprio (“Carregando tarefas”) troca o nome do carregamento. Abaixo de 672px de contêiner, a tabela vira cartões.',
+      },
+    },
+  },
+};
+
+export const TabelaCelular: Story = {
+  name: "Tabela no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: () => (
+    // Largura explícita: o preset `table` é contêiner de consulta e não dá largura ao pai encolhido.
+    <div className="w-[358px] max-w-full">
+      <Skeleton preset="table" rows={4} columns={5} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: "No contêiner abaixo de 672px a tabela vira cartões: título e duas linhas.",
+      },
+    },
+  },
+};
+
+export const Lista: Story = {
+  render: () => (
+    <div className="grid w-3xl max-w-full gap-8 sm:grid-cols-2">
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">Clientes (com avatar)</h3>
+        <Skeleton preset="list" rows={4} avatar />
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">Tarefas (sem avatar)</h3>
+        <Skeleton preset="list" rows={6} />
+      </section>
+    </div>
+  ),
+};
+
+export const Cartao: Story = {
+  name: "Cartão",
+  render: () => (
+    <div className="grid w-4xl max-w-full gap-4 sm:grid-cols-3">
+      <Skeleton preset="card" avatar lines={2} />
+      <Skeleton preset="card" lines={4} />
+      <Skeleton preset="card" lines={0} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Perfil de cliente (com avatar), resumo de pedido (quatro linhas) e cartão só de título (`lines={0}`).",
+      },
+    },
+  },
+};
+
+export const Avatar: Story = {
+  render: () => (
+    <div className="flex items-center gap-3">
+      <Skeleton preset="avatar" />
+      <Skeleton className="h-4 w-40" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O preset `avatar` anuncia o carregamento; o traço ao lado é o bloco simples, decorativo.",
+      },
+    },
+  },
+};
+
+export const Celular: Story = {
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: () => (
+    <div className="flex w-[358px] max-w-full flex-col gap-6">
+      <Skeleton preset="card" avatar lines={2} />
+      <Skeleton preset="list" rows={3} avatar />
+      <Skeleton preset="text" lines={3} />
+    </div>
+  ),
 };

@@ -149,9 +149,25 @@ export interface KitMessages {
   sortDescending: (column: string) => string;
   selectedCount: (count: number) => string;
   pageRange: (from: number, to: number, total: number) => string;
+  rowsPerPage: string;
+  /** Botão do menu de mostrar e esconder colunas. */
+  columns: string;
+  /** Nome acessível do botão que expande a linha; recebe o nome da linha. */
+  rowDetails: (label: string) => string;
+  /** Rótulo curto do mesmo botão (no cartão) e da coluna dele. */
+  rowDetailsShort: string;
+  /** Descrição da linha clicável para leitor de tela: como abrir pelo teclado. */
+  rowClickHint: string;
   metricIncrease: (amount: string) => string;
   metricDecrease: (amount: string) => string;
   metricNoChange: string;
+  /** Rótulos do mapa padrão do `StatusBadge`, um por status. */
+  statusNeutral: string;
+  statusRunning: string;
+  statusWaiting: string;
+  statusSuccess: string;
+  statusDanger: string;
+  statusMuted: string;
 
   // Conteúdo.
   chipClose: string;
@@ -308,9 +324,20 @@ export const defaultMessages: KitMessages = {
   selectedCount: (count) => (count === 1 ? "1 selecionada" : `${formatCount(count)} selecionadas`),
   pageRange: (from, to, total) =>
     `${formatCount(from)}–${formatCount(to)} de ${formatCount(total)}`,
+  rowsPerPage: "Itens por página",
+  columns: "Colunas",
+  rowDetails: (label) => `Detalhes de ${label}`,
+  rowDetailsShort: "Detalhes",
+  rowClickHint: "Pressione Enter para abrir.",
   metricIncrease: (amount) => `aumento de ${amount}`,
   metricDecrease: (amount) => `queda de ${amount}`,
   metricNoChange: "sem variação",
+  statusNeutral: "Na fila",
+  statusRunning: "Em andamento",
+  statusWaiting: "Aguardando",
+  statusSuccess: "Concluído",
+  statusDanger: "Com erro",
+  statusMuted: "Cancelado",
 
   chipClose: "Remover",
   externalImage: "Imagem externa",

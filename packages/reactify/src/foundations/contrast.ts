@@ -86,7 +86,30 @@ export interface ContrastPair {
    * `bg-destructive/10` no claro e `/20` no escuro.
    */
   bgTint?: { light: number; dark: number };
+  /**
+   * Base do fundo tingido quando não é `--background` (o selo apagado sobre
+   * o `--card`, dentro de um cartão). Padrão: `background`.
+   */
+  tintOver?: TokenName;
 }
+
+// Selo apagado do `StatusBadge` (preset `muted`): o texto apagado sobre o
+// próprio tom a 14% (o `tonal` de cor livre, `color-mix` com transparente),
+// sobre o fundo e sobre o cartão (a tabela dentro de um `Card`).
+const mutedBadgePairs: ReadonlyArray<ContrastPair> = (
+  [
+    ["fundo", "background"],
+    ["cartão", "card"],
+  ] as const
+).map(([surface, tintOver]) => ({
+  area: "tones" as const,
+  name: `selo apagado sobre o ${surface} (texto apagado tingido a 14%)`,
+  fg: "muted-foreground" as const,
+  bg: "muted-foreground" as const,
+  min: 4.5 as const,
+  bgTint: { light: 0.14, dark: 0.14 },
+  tintOver,
+}));
 
 export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
   { area: "surfaces", name: "texto sobre fundo", fg: "foreground", bg: "background", min: 4.5 },
@@ -334,6 +357,19 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
     bg: "primary",
     min: 4.5,
     bgTint: { light: 0.15, dark: 0.25 },
+  },
+  // Item escolhido da List: o fundo `accent` (o da linha marcada da tabela e
+  // do destaque do teclado) sob o texto (par "texto sobre accent") e o texto
+  // secundário ("texto apagado sobre accent"), com o fio interno em
+  // `muted-foreground`, marca de estado que pede 3:1 contra o fundo do item
+  // (o fio de campo, `input`, não chega a 3:1 sobre `accent`).
+  ...mutedBadgePairs,
+  {
+    area: "focus",
+    name: "fio do item escolhido da List sobre accent",
+    fg: "muted-foreground",
+    bg: "accent",
+    min: 3,
   },
   {
     area: "action",

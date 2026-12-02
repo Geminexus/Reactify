@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { BotIcon, PencilIcon } from "lucide-react";
+import { FileTextIcon, PencilIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { ListItem } from "./list-item";
@@ -12,9 +12,9 @@ const meta = {
   title: "Dados/ListItem",
   component: ListItem,
   args: {
-    icon: <BotIcon />,
-    title: "Conferente de contratos",
-    description: "Confere notas fiscais contra os contratos ativos.",
+    icon: <FileTextIcon />,
+    title: "Fatura 0042 · Papelaria Modelo",
+    description: "Vence em 10 de dezembro; boleto enviado ao cliente.",
     meta: "há 2 dias",
     density: "default",
     selected: false,
@@ -29,6 +29,16 @@ const meta = {
     },
     meta: { control: "text", description: "Dado curto à direita (data, contagem, indicador)." },
     actions: { control: false, description: "Botões do item, na ponta direita." },
+    media: {
+      control: false,
+      description:
+        "Mídia antes do texto (avatar, miniatura, placa), no topo. Lida pelo leitor de tela; com ela, o `icon` não aparece.",
+    },
+    children: {
+      control: false,
+      description: "Conteúdo extra sob a descrição (linha de dados, selo).",
+    },
+    className: { control: false, description: "Classe extra no item." },
     density: {
       control: "inline-radio",
       options: ["compact", "default", "comfortable"],
@@ -37,7 +47,8 @@ const meta = {
     },
     selected: {
       control: "boolean",
-      description: "Marca o estado escolhido (`data-selected`); o papel e o anúncio são do pai.",
+      description:
+        "Item escolhido: título no peso 600 e ícone na cor do texto (`data-selected`). O segundo sinal (fundo, fio, visto) e o anúncio são do pai.",
       table: { defaultValue: { summary: "false" } },
     },
     disabled: {
@@ -113,3 +124,23 @@ export const Escolhido: Story = {
 };
 
 export const Desabilitado: Story = { args: { disabled: true } };
+
+export const ComMidia: Story = {
+  name: "Com mídia",
+  args: {
+    media: (
+      <span className="flex size-10 items-center justify-center rounded-md bg-secondary text-meta font-semibold text-secondary-foreground">
+        PM
+      </span>
+    ),
+    description: longDescription,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A mídia (aqui, um avatar de iniciais) fica no topo do item, também com descrição longa e no celular.",
+      },
+    },
+  },
+};

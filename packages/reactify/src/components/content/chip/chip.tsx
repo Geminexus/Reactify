@@ -29,6 +29,8 @@ export interface ChipProps {
   /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
   closeLabel?: string;
   children: ReactNode;
+  /** Classes extras; vencem as do kit no merge. */
+  className?: string;
 }
 
 // A altura de uma linha fica sempre em até 32px, o dobro do `--radius-xl`
@@ -68,6 +70,7 @@ export function Chip({
   onClose,
   closeLabel,
   children,
+  className,
 }: ChipProps) {
   const { messages } = useKit();
   const surface = surfaceProps(variant, color, { interactive: false });
@@ -81,6 +84,7 @@ export function Chip({
         densityClasses[density],
         closable && closableEnd[density],
         surface.className,
+        className,
       )}
       style={surface.style}
     >

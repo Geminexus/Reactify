@@ -120,7 +120,7 @@ export const Execucao: Story = {
     meta: (
       <>
         <span className="font-mono text-foreground">Nº 4F2A9C</span>
-        <StatusBadge stamp tone="running" label="Executando" />
+        <StatusBadge stamp status="running" />
         <span>Atendente · iniciada às 18:40</span>
       </>
     ),

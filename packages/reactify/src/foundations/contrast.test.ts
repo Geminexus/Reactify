@@ -57,7 +57,11 @@ describe("contraste dos tokens", () => {
       for (const pair of CONTRAST_PAIRS) {
         const solidBg = resolveToken(theme, pair.bg);
         const bg = pair.bgTint
-          ? compositeOver(solidBg, pair.bgTint[theme], resolveToken(theme, "background"))
+          ? compositeOver(
+              solidBg,
+              pair.bgTint[theme],
+              resolveToken(theme, pair.tintOver ?? "background"),
+            )
           : solidBg;
         const ratio = contrastRatio(resolveToken(theme, pair.fg), bg);
         if (ratio < pair.min) {

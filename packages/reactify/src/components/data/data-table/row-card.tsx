@@ -1,6 +1,8 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import { CellContent, type ColumnConfig } from "./columns";
+import { ExpandCell, ExpandedRow, clickableRowClass, rowClickProps } from "./row-expansion";
+import type { KitDensity } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { Checkbox } from "../../../primitives/checkbox";
@@ -58,6 +60,19 @@ export function cardDataCellClass<R>(column: ColumnConfig<R>, reservesMenu: bool
     return `@max-2xl:col-start-2 @max-2xl:-order-1 @max-2xl:p-0 @max-2xl:text-body @max-2xl:font-semibold ${cardWrapClass}${menuSpace}`;
   }
   return `@max-2xl:col-start-2 @max-2xl:flex @max-2xl:min-w-0 @max-2xl:items-baseline @max-2xl:gap-2 @max-2xl:p-0 ${cardWrapClass}${menuSpace}`;
+}
+
+/**
+ * A coluna da primeira linha do cartão, que abre espaço para o menu de ações:
+ * o título (prioridade 1, posto à frente) ou, sem título, a primeira célula
+ * visível. Sem menu, nenhuma.
+ */
+export function cardMenuColumn<R>(columns: ColumnConfig<R>[]): ColumnConfig<R> | undefined {
+  if (!columns.some((column) => column.type === "actions")) return undefined;
+  return (
+    columns.find((column) => column.priority === 1) ??
+    columns.find((column) => column.type !== "actions" && column.priority === 2)
+  );
 }
 
 /** Rótulo da coluna dentro do cartão (prioridade 2); na tabela larga, o cabeçalho cumpre o papel. */
@@ -121,6 +136,24 @@ export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectPr
 }
 
 /**
+ * Respiro vertical das células na tabela larga, por densidade. A tabela não usa
+ * a escala `row` do vocabulário: lá o `compact` é `py-1`, e aqui o `compact` é
+ * a linha de antes da densidade existir (`py-2`). A célula de ações tem um
+ * degrau a menos, porque o botão de 36px já dá altura à linha. No cartão
+ * (abaixo de `@2xl`), as células zeram o recuo e a densidade não pesa.
+ */
+export const cellDensityClass: Record<KitDensity, string> = {
+  compact: "py-2",
+  default: "py-3",
+  comfortable: "py-4",
+};
+export const actionsCellDensityClass: Record<KitDensity, string> = {
+  compact: "py-1",
+  default: "py-2",
+  comfortable: "py-3",
+};
+
+/**
  * Uma linha da tabela; abaixo de `@2xl` do contêiner, o mesmo `<tr>` vira o cartão
  * (classes acima).
  */
@@ -128,66 +161,105 @@ export function RowCard<R>({
   row,
   columns,
   label,
+  density,
   selected,
   onSelectedChange,
+  renderExpanded,
+  expanded,
+  onExpandedChange,
+  onClick,
+  clickHintId,
 }: {
   row: R;
   columns: ColumnConfig<R>[];
   label: string;
+  density: KitDensity;
   /** `undefined` quando a tabela não tem seleção. */
   selected?: boolean;
   onSelectedChange: (checked: boolean) => void;
+  /** Conteúdo da linha expandida; sem ele, a linha não expande. */
+  renderExpanded?: (row: R) => ReactNode;
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+  /** Clique na linha (`onRowClick`); ver `rowClickProps`. */
+  onClick?: () => void;
+  /** Id da pista "Enter abre" da tabela (`RowClickHint`). */
+  clickHintId?: string;
 }) {
   const { messages } = useKit();
-  // A primeira linha do cartão é o título (prioridade 1, posto à frente) ou, sem
-  // título, a primeira célula visível; é ela que abre espaço para o menu.
-  const firstCardColumn =
-    columns.find((column) => column.priority === 1) ??
-    columns.find((column) => column.type !== "actions" && column.priority === 2);
-  const hasMenu = columns.some((column) => column.type === "actions");
+  const panelId = useId();
+  const colSpan = columns.length + (selected === undefined ? 0 : 1) + (renderExpanded ? 1 : 0);
+  const menuColumn = cardMenuColumn(columns);
+  const isExpanded = !!renderExpanded && expanded;
   return (
-    <tr
-      data-selected={selected || undefined}
-      className={cn(
-        "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50 data-selected:bg-muted",
-        cardRowClass,
-      )}
-    >
-      {selected !== undefined && (
-        <td className={cn("w-10 px-3 py-2 align-middle", cardSelectCellClass)}>
-          <Checkbox
-            aria-label={messages.selectRow(label)}
-            // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-            className="@max-2xl:after:-inset-3.5"
-            checked={selected}
-            onCheckedChange={onSelectedChange}
+    <>
+      <tr
+        data-selected={selected || undefined}
+        data-expanded={isExpanded || undefined}
+        {...rowClickProps(onClick, clickHintId)}
+        className={cn(
+          "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50 data-selected:bg-muted",
+          // Expandida, a linha e o conteúdo formam um bloco só: sem fio entre os
+          // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
+          "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
+          cardRowClass,
+          onClick && clickableRowClass,
+        )}
+      >
+        {selected !== undefined && (
+          <td
+            data-row-click="ignore"
+            className={cn("w-10 px-3 align-middle", cellDensityClass[density], cardSelectCellClass)}
+          >
+            <Checkbox
+              aria-label={messages.selectRow(label)}
+              // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
+              className="@max-2xl:after:-inset-3.5"
+              checked={selected}
+              onCheckedChange={onSelectedChange}
+            />
+          </td>
+        )}
+        {renderExpanded && (
+          <ExpandCell
+            label={label}
+            expanded={isExpanded}
+            panelId={panelId}
+            onToggle={() => onExpandedChange(!isExpanded)}
+            className={cellDensityClass[density]}
           />
-        </td>
+        )}
+        {columns.map((column) => (
+          <td
+            key={column.id}
+            data-row-click={column.type === "actions" ? "ignore" : undefined}
+            className={cn(
+              "px-3 align-middle",
+              column.type === "number" && "text-right @max-2xl:text-left",
+              // Na tabela larga o estado não quebra: a coluna fica com o rótulo inteiro e
+              // a tabela rola. No cartão ele pode quebrar se o rótulo não couber.
+              column.type === "status" && "whitespace-nowrap @max-2xl:whitespace-normal",
+              // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
+              // texto inteiro e empurra as outras para fora do quadro.
+              column.type === "text" &&
+                "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none",
+              column.type === "actions"
+                ? cn("w-12", actionsCellDensityClass[density], cardActionsCellClass)
+                : cn(cellDensityClass[density], cardDataCellClass(column, column === menuColumn)),
+            )}
+          >
+            {(column.priority ?? 3) === 2 && column.type !== "actions" && (
+              <CardLabel header={column.header} />
+            )}
+            <CellContent column={column} row={row} rowLabel={label} />
+          </td>
+        ))}
+      </tr>
+      {isExpanded && (
+        <ExpandedRow panelId={panelId} colSpan={colSpan}>
+          {renderExpanded(row)}
+        </ExpandedRow>
       )}
-      {columns.map((column) => (
-        <td
-          key={column.id}
-          className={cn(
-            "px-3 py-2 align-middle",
-            column.type === "number" && "text-right @max-2xl:text-left",
-            // Na tabela larga o estado não quebra: a coluna fica com o rótulo inteiro e
-            // a tabela rola. No cartão ele pode quebrar se o rótulo não couber.
-            column.type === "status" && "whitespace-nowrap @max-2xl:whitespace-normal",
-            // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
-            // texto inteiro e empurra as outras para fora do quadro.
-            column.type === "text" &&
-              "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none",
-            column.type === "actions"
-              ? cn("w-12 py-1", cardActionsCellClass)
-              : cardDataCellClass(column, hasMenu && column === firstCardColumn),
-          )}
-        >
-          {(column.priority ?? 3) === 2 && column.type !== "actions" && (
-            <CardLabel header={column.header} />
-          )}
-          <CellContent column={column} row={row} rowLabel={label} />
-        </td>
-      ))}
-    </tr>
+    </>
   );
 }

@@ -1,30 +1,25 @@
+import { useId } from "react";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, XIcon } from "lucide-react";
 
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
 import type { ColumnConfig } from "./columns";
-import { Skeleton } from "../../feedback/skeleton/skeleton";
 import { Pagination } from "../../navigation/pagination/pagination";
 import { useKit } from "../../../lib/kit-provider";
+import { tableHeaderCellClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import { Checkbox } from "../../../primitives/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../primitives/select";
 
-// Peças de apresentação da `DataTable` (cabeçalho, faixa de lote, rodapé,
-// esqueleto). Uso interno da tabela.
-
-/** Esqueleto em forma de tabela: primeira carga e troca de página fora do intervalo. */
-export function TableSkeleton({ rows = 5 }: { rows?: number }) {
-  const { messages } = useKit();
-  return (
-    <div role="status" aria-label={messages.loading} className="flex flex-col gap-3 py-2">
-      <Skeleton className="h-4 w-1/3" />
-      {Array.from({ length: rows }, (_, index) => (
-        <Skeleton key={index} className="h-9 w-full" />
-      ))}
-    </div>
-  );
-}
+// Peças de apresentação da `DataTable` (cabeçalho, faixa de lote, rodapé).
+// Uso interno da tabela.
 
 /** Faixa que aparece com linhas marcadas: quantas, limpar, e as ações em lote. */
 export function BulkBar({
@@ -76,7 +71,7 @@ export function HeaderCell<R>({
       scope="col"
       aria-sort={ariaSort}
       className={cn(
-        "h-10 px-3 text-left text-meta font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase",
+        tableHeaderCellClass,
         column.type === "number" && "text-right",
         column.type === "actions" && "w-12",
       )}
@@ -102,30 +97,87 @@ export function HeaderCell<R>({
   );
 }
 
-/** "1–20 de 134" e a paginação. */
+/**
+ * Rodapé fixo da tabela: o total ("1–20 de 134"), o seletor de itens por
+ * página e a paginação. Fica preso à base da tela enquanto a tabela passa
+ * dela (tabela longa); o fundo cobre as linhas que rolam por baixo. No cartão
+ * (abaixo de `@2xl`, 672px do contêiner) não fica preso: no celular ele
+ * disputaria a base da tela com a barra de navegação e cobriria os cartões.
+ */
 export function PageFooter({
-  from,
-  to,
-  total,
+  range,
   page,
   pageCount,
   onPageChange,
+  pageSize,
+  pageSizeOptions,
+  onPageSizeChange,
 }: {
-  from: number;
-  to: number;
-  total: number;
+  range: string;
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
+  pageSize: number;
+  /** Vazio esconde o seletor (poucas linhas: trocar o tamanho não muda nada). */
+  pageSizeOptions: readonly number[];
+  onPageSizeChange: (pageSize: number) => void;
 }) {
   const { messages } = useKit();
+  const labelId = useId();
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-meta text-muted-foreground tabular-nums">
-        {messages.pageRange(from, to, total)}
-      </p>
-      <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} />
+    <div
+      data-slot="data-table-footer"
+      className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2 @max-2xl:static"
+    >
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="text-meta text-muted-foreground tabular-nums">{range}</p>
+        {pageSizeOptions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <span id={labelId} className="text-meta text-muted-foreground">
+              {messages.rowsPerPage}
+            </span>
+            <Select
+              items={pageSizeOptions.map((option) => ({ value: option, label: String(option) }))}
+              value={pageSize}
+              onValueChange={(next) => {
+                if (typeof next === "number") onPageSizeChange(next);
+              }}
+            >
+              <SelectTrigger aria-labelledby={labelId} className="tabular-nums @max-2xl:min-h-11">
+                <SelectValue />
+              </SelectTrigger>
+              {/* Abre alinhado à borda inicial do gatilho, que é mais estreito que a lista. */}
+              <SelectContent align="start">
+                {pageSizeOptions.map((option) => (
+                  <SelectItem
+                    key={option}
+                    value={option}
+                    className="tabular-nums @max-2xl:min-h-11"
+                  >
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+      {/* A `nav` da paginação ocupa a largura toda; o invólucro a deixa do
+          tamanho do conteúdo, na mesma linha do total quando cabe. */}
+      <div className="ml-auto">
+        <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} />
+      </div>
     </div>
+  );
+}
+
+/** Cabeçalho da coluna do botão de expandir: sem rótulo à vista, com nome para leitor de tela. */
+export function ExpandHeader() {
+  const { messages } = useKit();
+  return (
+    <th scope="col" className="w-10 px-3">
+      <span className="sr-only">{messages.rowDetailsShort}</span>
+    </th>
   );
 }
 

@@ -6,7 +6,8 @@
  * dinheiro do campo de moeda (`formatMoney`, `formatMoneyInput`, `parseMoney`) e
  * a data digitada do campo de data (`dateInputFormat`, `formatDateInput`,
  * `parseDateInput`) são a exceção ao pt-BR fixo: seguem o `locale` do `KitProvider`.
- * O `formatBytes` aceita o `locale`, para o campo de arquivo seguir o provider.
+ * O `formatBytes` aceita o `locale`, para o campo de arquivo seguir o provider,
+ * e o `formatDate` também, para as pílulas de filtro.
  */
 import { format as formatWithPattern, isValid, parse } from "date-fns";
 
@@ -28,14 +29,28 @@ const compactFormat = new Intl.NumberFormat("pt-BR", {
 });
 const decimalFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const countFormat = new Intl.NumberFormat("pt-BR");
-const dateFormats = {
-  date: new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" }),
-  datetime: new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }),
-  time: new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-} as const;
+const dateFormatOptions = {
+  date: { dateStyle: "short" },
+  datetime: { dateStyle: "short", timeStyle: "short" },
+  time: { hour: "2-digit", minute: "2-digit" },
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 /** O que a data mostra: só o dia, dia e hora, ou só a hora. */
-export type DateFormat = keyof typeof dateFormats;
+export type DateFormat = keyof typeof dateFormatOptions;
+
+// Um formato por par locale + formato, criado uma vez: o kit não cria
+// `Intl.*Format` a cada chamada.
+const dateFormatCache = new Map<string, Intl.DateTimeFormat>();
+
+function dateFormatter(format: DateFormat, locale: string): Intl.DateTimeFormat {
+  const key = `${locale}\u0000${format}`;
+  let formatter = dateFormatCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, dateFormatOptions[format]);
+    dateFormatCache.set(key, formatter);
+  }
+  return formatter;
+}
 
 /** Duração em milissegundos, legível: "850 ms", "4,2 s", "3 min 05 s", "1 h 02 min". */
 function formatDuration(ms: number): string {
@@ -87,12 +102,18 @@ function toDate(value: unknown): Date | undefined {
 }
 
 /**
- * Data em pt-BR: `date` ("09/03/2026"), `datetime` ("09/03/2026, 14:05", o
- * padrão) ou `time` ("14:05"). Valor que não é data vira `undefined`.
+ * Data no `locale` (pt-BR sem ele): `date` ("09/03/2026"), `datetime`
+ * ("09/03/2026, 14:05", o padrão) ou `time` ("14:05"). As pílulas de filtro
+ * passam o `locale` do `KitProvider` ("3/9/26" em en-US). Valor que não é
+ * data vira `undefined`.
  */
-export function formatDate(value: unknown, format: DateFormat = "datetime"): string | undefined {
+export function formatDate(
+  value: unknown,
+  format: DateFormat = "datetime",
+  locale = "pt-BR",
+): string | undefined {
   const date = toDate(value);
-  return date ? dateFormats[format].format(date) : undefined;
+  return date ? dateFormatter(format, locale).format(date) : undefined;
 }
 
 const sizeUnits = ["KB", "MB", "GB", "TB"] as const;

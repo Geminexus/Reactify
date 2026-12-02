@@ -415,3 +415,30 @@
     translate: 0 -6px;
   }
 }
+
+/* Progresso indeterminado: um traço de 40% da trilha percorre a barra da
+   esquerda para a direita, em ritmo constante, no ciclo `--duration-loop`
+   (como a borda de carregamento). A trilha recorta o traço nas pontas.
+
+   Movimento reduzido: o traço não anda. A barra fica cheia e esmaecida,
+   parada: o sinal de "carregando" continua à vista sem deslocamento, e o
+   esmaecido a distingue da barra completa. */
+@utility motion-indeterminate {
+  width: 40%;
+  animation: motion-indeterminate var(--duration-loop) var(--ease-loop) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    width: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+@keyframes motion-indeterminate {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}

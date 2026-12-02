@@ -9,6 +9,7 @@ import {
 import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { Trash2Icon, XIcon } from "lucide-react";
+import { tabbable } from "tabbable";
 
 import { Button } from "../../actions/button/button";
 import {
@@ -143,28 +144,28 @@ const sheetClass = [
   "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:0px]!",
 ];
 
-/** O que recebe foco com Tab; desabilitado e `tabindex="-1"` ficam de fora. */
-const tabbableSelector = [
-  'input:not([disabled]):not([type="hidden"])',
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  "button:not([disabled])",
-  "a[href]",
-  '[tabindex]:not([tabindex="-1"])',
-].join(", ");
+/**
+ * O primeiro elemento que recebe foco com Tab dentro de `container`, pela
+ * mesma regra do navegador (lib `tabbable`): fica de fora o que tem
+ * `tabindex="-1"`, como o input escondido do Radio do Base UI, e o que não
+ * está visível. `full-native` mede a visibilidade com `checkVisibility`.
+ */
+function firstTabbable(container: Element | null): HTMLElement | undefined {
+  if (!container) return undefined;
+  return tabbable(container, { displayCheck: "full-native" })[0] as HTMLElement | undefined;
+}
 
 /**
  * Foco inicial do sheet: o primeiro campo do corpo, senão a primeira ação do
- * rodapé, senão o próprio sheet; nunca a alça nem o Fechar. Aberto por toque,
- * vai ao sheet, para o teclado virtual não subir sozinho.
+ * rodapé, senão o próprio sheet. A busca fica no corpo e no rodapé, então
+ * nunca cai na alça nem no Fechar (ambos no topo). Aberto por toque, vai ao
+ * sheet, para o teclado virtual não subir sozinho.
  */
 function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLElement | null {
   if (!popup || openType === "touch") return popup;
-  const body = popup.querySelector('[data-slot="dialog-body"]');
-  const footer = popup.querySelector('[data-slot="drawer-footer"]');
   return (
-    body?.querySelector<HTMLElement>(tabbableSelector) ??
-    footer?.querySelector<HTMLElement>(tabbableSelector) ??
+    firstTabbable(popup.querySelector('[data-slot="dialog-body"]')) ??
+    firstTabbable(popup.querySelector('[data-slot="drawer-footer"]')) ??
     popup
   );
 }
@@ -342,7 +343,8 @@ export function Dialog({
  * Com movimento, o popup pulsa: `motion-pulse` e `motion-pulse-again`
  * alternam pela paridade das recusas, e trocar o nome da animação a faz
  * recomeçar. Com movimento reduzido não há pulso; o popup ganha
- * `data-refused`, que reforça o anel (pista sem deslocamento), e a marca sai
+ * `data-refused`, que reforça o anel por dentro (pista sem deslocamento; o
+ * anel interno não some no sheet maximizado nem em tela cheia), e a marca sai
  * na próxima entrada de ponteiro ou tecla dentro dele. O Esc não a tira: ele
  * é a própria tentativa.
  */
@@ -363,7 +365,7 @@ function useRefusal() {
     },
     className: cn(
       refusals > 0 && (refusals % 2 === 1 ? "motion-pulse" : "motion-pulse-again"),
-      "motion-reduce:data-refused:ring-2 motion-reduce:data-refused:ring-foreground/40",
+      "motion-reduce:data-refused:inset-ring-2 motion-reduce:data-refused:inset-ring-foreground/40",
     ),
     popupProps: {
       "data-refused": refused ? "" : undefined,

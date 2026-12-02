@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
-import { StatusBadge, type StatusTone } from "../status-badge/status-badge";
+import { StatusBadge, type StatusMap } from "../status-badge/status-badge";
 import { formatDate, formatNumber, type NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKit } from "../../../lib/kit-provider";
@@ -19,16 +19,31 @@ interface ColumnBase<R> {
   priority?: 1 | 2 | 3;
   /** Ordena pelo cabeçalho. Ignorado no modo server (nenhum endpoint aceita `sort`). */
   sortable?: boolean;
+  /**
+   * Largura da coluna na tabela larga (CSS, como `"12rem"`), aplicada por
+   * `<colgroup>` à tabela com dados e à da primeira carga. Com largura em
+   * toda coluna de dados (a de ações já tem a sua), a tabela usa layout fixo:
+   * as colunas não mudam quando as linhas chegam no lugar do esqueleto, e o
+   * texto maior que a coluna corta (com tooltip). Sem `width` em alguma
+   * coluna, o layout é automático: as colunas se ajustam ao conteúdo, e a
+   * troca do esqueleto pelas linhas pode mexer nas larguras. No cartão
+   * (abaixo de `@2xl`) não pesa.
+   */
+  width?: string;
 }
 
 export type ColumnConfig<R> =
   | (ColumnBase<R> & { type: "text" })
   | (ColumnBase<R> & {
       type: "status";
-      /** Rótulo de cada valor; valor sem rótulo aparece como veio. */
-      labels: Record<string, string>;
-      /** Tom de cada valor; sem tom, `neutral`. */
-      tones: Record<string, StatusTone>;
+      /**
+       * Aparência de cada valor, mesclada sobre o mapa padrão do `StatusBadge`.
+       * Valor fora do mapa lança erro, como no `StatusBadge`, e derruba a
+       * tabela inteira. Declare o mapa com `satisfies Record<OrderStatus,
+       * StatusDefinition>` (`OrderStatus` é a união dos valores da coluna):
+       * um valor novo sem aparência vira erro de tipo, não erro na tela.
+       */
+      statuses: StatusMap;
     })
   | (ColumnBase<R> & { type: "date" })
   | (ColumnBase<R> & { type: "number"; format: NumberFormat })
@@ -72,14 +87,7 @@ export function CellContent<R>({
     case "status": {
       const value = cellValue(column, row);
       if (value === undefined || value === null || value === "") return <Missing />;
-      const key = String(value);
-      return (
-        <StatusBadge
-          stamp
-          tone={column.tones[key] ?? "neutral"}
-          label={column.labels[key] ?? key}
-        />
-      );
+      return <StatusBadge stamp status={String(value)} statuses={column.statuses} />;
     }
     case "number": {
       const text = formatNumber(column.format, cellValue(column, row));

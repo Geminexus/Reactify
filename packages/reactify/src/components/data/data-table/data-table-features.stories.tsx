@@ -1,0 +1,308 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
+import { MapPinIcon, PackageIcon, ReceiptIcon, TagIcon, TruckIcon, UsersIcon } from "lucide-react";
+
+import { DataTable, type DataTableProps } from "./data-table";
+import { OrdersTable, orders, type OrderRow } from "../../../docs/orders-table.fixture";
+import { Button } from "../../actions/button/button";
+import { Card } from "../../content/card/card";
+import { AppShell, type NavSection } from "../../shell/app-shell/app-shell";
+import { Chip } from "../../content/chip/chip";
+import type { FilterFieldConfig } from "../table-filters";
+
+// Os recursos da DataTable sobre os pedidos de exemplo: filtros em cartão,
+// cabeçalho fixo, colunas, linha expansível, clique na linha e larguras.
+
+const orderFilters: FilterFieldConfig[] = [
+  { type: "text", name: "customer", label: "Cliente", placeholder: "Nome do cliente" },
+  {
+    type: "select",
+    name: "status",
+    label: "Situação",
+    options: [
+      { value: "paid", label: "Pago" },
+      { value: "pending", label: "Pendente" },
+      { value: "shipped", label: "Enviado" },
+      { value: "cancelled", label: "Cancelado" },
+    ],
+  },
+];
+
+const addresses = [
+  "Rua das Acácias, 120 — Belo Horizonte, MG",
+  "Avenida Atlântica, 2.040, apto. 801 — Rio de Janeiro, RJ",
+  "Travessa do Comércio, 9 — Recife, PE",
+];
+const notes = [
+  "",
+  "Entregar na portaria em horário comercial. O cliente pediu embalagem para presente e nota fiscal com o CNPJ da empresa, não com o CPF do comprador.",
+  "Cliente prefere contato por e-mail.",
+];
+
+/** O conteúdo expandido: itens com miniatura, endereço e observação (às vezes longa, às vezes vazia). */
+function OrderDetails({ row }: { row: OrderRow }) {
+  const index = Number(row.id.split("_")[1]);
+  const note = notes[index % notes.length];
+  return (
+    <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="flex flex-col gap-2">
+        <h4 className="text-meta font-semibold text-muted-foreground">Itens</h4>
+        <ul className="flex flex-col gap-2">
+          {Array.from({ length: Math.min(row.quantity, 3) }, (_, item) => (
+            <li key={item} className="flex items-center gap-3">
+              {/* Miniatura do produto: um quadro tingido no lugar da foto. */}
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <PackageIcon aria-hidden className="size-5" />
+              </span>
+              <span className="min-w-0 text-ui">
+                {row.product} <span className="text-muted-foreground">· unidade {item + 1}</span>
+              </span>
+            </li>
+          ))}
+          {row.quantity > 3 && (
+            <li className="text-meta text-muted-foreground">e mais {row.quantity - 3} itens</li>
+          )}
+        </ul>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h4 className="text-meta font-semibold text-muted-foreground">Entrega</h4>
+        <p className="flex items-start gap-2 text-ui">
+          <MapPinIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          {addresses[index % addresses.length]}
+        </p>
+        <div>
+          <Chip prependIcon={<TruckIcon />} density="compact">
+            {row.status === "shipped" ? "Em trânsito" : "Aguardando coleta"}
+          </Chip>
+        </div>
+        <p className="text-ui text-pretty text-muted-foreground">
+          {note || "Sem observação do cliente."}
+        </p>
+      </section>
+    </div>
+  );
+}
+
+const meta = {
+  title: "Dados/DataTable: recursos",
+  component: DataTable,
+  parameters: {
+    // A tabela ocupa a largura toda; cada story põe a própria moldura (`p-2`).
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "Recursos opcionais da DataTable. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: o cabeçalho some (o fixo também), o botão Detalhes desce para o pé do cartão e o conteúdo expandido continua o cartão; o cartão inteiro é clicável quando há `onRowClick`.",
+      },
+    },
+  },
+} satisfies Meta<typeof DataTable>;
+
+export default meta;
+// As stories desenham a tabela de pedidos dona do estado (`render`), sem args.
+type Story = StoryObj;
+
+export const FiltrosEmCartao: Story = {
+  name: "Filtros em cartão",
+  render: () => (
+    <div className="p-2">
+      <OrdersTable filters={orderFilters} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Os filtros ficam num cartão próprio acima da tabela; o filtro aplicado vira Chip com fechar. A grade de campos tem uma coluna, duas a partir de 448px e quatro a partir de 768px de largura do cartão. Com a tabela dentro de um `Card` (story Tudo junto), os filtros não abrem outro quadro: viram uma faixa com fio embaixo.",
+      },
+    },
+  },
+};
+
+export const CabecalhoFixo: Story = {
+  name: "Cabeçalho fixo dentro de um cartão",
+  render: () => (
+    <div className="p-2">
+      <Card title="Pedidos do mês" subtitle="64 pedidos, os mais recentes primeiro">
+        <OrdersTable pageSize={50} stickyHeader className="[--data-table-max-height:24rem]" />
+      </Card>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `stickyHeader`, a tabela rola por dentro até `--data-table-max-height` (aqui 24rem, pelo `className`) e o cabeçalho fica parado no topo. O fundo do cabeçalho e o do rodapé fixo são o do contêiner (`bg-surface`): dentro do Card, o do cartão.",
+      },
+    },
+  },
+};
+
+export const Colunas: Story = {
+  name: "Mostrar e esconder colunas",
+  render: () => (
+    <div className="p-2">
+      <OrdersTable columnVisibility />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O menu Colunas lista as colunas de dados; a de ações e a seleção não saem, nem a última coluna visível. A escolha é estado local da tabela.",
+      },
+    },
+  },
+};
+
+export const LinhaExpansivel: Story = {
+  name: "Linha expansível",
+  render: () => (
+    <div className="p-2">
+      <OrdersTable selectable renderExpanded={(row) => <OrderDetails row={row} />} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`renderExpanded` liga o botão de expandir em cada linha (com `aria-expanded` e `aria-controls`); o conteúdo abre logo abaixo, na largura da tabela.",
+      },
+    },
+  },
+};
+
+export const LinhaExpansivelCelular: Story = {
+  ...LinhaExpansivel,
+  name: "Linha expansível no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+};
+
+const onRowClick = fn();
+
+/** Tabela com clique na linha: o último pedido aberto aparece acima. */
+function ClickableOrders() {
+  const [opened, setOpened] = useState<OrderRow>();
+  return (
+    <div className="flex flex-col gap-3 p-2">
+      <p role="status" className="text-ui text-muted-foreground">
+        {opened
+          ? `Abrindo o pedido ${opened.number} de ${opened.customer}`
+          : "Nenhum pedido aberto"}
+      </p>
+      <OrdersTable
+        selectable
+        onRowClick={(row) => {
+          onRowClick(row);
+          setOpened(row);
+        }}
+      />
+    </div>
+  );
+}
+
+export const CliqueNaLinha: Story = {
+  name: "Clique na linha",
+  render: () => <ClickableOrders />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`onRowClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, Tab chega na linha e Enter abre.",
+      },
+    },
+  },
+};
+
+export const CliqueNaLinhaCelular: Story = {
+  ...CliqueNaLinha,
+  name: "Clique na linha no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+};
+
+export const TudoJunto: Story = {
+  name: "Tudo junto",
+  render: () => (
+    <div className="p-2">
+      <Card title="Pedidos">
+        <OrdersTable
+          rows={orders.slice(0, 40)}
+          pageSize={25}
+          filters={orderFilters}
+          stickyHeader
+          columnVisibility
+          renderExpanded={(row) => <OrderDetails row={row} />}
+          onRowClick={fn()}
+          className="[--data-table-max-height:28rem]"
+        />
+      </Card>
+    </div>
+  ),
+};
+const pending: DataTableProps<OrderRow>["query"] = {
+  status: "pending",
+  error: null,
+  isFetching: false,
+  refetch: fn(),
+};
+
+/** Alterna a primeira carga e o dado, com larguras declaradas: as colunas não mudam. */
+function DeclaredWidths() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="flex flex-col gap-3 p-2">
+      <div>
+        <Button variant="tonal" size="sm" onClick={() => setLoading((value) => !value)}>
+          {loading ? "Mostrar os pedidos" : "Voltar à primeira carga"}
+        </Button>
+      </div>
+      <OrdersTable widths query={loading ? pending : undefined} />
+    </div>
+  );
+}
+
+export const LargurasDeclaradas: Story = {
+  name: "Larguras declaradas",
+  render: () => <DeclaredWidths />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Cada coluna de dados declara `width` (Pedido 9rem, Cliente 12rem, Produto 14rem, Situação 9rem, Itens 5rem): a tabela usa layout fixo, e a troca da primeira carga pelos pedidos não mexe em nenhuma coluna. O texto maior que a coluna corta, com tooltip. Abaixo de 672px de contêiner as larguras não pesam: as linhas viram cartões.",
+      },
+    },
+  },
+};
+
+const shopNav: NavSection[] = [
+  {
+    id: "shop",
+    items: [
+      { id: "orders", label: "Pedidos", icon: <PackageIcon />, href: "#pedidos" },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes" },
+      { id: "products", label: "Produtos", icon: <TagIcon />, href: "#produtos" },
+      { id: "invoices", label: "Faturas", icon: <ReceiptIcon />, href: "#faturas" },
+    ],
+  },
+];
+
+export const NoAppShellCelular: Story = {
+  name: "Na casca do app, no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: () => (
+    <AppShell nav={shopNav} activeId="orders">
+      <div className="p-4">
+        <OrdersTable pageSize={25} />
+      </div>
+    </AppShell>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abaixo de 768px a casca (`AppShell` com até cinco itens) usa a barra inferior fixa de 64px. Abaixo de 672px de contêiner a tabela vira cartões e o rodapé (total, itens por página e paginação) não fica preso à base da tela: ele segue o fim da lista, acima da barra, e não cobre os cartões ao rolar.",
+      },
+    },
+  },
+};

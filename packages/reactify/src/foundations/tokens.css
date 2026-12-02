@@ -21,6 +21,10 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  /* Fundo do contêiner em volta: a peça fixa (cabeçalho e rodapé da
+     DataTable) pinta `bg-surface` e some no fundo de quem a contém. O `Card`
+     define `--surface` com o próprio fundo; fora dele, vale o fundo da página. */
+  --color-surface: var(--surface, var(--background));
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);

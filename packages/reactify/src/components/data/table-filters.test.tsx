@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { TableFilters } from "./table-filters";
 import type { FilterFieldConfig } from "./table-filters";
+import { KitProvider } from "../../lib/kit-provider";
 
 interface Filters {
   q?: string;
@@ -73,6 +74,19 @@ describe("TableFilters: pílulas", () => {
     );
     const pills = screen.getByRole("list", { name: "Filtros aplicados" });
     expect(within(pills).getByText("Desde: 09/03/2026")).toBeInTheDocument();
+  });
+
+  it("a data da pílula segue o locale do KitProvider", () => {
+    render(
+      <KitProvider locale="en-US">
+        <Static
+          fields={[{ type: "date", name: "dueAt", label: "Vencimento" }]}
+          values={{ dueAt: new Date(2026, 2, 9) }}
+        />
+      </KitProvider>,
+    );
+    const pills = screen.getByRole("list", { name: "Filtros aplicados" });
+    expect(within(pills).getByText("Vencimento: 3/9/26")).toBeInTheDocument();
   });
 
   it("autocomplete mostra o rótulo resolvido por loadOption", async () => {

@@ -91,8 +91,10 @@ Duas peças vão uma vez só, na raiz do app (no monorepo de origem,
     as mensagens de validação e os campos de número, moeda, data (o formato
     da data digitada e o idioma do calendário) e arquivo (o tamanho, por
     `formatBytes`). O calendário conhece pt-BR, pt-PT, en-US, en e es; outro
-    locale faz o campo de data falhar ao montar. Fora dos campos, `formatDate`,
-    `formatNumber` e a ordenação da DataTable seguem fixos em pt-BR.
+    locale faz o campo de data falhar ao montar. Fora dos campos,
+    `formatDate(value, style, locale)` aceita o locale (pt-BR sem ele) e as
+    pílulas de filtro passam o do provider; a coluna de data e a ordenação da
+    DataTable e o `formatNumber` seguem fixos em pt-BR.
   - `linkRenderer`: o único tipo de link do kit,
     `LinkRenderer = (href, children, props) => ReactElement`. Espalhe `props`
     (classe, `aria-current`, `tabIndex`) no `Link` do router e devolva um

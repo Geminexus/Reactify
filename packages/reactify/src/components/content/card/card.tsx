@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
 
 export type CardVariant = "outlined" | "flat" | "tonal";
@@ -29,11 +30,17 @@ export interface CardProps {
 // é a superfície invertida (fundo de tinta) e o `outlined`, o contorno de
 // controle (`border-input`), certos para chip e botão e errados para um
 // quadro. Aqui o `flat` é a folha sem fio e o `outlined`, a folha com fio.
+// O `--surface` repete o fundo para as peças fixas de dentro (cabeçalho e
+// rodapé da DataTable, via `bg-surface`) cobrirem o que rola sem destoar.
 function cardSurface(variant: CardVariant): string {
   if (variant === "tonal")
-    return surfaceProps("tonal", "neutral", { interactive: false }).className;
-  if (variant === "outlined") return "border-border bg-card text-card-foreground";
-  return "bg-card text-card-foreground";
+    return cn(
+      surfaceProps("tonal", "neutral", { interactive: false }).className,
+      "[--surface:var(--secondary)]",
+    );
+  if (variant === "outlined")
+    return "border-border bg-card text-card-foreground [--surface:var(--card)]";
+  return "bg-card text-card-foreground [--surface:var(--card)]";
 }
 
 /**
@@ -44,6 +51,10 @@ function cardSurface(variant: CardVariant): string {
  * O cartão não encosta peça própria na borda. Quem encostar uma (bloco de
  * código, imagem) segue a regra do raio aninhado do DESIGN.md: o raio do
  * quadro menos o padding da densidade, em `calc()` sobre os tokens.
+ *
+ * Quadro dentro de quadro não: a peça do kit que abriria o próprio cartão
+ * (os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está
+ * num, e vira faixa separada por fio.
  */
 export function Card({
   variant = "outlined",
@@ -78,7 +89,7 @@ export function Card({
           )}
         </div>
       )}
-      {children}
+      <InsideCardContext.Provider value>{children}</InsideCardContext.Provider>
       {actions != null && (
         <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>
       )}

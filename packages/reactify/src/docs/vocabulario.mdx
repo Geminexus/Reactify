@@ -59,8 +59,10 @@ fica sem cor, mas o texto continua branco, e o rótulo some sobre fundo claro.
 `default` é o tamanho de hoje. `comfortable` dá mais respiro e `compact`
 aperta. Há três escalas: `field` (altura mínima da moldura dos
 campos de formulário, que volta à altura de mesa a partir de 768px; o
-`compact` mantém os 44px no celular), `row` (linha de lista e tabela) e
+`compact` mantém os 44px no celular), `row` (linha de lista) e
 `block` (padding de cartão e seção). O Button não usa densidade: a altura dele
-vem de `size` (`sm`, `md`, `lg`, `icon`).
+vem de `size` (`sm`, `md`, `lg`, `icon`). A DataTable tem degraus próprios,
+um acima da `row`: o `compact` dela é a linha de tabela de antes da densidade
+existir, e o `default` ganha mais respiro.
 
 <DensityScales />

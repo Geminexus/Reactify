@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
+import { statusPresets } from "../status-badge/status-badge";
 
 interface AgentRow {
   id: string;
@@ -110,6 +111,7 @@ describe("DataTable no modo cliente", () => {
     render(
       <Harness
         state={{ page: 2, pageSize: 2, filters: {} }}
+        pageSizeOptions={[2, 10]}
         filters={nameFilter}
         onChange={onChange}
       />,
@@ -127,7 +129,13 @@ describe("DataTable no modo cliente", () => {
 
   it("mudar de página avisa a página nova", async () => {
     const onChange = vi.fn();
-    render(<Harness state={{ page: 1, pageSize: 2, filters: {} }} onChange={onChange} />);
+    render(
+      <Harness
+        state={{ page: 1, pageSize: 2, filters: {} }}
+        pageSizeOptions={[2, 10]}
+        onChange={onChange}
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
 
@@ -137,7 +145,13 @@ describe("DataTable no modo cliente", () => {
 
   it("página fora do intervalo volta à última página válida", () => {
     const onChange = vi.fn();
-    render(<Harness state={{ page: 9, pageSize: 2, filters: {} }} onChange={onChange} />);
+    render(
+      <Harness
+        state={{ page: 9, pageSize: 2, filters: {} }}
+        pageSizeOptions={[2, 10]}
+        onChange={onChange}
+      />,
+    );
 
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ page: 3 }));
     expect(firstColumn()).toEqual(["Bot de faturas"]);
@@ -290,5 +304,150 @@ describe("DataTable: estados", () => {
 
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, filters: {} }));
     expect(firstColumn()).toHaveLength(5);
+  });
+});
+
+interface OrderRow {
+  id: string;
+  customer: string;
+}
+
+// 40 pedidos: com 10 por página são 4 páginas; com 25, duas.
+const orders: OrderRow[] = Array.from({ length: 40 }, (_, index) => ({
+  id: `o${index + 1}`,
+  customer: `Cliente ${String(index + 1).padStart(2, "0")}`,
+}));
+
+const orderColumns: ColumnConfig<OrderRow>[] = [
+  { id: "customer", header: "Cliente", type: "text", priority: 1 },
+];
+
+function OrdersHarness({
+  start,
+  onChange,
+}: {
+  start: TableState;
+  onChange?: (state: TableState) => void;
+}) {
+  const [state, setState] = useState(start);
+  return (
+    <DataTable<OrderRow>
+      mode="client"
+      rows={orders}
+      columns={orderColumns}
+      getRowId={(row) => row.id}
+      query={successQuery}
+      empty={{ title: "Nenhum pedido ainda" }}
+      state={state}
+      onStateChange={(next) => {
+        onChange?.(next);
+        setState(next);
+      }}
+    />
+  );
+}
+
+describe("DataTable: itens por página", () => {
+  it("escolher 25 por página mostra 25 linhas, avisa o tamanho e volta à página 1", async () => {
+    const onChange = vi.fn();
+    render(<OrdersHarness start={{ page: 2, pageSize: 10, filters: {} }} onChange={onChange} />);
+    expect(firstColumn()[0]).toBe("Cliente 11");
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Itens por página" }));
+    await userEvent.click(await screen.findByRole("option", { name: "25" }));
+
+    await waitFor(() => expect(firstColumn()).toHaveLength(25));
+    expect(firstColumn()[0]).toBe("Cliente 01");
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 25 }));
+  });
+
+  it("um tamanho de página fora das opções lança erro com o tamanho e as opções", () => {
+    // O React registra o erro de renderização no console; aqui ele é o esperado.
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() => render(<OrdersHarness start={{ page: 1, pageSize: 15, filters: {} }} />)).toThrow(
+      /15.*10, 25, 50, 100/,
+    );
+  });
+
+  it("o total aparece no topo e no rodapé", () => {
+    render(<OrdersHarness start={{ page: 1, pageSize: 10, filters: {} }} />);
+
+    expect(screen.getAllByText("1–10 de 40")).toHaveLength(2);
+  });
+});
+
+describe("DataTable: carregamento", () => {
+  interface InvoiceRow {
+    id: string;
+    customer: string;
+    total: number;
+    status: string;
+  }
+
+  const invoiceColumns: ColumnConfig<InvoiceRow>[] = [
+    { id: "customer", header: "Cliente", type: "text", priority: 1, sortable: true },
+    { id: "total", header: "Total", type: "number", format: "integer", priority: 2 },
+    {
+      id: "status",
+      header: "Situação",
+      type: "status",
+      statuses: {
+        paid: { ...statusPresets.success, label: "Paga" },
+        open: { ...statusPresets.waiting, label: "Em aberto" },
+      },
+    },
+  ];
+
+  const invoices: InvoiceRow[] = [
+    { id: "f1", customer: "Mercado Bom Preço", total: 320, status: "paid" },
+    { id: "f2", customer: "Padaria Central", total: 85, status: "open" },
+  ];
+
+  function renderInvoices(rows: InvoiceRow[], query: DataTableProps<InvoiceRow>["query"]) {
+    render(
+      <DataTable<InvoiceRow>
+        mode="client"
+        rows={rows}
+        columns={invoiceColumns}
+        state={initialState}
+        onStateChange={() => {}}
+        getRowId={(row) => row.id}
+        query={query}
+        empty={{ title: "Nenhuma fatura ainda" }}
+      />,
+    );
+  }
+
+  it("a primeira carga mostra o cabeçalho real, com a ordenação, sobre linhas de esqueleto", () => {
+    renderInvoices([], { status: "pending", error: null, isFetching: true, refetch: vi.fn() });
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    // A mesma tabela da carga pronta: o cabeçalho das colunas configuradas, com
+    // o botão de ordenar. As linhas do esqueleto são decorativas.
+    const table = screen.getByRole("table");
+    const headers = within(table).getAllByRole("columnheader");
+    expect(headers.map((header) => header.textContent)).toEqual(["Cliente", "Total", "Situação"]);
+    expect(within(table).getByRole("button", { name: "Cliente" })).toBeInTheDocument();
+    expect(within(table).queryAllByRole("cell")).toHaveLength(0);
+  });
+
+  it("recarregar com dado mantém as linhas e mostra a barra de progresso", () => {
+    renderInvoices(invoices, {
+      status: "success",
+      error: null,
+      isFetching: true,
+      refetch: vi.fn(),
+    });
+
+    expect(screen.getByRole("cell", { name: "Mercado Bom Preço" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Padaria Central" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Atualizando" })).toBeInTheDocument();
+  });
+
+  it("sem recarga não há barra de progresso", () => {
+    renderInvoices(invoices, successQuery);
+
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 });

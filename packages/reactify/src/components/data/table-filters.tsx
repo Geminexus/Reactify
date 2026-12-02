@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FieldValues } from "react-hook-form";
-import { XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Button } from "../actions/button/button";
+import { Card, type CardProps } from "../content/card/card";
+import { useInsideCard } from "../content/card/card-context";
+import { Chip } from "../content/chip/chip";
 import type { DateRangeValue, FieldConfig, FieldUploads } from "../form/field-types";
 import { rendererFor } from "../form/field-registry";
 import { formatDate } from "../../lib/format";
 import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
 import type { KitMessages } from "../../lib/messages";
+import { cn } from "../../lib/utils";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
@@ -34,6 +37,15 @@ export interface TableFiltersProps<V extends FieldValues> {
    * o vazio por filtro já oferece o mesmo botão.
    */
   showClearAll?: boolean;
+  /**
+   * Superfície do cartão próprio dos filtros (`outlined`, o padrão, `flat` ou
+   * `tonal`). Dentro de um `Card` não há cartão próprio: ignorada.
+   */
+  variant?: CardProps["variant"];
+  /** Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado. */
+  density?: CardProps["density"];
+  /** Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura). */
+  className?: string;
 }
 
 /** Filtro sem valor: some da lista de aplicados e da URL. */
@@ -65,14 +77,13 @@ function valueLabel(
   value: unknown,
   resolved: ReadonlyMap<string, string>,
   messages: KitMessages,
+  locale: string,
 ): string {
+  const date = (raw: unknown) => formatDate(raw, "date", locale) ?? String(raw);
   if (field.type === "date" && field.range && isDateRange(value)) {
-    return messages.dateRange(
-      formatDate(value.from, "date") ?? String(value.from),
-      formatDate(value.to, "date") ?? String(value.to),
-    );
+    return messages.dateRange(date(value.from), date(value.to));
   }
-  if (field.type === "date") return formatDate(value, "date") ?? String(value);
+  if (field.type === "date") return date(value);
   const options = "options" in field ? field.options : undefined;
   const label = (raw: unknown) =>
     options?.find((option) => option.value === raw)?.label ??
@@ -82,7 +93,7 @@ function valueLabel(
     String(raw);
   if (Array.isArray(value)) return value.map(label).join(", ");
   if (value === true) return messages.yes;
-  if (value instanceof Date) return formatDate(value, "date") ?? String(value);
+  if (value instanceof Date) return date(value);
   return label(value);
 }
 
@@ -147,18 +158,29 @@ function useAutocompleteLabels(
 export const TEXT_FILTER_DELAY_MS = 300;
 
 /**
- * Filtros de uma lista, com os campos do kit e as pílulas do que está
- * aplicado. Cada pílula remove o seu filtro; "Limpar filtros" remove todos.
- * Campo de texto guarda um rascunho local e só aplica depois da pausa.
+ * Filtros de uma lista num cartão próprio (o `Card` do kit), com os campos do
+ * kit e as pílulas (`Chip` com fechar) do que está aplicado. Cada pílula
+ * remove o seu filtro; "Limpar filtros" remove todos. Campo de texto guarda um
+ * rascunho local e só aplica depois da pausa. A grade dos campos segue o
+ * contêiner: uma coluna, duas a partir de `@md` (448px) e quatro a partir de
+ * `@3xl` (768px).
+ *
+ * Dentro de um `Card` (a tabela num cartão) os filtros não abrem outro
+ * quadro: viram uma faixa separada do que vem abaixo por um fio, sem fundo,
+ * raio nem sombra próprios.
  */
 export function TableFilters<V extends FieldValues>({
   fields,
   values,
   onChange,
   showClearAll = true,
+  variant,
+  density,
+  className,
 }: TableFiltersProps<V>) {
   const baseId = useId();
-  const { messages } = useKit();
+  const insideCard = useInsideCard();
+  const { messages, locale } = useKit();
   const all = fields as FilterFieldConfig[];
   const current = values as Record<string, unknown>;
   const applied = all.filter((field) => !isEmptyFilter(current[field.name]));
@@ -172,81 +194,97 @@ export function TableFilters<V extends FieldValues>({
     onChange(compactFilters({ ...latest.current, [name]: value }) as Partial<V>);
 
   return (
-    <div className="flex flex-col gap-3" role="search" aria-label={messages.filters}>
-      <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-4">
-        {all.map((field) => {
-          const id = `${baseId}-${field.name.replaceAll(".", "-")}`;
-          return (
-            <div key={field.name} className="min-w-0">
-              {field.type === "text" ? (
-                <DraftTextFilter
-                  field={field}
-                  id={id}
-                  value={current[field.name]}
-                  onCommit={(value) => setValue(field.name, value)}
-                />
-              ) : (
-                <FilterField
-                  field={field}
-                  id={id}
-                  value={current[field.name]}
-                  onChange={(value) => {
-                    // Data em digitação chega como `Date` inválido (no
-                    // formulário, quem barra é o schema). Aqui não há schema:
-                    // o filtro anterior fica até a data valer. Não vira vazio,
-                    // senão o campo apagaria o texto que está sendo digitado.
-                    if (value instanceof Date && Number.isNaN(value.getTime())) return;
-                    setValue(field.name, value);
-                  }}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {/* A pílula aplicada entra e a removida sai; a faixa inteira entra com o
+    <FiltersFrame insideCard={insideCard} variant={variant} density={density} className={className}>
+      {/* O contêiner é o miolo do cartão: a grade mede a largura que tem de
+          fato, dentro ou fora da tabela. */}
+      <div className="@container flex flex-col gap-3" role="search" aria-label={messages.filters}>
+        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-4">
+          {all.map((field) => {
+            const id = `${baseId}-${field.name.replaceAll(".", "-")}`;
+            return (
+              <div key={field.name} className="min-w-0">
+                {field.type === "text" ? (
+                  <DraftTextFilter
+                    field={field}
+                    id={id}
+                    value={current[field.name]}
+                    onCommit={(value) => setValue(field.name, value)}
+                  />
+                ) : (
+                  <FilterField
+                    field={field}
+                    id={id}
+                    value={current[field.name]}
+                    onChange={(value) => {
+                      // Data em digitação chega como `Date` inválido (no
+                      // formulário, quem barra é o schema). Aqui não há schema:
+                      // o filtro anterior fica até a data valer. Não vira vazio,
+                      // senão o campo apagaria o texto que está sendo digitado.
+                      if (value instanceof Date && Number.isNaN(value.getTime())) return;
+                      setValue(field.name, value);
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {/* A pílula aplicada entra e a removida sai; a faixa inteira entra com o
           primeiro filtro e sai com o último. */}
-      <AnimatePresence initial={false}>
-        {applied.length > 0 && (
-          <motion.ul
-            key="applied"
-            {...listItemPresence({ layout: false })}
-            aria-label={messages.appliedFilters}
-            className="flex flex-wrap items-center gap-2"
-          >
-            <AnimatePresence initial={false}>
-              {applied.map((field) => {
-                const text = `${field.label}: ${valueLabel(field, current[field.name], resolved, messages)}`;
-                return (
-                  <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
-                    <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted py-0.5 pr-0.5 pl-2 text-ui">
-                      <span className="truncate">{text}</span>
-                      <Button
-                        variant="text"
-                        color="neutral"
-                        size="icon"
-                        aria-label={messages.removeFilter(field.label)}
-                        className="size-11 sm:size-6"
-                        onClick={() => setValue(field.name, undefined)}
+        <AnimatePresence initial={false}>
+          {applied.length > 0 && (
+            <motion.ul
+              key="applied"
+              {...listItemPresence({ layout: false })}
+              aria-label={messages.appliedFilters}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <AnimatePresence initial={false}>
+                {applied.map((field) => {
+                  const text = `${field.label}: ${valueLabel(field, current[field.name], resolved, messages, locale)}`;
+                  return (
+                    <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
+                      <Chip
+                        closable
+                        closeLabel={messages.removeFilter(field.label)}
+                        onClose={() => setValue(field.name, undefined)}
                       >
-                        <XIcon aria-hidden className="size-3.5" />
-                      </Button>
-                    </span>
-                  </motion.li>
-                );
-              })}
-            </AnimatePresence>
-            {showClearAll && (
-              <motion.li layout="position" transition={listItemPresence().transition}>
-                <Button variant="plain" color="neutral" onClick={() => onChange({})}>
-                  {messages.clearFilters}
-                </Button>
-              </motion.li>
-            )}
-          </motion.ul>
-        )}
-      </AnimatePresence>
-    </div>
+                        {text}
+                      </Chip>
+                    </motion.li>
+                  );
+                })}
+              </AnimatePresence>
+              {showClearAll && (
+                <motion.li layout="position" transition={listItemPresence().transition}>
+                  <Button variant="plain" color="neutral" onClick={() => onChange({})}>
+                    {messages.clearFilters}
+                  </Button>
+                </motion.li>
+              )}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </div>
+    </FiltersFrame>
+  );
+}
+
+/** O cartão próprio dos filtros ou, dentro de um `Card`, a faixa com fio embaixo. */
+function FiltersFrame({
+  insideCard,
+  variant,
+  density,
+  className,
+  children,
+}: Pick<CardProps, "variant" | "density" | "className" | "children"> & { insideCard: boolean }) {
+  if (insideCard) {
+    return <div className={cn("border-b border-border pb-4", className)}>{children}</div>;
+  }
+  return (
+    <Card variant={variant} density={density} className={className}>
+      {children}
+    </Card>
   );
 }
 

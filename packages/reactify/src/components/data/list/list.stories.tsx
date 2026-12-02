@@ -1,97 +1,101 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { BotIcon, CopyIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { CopyIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon, TruckIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { List, type ListItemContent, type ListProps } from "./list";
-import type { StatusTone } from "../status-badge/status-badge";
+import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
 
-interface AgentRow {
+interface OrderRow {
   id: string;
-  name: string;
-  description: string;
-  model: string;
-  runs: number;
-  status: "active" | "draft" | "disabled";
+  number: string;
+  customer: string;
+  summary: string;
+  total: number;
+  placedAt: string;
+  status: "paid" | "pending" | "shipped" | "canceled";
 }
 
-const agents: AgentRow[] = [
+const orders: OrderRow[] = [
   {
-    id: "ag_1",
-    name: "Atendente",
-    description: "Responde dúvidas dos clientes com base na central de ajuda.",
-    model: "Modelo rápido",
-    runs: 1284,
-    status: "active",
+    id: "ped_1",
+    number: "Pedido 1042",
+    customer: "Padaria Central",
+    summary: "3 caixas de farinha, 2 fardos de açúcar e 1 balança de bancada.",
+    total: 1890.5,
+    placedAt: "12 nov",
+    status: "paid",
   },
   {
-    id: "ag_2",
-    name: "Analista de vendas",
-    description: "Resume as vendas do dia e aponta desvios em relação à meta.",
-    model: "Modelo avançado",
-    runs: 312,
-    status: "active",
+    id: "ped_2",
+    number: "Pedido 1043",
+    customer: "Livraria do Bairro",
+    summary: "Reposição de 40 cadernos e 12 agendas para o início do ano.",
+    total: 742,
+    placedAt: "13 nov",
+    status: "pending",
   },
   {
-    id: "ag_3",
-    name: "Conferente",
-    description: "Confere notas fiscais contra os pedidos de compra.",
-    model: "Modelo avançado",
-    runs: 87,
-    status: "draft",
+    id: "ped_3",
+    number: "Pedido 1044",
+    customer: "Oficina Rápida",
+    summary: "Kit de ferramentas e 6 galões de óleo.",
+    total: 2310.9,
+    placedAt: "14 nov",
+    status: "shipped",
   },
   {
-    id: "ag_4",
-    name: "Curador",
-    description: "Seleciona as notícias do setor e envia o resumo da manhã.",
-    model: "Modelo rápido",
-    runs: 0,
-    status: "disabled",
+    id: "ped_4",
+    number: "Pedido 1045",
+    customer: "Floricultura Jardim",
+    summary: "Pedido cancelado a pedido do cliente.",
+    total: 128,
+    placedAt: "15 nov",
+    status: "canceled",
   },
 ];
 
-const statusLabel: Record<AgentRow["status"], string> = {
-  active: "Ativo",
-  draft: "Rascunho",
-  disabled: "Desativado",
-};
-const statusTone: Record<AgentRow["status"], StatusTone> = {
-  active: "success",
-  draft: "neutral",
-  disabled: "muted",
-};
-const runsFormat = new Intl.NumberFormat("pt-BR");
+const orderStatuses = {
+  paid: { ...statusPresets.success, label: "Pago" },
+  pending: { ...statusPresets.waiting, label: "Aguardando" },
+  shipped: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "Enviado" },
+  canceled: { ...statusPresets.muted, label: "Cancelado" },
+} satisfies Record<OrderRow["status"], StatusDefinition>;
+const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-function toItem(agent: AgentRow): ListItemContent {
+const orderActions: ListItemContent["actions"] = [
+  { id: "edit", label: "Editar", icon: <PencilIcon />, onSelect: fn() },
+  { id: "duplicate", label: "Duplicar", icon: <CopyIcon />, onSelect: fn() },
+  {
+    id: "delete",
+    label: "Excluir pedido",
+    icon: <Trash2Icon />,
+    destructive: true,
+    onSelect: fn(),
+  },
+];
+
+function toItem(order: OrderRow): ListItemContent {
   return {
-    id: agent.id,
-    title: agent.name,
-    description: agent.description,
-    media: <BotIcon aria-hidden />,
+    id: order.id,
+    title: order.number,
+    description: order.summary,
+    media: <PackageIcon aria-hidden />,
     meta: (
       <>
-        <span>{agent.model}</span>
-        <span>{runsFormat.format(agent.runs)} execuções</span>
+        <span>{order.customer}</span>
+        <span>{order.placedAt}</span>
+        <span>{currency.format(order.total)}</span>
       </>
     ),
-    status: { tone: statusTone[agent.status], label: statusLabel[agent.status] },
-    href: `#/agentes/${agent.id}`,
-    actions: [
-      { id: "edit", label: "Editar", icon: <PencilIcon />, onSelect: fn() },
-      { id: "duplicate", label: "Duplicar", icon: <CopyIcon />, onSelect: fn() },
-      {
-        id: "delete",
-        label: "Excluir agente",
-        icon: <Trash2Icon />,
-        destructive: true,
-        onSelect: fn(),
-      },
-    ],
+    status: { status: order.status, statuses: orderStatuses },
+    href: `#/pedidos/${order.id}`,
+    actions: orderActions,
   };
 }
 
-const success: ListProps<AgentRow>["query"] = {
+const success: ListProps<OrderRow>["query"] = {
   status: "success",
   error: null,
   isFetching: false,
@@ -100,18 +104,19 @@ const success: ListProps<AgentRow>["query"] = {
 
 const meta = {
   title: "Dados/List",
-  component: List<AgentRow>,
+  component: List<OrderRow>,
   args: {
     variant: "media",
-    items: agents,
+    divider: "none",
+    items: orders,
     render: toItem,
     query: success,
-    label: "Agentes",
+    label: "Pedidos",
     empty: {
-      icon: <BotIcon />,
-      title: "Nenhum agente ainda",
-      description: "Crie um agente para conversar com ele ou usá-lo numa automação.",
-      action: { id: "new", label: "Criar agente", icon: <PlusIcon />, onSelect: fn() },
+      icon: <PackageIcon />,
+      title: "Nenhum pedido ainda",
+      description: "Os pedidos aparecem aqui assim que um cliente comprar.",
+      action: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
     },
   },
   argTypes: {
@@ -119,46 +124,258 @@ const meta = {
       control: "inline-radio",
       options: ["simple", "media", "grid"],
       description:
-        "`simple`: linhas com pauta. `media`: linhas com ícone ou miniatura. `grid`: cartões em grade.",
+        "`simple`: linhas só de texto. `media`: linhas com ícone, avatar ou miniatura. `grid`: cartões em grade.",
+    },
+    divider: {
+      control: "inline-radio",
+      options: ["none", "line", "inset"],
+      description:
+        "Separação entre as linhas. `none`: espaço entre os itens, cada um arredondado. `line`: fio de borda a borda. `inset`: fio recuado até o texto. A grade separa por cartão e ignora.",
+      table: { defaultValue: { summary: "none" } },
     },
     items: { control: "object", description: "Registros a listar." },
     render: {
       control: false,
-      description: "Converte o registro no conteúdo do item (`ListItemContent`).",
+      description:
+        "Converte o registro no conteúdo do item (`ListItemContent`): título, descrição, mídia, meta, selo, ações, link e `selected`.",
     },
     query: { control: "object", description: "Estado da busca: carregando, erro, atualizando." },
     empty: { control: "object", description: "O que a lista vazia mostra e a ação que resolve." },
     label: { control: "text", description: "Nome acessível da lista." },
+    className: { control: false, description: "Classe extra na lista (e no esqueleto)." },
   },
   parameters: {
     layout: "padded",
     docs: {
       description: {
-        component: `Lista de registros por configuração, em três variantes sobre a mesma base. Carregando, vazio e erro vêm do \`QueryState\`.
+        component: `Lista de registros por configuração, em três variantes sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`.
+
+O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título, em qualquer largura: com descrição longa, a mídia não desce para o meio.
+
+**No celular (abaixo de \`sm\`, 640px)**
+- O selo de estado sai da ponta direita e desce para baixo do texto; a ponta fica só com o menu de ações.
+- A grade vira uma coluna (duas a partir de \`sm\`, três a partir de \`xl\`, 1280px).
 
 **Quando usar**
-- \`simple\` para listas curtas sem imagem (arquivos de uma execução, versões).
-- \`media\` quando o ícone ou a miniatura ajuda a reconhecer (agentes, conectores).
-- \`grid\` para escolher entre poucos itens visuais (modelos de automação, skills).
+- \`simple\` para listas curtas sem imagem (anexos de uma fatura, versões de um documento).
+- \`media\` quando o ícone, o avatar ou a miniatura ajuda a reconhecer (clientes, produtos).
+- \`grid\` para escolher entre poucos itens visuais (modelos de documento, planos).
 
 **Quando não usar**
 - Para comparar colunas, ordenar ou filtrar: use a \`DataTable\`.
-- Para a conversa do chat: use os componentes de conversa.`,
+- Para opções de um campo ou comandos: o Autocomplete e a CommandPalette já usam o \`ListItem\`.`,
       },
     },
   },
-} satisfies Meta<typeof List<AgentRow>>;
+} satisfies Meta<typeof List<OrderRow>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Divisores: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`none` (padrão): espaço entre os itens e cada item arredondado, com o fundo do hover e do escolhido no raio de item de menu. `line`: fio de borda a borda só entre os itens (nada acima do primeiro nem abaixo do último, como na tabela). `inset`: o fio começa onde começa o texto, depois da mídia.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex flex-col gap-8">
+      {(["none", "line", "inset"] as const).map((divider) => (
+        <section key={divider} className="flex flex-col gap-2">
+          <h3 className="text-meta font-semibold text-muted-foreground">
+            <code>divider="{divider}"</code>
+          </h3>
+          <List {...args} divider={divider} label={`Pedidos com divider ${divider}`} />
+        </section>
+      ))}
+    </div>
+  ),
+};
+
 export const Simples: Story = { name: "Simples", args: { variant: "simple" } };
 
 export const ComMidia: Story = { name: "Com mídia", args: { variant: "media" } };
 
-export const Grade: Story = { name: "Grade", args: { variant: "grid" } };
+export const Grade: Story = {
+  name: "Grade",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O segundo cartão está escolhido: fundo de destaque neutro (`accent`), borda mais escura e título no peso 600. Abaixo de 640px a grade tem uma coluna; de 640px, duas; de 1280px, três.",
+      },
+    },
+  },
+  args: {
+    variant: "grid",
+    render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
+  },
+};
+
+interface CustomerRow {
+  id: string;
+  name: string;
+  email: string;
+  city: string;
+  orders: number;
+}
+
+const customers: CustomerRow[] = [
+  { id: "cl_1", name: "Ana Ribeiro", email: "ana@exemplo.com", city: "Recife", orders: 14 },
+  { id: "cl_2", name: "Bruno Takeda", email: "bruno@exemplo.com", city: "Curitiba", orders: 3 },
+  { id: "cl_3", name: "Carla Souza", email: "carla@exemplo.com", city: "Belém", orders: 27 },
+  { id: "cl_4", name: "Diego Alves", email: "diego@exemplo.com", city: "Natal", orders: 0 },
+];
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2);
+}
+
+/** Clientes com avatar de iniciais: a mídia é qualquer `ReactNode`. */
+export const ComAvatar: StoryObj<ListProps<CustomerRow>> = {
+  name: "Com avatar",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A mídia é qualquer conteúdo: aqui, um avatar de iniciais. O cliente do meio está escolhido (`selected`): fundo de destaque neutro (`accent`), fio interno, título no peso 600 e `aria-current`.",
+      },
+    },
+  },
+  render: () => (
+    <List
+      variant="media"
+      label="Clientes"
+      items={customers}
+      query={success}
+      empty={{ title: "Nenhum cliente ainda" }}
+      render={(customer) => ({
+        id: customer.id,
+        title: customer.name,
+        description: `${customer.email} · ${customer.city}`,
+        media: (
+          <span className="flex size-full items-center justify-center bg-secondary text-meta font-semibold text-secondary-foreground">
+            {initials(customer.name)}
+          </span>
+        ),
+        meta: <span>{customer.orders} pedidos</span>,
+        href: `#/clientes/${customer.id}`,
+        selected: customer.id === "cl_2",
+      })}
+    />
+  ),
+};
+
+interface ProductRow {
+  id: string;
+  name: string;
+  sku: string;
+  price: number;
+  hue: number;
+}
+
+const products: ProductRow[] = [
+  { id: "pr_1", name: "Caneca de cerâmica", sku: "CAN-001", price: 39.9, hue: 25 },
+  { id: "pr_2", name: "Garrafa térmica 500 ml", sku: "GAR-500", price: 89, hue: 200 },
+  { id: "pr_3", name: "Jogo de pratos rasos", sku: "PRA-006", price: 159.9, hue: 140 },
+];
+
+// Miniatura sem rede: um SVG em data URI, na cor do produto.
+function thumbnail(hue: number) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="hsl(${hue} 55% 62%)"/><circle cx="20" cy="22" r="10" fill="hsl(${hue} 60% 85%)"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+export const ComImagem: StoryObj<ListProps<ProductRow>> = {
+  name: "Com imagem",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Miniatura de produto como mídia: a imagem preenche a placa de 40px, recortada no raio dela.",
+      },
+    },
+  },
+  render: () => (
+    <List
+      variant="media"
+      divider="inset"
+      label="Produtos"
+      items={products}
+      query={success}
+      empty={{ title: "Nenhum produto ainda" }}
+      render={(product) => ({
+        id: product.id,
+        title: product.name,
+        description: product.sku,
+        media: <img src={thumbnail(product.hue)} alt="" className="size-full object-cover" />,
+        meta: <span>{currency.format(product.price)}</span>,
+        actions: orderActions,
+      })}
+    />
+  ),
+};
+
+interface DocumentRow {
+  id: string;
+  name: string;
+  size: string;
+}
+
+const documents: DocumentRow[] = Array.from({ length: 14 }, (_, index) => ({
+  id: `doc_${index + 1}`,
+  name: `Fatura ${String(index + 1).padStart(3, "0")}-2026.pdf`,
+  size: `${120 + index * 37} KB`,
+}));
+
+export const MuitosItens: StoryObj<ListProps<DocumentRow>> = {
+  name: "Muitos itens",
+  parameters: {
+    docs: {
+      description: { story: "Lista longa só de texto, com fio de borda a borda (`line`)." },
+    },
+  },
+  render: () => (
+    <List
+      variant="simple"
+      divider="line"
+      label="Anexos"
+      items={documents}
+      query={success}
+      empty={{ title: "Nenhum anexo" }}
+      render={(document) => ({
+        id: document.id,
+        title: document.name,
+        meta: <span>{document.size}</span>,
+        href: `#/anexos/${document.id}`,
+      })}
+    />
+  ),
+};
+
+export const ItemEscolhido: Story = {
+  name: "Item escolhido",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`selected` marca o item atual (o aberto ao lado, por exemplo): fundo de destaque neutro (`accent`, o mesmo da linha marcada da tabela), fio interno no raio do item, título no peso 600 e `aria-current` para o leitor de tela. A cor da marca fica para a ação principal.",
+      },
+    },
+  },
+  args: {
+    render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
+  },
+};
 
 export const Carregando: Story = { args: { query: { ...success, status: "pending" }, items: [] } };
 
@@ -183,20 +400,30 @@ export const Atualizando: Story = {
 };
 
 export const Celular: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abaixo de 640px (`sm`), o selo desce para baixo do texto; a mídia continua no topo do item.",
+      },
+    },
+  },
   globals: { viewport: { value: "celular", isRotated: false } },
 };
 
-const longAgents: AgentRow[] = [
+const longOrders: OrderRow[] = [
   {
-    id: "ag_long",
-    name: "Assistente de conciliação bancária das filiais da região Centro-Oeste com integração ao ERP",
-    description:
-      "Concilia os extratos de todas as contas das filiais, cruza com os lançamentos do ERP, aponta divergências acima do limite configurado e prepara o relatório para a controladoria revisar antes do fechamento.",
-    model: "Modelo avançado com raciocínio estendido",
-    runs: 48_210,
-    status: "active",
+    id: "ped_long",
+    number:
+      "Pedido 1046 — reposição trimestral das lojas da região Centro-Oeste com entrega fracionada",
+    customer: "Rede de Supermercados Bom Preço Distribuidora Regional",
+    summary:
+      "Reposição de 320 itens de mercearia, frios e limpeza para as 12 lojas da rede, com entrega fracionada em três janelas semanais e conferência por loja antes da baixa no estoque.",
+    total: 48_210.75,
+    placedAt: "16 nov",
+    status: "pending",
   },
-  ...agents.slice(1),
+  ...orders.slice(1),
 ];
 
 export const TextosLongos: Story = {
@@ -204,43 +431,45 @@ export const TextosLongos: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Título e descrição quebram linha inteiros, sem corte.",
+        story: "Título e descrição quebram linha inteiros, sem corte; a mídia fica no topo.",
       },
     },
   },
-  args: { items: longAgents },
+  args: { items: longOrders },
 };
 
 export const TextosLongosCelular: Story = {
   name: "Textos longos no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-  args: { items: longAgents, variant: "grid" },
+  args: { items: longOrders },
 };
 
-const extraAgents: AgentRow[] = [
+const extraOrders: OrderRow[] = [
   {
-    id: "ag_5",
-    name: "Revisor de contratos",
-    description: "Aponta cláusulas fora do padrão antes da assinatura.",
-    model: "Modelo avançado",
-    runs: 12,
-    status: "draft",
+    id: "ped_5",
+    number: "Pedido 1047",
+    customer: "Mercearia Dois Irmãos",
+    summary: "Café, leite e biscoitos para a semana.",
+    total: 356.4,
+    placedAt: "17 nov",
+    status: "pending",
   },
   {
-    id: "ag_6",
-    name: "Agendador",
-    description: "Marca reuniões a partir dos pedidos que chegam por e-mail.",
-    model: "Modelo rápido",
-    runs: 540,
-    status: "active",
+    id: "ped_6",
+    number: "Pedido 1048",
+    customer: "Pet Shop Amigo Fiel",
+    summary: "Ração, areia e dois comedouros.",
+    total: 512,
+    placedAt: "17 nov",
+    status: "paid",
   },
 ];
 
 /** Dona dos itens na story: acrescenta no meio e tira o segundo item. */
-function ListWithPresence(args: ListProps<AgentRow>) {
+function ListWithPresence(args: ListProps<OrderRow>) {
   const [items, setItems] = useState(args.items);
-  const pool = [...agents, ...extraAgents].filter(
-    (agent) => !items.some((item) => item.id === agent.id),
+  const pool = [...orders, ...extraOrders].filter(
+    (order) => !items.some((item) => item.id === order.id),
   );
   return (
     <div className="flex flex-col gap-4">
@@ -282,4 +511,19 @@ export const ItensQueEntramESaem: Story = {
     },
   },
   render: (args) => <ListWithPresence {...args} />,
+};
+
+export const SoComSelo: Story = {
+  name: "Só com selo",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Itens com selo e sem ações. Abaixo de 640px (`sm`) o selo desce para baixo do texto e a ponta direita some, sem deixar vão.",
+      },
+    },
+  },
+  args: {
+    render: (order) => ({ ...toItem(order), actions: undefined }),
+  },
 };

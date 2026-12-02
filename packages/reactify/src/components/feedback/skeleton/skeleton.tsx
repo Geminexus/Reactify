@@ -1,4 +1,290 @@
-import { Skeleton as SkeletonPrimitive } from "../../../primitives/skeleton";
+import type { ComponentProps, ReactNode } from "react";
 
-/** Bloco que ocupa o lugar do conteúdo enquanto ele carrega. Decorativo: quem o usa anuncia o carregamento. */
-export const Skeleton = SkeletonPrimitive;
+import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+import { tableHeaderCellClass } from "../../../lib/table-header";
+import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
+
+/** Uma coluna do esqueleto de tabela, copiada da coluna real. */
+export interface SkeletonColumn {
+  /** Cabeçalho; sem ele, o cabeçalho fica vazio (seleção, ações). */
+  header?: ReactNode;
+  /** Largura do traço no corpo (CSS, por exemplo `"10rem"`); a coluna cresce até ele. */
+  width?: string;
+  /**
+   * Altura do traço quando a célula guarda um controle (o botão de ações, de
+   * 36px: `"2.25rem"`). Sem ela, o traço tem a altura de uma linha de texto.
+   */
+  height?: string;
+  /**
+   * `end` encosta o traço à direita e o mantém igual em toda linha (número,
+   * ações); `start`, o padrão, varia o comprimento por linha, como texto.
+   */
+  align?: "start" | "end";
+  /**
+   * A coluna fica do tamanho do traço, sem ganhar a sobra da largura da
+   * tabela (seleção, ações), como as colunas de largura fixa da `DataTable`.
+   */
+  shrink?: boolean;
+}
+
+/** Props nativas de `div` vão para a região que anuncia (`aria-label` troca o "Carregando"). */
+type PresetBase = Omit<ComponentProps<"div">, "children">;
+
+/**
+ * Sem `preset`, é o bloco simples: só a forma, decorativo, e quem o usa
+ * anuncia o carregamento. Com `preset`, é o lugar inteiro de uma região que
+ * carrega: anuncia "Carregando" (`role="status"`; um `aria-label` próprio,
+ * como "Carregando clientes", troca o nome) e esconde as formas do leitor de
+ * tela.
+ */
+export type SkeletonProps =
+  | (ComponentProps<"div"> & { preset?: undefined })
+  | (PresetBase & {
+      /** Parágrafo: `lines` linhas, a última mais curta. */
+      preset: "text";
+      lines?: number;
+    })
+  | (PresetBase & {
+      /**
+       * Tabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a
+       * descrição das colunas reais (cabeçalho e largura). Abaixo de `@2xl`
+       * (672px do contêiner) vira cartões, como a `DataTable`. É contêiner de
+       * consulta: a largura vem do pai (num pai que encolhe ao conteúdo, dê
+       * largura a ele).
+       */
+      preset: "table";
+      rows?: number;
+      columns?: number | readonly SkeletonColumn[];
+      /**
+       * Respiro das linhas, o mesmo da `DataTable`: a linha do esqueleto tem a
+       * altura da linha real. Não pesa nos cartões do contêiner estreito.
+       */
+      density?: KitDensity;
+    })
+  | (PresetBase & {
+      /** Lista: `rows` itens de título e descrição, com ou sem avatar à esquerda. */
+      preset: "list";
+      rows?: number;
+      avatar?: boolean;
+    })
+  | (PresetBase & {
+      /** Cartão: título (com avatar, se pedido) e `lines` linhas de texto. */
+      preset: "card";
+      lines?: number;
+      avatar?: boolean;
+    })
+  | (PresetBase & {
+      /** Avatar: o círculo de 40px. */
+      preset: "avatar";
+    });
+
+/**
+ * Lugar do conteúdo enquanto ele carrega. O bloco simples (sem `preset`) é
+ * decorativo; os presets são o placeholder de uma região inteira e anunciam o
+ * carregamento com `messages.loading` (ou o `aria-label` recebido).
+ */
+export function Skeleton(props: SkeletonProps) {
+  switch (props.preset) {
+    case undefined: {
+      const { preset: _preset, ...blockProps } = props;
+      return <SkeletonBlock {...blockProps} />;
+    }
+    case "text": {
+      const { preset: _preset, lines = 3, ...regionProps } = props;
+      return (
+        <LoadingRegion {...regionProps}>
+          <TextShape lines={lines} />
+        </LoadingRegion>
+      );
+    }
+    case "table": {
+      const { preset: _preset, rows = 5, columns = 4, density = "default", ...regionProps } = props;
+      return (
+        <LoadingRegion {...regionProps}>
+          <TableShape rows={rows} columns={columns} density={density} />
+        </LoadingRegion>
+      );
+    }
+    case "list": {
+      const { preset: _preset, rows = 4, avatar = false, ...regionProps } = props;
+      return (
+        <LoadingRegion {...regionProps}>
+          <ListShape rows={rows} avatar={avatar} />
+        </LoadingRegion>
+      );
+    }
+    case "card": {
+      const { preset: _preset, lines = 3, avatar = false, ...regionProps } = props;
+      return (
+        <LoadingRegion {...regionProps}>
+          <CardShape lines={lines} avatar={avatar} />
+        </LoadingRegion>
+      );
+    }
+    case "avatar": {
+      const { preset: _preset, ...regionProps } = props;
+      return (
+        <LoadingRegion {...regionProps}>
+          <SkeletonBlock className="size-10 rounded-full" />
+        </LoadingRegion>
+      );
+    }
+  }
+}
+
+/**
+ * A região anuncia uma vez; as formas dentro dela não têm nome. Um
+ * `aria-label` próprio troca o nome padrão; o indefinido não o apaga. O papel
+ * `status` fica por último: sem ele a região não anuncia.
+ */
+function LoadingRegion({ children, ...props }: ComponentProps<"div">) {
+  const { messages } = useKit();
+  return (
+    <div {...props} aria-label={props["aria-label"] ?? messages.loading} role="status">
+      <div aria-hidden>{children}</div>
+    </div>
+  );
+}
+
+// Comprimentos que se alternam entre as linhas: o esqueleto lê como texto, não como grade.
+const lineFactors = [1, 0.7, 0.85, 0.6, 0.9];
+
+function TextShape({ lines }: { lines: number }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {Array.from({ length: lines }, (_, index) => (
+        <SkeletonBlock
+          key={index}
+          className={cn("h-4", lines > 1 && index === lines - 1 ? "w-3/5" : "w-full")}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ListShape({ rows, avatar }: { rows: number; avatar: boolean }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="flex items-start gap-3 rounded-xl p-3">
+          {avatar && <SkeletonBlock className="size-10 shrink-0 rounded-full" />}
+          <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+            <SkeletonBlock className="h-4" style={{ width: `${40 * lineFactors[index % 5]}%` }} />
+            <SkeletonBlock className="h-3.5" style={{ width: `${80 * lineFactors[index % 5]}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CardShape({ lines, avatar }: { lines: number; avatar: boolean }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+      <div className="flex items-center gap-3">
+        {avatar && <SkeletonBlock className="size-10 shrink-0 rounded-full" />}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <SkeletonBlock className="h-5 w-3/5" />
+          {avatar && <SkeletonBlock className="h-3.5 w-2/5" />}
+        </div>
+      </div>
+      {lines > 0 && <TextShape lines={lines} />}
+    </div>
+  );
+}
+
+function TableShape({
+  rows,
+  columns,
+  density,
+}: {
+  rows: number;
+  columns: number | readonly SkeletonColumn[];
+  density: KitDensity;
+}) {
+  const described: readonly SkeletonColumn[] =
+    typeof columns === "number" ? Array.from({ length: columns }, () => ({})) : columns;
+  return (
+    <div className="@container">
+      <table className="w-full border-collapse @max-2xl:hidden">
+        <thead>
+          <tr className="border-b border-border">
+            {described.map((column, index) => (
+              <th
+                key={index}
+                scope="col"
+                className={cn(
+                  tableHeaderCellClass,
+                  column.align === "end" && "text-right",
+                  column.shrink && "w-px",
+                )}
+              >
+                {column.header ?? (typeof columns === "number" && <HeaderBar />)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: rows }, (_, row) => (
+            <tr key={row} className="border-b border-border last:border-b-0">
+              {described.map((column, index) => (
+                <td
+                  key={index}
+                  className={cn("px-3", densityClass(density, "row"), column.shrink && "w-px")}
+                >
+                  <CellBar column={column} row={row} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {/* No contêiner estreito a tabela vira cartões: título e duas linhas. */}
+      <div className="hidden flex-col gap-2 @max-2xl:flex">
+        {Array.from({ length: rows }, (_, row) => (
+          <CardShape key={row} lines={2} avatar={false} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Traço de uma célula. A célula usa o respiro da escala `row` (o da célula de
+ * controle da `DataTable`). O traço de texto fica numa caixa de 28px: a linha
+ * de texto (20px) mais o degrau a mais que a célula de dados tem sobre a de
+ * controle. Assim a linha mede o mesmo que a real nas três densidades: 36px do
+ * botão mais o respiro, com coluna de ações; 20px mais o respiro maior, sem.
+ */
+function CellBar({ column, row }: { column: SkeletonColumn; row: number }) {
+  const end = column.align === "end" && "ml-auto";
+  if (column.height) {
+    return (
+      <SkeletonBlock
+        className={cn("max-w-full", end)}
+        style={{ width: barWidth(column, row), height: column.height }}
+      />
+    );
+  }
+  return (
+    <div className="flex h-7 items-center">
+      <SkeletonBlock
+        className={cn("h-4 max-w-full", end)}
+        style={{ width: barWidth(column, row) }}
+      />
+    </div>
+  );
+}
+
+/** Cabeçalho sem texto (preset por número): um traço curto no lugar do nome. */
+function HeaderBar() {
+  return <SkeletonBlock className="h-3 w-16" />;
+}
+
+function barWidth(column: SkeletonColumn, row: number): string {
+  const width = column.width ?? "100%";
+  if (column.align === "end") return width;
+  return `calc(${width} * ${lineFactors[row % lineFactors.length]})`;
+}

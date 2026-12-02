@@ -5,7 +5,10 @@ import { ArchiveIcon, CopyIcon, PlayIcon, PlusIcon, SquareIcon, Trash2Icon } fro
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
+import { Button } from "../../actions/button/button";
+import { OrdersTable, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
+import { statusPresets } from "../status-badge/status-badge";
 
 interface RunRow {
   id: string;
@@ -76,13 +79,12 @@ const columns: ColumnConfig<RunRow>[] = [
     header: "Estado",
     type: "status",
     priority: 2,
-    labels: statusLabels,
-    tones: {
-      running: "running",
-      waiting: "waiting",
-      completed: "success",
-      failed: "danger",
-      cancelled: "muted",
+    statuses: {
+      running: { ...statusPresets.running, label: statusLabels.running },
+      waiting: { ...statusPresets.waiting, label: statusLabels.waiting },
+      completed: { ...statusPresets.success, label: statusLabels.completed },
+      failed: { ...statusPresets.danger, label: statusLabels.failed },
+      cancelled: { ...statusPresets.muted, label: statusLabels.cancelled },
     },
   },
   { id: "startedAt", header: "Início", type: "date", sortable: true },
@@ -237,6 +239,17 @@ const meta = {
       control: "object",
       description: "Campos de filtro (os mesmos do `FormBuilder`); o `name` é a chave do filtro.",
     },
+    density: {
+      control: "inline-radio",
+      options: ["compact", "default", "comfortable"],
+      description:
+        "Respiro vertical das linhas na tabela larga. `default` é o padrão; `compact` é o mais justo.",
+    },
+    pageSizeOptions: {
+      control: "object",
+      description:
+        "Opções do seletor de itens por página (padrão `[10, 25, 50, 100]`); `state.pageSize` é uma delas.",
+    },
   },
   parameters: {
     layout: "fullscreen",
@@ -321,19 +334,6 @@ export const Filtros: Story = {
   },
 };
 
-export const Carregando: Story = {
-  args: { query: { ...success, status: "pending" }, rows: [] },
-};
-
-export const Atualizando: Story = {
-  args: { query: { ...success, isFetching: true } },
-  parameters: {
-    docs: {
-      description: { story: "Nova busca com dado em tela: a tabela esmaece sem pular." },
-    },
-  },
-};
-
 export const Vazio: Story = { args: { rows: [] } };
 
 export const VazioPorFiltro: Story = {
@@ -389,7 +389,7 @@ export const TextosLongos: Story = {
     docs: {
       description: {
         story:
-          "Na tabela o texto longo trunca e mostra o resto no tooltip; no cartão, quebra em até duas linhas.",
+          "Na tabela o texto longo trunca e mostra o resto no tooltip; no cartão (abaixo de 672px de contêiner), quebra quantas linhas precisar.",
       },
     },
   },
@@ -399,4 +399,147 @@ export const TextosLongosCelular: Story = {
   name: "Textos longos no celular",
   args: { rows: longRuns },
   globals: { viewport: { value: "celular", isRotated: false } },
+};
+
+export const Densidade: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8 p-2">
+      {(["compact", "default", "comfortable"] as const).map((density) => (
+        <section key={density} className="flex flex-col gap-2">
+          <h3 className="text-meta font-semibold text-muted-foreground">{density}</h3>
+          <OrdersTable density={density} pageSize={10} />
+        </section>
+      ))}
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`compact` é a linha mais justa; `default` (o padrão) tem mais respiro; `comfortable`, mais ainda. No cartão do celular a densidade não muda nada.",
+      },
+    },
+  },
+};
+
+export const ItensPorPagina: Story = {
+  name: "Itens por página e rodapé fixo",
+  render: () => (
+    <div className="p-2">
+      <OrdersTable pageSize={50} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O total aparece no topo e no rodapé. Com mais linhas que a tela, o rodapé (total, itens por página e paginação) fica preso à base; abaixo de 672px de contêiner (cartões) ele não fica preso e segue o fim da lista. A lista de tamanhos abre alinhada à borda inicial do seletor. Trocar o tamanho volta à página 1.",
+      },
+    },
+  },
+};
+
+const pending: DataTableProps<OrderRow>["query"] = { ...success, status: "pending" };
+
+export const Carregando: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8 p-2">
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">Pedidos</h3>
+        <OrdersTable query={pending} />
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-meta font-semibold text-muted-foreground">Com seleção e expansão</h3>
+        <OrdersTable
+          query={pending}
+          selectable
+          renderExpanded={(row) => <p className="text-meta">{row.product}</p>}
+        />
+      </section>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Primeira carga, sem dado: a mesma tabela, com o cabeçalho real (e o botão de ordenar) sobre até 8 linhas de esqueleto na altura da linha real, com a caixa de seleção e o botão de expandir quando há. Sem `width` nas colunas, o layout é automático e as larguras podem mudar quando as linhas chegam (ver a story Larguras declaradas). Abaixo de 672px de contêiner, cada linha do esqueleto vira o cartão, como as linhas reais.",
+      },
+    },
+  },
+};
+
+export const CarregandoCelular: Story = {
+  name: "Carregando no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: () => (
+    <div className="p-2">
+      <OrdersTable
+        query={pending}
+        renderExpanded={(row) => <p className="text-meta">{row.product}</p>}
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "No contêiner abaixo de 672px o esqueleto tem a forma do cartão real: o traço do título, um par rótulo e valor por coluna de prioridade 2, o canto do menu de ações e o pé do “Detalhes” quando a linha expande.",
+      },
+    },
+  },
+};
+
+/** Recarga ligada por botão: mostra que a barra entra e sai sem mexer nas linhas. */
+function RefreshingOrders() {
+  const [fetching, setFetching] = useState(true);
+  return (
+    <div className="flex flex-col gap-3 p-2">
+      <div>
+        <Button variant="tonal" size="sm" onClick={() => setFetching((value) => !value)}>
+          {fetching ? "Parar a recarga" : "Recarregar"}
+        </Button>
+      </div>
+      <OrdersTable query={{ ...success, isFetching: fetching }} />
+    </div>
+  );
+}
+
+export const Atualizando: Story = {
+  render: () => <RefreshingOrders />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Nova busca com dado na tela: uma barra linear corre sob o cabeçalho e as linhas seguem visíveis. A barra é sobreposta, então aparecer e sumir não muda a altura de nada. Abaixo de 672px de contêiner ela fica no vão entre o total e o primeiro cartão. Com movimento reduzido, a barra fica cheia, esmaecida e parada.",
+      },
+    },
+  },
+};
+
+export const AtualizandoCelular: Story = {
+  name: "Atualizando no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: () => <RefreshingOrders />,
+};
+
+export const CarregandoDensidade: Story = {
+  name: "Carregando por densidade",
+  render: () => (
+    <div className="flex flex-col gap-8 p-2">
+      {(["compact", "default", "comfortable"] as const).map((density) => (
+        <section key={density} className="flex flex-col gap-2">
+          <h3 className="text-meta font-semibold text-muted-foreground">{density}</h3>
+          <OrdersTable density={density} query={pending} />
+        </section>
+      ))}
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A linha do esqueleto tem a altura da linha real em cada densidade (compare com a story Densidade): a troca para o dado não muda a altura das linhas.",
+      },
+    },
+  },
 };

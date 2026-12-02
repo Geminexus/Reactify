@@ -17,6 +17,19 @@ if (typeof Element.prototype.setPointerCapture !== "function") {
   Element.prototype.setPointerCapture = () => {};
 }
 
+// O jsdom não implementa `checkVisibility` (foco inicial do Dialog pela lib
+// `tabbable`). Stub mínimo: visível se nenhum ancestral está em `display: none`.
+if (typeof Element.prototype.checkVisibility !== "function") {
+  Element.prototype.checkVisibility = function checkVisibility(this: Element) {
+    let node: Element | null = this as Element;
+    while (node) {
+      if (getComputedStyle(node).display === "none") return false;
+      node = node.parentElement;
+    }
+    return true;
+  };
+}
+
 // O jsdom não carrega o tokens.css, e a lib `motion` lê as durações e curvas
 // dele (`foundations/motion.ts` falha sem elas). Os tokens entram como no
 // movimento reduzido: durações zeradas, então nenhum teste espera animação.
