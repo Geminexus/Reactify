@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
 import { Button } from "../../actions/button/button";
 import { confirm, ConfirmHost, type ConfirmOptions } from "./confirm-dialog";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Feedback/confirm()",
   // O host vem com o `KitProvider` (o decorator da vitrine o monta).
   component: ConfirmHost,
@@ -25,10 +25,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ConfirmHost>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Demo({ trigger, options }: { trigger: string; options: ConfirmOptions }) {
   const [answer, setAnswer] = useState<string>("sem resposta");
@@ -49,7 +46,7 @@ function Demo({ trigger, options }: { trigger: string; options: ConfirmOptions }
   );
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: () => (
     <Demo
       trigger="Excluir fatura"
@@ -62,9 +59,9 @@ export const Playground: Story = {
       }}
     />
   ),
-};
+});
 
-export const NaoDestrutiva: Story = {
+export const NaoDestrutiva = meta.story({
   name: "Não destrutiva",
   render: () => (
     <Demo
@@ -76,9 +73,9 @@ export const NaoDestrutiva: Story = {
       }}
     />
   ),
-};
+});
 
-export const CancelarComRotulo: Story = {
+export const CancelarComRotulo = meta.story({
   name: "Com rótulo de cancelar",
   parameters: {
     docs: {
@@ -99,7 +96,7 @@ export const CancelarComRotulo: Story = {
       }}
     />
   ),
-};
+});
 
 const longOptions: ConfirmOptions = {
   title:
@@ -110,12 +107,12 @@ const longOptions: ConfirmOptions = {
   destructive: true,
 };
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   render: () => <Demo trigger="Zerar estoque" options={longOptions} />,
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [
     (Story) => (
@@ -124,5 +121,5 @@ export const Celular: Story = {
       </div>
     ),
   ],
-  render: Playground.render,
-};
+  render: Playground.input.render,
+});

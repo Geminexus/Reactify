@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ArchiveIcon,
   BanknoteIcon,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { StatusBadge, defaultStatusKeys, statusPresets, type StatusMap } from "./status-badge";
+import preview from "../../../../.storybook/preview";
 
 // Mapa de uma loja: estado do pedido → cor, ícone e rótulo. Mistura presets do
 // kit (só troca o rótulo) com entradas próprias (cor e ícone escolhidos).
@@ -21,7 +21,7 @@ const orderStatuses: StatusMap = {
   shipped: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "Enviado" },
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/StatusBadge",
   component: StatusBadge,
   args: { status: "paid", statuses: orderStatuses, stamp: true },
@@ -54,6 +54,11 @@ const meta = {
       description: "Altura e espaçamento, como no `Chip`.",
       table: { defaultValue: { summary: "compact" } },
     },
+    appendIcon: {
+      control: false,
+      description: "Ícone depois do rótulo, como no `Chip`. Decorativo.",
+    },
+    className: { control: false, description: "Classes extras; vencem as do kit no merge." },
   },
   parameters: {
     docs: {
@@ -76,14 +81,11 @@ Como no \`Chip\`, o rótulo cresce numa linha e, sem espaço, quebra trocando a 
       },
     },
   },
-} satisfies Meta<typeof StatusBadge>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const MapaPadrao: Story = {
+export const MapaPadrao = meta.story({
   name: "Mapa padrão",
   parameters: {
     docs: {
@@ -103,9 +105,9 @@ export const MapaPadrao: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Pedidos: Story = {
+export const Pedidos = meta.story({
   name: "Pedidos de uma loja",
   parameters: {
     // Com `centered`, o quadro encolhe ao conteúdo e a linha de largura total vaza
@@ -139,9 +141,9 @@ export const Pedidos: Story = {
       ))}
     </ul>
   ),
-};
+});
 
-export const MapaEstendido: Story = {
+export const MapaEstendido = meta.story({
   name: "Mapa estendido e sobrescrito",
   parameters: {
     docs: {
@@ -150,6 +152,10 @@ export const MapaEstendido: Story = {
           "Chaves novas (`archived`, `scheduled`, `returned`) estendem o mapa padrão; `success` sobrescreve o padrão com outro rótulo e ícone. A cor aceita tom do kit ou cor livre (`#7c3aed`), e o contraste da cor livre é de quem a passa.",
       },
     },
+    // A cor livre de "Agendada" (`#7c3aed`) é do consumidor e não passa 4.5:1
+    // nos dois temas, como a descrição avisa. Os tons do kit têm o contraste
+    // coberto pelo `contrast.test.ts` e pelas outras stories do StatusBadge.
+    a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } },
   },
   render: () => {
     const statuses: StatusMap = {
@@ -178,9 +184,9 @@ export const MapaEstendido: Story = {
       </div>
     );
   },
-};
+});
 
-export const Variantes: Story = {
+export const Variantes = meta.story({
   name: "Variantes e densidades",
   parameters: {
     docs: {
@@ -205,9 +211,9 @@ export const Variantes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   parameters: {
     docs: {
@@ -237,4 +243,4 @@ export const TextosLongos: Story = {
       </div>
     );
   },
-};
+});

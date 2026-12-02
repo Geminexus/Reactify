@@ -30,6 +30,7 @@ export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig
 export interface TableFiltersProps<V extends FieldValues> {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
   fields: FilterFieldConfig<V>[];
+  /** Filtros aplicados (controlado): cada chave preenchida vira uma pílula. */
   values: Partial<V>;
   /** Recebe os filtros inteiros, sem as chaves vazias. */
   onChange: (values: Partial<V>) => void;

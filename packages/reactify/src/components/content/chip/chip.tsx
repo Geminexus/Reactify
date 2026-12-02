@@ -26,9 +26,11 @@ export interface ChipProps {
   appendIcon?: ReactNode;
   /** Mostra o botão de fechar, que chama `onClose`. */
   closable?: boolean;
+  /** Chamado ao clicar no botão de fechar (com `closable`); quem usa remove o chip. */
   onClose?: () => void;
   /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
   closeLabel?: string;
+  /** Rótulo do chip: texto curto, quebra em qualquer ponto sem corte. */
   children: ReactNode;
   /** Classes extras; vencem as do kit no merge. */
   className?: string;

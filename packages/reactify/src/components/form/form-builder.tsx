@@ -37,7 +37,12 @@ import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
 export interface FormBuilderProps<S extends z.ZodObject> {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
   schema: S;
+  /**
+   * Seções e campos do formulário, na ordem da tela: cada campo diz o `name`
+   * (chave do schema), o tipo e o `colSpan` na grade de 12 colunas.
+   */
   sections: FormSection<z.infer<S>>[];
+  /** Valores iniciais dos campos; o que falta começa vazio. */
   defaultValues?: DefaultValues<z.infer<S>>;
   /**
    * Envia os valores já validados. Para mostrar erro do servidor no campo,

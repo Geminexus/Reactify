@@ -1,6 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import { Breadcrumbs } from "./breadcrumbs";
+import preview from "../../../../.storybook/preview";
 
 const longTrail = [
   { label: "Início", href: "#inicio" },
@@ -11,7 +10,7 @@ const longTrail = [
   { label: "Contrato de fornecimento de mobiliário sob medida com cláusula de reajuste anual" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Navegação/Breadcrumbs",
   component: Breadcrumbs,
   args: {
@@ -48,14 +47,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Breadcrumbs>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     items: [
@@ -67,9 +63,9 @@ export const TextosLongos: Story = {
       { label: "Fatura de segunda-feira com revisão manual das divergências encontradas" },
     ],
   },
-};
+});
 
-export const TrilhaLonga: Story = {
+export const TrilhaLonga = meta.story({
   name: "Trilha longa",
   parameters: {
     docs: {
@@ -80,9 +76,9 @@ export const TrilhaLonga: Story = {
     },
   },
   args: { items: longTrail },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { items: longTrail },
-};
+});

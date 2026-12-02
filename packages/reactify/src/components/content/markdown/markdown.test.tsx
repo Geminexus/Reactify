@@ -150,4 +150,30 @@ describe("Markdown: lista de tarefas", () => {
     expect(boxes[1]).not.toBeChecked();
     for (const box of boxes) expect(box).toBeDisabled();
   });
+
+  it("a caixa tem o texto do item como nome acessível", () => {
+    render(<Markdown>{"- [x] Fazer backup do tema\n- [ ] Avisar o atendimento"}</Markdown>);
+
+    expect(screen.getByRole("checkbox", { name: "Fazer backup do tema" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Avisar o atendimento" })).not.toBeChecked();
+  });
+
+  it("com subtarefas, a caixa de fora tem só o texto do próprio item como nome", () => {
+    render(
+      <Markdown>
+        {"- [ ] Fechar o pedido\n  - [x] Conferir o estoque\n  - [ ] Emitir a fatura"}
+      </Markdown>,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Fechar o pedido" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Conferir o estoque" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Emitir a fatura" })).not.toBeChecked();
+  });
+
+  it("em lista solta (itens com parágrafo), cada caixa tem o texto do próprio item", () => {
+    render(<Markdown>{"- [x] Separar os produtos\n\n- [ ] Agendar a entrega"}</Markdown>);
+
+    expect(screen.getByRole("checkbox", { name: "Separar os produtos" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Agendar a entrega" })).not.toBeChecked();
+  });
 });

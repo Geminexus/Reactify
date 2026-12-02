@@ -10,7 +10,9 @@ import {
 export interface PaginationProps {
   /** Página atual, a partir de 1. */
   page: number;
+  /** Total de páginas. */
   pageCount: number;
+  /** Recebe a página escolhida (a partir de 1); quem controla `page` a troca. */
   onPageChange: (page: number) => void;
 }
 

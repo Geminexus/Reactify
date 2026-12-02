@@ -12,6 +12,7 @@ export interface TooltipProps {
   content: ReactNode;
   /** O elemento que recebe o foco ou o mouse; um só, interativo. */
   children: ReactElement;
+  /** Lado do elemento em que o tooltip abre (troca sozinho sem espaço). Padrão: `top`. */
   side?: "top" | "right" | "bottom" | "left";
 }
 

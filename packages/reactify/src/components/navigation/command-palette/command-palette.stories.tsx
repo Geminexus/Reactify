@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { FilePlusIcon, SendIcon, SettingsIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
-import { fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { CommandPalette } from "./command-palette";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Navegação/CommandPalette",
   component: CommandPalette,
   args: {
@@ -99,10 +99,7 @@ Os comandos usados por último (\`recent\`) sobem para o grupo Recentes, sem rep
       },
     },
   },
-} satisfies Meta<typeof CommandPalette>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Paleta com estado de verdade: o atalho, o Esc e o clique fora funcionam na vitrine. */
 function StatefulRender({
@@ -128,29 +125,52 @@ function StatefulRender({
 }
 
 /** Aberta, com grupos, recentes e atalhos. */
-export const Padrao: Story = {
+export const Padrao = meta.story({
   name: "Padrão",
   render: (args) => <StatefulRender {...args} initialOpen />,
-};
+});
 
 /** Fechada: abre pelo botão ou por Ctrl+K / ⌘K. */
-export const PorBotao: Story = {
+export const PorBotao = meta.story({
   name: "Por botão",
   render: (args) => <StatefulRender {...args} initialOpen={false} />,
-};
+  // Integração no navegador: Ctrl+K abre com o foco na busca, Esc fecha e o
+  // foco volta ao botão onde estava.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // A paleta vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+    const button = canvas.getByRole("button", { name: "Abrir paleta (Ctrl+K)" });
+    button.focus();
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await waitFor(() => expect(body.getByRole("combobox")).toHaveFocus());
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("combobox")).not.toBeInTheDocument());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+});
 
 /** Uma busca que nada casa: o estado vazio vem das mensagens do kit. */
-export const SemResultado: Story = {
+export const SemResultado = meta.story({
   name: "Sem resultado",
   render: (args) => <StatefulRender {...args} initialOpen />,
+  // Sem resultado, a lista (`listbox` do cmdk) fica só com o aviso de vazio e
+  // nenhuma opção: o axe cobra um filho `option`. Essa estrutura (aviso dentro
+  // da lista) é do próprio cmdk, fora do kit; esta story mostra o vazio de
+  // propósito.
+  parameters: {
+    a11y: { config: { rules: [{ id: "aria-required-children", enabled: false }] } },
+  },
   // A paleta vai para um portal no body, fora do canvas da story.
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.type(await body.findByRole("combobox"), "relatório trimestral");
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   render: (args) => <StatefulRender {...args} initialOpen />,
-};
+});

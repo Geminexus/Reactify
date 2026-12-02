@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { z } from "zod";
 
@@ -6,8 +5,9 @@ import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import type { FieldConfig } from "./field-types";
 import { FormBuilder } from "./form-builder";
 import { KitProvider } from "../../lib/kit-provider";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/Campos/Data",
   component: FormBuilder<typeof fieldsSchema>,
   decorators: [
@@ -31,12 +31,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof fieldsSchema>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Data: Story = {
+export const Data = meta.story({
   args: { defaultValues: { date: new Date(2027, 0, 15) } },
   parameters: {
     docs: {
@@ -46,7 +43,7 @@ export const Data: Story = {
       },
     },
   },
-};
+});
 
 const dateSchema = z.object({ date: z.date().optional() });
 
@@ -66,7 +63,7 @@ function DateExample({
   );
 }
 
-export const DataComLimites: Story = {
+export const DataComLimites = meta.story({
   name: "Data com limites",
   render: () => (
     <DateExample
@@ -87,9 +84,9 @@ export const DataComLimites: Story = {
       },
     },
   },
-};
+});
 
-export const DataSemFimDeSemana: Story = {
+export const DataSemFimDeSemana = meta.story({
   name: "Data sem fim de semana",
   render: () => (
     <DateExample
@@ -108,11 +105,11 @@ export const DataSemFimDeSemana: Story = {
       },
     },
   },
-};
+});
 
 const rangeSchema = z.object({ period: z.object({ from: z.date(), to: z.date() }).optional() });
 
-export const DataIntervalo: Story = {
+export const DataIntervalo = meta.story({
   name: "Data em intervalo",
   render: () => (
     <FormBuilder
@@ -143,7 +140,7 @@ export const DataIntervalo: Story = {
       },
     },
   },
-};
+});
 
 /** Alguns feriados nacionais de 2026. */
 const holidays2026 = [
@@ -158,7 +155,7 @@ const holidays2026 = [
   { date: new Date(2026, 11, 25), name: "Natal" },
 ];
 
-export const DataComFeriados: Story = {
+export const DataComFeriados = meta.story({
   name: "Data com feriados",
   render: () => (
     <DateExample field={{ name: "date", label: "Data da entrega", holidays: holidays2026 }} />
@@ -171,9 +168,9 @@ export const DataComFeriados: Story = {
       },
     },
   },
-};
+});
 
-export const DataEmOutroLocale: Story = {
+export const DataEmOutroLocale = meta.story({
   name: "Data em outro locale",
   render: () => (
     <KitProvider locale="en-US">
@@ -188,4 +185,4 @@ export const DataEmOutroLocale: Story = {
       },
     },
   },
-};
+});

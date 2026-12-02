@@ -25,9 +25,11 @@ export interface TabConfig {
 }
 
 export interface TabsProps {
+  /** As abas, na ordem: `value`, rótulo, ícone e contagem opcionais, e o conteúdo do painel. */
   tabs: ReadonlyArray<TabConfig>;
   /** Controlado. Sem `value`, a primeira aba começa ativa. */
   value?: string;
+  /** Recebe o `value` da aba escolhida. */
   onValueChange?: (value: string) => void;
   /** `line` (padrão): fio sob a aba ativa. `pill`: abas em pílula, a ativa preenchida. */
   variant?: "line" | "pill";
@@ -139,6 +141,10 @@ export function Tabs(allProps: TabsProps) {
               >
                 {tab.icon && <IconSlot>{tab.icon}</IconSlot>}
                 {tab.label}
+                {/* O espaço não aparece (some entre itens flex), mas separa as
+                    palavras do texto visível: sem ele o texto seria "Itens12",
+                    fora do nome acessível, e quem aciona por voz não acha a aba. */}
+                {count !== undefined && " "}
                 {count !== undefined && (
                   <span className="text-meta tabular-nums text-muted-foreground">{count}</span>
                 )}

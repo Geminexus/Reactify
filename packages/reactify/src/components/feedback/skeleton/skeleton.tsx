@@ -45,6 +45,7 @@ export type SkeletonProps =
   | (PresetBase & {
       /** Parágrafo: `lines` linhas, a última mais curta. */
       preset: "text";
+      /** Quantidade de linhas do parágrafo. Padrão: 3. */
       lines?: number;
     })
   | (PresetBase & {
@@ -56,7 +57,12 @@ export type SkeletonProps =
        * largura a ele).
        */
       preset: "table";
+      /** Linhas abaixo do cabeçalho. Padrão: 5. */
       rows?: number;
+      /**
+       * Quantidade de colunas ou a descrição das colunas reais (cabeçalho e
+       * largura), para o esqueleto ter a forma da tabela. Padrão: 4.
+       */
       columns?: number | readonly SkeletonColumn[];
       /**
        * Respiro das linhas, o mesmo da `DataTable`: a linha do esqueleto tem a
@@ -67,13 +73,17 @@ export type SkeletonProps =
   | (PresetBase & {
       /** Lista: `rows` itens de título e descrição, com ou sem avatar à esquerda. */
       preset: "list";
+      /** Quantidade de itens. Padrão: 4. */
       rows?: number;
+      /** Círculo de avatar à esquerda de cada item. Padrão: `false`. */
       avatar?: boolean;
     })
   | (PresetBase & {
       /** Cartão: título (com avatar, se pedido) e `lines` linhas de texto. */
       preset: "card";
+      /** Linhas de texto sob o título. Padrão: 3. */
       lines?: number;
+      /** Círculo de avatar ao lado do título. Padrão: `false`. */
       avatar?: boolean;
     })
   | (PresetBase & {

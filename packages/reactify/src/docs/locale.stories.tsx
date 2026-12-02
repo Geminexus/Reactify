@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { DataTable, type TableState } from "../components/data/data-table/data-table";
 import type { ColumnConfig } from "../components/data/data-table/columns";
 import { Metric } from "../components/data/metric/metric";
 import { KitProvider } from "../lib/kit-provider";
-import type { KitMessages } from "../lib/messages";
+import { defaultMessages, type KitMessages } from "../lib/messages";
 import { enUSMessages } from "../lib/messages/en-US";
+import preview from "../../.storybook/preview";
 
 interface CustomerRow {
   id: string;
@@ -61,12 +61,13 @@ function customerColumns(copy: ExampleCopy): ColumnConfig<CustomerRow>[] {
 }
 
 // Um provider por quadro: o `KitProvider` aninhado herda o de fora e segue o
-// tema da vitrine.
+// tema da vitrine. Cada quadro passa as próprias mensagens, para o idioma da
+// barra da vitrine não trocar os textos da comparação.
 function LocaleFrame(props: {
   title: string;
   locale: string;
   currency: string;
-  messages?: KitMessages;
+  messages: KitMessages;
   children: ReactNode;
 }) {
   return (
@@ -106,7 +107,7 @@ function CustomersExample({ copy }: { copy: ExampleCopy }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Fundamentos/Locale",
   parameters: {
     layout: "padded",
@@ -122,16 +123,13 @@ Fora dos componentes, \`useFormat()\` entrega os mesmos formatadores ligados ao 
       },
     },
   },
-} satisfies Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const PtBrEnUs: Story = {
+export const PtBrEnUs = meta.story({
   name: "pt-BR e en-US",
   render: () => (
     <div className="flex flex-col gap-10 lg:flex-row">
-      <LocaleFrame title="pt-BR · BRL" locale="pt-BR" currency="BRL">
+      <LocaleFrame title="pt-BR · BRL" locale="pt-BR" currency="BRL" messages={defaultMessages}>
         <CustomersExample copy={ptBRCopy} />
       </LocaleFrame>
       <LocaleFrame title="en-US · USD" locale="en-US" currency="USD" messages={enUSMessages}>
@@ -139,4 +137,4 @@ export const PtBrEnUs: Story = {
       </LocaleFrame>
     </div>
   ),
-};
+});

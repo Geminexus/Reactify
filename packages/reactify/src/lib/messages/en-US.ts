@@ -185,4 +185,5 @@ export const enUSMessages: KitMessages = {
   sidebarDescription: "Shows the sidebar on mobile.",
   menu: "Menu",
   skipToContent: "Skip to content",
+  splitLayoutMain: "Main content",
 };

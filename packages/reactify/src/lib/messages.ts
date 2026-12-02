@@ -223,6 +223,8 @@ export interface KitMessages {
   sidebarDescription: string;
   menu: string;
   skipToContent: string;
+  /** Nome padrão do conteúdo do `SplitLayout` quando ele fica preso e rola (região focável). */
+  splitLayoutMain: string;
 }
 
 // As contagens das mensagens saem no idioma delas, não no `locale` do provider.
@@ -408,4 +410,5 @@ export const defaultMessages: KitMessages = {
   sidebarDescription: "Mostra o menu lateral no celular.",
   menu: "Menu",
   skipToContent: "Pular para o conteúdo",
+  splitLayoutMain: "Conteúdo principal",
 };

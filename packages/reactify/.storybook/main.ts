@@ -1,9 +1,9 @@
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 import remarkGfm from "remark-gfm";
 
 // Vitrine do ui-kit: só as peças e os Fundamentos do pacote. As stories das
 // telas do app ficam no Storybook do app consumidor.
-const config: StorybookConfig = {
+export default defineMain({
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.stories.tsx", "../src/docs/**/*.mdx"],
   // Arquivos da vitrine servidos na raiz (as ilustrações de produto das
@@ -17,8 +17,36 @@ const config: StorybookConfig = {
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     "@storybook/addon-a11y",
-    "@storybook/addon-themes",
+    // Stories como testes no Vitest (Chromium): painel Testes da vitrine e
+    // `make kit:test-stories`. O projeto fica no `vitest.config.ts` do kit.
+    "@storybook/addon-vitest",
   ],
+  // Recursos ligados de propósito, mesmo os que já são padrão da 11: a página
+  // Fundamentos/Recursos da vitrine lista cada um, adotado ou descartado.
+  features: {
+    // Metadados dos componentes extraídos no servidor (TypeScript): alimentam
+    // a tabela de props da aba Docs, o painel Code e os manifestos.
+    docgenServer: true,
+    // `manifests/components.json` e `manifests/docs.json` no build, para
+    // ferramentas e agentes lerem o kit sem abrir a vitrine.
+    componentsManifest: true,
+    viewport: true,
+    backgrounds: true,
+    measure: true,
+    outline: true,
+    highlight: true,
+    controls: true,
+    actions: true,
+    // A vitrine não é projeto novo de Storybook: o guia de primeiros passos
+    // só ocupa a lateral e o menu.
+    sidebarOnboardingChecklist: false,
+    menuOnboardingChecklist: false,
+  },
+  tags: {
+    // Story que só existe para uma página MDX (`<Canvas of>`): sai da lateral
+    // e do filtro, e a página continua mostrando o quadro.
+    "docs-only": { hideFromSidebar: true, hideFromFilterPanel: true },
+  },
   core: {
     disableTelemetry: true,
     builder: {
@@ -26,6 +54,21 @@ const config: StorybookConfig = {
       options: { viteConfigPath: ".storybook/vite.config.ts" },
     },
   },
-};
-
-export default config;
+  // Ordem da sidebar da spec do kit (D5). Na 11 o `storySort` sai do preview e
+  // vira `storySorts` aqui.
+  storySorts: [
+    {
+      order: [
+        "Fundamentos",
+        "Ações",
+        "Formulário",
+        "Dados",
+        "Feedback",
+        "Sobreposição",
+        "Navegação",
+        "Cascas",
+        "Conteúdo",
+      ],
+    },
+  ],
+});

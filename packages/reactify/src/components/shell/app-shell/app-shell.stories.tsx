@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import {
   BarChart3Icon,
@@ -20,6 +19,7 @@ import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { Page } from "../page/page";
 import { orderPage } from "../page/order-page.fixtures";
 import { ProductGrid } from "../../content/card/product-card.fixtures";
+import preview from "../../../../.storybook/preview";
 
 const storeNav: NavSection[] = [
   {
@@ -138,7 +138,7 @@ function ShellDemo({ nav, initial }: { nav: NavSection[]; initial: string }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Cascas/AppShell",
   component: AppShell,
   args: {
@@ -182,14 +182,11 @@ const meta = {
     },
   },
   render: (args) => <ShellDemo nav={args.nav as NavSection[]} initial={args.activeId} />,
-} satisfies Meta<typeof AppShell>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Loja: Story = {
+export const Loja = meta.story({
   parameters: {
     docs: {
       description: {
@@ -199,9 +196,9 @@ export const Loja: Story = {
     },
   },
   args: { nav: storeNav, activeId: "orders" },
-};
+});
 
-export const Admin: Story = {
+export const Admin = meta.story({
   parameters: {
     docs: {
       description: {
@@ -211,22 +208,22 @@ export const Admin: Story = {
     },
   },
   args: { nav: adminNav, activeId: "products" },
-};
+});
 
-export const LojaCelular: Story = {
+export const LojaCelular = meta.story({
   name: "Loja no celular",
   parameters: {
     docs: { description: { story: "Até cinco itens: barra inferior ao alcance do polegar." } },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { nav: storeNav, activeId: "reports" },
-};
+});
 
-export const AdminCelular: Story = {
+export const AdminCelular = meta.story({
   name: "Admin no celular",
   parameters: {
     docs: { description: { story: "Mais de cinco itens: menu lateral pela barra do topo." } },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { nav: adminNav, activeId: "api-keys" },
-};
+});

@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 import { z } from "zod";
 
 import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import type { FieldConfig } from "./field-types";
 import { FormBuilder } from "./form-builder";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/Campos/Segredo e arquivo",
   component: FormBuilder<typeof fieldsSchema>,
   decorators: [
@@ -30,14 +30,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof fieldsSchema>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Segredo = meta.story();
 
-export const Segredo: Story = {};
-
-export const SegredoDefinido: Story = {
+export const SegredoDefinido = meta.story({
   name: "Segredo definido",
   args: {
     sections: [
@@ -51,9 +48,9 @@ export const SegredoDefinido: Story = {
       },
     },
   },
-};
+});
 
-export const SegredoRevelavel: Story = {
+export const SegredoRevelavel = meta.story({
   name: "Segredo com mostrar",
   args: {
     sections: [
@@ -71,7 +68,7 @@ export const SegredoRevelavel: Story = {
       },
     },
   },
-};
+});
 
 /*
  * Arquivos de exemplo. As imagens são SVG desenhados aqui, para a miniatura
@@ -116,7 +113,7 @@ function dropFiles(canvasElement: HTMLElement, label: RegExp, files: File[]) {
   );
 }
 
-export const Arquivo: Story = {
+export const Arquivo = meta.story({
   render: fileStory({ label: "Contrato assinado", accept: ".pdf", hint: "PDF, até 10 MB." }),
   parameters: {
     docs: {
@@ -126,9 +123,9 @@ export const Arquivo: Story = {
       },
     },
   },
-};
+});
 
-export const ArquivoCarregando: Story = {
+export const ArquivoCarregando = meta.story({
   name: "Arquivo carregando",
   render: fileStory({ label: "Contrato assinado", accept: ".pdf", loading: true }),
   parameters: {
@@ -139,9 +136,9 @@ export const ArquivoCarregando: Story = {
       },
     },
   },
-};
+});
 
-export const ArquivosComMiniatura: Story = {
+export const ArquivosComMiniatura = meta.story({
   name: "Arquivos com miniatura",
   render: fileStory({ label: "Fotos do produto", multiple: true, accept: "image/*,.pdf" }, [
     sampleImage("vista-frontal.svg", "#7c9cbf"),
@@ -156,9 +153,9 @@ export const ArquivosComMiniatura: Story = {
       },
     },
   },
-};
+});
 
-export const ArquivosComLimites: Story = {
+export const ArquivosComLimites = meta.story({
   name: "Arquivos com limites",
   render: fileStory({
     label: "Anexos da devolução",
@@ -188,7 +185,7 @@ export const ArquivosComLimites: Story = {
       },
     },
   },
-};
+});
 
 // Envio simulado: 10% a cada passo; o arquivo com "falha" no nome cai na
 // primeira tentativa e passa na segunda ("Tentar de novo").
@@ -213,7 +210,7 @@ function simulatedUpload(file: File, onProgress: (ratio: number) => void) {
   });
 }
 
-export const ArquivosComUpload: Story = {
+export const ArquivosComUpload = meta.story({
   name: "Arquivos com upload",
   render: fileStory({
     label: "Documentos da proposta",
@@ -237,4 +234,4 @@ export const ArquivosComUpload: Story = {
       },
     },
   },
-};
+});

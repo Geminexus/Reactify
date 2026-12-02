@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Markdown } from "./markdown";
+import preview from "../../../../.storybook/preview";
 
 const report = `## Resumo da conciliação
 
@@ -44,6 +44,8 @@ Esta versão muda o **checkout** e o cálculo de frete. Leia antes de atualizar 
 - [x] Fazer backup do tema atual
 - [x] Conferir as regras de cupom ativas
 - [ ] Testar o checkout com um pedido de R$ 1,00
+  - [x] Pagamento com Pix
+  - [ ] Pagamento com cartão
 - [ ] Avisar o time de atendimento
 
 ## Configuração
@@ -60,7 +62,7 @@ O frete grátis passa a ser configurado no arquivo \`loja.config.json\`:
 
 Dúvidas? Escreva para *suporte@example.com* ou abra um chamado na [central de ajuda](https://example.com/ajuda).`;
 
-const meta = {
+const meta = preview.meta({
   title: "Conteúdo/Markdown",
   component: Markdown,
   args: { children: report, streaming: false },
@@ -91,14 +93,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Markdown>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const NotasDeVersao: Story = {
+export const NotasDeVersao = meta.story({
   name: "Notas de versão",
   parameters: {
     docs: {
@@ -114,7 +113,7 @@ export const NotasDeVersao: Story = {
       <Markdown {...args} />
     </div>
   ),
-};
+});
 
 /** Simula o stream: alguns caracteres por vez, em loop. */
 function StreamingDemo() {
@@ -134,7 +133,7 @@ function StreamingDemo() {
   );
 }
 
-export const EmStream: Story = {
+export const EmStream = meta.story({
   name: "Em stream",
   parameters: {
     docs: {
@@ -145,22 +144,22 @@ export const EmStream: Story = {
     },
   },
   render: () => <StreamingDemo />,
-};
+});
 
-export const CercaAberta: Story = {
+export const CercaAberta = meta.story({
   name: "Cerca de código aberta",
   args: {
     streaming: true,
     children: "Consulta usada:\n\n```sql\nselect filial, sum(valor)\nfrom lancamentos\n``",
   },
-};
+});
 
-export const TabelaPelaMetade: Story = {
+export const TabelaPelaMetade = meta.story({
   name: "Tabela pela metade",
   args: { streaming: true, children: "Resumo por filial:\n\n| Filial | Lançamentos |\n| --- | -" },
-};
+});
 
-export const ConteudoNaoConfiavel: Story = {
+export const ConteudoNaoConfiavel = meta.story({
   name: "Conteúdo não confiável",
   parameters: {
     docs: {
@@ -168,11 +167,13 @@ export const ConteudoNaoConfiavel: Story = {
     },
   },
   args: { children: '<img src="x" onerror="alert(1)">\n\n[abrir](javascript:alert(1))' },
-};
+});
 
-export const Celular: Story = { globals: { viewport: { value: "celular", isRotated: false } } };
+export const Celular = meta.story({
+  globals: { viewport: { value: "celular", isRotated: false } },
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     children:
@@ -183,4 +184,4 @@ export const TextosLongos: Story = {
       <Markdown {...args} />
     </div>
   ),
-};
+});

@@ -1,15 +1,22 @@
-import type { Preview } from "@storybook/react-vite";
+import { definePreview } from "@storybook/react-vite";
 import "./storybook.css";
 import { kitDecorators } from "./decorators";
 import { ThemedDocsContainer } from "./docs-container";
 import { KitDocsPage } from "./docs-page";
+import { KIT_BACKGROUNDS, KIT_GLOBAL_TYPES, KIT_INITIAL_GLOBALS } from "./globals";
 import { KIT_VIEWPORTS } from "./viewports";
+import addonDocs from "@storybook/addon-docs";
+import addonA11y from "@storybook/addon-a11y";
 
-const preview: Preview = {
+export default definePreview({
   // Toda peça ganha a página de docs (propósito, quando usar, exemplos), como
   // promete o README do kit.
   tags: ["autodocs"],
   decorators: kitDecorators,
+  // Tema, idioma e densidade do `KitProvider` na barra. A página
+  // Fundamentos/Recursos da vitrine explica cada barra.
+  globalTypes: KIT_GLOBAL_TYPES,
+  initialGlobals: KIT_INITIAL_GLOBALS,
   parameters: {
     layout: "centered",
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
@@ -20,25 +27,14 @@ const preview: Preview = {
       toc: { headingSelector: "h2, h3" },
       container: ThemedDocsContainer,
       page: KitDocsPage,
+      // O painel Code mostra o JSX da story e segue os controles.
+      codePanel: true,
     },
-    options: {
-      // Inline: o Storybook lê o storySort estaticamente. Ordem da spec do kit (D5).
-      storySort: {
-        order: [
-          "Fundamentos",
-          "Ações",
-          "Formulário",
-          "Dados",
-          "Feedback",
-          "Sobreposição",
-          "Navegação",
-          "Cascas",
-          "Conteúdo",
-        ],
-      },
-    },
+    // Violação de acessibilidade reprova a story no `make kit:test-stories` e
+    // no painel Testes. Exceção só por story e por regra, com o motivo.
+    a11y: { test: "error" },
     viewport: { options: KIT_VIEWPORTS },
+    backgrounds: { options: KIT_BACKGROUNDS },
   },
-};
-
-export default preview;
+  addons: [addonDocs(), addonA11y()],
+});

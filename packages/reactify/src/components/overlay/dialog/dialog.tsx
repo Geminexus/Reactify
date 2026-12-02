@@ -36,10 +36,15 @@ import { cn } from "../../../lib/utils";
 export type DialogSize = "sm" | "md" | "lg";
 
 export interface DialogProps {
+  /** Diálogo aberto (controlado). */
   open: boolean;
+  /** Pedido de abrir ou fechar (X, Esc, clique fora, gesto, arrastar o sheet). */
   onOpenChange: (open: boolean) => void;
+  /** Título; é o nome acessível do diálogo. */
   title: string;
+  /** Frase de apoio sob o título, ligada ao diálogo como descrição acessível. */
   description?: string;
+  /** Corpo do diálogo, entre o cabeçalho e o rodapé; rola por dentro quando não cabe. */
   children?: ReactNode;
   /** Ações do rodapé; o botão principal é o último. */
   actions?: ReactNode;

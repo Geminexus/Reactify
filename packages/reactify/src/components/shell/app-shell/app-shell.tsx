@@ -23,6 +23,10 @@ export interface NavSection {
 }
 
 export interface AppShellProps {
+  /**
+   * Grupos da navegação principal: barra lateral no desktop; no celular,
+   * barra inferior (até cinco itens) ou menu lateral.
+   */
   nav: ReadonlyArray<NavSection>;
   /** `id` do item da página aberta. */
   activeId: string;
@@ -32,6 +36,7 @@ export interface AppShellProps {
   user?: ReactNode;
   /** Nome acessível da navegação principal. */
   label?: string;
+  /** A página aberta, na área de conteúdo. */
   children: ReactNode;
 }
 

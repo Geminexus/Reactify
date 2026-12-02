@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   CreditCardIcon,
   FileTextIcon,
@@ -12,8 +11,11 @@ import {
   UserIcon,
 } from "lucide-react";
 
+import { expect, userEvent, waitFor, within } from "storybook/test";
+
 import { Button } from "../../actions/button/button";
 import { Tabs, type TabConfig } from "./tabs";
+import preview from "../../../../.storybook/preview";
 
 function Panel({ children }: { children: string }) {
   return <p className="py-4 text-body">{children}</p>;
@@ -67,7 +69,7 @@ const customerTabs: TabConfig[] = [
   { value: "history", label: "Histórico de alterações", icon: <HistoryIcon /> },
 ].map((tab) => ({ ...tab, content: <Panel>{`Seção ${tab.label} do cliente.`}</Panel> }));
 
-const meta = {
+const meta = preview.meta({
   title: "Navegação/Tabs",
   component: Tabs,
   args: {
@@ -127,14 +129,29 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Tabs>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story({
+  // Integração no navegador, só pelo teclado: a seta leva o foco à aba
+  // vizinha, Enter a ativa e o painel dela aparece.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("tab", { name: "Resumo" }).focus();
 
-export const Playground: Story = {};
+    await userEvent.keyboard("{ArrowRight}");
+    const items = canvas.getByRole("tab", { name: "Itens, 12" });
+    await expect(items).toHaveFocus();
 
-export const Pilula: Story = {
+    await userEvent.keyboard("{Enter}");
+    await expect(items).toHaveAttribute("aria-selected", "true");
+    // Com movimento, o painel anterior ainda sai (inerte) por um instante.
+    await waitFor(() =>
+      expect(canvas.getByRole("tabpanel")).toHaveTextContent("12 itens em 3 volumes."),
+    );
+  },
+});
+
+export const Pilula = meta.story({
   name: "Pílula",
   args: {
     variant: "pill",
@@ -146,9 +163,9 @@ export const Pilula: Story = {
       { value: "canceled", label: "Canceladas" },
     ],
   },
-};
+});
 
-export const Grow: Story = {
+export const Grow = meta.story({
   name: "Largura toda (grow)",
   args: {
     grow: true,
@@ -159,9 +176,9 @@ export const Grow: Story = {
       { value: "month", label: "Mês", content: <Panel>Vendas dos últimos 30 dias.</Panel> },
     ],
   },
-};
+});
 
-export const PilulaGrow: Story = {
+export const PilulaGrow = meta.story({
   name: "Pílula com largura toda",
   args: {
     variant: "pill",
@@ -172,9 +189,9 @@ export const PilulaGrow: Story = {
       { value: "pickup", label: "Retirada na loja", icon: <PackageIcon /> },
     ],
   },
-};
+});
 
-export const MuitasAbas: Story = {
+export const MuitasAbas = meta.story({
   name: "Muitas abas (rola com botões)",
   args: { label: "Seções do cliente", tabs: customerTabs },
   decorators: [
@@ -184,9 +201,9 @@ export const MuitasAbas: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const MuitasAbasPilula: Story = {
+export const MuitasAbasPilula = meta.story({
   name: "Muitas abas em pílula",
   args: { label: "Seções do cliente", variant: "pill", tabs: customerTabs },
   decorators: [
@@ -196,9 +213,9 @@ export const MuitasAbasPilula: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const SoTexto: Story = {
+export const SoTexto = meta.story({
   name: "Só texto",
   args: {
     label: "Seções do produto",
@@ -216,9 +233,9 @@ export const SoTexto: Story = {
       { value: "reviews", label: "Avaliações", count: 89, content: <Panel>Nota média 4,7.</Panel> },
     ],
   },
-};
+});
 
-export const ComDesabilitada: Story = {
+export const ComDesabilitada = meta.story({
   name: "Com aba desabilitada",
   args: {
     label: "Seções da tarefa",
@@ -232,7 +249,7 @@ export const ComDesabilitada: Story = {
       { value: "attachments", label: "Anexos", disabled: true },
     ],
   },
-};
+});
 
 /** Controlado: a tela guarda a aba e pode trocá-la de fora; a ativa entra na vista. */
 function ControlledTabs() {
@@ -247,7 +264,7 @@ function ControlledTabs() {
   );
 }
 
-export const Controlado: Story = {
+export const Controlado = meta.story({
   name: "Controlado (troca de fora)",
   render: () => <ControlledTabs />,
   parameters: {
@@ -258,16 +275,16 @@ export const Controlado: Story = {
       },
     },
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   name: "Celular (lista rola)",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { label: "Seções do cliente", tabs: customerTabs },
-};
+});
 
-export const CelularPilula: Story = {
+export const CelularPilula = meta.story({
   name: "Celular em pílula",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { label: "Seções do pedido", variant: "pill", tabs: orderTabs },
-};
+});

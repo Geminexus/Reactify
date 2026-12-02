@@ -1,6 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import { CodeBlock } from "./code-block";
+import preview from "../../../../.storybook/preview";
 
 const sample = `{
   "pedido": "PC-2026-0911",
@@ -28,7 +27,7 @@ export function openBalance(invoices: Invoice[]): number {
     .reduce((sum, invoice) => sum + invoice.total, 0);
 }`;
 
-const meta = {
+const meta = preview.meta({
   title: "Conteúdo/CodeBlock",
   component: CodeBlock,
   args: { code: sample, language: "json", wrap: false, lineNumbers: false },
@@ -69,14 +68,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof CodeBlock>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const ComTitulo: Story = {
+export const ComTitulo = meta.story({
   name: "Com título e linhas numeradas",
   args: {
     title: "conciliar.sql",
@@ -84,9 +80,9 @@ export const ComTitulo: Story = {
     lineNumbers: true,
     code: "select filial, sum(valor) as total\nfrom lancamentos\nwhere conciliado = false\ngroup by filial;",
   },
-};
+});
 
-export const ArquivoTypeScript: Story = {
+export const ArquivoTypeScript = meta.story({
   name: "Arquivo TypeScript",
   parameters: {
     docs: {
@@ -101,24 +97,26 @@ export const ArquivoTypeScript: Story = {
     lineNumbers: true,
     code: typescriptSample,
   },
-};
+});
 
-export const SemLinguagem: Story = {
+export const SemLinguagem = meta.story({
   name: "Sem linguagem",
   args: { language: undefined, code: "Erro 422: o campo CEP de entrega é obrigatório." },
-};
+});
 
-export const Celular: Story = { globals: { viewport: { value: "celular", isRotated: false } } };
+export const Celular = meta.story({
+  globals: { viewport: { value: "celular", isRotated: false } },
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Linhas longas",
   args: {
     language: "bash",
     code: "curl -X POST https://example.com/api/pedidos/PC-2026-0911/entregas -H 'Content-Type: application/json' -d '{\"observacao\":\"Entregar na doca 3, das 8h às 12h, com conferência das notas fiscais no recebimento\"}'",
   },
-};
+});
 
-export const TextosLongosQuebrando: Story = {
+export const TextosLongosQuebrando = meta.story({
   name: "Linhas longas quebrando",
-  args: { ...TextosLongos.args, wrap: true },
-};
+  args: { ...TextosLongos.input.args, wrap: true },
+});

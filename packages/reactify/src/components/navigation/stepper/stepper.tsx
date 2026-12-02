@@ -18,6 +18,7 @@ export type StepStatus = "done" | "current" | "upcoming";
 export type StepperVariant = "default" | "compact" | "vertical";
 
 interface StepperBaseProps {
+  /** As etapas, na ordem: `id`, título e descrição opcional. */
   steps: ReadonlyArray<StepConfig>;
   /** `id` da etapa em andamento; as anteriores contam como concluídas. */
   current: string;
@@ -40,7 +41,12 @@ interface StepperBaseProps {
  */
 export type StepperProps = StepperBaseProps &
   (
-    | { clickable: true; onStepChange: (id: string) => void }
+    | {
+        /** Cada etapa vira botão; exige `onStepChange`. */
+        clickable: true;
+        /** Recebe o `id` da etapa clicada; quem controla `current` decide se troca. */
+        onStepChange: (id: string) => void;
+      }
     | { clickable?: false; onStepChange?: undefined }
   );
 
@@ -308,14 +314,22 @@ export function Stepper(allProps: StepperProps) {
   }
 
   const compact = variant === "compact";
+  // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
+  // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
+  // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.
+  const focusableStrip = !clickable && (edges.start || edges.end);
   return (
     <div data-slot="stepper" className={cn("flow-root", className)}>
       <div
         ref={setScroller}
         data-slot="stepper-scroll"
         onScroll={measure}
+        tabIndex={focusableStrip ? 0 : undefined}
+        role={focusableStrip ? "region" : undefined}
+        aria-label={focusableStrip ? listLabel : undefined}
         className={cn(
           scrollerClass,
+          "focus-visible:focus-outline-inset",
           edges.start && "[--fade-start:--spacing(6)]",
           edges.end && "[--fade-end:--spacing(6)]",
         )}

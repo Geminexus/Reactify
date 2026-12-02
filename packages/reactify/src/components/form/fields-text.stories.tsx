@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { AtSignIcon } from "lucide-react";
 import { z } from "zod";
@@ -7,8 +6,9 @@ import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import { FormBuilder } from "./form-builder";
 import { searchPeople } from "./product-form.fixtures";
 import { KitProvider } from "../../lib/kit-provider";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/Campos/Texto e número",
   component: FormBuilder<typeof fieldsSchema>,
   decorators: [
@@ -32,24 +32,21 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof fieldsSchema>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Textarea = meta.story();
 
-export const Textarea: Story = {};
-
-export const Numero: Story = {
+export const Numero = meta.story({
   name: "Número",
   args: { ...oneField("number"), defaultValues: { number: 12 } },
-};
+});
 
 const numberSchema = z.object({
   batch: z.number().optional(),
   weight: z.number().optional(),
 });
 
-export const NumeroComPasso: Story = {
+export const NumeroComPasso = meta.story({
   name: "Número com step e precision",
   render: () => (
     <FormBuilder
@@ -96,7 +93,7 @@ export const NumeroComPasso: Story = {
       },
     },
   },
-};
+});
 
 const maskSchema = z.object({
   cpf: z.string().optional(),
@@ -107,7 +104,7 @@ const maskSchema = z.object({
   cpfMasked: z.string().optional(),
 });
 
-export const Mascara: Story = {
+export const Mascara = meta.story({
   name: "Máscara",
   render: () => (
     <FormBuilder
@@ -169,11 +166,11 @@ export const Mascara: Story = {
       },
     },
   },
-};
+});
 
 const currencySchema = z.object({ budget: z.number().optional() });
 
-export const Moeda: Story = {
+export const Moeda = meta.story({
   render: () => (
     <FormBuilder
       schema={currencySchema}
@@ -202,9 +199,9 @@ export const Moeda: Story = {
       },
     },
   },
-};
+});
 
-export const MoedaEmOutroLocale: Story = {
+export const MoedaEmOutroLocale = meta.story({
   name: "Moeda em outro locale",
   render: () => (
     <KitProvider locale="en-US">
@@ -231,9 +228,9 @@ export const MoedaEmOutroLocale: Story = {
       },
     },
   },
-};
+});
 
-export const Codigo: Story = {
+export const Codigo = meta.story({
   name: "Código (OTP)",
   args: oneField("otp"),
   play: async ({ canvasElement }) => {
@@ -250,7 +247,7 @@ export const Codigo: Story = {
       },
     },
   },
-};
+});
 
 /*
  * Props comuns dos campos de texto, uma story por grupo. Cada campo é
@@ -259,7 +256,7 @@ export const Codigo: Story = {
 
 const hintSchema = z.object({ name: z.string().optional(), webhook: z.string().optional() });
 
-export const AjudaERotulo: Story = {
+export const AjudaERotulo = meta.story({
   name: "Ajuda e rótulo",
   render: () => (
     <FormBuilder
@@ -303,7 +300,7 @@ export const AjudaERotulo: Story = {
       },
     },
   },
-};
+});
 
 const clearableSchema = z.object({
   text: z.string().optional(),
@@ -313,7 +310,7 @@ const clearableSchema = z.object({
   date: z.date().optional(),
 });
 
-export const Limpar: Story = {
+export const Limpar = meta.story({
   render: () => (
     <FormBuilder
       schema={clearableSchema}
@@ -361,14 +358,14 @@ export const Limpar: Story = {
       },
     },
   },
-};
+});
 
 const counterSchema = z.object({
   title: z.string().max(40).optional(),
   summary: z.string().optional(),
 });
 
-export const Contador: Story = {
+export const Contador = meta.story({
   render: () => (
     <FormBuilder
       schema={counterSchema}
@@ -393,7 +390,7 @@ export const Contador: Story = {
       },
     },
   },
-};
+});
 
 const affixSchema = z.object({
   price: z.string().optional(),
@@ -401,7 +398,7 @@ const affixSchema = z.object({
   weight: z.number().optional(),
 });
 
-export const PrefixoESufixo: Story = {
+export const PrefixoESufixo = meta.story({
   name: "Prefixo e sufixo",
   render: () => (
     <FormBuilder
@@ -428,4 +425,4 @@ export const PrefixoESufixo: Story = {
       },
     },
   },
-};
+});

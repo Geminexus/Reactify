@@ -66,6 +66,11 @@ export function actionIcon(action: ActionConfig, icons: KitIcons): ReactNode {
 }
 
 export interface ActionMenuProps {
+  /**
+   * Ações do menu, na ordem: `id`, `label`, `icon?`, `onSelect` (ou `href`),
+   * `show?` (`false` tira a ação), `disabled?` (texto vira o motivo, abaixo
+   * do rótulo) e `destructive?`.
+   */
   actions: ReadonlyArray<ActionConfig>;
   /** Nome acessível do botão que abre o menu. Sem ele, o `moreActions` das mensagens. */
   label?: string;

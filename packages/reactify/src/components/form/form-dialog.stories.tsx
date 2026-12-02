@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentProps } from "react";
 import { fn } from "storybook/test";
 import { z } from "zod";
@@ -11,14 +10,15 @@ import {
   savedProduct,
   type ProductFormValues,
 } from "./product-form.fixtures";
-import { FormDialog } from "./form-dialog";
+import { FormDialog, type FormDialogProps } from "./form-dialog";
 import { FormSubmitError } from "./form-submit-error";
+import preview from "../../../.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type ProductFormDialogProps = ComponentProps<typeof FormDialog<typeof productSchema>>;
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/FormDialog",
   component: FormDialog<typeof productSchema>,
   args: {
@@ -88,10 +88,7 @@ O gesto "voltar" do celular não é interceptado: o kit não conhece o históric
       },
     },
   },
-} satisfies Meta<typeof FormDialog<typeof productSchema>>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Demo({ trigger, ...props }: ProductFormDialogProps & { trigger: string }) {
   const [open, setOpen] = useState(false);
@@ -112,11 +109,11 @@ function Demo({ trigger, ...props }: ProductFormDialogProps & { trigger: string 
   );
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
-};
+});
 
-export const Edicao: Story = {
+export const Edicao = meta.story({
   name: "Edição",
   args: {
     title: "Editar produto",
@@ -136,9 +133,9 @@ export const Edicao: Story = {
       },
     },
   },
-};
+});
 
-export const AlteracaoNaoSalva: Story = {
+export const AlteracaoNaoSalva = meta.story({
   name: "Alteração não salva",
   render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
   parameters: {
@@ -149,18 +146,18 @@ export const AlteracaoNaoSalva: Story = {
       },
     },
   },
-};
+});
 
-export const Carregando: Story = {
+export const Carregando = meta.story({
   args: {
     title: "Editar produto",
     submitLabel: "Salvar produto",
     loadDefaults: () => new Promise<Partial<ProductFormValues>>(() => {}),
   },
   render: (args) => <Demo {...args} trigger="Editar produto" />,
-};
+});
 
-export const ErroAoCarregar: Story = {
+export const ErroAoCarregar = meta.story({
   name: "Erro ao carregar",
   args: {
     title: "Editar produto",
@@ -171,9 +168,9 @@ export const ErroAoCarregar: Story = {
     },
   },
   render: (args) => <Demo {...args} trigger="Editar produto" />,
-};
+});
 
-export const ErroAoSalvar: Story = {
+export const ErroAoSalvar = meta.story({
   name: "Erro ao salvar",
   args: {
     title: "Editar produto",
@@ -188,9 +185,9 @@ export const ErroAoSalvar: Story = {
     }),
   },
   render: (args) => <Demo {...args} trigger="Editar produto" />,
-};
+});
 
-export const Etapas: Story = {
+export const Etapas = meta.story({
   args: {
     steps: [
       { title: "Produto", sectionIds: ["identity"] },
@@ -207,7 +204,7 @@ export const Etapas: Story = {
       },
     },
   },
-};
+});
 
 const deliverySchema = z.object({
   recipient: z.string().min(1, "Informe quem recebe."),
@@ -221,9 +218,18 @@ const deliverySchema = z.object({
   instructions: z.string().max(200).optional(),
 });
 
-export const EntregaEmEtapas: StoryObj<typeof FormDialog<typeof deliverySchema>> = {
+/**
+ * O FormDialog é genérico no schema, e a meta fixa o do produto. A story com
+ * outro schema confere os args contra o schema dela aqui e só então entra na
+ * meta: no runtime os args são os mesmos.
+ */
+function schemaArgs<S extends z.ZodObject>(args: Partial<FormDialogProps<S>>) {
+  return args as unknown as Partial<ProductFormDialogProps>;
+}
+
+export const EntregaEmEtapas = meta.story({
   name: "Agendar entrega em etapas",
-  args: {
+  args: schemaArgs({
     open: false,
     onOpenChange: fn(),
     title: "Agendar entrega",
@@ -283,7 +289,7 @@ export const EntregaEmEtapas: StoryObj<typeof FormDialog<typeof deliverySchema>>
         ],
       },
     ],
-  },
+  }),
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -310,9 +316,9 @@ export const EntregaEmEtapas: StoryObj<typeof FormDialog<typeof deliverySchema>>
       },
     },
   },
-};
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     title: "Editar o jogo de panelas antiaderentes com tampa de vidro temperado e cabo removível",
@@ -325,9 +331,9 @@ export const TextosLongos: Story = {
     },
   },
   render: (args) => <Demo {...args} trigger="Editar produto" />,
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
-};
+});

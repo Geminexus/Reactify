@@ -34,10 +34,22 @@ export interface BulkActionHelpers {
 }
 
 interface DataTableBaseProps<R> {
+  /** Linhas: a lista inteira no modo `client`, só a página no modo `server`. */
   rows: R[];
+  /**
+   * Colunas por configuração (`text`, `status`, `date`, `number`, `actions`
+   * ou `custom`), com `priority` para o cartão do celular: 1 é o título, 2
+   * aparece com rótulo e 3 some.
+   */
   columns: ColumnConfig<R>[];
+  /**
+   * Página, tamanho da página, ordenação e filtros (controlado). É o que o
+   * app liga à URL.
+   */
   state: TableState;
+  /** Recebe o estado novo a cada troca de página, tamanho, ordem ou filtro. */
   onStateChange: (state: TableState) => void;
+  /** Id estável da linha: chave do React e valor da seleção. */
   getRowId: (row: R) => string;
   /**
    * Liga a seleção; as ações em lote recebem os ids marcados (só de linhas que
@@ -116,8 +128,16 @@ export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
  */
 export type DataTableProps<R> = DataTableBaseProps<R> &
   (
-    | { mode: "client"; total?: undefined }
     | {
+        /** `client`: a tabela ordena, filtra e pagina em memória. */
+        mode: "client";
+        total?: undefined;
+      }
+    | {
+        /**
+         * `server`: a página vem pronta do backend, `total` dá a quantidade
+         * de páginas e a ordenação pelo cabeçalho fica desligada.
+         */
         mode: "server";
         /** Total de linhas no servidor. */
         total: number;

@@ -1,0 +1,204 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Recursos da vitrine" tags={["new", "!manifest"]} />
+
+# Recursos da vitrine
+
+Como conferir uma peça nesta vitrine sem mexer no código: largura de tela,
+tema, idioma, densidade, fundo, medidas e acessibilidade. No fim, o inventário
+dos recursos do Storybook 11, com o que a vitrine usa e o que ficou de fora.
+
+## Largura de tela (viewport)
+
+A barra do topo tem as larguras dos cortes do kit (DESIGN.md):
+
+| Opção        | Largura | Para conferir                                                                         |
+| ------------ | ------- | ------------------------------------------------------------------------------------- |
+| Celular 390  | 390px   | o celular de referência: alvos de 44px (o `sm` fica em 32px), casca com barra embaixo |
+| sm 640       | 640px   | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha                       |
+| Tablet 768   | 768px   | `md`: casca com barra lateral, campos e navegação de mesa                             |
+| Desktop 1440 | 1440px  | a tela das revisões                                                                   |
+
+A story que muda de layout por tela tem uma variante **Celular** que já abre
+em 390px (`globals: { viewport: { value: "celular" } }`): nessa story a barra
+fica presa na largura dela. Na aba Docs o viewport não vale (a página tem a
+largura da janela), então a variante se confere na própria story. A lista de
+onde cada peça muda está em Fundamentos/Responsividade.
+
+## Barras de tema, idioma e densidade
+
+- **Tema**: claro ou escuro. Sem escolha, segue o tema do sistema. Manda no
+  `theme` do `KitProvider`, sem gravar a escolha.
+- **Idioma**: `pt-BR` ou `en-US`. Troca o `locale` da formatação (números,
+  datas, ordem de texto) e as mensagens do kit (`enUSMessages`). A moeda fica
+  em BRL: o idioma muda o formato, não o valor.
+- **Densidade**: o padrão do app inteiro, como
+  `<KitProvider defaults={{ global: { density } }}>`. "Do componente" não passa
+  padrão. A prop escrita na story e um `KitDefaults` dentro dela vencem a
+  barra, na precedência de Fundamentos/Padrões. Com outra opção que não "Do
+  componente", a barra entra como o nível mais externo: nas stories de
+  Fundamentos/Padrões, o "mais externo" de cada exemplo passa a ser o segundo.
+
+Uma story que monta o próprio `KitProvider` (as comparações de
+Fundamentos/Locale) passa os próprios valores e não muda com a barra.
+
+## Fundos
+
+O botão de fundo troca a superfície atrás da story pelas do kit:
+`background`, `card`, `muted` e `secondary`. O valor é o token, então o fundo
+segue o tema escolhido. Serve para ver uma peça sobre a superfície onde ela
+vai morar (um `Chip` dentro de um cartão, um campo sobre `muted`). A grade de
+20px tem botão próprio, ao lado do de fundo.
+
+## Medir, contorno e destaque
+
+- **Medir** (régua na barra): ligue e passe o mouse sobre um elemento para ver a largura, a
+  altura, o padding e a margem. É o jeito de conferir se o espaçamento saiu dos
+  tokens (Fundamentos/Espaçamento).
+- **Contorno** (na barra): desenha o contorno de cada elemento. Mostra
+  alinhamento e sobras de caixa.
+- **Destaque**: marca na story os elementos que um painel aponta, como as
+  falhas do painel de acessibilidade.
+
+## Controles, ações e código
+
+- **Controls**: cada prop própria da peça tem descrição em pt-BR e, quando dá,
+  um controle. As descrições vêm do TSDoc dos componentes, lido no servidor
+  (docgen); o `argTypes` da story completa ou refina.
+- **Actions**: os callbacks das stories (`onSubmit`, `onStateChange`,
+  `onSelect`…) são `fn()` e aparecem no painel a cada chamada, com os
+  argumentos.
+- **Code**: o painel mostra o JSX da story aberta e acompanha os controles.
+
+## Acessibilidade e testes
+
+- O painel **Accessibility** roda o axe na story aberta e lista violações,
+  passes e itens a revisar; clicar num item destaca o elemento na story.
+- **Stories como testes**: cada story vira um teste do Vitest no Chromium. O
+  teste renderiza a story, roda a função `play` (quando há) e o axe. Violação de
+  acessibilidade reprova (`a11y: { test: "error" }` no preview). A exceção é por
+  story e por regra, com um comentário que diz o motivo: componente inativo,
+  cor livre do consumidor ou a mesma peça repetida para comparar.
+- **Pelo terminal**: `make kit:test-stories` roda todas as stories duas vezes,
+  no tema claro e no escuro, porque o contraste AA vale nos dois. O navegador
+  abre com movimento reduzido, então o axe mede o estado final, sem pegar um
+  fade no meio. A config fica no `vitest.config.ts` do kit (projetos
+  `stories-claro` e `stories-escuro`; o `unit` é o `make test:unit`). O alvo
+  entra no `make gate:full`.
+- **Pela vitrine**: com `make kit:docs` de pé, o botão **Run tests**, embaixo da
+  lateral, roda as mesmas stories no tema claro. O resultado aparece na
+  lateral, uma marca por story. O painel **Interactions** mostra cada passo do
+  `play` da story aberta, e o painel **Accessibility** mostra o resultado do
+  axe.
+- **Funções `play`**: ficam nas peças interativas que já têm o comportamento
+  coberto por teste unitário. Elas não repetem esse teste: conferem a
+  integração no navegador (foco, teclado, abrir e fechar). Hoje estão no
+  Playground do Dialog, do ActionMenu e das Tabs, no Stepper "Clicável", no
+  CommandPalette "Por botão" e "Sem resultado", na DataTable "Clique na
+  linha", nos campos do formulário e no FormBuilder.
+- **Idioma e densidade nos testes**: a suíte varia só o tema. O par da barra
+  que mais muda a tela (`en-US` com densidade compacta) tem a story fixa
+  DataTable/Recursos "Em inglês e compacta", que passa pelo axe nos dois
+  temas.
+
+## Agentes
+
+O fluxo completo está no `AGENTS.md` do kit. Em resumo:
+
+- **Skills**: `component-docs`, `write-stories`, `test-stories` e `ui-review`
+  ficam em `.claude/skills/` do kit. São as oficiais do Storybook, adaptadas
+  para o `make`: o texto de cada uma sai de `make kit:skills ARGS="<skill>"`.
+- **Ferramentas**: `make kit:tools ARGS="…"` roda o `storybook tools` num
+  container, sem a vitrine de pé: `docs list` e `docs show` leem as peças, as
+  props e os exemplos; `stories changed` acha as stories que uma mudança afeta;
+  `test run` testa algumas stories.
+- **Página de revisão de UI**: com `make kit:docs` de pé,
+  `make kit:tools ARGS="review create --input '…'"` monta uma página com as
+  stories escolhidas, agrupadas e com o motivo de cada grupo. O link
+  (`/?path=/review/` na porta 16006) mostra as peças renderizadas, o que uma
+  lista de nomes não mostra. A página guarda as stories como estavam ao ser
+  criada: depois de outra mudança, crie outra.
+- **MCP**: não está ligado. As skills e o `storybook tools` dão as mesmas
+  ferramentas, e a documentação do Storybook os recomenda no lugar do MCP.
+
+## Tags
+
+| Tag            | O que faz                                                                   |
+| -------------- | --------------------------------------------------------------------------- |
+| `new`          | Entrou há pouco na vitrine; aparece no filtro da lateral.                   |
+| `experimental` | Peça ou API que ainda pode mudar. Nenhuma peça a usa hoje.                  |
+| `docs-only`    | Story que só existe para uma página MDX (`<Canvas of>`): sai da lateral.    |
+| `!manifest`    | Fica fora dos manifestos (página ou story de apoio, que não é peça do kit). |
+| `!autodocs`    | Sem página de docs automática (a página é um MDX).                          |
+
+## Inventário do Storybook 11
+
+**Adotado** está ligado e em uso. **Convenção** está definido, mas sem uso
+hoje. **Descartado** ficou de fora, com o motivo.
+
+### Escrita de stories e docs
+
+| Recurso                                     | Situação  | Motivo                                                                                               |
+| ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
+| CSF 4 (`preview.meta` / `meta.story`)       | Adotado   | Stories tipadas pela meta, sem `satisfies Meta`; padrão no README do kit.                            |
+| Autodocs com página própria (`KitDocsPage`) | Adotado   | Propósito, exemplo, quando usar, controles e exemplos, nessa ordem.                                  |
+| `parameters.docs.subtitle`                  | Adotado   | A linha de propósito no Button e nas páginas de exemplos; o resto da descrição vem abaixo do quadro. |
+| Painel Code                                 | Adotado   | JSX da story ao lado do quadro, sem abrir o arquivo.                                                 |
+| `storySorts` no `main.ts`                   | Adotado   | A ordem da lateral (Fundamentos, Ações, Formulário…) num lugar só.                                   |
+| Tags e opções de tag (`hideFromSidebar`)    | Adotado   | `new`, `docs-only` e `!manifest`, na tabela acima.                                                   |
+| Tag `experimental`                          | Convenção | Definida na tabela acima para peça ou API que ainda pode mudar; nenhuma peça a usa hoje.             |
+| MDX avulso como entrada única               | Adotado   | As páginas de Fundamentos são MDX sem story.                                                         |
+
+### Metadados para ferramentas e agentes
+
+| Recurso                                                        | Situação   | Motivo                                                                                                    |
+| -------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| Docgen no servidor (`docgenServer`)                            | Adotado    | Lê as props e o TSDoc pelo TypeScript do pacote; alimenta Docs, Code e manifestos.                        |
+| Manifesto de componentes                                       | Adotado    | `manifests/components.json` no build: props, descrição e exemplos de cada peça, para agentes lerem o kit. |
+| Manifesto de docs                                              | Adotado    | `manifests/docs.json`: as páginas MDX de Fundamentos.                                                     |
+| Snippets que seguem os controles                               | Adotado    | Ligado pelo docgen no servidor; o Code mostra os args trocados.                                           |
+| Skills oficiais para agentes                                   | Adotado    | `component-docs`, `write-stories`, `test-stories` e `ui-review` no `.claude/skills/` do kit, com `make`.  |
+| Skills de instalação, configuração e upgrade                   | Descartado | `storybook-init`, `storybook-setup` e `storybook-upgrade`: o kit já tem Storybook 11 configurado.         |
+| CLI `storybook tools`                                          | Adotado    | `make kit:tools ARGS="…"`, num container; nada roda no host.                                              |
+| Servidor MCP (`addon-mcp`)                                     | Descartado | Skills e `storybook tools` cobrem as mesmas ferramentas, e a documentação os recomenda no lugar dele.     |
+| Página de revisão de UI                                        | Adotado    | `review create` com a vitrine de pé; o fluxo está na seção Agentes e no `AGENTS.md` do kit.               |
+| Extração por `react-component-meta` (flag experimental)        | Descartado | O docgen no servidor já entrega as props; a flag é experimental e não acrescenta nada aqui.               |
+| Exemplos de código lidos da fonte (`experimentalCodeExamples`) | Descartado | Experimental e estático: não segue os controles, que é o que o painel Code dá hoje.                       |
+
+### Conferência na vitrine
+
+| Recurso                                                             | Situação   | Motivo                                                                                |
+| ------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| Viewport com os cortes do kit                                       | Adotado    | Ver o celular sem mexer na janela; variante Celular nas peças que mudam por tela.     |
+| Barra de tema (global próprio)                                      | Adotado    | Os dois temas na mesma story, com rótulos em pt-BR.                                   |
+| Addon de temas (`addon-themes`)                                     | Descartado | Cola " theme" em inglês no rótulo da barra; o `KitProvider` já aplica a classe.       |
+| Barra de idioma                                                     | Adotado    | Os textos e a formatação em `pt-BR` e `en-US`, sem story duplicada.                   |
+| Barra de densidade                                                  | Adotado    | O padrão global de densidade do `KitProvider`, sem story duplicada.                   |
+| Fundos (backgrounds) e grade                                        | Adotado    | As superfícies do kit atrás da peça.                                                  |
+| Medir e contorno                                                    | Adotado    | Conferir espaçamento e alinhamento.                                                   |
+| Destaque (highlight)                                                | Adotado    | Usado pelo painel de acessibilidade.                                                  |
+| Controls com `argTypes` completos                                   | Adotado    | Toda prop própria das peças de dados e formulário descrita, com controle quando cabe. |
+| Actions (`fn()`)                                                    | Adotado    | Os callbacks aparecem no painel.                                                      |
+| Painel de acessibilidade (a11y)                                     | Adotado    | axe na story aberta.                                                                  |
+| Interactions e funções `play`                                       | Adotado    | `play` nas peças interativas: foco, teclado, abrir e fechar no navegador.             |
+| Testes de story (`addon-vitest`)                                    | Adotado    | Vitest 4 no Chromium, a11y como erro, nos dois temas; `make kit:test-stories`.        |
+| Cobertura no painel Testes                                          | Descartado | Pediria mais um pacote no kit, que não tem meta de cobertura.                         |
+| Testes visuais (`addon-visual-tests`)                               | Descartado | Dependem de serviço externo; o visual se prova por captura na revisão.                |
+| Portable stories (`composeStories`)                                 | Descartado | O addon-vitest já roda cada story; o teste unitário testa o componente direto.        |
+| Mock de módulos (`sb.mock`), `loaders` e `beforeEach`               | Descartado | O kit não tem rede nem módulo a trocar; os dados das stories são locais.              |
+| Guia de primeiros passos (onboarding)                               | Descartado | A vitrine não é projeto novo; o guia só ocupa a lateral e o menu.                     |
+| Composição de Storybooks (`refs`)                                   | Descartado | A vitrine do kit e o Storybook do app sobem separados; compor exigiria os dois de pé. |
+| Títulos das docs na busca (flag experimental)                       | Descartado | Experimental; a busca por título de peça e página já basta.                           |
+| Build em modo desenvolvimento (`developmentModeForBuild`)           | Descartado | Flag temporária de migração; o build estático fica em produção.                       |
+| Runtime do preview em pedaços (`experimentalChunkedPreviewRuntime`) | Descartado | Experimental; o build não tem problema de tamanho que ele resolva.                    |
+
+### Migração e ferramentas
+
+| Recurso                                     | Situação   | Motivo                                                                                                              |
+| ------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Automigração `story-sort-to-main`           | Adotado    | Aplicada no upgrade: a ordem da lateral saiu do preview.                                                            |
+| Automigração `csf-factories`                | Adotado    | Converteu todas as stories para CSF 4.                                                                              |
+| `storybook doctor`                          | Adotado    | Rodado no upgrade: nenhum addon incompatível.                                                                       |
+| Automigração `skills`                       | Adotado    | Instala as skills e a seção do AGENTS na raiz do repositório; elas foram movidas e adaptadas para o kit.            |
+| Automigração `react-vite-to-tanstack-react` | Descartado | Oferecida só ao Storybook do app. Trocar o framework do Storybook é outra mudança, sem ganho para a vitrine do kit. |
+| `eslint-plugin-storybook`                   | Descartado | A automigração o liga, mas ele muda as regras de lint do repositório; ficou de fora do upgrade.                     |

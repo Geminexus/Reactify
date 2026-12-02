@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import { TruncatedText, TruncatedTextGroup } from "./truncated-text";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Conteúdo/TruncatedText",
   component: TruncatedText,
   args: {
@@ -35,22 +34,19 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof TruncatedText>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Inteiro: Story = {
+export const Inteiro = meta.story({
   name: "Cabe inteiro",
   parameters: {
     docs: { description: { story: "Sem corte, não há tooltip nem parada de Tab." } },
   },
   args: { text: "Caneca" },
-};
+});
 
-export const EmGrupo: Story = {
+export const EmGrupo = meta.story({
   name: "Em grupo",
   parameters: {
     docs: {
@@ -74,9 +70,9 @@ export const EmGrupo: Story = {
       </ul>
     </TruncatedTextGroup>
   ),
-};
+});
 
-export const ComoLink: Story = {
+export const ComoLink = meta.story({
   name: "Como link",
   parameters: {
     docs: {
@@ -90,8 +86,8 @@ export const ComoLink: Story = {
       <a href="#/clientes/4f2a9c" className="underline decoration-brand underline-offset-4" />
     ),
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import {
   CopyIcon,
@@ -17,8 +16,9 @@ import { orderPage } from "./order-page.fixtures";
 import { Section } from "../section/section";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
 import { StatusBadge } from "../../data/status-badge/status-badge";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Cascas/Page",
   component: Page,
   args: {
@@ -104,14 +104,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Page>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Registro: Story = {
+export const Registro = meta.story({
   name: "Registro",
   parameters: {
     docs: {
@@ -151,9 +148,9 @@ export const Registro: Story = {
       </Section>
     ),
   },
-};
+});
 
-export const ComAbasEAvisos: Story = {
+export const ComAbasEAvisos = meta.story({
   name: "Com abas e avisos",
   args: {
     tabs: {
@@ -173,9 +170,9 @@ export const ComAbasEAvisos: Story = {
       },
     ],
   },
-};
+});
 
-export const Completa: Story = {
+export const Completa = meta.story({
   name: "Página completa",
   parameters: {
     docs: {
@@ -186,7 +183,7 @@ export const Completa: Story = {
     },
   },
   args: { ...orderPage, icon: undefined },
-};
+});
 
 /** Edição com estado: alterar marca pendência; salvar e descartar a resolvem. */
 function EditingPage() {
@@ -225,7 +222,7 @@ function EditingPage() {
   );
 }
 
-export const BarraDeSalvar: Story = {
+export const BarraDeSalvar = meta.story({
   name: "Barra de salvar",
   parameters: {
     docs: {
@@ -235,9 +232,9 @@ export const BarraDeSalvar: Story = {
     },
   },
   render: () => <EditingPage />,
-};
+});
 
-export const Preenchendo: Story = {
+export const Preenchendo = meta.story({
   name: "Preenchendo a altura",
   parameters: {
     docs: {
@@ -260,16 +257,16 @@ export const Preenchendo: Story = {
       <Page {...args} />
     </div>
   ),
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});
 
 const longTitle =
   "Relatório de conciliação bancária das filiais da região Centro-Oeste com integração ao ERP_financeiro_consolidado_2026";
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   parameters: {
     docs: {
@@ -284,10 +281,10 @@ export const TextosLongos: Story = {
     description:
       "Concilia os extratos de todas as contas das filiais, cruza com os lançamentos do ERP e aponta as divergências acima do limite configurado para a controladoria revisar.",
   },
-};
+});
 
-export const TextosLongosCelular: Story = {
+export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { title: longTitle, saveBar: { dirty: true, onSave: fn(), onReset: fn() } },
-};
+});

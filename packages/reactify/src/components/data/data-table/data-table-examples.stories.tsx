@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import {
   MailIcon,
@@ -14,6 +13,7 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
 import { statusPresets } from "../status-badge/status-badge";
+import preview from "../../../../.storybook/preview";
 
 /*
  * Tabelas de ponta a ponta, em domínios diferentes da página principal: o
@@ -147,22 +147,21 @@ const stockFilters: FilterFieldConfig[] = [
 
 const requestRestock = fn();
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/DataTable/Exemplos",
   parameters: {
     layout: "fullscreen",
     docs: {
+      subtitle: "Tabelas completas em domínios diferentes. As props estão em Dados/DataTable.",
       description: {
         component:
-          "Tabelas completas em domínios diferentes. As props estão em Dados/DataTable. Abaixo de 672px de contêiner, cada linha vira cartão: a coluna de `priority` 1 é o título, as de 2 aparecem com rótulo e as de 3 somem.",
+          "Abaixo de 672px de contêiner, cada linha vira cartão: a coluna de `priority` 1 é o título, as de 2 aparecem com rótulo e as de 3 somem.",
       },
     },
   },
-} satisfies Meta;
+});
 
-export default meta;
-
-export const Estoque: StoryObj = {
+export const Estoque = meta.story({
   name: "Estoque por depósito",
   render: () => (
     <OwnedTable<StockRow>
@@ -207,13 +206,13 @@ export const Estoque: StoryObj = {
       },
     },
   },
-};
+});
 
-export const EstoqueCelular: StoryObj = {
-  ...Estoque,
+export const EstoqueCelular = meta.story({
+  ...Estoque.input,
   name: "Estoque por depósito no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});
 
 interface ContactRow {
   id: string;
@@ -270,7 +269,7 @@ const contactColumns: ColumnConfig<ContactRow>[] = [
   },
 ];
 
-export const Contatos: StoryObj = {
+export const Contatos = meta.story({
   name: "Agenda de contatos",
   render: () => (
     <OwnedTable<ContactRow>
@@ -291,4 +290,4 @@ export const Contatos: StoryObj = {
       },
     },
   },
-};
+});

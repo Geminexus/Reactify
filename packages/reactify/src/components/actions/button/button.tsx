@@ -154,6 +154,7 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
   success?: boolean;
   /** Rótulo curto do sucesso. Padrão: o `saved` das mensagens do kit ("Salvo"). */
   successLabel?: string;
+  /** Classes extras no botão; vencem as do kit no merge. */
   className?: string;
 }
 

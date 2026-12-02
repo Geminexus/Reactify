@@ -17,6 +17,7 @@ export interface BreadcrumbConfig {
 }
 
 export interface BreadcrumbsProps {
+  /** Os níveis da trilha, da raiz à página atual (o último item). */
   items: ReadonlyArray<BreadcrumbConfig>;
 }
 

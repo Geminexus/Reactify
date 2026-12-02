@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BellRingIcon, TruckIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { Alert, type AlertTone, type AlertVariant } from "./alert";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Feedback/Alert",
   component: Alert,
   args: {
@@ -70,12 +70,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Alert>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {};
+export const Playground = meta.story();
 
 const toneExamples: ReadonlyArray<{ tone: AlertTone; title: string; detail: string }> = [
   {
@@ -103,7 +100,7 @@ const toneExamples: ReadonlyArray<{ tone: AlertTone; title: string; detail: stri
 const variants: ReadonlyArray<AlertVariant> = ["tonal", "outlined", "flat"];
 
 /** Os quatro tons em cada variante; o ícone e o texto dizem o tom, não só a cor. */
-export const TonsEVariantes: Story = {
+export const TonsEVariantes = meta.story({
   name: "Tons e variantes",
   parameters: { layout: "padded" },
   render: () => (
@@ -120,10 +117,10 @@ export const TonsEVariantes: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** `color` troca a cor do tom: outro tom do kit ou uma cor livre (o AA fica com quem passa a cor). */
-export const Cores: Story = {
+export const Cores = meta.story({
   parameters: { layout: "padded" },
   render: () => (
     <div className="flex max-w-xl flex-col gap-3">
@@ -144,10 +141,10 @@ export const Cores: Story = {
       </Alert>
     </div>
   ),
-};
+});
 
 /** Ícone próprio de qualquer biblioteca, ou nenhum com `icon={false}`. */
-export const Icones: Story = {
+export const Icones = meta.story({
   name: "Ícones",
   parameters: { layout: "padded" },
   render: () => (
@@ -166,10 +163,10 @@ export const Icones: Story = {
       </Alert>
     </div>
   ),
-};
+});
 
 /** Ações abaixo do texto. `color="currentColor"` faz o botão herdar a cor do aviso. */
-export const ComAcoes: Story = {
+export const ComAcoes = meta.story({
   name: "Com ações",
   parameters: { layout: "padded" },
   render: () => (
@@ -214,10 +211,10 @@ export const ComAcoes: Story = {
       />
     </div>
   ),
-};
+});
 
 /** Texto longo quebra em linhas; palavras sem espaço (códigos, links) quebram no meio. */
-export const TextoLongo: Story = {
+export const TextoLongo = meta.story({
   name: "Texto longo",
   parameters: { layout: "padded" },
   render: () => (
@@ -233,9 +230,9 @@ export const TextoLongo: Story = {
       </Alert>
     </div>
   ),
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [
     (Story) => (
@@ -257,7 +254,7 @@ export const Celular: Story = {
       O CNPJ do cliente está inválido. Corrija o cadastro e tente de novo para liberar a entrega.
     </Alert>
   ),
-};
+});
 
 const dismissibleAlerts = [
   {
@@ -307,9 +304,9 @@ function DismissibleDemo() {
 }
 
 /** Arraste para o lado (além de 80px) ou feche no X; os vizinhos sobem sem salto. */
-export const Dispensavel: Story = {
+export const Dispensavel = meta.story({
   name: "Dispensável",
   // Pilha presa ao topo: centrada na vertical, ela desceria quando um aviso sai.
   parameters: { layout: "padded" },
   render: () => <DismissibleDemo />,
-};
+});

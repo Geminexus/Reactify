@@ -18,6 +18,7 @@ export interface MetricDelta {
 }
 
 export interface MetricProps {
+  /** O que o número mede ("Receita no mês", "Pedidos em aberto"). */
   label: string;
   /** Valor numérico; ausente ou inválido aparece como "—". */
   value: number | null | undefined;
@@ -26,7 +27,13 @@ export interface MetricProps {
    * `currency` do `KitProvider`.
    */
   format: NumberFormat;
+  /**
+   * Variação contra um período anterior: `value` (no mesmo `format`),
+   * `label` ("vs. mês anterior") e `goodWhen` (`up` ou `down`), que pinta a
+   * seta de bom ou ruim. Sem `goodWhen`, a seta fica neutra.
+   */
   delta?: MetricDelta;
+  /** Classes extras na raiz da métrica. */
   className?: string;
 }
 

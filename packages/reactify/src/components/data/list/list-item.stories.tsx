@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { FileTextIcon, PencilIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { ListItem } from "./list-item";
+import preview from "../../../../.storybook/preview";
 
 const longDescription =
   "Concilia os contratos de manutenção predial de março com as notas fiscais recebidas, aponta divergências de valor e abre um chamado para cada fornecedor com pendência, anexando a planilha da conferência.";
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/ListItem",
   component: ListItem,
   args: {
@@ -78,14 +78,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ListItem>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Densidades: Story = {
+export const Densidades = meta.story({
   render: (args) => (
     <div className="flex flex-col divide-y divide-border">
       <ListItem {...args} density="compact" title="compact" />
@@ -93,9 +90,9 @@ export const Densidades: Story = {
       <ListItem {...args} density="comfortable" title="comfortable" />
     </div>
   ),
-};
+});
 
-export const DescricaoLonga: Story = {
+export const DescricaoLonga = meta.story({
   name: "Descrição longa",
   args: { description: longDescription },
   parameters: {
@@ -106,9 +103,9 @@ export const DescricaoLonga: Story = {
       },
     },
   },
-};
+});
 
-export const ComAcoes: Story = {
+export const ComAcoes = meta.story({
   name: "Com ações",
   args: {
     actions: (
@@ -117,15 +114,20 @@ export const ComAcoes: Story = {
       </Button>
     ),
   },
-};
+});
 
-export const Escolhido: Story = {
+export const Escolhido = meta.story({
   args: { selected: true },
-};
+});
 
-export const Desabilitado: Story = { args: { disabled: true } };
+export const Desabilitado = meta.story({
+  args: { disabled: true },
+  // O item desabilitado esmaece de propósito, e o critério de contraste do
+  // WCAG (1.4.3) isenta componente inativo. As outras regras continuam valendo.
+  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
+});
 
-export const ComMidia: Story = {
+export const ComMidia = meta.story({
   name: "Com mídia",
   args: {
     media: (
@@ -143,4 +145,4 @@ export const ComMidia: Story = {
       },
     },
   },
-};
+});

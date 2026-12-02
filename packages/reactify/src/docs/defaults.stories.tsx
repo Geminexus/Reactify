@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DownloadIcon, PackageIcon, PencilIcon, PrinterIcon, TruckIcon } from "lucide-react";
 import { z } from "zod";
 
@@ -12,6 +11,7 @@ import { Alert } from "../components/feedback/alert/alert";
 import { FormBuilder } from "../components/form/form-builder";
 import { Section } from "../components/shell/section/section";
 import { KitDefaults } from "../lib/kit-defaults";
+import preview from "../../.storybook/preview";
 
 const orderSchema = z.object({
   customer: z.string().min(1, "Informe o cliente"),
@@ -106,7 +106,7 @@ function InvoiceActions() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Fundamentos/Padrões",
   parameters: {
     layout: "padded",
@@ -136,14 +136,14 @@ Nas histórias com duas colunas, abaixo de 1024px as colunas ficam uma sobre a o
       },
     },
   },
-} satisfies Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const FormularioCompacto: Story = {
+export const FormularioCompacto = meta.story({
   name: "Formulário compacto",
   parameters: {
+    // O mesmo formulário duas vezes (padrão e compacto) para comparar: as
+    // seções repetem o nome por causa da comparação, não da peça.
+    a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
     docs: {
       description: {
         story:
@@ -165,9 +165,9 @@ export const FormularioCompacto: Story = {
       </Column>
     </div>
   ),
-};
+});
 
-export const BotoesTonais: Story = {
+export const BotoesTonais = meta.story({
   name: "Botões tonais numa seção",
   parameters: {
     docs: {
@@ -199,13 +199,13 @@ export const BotoesTonais: Story = {
       </Section>
     </div>
   ),
-};
+});
 
 function Origin({ children }: { children: ReactNode }) {
   return <p className="text-meta text-muted-foreground">{children}</p>;
 }
 
-export const Precedencia: Story = {
+export const Precedencia = meta.story({
   name: "Aninhado e precedência",
   parameters: {
     docs: {
@@ -243,11 +243,14 @@ export const Precedencia: Story = {
       </div>
     </KitDefaults>
   ),
-};
+});
 
-export const DensidadeReactECss: Story = {
+export const DensidadeReactECss = meta.story({
   name: "Densidade: padrão e data-density",
   parameters: {
+    // Duas colunas com o mesmo conteúdo para comparar as vias: as seções
+    // repetem o nome por causa da comparação, não da peça.
+    a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
     docs: {
       description: {
         story:
@@ -273,9 +276,9 @@ export const DensidadeReactECss: Story = {
       </Column>
     </div>
   ),
-};
+});
 
-export const AvisosPorSecao: Story = {
+export const AvisosPorSecao = meta.story({
   name: "Avisos contornados",
   parameters: {
     docs: {
@@ -300,4 +303,4 @@ export const AvisosPorSecao: Story = {
       </div>
     </KitDefaults>
   ),
-};
+});

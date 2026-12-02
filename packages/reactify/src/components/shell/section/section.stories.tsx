@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { DownloadIcon, PencilIcon, PlusIcon } from "lucide-react";
 
 import { Section } from "./section";
 import { Button } from "../../actions/button/button";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Cascas/Section",
   component: Section,
   args: {
@@ -58,16 +58,13 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Section>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
+export const Quadro = meta.story({ name: "Quadro", args: { variant: "card" } });
 
-export const Quadro: Story = { name: "Quadro", args: { variant: "card" } };
-
-export const Empilhadas: Story = {
+export const Empilhadas = meta.story({
   name: "Seções empilhadas",
   parameters: {
     docs: {
@@ -110,9 +107,9 @@ export const Empilhadas: Story = {
       </Section>
     </div>
   ),
-};
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     title:
@@ -124,4 +121,26 @@ export const TextosLongos: Story = {
       <Section {...args} />
     </div>
   ),
-};
+});
+
+export const Celular = meta.story({
+  tags: ["new"],
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abre na largura do celular (390px): abaixo de 640px (`sm`) o cabeçalho empilha, com as ações embaixo do título, e o quadro fica com 16px de respiro (20px a partir de 768px). Na aba Docs o viewport não vale: veja na story.",
+      },
+    },
+  },
+  args: {
+    variant: "card",
+    title: "Itens do pedido 1042",
+    description: "Produtos, quantidades e o total antes do frete.",
+    actions: [
+      { id: "add", label: "Adicionar item", icon: <PlusIcon />, onSelect: fn() },
+      { id: "export", label: "Exportar", icon: <DownloadIcon />, onSelect: fn() },
+    ],
+  },
+});

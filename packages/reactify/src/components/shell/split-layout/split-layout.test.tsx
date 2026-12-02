@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SplitLayout, type SplitLayoutProps } from "./split-layout";
 
@@ -66,5 +67,72 @@ describe("SplitLayout — distância do lado fixo", () => {
         </SplitLayout>,
       ),
     ).not.toThrow();
+  });
+});
+
+describe("SplitLayout — teclado no lado fixo", () => {
+  // O lado preso rola por dentro quando é mais alto que a tela; sem campo nem
+  // link dentro, só o foco no próprio lado deixa rolar pelas setas.
+  afterEach(() => vi.restoreAllMocks());
+
+  // Simula a altura medida: o conteúdo de cada lado tem `contentHeight` e a
+  // vista, 600px (no jsdom tudo mede 0).
+  function stubHeights(contentHeight: number) {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(contentHeight);
+  }
+
+  it("o lado preso que rola por dentro recebe o Tab; sem lado preso, nenhum dos dois", async () => {
+    const user = userEvent.setup();
+    stubHeights(1400);
+    const { unmount } = render(
+      <SplitLayout aside={<p>Resumo do pedido</p>} asideLabel="Resumo" sticky="end">
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    await user.tab();
+    expect(screen.getByRole("complementary", { name: "Resumo" })).toHaveFocus();
+    unmount();
+
+    render(
+      <SplitLayout aside={<p>Resumo do pedido</p>} asideLabel="Resumo">
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+
+  it("o lado preso que cabe na tela (ou empilhado, sem rolar) não para o Tab", async () => {
+    const user = userEvent.setup();
+    stubHeights(600);
+    render(
+      <SplitLayout aside={<p>Resumo do pedido</p>} asideLabel="Resumo" sticky="end">
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+
+  it("o conteúdo preso que rola vira uma região com nome ao receber o Tab", async () => {
+    const user = userEvent.setup();
+    stubHeights(1400);
+    const { unmount } = render(
+      <SplitLayout aside={<p>Resumo do pedido</p>} sticky="start">
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    await user.tab();
+    expect(screen.getByRole("region", { name: "Conteúdo principal" })).toHaveFocus();
+    unmount();
+
+    render(
+      <SplitLayout aside={<p>Resumo do pedido</p>} sticky="start" mainLabel="Itens">
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    await user.tab();
+    expect(screen.getByRole("region", { name: "Itens" })).toHaveFocus();
   });
 });

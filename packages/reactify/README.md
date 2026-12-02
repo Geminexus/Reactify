@@ -13,6 +13,12 @@ Comandos pela raiz do monorepo (nunca de dentro do pacote):
 - `make kit:docs`: sobe a vitrine (Storybook) em <http://localhost:16006>;
 - `make kit:build`: gera a vitrine estática (`storybook-static/`);
 - `make kit:css`: gera o CSS compilado (`dist/styles.css`, fora do git);
+- `make kit:test-stories`: roda as stories como testes (render, `play` e a11y) no
+  Chromium, nos temas claro e escuro;
+- `make kit:tools ARGS="docs list"`: ferramentas de agente do Storybook
+  (`storybook tools`) num container;
+- `make kit:skills ARGS="component-docs"`: imprime o texto de uma skill de
+  agente do Storybook;
 - `make test:unit WS=ui-kit` e `make code:verify`.
 
 ## Instalação no monorepo
@@ -287,12 +293,16 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
 2. Construa sobre `@base-ui/react`. Imports só relativos, dentro do kit, e de pacotes npm.
 3. Escreva a story pelo padrão abaixo.
 4. Componente com lógica ganha um `<nome>.test.tsx` ao lado, que testa
-   comportamento por role e nome acessível. Story não é teste.
-5. Rode `make code:verify` e `make kit:build`.
+   comportamento por role e nome acessível. A story também roda como teste
+   (render, `play` e a11y), mas não substitui o teste unitário.
+5. Rode `make code:verify`, `make kit:test-stories` e `make kit:build`.
 
 ### Padrão de story
 
-1. `const meta = { ... } satisfies Meta<typeof X>; export default meta; type Story = StoryObj<typeof meta>;`
+1. CSF 4: `import preview from "<relativo>/.storybook/preview";`,
+   `const meta = preview.meta({ ... });` e cada story como
+   `export const Nome = meta.story({ ... });`. Arg que não é prop da peça entra
+   tipado por `preview.type<{ args: { ... } }>().meta({ ... })`.
 2. `title: "<Seção>/<Componente>"`, com a seção da vitrine, e `component: X`.
 3. `args` completos, com valores realistas de domínio genérico (pedidos,
    clientes, produtos, faturas, tarefas), e

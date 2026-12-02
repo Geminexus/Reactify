@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Alert } from "../components/feedback/alert/alert";
 import { Button } from "../components/actions/button/button";
@@ -9,6 +8,7 @@ import { StatusBadge } from "../components/data/status-badge/status-badge";
 import { Stepper } from "../components/navigation/stepper/stepper";
 import { defaultIcons, type KitIcons } from "../lib/icons";
 import { KitProvider } from "../lib/kit-provider";
+import preview from "../../.storybook/preview";
 
 // Onde cada papel aparece. `satisfies` cobra a tabela inteira: chave nova em
 // `KitIcons` sem linha aqui não compila.
@@ -177,7 +177,7 @@ function Frame({ title, icons }: { title: string; icons?: Partial<KitIcons> }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Fundamentos/Ícones do kit",
   parameters: {
     layout: "padded",
@@ -193,17 +193,14 @@ O valor é um elemento de qualquer biblioteca. O kit dimensiona o \`<svg>\` por 
       },
     },
   },
-} satisfies Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Chaves: Story = {
+export const Chaves = meta.story({
   name: "Chaves",
   render: () => <IconTable />,
-};
+});
 
-export const TrocaPeloProvider: Story = {
+export const TrocaPeloProvider = meta.story({
   name: "Troca pelo provider",
   render: () => (
     <div className="flex flex-col gap-10 lg:flex-row">
@@ -211,4 +208,7 @@ export const TrocaPeloProvider: Story = {
       <Frame title="Ícones próprios" icons={customIcons} />
     </div>
   ),
-};
+  // Dois quadros iguais (ícones padrão e próprios) para comparar, cada um com
+  // a sua "Paginação": a repetição é da comparação, não da peça.
+  parameters: { a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } } },
+});

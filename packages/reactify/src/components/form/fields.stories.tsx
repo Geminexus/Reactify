@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { AtSignIcon, CircleCheckIcon, SearchIcon } from "lucide-react";
 import { z } from "zod";
@@ -7,13 +6,14 @@ import { fieldsSchema, oneField, sampleFields } from "./field-stories.fixtures";
 import type { FormSection } from "./form-sections";
 import { FormBuilder } from "./form-builder";
 import { categoryOptions, searchPeople } from "./product-form.fixtures";
+import preview from "../../../.storybook/preview";
 
 /*
  * Visão geral dos 14 tipos de campo: todos juntos, a moldura, os estados e o
  * celular. Cada grupo de tipo tem a própria página: "Texto e número",
  * "Escolha", "Data" e "Segredo e arquivo".
  */
-const meta = {
+const meta = preview.meta({
   title: "Formulário/Campos",
   component: FormBuilder<typeof fieldsSchema>,
   decorators: [
@@ -58,14 +58,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof fieldsSchema>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const TodosComErro: Story = {
+export const TodosComErro = meta.story({
   name: "Todos com erro",
   args: { sections: [{ fields: Object.values(sampleFields) }] },
   play: async ({ canvasElement }) => {
@@ -81,9 +78,9 @@ export const TodosComErro: Story = {
       description: { story: "Cada tipo com o erro do schema: ícone e texto, nunca só a cor." },
     },
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   args: { sections: [{ fields: Object.values(sampleFields) }] },
   globals: { viewport: { value: "celular", isRotated: false } },
   parameters: {
@@ -93,7 +90,7 @@ export const Celular: Story = {
       },
     },
   },
-};
+});
 
 // Estados lado a lado: cada campo é opcional, menos o da seção de erro.
 const statesSchema = z.object({
@@ -147,7 +144,7 @@ const statesSections: FormSection<StatesValues>[] = [
   },
 ];
 
-export const Estados: Story = {
+export const Estados = meta.story({
   render: () => (
     <FormBuilder
       schema={statesSchema}
@@ -178,7 +175,7 @@ export const Estados: Story = {
       },
     },
   },
-};
+});
 
 // Moldura: cada campo é opcional, para a story mostrar a aparência sem erro.
 const frameSchema = z.object({
@@ -290,7 +287,7 @@ const frameSections: FormSection<FrameValues>[] = [
   },
 ];
 
-export const Moldura: Story = {
+export const Moldura = meta.story({
   render: () => (
     <FormBuilder
       schema={frameSchema}
@@ -307,7 +304,7 @@ export const Moldura: Story = {
       },
     },
   },
-};
+});
 
 // Carregando: o campo segue editável; só a borda e o `aria-busy` mudam.
 const loadingSchema = z.object({
@@ -382,7 +379,7 @@ const loadingSections: FormSection<LoadingValues>[] = [
   },
 ];
 
-export const Carregando: Story = {
+export const Carregando = meta.story({
   render: () => (
     <FormBuilder
       schema={loadingSchema}
@@ -399,7 +396,7 @@ export const Carregando: Story = {
       },
     },
   },
-};
+});
 
 const readonlySchema = z.object({
   text: z.string().optional(),
@@ -411,7 +408,7 @@ const readonlySchema = z.object({
   filled: z.string().optional(),
 });
 
-export const SoLeitura: Story = {
+export const SoLeitura = meta.story({
   name: "Só leitura",
   render: () => (
     <FormBuilder
@@ -473,4 +470,4 @@ export const SoLeitura: Story = {
       },
     },
   },
-};
+});

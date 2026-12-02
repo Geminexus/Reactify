@@ -10,6 +10,7 @@ import {
 } from "../../../primitives/code-block";
 
 export interface CodeBlockProps {
+  /** O código a mostrar, como texto puro; o botão de copiar copia este valor. */
   code: string;
   /** Linguagem para o destaque ("ts", "json", "bash"…); fora da lista, sai sem cor. */
   language?: string;
@@ -17,6 +18,7 @@ export interface CodeBlockProps {
   title?: string;
   /** Quebra linhas longas em vez de rolar na horizontal. */
   wrap?: boolean;
+  /** Numera as linhas à esquerda. Padrão: `false`. */
   lineNumbers?: boolean;
 }
 

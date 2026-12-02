@@ -12,7 +12,6 @@
  *   exemplo funciona, o objeto editado perde a ação.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Controls,
   Description,
@@ -34,8 +33,9 @@ import {
 
 import { kitTones, type KitColor, type KitVariant } from "../../../foundations/vocabulary";
 import { Button, SUCCESS_VISIBLE_MS } from "./button";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Ações/Button",
   component: Button,
   args: {
@@ -106,10 +106,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Button>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Página de docs do Button: título, a linha de propósito e logo abaixo o
@@ -130,7 +127,7 @@ function ButtonDocsPage() {
 }
 
 /** Todos os controles. Com `size="icon"`, o rótulo vira o `aria-label`. */
-export const Playground: Story = {
+export const Playground = meta.story({
   render: ({ children, ...args }) =>
     args.size === "icon" ? (
       <Button {...args} size="icon" aria-label={String(children)}>
@@ -141,7 +138,7 @@ export const Playground: Story = {
         {children}
       </Button>
     ),
-};
+});
 
 const variants = [
   "flat",
@@ -195,7 +192,7 @@ function VariantButton({ row, state }: { row: VariantRow; state: VariantState })
   );
 }
 
-export const Variantes: Story = {
+export const Variantes = meta.story({
   // Fora do bloco "Exemplos": a página de docs já mostra o quadro no topo.
   tags: ["!autodocs"],
   parameters: {
@@ -303,9 +300,9 @@ export const Variantes: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const Tamanhos: Story = {
+export const Tamanhos = meta.story({
   parameters: {
     docs: {
       description: {
@@ -324,9 +321,34 @@ export const Tamanhos: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const Carregando: Story = {
+export const Celular = meta.story({
+  tags: ["new"],
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abre na largura do celular (390px). Abaixo de 640px (`sm`), `md` e `icon` têm 44px de altura e `lg` 48px, alvo para o polegar; a partir de 640px voltam a 36, 36 e 40px. O `sm` fica em 32px em qualquer tela. Na aba Docs o viewport não vale: veja na story.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button size="sm">Duplicar pedido</Button>
+      <Button size="md">Duplicar pedido</Button>
+      <Button size="icon" aria-label="Atualizar pedidos">
+        <RefreshCwIcon aria-hidden />
+      </Button>
+      <Button size="lg" variant="flat" color="primary">
+        Novo pedido
+      </Button>
+    </div>
+  ),
+});
+
+export const Carregando = meta.story({
   args: { loading: true, children: "Salvar alterações" },
   parameters: {
     docs: {
@@ -350,9 +372,9 @@ export const Carregando: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const CarregandoComBorda: Story = {
+export const CarregandoComBorda = meta.story({
   name: "Carregando com borda",
   args: { loading: true, loadingVariant: "border", children: "Publicar catálogo" },
   parameters: {
@@ -376,7 +398,7 @@ export const CarregandoComBorda: Story = {
       </Button>
     </div>
   ),
-};
+});
 
 type SaveStep = "normal" | "carregando" | "sucesso";
 
@@ -427,7 +449,7 @@ function SavingButton({ iconOnly = false }: { iconOnly?: boolean }) {
   );
 }
 
-export const Estados: Story = {
+export const Estados = meta.story({
   parameters: {
     docs: {
       description: {
@@ -445,9 +467,9 @@ export const Estados: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const Desabilitado: Story = {
+export const Desabilitado = meta.story({
   args: { disabled: true, children: "Iniciar tarefa" },
   render: ({ children, ...args }) => (
     <div className="flex flex-wrap items-center gap-3">
@@ -460,9 +482,9 @@ export const Desabilitado: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const SoIcone: Story = {
+export const SoIcone = meta.story({
   name: "Só ícone",
   parameters: {
     docs: {
@@ -481,9 +503,9 @@ export const SoIcone: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const ComoLink: Story = {
+export const ComoLink = meta.story({
   name: "Como link de navegação",
   parameters: {
     docs: {
@@ -499,9 +521,9 @@ export const ComoLink: Story = {
       <ArrowRightIcon aria-hidden />
     </Button>
   ),
-};
+});
 
-export const IconesERaio: Story = {
+export const IconesERaio = meta.story({
   name: "Ícones e raio",
   parameters: {
     docs: {
@@ -525,4 +547,4 @@ export const IconesERaio: Story = {
       </Button>
     </div>
   ),
-};
+});

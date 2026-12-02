@@ -24,6 +24,7 @@ export interface CardProps {
   subtitle?: ReactNode;
   /** Ações do cartão, no rodapé, alinhadas ao fim. */
   actions?: ReactNode;
+  /** Conteúdo do cartão, entre o cabeçalho e as ações. */
   children?: ReactNode;
   /** Composição (a `Section` assenta o quadro com sombra). */
   className?: string;

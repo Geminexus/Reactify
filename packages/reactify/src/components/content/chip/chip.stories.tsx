@@ -1,15 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { CircleCheckIcon, TagIcon, TruckIcon } from "lucide-react";
 
 import { kitTones, type KitVariant } from "../../../foundations/vocabulary";
 import { Chip } from "./chip";
+import preview from "../../../../.storybook/preview";
 
 const variants: KitVariant[] = ["flat", "tonal", "outlined", "text", "plain"];
 
 const longLabel = "Conciliação dos contratos de manutenção predial de março";
 
-const meta = {
+const meta = preview.meta({
   title: "Conteúdo/Chip",
   component: Chip,
   args: {
@@ -69,19 +69,20 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Chip>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Matriz: Story = {
+export const Matriz = meta.story({
   name: "Variantes e cores",
   parameters: {
     docs: {
       description: { story: "Cada `variant` em cada tom do kit, mais uma cor livre." },
     },
+    // A cor livre (`#7c3aed`) é do consumidor e não passa 4.5:1 nos dois temas;
+    // o contraste dela é de quem a passa. Os tons do kit têm o contraste
+    // coberto pelo `contrast.test.ts` e pelas outras stories do Chip.
+    a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } },
   },
   render: (args) => (
     <div className="flex flex-col gap-3">
@@ -97,9 +98,9 @@ export const Matriz: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const IconesEFechar: Story = {
+export const IconesEFechar = meta.story({
   name: "Ícones e fechar",
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
@@ -117,9 +118,9 @@ export const IconesEFechar: Story = {
       </Chip>
     </div>
   ),
-};
+});
 
-export const Densidades: Story = {
+export const Densidades = meta.story({
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
       {(["compact", "default", "comfortable"] as const).map((density) => (
@@ -129,9 +130,9 @@ export const Densidades: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const TextoLongo: Story = {
+export const TextoLongo = meta.story({
   name: "Texto longo",
   parameters: {
     docs: {
@@ -152,9 +153,9 @@ export const TextoLongo: Story = {
       </Chip>
     </div>
   ),
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   parameters: { layout: "padded" },
   render: (args) => (
@@ -170,4 +171,4 @@ export const Celular: Story = {
       </Chip>
     </div>
   ),
-};
+});

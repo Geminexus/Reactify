@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { z } from "zod";
 
-import { FormBuilder } from "./form-builder";
+import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
+import preview from "../../../.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -28,7 +28,7 @@ const customerSchema = z.object({
   notes: z.string().max(280, "Use até 280 caracteres.").optional(),
 });
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/FormBuilder/Exemplos",
   component: FormBuilder<typeof customerSchema>,
   decorators: [
@@ -40,20 +40,18 @@ const meta = {
   ],
   parameters: {
     docs: {
+      subtitle:
+        "Formulários completos montados com o `FormBuilder`: seções, campos variados, validação do schema e erro do servidor.",
       description: {
-        component: `Formulários completos montados com o \`FormBuilder\`: seções, campos variados, validação do schema e erro do servidor.
-
-**Responsividade**
+        component: `**Responsividade**
 - A partir de 768px (\`md\`), a grade de 12 colunas e o \`colSpan\` valem.
 - Abaixo de 768px, cada campo ocupa a linha inteira e os controles têm 44px de altura.`,
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof customerSchema>>;
+});
 
-export default meta;
-
-export const CadastroDeCliente: StoryObj<typeof meta> = {
+export const CadastroDeCliente = meta.story({
   name: "Cadastro de cliente",
   args: {
     schema: customerSchema,
@@ -163,12 +161,12 @@ export const CadastroDeCliente: StoryObj<typeof meta> = {
       },
     },
   },
-};
+});
 
-export const CadastroVazio: StoryObj<typeof meta> = {
+export const CadastroVazio = meta.story({
   name: "Cadastro enviado vazio",
   args: {
-    ...CadastroDeCliente.args,
+    ...CadastroDeCliente.input.args,
     defaultValues: { kind: "company", newsletter: true },
   },
   play: async ({ canvasElement }) => {
@@ -186,7 +184,7 @@ export const CadastroVazio: StoryObj<typeof meta> = {
       },
     },
   },
-};
+});
 
 const orderSchema = z.object({
   customer: z.string().min(1, "Escolha o cliente."),
@@ -211,9 +209,18 @@ const productOptions = [
   { value: "p-104", label: "Caderno pautado A5" },
 ];
 
-export const PedidoComItens: StoryObj<typeof FormBuilder<typeof orderSchema>> = {
+/**
+ * O FormBuilder é genérico no schema, e a meta fixa o do cliente. A story com
+ * outro schema confere os args contra o schema dela aqui e só então entra na
+ * meta: no runtime os args são os mesmos.
+ */
+function schemaArgs<S extends z.ZodObject>(args: FormBuilderProps<S>) {
+  return args as unknown as FormBuilderProps<typeof customerSchema>;
+}
+
+export const PedidoComItens = meta.story({
   name: "Pedido com itens e erro do servidor",
-  args: {
+  args: schemaArgs({
     schema: orderSchema,
     defaultValues: {
       customer: "c-7",
@@ -287,7 +294,7 @@ export const PedidoComItens: StoryObj<typeof FormBuilder<typeof orderSchema>> = 
         ],
       },
     ],
-  },
+  }),
   parameters: {
     docs: {
       description: {
@@ -296,4 +303,4 @@ export const PedidoComItens: StoryObj<typeof FormBuilder<typeof orderSchema>> = 
       },
     },
   },
-};
+});

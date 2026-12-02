@@ -1,7 +1,6 @@
 import type { Decorator } from "@storybook/react-vite";
-import { withThemeByClassName } from "@storybook/addon-themes";
 import { KitProvider, type LinkRenderer } from "../src/lib/kit-provider";
-import type { KitTheme } from "../src/lib/theme";
+import { toolbarDensity, toolbarLocale, toolbarTheme } from "./globals";
 
 // Na vitrine não há router: o link do kit (`KitProvider`) não sai da página
 // do exemplo, para um clique não trocar o quadro por uma rota inexistente.
@@ -11,25 +10,38 @@ const previewLink: LinkRenderer = (href, children, props) => (
   </a>
 );
 
-// O tema da barra (global `theme` do addon-themes) manda no `KitProvider`:
-// sem gravar, para uma escolha feita numa story não prender a barra.
-const toolbarTheme: Partial<Record<string, KitTheme>> = { claro: "light", escuro: "dark" };
-
-// Decorators comuns à vitrine do kit e ao Storybook do app consumidor.
+// Decorators comuns à vitrine do kit e ao Storybook do app consumidor. O
+// tema, o idioma e a densidade vêm das barras (`globals.ts`); sem a barra (o
+// Storybook do app só tem a de tema), o provider fica nos padrões. O
+// `KitProvider` aplica a classe do tema no <html>, sem gravar: uma escolha
+// feita numa story não prende a barra. Sem tema escolhido, segue o sistema.
 export const kitDecorators: Decorator[] = [
-  (Story, context) => (
-    <KitProvider
-      linkRenderer={previewLink}
-      theme={toolbarTheme[String(context.globals.theme)] ?? "system"}
-      themeStorageKey={null}
-    >
-      <Story />
-    </KitProvider>
-  ),
-  // O tema inicial segue o do sistema (`prefers-color-scheme`)
-  // até a pessoa escolher outro na barra.
-  withThemeByClassName({
-    themes: { claro: "", escuro: "dark" },
-    defaultTheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro",
-  }),
+  (Story, context) => {
+    const language = toolbarLocale(context.globals.locale);
+    const theme = toolbarTheme(context.globals.theme);
+    // A classe do tema vai para o <html> aqui, no render, antes de a story
+    // montar (como o addon de temas fazia). Só pelo efeito do `KitProvider`,
+    // com a máquina carregada, o axe das stories como testes chegou a medir
+    // um estado misto: texto do claro sobre fundo do escuro.
+    const resolved =
+      theme === "system"
+        ? window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light"
+        : theme;
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(resolved);
+    return (
+      <KitProvider
+        linkRenderer={previewLink}
+        theme={theme}
+        themeStorageKey={null}
+        locale={language?.locale}
+        messages={language?.messages}
+        defaults={toolbarDensity(context.globals.density)}
+      >
+        <Story />
+      </KitProvider>
+    );
+  },
 ];

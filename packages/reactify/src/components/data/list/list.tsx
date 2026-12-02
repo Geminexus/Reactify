@@ -61,16 +61,25 @@ export interface ListItemContent {
 }
 
 export interface ListProps<R> {
+  /**
+   * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
+   * miniatura. `grid`: grade de cartões (uma coluna, duas a partir de 640px e
+   * três a partir de 1280px).
+   */
   variant: ListVariant;
+  /** Registros a listar, na ordem em que aparecem. */
   items: ReadonlyArray<R>;
+  /** Converte um registro no conteúdo do item (título, mídia, carimbo, ações). */
   render: (item: R) => ListItemContent;
   /** Estado da busca dos itens (carregando, erro, atualizando). */
   query: Omit<DataState<unknown>, "data">;
+  /** Lista vazia: o que falta e a ação que resolve. */
   empty: EmptyConfig;
   /** Nome acessível da lista ("Clientes", "Faturas do mês"). */
   label: string;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */
   divider?: ListDivider;
+  /** Classes extras na lista (e no esqueleto do carregamento). */
   className?: string;
 }
 

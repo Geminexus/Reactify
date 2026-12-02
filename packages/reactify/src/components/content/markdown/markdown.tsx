@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { Children, isValidElement, lazy, Suspense, useMemo, type ReactNode } from "react";
 import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -15,6 +15,7 @@ const CodeBlock = lazy(() =>
 );
 
 export interface MarkdownProps {
+  /** O texto em Markdown (com GFM: tabelas, listas de tarefas, riscado). */
   children: string;
   /**
    * O texto ainda está chegando: o fim pela metade (cerca de código aberta,
@@ -22,6 +23,7 @@ export interface MarkdownProps {
    * piscar o que já apareceu.
    */
   streaming?: boolean;
+  /** Classes extras na raiz do texto (largura, margem). */
   className?: string;
   /**
    * Origens (`https://arquivos.exemplo.com`) de onde imagens podem carregar,
@@ -52,6 +54,37 @@ function codeOf(pre: HastNode | undefined): { code: string; language?: string } 
     ?.slice("language-".length);
   // O parser deixa um "\n" no fim do conteúdo do bloco.
   return { code: hastText(child).replace(/\n$/, ""), language };
+}
+
+/** O parágrafo começa pela caixa de uma tarefa (item de lista solta). */
+function startsWithCheckbox(node: HastNode | undefined): boolean {
+  const first = node?.children.find((child) => child.type !== "text" || child.value.trim());
+  return (
+    first?.type === "element" && first.tagName === "input" && first.properties.type === "checkbox"
+  );
+}
+
+// Blocos que não cabem num `<label>` (só conteúdo de frase).
+const blockTags: ReadonlySet<string> = new Set([
+  "ul",
+  "ol",
+  "p",
+  "pre",
+  "blockquote",
+  "table",
+  "hr",
+]);
+
+/** Filho do item desenhado por um bloco: o react-markdown passa o nó hast em `node`. */
+function isBlockElement(child: ReactNode): boolean {
+  if (!isValidElement<{ node?: HastNode }>(child)) return false;
+  const tag = child.props.node?.tagName;
+  return tag !== undefined && blockTags.has(tag);
+}
+
+/** Algo que aparece na tela (o parser deixa "\n" soltos entre os filhos). */
+function isVisibleNode(child: ReactNode): boolean {
+  return typeof child === "string" ? child.trim() !== "" : child !== null && child !== undefined;
 }
 
 /** Enquanto o shiki carrega: o mesmo texto, no mesmo espaço, sem cor. */
@@ -103,7 +136,14 @@ const components: Components = {
     <h3 className="pt-1 text-ui font-semibold text-foreground first:pt-0">{children}</h3>
   ),
   h4: ({ children }) => <h4 className="text-ui font-semibold text-foreground">{children}</h4>,
-  p: ({ children }) => <p className="text-pretty">{children}</p>,
+  // Em lista de tarefas solta, a caixa chega dentro do primeiro parágrafo do
+  // item: ele vira o label, para a caixa ter o texto do item como nome.
+  p: ({ children, node }) =>
+    startsWithCheckbox(node) ? (
+      <label className="flex items-start gap-2 text-pretty">{children}</label>
+    ) : (
+      <p className="text-pretty">{children}</p>
+    ),
   // Lista de tarefas do GFM (`contains-task-list` / `task-list-item`): a caixa
   // faz o papel do marcador, então o item perde o ponto e o recuo.
   ul: ({ children, className }) => (
@@ -117,17 +157,35 @@ const components: Components = {
     </ul>
   ),
   ol: ({ children }) => <ol className="flex list-decimal flex-col gap-1 pl-5">{children}</ol>,
-  li: ({ children, className }) => (
-    <li
-      className={cn(
-        className?.includes("task-list-item")
-          ? "flex items-start gap-2"
-          : "pl-0.5 marker:text-muted-foreground",
-      )}
-    >
-      {children}
-    </li>
-  ),
+  // No item de tarefa, o `<label>` dá à caixa o texto do item como nome: sem
+  // ele o leitor de tela anuncia só "caixa de seleção, marcada". Só o texto em
+  // linha do próprio item entra no label (que só aceita conteúdo de frase): a
+  // sublista e os blocos ficam fora, senão o nome da caixa de fora levaria o
+  // texto das subtarefas. Em lista solta a caixa vem dentro do `<p>`, e quem
+  // vira label é o parágrafo (ver `p`).
+  li: ({ children, className }) => {
+    if (!className?.includes("task-list-item")) {
+      return <li className="pl-0.5 marker:text-muted-foreground">{children}</li>;
+    }
+    const parts = Children.toArray(children);
+    const firstBlock = parts.findIndex(isBlockElement);
+    const inline = firstBlock === -1 ? parts : parts.slice(0, firstBlock);
+    // Os "\n" soltos entre blocos não contam (os de dentro do texto, sim).
+    const blocks = firstBlock === -1 ? [] : parts.slice(firstBlock).filter(isVisibleNode);
+    // A cabeça do item é o label (texto em linha) ou, em lista solta, o
+    // primeiro parágrafo; o resto recua até o texto, alinhado depois da caixa.
+    const head = inline.some(isVisibleNode) ? (
+      <label className="flex items-start gap-2">{inline}</label>
+    ) : (
+      blocks.shift()
+    );
+    return (
+      <li className="flex flex-col gap-1">
+        {head}
+        {blocks.length > 0 && <div className="flex flex-col gap-1 pl-6">{blocks}</div>}
+      </li>
+    );
+  },
   input: ({ type, checked, disabled }) =>
     type === "checkbox" ? (
       <TaskCheckbox checked={checked} disabled={disabled} />

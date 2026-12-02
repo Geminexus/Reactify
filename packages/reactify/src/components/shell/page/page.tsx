@@ -33,7 +33,9 @@ export interface PageProps {
    * só reserva o lugar.
    */
   meta?: ReactNode;
+  /** Uma frase sobre a página, sob o título; quebra linha, sem corte. */
   description?: string;
+  /** Ícone numa placa à esquerda do título. Decorativo. */
   icon?: ReactNode;
   /** Ações da página, na `ActionBar` do cabeçalho. */
   actions?: ReadonlyArray<ActionConfig>;
@@ -41,13 +43,19 @@ export interface PageProps {
   primaryAction?: ActionConfig;
   /** Abas abaixo do cabeçalho (mesma config do `Tabs` do kit). */
   tabs?: TabsProps;
+  /** Avisos da página (props do `Alert` com `id`), entre o cabeçalho e as abas. */
   alerts?: ReadonlyArray<PageAlert>;
   /**
    * Ocupa a altura toda do contêiner e entrega ao conteúdo o espaço que sobra
    * (conversa, editor, canvas). Sem ele, a página rola com o documento.
    */
   fill?: boolean;
+  /**
+   * Barra de salvar no pé da página: aparece com `dirty` e oferece Salvar
+   * (`onSave`) e Descartar (`onReset`).
+   */
   saveBar?: PageSaveBar;
+  /** Conteúdo da página, abaixo do cabeçalho, dos avisos e das abas. */
   children?: ReactNode;
 }
 

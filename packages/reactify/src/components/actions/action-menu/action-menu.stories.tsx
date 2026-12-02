@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ArchiveIcon,
   CopyIcon,
@@ -9,9 +8,10 @@ import {
   SquareIcon,
   Trash2Icon,
 } from "lucide-react";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ActionMenu, type ActionConfig } from "./action-menu";
+import preview from "../../../../.storybook/preview";
 
 const customerActions: ActionConfig[] = [
   { id: "edit", label: "Editar cadastro", icon: <PencilIcon />, onSelect: fn() },
@@ -27,7 +27,7 @@ const customerActions: ActionConfig[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Ações/ActionMenu",
   component: ActionMenu,
   args: {
@@ -62,14 +62,36 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ActionMenu>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story({
+  // Integração no navegador, só pelo teclado: Enter abre com o foco no
+  // primeiro item, a seta desce, Enter escolhe, o menu fecha e o foco volta
+  // ao botão.
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O menu vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Mais ações" });
 
-export const Playground: Story = {};
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    const menu = await body.findByRole("menu");
+    await waitFor(() =>
+      expect(within(menu).getByRole("menuitem", { name: "Editar cadastro" })).toHaveFocus(),
+    );
 
-export const NaLinhaDaEntrega: Story = {
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(within(menu).getByRole("menuitem", { name: "Duplicar" })).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    await expect(args.actions[1].onSelect).toHaveBeenCalled();
+    await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});
+
+export const NaLinhaDaEntrega = meta.story({
   name: "Na linha de uma entrega",
   render: (args) => (
     <div className="flex w-full max-w-[34rem] items-center justify-between gap-4 rounded-md border bg-card px-4 py-2">
@@ -89,9 +111,9 @@ export const NaLinhaDaEntrega: Story = {
       { id: "label", label: "Baixar etiqueta", icon: <DownloadIcon />, onSelect: fn() },
     ],
   },
-};
+});
 
-export const EmUmaListaDeContatos: Story = {
+export const EmUmaListaDeContatos = meta.story({
   name: "Em uma lista de contatos",
   parameters: {
     docs: {
@@ -131,9 +153,9 @@ export const EmUmaListaDeContatos: Story = {
       },
     ],
   },
-};
+});
 
-export const ComMotivo: Story = {
+export const ComMotivo = meta.story({
   name: "Desabilitada com motivo",
   parameters: {
     docs: {
@@ -163,9 +185,9 @@ export const ComMotivo: Story = {
       },
     ],
   },
-};
+});
 
-export const ComAcaoOculta: Story = {
+export const ComAcaoOculta = meta.story({
   name: "Ação oculta por permissão",
   parameters: {
     docs: {
@@ -179,4 +201,38 @@ export const ComAcaoOculta: Story = {
       action.id === "delete" ? { ...action, show: false } : action,
     ),
   },
-};
+});
+
+export const Celular = meta.story({
+  tags: ["new"],
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abre na largura do celular (390px). Abra o menu: abaixo de 640px (`sm`) cada item tem 44px de altura, e o motivo da ação desabilitada continua abaixo do rótulo. Na aba Docs o viewport não vale: veja na story.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex w-full items-center justify-between gap-4 rounded-md border bg-card px-4 py-2">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-ui text-foreground">Fatura 0042 · Papelaria Modelo</span>
+        <span className="text-meta text-muted-foreground">Vence em 10 de dezembro</span>
+      </div>
+      <ActionMenu {...args} label="Ações da fatura 0042" />
+    </div>
+  ),
+  args: {
+    actions: [
+      { id: "open", label: "Abrir fatura", icon: <HistoryIcon />, onSelect: fn() },
+      { id: "download", label: "Baixar boleto", icon: <DownloadIcon />, onSelect: fn() },
+      {
+        id: "cancel",
+        label: "Cancelar fatura",
+        disabled: "Fatura já paga não pode ser cancelada.",
+        onSelect: fn(),
+      },
+    ],
+  },
+});

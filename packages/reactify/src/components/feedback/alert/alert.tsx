@@ -96,6 +96,7 @@ export interface AlertProps {
    * a cor do aviso em qualquer variante, use `color="currentColor"` no Button.
    */
   actions?: ReactNode;
+  /** Classes extras na raiz do aviso (margem, largura). */
   className?: string;
   /**
    * Torna o aviso dispensável: aparece o X e arrastar para o lado (toque ou

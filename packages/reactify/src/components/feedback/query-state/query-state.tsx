@@ -26,14 +26,20 @@ export interface EmptyConfig {
 }
 
 export interface QueryStateProps<T> {
+  /**
+   * Estado da busca (`DataState`): carregando, erro, sucesso com o dado e o
+   * "atualizando" de quem já tem dado.
+   */
   query: DataState<T>;
   /** Diz se o dado, já carregado, conta como vazio (lista sem itens). */
   isEmpty?: (data: T) => boolean;
+  /** O que o vazio mostra: o que falta e a ação que resolve. */
   empty: EmptyConfig;
   /** Texto do erro; sem ele, o `loadError` das mensagens do kit. */
   errorMessage?: string;
   /** Esqueleto do conteúdo; sem ele, um bloco genérico. */
   skeleton?: ReactNode;
+  /** Desenha o conteúdo com o dado carregado (e não vazio). */
   children: (data: T) => ReactNode;
 }
 

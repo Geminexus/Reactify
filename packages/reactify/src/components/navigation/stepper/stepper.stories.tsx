@@ -1,7 +1,8 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 
 import { Stepper, type StepConfig, type StepperVariant } from "./stepper";
+import preview from "../../../../.storybook/preview";
 
 const checkout = [
   { id: "cart", title: "Carrinho", description: "Confira itens e quantidades." },
@@ -42,7 +43,7 @@ const invoiceFlow = [
   { id: "paid", title: "Pagamento" },
 ] satisfies StepConfig[];
 
-const meta = {
+const meta = preview.meta({
   title: "Navegação/Stepper",
   component: Stepper,
   args: { steps: checkout, current: "payment", label: "Etapas do pedido", variant: "default" },
@@ -108,21 +109,18 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Stepper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story({});
 
-export const Playground: Story = {};
+export const UltimaEtapa = meta.story({ name: "Última etapa", args: { current: "confirm" } });
 
-export const UltimaEtapa: Story = { name: "Última etapa", args: { current: "confirm" } };
-
-export const DescricaoLonga: Story = {
+export const DescricaoLonga = meta.story({
   name: "Descrição longa",
   args: { steps: customerSignup, current: "address", label: "Cadastro de cliente" },
-};
+});
 
-export const MuitasEtapas: Story = {
+export const MuitasEtapas = meta.story({
   name: "Muitas etapas",
   args: { steps: invoiceFlow, current: "approval", label: "Emissão de fatura" },
   parameters: {
@@ -133,9 +131,9 @@ export const MuitasEtapas: Story = {
       },
     },
   },
-};
+});
 
-export const MuitasEtapasAtualNoFim: Story = {
+export const MuitasEtapasAtualNoFim = meta.story({
   name: "Muitas etapas, atual no fim",
   args: { steps: invoiceFlow, current: "send", label: "Emissão de fatura" },
   parameters: {
@@ -146,9 +144,9 @@ export const MuitasEtapasAtualNoFim: Story = {
       },
     },
   },
-};
+});
 
-export const ComMargem: Story = {
+export const ComMargem = meta.story({
   name: "Com margem e padding",
   args: {
     steps: invoiceFlow,
@@ -164,7 +162,7 @@ export const ComMargem: Story = {
       },
     },
   },
-};
+});
 
 function ClickableDemo({ steps, variant }: { steps: StepConfig[]; variant: StepperVariant }) {
   const [current, setCurrent] = useState(steps[1].id);
@@ -180,29 +178,45 @@ function ClickableDemo({ steps, variant }: { steps: StepConfig[]; variant: Stepp
   );
 }
 
-export const Clicavel: Story = {
+export const Clicavel = meta.story({
   name: "Clicável",
   render: () => <ClickableDemo steps={checkout} variant="default" />,
-};
+  // Integração no navegador, só pelo teclado: o Tab percorre as etapas
+  // (botões nativos) e Enter troca a etapa atual.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: /Carrinho/ })).toHaveFocus();
 
-export const Compacto: Story = {
+    await userEvent.tab();
+    await userEvent.tab();
+    const payment = canvas.getByRole("button", { name: /Pagamento/ });
+    await expect(payment).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    await expect(payment.closest("li")).toHaveAttribute("aria-current", "step");
+    await expect(payment).toHaveFocus();
+  },
+});
+
+export const Compacto = meta.story({
   args: { variant: "compact", steps: checkout.map(({ id, title }) => ({ id, title })) },
-};
+});
 
-export const CompactoClicavel: Story = {
+export const CompactoClicavel = meta.story({
   name: "Compacto clicável",
   render: () => <ClickableDemo steps={invoiceFlow.slice(0, 5)} variant="compact" />,
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { variant: "vertical", steps: customerSignup, current: "contact" },
-};
+});
 
-export const VerticalClicavel: Story = {
+export const VerticalClicavel = meta.story({
   name: "Vertical clicável",
   render: () => <ClickableDemo steps={customerSignup} variant="vertical" />,
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});

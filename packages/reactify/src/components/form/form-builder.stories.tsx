@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { z } from "zod";
 
@@ -12,12 +11,13 @@ import {
 import { Button } from "../actions/button/button";
 import type { CustomFieldProps } from "./field-types";
 import type { FormSection } from "./form-sections";
-import { FormBuilder } from "./form-builder";
+import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
+import preview from "../../../.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/FormBuilder",
   component: FormBuilder<typeof productSchema>,
   decorators: [
@@ -79,14 +79,20 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof productSchema>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+/**
+ * O FormBuilder é genérico no schema, e a meta fixa o do produto. A story com
+ * outro schema confere os args contra o schema dela aqui e só então entra na
+ * meta: no runtime os args são os mesmos.
+ */
+function schemaArgs<S extends z.ZodObject>(args: Partial<FormBuilderProps<S>>) {
+  return args as unknown as Partial<FormBuilderProps<typeof productSchema>>;
+}
 
-export const Playground: Story = {};
+export const Playground = meta.story();
 
-export const Edicao: Story = {
+export const Edicao = meta.story({
   name: "Edição",
   args: {
     defaultValues: savedProduct,
@@ -106,9 +112,9 @@ export const Edicao: Story = {
       },
     },
   },
-};
+});
 
-export const ErrosDeValidacao: Story = {
+export const ErrosDeValidacao = meta.story({
   name: "Erros de validação",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -125,9 +131,9 @@ export const ErrosDeValidacao: Story = {
       },
     },
   },
-};
+});
 
-export const ErroDoServidor: Story = {
+export const ErroDoServidor = meta.story({
   name: "Erro do servidor",
   args: {
     defaultValues: { ...savedProduct, syncsSupplier: false },
@@ -150,7 +156,7 @@ export const ErroDoServidor: Story = {
       },
     },
   },
-};
+});
 
 const conditionalSchema = z.object({
   name: z.string().min(1),
@@ -158,9 +164,9 @@ const conditionalSchema = z.object({
   invoiceEmail: z.email("Use um e-mail válido."),
 });
 
-export const CampoCondicional: StoryObj<typeof FormBuilder<typeof conditionalSchema>> = {
+export const CampoCondicional = meta.story({
   name: "Campo condicional",
-  args: {
+  args: schemaArgs({
     schema: conditionalSchema,
     defaultValues: { name: "Loja Centro", invoiceByEmail: false },
     onSubmit: fn(async () => {}),
@@ -179,7 +185,7 @@ export const CampoCondicional: StoryObj<typeof FormBuilder<typeof conditionalSch
         ],
       },
     ],
-  },
+  }),
   parameters: {
     docs: {
       description: {
@@ -188,9 +194,9 @@ export const CampoCondicional: StoryObj<typeof FormBuilder<typeof conditionalSch
       },
     },
   },
-};
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     defaultValues: {
@@ -201,9 +207,9 @@ export const TextosLongos: Story = {
       channels: ["online-store", "marketplace", "physical-store", "wholesale", "phone-sales"],
     },
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   parameters: {
     docs: {
@@ -212,7 +218,7 @@ export const Celular: Story = {
       },
     },
   },
-};
+});
 
 // Controle próprio de quem usa o kit: agenda em cron, com atalhos. O campo
 // de texto leva o `id` (recebe o rótulo do FormBuilder) e cita a ajuda e os
@@ -304,9 +310,9 @@ const customSchema = z.object({
     .regex(/^[a-z0-9-]*$/, "Use só letras minúsculas, números e hífen."),
 });
 
-export const CampoCustomizado: StoryObj<typeof FormBuilder<typeof customSchema>> = {
+export const CampoCustomizado = meta.story({
   name: "Campo customizado",
-  args: {
+  args: schemaArgs({
     schema: customSchema,
     defaultValues: { schedule: "0 8 * * *", slug: "" },
     onSubmit: fn(async () => {}),
@@ -331,7 +337,7 @@ export const CampoCustomizado: StoryObj<typeof FormBuilder<typeof customSchema>>
         ],
       },
     ],
-  },
+  }),
   parameters: {
     docs: {
       description: {
@@ -340,7 +346,7 @@ export const CampoCustomizado: StoryObj<typeof FormBuilder<typeof customSchema>>
       },
     },
   },
-};
+});
 
 const sectionsSchema = z.object({
   name: z.string().min(1),
@@ -350,9 +356,9 @@ const sectionsSchema = z.object({
   city: z.string().min(1),
 });
 
-export const Secoes: StoryObj<typeof FormBuilder<typeof sectionsSchema>> = {
+export const Secoes = meta.story({
   name: "Seções aninhadas e recolhíveis",
-  args: {
+  args: schemaArgs({
     schema: sectionsSchema,
     defaultValues: { name: "", email: "", phone: "", street: "", city: "" },
     onSubmit: fn(async () => {}),
@@ -383,7 +389,7 @@ export const Secoes: StoryObj<typeof FormBuilder<typeof sectionsSchema>> = {
         ],
       },
     ],
-  },
+  }),
   parameters: {
     docs: {
       description: {
@@ -392,7 +398,7 @@ export const Secoes: StoryObj<typeof FormBuilder<typeof sectionsSchema>> = {
       },
     },
   },
-};
+});
 
 const repeatSchema = z.object({
   contacts: z
@@ -405,9 +411,9 @@ const repeatSchema = z.object({
     .min(1),
 });
 
-export const SecaoRepetivel: StoryObj<typeof FormBuilder<typeof repeatSchema>> = {
+export const SecaoRepetivel = meta.story({
   name: "Seção repetível",
-  args: {
+  args: schemaArgs({
     schema: repeatSchema,
     onSubmit: fn(async () => {}),
     submitLabel: "Salvar",
@@ -431,7 +437,7 @@ export const SecaoRepetivel: StoryObj<typeof FormBuilder<typeof repeatSchema>> =
         ],
       },
     ],
-  },
+  }),
   parameters: {
     docs: {
       description: {
@@ -440,7 +446,7 @@ export const SecaoRepetivel: StoryObj<typeof FormBuilder<typeof repeatSchema>> =
       },
     },
   },
-};
+});
 
 const stackedSchema = z.object({
   password: z
@@ -450,15 +456,15 @@ const stackedSchema = z.object({
     .regex(/[A-Z]/, "Inclua uma letra maiúscula."),
 });
 
-export const ErrosEmpilhados: StoryObj<typeof FormBuilder<typeof stackedSchema>> = {
+export const ErrosEmpilhados = meta.story({
   name: "Erros empilhados",
-  args: {
+  args: schemaArgs({
     schema: stackedSchema,
     defaultValues: { password: "senha" },
     onSubmit: fn(async () => {}),
     submitLabel: "Salvar",
     sections: [{ fields: [{ type: "text", name: "password", label: "Senha de acesso" }] }],
-  },
+  }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Salvar" }));
@@ -472,9 +478,9 @@ export const ErrosEmpilhados: StoryObj<typeof FormBuilder<typeof stackedSchema>>
       },
     },
   },
-};
+});
 
-export const Tremor: Story = {
+export const Tremor = meta.story({
   name: "Tremor no envio com erro",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -489,4 +495,4 @@ export const Tremor: Story = {
       },
     },
   },
-};
+});

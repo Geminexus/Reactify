@@ -124,6 +124,27 @@ describe("Stepper", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("sem clickable, a faixa que estoura recebe o Tab para rolar pelo teclado; a que cabe, não", async () => {
+    const user = userEvent.setup();
+    HTMLElement.prototype.scrollBy = vi.fn();
+    stubStepperLayout({ scrollWidth: 1000 });
+    const { unmount } = render(<Stepper steps={invoiceSteps} current="items" />);
+
+    await user.tab();
+    // A faixa é quem rola: o pai direto da lista das etapas. O foco cai numa
+    // região com nome, não num genérico mudo.
+    const strip = screen.getByRole("region", { name: "Etapas" });
+    expect(strip).toHaveFocus();
+    expect(strip).toContainElement(screen.getByRole("list"));
+    unmount();
+
+    stubStepperLayout({ scrollWidth: VIEW_WIDTH });
+    render(<Stepper steps={invoiceSteps} current="items" />);
+    await user.tab();
+    expect(document.body).toHaveFocus();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
   it("com a linha rolando, traz a etapa atual escondida para a vista já ao montar e a cada troca", () => {
     const scrollBy = vi.fn();
     HTMLElement.prototype.scrollBy = scrollBy;

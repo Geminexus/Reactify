@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import {
   CheckIcon,
@@ -13,6 +12,7 @@ import {
 
 import { List, type ListProps } from "./list";
 import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
+import preview from "../../../../.storybook/preview";
 
 /*
  * Listas de ponta a ponta, em domínios diferentes da página principal:
@@ -26,20 +26,19 @@ const success: ListProps<unknown>["query"] = {
   refetch: fn(),
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/List/Exemplos",
   parameters: {
     layout: "padded",
     docs: {
+      subtitle: "Listas completas em domínios diferentes. As props estão em Dados/List.",
       description: {
         component:
-          "Listas completas em domínios diferentes. As props estão em Dados/List. Abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 1280px (`xl`).",
+          "Abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 1280px (`xl`).",
       },
     },
   },
-} satisfies Meta;
-
-export default meta;
+});
 
 interface TaskRow {
   id: string;
@@ -88,7 +87,7 @@ const taskStatuses = {
   done: { ...statusPresets.success, label: "Concluída" },
 } satisfies Record<TaskRow["status"], StatusDefinition>;
 
-export const Tarefas: StoryObj = {
+export const Tarefas = meta.story({
   name: "Tarefas da equipe",
   render: () => (
     <List
@@ -131,7 +130,7 @@ export const Tarefas: StoryObj = {
       },
     },
   },
-};
+});
 
 interface DeliveryRow {
   id: string;
@@ -173,7 +172,7 @@ const deliveryStatuses = {
 
 const deliveryAccent = { route: "progress", delivered: "success", failed: "danger" } as const;
 
-export const Entregas: StoryObj = {
+export const Entregas = meta.story({
   name: "Entregas do dia",
   render: () => (
     <List
@@ -207,7 +206,7 @@ export const Entregas: StoryObj = {
       },
     },
   },
-};
+});
 
 interface PlanRow {
   id: string;
@@ -239,7 +238,7 @@ const plans: PlanRow[] = [
   },
 ];
 
-export const Planos: StoryObj = {
+export const Planos = meta.story({
   name: "Escolha de plano em grade",
   render: () => (
     <List
@@ -267,10 +266,10 @@ export const Planos: StoryObj = {
       },
     },
   },
-};
+});
 
-export const PlanosCelular: StoryObj = {
-  ...Planos,
+export const PlanosCelular = meta.story({
+  ...Planos.input,
   name: "Escolha de plano no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});

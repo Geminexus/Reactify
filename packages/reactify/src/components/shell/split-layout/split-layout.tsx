@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 
+import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 /** Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral. */
@@ -11,10 +12,17 @@ export interface SplitLayoutProps {
   /** Nome acessível da coluna lateral ("Resumo do pedido"). */
   asideLabel?: string;
   /**
+   * Nome do conteúdo principal quando ele fica preso (`sticky="start"`) e rola
+   * por dentro: aí ele recebe o Tab e vira uma região com este nome. Padrão:
+   * a mensagem `splitLayoutMain` do kit ("Conteúdo principal").
+   */
+  mainLabel?: string;
+  /**
    * Lado que acompanha a rolagem da página e fica à vista. `end` prende a
    * lateral; `start`, o conteúdo. Vale só a partir de `lg` (1024px): abaixo
    * disso as colunas empilham e nada fica preso. Um lado preso mais alto que a
-   * tela rola por dentro.
+   * tela rola por dentro; só então ele entra na ordem do Tab, para rolar pelo
+   * teclado (empilhado ou cabendo na tela, não para o Tab).
    */
   sticky?: SplitLayoutSticky;
   /**
@@ -27,6 +35,7 @@ export interface SplitLayoutProps {
   stickyOffset?: string;
   /** Classes extras do contêiner das duas colunas. */
   className?: string;
+  /** Conteúdo principal: à esquerda a partir de 1024px, antes da lateral abaixo disso. */
   children: ReactNode;
 }
 
@@ -61,8 +70,35 @@ function resolveStickyOffset(offset: string): string {
   );
 }
 
+/** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
+const OVERFLOW_TOLERANCE_PX = 1;
+
+/**
+ * Se o lado rola por dentro (conteúdo mais alto que a vista). Mede ao montar e
+ * quando o lado ou um filho direto muda de tamanho: abaixo de `lg` o lado não
+ * tem altura máxima e nunca rola.
+ */
+function useScrollsBlock(element: HTMLElement | null): boolean {
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    if (!element) return;
+    const measure = () =>
+      setScrolls(element.scrollHeight > element.clientHeight + OVERFLOW_TOLERANCE_PX);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    for (const child of element.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [element]);
+  return scrolls;
+}
+
 // A classe é estática (o Tailwind a enxerga); a distância chega pela variável.
+// O lado preso rola por dentro quando é mais alto que a tela. Sem campo nem
+// link dentro, o Tab não teria onde parar nele: só quando rola, o lado recebe
+// o foco (`tabIndex` 0) para rolar pelas setas, com o contorno por dentro.
 const STICKY_SIDE = cn(
+  "focus-visible:focus-outline-inset",
   "lg:sticky lg:top-(--split-sticky-offset) lg:self-start lg:overflow-y-auto",
   // Rola por dentro quando o lado preso é mais alto que a tela, com folga embaixo.
   "lg:max-h-[calc(100dvh-var(--split-sticky-offset)-var(--spacing)*4)]",
@@ -75,14 +111,20 @@ const STICKY_SIDE = cn(
 export function SplitLayout({
   aside,
   asideLabel,
+  mainLabel,
   sticky,
   stickyOffset = DEFAULT_OFFSET,
   className,
   children,
 }: SplitLayoutProps) {
+  const { messages } = useKit();
   const style: CSSProperties | undefined = sticky
     ? ({ [OFFSET_VAR]: resolveStickyOffset(stickyOffset) } as CSSProperties)
     : undefined;
+  const [stickySide, setStickySide] = useState<HTMLElement | null>(null);
+  const stickyScrolls = useScrollsBlock(stickySide);
+  const mainFocusable = sticky === "start" && stickyScrolls;
+  const asideFocusable = sticky === "end" && stickyScrolls;
 
   return (
     <div
@@ -92,16 +134,24 @@ export function SplitLayout({
         className,
       )}
     >
+      {/* Focável, o conteúdo vira uma região com nome: o foco não cai num
+          genérico mudo. */}
       <div
+        ref={sticky === "start" ? setStickySide : undefined}
         data-slot="split-layout-main"
+        tabIndex={mainFocusable ? 0 : undefined}
+        role={mainFocusable ? "region" : undefined}
+        aria-label={mainFocusable ? (mainLabel ?? messages.splitLayoutMain) : undefined}
         className={cn("min-w-0", sticky === "start" && STICKY_SIDE)}
         style={sticky === "start" ? style : undefined}
       >
         {children}
       </div>
       <aside
+        ref={sticky === "end" ? setStickySide : undefined}
         data-slot="split-layout-aside"
         aria-label={asideLabel}
+        tabIndex={asideFocusable ? 0 : undefined}
         className={cn("min-w-0", sticky === "end" && STICKY_SIDE)}
         style={sticky === "end" ? style : undefined}
       >

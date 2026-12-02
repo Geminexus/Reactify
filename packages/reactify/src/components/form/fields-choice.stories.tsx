@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import type { ReactNode } from "react";
 import {
@@ -17,8 +16,9 @@ import { FormBuilder } from "./form-builder";
 import { channelOptions } from "./product-form.fixtures";
 import { ListItem } from "../data/list/list-item";
 import { cn } from "../../lib/utils";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Formulário/Campos/Escolha",
   component: FormBuilder<typeof fieldsSchema>,
   decorators: [
@@ -42,14 +42,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormBuilder<typeof fieldsSchema>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Select = meta.story();
 
-export const Select: Story = {};
-
-export const Autocomplete: Story = {
+export const Autocomplete = meta.story({
   args: oneField("autocomplete"),
   parameters: {
     docs: {
@@ -59,9 +56,9 @@ export const Autocomplete: Story = {
       },
     },
   },
-};
+});
 
-export const AutocompleteMultiplo: Story = {
+export const AutocompleteMultiplo = meta.story({
   name: "Autocomplete múltiplo",
   args: {
     ...oneField("channels"),
@@ -75,7 +72,7 @@ export const AutocompleteMultiplo: Story = {
       },
     },
   },
-};
+});
 
 const channelIcons: Record<string, ReactNode> = {
   "online-store": <GlobeIcon />,
@@ -105,7 +102,7 @@ const renderItemSchema = z.object({
   withCheckbox: z.array(z.string()).optional(),
 });
 
-export const AutocompleteRenderItem: Story = {
+export const AutocompleteRenderItem = meta.story({
   name: "Autocomplete com renderItem",
   render: () => (
     <FormBuilder
@@ -160,11 +157,11 @@ export const AutocompleteRenderItem: Story = {
       },
     },
   },
-};
+});
 
 const tagsSchema = z.object({ tags: z.array(z.string()).optional() });
 
-export const AutocompleteTags: Story = {
+export const AutocompleteTags = meta.story({
   name: "Autocomplete com tags (allowCreate)",
   render: () => (
     <FormBuilder
@@ -208,20 +205,24 @@ export const AutocompleteTags: Story = {
       },
     },
   },
-};
+});
 
-export const Checkbox: Story = { args: oneField("checkbox") };
+export const Checkbox = meta.story({ args: oneField("checkbox") });
 
-export const Switch: Story = { args: { ...oneField("switch"), defaultValues: { switch: true } } };
+export const Switch = meta.story({
+  args: { ...oneField("switch"), defaultValues: { switch: true } },
+});
 
-export const Radio: Story = {
+export const Radio = meta.story({
   args: { ...oneField("radio"), defaultValues: { radio: "standard" } },
-};
+});
 
-export const Slider: Story = { args: { ...oneField("slider"), defaultValues: { slider: 15 } } };
+export const Slider = meta.story({
+  args: { ...oneField("slider"), defaultValues: { slider: 15 } },
+});
 
 // Radio: o indicador cresce ao trocar de opção (duração rápida, curva de entrada) e o anterior sai mais curto.
-export const RadioTransicao: Story = {
+export const RadioTransicao = meta.story({
   name: "Radio com transição",
   args: { ...oneField("radio"), defaultValues: { radio: "pickup" } },
   play: async ({ canvasElement }) => {
@@ -237,7 +238,7 @@ export const RadioTransicao: Story = {
       },
     },
   },
-};
+});
 
 // Slider: marcas, snap, intervalo e valor sempre à vista.
 const levelMarks = [
@@ -294,7 +295,7 @@ const sliderSections: FormSection<SliderValues>[] = [
   },
 ];
 
-export const SliderMarcas: Story = {
+export const SliderMarcas = meta.story({
   name: "Slider com marcas, snap e intervalo",
   render: () => (
     <FormBuilder
@@ -313,4 +314,4 @@ export const SliderMarcas: Story = {
       },
     },
   },
-};
+});

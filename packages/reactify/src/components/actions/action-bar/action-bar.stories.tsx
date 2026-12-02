@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ArchiveIcon,
   CopyIcon,
@@ -18,6 +17,7 @@ import { fn } from "storybook/test";
 import { ActionBar } from "./action-bar";
 import type { ActionConfig } from "../action-menu/action-menu";
 import { Card } from "../../content/card/card";
+import preview from "../../../../.storybook/preview";
 
 const sendInvoice: ActionConfig = {
   id: "send",
@@ -41,7 +41,7 @@ const invoiceActions: ActionConfig[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Ações/ActionBar",
   component: ActionBar,
   args: {
@@ -97,14 +97,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ActionBar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const BarraDeFerramentas: Story = {
+export const BarraDeFerramentas = meta.story({
   name: "Barra de ferramentas",
   parameters: {
     docs: {
@@ -143,9 +140,9 @@ export const BarraDeFerramentas: Story = {
       </ul>
     </div>
   ),
-};
+});
 
-export const BarraSoComPrimaria: Story = {
+export const BarraSoComPrimaria = meta.story({
   name: "Barra só com a primária",
   parameters: {
     docs: {
@@ -160,9 +157,9 @@ export const BarraSoComPrimaria: Story = {
     actions: [],
     overflowBelow: undefined,
   },
-};
+});
 
-export const BarraNumPainelEstreito: Story = {
+export const BarraNumPainelEstreito = meta.story({
   name: "Barra num painel estreito",
   parameters: {
     docs: {
@@ -199,9 +196,9 @@ export const BarraNumPainelEstreito: Story = {
       },
     ],
   },
-};
+});
 
-export const BarraDentroDeUmCartao: Story = {
+export const BarraDentroDeUmCartao = meta.story({
   name: "Barra dentro de um cartão",
   parameters: {
     docs: {
@@ -231,9 +228,9 @@ export const BarraDentroDeUmCartao: Story = {
       },
     ],
   },
-};
+});
 
-export const CabecalhoDaFatura: Story = {
+export const CabecalhoDaFatura = meta.story({
   name: "Cabeçalho da fatura",
   // Quatro secundárias e a primária pedem cerca de 780px; abaixo disso, recolhe.
   args: { overflowBelow: 780 },
@@ -251,9 +248,9 @@ export const CabecalhoDaFatura: Story = {
       </div>
     </header>
   ),
-};
+});
 
-export const PrimariaComMotivo: Story = {
+export const PrimariaComMotivo = meta.story({
   name: "Primária desabilitada com motivo",
   parameters: {
     docs: {
@@ -277,9 +274,9 @@ export const PrimariaComMotivo: Story = {
     ],
     overflowBelow: undefined,
   },
-};
+});
 
-export const BarraNoCelular: Story = {
+export const BarraNoCelular = meta.story({
   name: "Barra no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   // A largura do celular também no modo Docs, onde o viewport não vale.
@@ -298,4 +295,4 @@ export const BarraNoCelular: Story = {
       },
     },
   },
-};
+});

@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import { SplitLayout } from "./split-layout";
 import { Section } from "../section/section";
+import preview from "../../../../.storybook/preview";
 
 const items = Array.from({ length: 12 }, (_, index) => ({
   id: index + 1,
@@ -112,7 +111,7 @@ function InvoiceHistory() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Cascas/SplitLayout",
   component: SplitLayout,
   args: {
@@ -154,7 +153,7 @@ const meta = {
 **Lado fixo**
 - \`sticky="end"\` prende a lateral; \`sticky="start"\`, o conteúdo.
 - \`stickyOffset\` define a distância do topo: número puro é token de espaçamento (\`"4"\`); valor CSS é usado como veio (\`"4rem"\`, \`"var(--header-h)"\`). Outro formato lança erro.
-- Lado preso mais alto que a tela rola por dentro, para não ficar inalcançável.
+- Lado preso mais alto que a tela rola por dentro, para não ficar inalcançável. Só então ele para o Tab (para rolar pelas setas); o conteúdo preso vira uma região com nome (\`mainLabel\`, padrão "Conteúdo principal"). Empilhado ou cabendo na tela, não para o Tab.
 
 **Quando usar**
 - Detalhe de um recurso com resumo ao lado (pedido, cliente, fatura).
@@ -166,21 +165,18 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof SplitLayout>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
+export const SemLadoFixo = meta.story({ name: "Sem lado fixo", args: { sticky: undefined } });
 
-export const SemLadoFixo: Story = { name: "Sem lado fixo", args: { sticky: undefined } };
-
-export const FiltrosFixos: Story = {
+export const FiltrosFixos = meta.story({
   name: "Filtros fixos ao lado dos resultados",
   args: { asideLabel: "Filtros", aside: <Filters /> },
-};
+});
 
-export const ConteudoFixo: Story = {
+export const ConteudoFixo = meta.story({
   name: "Conteúdo fixo (start)",
   args: {
     sticky: "start",
@@ -196,14 +192,14 @@ export const ConteudoFixo: Story = {
       },
     },
   },
-};
+});
 
-export const DistanciaEmCss: Story = {
+export const DistanciaEmCss = meta.story({
   name: "Distância em valor CSS",
   args: { stickyOffset: "6rem" },
-};
+});
 
-export const LateralMaisAltaQueATela: Story = {
+export const LateralMaisAltaQueATela = meta.story({
   name: "Lateral mais alta que a tela",
   args: {
     asideLabel: "Filtros",
@@ -215,9 +211,12 @@ export const LateralMaisAltaQueATela: Story = {
       </div>
     ),
   },
-};
+  // O mesmo cartão "Filtros" três vezes só para a lateral passar da altura da
+  // tela: as seções repetem o nome por causa do enchimento, não da peça.
+  parameters: { a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } } },
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   name: "Celular (empilhado)",
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});

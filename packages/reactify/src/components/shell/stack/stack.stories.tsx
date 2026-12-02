@@ -1,6 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import { Grid, Stack } from "./stack";
+import preview from "../../../../.storybook/preview";
 
 function Block({ children }: { children: string }) {
   return (
@@ -10,7 +9,7 @@ function Block({ children }: { children: string }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Cascas/Stack e Grid",
   component: Stack,
   args: {
@@ -73,16 +72,16 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Stack>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
+export const Fileira = meta.story({
+  name: "Fileira",
+  args: { direction: "horizontal", gap: "sm" },
+});
 
-export const Fileira: Story = { name: "Fileira", args: { direction: "horizontal", gap: "sm" } };
-
-export const Grade: Story = {
+export const Grade = meta.story({
   name: "Grade",
   parameters: {
     docs: {
@@ -98,10 +97,10 @@ export const Grade: Story = {
       ))}
     </Grid>
   ),
-};
+});
 
-export const GradeCelular: Story = {
+export const GradeCelular = meta.story({
   name: "Grade no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-  render: Grade.render,
-};
+  render: Grade.input.render,
+});

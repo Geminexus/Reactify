@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import { TableFilters, type TableFiltersProps } from "./table-filters";
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import type { FilterFieldConfig } from "./table-filters";
+import preview from "../../../.storybook/preview";
 
 interface DeliveryFilters {
   q?: string;
@@ -58,7 +58,7 @@ function ControlledFilters(props: TableFiltersProps<DeliveryFilters>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/TableFilters",
   component: TableFilters<DeliveryFilters>,
   render: (args) => <ControlledFilters {...args} />,
@@ -86,6 +86,15 @@ const meta = {
       description: "Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado.",
       table: { defaultValue: { summary: "default" } },
     },
+    showClearAll: {
+      control: "boolean",
+      description: "Mostra “Limpar filtros” ao lado das pílulas.",
+      table: { defaultValue: { summary: "true" } },
+    },
+    className: {
+      control: false,
+      description: "Classes da raiz: o cartão, ou a faixa dentro de um `Card`.",
+    },
   },
   parameters: {
     layout: "padded",
@@ -106,23 +115,20 @@ A grade dos campos segue a largura do contêiner (\`@container\`), não a da tel
       },
     },
   },
-} satisfies Meta<typeof TableFilters<DeliveryFilters>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
+export const SemFiltro = meta.story({ name: "Sem filtro", args: { values: {} } });
 
-export const SemFiltro: Story = { name: "Sem filtro", args: { values: {} } };
-
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   parameters: {
     docs: {
       description: { story: "Abaixo de 448px de contêiner, os campos ficam em uma coluna." },
     },
   },
-};
+});
 
 // Filtros que o botão "Adicionar" aplica, um por vez, na ordem.
 const presenceSteps: Partial<DeliveryFilters>[] = [
@@ -177,7 +183,7 @@ function FiltersWithPresence(props: TableFiltersProps<DeliveryFilters>) {
   );
 }
 
-export const PilulasQueEntramESaem: Story = {
+export const PilulasQueEntramESaem = meta.story({
   name: "Pílulas que entram e saem",
   parameters: {
     docs: {
@@ -188,7 +194,7 @@ export const PilulasQueEntramESaem: Story = {
     },
   },
   render: (args) => <FiltersWithPresence {...args} />,
-};
+});
 
 interface InvoiceFilters {
   customer?: string;
@@ -215,7 +221,7 @@ function InvoiceFiltersDemo(props: Pick<TableFiltersProps<InvoiceFilters>, "vari
   return <TableFilters {...props} fields={invoiceFields} values={values} onChange={setValues} />;
 }
 
-export const Superficies: Story = {
+export const Superficies = meta.story({
   name: "Superfícies",
   render: () => (
     <div className="@container flex w-full flex-col gap-4">
@@ -225,6 +231,9 @@ export const Superficies: Story = {
     </div>
   ),
   parameters: {
+    // Três filtros iguais lado a lado para comparar as superfícies, cada um
+    // com a sua busca "Filtros": a repetição é da comparação, não da peça.
+    a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
     docs: {
       description: {
         story:
@@ -232,9 +241,9 @@ export const Superficies: Story = {
       },
     },
   },
-};
+});
 
-export const DentroDeUmCartao: Story = {
+export const DentroDeUmCartao = meta.story({
   name: "Dentro de um cartão",
   render: () => (
     <Card title="Faturas do mês" subtitle="Filtros e lista no mesmo quadro">
@@ -252,4 +261,4 @@ export const DentroDeUmCartao: Story = {
       },
     },
   },
-};
+});

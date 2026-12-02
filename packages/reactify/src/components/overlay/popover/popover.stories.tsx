@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FilterIcon, MailIcon, PhoneIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { Checkbox } from "../../../primitives/checkbox";
 import { Popover } from "./popover";
+import preview from "../../../../.storybook/preview";
 
 const statuses = [
   { id: "pending", label: "Aguardando pagamento", count: 12, checked: true },
@@ -12,7 +12,7 @@ const statuses = [
   { id: "canceled", label: "Cancelado", count: 2, checked: false },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Overlay/Popover",
   component: Popover,
   args: {
@@ -57,12 +57,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Popover>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <div className="p-4">
       <Popover
@@ -100,9 +97,9 @@ export const Playground: Story = {
       </Popover>
     </div>
   ),
-};
+});
 
-export const CartaoDeContato: Story = {
+export const CartaoDeContato = meta.story({
   name: "Cartão de contato",
   parameters: {
     docs: {
@@ -149,4 +146,4 @@ export const CartaoDeContato: Story = {
       </Popover>
     </div>
   ),
-};
+});

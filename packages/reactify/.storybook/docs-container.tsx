@@ -33,7 +33,7 @@ function docsTheme(base: "light" | "dark") {
 
 const docsThemes = { claro: docsTheme("light"), escuro: docsTheme("dark") };
 
-// Sem escolha na barra, segue o sistema, como o decorator do addon-themes.
+// Sem escolha na barra, segue o sistema, como o `KitProvider` das stories.
 function systemTheme(): ThemeName {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
 }
@@ -42,7 +42,7 @@ function parseTheme(value: unknown): ThemeName | undefined {
   return value === "claro" || value === "escuro" ? value : undefined;
 }
 
-// Páginas MDX sem story não passam pelo decorator do addon-themes, então a
+// Páginas MDX sem story não passam pelo decorator do `KitProvider`, então a
 // classe `dark` nunca chegava ao <html>. Aqui o contêiner de docs lê o global
 // `theme`, aplica a mesma classe e troca o tema do próprio Storybook.
 export function ThemedDocsContainer({ context, children, ...rest }: Props) {

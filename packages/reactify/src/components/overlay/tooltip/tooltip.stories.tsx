@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BoldIcon, DownloadIcon, ItalicIcon, LinkIcon, ListIcon, SaveIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { Tooltip } from "./tooltip";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Overlay/Tooltip",
   component: Tooltip,
   args: { content: "Baixar a nota fiscal do pedido", side: "top", children: <span /> },
@@ -33,12 +33,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Tooltip>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <div className="p-12">
       <Tooltip {...args}>
@@ -48,7 +45,7 @@ export const Playground: Story = {
       </Tooltip>
     </div>
   ),
-};
+});
 
 const formatting = [
   { label: "Negrito", icon: <BoldIcon aria-hidden /> },
@@ -57,7 +54,7 @@ const formatting = [
   { label: "Lista com marcadores", icon: <ListIcon aria-hidden /> },
 ];
 
-export const BarraDeFormatacao: Story = {
+export const BarraDeFormatacao = meta.story({
   name: "Barra de formatação",
   parameters: {
     docs: {
@@ -84,9 +81,9 @@ export const BarraDeFormatacao: Story = {
       </div>
     </div>
   ),
-};
+});
 
-export const ComAtalho: Story = {
+export const ComAtalho = meta.story({
   name: "Com atalho de teclado",
   parameters: {
     docs: {
@@ -114,9 +111,9 @@ export const ComAtalho: Story = {
       </Tooltip>
     </div>
   ),
-};
+});
 
-export const TextoLongo: Story = {
+export const TextoLongo = meta.story({
   name: "Textos longos",
   render: (args) => (
     <div className="p-12">
@@ -130,4 +127,4 @@ export const TextoLongo: Story = {
       </Tooltip>
     </div>
   ),
-};
+});

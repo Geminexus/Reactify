@@ -22,9 +22,13 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   FormBuilderProps<S>,
   "submitLabel"
 > {
+  /** Diálogo aberto (controlado). */
   open: boolean;
+  /** Pedido de abrir ou fechar (Cancelar, Esc, envio bem-sucedido). */
   onOpenChange: (open: boolean) => void;
+  /** Título; é o nome acessível do diálogo. */
   title: string;
+  /** Frase de apoio sob o título. */
   description?: string;
   /** Verbo do envio ("Cadastrar produto"); o diálogo fecha quando o `onSubmit` resolve. */
   submitLabel: string;

@@ -35,8 +35,20 @@ const stackVariants = cva("flex min-w-0", {
   defaultVariants: { direction: "vertical", gap: "md", align: "stretch", justify: "start" },
 });
 
-export interface StackProps extends VariantProps<typeof stackVariants> {
+type StackVariants = VariantProps<typeof stackVariants>;
+
+export interface StackProps extends StackVariants {
+  /** `vertical` (padrão): pilha. `horizontal`: fileira que quebra linha quando falta largura. */
+  direction?: StackVariants["direction"];
+  /** Espaço entre os filhos, na escala do kit (`none` a `xl`). Padrão: `md` (16px). */
+  gap?: StackVariants["gap"];
+  /** Alinhamento no eixo cruzado. Padrão: `stretch`. */
+  align?: StackVariants["align"];
+  /** Distribuição no eixo principal. Padrão: `start`. */
+  justify?: StackVariants["justify"];
+  /** Classes extras na raiz. */
   className?: string;
+  /** Os itens empilhados. */
   children: ReactNode;
 }
 
@@ -66,8 +78,19 @@ const gridVariants = cva("grid min-w-0 grid-cols-1", {
   defaultVariants: { columns: 2, gap: "md" },
 });
 
-export interface GridProps extends VariantProps<typeof gridVariants> {
+type GridVariants = VariantProps<typeof gridVariants>;
+
+export interface GridProps extends GridVariants {
+  /**
+   * Colunas na tela larga: uma no celular, duas a partir de 640px (`sm`) e,
+   * com 3 ou 4, o total a partir de 1024px (`lg`). Padrão: 2.
+   */
+  columns?: GridVariants["columns"];
+  /** Espaço entre as células, na escala do kit (`none` a `xl`). Padrão: `md` (16px). */
+  gap?: GridVariants["gap"];
+  /** Classes extras na raiz. */
   className?: string;
+  /** As células da grade. */
   children: ReactNode;
 }
 

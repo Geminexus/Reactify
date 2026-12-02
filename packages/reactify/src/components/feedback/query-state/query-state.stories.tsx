@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { PackageIcon, PlusIcon } from "lucide-react";
 
 import { QueryState, type EmptyConfig } from "./query-state";
 import type { DataState } from "../../../lib/data-state";
 import { Skeleton } from "../skeleton/skeleton";
+import preview from "../../../../.storybook/preview";
 
 type Orders = string[];
 
@@ -53,7 +53,7 @@ const orderSkeleton = (
   </div>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Feedback/QueryState",
   component: QueryState<Orders>,
   args: {
@@ -98,12 +98,9 @@ Se uma nova busca falha com dado já em tela, o dado fica e um aviso com "Tentar
       },
     },
   },
-} satisfies Meta<typeof QueryState<Orders>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {};
+export const Playground = meta.story();
 
 function StateCell({
   title,
@@ -130,7 +127,7 @@ const serverDown = Object.assign(new Error("Failed to fetch"), {
   problem: { status: 503, detail: "O servidor de pedidos está em manutenção." },
 });
 
-export const Estados: Story = {
+export const Estados = meta.story({
   name: "Estados lado a lado",
   parameters: {
     layout: "padded",
@@ -179,25 +176,25 @@ export const Estados: Story = {
       </StateCell>
     </div>
   ),
-};
+});
 
-export const Atualizando: Story = {
+export const Atualizando = meta.story({
   args: { query: query({ isFetching: true }) },
   parameters: {
     docs: {
       description: { story: "Com dado em tela e nova busca, o conteúdo fica e aparece a marca." },
     },
   },
-};
+});
 
-export const Carregando: Story = {
+export const Carregando = meta.story({
   args: { query: query({ status: "pending", data: undefined }) },
   render: (args) => <QueryState {...args} skeleton={orderSkeleton} />,
-};
+});
 
-export const Vazio: Story = { args: { query: query({ data: [] }) } };
+export const Vazio = meta.story({ args: { query: query({ data: [] }) } });
 
-export const Erro: Story = {
+export const Erro = meta.story({
   args: {
     query: query({
       status: "error",
@@ -205,9 +202,9 @@ export const Erro: Story = {
       error: new Error("O servidor não respondeu."),
     }),
   },
-};
+});
 
-export const ErroComDado: Story = {
+export const ErroComDado = meta.story({
   name: "Erro com dado em tela",
   args: { query: query({ status: "error", error: serverDown }) },
   parameters: {
@@ -217,16 +214,16 @@ export const ErroComDado: Story = {
       },
     },
   },
-};
+});
 
-export const SemAcesso: Story = {
+export const SemAcesso = meta.story({
   name: "Sem acesso",
   args: {
     query: query({ status: "error", data: undefined, error: forbidden }),
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [
     (Story) => (
@@ -235,9 +232,9 @@ export const Celular: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     query: query({
@@ -247,4 +244,4 @@ export const TextosLongos: Story = {
       ],
     }),
   },
-};
+});

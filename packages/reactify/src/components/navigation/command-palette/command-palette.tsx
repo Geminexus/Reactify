@@ -46,8 +46,11 @@ export interface CommandPaletteProps {
    * aparecerem duas vezes. Id que não existe (ou de comando oculto) é ignorado.
    */
   recent?: ReadonlyArray<string>;
+  /** Paleta aberta (controlado). */
   open: boolean;
+  /** Pedido de abrir ou fechar (atalho, Esc, escolha de um comando). */
   onOpenChange: (open: boolean) => void;
+  /** Texto do campo de busca vazio. Padrão: o `commandPalettePlaceholder` das mensagens. */
   placeholder?: string;
   /** Liga o atalho Ctrl+K / ⌘K. */
   shortcut?: boolean;

@@ -14,6 +14,7 @@ export interface ListItemProps {
    * lido. Com `media`, o `icon` não aparece.
    */
   media?: ReactNode;
+  /** Título do item, em UI; quebra linha inteiro, sem corte. */
   title: ReactNode;
   /** Texto de apoio sob o título. Quebra inteiro: nunca é cortado. */
   description?: ReactNode;
@@ -39,6 +40,7 @@ export interface ListItemProps {
   selected?: boolean;
   /** Item indisponível: esmaece. O bloqueio da interação também é do pai. */
   disabled?: boolean;
+  /** Classes extras na raiz do item. */
   className?: string;
 }
 

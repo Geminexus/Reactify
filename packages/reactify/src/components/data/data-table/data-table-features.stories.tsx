@@ -1,6 +1,5 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { MapPinIcon, PackageIcon, ReceiptIcon, TagIcon, TruckIcon, UsersIcon } from "lucide-react";
 
 import { DataTable, type DataTableProps } from "./data-table";
@@ -10,6 +9,7 @@ import { Card } from "../../content/card/card";
 import { AppShell, type NavSection } from "../../shell/app-shell/app-shell";
 import { Chip } from "../../content/chip/chip";
 import type { FilterFieldConfig } from "../table-filters";
+import preview from "../../../../.storybook/preview";
 
 // Os recursos da DataTable sobre os pedidos de exemplo: filtros em cartão,
 // cabeçalho fixo, colunas, linha expansível, clique na linha e larguras.
@@ -84,26 +84,24 @@ function OrderDetails({ row }: { row: OrderRow }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/DataTable/Recursos",
   component: DataTable,
   parameters: {
     // A tabela ocupa a largura toda; cada story põe a própria moldura (`p-2`).
     layout: "fullscreen",
     docs: {
+      subtitle: "Recursos opcionais da DataTable, cada um ligado por uma prop.",
       description: {
         component:
-          "Recursos opcionais da DataTable. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: o cabeçalho some (o fixo também), o botão Detalhes desce para o pé do cartão e o conteúdo expandido continua o cartão; o cartão inteiro é clicável quando há `onRowClick`.",
+          "Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: o cabeçalho some (o fixo também), o botão Detalhes desce para o pé do cartão e o conteúdo expandido continua o cartão; o cartão inteiro é clicável quando há `onRowClick`.",
       },
     },
   },
-} satisfies Meta<typeof DataTable>;
+});
 
-export default meta;
 // As stories desenham a tabela de pedidos dona do estado (`render`), sem args.
-type Story = StoryObj;
-
-export const FiltrosEmCartao: Story = {
+export const FiltrosEmCartao = meta.story({
   name: "Filtros em cartão",
   render: () => (
     <div className="p-2">
@@ -118,9 +116,9 @@ export const FiltrosEmCartao: Story = {
       },
     },
   },
-};
+});
 
-export const CabecalhoFixo: Story = {
+export const CabecalhoFixo = meta.story({
   name: "Cabeçalho fixo dentro de um cartão",
   render: () => (
     <div className="p-2">
@@ -137,9 +135,9 @@ export const CabecalhoFixo: Story = {
       },
     },
   },
-};
+});
 
-export const Colunas: Story = {
+export const Colunas = meta.story({
   name: "Mostrar e esconder colunas",
   render: () => (
     <div className="p-2">
@@ -154,9 +152,29 @@ export const Colunas: Story = {
       },
     },
   },
-};
+});
 
-export const LinhaExpansivel: Story = {
+// Fixa o par da barra (idioma e densidade) que a matriz de temas da suíte não
+// varia: assim o a11y das stories como testes passa por ele nos dois temas.
+export const EmInglesCompacta = meta.story({
+  name: "Em inglês e compacta",
+  globals: { locale: "en-US", density: "compact" },
+  render: () => (
+    <div className="p-2">
+      <OrdersTable columnVisibility />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A tabela com a barra em English (en-US) e densidade compacta: textos e formato de data e número trocam; a moeda continua a do provider.",
+      },
+    },
+  },
+});
+
+export const LinhaExpansivel = meta.story({
   name: "Linha expansível",
   render: () => (
     <div className="p-2">
@@ -171,13 +189,13 @@ export const LinhaExpansivel: Story = {
       },
     },
   },
-};
+});
 
-export const LinhaExpansivelCelular: Story = {
-  ...LinhaExpansivel,
+export const LinhaExpansivelCelular = meta.story({
+  ...LinhaExpansivel.input,
   name: "Linha expansível no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});
 
 const onRowClick = fn();
 
@@ -202,9 +220,20 @@ function ClickableOrders() {
   );
 }
 
-export const CliqueNaLinha: Story = {
+export const CliqueNaLinha = meta.story({
   name: "Clique na linha",
   render: () => <ClickableOrders />,
+  // Integração no navegador, só pelo teclado: Enter na linha focada abre o
+  // pedido dela, e o aviso acima da tabela diz qual.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstRow = canvas.getAllByRole("row", { description: "Pressione Enter para abrir." })[0];
+    firstRow.focus();
+
+    await userEvent.keyboard("{Enter}");
+    await expect(onRowClick).toHaveBeenCalled();
+    await expect(canvas.getByRole("status")).toHaveTextContent(/Abrindo o pedido PED-01204/);
+  },
   parameters: {
     docs: {
       description: {
@@ -213,15 +242,15 @@ export const CliqueNaLinha: Story = {
       },
     },
   },
-};
+});
 
-export const CliqueNaLinhaCelular: Story = {
-  ...CliqueNaLinha,
+export const CliqueNaLinhaCelular = meta.story({
+  ...CliqueNaLinha.input,
   name: "Clique na linha no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});
 
-export const TudoJunto: Story = {
+export const TudoJunto = meta.story({
   name: "Tudo junto",
   render: () => (
     <div className="p-2">
@@ -239,7 +268,7 @@ export const TudoJunto: Story = {
       </Card>
     </div>
   ),
-};
+});
 const pending: DataTableProps<OrderRow>["query"] = {
   status: "pending",
   error: null,
@@ -262,7 +291,7 @@ function DeclaredWidths() {
   );
 }
 
-export const LargurasDeclaradas: Story = {
+export const LargurasDeclaradas = meta.story({
   name: "Larguras declaradas",
   render: () => <DeclaredWidths />,
   parameters: {
@@ -273,7 +302,7 @@ export const LargurasDeclaradas: Story = {
       },
     },
   },
-};
+});
 
 const shopNav: NavSection[] = [
   {
@@ -287,7 +316,7 @@ const shopNav: NavSection[] = [
   },
 ];
 
-export const NoAppShellCelular: Story = {
+export const NoAppShellCelular = meta.story({
   name: "Na casca do app, no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   render: () => (
@@ -305,4 +334,4 @@ export const NoAppShellCelular: Story = {
       },
     },
   },
-};
+});

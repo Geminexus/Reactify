@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { CopyIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon, TruckIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { List, type ListItemContent, type ListProps } from "./list";
 import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
+import preview from "../../../../.storybook/preview";
 
 interface OrderRow {
   id: string;
@@ -102,7 +102,7 @@ const success: ListProps<OrderRow>["query"] = {
   refetch: fn(),
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/List",
   component: List<OrderRow>,
   args: {
@@ -167,14 +167,11 @@ O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título
       },
     },
   },
-} satisfies Meta<typeof List<OrderRow>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Divisores: Story = {
+export const Divisores = meta.story({
   parameters: {
     docs: {
       description: {
@@ -195,13 +192,13 @@ export const Divisores: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Simples: Story = { name: "Simples", args: { variant: "simple" } };
+export const Simples = meta.story({ name: "Simples", args: { variant: "simple" } });
 
-export const ComMidia: Story = { name: "Com mídia", args: { variant: "media" } };
+export const ComMidia = meta.story({ name: "Com mídia", args: { variant: "media" } });
 
-export const Grade: Story = {
+export const Grade = meta.story({
   name: "Grade",
   parameters: {
     docs: {
@@ -215,7 +212,7 @@ export const Grade: Story = {
     variant: "grid",
     render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
   },
-};
+});
 
 interface CustomerRow {
   id: string;
@@ -241,7 +238,7 @@ function initials(name: string) {
 }
 
 /** Clientes com avatar de iniciais: a mídia é qualquer `ReactNode`. */
-export const ComAvatar: StoryObj<ListProps<CustomerRow>> = {
+export const ComAvatar = meta.type<{ args: ListProps<CustomerRow> }>().story({
   name: "Com avatar",
   parameters: {
     docs: {
@@ -273,7 +270,7 @@ export const ComAvatar: StoryObj<ListProps<CustomerRow>> = {
       })}
     />
   ),
-};
+});
 
 interface ProductRow {
   id: string;
@@ -295,7 +292,7 @@ function thumbnail(hue: number) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-export const ComImagem: StoryObj<ListProps<ProductRow>> = {
+export const ComImagem = meta.type<{ args: ListProps<ProductRow> }>().story({
   name: "Com imagem",
   parameters: {
     docs: {
@@ -323,7 +320,7 @@ export const ComImagem: StoryObj<ListProps<ProductRow>> = {
       })}
     />
   ),
-};
+});
 
 interface DocumentRow {
   id: string;
@@ -337,7 +334,7 @@ const documents: DocumentRow[] = Array.from({ length: 14 }, (_, index) => ({
   size: `${120 + index * 37} KB`,
 }));
 
-export const MuitosItens: StoryObj<ListProps<DocumentRow>> = {
+export const MuitosItens = meta.type<{ args: ListProps<DocumentRow> }>().story({
   name: "Muitos itens",
   parameters: {
     docs: {
@@ -360,9 +357,9 @@ export const MuitosItens: StoryObj<ListProps<DocumentRow>> = {
       })}
     />
   ),
-};
+});
 
-export const ItemEscolhido: Story = {
+export const ItemEscolhido = meta.story({
   name: "Item escolhido",
   parameters: {
     docs: {
@@ -375,20 +372,22 @@ export const ItemEscolhido: Story = {
   args: {
     render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
   },
-};
+});
 
-export const Carregando: Story = { args: { query: { ...success, status: "pending" }, items: [] } };
+export const Carregando = meta.story({
+  args: { query: { ...success, status: "pending" }, items: [] },
+});
 
-export const Vazio: Story = { args: { items: [] } };
+export const Vazio = meta.story({ args: { items: [] } });
 
-export const Erro: Story = {
+export const Erro = meta.story({
   args: {
     items: [],
     query: { ...success, status: "error", error: new Error("O servidor não respondeu.") },
   },
-};
+});
 
-export const Atualizando: Story = {
+export const Atualizando = meta.story({
   parameters: {
     docs: {
       description: {
@@ -397,9 +396,9 @@ export const Atualizando: Story = {
     },
   },
   args: { query: { ...success, isFetching: true } },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   parameters: {
     docs: {
       description: {
@@ -409,7 +408,7 @@ export const Celular: Story = {
     },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});
 
 const longOrders: OrderRow[] = [
   {
@@ -426,7 +425,7 @@ const longOrders: OrderRow[] = [
   ...orders.slice(1),
 ];
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   parameters: {
     docs: {
@@ -436,13 +435,13 @@ export const TextosLongos: Story = {
     },
   },
   args: { items: longOrders },
-};
+});
 
-export const TextosLongosCelular: Story = {
+export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { items: longOrders },
-};
+});
 
 const extraOrders: OrderRow[] = [
   {
@@ -500,7 +499,7 @@ function ListWithPresence(args: ListProps<OrderRow>) {
   );
 }
 
-export const ItensQueEntramESaem: Story = {
+export const ItensQueEntramESaem = meta.story({
   name: "Itens que entram e saem",
   parameters: {
     docs: {
@@ -511,9 +510,9 @@ export const ItensQueEntramESaem: Story = {
     },
   },
   render: (args) => <ListWithPresence {...args} />,
-};
+});
 
-export const SoComCarimbo: Story = {
+export const SoComCarimbo = meta.story({
   name: "Só com carimbo",
   parameters: {
     docs: {
@@ -526,4 +525,4 @@ export const SoComCarimbo: Story = {
   args: {
     render: (order) => ({ ...toItem(order), actions: undefined }),
   },
-};
+});

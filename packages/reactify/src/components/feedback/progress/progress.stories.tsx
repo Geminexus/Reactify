@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Progress } from "./progress";
 import { Card } from "../../content/card/card";
 import { kitTones } from "../../../foundations/vocabulary";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Feedback/Progress",
   component: Progress,
   args: { label: "Importando pedidos", value: 40, showValue: true, variant: "linear" },
@@ -55,12 +55,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Progress>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   decorators: [
     (Story) => (
       <div className="w-80">
@@ -68,9 +65,9 @@ export const Playground: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const Linear: Story = {
+export const Linear = meta.story({
   render: () => (
     <div className="flex w-full max-w-md flex-col gap-4">
       <Progress label="Importando pedidos" value={40} />
@@ -79,9 +76,9 @@ export const Linear: Story = {
       <Progress label="Gerando relatório de vendas" />
     </div>
   ),
-};
+});
 
-export const Circular: Story = {
+export const Circular = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
       <Progress variant="circular" label="Sincronizando clientes" value={40} />
@@ -97,9 +94,9 @@ export const Circular: Story = {
       },
     },
   },
-};
+});
 
-export const Cores: Story = {
+export const Cores = meta.story({
   render: () => (
     <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
       {kitTones.map((tone) => (
@@ -117,7 +114,7 @@ export const Cores: Story = {
       },
     },
   },
-};
+});
 
 // Valor que sobe sozinho, para ver o preenchimento animar entre os passos.
 function useClimbingValue(): number {
@@ -139,7 +136,7 @@ function Animated() {
   );
 }
 
-export const Animado: Story = {
+export const Animado = meta.story({
   render: () => <Animated />,
   parameters: {
     docs: {
@@ -149,7 +146,7 @@ export const Animado: Story = {
       },
     },
   },
-};
+});
 
 const uploads = [
   { name: "contrato-fornecedor-2026.pdf", value: 82 },
@@ -157,7 +154,7 @@ const uploads = [
   { name: "planilha-de-precos.xlsx", value: undefined },
 ];
 
-export const EmContexto: Story = {
+export const EmContexto = meta.story({
   name: "Em contexto",
   render: () => (
     <Card title="Anexos do pedido 1042" className="w-full max-w-md">
@@ -186,9 +183,9 @@ export const EmContexto: Story = {
       },
     },
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [
     (Story) => (
@@ -197,5 +194,5 @@ export const Celular: Story = {
       </div>
     ),
   ],
-  render: Linear.render,
-};
+  render: Linear.input.render,
+});

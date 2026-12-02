@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ArchiveIcon, CopyIcon, MailIcon, PlusIcon, ReceiptIcon, Trash2Icon } from "lucide-react";
 
@@ -9,6 +8,7 @@ import { Button } from "../../actions/button/button";
 import { OrdersTable, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
 import { statusPresets } from "../status-badge/status-badge";
+import preview from "../../../../.storybook/preview";
 
 interface InvoiceRow {
   id: string;
@@ -160,7 +160,7 @@ function ControlledTable(props: DataTableProps<InvoiceRow>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/DataTable",
   component: DataTable<InvoiceRow>,
   // Moldura própria, mais fina que o `padded` (ver `layout`): as colunas padrão
@@ -244,6 +244,11 @@ const meta = {
       description:
         "Opções do seletor de itens por página (padrão `[10, 25, 50, 100]`); `state.pageSize` é uma delas.",
     },
+    // A descrição destas (e de `renderExpanded` e `onRowClick`, funções sem
+    // controle) vem do TSDoc (docgen); os exemplos estão em Recursos.
+    stickyHeader: { control: "boolean", table: { defaultValue: { summary: "false" } } },
+    columnVisibility: { control: "boolean", table: { defaultValue: { summary: "false" } } },
+    className: { control: false },
   },
   parameters: {
     layout: "fullscreen",
@@ -267,14 +272,11 @@ A forma segue a largura do contêiner (\`@container\`), não a da tela:
       },
     },
   },
-} satisfies Meta<typeof DataTable<InvoiceRow>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story({});
 
-export const Playground: Story = {};
-
-export const Cliente: Story = {
+export const Cliente = meta.story({
   name: "Cliente",
   args: { state: { page: 1, pageSize: 10, filters: {}, sort: { id: "total", desc: true } } },
   parameters: {
@@ -284,9 +286,9 @@ export const Cliente: Story = {
       },
     },
   },
-};
+});
 
-export const Server: Story = {
+export const Server = meta.story({
   // O `total` real sai do `ControlledTable`, que pagina a lista como o servidor faria.
   args: { mode: "server", total: invoices.length },
   parameters: {
@@ -297,9 +299,9 @@ export const Server: Story = {
       },
     },
   },
-};
+});
 
-export const SelecaoELote: Story = {
+export const SelecaoELote = meta.story({
   name: "Seleção e lote",
   args: {
     selection: {
@@ -317,9 +319,9 @@ export const SelecaoELote: Story = {
       },
     },
   },
-};
+});
 
-export const Filtros: Story = {
+export const Filtros = meta.story({
   args: {
     filters: filterFields,
     state: { page: 1, pageSize: 10, filters: { status: "overdue" } },
@@ -332,26 +334,26 @@ export const Filtros: Story = {
       },
     },
   },
-};
+});
 
-export const Vazio: Story = { args: { rows: [] } };
+export const Vazio = meta.story({ args: { rows: [] } });
 
-export const VazioPorFiltro: Story = {
+export const VazioPorFiltro = meta.story({
   name: "Vazio por filtro",
   args: {
     filters: filterFields,
     state: { page: 1, pageSize: 10, filters: { customer: "distribuidora internacional" } },
   },
-};
+});
 
-export const Erro: Story = {
+export const Erro = meta.story({
   args: {
     rows: [],
     query: { ...success, status: "error", error: new Error("O servidor não respondeu.") },
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   args: {
     filters: filterFields,
     selection: {
@@ -369,7 +371,7 @@ export const Celular: Story = {
       },
     },
   },
-};
+});
 
 const longInvoices: InvoiceRow[] = invoices.slice(0, 4).map((invoice, index) => ({
   ...invoice,
@@ -383,7 +385,7 @@ const longInvoices: InvoiceRow[] = invoices.slice(0, 4).map((invoice, index) => 
     index === 1 ? "Maria Aparecida dos Santos Oliveira de Albuquerque Cavalcanti" : invoice.seller,
 }));
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: { rows: longInvoices },
   parameters: {
@@ -394,15 +396,15 @@ export const TextosLongos: Story = {
       },
     },
   },
-};
+});
 
-export const TextosLongosCelular: Story = {
+export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
   args: { rows: longInvoices },
   globals: { viewport: { value: "celular", isRotated: false } },
-};
+});
 
-export const Densidade: Story = {
+export const Densidade = meta.story({
   render: () => (
     <div className="flex flex-col gap-8 p-2">
       {(["compact", "default", "comfortable"] as const).map((density) => (
@@ -414,6 +416,9 @@ export const Densidade: Story = {
     </div>
   ),
   parameters: {
+    // Três tabelas lado a lado para comparar, cada uma com a sua navegação
+    // "Paginação": a repetição é da comparação, não da peça.
+    a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
     docs: {
       description: {
         story:
@@ -421,9 +426,9 @@ export const Densidade: Story = {
       },
     },
   },
-};
+});
 
-export const ItensPorPagina: Story = {
+export const ItensPorPagina = meta.story({
   name: "Itens por página e rodapé fixo",
   render: () => (
     <div className="p-2">
@@ -438,11 +443,11 @@ export const ItensPorPagina: Story = {
       },
     },
   },
-};
+});
 
 const pending: DataTableProps<OrderRow>["query"] = { ...success, status: "pending" };
 
-export const Carregando: Story = {
+export const Carregando = meta.story({
   render: () => (
     <div className="flex flex-col gap-8 p-2">
       <section className="flex flex-col gap-2">
@@ -467,9 +472,9 @@ export const Carregando: Story = {
       },
     },
   },
-};
+});
 
-export const CarregandoCelular: Story = {
+export const CarregandoCelular = meta.story({
   name: "Carregando no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   render: () => (
@@ -488,7 +493,7 @@ export const CarregandoCelular: Story = {
       },
     },
   },
-};
+});
 
 /** Recarga ligada por botão: mostra que a barra entra e sai sem mexer nas linhas. */
 function RefreshingOrders() {
@@ -505,7 +510,7 @@ function RefreshingOrders() {
   );
 }
 
-export const Atualizando: Story = {
+export const Atualizando = meta.story({
   render: () => <RefreshingOrders />,
   parameters: {
     docs: {
@@ -515,15 +520,15 @@ export const Atualizando: Story = {
       },
     },
   },
-};
+});
 
-export const AtualizandoCelular: Story = {
+export const AtualizandoCelular = meta.story({
   name: "Atualizando no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   render: () => <RefreshingOrders />,
-};
+});
 
-export const CarregandoDensidade: Story = {
+export const CarregandoDensidade = meta.story({
   name: "Carregando por densidade",
   render: () => (
     <div className="flex flex-col gap-8 p-2">
@@ -543,4 +548,4 @@ export const CarregandoDensidade: Story = {
       },
     },
   },
-};
+});

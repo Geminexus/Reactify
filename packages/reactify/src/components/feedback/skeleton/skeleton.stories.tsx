@@ -1,8 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Skeleton, type SkeletonProps } from "./skeleton";
+import preview from "../../../../.storybook/preview";
 
-import { Skeleton } from "./skeleton";
+/**
+ * As props de cada `preset` vivem em membros diferentes da união: os controles
+ * listam todas, e cada uma vale só no preset dela.
+ */
+type PresetControls = Partial<
+  Pick<Extract<SkeletonProps, { preset: "table" }>, "rows" | "columns" | "density"> &
+    Pick<Extract<SkeletonProps, { preset: "card" }>, "lines" | "avatar">
+>;
 
-const meta = {
+const meta = preview.type<{ args: PresetControls }>().meta({
   title: "Feedback/Skeleton",
   component: Skeleton,
   argTypes: {
@@ -58,12 +66,9 @@ Sem \`preset\` é o bloco simples: só a forma, decorativo, e quem o usa anuncia
       },
     },
   },
-} satisfies Meta<typeof Skeleton>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { preset: "text", lines: 3 },
   // Largura explícita: no quadro centrado, o preset encolheria até sumir.
   decorators: [
@@ -73,9 +78,9 @@ export const Playground: Story = {
       </div>
     ),
   ],
-};
+});
 
-export const Bloco: Story = {
+export const Bloco = meta.story({
   name: "Bloco simples",
   args: { className: "h-6 w-64" },
   parameters: {
@@ -86,9 +91,9 @@ export const Bloco: Story = {
       },
     },
   },
-};
+});
 
-export const Texto: Story = {
+export const Texto = meta.story({
   render: () => (
     <div className="grid w-3xl max-w-full gap-8 sm:grid-cols-2">
       <section className="flex flex-col gap-2">
@@ -101,9 +106,9 @@ export const Texto: Story = {
       </section>
     </div>
   ),
-};
+});
 
-export const Tabela: Story = {
+export const Tabela = meta.story({
   render: () => (
     <div className="flex w-4xl max-w-full flex-col gap-8">
       <section className="flex flex-col gap-2">
@@ -155,9 +160,9 @@ export const Tabela: Story = {
       },
     },
   },
-};
+});
 
-export const TabelaCelular: Story = {
+export const TabelaCelular = meta.story({
   name: "Tabela no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   render: () => (
@@ -173,9 +178,9 @@ export const TabelaCelular: Story = {
       },
     },
   },
-};
+});
 
-export const Lista: Story = {
+export const Lista = meta.story({
   render: () => (
     <div className="grid w-3xl max-w-full gap-8 sm:grid-cols-2">
       <section className="flex flex-col gap-2">
@@ -188,9 +193,9 @@ export const Lista: Story = {
       </section>
     </div>
   ),
-};
+});
 
-export const Cartao: Story = {
+export const Cartao = meta.story({
   name: "Cartão",
   render: () => (
     <div className="grid w-4xl max-w-full gap-4 sm:grid-cols-3">
@@ -207,9 +212,9 @@ export const Cartao: Story = {
       },
     },
   },
-};
+});
 
-export const Avatar: Story = {
+export const Avatar = meta.story({
   render: () => (
     <div className="flex items-center gap-3">
       <Skeleton preset="avatar" />
@@ -224,9 +229,9 @@ export const Avatar: Story = {
       },
     },
   },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   render: () => (
     <div className="flex w-[358px] max-w-full flex-col gap-6">
@@ -235,4 +240,4 @@ export const Celular: Story = {
       <Skeleton preset="text" lines={3} />
     </div>
   ),
-};
+});

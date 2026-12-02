@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { Dialog } from "./dialog";
+import preview from "../../../../.storybook/preview";
 
 const phone = { viewport: { value: "celular", isRotated: false } };
 
-const meta = {
+const meta = preview.meta({
   title: "Overlay/Dialog",
   component: Dialog,
   args: {
@@ -94,10 +94,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Dialog>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Demo(props: React.ComponentProps<typeof Dialog>) {
   const [open, setOpen] = useState(false);
@@ -125,15 +122,33 @@ const saveAction = (
   </Button>
 );
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <Demo {...args} actions={saveAction}>
       {nameField}
     </Demo>
   ),
-};
+  // Integração no navegador: abre pelo botão com o foco no campo, Esc fecha e
+  // o foco volta ao botão que abriu.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O diálogo vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Renomear projeto" });
 
-export const Celular: Story = {
+    await userEvent.click(trigger);
+    await body.findByRole("dialog", { name: "Renomear projeto" });
+    await waitFor(() =>
+      expect(body.getByRole("textbox", { name: "Nome do projeto" })).toHaveFocus(),
+    );
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});
+
+export const Celular = meta.story({
   name: "Celular (sheet)",
   globals: phone,
   parameters: {
@@ -144,23 +159,23 @@ export const Celular: Story = {
       },
     },
   },
-  render: Playground.render,
-};
+  render: Playground.input.render,
+});
 
-export const CelularComoDialog: Story = {
+export const CelularComoDialog = meta.story({
   name: "Celular como dialog",
   globals: phone,
   args: { mobile: "dialog" },
-  render: Playground.render,
-};
+  render: Playground.input.render,
+});
 
-export const TelaCheia: Story = {
+export const TelaCheia = meta.story({
   name: "Tela cheia",
   args: { fullscreen: true },
-  render: Playground.render,
-};
+  render: Playground.input.render,
+});
 
-export const TelaCheiaSoNoCelular: Story = {
+export const TelaCheiaSoNoCelular = meta.story({
   name: "Tela cheia só no celular",
   globals: phone,
   args: { fullscreen: "mobile" },
@@ -171,8 +186,8 @@ export const TelaCheiaSoNoCelular: Story = {
       },
     },
   },
-  render: Playground.render,
-};
+  render: Playground.input.render,
+});
 
 function PersistentDemo(props: React.ComponentProps<typeof Dialog>) {
   const [open, setOpen] = useState(false);
@@ -207,7 +222,7 @@ function PersistentDemo(props: React.ComponentProps<typeof Dialog>) {
   );
 }
 
-export const Persistente: Story = {
+export const Persistente = meta.story({
   args: { persistent: true },
   parameters: {
     docs: {
@@ -218,14 +233,14 @@ export const Persistente: Story = {
     },
   },
   render: (args) => <PersistentDemo {...args} />,
-};
+});
 
-export const PersistenteNoCelular: Story = {
+export const PersistenteNoCelular = meta.story({
   name: "Persistente no celular",
   globals: phone,
   args: { persistent: true },
   render: (args) => <PersistentDemo {...args} />,
-};
+});
 
 /** Guarda o que foi digitado: com alteração, fechar sem o Cancelar pergunta. */
 function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
@@ -278,7 +293,7 @@ function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
   );
 }
 
-export const ConfirmarAoFechar: Story = {
+export const ConfirmarAoFechar = meta.story({
   name: "Confirmar ao fechar",
   parameters: {
     docs: {
@@ -289,15 +304,15 @@ export const ConfirmarAoFechar: Story = {
     },
   },
   render: (args) => <ConfirmOnCloseDemo {...args} />,
-};
+});
 
-export const ConfirmarAoFecharNoCelular: Story = {
+export const ConfirmarAoFecharNoCelular = meta.story({
   name: "Confirmar ao fechar no celular",
   globals: phone,
   render: (args) => <ConfirmOnCloseDemo {...args} />,
-};
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   render: (args) => (
     <Demo
@@ -314,4 +329,4 @@ export const TextosLongos: Story = {
       </p>
     </Demo>
   ),
-};
+});

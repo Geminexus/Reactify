@@ -1,10 +1,11 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator } from "@storybook/react-vite";
 
 import { Button } from "../../actions/button/button";
-import { toast, Toaster, type ToastPosition } from "./toast";
+import { toast, Toaster, type ToasterProps, type ToastPosition } from "./toast";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Feedback/Toast",
   component: Toaster,
   args: { position: "bottom-right" },
@@ -50,12 +51,9 @@ Monte um \`<Toaster />\` uma vez na raiz do app e chame \`toast.success\`, \`toa
       },
     },
   },
-} satisfies Meta<typeof Toaster>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-const withToaster: NonNullable<Story["decorators"]> = [
+const withToaster: Decorator<ToasterProps>[] = [
   (Story, context) => (
     <>
       <Story />
@@ -64,7 +62,7 @@ const withToaster: NonNullable<Story["decorators"]> = [
   ),
 ];
 
-export const Playground: Story = {
+export const Playground = meta.story({
   decorators: withToaster,
   render: () => (
     <div className="flex flex-wrap gap-2">
@@ -90,10 +88,10 @@ export const Playground: Story = {
       <Button onClick={() => toast.info("Fatura enviada ao cliente")}>Informação</Button>
     </div>
   ),
-};
+});
 
 /** A ação roda o callback e dispensa o toast. */
-export const ComAcao: Story = {
+export const ComAcao = meta.story({
   name: "Com ação",
   decorators: withToaster,
   render: () => (
@@ -119,7 +117,7 @@ export const ComAcao: Story = {
       </Button>
     </div>
   ),
-};
+});
 
 // Espera fingida de uma chamada ao servidor.
 function wait(ms: number, fail = false) {
@@ -129,7 +127,7 @@ function wait(ms: number, fail = false) {
 }
 
 /** Um toast só: carregando até a promessa terminar, depois sucesso ou erro. */
-export const Promessa: Story = {
+export const Promessa = meta.story({
   decorators: withToaster,
   render: () => (
     <div className="flex flex-wrap gap-2">
@@ -159,10 +157,10 @@ export const Promessa: Story = {
       </Button>
     </div>
   ),
-};
+});
 
 /** Texto longo quebra em linhas dentro da largura do toast. */
-export const TextoLongo: Story = {
+export const TextoLongo = meta.story({
   name: "Texto longo",
   decorators: withToaster,
   render: () => (
@@ -178,7 +176,7 @@ export const TextoLongo: Story = {
       Importar planilha
     </Button>
   ),
-};
+});
 
 const positions: ReadonlyArray<ToastPosition> = [
   "top-left",
@@ -214,13 +212,13 @@ function PositionsDemo() {
 }
 
 /** `position` no `Toaster` escolhe o canto. Aqui o host da story troca de canto a cada clique. */
-export const Posicoes: Story = {
+export const Posicoes = meta.story({
   name: "Posições",
   // A story monta o próprio host, que acompanha a posição escolhida.
   render: () => <PositionsDemo />,
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [
     ...withToaster,
@@ -230,5 +228,5 @@ export const Celular: Story = {
       </div>
     ),
   ],
-  render: Playground.render,
-};
+  render: Playground.input.render,
+});

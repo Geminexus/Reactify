@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ImageOffIcon, PackageOpenIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { cn } from "../../../lib/utils";
 import { Card, type CardVariant } from "./card";
 import { ProductCard, ProductGrid, productImage, products } from "./product-card.fixtures";
+import preview from "../../../../.storybook/preview";
 
 const variants: CardVariant[] = ["outlined", "flat", "tonal"];
 
@@ -35,7 +35,7 @@ const actions = (
 const insetRadiusClass =
   "rounded-[max(var(--radius-xs),calc(var(--radius-xl)-var(--density-block-padding)))]";
 
-const meta = {
+const meta = preview.meta({
   title: "Conteúdo/Card",
   component: Card,
   args: {
@@ -85,20 +85,17 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Card>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <div className="w-full max-w-96">
       <Card {...args} />
     </div>
   ),
-};
+});
 
-export const Variantes: Story = {
+export const Variantes = meta.story({
   parameters: { layout: "padded" },
   render: (args) => (
     <div className="grid gap-4 md:grid-cols-3">
@@ -107,9 +104,9 @@ export const Variantes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Densidades: Story = {
+export const Densidades = meta.story({
   parameters: { layout: "padded" },
   render: (args) => (
     <div className="grid gap-4 md:grid-cols-3">
@@ -118,9 +115,9 @@ export const Densidades: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const ComImagem: Story = {
+export const ComImagem = meta.story({
   name: "Com imagem",
   parameters: {
     docs: {
@@ -160,9 +157,9 @@ export const ComImagem: Story = {
       <Card {...args} />
     </div>
   ),
-};
+});
 
-export const TextoLongo: Story = {
+export const TextoLongo = meta.story({
   name: "Texto longo",
   parameters: {
     docs: {
@@ -202,9 +199,9 @@ export const TextoLongo: Story = {
       <Card {...args} />
     </div>
   ),
-};
+});
 
-export const Vazio: Story = {
+export const Vazio = meta.story({
   parameters: {
     docs: {
       description: {
@@ -236,9 +233,9 @@ export const Vazio: Story = {
       <Card {...args} />
     </div>
   ),
-};
+});
 
-export const GradeDeProdutos: Story = {
+export const GradeDeProdutos = meta.story({
   name: "Grade de produtos",
   parameters: {
     layout: "padded",
@@ -250,9 +247,9 @@ export const GradeDeProdutos: Story = {
     },
   },
   render: (args) => <ProductGrid variant={args.variant} density={args.density} />,
-};
+});
 
-export const MidiaNoTopo: Story = {
+export const MidiaNoTopo = meta.story({
   name: "Mídia no topo",
   parameters: {
     docs: {
@@ -267,9 +264,9 @@ export const MidiaNoTopo: Story = {
       <ProductCard product={products[0]} variant={args.variant} density={args.density} />
     </div>
   ),
-};
+});
 
-export const SemImagem: Story = {
+export const SemImagem = meta.story({
   name: "Sem imagem",
   parameters: {
     docs: {
@@ -308,9 +305,9 @@ export const SemImagem: Story = {
       <Card {...args} />
     </div>
   ),
-};
+});
 
-export const SoConteudo: Story = {
+export const SoConteudo = meta.story({
   name: "Só conteúdo",
   parameters: {
     docs: { description: { story: "Sem título nem ações, o cartão é só a superfície." } },
@@ -321,4 +318,4 @@ export const SoConteudo: Story = {
       <Card {...args} />
     </div>
   ),
-};
+});

@@ -1,28 +1,36 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import {
   CustomThemeExample,
   NestedScopeExample,
   ScopeExample,
   ThemeSwitcher,
 } from "./theme-blocks";
+import preview from "../../.storybook/preview";
 
 // Os exemplos da página Fundamentos/Tema (`tema.mdx`). São stories, e não
 // blocos soltos no MDX, para passar pelo decorator do `KitProvider`: o
-// `useTheme` pede o provider.
-const meta = {
+// `useTheme` pede o provider. Cada uma leva `docs-only` (fora da lateral: a
+// página mostra os quadros) e `!manifest` (não é peça do kit; a página
+// continua no manifesto de docs).
+const meta = preview.meta({
   title: "Fundamentos/Tema",
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
-} satisfies Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const docsOnly = ["docs-only", "!manifest"];
 
-export const Troca: Story = { render: () => <ThemeSwitcher /> };
+export const Troca = meta.story({ tags: docsOnly, render: () => <ThemeSwitcher /> });
 
-export const Subarvore: Story = { name: "Subárvore", render: () => <ScopeExample /> };
+export const Subarvore = meta.story({
+  name: "Subárvore",
+  tags: docsOnly,
+  render: () => <ScopeExample />,
+});
 
-export const Aninhado: Story = { render: () => <NestedScopeExample /> };
+export const Aninhado = meta.story({ tags: docsOnly, render: () => <NestedScopeExample /> });
 
-export const TemaProprio: Story = { name: "Tema próprio", render: () => <CustomThemeExample /> };
+export const TemaProprio = meta.story({
+  name: "Tema próprio",
+  tags: docsOnly,
+  render: () => <CustomThemeExample />,
+});

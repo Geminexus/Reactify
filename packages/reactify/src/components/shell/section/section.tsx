@@ -14,14 +14,19 @@ const plainClass =
   "flex min-w-0 flex-col gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0";
 
 export interface SectionProps {
+  /** Título da seção, no nível de `headingLevel`. */
   title?: ReactNode;
+  /** Uma frase sobre a seção, sob o título. */
   description?: ReactNode;
   /** Ações da seção, alinhadas ao título. */
   actions?: ReadonlyArray<ActionConfig>;
+  /** `plain` (padrão): separa por fio no topo. `card`: quadro com fio e sombra assentada. */
   variant?: "plain" | "card";
   /** Nível do título; `2` dentro de uma `Page`, `3` dentro de outra seção, `4` na seção dentro desta. */
   headingLevel?: 2 | 3 | 4;
+  /** Classes extras no `<section>` da raiz (margem, largura). */
   className?: string;
+  /** Conteúdo da seção, abaixo do cabeçalho. */
   children: ReactNode;
 }
 

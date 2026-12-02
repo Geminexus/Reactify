@@ -54,7 +54,9 @@ export function useIsClipped(element: HTMLElement | null, content: unknown): boo
 }
 
 export interface TruncatedTextProps {
+  /** O texto inteiro; cortado, aparece completo no tooltip. */
   text: string;
+  /** Classes extras no elemento que trunca (largura máxima, tipografia). */
   className?: string;
   /**
    * Elemento a desenhar no lugar do `<span>` (um link, o título de uma peça):

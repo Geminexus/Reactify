@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SaveIcon, Trash2Icon } from "lucide-react";
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 
@@ -14,23 +13,23 @@ import {
 } from "../../../primitives/alert-dialog";
 import { Field, FieldGroup, FieldLabel } from "../../../primitives/field";
 import { Input } from "../../../primitives/input";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Ações/Button/Exemplos",
   parameters: {
     docs: {
+      subtitle:
+        "O Button em situações reais: confirmação de ação destrutiva e rodapé de formulário. As props estão em Ações/Button.",
       description: {
         component:
-          "O Button em situações reais: confirmação de ação destrutiva e rodapé de formulário. As props estão em Ações/Button. Abaixo de 640px de tela, os botões `md`, `lg` e `icon` ganham 44px de altura.",
+          "Abaixo de 640px de tela, os botões `md` e `icon` ganham 44px de altura e o `lg`, 48px.",
       },
     },
   },
-} satisfies Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const DestrutivaComConfirmacao: Story = {
+export const DestrutivaComConfirmacao = meta.story({
   name: "Destrutiva com confirmação",
   parameters: {
     docs: {
@@ -77,9 +76,9 @@ export const DestrutivaComConfirmacao: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-};
+});
 
-export const EmContexto: Story = {
+export const EmContexto = meta.story({
   name: "Em contexto",
   parameters: {
     docs: {
@@ -131,4 +130,4 @@ export const EmContexto: Story = {
       </div>
     </form>
   ),
-};
+});

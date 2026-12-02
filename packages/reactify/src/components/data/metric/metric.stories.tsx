@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-
 import { Metric } from "./metric";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Dados/Metric",
   component: Metric,
   args: {
@@ -25,6 +24,7 @@ const meta = {
       description:
         "Variação no período: `value` na mesma unidade, `label` do período e `goodWhen` (`up`/`down`) para o tom.",
     },
+    className: { control: false, description: "Classes extras na raiz da métrica." },
   },
   parameters: {
     docs: {
@@ -42,14 +42,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Metric>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Playground = meta.story();
 
-export const Playground: Story = {};
-
-export const Fileira: Story = {
+export const Fileira = meta.story({
   name: "Fileira de métricas",
   parameters: {
     docs: {
@@ -82,19 +79,19 @@ export const Fileira: Story = {
       />
     </div>
   ),
-};
+});
 
-export const SemValor: Story = {
+export const SemValor = meta.story({
   name: "Sem valor",
   args: { label: "Receita no mês", value: null, delta: undefined },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
-  render: Fileira.render,
-};
+  render: Fileira.input.render,
+});
 
-export const TextosLongos: Story = {
+export const TextosLongos = meta.story({
   name: "Textos longos",
   args: {
     label: "Receita total dos pedidos pagos com cartão parcelado no período",
@@ -109,4 +106,4 @@ export const TextosLongos: Story = {
       <Metric {...args} />
     </div>
   ),
-};
+});

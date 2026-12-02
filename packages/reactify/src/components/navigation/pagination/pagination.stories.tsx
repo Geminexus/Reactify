@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
 
 import { Pagination } from "./pagination";
+import preview from "../../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Navegação/Pagination",
   component: Pagination,
   args: { page: 1, pageCount: 12, onPageChange: fn() },
@@ -33,26 +33,23 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Pagination>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function PlaygroundRender(args: React.ComponentProps<typeof Pagination>) {
   const [page, setPage] = useState(args.page);
   return <Pagination {...args} page={page} onPageChange={setPage} />;
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => <PlaygroundRender {...args} />,
-};
+});
 
-export const NoMeio: Story = {
+export const NoMeio = meta.story({
   name: "No meio de muitas páginas",
   args: { page: 10, pageCount: 40, onPageChange: fn() },
-};
+});
 
-export const Celular: Story = {
+export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { page: 3, pageCount: 12, onPageChange: fn() },
-};
+});
