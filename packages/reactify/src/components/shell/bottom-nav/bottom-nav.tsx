@@ -1,0 +1,103 @@
+import { Fragment, type ComponentProps } from "react";
+
+import { useAppShell } from "../app-shell/app-shell-context";
+import { isNavGroup, type NavConfig, type NavLink } from "../nav/nav";
+import type { ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
+import { KitIcon } from "../../../lib/kit-icon";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+
+/** As partes da BottomNav, para `classNames`: `item` (cada link) e `more` (o botão Mais). */
+export const bottomNavParts = ["item", "more"] as const;
+export type BottomNavPart = (typeof bottomNavParts)[number];
+
+/**
+ * Folga que a barra inferior ocupa (altura da pílula, margem e a área segura
+ * do aparelho). O `AppShell` a reserva no fim do conteúdo.
+ */
+export const BOTTOM_NAV_INSET = "calc(var(--spacing) * 20 + env(safe-area-inset-bottom))";
+
+export interface BottomNavProps extends ComponentProps<"nav"> {
+  /** A mesma config da Drawer: entram os links com `mobile: true`. */
+  nav: NavConfig;
+  /** `id` do item da página aberta. */
+  activeId?: string;
+  /** Nome acessível do `<nav>`. Padrão: a mensagem `mainNavigation` do kit. */
+  label?: string;
+  /** Classes por parte (`bottomNavParts`); somam às do kit. */
+  classNames?: ClassNames<BottomNavPart>;
+}
+
+const itemClass = cn(
+  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-meta text-muted-foreground",
+  "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
+);
+
+/**
+ * Barra de navegação do celular, uma pílula flutuante com os links
+ * `mobile: true` da config. Dentro de um `AppShell` com drawer `start`, e
+ * sobrando item navegável sem `mobile` (link ou grupo), o último botão
+ * "Mais" abre a drawer. Fixa no fim da tela, respeitando a área segura.
+ * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
+ * `BottomNav`).
+ */
+export function BottomNav(allProps: BottomNavProps) {
+  const { nav, activeId, label, className, classNames, ...rest } = useKitDefaults(
+    "BottomNav",
+    allProps,
+  );
+  const { messages, linkRenderer: renderLink } = useKit();
+  const shell = useAppShell();
+  const items = nav.flatMap((section) => section.items);
+  const links = items.filter((item): item is NavLink => !isNavGroup(item) && item.mobile === true);
+  const hasLeftover = items.some((item) => isNavGroup(item) || item.mobile !== true);
+  const showMore = shell !== null && shell.hasStart && hasLeftover;
+
+  return (
+    <nav
+      data-slot="bottom-nav"
+      aria-label={label ?? messages.mainNavigation}
+      {...rest}
+      className={cn(
+        "fixed inset-x-2 bottom-[calc(var(--spacing)*2+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-1",
+        "rounded-full border border-border bg-card p-1.5 text-card-foreground shadow-lg",
+        className,
+      )}
+    >
+      {links.map((link) => {
+        const active = link.id === activeId;
+        const element = renderLink(
+          link.href,
+          <>
+            <NavIconBadge icon={link.icon} badge={link.badge} />
+            <NavItemLabel label={link.label} badge={link.badge} className="max-w-full truncate" />
+          </>,
+          {
+            className: cn(
+              itemClass,
+              active && "bg-accent font-semibold text-foreground",
+              classNames?.item,
+            ),
+            ...(active ? { "aria-current": "page" as const } : {}),
+            ...(link["data-testid"] ? { "data-testid": link["data-testid"] } : {}),
+          },
+        );
+        return <Fragment key={link.id}>{element}</Fragment>;
+      })}
+      {showMore && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={shell.open}
+          onClick={() => shell.setOpen(true)}
+          className={cn(itemClass, classNames?.more)}
+        >
+          <KitIcon name="menu" />
+          <span className="max-w-full truncate">{messages.navMore}</span>
+        </button>
+      )}
+    </nav>
+  );
+}

@@ -1,28 +1,75 @@
-import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
+import type { KitBreakpoint } from "../../../lib/breakpoints";
+import { resolveCssLength } from "../../../lib/css-length";
+import type { ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 /** Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral. */
 export type SplitLayoutSticky = "start" | "end";
 
-export interface SplitLayoutProps {
+/** Lado em que a lateral aparece: `start` antes do conteúdo, `end` depois. */
+export type SplitLayoutAsideSide = "start" | "end";
+
+/** As partes internas do `SplitLayout`, para `classNames`: o conteúdo e a lateral. */
+export const splitLayoutParts = ["main", "aside"] as const;
+
+export type SplitLayoutPart = (typeof splitLayoutParts)[number];
+
+export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"> {
   /** Coluna lateral: detalhes, metadados, resumo do pedido. */
   aside: ReactNode;
   /** Nome acessível da coluna lateral ("Resumo do pedido"). */
   asideLabel?: string;
   /**
-   * Nome do conteúdo principal quando ele fica preso (`sticky="start"`) e rola
-   * por dentro: aí ele recebe o Tab e vira uma região com este nome. Padrão:
-   * a mensagem `splitLayoutMain` do kit ("Conteúdo principal").
+   * Largura da lateral. Dois formatos:
+   * - só número (`"80"`): token de espaçamento do tema (80 × `--spacing` = 20rem);
+   * - valor CSS (`"18rem"`, `"30%"`, `"var(--aside-w)"`, `"calc(...)"`): usado como veio.
+   * Qualquer outra coisa lança erro. Padrão: `"80"` (20rem).
+   */
+  asideWidth?: string;
+  /**
+   * Lado da lateral a partir do corte `stackBelow`. `end` (padrão) a põe
+   * depois do conteúdo; `start`, antes. Só o visual muda: no DOM (ordem de
+   * leitura e do Tab) o conteúdo vem sempre primeiro, e empilhado ele fica
+   * antes da lateral.
+   */
+  asideSide?: SplitLayoutAsideSide;
+  /**
+   * Corte a partir do qual as colunas ficam lado a lado; abaixo dele empilham
+   * (`sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px). Padrão: `lg`. O
+   * `sticky` e o `fill` só agem a partir dele.
+   */
+  stackBelow?: KitBreakpoint;
+  /**
+   * Ocupa a altura do contêiner (que precisa ter altura definida). A partir do
+   * corte `stackBelow`, cada painel rola por conta própria e o `sticky` é
+   * ignorado; abaixo dele empilha e a página rola. Painel que rola por dentro
+   * entra na ordem do Tab, para rolar pelas setas.
+   */
+  fill?: boolean;
+  /**
+   * Nome do conteúdo principal quando ele rola por dentro (preso com
+   * `sticky="start"` ou com `fill`): aí ele recebe o Tab e vira uma região com
+   * este nome. Padrão: a mensagem `splitLayoutMain` do kit ("Conteúdo principal").
    */
   mainLabel?: string;
   /**
    * Lado que acompanha a rolagem da página e fica à vista. `end` prende a
-   * lateral; `start`, o conteúdo. Vale só a partir de `lg` (1024px): abaixo
-   * disso as colunas empilham e nada fica preso. Um lado preso mais alto que a
-   * tela rola por dentro; só então ele entra na ordem do Tab, para rolar pelo
-   * teclado (empilhado ou cabendo na tela, não para o Tab).
+   * lateral; `start`, o conteúdo. Vale só a partir do corte `stackBelow`
+   * (`lg`, 1024px, por padrão): abaixo dele as colunas empilham e nada fica
+   * preso. Um lado preso mais alto que a vista (o `main` do `AppShell`, pela
+   * variável `--shell-main-height`; fora dele, a tela) rola por dentro; só então ele
+   * entra na ordem do Tab, para rolar pelo teclado (empilhado ou cabendo na
+   * tela, não para o Tab).
    */
   sticky?: SplitLayoutSticky;
   /**
@@ -33,49 +80,29 @@ export interface SplitLayoutProps {
    * Qualquer outra coisa lança erro. Padrão: `"4"`.
    */
   stickyOffset?: string;
-  /** Classes extras do contêiner das duas colunas. */
+  /**
+   * Classes extras do contêiner das duas colunas. Para sobrescrever uma classe
+   * responsiva do kit (`lg:gap-8`), use o mesmo prefixo de corte.
+   */
   className?: string;
-  /** Conteúdo principal: à esquerda a partir de 1024px, antes da lateral abaixo disso. */
+  /** Classes extras de cada parte: `main` (o conteúdo) e `aside` (a lateral). */
+  classNames?: ClassNames<SplitLayoutPart>;
+  /** Conteúdo principal: antes da lateral no DOM e, empilhado, acima dela. */
   children: ReactNode;
 }
 
 const DEFAULT_OFFSET = "4";
+const DEFAULT_ASIDE_WIDTH = "80";
+const DEFAULT_STACK_BELOW: KitBreakpoint = "lg";
 const OFFSET_VAR = "--split-sticky-offset";
-const TOKEN_PATTERN = /^\d+(\.\d+)?$/;
-const LENGTH_PATTERN = /^-?(\d+(\.\d+)?|\.\d+)(px|rem|em|vh|dvh|svh)$/;
-const FUNCTION_PATTERN = /^(var|calc|min|max|clamp|env)\(([^;{}]*)\)$/;
-
-/**
- * Uma única chamada de função CSS, com os parênteses de dentro balanceados:
- * `calc(1px) calc(2px)` e `var(--a))` casam com o padrão, mas não passam aqui.
- */
-function isSingleFunctionCall(value: string): boolean {
-  const args = FUNCTION_PATTERN.exec(value)?.[2];
-  if (args === undefined) return false;
-  let depth = 0;
-  for (const char of args) {
-    if (char === "(") depth += 1;
-    if (char === ")") depth -= 1;
-    if (depth < 0) return false;
-  }
-  return depth === 0;
-}
-
-/** Converte a distância em valor CSS; lança erro se não for token nem CSS. */
-function resolveStickyOffset(offset: string): string {
-  if (TOKEN_PATTERN.test(offset)) return `calc(var(--spacing) * ${offset})`;
-  if (LENGTH_PATTERN.test(offset) || isSingleFunctionCall(offset)) return offset;
-  throw new Error(
-    `SplitLayout: stickyOffset inválido (${JSON.stringify(offset)}). Use um número (token de espaçamento) ou um valor CSS como "4rem" ou "var(--header-h)".`,
-  );
-}
+const WIDTH_VAR = "--split-aside-width";
 
 /** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
 const OVERFLOW_TOLERANCE_PX = 1;
 
 /**
  * Se o lado rola por dentro (conteúdo mais alto que a vista). Mede ao montar e
- * quando o lado ou um filho direto muda de tamanho: abaixo de `lg` o lado não
+ * quando o lado ou um filho direto muda de tamanho: abaixo do corte o lado não
  * tem altura máxima e nunca rola.
  */
 function useScrollsBlock(element: HTMLElement | null): boolean {
@@ -93,67 +120,154 @@ function useScrollsBlock(element: HTMLElement | null): boolean {
   return scrolls;
 }
 
-// A classe é estática (o Tailwind a enxerga); a distância chega pela variável.
-// O lado preso rola por dentro quando é mais alto que a tela. Sem campo nem
-// link dentro, o Tab não teria onde parar nele: só quando rola, o lado recebe
-// o foco (`tabIndex` 0) para rolar pelas setas, com o contorno por dentro.
-const STICKY_SIDE = cn(
-  "focus-visible:focus-outline-inset",
-  "lg:sticky lg:top-(--split-sticky-offset) lg:self-start lg:overflow-y-auto",
-  // Rola por dentro quando o lado preso é mais alto que a tela, com folga embaixo.
-  "lg:max-h-[calc(100dvh-var(--split-sticky-offset)-var(--spacing)*4)]",
-);
+// Classes por corte, em tabela literal: o Tailwind só gera o que está escrito
+// inteiro no fonte. A largura chega pela variável `--split-aside-width`.
+const columnsClass = {
+  sm: {
+    end: "sm:grid-cols-[minmax(0,1fr)_var(--split-aside-width)] sm:gap-8",
+    start: "sm:grid-cols-[var(--split-aside-width)_minmax(0,1fr)] sm:gap-8",
+  },
+  md: {
+    end: "md:grid-cols-[minmax(0,1fr)_var(--split-aside-width)] md:gap-8",
+    start: "md:grid-cols-[var(--split-aside-width)_minmax(0,1fr)] md:gap-8",
+  },
+  lg: {
+    end: "lg:grid-cols-[minmax(0,1fr)_var(--split-aside-width)] lg:gap-8",
+    start: "lg:grid-cols-[var(--split-aside-width)_minmax(0,1fr)] lg:gap-8",
+  },
+  xl: {
+    end: "xl:grid-cols-[minmax(0,1fr)_var(--split-aside-width)] xl:gap-8",
+    start: "xl:grid-cols-[var(--split-aside-width)_minmax(0,1fr)] xl:gap-8",
+  },
+} as const;
+
+// A lateral antes só no visual (`order`); o DOM não muda.
+const asideStartClass = {
+  sm: "sm:order-first",
+  md: "md:order-first",
+  lg: "lg:order-first",
+  xl: "xl:order-first",
+} as const;
+
+// Com `fill`, a partir do corte, uma linha de altura fixa (a do contêiner) e
+// cada painel rola. Abaixo dele, empilhado, a altura é a do conteúdo (a
+// página rola): um `h-full` ali faria o conteúdo transbordar.
+const fillRootClass = {
+  sm: "sm:h-full sm:grid-rows-[minmax(0,1fr)]",
+  md: "md:h-full md:grid-rows-[minmax(0,1fr)]",
+  lg: "lg:h-full lg:grid-rows-[minmax(0,1fr)]",
+  xl: "xl:h-full xl:grid-rows-[minmax(0,1fr)]",
+} as const;
+
+const fillPanelClass = {
+  sm: "sm:min-h-0 sm:overflow-y-auto",
+  md: "md:min-h-0 md:overflow-y-auto",
+  lg: "lg:min-h-0 lg:overflow-y-auto",
+  xl: "xl:min-h-0 xl:overflow-y-auto",
+} as const;
+
+// O lado preso rola por dentro quando é mais alto que a vista, com folga
+// embaixo. A vista é o `main` do `AppShell` (`--shell-main-height`) ou, fora
+// dele, a tela.
+const stickyClass = {
+  sm: "sm:sticky sm:top-(--split-sticky-offset) sm:self-start sm:overflow-y-auto sm:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  md: "md:sticky md:top-(--split-sticky-offset) md:self-start md:overflow-y-auto md:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  lg: "lg:sticky lg:top-(--split-sticky-offset) lg:self-start lg:overflow-y-auto lg:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  xl: "xl:sticky xl:top-(--split-sticky-offset) xl:self-start xl:overflow-y-auto xl:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+} as const;
+
+// Sem campo nem link dentro, o Tab não teria onde parar no painel que rola: só
+// quando rola, ele recebe o foco (`tabIndex` 0), com o contorno por dentro.
+const SCROLL_FOCUS = "focus-visible:focus-outline-inset";
 
 /**
- * Duas colunas: conteúdo principal e uma lateral de 20rem. A partir de `lg`
- * ficam lado a lado; abaixo disso empilham, com a lateral depois do conteúdo.
+ * Duas colunas: conteúdo principal e uma lateral de largura configurável.
+ * A partir do corte `stackBelow` (`lg` por padrão) ficam lado a lado; abaixo
+ * dele empilham, com a lateral depois do conteúdo. `asideWidth`, `asideSide`,
+ * `stackBelow`, `stickyOffset`, `className` e `classNames` aceitam padrão pelo
+ * `KitDefaults` (chave `SplitLayout`).
  */
-export function SplitLayout({
-  aside,
-  asideLabel,
-  mainLabel,
-  sticky,
-  stickyOffset = DEFAULT_OFFSET,
-  className,
-  children,
-}: SplitLayoutProps) {
+export function SplitLayout(allProps: SplitLayoutProps) {
+  const {
+    aside,
+    asideLabel,
+    asideWidth = DEFAULT_ASIDE_WIDTH,
+    asideSide = "end",
+    stackBelow = DEFAULT_STACK_BELOW,
+    fill = false,
+    mainLabel,
+    sticky: stickyProp,
+    stickyOffset = DEFAULT_OFFSET,
+    className,
+    classNames,
+    style: styleProp,
+    children,
+    ...rest
+  } = useKitDefaults("SplitLayout", allProps);
   const { messages } = useKit();
-  const style: CSSProperties | undefined = sticky
-    ? ({ [OFFSET_VAR]: resolveStickyOffset(stickyOffset) } as CSSProperties)
+  // Com `fill`, cada painel já rola por conta própria: o sticky não se aplica.
+  const sticky = fill ? undefined : stickyProp;
+  const rootStyle = {
+    ...styleProp,
+    [WIDTH_VAR]: resolveCssLength(asideWidth, "SplitLayout: asideWidth"),
+  } as CSSProperties;
+  const stickyStyle: CSSProperties | undefined = sticky
+    ? ({
+        [OFFSET_VAR]: resolveCssLength(stickyOffset, "SplitLayout: stickyOffset"),
+      } as CSSProperties)
     : undefined;
-  const [stickySide, setStickySide] = useState<HTMLElement | null>(null);
-  const stickyScrolls = useScrollsBlock(stickySide);
-  const mainFocusable = sticky === "start" && stickyScrolls;
-  const asideFocusable = sticky === "end" && stickyScrolls;
+  const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
+  const [asideElement, setAsideElement] = useState<HTMLElement | null>(null);
+  const mainScrolls = useScrollsBlock(mainElement);
+  const asideScrolls = useScrollsBlock(asideElement);
+  const mainScrolling = sticky === "start" || fill;
+  const asideScrolling = sticky === "end" || fill;
 
   return (
     <div
+      {...rest}
       data-slot="split-layout"
+      style={rootStyle}
       className={cn(
-        "grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8",
+        "grid w-full min-w-0 grid-cols-1 gap-6",
+        columnsClass[stackBelow][asideSide],
+        fill && fillRootClass[stackBelow],
         className,
       )}
     >
       {/* Focável, o conteúdo vira uma região com nome: o foco não cai num
           genérico mudo. */}
       <div
-        ref={sticky === "start" ? setStickySide : undefined}
+        ref={mainScrolling ? setMainElement : undefined}
         data-slot="split-layout-main"
-        tabIndex={mainFocusable ? 0 : undefined}
-        role={mainFocusable ? "region" : undefined}
-        aria-label={mainFocusable ? (mainLabel ?? messages.splitLayoutMain) : undefined}
-        className={cn("min-w-0", sticky === "start" && STICKY_SIDE)}
-        style={sticky === "start" ? style : undefined}
+        tabIndex={mainScrolls ? 0 : undefined}
+        role={mainScrolls ? "region" : undefined}
+        aria-label={mainScrolls ? (mainLabel ?? messages.splitLayoutMain) : undefined}
+        className={cn(
+          "min-w-0",
+          mainScrolling && SCROLL_FOCUS,
+          sticky === "start" && stickyClass[stackBelow],
+          fill && fillPanelClass[stackBelow],
+          classNames?.main,
+        )}
+        style={sticky === "start" ? stickyStyle : undefined}
       >
         {children}
       </div>
       <aside
-        ref={sticky === "end" ? setStickySide : undefined}
+        ref={asideScrolling ? setAsideElement : undefined}
         data-slot="split-layout-aside"
         aria-label={asideLabel}
-        tabIndex={asideFocusable ? 0 : undefined}
-        className={cn("min-w-0", sticky === "end" && STICKY_SIDE)}
-        style={sticky === "end" ? style : undefined}
+        tabIndex={asideScrolls ? 0 : undefined}
+        className={cn(
+          "min-w-0",
+          asideScrolling && SCROLL_FOCUS,
+          asideSide === "start" && asideStartClass[stackBelow],
+          sticky === "end" && stickyClass[stackBelow],
+          fill && fillPanelClass[stackBelow],
+          classNames?.aside,
+        )}
+        style={sticky === "end" ? stickyStyle : undefined}
       >
         {aside}
       </aside>

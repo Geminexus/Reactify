@@ -2,7 +2,8 @@ import { fn } from "storybook/test";
 import { PencilIcon, PlusIcon, PrinterIcon, TruckIcon, XIcon } from "lucide-react";
 
 import type { PageProps } from "./page";
-import { Section } from "../section/section";
+import { ActionBar } from "../../actions/action-bar/action-bar";
+import { Card } from "../../content/card/card";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
 import { StatusBadge } from "../../data/status-badge/status-badge";
 
@@ -10,6 +11,9 @@ import { StatusBadge } from "../../data/status-badge/status-badge";
  * Página de um pedido, completa, para a vitrine: a story "Página completa" da
  * Page e o conteúdo da casca do app (AppShell) usam a mesma.
  */
+// Fio no topo entre as seções soltas da página; a primeira fica sem fio.
+const sectionRule = "border-t border-border pt-5 first:border-t-0 first:pt-0";
+
 const orderItems = [
   { sku: "CAN-350", name: "Caneca de cerâmica 350 ml", quantity: 24, total: "R$ 957,60" },
   { sku: "LUM-0042", name: "Luminária de mesa articulada", quantity: 2, total: "R$ 378,00" },
@@ -66,10 +70,17 @@ export const orderPage = {
   ],
   children: (
     <div className="flex flex-col gap-5">
-      <Section
+      <Card
+        variant="plain"
+        headingLevel={2}
         title="Itens"
-        description="Três produtos, 36 unidades."
-        actions={[{ id: "add", label: "Adicionar item", icon: <PlusIcon />, onSelect: fn() }]}
+        subtitle="Três produtos, 36 unidades."
+        headerActions={
+          <ActionBar
+            actions={[{ id: "add", label: "Adicionar item", icon: <PlusIcon />, onSelect: fn() }]}
+          />
+        }
+        className={sectionRule}
       >
         <ul className="flex flex-col divide-y divide-border text-ui">
           {orderItems.map((item) => (
@@ -85,17 +96,17 @@ export const orderPage = {
             </li>
           ))}
         </ul>
-      </Section>
-      <Section title="Entrega" variant="card" headingLevel={3}>
+      </Card>
+      <Card title="Entrega" density="compact" headingLevel={3}>
         <p className="text-body">
           Rua das Palmeiras, 120 · Setor Bueno · Goiânia (GO) · expresso, até 3 dias úteis.
         </p>
-      </Section>
-      <Section title="Observações">
+      </Card>
+      <Card variant="plain" headingLevel={2} title="Observações" className={sectionRule}>
         <p className="max-w-[70ch] text-body text-muted-foreground">
           Entregar na doca 3, das 8h às 12h. Conferir as caixas na frente do motorista.
         </p>
-      </Section>
+      </Card>
     </div>
   ),
 } satisfies PageProps;

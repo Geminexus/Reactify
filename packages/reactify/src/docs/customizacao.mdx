@@ -232,6 +232,29 @@ compila.
 
 <Canvas of={DefaultsStories.FormularioCompacto} />
 
+**Padrões de layout:** as cascas e as peças de layout também têm chave. O app
+escolhe uma vez a ordem das regiões, o modo da drawer, a largura da página e
+onde a barra de salvar fica; cada uso herda e só diz o que muda.
+
+```tsx
+<KitProvider
+  defaults={{
+    AppShell: { layout: "drawerFirst", mobileBreakpoint: "lg" },
+    Drawer: { mode: "rail", submenu: "flyout" },
+    Page: { width: "contained", header: "surface" },
+    SaveBar: { placement: "bottom-end" },
+    Stack: { gap: "lg" },
+  }}
+>
+  {app}
+</KitProvider>
+```
+
+Com isso, toda `Drawer` sem `mode` é um rail (a `start` dentro do
+`AppShell`, abaixo do corte de celular, segue temporária) e toda `Page` fica centrada até
+`max-w-6xl`; uma tela de formulário estreito diz `<Page width="narrow">` e
+uma drawer de detalhes, `<Drawer location="end" mode="permanent">`.
+
 **Peças internas:**
 
 - O padrão `Button` (classes inclusive) chega a todo `Button` do kit, também
@@ -303,6 +326,28 @@ compila. As classes somam às do kit pelo `cn`, e no conflito vence a sua.
   classNames={{ header: "border-b border-border pb-3", title: "tracking-tight" }}
 />
 ```
+
+As cascas seguem a mesma regra. `AppShell` tem uma parte por região
+(`appBar`, `start`, `end`, `main`, `footer`, `mobileNav`, `skipLink`), e
+`Drawer`, `Page`, `AppBar`, `BottomNav` e `SaveBar` têm as suas (a `Drawer`
+repassa as da lista de navegação):
+
+```tsx
+<AppShell
+  appBar={<AppBar brand="Loja Centro" title="Pedidos" />}
+  start={
+    <Drawer nav={nav} activeId="orders" classNames={{ header: "py-4", item: "font-medium" }} />
+  }
+  classNames={{ main: "bg-muted/40" }}
+>
+  <Page title="Pedido 1042" width="contained" classNames={{ header: "pb-2" }}>
+    {content}
+  </Page>
+</AppShell>
+```
+
+`classNames.main` com `p-*` ou `pb-*` substitui a folga que o `main` reserva
+para a `BottomNav`. Em classe com prefixo de corte, a sua usa o mesmo prefixo.
 
 Use tokens (`border-border`, `bg-muted`, `text-primary`), não valor solto. O
 contraste AA de uma cor que a sua classe põe é seu: o kit garante o AA das

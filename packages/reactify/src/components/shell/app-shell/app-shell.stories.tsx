@@ -1,79 +1,61 @@
 import { useState, type ReactNode } from "react";
-import { fn } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   BarChart3Icon,
   BoxesIcon,
   FileTextIcon,
-  KeyRoundIcon,
-  PackageIcon,
-  PlugIcon,
   PlusIcon,
   ShoppingCartIcon,
   TruckIcon,
   UsersIcon,
-  WarehouseIcon,
 } from "lucide-react";
 
-import { AppShell, type NavSection } from "./app-shell";
-import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
+import { AppShell, type AppShellProps } from "./app-shell";
+import { AppBar } from "../app-bar/app-bar";
+import { BottomNav } from "../bottom-nav/bottom-nav";
+import { Drawer } from "../drawer/drawer";
+import { isNavGroup, type NavConfig, type NavLink } from "../nav/nav";
 import { Page } from "../page/page";
-import { orderPage } from "../page/order-page.fixtures";
-import { ProductGrid } from "../../content/card/product-card.fixtures";
+import { Button } from "../../actions/button/button";
+import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import preview from "../../../../.storybook/preview";
 
-const storeNav: NavSection[] = [
+const nav: NavConfig = [
   {
-    id: "store",
+    id: "sales",
+    label: "Vendas",
     items: [
-      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "/pedidos", badge: 3 },
-      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "/clientes" },
-      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "/faturas" },
+      {
+        id: "orders",
+        label: "Pedidos",
+        icon: <ShoppingCartIcon />,
+        href: "/pedidos",
+        badge: 3,
+        mobile: true,
+      },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "/clientes", mobile: true },
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "/faturas", mobile: true },
+    ],
+  },
+  {
+    id: "operations",
+    label: "Operação",
+    items: [
+      { id: "stock", label: "Estoque", icon: <BoxesIcon />, href: "/estoque" },
+      { id: "deliveries", label: "Entregas", icon: <TruckIcon />, href: "/entregas" },
       { id: "reports", label: "Relatórios", icon: <BarChart3Icon />, href: "/relatorios" },
     ],
   },
 ];
 
-const adminNav: NavSection[] = [
-  {
-    id: "catalog",
-    label: "Cadastros",
-    items: [
-      { id: "products", label: "Produtos", icon: <PackageIcon />, href: "/admin/produtos" },
-      { id: "stock", label: "Estoque", icon: <BoxesIcon />, href: "/admin/estoque" },
-      {
-        id: "warehouses",
-        label: "Depósitos",
-        icon: <WarehouseIcon />,
-        href: "/admin/depositos",
-      },
-      {
-        id: "carriers",
-        label: "Transportadoras",
-        icon: <TruckIcon />,
-        href: "/admin/transportadoras",
-      },
-    ],
-  },
-  {
-    id: "access",
-    label: "Integração e acesso",
-    items: [
-      { id: "integrations", label: "Integrações", icon: <PlugIcon />, href: "/admin/integracoes" },
-      {
-        id: "api-keys",
-        label: "Chaves de API",
-        icon: <KeyRoundIcon />,
-        href: "/admin/chaves",
-      },
-      { id: "users", label: "Usuários", icon: <UsersIcon />, href: "/admin/usuarios" },
-    ],
-  },
-];
+const links = nav
+  .flatMap((section) => section.items)
+  .filter((item): item is NavLink => !isNavGroup(item));
 
 /** Marca neutra de exemplo: um sinal na cor de marca e um nome fictício. */
 function Brand() {
   return (
-    <span className="flex items-center gap-2 text-title text-foreground">
+    <span className="flex items-center gap-2 text-foreground">
       <span aria-hidden className="size-2.5 rounded-sm bg-brand" />
       Acme
     </span>
@@ -82,7 +64,7 @@ function Brand() {
 
 function UserChip() {
   return (
-    <span className="flex items-center gap-2 rounded-md px-2 py-1.5 text-ui text-foreground">
+    <span className="flex items-center gap-2 text-ui text-foreground">
       <span
         aria-hidden
         className="flex size-7 items-center justify-center rounded-full bg-muted text-meta font-semibold"
@@ -94,18 +76,57 @@ function UserChip() {
   );
 }
 
+function StatusBar() {
+  return (
+    <div className="border-t border-border bg-background px-4 py-1.5 text-meta text-muted-foreground">
+      Estoque sincronizado há 2 minutos
+    </div>
+  );
+}
+
+/**
+ * Lista longa: passa da altura da tela, para o `main` rolar. Cada linha é um
+ * link, o que também deixa a rolagem alcançável pelo teclado.
+ */
+function OrderLines() {
+  return (
+    <ul className="flex flex-col">
+      {Array.from({ length: 30 }, (_, index) => (
+        <li key={index} className="border-b border-border">
+          <a
+            href={`#pedido-${1040 + index}`}
+            className="flex items-center justify-between rounded-sm px-2 py-3 text-ui hover:bg-muted focus-visible:focus-outline-inset"
+          >
+            <span>Pedido nº {1040 + index}</span>
+            <span className="tabular-nums text-muted-foreground">R$ {(index + 1) * 37},00</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// A app bar: a `Page` dentro do `main` também tem um `<header>`, que a busca
+// por papel do testing-library conta como `banner`.
+function appBarOf(canvasElement: HTMLElement): HTMLElement {
+  const bar = canvasElement.querySelector<HTMLElement>('[data-slot="app-bar"]');
+  if (!bar) throw new Error("app bar não encontrada");
+  return bar;
+}
+
+type DemoProps = Pick<AppShellProps, "layout" | "mobileBreakpoint" | "className" | "classNames">;
+
 /** Na vitrine, o link troca o item ativo em vez de navegar (sem router). */
-function ShellDemo({ nav, initial }: { nav: NavSection[]; initial: string }) {
-  const [activeId, setActiveId] = useState(initial);
-  const active = nav.flatMap((section) => section.items).find((item) => item.id === activeId);
-  const items = nav.flatMap((section) => section.items);
-  const renderLink = (href: string, children: ReactNode, props: LinkRenderProps) => (
+function ShellDemo(props: DemoProps) {
+  const [activeId, setActiveId] = useState("orders");
+  const active = links.find((item) => item.id === activeId);
+  const renderLink = (href: string, children: ReactNode, linkProps: LinkRenderProps) => (
     <a
       href={href}
-      {...props}
+      {...linkProps}
       onClick={(event) => {
         event.preventDefault();
-        const item = items.find((candidate) => candidate.href === href);
+        const item = links.find((candidate) => candidate.href === href);
         if (item) setActiveId(item.id);
       }}
     >
@@ -114,116 +135,245 @@ function ShellDemo({ nav, initial }: { nav: NavSection[]; initial: string }) {
   );
   return (
     <KitProvider linkRenderer={renderLink}>
-      <AppShell nav={nav} activeId={activeId} brand={<Brand />} user={<UserChip />}>
-        {activeId === "orders" ? (
-          <Page {...orderPage} />
-        ) : activeId === "products" ? (
-          <Page
-            title="Produtos"
-            icon={active?.icon}
-            description="Seis produtos ativos no catálogo."
-            primaryAction={{ id: "new", label: "Novo produto", icon: <PlusIcon />, onSelect: fn() }}
-          >
-            <ProductGrid />
-          </Page>
-        ) : (
-          <Page
-            title={active?.label ?? ""}
-            icon={active?.icon}
-            description="Conteúdo da página aberta."
+      <AppShell
+        {...props}
+        data-testid="casca"
+        appBar={
+          <AppBar
+            brand={<Brand />}
+            actions={
+              <>
+                <Button size="sm">
+                  <PlusIcon aria-hidden /> Novo pedido
+                </Button>
+                <UserChip />
+              </>
+            }
           />
-        )}
+        }
+        start={<Drawer nav={nav} activeId={activeId} />}
+        mobileNav={<BottomNav nav={nav} activeId={activeId} label="Atalhos" />}
+        footer={<StatusBar />}
+      >
+        <Page title={active?.label ?? ""} icon={active?.icon} description="Últimos 30 registros.">
+          <OrderLines />
+        </Page>
       </AppShell>
     </KitProvider>
   );
 }
 
+const desktop = { viewport: { value: "desktop", isRotated: false } } as const;
+const phone = { viewport: { value: "celular", isRotated: false } } as const;
+
+const rect = (element: Element) => element.getBoundingClientRect();
+
+// Só o `main` rola: ele passa da própria altura, a raiz e o documento não.
+async function expectOnlyMainScrolls(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const main = canvas.getByRole("main");
+  const root = canvas.getByTestId("casca");
+  await expect(main.scrollHeight).toBeGreaterThan(main.clientHeight);
+  await expect(root.scrollHeight).toBeLessThanOrEqual(root.clientHeight);
+  const page = canvasElement.ownerDocument.documentElement;
+  await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight);
+}
+
 const meta = preview.meta({
   title: "Cascas/AppShell",
   component: AppShell,
-  args: {
-    nav: storeNav,
-    activeId: "orders",
-    children: null,
-  },
+  args: { layout: "appBarFirst", mobileBreakpoint: "md" },
   argTypes: {
-    nav: {
-      control: "object",
-      description: "Grupos de navegação: `label` opcional e itens com ícone, `href` e `badge`.",
+    layout: {
+      control: "inline-radio",
+      options: ["appBarFirst", "drawerFirst"],
+      description:
+        "`appBarFirst`: app bar e footer na largura toda, drawers entre eles. `drawerFirst`: drawers na altura toda, app bar e footer na coluna do meio.",
+      table: { defaultValue: { summary: "appBarFirst" } },
     },
-    activeId: { control: "text", description: "`id` do item da página aberta." },
-    brand: { control: false, description: "Marca do produto." },
-    user: { control: false, description: "Conta da pessoa." },
-    label: {
-      control: "text",
-      description: "Nome acessível da navegação.",
-      table: { defaultValue: { summary: "Navegação principal" } },
+    mobileBreakpoint: {
+      control: "select",
+      options: ["sm", "md", "lg", "xl"],
+      description: "Abaixo deste corte, a tela é de celular.",
+      table: { defaultValue: { summary: "md" } },
     },
-    children: { control: false, description: "Conteúdo da página." },
+    appBar: { control: false, description: "A barra do topo (`AppBar`)." },
+    start: { control: false, description: "A drawer do início (`Drawer` com a `nav`)." },
+    end: { control: false, description: "A drawer do fim (detalhes, filtros)." },
+    mobileNav: { control: false, description: "A navegação do celular (`BottomNav`)." },
+    footer: { control: false, description: "O rodapé (barra de status)." },
+    children: { control: false, description: "A página aberta, no `main`." },
   },
   parameters: {
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Casca do app com navegação por configuração. Barra lateral no desktop; no celular, barra inferior com até cinco itens ou menu lateral com mais.
+        component: `Casca do app por regiões: \`appBar\`, \`start\`, \`end\`, \`footer\`, \`mobileNav\` e o conteúdo no \`main\`. A raiz ocupa a altura da tela e só o \`main\` rola.
 
 **Responsividade**
-- A partir de 768px de tela (\`md\`): barra lateral fixa de 240px à esquerda, com a marca, os grupos e a conta.
-- Abaixo de 768px: a lateral some e entra uma barra no topo, de 56px, com a marca e a conta. Com até cinco itens, a navegação vira barra inferior (ao alcance do polegar) e o conteúdo ganha respiro embaixo para não ficar atrás dela; com mais de cinco, um botão "Abrir menu" no topo abre a navegação num painel lateral.
-- Abaixo de 768px, cada item tem 44px de altura; a partir de 768px, 36px.
+- A partir do \`mobileBreakpoint\` (padrão \`md\`, 768px): a drawer \`start\` fica na tela (permanente ou rail) e a \`mobileNav\` não aparece.
+- Abaixo dele: a drawer \`start\` vira temporária e abre pelo botão de menu da \`AppBar\`; a \`mobileNav\` aparece fixa no pé, e o \`main\` reserva embaixo a altura dela (\`--shell-bottom-inset\`, \`0px\` sem ela). Voltar ao desktop fecha a drawer temporária.
 
 **Quando usar**
-- Uma vez, na raiz de cada área do app (a loja e a administração, por exemplo), com a config de navegação dela.
+- Uma vez, na raiz do app, com as peças de cada região (\`AppBar\`, \`Drawer\`, \`BottomNav\`).
 
 **Quando não usar**
-- Para abas dentro de uma página: use as abas da \`Page\`.
-- Para navegação de um assistente passo a passo: use o \`Stepper\`.`,
+- Para um painel lateral dentro de uma página: use a \`Drawer\` sozinha ou o \`SplitLayout\`.`,
       },
     },
   },
-  render: (args) => <ShellDemo nav={args.nav as NavSection[]} initial={args.activeId} />,
+  render: (args) => <ShellDemo {...args} />,
 });
 
 export const Playground = meta.story();
 
-export const Loja = meta.story({
+export const AppBarPrimeiro = meta.story({
+  name: "App bar primeiro",
+  globals: desktop,
+  args: { layout: "appBarFirst" },
   parameters: {
     docs: {
       description: {
         story:
-          "Área de quem vende: quatro itens, sem grupos, um com contador. Aberta na página de um pedido (a mesma da story “Página completa” da Page).",
+          "`appBarFirst`: a app bar e o rodapé ocupam a largura toda; a drawer fica entre eles. Só o `main` rola.",
       },
     },
   },
-  args: { nav: storeNav, activeId: "orders" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const root = rect(canvas.getByTestId("casca"));
+    const bar = rect(appBarOf(canvasElement));
+    const drawer = rect(canvas.getByRole("complementary"));
+    const status = rect(canvas.getByText("Estoque sincronizado há 2 minutos"));
+    await expect(drawer.top).toBeGreaterThanOrEqual(bar.bottom);
+    await expect(drawer.left).toBe(root.left);
+    await expect(bar.left).toBeLessThan(drawer.right);
+    await expect(status.top).toBeGreaterThanOrEqual(drawer.bottom);
+    await expect(Math.round(status.left)).toBe(Math.round(root.left));
+    await expectOnlyMainScrolls(canvasElement);
+  },
 });
 
-export const Admin = meta.story({
+export const DrawerPrimeiro = meta.story({
+  name: "Drawer primeiro",
+  globals: desktop,
+  args: { layout: "drawerFirst" },
   parameters: {
     docs: {
       description: {
         story:
-          "Área de quem configura: sete itens em dois grupos. Aberta no catálogo, com a grade de produtos do Card.",
+          "`drawerFirst`: a drawer ocupa a altura toda; a app bar, o `main` e o rodapé ficam na coluna do meio. Só o `main` rola.",
       },
     },
   },
-  args: { nav: adminNav, activeId: "products" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const root = rect(canvas.getByTestId("casca"));
+    const bar = rect(appBarOf(canvasElement));
+    const drawer = rect(canvas.getByRole("complementary"));
+    const status = rect(canvas.getByText("Estoque sincronizado há 2 minutos"));
+    await expect(Math.round(drawer.top)).toBe(Math.round(root.top));
+    await expect(Math.round(drawer.bottom)).toBe(Math.round(root.bottom));
+    await expect(Math.round(bar.left)).toBeGreaterThanOrEqual(Math.round(drawer.right));
+    await expect(Math.round(status.left)).toBeGreaterThanOrEqual(Math.round(drawer.right));
+    await expectOnlyMainScrolls(canvasElement);
+  },
 });
 
-export const LojaCelular = meta.story({
-  name: "Loja no celular",
+export const Celular = meta.story({
+  globals: phone,
   parameters: {
-    docs: { description: { story: "Até cinco itens: barra inferior ao alcance do polegar." } },
+    docs: {
+      description: {
+        story:
+          "Abaixo de 768px (`md`): a drawer sai de cena e abre como temporária pelo botão de menu da app bar; a `BottomNav` flutua no pé e o `main` reserva a altura dela embaixo. Na aba Docs o viewport não vale: veja na story.",
+      },
+    },
   },
-  globals: { viewport: { value: "celular", isRotated: false } },
-  args: { nav: storeNav, activeId: "reports" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await expect(canvas.getByRole("navigation", { name: "Atalhos" })).toBeVisible();
+    // A folga da BottomNav: 5rem (80px) mais a área segura, zero no navegador.
+    await expect(getComputedStyle(canvas.getByRole("main")).paddingBottom).toBe("80px");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Abrir menu" }));
+    const dialog = await body.findByRole("dialog");
+    await expect(within(dialog).getByRole("link", { name: /Estoque/ })).toBeVisible();
+    await userEvent.click(within(dialog).getByRole("link", { name: /Estoque/ }));
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+  },
 });
 
-export const AdminCelular = meta.story({
-  name: "Admin no celular",
-  parameters: {
-    docs: { description: { story: "Mais de cinco itens: menu lateral pela barra do topo." } },
+export const Customizado = meta.story({
+  globals: desktop,
+  args: {
+    className: "bg-muted",
+    classNames: {
+      appBar: "pb-2",
+      main: "mx-2 rounded-lg bg-background",
+      footer: "mt-2",
+      skipLink: "focus:top-4",
+    },
   },
-  globals: { viewport: { value: "celular", isRotated: false } },
-  args: { nav: adminNav, activeId: "api-keys" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`className` na raiz e `classNames` nas regiões (`appBar`, `start`, `end`, `main`, `footer`, `mobileNav` e `skipLink`, em `appShellParts`), somadas às do kit: aqui o fundo da raiz fica tonal e o `main` vira um cartão entre a app bar e o rodapé. Um `p-*` ou `pb-*` em `classNames.main` substitui a folga da `mobileNav`. As mesmas chaves, mais `layout` e `mobileBreakpoint`, valem nos padrões (`KitDefaults`, chave `AppShell`).",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectOnlyMainScrolls(canvasElement);
+  },
+});
+
+/** Texto corrido, sem nada focável, que passa da altura da tela. */
+function PolicyText() {
+  return (
+    <div className="flex max-w-prose flex-col gap-4 p-6 text-ui">
+      <h1 className="text-title font-semibold">Política de entregas</h1>
+      {Array.from({ length: 16 }, (_, index) => (
+        <p key={index}>
+          Seção {index + 1}. Os pedidos confirmados até as 14h saem no mesmo dia útil; os
+          confirmados depois saem no dia útil seguinte. A transportadora tenta a entrega três vezes
+          e, sem ninguém para receber, devolve o pacote ao estoque, que avisa o cliente por e-mail
+          com o prazo para retirar.
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export const SoTexto = meta.story({
+  name: "Só texto",
+  globals: desktop,
+  render: (args) => (
+    <AppShell
+      {...args}
+      data-testid="casca"
+      appBar={<AppBar brand={<Brand />} />}
+      footer={<StatusBar />}
+    >
+      <PolicyText />
+    </AppShell>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Página só de texto, sem nada focável: o `main` entra na ordem do Tab (`tabIndex=0`), para rolar pelo teclado em todo navegador. O link “Pular para o conteúdo” vem antes e também leva a ele.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Pular para o conteúdo" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("main")).toHaveFocus();
+    await expectOnlyMainScrolls(canvasElement);
+  },
 });

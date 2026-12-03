@@ -6,7 +6,11 @@ import { DataTable, type DataTableProps } from "./data-table";
 import { OrdersTable, orders, type OrderRow } from "../../../docs/orders-table.fixture";
 import { Button } from "../../actions/button/button";
 import { Card } from "../../content/card/card";
-import { AppShell, type NavSection } from "../../shell/app-shell/app-shell";
+import { AppBar } from "../../shell/app-bar/app-bar";
+import { AppShell } from "../../shell/app-shell/app-shell";
+import { BottomNav } from "../../shell/bottom-nav/bottom-nav";
+import { Drawer } from "../../shell/drawer/drawer";
+import type { NavConfig } from "../../shell/nav/nav";
 import { Chip } from "../../content/chip/chip";
 import type { FilterFieldConfig } from "../table-filters";
 import preview from "../../../../.storybook/preview";
@@ -304,14 +308,14 @@ export const LargurasDeclaradas = meta.story({
   },
 });
 
-const shopNav: NavSection[] = [
+const shopNav: NavConfig = [
   {
     id: "shop",
     items: [
-      { id: "orders", label: "Pedidos", icon: <PackageIcon />, href: "#pedidos" },
-      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes" },
-      { id: "products", label: "Produtos", icon: <TagIcon />, href: "#produtos" },
-      { id: "invoices", label: "Faturas", icon: <ReceiptIcon />, href: "#faturas" },
+      { id: "orders", label: "Pedidos", icon: <PackageIcon />, href: "#pedidos", mobile: true },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes", mobile: true },
+      { id: "products", label: "Produtos", icon: <TagIcon />, href: "#produtos", mobile: true },
+      { id: "invoices", label: "Faturas", icon: <ReceiptIcon />, href: "#faturas", mobile: true },
     ],
   },
 ];
@@ -320,7 +324,11 @@ export const NoAppShellCelular = meta.story({
   name: "Na casca do app, no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   render: () => (
-    <AppShell nav={shopNav} activeId="orders">
+    <AppShell
+      appBar={<AppBar brand="Loja" />}
+      start={<Drawer nav={shopNav} activeId="orders" />}
+      mobileNav={<BottomNav nav={shopNav} activeId="orders" />}
+    >
       <div className="p-4">
         <OrdersTable pageSize={25} />
       </div>
@@ -330,9 +338,19 @@ export const NoAppShellCelular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 768px a casca (`AppShell` com até cinco itens) usa a barra inferior fixa de 64px. Abaixo de 672px de contêiner a tabela vira cartões e o rodapé (total, itens por página e paginação) não fica preso à base da tela: ele segue o fim da lista, acima da barra, e não cobre os cartões ao rolar.",
+          "Abaixo de 768px a casca (`AppShell`) troca a drawer pelo botão de menu da app bar e mostra a `BottomNav` flutuante; o `main` reserva embaixo a folga dela (`--shell-bottom-inset`). Abaixo de 672px de contêiner a tabela vira cartões e o rodapé (total, itens por página e paginação) não fica preso à base da tela: ele segue o fim da lista, acima da barra, e não cobre os cartões ao rolar.",
       },
     },
+  },
+  // O fim do conteúdo rolado até o fundo fica acima da barra inferior.
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole("main");
+    main.scrollTop = main.scrollHeight;
+    const footer = canvas.getByRole("navigation", { name: "Paginação" });
+    const bar = canvas.getByRole("navigation", { name: "Navegação principal" });
+    await expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      bar.getBoundingClientRect().top,
+    );
   },
 });
 

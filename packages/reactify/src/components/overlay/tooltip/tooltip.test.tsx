@@ -66,6 +66,16 @@ describe("Tooltip com atraso configurável", () => {
     expect(screen.getByText(CONTENT)).toBeInTheDocument();
   });
 
+  it("desligado (disabled), não abre", async () => {
+    renderAndHover(
+      <Tooltip content={CONTENT} disabled>
+        <button type="button">Baixar</button>
+      </Tooltip>,
+    );
+    await advance(1000);
+    expect(screen.queryByText(CONTENT)).not.toBeInTheDocument();
+  });
+
   it("defaults.Tooltip.delay vale e a instância vence", async () => {
     render(
       <KitDefaults value={{ Tooltip: { delay: 900 } }}>

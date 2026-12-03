@@ -220,7 +220,7 @@ components:
     textColor: "{colors.foreground}"
     rounded: "{rounded.xl}"
     padding: "24px"
-  section-card:
+  card-compact:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.xl}"
     padding: "16px"
@@ -293,7 +293,7 @@ Papel quente e tinta preta em OKLCH, com um único vermelho de marca e cinco via
 
 - **Papel Quente** (background): fundo da aplicação no claro. **Preto Quente** (background-dark) no escuro.
 - **Tinta** (foreground / foreground-dark): todo texto principal.
-- **Folha** (card): cartão, seção em quadro, cartão de linha da tabela. **Popover** é branco puro no claro, um degrau acima do cartão no escuro.
+- **Folha** (card): cartão, cartão de linha da tabela. **Popover** é branco puro no claro, um degrau acima do cartão no escuro.
 - **Superfície** (surface): não é cor própria, é o fundo do contêiner em volta. Peça fixa que cobre o que rola (cabeçalho e rodapé da DataTable) pinta `bg-surface`: o `Card` define `--surface` com o próprio fundo e, fora dele, vale o papel.
 - **Papel Batido** (secondary, muted, accent): três degraus de cinza quente para hover, faixa de seleção em massa, item ativo e selo neutro.
 - **Tinta Apagada** (muted-foreground): metadados, cabeçalho de coluna, descrição, rótulo de grupo da navegação.
@@ -359,9 +359,11 @@ As famílias e os pesos são tokens. `--font-display` é a família de `heading`
 
 ## Layout
 
-Estrutura conhecida (AppShell): no desktop (a partir de 768px), barra lateral fixa de 240px com fio à direita e conteúdo à direita; no celular, cabeçalho fixo de 56px no topo e, conforme o app, barra inferior fixa de 64px com respeito à área segura ou menu lateral de 288px aberto pelo botão do cabeçalho. A página tem margem de 16px e topo de 20px no celular, 32px e 28px a partir de 768px, com 20px entre cabeçalho e conteúdo. O cabeçalho da página fecha com um fio de 1px e 16px de folga.
+Estrutura conhecida (AppShell), por regiões: barra do topo (`AppBar`), drawer do início (`Drawer`, com a navegação), drawer do fim, rodapé e o conteúdo no `main`, a única região que rola; a raiz ocupa a altura da tela. `layout` escolhe a ordem: `appBarFirst` (padrão) põe barra e rodapé na largura toda, com as drawers entre eles; `drawerFirst` põe as drawers na altura toda. A `AppBar` é uma pílula flutuante de 56px de altura mínima, com 8px de margem. A drawer tem 16rem (`--drawer-width`), com fio na borda de dentro, e pode ser `permanent`, `rail` (faixa de 3.5rem, `--drawer-rail-width`, que expande por cima no hover, no foco ou no botão, na duração base) ou `temporary` (por cima, como diálogo). Abaixo de 768px (`mobileBreakpoint`, padrão `md`) a drawer do início vira temporária, aberta pelo botão da `AppBar`, e a `BottomNav`, uma pílula fixa com os links marcados para o celular e o botão "Mais", respeita a área segura; o `main` reserva embaixo a folga dela. A página (`Page`) tem margem de 16px e topo de 20px no celular, 32px e 28px a partir de 768px, com 20px entre cabeçalho e conteúdo, e `width` (`full`, `contained` até `max-w-6xl` ou `narrow` até `max-w-3xl`, centrada). O cabeçalho da página fecha com um fio de 1px e 16px de folga.
 
-O ritmo segue a grade de 4px do Tailwind (4, 8, 12, 16, 20, 24, 28, 32px; 24px é o padding padrão do Card). Seções em sequência se separam por fio superior e 20px; seções em quadro têm 16px de padding (20px a partir de 768px). Tabelas viram cartões empilhados quando o contêiner fica estreito (consulta de contêiner, abaixo de 672px), e o carimbo desce para baixo do nome em coluna estreita.
+Para grades e pilhas, `Row` e `Col` dividem a linha em 12 colunas com largura, deslocamento e ordem por corte (640, 768, 1024 e 1280px), e `Stack` empilha ou enfileira com a escala de espaço do kit (direção por corte).
+
+O ritmo segue a grade de 4px do Tailwind (4, 8, 12, 16, 20, 24, 28, 32px; 24px é o padding padrão do Card, 16px no `density="compact"`). Tabelas viram cartões empilhados quando o contêiner fica estreito (consulta de contêiner, abaixo de 672px), e o carimbo desce para baixo do nome em coluna estreita.
 
 Alvo de toque: no celular botões, itens de navegação e campos têm 44px de altura; a partir de 640px (botões) ou 768px (campos e navegação) voltam a 36px. Título longo quebra linha inteiro e palavra longa (id, nome de arquivo) quebra em qualquer ponto, sem corte.
 
@@ -371,7 +373,7 @@ O sistema é quase plano: a profundidade vem de fio, degrau tonal (papel, folha,
 
 ### Shadow Vocabulary
 
-- **Assentado** (`box-shadow: 0 1px 1px var(--shadow-color)`): campos com moldura, checkbox, switch, seção em quadro e cartão da grade da List. A peça encosta no papel. O Button do kit não leva sombra.
+- **Assentado** (`box-shadow: 0 1px 1px var(--shadow-color)`): campos com moldura, checkbox, switch e cartão da grade da List. A peça encosta no papel. O Button do kit não leva sombra.
 - **Leve** (`box-shadow: 0 1px 2px var(--shadow-color), 0 1px 1px var(--shadow-color)`): realce discreto.
 - **Flutuante** (`box-shadow: 0 4px 10px -2px var(--shadow-color), 0 1px 2px var(--shadow-color)`): menus e popovers.
 - **Sobreposto** (`box-shadow: 0 12px 28px -8px var(--shadow-strong), 0 2px 4px var(--shadow-color)`): diálogos e gavetas.
@@ -386,14 +388,14 @@ A cor da sombra é a tinta a 7% (14% no forte) no claro e preto a 30% (50%) no e
 
 Forma arredondada, com o raio escolhido pelo papel da peça e não por gosto: quanto maior e mais externa a peça, maior o raio. A prop `rounded` troca o raio do papel por outro degrau da escala numa instância; o campo `filled` aplica o raio pedido só em cima.
 
-| Papel           | Token  | Peças                                                                                               |
-| --------------- | ------ | --------------------------------------------------------------------------------------------------- |
-| Detalhe pequeno | `xs`   | checkbox, `kbd`, código em linha                                                                    |
-| Campo e item    | `sm`   | input, select, textarea, combobox, item de menu, de lista e de navegação, foco de link              |
-| Botão           | `md`   | botão, grupo de botões, abas, caixa de ícone do cabeçalho de página                                 |
-| Popup           | `lg`   | menu, popover, tooltip, combobox aberto                                                             |
-| Quadro          | `xl`   | cartão, seção em quadro, dialog, drawer, alerta, toast, bloco de código, faixa de seleção da tabela |
-| Pílula          | `full` | avatar, contador, switch, botão de remover do chip, aba `pill`                                      |
+| Papel           | Token  | Peças                                                                                  |
+| --------------- | ------ | -------------------------------------------------------------------------------------- |
+| Detalhe pequeno | `xs`   | checkbox, `kbd`, código em linha                                                       |
+| Campo e item    | `sm`   | input, select, textarea, combobox, item de menu, de lista e de navegação, foco de link |
+| Botão           | `md`   | botão, grupo de botões, abas, caixa de ícone do cabeçalho de página                    |
+| Popup           | `lg`   | menu, popover, tooltip, combobox aberto                                                |
+| Quadro          | `xl`   | cartão, dialog, drawer, alerta, toast, bloco de código, faixa de seleção da tabela     |
+| Pílula          | `full` | avatar, contador, switch, botão de remover do chip, aba `pill`                         |
 
 Os contornos são fios de 1px; o carimbo usa a própria tinta do estado a 60% como fio.
 
@@ -456,9 +458,9 @@ O StatusBadge é um preset do Chip, `tonal` na densidade `compact` por padrão: 
 O `Card` é o quadro do kit: título (title), descrição (meta, tinta apagada, até 70ch), conteúdo e ações alinhadas ao fim, com 16px entre as áreas.
 
 - **Corner Style:** quadro (16px, `xl`); peça encostada dentro segue a Raio Aninhado Rule.
-- **Variantes:** `outlined` (padrão) é a folha (`card`) com fio de 1px; `flat`, a folha sem fio; `tonal`, papel batido (`secondary`). Cada uma define `--surface` com o próprio fundo.
-- **Shadow Strategy:** o `Card` não tem sombra; a `Section` em quadro o assenta com a sombra curta.
-- **Internal Padding:** a densidade de bloco: 24px (`default`), 16px (`compact`), 32px (`comfortable`); a `Section` em quadro usa 16px, 20px a partir de 768px.
+- **Variantes:** `outlined` (padrão) é a folha (`card`) com fio de 1px; `flat`, a folha sem fio; `tonal`, papel batido (`secondary`); `plain`, sem superfície, fio nem padding (seção solta, com `headingLevel`). Cada uma com superfície define `--surface` com o próprio fundo.
+- **Shadow Strategy:** o `Card` não tem sombra; quem quiser a assenta pelo `className`.
+- **Internal Padding:** a densidade de bloco: 24px (`default`), 16px (`compact`), 32px (`comfortable`); o `plain` não tem padding.
 - **Quadro dentro de quadro não:** a peça que abriria o próprio cartão (os filtros da tabela) vira faixa com fio quando já está num `Card`.
 
 ### Inputs / Fields
@@ -474,10 +476,10 @@ O `Card` é o quadro do kit: título (title), descrição (meta, tinta apagada, 
 
 ### Navigation
 
-- **Barra lateral:** 240px, fundo de barra lateral, fio à direita. Grupos com rótulo curto em caption caixa alta e tinta apagada.
+- **Barra lateral:** 16rem (`--drawer-width`; rail de 3.5rem, `--drawer-rail-width`), fundo de barra lateral, fio à direita. Grupos com rótulo curto em caption caixa alta e tinta apagada.
 - **Item:** UI peso 500 em tinta apagada, cantos de item (10px, `sm`), 44px no celular e 36px na mesa; hover vai à tinta cheia sobre o fundo do item ativo.
 - **Ativo:** fundo do item ativo, peso 600, tinta cheia e um recuo de 4px para dentro (o padding esquerdo sobe de 12px para 16px).
-- **Celular:** cabeçalho fixo de 56px e barra inferior fixa com até alguns destinos.
+- **Celular:** app bar em pílula flutuante (mínimo de 56px, com o botão de menu) e barra inferior, também em pílula, com até alguns destinos e o "Mais".
 
 ### Tabela de dados
 
@@ -560,7 +562,7 @@ Bloco em papel batido (`muted`), cantos `md`, pulsando em opacidade (parado no m
 
 ### Cabeçalho de página (Page)
 
-O título em heading, ao lado de um ícone opcional numa caixa de 36px com fio e cantos de botão (`md`); abaixo, a linha de identificação do registro (código curto em mono tabular e o carimbo) em meta; depois a descrição em body até 70ch. Ações à direita; o cabeçalho fecha com fio de 1px. Alterações não salvas aparecem numa faixa fixa no rodapé, com fio superior, que entra com fade e 4px de subida e traz Descartar e Salvar (este com o estado carregando).
+O título em heading, ao lado de um ícone opcional numa caixa de 36px com fio e cantos de botão (`md`); abaixo, a linha de identificação do registro (código curto em mono tabular e o carimbo) em meta; depois a descrição em body até 70ch. Ações à direita; o cabeçalho fecha com fio de 1px. Alterações não salvas aparecem na `SaveBar`, uma pílula com fio e sombra presa ao pé do contêiner que rola (ou ao topo, `placement`), que entra com subida e traz um ponto de aviso, o texto, Descartar e Salvar (este com o estado carregando).
 
 ### Movimento
 

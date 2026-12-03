@@ -1,0 +1,399 @@
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
+
+import { useAppShell } from "../app-shell/app-shell-context";
+import type { NavConfig } from "../nav/nav";
+import { NavList, navListParts, type NavListPart } from "../nav/nav-list";
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
+import { hasContent, type ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { KitIcon } from "../../../lib/kit-icon";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+
+/**
+ * As partes da Drawer, para `classNames`: `header`, `content` (a área que
+ * rola, com a `nav` ou o `children`), `footer`, `railToggle` (o botão que
+ * fixa o rail) e as partes da lista de navegação (`navListParts`: `nav`,
+ * `sectionLabel`, `item` e `submenu`), repassadas a ela.
+ */
+export const drawerParts = ["header", "content", "footer", "railToggle", ...navListParts] as const;
+export type DrawerPart = (typeof drawerParts)[number];
+
+/** Lado da tela: `start` (a navegação do app) ou `end` (detalhes, filtros). */
+export type DrawerLocation = "start" | "end";
+
+/**
+ * `permanent` fica na tela; `rail` recolhe para a faixa de ícones e expande
+ * no hover, no foco e no botão; `temporary` abre por cima, como diálogo.
+ */
+export type DrawerMode = "permanent" | "rail" | "temporary";
+
+export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
+  /** Lado da tela. Padrão: `start`. Só a `start` segue o `AppShell` no celular. */
+  location?: DrawerLocation;
+  /** Padrão: `permanent`. Dentro do `AppShell`, no celular, a `start` vira `temporary`. */
+  mode?: DrawerMode;
+  /**
+   * Na temporária, se está aberta; no rail, se a expansão está fixa (empurra
+   * o conteúdo). Na permanente, ignorado. Sem ela, estado interno.
+   */
+  open?: boolean;
+  /** Estado inicial do `open` sem controle. Padrão: `false`. */
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Topo (a logo). Vai num `div`, nunca num `<header>`. */
+  header?: ReactNode;
+  /** Rodapé (o usuário). */
+  footer?: ReactNode;
+  /** A navegação por config; no lugar dela, o `children`. */
+  nav?: NavConfig;
+  /** `id` do item da página aberta. */
+  activeId?: string;
+  /** Como o grupo da `nav` abre os filhos. Padrão: `accordion`. */
+  submenu?: "flyout" | "accordion";
+  /**
+   * Nome da navegação e título da temporária (este, só para leitor de tela).
+   * Padrão: a mensagem `mainNavigation` do kit, que só serve à navegação do
+   * app: a drawer `end` (detalhes, filtros) deve passar o próprio
+   * (`"Detalhes do pedido"`).
+   *
+   * Permanente e rail são `aside` (região `complementary`), com este nome
+   * (ou o padrão) também no `aside`; um `aria-label` próprio o substitui. Com
+   * duas na mesma tela, dê a cada uma um nome distinto, para as regiões não
+   * terem o mesmo nome.
+   */
+  label?: string;
+  /** Classes extras da raiz (o `aside`, ou o painel da temporária). */
+  className?: string;
+  /** Classes por parte (`drawerParts`); somam às do kit. */
+  classNames?: ClassNames<DrawerPart>;
+  /** Conteúdo livre no lugar da `nav` (detalhes, filtros). */
+  children?: ReactNode;
+}
+
+const edgeClass = {
+  start: "border-e border-sidebar-border",
+  end: "border-s border-sidebar-border",
+} as const;
+
+const railPanelEdgeClass = { start: "start-0", end: "end-0" } as const;
+
+const panelClass = "flex flex-col bg-sidebar text-sidebar-foreground";
+
+/**
+ * Painel lateral do shell: permanente, rail ou temporário, com `header`,
+ * conteúdo (a `nav` ou o `children`) e `footer`. Dentro do `AppShell`, a
+ * Drawer `start` no celular vira temporária e abre e fecha pelo estado do
+ * shell (`useAppShell()`), ignorando `mode`, `open` e `defaultOpen`. Na
+ * temporária, clicar num link de dentro fecha. `mode`, `submenu`,
+ * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
+ * `Drawer`).
+ *
+ * Larguras pelos tokens `--drawer-width` (16rem) e `--drawer-rail-width`
+ * (3.5rem); o rail expande por cima do conteúdo, em `--duration-base`, e
+ * troca direto com movimento reduzido.
+ */
+export function Drawer(allProps: DrawerProps) {
+  const {
+    location = "start",
+    mode: ownMode = "permanent",
+    open: ownOpen,
+    defaultOpen = false,
+    onOpenChange,
+    header,
+    footer,
+    nav,
+    activeId,
+    submenu = "accordion",
+    label,
+    className,
+    classNames,
+    children,
+    ...rest
+  } = useKitDefaults("Drawer", allProps);
+  const { messages } = useKit();
+  const shell = useAppShell();
+  const [openState, setOpenState] = useState(defaultOpen);
+  const fromShell = shell !== null && location === "start" && shell.isMobile;
+  const mode = fromShell ? "temporary" : ownMode;
+  const open = fromShell ? shell.open : (ownOpen ?? openState);
+  const setOpen = (next: boolean) => {
+    if (fromShell) return shell.setOpen(next);
+    if (ownOpen === undefined) setOpenState(next);
+    onOpenChange?.(next);
+  };
+  const name = label ?? messages.mainNavigation;
+
+  // `close` (só na temporária) entra no fim da linha do header.
+  const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => (
+    <>
+      {(hasContent(header) || close) && (
+        // `px-5`: o header e o footer alinham com os ícones da lista (o `p-2`
+        // do conteúdo mais o `px-3` do item).
+        <div className={cn("flex shrink-0 items-center gap-2 px-5 py-3", classNames?.header)}>
+          {header}
+          {close}
+        </div>
+      )}
+      <div
+        className={cn("min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2", classNames?.content)}
+      >
+        {nav ? (
+          <NavList
+            nav={nav}
+            activeId={activeId}
+            submenu={submenu}
+            collapsed={collapsed}
+            label={name}
+            classNames={pickNavClassNames(classNames)}
+          />
+        ) : (
+          children
+        )}
+      </div>
+      {toggle}
+      {hasContent(footer) && (
+        <div
+          className={cn("shrink-0 border-t border-sidebar-border px-5 py-3", classNames?.footer)}
+        >
+          {footer}
+        </div>
+      )}
+    </>
+  );
+
+  if (mode === "temporary") {
+    const { onClick, ref, ...popupProps } = rest;
+    // Delegação: o clique num link de dentro (da `nav` ou do `children`,
+    // inclusive num submenu em portal) fecha o painel, salvo Ctrl/⌘/Shift
+    // (nova aba ou janela). O `defaultPrevented` não conta: o `Link` do
+    // router cancela o padrão em toda navegação de página única.
+    const closeOnLink = (event: MouseEvent<HTMLElement>) => {
+      onClick?.(event);
+      if (opensElsewhere(event)) return;
+      if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
+    };
+    return (
+      <Sheet open={open} onOpenChange={(next) => setOpen(next)}>
+        <SheetContent
+          {...popupProps}
+          // A raiz da temporária é o `div` do painel, um `HTMLElement` como o
+          // `aside`: a ref de `HTMLElement` recebe o `div` sem perda.
+          ref={ref as Ref<HTMLDivElement> | undefined}
+          data-slot="drawer"
+          data-mode="temporary"
+          data-location={location}
+          side={location === "start" ? "left" : "right"}
+          onClick={closeOnLink}
+          showCloseButton={false}
+          className={cn("gap-0", panelClass, className)}
+        >
+          <SheetTitle className="sr-only">{name}</SheetTitle>
+          {body(
+            false,
+            undefined,
+            // O X da própria drawer: alvo de toque de 44px, no fim da linha do header.
+            <SheetClose
+              className={cn(
+                "ms-auto -me-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
+                "transition-colors duration-(--duration-fast) ease-enter hover:bg-sidebar-accent focus-visible:focus-outline",
+              )}
+            >
+              <KitIcon name="close" />
+              <span className="sr-only">{messages.close}</span>
+            </SheetClose>,
+          )}
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  if (mode === "rail") {
+    return (
+      <DrawerRail
+        aria-label={name}
+        {...rest}
+        location={location}
+        pinned={open}
+        onPinnedChange={setOpen}
+        className={className}
+        toggleClassName={classNames?.railToggle}
+        body={body}
+      />
+    );
+  }
+
+  return (
+    <aside
+      aria-label={name}
+      {...rest}
+      data-slot="drawer"
+      data-mode="permanent"
+      data-location={location}
+      className={cn(
+        panelClass,
+        "h-full w-(--drawer-width) shrink-0",
+        edgeClass[location],
+        className,
+      )}
+    >
+      {body(false)}
+    </aside>
+  );
+}
+
+function pickNavClassNames(
+  classNames: ClassNames<DrawerPart> | undefined,
+): ClassNames<NavListPart> | undefined {
+  if (!classNames) return undefined;
+  const picked: ClassNames<NavListPart> = {};
+  for (const part of navListParts) picked[part] = classNames[part];
+  return picked;
+}
+
+// O botão de grupo da `NavList` com a chave `data-nav-id` pedida.
+function navGroupButton(panel: HTMLElement, id: string): HTMLElement | undefined {
+  return Array.from(panel.querySelectorAll<HTMLElement>("[data-nav-id]")).find(
+    (element) => element.dataset.navId === id,
+  );
+}
+
+// Clique que abre o link em outra aba ou janela: o painel continua aberto.
+function opensElsewhere(event: MouseEvent<HTMLElement>): boolean {
+  return event.ctrlKey || event.metaKey || event.shiftKey;
+}
+
+interface DrawerRailProps extends Omit<ComponentProps<"aside">, "children"> {
+  location: DrawerLocation;
+  pinned: boolean;
+  onPinnedChange: (pinned: boolean) => void;
+  toggleClassName: string | undefined;
+  body: (collapsed: boolean, toggle: ReactNode) => ReactNode;
+}
+
+/**
+ * O rail: a raiz ocupa a faixa de ícones e o painel expande por cima. Um
+ * estado só decide a largura (`data-expanded`) e o conteúdo (a lista
+ * recolhida tira os rótulos do DOM): hover, foco dentro ou expansão fixa
+ * (`pinned`). Fixa, a raiz cresce e empurra o conteúdo.
+ */
+function DrawerRail({
+  location,
+  pinned,
+  onPinnedChange,
+  className,
+  toggleClassName,
+  body,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...rest
+}: DrawerRailProps) {
+  const { messages } = useKit();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const expanded = pinned || hovered || focused;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  // Chave (`data-nav-id`) do botão de grupo que recebeu o foco com o rail
+  // recolhido. O grupo do acordeão é flyout recolhido: ao expandir, o botão é
+  // recriado e o foco cairia no `body`; ele volta para o botão novo do grupo.
+  const focusedGroup = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = focusedGroup.current;
+    focusedGroup.current = null;
+    const panel = panelRef.current;
+    if (id === null || !panel || panel.contains(document.activeElement)) return;
+    navGroupButton(panel, id)?.focus();
+  }, [expanded]);
+  const toggleLabel = pinned ? messages.collapseNavigation : messages.expandNavigation;
+
+  const toggle = (
+    <div className="shrink-0 p-2">
+      <button
+        type="button"
+        aria-expanded={pinned}
+        aria-controls={panelId}
+        onClick={() => onPinnedChange(!pinned)}
+        className={cn(
+          "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
+          "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
+          !expanded && "justify-center px-0",
+          toggleClassName,
+        )}
+      >
+        <KitIcon name="sidebar" />
+        <span className={cn("min-w-0 flex-1 truncate", !expanded && "sr-only")}>{toggleLabel}</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <aside
+      {...rest}
+      data-slot="drawer"
+      data-mode="rail"
+      data-location={location}
+      data-expanded={expanded || undefined}
+      data-pinned={pinned || undefined}
+      onPointerEnter={(event: PointerEvent<HTMLElement>) => {
+        onPointerEnter?.(event);
+        setHovered(true);
+      }}
+      onPointerLeave={(event: PointerEvent<HTMLElement>) => {
+        onPointerLeave?.(event);
+        setHovered(false);
+      }}
+      onFocus={(event: FocusEvent<HTMLElement>) => {
+        onFocus?.(event);
+        if (!expanded && event.target instanceof HTMLElement) {
+          focusedGroup.current = event.target.dataset.navId ?? null;
+        }
+        setFocused(true);
+      }}
+      onBlur={(event: FocusEvent<HTMLElement>) => {
+        onBlur?.(event);
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        // Sem destino e com a janela sem foco (troca de janela ou aba): o foco
+        // continua no item e volta para ele, então o rail fica aberto.
+        if (event.relatedTarget === null && !document.hasFocus()) return;
+        setFocused(false);
+      }}
+      className={cn(
+        "group/drawer relative h-full w-(--drawer-rail-width) shrink-0",
+        "transition-[width] duration-(--duration-base) ease-enter",
+        "data-pinned:w-(--drawer-width)",
+        className,
+      )}
+    >
+      <div
+        ref={panelRef}
+        id={panelId}
+        className={cn(
+          panelClass,
+          "absolute inset-y-0 z-30 w-full overflow-hidden whitespace-nowrap",
+          "transition-[width,box-shadow] duration-(--duration-base) ease-enter",
+          "group-data-expanded/drawer:w-(--drawer-width)",
+          // Por cima do conteúdo, a sombra separa o painel do que ficou embaixo.
+          expanded && !pinned && "shadow-lg",
+          railPanelEdgeClass[location],
+          edgeClass[location],
+        )}
+      >
+        {body(!expanded, toggle)}
+      </div>
+    </aside>
+  );
+}

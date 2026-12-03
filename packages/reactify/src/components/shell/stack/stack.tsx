@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { ComponentProps, ReactNode } from "react";
 
+import { responsiveEntries, type Responsive } from "../../../lib/breakpoints";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 
 // Escala de espaço do kit: grupos apertados (`xs`, `sm`), separação generosa (`lg`, `xl`).
@@ -13,91 +14,113 @@ const gap = {
   xl: "gap-10",
 } as const;
 
-const stackVariants = cva("flex min-w-0", {
-  variants: {
-    direction: {
-      vertical: "flex-col",
-      horizontal: "flex-row flex-wrap",
-    },
-    gap,
-    align: {
-      start: "items-start",
-      center: "items-center",
-      end: "items-end",
-      stretch: "items-stretch",
-    },
-    justify: {
-      start: "justify-start",
-      between: "justify-between",
-      end: "justify-end",
-    },
-  },
-  defaultVariants: { direction: "vertical", gap: "md", align: "stretch", justify: "start" },
-});
+/** Direção da `Stack`: `vertical` empilha, `horizontal` enfileira. */
+export type StackDirection = "vertical" | "horizontal";
 
-type StackVariants = VariantProps<typeof stackVariants>;
+/** Escala de espaço do kit: 0, 1, 2, 4, 6 e 10 vezes o `--spacing`. */
+export type SpaceToken = keyof typeof gap;
 
-export interface StackProps extends StackVariants {
-  /** `vertical` (padrão): pilha. `horizontal`: fileira que quebra linha quando falta largura. */
-  direction?: StackVariants["direction"];
+/**
+ * A escala de espaço em vezes o `--spacing`: fonte única do número (a `Row`
+ * a usa). As classes de `gap` acima seguem literais, que o Tailwind exige.
+ */
+export const spaceScale = { none: 0, xs: 1, sm: 2, md: 4, lg: 6, xl: 10 } as const satisfies Record<
+  SpaceToken,
+  number
+>;
+
+// Classes por corte, em tabela literal (o Tailwind só gera o que está escrito
+// inteiro no fonte). Cada corte traz a direção e a quebra de linha: a fileira
+// quebra (`wrap`), a pilha e a fileira sem `wrap` não.
+const directionClass = {
+  base: { vertical: "flex-col", horizontal: "flex-row" },
+  sm: { vertical: "sm:flex-col", horizontal: "sm:flex-row" },
+  md: { vertical: "md:flex-col", horizontal: "md:flex-row" },
+  lg: { vertical: "lg:flex-col", horizontal: "lg:flex-row" },
+  xl: { vertical: "xl:flex-col", horizontal: "xl:flex-row" },
+} as const;
+
+const wrapClass = {
+  base: { wrap: "flex-wrap", nowrap: "flex-nowrap" },
+  sm: { wrap: "sm:flex-wrap", nowrap: "sm:flex-nowrap" },
+  md: { wrap: "md:flex-wrap", nowrap: "md:flex-nowrap" },
+  lg: { wrap: "lg:flex-wrap", nowrap: "lg:flex-nowrap" },
+  xl: { wrap: "xl:flex-wrap", nowrap: "xl:flex-nowrap" },
+} as const;
+
+const alignClass = {
+  start: "items-start",
+  center: "items-center",
+  end: "items-end",
+  stretch: "items-stretch",
+} as const;
+
+const justifyClass = {
+  start: "justify-start",
+  between: "justify-between",
+  end: "justify-end",
+} as const;
+
+export interface StackProps extends Omit<ComponentProps<"div">, "children"> {
+  /**
+   * `vertical` (padrão): pilha. `horizontal`: fileira. Aceita um valor por
+   * corte, `{ base: "vertical", md: "horizontal" }`: pilha no celular, fileira
+   * a partir de 768px (`md`). Sem `base`, abaixo do primeiro corte vale
+   * `vertical`. Para sobrescrever pelo `className` uma classe de
+   * direção de um corte, use o mesmo prefixo (`md:flex-col`).
+   */
+  direction?: Responsive<StackDirection>;
   /** Espaço entre os filhos, na escala do kit (`none` a `xl`). Padrão: `md` (16px). */
-  gap?: StackVariants["gap"];
+  gap?: SpaceToken;
   /** Alinhamento no eixo cruzado. Padrão: `stretch`. */
-  align?: StackVariants["align"];
+  align?: keyof typeof alignClass;
   /** Distribuição no eixo principal. Padrão: `start`. */
-  justify?: StackVariants["justify"];
-  /** Classes extras na raiz. */
-  className?: string;
+  justify?: keyof typeof justifyClass;
+  /** Quebra linha na fileira quando falta largura. Padrão: `true`. */
+  wrap?: boolean;
   /** Os itens empilhados. */
   children: ReactNode;
 }
 
-/** Pilha vertical ou fileira com espaço da escala. Fileira quebra linha quando falta largura. */
-export function Stack({ direction, gap, align, justify, className, children }: StackProps) {
+/**
+ * Pilha vertical ou fileira com espaço da escala; a direção pode mudar por
+ * breakpoint. `gap` e `className` aceitam padrão pelo `KitDefaults` (chave
+ * `Stack`); o `className` soma ao do padrão.
+ */
+export function Stack(allProps: StackProps) {
+  const {
+    direction = "vertical",
+    gap: gapToken = "md",
+    align = "stretch",
+    justify = "start",
+    wrap = true,
+    className,
+    children,
+    ...rest
+  } = useKitDefaults("Stack", allProps);
+  const directions = responsiveEntries(direction);
+  // Objeto sem `base`: abaixo do primeiro corte vale o padrão, `vertical`
+  // (sem classe, o `flex` cairia em fileira).
+  if (directions[0]?.[0] !== "base") directions.unshift(["base", "vertical"]);
+  const directionClasses = directions.map(([breakpoint, value]) =>
+    cn(
+      directionClass[breakpoint][value],
+      wrapClass[breakpoint][value === "horizontal" && wrap ? "wrap" : "nowrap"],
+    ),
+  );
   return (
     <div
+      {...rest}
       data-slot="stack"
-      className={cn(stackVariants({ direction, gap, align, justify }), className)}
+      className={cn(
+        "flex min-w-0",
+        directionClasses,
+        gap[gapToken],
+        alignClass[align],
+        justifyClass[justify],
+        className,
+      )}
     >
-      {children}
-    </div>
-  );
-}
-
-// Colunas responsivas: uma no celular, abrindo conforme a largura.
-const gridVariants = cva("grid min-w-0 grid-cols-1", {
-  variants: {
-    columns: {
-      1: "",
-      2: "sm:grid-cols-2",
-      3: "sm:grid-cols-2 lg:grid-cols-3",
-      4: "sm:grid-cols-2 lg:grid-cols-4",
-    },
-    gap,
-  },
-  defaultVariants: { columns: 2, gap: "md" },
-});
-
-type GridVariants = VariantProps<typeof gridVariants>;
-
-export interface GridProps extends GridVariants {
-  /**
-   * Colunas na tela larga: uma no celular, duas a partir de 640px (`sm`) e,
-   * com 3 ou 4, o total a partir de 1024px (`lg`). Padrão: 2.
-   */
-  columns?: GridVariants["columns"];
-  /** Espaço entre as células, na escala do kit (`none` a `xl`). Padrão: `md` (16px). */
-  gap?: GridVariants["gap"];
-  /** Classes extras na raiz. */
-  className?: string;
-  /** As células da grade. */
-  children: ReactNode;
-}
-
-/** Grade de colunas iguais; no celular, sempre uma coluna. */
-export function Grid({ columns, gap, className, children }: GridProps) {
-  return (
-    <div data-slot="grid" className={cn(gridVariants({ columns, gap }), className)}>
       {children}
     </div>
   );

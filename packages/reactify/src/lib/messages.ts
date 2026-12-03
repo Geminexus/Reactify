@@ -214,17 +214,26 @@ export interface KitMessages {
   // Moldura do app.
   mainNavigation: string;
   openMenu: string;
-  closeMenu: string;
   /** Alça e botão que recolhem o `Sidebar` (primitivo). */
   toggleSidebar: string;
   /** Título (para leitor de tela) da gaveta do `Sidebar` (primitivo) no celular. */
   sidebarTitle: string;
   /** Descrição (para leitor de tela) da gaveta do `Sidebar` (primitivo) no celular. */
   sidebarDescription: string;
-  menu: string;
   skipToContent: string;
   /** Nome padrão do conteúdo do `SplitLayout` quando ele fica preso e rola (região focável). */
   splitLayoutMain: string;
+  /** Item da barra inferior que abre o menu com o resto da navegação. */
+  navMore: string;
+  /**
+   * Nome acessível do item da navegação recolhida (só ícone) com contagem de
+   * pendências; recebe o rótulo e a contagem (maior que zero).
+   */
+  navItemWithCount: (label: string, count: number) => string;
+  /** Botão do rail recolhido que fixa o menu aberto (com `aria-expanded`). */
+  expandNavigation: string;
+  /** O mesmo botão com o menu fixo aberto: solta e recolhe. */
+  collapseNavigation: string;
 }
 
 // As contagens das mensagens saem no idioma delas, não no `locale` do provider.
@@ -404,11 +413,14 @@ export const defaultMessages: KitMessages = {
 
   mainNavigation: "Navegação principal",
   openMenu: "Abrir menu",
-  closeMenu: "Fechar menu",
   toggleSidebar: "Alternar menu lateral",
   sidebarTitle: "Menu lateral",
   sidebarDescription: "Mostra o menu lateral no celular.",
-  menu: "Menu",
   skipToContent: "Pular para o conteúdo",
   splitLayoutMain: "Conteúdo principal",
+  navMore: "Mais",
+  navItemWithCount: (label, count) =>
+    count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
+  expandNavigation: "Expandir menu",
+  collapseNavigation: "Recolher menu",
 };

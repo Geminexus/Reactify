@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { DownloadIcon, PackageIcon, PencilIcon, PrinterIcon, TruckIcon } from "lucide-react";
 import { z } from "zod";
 
+import { ActionBar } from "../components/actions/action-bar/action-bar";
 import { Button } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
@@ -9,7 +10,6 @@ import { ListItem } from "../components/data/list/list-item";
 import { StatusBadge } from "../components/data/status-badge/status-badge";
 import { Alert } from "../components/feedback/alert/alert";
 import { FormBuilder } from "../components/form/form-builder";
-import { Section } from "../components/shell/section/section";
 import { KitDefaults } from "../lib/kit-defaults";
 import preview from "../../.storybook/preview";
 
@@ -173,30 +173,46 @@ export const BotoesTonais = meta.story({
     docs: {
       description: {
         story:
-          '`Button: { variant: "tonal", color: "primary", rounded: "full" }` vale só dentro da seção do meio. O botão que escreve `variant="flat"` continua sólido: a prop vence o padrão. As ações da Section (a `ActionBar`, botão ou link) mantêm a variante e a cor fixas e seguem só o raio.',
+          '`Button: { variant: "tonal", color: "primary", rounded: "full" }` vale só dentro da seção do meio. O botão que escreve `variant="flat"` continua sólido: a prop vence o padrão. As ações do cabeçalho do Card (a `ActionBar`, botão ou link) mantêm a variante e a cor fixas e seguem só o raio.',
       },
     },
   },
   render: () => (
     <div className="flex flex-col gap-6">
-      <Section title="Fatura 0042" description="Sem padrões: os botões do kit saem contornados.">
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title="Fatura 0042"
+        subtitle="Sem padrões: os botões do kit saem contornados."
+      >
         <InvoiceActions />
-      </Section>
+      </Card>
       <KitDefaults value={{ Button: { variant: "tonal", color: "primary", rounded: "full" } }}>
-        <Section
+        <Card
+          variant="plain"
+          headingLevel={2}
           title="Fatura 0043"
-          description="Com padrão de Button tonal, primário e em pílula nesta seção."
-          actions={[
-            { id: "history", label: "Histórico", href: "#historico" },
-            { id: "duplicate", label: "Duplicar", onSelect: () => {} },
-          ]}
+          subtitle="Com padrão de Button tonal, primário e em pílula nesta seção."
+          headerActions={
+            <ActionBar
+              actions={[
+                { id: "history", label: "Histórico", href: "#historico" },
+                { id: "duplicate", label: "Duplicar", onSelect: () => {} },
+              ]}
+            />
+          }
         >
           <InvoiceActions />
-        </Section>
+        </Card>
       </KitDefaults>
-      <Section title="Fatura 0044" description="Fora do KitDefaults, de volta ao padrão.">
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title="Fatura 0044"
+        subtitle="Fora do KitDefaults, de volta ao padrão."
+      >
         <InvoiceActions />
-      </Section>
+      </Card>
     </div>
   ),
 });

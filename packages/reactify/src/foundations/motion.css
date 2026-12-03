@@ -211,6 +211,24 @@
   }
 }
 
+/* Peça flutuante que aparece (SaveBar): sobe 0,25rem (4px) com fade, na
+   duração base (220ms), como a faixa de alterações não salvas do DESIGN.md. */
+@utility motion-rise-in {
+  animation: motion-rise-in var(--duration-base) var(--ease-enter);
+
+  /* No movimento reduzido ela só aparece, sem animação. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
 /* Borda de carregamento: um traço que percorre a borda enquanto a peça
    carrega. A peça leva `motion-loading-border` (a caixa inteira) ou
    `motion-loading-line` (só o fio de baixo, no campo `filled`) e desenha o

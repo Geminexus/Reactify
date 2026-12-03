@@ -29,7 +29,7 @@ const roles = {
   more: "Mais ações ou itens escondidos: ActionMenu, Breadcrumbs, Pagination.",
   search: "Busca da CommandPalette.",
   copy: "Copiar (CodeBlock).",
-  menu: "Abrir a navegação no celular (AppShell).",
+  menu: "Abrir a navegação no celular (AppBar e o Mais da BottomNav).",
   sidebar: "Abrir e fechar a barra lateral.",
   info: "Tom informativo: Alert, Toast.",
   success: "Tom de sucesso: Alert, Toast.",

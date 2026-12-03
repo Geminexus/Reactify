@@ -1,0 +1,155 @@
+import type { ComponentProps, CSSProperties } from "react";
+
+import { Button } from "../../actions/button/button";
+import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+
+/**
+ * As partes da SaveBar, para `classNames`: `indicator` (o ponto de aviso),
+ * `text`, `actions` (a linha dos botões), `discard` e `save`.
+ */
+export const saveBarParts = ["indicator", "text", "actions", "discard", "save"] as const;
+export type SaveBarPart = (typeof saveBarParts)[number];
+
+export type SaveBarPlacement = "bottom" | "bottom-start" | "bottom-end" | "top";
+
+// Alinhamento na coluna do conteúdo, por posição.
+const alignClasses: Record<SaveBarPlacement, string> = {
+  bottom: "self-center",
+  "bottom-start": "self-start",
+  "bottom-end": "self-end",
+  top: "self-center",
+};
+
+// Distância da borda do contêiner que rola. O `sticky` mede desde o padding
+// dele: no `main` do shell, o `padding-bottom` já é a folga da BottomNav
+// (`--shell-bottom-inset`), e somá-la de novo a duplicaria.
+const offsetStyles: Record<SaveBarPlacement, CSSProperties> = {
+  bottom: { bottom: "calc(var(--spacing) * 4)" },
+  "bottom-start": { bottom: "calc(var(--spacing) * 4)" },
+  "bottom-end": { bottom: "calc(var(--spacing) * 4)" },
+  top: { top: "calc(var(--spacing) * 4)" },
+};
+
+export interface SaveBarProps extends Omit<ComponentProps<"div">, "children"> {
+  /** Há alteração não salva. Sem ela, a barra não desenha nada. */
+  dirty: boolean;
+  /** "Salvar": grava a alteração. */
+  onSave: () => void;
+  /** "Descartar": volta ao que estava salvo. */
+  onReset: () => void;
+  /** Gravação em andamento: Descartar fica desabilitado e Salvar, carregando. */
+  saving?: boolean;
+  /**
+   * Onde a pílula fica no contêiner que rola: centro-inferior (padrão),
+   * início ou fim embaixo, ou no topo. Quem monta põe a barra no fim do fluxo
+   * (`bottom*`) ou no começo (`top`).
+   */
+  placement?: SaveBarPlacement;
+  /** Classes por parte (`saveBarParts`); somam às do kit. */
+  classNames?: ClassNames<SaveBarPart>;
+  /**
+   * Conteúdo das partes. Cada slot recebe `{ saving }` e o padrão
+   * (`renderDefault`); `actions` não tem slot: troque `discard` e `save`.
+   */
+  slots?: Slots<{
+    indicator: { saving: boolean };
+    text: { saving: boolean };
+    discard: { saving: boolean };
+    save: { saving: boolean };
+  }>;
+}
+
+/**
+ * A posição que a `SaveBar` vai ter: a da instância, ou a do `KitDefaults`
+ * (chave `SaveBar`), ou `bottom`. Quem monta a barra (`Page`, `FormBuilder`)
+ * usa isto para decidir onde pô-la no fluxo, com a mesma fonte do `SaveBar`.
+ */
+export function useSaveBarPlacement(placement?: SaveBarPlacement): SaveBarPlacement {
+  return useKitDefaults("SaveBar", { placement }).placement ?? "bottom";
+}
+
+/**
+ * Barra de salvar em pílula: indicador, texto e os botões Descartar e Salvar,
+ * numa região nomeada que só existe com `dirty`. Fica `sticky` no contêiner
+ * que rola (o `main` do `AppShell` ou o documento) e, no celular, acima da
+ * `BottomNav` (a folga que o `main` reserva embaixo vale para ela). A `Page`
+ * (`saveBar`) e o `FormBuilder` (`saveBar`) a montam; sozinha, ponha-a no fim
+ * do conteúdo.
+ * `className`, `classNames`, `slots` e `placement` aceitam padrão pelo
+ * `KitDefaults` (chave `SaveBar`).
+ */
+export function SaveBar(allProps: SaveBarProps) {
+  const {
+    dirty,
+    onSave,
+    onReset,
+    saving = false,
+    placement = "bottom",
+    className,
+    classNames,
+    slots,
+    style,
+    ...rest
+  } = useKitDefaults("SaveBar", allProps);
+  const { messages } = useKit();
+  if (!dirty) return null;
+  const vars = { saving };
+
+  return (
+    <div
+      role="region"
+      aria-label={messages.unsavedChangesLabel}
+      data-slot="save-bar"
+      data-placement={placement}
+      {...rest}
+      style={{ ...offsetStyles[placement], ...style }}
+      className={cn(
+        "motion-rise-in sticky z-10 flex max-w-full items-center gap-3 rounded-full border border-border bg-card py-2 ps-4 pe-2 text-card-foreground shadow-md",
+        alignClasses[placement],
+        className,
+      )}
+    >
+      {renderSlot(slots?.indicator, vars, () => (
+        <span
+          aria-hidden
+          className={cn(
+            "size-2 shrink-0 rounded-full bg-state-warning-solid",
+            classNames?.indicator,
+          )}
+        />
+      ))}
+      {renderSlot(slots?.text, vars, () => (
+        <p className={cn("min-w-0 text-ui text-foreground", classNames?.text)}>
+          {messages.unsavedChanges}
+        </p>
+      ))}
+      <div className={cn("flex shrink-0 items-center gap-2", classNames?.actions)}>
+        {renderSlot(slots?.discard, vars, () => (
+          <Button
+            variant="text"
+            color="neutral"
+            disabled={saving}
+            onClick={onReset}
+            className={classNames?.discard}
+          >
+            {messages.discard}
+          </Button>
+        ))}
+        {renderSlot(slots?.save, vars, () => (
+          <Button
+            variant="flat"
+            color="primary"
+            loading={saving}
+            onClick={onSave}
+            className={classNames?.save}
+          >
+            {messages.save}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}

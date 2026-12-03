@@ -86,9 +86,9 @@ export const kitIconNames = [
   "search",
   /** Copiar (CodeBlock); copiado usa `check`. */
   "copy",
-  /** Abre a navegação no celular (AppShell). */
+  /** Abre a navegação no celular (AppBar e o Mais da BottomNav). */
   "menu",
-  /** Abre e fecha a barra lateral (primitivo Sidebar). */
+  /** Abre e fecha a barra lateral (primitivo Sidebar) e fixa o rail da Drawer. */
   "sidebar",
   /** Tom informativo: Alert, Toast. */
   "info",

@@ -33,7 +33,7 @@ const meta = preview.meta({
 
 **Quando usar**
 - Resumo de uma área: pedidos no período, receita, visitas, tempo médio de atendimento.
-- Em fileira (\`Grid\`), para comparar números lado a lado.
+- Em fileira (\`Row\` com \`Col\`), para comparar números lado a lado.
 
 **Quando não usar**
 - Para série no tempo: use um gráfico.

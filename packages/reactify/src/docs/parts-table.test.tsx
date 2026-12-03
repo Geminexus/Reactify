@@ -42,22 +42,17 @@ describe("PartsTable", () => {
     render(<PartsTable />);
     expect(rowOf("Markdown").getByText("sim")).toBeInTheDocument();
     expect(rowOf("Confirmation").getByText("sim")).toBeInTheDocument();
-    expect(rowOf("Section").getByText("sem partes")).toBeInTheDocument();
+    expect(rowOf("Stack").getByText("sem partes")).toBeInTheDocument();
     expect(rowOf("StatusBadge").getByText("sem partes")).toBeInTheDocument();
+    expect(rowOf("Page").getByText("sim")).toBeInTheDocument();
   });
 
-  it("lista os campos que só usam Field e as peças sem chave, sem repetir as da tabela", () => {
+  it("lista os campos que só usam Field e não deixa peça sem chave nos padrões", () => {
     render(<PartsTable />);
     const fieldOnly = screen.getByRole("list", { name: "Usam Field, sem partes próprias" });
     for (const name of ["TextField", "Textarea", "Number", "Currency", "Secret"]) {
       expect(within(fieldOnly).getByText(name)).toBeInTheDocument();
     }
-    const withoutKey = screen.getByRole("list", { name: "Ainda sem chave nos padrões" });
-    for (const name of ["AppShell", "Page", "SplitLayout", "Stack", "Grid"]) {
-      expect(within(withoutKey).getByText(name)).toBeInTheDocument();
-    }
-    for (const key of Object.keys(partsByKey)) {
-      expect(within(withoutKey).queryByText(key)).toBeNull();
-    }
+    expect(screen.queryByRole("list", { name: "Ainda sem chave nos padrões" })).toBeNull();
   });
 });

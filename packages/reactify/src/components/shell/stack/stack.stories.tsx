@@ -1,4 +1,8 @@
-import { Grid, Stack } from "./stack";
+import { expect } from "storybook/test";
+
+import { Button } from "../../actions/button/button";
+import { KitDefaults } from "../../../lib/kit-defaults";
+import { Stack } from "./stack";
 import preview from "../../../../.storybook/preview";
 
 function Block({ children }: { children: string }) {
@@ -10,7 +14,7 @@ function Block({ children }: { children: string }) {
 }
 
 const meta = preview.meta({
-  title: "Cascas/Stack e Grid",
+  title: "Cascas/Stack",
   component: Stack,
   args: {
     direction: "vertical",
@@ -56,17 +60,16 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Espaçamento por variantes da escala: \`Stack\` empilha ou enfileira; \`Grid\` faz colunas iguais que viram uma no celular.
+        component: `Espaçamento por variantes da escala: \`Stack\` empilha ou enfileira.
 
 **Responsividade**
-- \`Stack\` não muda por tela; a fileira (\`horizontal\`) quebra linha quando não cabe.
-- \`Grid\` tem uma coluna abaixo de 640px (\`sm\`). Com \`columns={2}\`, duas a partir de 640px. Com \`3\` ou \`4\`, duas a partir de 640px e todas a partir de 1024px (\`lg\`).
+- \`Stack\` muda de direção por corte: \`direction={{ base: "vertical", md: "horizontal" }}\` é pilha abaixo de 768px (\`md\`) e fileira a partir dele. A fileira (\`horizontal\`) quebra linha quando não cabe.
 
 **Quando usar**
 - Para espaço entre blocos sem classe solta: grupos apertados (\`xs\`, \`sm\`), separação generosa (\`lg\`, \`xl\`).
-- \`Grid\` para métricas e cartões lado a lado.
 
 **Quando não usar**
+- Para colunas de largura definida (métricas e cartões lado a lado): use a \`Row\` com \`Col\`.
 - Para conteúdo com lateral: use o \`SplitLayout\`.
 - Para lista de registros: use a \`List\`.`,
       },
@@ -81,26 +84,105 @@ export const Fileira = meta.story({
   args: { direction: "horizontal", gap: "sm" },
 });
 
-export const Grade = meta.story({
-  name: "Grade",
+const responsiveDirection = { base: "vertical", md: "horizontal" } as const;
+
+const responsiveParameters = {
+  docs: {
+    description: {
+      story:
+        '`direction={{ base: "vertical", md: "horizontal" }}`: pilha abaixo de 768px (`md`) e fileira a partir dele. Na aba Docs o viewport não vale: veja na story.',
+    },
+  },
+};
+
+export const Responsivo = meta.story({
+  name: "Responsivo no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: responsiveParameters,
+  args: { direction: responsiveDirection, "data-testid": "pilha" },
+  // Abaixo de `md` a pilha segue em coluna.
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByTestId("pilha")).flexDirection).toBe("column");
+  },
+});
+
+export const ResponsivoMd = meta.story({
+  name: "Responsivo a partir do md",
+  globals: { viewport: { value: "tablet", isRotated: false } },
+  parameters: responsiveParameters,
+  args: { direction: responsiveDirection, "data-testid": "pilha" },
+  // A partir de `md` (768px) vira fileira.
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByTestId("pilha")).flexDirection).toBe("row");
+  },
+});
+
+export const SemBaseNoCelular = meta.story({
+  name: "Sem base no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
   parameters: {
     docs: {
       description: {
-        story: "Quatro colunas a partir de 1024px, duas de 640px a 1023px, uma abaixo de 640px.",
+        story:
+          '`direction={{ md: "horizontal" }}`, sem `base`: abaixo de 768px (`md`) vale o padrão, `vertical` (pilha); a partir dele, fileira.',
+      },
+    },
+  },
+  args: { direction: { md: "horizontal" }, "data-testid": "pilha" },
+  // Sem `base`, abaixo de `md` vale o padrão: coluna.
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByTestId("pilha")).flexDirection).toBe("column");
+  },
+});
+
+export const PadraoDeEspaco = meta.story({
+  name: "Espaço por padrão",
+  parameters: {
+    docs: {
+      description: {
+        story: '`KitDefaults` com `Stack: { gap: "xl" }` dá 40px entre os filhos sem a prop.',
       },
     },
   },
   render: () => (
-    <Grid columns={4} gap="md">
-      {["Pedidos", "Faturamento", "Ticket médio", "Prazo de entrega"].map((label) => (
-        <Block key={label}>{label}</Block>
-      ))}
-    </Grid>
+    <KitDefaults value={{ Stack: { gap: "xl" } }}>
+      <Stack data-testid="pilha">
+        <Block>Dados do cliente</Block>
+        <Block>Endereços</Block>
+      </Stack>
+    </KitDefaults>
   ),
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByTestId("pilha")).rowGap).toBe("40px");
+  },
 });
 
-export const GradeCelular = meta.story({
-  name: "Grade no celular",
-  globals: { viewport: { value: "celular", isRotated: false } },
-  render: Grade.input.render,
+export const Customizado = meta.story({
+  name: "Customizado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Rodapé de fatura: totais à esquerda e ações à direita. Pilha no celular, fileira a partir de `md`, com `className` na raiz.",
+      },
+    },
+  },
+  render: () => (
+    <Stack
+      direction={responsiveDirection}
+      justify="between"
+      align="center"
+      gap="lg"
+      className="border-t border-border pt-4"
+    >
+      <Stack gap="xs">
+        <span className="text-ui text-muted-foreground">Subtotal: R$ 1.200,00</span>
+        <span className="text-ui font-semibold text-foreground">Total da fatura: R$ 1.320,00</span>
+      </Stack>
+      <Stack direction="horizontal" gap="sm">
+        <Button variant="outlined">Baixar PDF</Button>
+        <Button>Enviar ao cliente</Button>
+      </Stack>
+    </Stack>
+  ),
 });

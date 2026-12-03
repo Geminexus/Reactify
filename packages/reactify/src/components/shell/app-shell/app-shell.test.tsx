@@ -1,53 +1,35 @@
 import type { ReactNode } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  BoxesIcon,
-  FileTextIcon,
-  KeyRoundIcon,
-  PackageIcon,
-  PlugIcon,
-  ShoppingCartIcon,
-  TruckIcon,
-  UsersIcon,
-} from "lucide-react";
-import { describe, expect, it } from "vitest";
+import { FileTextIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AppShell, type NavSection } from "./app-shell";
+import { AppShell, type AppShellProps } from "./app-shell";
+import { AppBar } from "../app-bar/app-bar";
+import { BOTTOM_NAV_INSET, BottomNav } from "../bottom-nav/bottom-nav";
+import { Drawer } from "../drawer/drawer";
+import type { NavConfig } from "../nav/nav";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 
-const store: NavSection[] = [
+const nav: NavConfig = [
   {
-    id: "main",
+    id: "sales",
     items: [
-      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "/pedidos" },
+      {
+        id: "orders",
+        label: "Pedidos",
+        icon: <ShoppingCartIcon />,
+        href: "/pedidos",
+        mobile: true,
+      },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "/clientes", mobile: true },
       { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "/faturas" },
     ],
   },
 ];
 
-const admin: NavSection[] = [
-  {
-    id: "catalog",
-    label: "Cadastros",
-    items: [
-      { id: "products", label: "Produtos", icon: <PackageIcon />, href: "/produtos" },
-      { id: "stock", label: "Estoque", icon: <BoxesIcon />, href: "/estoque" },
-      { id: "carriers", label: "Transportadoras", icon: <TruckIcon />, href: "/transportadoras" },
-    ],
-  },
-  {
-    id: "access",
-    label: "Acesso",
-    items: [
-      { id: "integrations", label: "Integrações", icon: <PlugIcon />, href: "/integracoes" },
-      { id: "api-keys", label: "Chaves de API", icon: <KeyRoundIcon />, href: "/chaves" },
-      { id: "users", label: "Usuários", icon: <UsersIcon />, href: "/usuarios" },
-    ],
-  },
-];
-
-// Link sem router: o clique não navega (jsdom), só registra.
+// Link sem router: o clique não navega (jsdom).
 function renderLink(href: string, children: ReactNode, props: LinkRenderProps) {
   return (
     <a href={href} {...props} onClick={(event) => event.preventDefault()}>
@@ -60,51 +42,171 @@ function RouterLinks({ children }: { children: ReactNode }) {
   return <KitProvider linkRenderer={renderLink}>{children}</KitProvider>;
 }
 
+/**
+ * matchMedia falso: cada consulta casa conforme `matches(query)`, e os
+ * ouvintes guardados disparam `change` à mão.
+ */
+function stubMatchMedia(initial: (query: string) => boolean) {
+  const listeners = new Set<() => void>();
+  let matches = initial;
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    get matches() {
+      return matches(query);
+    },
+    media: query,
+    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+  }));
+  return (next: (query: string) => boolean) => {
+    matches = next;
+    for (const listener of listeners) listener();
+  };
+}
+
+const desktop = () => true;
+const phone = () => false;
+
+type ShellProps = { mobileNav?: boolean } & Omit<Partial<AppShellProps>, "mobileNav">;
+
+function Shell({ mobileNav = true, ...props }: ShellProps) {
+  return (
+    <AppShell
+      appBar={<AppBar brand="Acme" />}
+      start={<Drawer nav={nav} activeId="orders" label="Navegação da loja" />}
+      mobileNav={mobileNav ? <BottomNav nav={nav} activeId="orders" label="Atalhos" /> : undefined}
+      data-testid="casca"
+      {...props}
+    >
+      <p>Lista de pedidos</p>
+    </AppShell>
+  );
+}
+
 describe("AppShell", () => {
-  it("marca o item da página aberta como atual", () => {
-    render(
-      <AppShell nav={store} activeId="invoices">
-        <p>Conteúdo</p>
-      </AppShell>,
-      { wrapper: RouterLinks },
-    );
+  afterEach(() => vi.unstubAllGlobals());
 
-    const current = screen
-      .getAllByRole("link", { name: "Faturas" })
-      .map((link) => link.getAttribute("aria-current"));
-    expect(current.length).toBeGreaterThan(0);
-    expect(current.every((value) => value === "page")).toBe(true);
+  it("tem a app bar como banner, o main#conteudo e o link para pular até ele", () => {
+    stubMatchMedia(desktop);
+    render(<Shell />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("banner")).toHaveTextContent("Acme");
+    const main = screen.getByRole("main");
+    expect(main).toHaveAttribute("id", "conteudo");
+    expect(main).toHaveTextContent("Lista de pedidos");
+    expect(screen.getByRole("link", { name: "Pular para o conteúdo" })).toHaveAttribute(
+      "href",
+      "#conteudo",
+    );
+  });
+
+  it("no desktop, a drawer start é complementar e a mobileNav não aparece", () => {
+    stubMatchMedia(desktop);
+    render(<Shell />, { wrapper: RouterLinks });
+
     expect(
-      screen
-        .getAllByRole("link", { name: "Pedidos" })
-        .some((link) => link.hasAttribute("aria-current")),
-    ).toBe(false);
+      within(screen.getByRole("complementary")).getByRole("navigation", {
+        name: "Navegação da loja",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Atalhos" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Abrir menu" })).toBeNull();
+    expect(screen.getByTestId("casca").style.getPropertyValue("--shell-bottom-inset")).toBe("0px");
   });
 
-  it("com até cinco itens, o celular usa a barra inferior e não tem menu", () => {
-    render(
-      <AppShell nav={store} activeId="invoices">
-        <p>Conteúdo</p>
-      </AppShell>,
-      { wrapper: RouterLinks },
-    );
-
-    expect(screen.queryByRole("button", { name: "Abrir menu" })).not.toBeInTheDocument();
-  });
-
-  it("com mais de cinco itens, o menu abre e fecha ao tocar num link", async () => {
+  it("no celular, a drawer só abre pelo botão da app bar e a mobileNav reserva a folga", async () => {
+    stubMatchMedia(phone);
     const user = userEvent.setup();
-    render(
-      <AppShell nav={admin} activeId="products">
-        <p>Conteúdo</p>
-      </AppShell>,
-      { wrapper: RouterLinks },
+    render(<Shell />, { wrapper: RouterLinks });
+
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Atalhos" })).toBeInTheDocument();
+    expect(screen.getByTestId("casca").style.getPropertyValue("--shell-bottom-inset")).toBe(
+      BOTTOM_NAV_INSET,
     );
 
     await user.click(screen.getByRole("button", { name: "Abrir menu" }));
-    const menu = await screen.findByRole("dialog");
-    await user.click(within(menu).getByRole("link", { name: "Chaves de API" }));
+    expect(await screen.findByRole("dialog", { name: "Navegação da loja" })).toBeInTheDocument();
+  });
 
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  it("no servidor (SSR), desenha o desktop: drawer permanente e sem botão de menu", () => {
+    const html = renderToString(
+      <RouterLinks>
+        <Shell />
+      </RouterLinks>,
+    );
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.append(container);
+
+    expect(within(container).getByRole("complementary")).toBeInTheDocument();
+    expect(within(container).queryByRole("button", { name: "Abrir menu" })).toBeNull();
+    container.remove();
+  });
+
+  it("no celular, Esc fecha a drawer e o foco volta ao botão de menu", async () => {
+    stubMatchMedia(phone);
+    const user = userEvent.setup();
+    render(<Shell />, { wrapper: RouterLinks });
+    const menu = screen.getByRole("button", { name: "Abrir menu" });
+
+    await user.click(menu);
+    await screen.findByRole("dialog", { name: "Navegação da loja" });
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(menu).toHaveFocus());
+  });
+
+  it("no celular sem mobileNav, a folga de baixo é 0px", () => {
+    stubMatchMedia(phone);
+    render(<Shell mobileNav={false} />, { wrapper: RouterLinks });
+
+    expect(screen.getByTestId("casca").style.getPropertyValue("--shell-bottom-inset")).toBe("0px");
+  });
+
+  it("do celular para o desktop com a drawer aberta, o diálogo some e a complementar volta", async () => {
+    const change = stubMatchMedia(phone);
+    const user = userEvent.setup();
+    render(<Shell />, { wrapper: RouterLinks });
+    await user.click(screen.getByRole("button", { name: "Abrir menu" }));
+    await screen.findByRole("dialog");
+
+    act(() => change(desktop));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(
+      within(screen.getByRole("complementary")).getByRole("navigation", {
+        name: "Navegação da loja",
+      }),
+    ).toBeInTheDocument();
+
+    // De volta ao celular, a drawer continua fechada.
+    act(() => change(phone));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("mobileBreakpoint escolhe o corte: com lg, 800px de tela ainda é celular", () => {
+    // 800px: casa `md` (48rem) e não casa `lg` (64rem).
+    stubMatchMedia((query) => query === "(min-width: 48rem)");
+    render(<Shell mobileBreakpoint="lg" />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toBeInTheDocument();
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("start sem conteúdo (false) não conta como drawer: no celular, sem botão de menu", () => {
+    stubMatchMedia(phone);
+    render(<Shell start={false} />, { wrapper: RouterLinks });
+
+    expect(screen.queryByRole("button", { name: "Abrir menu" })).toBeNull();
+  });
+
+  it("classNames.main chega no main e o data-testid na raiz", () => {
+    stubMatchMedia(desktop);
+    render(<Shell classNames={{ main: "custom-main" }} />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("main")).toHaveClass("custom-main");
+    expect(screen.getByTestId("casca")).toContainElement(screen.getByRole("main"));
   });
 });

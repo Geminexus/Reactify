@@ -20,13 +20,19 @@ export interface LinkRenderProps {
   "aria-current"?: "page";
   /** `-1` quando o link não é parada de Tab (o item da paleta é quem recebe a escolha). */
   tabIndex?: number;
+  /** Nome acessível quando o link não mostra texto (navegação recolhida, só ícone). */
+  "aria-label"?: string;
+  /** O `data-testid` que o item da config pede para o link. */
+  "data-testid"?: string;
 }
 
 /**
- * Desenha um link com o router do app (o kit não conhece rotas). Espalhe
- * `props` no elemento: elas trazem a classe e o `aria-current`. Devolva um
- * elemento só (o `<Link>` do router, um `<a>`): menus e trilhas o usam como
- * `render` e juntam nele os próprios atributos.
+ * Desenha um link com o router do app (o kit não conhece rotas). Espalhar
+ * `props` no elemento é obrigatório: elas trazem a classe, o `aria-current`
+ * (página aberta), o `aria-label` (item recolhido, só ícone) e o
+ * `data-testid`; sem elas o link perde estado, nome acessível e o gancho de
+ * teste. Devolva um elemento só (o `<Link>` do router, um `<a>`): menus e
+ * trilhas o usam como `render` e juntam nele os próprios atributos.
  */
 export type LinkRenderer = (
   href: string,
@@ -156,7 +162,7 @@ export interface KitProviderProps {
  * A fronteira do kit com o app: os textos, o tipo de link, o locale, os
  * ícones e o tema.
  * Monte uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e
- * `<a href>`). AppShell, List, Breadcrumbs e as ações com `href` (ActionBar,
+ * `<a href>`). Drawer, BottomNav, List, Breadcrumbs e as ações com `href` (ActionBar,
  * ActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.
  *
  * O tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e

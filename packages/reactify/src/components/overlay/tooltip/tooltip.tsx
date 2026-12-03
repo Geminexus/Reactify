@@ -29,6 +29,11 @@ export interface TooltipProps {
    */
   delay?: number;
   /**
+   * Desliga a dica sem tirar o elemento da árvore: quem alterna a dica (o
+   * item do rail recolhido e expandido) mantém o elemento, e o foco, no lugar.
+   */
+  disabled?: boolean;
+  /**
    * Classes extras no balão; vencem as do kit no merge. Cor e estilo vão
    * aqui, com tokens: `bg-primary text-primary-foreground`.
    */
@@ -52,12 +57,13 @@ export function Tooltip(allProps: TooltipProps) {
     children,
     side = "top",
     delay = 300,
+    disabled = false,
     className,
     classNames,
   } = useKitDefaults("Tooltip", allProps);
   return (
     <TooltipProvider delay={delay}>
-      <TooltipRoot>
+      <TooltipRoot disabled={disabled}>
         <TooltipTrigger render={children} />
         <TooltipContent side={side} className={className} classNames={classNames}>
           {content}

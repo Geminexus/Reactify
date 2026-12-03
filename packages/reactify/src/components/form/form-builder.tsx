@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence } from "motion/react";
 import {
@@ -15,7 +23,7 @@ import type { z } from "zod";
 import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import { Alert } from "../feedback/alert/alert";
-import { Section } from "../shell/section/section";
+import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
 import { errorId, FieldErrorText } from "./fields/field-frame";
 import { controlId, FieldCell } from "./form-field-cell";
 import {
@@ -31,6 +39,9 @@ import { useKit } from "../../lib/kit-provider";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
+
+// Fio no topo que separa uma seção da anterior; a primeira fica sem fio.
+const sectionRuleClass = "border-t border-border pt-5 first:border-t-0 first:pt-0";
 
 /**
  * Partes do `FormBuilder`: `section` (cada seção, inclusive as de dentro e as
@@ -68,6 +79,15 @@ export interface FormBuilderProps<S extends z.ZodObject> {
    * padrões (chave `FormBuilder`); no conflito, vence a da instância.
    */
   classNames?: ClassNames<FormBuilderPart>;
+  /**
+   * Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração
+   * pendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o
+   * `onSubmit`) e Descartar volta ao que estava salvo. Um envio que dá certo
+   * faz dos valores enviados a nova base. `true` usa a posição padrão; o
+   * objeto aceita `placement`, `slots`, `className` e `classNames`. Os botões
+   * de envio do formulário (`submitLabel`) seguem como estão.
+   */
+  saveBar?: boolean | Pick<SaveBarProps, "placement" | "slots" | "className" | "classNames">;
 }
 
 /**
@@ -88,19 +108,57 @@ export interface FormBuilderProps<S extends z.ZodObject> {
  * partes da moldura, chave `Field`, e as próprias do tipo, com a chave dele).
  */
 export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>) {
-  const { schema, sections, defaultValues, onSubmit, id, submitLabel, className, classNames } =
-    useKitDefaults("FormBuilder", allProps);
-  // Conta os envios que deram certo; zero = sem sucesso à vista. Um envio
-  // novo zera a conta, e o sucesso dele reinicia o tempo.
-  const [successCount, setSuccessCount] = useState(0);
-  const controller = useFormController({
+  const {
     schema,
     sections,
     defaultValues,
     onSubmit,
-    onSubmitted: () => setSuccessCount((count) => count + 1),
+    id,
+    submitLabel,
+    className,
+    classNames,
+    saveBar,
+  } = useKitDefaults("FormBuilder", allProps);
+  // Conta os envios que deram certo; zero = sem sucesso à vista. Um envio
+  // novo zera a conta, e o sucesso dele reinicia o tempo.
+  const [successCount, setSuccessCount] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Com `saveBar`, os valores crus (como estão nos campos, antes do schema
+  // transformar) do último envio em andamento, para virarem a base se ele der
+  // certo: a base parseada (`.trim()`, coerção) nunca bateria com a tela.
+  const sentRef = useRef<FieldValues | null>(null);
+  const controller = useFormController({
+    schema,
+    sections,
+    defaultValues,
+    onSubmit: async (values) => {
+      if (saveBar) sentRef.current = controller.form.getValues();
+      await onSubmit(values);
+    },
+    onSubmitted: () => {
+      setSuccessCount((count) => count + 1);
+      // O salvo vira a nova base: `isDirty` e Descartar passam a olhar para
+      // ele. Os valores na tela ficam (a pessoa pode ter editado no meio do envio).
+      if (saveBar && sentRef.current) {
+        const { form } = controller;
+        form.reset({ ...form.formState.defaultValues, ...sentRef.current }, { keepValues: true });
+      }
+    },
   });
   const submitting = controller.form.formState.isSubmitting;
+  const dirty = controller.form.formState.isDirty;
+  const saveBarProps = typeof saveBar === "object" ? saveBar : undefined;
+  const saveBarPlacement = useSaveBarPlacement(saveBarProps?.placement);
+  const bar = saveBar ? (
+    <SaveBar
+      {...saveBarProps}
+      placement={saveBarPlacement}
+      dirty={dirty}
+      saving={submitting}
+      onSave={() => formRef.current?.requestSubmit()}
+      onReset={() => controller.form.reset()}
+    />
+  ) : null;
 
   // O sucesso fica à vista por um instante e o botão volta ao normal.
   useEffect(() => {
@@ -121,9 +179,11 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       controller={controller}
       sections={sections}
       id={id}
+      formRef={formRef}
       onSubmit={submit}
       className={className}
       classNames={classNames}
+      before={saveBarPlacement === "top" ? bar : null}
     >
       {submitLabel && (
         <div className={cn("flex justify-end", classNames?.actions)}>
@@ -139,12 +199,17 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
           </Button>
         </div>
       )}
+      {saveBarPlacement !== "top" && bar}
     </FormBody>
   );
 }
 
 interface FormBodyProps<S extends z.ZodObject> {
   controller: FormController;
+  /** Ref do `<form>`, para quem precisa chamar `requestSubmit()`. */
+  formRef?: Ref<HTMLFormElement>;
+  /** Conteúdo antes de tudo no formulário (a barra de salvar no topo). */
+  before?: ReactNode;
   /** As seções desenhadas agora (no wizard, as da etapa atual). */
   sections: FormSection<z.infer<S>>[];
   id?: string;
@@ -159,6 +224,8 @@ interface FormBodyProps<S extends z.ZodObject> {
 /** O `<form>` em si: erro geral no topo, seções em grade de 12 colunas. Uso interno do kit. */
 export function FormBody<S extends z.ZodObject>({
   controller,
+  formRef,
+  before,
   sections,
   id,
   onSubmit,
@@ -174,11 +241,13 @@ export function FormBody<S extends z.ZodObject>({
 
   return (
     <form
+      ref={formRef}
       id={formId}
       noValidate
       onSubmit={onSubmit ?? submit}
       className={cn("flex flex-col gap-6", className)}
     >
+      {before}
       {formErrors.length > 0 && (
         <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
           {formErrors.length === 1 ? (
@@ -221,7 +290,7 @@ interface SectionViewProps {
 }
 
 /**
- * Uma seção do formulário, desenhada pela `Section` do kit: título e
+ * Uma seção do formulário, desenhada pelo `Card` plain do kit: título e
  * descrição opcionais, os campos em grade e as seções de dentro. Recolhível,
  * o título vira o botão que a abre e fecha.
  */
@@ -262,14 +331,15 @@ function FormSectionView({
     );
   }
   return (
-    <Section
+    <Card
+      variant="plain"
       title={section.title}
-      description={section.description}
+      subtitle={section.description}
       headingLevel={level}
-      className={sectionClassName}
+      className={cn(sectionRuleClass, sectionClassName)}
     >
       {content}
-    </Section>
+    </Card>
   );
 }
 
@@ -328,18 +398,19 @@ function CollapsibleFormSection({
     </button>
   );
   return (
-    <Section
+    <Card
+      variant="plain"
       title={toggle}
-      description={section.description}
+      subtitle={section.description}
       headingLevel={level}
-      className={className}
+      className={cn(sectionRuleClass, className)}
     >
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleContent id={panelId} keepMounted>
           <div className="flex flex-col gap-4">{children}</div>
         </CollapsibleContent>
       </Collapsible>
-    </Section>
+    </Card>
   );
 }
 

@@ -14,6 +14,7 @@ import { tableFiltersParts } from "../components/data/table-filters";
 import { alertParts } from "../components/feedback/alert/alert";
 import { progressParts } from "../components/feedback/progress/progress";
 import { queryStateParts } from "../components/feedback/query-state/query-state";
+import { saveBarParts } from "../components/feedback/save-bar/save-bar";
 import { skeletonParts } from "../components/feedback/skeleton/skeleton";
 import { toastParts } from "../components/feedback/toast/toast";
 import {
@@ -38,6 +39,12 @@ import { confirmationParts } from "../components/overlay/dialog/confirmation";
 import { dialogParts } from "../components/overlay/dialog/dialog";
 import { popoverParts } from "../components/overlay/popover/popover";
 import { tooltipParts } from "../components/overlay/tooltip/tooltip";
+import { appBarParts } from "../components/shell/app-bar/app-bar";
+import { appShellParts } from "../components/shell/app-shell/app-shell";
+import { bottomNavParts } from "../components/shell/bottom-nav/bottom-nav";
+import { drawerParts } from "../components/shell/drawer/drawer";
+import { pageParts } from "../components/shell/page/page";
+import { splitLayoutParts } from "../components/shell/split-layout/split-layout";
 import type { KitComponentDefaults, KitComponentName } from "../lib/kit-defaults";
 
 type Defaults<K extends KitComponentName> = KitComponentDefaults[K];
@@ -67,12 +74,15 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   ActionBar: { where: "ActionBar", parts: actionBarParts, root: true, slots: false },
   ActionMenu: { where: "ActionMenu", parts: actionMenuParts, root: true, slots: false },
   Alert: { where: "Alert", parts: alertParts, root: true, slots: false },
+  AppBar: { where: "AppBar", parts: appBarParts, root: true, slots: true },
+  AppShell: { where: "AppShell", parts: appShellParts, root: true, slots: false },
   AutocompleteField: {
     where: "campo autocomplete",
     parts: autocompleteFieldParts,
     root: false,
     slots: false,
   },
+  BottomNav: { where: "BottomNav", parts: bottomNavParts, root: true, slots: false },
   Breadcrumbs: { where: "Breadcrumbs", parts: breadcrumbsParts, root: true, slots: false },
   Button: {
     where: "Button, inclusive os internos (fechar do Dialog, do Chip)",
@@ -109,6 +119,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: false,
   },
+  Drawer: { where: "Drawer", parts: drawerParts, root: true, slots: false },
   Field: { where: "moldura de todo campo", parts: fieldParts, root: false, slots: false },
   FileField: { where: "campo file", parts: fileFieldParts, root: false, slots: false },
   FormBuilder: { where: "FormBuilder", parts: formBuilderParts, root: true, slots: false },
@@ -117,12 +128,15 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Markdown: { where: "Markdown", parts: markdownParts, root: true, slots: true },
   Metric: { where: "Metric", parts: metricParts, root: true, slots: false },
   OtpField: { where: "campo otp", parts: otpFieldParts, root: false, slots: false },
+  Page: { where: "Page", parts: pageParts, root: true, slots: true },
   Pagination: { where: "Pagination", parts: paginationParts, root: true, slots: false },
   Popover: { where: "Popover", parts: popoverParts, root: true, slots: false },
   Progress: { where: "Progress", parts: progressParts, root: true, slots: false },
   QueryState: { where: "QueryState", parts: queryStateParts, root: true, slots: false },
   RadioField: { where: "campo radio", parts: radioFieldParts, root: false, slots: false },
-  Section: { where: "Section (só variant)", parts: null, root: false, slots: false },
+  Row: { where: "Row", parts: null, root: true, slots: false },
+  Col: { where: "Col", parts: null, root: true, slots: false },
+  SaveBar: { where: "SaveBar", parts: saveBarParts, root: true, slots: true },
   SelectField: { where: "campo select", parts: selectFieldParts, root: false, slots: false },
   Skeleton: { where: "Skeleton de tabela", parts: skeletonParts, root: true, slots: false },
   SliderField: { where: "campo slider", parts: sliderFieldParts, root: false, slots: false },
@@ -132,6 +146,8 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: false,
     slots: false,
   },
+  SplitLayout: { where: "SplitLayout", parts: splitLayoutParts, root: true, slots: false },
+  Stack: { where: "Stack", parts: null, root: true, slots: false },
   Stepper: { where: "Stepper", parts: stepperParts, root: true, slots: false },
   SwitchField: { where: "campo switch", parts: switchFieldParts, root: false, slots: false },
   TableFilters: { where: "TableFilters", parts: tableFiltersParts, root: true, slots: false },
@@ -143,10 +159,6 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
 
 // Campos de texto sem partes próprias: a chave `Field` vale para eles.
 const fieldOnly = ["TextField", "Textarea", "Number", "Currency", "Secret"] as const;
-
-// Peças de layout ainda sem chave nos padrões nem partes. A Section e o
-// StatusBadge têm chave (sem partes) e já estão na tabela.
-const withoutDefaultsKey = ["AppShell", "Page", "SplitLayout", "Stack", "Grid"] as const;
 
 // A linha como a tabela a lê, sem o vínculo de tipo com a chave.
 interface PartsRow {
@@ -175,7 +187,7 @@ function NameList({ label, names }: { label: string; names: readonly string[] })
 /**
  * A tabela de componente, chave dos padrões, raiz e partes, gerada de
  * `partsByKey` (os arrays `xParts` exportados). Abaixo, os campos que só usam
- * a chave `Field` e as peças ainda sem chave nos padrões.
+ * a chave `Field`.
  */
 export function PartsTable() {
   const keys = Object.keys(partsByKey) as KitComponentName[];
@@ -222,7 +234,6 @@ export function PartsTable() {
         </table>
       </div>
       <NameList label="Usam Field, sem partes próprias" names={fieldOnly} />
-      <NameList label="Ainda sem chave nos padrões" names={withoutDefaultsKey} />
     </div>
   );
 }

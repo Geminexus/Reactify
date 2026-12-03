@@ -21,6 +21,7 @@ import type { StatusBadgeProps } from "../components/data/status-badge/status-ba
 import type { AlertProps } from "../components/feedback/alert/alert";
 import type { ProgressProps } from "../components/feedback/progress/progress";
 import type { QueryStateProps } from "../components/feedback/query-state/query-state";
+import type { SaveBarProps } from "../components/feedback/save-bar/save-bar";
 import type { SkeletonProps } from "../components/feedback/skeleton/skeleton";
 import type { ToastOptions } from "../components/feedback/toast/toast";
 import type {
@@ -47,7 +48,14 @@ import type { ConfirmationProps } from "../components/overlay/dialog/confirmatio
 import type { DialogProps } from "../components/overlay/dialog/dialog";
 import type { PopoverProps } from "../components/overlay/popover/popover";
 import type { TooltipProps } from "../components/overlay/tooltip/tooltip";
-import type { SectionProps } from "../components/shell/section/section";
+import type { AppBarProps } from "../components/shell/app-bar/app-bar";
+import type { AppShellProps } from "../components/shell/app-shell/app-shell";
+import type { BottomNavProps } from "../components/shell/bottom-nav/bottom-nav";
+import type { DrawerProps } from "../components/shell/drawer/drawer";
+import type { PageProps } from "../components/shell/page/page";
+import type { ColProps, RowProps } from "../components/shell/row/row";
+import type { SplitLayoutProps } from "../components/shell/split-layout/split-layout";
+import type { StackProps } from "../components/shell/stack/stack";
 
 /**
  * Props do vocabulário que valem para todo componente que as aceita com o
@@ -86,8 +94,11 @@ export interface KitComponentDefaults {
   ActionBar: Pick<ActionBarProps, "variant" | "className" | "classNames">;
   ActionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
   Alert: Pick<AlertProps, "variant" | "color" | "className" | "classNames">;
+  AppBar: Pick<AppBarProps, "className" | "classNames" | "slots">;
+  AppShell: Pick<AppShellProps, "layout" | "mobileBreakpoint" | "className" | "classNames">;
   AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
   Breadcrumbs: Pick<BreadcrumbsProps, "className" | "classNames">;
+  BottomNav: Pick<BottomNavProps, "className" | "classNames">;
   Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames">;
   Card: Pick<CardProps, "variant" | "density" | "className" | "classNames">;
   CheckboxField: { classNames?: ClassNames<CheckboxFieldPart> };
@@ -103,6 +114,7 @@ export interface KitComponentDefaults {
   DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames">;
   DateField: { classNames?: ClassNames<DateFieldPart> };
   Dialog: Pick<DialogProps, "className" | "classNames">;
+  Drawer: Pick<DrawerProps, "mode" | "submenu" | "className" | "classNames">;
   Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     classNames?: ClassNames<FieldPart>;
   };
@@ -113,16 +125,33 @@ export interface KitComponentDefaults {
   Markdown: Pick<MarkdownProps, "className" | "classNames" | "slots">;
   Metric: Pick<MetricProps, "className" | "classNames">;
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
+  Page: Pick<
+    PageProps,
+    | "header"
+    | "width"
+    | "actionsPlacement"
+    | "breadcrumbsPlacement"
+    | "className"
+    | "classNames"
+    | "slots"
+  >;
   Pagination: Pick<PaginationProps, "className" | "classNames">;
   Popover: Pick<PopoverProps, "className" | "classNames">;
   Progress: Pick<ProgressProps, "variant" | "color" | "className" | "classNames">;
   QueryState: Pick<QueryStateProps<never>, "className" | "classNames">;
   RadioField: { classNames?: ClassNames<RadioFieldPart> };
-  Section: Pick<SectionProps, "variant">;
+  Row: Pick<RowProps, "gap" | "className">;
+  Col: Pick<ColProps, "className">;
+  SaveBar: Pick<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
   SelectField: { classNames?: ClassNames<SelectFieldPart> };
   Skeleton: Pick<SkeletonTableProps, "density" | "className" | "classNames">;
   SliderField: { classNames?: ClassNames<SliderFieldPart> };
   StatusBadge: Pick<StatusBadgeProps, "variant" | "density">;
+  SplitLayout: Pick<
+    SplitLayoutProps,
+    "asideWidth" | "asideSide" | "stackBelow" | "stickyOffset" | "className" | "classNames"
+  >;
+  Stack: Pick<StackProps, "gap" | "className">;
   Stepper: Pick<StepperProps, "variant" | "className" | "classNames">;
   SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
   TableFilters: Pick<TableFiltersProps<FieldValues>, "className" | "classNames">;
@@ -186,7 +215,10 @@ const valueKeys: ValueKeys = {
   ActionBar: { variant: false },
   ActionMenu: { rounded: true },
   Alert: { variant: false, color: false },
+  AppBar: {},
+  AppShell: { layout: false, mobileBreakpoint: false },
   AutocompleteField: {},
+  BottomNav: {},
   Breadcrumbs: {},
   Button: { variant: true, color: false, rounded: true },
   Card: { variant: false, density: true },
@@ -198,6 +230,7 @@ const valueKeys: ValueKeys = {
   DataTable: { density: true },
   DateField: {},
   Dialog: {},
+  Drawer: { mode: false, submenu: false },
   Field: { variant: false, density: true, rounded: true },
   FileField: {},
   FormBuilder: {},
@@ -206,16 +239,21 @@ const valueKeys: ValueKeys = {
   Markdown: {},
   Metric: {},
   OtpField: {},
+  Page: { header: false, width: false, actionsPlacement: false, breadcrumbsPlacement: false },
   Pagination: {},
   Popover: {},
   Progress: { variant: false, color: false },
   QueryState: {},
   RadioField: {},
-  Section: { variant: false },
+  Row: { gap: false },
+  Col: {},
+  SaveBar: { placement: false },
   SelectField: {},
   Skeleton: { density: true },
   SliderField: {},
   StatusBadge: { variant: true, density: true },
+  SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
+  Stack: { gap: false },
   Stepper: { variant: false },
   SwitchField: {},
   TableFilters: {},

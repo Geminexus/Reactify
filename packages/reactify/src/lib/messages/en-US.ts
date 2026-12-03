@@ -179,11 +179,13 @@ export const enUSMessages: KitMessages = {
 
   mainNavigation: "Main navigation",
   openMenu: "Open menu",
-  closeMenu: "Close menu",
   toggleSidebar: "Toggle sidebar",
   sidebarTitle: "Sidebar",
   sidebarDescription: "Shows the sidebar on mobile.",
-  menu: "Menu",
   skipToContent: "Skip to content",
   splitLayoutMain: "Main content",
+  navMore: "More",
+  navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
+  expandNavigation: "Expand menu",
+  collapseNavigation: "Collapse menu",
 };

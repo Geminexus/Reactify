@@ -1,32 +1,90 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-import { ActionBar } from "../../actions/action-bar/action-bar";
+import { PageHeader, hasPageHeader } from "./page-header";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
-import { Button } from "../../actions/button/button";
 import { Alert, type AlertProps } from "../../feedback/alert/alert";
+import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../../feedback/save-bar/save-bar";
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
 import { cn } from "../../../lib/utils";
-import { IconSlot } from "../../../lib/icon-slot";
-import { useKit } from "../../../lib/kit-provider";
+import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 /** Um aviso fixo no topo da página; `id` é a chave estável na lista. */
 export type PageAlert = AlertProps & { id: string };
 
-export interface PageSaveBar {
-  /** Há alteração não salva. Sem ela, a barra não aparece. */
-  dirty: boolean;
-  onSave: () => void;
-  /** "Descartar": volta ao que estava salvo. */
-  onReset: () => void;
-  /** Gravação em andamento: os dois botões ficam bloqueados. */
-  saving?: boolean;
-}
+/**
+ * O que a Page repassa à `SaveBar`: as props dela, sem as nativas do `div`
+ * (fora `className`). `onReset` fica: a `SaveBar` o redefine como "Descartar",
+ * mesmo existindo no `div` (evento de formulário).
+ */
+export type PageSaveBarProps = Omit<SaveBarProps, Exclude<keyof ComponentProps<"div">, "onReset">> &
+  Pick<SaveBarProps, "className">;
 
-export interface PageProps {
-  /** Trilha até a página (o `Breadcrumbs` do kit), acima do cabeçalho. */
+/**
+ * As partes da Page, para `classNames`: `header` (o `<header>`), `breadcrumbs`,
+ * `icon`, `title`, `meta`, `description`, `actions`, `alerts`, `tabs` e
+ * `content`.
+ */
+export const pageParts = [
+  "header",
+  "breadcrumbs",
+  "icon",
+  "title",
+  "meta",
+  "description",
+  "actions",
+  "alerts",
+  "tabs",
+  "content",
+] as const;
+export type PagePart = (typeof pageParts)[number];
+
+// Largura da página por valor de `width`; centrada quando limitada.
+const widthClasses = {
+  full: "",
+  contained: "max-w-6xl mx-auto",
+  narrow: "max-w-3xl mx-auto",
+} as const;
+
+export interface PageProps extends Omit<ComponentProps<"div">, "title" | "children"> {
+  /**
+   * Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com
+   * `breadcrumbsPlacement="bottom"`, dentro dele.
+   */
   breadcrumbs?: ReactNode;
-  /** Nome da página ou do recurso aberto; título longo quebra em vez de estourar. */
-  title: string;
+  /**
+   * Nome da página ou do recurso aberto; título longo quebra em vez de
+   * estourar. Sem título (nem descrição, meta, ícone, ações e trilha embaixo),
+   * a página não tem cabeçalho.
+   */
+  title?: ReactNode;
+  /** Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. */
+  actionsPlacement?: "title" | "below";
+  /** Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. */
+  breadcrumbsPlacement?: "top" | "bottom";
+  /** Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. */
+  header?: "plain" | "surface";
+  /** Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado. */
+  width?: "full" | "contained" | "narrow";
+  /**
+   * Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).
+   * No `header="plain"`, o fundo preso sangra até as calhas (os mesmos
+   * `px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também
+   * o `classNames.header`) e tem respiro no topo. Com a `saveBar` em
+   * `placement="top"`, a barra fica por cima do cabeçalho.
+   */
+  stickyHeader?: boolean;
+  /** Classes por parte (`pageParts`); somam às do kit. */
+  classNames?: ClassNames<PagePart>;
+  /**
+   * Conteúdo das partes: `title` e `description` recebem o texto e o padrão
+   * (`renderDefault`); `actions` recebe `renderActions`.
+   */
+  slots?: Slots<{
+    title: { title: ReactNode };
+    description: { description: ReactNode };
+    actions: { renderActions: () => ReactNode };
+  }>;
   /**
    * Linha de identificação ao lado do título: o código curto do registro
    * ("Nº 4F2A9C", em mono tabular) e o carimbo de estado. A tela monta; o kit
@@ -34,7 +92,7 @@ export interface PageProps {
    */
   meta?: ReactNode;
   /** Uma frase sobre a página, sob o título; quebra linha, sem corte. */
-  description?: string;
+  description?: ReactNode;
   /** Ícone numa placa à esquerda do título. Decorativo. */
   icon?: ReactNode;
   /** Ações da página, na `ActionBar` do cabeçalho. */
@@ -51,126 +109,108 @@ export interface PageProps {
    */
   fill?: boolean;
   /**
-   * Barra de salvar no pé da página: aparece com `dirty` e oferece Salvar
-   * (`onSave`) e Descartar (`onReset`).
+   * Barra de salvar (`SaveBar`) no pé da página, ou no topo com
+   * `placement: "top"`: aparece com `dirty` e oferece Salvar (`onSave`) e
+   * Descartar (`onReset`). Aceita as props da `SaveBar`, menos as nativas do
+   * `div` (fora `className`).
    */
-  saveBar?: PageSaveBar;
+  saveBar?: PageSaveBarProps;
   /** Conteúdo da página, abaixo do cabeçalho, dos avisos e das abas. */
   children?: ReactNode;
 }
 
 /**
  * Estrutura de uma página: cabeçalho (ícone, título, descrição e ações),
- * avisos, abas e conteúdo. Com `saveBar`, a barra de salvar aparece presa ao
- * pé só enquanto houver alteração pendente.
+ * avisos, abas e conteúdo. Com `saveBar`, a `SaveBar` aparece em pílula presa
+ * ao pé (ou ao topo) só enquanto houver alteração pendente.
  */
-export function Page({
-  breadcrumbs,
-  title,
-  meta,
-  description,
-  icon,
-  actions,
-  primaryAction,
-  tabs,
-  alerts,
-  fill = false,
-  saveBar,
-  children,
-}: PageProps) {
-  const hasActions = Boolean(primaryAction) || (actions?.length ?? 0) > 0;
+export function Page(allProps: PageProps) {
+  const {
+    breadcrumbs,
+    title,
+    meta,
+    description,
+    icon,
+    actions,
+    primaryAction,
+    actionsPlacement = "title",
+    breadcrumbsPlacement = "top",
+    header = "plain",
+    width = "full",
+    stickyHeader = false,
+    tabs,
+    alerts,
+    fill = false,
+    saveBar,
+    className,
+    classNames,
+    slots,
+    children,
+    ...rest
+  } = useKitDefaults("Page", allProps);
+  const saveBarPlacement = useSaveBarPlacement(saveBar?.placement);
+  const headerProps = {
+    breadcrumbs,
+    title,
+    meta,
+    description,
+    icon,
+    actions,
+    primaryAction,
+    actionsPlacement,
+    breadcrumbsPlacement,
+    header,
+    stickyHeader,
+    classNames,
+    slots,
+  };
 
   return (
     <div
       data-slot="page"
+      data-width={width}
+      {...rest}
       className={cn(
         "flex w-full min-w-0 flex-col gap-5 px-4 py-5 md:px-8 md:py-7",
+        widthClasses[width],
         fill && "h-full min-h-0",
+        className,
       )}
     >
-      {breadcrumbs}
-      <header className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          {icon && (
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground">
-              <IconSlot className="[&_svg:not([class*='size-'])]:size-4.5">{icon}</IconSlot>
-            </span>
-          )}
-          <div className="flex min-w-0 flex-col gap-1">
-            {/* Título longo em pt-BR quebra linha inteiro (sem corte); palavra
-                comprida (id, nome de arquivo) quebra em qualquer ponto em vez
-                de empurrar a largura. */}
-            <h1 className="text-heading text-balance [overflow-wrap:anywhere] text-foreground">
-              {title}
-            </h1>
-            {meta && (
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
-                {meta}
-              </div>
-            )}
-            {description && (
-              <p className="max-w-[70ch] text-body text-pretty [overflow-wrap:anywhere] text-muted-foreground">
-                {description}
-              </p>
-            )}
-          </div>
-        </div>
-        {hasActions && (
-          <div className="shrink-0 sm:max-w-[50%]">
-            <ActionBar primary={primaryAction} actions={actions ?? []} overflowBelow={360} />
-          </div>
-        )}
-      </header>
+      {saveBar && saveBarPlacement === "top" && (
+        // Com o cabeçalho preso, os dois grudam no topo: a barra fica por cima.
+        <SaveBar
+          {...saveBar}
+          placement={saveBarPlacement}
+          className={cn(stickyHeader && "z-20", saveBar.className)}
+        />
+      )}
+      {breadcrumbsPlacement === "top" && hasContent(breadcrumbs) && (
+        <div className={classNames?.breadcrumbs}>{breadcrumbs}</div>
+      )}
+      {hasPageHeader(headerProps) && <PageHeader {...headerProps} />}
 
       {alerts && alerts.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <div className={cn("flex flex-col gap-2", classNames?.alerts)}>
           {alerts.map(({ id, ...alert }) => (
             <Alert key={id} {...alert} />
           ))}
         </div>
       )}
 
-      {tabs && <Tabs {...tabs} />}
-
-      <div className={cn("min-w-0", fill && "flex min-h-0 flex-1 flex-col")}>{children}</div>
-
-      {saveBar?.dirty && <SaveBar {...saveBar} />}
-    </div>
-  );
-}
-
-function SaveBar({ onSave, onReset, saving = false }: PageSaveBar) {
-  const { messages } = useKit();
-  return (
-    <div
-      role="region"
-      aria-label={messages.unsavedChangesLabel}
-      className={cn(
-        "sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap items-center gap-3 border-t border-border bg-background px-4 py-3 md:-mx-8 md:px-8",
-        "motion-fade-in",
+      {tabs && (
+        <div className={classNames?.tabs}>
+          <Tabs {...tabs} />
+        </div>
       )}
-    >
-      <p className="min-w-0 flex-1 text-ui text-foreground">{messages.unsavedChanges}</p>
-      <div className="flex w-full gap-2 sm:w-auto">
-        <Button
-          variant="outlined"
-          color="neutral"
-          disabled={saving}
-          onClick={onReset}
-          className="max-sm:flex-1"
-        >
-          {messages.discard}
-        </Button>
-        <Button
-          variant="flat"
-          color="primary"
-          loading={saving}
-          onClick={onSave}
-          className="max-sm:flex-1"
-        >
-          {messages.save}
-        </Button>
+
+      <div className={cn("min-w-0", fill && "flex min-h-0 flex-1 flex-col", classNames?.content)}>
+        {children}
       </div>
+
+      {saveBar && saveBarPlacement !== "top" && (
+        <SaveBar {...saveBar} placement={saveBarPlacement} />
+      )}
     </div>
   );
 }

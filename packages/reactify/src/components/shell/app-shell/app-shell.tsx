@@ -1,248 +1,224 @@
-import { useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
-import { Button } from "../../actions/button/button";
-import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
+import { AppShellContext, type AppShellState } from "./app-shell-context";
+import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
+import { useMediaQuery } from "../../../hooks/use-media-query";
+import { breakpointQuery, type KitBreakpoint } from "../../../lib/breakpoints";
+import { hasContent, type ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
-import { IconSlot } from "../../../lib/icon-slot";
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
-
-export interface NavItem {
-  id: string;
-  label: string;
-  icon: ReactNode;
-  href: string;
-  /** Contagem de pendências (aprovações, falhas novas); número tabular. */
-  badge?: number;
-}
-
-export interface NavSection {
-  id: string;
-  /** Título do grupo na barra lateral; sem ele, o grupo não tem cabeçalho. */
-  label?: string;
-  items: ReadonlyArray<NavItem>;
-}
-
-export interface AppShellProps {
-  /**
-   * Grupos da navegação principal: barra lateral no desktop; no celular,
-   * barra inferior (até cinco itens) ou menu lateral.
-   */
-  nav: ReadonlyArray<NavSection>;
-  /** `id` do item da página aberta. */
-  activeId: string;
-  /** Marca do produto, no topo da barra lateral e da barra do celular. */
-  brand?: ReactNode;
-  /** Conta da pessoa (avatar, menu), no pé da barra lateral e no topo do celular. */
-  user?: ReactNode;
-  /** Nome acessível da navegação principal. */
-  label?: string;
-  /** A página aberta, na área de conteúdo. */
-  children: ReactNode;
-}
-
-/** Até este número de itens, o celular usa a barra inferior; acima, o menu lateral. */
-const BOTTOM_BAR_MAX_ITEMS = 5;
 
 /**
- * Casca do app: navegação por config e a área de conteúdo. Os links vêm do
- * `KitProvider` (o router do app). No desktop
- * (a partir de `md`), barra lateral fixa com os grupos. No celular, com até
- * cinco itens, barra inferior ao alcance do polegar; com mais, um menu que abre
- * pela barra do topo.
- *
- * O item ativo não muda só de cor: ganha peso e se desloca para dentro na
- * barra lateral, e sobe com uma pastilha atrás do ícone na barra inferior.
+ * As partes do AppShell, para `classNames`: a caixa de cada região
+ * (`appBar`, `start`, `end`, `footer` e `mobileNav`), o `main` (o conteúdo,
+ * a única região que rola) e o `skipLink` ("Pular para o conteúdo").
  */
-export function AppShell({ nav, activeId, brand, user, label, children }: AppShellProps) {
-  const items = nav.flatMap((section) => section.items);
-  const bottomBar = items.length <= BOTTOM_BAR_MAX_ITEMS;
-  const { linkRenderer: renderLink, messages, icons } = useKit();
-  const navLabel = label ?? messages.mainNavigation;
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [lastActiveId, setLastActiveId] = useState(activeId);
+export const appShellParts = [
+  "appBar",
+  "start",
+  "end",
+  "main",
+  "footer",
+  "mobileNav",
+  "skipLink",
+] as const;
+export type AppShellPart = (typeof appShellParts)[number];
 
-  // Mudou de página pelo menu: ele fecha (ajuste de estado no render).
-  if (activeId !== lastActiveId) {
-    setLastActiveId(activeId);
-    setMenuOpen(false);
+/**
+ * Ordem das regiões: `appBarFirst` põe a app bar e o footer na largura toda,
+ * com as drawers entre eles; `drawerFirst` põe as drawers na altura toda, com
+ * a app bar, o `main` e o footer na coluna do meio.
+ */
+export type AppShellLayout = "appBarFirst" | "drawerFirst";
+
+export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
+  /** A barra do topo (a `AppBar`). */
+  appBar?: ReactNode;
+  /**
+   * A drawer do início (a `Drawer` com a navegação). No celular, a `Drawer`
+   * `location="start"` vira temporária e abre pelo botão da `AppBar`.
+   */
+  start?: ReactNode;
+  /** A drawer do fim (detalhes, filtros). Não muda no celular. */
+  end?: ReactNode;
+  /** A navegação do celular (a `BottomNav`); só aparece abaixo do `mobileBreakpoint`. */
+  mobileNav?: ReactNode;
+  /** O rodapé (barra de status). */
+  footer?: ReactNode;
+  /** Ordem das regiões. Padrão: `appBarFirst`. */
+  layout?: AppShellLayout;
+  /** Abaixo deste corte, a tela é de celular. Padrão: `md` (768px). */
+  mobileBreakpoint?: KitBreakpoint;
+  /** Classes extras da raiz. */
+  className?: string;
+  /**
+   * Classes por parte (`appShellParts`); somam às do kit. O `main` reserva
+   * embaixo a folga da `mobileNav` com `pb-(--shell-bottom-inset)`: um
+   * `p-*` ou `pb-*` em `classNames.main` substitui essa folga.
+   * `classNames.mobileNav` vai na caixa fixa no pé da tela que envolve a
+   * `mobileNav`: serve para posição e `z-index` (a `BottomNav` já é `fixed`).
+   */
+  classNames?: ClassNames<AppShellPart>;
+  /** A página aberta, no `main`. */
+  children?: ReactNode;
+}
+
+const INSET_VAR = "--shell-bottom-inset";
+const MAIN_HEIGHT_VAR = "--shell-main-height";
+
+/**
+ * Grava no `main` a altura visível dele (`clientHeight`) em
+ * `--shell-main-height` e a atualiza quando ele muda de tamanho. Vai direto no
+ * DOM: o React não controla o `style` do `main`, e a medida não re-renderiza.
+ */
+function useMainHeight(main: HTMLElement | null) {
+  useLayoutEffect(() => {
+    if (!main) return;
+    const measure = () => main.style.setProperty(MAIN_HEIGHT_VAR, `${main.clientHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, [main]);
+}
+
+// As áreas do grid por ordem das regiões: colunas início, meio e fim; linhas
+// topo, conteúdo e rodapé. Região sem conteúdo deixa a faixa com largura ou
+// altura zero.
+const layoutClass: Record<AppShellLayout, string> = {
+  appBarFirst: "[grid-template-areas:'bar_bar_bar'_'start_main_end'_'footer_footer_footer']",
+  drawerFirst: "[grid-template-areas:'start_bar_end'_'start_main_end'_'start_footer_end']",
+};
+
+/**
+ * Casca do app por regiões: `appBar`, `start`, `end`, `footer`, `mobileNav`
+ * e o conteúdo (`children`) no `main#conteudo`, com o link "Pular para o
+ * conteúdo" antes de tudo. A raiz ocupa a altura da tela (`h-dvh`) e só o
+ * `main` rola; por isso ele entra na ordem do Tab (`tabIndex=0`), para rolar
+ * pelo teclado mesmo numa página sem nada focável, e o link de pular também
+ * leva o foco a ele.
+ *
+ * O shell guarda o estado da drawer `start` no celular e o entrega por
+ * contexto (`useAppShell()`): a `Drawer` `start` vira temporária, a `AppBar`
+ * mostra o botão que a abre e a `BottomNav` ganha o "Mais". Abaixo do
+ * `mobileBreakpoint` (padrão `md`, 768px) a `mobileNav` aparece e a raiz
+ * expõe a altura dela em `--shell-bottom-inset` (`0px` sem ela), que o `main`
+ * reserva embaixo; o `sticky` dos flutuantes (SaveBar) já mede a partir dessa
+ * folga.
+ * Voltar ao desktop fecha a drawer temporária. No SSR, antes de hidratar,
+ * não há `matchMedia`: `isMobile` é `false` (o layout do desktop, com a
+ * drawer permanente) até o cliente ler a largura.
+ *
+ * O `main` expõe a própria altura visível em `--shell-main-height` (medida no
+ * cliente; antes disso a variável não existe), para quem fica preso dentro
+ * dele limitar a altura ao `main` e não à tela: o `SplitLayout` com `sticky`
+ * usa `var(--shell-main-height, 100dvh)`. `layout`, `mobileBreakpoint`,
+ * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
+ * `AppShell`).
+ */
+export function AppShell(allProps: AppShellProps) {
+  const {
+    appBar,
+    start,
+    end,
+    mobileNav,
+    footer,
+    layout = "appBarFirst",
+    mobileBreakpoint = "md",
+    className,
+    classNames,
+    style,
+    children,
+    ...rest
+  } = useKitDefaults("AppShell", allProps);
+  const { messages } = useKit();
+  // No servidor a consulta "casa": o HTML sai com o layout do desktop.
+  const isMobile = !useMediaQuery(breakpointQuery(mobileBreakpoint), true);
+  const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
+  useMainHeight(mainElement);
+  const [open, setOpen] = useState(false);
+  const [wasMobile, setWasMobile] = useState(isMobile);
+  // Saiu do celular: a drawer temporária fecha (ajuste de estado no render).
+  if (wasMobile !== isMobile) {
+    setWasMobile(isMobile);
+    if (!isMobile) setOpen(false);
   }
-
-  const sections = <SidebarSections nav={nav} activeId={activeId} renderLink={renderLink} />;
+  const hasStart = hasContent(start);
+  const shell = useMemo<AppShellState>(
+    () => ({ isMobile, open, setOpen, hasStart }),
+    [isMobile, open, hasStart],
+  );
+  const showMobileNav = isMobile && hasContent(mobileNav);
+  const rootStyle = {
+    ...style,
+    [INSET_VAR]: showMobileNav ? BOTTOM_NAV_INSET : "0px",
+  } as CSSProperties;
 
   return (
-    <div data-slot="app-shell" className="flex min-h-dvh w-full flex-col bg-background md:flex-row">
-      <a
-        href="#conteudo"
-        className="sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:focus-outline"
-      >
-        {messages.skipToContent}
-      </a>
-
-      {/* Desktop: barra lateral. */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-sidebar md:flex">
-        {brand && <div className="flex h-14 items-center px-4">{brand}</div>}
-        <nav
-          aria-label={navLabel}
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2"
-        >
-          {sections}
-        </nav>
-        {user && <div className="border-t border-border p-2">{user}</div>}
-      </aside>
-
-      {/* Celular: barra do topo. */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-2 md:hidden">
-        {!bottomBar && (
-          <Button
-            variant="text"
-            color="neutral"
-            size="icon"
-            aria-label={messages.openMenu}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-          >
-            {icons.menu}
-          </Button>
-        )}
-        <div className={cn("flex min-w-0 flex-1 items-center", bottomBar && "pl-2")}>{brand}</div>
-        {user && <div className="shrink-0">{user}</div>}
-      </header>
-
-      {!bottomBar && (
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetContent side="left" showCloseButton={false} className="w-72 gap-0 bg-sidebar p-0">
-            <div className="flex h-14 items-center justify-between gap-2 border-b border-border pr-2 pl-4">
-              <SheetTitle className="min-w-0 text-title">{brand ?? messages.menu}</SheetTitle>
-              <SheetClose
-                render={
-                  <Button
-                    variant="text"
-                    color="neutral"
-                    size="icon"
-                    aria-label={messages.closeMenu}
-                  >
-                    {icons.close}
-                  </Button>
-                }
-              />
-            </div>
-            <nav
-              aria-label={navLabel}
-              className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2"
-              // Tocar num link fecha o menu, mesmo que a rota não mude.
-              onClick={(event) => {
-                if ((event.target as Element).closest("a")) setMenuOpen(false);
-              }}
-            >
-              {sections}
-            </nav>
-          </SheetContent>
-        </Sheet>
-      )}
-
-      <main
-        id="conteudo"
-        tabIndex={-1}
-        className={cn("flex min-w-0 flex-1 flex-col outline-none", bottomBar && "max-md:pb-16")}
-      >
-        {children}
-      </main>
-
-      {bottomBar && (
-        <nav
-          aria-label={navLabel}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
-        >
-          <ul className="flex h-16 items-stretch">
-            {items.map((item) => (
-              <li key={item.id} className="flex min-w-0 flex-1">
-                {renderBottomLink(item, item.id === activeId, renderLink)}
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </div>
-  );
-}
-
-function SidebarSections({
-  nav,
-  activeId,
-  renderLink,
-}: Pick<AppShellProps, "nav" | "activeId"> & { renderLink: LinkRenderer }) {
-  return (
-    <>
-      {nav.map((section) => (
-        <div key={section.id} className="flex flex-col gap-0.5 py-2 first:pt-0">
-          {section.label && (
-            <p className="px-3 pb-1 text-caption uppercase text-muted-foreground">
-              {section.label}
-            </p>
-          )}
-          <ul className="flex flex-col gap-0.5">
-            {section.items.map((item) => {
-              const active = item.id === activeId;
-              return (
-                <li key={item.id}>
-                  {renderLink(item.href, <SidebarItemContent item={item} />, {
-                    className: cn(
-                      "flex h-11 items-center gap-3 rounded-sm px-3 text-ui text-muted-foreground md:h-9",
-                      "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
-                      "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
-                      // Ativo: peso, tinta cheia e deslocamento para dentro.
-                      active && "bg-sidebar-accent pl-4 font-semibold text-foreground",
-                    ),
-                    ...(active ? { "aria-current": "page" as const } : {}),
-                  })}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </>
-  );
-}
-
-function SidebarItemContent({ item }: { item: NavItem }) {
-  return (
-    <>
-      <IconSlot>{item.icon}</IconSlot>
-      <span className="min-w-0 flex-1 truncate">{item.label}</span>
-      {item.badge !== undefined && item.badge > 0 && (
-        <span className="rounded-full bg-muted px-1.5 text-meta tabular-nums text-foreground">
-          {item.badge}
-        </span>
-      )}
-    </>
-  );
-}
-
-function renderBottomLink(item: NavItem, active: boolean, renderLink: LinkRenderer) {
-  const content = (
-    <>
-      <span
+    <AppShellContext.Provider value={shell}>
+      <div
+        data-slot="app-shell"
+        data-layout={layout}
+        {...rest}
+        style={rootStyle}
         className={cn(
-          "relative flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,translate] duration-(--duration-fast) ease-enter",
-          active && "-translate-y-0.5 bg-sidebar-accent",
+          "grid h-dvh w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background",
+          layoutClass[layout],
+          className,
         )}
       >
-        <IconSlot className="[&_svg:not([class*='size-'])]:size-5">{item.icon}</IconSlot>
-        {item.badge !== undefined && item.badge > 0 && (
-          <span className="absolute -top-1 right-0.5 min-w-4 rounded-full bg-foreground px-1 text-center text-[0.6875rem] leading-4 font-semibold tabular-nums text-background">
-            {item.badge}
-          </span>
+        <a
+          href="#conteudo"
+          className={cn(
+            "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:focus-outline",
+            classNames?.skipLink,
+          )}
+        >
+          {messages.skipToContent}
+        </a>
+        {hasContent(appBar) && (
+          <div className={cn("min-w-0 [grid-area:bar]", classNames?.appBar)}>{appBar}</div>
         )}
-      </span>
-      <span className="max-w-full truncate px-1">{item.label}</span>
-    </>
+        {hasStart && (
+          <div className={cn("min-h-0 [grid-area:start]", classNames?.start)}>{start}</div>
+        )}
+        {/* Único container que rola: entra na ordem do Tab (`tabIndex=0`) para
+            rolar pelo teclado mesmo numa página sem nada focável (Safari). */}
+        <main
+          ref={setMainElement}
+          id="conteudo"
+          tabIndex={0}
+          className={cn(
+            "flex min-h-0 min-w-0 flex-col overflow-auto pb-(--shell-bottom-inset) outline-none focus-visible:focus-outline-inset [grid-area:main]",
+            classNames?.main,
+          )}
+        >
+          {children}
+        </main>
+        {hasContent(end) && (
+          <div className={cn("min-h-0 [grid-area:end]", classNames?.end)}>{end}</div>
+        )}
+        {hasContent(footer) && (
+          <div className={cn("min-w-0 [grid-area:footer]", classNames?.footer)}>{footer}</div>
+        )}
+        {showMobileNav && (
+          // Caixa fixa no pé da tela, fora do grid: a navegação fica por cima
+          // do conteúdo, que reserva a folga embaixo. A `BottomNav` também é
+          // fixa; a caixa segue fixa para valer com uma `mobileNav` qualquer e
+          // para `classNames.mobileNav` mover a posição e o `z-index`.
+          <div className={cn("fixed inset-x-0 bottom-0 z-30", classNames?.mobileNav)}>
+            {mobileNav}
+          </div>
+        )}
+      </div>
+    </AppShellContext.Provider>
   );
-  return renderLink(item.href, content, {
-    className: cn(
-      "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-meta text-muted-foreground focus-visible:focus-outline-inset",
-      active && "font-semibold text-foreground",
-    ),
-    ...(active ? { "aria-current": "page" as const } : {}),
-  });
 }

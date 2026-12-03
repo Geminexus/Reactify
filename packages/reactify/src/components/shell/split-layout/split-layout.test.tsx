@@ -70,6 +70,52 @@ describe("SplitLayout — distância do lado fixo", () => {
   });
 });
 
+describe("SplitLayout — configuração", () => {
+  it("falha explícito com a largura da lateral inválida", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() =>
+      render(
+        <SplitLayout aside={<p>Resumo</p>} asideWidth="banana">
+          <p>Itens</p>
+        </SplitLayout>,
+      ),
+    ).toThrow(/SplitLayout: asideWidth/);
+
+    spy.mockRestore();
+  });
+
+  it("com a lateral no início, o conteúdo continua antes dela no DOM", () => {
+    render(
+      <SplitLayout aside={<p>Resumo do pedido</p>} asideLabel="Resumo" asideSide="start">
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+
+    const main = screen.getByText("Itens do pedido");
+    const aside = screen.getByRole("complementary", { name: "Resumo" });
+    expect(main.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("repassa as classes das partes e as props nativas da raiz", () => {
+    render(
+      <SplitLayout
+        aside={<p>Resumo</p>}
+        asideLabel="Resumo"
+        data-testid="divisao"
+        className="custom-root"
+        classNames={{ main: "custom-main", aside: "custom-aside" }}
+      >
+        <p>Itens</p>
+      </SplitLayout>,
+    );
+
+    expect(screen.getByTestId("divisao")).toHaveClass("custom-root");
+    expect(screen.getByText("Itens").parentElement).toHaveClass("custom-main");
+    expect(screen.getByRole("complementary", { name: "Resumo" })).toHaveClass("custom-aside");
+  });
+});
+
 describe("SplitLayout — teclado no lado fixo", () => {
   // O lado preso rola por dentro quando é mais alto que a tela; sem campo nem
   // link dentro, só o foco no próprio lado deixa rolar pelas setas.

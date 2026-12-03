@@ -18,15 +18,15 @@ Os cortes são os do Tailwind. Há dois tipos:
   `@container`. A peça se adapta ao lugar onde está, como um painel estreito
   ou um diálogo, e não à tela.
 
-| Corte  | Largura | Tipo      | Papel no kit                                                              |
-| ------ | ------- | --------- | ------------------------------------------------------------------------- |
-| `sm`   | 640px   | tela      | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha           |
-| `md`   | 768px   | tela      | o celular do kit (`useIsMobile`): casca, diálogo e campos de mesa         |
-| `lg`   | 1024px  | tela      | `SplitLayout` lado a lado; `Grid` (de `shell/stack`) com todas as colunas |
-| `xl`   | 1280px  | tela      | terceira coluna da grade da `List`                                        |
-| `@md`  | 448px   | contêiner | duas colunas de filtros                                                   |
-| `@2xl` | 672px   | contêiner | a `DataTable` deixa de ser cartões e vira tabela                          |
-| `@3xl` | 768px   | contêiner | quatro colunas de filtros                                                 |
+| Corte  | Largura | Tipo      | Papel no kit                                                      |
+| ------ | ------- | --------- | ----------------------------------------------------------------- |
+| `sm`   | 640px   | tela      | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha   |
+| `md`   | 768px   | tela      | o celular do kit (`useIsMobile`): casca, diálogo e campos de mesa |
+| `lg`   | 1024px  | tela      | `SplitLayout` lado a lado; `Col` com a largura do corte `lg`      |
+| `xl`   | 1280px  | tela      | terceira coluna da grade da `List`                                |
+| `@md`  | 448px   | contêiner | duas colunas de filtros                                           |
+| `@2xl` | 672px   | contêiner | a `DataTable` deixa de ser cartões e vira tabela                  |
+| `@3xl` | 768px   | contêiner | quatro colunas de filtros                                         |
 
 Dois cortes ficam fora da escala: o toast muda em 600px de tela (o corte do
 `sonner`), e a `ActionBar` recolhe pela largura da própria barra, abaixo de
@@ -94,15 +94,14 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Cascas
 
-| Componente                | Corte                  | O que muda                                                                                                 |
-| ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `AppShell`                | 768px de tela          | abaixo, barra no topo e navegação na barra inferior (até cinco itens) ou num painel lateral; itens de 44px |
-| `Page`                    | 768px de tela          | margem lateral de 16px abaixo, 32px a partir dele                                                          |
-| `Page`                    | 640px de tela          | abaixo, o cabeçalho empilha e os botões da barra de salvar dividem a largura                               |
-| `Section`                 | 640px de tela          | abaixo, o cabeçalho empilha; a partir dele, ações à direita do título                                      |
-| `Section`                 | 768px de tela          | no `card`, o quadro ganha 20px de respiro a partir dele                                                    |
-| `SplitLayout`             | 1024px de tela         | abaixo, empilha com a lateral depois do conteúdo e nada fica preso                                         |
-| `Grid` (de `shell/stack`) | 640px e 1024px de tela | uma coluna abaixo de 640px; duas a partir dele; com `columns` 3 ou 4, todas a partir de 1024px             |
+| Componente         | Corte                              | O que muda                                                                                                  |
+| ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `AppShell`         | 768px de tela (`mobileBreakpoint`) | abaixo, a drawer `start` vira temporária (botão da `AppBar`) e a `mobileNav` aparece, com a folga no `main` |
+| `Page`             | 768px de tela                      | margem lateral de 16px abaixo, 32px a partir dele                                                           |
+| `Page`             | 640px de tela                      | abaixo, o cabeçalho empilha e os botões da barra de salvar dividem a largura                                |
+| `Card`             | 640px de tela                      | abaixo, o cabeçalho empilha; a partir dele, `headerActions` à direita do título                             |
+| `SplitLayout`      | 1024px de tela                     | abaixo, empilha com a lateral depois do conteúdo e nada fica preso                                          |
+| `Col` (numa `Row`) | 640px a 1280px de tela             | a largura, o deslocamento e a ordem valem do corte (`cols`, `sm`, `md`, `lg`, `xl`) para cima               |
 
 ## Conteúdo
 

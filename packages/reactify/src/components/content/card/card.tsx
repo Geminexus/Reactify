@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -6,24 +6,37 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
 
-export type CardVariant = "outlined" | "flat" | "tonal";
+export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
 
 /**
- * As partes internas do cartão, para `classNames`: `header` (o bloco de
- * título e linha de apoio), `title`, `subtitle` e `actions` (o rodapé).
+ * As partes internas do cartão, para `classNames`: `header` (o contêiner do
+ * cabeçalho, que guarda título e linha de apoio e, com `headerActions`, vira
+ * a linha com as ações à direita a partir de `sm`), `title`, `subtitle`,
+ * `headerActions` (o contêiner só das ações do cabeçalho, filho direto do
+ * `header`) e `actions` (o rodapé).
  */
-export const cardParts = ["header", "title", "subtitle", "actions"] as const;
+export const cardParts = ["header", "title", "subtitle", "headerActions", "actions"] as const;
 export type CardPart = (typeof cardParts)[number];
 
-export interface CardProps {
+export interface CardProps extends Omit<ComponentProps<"div">, "title" | "className" | "children"> {
   /**
    * Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,
    * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.
+   * `plain`: sem superfície, sem fio e sem padding (seção solta na página).
    */
   variant?: CardVariant;
   /**
+   * Nível do título (`2`, `3` ou `4`). Com ele, o `title` vai num heading e a
+   * raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a raiz
+   * é um `div` e o título, um `div`.
+   */
+  headingLevel?: 2 | 3 | 4;
+  /** Ações alinhadas ao título, no cabeçalho (por exemplo, uma `ActionBar`). */
+  headerActions?: ReactNode;
+  /**
    * Espaçamento interno (escala de bloco). Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
-   * do ancestral (`default` sem nenhum).
+   * do ancestral (`default` sem nenhum). Não vale para `variant="plain"`, que
+   * não tem padding.
    */
   density?: KitDensity;
   /** Título do cartão. Para um título de seção, passe o próprio heading. */
@@ -34,11 +47,12 @@ export interface CardProps {
   actions?: ReactNode;
   /** Conteúdo do cartão, entre o cabeçalho e as ações. */
   children?: ReactNode;
-  /** Classes da raiz (a `Section` assenta o quadro com sombra). */
+  /** Classes da raiz (sombra, margem, fio de separação). */
   className?: string;
   /**
-   * Classes por parte (`cardParts`): `header`, `title`, `subtitle` e
-   * `actions`. Somam às do kit e às dos padrões; no conflito, vence a daqui.
+   * Classes por parte (`cardParts`): `header`, `title`, `subtitle`,
+   * `headerActions` e `actions`. Somam às do kit e às dos padrões; no
+   * conflito, vence a daqui.
    */
   classNames?: ClassNames<CardPart>;
 }
@@ -56,6 +70,7 @@ function cardSurface(variant: CardVariant): string {
       surfaceProps("tonal", "neutral", { interactive: false }).className,
       "[--surface:var(--secondary)]",
     );
+  if (variant === "plain") return "";
   if (variant === "outlined")
     return "border-border bg-card text-card-foreground [--surface:var(--card)]";
   return "bg-card text-card-foreground [--surface:var(--card)]";
@@ -64,7 +79,8 @@ function cardSurface(variant: CardVariant): string {
 /**
  * Superfície de quadro: cartão de resumo, grupo de campos, bloco de detalhe.
  * Raio do papel quadro (`xl`), fio de 1px no `outlined` e área de título,
- * conteúdo e ações. A `Section` com `variant="card"` desenha este cartão.
+ * conteúdo e ações. Com `headingLevel`, vira a seção da página (`region`
+ * nomeada pelo título); com `variant="plain"`, é a seção sem quadro.
  *
  * O cartão não encosta peça própria na borda. Quem encostar uma (bloco de
  * código, imagem) segue a regra do raio aninhado do DESIGN.md: o raio do
@@ -84,50 +100,90 @@ export function Card(allProps: CardProps) {
     density,
     title,
     subtitle,
+    headingLevel,
+    headerActions,
     actions,
     children,
     className,
     classNames,
+    ...rest
   } = useKitDefaults("Card", allProps);
-  const hasHeader = title != null || subtitle != null;
+  const headingId = useId();
+  const hasHeader = title != null || subtitle != null || headerActions != null;
+  const Root = headingLevel ? "section" : "div";
+  const Title = headingLevel ? (["h2", "h3", "h4"] as const)[headingLevel - 2] : "div";
+  const texts = (
+    <>
+      {title != null && (
+        <Title
+          id={headingLevel ? headingId : undefined}
+          className={cn(
+            "text-title text-balance [overflow-wrap:anywhere]",
+            headingLevel && "text-foreground",
+            classNames?.title,
+          )}
+        >
+          {title}
+        </Title>
+      )}
+      {subtitle != null && (
+        <div
+          className={cn(
+            "max-w-[70ch] text-meta text-pretty text-muted-foreground",
+            classNames?.subtitle,
+          )}
+        >
+          {subtitle}
+        </div>
+      )}
+    </>
+  );
   return (
-    <div
+    <Root
+      {...rest}
       data-slot="card"
       data-variant={variant}
+      aria-labelledby={headingLevel && title != null ? headingId : rest["aria-labelledby"]}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-xl border border-transparent",
-        densityClass(density, "block"),
+        "flex min-w-0 flex-col gap-4",
+        variant !== "plain" && "rounded-xl border border-transparent",
+        variant !== "plain" && densityClass(density, "block"),
         cardSurface(variant),
         className,
       )}
     >
       {hasHeader && (
-        <div className={cn("flex min-w-0 flex-col gap-1", classNames?.header)}>
-          {title != null && (
-            <div
-              className={cn("text-title text-balance [overflow-wrap:anywhere]", classNames?.title)}
-            >
-              {title}
-            </div>
+        <div
+          className={cn(
+            headerActions != null
+              ? "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+              : "flex min-w-0 flex-col gap-1",
+            classNames?.header,
           )}
-          {subtitle != null && (
-            <div
-              className={cn(
-                "max-w-[70ch] text-meta text-pretty text-muted-foreground",
-                classNames?.subtitle,
-              )}
-            >
-              {subtitle}
-            </div>
+        >
+          {headerActions != null ? (
+            <>
+              <div className="flex min-w-0 flex-col gap-1">{texts}</div>
+              <div className={cn("flex shrink-0 items-center gap-2", classNames?.headerActions)}>
+                {headerActions}
+              </div>
+            </>
+          ) : (
+            texts
           )}
         </div>
       )}
-      <InsideCardContext.Provider value>{children}</InsideCardContext.Provider>
+      {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
+      {variant === "plain" ? (
+        children
+      ) : (
+        <InsideCardContext.Provider value>{children}</InsideCardContext.Provider>
+      )}
       {actions != null && (
         <div className={cn("flex flex-wrap items-center justify-end gap-2", classNames?.actions)}>
           {actions}
         </div>
       )}
-    </div>
+    </Root>
   );
 }

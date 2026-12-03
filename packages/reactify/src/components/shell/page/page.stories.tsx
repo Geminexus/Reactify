@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import {
   CopyIcon,
   DownloadIcon,
@@ -11,12 +11,37 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { Page } from "./page";
+import { Page, type PageProps } from "./page";
 import { orderPage } from "./order-page.fixtures";
-import { Section } from "../section/section";
+import { Card } from "../../content/card/card";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
 import { StatusBadge } from "../../data/status-badge/status-badge";
 import preview from "../../../../.storybook/preview";
+
+/**
+ * Contêiner que rola com a página dentro, para o `stickyHeader`. No meio, uma
+ * faixa que sangra até as calhas da `Page` (`-mx-4 md:-mx-8`), como uma
+ * tabela de borda a borda.
+ */
+function StickyScroller(args: PageProps) {
+  return (
+    <div data-testid="scroller" className="h-[28rem] overflow-y-auto">
+      <Page {...args}>
+        {Array.from({ length: 12 }, (_, index) => (
+          <div key={index}>
+            <p className="max-w-[70ch] py-3 text-body">
+              Pedido {1040 + index}: separação concluída e aguardando a coleta da transportadora no
+              depósito de Goiânia.
+            </p>
+            {index === 3 && (
+              <div data-testid="band" aria-hidden className="-mx-4 h-24 bg-muted md:-mx-8" />
+            )}
+          </div>
+        ))}
+      </Page>
+    </div>
+  );
+}
 
 const meta = preview.meta({
   title: "Cascas/Page",
@@ -38,11 +63,16 @@ const meta = preview.meta({
       },
     ],
     children: (
-      <Section title="Contato principal" description="Quem recebe as faturas e os avisos.">
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title="Contato principal"
+        subtitle="Quem recebe as faturas e os avisos."
+      >
         <p className="max-w-[70ch] text-body">
           Ana Ribeiro, gerente de compras · ana.ribeiro@example.com · (62) 3200-1234
         </p>
-      </Section>
+      </Card>
     ),
   },
   argTypes: {
@@ -78,7 +108,8 @@ const meta = preview.meta({
     },
     saveBar: {
       control: "object",
-      description: "Barra de salvar: aparece só com `dirty`; “Descartar” chama `onReset`.",
+      description:
+        "Barra de salvar (props da `SaveBar`): aparece só com `dirty`; “Descartar” chama `onReset`; `placement` põe no pé ou no topo.",
     },
     children: { control: false, description: "Conteúdo da página." },
   },
@@ -91,7 +122,7 @@ const meta = preview.meta({
 **Responsividade**
 - Abaixo de 640px de tela (\`sm\`), o cabeçalho empilha: título em cima, ações embaixo. A partir de 640px, as ações ficam ao lado do título e ocupam no máximo metade da largura.
 - Abaixo de 768px (\`md\`), a página tem 16px de margem lateral; a partir de 768px, 32px.
-- Abaixo de 640px, os botões da barra de salvar dividem a largura da tela; a partir de 640px, ficam no tamanho do rótulo.
+- A barra de salvar é a \`SaveBar\`: uma pílula presa ao pé (ou ao topo, com \`placement: "top"\`) do contêiner que rola; no celular, com a \`BottomNav\`, fica acima dela.
 
 **Quando usar**
 - Em toda página dentro do \`AppShell\`.
@@ -143,9 +174,14 @@ export const Registro = meta.story({
       { id: "customer", label: "Abrir cliente", icon: <UserIcon />, href: "#/clientes/42" },
     ],
     children: (
-      <Section title="Itens" description="O que já foi separado no depósito.">
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title="Itens"
+        subtitle="O que já foi separado no depósito."
+      >
         <p className="text-body text-muted-foreground">A lista de itens do pedido entra aqui.</p>
-      </Section>
+      </Card>
     ),
   },
 });
@@ -287,4 +323,202 @@ export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { title: longTitle, saveBar: { dirty: true, onSave: fn(), onReset: fn() } },
+});
+
+const desktop = { viewport: { value: "desktop", isRotated: false } } as const;
+
+const orderCrumbs = (
+  <Breadcrumbs items={[{ label: "Pedidos", href: "#/pedidos" }, { label: "PED-1042" }]} />
+);
+
+export const CabecalhoEmSuperficie = meta.story({
+  name: "Cabeçalho em superfície",
+  globals: desktop,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`header="surface"` põe o cabeçalho num cartão; com `breadcrumbsPlacement="bottom"`, a trilha vai para dentro dele, depois de um separador.',
+      },
+    },
+  },
+  args: { header: "surface", breadcrumbsPlacement: "bottom", breadcrumbs: orderCrumbs },
+  play: async ({ canvasElement }) => {
+    const header = canvasElement.querySelector("header");
+    if (!header) throw new Error("cabeçalho não encontrado");
+    await expect(getComputedStyle(header).borderTopLeftRadius).not.toBe("0px");
+    await expect(header).toContainElement(within(canvasElement).getByRole("navigation"));
+  },
+});
+
+export const AcoesAbaixo = meta.story({
+  name: "Ações abaixo",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`actionsPlacement="below"`: as ações saem do lado do título e ficam abaixo da descrição, à direita. Serve a títulos e descrições longos.',
+      },
+    },
+  },
+  globals: desktop,
+  args: { actionsPlacement: "below" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const header = canvasElement.querySelector("header");
+    if (!header) throw new Error("cabeçalho não encontrado");
+    const description = canvas.getByText(/Cliente desde 2019/).getBoundingClientRect();
+    const button = canvas.getByRole("button", { name: "Novo pedido" }).getBoundingClientRect();
+    const box = header.getBoundingClientRect();
+    // Abaixo da descrição, não ao lado do título.
+    await expect(button.top).toBeGreaterThanOrEqual(description.bottom);
+    // Encostadas à direita do cabeçalho (o fim da barra de ações).
+    await expect(box.right - button.right).toBeLessThan(24);
+  },
+});
+
+export const Estreita = meta.story({
+  name: "Estreita",
+  globals: desktop,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`width="narrow"` limita a página a `max-w-3xl` (768px) e a centra: boa para configurações e formulários. `contained` limita a `max-w-6xl`.',
+      },
+    },
+  },
+  args: {
+    width: "narrow",
+    title: "Configurações da conta",
+    description: "Dados de contato e preferências de aviso.",
+    icon: undefined,
+    primaryAction: undefined,
+    actions: [],
+  },
+  play: async ({ canvasElement }) => {
+    const page = canvasElement.querySelector("[data-slot='page']");
+    if (!page) throw new Error("página não encontrada");
+    // 768px: o `max-w-3xl`; a vitrine em desktop é mais larga que isso.
+    await expect(page.getBoundingClientRect().width).toBe(768);
+  },
+});
+
+export const CabecalhoFixo = meta.story({
+  name: "Cabeçalho fixo",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`stickyHeader`: o cabeçalho gruda no topo do contêiner que rola (o `main` do `AppShell`) enquanto o conteúdo passa por baixo.",
+      },
+    },
+  },
+  args: { stickyHeader: true },
+  render: (args) => <StickyScroller {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("heading", { level: 1 });
+    scroller.scrollTop = 400;
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+    const top = scroller.getBoundingClientRect().top;
+    await expect(Math.round(title.getBoundingClientRect().top - top)).toBeLessThan(80);
+    // Preso, o título tem respiro no topo do contêiner.
+    await expect(title.getBoundingClientRect().top - top).toBeGreaterThanOrEqual(8);
+    await expect(title).toBeVisible();
+    // Uma faixa que sangra até as calhas passa por baixo do cabeçalho: na calha,
+    // ao lado do título preso, quem aparece é o fundo do cabeçalho.
+    const band = canvas.getByTestId("band");
+    // Leva o topo da faixa para 8px acima do título preso.
+    scroller.scrollTop += band.getBoundingClientRect().top - title.getBoundingClientRect().top + 8;
+    const titleBox = title.getBoundingClientRect();
+    await waitFor(() => expect(band.getBoundingClientRect().top).toBeLessThan(titleBox.top));
+    const gutter = canvasElement.ownerDocument.elementFromPoint(
+      scroller.getBoundingClientRect().left + 4,
+      titleBox.top + titleBox.height / 2,
+    );
+    await expect(gutter?.closest("[data-slot='page-header']")).not.toBeNull();
+  },
+});
+
+export const CabecalhoFixoComBarraNoTopo = meta.story({
+  name: "Cabeçalho fixo com barra no topo",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`stickyHeader` com a `SaveBar` em `placement="top"`: as duas grudam no topo, e a barra fica por cima do cabeçalho (a pessoa vê que há alteração pendente em qualquer ponto da rolagem).',
+      },
+    },
+  },
+  args: {
+    stickyHeader: true,
+    saveBar: { dirty: true, placement: "top", onSave: fn(), onReset: fn() },
+  },
+  render: (args) => <StickyScroller {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scroller = canvas.getByTestId("scroller");
+    scroller.scrollTop = 400;
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+    const save = await canvas.findByRole("button", { name: "Salvar" });
+    const box = save.getBoundingClientRect();
+    const hit = canvasElement.ownerDocument.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    );
+    await expect(save.contains(hit)).toBe(true);
+  },
+});
+
+export const SemCabecalho = meta.story({
+  name: "Sem cabeçalho",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sem título, descrição, meta, ícone, ações e trilha embaixo, não há `<header>` nem fio: só o conteúdo.",
+      },
+    },
+  },
+  args: {
+    title: undefined,
+    description: undefined,
+    icon: undefined,
+    primaryAction: undefined,
+    actions: [],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("header")).toBeNull();
+  },
+});
+
+export const Customizado = meta.story({
+  name: "Customizado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames` por parte (`pageParts`) e `slots`: o título embrulhado com `renderDefault` e as ações trocadas por um botão próprio.",
+      },
+    },
+  },
+  args: {
+    classNames: { title: "text-primary-outline", description: "italic" },
+    slots: {
+      title: ({ title }, renderDefault) => (
+        <div className="flex items-center gap-2">
+          {renderDefault()}
+          <span className="text-meta text-muted-foreground">{String(title).length} letras</span>
+        </div>
+      ),
+      actions: ({ renderActions }) => (
+        <div className="flex items-center gap-2">
+          <span className="text-meta text-muted-foreground">Atualizado hoje</span>
+          {renderActions()}
+        </div>
+      ),
+    },
+  },
 });

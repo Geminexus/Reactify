@@ -6,7 +6,7 @@ import { Card, type CardVariant } from "./card";
 import { ProductCard, ProductGrid, productImage, products } from "./product-card.fixtures";
 import preview from "../../../../.storybook/preview";
 
-const variants: CardVariant[] = ["outlined", "flat", "tonal"];
+const variants: CardVariant[] = ["outlined", "flat", "tonal", "plain"];
 
 const summary = (
   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-meta">
@@ -51,7 +51,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: variants,
       description:
-        "Superfície: `outlined` é a folha com fio; `flat`, a folha sem fio; `tonal`, o papel batido.",
+        "Superfície: `outlined` é a folha com fio; `flat`, a folha sem fio; `tonal`, o papel batido; `plain`, sem superfície, fio nem padding.",
       table: { defaultValue: { summary: "outlined" } },
     },
     density: {
@@ -64,10 +64,18 @@ const meta = preview.meta({
     subtitle: { control: "text", description: "Linha de apoio sob o título." },
     actions: { control: false, description: "Ações no rodapé, alinhadas ao fim." },
     children: { control: false, description: "Conteúdo." },
-    className: { control: false, description: "Classes da raiz (a `Section` assenta com sombra)." },
+    headingLevel: {
+      control: "inline-radio",
+      options: [undefined, 2, 3, 4],
+      description:
+        "Nível do heading do título. Com ele, a raiz vira `<section>` (region nomeada pelo título).",
+    },
+    headerActions: { control: false, description: "Ações alinhadas ao título, no cabeçalho." },
+    className: { control: false, description: "Classes da raiz (sombra, margem, fio)." },
     classNames: {
       control: "object",
-      description: "Classes por parte: `header`, `title`, `subtitle` e `actions` (`cardParts`).",
+      description:
+        "Classes por parte: `header`, `title`, `subtitle`, `headerActions` e `actions` (`cardParts`).",
     },
   },
   parameters: {
@@ -83,7 +91,7 @@ const meta = preview.meta({
 - Vitrine de itens com imagem (produtos, imóveis, cursos), em grade.
 
 **Quando não usar**
-- Para uma seção da página com título e ações no cabeçalho: use a \`Section\` (com \`variant="card"\`, ela desenha este cartão).
+- Para dividir uma página em blocos sem quadro: use \`variant="plain"\` com \`headingLevel\`; o separador por fio é do contexto (\`className\`).
 - Para item de lista clicável: use a \`List\`.
 - Cartão dentro de cartão: separe por fio ou espaço.`,
       },
@@ -102,7 +110,7 @@ export const Playground = meta.story({
 export const Variantes = meta.story({
   parameters: { layout: "padded" },
   render: (args) => (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-4">
       {variants.map((variant) => (
         <Card key={variant} {...args} variant={variant} title={variant} />
       ))}
@@ -316,7 +324,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`header`, `title`, `subtitle` e `actions`, listadas em `cardParts`), somadas às do kit: aqui o título vira tabular e limitado a duas linhas, e o rodapé ganha um fio e quebra as ações em coluna abaixo de 640px (`sm`). A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Card`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele.",
+          "Classes por parte com `classNames` (`header`, `title`, `subtitle`, `headerActions` e `actions`, listadas em `cardParts`), somadas às do kit: aqui o título vira tabular e limitado a duas linhas, as ações do cabeçalho ganham um fundo próprio, e o rodapé ganha um fio e quebra as ações em coluna abaixo de 640px (`sm`). A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Card`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele.",
       },
     },
   },
@@ -324,8 +332,14 @@ export const Customizado = meta.story({
     title:
       "Fatura 2026-11-0457 · Distribuidora Horizonte de Materiais de Construção e Acabamento Ltda.",
     subtitle: "Vence em 15 de dezembro · 3 parcelas · emitida por equipe de faturamento",
+    headerActions: (
+      <Button variant="outlined" color="neutral">
+        Imprimir
+      </Button>
+    ),
     classNames: {
       title: "line-clamp-2 tabular-nums",
+      headerActions: "rounded-md bg-secondary p-1",
       actions: "flex-col items-stretch border-t border-border pt-4 sm:flex-row sm:items-center",
     },
     children: (
@@ -353,6 +367,58 @@ export const Customizado = meta.story({
   render: (args) => (
     <div className="w-full max-w-md">
       <Card {...args} />
+    </div>
+  ),
+});
+
+export const PlanoComoSecao = meta.story({
+  name: "Plano como seção",
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          '`variant="plain"` com `headingLevel`: seção da página sem quadro, nomeada pelo heading (region). O fio entre as seções vem do `className` de quem as empilha. Abaixo de 640px (`sm`), o cabeçalho empilha, com as ações embaixo do título; a partir dele, as ações ficam à direita. Título e apoio longos quebram linha.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex max-w-2xl flex-col gap-5">
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title="Dados do produto"
+        subtitle="Nome, código e categoria que aparecem no catálogo."
+        headerActions={
+          <Button variant="outlined" color="neutral">
+            Editar
+          </Button>
+        }
+      >
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-ui">
+          <dt className="text-muted-foreground">Nome</dt>
+          <dd>Caneca de cerâmica 350 ml</dd>
+          <dt className="text-muted-foreground">SKU</dt>
+          <dd className="font-mono">CAN-350</dd>
+        </dl>
+      </Card>
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title="Integração com os sistemas financeiros das filiais da região Centro-Oeste e conciliação dos extratos"
+        subtitle="Atualizados a cada venda, com conferência diária pela equipe de faturamento das filiais."
+        headerActions={
+          <>
+            <Button variant="text">Exportar histórico</Button>
+            <Button variant="outlined" color="neutral">
+              Repor estoque
+            </Button>
+          </>
+        }
+        className="border-t border-border pt-5"
+      >
+        <p className="text-body">R$ 39,90 · 214 unidades em 2 depósitos</p>
+      </Card>
     </div>
   ),
 });

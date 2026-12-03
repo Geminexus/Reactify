@@ -181,6 +181,10 @@
      320ms: uma volta nesse tempo piscaria em vez de percorrer a borda. */
   --duration-loop: 1600ms;
   --ease-loop: linear;
+
+  /* Larguras da Drawer: aberta e recolhida em rail (a faixa de ícones). */
+  --drawer-width: 16rem;
+  --drawer-rail-width: 3.5rem;
 }
 
 /* Tema claro: no `:root` e em `.light`, para o claro voltar a valer numa

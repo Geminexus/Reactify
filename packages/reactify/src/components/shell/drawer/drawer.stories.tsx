@@ -1,0 +1,399 @@
+import { useState, type ReactNode } from "react";
+import {
+  ClipboardListIcon,
+  FileTextIcon,
+  PackageIcon,
+  ShoppingCartIcon,
+  StoreIcon,
+  TruckIcon,
+  UsersIcon,
+} from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+
+import { Drawer } from "./drawer";
+import type { NavConfig } from "../nav/nav";
+import { Button } from "../../actions/button/button";
+import preview from "../../../../.storybook/preview";
+
+const nav: NavConfig = [
+  {
+    id: "sales",
+    label: "Vendas",
+    items: [
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "#pedidos", badge: 3 },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes" },
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "#faturas" },
+    ],
+  },
+  {
+    id: "operations",
+    label: "Operação",
+    items: [
+      {
+        id: "catalog",
+        label: "Cadastros",
+        icon: <PackageIcon />,
+        children: [
+          { id: "products", label: "Produtos", href: "#produtos" },
+          { id: "stock", label: "Estoque", href: "#estoque" },
+        ],
+      },
+      {
+        id: "deliveries",
+        label: "Entregas",
+        icon: <TruckIcon />,
+        badge: 2,
+        children: [
+          { id: "on-route", label: "Em rota", href: "#em-rota" },
+          { id: "late", label: "Atrasadas", href: "#atrasadas", badge: 2 },
+        ],
+      },
+      { id: "tasks", label: "Tarefas", icon: <ClipboardListIcon />, href: "#tarefas" },
+    ],
+  },
+];
+
+function Logo() {
+  return (
+    <span className="flex items-center gap-2 text-ui font-semibold">
+      <StoreIcon aria-hidden className="size-5 shrink-0" />
+      Loja Centro
+    </span>
+  );
+}
+
+function User() {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-meta font-semibold"
+      >
+        AS
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-ui">Ana Souza</span>
+        <span className="truncate text-meta text-muted-foreground">ana@lojacentro.com</span>
+      </span>
+    </span>
+  );
+}
+
+// Conteúdo ao lado da drawer, para ver o que ela empurra e o que ela cobre.
+function PageBeside({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-[560px] border border-border">
+      {children}
+      <div data-testid="conteudo" className="flex min-w-0 flex-1 flex-col gap-3 p-6">
+        <h2 className="text-title">Pedidos</h2>
+        <p className="text-body text-muted-foreground">
+          32 pedidos abertos, 3 aguardando aprovação.
+        </p>
+        <div>
+          <Button>Novo pedido</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const meta = preview.meta({
+  title: "Cascas/Drawer",
+  component: Drawer,
+  args: { nav, activeId: "orders", header: <Logo />, footer: <User /> },
+  argTypes: {
+    location: {
+      control: "inline-radio",
+      options: ["start", "end"],
+      description: "Lado da tela. Só a `start` segue o `AppShell` no celular.",
+      table: { defaultValue: { summary: "start" } },
+    },
+    mode: {
+      control: "inline-radio",
+      options: ["permanent", "rail", "temporary"],
+      description:
+        "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima.",
+      table: { defaultValue: { summary: "permanent" } },
+    },
+    submenu: {
+      control: "inline-radio",
+      options: ["accordion", "flyout"],
+      description: "Como o grupo abre os filhos: painel embaixo ou menu ao lado.",
+      table: { defaultValue: { summary: "accordion" } },
+    },
+    open: {
+      control: "boolean",
+      description: "Temporária: aberta. Rail: expansão fixa (empurra o conteúdo).",
+    },
+    label: {
+      control: "text",
+      description: "Nome da navegação e título da temporária.",
+      table: { defaultValue: { summary: "Navegação principal" } },
+    },
+    nav: { control: false, description: "A config da navegação (`NavConfig`)." },
+    header: { control: false, description: "Topo (a logo), num `div`." },
+    footer: { control: false, description: "Rodapé (o usuário)." },
+    className: { control: false, description: "Classes extras da raiz." },
+    classNames: {
+      control: false,
+      description:
+        "Classes das partes: `header`, `content`, `footer`, `railToggle` e as da lista (`nav`, `sectionLabel`, `item`, `submenu`).",
+    },
+  },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component: `Painel lateral do shell, com \`header\` (a logo), conteúdo (a \`nav\` ou \`children\`) e \`footer\` (o usuário).
+
+**Modos**
+- \`permanent\`: fica na tela, com \`--drawer-width\` (16rem).
+- \`rail\`: faixa de ícones (\`--drawer-rail-width\`, 3.5rem). Hover e foco dentro expandem o painel por cima do conteúdo, sem empurrar; o botão "Expandir menu" fixa a expansão, e aí ela empurra.
+- \`temporary\`: por cima, com foco preso; Esc, clique fora e clique num link de dentro fecham.
+
+**Responsivo**
+- A Drawer sozinha não muda pela largura. Dentro do \`AppShell\`, abaixo de \`md\` (768px), a drawer \`start\` vira temporária e abre pelo botão da app bar.
+
+**Quando usar**
+- A navegação principal do app (\`start\`) ou detalhes e filtros por cima (\`end\`, temporária).
+
+**Quando não usar**
+- Para uma coluna fixa de resumo dentro da página: use o \`SplitLayout\`.`,
+      },
+    },
+  },
+});
+
+const beside = [
+  (Story: () => ReactNode) => (
+    <PageBeside>
+      <Story />
+    </PageBeside>
+  ),
+];
+
+const rect = (element: Element) => element.getBoundingClientRect();
+const remToPx = (rem: number) =>
+  rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+export const PermanenteComLogoEUsuario = meta.story({
+  name: "Permanente com logo e usuário",
+  decorators: beside,
+  // A drawer mede 16rem e o conteúdo começa depois dela.
+  play: async ({ canvas }) => {
+    const drawer = canvas.getByRole("complementary");
+    await expect(rect(drawer).width).toBeCloseTo(remToPx(16), 0);
+    await expect(rect(canvas.getByTestId("conteudo")).left).toBeGreaterThanOrEqual(
+      rect(drawer).right,
+    );
+  },
+});
+
+export const Rail = meta.story({
+  name: "Rail",
+  decorators: beside,
+  args: { mode: "rail", submenu: "flyout" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Recolhido, só os ícones (o nome e a contagem viram dica e nome acessível). Hover ou foco dentro expandem por cima do conteúdo; sair recolhe.",
+      },
+    },
+  },
+  // O foco num item expande o painel por cima (a faixa e o conteúdo não se
+  // movem); o Tab para fora recolhe.
+  play: async ({ canvas }) => {
+    const drawer = canvas.getByRole("complementary");
+    const panel = drawer.firstElementChild as HTMLElement;
+    const content = canvas.getByTestId("conteudo");
+    const contentLeft = rect(content).left;
+    await expect(rect(drawer).width).toBeCloseTo(remToPx(3.5), 0);
+
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: /^Pedidos/ })).toHaveFocus();
+    await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(16), 0));
+    await expect(canvas.getByText("Clientes")).toBeVisible();
+    await expect(rect(drawer).width).toBeCloseTo(remToPx(3.5), 0);
+    await expect(rect(content).left).toBe(contentLeft);
+
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(3.5), 0));
+    await expect(canvas.queryByText("Clientes")).not.toBeInTheDocument();
+  },
+});
+
+export const RailFixado = meta.story({
+  name: "Rail fixado",
+  decorators: beside,
+  args: { mode: "rail" },
+  parameters: {
+    docs: {
+      description: {
+        story: 'O botão "Expandir menu" fixa a expansão: a drawer cresce e empurra o conteúdo.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const drawer = canvas.getByRole("complementary");
+    const content = canvas.getByTestId("conteudo");
+    await userEvent.click(canvas.getByRole("button", { name: "Expandir menu" }));
+
+    await expect(canvas.getByRole("button", { name: "Recolher menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await waitFor(() => expect(rect(drawer).width).toBeCloseTo(remToPx(16), 0));
+    await expect(rect(content).left).toBeGreaterThanOrEqual(rect(drawer).right);
+  },
+});
+
+export const RailComAcordeao = meta.story({
+  name: "Rail com acordeão",
+  decorators: beside,
+  args: { mode: "rail", activeId: "stock" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "No rail com `accordion` (o padrão), o grupo recolhido abre como flyout e expandido como acordeão. O foco que chega num grupo continua nele quando o rail expande, mesmo com o grupo ativo antes já aberto.",
+      },
+    },
+  },
+  // Com "Cadastros" (ativo) aberto acima, o foco em "Entregas" não pula para
+  // um filho de "Cadastros" ao expandir.
+  play: async ({ canvas }) => {
+    const panel = canvas.getByRole("complementary").firstElementChild as HTMLElement;
+    canvas.getByRole("button", { name: /^Entregas/ }).focus();
+
+    await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(16), 0));
+    await expect(canvas.getByRole("link", { name: "Estoque" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^Entregas/ })).toHaveFocus();
+  },
+});
+
+function OrderDetails() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="p-6">
+        <Button onClick={() => setOpen(true)}>Ver detalhes do pedido</Button>
+      </div>
+      <Drawer
+        location="end"
+        mode="temporary"
+        open={open}
+        onOpenChange={setOpen}
+        label="Detalhes do pedido #1093"
+        header={<span className="text-title">Pedido #1093</span>}
+      >
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-2 text-body">
+          <dt className="text-muted-foreground">Cliente</dt>
+          <dd className="text-right">Mercado Boa Vista</dd>
+          <dt className="text-muted-foreground">Itens</dt>
+          <dd className="text-right tabular-nums">12</dd>
+          <dt className="text-muted-foreground">Entrega</dt>
+          <dd className="text-right">Em rota</dd>
+        </dl>
+      </Drawer>
+    </>
+  );
+}
+
+export const DetalhesADireita = meta.story({
+  name: "Detalhes à direita",
+  render: () => <OrderDetails />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Drawer `end` temporária sozinha, fora do shell: um botão abre; Esc, clique fora ou o X fecham.",
+      },
+    },
+  },
+  // Abre colada à borda direita, com foco preso dentro; Esc fecha.
+  play: async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Ver detalhes do pedido" }));
+
+    const dialog = await page.findByRole("dialog", { name: "Detalhes do pedido #1093" });
+    await waitFor(() =>
+      expect(Math.round(rect(dialog).right)).toBe(
+        canvasElement.ownerDocument.documentElement.clientWidth,
+      ),
+    );
+    await expect(dialog.contains(canvasElement.ownerDocument.activeElement)).toBe(true);
+    // O X tem alvo de toque de 44px e fica na linha do header, no fim.
+    const close = within(dialog).getByRole("button", { name: "Fechar" });
+    await expect(rect(close).width).toBeGreaterThanOrEqual(44);
+    await expect(rect(close).height).toBeGreaterThanOrEqual(44);
+    const title = within(dialog).getByText("Pedido #1093");
+    await expect(rect(close).left).toBeGreaterThan(rect(title).right);
+    await expect(rect(close).top).toBeLessThan(rect(title).bottom);
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+});
+
+export const Submenus = meta.story({
+  name: "Submenus",
+  render: (args) => (
+    <div className="flex h-[560px] gap-8">
+      <Drawer {...args} submenu="flyout" label="Menu com flyout" aria-label="Flyout (D1)" />
+      <Drawer {...args} submenu="accordion" label="Menu com acordeão" aria-label="Acordeão (D2)" />
+    </div>
+  ),
+  args: { activeId: "stock" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "D1 (`flyout`): o grupo abre ao lado no hover, no clique e no Enter. D2 (`accordion`): abre embaixo, já aberto quando contém a página.",
+      },
+    },
+  },
+  // O hover no grupo do flyout abre o submenu ao lado.
+  play: async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const flyout = within(canvas.getByRole("navigation", { name: "Menu com flyout" }));
+    const group = flyout.getByRole("button", { name: /Entregas/ });
+    await userEvent.hover(group);
+
+    const menu = await page.findByRole("menu");
+    await waitFor(() =>
+      expect(within(menu).getByRole("menuitem", { name: /Atrasadas/ })).toBeVisible(),
+    );
+    await expect(rect(menu).left).toBeGreaterThanOrEqual(rect(group).right);
+    // O menu aberto deixa no DOM os focus guards do Base UI (`span` com
+    // `aria-hidden` e `tabindex="0"`), que o axe acusa como
+    // `aria-hidden-focus`; o Esc fecha o menu antes da checagem de a11y.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("menu")).not.toBeInTheDocument());
+
+    const accordion = within(canvas.getByRole("navigation", { name: "Menu com acordeão" }));
+    await expect(accordion.getByRole("link", { name: "Estoque" })).toBeVisible();
+  },
+});
+
+export const Customizado = meta.story({
+  name: "Customizado",
+  decorators: beside,
+  args: {
+    className: "bg-card",
+    classNames: {
+      header: "border-b border-border py-4",
+      footer: "bg-muted/50",
+      item: "rounded-full",
+      sectionLabel: "tracking-widest",
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`className` na raiz e `classNames` no `header`, no `footer` e nas partes da lista (`item`, `sectionLabel`): fundo de cartão, divisória no topo e itens em pílula.",
+      },
+    },
+  },
+});

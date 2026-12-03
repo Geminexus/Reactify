@@ -1,0 +1,335 @@
+import type { ReactNode } from "react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
+import { describe, expect, it, vi } from "vitest";
+
+import { Drawer } from "./drawer";
+import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
+import type { NavConfig } from "../nav/nav";
+import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
+
+const nav: NavConfig = [
+  {
+    id: "sales",
+    label: "Vendas",
+    items: [
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "/pedidos" },
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "/faturas" },
+      {
+        id: "catalog",
+        label: "Cadastros",
+        icon: <PackageIcon />,
+        children: [{ id: "products", label: "Produtos", href: "/produtos" }],
+      },
+    ],
+  },
+];
+
+// Link sem router: o clique não navega (jsdom).
+function renderLink(href: string, children: ReactNode, props: LinkRenderProps) {
+  return (
+    <a href={href} {...props} onClick={(event) => event.preventDefault()}>
+      {children}
+    </a>
+  );
+}
+
+function RouterLinks({ children }: { children: ReactNode }) {
+  return <KitProvider linkRenderer={renderLink}>{children}</KitProvider>;
+}
+
+function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
+  return { isMobile: true, open: true, setOpen: vi.fn(), hasStart: true, ...overrides };
+}
+
+describe("Drawer permanente", () => {
+  it("é uma região complementar com a navegação nomeada, o header e o footer", () => {
+    render(
+      <Drawer
+        nav={nav}
+        label="Menu da loja"
+        header={<span>Loja Centro</span>}
+        footer={<span>Ana Souza</span>}
+        data-testid="drawer-loja"
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    const drawer = screen.getByRole("complementary");
+    expect(screen.getByTestId("drawer-loja")).toBe(drawer);
+    const navigation = within(drawer).getByRole("navigation", { name: "Menu da loja" });
+    expect(within(navigation).getByRole("link", { name: "Pedidos" })).toHaveAttribute(
+      "href",
+      "/pedidos",
+    );
+    expect(within(drawer).getByText("Loja Centro")).toBeInTheDocument();
+    expect(within(drawer).getByText("Ana Souza")).toBeInTheDocument();
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+  });
+
+  it("sem label, a navegação usa o nome padrão das mensagens", () => {
+    render(<Drawer nav={nav} />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();
+  });
+
+  it("a região complementar tem nome: o label, o padrão das mensagens ou o aria-label", () => {
+    const { rerender } = render(<Drawer nav={nav} label="Menu da loja" />, {
+      wrapper: RouterLinks,
+    });
+    expect(screen.getByRole("complementary", { name: "Menu da loja" })).toBeInTheDocument();
+
+    rerender(<Drawer nav={nav} />);
+    expect(screen.getByRole("complementary", { name: "Navegação principal" })).toBeInTheDocument();
+
+    rerender(<Drawer nav={nav} label="Menu da loja" aria-label="Lateral da loja" />);
+    expect(screen.getByRole("complementary", { name: "Lateral da loja" })).toBeInTheDocument();
+  });
+
+  it("no rail, a região complementar também tem o nome do label", () => {
+    render(<Drawer mode="rail" nav={nav} label="Menu da loja" />, { wrapper: RouterLinks });
+    expect(screen.getByRole("complementary", { name: "Menu da loja" })).toBeInTheDocument();
+  });
+});
+
+describe("Drawer temporária", () => {
+  it("com defaultOpen, mostra o diálogo com o título; Esc fecha", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Drawer
+        mode="temporary"
+        defaultOpen
+        nav={nav}
+        label="Menu da loja"
+        onOpenChange={onOpenChange}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByRole("dialog", { name: "Menu da loja" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("clicar num link da nav fecha", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Drawer mode="temporary" defaultOpen nav={nav} onOpenChange={onOpenChange} />, {
+      wrapper: RouterLinks,
+    });
+
+    await user.click(screen.getByRole("link", { name: "Faturas" }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("Ctrl, ⌘ ou Shift + clique num link (nova aba ou janela) não fecha", () => {
+    const onOpenChange = vi.fn();
+    render(<Drawer mode="temporary" defaultOpen nav={nav} onOpenChange={onOpenChange} />, {
+      wrapper: RouterLinks,
+    });
+
+    const link = screen.getByRole("link", { name: "Faturas" });
+    fireEvent.click(link, { ctrlKey: true });
+    fireEvent.click(link, { metaKey: true });
+    fireEvent.click(link, { shiftKey: true });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("clicar num link do conteúdo livre também fecha", async () => {
+    const user = userEvent.setup();
+    render(
+      <Drawer mode="temporary" location="end" defaultOpen label="Detalhes do pedido">
+        <a href="/clientes/7" onClick={(event) => event.preventDefault()}>
+          Ver cliente
+        </a>
+      </Drawer>,
+    );
+
+    await user.click(screen.getByRole("link", { name: "Ver cliente" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+});
+
+describe("Drawer rail", () => {
+  it("o botão fixa a expansão: aria-expanded e o rótulo acompanham", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Drawer mode="rail" nav={nav} onOpenChange={onOpenChange} />, {
+      wrapper: RouterLinks,
+    });
+
+    const toggle = screen.getByRole("button", { name: "Expandir menu" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("button", { name: "Recolher menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("recolhido mostra só os ícones; o hover traz os rótulos e a saída os tira", () => {
+    render(<Drawer mode="rail" nav={nav} />, { wrapper: RouterLinks });
+
+    const drawer = screen.getByRole("complementary");
+    expect(screen.queryByText("Pedidos")).not.toBeInTheDocument();
+
+    fireEvent.pointerEnter(drawer);
+    expect(screen.getByText("Pedidos")).toBeInTheDocument();
+
+    fireEvent.pointerLeave(drawer);
+    expect(screen.queryByText("Pedidos")).not.toBeInTheDocument();
+  });
+
+  it("o foco dentro traz os rótulos; o foco fora da drawer os tira", () => {
+    render(
+      <>
+        <Drawer mode="rail" nav={nav} />
+        <button type="button">Novo pedido</button>
+      </>,
+      { wrapper: RouterLinks },
+    );
+
+    act(() => screen.getByRole("link", { name: "Faturas" }).focus());
+    expect(screen.getByText("Pedidos")).toBeInTheDocument();
+
+    act(() => screen.getByRole("button", { name: "Novo pedido" }).focus());
+    expect(screen.queryByText("Pedidos")).not.toBeInTheDocument();
+  });
+
+  it("o foco que chega num grupo do acordeão continua nele quando o rail expande", () => {
+    const groupFirst: NavConfig = [{ id: "stock", items: [nav[0].items[2], nav[0].items[0]] }];
+    render(<Drawer mode="rail" nav={groupFirst} submenu="accordion" />, {
+      wrapper: RouterLinks,
+    });
+
+    act(() => screen.getByRole("button", { name: "Cadastros" }).focus());
+
+    expect(screen.getByText("Pedidos")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cadastros" })).toHaveFocus();
+  });
+
+  it("com um grupo ativo antes, o foco no grupo seguinte continua nele ao expandir", () => {
+    const twoGroups: NavConfig = [
+      {
+        id: "operations",
+        items: [
+          nav[0].items[2],
+          {
+            id: "deliveries",
+            label: "Entregas",
+            icon: <PackageIcon />,
+            children: [{ id: "late", label: "Atrasadas", href: "/atrasadas" }],
+          },
+        ],
+      },
+    ];
+    render(<Drawer mode="rail" nav={twoGroups} activeId="products" />, {
+      wrapper: RouterLinks,
+    });
+
+    act(() => screen.getByRole("button", { name: "Entregas" }).focus());
+
+    expect(screen.getByRole("link", { name: "Produtos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Entregas" })).toHaveFocus();
+  });
+
+  it("a janela perder o foco não recolhe o rail", () => {
+    render(<Drawer mode="rail" nav={nav} />, { wrapper: RouterLinks });
+
+    const link = screen.getByRole("link", { name: "Faturas" });
+    act(() => link.focus());
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    fireEvent.blur(link, { relatedTarget: null });
+    hasFocus.mockRestore();
+
+    expect(screen.getByText("Pedidos")).toBeInTheDocument();
+  });
+
+  it("o botão controla o painel (aria-controls)", () => {
+    render(<Drawer mode="rail" nav={nav} />, { wrapper: RouterLinks });
+
+    const toggle = screen.getByRole("button", { name: "Expandir menu" });
+    const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+    expect(panel).not.toBeNull();
+    expect(panel).toContainElement(screen.getByRole("navigation"));
+  });
+
+  it("fixada (open), mostra os rótulos sem hover nem foco", () => {
+    render(<Drawer mode="rail" open nav={nav} />, { wrapper: RouterLinks });
+
+    expect(screen.getByText("Pedidos")).toBeInTheDocument();
+  });
+});
+
+describe("Drawer dentro do AppShell", () => {
+  it("no celular, a drawer start vira temporária do shell; tocar num link chama setOpen(false)", async () => {
+    const user = userEvent.setup();
+    const state = shellState();
+    render(
+      <AppShellContext.Provider value={state}>
+        <Drawer nav={nav} label="Menu da loja" />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByRole("dialog", { name: "Menu da loja" })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Pedidos" }));
+
+    expect(state.setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("a drawer end ignora o contexto do shell", () => {
+    render(
+      <AppShellContext.Provider value={shellState()}>
+        <Drawer location="end" nav={nav} label="Detalhes" />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
+  });
+});
+
+describe("Drawer customização", () => {
+  it("classNames chegam no header, no footer e nos itens da nav", () => {
+    render(
+      <Drawer
+        nav={nav}
+        className="custom-root"
+        header={<span>Loja Centro</span>}
+        footer={<span>Ana Souza</span>}
+        classNames={{ header: "custom-header", footer: "custom-footer", item: "custom-item" }}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByRole("complementary")).toHaveClass("custom-root");
+    expect(screen.getByText("Loja Centro").parentElement).toHaveClass("custom-header");
+    expect(screen.getByText("Ana Souza").parentElement).toHaveClass("custom-footer");
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveClass("custom-item");
+  });
+
+  it("o padrão Drawer.mode do KitDefaults faz a Drawer sem mode virar rail", () => {
+    render(
+      <KitDefaults value={{ Drawer: { mode: "rail" } }}>
+        <Drawer nav={nav} />
+      </KitDefaults>,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByRole("button", { name: "Expandir menu" })).toBeInTheDocument();
+  });
+});

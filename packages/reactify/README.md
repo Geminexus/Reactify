@@ -115,9 +115,10 @@ a casca, acima das rotas):
     e o padrão do campo de moeda; padrão `"BRL"`. Código inválido lança erro
     ao formatar.
   - `linkRenderer`: o único tipo de link do kit,
-    `LinkRenderer = (href, children, props) => ReactElement`. Espalhe `props`
-    (classe, `aria-current`, `tabIndex`) no `Link` do router e devolva um
-    elemento só. AppShell, List, Breadcrumbs e as ações com `href` (ActionBar,
+    `LinkRenderer = (href, children, props) => ReactElement`. Espalhar `props`
+    (classe, `aria-current`, `aria-label`, `data-testid`, `tabIndex`) no
+    `Link` do router é obrigatório; devolva um elemento só. Drawer,
+    BottomNav, List, Breadcrumbs e as ações com `href` (ActionBar,
     ActionMenu, CommandPalette) desenham o link por ele.
   - `defaults`: padrões por componente (`KitDefaults`, em
     `lib/kit-defaults.tsx`): `global` (só o vocabulário comum: `variant`,

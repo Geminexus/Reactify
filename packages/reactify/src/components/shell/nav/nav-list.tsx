@@ -1,0 +1,312 @@
+import type { ReactNode } from "react";
+
+import { Tooltip } from "../../overlay/tooltip/tooltip";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../../../primitives/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from "../../../primitives/dropdown-menu";
+import type { ClassNames } from "../../../lib/customization";
+import { IconSlot } from "../../../lib/icon-slot";
+import { KitIcon } from "../../../lib/kit-icon";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+import { NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
+import {
+  groupContains,
+  isNavGroup,
+  type NavChildLink,
+  type NavConfig,
+  type NavGroup,
+  type NavLink,
+} from "./nav";
+
+/**
+ * As partes da lista, para `classNames`: `nav` (o `<nav>`), `sectionLabel`
+ * (o título de cada seção), `item` (cada link, o botão de cada grupo e os
+ * links dentro dos grupos) e `submenu` (o flyout aberto ou o painel do
+ * acordeão).
+ */
+export const navListParts = ["nav", "sectionLabel", "item", "submenu"] as const;
+export type NavListPart = (typeof navListParts)[number];
+
+export interface NavListProps {
+  /** As seções e os itens (`NavConfig`). */
+  nav: NavConfig;
+  /** `id` do item da página aberta; o grupo que o contém fica marcado. */
+  activeId?: string;
+  /** Como o grupo abre os filhos: menu ao lado (`flyout`) ou painel embaixo (`accordion`). */
+  submenu: "flyout" | "accordion";
+  /**
+   * Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e
+   * dica no hover e no foco), com a contagem do `badge` quando passa de zero
+   * (`navItemWithCount`), e o grupo abre sempre como flyout, com o rótulo
+   * dele no topo.
+   */
+  collapsed?: boolean;
+  /** Nome acessível do `<nav>`. Sem ele, o `mainNavigation` das mensagens. */
+  label?: string;
+  /** Classes por parte (`navListParts`); somam às do kit. */
+  classNames?: ClassNames<NavListPart>;
+}
+
+const itemClass = cn(
+  "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
+  "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
+  "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
+);
+
+// Ativo: peso, tinta cheia e (aberto) deslocamento para dentro.
+const activeLinkClass = "bg-sidebar-accent font-semibold text-foreground";
+const activeGroupClass = "font-semibold text-foreground";
+const collapsedClass = "justify-center px-0";
+
+/**
+ * Lista da navegação por config (uso interno da Drawer). Os links vêm do
+ * `linkRenderer` do `KitProvider`, com `aria-current="page"` no ativo. O
+ * grupo abre os filhos como flyout (no hover, no clique e no Enter; Esc
+ * fecha e devolve o foco) ou como acordeão (aberto de início quando contém
+ * a página aberta).
+ */
+export function NavList({
+  nav,
+  activeId,
+  submenu,
+  collapsed = false,
+  label,
+  classNames,
+}: NavListProps) {
+  const { messages } = useKit();
+  return (
+    <nav
+      aria-label={label ?? messages.mainNavigation}
+      className={cn("flex flex-col", classNames?.nav)}
+    >
+      {nav.map((section) => (
+        <div key={section.id} className="flex flex-col gap-0.5 py-2 first:pt-0">
+          {section.label && !collapsed && (
+            <p
+              className={cn(
+                "px-3 pb-1 text-caption uppercase text-muted-foreground",
+                classNames?.sectionLabel,
+              )}
+            >
+              {section.label}
+            </p>
+          )}
+          <ul className="flex flex-col gap-0.5">
+            {section.items.map((item) => {
+              const shared = { activeId, collapsed, classNames };
+              let entry: ReactNode;
+              if (!isNavGroup(item)) entry = <NavLinkEntry item={item} {...shared} />;
+              else if (collapsed || submenu === "flyout")
+                entry = <FlyoutGroup group={item} {...shared} />;
+              else entry = <AccordionGroup group={item} {...shared} />;
+              return <li key={item.id}>{entry}</li>;
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+interface EntryProps {
+  activeId: string | undefined;
+  collapsed: boolean;
+  classNames: ClassNames<NavListPart> | undefined;
+}
+
+function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { item: NavLink }) {
+  const { linkRenderer: renderLink, messages } = useKit();
+  const active = item.id === activeId;
+  const link = renderLink(
+    item.href,
+    <ItemContent icon={item.icon} label={item.label} badge={item.badge} collapsed={collapsed} />,
+    {
+      className: cn(
+        itemClass,
+        active && activeLinkClass,
+        active && !collapsed && "ps-4",
+        collapsed && collapsedClass,
+        classNames?.item,
+      ),
+      ...(active ? { "aria-current": "page" as const } : {}),
+      ...(collapsed ? { "aria-label": navItemName(item.label, item.badge, messages) } : {}),
+      ...(item["data-testid"] ? { "data-testid": item["data-testid"] } : {}),
+    },
+  );
+  // A dica fica sempre na árvore e só liga recolhido: trocar a árvore
+  // recriaria o link e tiraria o foco dele quando o rail expande.
+  return (
+    <Tooltip content={item.label} side="right" disabled={!collapsed}>
+      {link}
+    </Tooltip>
+  );
+}
+
+// O botão do grupo leva `data-nav-id`: recolhido o grupo é flyout e aberto é
+// acordeão, então o botão é recriado na troca; a Drawer rail acha o novo por
+// essa chave para devolver o foco.
+function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: NavGroup }) {
+  const active = groupContains(group, activeId);
+  return (
+    <Collapsible defaultOpen={active}>
+      <CollapsibleTrigger
+        data-nav-id={group.id}
+        data-active={active || undefined}
+        data-testid={group["data-testid"]}
+        className={cn("group/nav-group", itemClass, active && activeGroupClass, classNames?.item)}
+      >
+        <ItemContent icon={group.icon} label={group.label} badge={group.badge} collapsed={false} />
+        <KitIcon
+          name="expand"
+          className="transition-transform duration-(--duration-fast) group-data-panel-open/nav-group:rotate-180 motion-reduce:transition-none"
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent className={classNames?.submenu}>
+        <ul className="flex flex-col gap-0.5 pt-0.5 ps-7">
+          {group.children.map((child) => (
+            <li key={child.id}>
+              <ChildLink child={child} activeId={activeId} classNames={classNames} />
+            </li>
+          ))}
+        </ul>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+function ChildLink({
+  child,
+  activeId,
+  classNames,
+}: Omit<EntryProps, "collapsed"> & { child: NavChildLink }) {
+  const { linkRenderer: renderLink } = useKit();
+  const active = child.id === activeId;
+  return renderLink(child.href, <ChildContent child={child} />, {
+    className: cn(itemClass, active && activeLinkClass, classNames?.item),
+    ...(active ? { "aria-current": "page" as const } : {}),
+    ...(child["data-testid"] ? { "data-testid": child["data-testid"] } : {}),
+  });
+}
+
+function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { group: NavGroup }) {
+  const { linkRenderer: renderLink, messages } = useKit();
+  const active = groupContains(group, activeId);
+  const items = group.children.map((child) => {
+    const current = child.id === activeId;
+    const content = <ChildContent child={child} />;
+    return (
+      <DropdownMenuLinkItem
+        key={child.id}
+        // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props
+        // do elemento devolvido vencem as do item.
+        render={renderLink(child.href, content, current ? { "aria-current": "page" } : {})}
+        closeOnClick
+        data-testid={child["data-testid"]}
+        className={cn("min-h-11 text-ui md:min-h-9", current && "font-semibold", classNames?.item)}
+      >
+        {content}
+      </DropdownMenuLinkItem>
+    );
+  });
+  return (
+    <DropdownMenu>
+      {/* Recolhido, o grupo ganha a dica com o rótulo, como os links; ela
+          fica sempre na árvore para o botão (e o foco) não ser recriado. */}
+      <Tooltip content={group.label} side="right" disabled={!collapsed}>
+        <DropdownMenuTrigger
+          // Hover abre como o clique e o Enter: nunca o único caminho.
+          openOnHover
+          data-nav-id={group.id}
+          data-active={active || undefined}
+          data-testid={group["data-testid"]}
+          aria-label={collapsed ? navItemName(group.label, group.badge, messages) : undefined}
+          className={cn(
+            itemClass,
+            "data-popup-open:bg-sidebar-accent data-popup-open:text-foreground",
+            active && activeGroupClass,
+            collapsed && collapsedClass,
+            classNames?.item,
+          )}
+        >
+          <ItemContent
+            icon={group.icon}
+            label={group.label}
+            badge={group.badge}
+            collapsed={collapsed}
+          />
+          {!collapsed && <KitIcon name="submenu" />}
+        </DropdownMenuTrigger>
+      </Tooltip>
+      <DropdownMenuContent
+        side="right"
+        align="start"
+        className={cn("w-auto max-w-80 min-w-48", classNames?.submenu)}
+      >
+        {/* Recolhido, o botão não mostra o rótulo: ele vem no topo do menu. */}
+        {collapsed ? (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+            {items}
+          </DropdownMenuGroup>
+        ) : (
+          items
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ItemContent({
+  icon,
+  label,
+  badge,
+  collapsed,
+}: {
+  icon: ReactNode;
+  label: string;
+  badge: number | undefined;
+  collapsed: boolean;
+}) {
+  // Recolhido: só o ícone, com o selo sobre ele (o nome vem do `aria-label`).
+  if (collapsed) return <NavIconBadge icon={icon} badge={badge} />;
+  const count = visibleCount(badge);
+  return (
+    <>
+      <IconSlot>{icon}</IconSlot>
+      <NavItemLabel label={label} badge={badge} className="min-w-0 flex-1 truncate" />
+      {count !== undefined && <Count value={count} hidden />}
+    </>
+  );
+}
+
+function ChildContent({ child }: { child: NavChildLink }) {
+  return (
+    <>
+      <span className="min-w-0 flex-1 truncate">{child.label}</span>
+      {child.badge !== undefined && child.badge > 0 && <Count value={child.badge} />}
+    </>
+  );
+}
+
+// `hidden`: a contagem já está no nome acessível do item (`NavItemLabel`).
+function Count({ value, hidden = false }: { value: number; hidden?: boolean }) {
+  return (
+    <span
+      aria-hidden={hidden || undefined}
+      className="rounded-full bg-muted px-1.5 text-meta tabular-nums text-foreground"
+    >
+      {value}
+    </span>
+  );
+}
