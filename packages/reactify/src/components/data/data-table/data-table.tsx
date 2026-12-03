@@ -13,6 +13,7 @@ import type { DataState } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
@@ -116,7 +117,26 @@ interface DataTableBaseProps<R> {
   onRowClick?: (row: R) => void;
   /** Classes da raiz (margem, largura, `--data-table-max-height`). */
   className?: string;
+  /**
+   * Classes por parte (`dataTableParts`; ver a documentação da `DataTable`).
+   * A parte que não aparece não recebe classe.
+   */
+  classNames?: ClassNames<DataTablePart>;
 }
+
+/** As partes da DataTable que aceitam classe em `classNames`. */
+export const dataTableParts = [
+  "summary",
+  "bulkBar",
+  "table",
+  "headerCell",
+  "row",
+  "cell",
+  "card",
+  "expanded",
+  "footer",
+] as const;
+export type DataTablePart = (typeof dataTableParts)[number];
 
 /** Opções padrão do seletor de itens por página. */
 export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
@@ -156,7 +176,27 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `DataTable`, ou a `global`). Não segue o `data-density` do ancestral: sem
- * prop nem padrão, fica em `default`.
+ * prop nem padrão, fica em `default`. Na mesma chave, `className` e
+ * `classNames` somam às da instância.
+ *
+ * Partes (`dataTableParts`), com a raiz no `className`:
+ * - `summary`: a faixa do topo, com o total e o menu "Colunas";
+ * - `bulkBar`: a faixa das ações em lote (com linhas marcadas);
+ * - `table`: o `<table>`;
+ * - `headerCell`: cada célula do cabeçalho, inclusive a da seleção e a do
+ *   expandir;
+ * - `row`: cada linha de dados (o `<tr>`), na tabela e no cartão;
+ * - `cell`: cada célula das linhas de dados;
+ * - `card`: o mesmo `<tr>` de `row`, no modo cartão (abaixo de `@2xl` do
+ *   contêiner). As classes do kit ali têm o prefixo `@max-2xl:`; a classe
+ *   que deve valer só no cartão leva o mesmo prefixo, e o merge só resolve o
+ *   conflito dentro da mesma variante (`@max-2xl:bg-muted` vence o
+ *   `@max-2xl:bg-card` do kit; `bg-muted` sem prefixo, não);
+ * - `expanded`: o painel da linha expandida;
+ * - `footer`: o rodapé (total, itens por página e paginação).
+ *
+ * As linhas de esqueleto da primeira carga não recebem `row` nem `cell`. Os
+ * filtros seguem a chave `TableFilters` dos padrões, não uma parte daqui.
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const {
@@ -179,6 +219,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     renderExpanded,
     onRowClick,
     className,
+    classNames,
   } = useKitDefaults("DataTable", allProps);
   const { messages, icons } = useKit();
   const isClient = mode === "client";
@@ -236,6 +277,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     onRowClick,
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
+    classNames,
   };
   // Primeira carga: a mesma tabela, com o cabeçalho real (e a ordenação) e as
   // larguras declaradas, sobre linhas de esqueleto na altura da densidade; no
@@ -266,6 +308,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             count={selectedIds.length}
             actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
             onClear={() => clearSelection()}
+            className={classNames?.bulkBar}
           />
         )}
 
@@ -308,6 +351,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
                       filteredCount > Math.min(...pageSizeOptions) ? pageSizeOptions : []
                     }
                     onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
+                    className={classNames?.footer}
                   />
                 }
               />

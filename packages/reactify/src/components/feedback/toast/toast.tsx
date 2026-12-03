@@ -4,7 +4,9 @@ import { toast as sonnerToast, type ToasterProps as SonnerToasterProps } from "s
 import { Button } from "../../actions/button/button";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
+import type { ClassNames } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useOptionalTheme } from "../../../lib/theme";
 import { cn } from "../../../lib/utils";
 import { Toaster as ToasterPrimitive } from "../../../primitives/sonner";
@@ -29,7 +31,19 @@ export interface ToastOptions {
   action?: ToastAction;
   /** Tempo na tela em ms. Padrão: o do `Toaster` (4s). `Infinity` fica até dispensar. */
   duration?: number;
+  /** Classes extras no cartão do toast. Somam às dos padrões (chave `Toast`). */
+  className?: string;
+  /**
+   * Classes por parte (`toastParts`): `icon`, `title`, `description`,
+   * `action` e `close`. O `close` já tem margem responsiva
+   * (`sm:-my-2 sm:-me-2`): para trocá-la, use o mesmo prefixo.
+   */
+  classNames?: ClassNames<ToastPart>;
 }
+
+/** As partes do Toast que aceitam classe em `classNames`. */
+export const toastParts = ["icon", "title", "description", "action", "close"] as const;
+export type ToastPart = (typeof toastParts)[number];
 
 /** Texto de cada fase do `toast.promise`; sucesso e erro podem ler o resultado. */
 export interface ToastPromiseMessages<T> {
@@ -54,10 +68,14 @@ interface ToastCardProps {
   title: ReactNode;
   description?: ReactNode;
   action?: ToastAction;
+  className?: string;
+  classNames?: ClassNames<ToastPart>;
 }
 
-function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
+function ToastCard({ id, tone, title, description, action, ...customization }: ToastCardProps) {
   const { messages, icons } = useKit();
+  // O cartão é desenhado dentro do `Toaster`, então lê os padrões da chave `Toast`.
+  const { className, classNames } = useKitDefaults("Toast", customization);
   return (
     // Atrás na pilha recolhida, o sonner dá ao toast a altura do da frente: o
     // cartão a acompanha (`h-full`), corta o excesso e apaga o conteúdo, para
@@ -71,11 +89,12 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
         "*:transition-opacity *:duration-(--duration-base) *:ease-enter",
         "group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:duration-(--duration-fast) group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:ease-exit",
         "group-data-[expanded=false]/toast:group-data-[front=false]/toast:overflow-hidden group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0",
+        className,
       )}
     >
       {/* O ícone do tom vem dos `icons` do kit (as chaves têm o nome do tom);
           o de carregando gira. */}
-      <IconSlot className={cn("h-5", toneIconClasses[tone])}>
+      <IconSlot className={cn("h-5", toneIconClasses[tone], classNames?.icon)}>
         {tone === "loading" ? (
           <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
         ) : (
@@ -83,14 +102,19 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
         )}
       </IconSlot>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="font-semibold break-words">{title}</div>
-        {description && <div className="break-words text-muted-foreground">{description}</div>}
+        <div className={cn("font-semibold break-words", classNames?.title)}>{title}</div>
+        {description && (
+          <div className={cn("break-words text-muted-foreground", classNames?.description)}>
+            {description}
+          </div>
+        )}
         {action && (
           <div className="mt-1">
             <Button
               variant="outlined"
               color="neutral"
               size="sm"
+              className={classNames?.action}
               onClick={() => {
                 action.onClick();
                 sonnerToast.dismiss(id);
@@ -108,7 +132,7 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
         color="neutral"
         size="icon"
         aria-label={messages.closeNotification}
-        className="-my-3 -me-3 sm:-my-2 sm:-me-2"
+        className={cn("-my-3 -me-3 sm:-my-2 sm:-me-2", classNames?.close)}
         onClick={() => sonnerToast.dismiss(id)}
       >
         {icons.close}
@@ -118,10 +142,18 @@ function ToastCard({ id, tone, title, description, action }: ToastCardProps) {
 }
 
 function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): ToastId {
-  const { id, description, action, duration } = options;
+  const { id, description, action, duration, className, classNames } = options;
   return sonnerToast.custom(
     (toastId) => (
-      <ToastCard id={toastId} tone={tone} title={title} description={description} action={action} />
+      <ToastCard
+        id={toastId}
+        tone={tone}
+        title={title}
+        description={description}
+        action={action}
+        className={className}
+        classNames={classNames}
+      />
     ),
     // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
     // → sucesso), um valor ausente herdaria o `Infinity` do carregando. O `id`
@@ -145,6 +177,9 @@ function resolveMessage<V>(message: ReactNode | ((value: V) => ReactNode), value
  * Notificação passageira. Cada tom tem ícone e texto (a cor nunca é a única
  * pista); o fechar fica sempre visível, além do gesto de arrastar para o lado.
  * Monte um `<Toaster />` uma vez na raiz do app.
+ *
+ * Cada chamada aceita `className` (o cartão) e `classNames` (as partes em
+ * `toastParts`); somam aos padrões da chave `Toast` do `KitDefaults`.
  */
 export const toast = {
   success: (title: ReactNode, options?: ToastOptions) => show("success", title, options),

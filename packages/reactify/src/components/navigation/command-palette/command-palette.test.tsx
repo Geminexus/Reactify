@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 
 import { CommandPalette, type CommandGroupConfig } from "./command-palette";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 
 beforeAll(() => {
@@ -244,5 +245,45 @@ describe("CommandPalette", () => {
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith("/faturas");
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("CommandPalette classNames", () => {
+  it("classNames.input e item chegam nas partes e a dos padrões soma na lista", () => {
+    render(
+      <KitDefaults value={{ CommandPalette: { classNames: { list: "custom-list-defaults" } } }}>
+        <CommandPalette
+          open
+          onOpenChange={vi.fn()}
+          groups={orderGroups()}
+          className="custom-popup"
+          classNames={{ input: "custom-input", item: "custom-item", group: "custom-group" }}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveClass("custom-input");
+    expect(screen.getByRole("option", { name: "Enviar pedido" })).toHaveClass("custom-item");
+    expect(screen.getByRole("listbox")).toHaveClass("custom-list-defaults");
+    expect(screen.getByRole("dialog")).toHaveClass("custom-popup");
+    expect(screen.getByText("Pedidos").closest("[data-slot=command-group]")).toHaveClass(
+      "custom-group",
+    );
+  });
+
+  it("classNames.empty chega na mensagem sem resultado e close no botão Fechar", async () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={orderGroups()}
+        classNames={{ empty: "custom-empty", close: "custom-close" }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Fechar" })).toHaveClass("custom-close");
+
+    await userEvent.type(screen.getByRole("combobox"), "zzzz");
+
+    expect(screen.getByText("Nenhuma ação encontrada.")).toHaveClass("custom-empty");
   });
 });

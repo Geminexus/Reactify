@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { toast, Toaster } from "./toast";
 
 // O jsdom não tem `matchMedia`; o sonner lê o tema do sistema por ele.
@@ -208,5 +209,37 @@ describe("Toast", () => {
 
     expect(onUndo).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByText("Pedido arquivado")).not.toBeInTheDocument());
+  });
+});
+
+describe("Toast classNames", () => {
+  it("classNames da chamada chegam no título do toast", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.success("Cliente salvo", { classNames: { title: "custom-title" } });
+    });
+
+    expect(await screen.findByText("Cliente salvo")).toHaveClass("custom-title");
+  });
+
+  it("os padrões da chave Toast somam ao className da chamada e chegam no fechar", async () => {
+    render(
+      <KitDefaults
+        value={{
+          Toast: { className: "custom-card-defaults", classNames: { close: "custom-close" } },
+        }}
+      >
+        <Toaster />
+      </KitDefaults>,
+    );
+
+    act(() => {
+      toast.info("Pedido arquivado", { className: "custom-card" });
+    });
+
+    const title = await screen.findByText("Pedido arquivado");
+    expect(title.parentElement?.parentElement).toHaveClass("custom-card", "custom-card-defaults");
+    expect(screen.getByRole("button", { name: "Fechar notificação" })).toHaveClass("custom-close");
   });
 });

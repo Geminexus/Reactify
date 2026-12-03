@@ -1,4 +1,8 @@
 import { useHighlightedCode } from "../../../hooks/use-highlighted-code";
+import type { ClassNames } from "../../../lib/customization";
+import type { CodeTheme } from "../../../lib/highlighter";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { cn } from "../../../lib/utils";
 import {
   CodeBlock as CodeBlockRoot,
   CodeBlockActions,
@@ -8,6 +12,10 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "../../../primitives/code-block";
+
+/** As partes internas do CodeBlock que aceitam classe própria. */
+export const codeBlockParts = ["header", "title", "actions", "copy", "content", "line"] as const;
+export type CodeBlockPart = (typeof codeBlockParts)[number];
 
 export interface CodeBlockProps {
   /** O código a mostrar, como texto puro; o botão de copiar copia este valor. */
@@ -20,6 +28,16 @@ export interface CodeBlockProps {
   wrap?: boolean;
   /** Numera as linhas à esquerda. Padrão: `false`. */
   lineNumbers?: boolean;
+  /**
+   * Tema do realce (claro e escuro). Padrão: `defaultCodeTheme`. Configurável
+   * nos padrões (`defaults.CodeBlock.theme`), e aí vale também para os blocos
+   * do `Markdown`. Os loaders precisam ser estáveis (constante de módulo).
+   */
+  theme?: CodeTheme;
+  /** Classe da raiz. */
+  className?: string;
+  /** Classes por parte (`codeBlockParts`). */
+  classNames?: ClassNames<CodeBlockPart>;
 }
 
 /**
@@ -38,33 +56,43 @@ export interface CodeBlockProps {
  * );
  * ```
  */
-export function CodeBlock({
-  code,
-  language,
-  title,
-  wrap = false,
-  lineNumbers = false,
-}: CodeBlockProps) {
-  const lines = useHighlightedCode(code, language ?? "");
+export function CodeBlock(props: CodeBlockProps) {
+  const {
+    code,
+    language,
+    title,
+    wrap = false,
+    lineNumbers = false,
+    theme,
+    className,
+    classNames,
+  } = useKitDefaults("CodeBlock", props);
+  const lines = useHighlightedCode(code, language ?? "", theme);
   const heading = title ?? language;
+  const actions = (
+    <CodeBlockActions className={classNames?.actions}>
+      <CodeBlockCopyButton
+        value={code}
+        className={cn("pointer-coarse:size-11", classNames?.copy)}
+      />
+    </CodeBlockActions>
+  );
 
   return (
-    <CodeBlockRoot data-slot="kit-code-block" className="text-meta">
+    <CodeBlockRoot data-slot="kit-code-block" className={cn("text-meta", className)}>
       {heading ? (
-        <CodeBlockHeader>
-          <CodeBlockTitle className="text-meta">{heading}</CodeBlockTitle>
-          <CodeBlockActions>
-            <CodeBlockCopyButton value={code} className="pointer-coarse:size-11" />
-          </CodeBlockActions>
+        <CodeBlockHeader className={classNames?.header}>
+          <CodeBlockTitle className={cn("text-meta", classNames?.title)}>{heading}</CodeBlockTitle>
+          {actions}
         </CodeBlockHeader>
       ) : (
-        <CodeBlockActions>
-          <CodeBlockCopyButton value={code} className="pointer-coarse:size-11" />
-        </CodeBlockActions>
+        actions
       )}
-      <CodeBlockContent wrap={wrap} lineNumbers={lineNumbers}>
+      <CodeBlockContent wrap={wrap} lineNumbers={lineNumbers} className={classNames?.content}>
         {lines.map((line, index) => (
-          <CodeBlockLine key={index}>{line}</CodeBlockLine>
+          <CodeBlockLine key={index} className={classNames?.line}>
+            {line}
+          </CodeBlockLine>
         ))}
       </CodeBlockContent>
     </CodeBlockRoot>

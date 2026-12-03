@@ -1,5 +1,38 @@
+import { expect, waitFor } from "storybook/test";
+
 import { CodeBlock } from "./code-block";
+import { defaultCodeTheme, type CodeTheme } from "../../../lib/highlighter";
 import preview from "../../../../.storybook/preview";
+
+// Tema alternativo da story "Tema", com contraste AA sobre as superfícies do
+// kit nos dois modos (conferido pelo a11y das stories como testes).
+const softTheme: CodeTheme = {
+  light: () => import("shiki/themes/github-light-default.mjs"),
+  dark: () => import("shiki/themes/github-dark-dimmed.mjs"),
+};
+
+const invoiceSample = `{
+  "fatura": "FT-2026-1187",
+  "cliente": "Mercado Central",
+  "emitidaEm": "2026-11-28",
+  "itens": [
+    { "produto": "Caneca 350 ml", "quantidade": 24, "valor": 957.6 },
+    { "produto": "Luminária de mesa", "quantidade": 2, "valor": 378.0 }
+  ],
+  "paga": false,
+  "observacao": null
+}`;
+
+const orderDiff = `@@ pedido PC-2026-0911 @@
+ cliente: Mercado Central
+-entrega: normal (5 dias úteis)
++entrega: expressa (2 dias úteis)
+ itens:
+   - CAN-350 x 24
+-  - LUM-0042 x 1
++  - LUM-0042 x 2
++  - ETQ-0100 x 50
+ total: R$ 1.345,60`;
 
 const sample = `{
   "pedido": "PC-2026-0911",
@@ -50,6 +83,18 @@ const meta = preview.meta({
       control: "boolean",
       description: "Numera as linhas.",
       table: { defaultValue: { summary: "false" } },
+    },
+    theme: {
+      control: false,
+      description:
+        'Tema do realce, `{ light, dark }`, cada um um loader `() => import("shiki/themes/<nome>.mjs")` estável (constante de módulo). Configurável nos padrões (`defaults.CodeBlock.theme`), e aí vale também para os blocos do `Markdown`.',
+      table: { defaultValue: { summary: "defaultCodeTheme" } },
+    },
+    className: { control: "text", description: "Classe da raiz." },
+    classNames: {
+      control: "object",
+      description:
+        "Classes por parte: `header`, `title`, `actions`, `copy`, `content` e `line` (`codeBlockParts`).",
     },
   },
   parameters: {
@@ -119,4 +164,64 @@ export const TextosLongos = meta.story({
 export const TextosLongosQuebrando = meta.story({
   name: "Linhas longas quebrando",
   args: { ...TextosLongos.input.args, wrap: true },
+});
+
+export const Tema = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A mesma fatura em dois temas: à esquerda o padrão (`defaultCodeTheme`: `github-light-high-contrast` e `github-dark-default`), à direita `github-light-default` e `github-dark-dimmed`. O tema é `{ light, dark }`, com loaders estáveis (`() => import("shiki/themes/<nome>.mjs")`, constante de módulo). Para o app inteiro, use `KitProvider defaults={{ CodeBlock: { theme } }}`: vale também para os blocos do `Markdown`. O contraste AA de um tema próprio sobre o bloco é de quem o escolhe. Lado a lado a partir de 768px (`md`); abaixo, um sobre o outro.',
+      },
+    },
+  },
+  render: () => (
+    <div className="grid gap-4 md:grid-cols-2">
+      <CodeBlock
+        code={invoiceSample}
+        language="json"
+        title="fatura.json"
+        theme={defaultCodeTheme}
+      />
+      <CodeBlock code={invoiceSample} language="json" title="fatura.json" theme={softTheme} />
+    </div>
+  ),
+  // Espera os dois blocos coloridos: o a11y roda depois do `play`, então
+  // mede o contraste das cores dos dois temas, não o texto ainda sem cor.
+  play: async ({ canvasElement }) => {
+    await waitFor(
+      () => {
+        const blocks = canvasElement.querySelectorAll("[data-slot=kit-code-block]");
+        expect(blocks).toHaveLength(2);
+        for (const block of blocks) {
+          expect(block.querySelector("[style*='--shiki']")).not.toBeNull();
+        }
+      },
+      { timeout: 10000 },
+    );
+  },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`header`, `title`, `actions`, `copy`, `content` e `line`, listadas em `codeBlockParts`), somadas às do kit: aqui o cabeçalho ganha fundo e fio, o título longo vira monoespaçado e trunca, o botão de copiar fica sempre contornado e as linhas ficam mais altas. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `CodeBlock`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele. Sem corte de largura: o título trunca e o código rola na horizontal.",
+      },
+    },
+  },
+  args: {
+    title: "pedidos/PC-2026-0911/alteracoes-de-entrega-e-itens-solicitadas-pelo-cliente.diff",
+    language: "diff",
+    lineNumbers: true,
+    code: orderDiff,
+    className: "border-primary/40",
+    classNames: {
+      header: "border-b border-border bg-muted pb-3",
+      title: "font-mono",
+      copy: "ring-1 ring-border",
+      line: "py-0.5",
+    },
+  },
 });

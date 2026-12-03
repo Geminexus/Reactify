@@ -9,6 +9,7 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  useFieldClassNames,
 } from "./field-frame";
 import { formatMoney, formatMoneyInput, parseMoney } from "../../../lib/format";
 import { useKit } from "../../../lib/kit-provider";
@@ -25,6 +26,9 @@ type CurrencyConfig = Extract<FieldConfig, { type: "currency" }>;
  * arredondado às casas da moeda; ao sair, volta a aparecer formatado. O
  * formulário guarda o número puro, sempre igual ao que aparece formatado;
  * vazio vai como `undefined`.
+ *
+ * Sem partes próprias: as `classNames` da config usam a chave `Field`
+ * (`fieldParts`).
  */
 export function CurrencyField({
   config,
@@ -46,12 +50,20 @@ export function CurrencyField({
   // O texto em edição; `null` fora da edição, quando o input mostra o valor formatado.
   const [draft, setDraft] = useState<string | null>(null);
   const display = draft ?? (amount === undefined ? "" : formatMoney(amount, locale, currency));
+  const classNames = useFieldClassNames(config.classNames);
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      classNames={classNames}
+    >
       <FieldBox
         {...fieldBoxStyle(config)}
         readonly={config.readonly}
+        className={classNames?.box}
         onClear={
           config.clearable && !config.readonly && amount !== undefined
             ? () => {
@@ -87,7 +99,7 @@ export function CurrencyField({
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
-          className={cn(fieldControlClass, "tabular-nums")}
+          className={cn(fieldControlClass, "tabular-nums", classNames?.control)}
         />
       </FieldBox>
     </FieldFrame>

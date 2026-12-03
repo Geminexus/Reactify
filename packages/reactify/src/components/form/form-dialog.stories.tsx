@@ -66,6 +66,12 @@ const meta = preview.meta({
       description:
         'Com alteração não salva, Esc, clique fora, o X e arrastar o sheet perguntam "Descartar alterações?". O Cancelar e o envio fecham direto.',
     },
+    className: { control: false, description: "Classes extras no popup do `Dialog`." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. Os padrões da chave `Dialog` valem aqui.",
+    },
   },
   parameters: {
     docs: {
@@ -130,6 +136,26 @@ export const Edicao = meta.story({
       description: {
         story:
           "`loadDefaults` busca o produto ao abrir; o valor carregado não conta como alteração.",
+      },
+    },
+  },
+});
+
+export const Customizado = meta.story({
+  args: {
+    classNames: {
+      header: "border-b border-border pb-4",
+      title: "font-semibold",
+      body: "py-4",
+      footer: "border-t border-border pt-4",
+    },
+  },
+  render: (args) => <Demo {...args} trigger="Cadastrar produto" />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`className` e `classNames` vão ao `Dialog` como vieram (as partes são as `dialogParts`): aqui cabeçalho e rodapé ganham fio e o título fica em negrito. O `FormDialog` não tem chave própria nos padrões: vale a chave `Dialog` do `KitProvider.defaults` e do `KitDefaults`.",
       },
     },
   },

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { List, type ListProps } from "./list";
 
 interface Row {
@@ -75,5 +76,28 @@ describe("List com item escolhido", () => {
     render(<CustomerList items={[padaria, livraria, oficina]} selectedId="cl_2" />);
 
     expect(items().map((item) => item.getAttribute("aria-current"))).toEqual([null, "true", null]);
+  });
+});
+
+describe("List classNames", () => {
+  it("classNames.item chega em cada item e o padrão de List soma", () => {
+    render(
+      <KitDefaults value={{ List: { classNames: { item: "custom-item-defaults" } } }}>
+        <List
+          variant="simple"
+          label="Clientes"
+          items={[padaria, livraria]}
+          render={(row) => ({ id: row.id, title: row.name, meta: `Cliente ${row.id}` })}
+          query={query}
+          empty={{ title: "Nenhum cliente ainda" }}
+          classNames={{ item: "custom-item-instance", meta: "custom-meta" }}
+        />
+      </KitDefaults>,
+    );
+
+    for (const item of items()) {
+      expect(item).toHaveClass("custom-item-instance", "custom-item-defaults");
+    }
+    expect(screen.getByText("Cliente cl_1")).toHaveClass("custom-meta");
   });
 });

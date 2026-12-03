@@ -13,6 +13,7 @@ import {
   FieldFrame,
   prefixId,
   suffixId,
+  useFieldClassNames,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
@@ -24,6 +25,10 @@ type TextConfig = Extract<FieldConfig, { type: "text" }>;
  * Texto de uma linha, sobre o `Input` dos primitivos. Com `mask`, o motor de
  * máscara formata a cada digitação: o input mostra o valor mascarado e o
  * formulário recebe o valor cru (ou o mascarado, com `preserveMask`).
+ *
+ * Sem partes próprias: as `classNames` da config usam a chave `Field`
+ * (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`,
+ * `counter`, `error`).
  */
 export function TextField({
   config,
@@ -35,6 +40,7 @@ export function TextField({
   error,
 }: FieldRendererProps<TextConfig>) {
   const { messages } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
   const text = typeof value === "string" ? value : "";
   const mask = useMemo(() => (config.mask ? createMask(config.mask) : undefined), [config.mask]);
   const display = mask ? mask.masked(text) : text;
@@ -71,6 +77,7 @@ export function TextField({
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
       error={error}
+      classNames={classNames}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
@@ -78,9 +85,10 @@ export function TextField({
         onClear={
           config.clearable && !config.readonly && text !== "" ? () => onChange("") : undefined
         }
+        className={classNames?.box}
       >
         {config.prefix && (
-          <FieldAffix id={prefixId(id)} side="prefix">
+          <FieldAffix id={prefixId(id)} side="prefix" className={classNames?.prefix}>
             {config.prefix}
           </FieldAffix>
         )}
@@ -98,10 +106,15 @@ export function TextField({
           aria-describedby={describedBy(id, { ...config, error })}
           // Com prefixo ou sufixo, o texto encosta neles em vez de abrir o
           // padding inteiro de novo.
-          className={cn(fieldControlClass, config.prefix && "pl-1.5", config.suffix && "pr-1.5")}
+          className={cn(
+            fieldControlClass,
+            config.prefix && "pl-1.5",
+            config.suffix && "pr-1.5",
+            classNames?.control,
+          )}
         />
         {config.suffix && (
-          <FieldAffix id={suffixId(id)} side="suffix">
+          <FieldAffix id={suffixId(id)} side="suffix" className={classNames?.suffix}>
             {config.suffix}
           </FieldAffix>
         )}

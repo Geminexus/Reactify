@@ -230,3 +230,34 @@ export const Celular = meta.story({
   ],
   render: Playground.input.render,
 });
+
+/** Classes da chamada: `className` no cartão e `classNames` por parte (`toastParts`). */
+export const Customizado = meta.story({
+  decorators: withToaster,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Cada chamada aceita `className` (o cartão) e `classNames` por parte (`icon`, `title`, `description`, `action` e `close`, listadas em `toastParts`), somadas às do kit: aqui o título em caixa alta, a descrição em itálico e o cartão com sombra maior. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Toast`); no conflito, vence a da chamada. O `close` já traz margem responsiva (`sm:-my-2 sm:-me-2`): para trocá-la, use o mesmo prefixo.",
+      },
+    },
+  },
+  render: () => (
+    <Button
+      onClick={() =>
+        toast.success("Fatura #1093 emitida", {
+          description: "Enviada ao cliente por e-mail.",
+          action: { label: "Ver fatura", onClick: () => {} },
+          className: "shadow-xl",
+          classNames: {
+            title: "tracking-wide uppercase",
+            description: "italic",
+            close: "hover:not-data-disabled:bg-foreground/20",
+          },
+        })
+      }
+    >
+      Emitir fatura
+    </Button>
+  ),
+});

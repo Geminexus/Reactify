@@ -6,7 +6,7 @@ import { Chip } from "../components/content/chip/chip";
 import { Pagination } from "../components/navigation/pagination/pagination";
 import { StatusBadge } from "../components/data/status-badge/status-badge";
 import { Stepper } from "../components/navigation/stepper/stepper";
-import { defaultIcons, type KitIcons } from "../lib/icons";
+import { defaultIcons, kitIconNames, type KitIconName, type KitIcons } from "../lib/icons";
 import { KitProvider } from "../lib/kit-provider";
 import preview from "../../.storybook/preview";
 
@@ -62,10 +62,9 @@ const roles = {
   statusSuccess: "Status success.",
   statusDanger: "Status danger.",
   statusMuted: "Status muted.",
-} satisfies Record<keyof KitIcons, string>;
+} satisfies Record<KitIconName, string>;
 
 function IconTable() {
-  const keys = Object.keys(roles) as Array<keyof KitIcons>;
   return (
     <table className="w-full max-w-3xl text-ui">
       <thead>
@@ -76,7 +75,7 @@ function IconTable() {
         </tr>
       </thead>
       <tbody>
-        {keys.map((key) => (
+        {kitIconNames.map((key) => (
           <tr key={key} className="border-b border-border align-top">
             <td className="py-2 pr-4 font-mono text-meta">{key}</td>
             <td className="py-2 pr-4">

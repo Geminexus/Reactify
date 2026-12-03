@@ -64,7 +64,11 @@ const meta = preview.meta({
     subtitle: { control: "text", description: "Linha de apoio sob o título." },
     actions: { control: false, description: "Ações no rodapé, alinhadas ao fim." },
     children: { control: false, description: "Conteúdo." },
-    className: { control: false, description: "Composição (a `Section` assenta com sombra)." },
+    className: { control: false, description: "Classes da raiz (a `Section` assenta com sombra)." },
+    classNames: {
+      control: "object",
+      description: "Classes por parte: `header`, `title`, `subtitle` e `actions` (`cardParts`).",
+    },
   },
   parameters: {
     docs: {
@@ -195,7 +199,7 @@ export const TextoLongo = meta.story({
     ),
   },
   render: (args) => (
-    <div className="w-full max-w-[28rem]">
+    <div className="w-full max-w-md">
       <Card {...args} />
     </div>
   ),
@@ -302,6 +306,52 @@ export const SemImagem = meta.story({
   },
   render: (args) => (
     <div className="w-full max-w-80">
+      <Card {...args} />
+    </div>
+  ),
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`header`, `title`, `subtitle` e `actions`, listadas em `cardParts`), somadas às do kit: aqui o título vira tabular e limitado a duas linhas, e o rodapé ganha um fio e quebra as ações em coluna abaixo de 640px (`sm`). A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Card`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele.",
+      },
+    },
+  },
+  args: {
+    title:
+      "Fatura 2026-11-0457 · Distribuidora Horizonte de Materiais de Construção e Acabamento Ltda.",
+    subtitle: "Vence em 15 de dezembro · 3 parcelas · emitida por equipe de faturamento",
+    classNames: {
+      title: "line-clamp-2 tabular-nums",
+      actions: "flex-col items-stretch border-t border-border pt-4 sm:flex-row sm:items-center",
+    },
+    children: (
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-meta">
+        <dt className="text-muted-foreground">Itens</dt>
+        <dd className="tabular-nums">42 produtos</dd>
+        <dt className="text-muted-foreground">Total</dt>
+        <dd className="tabular-nums">R$ 18.930,40</dd>
+        <dt className="text-muted-foreground">Situação</dt>
+        <dd>Aguardando pagamento</dd>
+      </dl>
+    ),
+    actions: (
+      <>
+        <Button variant="text">Baixar PDF</Button>
+        <Button variant="outlined" color="neutral">
+          Enviar segunda via
+        </Button>
+        <Button variant="flat" color="primary">
+          Registrar pagamento
+        </Button>
+      </>
+    ),
+  },
+  render: (args) => (
+    <div className="w-full max-w-md">
       <Card {...args} />
     </div>
   ),

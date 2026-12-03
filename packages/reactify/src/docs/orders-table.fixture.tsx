@@ -84,7 +84,13 @@ const orderColumnsWithWidths: ColumnConfig<OrderRow>[] = orderColumns.map((colum
 type OrdersTableFeatures = Partial<
   Pick<
     DataTableProps<OrderRow>,
-    "filters" | "stickyHeader" | "columnVisibility" | "renderExpanded" | "onRowClick" | "className"
+    | "filters"
+    | "stickyHeader"
+    | "columnVisibility"
+    | "renderExpanded"
+    | "onRowClick"
+    | "className"
+    | "classNames"
   >
 >;
 

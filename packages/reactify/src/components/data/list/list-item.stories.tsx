@@ -39,6 +39,11 @@ const meta = preview.meta({
       description: "Conteúdo extra sob a descrição (linha de dados, carimbo).",
     },
     className: { control: false, description: "Classe extra no item." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `media`, `title`, `description`, `meta` e `actions` (`listItemParts`).",
+    },
     density: {
       control: "inline-radio",
       options: ["compact", "default", "comfortable"],
@@ -143,6 +148,36 @@ export const ComMidia = meta.story({
         story:
           "A mídia (aqui, um avatar de iniciais) fica no topo do item, também com descrição longa e no celular.",
       },
+    },
+  },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`media`, `title`, `description`, `meta` e `actions`, listadas em `listItemParts`), somadas às do kit: aqui o título ganha peso, a descrição longa fica em itálico e quebra inteira, a meta vira um selo e as ações ganham um fio à esquerda. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `ListItem`); no conflito, vence a da instância. O item não muda por largura: o texto quebra e a mídia, a meta e as ações ficam no topo.",
+      },
+    },
+  },
+  args: {
+    title: "Pedido 1042 · Mercado Bom Preço",
+    description: longDescription,
+    meta: "3 itens",
+    actions: (
+      <Button variant="text" color="neutral" size="sm" onClick={fn()}>
+        <PencilIcon />
+        Editar
+      </Button>
+    ),
+    className: "rounded-md px-3",
+    classNames: {
+      media: "text-primary",
+      title: "font-semibold",
+      description: "italic",
+      meta: "rounded-full bg-muted px-2",
+      actions: "border-l border-border pl-2",
     },
   },
 });

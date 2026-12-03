@@ -5,7 +5,10 @@ import { Button } from "../../actions/button/button";
 import { Alert } from "../alert/alert";
 import { Skeleton } from "../skeleton/skeleton";
 import type { DataState } from "../../../lib/data-state";
+import type { ClassNames } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { cn } from "../../../lib/utils";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
@@ -41,7 +44,24 @@ export interface QueryStateProps<T> {
   skeleton?: ReactNode;
   /** Desenha o conteúdo com o dado carregado (e não vazio). */
   children: (data: T) => ReactNode;
+  /**
+   * Classes extras na raiz do estado que está em tela (o vazio, o erro, o
+   * esqueleto padrão ou o envoltório do conteúdo). Um `skeleton` próprio
+   * não recebe classe.
+   */
+  className?: string;
+  /**
+   * Classes por parte (`queryStateParts`) dos estados de vazio e de erro:
+   * `icon`, `title`, `description` e `action`. No erro com o dado antigo em
+   * tela, `title` e `action` vão ao aviso e ao botão de tentar de novo, e
+   * `description` ao detalhe.
+   */
+  classNames?: ClassNames<QueryStatePart>;
 }
+
+/** As partes do QueryState que aceitam classe em `classNames`. */
+export const queryStateParts = ["icon", "title", "description", "action"] as const;
+export type QueryStatePart = (typeof queryStateParts)[number];
 
 /** Campo de um valor desconhecido, sem supor o formato: `undefined` se não for objeto. */
 function field(value: unknown, key: string): unknown {
@@ -69,10 +89,14 @@ function errorDetail(error: unknown): string | undefined {
   return typeof detail === "string" && detail ? detail : undefined;
 }
 
-function DefaultSkeleton() {
+function DefaultSkeleton({ className }: { className?: string }) {
   const { messages } = useKit();
   return (
-    <div role="status" aria-label={messages.loading} className="flex flex-col gap-3">
+    <div
+      role="status"
+      aria-label={messages.loading}
+      className={cn("flex flex-col gap-3", className)}
+    >
       <Skeleton className="h-6 w-1/3" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-5/6" />
@@ -80,24 +104,37 @@ function DefaultSkeleton() {
   );
 }
 
-function EmptyView({ config }: { config: EmptyConfig }) {
+function EmptyView({
+  config,
+  className,
+  classNames,
+}: {
+  config: EmptyConfig;
+  className?: string;
+  classNames?: ClassNames<QueryStatePart>;
+}) {
   const { action } = config;
   return (
-    <Empty className="motion-fade-in border">
+    <Empty className={cn("motion-fade-in border", className)}>
       <EmptyHeader>
         {config.icon && (
-          <EmptyMedia variant="icon">
+          <EmptyMedia variant="icon" className={classNames?.icon}>
             <IconSlot className="[&_svg:not([class*='size-'])]:size-6">{config.icon}</IconSlot>
           </EmptyMedia>
         )}
-        <EmptyTitle>{config.title}</EmptyTitle>
-        {config.description && <EmptyDescription>{config.description}</EmptyDescription>}
+        <EmptyTitle className={classNames?.title}>{config.title}</EmptyTitle>
+        {config.description && (
+          <EmptyDescription className={classNames?.description}>
+            {config.description}
+          </EmptyDescription>
+        )}
       </EmptyHeader>
       {action && action.show !== false && (
         <EmptyContent>
           <Button
             variant="flat"
             color={action.destructive ? "destructive" : "primary"}
+            className={classNames?.action}
             disabled={Boolean(action.disabled)}
             onClick={action.onSelect}
           >
@@ -119,20 +156,19 @@ function EmptyView({ config }: { config: EmptyConfig }) {
  * Contrato do erro (duck-typed, sem importar tipo do app): o 403 é lido de
  * `error.status` ou de `error.problem.status`; o detalhe, de `error.problem.detail`
  * ou `error.detail`. A `error.message` crua nunca aparece (pode vir em inglês).
+ *
+ * `className` é a raiz do estado em tela; as partes (`queryStateParts`) são
+ * `icon`, `title`, `description` e `action`. Ambos somam aos dos padrões
+ * (chave `QueryState` do `KitDefaults`).
  */
-export function QueryState<T>({
-  query,
-  isEmpty,
-  empty,
-  errorMessage,
-  skeleton,
-  children,
-}: QueryStateProps<T>) {
+export function QueryState<T>(allProps: QueryStateProps<T>) {
+  const { query, isEmpty, empty, errorMessage, skeleton, children, className, classNames } =
+    useKitDefaults("QueryState", allProps);
   const { status, data, error, isFetching, refetch } = query;
   const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;
 
-  if (status === "pending") return <>{skeleton ?? <DefaultSkeleton />}</>;
+  if (status === "pending") return <>{skeleton ?? <DefaultSkeleton className={className} />}</>;
 
   if (status === "error") {
     const forbidden = errorStatus(error) === 403;
@@ -140,14 +176,18 @@ export function QueryState<T>({
     // Refetch em segundo plano que falhou: o dado antigo continua em tela, com aviso.
     if (data !== undefined && !forbidden) {
       return (
-        <div className="flex flex-col gap-3">
-          <Alert tone="danger" title={errorTitle}>
-            {detail && <p>{detail}</p>}
+        <div className={cn("flex flex-col gap-3", className)}>
+          <Alert
+            tone="danger"
+            title={errorTitle}
+            classNames={{ icon: classNames?.icon, title: classNames?.title }}
+          >
+            {detail && <p className={classNames?.description}>{detail}</p>}
             <Button
               variant="outlined"
               color="neutral"
               size="sm"
-              className="mt-2"
+              className={cn("mt-2", classNames?.action)}
               onClick={() => void refetch()}
             >
               {messages.retry}
@@ -159,26 +199,37 @@ export function QueryState<T>({
     }
     if (forbidden) {
       return (
-        <Empty className="border" role="alert">
+        <Empty className={cn("border", className)} role="alert">
           <EmptyHeader>
-            <EmptyMedia variant="icon">{icons.forbidden}</EmptyMedia>
-            <EmptyTitle>{messages.noAccessTitle}</EmptyTitle>
-            <EmptyDescription>{messages.noAccessDescription}</EmptyDescription>
+            <EmptyMedia variant="icon" className={classNames?.icon}>
+              {icons.forbidden}
+            </EmptyMedia>
+            <EmptyTitle className={classNames?.title}>{messages.noAccessTitle}</EmptyTitle>
+            <EmptyDescription className={classNames?.description}>
+              {messages.noAccessDescription}
+            </EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
     }
     return (
-      <Empty className="border" role="alert">
+      <Empty className={cn("border", className)} role="alert">
         <EmptyHeader>
-          <EmptyMedia variant="icon" className="text-destructive">
+          <EmptyMedia variant="icon" className={cn("text-destructive", classNames?.icon)}>
             {icons.danger}
           </EmptyMedia>
-          <EmptyTitle>{errorTitle}</EmptyTitle>
-          {detail && <EmptyDescription>{detail}</EmptyDescription>}
+          <EmptyTitle className={classNames?.title}>{errorTitle}</EmptyTitle>
+          {detail && (
+            <EmptyDescription className={classNames?.description}>{detail}</EmptyDescription>
+          )}
         </EmptyHeader>
         <EmptyContent>
-          <Button variant="outlined" color="neutral" onClick={() => void refetch()}>
+          <Button
+            variant="outlined"
+            color="neutral"
+            className={classNames?.action}
+            onClick={() => void refetch()}
+          >
             {messages.retry}
           </Button>
         </EmptyContent>
@@ -187,12 +238,14 @@ export function QueryState<T>({
   }
 
   const value = data as T;
-  if (isEmpty?.(value)) return <EmptyView config={empty} />;
+  if (isEmpty?.(value)) {
+    return <EmptyView config={empty} className={className} classNames={classNames} />;
+  }
 
   // Montar aqui é a troca do esqueleto pelo conteúdo: entra com fade curto.
   // Numa nova busca o nó fica o mesmo, e o conteúdo não pisca de novo.
   return (
-    <div className="motion-fade-in flex flex-col gap-2">
+    <div className={cn("motion-fade-in flex flex-col gap-2", className)}>
       {isFetching && (
         <p
           role="status"

@@ -95,6 +95,10 @@ const meta = preview.meta({
       control: false,
       description: "Classes da raiz: o cartão, ou a faixa dentro de um `Card`.",
     },
+    classNames: {
+      control: false,
+      description: "Classes por parte: `field`, `chips`, `chip` e `clear` (`tableFiltersParts`).",
+    },
   },
   parameters: {
     layout: "padded",
@@ -258,6 +262,26 @@ export const DentroDeUmCartao = meta.story({
       description: {
         story:
           "Dentro de um `Card` os filtros não abrem outro quadro: viram uma faixa separada do conteúdo por um fio, sem fundo, raio nem sombra próprios. `variant` e `density` não pesam aqui.",
+      },
+    },
+  },
+});
+
+export const Customizado = meta.story({
+  args: {
+    className: "border-dashed",
+    classNames: {
+      field: "rounded-md bg-muted p-2",
+      chips: "border-t border-border pt-3",
+      chip: "font-medium",
+      clear: "underline",
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`field`, `chips`, `chip` e `clear`, listadas em `tableFiltersParts`), somadas às do kit: aqui cada campo ganha uma placa, a faixa das pílulas ganha um fio em cima, as pílulas vão ao peso 500 e o “Limpar filtros” fica sublinhado. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `TableFilters`, que também alcança os filtros da `DataTable`); no conflito, vence a da instância. A grade dos campos muda em `@md` (448px) e `@3xl` (768px) de contêiner.",
       },
     },
   },

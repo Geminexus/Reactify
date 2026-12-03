@@ -7,6 +7,7 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
 import { statusPresets } from "../status-badge/status-badge";
+import { KitDefaults } from "../../../lib/kit-defaults";
 
 interface ProductRow {
   id: string;
@@ -447,5 +448,37 @@ describe("DataTable: carregamento", () => {
     renderInvoices(invoices, successQuery);
 
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+});
+
+describe("DataTable: classNames", () => {
+  it("classNames.headerCell chega em cada columnheader e classNames.row em cada linha de dados", () => {
+    render(
+      <KitDefaults value={{ DataTable: { classNames: { row: "custom-row-defaults" } } }}>
+        <Harness
+          selection={{ bulkActions: () => [] }}
+          classNames={{ headerCell: "custom-header-cell", row: "custom-row-instance" }}
+        />
+      </KitDefaults>,
+    );
+
+    const [head, body] = screen.getAllByRole("rowgroup");
+    const headers = within(head).getAllByRole("columnheader");
+    expect(headers).toHaveLength(3);
+    for (const header of headers) expect(header).toHaveClass("custom-header-cell");
+    const rows = within(body).getAllByRole("row");
+    expect(rows).toHaveLength(products.length);
+    for (const row of rows) expect(row).toHaveClass("custom-row-instance", "custom-row-defaults");
+  });
+
+  it("os filtros dentro da tabela seguem a chave TableFilters", () => {
+    render(
+      <KitDefaults value={{ TableFilters: { classNames: { field: "custom-filter-field" } } }}>
+        <Harness filters={nameFilter} />
+      </KitDefaults>,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Buscar por nome" });
+    expect(input.closest(".custom-filter-field")).not.toBeNull();
   });
 });

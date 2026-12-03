@@ -11,7 +11,7 @@
  *   sobrevivem à edição pelo painel de controles, que serializa em JSON: o
  *   exemplo funciona, o objeto editado perde a ação.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Controls,
   Description,
@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 
 import { kitTones, type KitColor, type KitVariant } from "../../../foundations/vocabulary";
-import { Button, SUCCESS_VISIBLE_MS } from "./button";
+import { Button } from "./button";
 import preview from "../../../../.storybook/preview";
 
 const meta = preview.meta({
@@ -83,6 +83,11 @@ const meta = preview.meta({
       table: { defaultValue: { summary: "Salvo" } },
     },
     disabled: { control: "boolean", description: "Bloqueia a ação." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte (`buttonParts`): `prependIcon`, `appendIcon`, `spinner` e `success`.",
+    },
     children: { control: "text", description: "Rótulo: o verbo do que acontece." },
     render: { control: false, description: "Troca o elemento renderizado (Base UI)." },
     onClick: { action: "clicou" },
@@ -125,6 +130,31 @@ function ButtonDocsPage() {
     </>
   );
 }
+
+/** Classes por parte (`buttonParts`) somadas às do kit. */
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames` põe classes nas partes do botão (`prependIcon`, `appendIcon`, `spinner` e `success`, listadas em `buttonParts`), somadas às do kit: aqui o ícone da frente gira ao passar o mouse e o ícone de trás ganha opacidade. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Button`); as classes de cada nível somam e, no conflito, vence a da instância. O `className` dos padrões do `Button` também chega aos botões internos de outras peças.",
+      },
+    },
+  },
+  args: {
+    children: "Imprimir pedido",
+    variant: "outlined",
+    color: "neutral",
+    prependIcon: <SaveIcon />,
+    appendIcon: <ArrowRightIcon />,
+    className: "tabular-nums",
+    classNames: {
+      prependIcon: "transition-transform group-hover/btn:rotate-12",
+      appendIcon: "opacity-60",
+    },
+  },
+  render: (args) => <Button {...args} className={`group/btn ${args.className ?? ""}`} />,
+});
 
 /** Todos os controles. Com `size="icon"`, o rótulo vira o `aria-label`. */
 export const Playground = meta.story({
@@ -343,127 +373,6 @@ export const Celular = meta.story({
       </Button>
       <Button size="lg" variant="flat" color="primary">
         Novo pedido
-      </Button>
-    </div>
-  ),
-});
-
-export const Carregando = meta.story({
-  args: { loading: true, children: "Salvar alterações" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O indicador toma o lugar do ícone; sem ícone, cobre o rótulo sem mudar a largura (em `text` e `plain`, que não têm caixa, entra antes do rótulo visível). O rótulo não muda enquanto carrega (trocar o texto mudaria a largura): o indicador e o `aria-busy` dizem que a ação está em andamento. O botão segue focável e não aceita novo clique.",
-      },
-    },
-  },
-  render: ({ children, ...args }) => (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button {...args} size="md">
-        <SaveIcon aria-hidden />
-        {children}
-      </Button>
-      <Button variant="outlined" color="neutral" loading>
-        Gerar relatório
-      </Button>
-      <Button variant="outlined" color="neutral" size="icon" aria-label="Atualizar pedidos" loading>
-        <RefreshCwIcon aria-hidden />
-      </Button>
-    </div>
-  ),
-});
-
-export const CarregandoComBorda = meta.story({
-  name: "Carregando com borda",
-  args: { loading: true, loadingVariant: "border", children: "Publicar catálogo" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '`loadingVariant="border"`: um traço percorre a borda do botão, no raio dele, e o conteúdo fica à vista, sem indicador girando. O botão segue focável, com `aria-busy` e sem aceitar novo clique. Com movimento reduzido, sem traço: o fio do botão passa à cor do texto.',
-      },
-    },
-  },
-  render: ({ children, ...args }) => (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button {...args} variant="flat" color="primary">
-        {children}
-      </Button>
-      <Button {...args} variant="outlined" color="neutral" prependIcon={<SaveIcon />}>
-        Salvar alterações
-      </Button>
-      <Button {...args} variant="tonal" color="primary" rounded="full">
-        Gerar relatório
-      </Button>
-    </div>
-  ),
-});
-
-type SaveStep = "normal" | "carregando" | "sucesso";
-
-/** Tempo de mentira do "servidor" na story. */
-const fakeSaveMs = 1200;
-
-/** Botão que simula salvar: normal → carregando → sucesso → normal. */
-function SavingButton({ iconOnly = false }: { iconOnly?: boolean }) {
-  const [step, setStep] = useState<SaveStep>("normal");
-
-  useEffect(() => {
-    if (step === "normal") return;
-    const timer = setTimeout(
-      () => setStep(step === "carregando" ? "sucesso" : "normal"),
-      step === "carregando" ? fakeSaveMs : SUCCESS_VISIBLE_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [step]);
-
-  const loading = step === "carregando";
-  const success = step === "sucesso";
-  if (iconOnly) {
-    return (
-      <Button
-        variant="outlined"
-        color="neutral"
-        size="icon"
-        aria-label="Salvar rascunho"
-        loading={loading}
-        success={success}
-        onClick={() => setStep("carregando")}
-      >
-        <SaveIcon aria-hidden />
-      </Button>
-    );
-  }
-  return (
-    <Button
-      variant="flat"
-      color="primary"
-      loading={loading}
-      success={success}
-      onClick={() => setStep("carregando")}
-    >
-      <SaveIcon aria-hidden />
-      Salvar alterações
-    </Button>
-  );
-}
-
-export const Estados = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Clique para simular um salvamento: normal → carregando → sucesso → normal. O rótulo fica o mesmo no carregando, e a largura não muda entre os três (a maior camada define). Passe `success={false}` desde a montagem. O sucesso entra com fade, mostra ✓ e um rótulo curto ("Salvo", ou o `successLabel`) e é anunciado ao leitor de tela; quem usa decide quando volta. No `size="icon"`, só o ✓, e o `aria-label` segue como nome. Ao pressionar, o botão afunda 3%.',
-      },
-    },
-  },
-  render: () => (
-    <div className="flex flex-wrap items-center gap-3">
-      <SavingButton />
-      <SavingButton iconOnly />
-      <Button variant="outlined" color="neutral" success successLabel="Publicado">
-        Publicar
       </Button>
     </div>
   ),

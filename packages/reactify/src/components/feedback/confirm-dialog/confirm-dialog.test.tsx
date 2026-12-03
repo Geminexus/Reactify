@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitProvider } from "../../../lib/kit-provider";
 import { Dialog } from "../../overlay/dialog/dialog";
-import { confirm } from "./confirm-dialog";
+import { confirm, type ConfirmOptions } from "./confirm-dialog";
 
-const options = { title: "Excluir a fatura?", confirmLabel: "Excluir fatura", destructive: true };
+const options: ConfirmOptions = {
+  title: "Excluir a fatura?",
+  confirmLabel: "Excluir fatura",
+  destructive: true,
+};
 
 /** O app só monta o `KitProvider`; o host do `confirm()` vem com ele. */
 function renderApp() {
@@ -136,5 +140,101 @@ describe("confirm() com providers aninhados", () => {
     await screen.findByRole("alertdialog", { name: "Excluir a fatura?" });
     expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Desistir" })).not.toBeInTheDocument();
+  });
+});
+
+describe("confirm() customizado", () => {
+  it("confirm() com slots.title troca o texto e o alertdialog continua nomeado por ele", async () => {
+    renderApp();
+    void ask({
+      ...options,
+      slots: {
+        title: (
+          <>
+            Excluir a fatura <strong>F-1024</strong>?
+          </>
+        ),
+      },
+    });
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir a fatura F-1024?" });
+    expect(within(dialog).queryByText("Excluir a fatura?")).toBeNull();
+  });
+
+  it("slots.title null mantém o título padrão nomeando o alertdialog", async () => {
+    renderApp();
+    void ask({ ...options, slots: { title: null } });
+
+    expect(
+      await screen.findByRole("alertdialog", { name: "Excluir a fatura?" }),
+    ).toBeInTheDocument();
+  });
+
+  it("slots de cancel e confirm que desenham vazio mantêm os rótulos dos botões", async () => {
+    renderApp();
+    const result = ask({ ...options, slots: { cancel: () => null, confirm: false } });
+
+    expect(await screen.findByRole("button", { name: "Cancelar" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Excluir fatura" }));
+    await expect(result).resolves.toBe(true);
+  });
+
+  it("confirm() com slots.confirmIcon mostra o ícone num pedido não destrutivo", async () => {
+    renderApp();
+    void ask({
+      title: "Arquivar a tarefa?",
+      confirmLabel: "Arquivar tarefa",
+      slots: { confirmIcon: <span>[caixa]</span> },
+    });
+
+    const button = await screen.findByRole("button", { name: "Arquivar tarefa" });
+    expect(within(button).getByText("[caixa]")).toBeInTheDocument();
+  });
+
+  it("slot confirm em função recebe kind e destructive e embrulha o rótulo padrão", async () => {
+    renderApp();
+    const result = ask({
+      ...options,
+      slots: {
+        confirm: (vars, renderDefault) => (
+          <>
+            {renderDefault()} ({vars.kind}, {vars.destructive ? "destrutivo" : "comum"})
+          </>
+        ),
+      },
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Excluir fatura (confirm, destrutivo)" }),
+    );
+    await expect(result).resolves.toBe(true);
+  });
+
+  it("defaults.Confirmation.classNames.confirm chega no botão do confirm() e do Descartar", async () => {
+    function Screen() {
+      const [open, setOpen] = useState(true);
+      return (
+        <KitProvider defaults={{ Confirmation: { classNames: { confirm: "custom-confirm" } } }}>
+          <Dialog open={open} onOpenChange={setOpen} title="Editar fatura" confirmOnClose>
+            <input aria-label="Nome" />
+          </Dialog>
+        </KitProvider>
+      );
+    }
+    render(<Screen />);
+    await screen.findByRole("dialog", { name: "Editar fatura" });
+
+    const result = ask();
+    expect(await screen.findByRole("button", { name: "Excluir fatura" })).toHaveClass(
+      "custom-confirm",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    await expect(result).resolves.toBe(false);
+
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    const discard = await screen.findByRole("alertdialog", { name: "Descartar alterações?" });
+    expect(within(discard).getByRole("button", { name: "Descartar" })).toHaveClass(
+      "custom-confirm",
+    );
   });
 });

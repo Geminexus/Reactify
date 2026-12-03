@@ -14,6 +14,7 @@ import { useKit } from "../../lib/kit-provider";
 import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults } from "../../lib/kit-defaults";
+import type { ClassNames } from "../../lib/customization";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
@@ -48,7 +49,18 @@ export interface TableFiltersProps<V extends FieldValues> {
   density?: CardProps["density"];
   /** Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura). */
   className?: string;
+  /**
+   * Classes por parte (`tableFiltersParts`): `field` (a casa de cada campo
+   * na grade), `chips` (a lista das pílulas aplicadas), `chip` (cada pílula)
+   * e `clear` (o botão "Limpar filtros"). Sem filtro aplicado, `chips`,
+   * `chip` e `clear` não aparecem.
+   */
+  classNames?: ClassNames<TableFiltersPart>;
 }
+
+/** As partes do TableFilters que aceitam classe em `classNames`. */
+export const tableFiltersParts = ["field", "chips", "chip", "clear"] as const;
+export type TableFiltersPart = (typeof tableFiltersParts)[number];
 
 /** Filtro sem valor: some da lista de aplicados e da URL. */
 export function isEmptyFilter(value: unknown): boolean {
@@ -173,17 +185,25 @@ export const TEXT_FILTER_DELAY_MS = 300;
  *
  * O cartão dos filtros é um `Card`: sem `variant` e `density`, valem os
  * padrões do `Card` (`KitProvider` e `KitDefaults`, chave `Card`; a `global`
- * só alcança a densidade). Não há chave própria `TableFilters`.
+ * só alcança a densidade).
+ *
+ * Partes (`tableFiltersParts`): `field`, `chips`, `chip` e `clear`; a raiz
+ * segue no `className`. `className` e `classNames` aceitam padrão pelo
+ * `KitProvider` e pelo `KitDefaults` (chave `TableFilters`, que também vale
+ * para os filtros dentro da `DataTable`) e somam às da instância.
+ * `classNames.chip` vence o `className` dos padrões do `Chip`.
  */
-export function TableFilters<V extends FieldValues>({
-  fields,
-  values,
-  onChange,
-  showClearAll = true,
-  variant: ownVariant,
-  density: ownDensity,
-  className,
-}: TableFiltersProps<V>) {
+export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<V>) {
+  const {
+    fields,
+    values,
+    onChange,
+    showClearAll = true,
+    variant: ownVariant,
+    density: ownDensity,
+    className,
+    classNames,
+  } = useKitDefaults("TableFilters", allProps);
   // A superfície efetiva do cartão decide a pílula abaixo: resolvida aqui, e
   // não só no `Card`, para a pílula saber quando o quadro é tonal.
   const { variant, density } = useKitDefaults("Card", {
@@ -214,7 +234,7 @@ export function TableFilters<V extends FieldValues>({
           {all.map((field) => {
             const id = `${baseId}-${field.name.replaceAll(".", "-")}`;
             return (
-              <div key={field.name} className="min-w-0">
+              <div key={field.name} className={cn("min-w-0", classNames?.field)}>
                 {field.type === "text" ? (
                   <DraftTextFilter
                     field={field}
@@ -249,7 +269,7 @@ export function TableFilters<V extends FieldValues>({
               key="applied"
               {...listItemPresence({ layout: false })}
               aria-label={messages.appliedFilters}
-              className="flex flex-wrap items-center gap-2"
+              className={cn("flex flex-wrap items-center gap-2", classNames?.chips)}
             >
               <AnimatePresence initial={false}>
                 {applied.map((field) => {
@@ -259,8 +279,11 @@ export function TableFilters<V extends FieldValues>({
                       <Chip
                         // No quadro tonal (papel batido) a pílula tonal sumiria no
                         // fundo: ela vira folha (`card`) com fio.
-                        {...(variant === "tonal" &&
-                          !insideCard && { variant: "outlined", className: "bg-card" })}
+                        {...(variant === "tonal" && !insideCard && { variant: "outlined" })}
+                        className={cn(
+                          variant === "tonal" && !insideCard && "bg-card",
+                          classNames?.chip,
+                        )}
                         closable
                         closeLabel={messages.removeFilter(field.label)}
                         onClose={() => setValue(field.name, undefined)}
@@ -273,7 +296,12 @@ export function TableFilters<V extends FieldValues>({
               </AnimatePresence>
               {showClearAll && (
                 <motion.li layout="position" transition={listItemPresence().transition}>
-                  <Button variant="plain" color="neutral" onClick={() => onChange({})}>
+                  <Button
+                    variant="plain"
+                    color="neutral"
+                    className={classNames?.clear}
+                    onClick={() => onChange({})}
+                  >
                     {messages.clearFilters}
                   </Button>
                 </motion.li>

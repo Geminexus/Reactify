@@ -41,6 +41,11 @@ const meta = preview.meta({
     children: { control: false, description: "Conteúdo do painel." },
     open: { control: false, description: "Estado controlado opcional." },
     onOpenChange: { action: "onOpenChange" },
+    className: { control: false, description: "Classes extras no painel (o popup)." },
+    classNames: {
+      control: false,
+      description: "Classes por parte: `header`, `title` e `description` (`popoverParts`).",
+    },
   },
   parameters: {
     docs: {
@@ -143,6 +148,48 @@ export const CartaoDeContato = meta.story({
             Enviar e-mail
           </Button>
         </div>
+      </Popover>
+    </div>
+  ),
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`header`, `title` e `description`, listadas em `popoverParts`), somadas às do kit: o cabeçalho ganha fio, o título fica em caixa alta e a descrição, menor. O painel segue no `className` (aqui, mais largo). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Popover`); no conflito, vence a da instância.",
+      },
+    },
+  },
+  args: {
+    title: "Estoque do produto",
+    description: "Saldo por depósito, atualizado a cada hora.",
+    className: "w-80",
+    classNames: {
+      header: "border-b border-border pb-3",
+      title: "text-caption font-semibold tracking-wide uppercase",
+      description: "text-caption",
+    },
+  },
+  render: (args) => (
+    <div className="p-4">
+      <Popover
+        {...args}
+        trigger={
+          <Button variant="outlined" color="neutral">
+            Ver estoque
+          </Button>
+        }
+      >
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-ui">
+          <dt>Depósito central</dt>
+          <dd className="tabular-nums">142</dd>
+          <dt>Loja do centro</dt>
+          <dd className="tabular-nums">18</dd>
+          <dt>Loja do shopping</dt>
+          <dd className="tabular-nums">0</dd>
+        </dl>
       </Popover>
     </div>
   ),

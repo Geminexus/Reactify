@@ -15,6 +15,12 @@ const meta = preview.meta({
       description: "Total de páginas; com 1 não desenha.",
     },
     onPageChange: { action: "onPageChange" },
+    className: { control: false, description: "Classes da raiz (o `nav`)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `prev`, `next`, `page`, `current`, `ellipsis` e `summary` (`paginationParts`). Ver a story Customizado.",
+    },
   },
   parameters: {
     docs: {
@@ -47,6 +53,29 @@ export const Playground = meta.story({
 export const NoMeio = meta.story({
   name: "No meio de muitas páginas",
   args: { page: 10, pageCount: 40, onPageChange: fn() },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`prev`, `next`, `page`, `current`, `ellipsis` e `summary`, em `paginationParts`), somadas às do kit: aqui a página atual ganha fundo, as demais ficam arredondadas e as reticências, apagadas. Os números e as reticências só aparecem a partir de 640px (`sm`) e o `summary` só abaixo disso. A raiz (o `nav`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Pagination`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+      },
+    },
+  },
+  args: {
+    page: 10,
+    pageCount: 40,
+    onPageChange: fn(),
+    className: "rounded-md border border-border p-2",
+    classNames: {
+      current: "bg-muted font-semibold",
+      page: "rounded-full",
+      ellipsis: "opacity-50",
+      summary: "font-medium",
+    },
+  },
 });
 
 export const Celular = meta.story({

@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import type { ClassNames } from "../lib/customization";
 import { cn } from "../lib/utils";
+
+/**
+ * Elementos internos do `Slider` que não são peças exportadas: a régua
+ * (`track`), o trecho preenchido (`indicator`) e cada polegar (`thumb`).
+ */
+export const sliderParts = ["track", "indicator", "thumb"] as const;
+export type SliderPart = (typeof sliderParts)[number];
 
 /** Marca na régua: o valor onde ela fica e, opcional, o texto embaixo dela. */
 export interface SliderMark {
@@ -19,6 +27,8 @@ type SliderProps = SliderPrimitive.Root.Props & {
   formatValue?: (value: number) => string;
   /** Marcas sob a régua, com o rótulo quando houver. */
   marks?: readonly SliderMark[];
+  /** Classes dos elementos internos (`sliderParts`); a raiz segue no `className`. */
+  classNames?: ClassNames<SliderPart>;
 };
 
 /**
@@ -44,6 +54,7 @@ function Slider({
   showValue,
   formatValue = String,
   marks,
+  classNames,
   ...props
 }: SliderProps) {
   const _values = Array.isArray(value)
@@ -73,11 +84,17 @@ function Slider({
       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5"
+          className={cn(
+            "relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5",
+            classNames?.track,
+          )}
         >
           <SliderPrimitive.Indicator
             data-slot="slider-range"
-            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+            className={cn(
+              "bg-primary select-none data-horizontal:h-full data-vertical:w-full",
+              classNames?.indicator,
+            )}
           />
         </SliderPrimitive.Track>
         {Array.from({ length: _values.length }, (_, index) => (
@@ -86,7 +103,10 @@ function Slider({
             key={index}
             aria-label={thumbLabels?.[index] ?? ariaLabel}
             aria-describedby={ariaDescribedBy}
-            className="group/thumb relative block size-(--slider-thumb) shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 has-[:focus-visible]:ring-4 has-[:focus-visible]:focus-outline-flush has-disabled:pointer-events-none has-disabled:opacity-50"
+            className={cn(
+              "group/thumb relative block size-(--slider-thumb) shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 has-[:focus-visible]:ring-4 has-[:focus-visible]:focus-outline-flush has-disabled:pointer-events-none has-disabled:opacity-50",
+              classNames?.thumb,
+            )}
           >
             {showValue && (
               <span

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { QueryState } from "./query-state";
 import type { DataState } from "../../../lib/data-state";
 
@@ -123,5 +124,73 @@ describe("QueryState", () => {
     renderState({ data: ["Ana Ribeiro"], isFetching: true });
     expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
     expect(screen.getByText("Atualizando")).toBeInTheDocument();
+  });
+});
+
+describe("QueryState classNames", () => {
+  function renderCustom(query: Partial<DataState<string[]>>, isEmpty?: () => boolean) {
+    const full: DataState<string[]> = {
+      status: "success",
+      data: undefined,
+      error: null,
+      isFetching: false,
+      refetch: vi.fn(),
+      ...query,
+    };
+    render(
+      <KitDefaults
+        value={{
+          QueryState: {
+            className: "custom-root-defaults",
+            classNames: { title: "custom-title-defaults" },
+          },
+        }}
+      >
+        <QueryState
+          query={full}
+          isEmpty={isEmpty}
+          empty={empty}
+          className="custom-root"
+          classNames={{
+            title: "custom-title",
+            description: "custom-description",
+            action: "custom-action",
+          }}
+        >
+          {() => <p>conteúdo</p>}
+        </QueryState>
+      </KitDefaults>,
+    );
+  }
+
+  it("no erro, a raiz e as partes recebem a classe da instância e a dos padrões", () => {
+    renderCustom({
+      status: "error",
+      error: Object.assign(new Error("x"), { detail: "Sem conexão com o servidor." }),
+    });
+
+    expect(screen.getByRole("alert")).toHaveClass("custom-root", "custom-root-defaults");
+    expect(screen.getByText("Não foi possível carregar")).toHaveClass(
+      "custom-title",
+      "custom-title-defaults",
+    );
+    expect(screen.getByText("Sem conexão com o servidor.")).toHaveClass("custom-description");
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toHaveClass("custom-action");
+  });
+
+  it("no vazio, a raiz e as partes recebem a classe", () => {
+    renderCustom({ status: "success", data: [] }, () => true);
+
+    expect(screen.getByText("Nenhum contato ainda").closest("[data-slot=empty]")).toHaveClass(
+      "custom-root",
+    );
+    expect(screen.getByText("Nenhum contato ainda")).toHaveClass("custom-title");
+    expect(screen.getByText("Cadastre o primeiro contato.")).toHaveClass("custom-description");
+  });
+
+  it("no conteúdo, a raiz recebe a classe", () => {
+    renderCustom({ status: "success", data: ["a"] });
+
+    expect(screen.getByText("conteúdo").parentElement).toHaveClass("custom-root");
   });
 });

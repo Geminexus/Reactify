@@ -1,5 +1,7 @@
 import { BoldIcon, DownloadIcon, ItalicIcon, LinkIcon, ListIcon, SaveIcon } from "lucide-react";
 
+import { expect, userEvent, waitFor, within } from "storybook/test";
+
 import { Button } from "../../actions/button/button";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { Tooltip } from "./tooltip";
@@ -17,6 +19,16 @@ const meta = preview.meta({
       table: { defaultValue: { summary: "top" } },
       description: "Lado preferido; inverte se faltar espaço.",
     },
+    delay: {
+      control: { type: "number", min: 0, step: 100 },
+      table: { defaultValue: { summary: "300" } },
+      description: "Atraso de abertura em ms (comportamento, não animação).",
+    },
+    className: {
+      control: "text",
+      description: "Classes extras no balão (cor e estilo, com tokens).",
+    },
+    classNames: { control: "object", description: "Classes da seta: `arrow`." },
     children: { control: false, description: "O elemento interativo que ancora a dica." },
   },
   parameters: {
@@ -127,4 +139,79 @@ export const TextoLongo = meta.story({
       </Tooltip>
     </div>
   ),
+});
+
+export const Atraso = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`delay` define quanto o mouse espera até a dica abrir: 0 abre na hora, 300 é o padrão do kit e 800 serve a botões que ficam lado a lado e não devem piscar dicas à toa. O foco pelo teclado abre sem esperar. O padrão do app vai na chave `Tooltip` do `KitProvider.defaults`; a instância vence.",
+      },
+    },
+  },
+  render: () => (
+    <div className="p-12">
+      <div
+        role="group"
+        aria-label="Ações da fatura"
+        className="flex w-fit gap-1 rounded-lg border border-border bg-card p-1"
+      >
+        {[0, 300, 800].map((delay) => (
+          <Tooltip key={delay} content={`Abre após ${delay} ms`} delay={delay}>
+            <Button variant="text" color="neutral">
+              {delay} ms
+            </Button>
+          </Tooltip>
+        ))}
+      </div>
+    </div>
+  ),
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Cor e estilo vão por `className` (o balão) e `classNames.arrow` (a seta, listada em `tooltipParts`), com tokens: a seta acompanha o fundo do balão com `bg-primary fill-primary`. A chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults` aceita `delay`, `className` e `classNames`; as classes somam às da instância.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex gap-6 p-12">
+      <Tooltip
+        content="Reenviar a fatura ao cliente"
+        delay={0}
+        className="bg-primary text-primary-foreground"
+        classNames={{ arrow: "bg-primary fill-primary" }}
+      >
+        <Button variant="outlined" color="neutral">
+          Reenviar
+        </Button>
+      </Tooltip>
+      <Tooltip
+        content="Excluir o pedido sem volta"
+        side="bottom"
+        delay={0}
+        className="bg-destructive text-destructive-foreground"
+        classNames={{ arrow: "bg-destructive fill-destructive" }}
+      >
+        <Button variant="outlined" color="destructive">
+          Excluir pedido
+        </Button>
+      </Tooltip>
+    </div>
+  ),
+  // Abre os dois balões (um pelo mouse, outro pelo foco) para a vitrine
+  // mostrar as cores e o axe medir o contraste delas nos dois temas.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    canvas.getByRole("button", { name: "Excluir pedido" }).focus();
+    await userEvent.hover(canvas.getByRole("button", { name: "Reenviar" }));
+    await waitFor(() => expect(page.getByText("Excluir o pedido sem volta")).toBeVisible());
+    await waitFor(() => expect(page.getByText("Reenviar a fatura ao cliente")).toBeVisible());
+    await expect(page.getByText("Excluir o pedido sem volta")).toBeVisible();
+  },
 });

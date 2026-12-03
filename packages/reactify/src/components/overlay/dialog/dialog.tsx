@@ -30,8 +30,13 @@ import {
   DrawerTitle,
 } from "../../../primitives/drawer";
 import { matchesMobile } from "../../../hooks/use-mobile";
+import { hasContent, type ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+// Import circular (dialog → confirmation → dialog): seguro porque
+// `Confirmation` só é lida no render; nunca no topo do módulo.
+import { Confirmation } from "./confirmation";
 
 export type DialogSize = "sm" | "md" | "lg";
 
@@ -40,10 +45,16 @@ export interface DialogProps {
   open: boolean;
   /** Pedido de abrir ou fechar (X, Esc, clique fora, gesto, arrastar o sheet). */
   onOpenChange: (open: boolean) => void;
-  /** Título; é o nome acessível do diálogo. */
-  title: string;
-  /** Frase de apoio sob o título, ligada ao diálogo como descrição acessível. */
-  description?: string;
+  /**
+   * Título; o texto dele é o nome acessível do diálogo. Aceita nó (um número
+   * em negrito, um link): o nome vem do texto que ele desenha.
+   */
+  title: ReactNode;
+  /**
+   * Frase de apoio sob o título, ligada ao diálogo como descrição acessível.
+   * Aceita nó, como o `title`.
+   */
+  description?: ReactNode;
   /** Corpo do diálogo, entre o cabeçalho e o rodapé; rola por dentro quando não cabe. */
   children?: ReactNode;
   /** Ações do rodapé; o botão principal é o último. */
@@ -85,7 +96,32 @@ export interface DialogProps {
    * `confirm()` e o "Descartar alterações?"); o padrão é `"dialog"`.
    */
   role?: "dialog" | "alertdialog";
+  /**
+   * Classes extras no popup (a caixa ou o sheet); vencem as do kit no merge.
+   * A largura da caixa vem com `sm:` (`sm:max-w-md`): para trocá-la, use o
+   * mesmo prefixo (`sm:max-w-xl`).
+   */
+  className?: string;
+  /**
+   * Classes por parte (`dialogParts`): `backdrop`, `header`, `title`,
+   * `description`, `body`, `footer`, `close` e `handle` (só no sheet). A
+   * parte que não aparece não recebe classe.
+   */
+  classNames?: ClassNames<DialogPart>;
 }
+
+/** As partes do Dialog que aceitam classe em `classNames`. */
+export const dialogParts = [
+  "backdrop",
+  "header",
+  "title",
+  "description",
+  "body",
+  "footer",
+  "close",
+  "handle",
+] as const;
+export type DialogPart = (typeof dialogParts)[number];
 
 type ChangeReason = DialogPrimitive.Root.ChangeEventReason | DrawerPrimitive.Root.ChangeEventReason;
 
@@ -195,22 +231,38 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * perde. O gesto "voltar" do sistema (`close-watcher`, o voltar do Android)
  * segue o `persistent` e o `confirmOnClose` como o Esc; só a rota e o
  * histórico do navegador são da tela, porque o kit não conhece o router.
+ *
+ * Partes (`dialogParts`): `backdrop` (o fundo), `header`, `title`,
+ * `description`, `body` (o corpo que rola), `footer` (o rodapé das ações),
+ * `close` (o X, que vence o `className` dos padrões do `Button`) e `handle`
+ * (a alça do sheet). O popup segue no `className`. Na chave `Dialog` do
+ * `KitProvider.defaults` e do `KitDefaults`, `className` e `classNames` somam
+ * às da instância; valem também no `FormDialog` e nas confirmações do kit
+ * (o `confirm()` e o "Descartar alterações?"), que são diálogos do kit.
+ *
+ * O "Descartar alterações?" é a `Confirmation` do kit (`kind="discard"`):
+ * texto, ícone e botões se customizam pela chave `Confirmation` dos padrões.
+ * Para customizá-lo só num diálogo, envolva esse `Dialog` num `KitDefaults`
+ * com a chave `Confirmation`; o Dialog não tem prop para isso.
  */
-export function Dialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  children,
-  actions,
-  confirmOnClose = false,
-  size = "md",
-  fullscreen = false,
-  mobile = "sheet",
-  persistent = false,
-  busy = false,
-  role = "dialog",
-}: DialogProps) {
+export function Dialog(allProps: DialogProps) {
+  const {
+    open,
+    onOpenChange,
+    title,
+    description,
+    children,
+    actions,
+    confirmOnClose = false,
+    size = "md",
+    fullscreen = false,
+    mobile = "sheet",
+    persistent = false,
+    busy = false,
+    role = "dialog",
+    className,
+    classNames,
+  } = useKitDefaults("Dialog", allProps);
   const [isMobile, setIsMobile] = useState(matchesMobile);
   const [wasOpen, setWasOpen] = useState(open);
   const [maximized, setMaximized] = useState(false);
@@ -281,7 +333,8 @@ export function Dialog({
           ref={sheetRef}
           initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
           {...refusal.popupProps}
-          className={cn(sheetClass, refusal.className)}
+          className={cn(sheetClass, refusal.className, className)}
+          classNames={{ backdrop: classNames?.backdrop }}
         >
           {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
               de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
@@ -291,22 +344,23 @@ export function Dialog({
             onMaximize={() => setMaximized(true)}
             onRestore={() => setMaximized(false)}
             onDismiss={dismissFromHandle}
+            className={classNames?.handle}
           />
-          <DrawerHeader className="relative pr-14 pb-2 text-left">
-            {/* O cabeçalho do primitivo centraliza no eixo vertical; o título
-                fica à esquerda, como a descrição. */}
-            <DrawerTitle className="text-left text-title leading-snug text-balance">
-              {title}
-            </DrawerTitle>
-            {description && (
-              <DrawerDescription className="text-left">{description}</DrawerDescription>
-            )}
-            <CloseButton sheet disabled={busy} />
-          </DrawerHeader>
-          <div data-slot="dialog-body" className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+          <SheetHeader
+            title={title}
+            description={description}
+            busy={busy}
+            classNames={classNames}
+          />
+          <div
+            data-slot="dialog-body"
+            className={cn("min-h-0 flex-1 overflow-y-auto px-4 py-2", classNames?.body)}
+          >
             {children}
           </div>
-          {actions && <DrawerFooter className="pt-2">{actions}</DrawerFooter>}
+          {actions && (
+            <DrawerFooter className={cn("pt-2", classNames?.footer)}>{actions}</DrawerFooter>
+          )}
           {discardConfirmation}
         </DrawerContent>
       </Drawer>
@@ -330,18 +384,33 @@ export function Dialog({
           surfaceClass,
           isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
           refusal.className,
+          className,
         )}
+        classNames={{ backdrop: classNames?.backdrop }}
       >
-        <DialogHeader className="pr-16 pl-6">
-          <DialogTitle className="text-title leading-snug text-balance">{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+        <DialogHeader className={cn("pr-16 pl-6", classNames?.header)}>
+          <DialogTitle className={cn("text-title leading-snug text-balance", classNames?.title)}>
+            {title}
+          </DialogTitle>
+          {hasContent(description) && (
+            <DialogDescription className={classNames?.description}>{description}</DialogDescription>
+          )}
         </DialogHeader>
-        <div data-slot="dialog-body" className="min-h-0 overflow-y-auto px-6 py-1">
+        <div
+          data-slot="dialog-body"
+          className={cn("min-h-0 overflow-y-auto px-6 py-1", classNames?.body)}
+        >
           {children}
         </div>
-        {actions && <DialogFooter className="px-6">{actions}</DialogFooter>}
+        {actions && (
+          // Quebra a linha quando os rótulos não cabem (rótulo longo ou alongado
+          // por slot), em vez de vazar da caixa.
+          <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
+            {actions}
+          </DialogFooter>
+        )}
         {/* O X é daqui (não o do primitivo): o `busy` o desabilita. */}
-        <CloseButton disabled={busy} />
+        <CloseButton disabled={busy} className={classNames?.close} />
         {discardConfirmation}
       </DialogContent>
     </DialogRoot>
@@ -388,8 +457,48 @@ function useRefusal() {
   };
 }
 
-/** O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `busy`. */
-function CloseButton({ sheet = false, disabled }: { sheet?: boolean; disabled: boolean }) {
+interface SheetHeaderProps {
+  title: ReactNode;
+  description?: ReactNode;
+  busy: boolean;
+  classNames?: ClassNames<DialogPart>;
+}
+
+/** Cabeçalho do sheet: título, descrição e o X no canto. */
+function SheetHeader({ title, description, busy, classNames }: SheetHeaderProps) {
+  return (
+    <DrawerHeader className={cn("relative pr-14 pb-2 text-left", classNames?.header)}>
+      {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
+          à esquerda, como a descrição. */}
+      <DrawerTitle
+        className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
+      >
+        {title}
+      </DrawerTitle>
+      {hasContent(description) && (
+        <DrawerDescription className={cn("text-left", classNames?.description)}>
+          {description}
+        </DrawerDescription>
+      )}
+      <CloseButton sheet disabled={busy} className={classNames?.close} />
+    </DrawerHeader>
+  );
+}
+
+/**
+ * O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `busy`. O
+ * `className` vai ao `Button` como classe da instância: vence o `className`
+ * dos padrões do `Button` no conflito.
+ */
+function CloseButton({
+  sheet = false,
+  disabled,
+  className,
+}: {
+  sheet?: boolean;
+  disabled: boolean;
+  className?: string;
+}) {
   const { messages, icons } = useKit();
   const Close = sheet ? DrawerClose : DialogClose;
   return (
@@ -401,7 +510,7 @@ function CloseButton({ sheet = false, disabled }: { sheet?: boolean; disabled: b
           color="neutral"
           size="icon"
           aria-label={messages.close}
-          className={cn("absolute", sheet ? "top-2 right-2" : "top-3 right-3")}
+          className={cn("absolute", sheet ? "top-2 right-2" : "top-3 right-3", className)}
         />
       }
     >
@@ -417,32 +526,25 @@ interface DiscardConfirmationProps {
 }
 
 /**
- * "Descartar alterações?" do `confirmOnClose`. Aninhada no diálogo: fica por
- * cima, o Esc fecha só ela e, ao sair, o foco volta para onde estava no
- * diálogo. Caixa centrada também no celular.
+ * "Descartar alterações?" do `confirmOnClose`: a `Confirmation` do kit
+ * (`kind="discard"`, destrutiva, com os textos das `messages`). Aninhada no
+ * diálogo: fica por cima, o Esc fecha só ela e, ao sair, o foco volta para
+ * onde estava no diálogo. Desenhada nesta árvore, segue o `KitDefaults` em
+ * volta do Dialog.
  */
 function DiscardConfirmation({ open, onOpenChange, onDiscard }: DiscardConfirmationProps) {
-  const { messages, icons } = useKit();
+  const { messages } = useKit();
   return (
-    <Dialog
+    <Confirmation
+      kind="discard"
       open={open}
       onOpenChange={onOpenChange}
       title={messages.discardChangesTitle}
       description={messages.discardChangesDescription}
-      size="sm"
-      mobile="dialog"
-      role="alertdialog"
-      actions={
-        <>
-          <Button variant="outlined" color="neutral" onClick={() => onOpenChange(false)}>
-            {messages.keepEditing}
-          </Button>
-          <Button variant="flat" color="destructive" onClick={onDiscard}>
-            {icons.delete}
-            {messages.discard}
-          </Button>
-        </>
-      }
+      confirmLabel={messages.discard}
+      cancelLabel={messages.keepEditing}
+      destructive
+      onConfirm={onDiscard}
     />
   );
 }
@@ -459,6 +561,8 @@ interface SheetHandleProps {
   onMaximize: () => void;
   onRestore: () => void;
   onDismiss: () => void;
+  /** Classes extras na alça (`classNames.handle` do Dialog). */
+  className?: string;
 }
 
 /** Arrasto em curso na alça. */
@@ -501,7 +605,14 @@ function setLiveHeight(popup: HTMLElement | null, height: number | null) {
  * - **Mouse:** o Drawer não arrasta por botão, então a alça cuida das duas;
  *   descer no compacto fecha ao soltar.
  */
-function SheetHandle({ maximized, onToggle, onMaximize, onRestore, onDismiss }: SheetHandleProps) {
+function SheetHandle({
+  maximized,
+  onToggle,
+  onMaximize,
+  onRestore,
+  onDismiss,
+  className,
+}: SheetHandleProps) {
   const { messages } = useKit();
   const drag = useRef<HandleDrag | null>(null);
   const dragged = useRef(false);
@@ -585,6 +696,7 @@ function SheetHandle({ maximized, onToggle, onMaximize, onRestore, onDismiss }: 
         // Área de toque de 44px, maior que a faixa visível.
         "before:absolute before:inset-x-0 before:-inset-y-2.5",
         "after:block after:h-1.5 after:w-24 after:rounded-full after:bg-input",
+        className,
       )}
     />
   );

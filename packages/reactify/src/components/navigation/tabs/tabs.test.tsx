@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { Tabs, type TabConfig } from "./tabs";
 
 /**
@@ -112,5 +113,41 @@ describe("Tabs", () => {
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(
       screen.getByRole("tab", { name: "Histórico" }),
     );
+  });
+});
+
+describe("Tabs classNames", () => {
+  it("classNames.tab chega em cada aba e defaults.Tabs.classNames.panel no painel ativo", () => {
+    render(
+      <KitDefaults value={{ Tabs: { classNames: { panel: "custom-panel-defaults" } } }}>
+        <Tabs
+          label="Seções do pedido"
+          tabs={[
+            { value: "summary", label: "Resumo", content: "Dados do pedido" },
+            { value: "items", label: "Itens", content: "Lista de itens" },
+          ]}
+          classNames={{ tab: "custom-tab" }}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByRole("tab", { name: "Resumo" })).toHaveClass("custom-tab");
+    expect(screen.getByRole("tab", { name: "Itens" })).toHaveClass("custom-tab");
+    expect(screen.getByRole("tabpanel")).toHaveClass("custom-panel-defaults");
+  });
+
+  it("classNames.count chega só na contagem e className na raiz", () => {
+    render(
+      <Tabs
+        label="Seções do pedido"
+        tabs={[{ value: "items", label: "Itens", count: 12, content: "Lista de itens" }]}
+        className="custom-root"
+        classNames={{ count: "custom-count", list: "custom-list" }}
+      />,
+    );
+
+    expect(screen.getByText("12")).toHaveClass("custom-count");
+    expect(screen.getByRole("tablist")).toHaveClass("custom-list");
+    expect(screen.getByRole("tabpanel").parentElement).toHaveClass("custom-root");
   });
 });

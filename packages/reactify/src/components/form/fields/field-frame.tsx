@@ -1,6 +1,7 @@
 import { Fragment, type MouseEvent, type ReactNode } from "react";
 
-import type { FieldBoxStyle, FieldVariant } from "../field-types";
+import type { FieldBoxStyle, FieldPart, FieldVariant } from "../field-types";
+import type { ClassNames } from "../../../lib/customization";
 import { Button } from "../../actions/button/button";
 import {
   densityClass,
@@ -134,7 +135,8 @@ export function fieldBoxStyle({
  * `variant`, `density` e `rounded` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Field`, para todos os campos com moldura; a `global`
  * alcança a densidade e o raio). A prop ou o padrão vencem o `data-density`
- * do ancestral.
+ * do ancestral. O campo passa a parte `box` (`useFieldClassNames`) no
+ * `className`.
  */
 export function FieldBox(
   allProps: FieldBoxStyle & {
@@ -218,10 +220,12 @@ export function FieldBox(
 export function FieldAffix({
   id,
   side,
+  className,
   children,
 }: {
   id: string;
   side: "prefix" | "suffix";
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -231,6 +235,7 @@ export function FieldAffix({
       className={cn(
         "flex shrink-0 items-center text-base whitespace-nowrap text-muted-foreground select-none md:text-body",
         side === "prefix" ? "pl-2.5" : "pr-2.5",
+        className,
       )}
     >
       {children}
@@ -254,12 +259,20 @@ export function counterText(
  * demais só para o leitor de tela), que o controle cita no
  * `aria-describedby`: quem não vê o selo ouve todos os erros.
  */
-export function FieldErrorText({ id, error }: { id: string; error?: readonly string[] }) {
+export function FieldErrorText({
+  id,
+  error,
+  className,
+}: {
+  id: string;
+  error?: readonly string[];
+  className?: string;
+}) {
   const { messages } = useKit();
   if (!error || error.length === 0) return null;
   const [first, ...rest] = error;
   return (
-    <div className="flex items-start gap-2" data-slot="field-error">
+    <div className={cn("flex items-start gap-2", className)} data-slot="field-error">
       <p id={errorId(id)} className="flex min-w-0 items-start gap-1.5 text-ui text-destructive">
         <KitIcon name="fieldError" className="mt-0.5 [&_svg]:size-4!" />
         <span className="break-words">
@@ -322,6 +335,22 @@ interface FieldFrameProps {
   labelMode?: "control" | "group" | "none";
   children: ReactNode;
   className?: string;
+  /**
+   * Classes das partes da moldura já resolvidas (`useFieldClassNames`): aqui
+   * entram `label`, `hint`, `counter` e `error`.
+   */
+  classNames?: ClassNames<FieldPart>;
+}
+
+/**
+ * As `classNames` da moldura de um campo: as dos padrões (chave `Field`)
+ * somadas às da config. O campo resolve uma vez e entrega cada parte a quem
+ * a desenha (`FieldFrame`, `FieldBox`, `FieldAffix`, o controle).
+ */
+export function useFieldClassNames(
+  classNames: ClassNames<FieldPart> | undefined,
+): ClassNames<FieldPart> | undefined {
+  return useKitDefaults("Field", { classNames }).classNames;
 }
 
 /**
@@ -337,21 +366,22 @@ export function FieldFrame({
   labelMode = "control",
   children,
   className,
+  classNames,
 }: FieldFrameProps) {
   const hintText = hint && (
-    <FieldDescription id={hintId(id)} className="text-ui">
+    <FieldDescription id={hintId(id)} className={cn("text-ui", classNames?.hint)}>
       {hint}
     </FieldDescription>
   );
   return (
     <Field data-invalid={!!error || undefined} className={cn("gap-2", className)}>
       {labelMode === "control" && (
-        <FieldLabel htmlFor={id} className="text-ui text-foreground">
+        <FieldLabel htmlFor={id} className={cn("text-ui text-foreground", classNames?.label)}>
           {label}
         </FieldLabel>
       )}
       {labelMode === "group" && (
-        <FieldTitle id={labelId(id)} className="text-ui text-foreground">
+        <FieldTitle id={labelId(id)} className={cn("text-ui text-foreground", classNames?.label)}>
           {label}
         </FieldTitle>
       )}
@@ -364,13 +394,16 @@ export function FieldFrame({
           {hintText}
           <p
             id={counterId(id)}
-            className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums"
+            className={cn(
+              "ml-auto shrink-0 text-meta text-muted-foreground tabular-nums",
+              classNames?.counter,
+            )}
           >
             {counter}
           </p>
         </div>
       )}
-      <FieldErrorText id={id} error={error} />
+      <FieldErrorText id={id} error={error} className={classNames?.error} />
     </Field>
   );
 }

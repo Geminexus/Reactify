@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
+import { Button } from "../../actions/button/button";
 import { Dialog, type DialogProps } from "./dialog";
 
 type HarnessProps = Partial<Omit<DialogProps, "open" | "onOpenChange" | "title">> & {
@@ -142,6 +144,84 @@ describe("Dialog com confirmOnClose: clique fora (desktop)", () => {
     setViewport(DESKTOP);
     render(<Harness confirmOnClose />);
     await screen.findByRole("dialog", { name: "Editar produto" });
+
+    await userEvent.click(document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!);
+
+    expect(await screen.findByRole("alertdialog", DISCARD)).toBeInTheDocument();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+});
+
+/**
+ * Cópia do exemplo da story: o `confirmOnClose` é uma função que lê o estado
+ * do app (`name !== saved`), então a resposta muda a cada render.
+ */
+function StatefulHarness() {
+  const [open, setOpen] = useState(true);
+  const [name, setName] = useState("Reforma da loja");
+  const [saved] = useState("Reforma da loja");
+  return (
+    <>
+      <p>{open ? "estado: aberto" : "estado: fechado"}</p>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Renomear projeto"
+        confirmOnClose={() => name !== saved}
+        actions={<button onClick={() => setOpen(false)}>Cancelar</button>}
+      >
+        <input
+          aria-label="Nome do projeto"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </Dialog>
+    </>
+  );
+}
+
+describe.each([
+  ["desktop", DESKTOP],
+  ["celular (sheet)", PHONE],
+])("Dialog com confirmOnClose lendo estado do app no %s", (_name, width) => {
+  beforeEach(() => setViewport(width));
+
+  it("depois de editar, Esc pede confirmação", async () => {
+    render(<StatefulHarness />);
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome do projeto" }), " nova");
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(await screen.findByRole("alertdialog", DISCARD)).toBeInTheDocument();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+
+  it("depois de editar, o X pede confirmação", async () => {
+    render(<StatefulHarness />);
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome do projeto" }), " nova");
+
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+
+    expect(await screen.findByRole("alertdialog", DISCARD)).toBeInTheDocument();
+    expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+
+  it("sem editar, Esc fecha direto", async () => {
+    render(<StatefulHarness />);
+    await screen.findByRole("textbox", { name: "Nome do projeto" });
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(await screen.findByText("estado: fechado")).toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog", DISCARD)).not.toBeInTheDocument();
+  });
+});
+
+describe("Dialog com confirmOnClose lendo estado do app: clique fora (desktop)", () => {
+  it("depois de editar, clique no fundo pede confirmação", async () => {
+    setViewport(DESKTOP);
+    render(<StatefulHarness />);
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome do projeto" }), " nova");
 
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!);
 
@@ -386,5 +466,122 @@ describe("Dialog fullscreen", () => {
     const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
     if (expected) expect(dialog).toHaveAttribute("data-fullscreen");
     else expect(dialog).not.toHaveAttribute("data-fullscreen");
+  });
+});
+
+describe.each([
+  ["desktop", DESKTOP],
+  ["celular (sheet)", PHONE],
+])("Dialog com className e classNames no %s", (_name, width) => {
+  beforeEach(() => setViewport(width));
+
+  it("classNames.title chega no título e o diálogo continua nomeado por ele", async () => {
+    render(<Harness className="custom-popup" classNames={{ title: "custom-title" }} />);
+    const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
+    expect(dialog).toHaveClass("custom-popup");
+    expect(within(dialog).getByText("Editar produto")).toHaveClass("custom-title");
+  });
+
+  it("description 0 é conteúdo: descreve o diálogo", async () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Pedidos pendentes" description={0}>
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Pedidos pendentes", description: "0" }),
+    ).toBeInTheDocument();
+  });
+
+  it("defaults.Button.className alcança o X e Dialog.classNames.close vence no conflito", async () => {
+    render(
+      <KitDefaults value={{ Button: { className: "px-8" } }}>
+        <Button>Salvar pedido</Button>
+        <Harness classNames={{ close: "px-2" }} />
+      </KitDefaults>,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
+    const close = within(dialog).getByRole("button", { name: "Fechar" });
+    expect(close).toHaveClass("px-2");
+    expect(close).not.toHaveClass("px-8");
+    expect(screen.getByRole("button", { name: "Salvar pedido", hidden: true })).toHaveClass("px-8");
+  });
+
+  it("os padrões da chave Dialog somam às classes da instância", async () => {
+    render(
+      <KitDefaults
+        value={{ Dialog: { classNames: { description: "custom-description-defaults" } } }}
+      >
+        <Harness classNames={{ description: "custom-description" }} />
+      </KitDefaults>,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
+    expect(within(dialog).getByText("Alterações ainda não salvas.")).toHaveClass(
+      "custom-description",
+      "custom-description-defaults",
+    );
+  });
+});
+
+describe("Dialog sheet: classNames.handle", () => {
+  beforeEach(() => setViewport(PHONE));
+
+  it("chega na alça", async () => {
+    render(<Harness classNames={{ handle: "custom-handle" }} />);
+    expect(await screen.findByRole("button", { name: "Tela inteira" })).toHaveClass(
+      "custom-handle",
+    );
+  });
+});
+
+describe("Dialog: confirmação Descartar customizada", () => {
+  beforeEach(() => setViewport(DESKTOP));
+
+  it("KitDefaults em volta de um Dialog troca o título do Descartar só nele", async () => {
+    const { unmount } = render(
+      <KitDefaults
+        value={{ Confirmation: { slots: { title: "Descartar o cadastro do cliente?" } } }}
+      >
+        <Harness confirmOnClose />
+      </KitDefaults>,
+    );
+    await screen.findByRole("dialog", { name: "Editar produto" });
+    await userEvent.keyboard("{Escape}");
+    expect(
+      await screen.findByRole("alertdialog", { name: "Descartar o cadastro do cliente?" }),
+    ).toBeInTheDocument();
+    unmount();
+
+    render(<Harness confirmOnClose />);
+    await screen.findByRole("dialog", { name: "Editar produto" });
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByRole("alertdialog", DISCARD)).toBeInTheDocument();
+  });
+
+  it("slot confirm em função recebe kind discard e destructive", async () => {
+    render(
+      <KitDefaults
+        value={{
+          Confirmation: {
+            slots: {
+              confirm: (vars, renderDefault) => (
+                <>
+                  {renderDefault()} ({vars.kind}, {vars.destructive ? "destrutivo" : "comum"})
+                </>
+              ),
+            },
+          },
+        }}
+      >
+        <Harness confirmOnClose />
+      </KitDefaults>,
+    );
+    await screen.findByRole("dialog", { name: "Editar produto" });
+    await userEvent.keyboard("{Escape}");
+    const confirmation = await screen.findByRole("alertdialog", DISCARD);
+    await userEvent.click(
+      within(confirmation).getByRole("button", { name: "Descartar (discard, destrutivo)" }),
+    );
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
   });
 });

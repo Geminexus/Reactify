@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { Skeleton } from "./skeleton";
 
 describe("Skeleton", () => {
@@ -52,5 +53,36 @@ describe("Skeleton", () => {
       hidden: true,
     });
     expect(headers.map((header) => header.textContent)).toEqual(["Produto", "Estoque"]);
+  });
+});
+
+describe("Skeleton classNames", () => {
+  it("className vai na região e classNames.block em cada bloco do preset", () => {
+    render(
+      <KitDefaults value={{ Skeleton: { className: "custom-region-defaults" } }}>
+        <Skeleton
+          preset="text"
+          lines={3}
+          aria-label="Carregando clientes"
+          className="custom-region"
+          classNames={{ block: "custom-block" }}
+        />
+      </KitDefaults>,
+    );
+
+    const region = screen.getByRole("status", { name: "Carregando clientes" });
+    expect(region).toHaveClass("custom-region", "custom-region-defaults");
+    expect(region.querySelectorAll(".custom-block")).toHaveLength(3);
+  });
+
+  it("classNames.block dos padrões soma no bloco da tabela", () => {
+    render(
+      <KitDefaults value={{ Skeleton: { classNames: { block: "custom-block-defaults" } } }}>
+        <Skeleton preset="table" rows={2} columns={2} />
+      </KitDefaults>,
+    );
+
+    const region = screen.getByRole("status", { name: "Carregando" });
+    expect(region.querySelectorAll(".custom-block-defaults").length).toBeGreaterThan(0);
   });
 });

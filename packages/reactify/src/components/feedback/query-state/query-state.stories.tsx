@@ -72,6 +72,11 @@ const meta = preview.meta({
     isEmpty: { control: false, description: "Diz se o dado carregado conta como vazio." },
     skeleton: { control: false, description: "Esqueleto do conteúdo; sem ele, um bloco genérico." },
     children: { control: false, description: "Desenha o conteúdo a partir do dado." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte, somadas às do kit: `icon`, `title`, `description` e `action` (`queryStateParts`). A raiz do estado fica no `className`.",
+    },
   },
   parameters: {
     docs: {
@@ -243,5 +248,26 @@ export const TextosLongos = meta.story({
         "Pedido 1046 · Cliente com endereço de entrega extenso e observação sobre portaria e horário",
       ],
     }),
+  },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`icon`, `title`, `description` e `action`, listadas em `queryStateParts`), somadas às do kit: o título em caixa alta, a descrição apagada e a ação em largura cheia. `className` é a raiz do estado em tela (aqui o vazio). As mesmas chaves valem nos padrões (chave `QueryState`); no conflito, vence a da instância.",
+      },
+    },
+  },
+  args: {
+    query: query({ data: [] }),
+    className: "bg-muted/40",
+    classNames: {
+      icon: "bg-primary/10 text-primary",
+      title: "tracking-wide uppercase",
+      description: "text-muted-foreground",
+      action: "w-full",
+    },
   },
 });

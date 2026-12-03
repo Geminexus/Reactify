@@ -78,6 +78,12 @@ const meta = preview.meta({
       table: { defaultValue: { summary: "true" } },
       description: "Liga o atalho Ctrl+K / ⌘K.",
     },
+    className: { control: false, description: "Classes do popup (o quadro do diálogo)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `input`, `close`, `list`, `group`, `item`, `empty` e `shortcut` (`commandPaletteParts`). Ver a story Customizado.",
+    },
   },
   parameters: {
     docs: {
@@ -168,6 +174,27 @@ export const SemResultado = meta.story({
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.type(await body.findByRole("combobox"), "relatório trimestral");
   },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`input`, `close`, `list`, `group`, `item`, `empty` e `shortcut`, em `commandPaletteParts`), somadas às do kit: aqui o popup ganha moldura, a lista fica mais alta, o campo de busca em negrito e as teclas do atalho em caixa alta. O popup fica no `className`. A posição e a largura mudam em 768px (`md`) e 640px (`sm`): para vencer, use a mesma variante (`md:top-1/4`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `CommandPalette`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+      },
+    },
+  },
+  args: {
+    className: "ring-2 ring-primary-outline md:top-1/4",
+    classNames: {
+      input: "font-semibold",
+      list: "max-h-96",
+      group: "pb-1",
+      shortcut: "uppercase",
+    },
+  },
+  render: (args) => <StatefulRender {...args} initialOpen />,
 });
 
 export const Celular = meta.story({

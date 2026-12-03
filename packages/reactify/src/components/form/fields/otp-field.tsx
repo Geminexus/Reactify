@@ -9,8 +9,10 @@ import {
   fieldControlClass,
   FieldFrame,
   labelId,
+  useFieldClassNames,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 
 type OtpConfig = Extract<FieldConfig, { type: "otp" }>;
@@ -27,6 +29,11 @@ const onlyDigits = (text: string) => text.replace(/\D/g, "");
  *
  * O grupo é uma parada de Tab só (a casa da vez) e leva o rótulo do campo;
  * cada casa tem o próprio nome ("Dígito 1 de 6").
+ *
+ * Partes: as da chave `Field` (`box` e `control` valem em cada casa) e a
+ * própria (`otpFieldParts`, chave `OtpField`): `cell`, a moldura de cada
+ * casa, só no código. A casa tem 44px de largura abaixo de 768px (`md`) e
+ * 36px a partir dele: para trocar a de cima, use `md:`.
  */
 export function OtpField({
   config,
@@ -38,6 +45,8 @@ export function OtpField({
   error,
 }: FieldRendererProps<OtpConfig>) {
   const { messages } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("OtpField", { classNames: config.classNames }).classNames;
   const { length } = config;
   const code = typeof value === "string" ? value.slice(0, length) : "";
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
@@ -102,7 +111,14 @@ export function OtpField({
   };
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      labelMode="group"
+      classNames={classNames}
+    >
       <div
         role="group"
         aria-labelledby={labelId(id)}
@@ -115,7 +131,7 @@ export function OtpField({
             variant={config.variant}
             density={config.density}
             rounded={config.rounded}
-            className="w-11 md:w-9"
+            className={cn("w-11 md:w-9", classNames?.box, own?.cell)}
           >
             <Input
               {...fieldControlAttrs()}
@@ -139,7 +155,11 @@ export function OtpField({
               onKeyDown={(event) => keyDown(index, event)}
               onPaste={(event) => paste(index, event)}
               onBlur={onBlur}
-              className={cn(fieldControlClass, "px-0 text-center tabular-nums")}
+              className={cn(
+                fieldControlClass,
+                "px-0 text-center tabular-nums",
+                classNames?.control,
+              )}
             />
           </FieldBox>
         ))}

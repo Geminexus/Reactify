@@ -20,7 +20,9 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  useFieldClassNames,
 } from "./field-frame";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 type DateConfig = Extract<FieldConfig, { type: "date" }>;
 
@@ -171,14 +173,17 @@ function FieldCalendar({
   single,
   range,
   onPick,
+  className,
 }: {
   config: DateConfig;
   single: Date | undefined;
   range: DateRangeValue | undefined;
   onPick: (value: Date | DateRangeValue) => void;
+  className?: string;
 }) {
   const [rangeStart, setRangeStart] = useState<Date>();
   const common = {
+    className,
     startMonth: config.min,
     endMonth: config.max,
     disabled: disabledDays(config),
@@ -231,6 +236,10 @@ function FieldCalendar({
  * `isDateDisabled`), vira valor; qualquer outro texto vai ao formulário como
  * `Date` inválido, que o `z.date()` do schema recusa (o envio para). Ao sair
  * do campo, o texto que não serve fica à vista com o erro do motivo.
+ *
+ * Partes: as da chave `Field` (`control` é o input do texto) e as próprias
+ * (`dateFieldParts`, chave `DateField`): `popup` (o popover) e `calendar` (o
+ * calendário dentro dele).
  */
 export function DateField({
   config,
@@ -246,6 +255,8 @@ export function DateField({
   // só quando alguém abre o calendário.
   calendarLocale(locale);
   const typing = useDateTyping(config, value, onChange);
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("DateField", { classNames: config.classNames }).classNames;
   // Texto digitado que não serve vai ao formulário como `Date` inválido (o
   // schema o recusa). O campo pode remontar com ele (etapa do diálogo, `show`)
   // já sem o texto: fica vazio, com erro, e o envio segue bloqueado. Valor de
@@ -269,7 +280,13 @@ export function DateField({
     : (error ?? (invalidValue && typing.draft === null ? [messages.invalidDate] : undefined));
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={shownError}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={shownError}
+      classNames={classNames}
+    >
       <Popover
         open={open}
         onOpenChange={(next) => {
@@ -308,6 +325,7 @@ export function DateField({
                   }
                 : undefined
             }
+            className={classNames?.box}
           >
             {config.readonly ? (
               <IconSlot className="pl-2.5 text-muted-foreground">{icons.calendar}</IconSlot>
@@ -352,12 +370,13 @@ export function DateField({
               }
               aria-invalid={!!shownError || undefined}
               aria-describedby={describedBy(id, { hint: config.hint, error: shownError })}
-              className={cn(fieldControlClass, "pl-0.5 tabular-nums")}
+              className={cn(fieldControlClass, "pl-0.5 tabular-nums", classNames?.control)}
             />
           </FieldBox>
         </div>
-        <PopoverContent anchor={anchor} align="start" className="w-auto p-0">
+        <PopoverContent anchor={anchor} align="start" className={cn("w-auto p-0", own?.popup)}>
           <FieldCalendar
+            className={own?.calendar}
             config={config}
             single={single}
             range={range}

@@ -43,7 +43,7 @@ import {
 
 /**
  * Os ícones que o kit desenha por conta própria (os que o consumidor passa
- * por prop, como `prependIcon`, não entram). Cada chave é um papel, não um
+ * por prop, como `prependIcon`, não entram). Cada nome é um papel, não um
  * desenho: `close` e `clear` são o mesmo X no padrão, mas um app pode
  * trocá-los separadamente. Troque pelo `icons` do `KitProvider`.
  *
@@ -53,106 +53,112 @@ import {
  * `size-*` ou `width` próprio é ignorado em alguns lugares e vence em
  * outros) e decorativo (`aria-hidden`); o nome acessível vem do controle.
  */
-export interface KitIcons {
+export const kitIconNames = [
   /** Fecha ou dispensa: Dialog, painel lateral, Alert, Toast, Chip, arquivo do campo. */
-  close: ReactNode;
+  "close",
   /** Limpa o valor ou a seleção: campos, Autocomplete, seleção da DataTable. */
-  clear: ReactNode;
+  "clear",
   /** Marca de escolhido: Checkbox, opção de Select e menus, passo concluído, sucesso do Button. */
-  check: ReactNode;
+  "check",
   /** Carregando (o kit gira o ícone): Button, Toast, QueryState, Spinner. */
-  loading: ReactNode;
+  "loading",
   /** Abre a lista de opções: Select, Autocomplete, mês e ano do calendário. */
-  dropdown: ReactNode;
+  "dropdown",
   /** Abre e fecha um trecho (o kit o gira): seção do FormBuilder, linha da DataTable, Trace. */
-  expand: ReactNode;
+  "expand",
   /** Anterior: Pagination, mês do calendário, rolar as abas. */
-  prev: ReactNode;
+  "prev",
   /** Próximo: Pagination, mês do calendário, rolar as abas. */
-  next: ReactNode;
+  "next",
   /** Rola a lista do Select para cima. */
-  scrollUp: ReactNode;
+  "scrollUp",
   /** Rola a lista do Select para baixo. */
-  scrollDown: ReactNode;
+  "scrollDown",
   /** Volta ao fim da conversa (MessageScroller). */
-  scrollToEnd: ReactNode;
+  "scrollToEnd",
   /** Entre itens de uma sequência: Breadcrumbs, Stepper. */
-  separator: ReactNode;
+  "separator",
   /** Abre o submenu de um menu. */
-  submenu: ReactNode;
+  "submenu",
   /** Mais ações ou itens escondidos: ActionMenu, Breadcrumbs, Pagination. */
-  more: ReactNode;
+  "more",
   /** Busca da CommandPalette. */
-  search: ReactNode;
+  "search",
   /** Copiar (CodeBlock); copiado usa `check`. */
-  copy: ReactNode;
+  "copy",
   /** Abre a navegação no celular (AppShell). */
-  menu: ReactNode;
+  "menu",
   /** Abre e fecha a barra lateral (primitivo Sidebar). */
-  sidebar: ReactNode;
+  "sidebar",
   /** Tom informativo: Alert, Toast. */
-  info: ReactNode;
+  "info",
   /** Tom de sucesso: Alert, Toast. */
-  success: ReactNode;
+  "success",
   /** Tom de atenção: Alert, Toast, ação destrutiva do ActionMenu. */
-  warning: ReactNode;
+  "warning",
   /** Tom de erro: Alert, Toast, erro do QueryState. */
-  danger: ReactNode;
+  "danger",
   /** Erro de um campo ou de um arquivo, ao lado da mensagem. */
-  fieldError: ReactNode;
+  "fieldError",
   /** Arquivo sem miniatura no campo de arquivo. */
-  file: ReactNode;
+  "file",
   /** Área de soltar do campo de arquivo. */
-  upload: ReactNode;
+  "upload",
   /** Tentar de novo o envio de um arquivo. */
-  retry: ReactNode;
+  "retry",
   /** Valor guardado do campo de segredo. */
-  secret: ReactNode;
+  "secret",
   /** Mostra o segredo. */
-  show: ReactNode;
+  "show",
   /** Esconde o segredo. */
-  hide: ReactNode;
+  "hide",
   /** Soma um passo no campo de número. */
-  increment: ReactNode;
+  "increment",
   /** Tira um passo no campo de número. */
-  decrement: ReactNode;
+  "decrement",
   /** Adiciona um item (seção repetível do FormBuilder). */
-  add: ReactNode;
+  "add",
   /** Exclui ou descarta: item repetível, confirmação destrutiva. */
-  delete: ReactNode;
+  "delete",
   /** Abre o calendário do campo de data. */
-  calendar: ReactNode;
+  "calendar",
   /** Coluna em ordem crescente. */
-  sortAscending: ReactNode;
+  "sortAscending",
   /** Coluna em ordem decrescente. */
-  sortDescending: ReactNode;
+  "sortDescending",
   /** Coluna que ordena, ainda sem ordem. */
-  sortable: ReactNode;
+  "sortable",
   /** Menu de colunas da DataTable. */
-  columns: ReactNode;
+  "columns",
   /** Limpar os filtros (vazio por filtro da DataTable). */
-  clearFilters: ReactNode;
+  "clearFilters",
   /** Variação para cima (Metric). */
-  trendUp: ReactNode;
+  "trendUp",
   /** Variação para baixo (Metric). */
-  trendDown: ReactNode;
+  "trendDown",
   /** Sem variação (Metric). */
-  trendFlat: ReactNode;
+  "trendFlat",
   /** Sem acesso (QueryState). */
-  forbidden: ReactNode;
+  "forbidden",
   /** Status `neutral` do StatusBadge. */
-  statusNeutral: ReactNode;
+  "statusNeutral",
   /** Status `running` do StatusBadge (o kit o gira). */
-  statusRunning: ReactNode;
+  "statusRunning",
   /** Status `waiting` do StatusBadge. */
-  statusWaiting: ReactNode;
+  "statusWaiting",
   /** Status `success` do StatusBadge. */
-  statusSuccess: ReactNode;
+  "statusSuccess",
   /** Status `danger` do StatusBadge. */
-  statusDanger: ReactNode;
+  "statusDanger",
   /** Status `muted` do StatusBadge. */
-  statusMuted: ReactNode;
-}
+  "statusMuted",
+] as const;
+
+/** O papel de um ícone do kit (um dos `kitIconNames`). */
+export type KitIconName = (typeof kitIconNames)[number];
+
+/** Um elemento por papel de ícone. */
+export type KitIcons = Record<KitIconName, ReactNode>;
 
 /** Os ícones padrão do kit (lucide). */
 export const defaultIcons: KitIcons = {

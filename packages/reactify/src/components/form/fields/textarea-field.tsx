@@ -10,13 +10,19 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  useFieldClassNames,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 type TextareaConfig = Extract<FieldConfig, { type: "textarea" }>;
 
-/** Texto longo; cresce com o conteúdo (`field-sizing`) a partir de `rows`. */
+/**
+ * Texto longo; cresce com o conteúdo (`field-sizing`) a partir de `rows`.
+ *
+ * Sem partes próprias: as `classNames` da config usam a chave `Field`
+ * (`fieldParts`).
+ */
 export function TextareaField({
   config,
   id,
@@ -27,6 +33,7 @@ export function TextareaField({
   error,
 }: FieldRendererProps<TextareaConfig>) {
   const { messages } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
   const text = typeof value === "string" ? value : "";
   return (
     <FieldFrame
@@ -35,6 +42,7 @@ export function TextareaField({
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
       error={error}
+      classNames={classNames}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
@@ -42,6 +50,7 @@ export function TextareaField({
         onClear={
           config.clearable && !config.readonly && text !== "" ? () => onChange("") : undefined
         }
+        className={classNames?.box}
       >
         <Textarea
           {...fieldControlAttrs(config.loading)}
@@ -57,7 +66,7 @@ export function TextareaField({
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { ...config, error })}
           // 94px + o fio da moldura = os 96px de sempre.
-          className={cn(fieldControlClass, "min-h-23.5")}
+          className={cn(fieldControlClass, "min-h-23.5", classNames?.control)}
         />
       </FieldBox>
     </FieldFrame>

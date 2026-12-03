@@ -335,3 +335,40 @@ export const NoAppShellCelular = meta.story({
     },
   },
 });
+
+export const Customizado = meta.story({
+  render: () => (
+    <div className="p-2">
+      <OrdersTable
+        selectable
+        filters={orderFilters}
+        renderExpanded={(row) => <OrderDetails row={row} />}
+        className="rounded-xl border border-border p-3"
+        classNames={{
+          summary: "rounded-md bg-muted px-3",
+          bulkBar: "border-primary",
+          headerCell: "bg-muted",
+          row: "even:bg-muted/40",
+          cell: "align-top",
+          card: "@max-2xl:rounded-md @max-2xl:shadow-sm",
+          expanded: "bg-muted/40",
+          footer: "border-t-2",
+        }}
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`summary`, `bulkBar`, `table`, `headerCell`, `row`, `cell`, `card`, `expanded` e `footer`, listadas em `dataTableParts`), somadas às do kit: aqui a faixa do total ganha fundo, o cabeçalho fica tonal, as linhas pares se destacam e o rodapé tem fio mais grosso. A raiz segue no `className`. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: `card` é o mesmo `<tr>` de `row`, e a classe que vale só no cartão leva o prefixo `@max-2xl:` (o merge só resolve o conflito dentro da mesma variante, então `@max-2xl:rounded-md` vence o `@max-2xl:rounded-xl` do kit). Os filtros seguem a chave `TableFilters` dos padrões. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `DataTable`); no conflito, vence a da instância.",
+      },
+    },
+  },
+});
+
+export const CustomizadoCelular = meta.story({
+  ...Customizado.input,
+  name: "Customizado no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+});

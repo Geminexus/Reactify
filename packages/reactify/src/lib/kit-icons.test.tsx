@@ -10,6 +10,7 @@ import { toast, Toaster } from "../components/feedback/toast/toast";
 import { Checkbox } from "../primitives/checkbox";
 import { Select, SelectTrigger, SelectValue } from "../primitives/select";
 import type { KitIcons } from "./icons";
+import { KitIcon } from "./kit-icon";
 
 // O jsdom não tem `matchMedia`; o sonner e o Dialog o leem.
 beforeEach(() => {
@@ -172,5 +173,13 @@ describe("ícones do kit nos primitivos", () => {
 
     const checkbox = screen.getByRole("checkbox", { name: "Aceito os termos" });
     expect(checkbox.querySelector("svg")).not.toBeNull();
+  });
+
+  it("nome desconhecido no provider e no KitIcon falha na tipagem", () => {
+    // Guarda de tipo: sem erro de execução possível, o `@ts-expect-error` é o teste.
+    // @ts-expect-error nome de ícone desconhecido no provider
+    void (<KitProvider icons={{ closee: <span /> }}>{null}</KitProvider>);
+    // @ts-expect-error nome de ícone desconhecido no KitIcon
+    void (<KitIcon name="closee" />);
   });
 });

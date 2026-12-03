@@ -5,6 +5,7 @@ import { Button } from "../../actions/button/button";
 import { EASING, MOTION } from "../../../foundations/motion";
 import { surfaceProps, type KitColor } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
+import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -67,6 +68,10 @@ function moveFocusOutOf(element: HTMLElement) {
   (next ?? previous)?.focus();
 }
 
+/** As partes do Alert que aceitam classe em `classNames`. */
+export const alertParts = ["icon", "title", "content", "actions", "close"] as const;
+export type AlertPart = (typeof alertParts)[number];
+
 export interface AlertProps {
   /**
    * Tom do aviso: escolhe o ícone padrão, a cor e o anúncio (`danger` e
@@ -99,6 +104,13 @@ export interface AlertProps {
   /** Classes extras na raiz do aviso (margem, largura). */
   className?: string;
   /**
+   * Classes por parte (`alertParts`): `icon` (a casa do ícone), `title`,
+   * `content` (o detalhe), `actions` e `close` (o X). O `close` já tem classes
+   * responsivas de margem (`sm:-my-2 sm:-me-2`): para trocá-las, use o mesmo
+   * prefixo (`sm:my-0`).
+   */
+  classNames?: ClassNames<AlertPart>;
+  /**
    * Torna o aviso dispensável: aparece o X e arrastar para o lado (toque ou
    * mouse) além de 80px dispensa; abaixo disso, volta ao lugar. É chamado
    * uma vez, depois que o aviso saiu e a altura recolheu; quem usa o remove.
@@ -117,6 +129,9 @@ export interface AlertProps {
  * `variant` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
  * (chave `Alert`). Um `color` padrão vale como a prop: troca a cor de todo
  * tom da subárvore, e o ícone e o anúncio continuam os do `tone`.
+ *
+ * Partes (`alertParts`): `icon`, `title`, `content`, `actions` e `close`.
+ * `className` é o aviso; `className` e `classNames` somam aos dos padrões.
  */
 export function Alert(allProps: AlertProps) {
   const {
@@ -128,6 +143,7 @@ export function Alert(allProps: AlertProps) {
     children,
     actions,
     className,
+    classNames,
     onDismiss,
     dismissLabel,
   } = useKitDefaults("Alert", allProps);
@@ -218,11 +234,15 @@ export function Alert(allProps: AlertProps) {
       onDragStart={() => setDragging(true)}
       onDragEnd={handleDragEnd}
     >
-      {iconNode && <IconSlot className="h-5">{iconNode}</IconSlot>}
+      {iconNode && <IconSlot className={cn("h-5", classNames?.icon)}>{iconNode}</IconSlot>}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {title && <div className="font-semibold break-words">{title}</div>}
-        {children && <div className="break-words">{children}</div>}
-        {actions && <div className="mt-2 flex flex-wrap items-center gap-2">{actions}</div>}
+        {title && <div className={cn("font-semibold break-words", classNames?.title)}>{title}</div>}
+        {children && <div className={cn("break-words", classNames?.content)}>{children}</div>}
+        {actions && (
+          <div className={cn("mt-2 flex flex-wrap items-center gap-2", classNames?.actions)}>
+            {actions}
+          </div>
+        )}
       </div>
       {onDismiss && (
         // A margem negativa encaixa o alvo de toque (44px no celular) no
@@ -232,7 +252,7 @@ export function Alert(allProps: AlertProps) {
           color="neutral"
           size="icon"
           aria-label={dismissLabel ?? messages.dismissAlert}
-          className="-my-3 -me-3 text-current sm:-my-2 sm:-me-2"
+          className={cn("-my-3 -me-3 text-current sm:-my-2 sm:-me-2", classNames?.close)}
           onClick={() => void dismiss(1)}
         >
           {icons.close}

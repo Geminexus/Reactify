@@ -4,6 +4,8 @@ import { CellContent, type ColumnConfig } from "./columns";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowClickProps } from "./row-expansion";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
+import type { DataTablePart } from "./data-table";
 import { useKit } from "../../../lib/kit-provider";
 import { Checkbox } from "../../../primitives/checkbox";
 import {
@@ -170,6 +172,7 @@ export function RowCard<R>({
   onClick,
   clickHintId,
   fixedLayout,
+  classNames,
 }: {
   row: R;
   columns: ColumnConfig<R>[];
@@ -188,6 +191,8 @@ export function RowCard<R>({
   clickHintId?: string;
   /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
   fixedLayout?: boolean;
+  /** As partes `row`, `card`, `cell` e `expanded` da `DataTable`. */
+  classNames?: ClassNames<DataTablePart>;
 }) {
   const { messages } = useKit();
   const panelId = useId();
@@ -205,14 +210,22 @@ export function RowCard<R>({
           // Expandida, a linha e o conteúdo formam um bloco só: sem fio entre os
           // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
           "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
-          cardRowClass,
           onClick && clickableRowClass,
+          classNames?.row,
+          // O cartão vem depois da linha: a classe `@max-2xl:` de `card` vence a do kit.
+          cardRowClass,
+          classNames?.card,
         )}
       >
         {selected !== undefined && (
           <td
             data-row-click="ignore"
-            className={cn("w-10 px-3 align-middle", cellDensityClass[density], cardSelectCellClass)}
+            className={cn(
+              "w-10 px-3 align-middle",
+              cellDensityClass[density],
+              cardSelectCellClass,
+              classNames?.cell,
+            )}
           >
             <Checkbox
               aria-label={messages.selectRow(label)}
@@ -229,7 +242,7 @@ export function RowCard<R>({
             expanded={isExpanded}
             panelId={panelId}
             onToggle={() => onExpandedChange(!isExpanded)}
-            className={cellDensityClass[density]}
+            className={cn(cellDensityClass[density], classNames?.cell)}
           />
         )}
         {columns.map((column) => (
@@ -252,6 +265,7 @@ export function RowCard<R>({
               column.type === "actions"
                 ? cn("w-12", actionsCellDensityClass[density], cardActionsCellClass)
                 : cn(cellDensityClass[density], cardDataCellClass(column, column === menuColumn)),
+              classNames?.cell,
             )}
           >
             {(column.priority ?? 3) === 2 && column.type !== "actions" && (
@@ -262,7 +276,7 @@ export function RowCard<R>({
         ))}
       </tr>
       {isExpanded && (
-        <ExpandedRow panelId={panelId} colSpan={colSpan}>
+        <ExpandedRow panelId={panelId} colSpan={colSpan} className={classNames?.expanded}>
           {renderExpanded(row)}
         </ExpandedRow>
       )}

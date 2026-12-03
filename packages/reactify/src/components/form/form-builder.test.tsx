@@ -6,6 +6,7 @@ import { z } from "zod";
 import { FormBuilder } from "./form-builder";
 import type { FormSection } from "./form-sections";
 import { FormSubmitError } from "./form-submit-error";
+import { KitDefaults } from "../../lib/kit-defaults";
 
 const schema = z.object({
   name: z.string().min(1),
@@ -348,5 +349,97 @@ describe("FormBuilder", () => {
     await act(async () => finish());
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FormBuilder classNames", () => {
+  const customerSchema = z.object({ name: z.string().min(1) });
+
+  it("classNames.label da config chega no rótulo do campo e defaults.Field.classNames.error na mensagem de erro", async () => {
+    render(
+      <KitDefaults value={{ Field: { classNames: { error: "custom-error-defaults" } } }}>
+        <FormBuilder
+          schema={customerSchema}
+          sections={[
+            {
+              fields: [
+                {
+                  type: "text",
+                  name: "name",
+                  label: "Nome",
+                  classNames: { label: "custom-label-instance" },
+                },
+              ],
+            },
+          ]}
+          onSubmit={async () => {}}
+          submitLabel="Cadastrar cliente"
+        />
+      </KitDefaults>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
+
+    expect(screen.getByText("Nome")).toHaveClass("custom-label-instance");
+    const message = await screen.findByText("Preencha este campo.");
+    expect(message.closest("[data-slot=field-error]")).toHaveClass("custom-error-defaults");
+  });
+
+  it("a parte própria do FileField (dropzone) segue a chave FileField", () => {
+    const invoiceSchema = z.object({ receipt: z.array(z.instanceof(File)) });
+    render(
+      <KitDefaults value={{ FileField: { classNames: { dropzone: "custom-dropzone-defaults" } } }}>
+        <FormBuilder
+          schema={invoiceSchema}
+          sections={[
+            {
+              fields: [
+                {
+                  type: "file",
+                  name: "receipt",
+                  label: "Comprovante da fatura",
+                  classNames: { dropzone: "custom-dropzone-instance" },
+                },
+              ],
+            },
+          ]}
+          onSubmit={async () => {}}
+        />
+      </KitDefaults>,
+    );
+
+    const dropzone = screen.getByRole("button", { name: /Comprovante da fatura/ });
+    expect(dropzone).toHaveClass("custom-dropzone-defaults", "custom-dropzone-instance");
+  });
+
+  it("className vai no form, classNames.submit no botão e defaults.FormBuilder.classNames.section na seção", () => {
+    render(
+      <KitDefaults value={{ FormBuilder: { classNames: { section: "custom-section-defaults" } } }}>
+        <FormBuilder
+          schema={customerSchema}
+          sections={[
+            {
+              title: "Cliente",
+              fields: [
+                { type: "text", name: "name", label: "Nome", className: "custom-cell-instance" },
+              ],
+            },
+          ]}
+          onSubmit={async () => {}}
+          submitLabel="Cadastrar cliente"
+          className="custom-form-instance"
+          classNames={{ submit: "custom-submit-instance" }}
+        />
+      </KitDefaults>,
+    );
+
+    const name = screen.getByRole("textbox", { name: "Nome" });
+    expect(name.closest("form")).toHaveClass("custom-form-instance");
+    // A célula do campo na grade é um ancestral do controle.
+    expect(name.closest(".custom-cell-instance")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toHaveClass(
+      "custom-submit-instance",
+    );
+    expect(screen.getByRole("region", { name: "Cliente" })).toHaveClass("custom-section-defaults");
   });
 });

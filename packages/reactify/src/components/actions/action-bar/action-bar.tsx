@@ -11,6 +11,7 @@ import {
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
+import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../primitives/tooltip";
 import type { KitRounded } from "../../../foundations/vocabulary";
@@ -22,9 +23,18 @@ import type { KitRounded } from "../../../foundations/vocabulary";
  */
 export type ActionBarVariant = "plain" | "bar";
 
+/**
+ * As partes internas da barra, para `classNames`: `action` (o botão de cada
+ * ação comum) e `primary` (o botão da ação principal). A raiz é o `className`.
+ */
+export const actionBarParts = ["action", "primary"] as const;
+export type ActionBarPart = (typeof actionBarParts)[number];
+
 export interface ActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** Superfície da barra. Padrão: `plain`. */
   variant?: ActionBarVariant;
+  /** Classes por parte (`actionBarParts`); somam às do kit e às dos padrões. */
+  classNames?: ClassNames<ActionBarPart>;
   /** A ação principal da área; sempre à vista, no fim da barra (recolhida, logo antes de "Mais ações"). */
   primary?: ActionConfig;
   /** As demais ações, na ordem em que aparecem. */
@@ -43,10 +53,10 @@ export interface ActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
  * lado com a primária: vai sempre para "Mais ações", no fim do menu. Se a
  * destrutiva precisa ficar à vista, ela é a `primary` (com `destructive`).
  *
- * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
- * `ActionBar`). Os botões da barra têm variante e cor fixas (primária `flat`,
- * demais `outlined`): os padrões de `variant` e `color` do `Button` não os
- * alcançam.
+ * `variant`, `className` e `classNames` aceitam padrão pelo `KitProvider` e
+ * pelo `KitDefaults` (chave `ActionBar`). Os botões da barra têm variante e
+ * cor fixas (primária `flat`, demais `outlined`): os padrões de `variant` e
+ * `color` do `Button` não os alcançam.
  */
 export function ActionBar(allProps: ActionBarProps) {
   const {
@@ -55,6 +65,7 @@ export function ActionBar(allProps: ActionBarProps) {
     actions,
     overflowBelow,
     className,
+    classNames,
     ...props
   } = useKitDefaults("ActionBar", allProps);
   // Ref por estado: a barra pode nascer vazia (null) e aparecer depois.
@@ -97,6 +108,7 @@ export function ActionBar(allProps: ActionBarProps) {
           variant="outlined"
           color="neutral"
           rounded={innerRounded}
+          className={classNames?.action}
         />
       ))}
       {!collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
@@ -107,7 +119,7 @@ export function ActionBar(allProps: ActionBarProps) {
           color={primary.destructive ? "destructive" : "primary"}
           rounded={innerRounded}
           // Recolhida no celular, a primária ocupa a linha (alvo grande no polegar).
-          className={collapsed ? "max-sm:flex-1" : undefined}
+          className={cn(collapsed && "max-sm:flex-1", classNames?.primary)}
         />
       )}
       {/* Recolhida, "Mais ações" vai ao fim, na mesma linha da primária. */}
@@ -131,7 +143,12 @@ function ActionButton({
 }) {
   // O raio padrão do `Button` vale também para a ação-link, que desenha a
   // cara do botão por `buttonStyle` sem passar pelo `Button`.
-  const { rounded } = useKitDefaults("Button", { rounded: ownRounded });
+  // O `className` dos padrões do `Button` também chega ao link com a cara do
+  // botão (o `Button` resolve o dele sozinho).
+  const { rounded, className: linkClassName } = useKitDefaults("Button", {
+    rounded: ownRounded,
+    className,
+  });
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
   const icon = actionIcon(action, icons);
@@ -149,7 +166,7 @@ function ActionButton({
     return (
       <span onClick={action.onSelect} className="contents">
         {renderLink(action.href, content, {
-          className: cn(buttonStyle({ variant, color, rounded }).className, className),
+          className: cn(buttonStyle({ variant, color, rounded }).className, linkClassName),
         })}
       </span>
     );

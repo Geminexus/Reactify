@@ -3,7 +3,8 @@ import { Slider } from "../../../primitives/slider";
 import type { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { useFormat } from "../../../lib/use-format";
 import { useKit } from "../../../lib/kit-provider";
-import { describedBy, FieldFrame, labelId } from "./field-frame";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
 type SliderConfig = Extract<FieldConfig, { type: "slider" }>;
 
@@ -52,6 +53,10 @@ function snapToMarks(
  * num balão sobre o polegar. Com `range`, o valor é um par `[de, até]`. Sem
  * valor, o controle parte do mínimo (do mínimo ao máximo no intervalo), mas o
  * formulário só recebe número quando a pessoa mexe.
+ *
+ * Partes: da chave `Field`, `label`, `hint` e `error`; próprias
+ * (`sliderFieldParts`, chave `SliderField`), `track` (a régua),
+ * `indicator` (o trecho preenchido) e `thumb` (cada polegar).
  */
 export function SliderField({
   config,
@@ -63,6 +68,8 @@ export function SliderField({
 }: FieldRendererProps<SliderConfig>) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("SliderField", { classNames: config.classNames }).classNames;
   const markValues = (config.marks ?? []).map((mark) => mark.value).sort((a, b) => a - b);
   const snapping = config.snap === true && markValues.length > 0;
   const min = config.min ?? (snapping ? markValues[0] : 0);
@@ -103,7 +110,14 @@ export function SliderField({
   }
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      labelMode="group"
+      classNames={classNames}
+    >
       <div className="flex min-h-11 items-center md:min-h-8">
         <Slider
           value={current}
@@ -119,6 +133,7 @@ export function SliderField({
           aria-labelledby={labelId(id)}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
           className="flex-1"
+          classNames={own}
         />
       </div>
     </FieldFrame>

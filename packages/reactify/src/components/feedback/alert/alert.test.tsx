@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { Alert, getDismissDirection } from "./alert";
 
 // Os tokens de movimento entram zerados pelo setup dos testes (como no
@@ -128,5 +129,52 @@ describe("getDismissDirection", () => {
   it("soltar até 80px volta ao lugar", () => {
     expect(getDismissDirection(40)).toBe(0);
     expect(getDismissDirection(-80)).toBe(0);
+  });
+});
+
+describe("Alert classNames", () => {
+  it("classNames.title chega no título e defaults.Alert.classNames.close no botão de dispensar", () => {
+    render(
+      <KitDefaults value={{ Alert: { classNames: { close: "custom-close-defaults" } } }}>
+        <Alert
+          title="Estoque baixo"
+          classNames={{ title: "custom-title-instance" }}
+          onDismiss={() => {}}
+        >
+          Restam 3 unidades.
+        </Alert>
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Estoque baixo")).toHaveClass("custom-title-instance");
+    expect(screen.getByRole("button", { name: "Dispensar aviso" })).toHaveClass(
+      "custom-close-defaults",
+    );
+  });
+
+  it("className dos padrões soma na raiz e as demais partes recebem a classe", () => {
+    render(
+      <KitDefaults value={{ Alert: { className: "custom-root-defaults" } }}>
+        <Alert
+          title="Estoque baixo"
+          icon={<svg data-testid="icon" />}
+          actions={<a href="/estoque">Ver estoque</a>}
+          classNames={{
+            icon: "custom-icon",
+            content: "custom-content",
+            actions: "custom-actions",
+          }}
+        >
+          Restam 3 unidades.
+        </Alert>
+      </KitDefaults>,
+    );
+
+    expect(screen.getByRole("status")).toHaveClass("custom-root-defaults");
+    expect(screen.getByTestId("icon").parentElement).toHaveClass("custom-icon");
+    expect(screen.getByText("Restam 3 unidades.")).toHaveClass("custom-content");
+    expect(screen.getByRole("link", { name: "Ver estoque" }).parentElement).toHaveClass(
+      "custom-actions",
+    );
   });
 });

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { Stepper, stepStatuses } from "./stepper";
 
 const steps = [
@@ -187,5 +188,32 @@ describe("Stepper", () => {
     // A faixa estreitou: a etapa atual volta para a vista.
     resize({ width: VIEW_WIDTH - 100, height: 80 });
     expect(scrollBy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Stepper classNames", () => {
+  it("classNames.indicator e label chegam nas partes e a dos padrões soma na descrição", () => {
+    render(
+      <KitDefaults
+        value={{ Stepper: { classNames: { description: "custom-description-defaults" } } }}
+      >
+        <Stepper
+          steps={[
+            { id: "cart", title: "Carrinho", description: "Itens escolhidos" },
+            { id: "shipping", title: "Entrega" },
+          ]}
+          current="cart"
+          className="custom-root"
+          classNames={{ indicator: "custom-indicator", label: "custom-label", step: "custom-step" }}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("1")).toHaveClass("custom-indicator");
+    expect(screen.getByText("2")).toHaveClass("custom-indicator");
+    expect(screen.getByText("Carrinho")).toHaveClass("custom-label");
+    expect(screen.getByText("Itens escolhidos")).toHaveClass("custom-description-defaults");
+    expect(screen.getByText("Carrinho").closest("li")).toHaveClass("custom-step");
+    expect(screen.getByRole("list").closest("[data-slot=stepper]")).toHaveClass("custom-root");
   });
 });

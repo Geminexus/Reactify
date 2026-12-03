@@ -426,3 +426,77 @@ export const PrefixoESufixo = meta.story({
     },
   },
 });
+
+const stockSchema = z.object({
+  sku: z.string().min(1),
+  quantity: z.number().int().min(1),
+  pickupCode: z.string().length(4),
+  note: z.string().max(120).optional(),
+});
+
+export const Customizado = meta.story({
+  render: () => (
+    <FormBuilder
+      schema={stockSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "text",
+              name: "sku",
+              label: "Código do produto no estoque",
+              prefix: "SKU",
+              suffix: "/ caixa",
+              classNames: {
+                label: "font-medium",
+                box: "bg-muted/40",
+                control: "font-mono",
+                prefix: "font-medium text-foreground",
+                suffix: "pr-3",
+              },
+            },
+            {
+              type: "number",
+              name: "quantity",
+              label: "Caixas a separar",
+              suffix: "cx",
+              classNames: { control: "font-medium", suffix: "pr-3" },
+            },
+            {
+              type: "otp",
+              name: "pickupCode",
+              label: "Código de retirada",
+              length: 4,
+              classNames: { cell: "md:w-11", control: "font-medium" },
+            },
+            {
+              type: "textarea",
+              name: "note",
+              label: "Observação para a separação",
+              hint: "A equipe do depósito lê esta nota antes de montar o pedido.",
+              counter: 120,
+              rows: 3,
+              classNames: { hint: "italic", counter: "font-medium" },
+            },
+          ],
+        },
+      ]}
+      defaultValues={{
+        sku: "CAF-ITA-006",
+        quantity: 12,
+        pickupCode: "4821",
+        note: "Separar as cafeteiras italianas da prateleira de cima; as de baixo estão reservadas para a loja física.",
+      }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Os campos de texto (`text`, `textarea`, `number`, `currency` e `secret`) não têm partes próprias: as `classNames` da config usam as da moldura (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`, `counter`, `error`, chave `Field` nos padrões). O `otp` soma a parte `cell` (a moldura de cada casa, chave `OtpField`), que aqui alarga a casa a partir de 768px (`md`): a largura dela muda nesse corte, e a classe própria usa o mesmo prefixo.",
+      },
+    },
+  },
+});

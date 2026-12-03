@@ -23,6 +23,9 @@ function storiesProject(name: string, theme: "claro" | "escuro"): TestProjectInl
         "shiki/engine/javascript",
         "shiki/themes/github-light-high-contrast.mjs",
         "shiki/themes/github-dark-default.mjs",
+        // Tema alternativo da story "Tema" do CodeBlock.
+        "shiki/themes/github-light-default.mjs",
+        "shiki/themes/github-dark-dimmed.mjs",
         ...[
           "shellscript",
           "css",

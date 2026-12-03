@@ -11,6 +11,8 @@ import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { listItemPresence } from "../../../lib/presence";
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { ListItem } from "./list-item";
 
 export type ListVariant = "simple" | "media" | "grid";
@@ -79,9 +81,25 @@ export interface ListProps<R> {
   label: string;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */
   divider?: ListDivider;
-  /** Classes extras na lista (e no esqueleto do carregamento). */
+  /**
+   * Classes extras na lista (e no esqueleto do carregamento). As colunas da
+   * grade do kit são responsivas (`sm:grid-cols-2`, `xl:grid-cols-3`): para
+   * trocá-las, use o mesmo prefixo, porque o merge só resolve o conflito
+   * dentro da mesma variante.
+   */
   className?: string;
+  /**
+   * Classes por parte (`listParts`): `item` (cada `li`, a linha ou o
+   * cartão), `media` (a placa da mídia), `actions` (a ponta com o carimbo e
+   * o menu) e `meta` (a linha de dados secundários). A parte que não aparece
+   * não recebe classe.
+   */
+  classNames?: ClassNames<ListPart>;
 }
+
+/** As partes da List que aceitam classe em `classNames`. */
+export const listParts = ["item", "media", "actions", "meta"] as const;
+export type ListPart = (typeof listParts)[number];
 
 // A grade separa por cartão; as linhas, pelo `divider`.
 const gridClass = "grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3";
@@ -167,17 +185,26 @@ const stretchedLink =
  * com mídia ou grade de cartões, sobre a mesma base, o `ListItem`. Carregando
  * (o `Skeleton` de lista), vazio e erro vêm do `QueryState`; o link do título
  * vem do `KitProvider`.
+ *
+ * Partes (`listParts`): `item`, `media`, `actions` e `meta`; a lista (`ul`)
+ * segue no `className`. Na grade, as colunas mudam em `sm` (640px) e `xl`
+ * (1280px) da tela; abaixo de `sm`, o carimbo desce para baixo do texto.
+ * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `List`) e somam às da instância. O conteúdo de cada
+ * item é um `ListItem`, que segue a chave `ListItem`.
  */
-export function List<R>({
-  variant,
-  items,
-  render,
-  query,
-  empty,
-  label,
-  divider = "none",
-  className,
-}: ListProps<R>) {
+export function List<R>(allProps: ListProps<R>) {
+  const {
+    variant,
+    items,
+    render,
+    query,
+    empty,
+    label,
+    divider = "none",
+    className,
+    classNames,
+  } = useKitDefaults("List", allProps);
   const { linkRenderer: renderLink, messages } = useKit();
   return (
     <QueryState
@@ -212,6 +239,7 @@ export function List<R>({
                 divider={divider}
                 renderLink={renderLink}
                 messages={messages}
+                classNames={classNames}
               />
             ))}
           </AnimatePresence>
@@ -227,22 +255,26 @@ function ListRow({
   divider,
   renderLink,
   messages,
+  classNames,
 }: {
   content: ListItemContent;
   variant: ListVariant;
   divider: ListDivider;
   renderLink: LinkRenderer;
   messages: KitMessages;
+  classNames?: ClassNames<ListPart>;
 }) {
   const { title, description, media, accent, meta, status, actions, href, selected } = content;
   const titleNode = <span className="[overflow-wrap:anywhere]">{title}</span>;
   const mediaBox = variant !== "simple" && media !== undefined && (
-    <div className={mediaVariants({ accent: accent ?? "none" })}>{media}</div>
+    <div className={cn(mediaVariants({ accent: accent ?? "none" }), classNames?.media)}>
+      {media}
+    </div>
   );
   const hasActions = actions !== undefined && actions.length > 0;
   // Carimbo e ações ficam acima do link esticado, para seguirem clicáveis.
   const trailing = (status || hasActions) && (
-    <div className="relative z-10 flex shrink-0 items-center gap-1">
+    <div className={cn("relative z-10 flex shrink-0 items-center gap-1", classNames?.actions)}>
       {/* Abaixo de `sm` (640px) o carimbo desce para baixo do texto, e a linha
           fica para o título. */}
       {status && <StatusBadge {...status} className="max-sm:hidden" />}
@@ -255,12 +287,15 @@ function ListRow({
       {...listItemPresence()}
       aria-current={selected ? "true" : undefined}
       data-media={mediaBox ? "" : undefined}
-      className={itemVariants({
-        variant,
-        divider,
-        interactive: href !== undefined,
-        selected: Boolean(selected),
-      })}
+      className={cn(
+        itemVariants({
+          variant,
+          divider,
+          interactive: href !== undefined,
+          selected: Boolean(selected),
+        }),
+        classNames?.item,
+      )}
     >
       <ListItem
         // Só com carimbo, abaixo de `sm` a ponta fica vazia (o carimbo desceu): some
@@ -276,7 +311,12 @@ function ListRow({
         selected={selected}
       >
         {meta && (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+          <div
+            className={cn(
+              "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground",
+              classNames?.meta,
+            )}
+          >
             {meta}
           </div>
         )}

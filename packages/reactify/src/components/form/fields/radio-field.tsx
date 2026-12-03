@@ -2,11 +2,20 @@ import type { Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
-import { describedBy, FieldFrame, labelId } from "./field-frame";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { cn } from "../../../lib/utils";
+import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
 type RadioConfig = Extract<FieldConfig, { type: "radio" }>;
 
-/** Escolha única com as opções à vista (até ~5), cada uma com descrição opcional. */
+/**
+ * Escolha única com as opções à vista (até ~5), cada uma com descrição opcional.
+ *
+ * Partes: da chave `Field`, `label`, `hint` e `error`; própria
+ * (`radioFieldParts`, chave `RadioField`), `option` (a linha de cada opção,
+ * com o botão e o texto). A linha tem 44px de altura mínima abaixo de 768px
+ * (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
+ */
 export function RadioField({
   config,
   id,
@@ -16,8 +25,17 @@ export function RadioField({
   inputRef,
   error,
 }: FieldRendererProps<RadioConfig>) {
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("RadioField", { classNames: config.classNames }).classNames;
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      labelMode="group"
+      classNames={classNames}
+    >
       <RadioGroup
         id={id}
         name={config.name}
@@ -32,7 +50,10 @@ export function RadioField({
         {config.options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1"
+            className={cn(
+              "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1",
+              own?.option,
+            )}
           >
             <RadioGroupItem value={option.value} onBlur={onBlur} className="mt-0.5" />
             <span className="flex min-w-0 flex-col gap-0.5">

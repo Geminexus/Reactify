@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ActionBar } from "./action-bar";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import type { ActionConfig } from "../action-menu/action-menu";
 
 /**
@@ -164,5 +165,46 @@ describe("ActionBar", () => {
     await user.click(within(toolbar).getByRole("button", { name: "Mais ações" }));
     await user.click(await screen.findByRole("menuitem", { name: "Exportar CSV" }));
     expect(onExport).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ActionBar customização", () => {
+  it("classNames.action e classNames.primary chegam em cada botão", () => {
+    render(
+      <KitDefaults
+        value={{ ActionBar: { className: "custom-defaults", classNames: { action: "custom-a" } } }}
+      >
+        <ActionBar
+          className="custom-bar"
+          classNames={{ primary: "custom-primary" }}
+          primary={{ id: "send", label: "Enviar fatura", onSelect: vi.fn() }}
+          actions={[{ id: "edit", label: "Editar", onSelect: vi.fn() }]}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByRole("button", { name: "Editar" })).toHaveClass("custom-a");
+    expect(screen.getByRole("button", { name: "Enviar fatura" })).toHaveClass("custom-primary");
+    expect(screen.getByRole("button", { name: "Editar" }).parentElement).toHaveClass(
+      "custom-defaults",
+      "custom-bar",
+    );
+  });
+});
+
+describe("ActionBar link com a cara do botão", () => {
+  it("recebe o className dos padrões do Button, e a classe da instância vence o conflito", () => {
+    render(
+      <KitDefaults value={{ Button: { className: "p-2 level-defaults" } }}>
+        <ActionBar
+          classNames={{ action: "p-6" }}
+          actions={[{ id: "open", label: "Abrir pedido", href: "/pedidos/42" }]}
+        />
+      </KitDefaults>,
+    );
+
+    const link = screen.getByRole("link", { name: "Abrir pedido" });
+    expect(link).toHaveClass("level-defaults", "p-6");
+    expect(link).not.toHaveClass("p-2");
   });
 });

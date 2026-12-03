@@ -55,11 +55,13 @@ export default defineMain({
     },
   },
   // Ordem da sidebar da spec do kit (D5). Na 11 o `storySort` sai do preview e
-  // vira `storySorts` aqui.
+  // vira `storySorts` aqui. Em Fundamentos, Customização abre a seção (é a
+  // porta de entrada de quem quer mudar o kit) e Padrões vem logo depois.
   storySorts: [
     {
       order: [
         "Fundamentos",
+        ["Customização", "Padrões"],
         "Ações",
         "Formulário",
         "Dados",

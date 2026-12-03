@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
 
-// Import circular (kit-provider → confirm-dialog → dialog → kit-provider): seguro
+// Import circular (kit-provider → confirm-dialog → confirmation → kit-provider): seguro
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
 import { defaultIcons, type KitIcons } from "./icons";
@@ -122,6 +122,12 @@ export interface KitProviderProps {
    * (`{ Button: { variant: "tonal" } }`). Perdem para a prop escrita no uso e
    * para todo `KitDefaults` da árvore; a precedência completa está no tipo
    * `KitDefaults` (`lib/kit-defaults`).
+   *
+   * Na chave do componente cabem também `className` (a raiz) e `classNames`
+   * (as partes, `{ Card: { classNames: { title: "…" } } }`). Essas classes
+   * não são substituídas: somam às dos `KitDefaults` e às da instância, e no
+   * conflito vence a mais interna. As props de valor (`variant` etc.) e os
+   * `slots` são substituídos pelo nível mais específico que os define.
    *
    * Um `KitProvider` aninhado não recomeça os padrões: os `defaults` dele
    * entram como mais um nível, dentro dos `KitDefaults` de fora, e os vencem.

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "../../actions/button/button";
-import { Dialog } from "../../overlay/dialog/dialog";
+import { Confirmation, type ConfirmationProps } from "../../overlay/dialog/confirmation";
 import { useKit } from "../../../lib/kit-provider";
 
-export interface ConfirmOptions {
+export interface ConfirmOptions extends Partial<
+  Pick<ConfirmationProps, "className" | "classNames" | "slots">
+> {
   title: string;
   description?: string;
   /** Verbo do que acontece ("Excluir fatura"), nunca "OK". */
@@ -26,10 +27,16 @@ type OpenConfirm = (pending: Pending) => void;
 const hosts: OpenConfirm[] = [];
 
 /**
- * Abre a confirmação (o `Dialog` do kit, centrado também no celular) e resolve
- * `true` (confirmou) ou `false` (cancelou, Esc ou clique fora). O host vem com
- * o `KitProvider`; sem ele montado, rejeita explícito, em vez de ficar
- * pendurado.
+ * Abre a confirmação (a `Confirmation` do kit, `kind="confirm"`, centrada
+ * também no celular) e resolve `true` (confirmou) ou `false` (cancelou, Esc ou
+ * clique fora). O host vem com o `KitProvider`; sem ele montado, rejeita
+ * explícito, em vez de ficar pendurado.
+ *
+ * Customização: `className`, `classNames` e `slots` da chamada valem só para
+ * ela (a instância) e somam aos padrões da chave `Confirmation`. O host é
+ * montado só pelo `KitProvider` da raiz, então só os padrões desse provider
+ * chegam aqui; um `KitDefaults` ou provider aninhado em volta de quem chama
+ * não chega. Para um trecho, passe as opções na própria chamada.
  */
 export function confirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
@@ -43,7 +50,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
 
 /** Host do `confirm()`. Quem monta é o `KitProvider`; o app não monta outro. */
 export function ConfirmHost() {
-  const { messages, icons } = useKit();
+  const { messages } = useKit();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
   // Espelho do pendente para resolvê-lo fora do ciclo de render (troca e desmontagem).
@@ -73,29 +80,19 @@ export function ConfirmHost() {
   }
 
   return (
-    <Dialog
+    <Confirmation
+      kind="confirm"
       open={open}
       onOpenChange={(next) => !next && settle(false)}
       title={pending?.title ?? ""}
       description={pending?.description}
-      size="sm"
-      mobile="dialog"
-      role="alertdialog"
-      actions={
-        <>
-          <Button variant="outlined" color="neutral" onClick={() => settle(false)}>
-            {pending?.cancelLabel ?? messages.cancel}
-          </Button>
-          <Button
-            variant="flat"
-            color={pending?.destructive ? "destructive" : "primary"}
-            onClick={() => settle(true)}
-          >
-            {pending?.destructive && icons.delete}
-            {pending?.confirmLabel}
-          </Button>
-        </>
-      }
+      confirmLabel={pending?.confirmLabel ?? ""}
+      cancelLabel={pending?.cancelLabel ?? messages.cancel}
+      destructive={pending?.destructive ?? false}
+      onConfirm={() => settle(true)}
+      className={pending?.className}
+      classNames={pending?.classNames}
+      slots={pending?.slots}
     />
   );
 }

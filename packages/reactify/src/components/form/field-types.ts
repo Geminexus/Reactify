@@ -2,7 +2,78 @@ import type { ComponentType, ReactNode, Ref } from "react";
 import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
+import type { ClassNames } from "../../lib/customization";
 import type { MaskPattern } from "../../lib/masks";
+import { sliderParts } from "../../primitives/slider";
+
+/**
+ * Partes da moldura de todo campo (`FieldFrame` e `FieldBox`), chave `Field`
+ * nos padrões: `label` (rótulo), `hint` (ajuda), `box` (a moldura dos campos
+ * de texto; no `otp`, a de cada casa), `control` (o controle dentro da
+ * moldura), `prefix` e `suffix` (os textos fixos), `counter` (o contador) e
+ * `error` (o bloco do erro, com o selo "+N"). Cada parte vale onde existe: o
+ * checkbox, o switch, o radio, o slider e o arquivo não têm moldura, e só
+ * `label`, `hint` e `error` chegam neles.
+ */
+export const fieldParts = [
+  "label",
+  "hint",
+  "box",
+  "control",
+  "prefix",
+  "suffix",
+  "counter",
+  "error",
+] as const;
+export type FieldPart = (typeof fieldParts)[number];
+
+/** Partes próprias do `select` (chave `SelectField`): a lista aberta e cada opção. */
+export const selectFieldParts = ["popup", "option"] as const;
+export type SelectFieldPart = (typeof selectFieldParts)[number];
+
+/**
+ * Partes próprias do `autocomplete` (chave `AutocompleteField`): a lista
+ * aberta, cada opção, cada Chip do `multiple` e o texto da lista vazia.
+ */
+export const autocompleteFieldParts = ["popup", "option", "chip", "empty"] as const;
+export type AutocompleteFieldPart = (typeof autocompleteFieldParts)[number];
+
+/** Partes próprias da `date` (chave `DateField`): o popover e o calendário dentro dele. */
+export const dateFieldParts = ["popup", "calendar"] as const;
+export type DateFieldPart = (typeof dateFieldParts)[number];
+
+/** Partes próprias do `file` (chave `FileField`): a área de soltar e cada arquivo da lista. */
+export const fileFieldParts = ["dropzone", "file"] as const;
+export type FileFieldPart = (typeof fileFieldParts)[number];
+
+/**
+ * Parte própria do `otp` (chave `OtpField`): a moldura de cada casa, depois
+ * do `box` da chave `Field` (que vale para toda moldura).
+ */
+export const otpFieldParts = ["cell"] as const;
+export type OtpFieldPart = (typeof otpFieldParts)[number];
+
+/** Partes próprias do `slider` (chave `SliderField`): as do primitivo `Slider`. */
+export const sliderFieldParts = sliderParts;
+export type SliderFieldPart = (typeof sliderFieldParts)[number];
+
+/** Parte própria do `radio` (chave `RadioField`): a linha de cada opção. */
+export const radioFieldParts = ["option"] as const;
+export type RadioFieldPart = (typeof radioFieldParts)[number];
+
+/**
+ * Parte própria do `checkbox` (chave `CheckboxField`): a caixa de marcar. O
+ * `control` da chave `Field` não chega nele (é o controle dentro da moldura).
+ */
+export const checkboxFieldParts = ["control"] as const;
+export type CheckboxFieldPart = (typeof checkboxFieldParts)[number];
+
+/**
+ * Parte própria do `switch` (chave `SwitchField`): o interruptor. O `control`
+ * da chave `Field` não chega nele (é o controle dentro da moldura).
+ */
+export const switchFieldParts = ["control"] as const;
+export type SwitchFieldPart = (typeof switchFieldParts)[number];
 
 /** Largura do campo na grade de 12 colunas (a partir de `md`; no celular ocupa a linha). */
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
@@ -14,8 +85,17 @@ export interface FieldOption {
   description?: string;
 }
 
-interface FieldBase<V extends FieldValues> {
+/** `P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`). */
+interface FieldBase<V extends FieldValues, P extends string = never> {
   name: Path<V>;
+  /** Classes da célula do campo na grade do `FormBuilder`. */
+  className?: string;
+  /**
+   * Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)
+   * e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).
+   * Somam às do kit e às dos padrões; no conflito, vence a da config.
+   */
+  classNames?: ClassNames<FieldPart | P>;
   /**
    * Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado
    * ao controle: o nome acessível é o texto que ele renderiza.
@@ -270,7 +350,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         currency?: string;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, OtpFieldPart> &
       Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
         type: "otp";
         /**
@@ -279,8 +359,9 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         length: number;
       })
-  | (FieldBase<V> & FieldBoxStyle & { type: "select"; options: readonly FieldOption[] })
-  | (FieldBase<V> &
+  | (FieldBase<V, SelectFieldPart> &
+      FieldBoxStyle & { type: "select"; options: readonly FieldOption[] })
+  | (FieldBase<V, AutocompleteFieldPart> &
       FieldBoxStyle &
       ReadonlyConfig &
       ClearableConfig &
@@ -304,10 +385,10 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         allowCreate?: boolean;
       })
-  | (FieldBase<V> & { type: "checkbox" })
-  | (FieldBase<V> & { type: "switch" })
-  | (FieldBase<V> & { type: "radio"; options: readonly FieldOption[] })
-  | (FieldBase<V> &
+  | (FieldBase<V, CheckboxFieldPart> & { type: "checkbox" })
+  | (FieldBase<V, SwitchFieldPart> & { type: "switch" })
+  | (FieldBase<V, RadioFieldPart> & { type: "radio"; options: readonly FieldOption[] })
+  | (FieldBase<V, SliderFieldPart> &
       RangeConfig & {
         type: "slider";
         /**
@@ -328,7 +409,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         showValue?: "always" | "drag";
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, DateFieldPart> &
       FieldBoxStyle &
       ReadonlyConfig &
       ClearableConfig & {
@@ -375,7 +456,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         revealable?: boolean;
       })
-  | (FieldBase<V> & {
+  | (FieldBase<V, FileFieldPart> & {
       /**
        * Arquivos: área de soltar que também abre o seletor (clique, Enter ou
        * espaço). O valor é `File[]` (vazio, `[]`); o kit não sobe nada sozinho.

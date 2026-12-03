@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
+import { KitDefaults } from "../../lib/kit-defaults";
 import preview from "../../../.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -300,6 +301,137 @@ export const PedidoComItens = meta.story({
       description: {
         story:
           "Itens repetíveis com produto, quantidade e preço; data e modalidade de entrega. Ao enviar, o servidor recusa: o erro de `items.0.quantity` aparece no campo do primeiro item, e `formError` vai para o topo.",
+      },
+    },
+  },
+});
+
+const invoiceSchema = z.object({
+  number: z.string().min(1, "Informe o número da fatura."),
+  customer: z.string().min(1, "Escolha o cliente."),
+  amount: z.number().min(0.01, "Informe o valor."),
+  installments: z.enum(["1", "3", "6"]),
+  notes: z.string().max(200, "Use até 200 caracteres.").optional(),
+  sendByEmail: z.boolean().optional(),
+});
+
+// Padrões da subárvore: todo campo do formulário ganha rótulo com peso e
+// erro com fio à esquerda. Constante de módulo: objeto estável.
+const invoiceFieldDefaults = {
+  Field: {
+    classNames: {
+      label: "font-medium",
+      error: "border-l-2 border-destructive pl-2",
+    },
+  },
+} as const;
+
+export const Customizado = meta.story({
+  decorators: [
+    (Story) => (
+      <KitDefaults value={invoiceFieldDefaults}>
+        <Story />
+      </KitDefaults>
+    ),
+  ],
+  args: schemaArgs({
+    schema: invoiceSchema,
+    defaultValues: {
+      number: "2026-0481",
+      customer: "c-8",
+      amount: 4870.5,
+      installments: "3",
+      notes:
+        "Faturar junto com a reposição de dezembro: 40 cadernos pautados A5, 12 luminárias de mesa e 6 cafeteiras italianas, com entrega no depósito da Rua das Palmeiras.",
+      sendByEmail: true,
+    },
+    onSubmit: fn(async () => {
+      await wait(400);
+      throw new FormSubmitError({
+        formError: "A fatura não foi emitida: o cliente está com o cadastro em revisão.",
+      });
+    }),
+    submitLabel: "Emitir fatura",
+    className: "rounded-lg border border-border bg-card p-4 md:p-6",
+    classNames: {
+      section: "gap-5",
+      error: "shadow-xs",
+      actions: "border-t border-border pt-4",
+      submit: "w-full sm:w-auto sm:min-w-40",
+    },
+    sections: [
+      {
+        title: "Fatura",
+        description: "Os dados que vão impressos no documento enviado ao cliente.",
+        fields: [
+          {
+            type: "text",
+            name: "number",
+            label: "Número",
+            prefix: "NF-",
+            colSpan: 4,
+            classNames: { prefix: "font-medium text-foreground", control: "tabular-nums" },
+          },
+          {
+            type: "select",
+            name: "customer",
+            label: "Cliente",
+            colSpan: 8,
+            options: [
+              { value: "c-7", label: "Mercado Bom Preço" },
+              { value: "c-8", label: "Papelaria Central" },
+              { value: "c-9", label: "Casa & Jardim Ltda." },
+            ],
+            classNames: { option: "font-medium" },
+          },
+          {
+            type: "currency",
+            name: "amount",
+            label: "Valor total",
+            colSpan: 6,
+            classNames: { control: "font-medium" },
+          },
+          {
+            type: "radio",
+            name: "installments",
+            label: "Parcelas",
+            colSpan: 6,
+            options: [
+              { value: "1", label: "À vista" },
+              { value: "3", label: "3 vezes", description: "Sem juros." },
+              { value: "6", label: "6 vezes", description: "Com 1,5% ao mês." },
+            ],
+            classNames: { option: "rounded-sm px-2 hover:bg-muted" },
+          },
+          {
+            type: "textarea",
+            name: "notes",
+            label: "Observações",
+            hint: "Aparecem no rodapé da fatura.",
+            rows: 3,
+            counter: 200,
+            classNames: { hint: "italic", counter: "font-medium" },
+          },
+          {
+            type: "switch",
+            name: "sendByEmail",
+            label: "Enviar a fatura por e-mail ao cliente",
+            className: "md:col-span-8",
+          },
+        ],
+      },
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Emitir fatura" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("cadastro em revisão");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte em três níveis. No `FormBuilder`, o `className` vai no `<form>` (aqui, um quadro) e as `classNames` (`section`, `error`, `actions` e `submit`, listadas em `formBuilderParts`) nas partes. Em cada campo, a config leva `className` (a célula da grade) e `classNames`: as da moldura (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`, `counter`, `error`) e as próprias do tipo (`option` do select e do radio). Um `KitDefaults` com a chave `Field` põe peso em todo rótulo e um fio em todo erro. A story envia e o servidor recusa: o erro geral aparece no topo. Abaixo de 640px (`sm`) o botão ocupa a linha; a largura das células (`colSpan`) vale a partir de 768px (`md`), e o `className` da célula a troca com o mesmo prefixo.",
       },
     },
   },

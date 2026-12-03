@@ -6,6 +6,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
+import type { ClassNames } from "../../../lib/customization";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
 import {
   roundedClass,
@@ -93,6 +94,15 @@ export function buttonStyle({
   };
 }
 
+/**
+ * As partes internas do botão, para `classNames`: `prependIcon` e
+ * `appendIcon` (a casa de cada ícone), `spinner` (o indicador de
+ * carregamento) e `success` (a camada do ✓ e do rótulo de sucesso). A raiz é
+ * o `className`.
+ */
+export const buttonParts = ["prependIcon", "appendIcon", "spinner", "success"] as const;
+export type ButtonPart = (typeof buttonParts)[number];
+
 interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "color"> {
   /**
    * Estilo da superfície (vocabulário do kit). `outlined` (padrão): as ações
@@ -156,6 +166,8 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
   successLabel?: string;
   /** Classes extras no botão; vencem as do kit no merge. */
   className?: string;
+  /** Classes por parte (`buttonParts`); somam às do kit e às dos padrões. */
+  classNames?: ClassNames<ButtonPart>;
 }
 
 interface TextButtonProps extends ButtonOwnProps {
@@ -180,7 +192,8 @@ export const SUCCESS_VISIBLE_MS = 1600;
  * (um `<a>` de navegação, por exemplo; nesse caso passe `nativeButton={false}`).
  *
  * `variant`, `color` e `rounded` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Button`).
+ * `KitDefaults` (chave `Button`); `className` e `classNames` também, e as
+ * classes somam às da instância.
  */
 export function Button(allProps: ButtonProps) {
   const {
@@ -197,14 +210,19 @@ export function Button(allProps: ButtonProps) {
     disabled,
     focusableWhenDisabled,
     className,
+    classNames,
     style,
     children,
     ...props
   } = useKitDefaults("Button", allProps);
   const { messages } = useKit();
   const savedLabel = successLabel ?? messages.saved;
-  const prepend = prependIcon ? <IconSlot>{prependIcon}</IconSlot> : null;
-  const append = appendIcon ? <IconSlot>{appendIcon}</IconSlot> : null;
+  const prepend = prependIcon ? (
+    <IconSlot className={classNames?.prependIcon}>{prependIcon}</IconSlot>
+  ) : null;
+  const append = appendIcon ? (
+    <IconSlot className={classNames?.appendIcon}>{appendIcon}</IconSlot>
+  ) : null;
   const borderLoading = loading && loadingVariant === "border";
   const content =
     loading && !borderLoading ? (
@@ -212,6 +230,7 @@ export function Button(allProps: ButtonProps) {
         inline={variant === "text" || variant === "plain"}
         hasPrepend={prepend !== null}
         append={append}
+        spinnerClassName={classNames?.spinner}
       >
         {children}
       </LoadingContent>
@@ -252,7 +271,12 @@ export function Button(allProps: ButtonProps) {
       {success === undefined ? (
         content
       ) : (
-        <SuccessLayers showSuccess={showSuccess} label={savedLabel} iconOnly={size === "icon"}>
+        <SuccessLayers
+          showSuccess={showSuccess}
+          label={savedLabel}
+          iconOnly={size === "icon"}
+          successClassName={classNames?.success}
+        >
           {content}
         </SuccessLayers>
       )}
@@ -302,11 +326,13 @@ function SuccessLayers({
   showSuccess,
   label,
   iconOnly,
+  successClassName,
   children,
 }: {
   showSuccess: boolean;
   label: string;
   iconOnly: boolean;
+  successClassName?: string;
   children: ReactNode;
 }) {
   const { icons } = useKit();
@@ -321,7 +347,11 @@ function SuccessLayers({
       <span
         data-slot="button-success"
         aria-hidden={!showSuccess || undefined}
-        className={cn(layerClass, showSuccess ? cn(layerIn, "motion-fade-in") : layerOut)}
+        className={cn(
+          layerClass,
+          showSuccess ? cn(layerIn, "motion-fade-in") : layerOut,
+          successClassName,
+        )}
       >
         {icons.check}
         {iconOnly ? null : label}
@@ -346,17 +376,23 @@ function LoadingContent({
   inline,
   hasPrepend,
   append,
+  spinnerClassName,
 }: {
   children: ReactNode;
   inline: boolean;
   hasPrepend: boolean;
   append: ReactNode;
+  spinnerClassName?: string;
 }) {
   const [first, ...rest] = Children.toArray(children);
   if (hasPrepend || (inline && !isValidElement(first))) {
     return (
       <>
-        <KitIcon name="loading" data-slot="button-spinner" className={spinnerClass} />
+        <KitIcon
+          name="loading"
+          data-slot="button-spinner"
+          className={cn(spinnerClass, spinnerClassName)}
+        />
         {children}
         {append}
       </>
@@ -365,7 +401,11 @@ function LoadingContent({
   if (isValidElement(first)) {
     return (
       <>
-        <KitIcon name="loading" data-slot="button-spinner" className={spinnerClass} />
+        <KitIcon
+          name="loading"
+          data-slot="button-spinner"
+          className={cn(spinnerClass, spinnerClassName)}
+        />
         {rest}
         {append}
       </>
@@ -383,7 +423,7 @@ function LoadingContent({
       <KitIcon
         name="loading"
         data-slot="button-spinner"
-        className={cn(spinnerClass, "absolute inset-0 m-auto size-fit")}
+        className={cn(spinnerClass, "absolute inset-0 m-auto size-fit", spinnerClassName)}
       />
     </>
   );

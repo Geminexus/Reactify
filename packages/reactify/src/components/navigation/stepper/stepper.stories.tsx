@@ -79,6 +79,11 @@ const meta = preview.meta({
       description:
         "Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno.",
     },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `step`, `indicator`, `label`, `description` e `connector` (`stepperParts`). Ver a story Customizado.",
+    },
   },
   parameters: {
     // Ocupa a largura toda, como numa página: os fios crescem com o espaço.
@@ -215,6 +220,26 @@ export const Vertical = meta.story({
 export const VerticalClicavel = meta.story({
   name: "Vertical clicável",
   render: () => <ClickableDemo steps={customerSignup} variant="vertical" />,
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`step`, `indicator`, `label`, `description` e `connector`, em `stepperParts`), somadas às do kit: aqui a bolinha vira quadrado arredondado, o título cresce e a descrição fica em itálico. A raiz segue no `className`. O fio entre etapas é horizontal a partir de 768px (`md`) e vertical abaixo disso, e `connector` vale nos dois: para vencer as classes responsivas dele, use a mesma variante (`md:flex`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Stepper`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+      },
+    },
+  },
+  args: {
+    className: "rounded-lg border border-border p-4",
+    classNames: {
+      indicator: "rounded-md",
+      label: "text-base",
+      description: "italic",
+      connector: "opacity-60",
+    },
+  },
 });
 
 export const Celular = meta.story({

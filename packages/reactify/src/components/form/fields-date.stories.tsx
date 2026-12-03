@@ -186,3 +186,33 @@ export const DataEmOutroLocale = meta.story({
     },
   },
 });
+
+export const Customizado = meta.story({
+  render: () => (
+    <DateExample
+      field={{
+        name: "date",
+        label: "Vencimento da fatura",
+        hint: "A cobrança sai por e-mail cinco dias antes desta data.",
+        holidays: holidays2026,
+        clearable: true,
+        classNames: {
+          label: "font-medium",
+          hint: "italic",
+          box: "bg-muted/40",
+          control: "font-medium",
+          popup: "shadow-lg",
+          calendar: "p-4",
+        },
+      }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "As partes da moldura (`fieldParts`, chave `Field`) somadas às próprias da data (`dateFieldParts`, chave `DateField`): `popup` é o popover que o botão de calendário abre e `calendar`, o calendário dentro dele. Abra o calendário para ver as duas. Os dias do calendário têm 44px abaixo de 768px (`md`) e 32px a partir dele.",
+      },
+    },
+  },
+});

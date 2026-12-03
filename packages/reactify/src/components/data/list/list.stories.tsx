@@ -143,6 +143,10 @@ const meta = preview.meta({
     empty: { control: "object", description: "O que a lista vazia mostra e a ação que resolve." },
     label: { control: "text", description: "Nome acessível da lista." },
     className: { control: false, description: "Classe extra na lista (e no esqueleto)." },
+    classNames: {
+      control: false,
+      description: "Classes por parte: `item`, `media`, `actions` e `meta` (`listParts`).",
+    },
   },
   parameters: {
     layout: "padded",

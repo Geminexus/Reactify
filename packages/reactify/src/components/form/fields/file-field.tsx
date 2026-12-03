@@ -17,7 +17,8 @@ import type { KitMessages } from "../../../lib/messages";
 import { listItemPresence } from "../../../lib/presence";
 import { cn } from "../../../lib/utils";
 import { Progress } from "../../feedback/progress/progress";
-import { describedBy, FieldFrame, labelId } from "./field-frame";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
 type FileConfig = Extract<FieldConfig, { type: "file" }>;
 
@@ -205,12 +206,14 @@ function FileItem({
   upload,
   onRetry,
   onRemove,
+  className,
 }: {
   file: File;
   error?: string;
   upload?: FileUploadState;
   onRetry?: () => void;
   onRemove: () => void;
+  className?: string;
 }) {
   const { messages, locale, icons } = useKit();
   const id = useId();
@@ -219,7 +222,10 @@ function FileItem({
   return (
     <motion.li
       {...listItemPresence()}
-      className="flex items-center gap-3 rounded-sm border border-border bg-card px-3 py-2"
+      className={cn(
+        "flex items-center gap-3 rounded-sm border border-border bg-card px-3 py-2",
+        className,
+      )}
     >
       <FilePreview file={file} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -293,6 +299,10 @@ function FileItem({
  * real, e enquanto houver envio em andamento ou que falhou o formulário não
  * envia, com o motivo no campo. Com `loading`, a área fica `aria-busy` e um
  * traço percorre a borda dela.
+ *
+ * Partes: da chave `Field`, `label`, `hint` e `error`; próprias
+ * (`fileFieldParts`, chave `FileField`), `dropzone` (a área de soltar) e
+ * `file` (cada arquivo da lista, aceito ou recusado).
  */
 export function FileField({
   config,
@@ -305,6 +315,8 @@ export function FileField({
   uploads,
 }: FieldRendererProps<FileConfig>) {
   const { messages } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("FileField", { classNames: config.classNames }).classNames;
   const files = readFiles(value, config.name);
   const list = useFileList(config, files, onChange, uploads);
   const picker = useRef<HTMLInputElement>(null);
@@ -318,7 +330,14 @@ export function FileField({
   };
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      labelMode="group"
+      classNames={classNames}
+    >
       <button
         type="button"
         id={id}
@@ -349,6 +368,7 @@ export function FileField({
           "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
           "data-dragging:border-solid data-dragging:border-ring data-dragging:bg-accent",
           config.loading && "motion-loading-border [--loading-radius:var(--radius-sm)]",
+          own?.dropzone,
         )}
       >
         {config.loading && <LoadingBorder shape="box" />}
@@ -385,6 +405,7 @@ export function FileField({
                 error={upload?.status === "failed" ? messages.fileUploadFailed : undefined}
                 onRetry={upload?.status === "failed" ? () => list.retry(file) : undefined}
                 onRemove={() => list.remove(file)}
+                className={own?.file}
               />
             );
           })}
@@ -394,6 +415,7 @@ export function FileField({
               file={entry.file}
               error={entry.reason}
               onRemove={() => list.dismiss(entry.key)}
+              className={own?.file}
             />
           ))}
         </AnimatePresence>

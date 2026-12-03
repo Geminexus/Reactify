@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
+import type { ClassNames } from "../../../lib/customization";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { Button } from "../../actions/button/button";
-import { Dialog } from "./dialog";
+import { Dialog, type DialogPart } from "./dialog";
 import preview from "../../../../.storybook/preview";
 
 const phone = { viewport: { value: "celular", isRotated: false } };
@@ -72,6 +74,16 @@ const meta = preview.meta({
       table: { defaultValue: { summary: "false" } },
       description:
         'Esc, clique fora, o X e arrastar o sheet perguntam "Descartar alterações?". Aceita função, lida na hora de fechar. O Cancelar e o fechar programático não perguntam.',
+    },
+    className: {
+      control: false,
+      description:
+        "Classes extras no popup (a caixa ou o sheet). A largura da caixa vem com `sm:`: troque-a com o mesmo prefixo (`sm:max-w-xl`).",
+    },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` e `handle` (só no sheet) (`dialogParts`).",
     },
   },
   parameters: {
@@ -242,18 +254,26 @@ export const PersistenteNoCelular = meta.story({
   render: (args) => <PersistentDemo {...args} />,
 });
 
-/** Guarda o que foi digitado: com alteração, fechar sem o Cancelar pergunta. */
+/** Nomes do exemplo: o rascunho abre sempre com um diferente do salvo. */
+const projectNames = ["Reforma da loja", "Reforma da loja do centro"];
+
+/**
+ * Guarda o que foi digitado: com alteração, fechar sem o Cancelar pergunta. O
+ * rascunho já abre alterado, então a pergunta aparece na primeira tentativa de
+ * fechar; sem isso, quem fecha sem editar vê o diálogo fechar direto e acha
+ * que o `confirmOnClose` não funciona.
+ */
 function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("Reforma da loja");
-  const [saved, setSaved] = useState(name);
+  const [saved, setSaved] = useState(projectNames[0]);
+  const [name, setName] = useState(saved);
   return (
     <>
       <Button
         variant="flat"
         color="primary"
         onClick={() => {
-          setName(saved);
+          setName(projectNames.find((candidate) => candidate !== saved) ?? projectNames[0]);
           setOpen(true);
         }}
       >
@@ -288,6 +308,9 @@ function ConfirmOnCloseDemo(props: React.ComponentProps<typeof Dialog>) {
           onChange={(event) => setName(event.target.value)}
           className="h-11 w-full rounded-md border border-input bg-background px-3 text-body"
         />
+        <p className="mt-2 text-caption text-muted-foreground">
+          O nome ainda não foi salvo: Esc, clique fora e o X perguntam antes de descartar.
+        </p>
       </Dialog>
     </>
   );
@@ -299,17 +322,201 @@ export const ConfirmarAoFechar = meta.story({
     docs: {
       description: {
         story:
-          'Mude o nome e tente fechar: Esc, clique fora, o X e arrastar o sheet perguntam "Descartar alterações?". O Cancelar e o Salvar fecham direto.',
+          'O diálogo abre com o nome já alterado e ainda não salvo: Esc, clique fora, o X e arrastar o sheet perguntam "Descartar alterações?". O Cancelar e o Salvar fecham direto.',
       },
     },
   },
   render: (args) => <ConfirmOnCloseDemo {...args} />,
+  // Integração no navegador: sem editar nada (o rascunho já abre alterado),
+  // Esc e o X perguntam; o Cancelar fecha direto.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    await body.findByRole("textbox", { name: "Nome do projeto" });
+
+    for (const close of [
+      () => userEvent.keyboard("{Escape}"),
+      () => userEvent.click(body.getByRole("button", { name: "Fechar" })),
+    ]) {
+      await close();
+      const confirmation = await body.findByRole("alertdialog", {
+        name: "Descartar alterações?",
+      });
+      await userEvent.click(
+        within(confirmation).getByRole("button", { name: "Continuar editando" }),
+      );
+      await waitFor(() => expect(body.queryByRole("alertdialog")).not.toBeInTheDocument());
+      expect(body.getByRole("dialog", { name: "Renomear projeto" })).toBeInTheDocument();
+    }
+  },
 });
 
 export const ConfirmarAoFecharNoCelular = meta.story({
   name: "Confirmar ao fechar no celular",
   globals: phone,
   render: (args) => <ConfirmOnCloseDemo {...args} />,
+});
+
+/** O caso real da story `Customizado`: faixas marcadas e um fundo mais escuro. */
+const customClassNames = {
+  // O fundo escurece nos dois temas, como o `bg-black/10` padrão do kit (não
+  // há token de véu; `foreground` clarearia o fundo no tema escuro).
+  backdrop: "bg-black/40",
+  header: "border-b border-border pb-4",
+  title: "font-semibold",
+  description: "text-caption",
+  body: "py-4",
+  footer: "border-t border-border pt-4",
+  close: "rounded-full",
+  handle: "after:bg-primary/60",
+} satisfies ClassNames<DialogPart>;
+
+function CustomDemo(props: React.ComponentProps<typeof Dialog>) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="flat" color="primary" onClick={() => setOpen(true)}>
+        Editar endereço de entrega
+      </Button>
+      <Dialog
+        {...props}
+        open={open}
+        onOpenChange={setOpen}
+        title="Endereço de entrega"
+        description="Vale para o pedido 4821 e para as próximas compras deste cliente."
+        classNames={customClassNames}
+        actions={
+          <>
+            <Button variant="outlined" color="neutral" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button variant="flat" color="primary" onClick={() => setOpen(false)}>
+              Salvar endereço
+            </Button>
+          </>
+        }
+      >
+        <input
+          aria-label="Rua e número"
+          defaultValue="Rua das Laranjeiras, 120"
+          className="h-11 w-full rounded-md border border-input bg-background px-3 text-body"
+        />
+      </Dialog>
+    </>
+  );
+}
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` e `handle`, listadas em `dialogParts`), somadas às do kit: o fundo escurece, cabeçalho e rodapé ganham fio, o título fica em negrito e o X, redondo. A alça (`handle`) só existe no sheet do celular. O popup segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Dialog`), inclusive no `FormDialog`; no conflito, vence a da instância, e `classNames.close` vence o `className` dos padrões do `Button`.",
+      },
+    },
+  },
+  render: (args) => <CustomDemo {...args} />,
+  // Integração no navegador: com as classes nas partes, o título continua
+  // nomeando o diálogo e a descrição continua descrevendo-o.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Editar endereço de entrega" }));
+    expect(
+      await body.findByRole("dialog", {
+        name: "Endereço de entrega",
+        description: "Vale para o pedido 4821 e para as próximas compras deste cliente.",
+      }),
+    ).toBeInTheDocument();
+  },
+});
+
+export const CustomizadoNoCelular = meta.story({
+  name: "Customizado no celular",
+  globals: phone,
+  render: (args) => <CustomDemo {...args} />,
+});
+
+/**
+ * O "Descartar" só do cadastro de cliente: o `KitDefaults` em volta do Dialog
+ * troca a pergunta, embrulha o rótulo do botão e deixa o Continuar editando
+ * em negrito.
+ */
+const customerDiscard: KitDefaults = {
+  Confirmation: {
+    classNames: { cancel: "font-semibold" },
+    slots: {
+      title: "Descartar o cadastro do cliente?",
+      description: "Nome, documento e endereço preenchidos aqui não serão salvos.",
+      confirm: (vars, renderDefault) =>
+        vars.kind === "discard" ? <>{renderDefault()} cadastro</> : renderDefault(),
+    },
+  },
+};
+
+function CustomerFormDemo(props: React.ComponentProps<typeof Dialog>) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="flat" color="primary" onClick={() => setOpen(true)}>
+        Cadastrar cliente
+      </Button>
+      <KitDefaults value={customerDiscard}>
+        <Dialog
+          {...props}
+          open={open}
+          onOpenChange={setOpen}
+          title="Novo cliente"
+          description="Os dados ficam no cadastro e aparecem nos próximos pedidos."
+          confirmOnClose
+          actions={
+            <>
+              <Button variant="outlined" color="neutral" onClick={() => setOpen(false)}>
+                Cancelar
+              </Button>
+              <Button variant="flat" color="primary" onClick={() => setOpen(false)}>
+                Salvar cliente
+              </Button>
+            </>
+          }
+        >
+          <input
+            aria-label="Nome do cliente"
+            defaultValue="Mercearia Boa Vista"
+            className="h-11 w-full rounded-md border border-input bg-background px-3 text-body"
+          />
+        </Dialog>
+      </KitDefaults>
+    </>
+  );
+}
+
+export const DescartarCustomizado = meta.story({
+  name: "Descartar customizado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O "Descartar alterações?" é a confirmação do kit (`Confirmation`, `kind="discard"`). Para customizá-lo só num diálogo, envolva o `Dialog` num `KitDefaults` com a chave `Confirmation`: aqui a pergunta e a descrição vêm de `slots`, o botão de confirmar embrulha o rótulo padrão ("Descartar cadastro") e o Continuar editando fica em negrito. O Dialog não ganha prop nova; fora desse `KitDefaults`, vale o padrão.',
+      },
+    },
+  },
+  render: (args) => <CustomerFormDemo {...args} />,
+  // Integração no navegador: a pergunta trocada continua nomeando o alertdialog.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar cliente" }));
+    await body.findByRole("dialog", { name: "Novo cliente" });
+    await userEvent.keyboard("{Escape}");
+    const confirmation = await body.findByRole("alertdialog", {
+      name: "Descartar o cadastro do cliente?",
+    });
+    expect(
+      within(confirmation).getByRole("button", { name: "Descartar cadastro" }),
+    ).toBeInTheDocument();
+  },
 });
 
 export const TextosLongos = meta.story({

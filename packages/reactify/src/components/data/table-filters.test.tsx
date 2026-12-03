@@ -174,3 +174,25 @@ describe("TableFilters: data digitada", () => {
     expect(onCommit).toHaveBeenCalledWith({ since: new Date(2026, 2, 15) });
   });
 });
+
+describe("TableFilters classNames", () => {
+  it("classNames.chip chega em cada pílula e o padrão de TableFilters soma no limpar", () => {
+    render(
+      <KitDefaults value={{ TableFilters: { classNames: { clear: "custom-clear-defaults" } } }}>
+        <TableFilters
+          fields={fields}
+          values={{ q: "fatura" }}
+          onChange={() => {}}
+          classNames={{ chip: "custom-chip", chips: "custom-chips" }}
+        />
+      </KitDefaults>,
+    );
+
+    const remove = screen.getByRole("button", { name: "Remover filtro Buscar pedido" });
+    expect(remove.closest("[data-slot=chip]")).toHaveClass("custom-chip");
+    expect(screen.getByRole("list", { name: "Filtros aplicados" })).toHaveClass("custom-chips");
+    expect(screen.getByRole("button", { name: "Limpar filtros" })).toHaveClass(
+      "custom-clear-defaults",
+    );
+  });
+});

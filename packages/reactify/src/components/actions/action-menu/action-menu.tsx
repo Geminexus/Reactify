@@ -13,6 +13,8 @@ import { useKit } from "../../../lib/kit-provider";
 import type { KitIcons } from "../../../lib/icons";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
+import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
 
 interface ActionBase {
@@ -65,7 +67,20 @@ export function actionIcon(action: ActionConfig, icons: KitIcons): ReactNode {
   return action.icon ?? (action.destructive ? icons.warning : undefined);
 }
 
+/**
+ * As partes internas do menu, para `classNames`: `popup` (a caixa do menu
+ * aberto), `item` (cada item), `icon` (a casa do ícone do item), `reason` (o
+ * motivo de uma ação desabilitada) e `separator` (o fio antes das
+ * destrutivas). A raiz, o botão de reticências, é o `className`.
+ */
+export const actionMenuParts = ["popup", "item", "icon", "reason", "separator"] as const;
+export type ActionMenuPart = (typeof actionMenuParts)[number];
+
 export interface ActionMenuProps {
+  /** Classes extras no botão de reticências; vencem as do kit no merge. */
+  className?: string;
+  /** Classes por parte (`actionMenuParts`); somam às do kit e às dos padrões. */
+  classNames?: ClassNames<ActionMenuPart>;
   /**
    * Ações do menu, na ordem: `id`, `label`, `icon?`, `onSelect` (ou `href`),
    * `show?` (`false` tira a ação), `disabled?` (texto vira o motivo, abaixo
@@ -83,10 +98,10 @@ export interface ActionMenuProps {
  * separadas das demais. Sem ação visível, não desenha nada.
  *
  * `rounded` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
- * `ActionMenu`, ou a `global`).
+ * `ActionMenu`, ou a `global`); `className` e `classNames` também.
  */
 export function ActionMenu(allProps: ActionMenuProps) {
-  const { actions, label, rounded } = useKitDefaults("ActionMenu", allProps);
+  const { actions, label, rounded, className, classNames } = useKitDefaults("ActionMenu", allProps);
   const { messages, icons } = useKit();
   const visible = visibleActions(actions);
   if (visible.length === 0) return null;
@@ -102,26 +117,38 @@ export function ActionMenu(allProps: ActionMenuProps) {
             color="neutral"
             size="icon"
             rounded={rounded}
+            className={className}
             aria-label={label ?? messages.moreActions}
           >
             {icons.more}
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-auto max-w-80 min-w-52">
+      <DropdownMenuContent
+        align="end"
+        className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
+      >
         {regular.map((action) => (
-          <ActionMenuItem key={action.id} action={action} />
+          <ActionMenuItem key={action.id} action={action} classNames={classNames} />
         ))}
-        {regular.length > 0 && destructive.length > 0 && <DropdownMenuSeparator />}
+        {regular.length > 0 && destructive.length > 0 && (
+          <DropdownMenuSeparator className={classNames?.separator} />
+        )}
         {destructive.map((action) => (
-          <ActionMenuItem key={action.id} action={action} />
+          <ActionMenuItem key={action.id} action={action} classNames={classNames} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function ActionMenuItem({ action }: { action: ActionConfig }) {
+function ActionMenuItem({
+  action,
+  classNames,
+}: {
+  action: ActionConfig;
+  classNames?: ClassNames<ActionMenuPart>;
+}) {
   const labelId = useId();
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
@@ -129,11 +156,14 @@ function ActionMenuItem({ action }: { action: ActionConfig }) {
   const reason = disabledReason(action);
   const content = (
     <>
-      {icon && <IconSlot className="mt-0.5">{icon}</IconSlot>}
+      {icon && <IconSlot className={cn("mt-0.5", classNames?.icon)}>{icon}</IconSlot>}
       <span className="flex min-w-0 flex-col gap-0.5">
         <span id={labelId}>{action.label}</span>
         {reason && (
-          <span id={reasonId} className="text-meta font-normal whitespace-normal">
+          <span
+            id={reasonId}
+            className={cn("text-meta font-normal whitespace-normal", classNames?.reason)}
+          >
             {reason}
           </span>
         )}
@@ -142,8 +172,10 @@ function ActionMenuItem({ action }: { action: ActionConfig }) {
   );
   // O motivo precisa ser legível: no lugar da opacidade do primitivo, só o
   // rótulo e o ícone ficam apagados.
-  const className =
-    "min-h-11 items-start py-2 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9";
+  const className = cn(
+    "min-h-11 items-start py-2 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9",
+    classNames?.item,
+  );
   const variant = action.destructive ? "destructive" : "default";
 
   // Navegação habilitada vira link; desabilitada, item comum (link não tem

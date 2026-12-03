@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { Children, useEffect, useState, type ReactNode } from "react";
+import { expect, userEvent, within } from "storybook/test";
 
 import { Markdown } from "./markdown";
+import { Button } from "../../actions/button/button";
+import { Card } from "../card/card";
 import preview from "../../../../.storybook/preview";
 
 const report = `## Resumo da conciliação
@@ -76,6 +79,20 @@ const meta = preview.meta({
       description:
         "O texto ainda está chegando: cerca de código aberta e tabela pela metade não quebram nem piscam.",
       table: { defaultValue: { summary: "false" } },
+    },
+    className: {
+      control: "text",
+      description: "Classes extras na raiz do texto (largura, margem).",
+    },
+    classNames: {
+      control: "object",
+      description:
+        "Classes por elemento (`markdownParts`: `h1`…`h4`, `p`, `ul`, `ol`, `li`, `a`, `strong`, `blockquote`, `hr`, `code`, `codeBlock`, `table`, `thead`, `tr`, `th`, `td`, `img`, `taskCheckbox`), somadas às do kit.",
+    },
+    slots: {
+      control: false,
+      description:
+        "Renderizador por elemento, com as mesmas partes. Exceção declarada: troca o elemento inteiro; `renderDefault()` desenha o padrão para embrulhar.",
     },
   },
   parameters: {
@@ -171,6 +188,151 @@ export const ConteudoNaoConfiavel = meta.story({
 
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
+});
+
+const orderNote = `## Pedido 2026-0457
+Separação concluída na quinta. Os itens abaixo seguem no mesmo volume; o cliente pediu nota única.
+
+| Produto | Quantidade | Valor |
+| --- | ---: | ---: |
+| Caneca esmaltada 350 ml | 24 | R$ 958,80 |
+| Camiseta algodão orgânico, tamanhos variados | 60 | R$ 4.740,00 |
+| Ecobag de lona crua | 120 | R$ 2.280,00 |
+
+## Próximos passos
+Confira o [cadastro do cliente](/clientes/horizonte) e emita a [fatura do pedido](/faturas/2026-0457).`;
+
+/** Texto puro dos filhos de um título (o react-markdown entrega texto e ênfases). */
+function textOf(children: ReactNode): string {
+  return Children.toArray(children)
+    .map((child) => (typeof child === "string" || typeof child === "number" ? String(child) : ""))
+    .join("");
+}
+
+function slugOf(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * O consumidor liga os slots ao próprio app: links internos pelo router (aqui
+ * um router de exemplo, que só mostra a rota), títulos com âncora e a tabela
+ * dentro do cartão da tela, com a ação de exportar.
+ */
+function RenderersDemo() {
+  const [route, setRoute] = useState("/pedidos/2026-0457");
+  return (
+    <div className="flex max-w-2xl flex-col gap-4">
+      <p className="text-meta text-muted-foreground">
+        Rota atual: <code className="font-mono">{route}</code>
+      </p>
+      <Markdown
+        slots={{
+          a: ({ href, children }, renderDefault) =>
+            href?.startsWith("/") ? (
+              <a
+                href={href}
+                className="rounded-sm text-foreground underline decoration-brand underline-offset-4 focus-visible:focus-outline"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setRoute(href);
+                }}
+              >
+                {children}
+              </a>
+            ) : (
+              renderDefault()
+            ),
+          // Embrulha o padrão: o título mantém as classes do kit e as de
+          // `classNames.h2`, e a âncora fica ao lado dele.
+          h2: ({ children }, renderDefault) => {
+            const id = slugOf(textOf(children));
+            return (
+              <div id={id} className="group flex items-baseline gap-2">
+                {renderDefault()}
+                <a
+                  href={`#${id}`}
+                  aria-label={`Link para a seção ${textOf(children)}`}
+                  className="rounded-sm text-meta text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:focus-outline"
+                >
+                  #
+                </a>
+              </div>
+            );
+          },
+          table: (_vars, renderDefault) => (
+            <Card
+              title="Itens do pedido"
+              actions={
+                <Button variant="outlined" color="neutral">
+                  Exportar CSV
+                </Button>
+              }
+            >
+              {renderDefault()}
+            </Card>
+          ),
+        }}
+      >
+        {orderNote}
+      </Markdown>
+    </div>
+  );
+}
+
+export const Renderizadores = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Renderizador por elemento com `slots`. **Exceção declarada:** no Markdown o slot troca o elemento inteiro, não só o conteúdo; `renderDefault()` desenha o padrão para embrulhá-lo sem perder a rolagem da tabela, o `rel` do link, a regra de imagem e o `<label>` da tarefa. Aqui a tabela entra num `Card` com título e a ação "Exportar CSV", os links internos (`/…`) vão pelo router do app (o de fora segue o padrão) e os títulos ganham âncora. Em `p` e `li`, quando `vars.task` é verdadeiro, chame `renderDefault()`: é ele que dá à caixa da tarefa o texto do item como nome. Em `img`, `vars.allowed` diz se a origem passou pela regra; o padrão transforma a imagem de fora em link. Os slots também valem nos padrões (chave `Markdown`): o nível mais específico que define a parte substitui os de fora, e `null` não desenha o elemento.',
+      },
+    },
+  },
+  render: () => <RenderersDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("link", { name: "fatura do pedido" }));
+    await expect(canvas.getByText("/faturas/2026-0457")).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Exportar CSV" })).toBeInTheDocument();
+  },
+});
+
+const deliveryChecklist = `### Entrega 4471 · Distribuidora Horizonte
+> Cliente pediu entrega entre 8h e 11h, pela doca dos fundos. Ligar para o recebimento 15 minutos antes de chegar, porque a portaria não libera caminhão sem aviso.
+
+- [x] Separar os 42 volumes do pedido 2026-0457
+- [x] Conferir as notas fiscais e o romaneio
+- [ ] Agendar a coleta com a transportadora
+  - [x] Cotar frete com duas transportadoras
+  - [ ] Confirmar a janela de entrega com o cliente
+- [ ] Enviar o código de rastreio por e-mail`;
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por elemento com `classNames` (as partes estão em `markdownParts`), somadas às do kit: aqui a citação vira um aviso com fundo e borda de destaque, e cada item da lista ganha respiro e um fio. Em `codeBlock`, as classes vão como `className` do `CodeBlock`; em `table`, na `<table>`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Markdown`) e somam de fora para dentro, a instância por último. O layout não muda por largura de tela. O contraste das classes do consumidor é responsabilidade dele.",
+      },
+    },
+  },
+  args: {
+    children: deliveryChecklist,
+    classNames: {
+      blockquote: "rounded-lg border-l-4 border-brand bg-muted py-2 pr-3 text-foreground",
+      li: "border-b border-border py-1.5 last:border-b-0",
+    },
+  },
+  render: (args) => (
+    <div className="max-w-xl">
+      <Markdown {...args} />
+    </div>
+  ),
 });
 
 export const TextosLongos = meta.story({

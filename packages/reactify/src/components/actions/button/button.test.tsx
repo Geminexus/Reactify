@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { CheckIcon, SaveIcon } from "lucide-react";
 
 import { Button } from "./button";
+import { KitDefaults } from "../../../lib/kit-defaults";
 
 /**
  * Carregando, o botão bloqueia novo clique mas segue no foco e com o nome:
@@ -185,5 +186,38 @@ describe("Button com variant, color e ícones", () => {
     // @ts-expect-error `aria-label` é obrigatório com `size="icon"`.
     const missing = <Button size="icon" />;
     expect(missing).toBeDefined();
+  });
+});
+
+describe("Button customização", () => {
+  it("classNames.prependIcon chega na casa do ícone, e defaults.Button.className soma na raiz", () => {
+    render(
+      <KitDefaults value={{ Button: { className: "custom-defaults" } }}>
+        <Button
+          prependIcon={<SaveIcon />}
+          className="custom-instance"
+          classNames={{ prependIcon: "custom-icon" }}
+        >
+          Imprimir
+        </Button>
+      </KitDefaults>,
+    );
+
+    const button = screen.getByRole("button", { name: "Imprimir" });
+    expect(button).toHaveClass("custom-defaults", "custom-instance");
+    expect(button.querySelector("[aria-hidden]")).toHaveClass("custom-icon");
+  });
+
+  it("classNames.spinner chega no indicador de carregamento", () => {
+    render(
+      <Button loading classNames={{ spinner: "custom-spinner" }}>
+        Enviando
+      </Button>,
+    );
+
+    // A casa do indicador é o `span` com `data-slot="button-spinner"` (o ícone vai dentro).
+    expect(
+      screen.getByRole("button", { name: "Enviando" }).querySelector("[data-slot=button-spinner]"),
+    ).toHaveClass("custom-spinner");
   });
 });

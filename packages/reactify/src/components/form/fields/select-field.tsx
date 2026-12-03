@@ -15,13 +15,22 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  useFieldClassNames,
 } from "./field-frame";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 
 type SelectConfig = Extract<FieldConfig, { type: "select" }>;
 
-/** Escolha única numa lista curta e fixa, sobre o `Select` do Base UI. */
+/**
+ * Escolha única numa lista curta e fixa, sobre o `Select` do Base UI.
+ *
+ * Partes: as da chave `Field` (`control` é o gatilho dentro da moldura) e as
+ * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
+ * aberta) e `option` (cada opção). A opção tem 44px de altura mínima abaixo
+ * de 768px (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
+ */
 export function SelectField({
   config,
   id,
@@ -32,9 +41,17 @@ export function SelectField({
   error,
 }: FieldRendererProps<SelectConfig>) {
   const { messages } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("SelectField", { classNames: config.classNames }).classNames;
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
-      <FieldBox {...fieldBoxStyle(config)}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      classNames={classNames}
+    >
+      <FieldBox {...fieldBoxStyle(config)} className={classNames?.box}>
         <Select
           name={config.name}
           items={config.options}
@@ -51,13 +68,21 @@ export function SelectField({
             // A altura do `data-size` do primitivo vence `h-auto` na
             // especificidade: anula na mesma variante para o gatilho preencher a
             // moldura. Sem o `py-2` do primitivo, a altura é a da densidade.
-            className={cn(fieldControlClass, "py-0 data-[size=default]:h-auto")}
+            className={cn(
+              fieldControlClass,
+              "py-0 data-[size=default]:h-auto",
+              classNames?.control,
+            )}
           >
             <SelectValue placeholder={config.placeholder ?? messages.selectPlaceholder} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={own?.popup}>
             {config.options.map((option) => (
-              <SelectItem key={option.value} value={option.value} className="min-h-11 md:min-h-8">
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                className={cn("min-h-11 md:min-h-8", own?.option)}
+              >
                 {option.label}
               </SelectItem>
             ))}

@@ -1,23 +1,38 @@
 import * as React from "react";
 
-import { loadHighlighter } from "../lib/highlighter";
+import { defaultCodeTheme, loadHighlighter, type CodeTheme } from "../lib/highlighter";
 
-export function useHighlightedCode(value: string, language: string) {
+// Os loaders do tema precisam ter identidade estável (ver `CodeTheme`): o
+// highlighter se chaveia por linguagem e tema, e trocar qualquer um recolore
+// do zero, sem reaproveitar as linhas do anterior.
+export function useHighlightedCode(
+  value: string,
+  language: string,
+  theme: CodeTheme = defaultCodeTheme,
+) {
   // A trailing newline would render as an extra empty line.
   const code = value.endsWith("\n") ? value.slice(0, -1) : value;
   const [loaded, setLoaded] = React.useState<{
     language: string;
+    theme: CodeTheme;
     highlighter: Awaited<ReturnType<typeof loadHighlighter>>;
   } | null>(null);
-  const highlighter = loaded?.language === language ? loaded.highlighter : null;
+  // Compara os loaders, não o objeto: `{ light, dark }` escrito no uso é um
+  // objeto novo a cada render, com os mesmos loaders.
+  const { light, dark } = theme;
+  const highlighter =
+    loaded?.language === language && loaded.theme.light === light && loaded.theme.dark === dark
+      ? loaded.highlighter
+      : null;
 
   React.useEffect(() => {
     let cancelled = false;
+    const current = { light, dark };
 
-    loadHighlighter(language)
+    loadHighlighter(language, current)
       .then((next) => {
         if (!cancelled) {
-          setLoaded({ language, highlighter: next });
+          setLoaded({ language, theme: current, highlighter: next });
         }
       })
       .catch(() => {});
@@ -25,7 +40,7 @@ export function useHighlightedCode(value: string, language: string) {
     return () => {
       cancelled = true;
     };
-  }, [language]);
+  }, [language, light, dark]);
 
   // The complete lines, highlighted. While the code streams, only the new
   // lines are tokenized, starting from the grammar state of the last one.

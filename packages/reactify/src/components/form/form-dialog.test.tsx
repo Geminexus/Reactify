@@ -4,7 +4,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
-import { FormDialog } from "./form-dialog";
+import { KitDefaults } from "../../lib/kit-defaults";
+import { FormDialog, type FormDialogProps } from "./form-dialog";
 import type { FormSection } from "./form-sections";
 
 const schema = z.object({
@@ -30,6 +31,7 @@ function Harness(props: {
   onSubmit?: (values: Values) => Promise<void>;
   steps?: { title: string; sectionIds: string[] }[];
   confirmOnClose?: boolean;
+  classNames?: FormDialogProps<typeof schema>["classNames"];
 }) {
   const [open, setOpen] = useState(true);
   return (
@@ -47,6 +49,7 @@ function Harness(props: {
         loadDefaults={props.loadDefaults}
         steps={props.steps}
         confirmOnClose={props.confirmOnClose}
+        classNames={props.classNames}
       />
     </>
   );
@@ -65,6 +68,21 @@ async function typeName(text: string) {
 }
 
 const DISCARD = { name: "Descartar alterações?" };
+
+describe("FormDialog com classNames", () => {
+  it("classNames.footer chega no rodapé, somado aos padrões da chave Dialog", async () => {
+    render(
+      <KitDefaults value={{ Dialog: { classNames: { footer: "custom-footer-defaults" } } }}>
+        <Harness classNames={{ footer: "custom-footer" }} />
+      </KitDefaults>,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Editar contato" });
+    // O rodapé é o pai direto das ações (Cancelar e o envio).
+    const footer = within(dialog).getByRole("button", { name: "Cancelar" }).parentElement;
+    expect(footer).toContainElement(within(dialog).getByRole("button", { name: "Salvar contato" }));
+    expect(footer).toHaveClass("custom-footer", "custom-footer-defaults");
+  });
+});
 
 describe("FormDialog com alteração pendente", () => {
   it("Esc pede confirmação; Continuar editando mantém o valor e o foco no formulário", async () => {

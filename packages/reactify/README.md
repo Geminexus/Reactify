@@ -119,12 +119,18 @@ a casca, acima das rotas):
     (classe, `aria-current`, `tabIndex`) no `Link` do router e devolva um
     elemento só. AppShell, List, Breadcrumbs e as ações com `href` (ActionBar,
     ActionMenu, CommandPalette) desenham o link por ele.
-  - `defaults`: padrões das props de vocabulário (`KitDefaults`, em
-    `lib/kit-defaults.tsx`): `global` (`variant`, `density`, `rounded`) e uma
-    chave por componente (`{ Button: { variant: "tonal" } }`). Para uma
-    subárvore, `<KitDefaults value={…}>`, que aninha. Vence a prop escrita,
-    depois o `KitDefaults` mais interno, os externos, o provider e o padrão do
-    componente; a precedência completa e os exemplos estão na vitrine,
+  - `defaults`: padrões por componente (`KitDefaults`, em
+    `lib/kit-defaults.tsx`): `global` (só o vocabulário comum: `variant`,
+    `density`, `rounded`) e uma chave por componente, que aceita as props de
+    vocabulário dele, as configuráveis (`Tooltip.delay`, `CodeBlock.theme`),
+    `className`, `classNames` e, onde há, `slots`
+    (`{ Button: { variant: "tonal" }, Card: { classNames: { title: "…" } } }`).
+    Para uma subárvore, `<KitDefaults value={…}>`, que aninha. Nas props e nos
+    `slots`, vence a instância, depois o `KitDefaults` mais interno, os
+    externos, o provider e o padrão do componente; `className` e `classNames`
+    somam, de fora para dentro, e no conflito vence o mais interno. Só os
+    `defaults` do provider da raiz chegam ao `confirm()`. A precedência
+    completa e os exemplos estão na vitrine, Fundamentos/Customização e
     Fundamentos/Padrões.
   - `icons`: troca os ícones que o kit desenha por conta própria, por papel
     (`KitIcons`, em `lib/icons.tsx`: `close`, `check`, `loading`, `prev`…);
@@ -215,11 +221,15 @@ Exemplos na página **Fundamentos/Composição** da vitrine
 
 Da mais ampla à mais local: tema (tokens, `theme`, `ThemeScope`,
 `[data-theme]`), tipografia (`--font-*`), padrões (`defaults`, `KitDefaults`,
-`data-density`), props do vocabulário, `className` e `render`, primitivos.
+`data-density`, com props, configuráveis, `className`, `classNames` e
+`slots`), props do vocabulário, `className` e `render`, classes por parte
+(`classNames`), conteúdo por parte (`slots`), ícones (`icons`) e primitivos.
 Escolha a camada de cima para baixo e pare na primeira que resolve. As
-camadas, a precedência, a troca de fonte em 3 passos e as receitas de preset
-(objeto `KitProviderProps`) e de alias (composição) estão na página
-**Fundamentos/Customização** da vitrine (`src/docs/customizacao.mdx`).
+camadas, a precedência, a tabela de partes de cada componente, os slots (e a
+exceção do Markdown), o setup completo de um app, a troca de fonte em 3
+passos e as receitas de preset (objeto `KitProviderProps`) e de alias
+(composição) estão na página **Fundamentos/Customização** da vitrine
+(`src/docs/customizacao.mdx`), a primeira de Fundamentos.
 
 ## Organização
 
@@ -291,11 +301,23 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
 1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e `<nome>.stories.tsx`. A
    seção segue a vitrine; se a peça é só um bloco de construção, vai em `primitives/`.
 2. Construa sobre `@base-ui/react`. Imports só relativos, dentro do kit, e de pacotes npm.
-3. Escreva a story pelo padrão abaixo.
-4. Componente com lógica ganha um `<nome>.test.tsx` ao lado, que testa
+3. Customização no formato único: `className` na raiz e, para as partes de
+   dentro, `export const <nome>Parts = [...] as const`, o tipo
+   `<Nome>Part = (typeof <nome>Parts)[number]` e
+   `classNames?: ClassNames<<Nome>Part>` (de `lib/customization`), cada parte
+   com `cn(base, classNames?.<parte>)`. Conteúdo trocável por parte vai em
+   `slots` com `renderSlot`. Ponha a chave em `KitComponentDefaults`
+   (`lib/kit-defaults.tsx`), com as props de vocabulário, as configuráveis e
+   as chaves de customização que a peça tem, e leia as props por
+   `useKitDefaults("<Nome>", props)`. A lista de partes entra em `partsByKey`
+   (`src/docs/parts-table.tsx`), que alimenta a tabela da página
+   Customização; chave nova sem linha ali não compila.
+4. Escreva a story pelo padrão abaixo, com uma story `Customizado` que usa
+   `classNames` em pelo menos duas partes.
+5. Componente com lógica ganha um `<nome>.test.tsx` ao lado, que testa
    comportamento por role e nome acessível. A story também roda como teste
    (render, `play` e a11y), mas não substitui o teste unitário.
-5. Rode `make code:verify`, `make kit:test-stories` e `make kit:build`.
+6. Rode `make code:verify`, `make kit:test-stories` e `make kit:build`.
 
 ### Padrão de story
 

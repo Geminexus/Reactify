@@ -26,7 +26,12 @@ import { Select, SelectTrigger, SelectValue } from "@geminexus/reactify/primitiv
   tokens e o tema, os `icons` do `KitProvider` (o visto do Checkbox, a seta do
   Select, o X do Dialog) e o `className`.
 - **Partes.** Cada primitivo sai em partes (`DialogTrigger`, `DialogContent`…)
-  e a maioria aceita `render` (ver Fundamentos/Composição).
+  e a maioria aceita `render` (ver Fundamentos/Composição). Cada parte
+  exportada recebe `className`; `classNames` só existe para elemento interno
+  que não é parte exportada: no `Slider`, `sliderParts` (`track`, a régua;
+  `indicator`, o trecho preenchido; `thumb`, cada polegar); no
+  `DialogContent` e no `DrawerContent`, `backdrop` (o fundo que eles
+  desenham por dentro); no `TooltipContent`, `arrow` (a seta).
 - O TSDoc de cada primitivo diz o que ele é e qual componente preferir.
 
 ## Qual componente preferir

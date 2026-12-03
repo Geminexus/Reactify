@@ -39,6 +39,11 @@ const meta = preview.meta({
     title: { control: "text", description: "Frase curta do que aconteceu." },
     children: { control: "text", description: "Detalhe e próximo passo." },
     actions: { control: false, description: "Ações abaixo do texto (botões do kit, links)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte, somadas às do kit: `icon`, `title`, `content`, `actions` e `close` (`alertParts`). A raiz fica no `className`.",
+    },
     dismissLabel: {
       control: "text",
       description: "Nome acessível do X (só com `onDismiss`).",
@@ -309,4 +314,29 @@ export const Dispensavel = meta.story({
   // Pilha presa ao topo: centrada na vertical, ela desceria quando um aviso sai.
   parameters: { layout: "padded" },
   render: () => <DismissibleDemo />,
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`icon`, `title`, `content`, `actions` e `close`, listadas em `alertParts`), somadas às do kit: o título vira caixa alta, o detalhe fica apagado, as ações ganham um fio acima e o X escurece no hover. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Alert`); no conflito, vence a da instância. O `close` já traz margem responsiva (`sm:-my-2 sm:-me-2`): para trocá-la, use o mesmo prefixo.",
+      },
+    },
+  },
+  args: {
+    tone: "warning",
+    title: "Estoque baixo",
+    children: "Restam 3 unidades da cadeira ergonômica.",
+    actions: <Button size="sm">Repor estoque</Button>,
+    onDismiss: () => {},
+    className: "shadow-sm",
+    classNames: {
+      title: "tracking-wide uppercase",
+      content: "text-muted-foreground",
+      actions: "border-t border-border pt-2",
+      close: "hover:not-data-disabled:bg-foreground/20",
+    },
+  },
 });

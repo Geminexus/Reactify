@@ -32,6 +32,11 @@ const meta = preview.meta({
       control: "text",
       description: "Tom do kit ou cor CSS livre. Padrão `progress` (azul de andamento).",
     },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte, somadas às do kit: `label`, `track`, `indicator` e `value` (`progressParts`). A raiz fica no `className`.",
+    },
   },
   parameters: {
     docs: {
@@ -195,4 +200,26 @@ export const Celular = meta.story({
     ),
   ],
   render: Linear.input.render,
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`label`, `track`, `indicator` e `value`, listadas em `progressParts`), somadas às do kit: o rótulo em negrito, a porcentagem em destaque, o trilho mais grosso e o traço arredondado. No anel, `track` e `indicator` são os dois círculos. A raiz segue no `className`. As mesmas chaves valem nos padrões (chave `Progress`); no conflito, vence a da instância.",
+      },
+    },
+  },
+  args: {
+    label: "Importando clientes",
+    value: 65,
+    className: "max-w-sm",
+    classNames: {
+      label: "font-semibold",
+      value: "font-semibold text-foreground",
+      track: "h-3",
+      indicator: "rounded-full",
+    },
+  },
 });

@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ActionMenu } from "./action-menu";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 
 describe("ActionMenu", () => {
@@ -74,5 +75,60 @@ describe("ActionMenu", () => {
     const item = await screen.findByRole("menuitem", { name: "Abrir cliente" });
     expect(item).toHaveAttribute("href", "/clientes/42");
     expect(item).toHaveAttribute("data-router", "1");
+  });
+});
+
+describe("ActionMenu customização", () => {
+  it("classNames.item chega em cada item do menu aberto", async () => {
+    const user = userEvent.setup();
+    render(
+      <ActionMenu
+        className="custom-trigger"
+        classNames={{ item: "custom-item", popup: "custom-popup" }}
+        actions={[
+          { id: "duplicate", label: "Duplicar", onSelect: vi.fn() },
+          { id: "archive", label: "Arquivar", onSelect: vi.fn() },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Mais ações" });
+    expect(trigger).toHaveClass("custom-trigger");
+    await user.click(trigger);
+    const items = await screen.findAllByRole("menuitem");
+    expect(items).toHaveLength(2);
+    items.forEach((item) => expect(item).toHaveClass("custom-item"));
+    expect(screen.getByRole("menu")).toHaveClass("custom-popup");
+  });
+
+  it("classNames.reason chega no motivo da ação desabilitada", async () => {
+    const user = userEvent.setup();
+    render(
+      <ActionMenu
+        classNames={{ reason: "custom-reason" }}
+        actions={[{ id: "pay", label: "Pagar", disabled: "Fatura já paga.", onSelect: vi.fn() }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(await screen.findByText("Fatura já paga.")).toHaveClass("custom-reason");
+  });
+});
+
+describe("ActionMenu e os padrões do Button", () => {
+  it("defaults.Button.className chega ao botão de reticências", () => {
+    render(
+      <KitDefaults value={{ Button: { className: "custom-button-defaults" } }}>
+        <ActionMenu
+          className="custom-trigger"
+          actions={[{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }]}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByRole("button", { name: "Mais ações" })).toHaveClass(
+      "custom-button-defaults",
+      "custom-trigger",
+    );
   });
 });

@@ -58,6 +58,11 @@ const meta = preview.meta({
       description: "Verbo do botão de enviar; sem ele, o botão fica de fora (use `form={id}`).",
     },
     id: { control: "text", description: "`id` do `<form>`, para um botão de fora enviar." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte (`formBuilderParts`: `section`, `error`, `actions`, `submit`), somadas às do kit e às dos padrões (chave `FormBuilder`). Os campos se customizam pela config (`className` e `classNames`, chave `Field` e a do tipo). Exemplo em Exemplos › Customizado.",
+    },
   },
   parameters: {
     docs: {

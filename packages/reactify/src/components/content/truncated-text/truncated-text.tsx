@@ -8,6 +8,8 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import {
   Tooltip,
   TooltipContent,
@@ -63,15 +65,26 @@ export interface TruncatedTextProps {
    * ele é que trunca, recebe o foco quando cortado e abre o tooltip.
    */
   render?: ReactElement;
+  /** Classes por parte (`truncatedTextParts`): `tooltip`, o balão com o texto inteiro. */
+  classNames?: ClassNames<TruncatedTextPart>;
 }
+
+/** As partes do TruncatedText que aceitam classe em `classNames`. */
+export const truncatedTextParts = ["tooltip"] as const;
+export type TruncatedTextPart = (typeof truncatedTextParts)[number];
 
 /**
  * Texto de uma linha que trunca quando não cabe. Cortado, o tooltip com o
  * texto inteiro abre no mouse e no foco (o `<span>` vira parada de Tab só
  * quando cortado); inteiro, nada muda. O texto completo fica sempre no DOM
  * para o leitor de tela. Funciona solto ou dentro de um `TruncatedTextGroup`.
+ *
+ * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `TruncatedText`) e somam às da instância. A parte
+ * `tooltip` (`truncatedTextParts`) é o balão; o texto fica no `className`.
  */
-export function TruncatedText({ text, className, render }: TruncatedTextProps) {
+export function TruncatedText(allProps: TruncatedTextProps) {
+  const { text, className, classNames, render } = useKitDefaults("TruncatedText", allProps);
   const grouped = useContext(GroupContext);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const clipped = useIsClipped(element, text);
@@ -89,7 +102,9 @@ export function TruncatedText({ text, className, render }: TruncatedTextProps) {
       >
         {text}
       </TooltipTrigger>
-      <TooltipContent className="text-meta break-words">{text}</TooltipContent>
+      <TooltipContent className={cn("text-meta break-words", classNames?.tooltip)}>
+        {text}
+      </TooltipContent>
     </Tooltip>
   );
 

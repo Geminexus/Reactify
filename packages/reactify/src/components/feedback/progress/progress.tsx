@@ -9,6 +9,7 @@ import {
 } from "../../../primitives/progress";
 import { progressToneTokens } from "../../../foundations/progress-colors";
 import { isKitTone, type KitColor } from "../../../foundations/vocabulary";
+import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
@@ -47,7 +48,17 @@ export interface ProgressProps {
    * cabe dentro do anel.
    */
   className?: string;
+  /**
+   * Classes por parte (`progressParts`): `label`, `track` (o trilho da barra
+   * ou o círculo de fundo do anel), `indicator` (o traço de progresso) e
+   * `value` (a porcentagem). No anel, a cor do traço vem de `stroke-*`.
+   */
+  classNames?: ClassNames<ProgressPart>;
 }
+
+/** As partes do Progress que aceitam classe em `classNames`. */
+export const progressParts = ["label", "track", "indicator", "value"] as const;
+export type ProgressPart = (typeof progressParts)[number];
 
 // O tom vira o token de `progressToneTokens`, o mesmo que `contrast.test.ts`
 // confere a 3:1 contra o trilho e as superfícies nos dois temas.
@@ -65,7 +76,13 @@ const valueTransition = "duration-(--duration-base) ease-enter";
 // deslocamento do traço ser a própria porcentagem que falta.
 const RING = { size: 44, radius: 20, stroke: 4 } as const;
 
-function Ring({ value }: { value: number | null }) {
+function Ring({
+  value,
+  classNames,
+}: {
+  value: number | null;
+  classNames?: ClassNames<ProgressPart>;
+}) {
   const center = RING.size / 2;
   return (
     <svg
@@ -80,7 +97,7 @@ function Ring({ value }: { value: number | null }) {
         r={RING.radius}
         fill="none"
         strokeWidth={RING.stroke}
-        className="stroke-border"
+        className={cn("stroke-border", classNames?.track)}
       />
       <circle
         cx={center}
@@ -98,6 +115,7 @@ function Ring({ value }: { value: number | null }) {
           value === null
             ? "motion-indeterminate-ring"
             : `transition-[stroke-dashoffset] ${valueTransition}`,
+          classNames?.indicator,
         )}
       />
     </svg>
@@ -111,6 +129,9 @@ function Ring({ value }: { value: number | null }) {
  *
  * `variant` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
  * (chave `Progress`).
+ *
+ * Partes (`progressParts`): `label`, `track`, `indicator` e `value`.
+ * `className` é a raiz; `className` e `classNames` somam aos dos padrões.
  */
 export function Progress(allProps: ProgressProps) {
   const {
@@ -121,6 +142,7 @@ export function Progress(allProps: ProgressProps) {
     hideLabel = false,
     color = "progress",
     className,
+    classNames,
   } = useKitDefaults("Progress", allProps);
   const current = value ?? null;
   const valueShown = showValue && current !== null;
@@ -134,12 +156,19 @@ export function Progress(allProps: ProgressProps) {
         className={cn("inline-flex items-center gap-2", className)}
       >
         <span className="relative inline-flex size-[var(--progress-size,--spacing(14))] shrink-0 items-center justify-center">
-          <Ring value={current} />
+          <Ring value={current} classNames={classNames} />
           {valueShown && (
-            <ProgressValue className="absolute inset-0 m-0 flex items-center justify-center text-caption tracking-normal text-foreground" />
+            <ProgressValue
+              className={cn(
+                "absolute inset-0 m-0 flex items-center justify-center text-caption tracking-normal text-foreground",
+                classNames?.value,
+              )}
+            />
           )}
         </span>
-        <ProgressLabel className={cn("text-ui", hideLabel && "sr-only")}>{label}</ProgressLabel>
+        <ProgressLabel className={cn("text-ui", hideLabel && "sr-only", classNames?.label)}>
+          {label}
+        </ProgressLabel>
       </ProgressRoot.Root>
     );
   }
@@ -151,13 +180,16 @@ export function Progress(allProps: ProgressProps) {
       style={strokeStyle(color)}
       className={cn("flex flex-wrap gap-3", className)}
     >
-      <ProgressLabel className={cn("text-ui", hideLabel && "sr-only")}>{label}</ProgressLabel>
-      {valueShown && <ProgressValue className="text-ui" />}
-      <ProgressTrack>
+      <ProgressLabel className={cn("text-ui", hideLabel && "sr-only", classNames?.label)}>
+        {label}
+      </ProgressLabel>
+      {valueShown && <ProgressValue className={cn("text-ui", classNames?.value)} />}
+      <ProgressTrack className={classNames?.track}>
         <ProgressIndicator
           className={cn(
             "bg-(--progress-color)",
             current !== null && `transition-[width] ${valueTransition}`,
+            classNames?.indicator,
           )}
         />
       </ProgressTrack>

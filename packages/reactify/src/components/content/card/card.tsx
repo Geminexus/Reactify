@@ -1,11 +1,19 @@
 import type { ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
 
 export type CardVariant = "outlined" | "flat" | "tonal";
+
+/**
+ * As partes internas do cartão, para `classNames`: `header` (o bloco de
+ * título e linha de apoio), `title`, `subtitle` e `actions` (o rodapé).
+ */
+export const cardParts = ["header", "title", "subtitle", "actions"] as const;
+export type CardPart = (typeof cardParts)[number];
 
 export interface CardProps {
   /**
@@ -26,8 +34,13 @@ export interface CardProps {
   actions?: ReactNode;
   /** Conteúdo do cartão, entre o cabeçalho e as ações. */
   children?: ReactNode;
-  /** Composição (a `Section` assenta o quadro com sombra). */
+  /** Classes da raiz (a `Section` assenta o quadro com sombra). */
   className?: string;
+  /**
+   * Classes por parte (`cardParts`): `header`, `title`, `subtitle` e
+   * `actions`. Somam às do kit e às dos padrões; no conflito, vence a daqui.
+   */
+  classNames?: ClassNames<CardPart>;
 }
 
 // O cartão é folha (`bg-card`) com o fio de estrutura (`border-border`). O
@@ -62,7 +75,8 @@ function cardSurface(variant: CardVariant): string {
  * num, e vira faixa separada por fio.
  *
  * `variant` e `density` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Card`; a `global` só alcança a densidade).
+ * `KitDefaults` (chave `Card`; a `global` só alcança a densidade). Na mesma
+ * chave, `className` e `classNames` somam às da instância.
  */
 export function Card(allProps: CardProps) {
   const {
@@ -73,6 +87,7 @@ export function Card(allProps: CardProps) {
     actions,
     children,
     className,
+    classNames,
   } = useKitDefaults("Card", allProps);
   const hasHeader = title != null || subtitle != null;
   return (
@@ -87,12 +102,21 @@ export function Card(allProps: CardProps) {
       )}
     >
       {hasHeader && (
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className={cn("flex min-w-0 flex-col gap-1", classNames?.header)}>
           {title != null && (
-            <div className="text-title text-balance [overflow-wrap:anywhere]">{title}</div>
+            <div
+              className={cn("text-title text-balance [overflow-wrap:anywhere]", classNames?.title)}
+            >
+              {title}
+            </div>
           )}
           {subtitle != null && (
-            <div className="max-w-[70ch] text-meta text-pretty text-muted-foreground">
+            <div
+              className={cn(
+                "max-w-[70ch] text-meta text-pretty text-muted-foreground",
+                classNames?.subtitle,
+              )}
+            >
               {subtitle}
             </div>
           )}
@@ -100,7 +124,9 @@ export function Card(allProps: CardProps) {
       )}
       <InsideCardContext.Provider value>{children}</InsideCardContext.Provider>
       {actions != null && (
-        <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>
+        <div className={cn("flex flex-wrap items-center justify-end gap-2", classNames?.actions)}>
+          {actions}
+        </div>
       )}
     </div>
   );

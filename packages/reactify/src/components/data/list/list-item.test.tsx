@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { ListItem } from "./list-item";
 
 const longDescription =
@@ -28,5 +29,26 @@ describe("ListItem", () => {
     expect(screen.getByText("há 2 dias")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Abrir" }));
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ListItem classNames", () => {
+  it("classNames.title chega no título e o padrão de ListItem soma", () => {
+    render(
+      <KitDefaults value={{ ListItem: { classNames: { title: "custom-title-defaults" } } }}>
+        <ListItem
+          title="Pedido 1042"
+          description="Entrega prevista para sexta"
+          meta="há 2 dias"
+          classNames={{ title: "custom-title-instance", meta: "custom-meta" }}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Pedido 1042")).toHaveClass(
+      "custom-title-instance",
+      "custom-title-defaults",
+    );
+    expect(screen.getByText("há 2 dias")).toHaveClass("custom-meta");
   });
 });

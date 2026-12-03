@@ -9,7 +9,8 @@ import { sectionEntries, withRepeatDefaults, type FormSection } from "./form-sec
 import { FormBody, type FormBuilderProps } from "./form-builder";
 import { isFieldVisible, useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
-import { Dialog } from "../overlay/dialog/dialog";
+import { Dialog, type DialogPart } from "../overlay/dialog/dialog";
+import type { ClassNames } from "../../lib/customization";
 import { useKit } from "../../lib/kit-provider";
 
 export interface FormDialogStep {
@@ -20,8 +21,16 @@ export interface FormDialogStep {
 
 export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   FormBuilderProps<S>,
-  "submitLabel"
+  "submitLabel" | "className" | "classNames"
 > {
+  /** Classes extras no popup do `Dialog` (repassadas a ele). */
+  className?: string;
+  /**
+   * Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. O
+   * `FormDialog` não tem chave própria nos padrões: valem os da chave
+   * `Dialog`.
+   */
+  classNames?: ClassNames<DialogPart>;
   /** Diálogo aberto (controlado). */
   open: boolean;
   /** Pedido de abrir ou fechar (Cancelar, Esc, envio bem-sucedido). */
@@ -99,6 +108,9 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  * Enquanto envia, nada fecha (`busy`): o X e o Cancelar ficam desabilitados,
  * e Esc, clique fora e o gesto pulsam. O estado do formulário vive acima do
  * diálogo, então nada se perde se ele trocar de forma.
+ *
+ * `className` e `classNames` vão ao `Dialog` como vieram (as partes são as
+ * `dialogParts`); os padrões da chave `Dialog` valem aqui também.
  */
 export function FormDialog<S extends z.ZodObject>({
   open,
@@ -114,6 +126,8 @@ export function FormDialog<S extends z.ZodObject>({
   onSubmit,
   id,
   confirmOnClose = true,
+  className,
+  classNames,
 }: FormDialogProps<S>) {
   const generatedId = useId();
   const formId = id ?? generatedId;
@@ -228,6 +242,8 @@ export function FormDialog<S extends z.ZodObject>({
       description={description}
       size="lg"
       actions={footer}
+      className={className}
+      classNames={classNames}
     >
       <div className="flex flex-col gap-6">
         {steps && (

@@ -26,17 +26,23 @@ export function BulkBar({
   count,
   actions,
   onClear,
+  className,
 }: {
   count: number;
   actions: ActionConfig[];
   onClear: () => void;
+  /** A parte `bulkBar` da `DataTable`. */
+  className?: string;
 }) {
   const { messages, icons } = useKit();
   return (
     <div
       role="region"
       aria-label={messages.bulkActions}
-      className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2"
+      className={cn(
+        "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2",
+        className,
+      )}
     >
       <p className="text-ui font-medium tabular-nums" aria-live="polite">
         {messages.selectedCount(count)}
@@ -57,11 +63,14 @@ export function HeaderCell<R>({
   canSort,
   sorted,
   onToggleSort,
+  className,
 }: {
   column: ColumnConfig<R>;
   canSort: boolean;
   sorted: false | "asc" | "desc";
   onToggleSort?: (event: unknown) => void;
+  /** A parte `headerCell` da `DataTable`. */
+  className?: string;
 }) {
   const sortIcon =
     sorted === "asc" ? "sortAscending" : sorted === "desc" ? "sortDescending" : "sortable";
@@ -74,6 +83,7 @@ export function HeaderCell<R>({
         tableHeaderCellClass,
         column.type === "number" && "text-right",
         column.type === "actions" && "w-12",
+        className,
       )}
     >
       {column.type === "actions" ? (
@@ -112,6 +122,7 @@ export function PageFooter({
   pageSize,
   pageSizeOptions,
   onPageSizeChange,
+  className,
 }: {
   range: string;
   page: number;
@@ -121,13 +132,18 @@ export function PageFooter({
   /** Vazio esconde o seletor (poucas linhas: trocar o tamanho não muda nada). */
   pageSizeOptions: readonly number[];
   onPageSizeChange: (pageSize: number) => void;
+  /** A parte `footer` da `DataTable`. */
+  className?: string;
 }) {
   const { messages } = useKit();
   const labelId = useId();
   return (
     <div
       data-slot="data-table-footer"
-      className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2 @max-2xl:static"
+      className={cn(
+        "sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2 @max-2xl:static",
+        className,
+      )}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-meta text-muted-foreground tabular-nums">{range}</p>
@@ -172,24 +188,28 @@ export function PageFooter({
 }
 
 /** Cabeçalho da coluna do botão de expandir: sem rótulo à vista, com nome para leitor de tela. */
-export function ExpandHeader() {
+export function ExpandHeader({ className }: { className?: string }) {
   const { messages } = useKit();
   return (
-    <th scope="col" className="w-10 px-3">
+    <th scope="col" className={cn("w-10 px-3", className)}>
       <span className="sr-only">{messages.rowDetailsShort}</span>
     </th>
   );
 }
 
 /** Marca ou desmarca as linhas da página atual. */
-export function SelectAllHeader(props: {
+export function SelectAllHeader({
+  className,
+  ...props
+}: {
   checked: boolean;
   indeterminate: boolean;
   onCheckedChange: (checked: boolean) => void;
+  className?: string;
 }) {
   const { messages } = useKit();
   return (
-    <th scope="col" className="w-10 px-3">
+    <th scope="col" className={cn("w-10 px-3", className)}>
       <Checkbox aria-label={messages.selectAllOnPage} {...props} />
     </th>
   );

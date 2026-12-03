@@ -1,20 +1,52 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { FieldValues } from "react-hook-form";
+import type { z } from "zod";
 
+import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
 import type { ActionBarProps } from "../components/actions/action-bar/action-bar";
 import type { ActionMenuProps } from "../components/actions/action-menu/action-menu";
 import type { ButtonProps } from "../components/actions/button/button";
 import type { CardProps } from "../components/content/card/card";
 import type { ChipProps } from "../components/content/chip/chip";
+import type { CodeBlockProps } from "../components/content/code-block/code-block";
+import type { MarkdownProps } from "../components/content/markdown/markdown";
+import type { TruncatedTextProps } from "../components/content/truncated-text/truncated-text";
 import type { DataTableProps } from "../components/data/data-table/data-table";
+import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
+import type { MetricProps } from "../components/data/metric/metric";
+import type { TableFiltersProps } from "../components/data/table-filters";
 import type { StatusBadgeProps } from "../components/data/status-badge/status-badge";
 import type { AlertProps } from "../components/feedback/alert/alert";
 import type { ProgressProps } from "../components/feedback/progress/progress";
+import type { QueryStateProps } from "../components/feedback/query-state/query-state";
 import type { SkeletonProps } from "../components/feedback/skeleton/skeleton";
-import type { FieldBoxStyle } from "../components/form/field-types";
+import type { ToastOptions } from "../components/feedback/toast/toast";
+import type {
+  AutocompleteFieldPart,
+  CheckboxFieldPart,
+  DateFieldPart,
+  FieldBoxStyle,
+  FieldPart,
+  FileFieldPart,
+  OtpFieldPart,
+  RadioFieldPart,
+  SelectFieldPart,
+  SliderFieldPart,
+  SwitchFieldPart,
+} from "../components/form/field-types";
+import type { FormBuilderProps } from "../components/form/form-builder";
+import type { ClassNames } from "./customization";
+import type { BreadcrumbsProps } from "../components/navigation/breadcrumbs/breadcrumbs";
+import type { CommandPaletteProps } from "../components/navigation/command-palette/command-palette";
+import type { PaginationProps } from "../components/navigation/pagination/pagination";
 import type { StepperProps } from "../components/navigation/stepper/stepper";
 import type { TabsProps } from "../components/navigation/tabs/tabs";
+import type { ConfirmationProps } from "../components/overlay/dialog/confirmation";
+import type { DialogProps } from "../components/overlay/dialog/dialog";
+import type { PopoverProps } from "../components/overlay/popover/popover";
+import type { TooltipProps } from "../components/overlay/tooltip/tooltip";
 import type { SectionProps } from "../components/shell/section/section";
 
 /**
@@ -33,41 +65,92 @@ export interface VocabularyDefaults {
 type SkeletonTableProps = Extract<SkeletonProps, { preset: "table" }>;
 
 /**
- * As props de vocabulário de cada componente do kit que aceita padrões: só
- * as que o componente tem, com o tipo dele (`Card.variant` é `CardVariant`,
- * não o `KitVariant` do Button). `Field` vale para a moldura de todos os
- * campos de texto (`FieldBox`): texto, área de texto, número, moeda, código,
- * select, autocomplete, data e segredo.
+ * As chaves do formato único de customização: `className` (a raiz),
+ * `classNames` (as partes) e `slots` (o conteúdo das partes). Elas não são
+ * props de valor: as classes somam entre os níveis em vez de substituir.
+ */
+export type CustomizationKey = "className" | "classNames" | "slots";
+
+/**
+ * As props que cada componente do kit aceita como padrão: as de vocabulário
+ * que ele tem, com o tipo dele (`Card.variant` é `CardVariant`, não o
+ * `KitVariant` do Button), as configuráveis fora do vocabulário e as chaves
+ * de customização (`CustomizationKey`) que ele tem. `Field` vale para a
+ * moldura de todos os campos de texto (`FieldBox`): texto, área de texto,
+ * número, moeda, código, select, autocomplete, data e segredo. As
+ * `classNames` dela (`fieldParts`) valem para o rótulo, a ajuda e o erro de
+ * todo campo; as partes próprias de um tipo vão na chave dele
+ * (`SelectField`, `FileField` e afins).
  */
 export interface KitComponentDefaults {
-  ActionBar: Pick<ActionBarProps, "variant">;
-  ActionMenu: Pick<ActionMenuProps, "rounded">;
-  Alert: Pick<AlertProps, "variant" | "color">;
-  Button: Pick<ButtonProps, "variant" | "color" | "rounded">;
-  Card: Pick<CardProps, "variant" | "density">;
-  Chip: Pick<ChipProps, "variant" | "color" | "density">;
-  DataTable: Pick<DataTableProps<never>, "density">;
-  Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded">;
-  ListItem: Pick<ListItemProps, "density">;
-  Progress: Pick<ProgressProps, "variant" | "color">;
+  ActionBar: Pick<ActionBarProps, "variant" | "className" | "classNames">;
+  ActionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
+  Alert: Pick<AlertProps, "variant" | "color" | "className" | "classNames">;
+  AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
+  Breadcrumbs: Pick<BreadcrumbsProps, "className" | "classNames">;
+  Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames">;
+  Card: Pick<CardProps, "variant" | "density" | "className" | "classNames">;
+  CheckboxField: { classNames?: ClassNames<CheckboxFieldPart> };
+  Chip: Pick<ChipProps, "variant" | "color" | "density" | "className" | "classNames">;
+  CodeBlock: Pick<CodeBlockProps, "theme" | "className" | "classNames">;
+  CommandPalette: Pick<CommandPaletteProps, "className" | "classNames">;
+  /**
+   * O `confirm()` e o "Descartar alterações?" do `Dialog`. O host do
+   * `confirm()` só é montado pelo `KitProvider` da raiz: para chegar nele, os
+   * padrões ficam nesse provider.
+   */
+  Confirmation: Pick<ConfirmationProps, "className" | "classNames" | "slots">;
+  DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames">;
+  DateField: { classNames?: ClassNames<DateFieldPart> };
+  Dialog: Pick<DialogProps, "className" | "classNames">;
+  Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
+    classNames?: ClassNames<FieldPart>;
+  };
+  FileField: { classNames?: ClassNames<FileFieldPart> };
+  FormBuilder: Pick<FormBuilderProps<z.ZodObject>, "className" | "classNames">;
+  List: Pick<ListProps<never>, "className" | "classNames">;
+  ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
+  Markdown: Pick<MarkdownProps, "className" | "classNames" | "slots">;
+  Metric: Pick<MetricProps, "className" | "classNames">;
+  OtpField: { classNames?: ClassNames<OtpFieldPart> };
+  Pagination: Pick<PaginationProps, "className" | "classNames">;
+  Popover: Pick<PopoverProps, "className" | "classNames">;
+  Progress: Pick<ProgressProps, "variant" | "color" | "className" | "classNames">;
+  QueryState: Pick<QueryStateProps<never>, "className" | "classNames">;
+  RadioField: { classNames?: ClassNames<RadioFieldPart> };
   Section: Pick<SectionProps, "variant">;
-  Skeleton: Pick<SkeletonTableProps, "density">;
+  SelectField: { classNames?: ClassNames<SelectFieldPart> };
+  Skeleton: Pick<SkeletonTableProps, "density" | "className" | "classNames">;
+  SliderField: { classNames?: ClassNames<SliderFieldPart> };
   StatusBadge: Pick<StatusBadgeProps, "variant" | "density">;
-  Stepper: Pick<StepperProps, "variant">;
-  Tabs: Pick<TabsProps, "variant">;
+  Stepper: Pick<StepperProps, "variant" | "className" | "classNames">;
+  SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
+  TableFilters: Pick<TableFiltersProps<FieldValues>, "className" | "classNames">;
+  Tabs: Pick<TabsProps, "variant" | "className" | "classNames">;
+  Toast: Pick<ToastOptions, "className" | "classNames">;
+  Tooltip: Pick<TooltipProps, "delay" | "className" | "classNames">;
+  TruncatedText: Pick<TruncatedTextProps, "className" | "classNames">;
 }
 
 export type KitComponentName = keyof KitComponentDefaults;
 
 /**
  * Padrões de props do kit: `global` para o vocabulário comum e uma chave por
- * componente. Chave de componente desconhecida ou prop fora do vocabulário
- * dele não compila.
+ * componente. Chave de componente desconhecida, ou prop que a chave do
+ * componente não lista em `KitComponentDefaults`, não compila.
  *
- * Precedência, da que vence para a que perde: a prop escrita no uso; o
- * `KitDefaults` mais interno; os externos; os `defaults` do `KitProvider`; o
- * padrão do próprio componente. Em cada nível, a chave do componente vence a
- * `global`. Valor `undefined` (na prop ou aqui) conta como não passado.
+ * Precedência das props de valor (vocabulário e configuráveis), da que vence
+ * para a que perde: a prop escrita no uso; o `KitDefaults` mais interno; os
+ * externos; os `defaults` do `KitProvider`; o padrão do próprio componente.
+ * Em cada nível, a chave do componente vence a `global`. Valor `undefined`
+ * (na prop ou aqui) conta como não passado.
+ *
+ * `className` e cada parte de `classNames` não substituem: somam pelo `cn`
+ * do kit, dos `defaults` do `KitProvider` para dentro e por último a
+ * instância. No conflito (`p-2` e `p-6`), vence o nível mais interno. Os
+ * `slots` substituem parte a parte, como as props de valor: vence o nível mais
+ * específico que define a parte (`undefined` conta como não passado; `null`
+ * é "sem conteúdo" e vence). A `global` não leva classes nem slots.
  */
 export type KitDefaults = {
   global?: Partial<VocabularyDefaults>;
@@ -86,31 +169,60 @@ type GlobalKey<C extends KitComponentName> = {
     : never;
 }[keyof VocabularyDefaults];
 
-// O contrato em tempo de execução: cada prop de vocabulário de cada
-// componente, e se a `global` a alcança. O tipo obriga a listar toda prop de
-// `KitComponentDefaults` e a marcar `true` exatamente as que `GlobalKey` deixa.
-type VocabularyKeys = {
+// O contrato em tempo de execução: cada prop de valor (vocabulário e
+// configuráveis) de cada componente, e se a `global` a alcança. O tipo obriga
+// a listar toda prop de `KitComponentDefaults` fora das chaves de
+// customização e a marcar `true` exatamente as que `GlobalKey` deixa; a
+// configurável fora do vocabulário fica `false`.
+type ValueKeys = {
   [C in KitComponentName]: {
-    [K in keyof KitComponentDefaults[C]]-?: K extends GlobalKey<C> ? true : false;
+    [K in Exclude<keyof KitComponentDefaults[C], CustomizationKey>]-?: K extends GlobalKey<C>
+      ? true
+      : false;
   };
 };
 
-const vocabularyKeys: VocabularyKeys = {
+const valueKeys: ValueKeys = {
   ActionBar: { variant: false },
   ActionMenu: { rounded: true },
   Alert: { variant: false, color: false },
+  AutocompleteField: {},
+  Breadcrumbs: {},
   Button: { variant: true, color: false, rounded: true },
   Card: { variant: false, density: true },
+  CheckboxField: {},
   Chip: { variant: true, color: false, density: true },
+  CodeBlock: { theme: false },
+  CommandPalette: {},
+  Confirmation: {},
   DataTable: { density: true },
+  DateField: {},
+  Dialog: {},
   Field: { variant: false, density: true, rounded: true },
+  FileField: {},
+  FormBuilder: {},
+  List: {},
   ListItem: { density: true },
+  Markdown: {},
+  Metric: {},
+  OtpField: {},
+  Pagination: {},
+  Popover: {},
   Progress: { variant: false, color: false },
+  QueryState: {},
+  RadioField: {},
   Section: { variant: false },
+  SelectField: {},
   Skeleton: { density: true },
+  SliderField: {},
   StatusBadge: { variant: true, density: true },
   Stepper: { variant: false },
+  SwitchField: {},
+  TableFilters: {},
   Tabs: { variant: false },
+  Toast: {},
+  Tooltip: { delay: false },
+  TruncatedText: {},
 };
 
 // Do nível mais externo (os `defaults` do `KitProvider`) ao mais interno.
@@ -130,7 +242,10 @@ export interface KitDefaultsProps {
  * Padrões de props para uma subárvore: uma seção de botões tonais, um
  * formulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de
  * fora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele
- * não diz continua vindo de fora.
+ * não diz continua vindo de fora. As props de valor e os `slots` do nível
+ * interno substituem os de fora; `className` e `classNames` somam às de fora
+ * (`Card: { classNames: { title: "…" } }` aqui e no `KitProvider` dão as
+ * duas classes ao título), e a instância soma por último.
  */
 export function KitDefaults({ value, children }: KitDefaultsProps) {
   const parent = useContext(KitDefaultsContext);
@@ -145,9 +260,15 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * nível, a chave do componente antes da `global`. O que nenhum nível define
  * fica `undefined`, e o componente aplica o próprio padrão.
  *
- * Só as props de vocabulário do componente são preenchidas; o resto passa
- * como veio. As props precisam aceitar os tipos de `KitComponentDefaults[C]`:
- * componente cujas props divergem do tipo da chave não compila.
+ * `className` e cada parte de `classNames` saem da soma pelo `cn` do kit,
+ * de fora para dentro e por último a instância; parte `undefined` num nível
+ * não apaga as dos outros. Cada parte de `slots` vem da instância ou, sem ela,
+ * do nível mais interno que a define (`null` conta como definido).
+ *
+ * Só as props de valor, as classes e os slots do componente são resolvidos; o resto
+ * passa como veio. As props precisam aceitar os tipos de
+ * `KitComponentDefaults[C]`: componente cujas props divergem do tipo da chave
+ * não compila.
  */
 export function useKitDefaults<
   C extends KitComponentName,
@@ -155,7 +276,7 @@ export function useKitDefaults<
 >(component: C, props: P): P {
   const levels = useContext(KitDefaultsContext);
   if (levels.length === 0) return props;
-  const keys: Record<string, boolean> = vocabularyKeys[component];
+  const keys: Record<string, boolean> = valueKeys[component];
   const given = props as Record<string, unknown>;
   const resolved: Record<string, unknown> = { ...given };
   for (const key of Object.keys(keys)) {
@@ -163,9 +284,80 @@ export function useKitDefaults<
     const value = defaultFor(levels, component, key, keys[key]);
     if (value !== undefined) resolved[key] = value;
   }
+  const className = resolveClassName(levels, component, given.className);
+  if (className !== undefined) resolved.className = className;
+  const classNames = resolveClassNames(levels, component, given.classNames);
+  if (classNames !== undefined) resolved.classNames = classNames;
+  const slots = resolveSlots(levels, component, given.slots);
+  if (slots !== undefined) resolved.slots = slots;
   // Só chaves de `KitComponentDefaults[C]` foram preenchidas, com valores
   // desse tipo, e a restrição de `P` garante que as props os aceitam.
   return resolved as P;
+}
+
+// O valor da chave `key` do componente em cada nível, de fora para dentro.
+function ownValues(
+  levels: readonly KitDefaults[],
+  component: KitComponentName,
+  key: string,
+): unknown[] {
+  return levels.map((level) => (level[component] as Record<string, unknown> | undefined)?.[key]);
+}
+
+// O `className` dos níveis somado ao da instância. Sem classe em nenhum
+// nível, devolve o da instância como veio.
+function resolveClassName(
+  levels: readonly KitDefaults[],
+  component: KitComponentName,
+  given: unknown,
+): string | undefined {
+  const fromLevels = ownValues(levels, component, "className").filter(
+    (value): value is string => typeof value === "string",
+  );
+  if (fromLevels.length === 0) return typeof given === "string" ? given : undefined;
+  return cn(...fromLevels, typeof given === "string" ? given : undefined);
+}
+
+// As `classNames` dos níveis somadas às da instância, parte a parte. Sem
+// `classNames` em nenhum nível, devolve as da instância como vieram.
+function resolveClassNames(
+  levels: readonly KitDefaults[],
+  component: KitComponentName,
+  given: unknown,
+): Record<string, string> | undefined {
+  const maps = [...ownValues(levels, component, "classNames"), given].filter(
+    (value): value is Record<string, string | undefined> =>
+      typeof value === "object" && value !== null,
+  );
+  if (maps.length === 0) return undefined;
+  if (maps.length === 1 && maps[0] === given) return given as Record<string, string>;
+  const parts = new Set(maps.flatMap((map) => Object.keys(map)));
+  const merged: Record<string, string> = {};
+  for (const part of parts) merged[part] = cn(...maps.map((map) => map[part]));
+  return merged;
+}
+
+// Os `slots` dos níveis e da instância, parte a parte: vence o mais específico
+// que define a parte (de fora para dentro, cada nível sobrescreve o anterior).
+// `undefined` não conta; `null` conta ("sem conteúdo"). Sem `slots` em nenhum
+// nível, devolve os da instância como vieram.
+function resolveSlots(
+  levels: readonly KitDefaults[],
+  component: KitComponentName,
+  given: unknown,
+): Record<string, unknown> | undefined {
+  const maps = [...ownValues(levels, component, "slots"), given].filter(
+    (value): value is Record<string, unknown> => typeof value === "object" && value !== null,
+  );
+  if (maps.length === 0) return undefined;
+  if (maps.length === 1 && maps[0] === given) return maps[0];
+  const merged: Record<string, unknown> = {};
+  for (const map of maps) {
+    for (const [part, slot] of Object.entries(map)) {
+      if (slot !== undefined) merged[part] = slot;
+    }
+  }
+  return merged;
 }
 
 // Do nível mais interno para fora; em cada nível, componente e depois global.

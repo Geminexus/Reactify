@@ -1,8 +1,13 @@
 import * as React from "react";
-import { createHighlighterCore, type GrammarState, type HighlighterCore } from "shiki/core";
+import {
+  createHighlighterCore,
+  type GrammarState,
+  type HighlighterCore,
+  type ThemeRegistration,
+} from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
-// Add the languages you need. Each one loads the first time it is used.
+// Acrescente as linguagens de que precisar. Cada uma carrega no primeiro uso.
 const languages = {
   bash: () => import("shiki/langs/shellscript.mjs"),
   css: () => import("shiki/langs/css.mjs"),
@@ -31,22 +36,73 @@ const aliases: Record<string, keyof typeof languages> = {
   zsh: "bash",
 };
 
+/** Carrega um tema do shiki: `() => import("shiki/themes/<nome>.mjs")`. */
+export type CodeThemeLoader = () => Promise<{ default: ThemeRegistration }>;
+
+/**
+ * Tema do realce: um para o modo claro e outro para o escuro. O shiki colore
+ * por token de gramática, e só o tema sabe essas cores; por isso o tema é uma
+ * prop configurável, não um token do kit. O AA das cores de um tema próprio
+ * sobre a superfície do bloco é de quem o escolhe.
+ *
+ * Os loaders precisam ter identidade estável (constante de módulo): cada
+ * loader novo carrega o tema de novo e recolore o bloco.
+ *
+ * O tema precisa ter `name`, e um `name` só dele: o shiki registra o tema por
+ * esse nome, num registro único para o app. Dois temas diferentes com o mesmo
+ * `name` colidem (vale o último carregado), e um tema sem `name` não carrega
+ * (o bloco fica sem cor).
+ */
+export interface CodeTheme {
+  light: CodeThemeLoader;
+  dark: CodeThemeLoader;
+}
+
+/**
+ * Tema padrão: `github-light-high-contrast` no claro e `github-dark-default`
+ * no escuro, com contraste AA sobre as superfícies do kit. O `github-light` e
+ * o `github-dark` comuns não passam: neles a palavra-chave (#d73a49) e o
+ * comentário (#6a737d) ficam abaixo de 4.5:1.
+ */
+export const defaultCodeTheme: CodeTheme = {
+  light: () => import("shiki/themes/github-light-high-contrast.mjs"),
+  dark: () => import("shiki/themes/github-dark-default.mjs"),
+};
+
 let highlighter: Promise<HighlighterCore> | undefined;
 
 function getHighlighter() {
   highlighter ??= createHighlighterCore({
-    // Temas com contraste AA sobre as superfícies do kit: no `github-light` a
-    // palavra-chave (#d73a49) fica abaixo de 4.5:1 e no `github-dark` o
-    // comentário (#6a737d) também.
-    themes: [
-      import("shiki/themes/github-light-high-contrast.mjs"),
-      import("shiki/themes/github-dark-default.mjs"),
-    ],
+    themes: [],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   });
 
   return highlighter;
+}
+
+// O nome de cada tema já carregado, por loader: o tema carrega uma vez só.
+const themeNames = new WeakMap<CodeThemeLoader, Promise<string>>();
+
+function loadTheme(shiki: HighlighterCore, loader: CodeThemeLoader) {
+  let name = themeNames.get(loader);
+
+  if (!name) {
+    name = loader().then(async ({ default: theme }) => {
+      // O shiki registra o tema pelo nome; sem nome não há como pedi-lo.
+      if (!theme.name) {
+        throw new Error("Tema do realce sem `name`.");
+      }
+
+      await shiki.loadTheme(theme);
+      return theme.name;
+    });
+    // Falhou: o próximo uso tenta de novo.
+    name.catch(() => themeNames.delete(loader));
+    themeNames.set(loader, name);
+  }
+
+  return name;
 }
 
 function getLanguage(language: string) {
@@ -63,9 +119,9 @@ function getLanguage(language: string) {
   return aliases[name] ?? null;
 }
 
-// Loads a language and returns a highlighter for it, or null for a language
-// that is not listed.
-export async function loadHighlighter(language: string) {
+// Carrega a linguagem e o tema e devolve um realce para eles, ou null para
+// linguagem fora da lista.
+export async function loadHighlighter(language: string, theme: CodeTheme = defaultCodeTheme) {
   const lang = getLanguage(language);
 
   if (!lang) {
@@ -73,25 +129,29 @@ export async function loadHighlighter(language: string) {
   }
 
   const shiki = await getHighlighter();
+  const [light, dark] = await Promise.all([
+    loadTheme(shiki, theme.light),
+    loadTheme(shiki, theme.dark),
+  ]);
 
   if (lang !== "ansi" && !shiki.getLoadedLanguages().includes(lang)) {
     await shiki.loadLanguage(languages[lang]);
   }
 
   return {
-    // Returns one React node per line, and the grammar state after the last
-    // line. Pass that state back to continue where the code left off.
+    // Devolve um nó React por linha e o estado da gramática depois da última.
+    // Passe esse estado de volta para continuar de onde o código parou.
     highlight(code: string, state?: GrammarState) {
       const tokenize = (text: string) =>
         shiki.codeToTokens(text, {
           lang,
-          themes: { light: "github-light-high-contrast", dark: "github-dark-default" },
+          themes: { light, dark },
           defaultColor: false,
           grammarState: state,
         }).tokens;
 
-      // ANSI has no grammar state, so each line is tokenized on its own and
-      // gets the same colors whether it arrives in one piece or streams.
+      // ANSI não tem estado de gramática: cada linha é tokenizada sozinha e
+      // ganha as mesmas cores, chegue o texto inteiro ou em stream.
       const tokens =
         lang === "ansi" ? code.split("\n").flatMap((line) => tokenize(line)) : tokenize(code);
 
@@ -113,9 +173,9 @@ export async function loadHighlighter(language: string) {
   };
 }
 
-// Returns one React node per line, or null for a language that is not listed.
-export async function highlightCode(code: string, language: string) {
-  const highlighter = await loadHighlighter(language);
+// Devolve um nó React por linha, ou null para linguagem fora da lista.
+export async function highlightCode(code: string, language: string, theme?: CodeTheme) {
+  const highlighter = await loadHighlighter(language, theme);
 
   return highlighter ? highlighter.highlight(code).lines : null;
 }

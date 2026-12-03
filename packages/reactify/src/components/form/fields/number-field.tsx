@@ -11,9 +11,11 @@ import {
   FieldFrame,
   prefixId,
   suffixId,
+  useFieldClassNames,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
+import { cn } from "../../../lib/utils";
 
 type NumberConfig = Extract<FieldConfig, { type: "number" }>;
 
@@ -28,6 +30,9 @@ const stepButton =
  * e as setas do teclado, que param em `min` e `max`; `precision` fixa as casas
  * decimais. Vazio vai ao formulário como `undefined`, para o `optional()` do
  * schema valer.
+ *
+ * Sem partes próprias: as `classNames` da config usam a chave `Field`
+ * (`fieldParts`); o `control` é o input do número, entre os passos.
  */
 export function NumberField({
   config,
@@ -39,9 +44,16 @@ export function NumberField({
   error,
 }: FieldRendererProps<NumberConfig>) {
   const { messages, locale } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
   const number = typeof value === "number" ? value : null;
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      classNames={classNames}
+    >
       <NumberFieldPrimitive.Root
         id={id}
         name={config.name}
@@ -70,7 +82,7 @@ export function NumberField({
               ? () => onChange(undefined)
               : undefined
           }
-          className="overflow-hidden"
+          className={cn("overflow-hidden", classNames?.box)}
         >
           <NumberFieldPrimitive.Group className="flex flex-1 items-stretch">
             <NumberFieldPrimitive.Decrement aria-label={messages.decrease} className={stepButton}>
@@ -79,7 +91,7 @@ export function NumberField({
             {/* Prefixo e sufixo ficam junto do número, entre os passos. */}
             <div className="flex min-w-0 flex-1 items-stretch border-x border-input">
               {config.prefix && (
-                <FieldAffix id={prefixId(id)} side="prefix">
+                <FieldAffix id={prefixId(id)} side="prefix" className={classNames?.prefix}>
                   {config.prefix}
                 </FieldAffix>
               )}
@@ -89,10 +101,13 @@ export function NumberField({
                 placeholder={config.placeholder}
                 aria-invalid={!!error || undefined}
                 aria-describedby={describedBy(id, { ...config, error })}
-                className="min-w-0 flex-1 bg-transparent px-2.5 text-center text-base tabular-nums outline-none md:text-body"
+                className={cn(
+                  "min-w-0 flex-1 bg-transparent px-2.5 text-center text-base tabular-nums outline-none md:text-body",
+                  classNames?.control,
+                )}
               />
               {config.suffix && (
-                <FieldAffix id={suffixId(id)} side="suffix">
+                <FieldAffix id={suffixId(id)} side="suffix" className={classNames?.suffix}>
                   {config.suffix}
                 </FieldAffix>
               )}

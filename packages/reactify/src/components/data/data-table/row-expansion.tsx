@@ -141,10 +141,13 @@ export function ExpandedRow({
   panelId,
   colSpan,
   children,
+  className,
 }: {
   panelId: string;
   colSpan: number;
   children: ReactNode;
+  /** A parte `expanded` da `DataTable`, no painel (a célula na largura da tabela). */
+  className?: string;
 }) {
   return (
     <tr
@@ -152,7 +155,11 @@ export function ExpandedRow({
       // No cartão, a última linha também fecha com o fio de baixo (como no `RowCard`).
       className="border-b border-border last:border-b-0 @max-2xl:last:border-b @max-2xl:-mt-2 @max-2xl:block @max-2xl:rounded-b-xl @max-2xl:border @max-2xl:border-t-0 @max-2xl:bg-card"
     >
-      <td id={panelId} colSpan={colSpan} className="px-3 pt-1 pb-4 @max-2xl:block @max-2xl:pt-0">
+      <td
+        id={panelId}
+        colSpan={colSpan}
+        className={cn("px-3 pt-1 pb-4 @max-2xl:block @max-2xl:pt-0", className)}
+      >
         {children}
       </td>
     </tr>

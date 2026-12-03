@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { ReactNode } from "react";
 import {
   CheckIcon,
@@ -13,7 +13,7 @@ import { z } from "zod";
 import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import type { FormSection } from "./form-sections";
 import { FormBuilder } from "./form-builder";
-import { channelOptions } from "./product-form.fixtures";
+import { categoryOptions, channelOptions } from "./product-form.fixtures";
 import { ListItem } from "../data/list/list-item";
 import { cn } from "../../lib/utils";
 import preview from "../../../.storybook/preview";
@@ -193,9 +193,18 @@ export const AutocompleteTags = meta.story({
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
     await userEvent.type(canvas.getByRole("combobox", { name: "Etiquetas" }), "contratos{Enter}");
+    await expect(
+      await canvas.findByRole("button", { name: "Remover contratos" }),
+    ).toBeInTheDocument();
+    // Escape só com a lista aberta: com ela fechada, o Escape zera a seleção do `multiple`.
+    await page.findByRole("listbox");
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("button", { name: "Remover contratos" })).toBeInTheDocument();
+    await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());
+    await expect(
+      await canvas.findByRole("button", { name: "Remover contratos" }),
+    ).toBeInTheDocument();
   },
   parameters: {
     docs: {
@@ -311,6 +320,93 @@ export const SliderMarcas = meta.story({
       description: {
         story:
           '`marks` desenha a régua com rótulos opcionais (abaixo de 768px, com mais de 3 rótulos, só o primeiro e o último). `snap` prende o valor às marcas. `range` dá dois polegares e um valor `[de, até]`. O balão do valor aparece ao arrastar, ao passar o mouse e ao focar pelo teclado; `showValue="always"` o deixa sempre à vista.',
+      },
+    },
+  },
+});
+
+const orderOptionsSchema = z.object({
+  category: z.string().min(1),
+  channels: z.array(z.string()).min(1),
+  shipping: z.enum(["pickup", "standard", "express"]),
+  discount: z.number().min(0).max(30),
+  giftWrap: z.boolean().optional(),
+  notifyCustomer: z.boolean().optional(),
+});
+
+export const Customizado = meta.story({
+  render: () => (
+    <FormBuilder
+      schema={orderOptionsSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "select",
+              name: "category",
+              label: "Categoria do pedido",
+              options: categoryOptions,
+              classNames: { popup: "min-w-64", option: "font-medium" },
+            },
+            {
+              type: "autocomplete",
+              name: "channels",
+              label: "Canais de venda",
+              multiple: true,
+              options: channelOptions,
+              classNames: { chip: "font-medium", option: "rounded-md", empty: "italic" },
+            },
+            {
+              type: "radio",
+              name: "shipping",
+              label: "Modalidade de entrega",
+              options: [
+                { value: "pickup", label: "Retirada na loja", description: "Sem custo." },
+                { value: "standard", label: "Padrão", description: "Até 5 dias úteis." },
+                { value: "express", label: "Expressa", description: "Até 2 dias úteis." },
+              ],
+              classNames: { option: "rounded-sm px-2 hover:bg-muted", label: "font-medium" },
+            },
+            {
+              type: "slider",
+              name: "discount",
+              label: "Desconto do pedido (%)",
+              max: 30,
+              showValue: "always",
+              classNames: { track: "data-horizontal:h-2", thumb: "border-2" },
+            },
+            {
+              type: "checkbox",
+              name: "giftWrap",
+              label: "Embrulhar para presente",
+              classNames: { control: "rounded-full", label: "font-medium" },
+            },
+            {
+              type: "switch",
+              name: "notifyCustomer",
+              label: "Avisar o cliente quando o pedido sair do depósito",
+              classNames: { control: "shadow-sm", label: "font-medium" },
+            },
+          ],
+        },
+      ]}
+      defaultValues={{
+        category: categoryOptions[0].value,
+        channels: ["online-store", "marketplace", "physical-store"],
+        shipping: "standard",
+        discount: 10,
+        giftWrap: true,
+        notifyCustomer: true,
+      }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Partes próprias de cada tipo, na config, somadas às da moldura (`fieldParts`): `select` com `popup` e `option` (`SelectField`); `autocomplete` com `popup`, `option`, `chip` e `empty` (`AutocompleteField`); `radio` com `option` (`RadioField`); `slider` com `track`, `indicator` e `thumb` (`SliderField`); `checkbox` e `switch` com `control`, a caixa e o interruptor (`CheckboxField` e `SwitchField`). Nos padrões, cada tipo tem a própria chave. A régua do slider tem a altura no prefixo `data-horizontal:`, e a classe própria usa o mesmo prefixo. As opções têm 44px abaixo de 768px (`md`) e 32px a partir dele.",
       },
     },
   },

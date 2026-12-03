@@ -41,6 +41,12 @@ const meta = preview.meta({
         "Lista de `ActionConfig`: `id`, `label`, `icon?`, `onSelect`, `show?`, `disabled?` (texto vira o motivo) e `destructive?`.",
     },
     label: { control: "text", description: "Nome acessível do botão que abre o menu." },
+    className: { control: "text", description: "Classes do botão de reticências (a raiz)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte (`actionMenuParts`): `popup`, `item`, `icon`, `reason` e `separator`.",
+    },
   },
   parameters: {
     docs: {
@@ -88,6 +94,26 @@ export const Playground = meta.story({
     await expect(args.actions[1].onSelect).toHaveBeenCalled();
     await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames` põe classes nas partes do menu (`popup`, `item`, `icon`, `reason` e `separator`, listadas em `actionMenuParts`), somadas às do kit: aqui a caixa fica mais larga, o ícone do item ganha a cor da marca e o motivo da ação desabilitada vira itálico. A raiz, o botão de reticências, segue no `className`. As mesmas chaves valem nos padrões (chave `ActionMenu`).",
+      },
+    },
+  },
+  args: {
+    className: "tabular-nums",
+    classNames: {
+      popup: "min-w-72",
+      icon: "text-brand",
+      reason: "italic",
+      separator: "my-2",
+    },
   },
 });
 

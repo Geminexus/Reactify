@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "../lib/utils";
+import type { ClassNames } from "../lib/customization";
 import { useKit } from "../lib/kit-provider";
 
 import { Button } from "../components/actions/button/button";
@@ -42,18 +43,30 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   );
 }
 
+/** O elemento interno do `DialogContent` que aceita classe em `classNames`: o fundo. */
+export const dialogContentParts = ["backdrop"] as const;
+export type DialogContentPart = (typeof dialogContentParts)[number];
+
+/**
+ * O popup do diálogo, com o fundo (`DialogOverlay`) que ele desenha por
+ * dentro. `className` vai no popup; `classNames.backdrop`, no fundo, que não
+ * é parte que se monta à mão aqui.
+ */
 function DialogContent({
   className,
+  classNames,
   children,
   showCloseButton = true,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /** Classes do elemento interno (`dialogContentParts`): o fundo. */
+  classNames?: ClassNames<DialogContentPart>;
 }) {
   const { messages, icons } = useKit();
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={classNames?.backdrop} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(

@@ -3,11 +3,13 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import type { BaseUIEvent } from "@base-ui/react/types";
 
 import type {
+  AutocompleteFieldPart,
   AutocompleteItemState,
   FieldConfig,
   FieldOption,
   FieldRendererProps,
 } from "../field-types";
+import type { ClassNames } from "../../../lib/customization";
 import {
   Combobox,
   ComboboxContent,
@@ -23,7 +25,9 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  useFieldClassNames,
 } from "./field-frame";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { Button } from "../../actions/button/button";
 import { Chip } from "../../content/chip/chip";
 import { ListItem } from "../../data/list/list-item";
@@ -233,20 +237,96 @@ function BoxAction({ clear, readonly }: { clear: boolean; readonly?: boolean }) 
 function OptionItem({
   option,
   renderItem,
+  className,
 }: {
   option: FieldOption;
   renderItem: NonNullable<AutocompleteConfig["renderItem"]>;
+  className?: string;
 }) {
   return (
     <ComboboxPrimitive.Item
       value={option}
-      className="flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8"
+      className={cn(
+        "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
+        className,
+      )}
       render={(props, state) => (
         <div {...props}>
           {renderItem(option, { selected: state.selected, active: state.highlighted })}
         </div>
       )}
     />
+  );
+}
+
+/**
+ * As escolhas do `multiple`, um Chip com fechar cada, antes do input. Os
+ * chips se registram no `Combobox.Chips`: Backspace no input vazio tira o
+ * último, e as setas andam entre os chips.
+ */
+function ChosenChips({
+  selected,
+  readonly,
+  chipClassName,
+  onRemove,
+  children,
+}: {
+  selected: readonly FieldOption[];
+  readonly?: boolean;
+  chipClassName?: string;
+  onRemove: (option: FieldOption) => void;
+  children: ReactNode;
+}) {
+  const { messages } = useKit();
+  return (
+    <ComboboxPrimitive.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1 ps-1.5">
+      {selected.map((option) => (
+        <ComboboxPrimitive.Chip
+          key={option.value}
+          className="inline-flex max-w-full rounded-xl focus-visible:focus-outline"
+        >
+          <Chip
+            density="compact"
+            className={chipClassName}
+            closable={!readonly}
+            closeLabel={messages.removeOption(option.label)}
+            onClose={() => onRemove(option)}
+          >
+            {option.label}
+          </Chip>
+        </ComboboxPrimitive.Chip>
+      ))}
+      {children}
+    </ComboboxPrimitive.Chips>
+  );
+}
+
+/** A lista aberta: o texto da lista vazia e as opções. */
+function OptionsPopup({
+  anchor,
+  emptyText,
+  renderItem,
+  classNames,
+}: {
+  anchor: ReturnType<typeof useComboboxAnchor>;
+  emptyText: string;
+  renderItem: NonNullable<AutocompleteConfig["renderItem"]>;
+  classNames?: ClassNames<AutocompleteFieldPart>;
+}) {
+  return (
+    <ComboboxContent anchor={anchor} className={classNames?.popup}>
+      <ComboboxEmpty className={classNames?.empty}>{emptyText}</ComboboxEmpty>
+      <ComboboxList>
+        {(option: FieldOption) => (
+          <OptionItem
+            key={option.value}
+            option={option}
+            renderItem={renderItem}
+            className={classNames?.option}
+          />
+        )}
+      </ComboboxList>
+    </ComboboxContent>
   );
 }
 
@@ -268,6 +348,13 @@ function OptionItem({
  *
  * Com `clearable`, o botão Limpar é o do `Combobox`: além de zerar o valor,
  * ele zera o texto digitado e devolve o foco ao input.
+ *
+ * Partes: as da chave `Field` (`control` é o input da busca) e as próprias
+ * (`autocompleteFieldParts`, chave `AutocompleteField`): `popup` (a lista
+ * aberta), `option` (cada opção, em volta do `renderItem`), `chip` (cada
+ * escolha do `multiple`) e `empty` (o texto da lista vazia, da busca e do
+ * erro). A opção tem 44px de altura mínima abaixo de 768px (`md`) e 32px a
+ * partir dele: para trocar a de cima, use `md:`.
  */
 export function AutocompleteField({
   config,
@@ -279,6 +366,8 @@ export function AutocompleteField({
   error,
 }: FieldRendererProps<AutocompleteConfig>) {
   const { messages } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("AutocompleteField", { classNames: config.classNames }).classNames;
   const multiple = config.multiple ?? false;
   const anchor = useComboboxAnchor();
   const values = toValues(value, multiple);
@@ -345,13 +434,24 @@ export function AutocompleteField({
       }
       aria-invalid={!!error || undefined}
       aria-describedby={describedBy(id, { hint: config.hint, error })}
-      className={cn(fieldControlClass, multiple && "min-w-16 px-1")}
+      className={cn(fieldControlClass, multiple && "min-w-16 px-1", classNames?.control)}
     />
   );
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
-      <FieldBox {...fieldBoxStyle(config)} loading={busy} readonly={config.readonly}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      classNames={classNames}
+    >
+      <FieldBox
+        {...fieldBoxStyle(config)}
+        loading={busy}
+        readonly={config.readonly}
+        className={classNames?.box}
+      >
         <Combobox<FieldOption, boolean>
           multiple={multiple}
           actionsRef={actions}
@@ -396,29 +496,17 @@ export function AutocompleteField({
         >
           <div ref={anchor} className="flex min-w-0 flex-1 items-stretch">
             {multiple ? (
-              // Os chips se registram no `Combobox.Chips`: Backspace no input
-              // vazio tira o último, e as setas andam entre os chips.
-              <ComboboxPrimitive.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1 ps-1.5">
-                {selected.map((option) => (
-                  <ComboboxPrimitive.Chip
-                    key={option.value}
-                    className="inline-flex max-w-full rounded-xl focus-visible:focus-outline"
-                  >
-                    <Chip
-                      density="compact"
-                      closable={!config.readonly}
-                      closeLabel={messages.removeOption(option.label)}
-                      onClose={() => {
-                        commit(selected.filter((item) => item.value !== option.value));
-                        localInput.current?.focus();
-                      }}
-                    >
-                      {option.label}
-                    </Chip>
-                  </ComboboxPrimitive.Chip>
-                ))}
+              <ChosenChips
+                selected={selected}
+                readonly={config.readonly}
+                chipClassName={own?.chip}
+                onRemove={(option) => {
+                  commit(selected.filter((item) => item.value !== option.value));
+                  localInput.current?.focus();
+                }}
+              >
                 {input}
-              </ComboboxPrimitive.Chips>
+              </ChosenChips>
             ) : (
               input
             )}
@@ -427,14 +515,12 @@ export function AutocompleteField({
               readonly={config.readonly}
             />
           </div>
-          <ComboboxContent anchor={anchor}>
-            <ComboboxEmpty>{emptyText}</ComboboxEmpty>
-            <ComboboxList>
-              {(option: FieldOption) => (
-                <OptionItem key={option.value} option={option} renderItem={renderItem} />
-              )}
-            </ComboboxList>
-          </ComboboxContent>
+          <OptionsPopup
+            anchor={anchor}
+            emptyText={emptyText}
+            renderItem={renderItem}
+            classNames={own}
+          />
         </Combobox>
       </FieldBox>
     </FieldFrame>

@@ -11,9 +11,11 @@ import {
   fieldControlClass,
   FieldFrame,
   labelId,
+  useFieldClassNames,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
+import { cn } from "../../../lib/utils";
 
 type SecretConfig = Extract<FieldConfig, { type: "secret" }>;
 
@@ -24,6 +26,9 @@ type SecretConfig = Extract<FieldConfig, { type: "secret" }>;
  * tira o valor do formulário (`undefined` = não mexer no segredo).
  * Com `revealable`, um botão dentro da moldura mostra e oculta o que foi
  * digitado; "Substituir" e "Manter o atual" são botões `text`.
+ *
+ * Sem partes próprias: as `classNames` da config usam a chave `Field`
+ * (`fieldParts`); o `control` é o input da edição (no "Definido" não há).
  */
 export function SecretField({
   config,
@@ -40,11 +45,19 @@ export function SecretField({
   const editing = !config.configured || replacing;
   // Só a exibição: o valor é o mesmo à vista ou oculto.
   const [revealed, setRevealed] = useState(false);
+  const classNames = useFieldClassNames(config.classNames);
 
   if (!editing) {
     return (
-      <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="group">
-        <FieldBox {...fieldBoxStyle(config)} readonly={config.readonly}>
+      <FieldFrame
+        id={id}
+        label={config.label}
+        hint={config.hint}
+        error={error}
+        labelMode="group"
+        classNames={classNames}
+      >
+        <FieldBox {...fieldBoxStyle(config)} readonly={config.readonly} className={classNames?.box}>
           <div
             aria-labelledby={labelId(id)}
             aria-busy={config.loading || undefined}
@@ -74,9 +87,19 @@ export function SecretField({
   }
 
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error}>
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      classNames={classNames}
+    >
       <div className="flex items-center gap-2">
-        <FieldBox {...fieldBoxStyle(config)} readonly={config.readonly} className="flex-1">
+        <FieldBox
+          {...fieldBoxStyle(config)}
+          readonly={config.readonly}
+          className={cn("flex-1", classNames?.box)}
+        >
           <Input
             {...fieldControlAttrs(config.loading)}
             id={id}
@@ -95,7 +118,7 @@ export function SecretField({
             placeholder={config.placeholder}
             aria-invalid={!!error || undefined}
             aria-describedby={describedBy(id, { hint: config.hint, error })}
-            className={fieldControlClass}
+            className={cn(fieldControlClass, classNames?.control)}
           />
           {config.revealable && (
             <Button

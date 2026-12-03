@@ -14,6 +14,8 @@ import { Progress } from "../../feedback/progress/progress";
 import { useKit } from "../../../lib/kit-provider";
 import { tableHeaderBottomClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
+import type { DataTablePart } from "./data-table";
 
 // A tabela com dado na tela: total e menu de colunas no topo, a barra da
 // recarga, as linhas (ou cartões) e o rodapé. Uso interno da `DataTable`.
@@ -77,6 +79,8 @@ export interface TableViewProps<R extends RowData> {
    * topo vira um traço.
    */
   loadingRows?: number;
+  /** As classes por parte da `DataTable`. */
+  classNames?: ClassNames<DataTablePart>;
 }
 
 export function TableView<R extends RowData>({
@@ -95,6 +99,7 @@ export function TableView<R extends RowData>({
   onHiddenChange,
   footer,
   loadingRows,
+  classNames,
 }: TableViewProps<R>) {
   const { messages } = useKit();
   // Linha expandida é estado de tela, local: não vai para o `TableState` (nem
@@ -129,7 +134,12 @@ export function TableView<R extends RowData>({
           {messages.loading}
         </span>
       )}
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+      <div
+        className={cn(
+          "flex min-h-8 flex-wrap items-center justify-between gap-2",
+          classNames?.summary,
+        )}
+      >
         {loading ? (
           <SkeletonBlock aria-hidden className="h-4 w-24" />
         ) : (
@@ -157,6 +167,7 @@ export function TableView<R extends RowData>({
               "w-full border-collapse text-ui",
               fixedLayout && "table-fixed",
               cardTableClass,
+              classNames?.table,
             )}
           >
             {/* As larguras declaradas valem para a tabela com dados e para a da
@@ -177,6 +188,7 @@ export function TableView<R extends RowData>({
               selectable={selectable}
               expandable={!!renderExpanded}
               sticky={stickyHeader}
+              cellClassName={classNames?.headerCell}
             />
             {loading ? (
               <tbody aria-hidden className={cardBodyClass}>
@@ -205,6 +217,7 @@ export function TableView<R extends RowData>({
                     onClick={onRowClick && (() => onRowClick(row.original))}
                     clickHintId={clickHintId}
                     fixedLayout={fixedLayout}
+                    classNames={classNames}
                   />
                 ))}
               </tbody>
@@ -224,12 +237,15 @@ function TableHead<R extends RowData>({
   selectable,
   expandable,
   sticky,
+  cellClassName,
 }: {
   table: DataTableModel<R>["table"];
   columns: ColumnConfig<R>[];
   selectable: boolean;
   expandable: boolean;
   sticky: boolean;
+  /** A parte `headerCell`, em toda célula do cabeçalho. */
+  cellClassName?: string;
 }) {
   return (
     <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>
@@ -239,9 +255,10 @@ function TableHead<R extends RowData>({
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={table.getIsSomePageRowsSelected()}
             onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
+            className={cellClassName}
           />
         )}
-        {expandable && <ExpandHeader />}
+        {expandable && <ExpandHeader className={cellClassName} />}
         {columns.map((column) => {
           const tableColumn = column.type === "actions" ? undefined : table.getColumn(column.id);
           return (
@@ -251,6 +268,7 @@ function TableHead<R extends RowData>({
               canSort={!!tableColumn?.getCanSort()}
               sorted={tableColumn?.getIsSorted() ?? false}
               onToggleSort={tableColumn?.getToggleSortingHandler()}
+              className={cellClassName}
             />
           );
         })}

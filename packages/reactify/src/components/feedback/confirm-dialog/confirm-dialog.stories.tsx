@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { ArchiveIcon } from "lucide-react";
+import { expect, userEvent, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { confirm, ConfirmHost, type ConfirmOptions } from "./confirm-dialog";
@@ -110,6 +112,66 @@ const longOptions: ConfirmOptions = {
 export const TextosLongos = meta.story({
   name: "Textos longos",
   render: () => <Demo trigger="Zerar estoque" options={longOptions} />,
+});
+
+/** Arquivar não apaga: ícone próprio e os dois botões com a mesma largura mínima. */
+const archiveOptions: ConfirmOptions = {
+  title: "Arquivar a tarefa “Conferir notas do fornecedor”?",
+  description: "Ela sai do quadro e continua no arquivo, de onde dá para restaurar.",
+  confirmLabel: "Arquivar tarefa",
+  cancelLabel: "Manter no quadro",
+  classNames: { cancel: "min-w-40", confirm: "min-w-40" },
+  slots: { confirmIcon: <ArchiveIcon aria-hidden /> },
+};
+
+/** Excluir apaga: descrição longa com a lista do que sai, e o número em negrito no título. */
+const invoiceOptions: ConfirmOptions = {
+  title: "Excluir a fatura FAT-2026-0318?",
+  confirmLabel: "Excluir fatura",
+  destructive: true,
+  classNames: { description: "text-pretty" },
+  slots: {
+    title: (
+      <>
+        Excluir a fatura <strong>FAT-2026-0318</strong>?
+      </>
+    ),
+    description: (
+      <>
+        Saem junto com ela os 4 pagamentos registrados, o PDF enviado ao cliente, as duas segundas
+        vias geradas em novembro e o lembrete de vencimento agendado para o dia 15. O cliente não
+        recebe aviso. Não dá para desfazer.
+      </>
+    ),
+  },
+};
+
+export const Customizada = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`className`, `classNames` e `slots` na própria chamada valem só para ela e somam aos padrões da chave `Confirmation` do `KitProvider` da raiz (o host do `confirm()` só existe nele). Partes (`confirmationParts`): `title`, `description`, `cancel`, `confirm` e `confirmIcon`. Os slots em função recebem `{ kind, destructive }` e o `renderDefault`. Arquivar ganha ícone próprio (`slots.confirmIcon`, também num pedido não destrutivo) e a mesma largura mínima nos dois botões (`classNames.cancel` e `classNames.confirm`); a cor e a variante do botão de confirmar são do kit (`destructive` escolhe), não de `className`. Excluir mostra o número em negrito no título, que continua nomeando o `alertdialog`, e uma descrição longa.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap gap-6">
+      <Demo trigger="Arquivar tarefa" options={archiveOptions} />
+      <Demo trigger="Excluir fatura" options={invoiceOptions} />
+    </div>
+  ),
+  // Integração no navegador: o título trocado por slot continua nomeando o alertdialog.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Excluir fatura" }));
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Excluir a fatura FAT-2026-0318?",
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    expect(await canvas.findByText("Resposta: cancelou")).toBeInTheDocument();
+  },
 });
 
 export const Celular = meta.story({

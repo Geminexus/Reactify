@@ -235,3 +235,37 @@ export const ArquivosComUpload = meta.story({
     },
   },
 });
+
+export const Customizado = meta.story({
+  render: fileStory(
+    {
+      label: "Comprovantes das faturas de dezembro",
+      hint: "PDF ou imagem, até 2 MB cada.",
+      multiple: true,
+      accept: ".pdf,image/*",
+      maxSize: 2 * MB,
+      classNames: {
+        label: "font-medium",
+        hint: "italic",
+        dropzone: "border-2 bg-muted/40",
+        file: "shadow-xs",
+      },
+    },
+    [
+      sampleFile(
+        "fatura-2026-0481-comprovante-de-pagamento-banco.pdf",
+        "application/pdf",
+        640 * KB,
+      ),
+      sampleImage("recibo-papelaria-central.svg", "#9bc4a9"),
+    ],
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "As partes próprias do arquivo (`fileFieldParts`, chave `FileField`): `dropzone`, a área de soltar, e `file`, cada arquivo da lista (aceito ou recusado). Rótulo, ajuda e erro seguem a chave `Field`. O `secret` não tem partes próprias: usa só as da moldura. Não muda de layout por largura: o nome longo quebra dentro do item.",
+      },
+    },
+  },
+});

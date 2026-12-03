@@ -107,3 +107,26 @@ export const TextosLongos = meta.story({
     </div>
   ),
 });
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`label`, `value` e `trend`, listadas em `metricParts`), somadas às do kit: aqui o rótulo vira caixa alta, o número cresce e o selo da variação fica quadrado. A raiz (o `dl`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Metric`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+      },
+    },
+  },
+  args: {
+    label: "Faturas emitidas no trimestre, todas as filiais",
+    value: 1_284,
+    format: "integer",
+    delta: { value: 96, label: "vs. trimestre anterior", goodWhen: "up" },
+    className: "w-72 rounded-lg border border-border p-4",
+    classNames: {
+      label: "font-semibold tracking-wide uppercase",
+      value: "text-3xl",
+      trend: "rounded-sm",
+    },
+  },
+});

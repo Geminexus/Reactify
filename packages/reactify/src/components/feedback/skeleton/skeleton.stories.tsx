@@ -19,6 +19,11 @@ const meta = preview.type<{ args: PresetControls }>().meta({
       description:
         "Sem `preset`, o tamanho do bloco (largura e altura); com `preset`, classes da região.",
     },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte, somadas às do kit: `block`, cada forma que pulsa (`skeletonParts`).",
+    },
     preset: {
       control: "select",
       options: ["text", "table", "list", "card", "avatar"],
@@ -239,5 +244,26 @@ export const Celular = meta.story({
       <Skeleton preset="list" rows={3} avatar />
       <Skeleton preset="text" lines={3} />
     </div>
+  ),
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames.block` (`skeletonParts`) vai em cada forma que pulsa, somado às classes do kit: aqui as formas ficam mais claras e sem pulsar. O `className` é a região, que ganha um contorno. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Skeleton`); no conflito, vence a da instância.",
+      },
+    },
+  },
+  render: () => (
+    <Skeleton
+      preset="card"
+      avatar
+      lines={3}
+      aria-label="Carregando cliente"
+      className="max-w-sm rounded-xl ring-1 ring-border"
+      classNames={{ block: "animate-none bg-muted/60" }}
+    />
   ),
 });

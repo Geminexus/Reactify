@@ -595,14 +595,17 @@ O kit é genérico: o app muda o visual em camadas, da mais ampla à mais local,
 
 1. **Tema:** os tokens de `foundations/tokens.css` (cor, raio, sombra, `--spacing`). O `KitProvider` aplica `.light` ou `.dark` no `<html>` (`theme`, `useTheme`); `ThemeScope` aplica um tema a uma subárvore; um tema próprio redefine os tokens sob `[data-theme="nome"]` e se confere com `checkThemeContrast`, pelos mesmos pares de contraste dos temas do kit.
 2. **Tipografia:** `--font-sans`, `--font-display`, `--font-mono`, os `--font-weight-*` e a escala `--text-*` em `rem` (ver Typography). Trocar a fonte é carregar a nova, redefinir as famílias depois do import do tema e, com fonte estática, ajustar os pesos.
-3. **Padrões:** `defaults` no `KitProvider` (`global` e uma chave por componente) e `KitDefaults` numa subárvore trocam o valor das props de vocabulário que não vêm no uso; `data-density` num ancestral ajusta, sem React, as peças por variável (campos com moldura, Card, ListItem).
+3. **Padrões:** `defaults` no `KitProvider` (`global` e uma chave por componente) e `KitDefaults` numa subárvore. A `global` leva só o vocabulário comum; a chave de cada componente aceita as props de vocabulário dele, as configuráveis (`Tooltip.delay`, `CodeBlock.theme`), `className`, `classNames` e, onde há, `slots`. `data-density` num ancestral ajusta, sem React, as peças por variável (campos com moldura, Card, ListItem).
 4. **Props do vocabulário:** `variant`, `color`, `density` e `rounded` numa instância.
 5. **`className` e `render`:** layout de uma instância e troca do elemento desenhado.
-6. **Primitivos:** `primitives/*`, o material dos componentes, para quem não quer o componente pronto. Seguem o tema, os `icons` e o `className`, mas não o vocabulário de props.
+6. **Classes por parte:** `classNames`, uma chave por parte (`cardParts`, `dialogParts`…), na instância ou nos padrões.
+7. **Conteúdo por parte:** `slots` (`ReactNode` ou `(vars, renderDefault) => ReactNode`), na confirmação e no `Markdown`. O kit mantém o elemento, o papel, o rótulo e o foco em volta; no `Markdown`, exceção declarada, o slot troca o elemento inteiro.
+8. **Ícones:** `icons` no `KitProvider`, por papel; o kit dimensiona o `<svg>`, então o ícone vem sem tamanho.
+9. **Primitivos:** `primitives/*`, o material dos componentes, para quem não quer o componente pronto. Seguem o tema, os `icons` e o `className`, mas não o vocabulário de props nem os padrões; `classNames` só no elemento interno que não é peça exportada.
 
-Ao lado das camadas, o `KitProvider` leva os `icons` (por papel; o kit dimensiona o `<svg>`, então o ícone vem sem tamanho), as `messages`, o `locale` e a `currency`.
+Ao lado das camadas, o `KitProvider` leva as `messages`, o `locale` e a `currency`.
 
-**Precedência:** vence a mais local. Nas props de vocabulário: a prop escrita, o `KitDefaults` mais interno, os de fora, os `defaults` do `KitProvider` e o padrão do componente; em cada nível, a chave do componente vence a `global`. A densidade do React (prop ou padrão) vence o `data-density`. Nos tokens, vale o escopo mais próximo. No `className`, a classe do consumidor vence a do kit em conflito.
+**Precedência:** vence a mais local. Nas props (vocabulário e configuráveis) e nos `slots`, substitui o nível mais específico: a instância, o `KitDefaults` mais interno, os de fora, os `defaults` do `KitProvider` e o padrão do componente; em cada nível, a chave do componente vence a `global`. `className` e `classNames` somam pelo `cn`, de fora para dentro e por último a instância; no conflito, vence o mais interno, e a classe com prefixo responsivo do kit só perde para outra com o mesmo prefixo. A densidade do React (prop ou padrão) vence o `data-density`. Nos tokens, vale o escopo mais próximo.
 
 ### Named Rules
 

@@ -100,6 +100,11 @@ const meta = preview.meta({
     value: { control: false, description: "Controlado; sem ele a primeira aba começa ativa." },
     onValueChange: { action: "onValueChange" },
     className: { control: false, description: "Classes da raiz (lista e painéis)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `list`, `tab`, `count`, `panel` e `scrollButton` (`tabsParts`). Ver a story Customizado.",
+    },
   },
   parameters: {
     // Largura da tela inteira: com `centered`, a raiz toma a largura do
@@ -273,6 +278,27 @@ export const Controlado = meta.story({
         story:
           'A tela guarda a aba (`value` + `onValueChange`) e pode trocá-la de fora, como o botão acima. A aba ativa entra na vista com `scrollIntoView({ inline: "nearest", block: "nearest" })`: com a lista à vista, só ela rola; com a lista fora da vista (rolada para fora da tela), o `block: "nearest"` rola a página o mínimo para mostrá-la.',
       },
+    },
+  },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`list`, `tab`, `count`, `panel` e `scrollButton`, em `tabsParts`), somadas às do kit: aqui as abas ficam em caixa alta, a contagem ganha destaque e o painel ganha recuo e fio no topo. A raiz segue no `className`. A altura da aba muda em 768px (`md`): para vencer, use a mesma variante (`md:h-12`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Tabs`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+      },
+    },
+  },
+  args: {
+    label: "Seções do pedido",
+    tabs: orderTabs,
+    className: "rounded-lg border border-border p-3",
+    classNames: {
+      tab: "uppercase tracking-wide",
+      count: "font-semibold text-foreground",
+      panel: "mt-2 border-t border-border px-1",
     },
   },
 });

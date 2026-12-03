@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
 export interface ListItemProps {
@@ -42,7 +43,17 @@ export interface ListItemProps {
   disabled?: boolean;
   /** Classes extras na raiz do item. */
   className?: string;
+  /**
+   * Classes por parte (`listItemParts`): `media` (a casa da mídia ou do
+   * ícone), `title`, `description`, `meta` e `actions`. A parte que não
+   * aparece não recebe classe.
+   */
+  classNames?: ClassNames<ListItemPart>;
 }
+
+/** As partes do ListItem que aceitam classe em `classNames`. */
+export const listItemParts = ["media", "title", "description", "meta", "actions"] as const;
+export type ListItemPart = (typeof listItemParts)[number];
 
 /**
  * Conteúdo de um item de lista: ícone ou mídia, título, descrição, meta e
@@ -55,7 +66,11 @@ export interface ListItemProps {
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do
- * ancestral.
+ * ancestral. Na mesma chave, `className` e `classNames` somam às da
+ * instância.
+ *
+ * Partes (`listItemParts`): `media` (a casa da mídia ou, sem ela, do ícone),
+ * `title`, `description`, `meta` e `actions`. A raiz segue no `className`.
  */
 export function ListItem(allProps: ListItemProps) {
   const {
@@ -70,6 +85,7 @@ export function ListItem(allProps: ListItemProps) {
     selected = false,
     disabled = false,
     className,
+    classNames,
   } = useKitDefaults("ListItem", allProps);
   return (
     <div
@@ -84,12 +100,16 @@ export function ListItem(allProps: ListItemProps) {
       )}
     >
       {media ? (
-        <div data-slot="list-item-media" className="shrink-0">
+        <div data-slot="list-item-media" className={cn("shrink-0", classNames?.media)}>
           {media}
         </div>
       ) : icon ? (
         <IconSlot
-          className={cn("h-lh text-ui", selected ? "text-foreground" : "text-muted-foreground")}
+          className={cn(
+            "h-lh text-ui",
+            selected ? "text-foreground" : "text-muted-foreground",
+            classNames?.media,
+          )}
         >
           {icon}
         </IconSlot>
@@ -103,24 +123,38 @@ export function ListItem(allProps: ListItemProps) {
           className={cn(
             "text-ui text-foreground [overflow-wrap:anywhere]",
             selected && "font-semibold",
+            classNames?.title,
           )}
         >
           {title}
         </span>
         {description ? (
-          <span className="text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground">
+          <span
+            className={cn(
+              "text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground",
+              classNames?.description,
+            )}
+          >
             {description}
           </span>
         ) : null}
         {children}
       </div>
       {meta ? (
-        <span className="flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            "flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums",
+            classNames?.meta,
+          )}
+        >
           {meta}
         </span>
       ) : null}
       {actions ? (
-        <div data-slot="list-item-actions" className="flex shrink-0 items-center gap-1">
+        <div
+          data-slot="list-item-actions"
+          className={cn("flex shrink-0 items-center gap-1", classNames?.actions)}
+        >
           {actions}
         </div>
       ) : null}

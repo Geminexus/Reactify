@@ -25,6 +25,12 @@ const meta = preview.meta({
       control: "object",
       description: "Itens com `label` e `href` pronto; o último é a página atual.",
     },
+    className: { control: false, description: "Classes da raiz (o `nav`)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `list`, `item`, `link`, `current` e `separator` (`breadcrumbsParts`). Ver a story Customizado.",
+    },
   },
   parameters: {
     // A trilha fica no topo da página, na largura do conteúdo: o quadro
@@ -76,6 +82,26 @@ export const TrilhaLonga = meta.story({
     },
   },
   args: { items: longTrail },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`list`, `item`, `link`, `current` e `separator`, em `breadcrumbsParts`), somadas às do kit: aqui os links ganham sublinhado, a página atual vira negrito e o separador fica mais apagado. A raiz (o `nav`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Breadcrumbs`); no conflito, vence a da instância. O espaço entre itens muda em 640px (`sm`): para vencê-lo, use a mesma variante (`sm:gap-4`). O contraste das classes trocadas é de quem as passa.",
+      },
+    },
+  },
+  args: {
+    className: "rounded-md border border-border px-3 py-2",
+    classNames: {
+      list: "sm:gap-4",
+      link: "underline underline-offset-4",
+      current: "font-semibold",
+      separator: "opacity-50",
+    },
+  },
 });
 
 export const Celular = meta.story({

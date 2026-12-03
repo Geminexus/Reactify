@@ -6,6 +6,7 @@ import { useFormat } from "../../../lib/use-format";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 
@@ -39,7 +40,19 @@ export interface TabsProps {
   label: string;
   /** Classes da raiz (lista e painéis). */
   className?: string;
+  /**
+   * Classes por parte (`tabsParts`): `list` (a faixa de abas), `tab` (cada
+   * aba), `count` (a contagem), `panel` (cada painel com `content`) e
+   * `scrollButton` (os botões de rolar das pontas, só quando a lista estoura).
+   * A altura da aba muda a partir de `md` (768px): para vencer, use a mesma
+   * variante (`md:h-12`).
+   */
+  classNames?: ClassNames<TabsPart>;
 }
+
+/** As partes das Tabs que aceitam classe em `classNames`. */
+export const tabsParts = ["list", "tab", "count", "panel", "scrollButton"] as const;
+export type TabsPart = (typeof tabsParts)[number];
 
 /** Quanto da largura visível cada clique nos botões rola. */
 const SCROLL_STEP_RATIO = 0.8;
@@ -55,8 +68,8 @@ const SCROLL_STEP_RATIO = 0.8;
  * lista, sem mover a página enquanto a lista está à vista (fora dela, o
  * `block: "nearest"` rola a página o mínimo para mostrá-la).
  *
- * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
- * `Tabs`).
+ * `variant`, `className` e `classNames` aceitam padrão pelo `KitProvider` e
+ * pelo `KitDefaults` (chave `Tabs`); as classes somam às da instância.
  */
 export function Tabs(allProps: TabsProps) {
   const {
@@ -67,6 +80,7 @@ export function Tabs(allProps: TabsProps) {
     grow = false,
     label,
     className,
+    classNames,
   } = useKitDefaults("Tabs", allProps);
   const { messages, icons } = useKit();
   const { formatCount } = useFormat();
@@ -104,7 +118,11 @@ export function Tabs(allProps: TabsProps) {
     >
       <div className="flex min-w-0 items-center gap-1">
         {edges.start && (
-          <ScrollButton label={messages.tabsScrollPrevious} onClick={() => scrollByStep(-1)}>
+          <ScrollButton
+            label={messages.tabsScrollPrevious}
+            className={classNames?.scrollButton}
+            onClick={() => scrollByStep(-1)}
+          >
             {icons.prev}
           </ScrollButton>
         )}
@@ -123,6 +141,7 @@ export function Tabs(allProps: TabsProps) {
             "[--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
             edges.start && "[--fade-start:--spacing(6)]",
             edges.end && "[--fade-end:--spacing(6)]",
+            classNames?.list,
           )}
         >
           {tabs.map((tab) => {
@@ -137,7 +156,11 @@ export function Tabs(allProps: TabsProps) {
                 aria-label={
                   count === undefined ? undefined : messages.tabWithCount(tab.label, count)
                 }
-                className={cn("h-11 px-3 text-ui md:h-9", grow ? "flex-1" : "flex-none")}
+                className={cn(
+                  "h-11 px-3 text-ui md:h-9",
+                  grow ? "flex-1" : "flex-none",
+                  classNames?.tab,
+                )}
               >
                 {tab.icon && <IconSlot>{tab.icon}</IconSlot>}
                 {tab.label}
@@ -146,14 +169,25 @@ export function Tabs(allProps: TabsProps) {
                     fora do nome acessível, e quem aciona por voz não acha a aba. */}
                 {count !== undefined && " "}
                 {count !== undefined && (
-                  <span className="text-meta tabular-nums text-muted-foreground">{count}</span>
+                  <span
+                    className={cn(
+                      "text-meta tabular-nums text-muted-foreground",
+                      classNames?.count,
+                    )}
+                  >
+                    {count}
+                  </span>
                 )}
               </TabsTrigger>
             );
           })}
         </TabsList>
         {edges.end && (
-          <ScrollButton label={messages.tabsScrollNext} onClick={() => scrollByStep(1)}>
+          <ScrollButton
+            label={messages.tabsScrollNext}
+            className={classNames?.scrollButton}
+            onClick={() => scrollByStep(1)}
+          >
             {icons.next}
           </ScrollButton>
         )}
@@ -161,7 +195,7 @@ export function Tabs(allProps: TabsProps) {
       {tabs.map(
         (tab) =>
           tab.content !== undefined && (
-            <TabsContent key={tab.value} value={tab.value}>
+            <TabsContent key={tab.value} value={tab.value} className={classNames?.panel}>
               {tab.content}
             </TabsContent>
           ),
@@ -177,10 +211,12 @@ export function Tabs(allProps: TabsProps) {
  */
 function ScrollButton({
   label,
+  className,
   onClick,
   children,
 }: {
   label: string;
+  className?: string;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -191,7 +227,7 @@ function ScrollButton({
       size="icon"
       aria-label={label}
       tabIndex={-1}
-      className="shrink-0"
+      className={cn("shrink-0", className)}
       onClick={onClick}
     >
       {children}

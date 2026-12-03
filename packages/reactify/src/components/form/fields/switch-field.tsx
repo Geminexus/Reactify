@@ -2,11 +2,19 @@ import type { Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Switch } from "../../../primitives/switch";
-import { describedBy, FieldFrame } from "./field-frame";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { cn } from "../../../lib/utils";
+import { describedBy, FieldFrame, useFieldClassNames } from "./field-frame";
 
 type SwitchConfig = Extract<FieldConfig, { type: "switch" }>;
 
-/** Liga ou desliga um comportamento. O rótulo vem antes e a linha toda (44px) é o alvo. */
+/**
+ * Liga ou desliga um comportamento. O rótulo vem antes e a linha toda (44px) é o alvo.
+ *
+ * Partes: da chave `Field`, `label` (a linha com o texto e o interruptor),
+ * `hint` e `error`; própria (`switchFieldParts`, chave `SwitchField`),
+ * `control` (o interruptor).
+ */
 export function SwitchField({
   config,
   id,
@@ -16,9 +24,23 @@ export function SwitchField({
   inputRef,
   error,
 }: FieldRendererProps<SwitchConfig>) {
+  const classNames = useFieldClassNames(config.classNames);
+  const own = useKitDefaults("SwitchField", { classNames: config.classNames }).classNames;
   return (
-    <FieldFrame id={id} label={config.label} hint={config.hint} error={error} labelMode="none">
-      <label className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground md:min-h-8">
+    <FieldFrame
+      id={id}
+      label={config.label}
+      hint={config.hint}
+      error={error}
+      labelMode="none"
+      classNames={classNames}
+    >
+      <label
+        className={cn(
+          "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground md:min-h-8",
+          classNames?.label,
+        )}
+      >
         {config.label}
         <Switch
           id={id}
@@ -29,6 +51,7 @@ export function SwitchField({
           inputRef={inputRef as Ref<HTMLInputElement>}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
+          className={own?.control}
         />
       </label>
     </FieldFrame>

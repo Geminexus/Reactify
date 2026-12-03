@@ -6,6 +6,7 @@ import { z } from "zod";
 import { KitDefaults, useKitDefaults } from "./kit-defaults";
 import { KitProvider } from "./kit-provider";
 import { Button, type ButtonProps } from "../components/actions/button/button";
+import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
 import { Pagination } from "../components/navigation/pagination/pagination";
 import { StatusBadge } from "../components/data/status-badge/status-badge";
@@ -235,7 +236,88 @@ describe("padrões nos componentes", () => {
   });
 });
 
+// As classes de marca usam o prefixo `level-`: um `from-*` seria lido pelo
+// `cn` como cor de gradiente, e as de níveis diferentes se anulariam.
+describe("customização nos padrões", () => {
+  it("classNames somam provider, KitDefaults e instância na mesma parte", () => {
+    render(
+      <KitProvider defaults={{ Card: { classNames: { title: "level-provider" } } }}>
+        <KitDefaults value={{ Card: { classNames: { title: "level-subtree" } } }}>
+          <Card title="Pedido 1042" classNames={{ title: "level-instance" }} />
+        </KitDefaults>
+      </KitProvider>,
+    );
+    expect(screen.getByText("Pedido 1042")).toHaveClass(
+      "level-provider",
+      "level-subtree",
+      "level-instance",
+    );
+  });
+
+  it("no conflito de classes, vence a da instância", () => {
+    render(
+      <KitDefaults value={{ Card: { classNames: { actions: "p-2" } } }}>
+        <Card
+          title="Fatura 88"
+          actions={<span>Pagar fatura</span>}
+          classNames={{ actions: "p-6" }}
+        />
+      </KitDefaults>,
+    );
+    const actions = screen.getByText("Pagar fatura").parentElement;
+    expect(actions).toHaveClass("p-6");
+    expect(actions).not.toHaveClass("p-2");
+  });
+
+  it("sem classe na instância, no conflito vence a do KitDefaults sobre a do provider", () => {
+    render(
+      <KitProvider defaults={{ Card: { classNames: { actions: "p-2" } } }}>
+        <KitDefaults value={{ Card: { classNames: { actions: "p-6" } } }}>
+          <Card title="Fatura 89" actions={<span>Pagar fatura</span>} />
+        </KitDefaults>
+      </KitProvider>,
+    );
+    const actions = screen.getByText("Pagar fatura").parentElement;
+    expect(actions).toHaveClass("p-6");
+    expect(actions).not.toHaveClass("p-2");
+  });
+
+  it("className dos padrões soma na raiz", () => {
+    render(
+      <KitDefaults value={{ Card: { className: "level-defaults" } }}>
+        <Card title="Cliente Alfa" className="level-instance" />
+      </KitDefaults>,
+    );
+    expect(screen.getByText("Cliente Alfa").closest("[data-slot=card]")).toHaveClass(
+      "level-defaults",
+      "level-instance",
+    );
+  });
+
+  it("classNames.title undefined na instância não apaga o padrão", () => {
+    render(
+      <KitDefaults value={{ Card: { classNames: { title: "level-defaults" } } }}>
+        <Card title="Produto 7" classNames={{ title: undefined, subtitle: "level-instance" }} />
+      </KitDefaults>,
+    );
+    expect(screen.getByText("Produto 7")).toHaveClass("level-defaults");
+  });
+});
+
 describe("contrato dos padrões", () => {
+  // Conferido pelo typecheck: cada linha deixa de ser erro se o tipo abrir.
+  it("parte desconhecida e classNames na global não compilam", () => {
+    const contract = [
+      // @ts-expect-error parte desconhecida do Card
+      <Card key="card" classNames={{ titel: "x" }} />,
+      // @ts-expect-error classNames não é padrão global
+      <KitDefaults key="global" value={{ global: { classNames: {} } }}>
+        {null}
+      </KitDefaults>,
+    ];
+    expect(contract).toHaveLength(2);
+  });
+
   // Conferido pelo typecheck: cada linha deixa de ser erro se o tipo abrir.
   it("chave desconhecida, prop fora do vocabulário e valor errado não compilam", () => {
     const contract: KitDefaults[] = [

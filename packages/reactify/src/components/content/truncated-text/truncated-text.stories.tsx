@@ -14,6 +14,11 @@ const meta = preview.meta({
       control: "text",
       description: "Largura máxima (`max-w-*`) e tipografia do texto.",
     },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `tooltip`, o balão com o texto inteiro (`truncatedTextParts`).",
+    },
     render: {
       control: false,
       description: "Elemento no lugar do `<span>` (um link, o título de uma peça).",
@@ -90,4 +95,20 @@ export const ComoLink = meta.story({
 
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`tooltip`, listada em `truncatedTextParts`), somadas às do kit: aqui o balão do tooltip ganha mais largura e um fio. O texto segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `TruncatedText`); no conflito, vence a da instância. Passe o mouse ou o foco no texto cortado.",
+      },
+    },
+  },
+  args: {
+    text: "Distribuidora Horizonte de Materiais de Construção e Acabamento Ltda.",
+    className: "max-w-56 font-medium",
+    classNames: { tooltip: "max-w-sm border border-border shadow-md" },
+  },
 });

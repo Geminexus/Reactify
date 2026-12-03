@@ -51,6 +51,10 @@ const meta = preview.meta({
     overflowBelow: 640,
   },
   argTypes: {
+    classNames: {
+      control: false,
+      description: "Classes por parte (`actionBarParts`): `action` e `primary`.",
+    },
     variant: {
       control: "inline-radio",
       options: ["plain", "bar"],
@@ -100,6 +104,27 @@ const meta = preview.meta({
 });
 
 export const Playground = meta.story();
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames` põe classes nos botões da barra (`action` para os comuns e `primary` para a principal, listadas em `actionBarParts`), somadas às do kit: aqui os botões comuns ficam em tabular e a principal ganha largura mínima. A raiz segue no `className`. As mesmas chaves valem nos padrões (chave `ActionBar`).",
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    className: "justify-between",
+    classNames: { action: "tabular-nums", primary: "min-w-40" },
+    primary: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
+    actions: [
+      { id: "import", label: "Importar planilha", icon: <UploadIcon />, onSelect: fn() },
+      { id: "print", label: "Imprimir", icon: <PrinterIcon />, onSelect: fn() },
+    ],
+  },
+});
 
 export const BarraDeFerramentas = meta.story({
   name: "Barra de ferramentas",

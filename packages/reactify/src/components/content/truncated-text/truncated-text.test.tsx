@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { TruncatedText } from "./truncated-text";
 
 // O jsdom não faz layout: simula a largura do texto e a da caixa.
@@ -31,5 +33,31 @@ describe("TruncatedText", () => {
     act(() => text.focus());
 
     expect(text).not.toHaveFocus();
+  });
+
+  it("className da instância e dos padrões somam no texto", () => {
+    stubWidths(120, 120);
+    render(
+      <KitDefaults value={{ TruncatedText: { className: "custom-defaults" } }}>
+        <TruncatedText text="Caneca" className="custom-instance" />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Caneca")).toHaveClass("custom-defaults", "custom-instance");
+  });
+
+  it("classNames.tooltip chega no balão do tooltip, e o padrão soma nele", async () => {
+    stubWidths(400, 120);
+    render(
+      <KitDefaults value={{ TruncatedText: { classNames: { tooltip: "custom-tip-defaults" } } }}>
+        <TruncatedText text="Caneca esmaltada" classNames={{ tooltip: "custom-tip-instance" }} />
+      </KitDefaults>,
+    );
+
+    await userEvent.hover(screen.getByText("Caneca esmaltada"));
+
+    // Dois nós têm o texto (o gatilho e o balão): o balão é o único `div`.
+    const tooltip = await screen.findByText("Caneca esmaltada", { selector: "div" });
+    expect(tooltip).toHaveClass("custom-tip-defaults", "custom-tip-instance");
   });
 });

@@ -19,6 +19,9 @@ import {
 } from "../../../primitives/command";
 import { DialogClose } from "../../../primitives/dialog";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
+import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 
 /**
@@ -54,7 +57,30 @@ export interface CommandPaletteProps {
   placeholder?: string;
   /** Liga o atalho Ctrl+K / ⌘K. */
   shortcut?: boolean;
+  /** Classes extras no popup da paleta (o quadro do diálogo). */
+  className?: string;
+  /**
+   * Classes por parte (`commandPaletteParts`): `input` (o campo de busca),
+   * `close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada
+   * grupo, com o título), `item` (cada comando), `empty` (o "nenhuma ação
+   * encontrada") e `shortcut` (cada tecla do atalho). O popup muda de posição
+   * e de altura do item a partir de `md` (768px) e de largura a partir de `sm`
+   * (640px): para vencer, use a mesma variante (`md:top-8`).
+   */
+  classNames?: ClassNames<CommandPalettePart>;
 }
+
+/** As partes da CommandPalette que aceitam classe em `classNames`. */
+export const commandPaletteParts = [
+  "input",
+  "close",
+  "list",
+  "group",
+  "item",
+  "empty",
+  "shortcut",
+] as const;
+export type CommandPalettePart = (typeof commandPaletteParts)[number];
 
 /**
  * Paleta de comandos: busca e executa ações de qualquer ponto. Abre e fecha
@@ -66,15 +92,21 @@ export interface CommandPaletteProps {
  * Fechar, Esc ou clique fora fecham, e o foco volta para onde estava. No
  * celular a caixa fica no alto da tela, longe do teclado virtual. Só
  * Ctrl+K / ⌘K puro conta: com Shift ou Alt junto, a tecla é de outro dono.
+ *
+ * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `CommandPalette`) e somam às da instância.
  */
-export function CommandPalette({
-  groups,
-  recent = [],
-  open,
-  onOpenChange,
-  placeholder,
-  shortcut = true,
-}: CommandPaletteProps) {
+export function CommandPalette(allProps: CommandPaletteProps) {
+  const {
+    groups,
+    recent = [],
+    open,
+    onOpenChange,
+    placeholder,
+    shortcut = true,
+    className,
+    classNames,
+  } = useKitDefaults("CommandPalette", allProps);
   const { messages, icons } = useKit();
   useEffect(() => {
     if (!shortcut) return;
@@ -105,14 +137,17 @@ export function CommandPalette({
       onOpenChange={onOpenChange}
       title={messages.commandPaletteTitle}
       description={messages.commandPaletteDescription}
-      className="top-4 sm:max-w-xl md:top-1/3"
+      className={cn("top-4 sm:max-w-xl md:top-1/3", className)}
     >
       <Command className="p-0" filter={matchLabel}>
         {/* O Fechar fica sempre à vista: no toque e no leitor de tela não há
             Esc garantido, e o fundo não recebe foco. */}
         <div className="flex items-start">
           <div className="min-w-0 flex-1">
-            <CommandInput placeholder={placeholder ?? messages.commandPalettePlaceholder} />
+            <CommandInput
+              placeholder={placeholder ?? messages.commandPalettePlaceholder}
+              className={classNames?.input}
+            />
           </div>
           <DialogClose
             render={
@@ -121,19 +156,24 @@ export function CommandPalette({
                 color="neutral"
                 size="icon"
                 aria-label={messages.close}
-                className="mt-2 mr-2 sm:size-11 md:size-9"
+                className={cn("mt-2 mr-2 sm:size-11 md:size-9", classNames?.close)}
               />
             }
           >
             {icons.close}
           </DialogClose>
         </div>
-        <CommandList>
-          <CommandEmpty>{messages.commandPaletteEmpty}</CommandEmpty>
+        <CommandList className={classNames?.list}>
+          <CommandEmpty className={classNames?.empty}>{messages.commandPaletteEmpty}</CommandEmpty>
           {recentItems.length > 0 && (
-            <CommandGroup heading={messages.commandPaletteRecent}>
+            <CommandGroup heading={messages.commandPaletteRecent} className={classNames?.group}>
               {recentItems.map((item) => (
-                <CommandPaletteItem key={item.id} item={item} onDone={close} />
+                <CommandPaletteItem
+                  key={item.id}
+                  item={item}
+                  onDone={close}
+                  classNames={classNames}
+                />
               ))}
             </CommandGroup>
           )}
@@ -141,9 +181,14 @@ export function CommandPalette({
             const items = group.items.filter((item) => !recentIds.has(item.id));
             if (items.length === 0) return null;
             return (
-              <CommandGroup key={group.id} heading={group.label}>
+              <CommandGroup key={group.id} heading={group.label} className={classNames?.group}>
                 {items.map((item) => (
-                  <CommandPaletteItem key={item.id} item={item} onDone={close} />
+                  <CommandPaletteItem
+                    key={item.id}
+                    item={item}
+                    onDone={close}
+                    classNames={classNames}
+                  />
                 ))}
               </CommandGroup>
             );
@@ -193,7 +238,15 @@ function ariaKeyShortcuts(keys: ReadonlyArray<string>) {
  * Tab e do ponteiro, porque quem recebe a escolha é o item da lista; o clique
  * sintético não sobe ao item, para não escolher de novo.
  */
-function CommandPaletteItem({ item, onDone }: { item: CommandItemConfig; onDone: () => void }) {
+function CommandPaletteItem({
+  item,
+  onDone,
+  classNames,
+}: {
+  item: CommandItemConfig;
+  onDone: () => void;
+  classNames?: ClassNames<CommandPalettePart>;
+}) {
   const { linkRenderer: renderLink, icons } = useKit();
   const linkHost = useRef<HTMLSpanElement>(null);
   const keys = item.shortcut ?? [];
@@ -209,7 +262,7 @@ function CommandPaletteItem({ item, onDone }: { item: CommandItemConfig; onDone:
           <KbdGroup aria-hidden>
             {keys.map((key, index) => (
               // A mesma tecla pode repetir (G G): a posição entra na chave.
-              <Kbd key={`${index}-${key}`} className="text-meta">
+              <Kbd key={`${index}-${key}`} className={cn("text-meta", classNames?.shortcut)}>
                 {key}
               </Kbd>
             ))}
@@ -234,7 +287,10 @@ function CommandPaletteItem({ item, onDone }: { item: CommandItemConfig; onDone:
       }}
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
       // menos o recuo (Raio Aninhado). 44px de toque no celular.
-      className="flex min-h-11 cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent md:min-h-9"
+      className={cn(
+        "flex min-h-11 cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent md:min-h-9",
+        classNames?.item,
+      )}
     >
       {href === undefined ? (
         content

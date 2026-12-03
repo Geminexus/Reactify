@@ -52,6 +52,12 @@ const meta = preview.meta({
       description: 'Nome acessível do fechar. Padrão: `chipClose` das mensagens ("Remover").',
     },
     children: { control: "text", description: "O rótulo." },
+    className: { control: false, description: "Classes do chip (a raiz)." },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte: `prependIcon`, `appendIcon`, `label` e `close` (`chipParts`).",
+    },
   },
   parameters: {
     docs: {
@@ -171,4 +177,27 @@ export const Celular = meta.story({
       </Chip>
     </div>
   ),
+});
+
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`prependIcon`, `appendIcon`, `label` e `close`, listadas em `chipParts`), somadas às do kit: aqui o rótulo vira caixa alta com espaçamento, o ícone ganha cor e o fechar escurece no hover. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Chip`); no conflito, vence a da instância, e `classNames.close` vence o `className` dos padrões do `Button`.",
+      },
+    },
+  },
+  args: {
+    closable: true,
+    color: "info",
+    prependIcon: <TruckIcon />,
+    children: "Frete grátis",
+    className: "shadow-sm",
+    classNames: {
+      prependIcon: "text-info",
+      label: "font-semibold tracking-wide uppercase",
+      close: "hover:not-data-disabled:bg-foreground/20",
+    },
+  },
 });

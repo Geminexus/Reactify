@@ -112,7 +112,7 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Padrões de props trocam o valor que um componente usa quando a prop não vem, sem tocar em cada uso. Valem só para as props de vocabulário de cada componente (\`variant\`, \`color\`, \`density\`, \`rounded\`, as que ele tiver): chave de componente desconhecida ou prop errada não compila.
+        component: `Padrões trocam o que um componente usa quando a instância não diz, sem tocar em cada uso. A chave de cada componente aceita as props de vocabulário dele (\`variant\`, \`color\`, \`density\`, \`rounded\`, as que ele tiver), as configuráveis (\`Tooltip.delay\`, \`CodeBlock.theme\`), \`className\`, \`classNames\` e, onde há, \`slots\`: chave de componente desconhecida, parte desconhecida ou prop errada não compila. As histórias abaixo mostram o vocabulário; as classes por parte, os slots e o setup completo de um app estão em [Fundamentos/Customização](?path=/docs/fundamentos-customiza%C3%A7%C3%A3o--docs).
 
 \`\`\`tsx
 // O app inteiro: na raiz.
@@ -122,7 +122,7 @@ const meta = preview.meta({
 <KitDefaults value={{ Field: { variant: "filled" } }}>
 \`\`\`
 
-**Precedência**, da que vence para a que perde: a prop escrita no uso; o \`KitDefaults\` mais interno; os externos; os \`defaults\` do \`KitProvider\`; o padrão do componente. Em cada nível, a chave do componente vence a \`global\`. Prop passada como \`undefined\` conta como não passada.
+**Precedência**, da que vence para a que perde: a prop escrita no uso; o \`KitDefaults\` mais interno; os externos; os \`defaults\` do \`KitProvider\`; o padrão do componente. Em cada nível, a chave do componente vence a \`global\`. Prop passada como \`undefined\` conta como não passada. Os \`slots\` seguem a mesma ordem, parte a parte; \`className\` e \`classNames\` somam, de fora para dentro, e no conflito vence o mais interno.
 
 **\`global\`** aceita \`variant\`, \`density\` e \`rounded\`, e só chega à prop do componente que aceita o valor comum inteiro: \`global.variant\` vale para Button, Chip e StatusBadge, não para o Card nem para as abas, que têm variantes próprias. A cor não é padrão global: ela diz o papel, e vai por componente (\`Button: { color: "primary" }\`).
 

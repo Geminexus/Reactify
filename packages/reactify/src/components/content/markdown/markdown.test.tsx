@@ -1,8 +1,17 @@
-import { render, screen } from "@testing-library/react";
+import { Fragment } from "react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { closePartialMarkdown } from "./close-partial-markdown";
-import { Markdown } from "./markdown";
+import {
+  Markdown,
+  markdownParts,
+  type MarkdownPart,
+  type MarkdownProps,
+  type MarkdownSlotVars,
+} from "./markdown";
+import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 
 /** Texto de todos os blocos de código renderizados. */
 function codeBlocksText(container: HTMLElement): string[] {
@@ -175,5 +184,264 @@ describe("Markdown: lista de tarefas", () => {
 
     expect(screen.getByRole("checkbox", { name: "Separar os produtos" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Agendar a entrega" })).not.toBeChecked();
+  });
+});
+
+const invoiceTable = "| Item | Valor |\n| --- | ---: |\n| Caneca | 39,90 |\n| Camiseta | 79,00 |";
+
+describe("Markdown: slots", () => {
+  it("slot table embrulha o padrão: o wrapper e a tabela aparecem", () => {
+    render(
+      <Markdown
+        slots={{
+          table: (_vars, renderDefault) => (
+            <section aria-label="Itens da fatura">{renderDefault()}</section>
+          ),
+        }}
+      >
+        {invoiceTable}
+      </Markdown>,
+    );
+
+    const region = screen.getByRole("region", { name: "Itens da fatura" });
+    expect(within(region).getByRole("table")).toBeInTheDocument();
+    expect(within(region).getByRole("cell", { name: "Caneca" })).toBeInTheDocument();
+  });
+
+  it("slot a troca o link e recebe o href", () => {
+    render(
+      <Markdown
+        slots={{
+          a: ({ href, children }) => (
+            <a href={href} data-router-link="">
+              {children}
+            </a>
+          ),
+        }}
+      >
+        {"Veja o [pedido 42](/pedidos/42)."}
+      </Markdown>,
+    );
+
+    const link = screen.getByRole("link", { name: "pedido 42" });
+    expect(link).toHaveAttribute("href", "/pedidos/42");
+    expect(link).toHaveAttribute("data-router-link");
+    expect(link).not.toHaveAttribute("target");
+  });
+
+  it("slot de img que embrulha o padrão não carrega imagem de outra origem", () => {
+    const seen: boolean[] = [];
+    const { container } = render(
+      <Markdown
+        slots={{
+          img: (vars, renderDefault) => {
+            seen.push(vars.allowed);
+            return <figure>{renderDefault()}</figure>;
+          },
+        }}
+      >
+        {"![Foto do produto](https://rastreio.example/pixel.png)"}
+      </Markdown>,
+    );
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByRole("link", { name: "Foto do produto" })).toHaveAttribute(
+      "href",
+      "https://rastreio.example/pixel.png",
+    );
+    expect(container.querySelector("figure")).not.toBeNull();
+    expect(seen.at(-1)).toBe(false);
+  });
+
+  it("slot de img recebe allowed verdadeiro para a mesma origem", () => {
+    const seen: boolean[] = [];
+    render(
+      <Markdown
+        slots={{
+          img: (vars, renderDefault) => {
+            seen.push(vars.allowed);
+            return renderDefault();
+          },
+        }}
+      >
+        {"![Foto do produto](/files/caneca.png)"}
+      </Markdown>,
+    );
+
+    expect(screen.getByRole("img", { name: "Foto do produto" })).toBeInTheDocument();
+    expect(seen.at(-1)).toBe(true);
+  });
+
+  it("slot null de hr não desenha o divisor", () => {
+    const { container } = render(
+      <Markdown slots={{ hr: null }}>{"Pedido fechado.\n\n---\n\nFatura emitida."}</Markdown>,
+    );
+
+    expect(container.querySelector("hr")).toBeNull();
+    expect(screen.getByText("Fatura emitida.")).toBeInTheDocument();
+  });
+
+  it("slot do KitDefaults interno substitui o do provider, e o da instância substitui ambos", () => {
+    const text = "Pedido fechado.\n\n---\n\nFatura emitida.";
+    const outer = <span data-testid="level-provider" />;
+    const inner = <span data-testid="level-subtree" />;
+    const { rerender } = render(
+      <KitProvider defaults={{ Markdown: { slots: { hr: outer } } }}>
+        <KitDefaults value={{ Markdown: { slots: { hr: inner } } }}>
+          <Markdown>{text}</Markdown>
+        </KitDefaults>
+      </KitProvider>,
+    );
+
+    expect(screen.getByTestId("level-subtree")).toBeInTheDocument();
+    expect(screen.queryByTestId("level-provider")).not.toBeInTheDocument();
+
+    rerender(
+      <KitProvider defaults={{ Markdown: { slots: { hr: outer } } }}>
+        <KitDefaults value={{ Markdown: { slots: { hr: inner } } }}>
+          <Markdown slots={{ hr: <span data-testid="level-instance" /> }}>{text}</Markdown>
+        </KitDefaults>
+      </KitProvider>,
+    );
+
+    expect(screen.getByTestId("level-instance")).toBeInTheDocument();
+    expect(screen.queryByTestId("level-subtree")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("level-provider")).not.toBeInTheDocument();
+  });
+
+  it("slot undefined na instância não apaga o dos padrões", () => {
+    render(
+      <KitDefaults value={{ Markdown: { slots: { hr: <span data-testid="level-subtree" /> } } }}>
+        <Markdown slots={{ hr: undefined }}>{"Pedido fechado.\n\n---\n\nFatura emitida."}</Markdown>
+      </KitDefaults>,
+    );
+
+    expect(screen.getByTestId("level-subtree")).toBeInTheDocument();
+  });
+
+  it("slot null na instância vence o slot dos padrões: o elemento não aparece", () => {
+    const { container } = render(
+      <KitDefaults value={{ Markdown: { slots: { hr: <span data-testid="level-subtree" /> } } }}>
+        <Markdown slots={{ hr: null }}>{"Pedido fechado.\n\n---\n\nFatura emitida."}</Markdown>
+      </KitDefaults>,
+    );
+
+    expect(screen.queryByTestId("level-subtree")).not.toBeInTheDocument();
+    expect(container.querySelector("hr")).toBeNull();
+    expect(screen.getByText("Fatura emitida.")).toBeInTheDocument();
+  });
+
+  it("slot li que embrulha o padrão mantém a caixa da tarefa com o texto do item", () => {
+    const tasks: boolean[] = [];
+    render(
+      <Markdown
+        slots={{
+          li: (vars, renderDefault) => {
+            tasks.push(vars.task);
+            return <Fragment>{renderDefault()}</Fragment>;
+          },
+        }}
+      >
+        {"- [ ] Fechar o pedido\n  - [x] Conferir o estoque\n- Item comum"}
+      </Markdown>,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Fechar o pedido" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Conferir o estoque" })).toBeChecked();
+    expect(tasks).toContain(true);
+    expect(tasks).toContain(false);
+  });
+
+  it("slot codeBlock recebe o código e a linguagem", () => {
+    render(
+      <Markdown
+        slots={{
+          codeBlock: ({ code, language }) => (
+            <pre data-testid="custom-code" data-language={language}>
+              {code}
+            </pre>
+          ),
+        }}
+      >
+        {"```sql\nselect * from pedidos;\n```"}
+      </Markdown>,
+    );
+
+    const block = screen.getByTestId("custom-code");
+    expect(block).toHaveTextContent("select * from pedidos;");
+    expect(block).toHaveAttribute("data-language", "sql");
+  });
+});
+
+describe("Markdown: classNames", () => {
+  it("classNames.th chega em cada cabeçalho e o padrão de Markdown soma em td", () => {
+    render(
+      <KitDefaults value={{ Markdown: { classNames: { td: "level-subtree" } } }}>
+        <Markdown classNames={{ th: "custom-head", td: "custom-cell" }}>{invoiceTable}</Markdown>
+      </KitDefaults>,
+    );
+
+    for (const header of screen.getAllByRole("columnheader")) {
+      expect(header).toHaveClass("custom-head");
+    }
+    for (const cell of screen.getAllByRole("cell")) {
+      expect(cell).toHaveClass("level-subtree", "custom-cell");
+    }
+  });
+
+  it("classNames chegam nas partes de lista, citação, código e caixa de tarefa", async () => {
+    const { container } = render(
+      <Markdown
+        classNames={{
+          blockquote: "custom-quote",
+          li: "custom-item",
+          tr: "custom-row",
+          codeBlock: "custom-code",
+          taskCheckbox: "custom-box",
+        }}
+      >
+        {`> Entrega amanhã.\n\n- [x] Separar\n\n${invoiceTable}\n\n\`\`\`txt\nok\n\`\`\``}
+      </Markdown>,
+    );
+
+    expect(container.querySelector("blockquote")).toHaveClass("custom-quote");
+    expect(screen.getByRole("listitem")).toHaveClass("custom-item");
+    expect(screen.getByRole("checkbox", { name: "Separar" })).toHaveClass("custom-box");
+    for (const row of screen.getAllByRole("row")) expect(row).toHaveClass("custom-row");
+    await screen.findByRole("button", { name: "Copiar código" });
+    expect(container.querySelector("[data-slot=kit-code-block]")).toHaveClass("custom-code");
+  });
+
+  it("rerender com classNames iguais em objeto novo não remonta o bloco de código nem a caixa", async () => {
+    const text = "- [x] Separar\n\n```txt\nok\n```";
+    const { rerender } = render(<Markdown classNames={{ li: "custom-item" }}>{text}</Markdown>);
+    const copy = await screen.findByRole("button", { name: "Copiar código" });
+    const box = screen.getByRole("checkbox", { name: "Separar" });
+
+    rerender(<Markdown classNames={{ li: "custom-item" }}>{text}</Markdown>);
+
+    expect(screen.getByRole("button", { name: "Copiar código" })).toBe(copy);
+    expect(screen.getByRole("checkbox", { name: "Separar" })).toBe(box);
+  });
+});
+
+describe("Markdown: contrato das partes", () => {
+  it("as variáveis dos slots têm exatamente as chaves das partes", () => {
+    type Keys = keyof MarkdownSlotVars;
+    const exact: [Keys] extends [MarkdownPart]
+      ? [MarkdownPart] extends [Keys]
+        ? true
+        : false
+      : false = true;
+    expect(exact).toBe(true);
+    expect(markdownParts).toContain("tr");
+  });
+
+  it("parte desconhecida em classNames e em slots não compila", () => {
+    // @ts-expect-error — `tabela` não é parte do Markdown.
+    const classNames: MarkdownProps["classNames"] = { tabela: "x" };
+    // @ts-expect-error — `tabela` não é parte do Markdown.
+    const slots: MarkdownProps["slots"] = { tabela: null };
+    expect([classNames, slots]).toHaveLength(2);
   });
 });

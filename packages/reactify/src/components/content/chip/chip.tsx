@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -32,9 +33,18 @@ export interface ChipProps {
   closeLabel?: string;
   /** Rótulo do chip: texto curto, quebra em qualquer ponto sem corte. */
   children: ReactNode;
-  /** Classes extras; vencem as do kit no merge. */
+  /** Classes extras no chip; vencem as do kit no merge. */
   className?: string;
+  /**
+   * Classes por parte (`chipParts`): `prependIcon`, `appendIcon`, `label` e
+   * `close`. A parte que não aparece não recebe classe.
+   */
+  classNames?: ClassNames<ChipPart>;
 }
+
+/** As partes do Chip que aceitam classe em `classNames`. */
+export const chipParts = ["prependIcon", "appendIcon", "label", "close"] as const;
+export type ChipPart = (typeof chipParts)[number];
 
 // A altura de uma linha fica sempre em até 32px, o dobro do `--radius-xl`
 // (16px). Com isso, o mesmo `rounded-xl` desenha a pílula numa linha (o
@@ -65,7 +75,12 @@ const closableEnd: Record<KitDensity, string> = {
  *
  * `variant`, `color` e `density` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Chip`). A densidade não segue o `data-density` do
- * ancestral: sem prop nem padrão, fica em `default`.
+ * ancestral: sem prop nem padrão, fica em `default`. Na mesma chave,
+ * `className` e `classNames` somam às da instância.
+ *
+ * Partes (`chipParts`): `prependIcon` e `appendIcon` (a casa de cada ícone),
+ * `label` (o rótulo) e `close` (o botão de fechar, que vence o `className`
+ * dos padrões do `Button`). A raiz segue no `className`.
  */
 export function Chip(allProps: ChipProps) {
   const {
@@ -79,6 +94,7 @@ export function Chip(allProps: ChipProps) {
     closeLabel,
     children,
     className,
+    classNames,
   } = useKitDefaults("Chip", allProps);
   const { messages } = useKit();
   const surface = surfaceProps(variant, color, { interactive: false });
@@ -96,9 +112,13 @@ export function Chip(allProps: ChipProps) {
       )}
       style={surface.style}
     >
-      {prependIcon ? <IconSlot className="h-lh">{prependIcon}</IconSlot> : null}
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-      {appendIcon ? <IconSlot className="h-lh">{appendIcon}</IconSlot> : null}
+      {prependIcon ? (
+        <IconSlot className={cn("h-lh", classNames?.prependIcon)}>{prependIcon}</IconSlot>
+      ) : null}
+      <span className={cn("min-w-0 [overflow-wrap:anywhere]", classNames?.label)}>{children}</span>
+      {appendIcon ? (
+        <IconSlot className={cn("h-lh", classNames?.appendIcon)}>{appendIcon}</IconSlot>
+      ) : null}
       {closable ? (
         <span className="inline-flex h-lh shrink-0 items-center">
           <Button
@@ -110,7 +130,10 @@ export function Chip(allProps: ChipProps) {
             onClick={onClose}
             // O botão herda a tinta do chip (serve a qualquer variant e cor) e
             // cabe na linha; no celular, o `after` leva a área de toque a 44px.
-            className="size-5 text-current after:absolute after:-inset-3 hover:not-data-disabled:bg-current/15 sm:size-5 sm:after:hidden"
+            className={cn(
+              "size-5 text-current after:absolute after:-inset-3 hover:not-data-disabled:bg-current/15 sm:size-5 sm:after:hidden",
+              classNames?.close,
+            )}
           >
             <KitIcon name="close" className="[&_svg]:size-3.5!" />
           </Button>

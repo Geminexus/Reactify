@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -33,7 +34,21 @@ interface StepperBaseProps {
   variant?: StepperVariant;
   /** Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno. */
   className?: string;
+  /**
+   * Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a
+   * bolinha com o número ou o ✓), `label` (o título), `description` (a
+   * descrição) e `connector` (o fio entre etapas, incluindo o do topo no
+   * `compact`). O fio horizontal e o do topo só aparecem a partir de `md`
+   * (768px); abaixo disso o `default` usa o fio vertical, que recebe a mesma
+   * classe: para vencer as classes responsivas do kit, use a mesma variante
+   * (`md:flex`).
+   */
+  classNames?: ClassNames<StepperPart>;
 }
+
+/** As partes do Stepper que aceitam classe em `classNames`. */
+export const stepperParts = ["step", "indicator", "label", "description", "connector"] as const;
+export type StepperPart = (typeof stepperParts)[number];
 
 /**
  * Com `clickable`, cada etapa vira botão e o clique (ir ou voltar) chama
@@ -90,7 +105,15 @@ function ConnectorFill({ filled, axis }: { filled: boolean; axis: "x" | "y" }) {
   );
 }
 
-function StepDot({ status, index }: { status: StepStatus; index: number }) {
+function StepDot({
+  status,
+  index,
+  className,
+}: {
+  status: StepStatus;
+  index: number;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
@@ -99,6 +122,7 @@ function StepDot({ status, index }: { status: StepStatus; index: number }) {
         status === "done" && "border-foreground bg-foreground text-background",
         status === "current" && "border-primary-outline text-primary-outline",
         status === "upcoming" && "border-border text-muted-foreground",
+        className,
       )}
     >
       {status === "done" ? <KitIcon name="check" className="[&_svg]:size-4!" /> : index + 1}
@@ -106,7 +130,15 @@ function StepDot({ status, index }: { status: StepStatus; index: number }) {
   );
 }
 
-function StepText({ step, status }: { step: StepConfig; status: StepStatus }) {
+function StepText({
+  step,
+  status,
+  classNames,
+}: {
+  step: StepConfig;
+  status: StepStatus;
+  classNames?: ClassNames<StepperPart>;
+}) {
   const { messages } = useKit();
   return (
     <span className="flex flex-col gap-0.5 wrap-break-word">
@@ -114,13 +146,16 @@ function StepText({ step, status }: { step: StepConfig; status: StepStatus }) {
         className={cn(
           "text-ui leading-snug",
           status === "upcoming" ? "text-muted-foreground" : "font-medium text-foreground",
+          classNames?.label,
         )}
       >
         {step.title}
         <span className="sr-only"> ({messages[statusMessage[status]]})</span>
       </span>
       {step.description && (
-        <span className="text-meta text-muted-foreground">{step.description}</span>
+        <span className={cn("text-meta text-muted-foreground", classNames?.description)}>
+          {step.description}
+        </span>
       )}
     </span>
   );
@@ -132,14 +167,15 @@ interface StepHeadProps {
   index: number;
   onClick?: () => void;
   className?: string;
+  classNames?: ClassNames<StepperPart>;
 }
 
 /** Bolinha e textos; vira `button` nativo quando a etapa é clicável. */
-function StepHead({ step, status, index, onClick, className }: StepHeadProps) {
+function StepHead({ step, status, index, onClick, className, classNames }: StepHeadProps) {
   const content = (
     <>
-      <StepDot status={status} index={index} />
-      <StepText step={step} status={status} />
+      <StepDot status={status} index={index} className={classNames?.indicator} />
+      <StepText step={step} status={status} classNames={classNames} />
     </>
   );
   const layout = cn("flex items-start gap-3 text-start", className);
@@ -201,6 +237,58 @@ function VerticalConnector({ filled, className }: { filled: boolean; className?:
   );
 }
 
+interface VerticalStepsProps {
+  steps: ReadonlyArray<StepConfig>;
+  statuses: StepStatus[];
+  label: string;
+  handleClick: (id: string) => (() => void) | undefined;
+  className?: string;
+  classNames?: ClassNames<StepperPart>;
+}
+
+/** A variante `vertical`: coluna de etapas com a linha de ligação entre as bolinhas. */
+function VerticalSteps({
+  steps,
+  statuses,
+  label,
+  handleClick,
+  className,
+  classNames,
+}: VerticalStepsProps) {
+  return (
+    <div data-slot="stepper" className={className}>
+      <ol aria-label={label} className="flex flex-col">
+        {steps.map((step, index) => (
+          <li
+            key={step.id}
+            aria-current={statuses[index] === "current" ? "step" : undefined}
+            className={cn(
+              "relative flex min-w-0 items-start gap-3",
+              index < steps.length - 1 && "pb-6",
+              classNames?.step,
+            )}
+            data-status={statuses[index]}
+          >
+            <StepHead
+              step={step}
+              status={statuses[index]}
+              index={index}
+              onClick={handleClick(step.id)}
+              classNames={classNames}
+            />
+            {index < steps.length - 1 && (
+              <VerticalConnector
+                filled={statuses[index] === "done"}
+                className={classNames?.connector}
+              />
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** Largura da ponta esmaecida (`--spacing(6)`): a etapa trazida para a vista para fora dela. */
 const EDGE_FADE_PX = 24;
 
@@ -237,8 +325,8 @@ const scrollerClass =
 /**
  * Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor.
  *
- * `variant` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
- * `Stepper`).
+ * `variant`, `className` e `classNames` aceitam padrão pelo `KitProvider` e
+ * pelo `KitDefaults` (chave `Stepper`); as classes somam às da instância.
  */
 export function Stepper(allProps: StepperProps) {
   const {
@@ -247,6 +335,7 @@ export function Stepper(allProps: StepperProps) {
     label,
     variant = "default",
     className,
+    classNames,
     clickable,
     onStepChange,
   } = useKitDefaults("Stepper", allProps);
@@ -285,31 +374,14 @@ export function Stepper(allProps: StepperProps) {
 
   if (variant === "vertical") {
     return (
-      <div data-slot="stepper" className={className}>
-        <ol aria-label={listLabel} className="flex flex-col">
-          {steps.map((step, index) => (
-            <li
-              key={step.id}
-              aria-current={statuses[index] === "current" ? "step" : undefined}
-              className={cn(
-                "relative flex min-w-0 items-start gap-3",
-                index < steps.length - 1 && "pb-6",
-              )}
-              data-status={statuses[index]}
-            >
-              <StepHead
-                step={step}
-                status={statuses[index]}
-                index={index}
-                onClick={handleClick(step.id)}
-              />
-              {index < steps.length - 1 && (
-                <VerticalConnector filled={statuses[index] === "done"} />
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
+      <VerticalSteps
+        steps={steps}
+        statuses={statuses}
+        label={listLabel}
+        handleClick={handleClick}
+        className={className}
+        classNames={classNames}
+      />
     );
   }
 
@@ -350,13 +422,19 @@ export function Stepper(allProps: StepperProps) {
               <li
                 key={step.id}
                 aria-current={status === "current" ? "step" : undefined}
-                className="relative flex min-w-0 flex-1 md:min-w-auto md:pt-3.5"
+                className={cn(
+                  "relative flex min-w-0 flex-1 md:min-w-auto md:pt-3.5",
+                  classNames?.step,
+                )}
                 data-status={status}
               >
                 {/* Fio do topo (só a partir de md): cheio na concluída e na atual. */}
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border md:block"
+                  className={cn(
+                    "absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border md:block",
+                    classNames?.connector,
+                  )}
                 >
                   <ConnectorFill filled={status !== "upcoming"} axis="x" />
                 </span>
@@ -365,6 +443,7 @@ export function Stepper(allProps: StepperProps) {
                   status={status}
                   index={index}
                   onClick={handleClick(step.id)}
+                  classNames={classNames}
                 />
               </li>
             ) : (
@@ -374,6 +453,7 @@ export function Stepper(allProps: StepperProps) {
                 className={cn(
                   "relative flex min-w-0 items-start gap-3 md:min-w-auto md:pb-0",
                   !last && "pb-6 md:flex-1",
+                  classNames?.step,
                 )}
                 data-status={status}
               >
@@ -384,11 +464,18 @@ export function Stepper(allProps: StepperProps) {
                   index={index}
                   onClick={handleClick(step.id)}
                   className="md:max-w-60"
+                  classNames={classNames}
                 />
                 {!last && (
                   <>
-                    <HorizontalConnector filled={status === "done"} className="hidden md:flex" />
-                    <VerticalConnector filled={status === "done"} className="md:hidden" />
+                    <HorizontalConnector
+                      filled={status === "done"}
+                      className={cn("hidden md:flex", classNames?.connector)}
+                    />
+                    <VerticalConnector
+                      filled={status === "done"}
+                      className={cn("md:hidden", classNames?.connector)}
+                    />
                   </>
                 )}
               </li>

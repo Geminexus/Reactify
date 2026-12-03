@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn } from "../lib/utils";
+import type { ClassNames } from "../lib/customization";
 
 type DrawerContextProps = {
   hasSnapPoints: boolean;
@@ -97,13 +98,35 @@ function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<"div">)
   );
 }
 
-function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.Props) {
+/** O elemento interno do `DrawerContent` que aceita classe em `classNames`: o fundo. */
+export const drawerContentParts = ["backdrop"] as const;
+export type DrawerContentPart = (typeof drawerContentParts)[number];
+
+/**
+ * O popup da gaveta, com o fundo (`DrawerOverlay`, no modal) que ele desenha
+ * por dentro. `className` vai no popup; `classNames.backdrop`, no fundo, que
+ * não é parte que se monta à mão aqui.
+ */
+function DrawerContent({
+  className,
+  classNames,
+  children,
+  ...props
+}: DrawerPrimitive.Popup.Props & {
+  /** Classes do elemento interno (`drawerContentParts`): o fundo. */
+  classNames?: ClassNames<DrawerContentPart>;
+}) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer();
   const swipeAxis = swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
 
   return (
     <DrawerPortal data-slot="drawer-portal">
-      {modal === true && <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />}
+      {modal === true && (
+        <DrawerOverlay
+          data-snap-points={hasSnapPoints ? "" : undefined}
+          className={classNames?.backdrop}
+        />
+      )}
       <DrawerPrimitive.Viewport
         data-slot="drawer-viewport"
         data-modal={modal}

@@ -1,12 +1,12 @@
 import type { ComponentProps } from "react";
 
-import type { KitIcons } from "./icons";
+import type { KitIconName } from "./icons";
 import { useKit } from "./kit-provider";
 import { cn } from "./utils";
 
 export interface KitIconProps extends Omit<ComponentProps<"span">, "children"> {
-  /** O papel do ícone (chave de `KitIcons`). */
-  name: keyof KitIcons;
+  /** O papel do ícone (um de `kitIconNames`). */
+  name: KitIconName;
 }
 
 /**

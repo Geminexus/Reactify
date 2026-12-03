@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 import { enUSMessages } from "../../../lib/messages/en-US";
 import { Metric } from "./metric";
@@ -51,5 +52,23 @@ describe("Metric — variação", () => {
 
     expect(screen.getByText("$48,210.50")).toBeInTheDocument();
     expect(screen.getByText("increase of $1,250.00")).toBeInTheDocument();
+  });
+});
+
+describe("Metric classNames", () => {
+  it("classNames.value chega no número e o padrão de Metric soma no rótulo", () => {
+    render(
+      <KitDefaults value={{ Metric: { classNames: { label: "custom-label-defaults" } } }}>
+        <Metric
+          label="Pedidos no mês"
+          value={128}
+          format="integer"
+          classNames={{ value: "custom-value" }}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("128")).toHaveClass("custom-value");
+    expect(screen.getByText("Pedidos no mês")).toHaveClass("custom-label-defaults");
   });
 });

@@ -10,7 +10,7 @@ import {
   UserPlusIcon,
 } from "lucide-react";
 
-import { List, type ListProps } from "./list";
+import { List, type ListItemContent, type ListProps } from "./list";
 import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
 import preview from "../../../../.storybook/preview";
 
@@ -172,6 +172,23 @@ const deliveryStatuses = {
 
 const deliveryAccent = { route: "progress", delivered: "success", failed: "danger" } as const;
 
+function deliveryItem(delivery: DeliveryRow): ListItemContent {
+  return {
+    id: delivery.id,
+    title: delivery.recipient,
+    description: delivery.address,
+    media: <MapPinIcon aria-hidden />,
+    accent: deliveryAccent[delivery.status],
+    meta: <span>Janela {delivery.window}</span>,
+    status: { status: delivery.status, statuses: deliveryStatuses, stamp: true },
+    href: `#/entregas/${delivery.id}`,
+    actions:
+      delivery.status === "failed"
+        ? [{ id: "retry", label: "Reagendar", icon: <RotateCcwIcon />, onSelect: fn() }]
+        : undefined,
+  };
+}
+
 export const Entregas = meta.story({
   name: "Entregas do dia",
   render: () => (
@@ -182,20 +199,7 @@ export const Entregas = meta.story({
       items={deliveries}
       query={success}
       empty={{ icon: <TruckIcon />, title: "Nenhuma entrega hoje" }}
-      render={(delivery) => ({
-        id: delivery.id,
-        title: delivery.recipient,
-        description: delivery.address,
-        media: <MapPinIcon aria-hidden />,
-        accent: deliveryAccent[delivery.status],
-        meta: <span>Janela {delivery.window}</span>,
-        status: { status: delivery.status, statuses: deliveryStatuses, stamp: true },
-        href: `#/entregas/${delivery.id}`,
-        actions:
-          delivery.status === "failed"
-            ? [{ id: "retry", label: "Reagendar", icon: <RotateCcwIcon />, onSelect: fn() }]
-            : undefined,
-      })}
+      render={deliveryItem}
     />
   ),
   parameters: {
@@ -272,4 +276,33 @@ export const PlanosCelular = meta.story({
   ...Planos.input,
   name: "Escolha de plano no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
+});
+
+export const Customizado = meta.story({
+  render: () => (
+    <List
+      variant="media"
+      divider="line"
+      label="Entregas de hoje"
+      items={deliveries}
+      query={success}
+      empty={{ icon: <TruckIcon />, title: "Nenhuma entrega hoje" }}
+      render={deliveryItem}
+      className="rounded-xl border border-border"
+      classNames={{
+        item: "border-l-4 border-l-primary",
+        media: "rounded-full",
+        actions: "pl-2",
+        meta: "font-medium",
+      }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Classes por parte com `classNames` (`item`, `media`, `actions` e `meta`, listadas em `listParts`), somadas às do kit: aqui cada entrega ganha um fio à esquerda, a placa da mídia fica redonda, a janela de entrega vai ao peso 500 e a ponta do carimbo e das ações ganha respiro. A lista (`ul`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `List`); no conflito, vence a da instância. O texto do item segue a chave `ListItem`. Abaixo de `sm` (640px) o carimbo desce para baixo do texto; as colunas da grade (`sm:` e `xl:`) só se trocam com o mesmo prefixo.",
+      },
+    },
+  },
 });
