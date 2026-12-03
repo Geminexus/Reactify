@@ -56,6 +56,10 @@ jobs:
         with:
           args: -color
 
+      # make test:release-guard
+      - name: Release guard
+        run: node --test scripts/release-guard.test.mjs
+
       # make check:forbidden
       - name: Termos proibidos
         run: bash scripts/check-forbidden.sh

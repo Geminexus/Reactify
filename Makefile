@@ -112,8 +112,12 @@ skills: ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
 lint\:workflows: ## actionlint nos workflows do GitHub
 	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:latest -color
 
+# Lógica do release-guard (scripts/release-guard.mjs) sem rede: `npm view` simulado.
+test\:release-guard: ## Testa o release-guard (node --test, em container)
+	$(RUN) $(TOOLS_IMAGE) node --test scripts/release-guard.test.mjs
+
 # Espelho do CI: ao mudar este alvo, mude `.github/workflows/ci.yml` (e o inverso).
-verify: check lint\:workflows check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + workflows + stories + build + fronteira + playground + vitrine estática
+verify: check lint\:workflows test\:release-guard check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + workflows + stories + build + fronteira + playground + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
@@ -138,4 +142,4 @@ changeset: ## Cria um changeset (interativo)
 changeset-status: ## Mostra os changesets pendentes
 	$(PNPM) changeset status
 
-.PHONY: help image install setup changeset changeset-status lint\:workflows lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell
+.PHONY: help image install setup changeset changeset-status lint\:workflows test\:release-guard lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell
