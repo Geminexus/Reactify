@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - apps/*
+
+# Resolução achatada: o Storybook, o Vitest em browser e o Vite assumem um
+# node_modules plano.
+nodeLinker: hoisted
+
+# Guarda de supply-chain: ignora versões publicadas há menos de 24h (minutos).
+minimumReleaseAge: 1440
+
+# O pnpm bloqueia scripts de postinstall por padrão. Cada entrada é uma decisão
+# explícita, não um `allow all`.
+allowBuilds:
+  esbuild: true # binário nativo — Vite
+  '@parcel/watcher': false # do @tailwindcss/cli; usa o binário pré-compilado, o script só recompila

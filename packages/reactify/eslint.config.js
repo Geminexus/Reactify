@@ -37,7 +37,7 @@ const boundaryBlocks = Array.from({ length: MAX_DEPTH + 1 }, (_, depth) => ({
           detourPattern,
           {
             regex: `^(\\./)?(\\.\\.(/|$)){${depth + 1},}`,
-            message: "O caminho sai de packages/ui-kit: o kit só importa de si mesmo e do npm.",
+            message: "O caminho sai de packages/reactify: o kit só importa de si mesmo e do npm.",
           },
         ],
       },

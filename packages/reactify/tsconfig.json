@@ -20,11 +20,6 @@
     "skipLibCheck": true,
     "strict": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-    // Só para o `shadcn add` (components.json) achar as pastas dos aliases; o
-    // código do kit importa por caminho relativo.
-    "paths": {
-      "@geminexus/reactify/*": ["./src/*"]
-    }
+    "noUncheckedSideEffectImports": true
   }
 }

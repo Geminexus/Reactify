@@ -1,6 +1,12 @@
 {
   "name": "@geminexus/reactify",
-  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geminexus/Reactify.git",
+    "directory": "packages/reactify"
+  },
   "sideEffects": [
     "**/*.css"
   ],
@@ -56,18 +62,30 @@
     "react-hook-form": "^7.71.2",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "shadcn": "^4.23.1",
     "shiki": "^4.6.0",
     "sonner": "^2.0.8",
-    "tabbable": "^6.2.0",
-    "tw-animate-css": "^1.3.4",
-    "zod": "^4.4.3"
+    "tabbable": "^6.2.0"
   },
   "peerDependencies": {
+    "@storybook/react-vite": "^11.0.0",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "storybook": "^11.0.0",
+    "tailwindcss": "^4",
+    "zod": "^4"
+  },
+  "peerDependenciesMeta": {
+    "@storybook/react-vite": {
+      "optional": true
+    },
+    "storybook": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "shadcn": "^4.23.1",
+    "tw-animate-css": "^1.3.4",
+    "zod": "^4.4.3",
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/public-sans": "^5.3.0",

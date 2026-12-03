@@ -1,0 +1,10 @@
+{
+  "name": "reactify-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "changeset": "changeset",
+    "ci:version": "changeset version && pnpm install --lockfile-only",
+    "ci:publish": "changeset publish"
+  }
+}
