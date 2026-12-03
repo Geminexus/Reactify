@@ -4,7 +4,7 @@ import { expect } from "storybook/test";
 import { Button } from "../../actions/button/button";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Col, Row } from "./row";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 function Block({ children, ...rest }: { children: ReactNode; "data-testid"?: string }) {
   return (

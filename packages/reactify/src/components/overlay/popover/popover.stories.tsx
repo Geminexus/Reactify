@@ -3,7 +3,7 @@ import { FilterIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { Button } from "../../actions/button/button";
 import { Checkbox } from "../../../primitives/checkbox";
 import { Popover } from "./popover";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const statuses = [
   { id: "pending", label: "Aguardando pagamento", count: 12, checked: true },

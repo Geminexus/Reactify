@@ -16,7 +16,7 @@ import type { ColumnConfig } from "../data/data-table/columns";
 import { Metric } from "../data/metric/metric";
 import { FormBuilder } from "../form/form-builder";
 import type { FormSection } from "../form/form-sections";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 /*
  * Receitas de layout: o que uma tela real monta com as peças da casca. O

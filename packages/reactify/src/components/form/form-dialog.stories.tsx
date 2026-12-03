@@ -12,7 +12,7 @@ import {
 } from "./product-form.fixtures";
 import { FormDialog, type FormDialogProps } from "./form-dialog";
 import { FormSubmitError } from "./form-submit-error";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

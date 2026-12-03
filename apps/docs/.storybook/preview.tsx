@@ -1,11 +1,16 @@
 import { definePreview, type Decorator } from "@storybook/react-vite";
-import { Toaster } from "../src/components/feedback/toast/toast";
+import { Toaster } from "../../../packages/reactify/src/components/feedback/toast/toast";
 import "./storybook.css";
-import { kitDecorators } from "./decorators";
-import { ThemedDocsContainer } from "./docs-container";
-import { KitDocsPage } from "./docs-page";
-import { KIT_BACKGROUNDS, KIT_GLOBAL_TYPES, KIT_INITIAL_GLOBALS } from "./globals";
-import { KIT_VIEWPORTS } from "./viewports";
+import "./docs.css";
+import { kitDecorators } from "../../../packages/reactify/src/storybook/decorators";
+import { ThemedDocsContainer } from "../../../packages/reactify/src/storybook/docs-container";
+import { KitDocsPage } from "../../../packages/reactify/src/storybook/docs-page";
+import {
+  KIT_BACKGROUNDS,
+  KIT_GLOBAL_TYPES,
+  KIT_INITIAL_GLOBALS,
+} from "../../../packages/reactify/src/storybook/globals";
+import { KIT_VIEWPORTS } from "../../../packages/reactify/src/storybook/viewports";
 import addonDocs from "@storybook/addon-docs";
 import addonA11y from "@storybook/addon-a11y";
 

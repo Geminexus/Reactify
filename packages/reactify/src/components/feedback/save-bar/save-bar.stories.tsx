@@ -12,7 +12,7 @@ import { BottomNav } from "../../shell/bottom-nav/bottom-nav";
 import { Drawer } from "../../shell/drawer/drawer";
 import type { NavConfig } from "../../shell/nav/nav";
 import { Page } from "../../shell/page/page";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/SaveBar",

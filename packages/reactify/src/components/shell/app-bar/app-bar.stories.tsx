@@ -5,7 +5,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { AppBar } from "./app-bar";
 import { AppShellContext } from "../app-shell/app-shell-context";
 import { Button } from "../../actions/button/button";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 // Shell mínimo: a AppBar só mostra o botão de menu no celular, dentro dele.
 function MobileShell({ children }: { children: React.ReactNode }) {

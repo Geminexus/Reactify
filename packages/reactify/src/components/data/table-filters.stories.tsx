@@ -5,7 +5,7 @@ import { TableFilters, type TableFiltersProps } from "./table-filters";
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import type { FilterFieldConfig } from "./table-filters";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 interface DeliveryFilters {
   q?: string;

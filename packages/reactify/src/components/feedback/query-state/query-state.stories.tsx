@@ -5,7 +5,7 @@ import { PackageIcon, PlusIcon } from "lucide-react";
 import { QueryState, type EmptyConfig } from "./query-state";
 import type { DataState } from "../../../lib/data-state";
 import { Skeleton } from "../skeleton/skeleton";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 type Orders = string[];
 

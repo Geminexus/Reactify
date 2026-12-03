@@ -2,7 +2,7 @@ import { useState } from "react";
 import { expect, fn, within } from "storybook/test";
 
 import { Pagination } from "./pagination";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Navegação/Pagination",

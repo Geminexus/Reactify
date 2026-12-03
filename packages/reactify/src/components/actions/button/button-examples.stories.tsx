@@ -14,7 +14,7 @@ import {
 } from "../../../primitives/alert-dialog";
 import { Field, FieldGroup, FieldLabel } from "../../../primitives/field";
 import { Input } from "../../../primitives/input";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Ações/Button/Exemplos",

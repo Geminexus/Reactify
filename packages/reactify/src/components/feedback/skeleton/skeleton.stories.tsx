@@ -1,5 +1,5 @@
 import { Skeleton, type SkeletonProps } from "./skeleton";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 /**
  * As props de cada `preset` vivem em membros diferentes da união: os controles

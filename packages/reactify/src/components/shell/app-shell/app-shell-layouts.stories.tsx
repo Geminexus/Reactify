@@ -19,7 +19,7 @@ import { BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer, type DrawerProps } from "../drawer/drawer";
 import type { NavConfig } from "../nav/nav";
 import { Page } from "../page/page";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 /*
  * As disposições de casca (A a F): cada story monta o app inteiro com as

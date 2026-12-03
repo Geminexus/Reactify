@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import { toast, ToastCard, Toaster, type ToastPosition } from "./toast";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/Toast",

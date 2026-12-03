@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { CommandPalette } from "./command-palette";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Navegação/CommandPalette",

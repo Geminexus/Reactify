@@ -5,10 +5,13 @@ import remarkGfm from "remark-gfm";
 // telas do app ficam no Storybook do app consumidor.
 export default defineMain({
   framework: "@storybook/react-vite",
-  stories: ["../src/**/*.stories.tsx", "../src/docs/**/*.mdx"],
+  stories: [
+    "../../../packages/reactify/src/**/*.stories.tsx",
+    "../../../packages/reactify/src/docs/**/*.mdx",
+  ],
   // Arquivos da vitrine servidos na raiz (as ilustrações de produto das
   // stories ficam em `public/products/`), sem depender de rede.
-  staticDirs: ["./public"],
+  staticDirs: ["../public"],
   addons: [
     // O MDX do Storybook não traz GFM: sem o plugin, tabela em Markdown sai
     // como parágrafo de barras e hífens.

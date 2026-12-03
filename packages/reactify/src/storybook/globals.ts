@@ -1,9 +1,9 @@
 import type { Preview } from "@storybook/react-vite";
 
-import type { KitDefaults } from "../src/lib/kit-defaults";
-import { defaultMessages, type KitMessages } from "../src/lib/messages";
-import { enUSMessages } from "../src/lib/messages/en-US";
-import type { KitTheme } from "../src/lib/theme";
+import type { KitDefaults } from "../lib/kit-defaults";
+import { defaultMessages, type KitMessages } from "../lib/messages";
+import { enUSMessages } from "../lib/messages/en-US";
+import type { KitTheme } from "../lib/theme";
 
 // Barras da vitrine do kit: o tema, o idioma e a densidade padrão do
 // `KitProvider`. O decorator lê os globals daqui; a story que precisa de

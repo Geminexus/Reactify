@@ -1,7 +1,11 @@
 import { addons } from "storybook/manager-api";
 import { create } from "storybook/theming";
 
-import { FONT_BASE, FONT_CODE, THEME_HEX } from "./theme-colors";
+import {
+  FONT_BASE,
+  FONT_CODE,
+  THEME_HEX,
+} from "../../../packages/reactify/src/storybook/theme-colors";
 
 // Tema do painel do Storybook com a marca e a fonte do kit.
 const light = THEME_HEX.light;

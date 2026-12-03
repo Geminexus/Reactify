@@ -3,7 +3,7 @@ import { FileTextIcon, PencilIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { ListItem } from "./list-item";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const longDescription =
   "Concilia os contratos de manutenção predial de março com as notas fiscais recebidas, aponta divergências de valor e abre um chamado para cada fornecedor com pendência, anexando a planilha da conferência.";

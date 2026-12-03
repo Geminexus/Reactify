@@ -6,7 +6,7 @@ import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import { FormBuilder } from "./form-builder";
 import { searchPeople } from "./product-form.fixtures";
 import { KitProvider } from "../../lib/kit-provider";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Formulário/Campos/Texto e número",

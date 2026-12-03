@@ -15,7 +15,7 @@ import {
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 /*
  * Tabelas de ponta a ponta, em domínios diferentes da página principal: o

@@ -4,7 +4,7 @@ import { CircleCheckIcon, TagIcon, TruckIcon } from "lucide-react";
 import { KitProvider } from "../../../lib/kit-provider";
 import { kitTones } from "../../../foundations/vocabulary";
 import { Chip, type ChipVariant } from "./chip";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 // `plain` fica de fora: só vale em chip clicável (story `Clicável`).
 const variants: Exclude<ChipVariant, "plain">[] = ["flat", "tonal", "outlined", "text", "stamp"];

@@ -34,7 +34,7 @@ export function SurfaceGrid({ colors }: { colors: "tones" | "free" }) {
   const rows: ReadonlyArray<KitColor> = colors === "tones" ? kitTones : FREE_COLORS;
   return (
     <div className="sb-unstyled overflow-x-auto">
-      {/* A tabela segue o estilo das tabelas de docs (`.storybook/docs.css`). */}
+      {/* A tabela segue o estilo das tabelas de docs (`apps/docs/.storybook/docs.css`). */}
       <table>
         <thead>
           <tr>

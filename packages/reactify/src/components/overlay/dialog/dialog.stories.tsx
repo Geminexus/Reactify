@@ -5,7 +5,7 @@ import type { ClassNames } from "../../../lib/customization";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Button } from "../../actions/button/button";
 import { Dialog, type DialogPart } from "./dialog";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const phone = { viewport: { value: "celular", isRotated: false } };
 

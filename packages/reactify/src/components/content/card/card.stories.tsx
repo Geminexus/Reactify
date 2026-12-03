@@ -4,7 +4,7 @@ import { Button } from "../../actions/button/button";
 import { cn } from "../../../lib/utils";
 import { Card, type CardVariant } from "./card";
 import { ProductCard, ProductGrid, productImage, products } from "./product-card.fixtures";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const variants: CardVariant[] = ["outlined", "flat", "tonal", "plain"];
 

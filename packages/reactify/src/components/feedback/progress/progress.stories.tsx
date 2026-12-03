@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Progress } from "./progress";
 import { Card } from "../../content/card/card";
 import { kitTones } from "../../../foundations/vocabulary";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/Progress",

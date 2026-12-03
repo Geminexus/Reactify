@@ -3,7 +3,7 @@ import { CreditCardIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 
 import { Stepper, type StepConfig, type StepperVariant } from "./stepper";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const checkout = [
   { id: "cart", title: "Carrinho", description: "Confira itens e quantidades." },

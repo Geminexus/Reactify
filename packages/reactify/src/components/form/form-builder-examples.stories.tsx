@@ -4,7 +4,7 @@ import { z } from "zod";
 import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
 import { KitDefaults } from "../../lib/kit-defaults";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

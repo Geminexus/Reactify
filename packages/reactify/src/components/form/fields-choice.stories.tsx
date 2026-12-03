@@ -16,7 +16,7 @@ import { FormBuilder } from "./form-builder";
 import { categoryOptions, channelOptions } from "./product-form.fixtures";
 import { ListItem } from "../data/list/list-item";
 import { cn } from "../../lib/utils";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Formulário/Campos/Escolha",

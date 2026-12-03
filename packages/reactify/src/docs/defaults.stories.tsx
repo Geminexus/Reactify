@@ -17,7 +17,7 @@ import { ListItem } from "../components/data/list/list-item";
 import { Alert } from "../components/feedback/alert/alert";
 import { FormBuilder } from "../components/form/form-builder";
 import { KitDefaults } from "../lib/kit-defaults";
-import preview from "../../.storybook/preview";
+import preview from "../../../../apps/docs/.storybook/preview";
 
 const orderSchema = z.object({
   customer: z.string().min(1, "Informe o cliente"),

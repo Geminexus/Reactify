@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { SplitLayout } from "./split-layout";
 import { Card } from "../../content/card/card";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const items = Array.from({ length: 12 }, (_, index) => ({
   id: index + 1,

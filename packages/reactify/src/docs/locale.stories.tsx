@@ -6,7 +6,7 @@ import { Metric } from "../components/data/metric/metric";
 import { KitProvider } from "../lib/kit-provider";
 import { defaultMessages, type KitMessages } from "../lib/messages";
 import { enUSMessages } from "../lib/messages/en-US";
-import preview from "../../.storybook/preview";
+import preview from "../../../../apps/docs/.storybook/preview";
 
 interface CustomerRow {
   id: string;

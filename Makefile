@@ -7,6 +7,8 @@ SHELL := /bin/bash
 PNPM_VERSION := 11.24.0
 PLAYWRIGHT_VERSION := 1.62.1
 PKG := @geminexus/reactify
+DOCS := @geminexus/reactify-docs
+DOCS_PORT := 16106
 
 UID := $(shell id -u)
 GID := $(shell id -g)
@@ -37,18 +39,35 @@ install: image .cache .pnpm-store ## Instala as dependências (gera o pnpm-lock.
 lint: ## ESLint do pacote
 	$(PNPM) --filter $(PKG) run lint
 
-typecheck: ## tsc --noEmit do pacote
-	$(PNPM) --filter $(PKG) run typecheck
+typecheck: ## tsc --noEmit do pacote e do app de docs
+	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck
 
 test\:unit: ## Testes unitários (vitest, projeto unit)
 	$(PNPM) --filter $(PKG) run test
 
-# Por ora o `verify` é só o `check`. As próximas tasks o ampliam com
-# test:stories, build, test:exports, test:pack, playground:test, check:forbidden
-# e docs:build, conforme esses alvos passam a existir.
+# Vitrine (Storybook) do app de docs. O estado do Storybook (registro de
+# instâncias) fica em `.cache/`, fora do git. A porta é publicada no host.
+docs: ## Sobe a vitrine (Storybook) em http://localhost:16106
+	$(RUN) -e XDG_STATE_HOME=/repo/.cache/storybook-state -p $(DOCS_PORT):$(DOCS_PORT) \
+	  $(TOOLS_IMAGE) pnpm --filter $(DOCS) run storybook
+
+docs\:build: ## Gera a vitrine estática (apps/docs/storybook-static)
+	$(RUN) -e XDG_STATE_HOME=/repo/.cache/storybook-state $(TOOLS_IMAGE) \
+	  pnpm --filter $(DOCS) run storybook:build
+
+# Cada story vira teste (render, `play` e a11y) no Chromium da imagem de
+# ferramentas, nos dois temas. O `timeout` (10 min) faz o gate falhar em vez
+# de pendurar. Estourou? Quase sempre é o cache de deps do Vite velho depois de
+# dependência nova: apague `apps/docs/node_modules/.vite/vitest` e rode de novo.
+test\:stories: ## Roda as stories como testes (play + a11y) nos temas claro e escuro
+	$(RUN) -e XDG_STATE_HOME=/repo/.cache/storybook-state $(TOOLS_IMAGE) \
+	  timeout 600 pnpm --filter $(DOCS) run test:stories
+
+# O `verify` ganha test:exports, test:pack, playground:test e check:forbidden
+# nas próximas tasks, conforme esses alvos passam a existir.
 check: lint typecheck test\:unit ## lint + typecheck + unit
 
-verify: check ## Gate completo (por ora igual ao check)
+verify: check test\:stories docs\:build ## Gate completo: check + stories + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
@@ -60,4 +79,4 @@ fmt-file: ## Formata um arquivo (FILE=packages/reactify/src/...)
 shell: ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
 
-.PHONY: help image install lint typecheck test\:unit check verify fmt fmt-file shell
+.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories check verify fmt fmt-file shell

@@ -25,25 +25,41 @@ const detourPattern = {
 // Um bloco por profundidade abaixo da raiz do pacote: em `src/a/x.ts` (dois
 // níveis) até `../../` fica no pacote, e o terceiro `../` já sai dele.
 const MAX_DEPTH = 8;
-const boundaryBlocks = Array.from({ length: MAX_DEPTH + 1 }, (_, depth) => ({
-  files: [`${"*/".repeat(depth)}*.{ts,tsx}`],
-  rules: {
-    "no-restricted-imports": [
-      "error",
-      {
-        paths: [cnRestriction],
-        patterns: [
-          appAliasPattern,
-          detourPattern,
-          {
-            regex: `^(\\./)?(\\.\\.(/|$)){${depth + 1},}`,
-            message: "O caminho sai de packages/reactify: o kit só importa de si mesmo e do npm.",
-          },
-        ],
-      },
-    ],
-  },
-}));
+function boundaryBlock(files, depth, escapeRegex) {
+  return {
+    files,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnRestriction],
+          patterns: [
+            appAliasPattern,
+            detourPattern,
+            {
+              regex: escapeRegex,
+              message: "O caminho sai de packages/reactify: o kit só importa de si mesmo e do npm.",
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+const levels = Array.from({ length: MAX_DEPTH + 1 }, (_, depth) => depth);
+const boundaryBlocks = levels.map((depth) =>
+  boundaryBlock([`${"*/".repeat(depth)}*.{ts,tsx}`], depth, `^(\\./)?(\\.\\.(/|$)){${depth + 1},}`),
+);
+// Exceção única: toda story importa o `preview` da vitrine (`apps/docs`), onde a
+// config do Storybook vive. Qualquer outro caminho que saia do pacote segue
+// proibido. Vem depois dos blocos acima, então vence neles.
+const storyBlocks = levels.map((depth) =>
+  boundaryBlock(
+    [`${"*/".repeat(depth)}*.stories.tsx`],
+    depth,
+    `^(\\./)?(\\.\\.(/|$)){${depth + 1},}(?!(\\.\\./)*apps/docs/\\.storybook/preview$)`,
+  ),
+);
 
 export default tseslint.config(
   { ignores: ["dist", "storybook-static", "coverage"] },
@@ -71,5 +87,6 @@ export default tseslint.config(
     },
   },
   ...boundaryBlocks,
+  ...storyBlocks,
   eslintPluginPrettier,
 );

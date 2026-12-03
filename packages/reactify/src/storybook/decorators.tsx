@@ -1,5 +1,5 @@
 import type { Decorator } from "@storybook/react-vite";
-import { KitProvider, type LinkRenderer } from "../src/lib/kit-provider";
+import { KitProvider, type LinkRenderer } from "../lib/kit-provider";
 import { toolbarDensity, toolbarLocale, toolbarTheme } from "./globals";
 
 // Na vitrine não há router: o link do kit (`KitProvider`) não sai da página

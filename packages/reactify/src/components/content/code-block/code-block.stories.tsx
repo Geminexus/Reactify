@@ -2,7 +2,7 @@ import { expect, waitFor } from "storybook/test";
 
 import { CodeBlock } from "./code-block";
 import { defaultCodeTheme, type CodeTheme } from "../../../lib/highlighter";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 // Tema alternativo da story "Tema", com contraste AA sobre as superfícies do
 // kit nos dois modos (conferido pelo a11y das stories como testes).

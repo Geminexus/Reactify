@@ -7,7 +7,7 @@ import { Pagination } from "../components/navigation/pagination/pagination";
 import { Stepper } from "../components/navigation/stepper/stepper";
 import { defaultIcons, kitIconNames, type KitIconName, type KitIcons } from "../lib/icons";
 import { KitProvider } from "../lib/kit-provider";
-import preview from "../../.storybook/preview";
+import preview from "../../../../apps/docs/.storybook/preview";
 
 // Onde cada papel aparece. `satisfies` cobra a tabela inteira: chave nova em
 // `KitIcons` sem linha aqui não compila.

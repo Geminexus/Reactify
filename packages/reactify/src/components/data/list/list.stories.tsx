@@ -16,7 +16,7 @@ import { Button } from "../../actions/button/button";
 import type { ChipAppearance } from "../../content/chip/chip";
 import { List, type ListItemContent, type ListProps } from "./list";
 import { StatusStamp } from "../../../docs/status-stamp";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 interface OrderRow {
   id: string;

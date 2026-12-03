@@ -4,7 +4,7 @@ import { z } from "zod";
 import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import type { FieldConfig } from "./field-types";
 import { FormBuilder } from "./form-builder";
-import preview from "../../../.storybook/preview";
+import preview from "../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Formulário/Campos/Segredo e arquivo",

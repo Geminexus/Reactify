@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { Markdown } from "./markdown";
 import { Button } from "../../actions/button/button";
 import { Card } from "../card/card";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const report = `## Resumo da conciliação
 

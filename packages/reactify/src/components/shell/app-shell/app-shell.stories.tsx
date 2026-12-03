@@ -18,7 +18,7 @@ import { isNavGroup, type NavConfig, type NavLink } from "../nav/nav";
 import { Page } from "../page/page";
 import { Button } from "../../actions/button/button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const nav: NavConfig = [
   {

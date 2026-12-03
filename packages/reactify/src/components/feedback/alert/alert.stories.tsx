@@ -3,7 +3,7 @@ import { BellRingIcon, TruckIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { Alert, type AlertTone, type AlertVariant } from "./alert";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/Alert",

@@ -12,7 +12,7 @@ import {
 import { OrdersTable } from "../../../docs/orders-table.fixture";
 import { Button } from "../../actions/button/button";
 import { Card } from "../../content/card/card";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 // A seleção de linhas da DataTable: múltipla (fundo tingido, fio à esquerda e
 // barra de lote do tema oposto) e única (radio, contorno e elevação leve).

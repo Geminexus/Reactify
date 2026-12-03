@@ -19,7 +19,7 @@ import type { ColumnConfig } from "./columns";
 import { Button } from "../../actions/button/button";
 import { OrdersTable, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 interface InvoiceRow {
   id: string;

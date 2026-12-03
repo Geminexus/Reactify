@@ -4,7 +4,7 @@ import {
   ScopeExample,
   ThemeSwitcher,
 } from "./theme-blocks";
-import preview from "../../.storybook/preview";
+import preview from "../../../../apps/docs/.storybook/preview";
 
 // Os exemplos da página Fundamentos/Tema (`tema.mdx`). São stories, e não
 // blocos soltos no MDX, para passar pelo decorator do `KitProvider`: o

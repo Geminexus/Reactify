@@ -11,7 +11,7 @@ import {
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ActionMenu, type ActionConfig } from "./action-menu";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const customerActions: ActionConfig[] = [
   { id: "edit", label: "Editar cadastro", icon: <PencilIcon />, onSelect: fn() },

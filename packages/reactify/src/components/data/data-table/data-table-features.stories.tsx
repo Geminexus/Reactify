@@ -13,7 +13,7 @@ import { Drawer } from "../../shell/drawer/drawer";
 import type { NavConfig } from "../../shell/nav/nav";
 import { Chip } from "../../content/chip/chip";
 import type { FilterFieldConfig } from "../table-filters";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 // Os recursos da DataTable sobre os pedidos de exemplo: filtros em cartão,
 // cabeçalho fixo, colunas, linha expansível, clique na linha e larguras.

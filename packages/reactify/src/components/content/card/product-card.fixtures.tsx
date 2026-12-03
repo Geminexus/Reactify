@@ -3,7 +3,7 @@ import { Card, type CardProps } from "./card";
 
 /*
  * Produtos de exemplo da vitrine (stories do Card e da casca do app). As
- * ilustrações são da própria vitrine (`.storybook/public/products/`),
+ * ilustrações são da própria vitrine (`apps/docs/public/products/`),
  * servidas pelo `staticDirs`: sem rede nem banco de imagens. O caminho é
  * relativo, para valer também com a vitrine publicada numa subpasta.
  */

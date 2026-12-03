@@ -8,7 +8,7 @@ export function MotionTokens() {
   const names = [...DURATIONS.map((d) => `duration-${d}`), ...EASINGS.map((e) => `ease-${e}`)];
   const tokens = useThemeTokens(names);
   return (
-    // A tabela segue o estilo das tabelas de docs (`.storybook/docs.css`).
+    // A tabela segue o estilo das tabelas de docs (`apps/docs/.storybook/docs.css`).
     <table>
       <thead>
         <tr>

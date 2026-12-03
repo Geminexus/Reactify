@@ -15,7 +15,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { Tabs, type TabConfig } from "./tabs";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../../../../apps/docs/.storybook/preview";
 
 function Panel({ children }: { children: string }) {
   return <p className="py-4 text-body">{children}</p>;
