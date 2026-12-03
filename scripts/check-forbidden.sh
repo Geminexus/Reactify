@@ -4,7 +4,7 @@
 # não conter os termos em claro. Padrões ERE, sem distinguir maiúsculas.
 set -u
 
-PATTERNS_B64='dnVldGlmeQpza2lsbFsgXy1dP2ZvcmdlCi92YXIvd3d3Cm5vbWUgcHJvdmlzW2/Ds11yaW8KcHVibGljYVtjw6ddW2HDo11vLnswLDgwfWRlc2NhcnRhZAo='
+PATTERNS_B64='dnVldGlmeQpza2lsbFsgXy1dP2ZvcmdlCi92YXIvd3d3Cm5vbWUgcHJvdmlzKG98w7MpcmlvCnB1YmxpY2Eow6d8Yykow6N8YSlvLnswLDgwfWRlc2NhcnRhZAo='
 
 cd "$(dirname "$0")/.." || exit 2
 
