@@ -1,0 +1,246 @@
+# AGENTS.md — Reactify (desenvolvimento do kit)
+
+Instruções para quem desenvolve o kit. O `CLAUDE.md` só importa este arquivo:
+edite aqui. O guia de quem **usa** o pacote é
+`packages/reactify/AGENTS.md` (vai no tarball publicado).
+
+O Reactify é um kit de UI genérico para React (`@geminexus/reactify`):
+componentes, tema e vitrine, prontos para qualquer app. Só depende de pacotes
+npm, nunca de rota, API ou domínio de quem o usa.
+
+## Mapa do repositório
+
+| Caminho | O que é |
+| --- | --- |
+| `packages/reactify/` | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md` |
+| `apps/docs/` | A vitrine (Storybook 11): `.storybook/` (config de dev, não exportada) e os testes das stories |
+| `apps/playground/` | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado |
+| `.claude/skills/` | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`) |
+| `docs/` | `testing-policy.md`, `specs/` e `plans/` |
+| `docker/` | Imagem de ferramentas (node, pnpm, Chromium) |
+| `scripts/` | `check-forbidden.sh` e `extract-from-monorepo.sh` |
+| `Makefile` | A porta única de trabalho (`make help`) |
+
+Dentro de `packages/reactify/src/`: `components/<seção>/<nome>/` (a API do
+kit, com o componente, a story e, quando há lógica, o teste), `primitives/`
+(peças sobre `@base-ui/react`, API pública), `foundations/` (tokens,
+tipografia, contraste, movimento, vocabulário), `styles/theme.css`, `lib/` e
+`hooks/` (internos, exceto o que `helpers.ts` e os `lib/…` de setup expõem),
+`storybook/` (blocos da vitrine para o Storybook do consumidor), `docs/`
+(páginas MDX de Fundamentos) e `test/` (utilitários de teste).
+
+## Comandos
+
+**Todo comando roda em container, pelo `make`, na raiz.** Não há node, pnpm nem
+python no host, de propósito. No host rodam só `git`, `gh`, `curl` e `make`.
+Nunca rode `make` de dentro de um pacote.
+
+| Para | Comando |
+| --- | --- |
+| Construir a imagem de ferramentas e instalar dependências | `make install` |
+| Lint, tipos e testes unitários | `make check` (ou `make lint`, `make typecheck`, `make test:unit`) |
+| Subir a vitrine em http://localhost:16106 | `make docs` |
+| Gerar a vitrine estática | `make docs:build` |
+| Stories como testes (claro e escuro, a11y) | `make test:stories` |
+| Build do pacote em `packages/reactify/dist` | `make build` |
+| Fronteira: subcaminhos, tarball e consumidor de tipos | `make test:exports`, `make test:pack`, `make test:types-consumer` |
+| Playground em http://localhost:16107 | `make playground` |
+| Build do playground e e2e | `make playground:test` |
+| Termo proibido no texto público | `make check:forbidden` |
+| Gate completo, antes do push | `make verify` |
+| Formatar um arquivo | `make fmt-file FILE=packages/reactify/<...>` |
+| Ferramentas de agente do Storybook | `make tools ARGS="docs list"` |
+| Texto de uma skill do Storybook | `make skills ARGS="component-docs"` |
+| Shell na imagem de ferramentas | `make shell` |
+
+Portas: vitrine **16106**, playground **16107**. Conflito de porta é erro:
+não mude uma em um arquivo só.
+
+## Padrões do kit
+
+- **Customização num formato único.** `className` na raiz e, para as partes de
+  dentro, `classNames` (`ClassNames<Parte>`, de `lib/customization`); conteúdo
+  trocável por parte em `slots` (com `renderSlot`); padrões por componente em
+  `KitDefaults` (`lib/kit-defaults.tsx`); ícones por papel em `icons`
+  (`lib/icons.tsx`). Não feche caminho de customização: repasse `className` e
+  props nativas, aceite `ReactNode` onde cabe conteúdo e use só tokens.
+- **Vocabulário de props** comum: `variant`, `color`, `density`, `rounded`,
+  `loading`, `prependIcon`/`appendIcon`, `disabled`/`readonly`, em
+  `foundations/vocabulary.ts`.
+- **Tokens, nunca valor solto.** Cor, tipografia, raio, sombra e movimento vêm
+  de `foundations/tokens.css`; use o papel (`text-body`, `bg-primary`). Todo
+  par texto/fundo passa AA nos temas claro e escuro; números e durações usam
+  `tabular-nums`; fonte mono só em código e identificadores.
+- **Formatação** de número, moeda, data, tamanho e ordem de texto sai das
+  funções de `helpers` (`lib/format.ts`), ligadas ao `locale` e à `currency`
+  do `KitProvider` por `useFormat()`. Componente não cria o próprio `Intl.*`.
+- **Texto cortado** usa `TruncatedText`, nunca `title` nativo.
+- **Qual Button e qual `cn`.** Código novo usa o Button de `components/actions`;
+  `primitives/button` é o primitivo. `cn` vem de `lib/utils` (e de `helpers`
+  para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
+  trazido pelo `shadcn add` chega com `from "cn"`: troque o import antes de
+  commitar.
+- **Exemplos** (stories, MDX, dados de teste, TSDoc) usam domínio genérico:
+  pedidos, clientes, produtos, faturas, tarefas, entregas, estoque. Peça nova
+  ou tocada ganha exemplos variados (com mídia, texto longo, vazio, muitos
+  itens, ações); a que muda por largura de tela diz em qual corte e o que muda.
+- **Isolamento.** O pacote só importa de si mesmo, por caminho relativo, e de
+  pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`; a
+  única exceção são as stories, que importam o `preview` de
+  `apps/docs/.storybook`. A regra está no `eslint.config.js` do pacote. Se o kit precisa de algo do app,
+  o app passa por props: o kit não busca.
+- Idioma: pt-BR em README, AGENTS, TSDoc, vitrine e commits; código (nomes de
+  arquivo, identificadores) em inglês.
+
+## Fronteira pública
+
+O que o consumidor pode importar é o `exports` do `packages/reactify/package.json`,
+sempre apontando para o `dist`:
+
+- `.` (vazio de propósito), `./components/*`, `./primitives/*`,
+  `./foundations/*` (e `./foundations/*.css`), `./styles/*.css`,
+  `./storybook/*`;
+- `./helpers`: único ponto dos utilitários públicos (`src/helpers.ts`, só
+  reexport nomeado). Helper novo público entra lá e no `helpers.test.ts`; o que
+  não está lá é interno;
+- os `./lib/…` de setup: `kit-provider`, `kit-defaults`, `theme`, `messages`,
+  `messages/en-US`, `icons`, `customization`, `data-state`, `highlighter`.
+
+Fora do `dist` (excluídos do build): `*.stories.*`, `*.test.*`, `*-examples.*`,
+`*.fixture.*` e `*.fixtures.*` (dois padrões, sem renomear), `src/docs` e
+`src/test`. Subcaminho público novo exige atualizar `exports`, o
+`exports.test.ts` e a tabela do guia do consumidor
+(`packages/reactify/AGENTS.md`).
+
+Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
+`LICENSE` e `CHANGELOG.md`; o `make test:pack` confere.
+
+## Como adicionar um componente
+
+1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e `<nome>.stories.tsx`. A
+   seção segue a vitrine; se a peça é só um bloco de construção, vai em
+   `primitives/`.
+2. Construa sobre `@base-ui/react`, com imports só relativos e de pacotes npm.
+3. Customização no formato único: `export const <nome>Parts = [...] as const`,
+   o tipo `<Nome>Part = (typeof <nome>Parts)[number]` e
+   `classNames?: ClassNames<<Nome>Part>`, cada parte com
+   `cn(base, classNames?.<parte>)`. Ponha a chave em `KitComponentDefaults`
+   (`lib/kit-defaults.tsx`) e leia as props por `useKitDefaults("<Nome>", props)`.
+   A lista de partes entra em `partsByKey` (`src/docs/parts-table.tsx`); chave
+   nova sem linha ali não compila.
+4. Escreva a story pelo padrão abaixo, com uma story `Customizado` que usa
+   `classNames` em pelo menos duas partes.
+5. Componente com lógica ganha `<nome>.test.tsx` ao lado, que testa
+   comportamento por role e nome acessível. A story também roda como teste,
+   mas não substitui o unitário.
+6. Rode `make check`, `make test:stories` e `make docs:build`; e atualize a
+   tabela do guia do consumidor.
+
+### Padrão de story
+
+1. CSF 4: `preview.meta({ ... })` e `meta.story({ ... })`, sem `Meta`/`StoryObj`;
+   `import preview from "<relativo>/apps/docs/.storybook/preview"` conforme o
+   que as stories vizinhas já usam. Arg que não é prop entra por
+   `preview.type<{ args: { ... } }>().meta({ ... })`.
+2. `title: "<Seção>/<Componente>"` e `component: X`.
+3. `args` completos, com valores realistas, e `argTypes` para toda prop:
+   `control` (`inline-radio` para união fechada, `object` para config, `false`
+   para `render`), `description` em pt-BR, `table.defaultValue` quando houver
+   padrão, callbacks como `{ action: "..." }` ou `fn()`.
+4. `parameters.docs.description.component`: uma linha de propósito e depois os
+   blocos **Quando usar** e **Quando não usar**, em listas. Peça com variantes
+   visuais ganha `docs.page` com o quadro de variantes e estados (modelo:
+   `button.stories.tsx`).
+5. A primeira story exportada é `Playground`, com todos os controles.
+6. Exemplos como stories objeto: `name` em pt-BR com acento, export em ASCII
+   (`SoIcone`), e `parameters.docs.description.story` de uma frase quando o
+   exemplo ensina algo.
+7. Cubra variantes, carregando, desabilitado (com o motivo), destrutivo com
+   confirmação e celular (`globals: { viewport: { value: "celular", isRotated: false } }`);
+   componente com dados cobre também vazio e erro.
+8. Ícones do `lucide-react` com `aria-hidden`; rótulo com um verbo; dados
+   fictícios, sem métrica inventada.
+9. Callback dentro de objeto de config não sobrevive à edição pelo painel de
+   controles (serializa em JSON). Props herdadas do Base UI ficam fora dos
+   `argTypes`, ou entram com `control: false`.
+10. O ID no Storybook vira ASCII na URL do iframe
+    (`ações-button--só-ícone` vira `a%C3%A7%C3%B5es-button--so-icone`).
+
+## Storybook e skills
+
+As 4 skills ficam em `.claude/skills/`. Cada uma manda imprimir o texto
+completo com `make skills ARGS="<skill>"`. Esse texto escreve os comandos como
+`npx storybook tools <args>`: rode-os como `make tools ARGS="<args>"`. Caminho
+absoluto vai como o container o vê (`/repo/packages/reactify/...`); arquivo de
+story, relativo a `packages/reactify`.
+
+Para toda mudança visual (criar, mudar ou apagar componente, story, estilo,
+tema ou token), siga em ordem; invoque as skills dos passos 1 e 2 antes de
+editar qualquer arquivo:
+
+1. `/component-docs`: ache as peças a reutilizar
+   (`make tools ARGS="docs list"`, depois `make tools ARGS="docs show --id <id>"`).
+2. `/write-stories`: todo componente criado ou mudado ganha stories.
+3. Teste as stories. No trabalho, o recorte rápido:
+   ```sh
+   make tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
+   make tools ARGS="test run --changed"       # as afetadas pela mudança
+   ```
+   Antes de terminar, a suíte inteira: `make test:stories`.
+4. Depois de uma mudança visível, avise a pessoa da skill `/ui-review`: "Use a
+   skill /ui-review para ver no Storybook os componentes que mudaram".
+
+### Página de revisão de UI
+
+1. Suba a vitrine em segundo plano com `make docs`, se ela não responder em
+   `curl -sf http://localhost:16106`, e deixe-a rodando.
+2. Ache as stories: `make tools ARGS="stories changed"` (e
+   `stories find-by-component` para um arquivo que ele não pegou). Use só ids
+   que esses comandos devolveram.
+3. Crie a revisão:
+   `make tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
+   Os quatro campos são obrigatórios. Não use `'`, `$` nem crase nos textos: o
+   shell do host os interpreta dentro das aspas do `ARGS`. O comando imprime
+   três linhas com o link (`/?path=/review/`); termine a resposta com elas.
+
+O `tools` acha a vitrine pelo registro de instâncias em `.cache/storybook-state`.
+Se `review create` apontar para uma vitrine que não está de pé (o `docker stop`
+deixa o registro para trás), apague `.cache/storybook-state` e suba
+`make docs` de novo.
+
+O servidor MCP do Storybook não está ligado: as skills e o `storybook tools`
+dão as mesmas ferramentas sem a vitrine de pé. A automigração `skills` de um
+upgrade do Storybook instala skills e uma seção no `AGENTS.md` com `npx`:
+adapte o que ela instalar para o `make` e não deixe a seção. `vitest`,
+`@vitest/browser` e `@vitest/browser-playwright` ficam na mesma versão e sobem
+juntos.
+
+Se o `make test:stories` estourar os 10 minutos (a rodada normal leva cerca
+de 50 s), apague `apps/docs/node_modules/.vite/vitest` (cache de deps do Vite
+velho) e rode de novo. Timeout isolado numa máquina com carga: rode de novo uma
+vez; não aumente timeout nem retries.
+
+## Testes
+
+`docs/testing-policy.md` é a régua na escrita e na revisão: o que testar, o
+que é proibido e a pirâmide da lib. Bug corrigido leva o teste que o
+reproduz, visto falhar antes.
+
+## Commits, changesets e release
+
+- Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres,
+  sem atribuição de coautoria. `git add` por caminho; nunca `--no-verify`.
+- Todo PR que muda `packages/reactify` leva um changeset (Changesets). Sem
+  node no host, crie-o dentro do container (`make shell`, depois
+  `pnpm changeset`).
+- O `pre-push` roda `make verify`; a publicação no npm é manual, do dono.
+- Termo proibido em texto público é barrado por `make check:forbidden`.
+
+## Extração do monorepo de origem
+
+O histórico do pacote vem do monorepo de origem, extraído por
+`scripts/extract-from-monorepo.sh <ref> <destino> --source <caminho>`: clone
+novo, `git filter-repo` num container descartável e limpeza dos termos
+proibidos. É reaplicável: depois de o monorepo de origem mudar, rode de novo e
+reaplique os commits daqui com `git rebase --onto <base-nova> <base-velha>`.
+A origem nunca é alterada pelo script.

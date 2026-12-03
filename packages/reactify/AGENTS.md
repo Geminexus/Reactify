@@ -1,137 +1,136 @@
-# AGENTS.md — Reactify
+# @geminexus/reactify — guia para agentes
 
-O específico do pacote `packages/reactify/`. O `CLAUDE.md` daqui só importa este
-arquivo. O kit é genérico, como um UI kit externo, e vai sair deste repositório
-como pacote próprio: tudo o que ele precisa (config, testes, Storybook, docs,
-skills e estas instruções) fica dentro de `packages/reactify/`.
+Para quem **usa** o pacote num app. Kit de UI genérico para React 19:
+componentes, tema e utilitários. A vitrine com cada componente, props e
+exemplos é o Storybook do repositório do kit (`make docs`).
 
-## Comandos
+## Instalação e peers
 
-Nada roda no host (nem `npx`, `pnpm` ou node): todo comando passa pelo `make`,
-na raiz do repositório, e roda num container. Nunca rode `make` de dentro do
-pacote.
+```sh
+pnpm add @geminexus/reactify react react-dom tailwindcss zod
+```
 
-| Para                                       | Comando                                    |
-| ------------------------------------------ | ------------------------------------------ |
-| Subir a vitrine em http://localhost:16106  | `make docs`                            |
-| Gerar a vitrine estática                   | `make docs:build`                           |
-| Testes unitários                           | `make test:unit`                 |
-| Stories como testes (claro e escuro, a11y) | `make test:stories`                    |
-| Ferramentas de agente do Storybook         | `make tools ARGS="docs list"`          |
-| Texto de uma skill do Storybook            | `make skills ARGS="component-docs"`    |
-| Formato, lint e tipos                      | `make verify`                         |
-| Formatar um arquivo                        | `make fmt-file FILE=packages/reactify/<...>` |
+Peers: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4 e `zod` ^4 (o schema do
+app entra no `FormBuilder`; duas cópias do Zod quebram a validação). Os peers
+`storybook`, `@storybook/react-vite` e `@storybook/addon-docs` (^11) são
+opcionais: só para `@geminexus/reactify/storybook/*`.
 
-## Onde fica cada coisa
+## CSS
 
-- Peças: `src/components/<seção>/<nome>/`, com o componente, a story
-  (`<nome>.stories.tsx`) e, quando há lógica, o teste. Primitivos (API pública)
-  em `src/primitives/`; tokens em `src/foundations/`.
-- Utilitários públicos: `src/helpers.ts`, só reexport nomeado. Helper novo
-  público entra lá e no `helpers.test.ts`; o que não está lá é interno.
-- Páginas de Fundamentos da vitrine: `src/docs/*.mdx`. Os recursos da vitrine e
-  o inventário do Storybook 11 estão em `src/docs/showcase.mdx`.
-- Config do Storybook: `.storybook/`. Config dos testes: `vitest.config.ts`.
-- Organização, padrão de story (CSF 4), vocabulário de props e como adicionar
-  um componente: `README.md`. Customização em camadas: README e
-  `src/docs/customizacao.mdx`.
+O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
+`dist`. No CSS de entrada do app:
 
-## Regras do kit
+```css
+@import "tailwindcss";
+@source "<node_modules>/@geminexus/reactify/dist";
+@import "@geminexus/reactify/styles/theme.css";
+```
 
-- Stories em CSF 4: `preview.meta({ ... })` e `meta.story({ ... })`, sem
-  `Meta`/`StoryObj`. O padrão completo está no README ("Padrão de story").
-- Exemplos (stories, MDX, dados de teste, TSDoc) usam domínio genérico:
-  pedidos, clientes, produtos, faturas, tarefas, entregas, estoque. Nunca o
-  domínio do produto que consome o kit.
-- Peça nova ou tocada ganha exemplos variados (com mídia, texto longo, vazio,
-  muitos itens, ações). A que muda por largura de tela diz na documentação em
-  qual corte e o que muda.
-- Não feche caminho de customização: repasse `className` e props nativas,
-  aceite `ReactNode` onde cabe conteúdo e use só tokens.
-- O kit só importa de si mesmo, por caminho relativo, e de pacotes npm.
+`<node_modules>` é o caminho relativo do CSS até a pasta `node_modules`. Sem o
+`@source`, os componentes saem sem estilo. O tema vai como classe no `<html>`
+(`.dark` ou `.light`; sem classe, claro). Fontes (Public Sans, JetBrains Mono)
+ficam por conta do app; sem elas o texto usa a fonte do sistema.
 
-## Storybook
+## `KitProvider`
 
-As skills oficiais do Storybook 11 ficam em `.claude/skills/` deste pacote:
-`component-docs`, `write-stories`, `test-stories` e `ui-review`. Cada uma manda
-imprimir o texto completo com `make skills ARGS="<skill>"`. Esse texto
-escreve os comandos como `npx storybook tools <args>`: rode-os como
-`make tools ARGS="<args>"`. Caminho absoluto vai como o container o vê
-(`/repo/packages/reactify/...`); arquivo de story, relativo ao pacote.
+Monte uma vez, na raiz, junto com o `<Toaster />`:
 
-Para toda mudança no visual (criar, mudar ou apagar componente, story,
-estilo, tema ou token), siga estes passos, em ordem. Invoque as skills dos
-passos 1 e 2 antes de editar qualquer arquivo.
+```tsx
+import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
+import { Toaster } from "@geminexus/reactify/components/feedback/toast/toast";
 
-1. `/component-docs`: ache as peças a reutilizar, com as props e os exemplos
-   (`make tools ARGS="docs list"`, depois
-   `make tools ARGS="docs show --id <id>"`).
-2. `/write-stories`: todo componente criado ou mudado ganha stories, pelas
-   regras do Storybook e pelas do kit acima.
-3. Teste as stories. Durante o trabalho, o recorte rápido:
-   ```sh
-   make tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
-   make tools ARGS="test run --changed"       # as afetadas pela mudança
-   ```
-   Antes de terminar, a suíte inteira: `make test:stories`.
-4. Sempre avise a pessoa da skill `/ui-review` depois de uma mudança visível:
-   "Use a skill /ui-review para ver no Storybook os componentes que mudaram".
+<KitProvider locale="pt-BR" currency="BRL" linkRenderer={(href, children, props) => <Link to={href} {...props}>{children}</Link>}>
+  {app}
+  <Toaster />
+</KitProvider>;
+```
 
-### Página de revisão de UI
+Sem o provider o kit funciona (textos pt-BR, `<a href>`), mas `confirm()`
+rejeita. Props: `messages` (textos; `enUSMessages` de `lib/messages/en-US`),
+`locale`, `currency`, `linkRenderer`, `defaults` (`KitDefaults`) e `icons`
+(objeto estável). Customização, da mais ampla à mais local: tema, `defaults`,
+props de vocabulário (`variant`, `color`, `density`, `rounded`), `className`,
+`classNames` (por parte), `slots` (conteúdo por parte) e `icons`.
 
-A vitrine em dev (`make docs`) tem uma página de revisão: um agente monta
-nela as stories de uma mudança, em grupos com o motivo de cada um, e a pessoa
-vê as peças renderizadas.
+## Subcaminhos
 
-1. Suba a vitrine em segundo plano com `make docs`, se ela não estiver de
-   pé (`curl -sf http://localhost:16106` não responde), e deixe-a rodando.
-2. Ache as stories: `make tools ARGS="stories changed"` (e
-   `stories find-by-component` para um arquivo que ele não pegou). Use só ids
-   que esses comandos devolveram.
-3. Crie a revisão:
-   `make tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
-   Os quatro campos são obrigatórios. Não use `'`, `$` nem crase nos textos:
-   o shell do host os interpreta dentro das aspas do `ARGS`. O comando imprime três linhas com o link
-   (`/?path=/review/`); termine a resposta com elas, sem mudar nada.
+Importe sempre por subcaminho; `.` é vazio de propósito.
 
-O `tools` acha a vitrine pelo registro de instâncias do Storybook, que o
-`docs` grava em `.cache/storybook-state` da raiz, e fala com
-ela pela rede do host. Se `review create` apontar para uma vitrine que não
-está de pé (o `docker stop` deixa o registro para trás), apague
-`.cache/storybook-state` e suba `make docs`
-de novo.
+- `@geminexus/reactify/components/<seção>/<nome>/<arquivo>`: ver a tabela.
+- `@geminexus/reactify/primitives/<nome>`: peças básicas (`button`, `dialog`,
+  `table`, `tabs`…) para estrutura própria; prefira o componente pronto.
+- `@geminexus/reactify/helpers`: utilitários públicos (abaixo).
+- `@geminexus/reactify/lib/<x>`: `kit-provider`, `kit-defaults`, `theme`,
+  `messages`, `messages/en-US`, `icons`, `customization`, `data-state`,
+  `highlighter`.
+- `@geminexus/reactify/foundations/<x>`, `styles/theme.css`, `storybook/<x>`.
 
-### MCP
+## Qual componente usar para quê
 
-O servidor MCP do Storybook (`@storybook/addon-mcp`) não está ligado. As skills
-e o `storybook tools` dão as mesmas ferramentas sem a vitrine de pé, e a
-documentação do Storybook recomenda as skills no lugar do MCP.
+Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
 
-### Upgrade do Storybook
+| Componente | Quando usar | Subcaminho |
+| --- | --- | --- |
+| Button | ação clicável (carregando, sucesso) | `actions/button/button` |
+| ActionMenu | menu de ações a partir de uma lista de configs | `actions/action-menu/action-menu` |
+| ActionBar | barra de ações de uma página ou painel | `actions/action-bar/action-bar` |
+| Card | agrupar conteúdo numa superfície | `content/card/card` |
+| Chip | estado ou etiqueta curta (inclui `stamp`) | `content/chip/chip` |
+| CodeBlock | trecho de código com destaque | `content/code-block/code-block` |
+| Markdown | renderizar texto Markdown | `content/markdown/markdown` |
+| TruncatedText | texto de uma linha que pode não caber (tooltip) | `content/truncated-text/truncated-text` |
+| DataTable | tabela de dados com ordenação, filtro, seleção | `data/data-table/data-table` |
+| TableFilters | filtros de uma tabela | `data/table-filters` |
+| List | lista de itens, alimentada por um `DataState` | `data/list/list` |
+| Metric | número com rótulo e tendência | `data/metric/metric` |
+| Alert | aviso fixo no conteúdo | `feedback/alert/alert` |
+| confirm | confirmar uma ação (promessa; exige `KitProvider`) | `feedback/confirm-dialog/confirm-dialog` |
+| Progress | progresso de uma tarefa | `feedback/progress/progress` |
+| QueryState | carregando, erro e vazio de uma busca | `feedback/query-state/query-state` |
+| SaveBar | barra de alterações não salvas | `feedback/save-bar/save-bar` |
+| Skeleton | placeholder de carregamento | `feedback/skeleton/skeleton` |
+| toast, Toaster | avisos passageiros | `feedback/toast/toast` |
+| FormBuilder | formulário inteiro por config e schema zod | `form/form-builder` |
+| FormDialog | formulário dentro de um diálogo | `form/form-dialog` |
+| TextField | texto de uma linha | `form/fields/text-field` |
+| TextareaField | texto longo | `form/fields/textarea-field` |
+| NumberField | número | `form/fields/number-field` |
+| CurrencyField | valor em moeda | `form/fields/currency-field` |
+| SecretField | senha e segredos | `form/fields/secret-field` |
+| OtpField | código de uso único | `form/fields/otp-field` |
+| DateField | data digitada ou no calendário | `form/fields/date-field` |
+| SelectField | uma opção de uma lista curta | `form/fields/select-field` |
+| AutocompleteField | opção buscável de uma lista longa | `form/fields/autocomplete-field` |
+| RadioField | uma opção, todas visíveis | `form/fields/radio-field` |
+| CheckboxField | sim ou não, ou várias opções | `form/fields/checkbox-field` |
+| SwitchField | ligar e desligar | `form/fields/switch-field` |
+| SliderField | valor numa faixa | `form/fields/slider-field` |
+| FileField | envio de arquivos | `form/fields/file-field` |
+| Breadcrumbs | trilha de onde o usuário está | `navigation/breadcrumbs/breadcrumbs` |
+| CommandPalette | busca e atalhos de ações | `navigation/command-palette/command-palette` |
+| Pagination | páginas de uma lista | `navigation/pagination/pagination` |
+| Stepper | etapas de um fluxo | `navigation/stepper/stepper` |
+| Tabs | alternar painéis da mesma tela | `navigation/tabs/tabs` |
+| Dialog | conteúdo modal | `overlay/dialog/dialog` |
+| Confirmation | confirmação modal pronta (`confirm`, `discard`) | `overlay/dialog/confirmation` |
+| Popover | conteúdo flutuante preso a um gatilho | `overlay/popover/popover` |
+| Tooltip | dica curta no foco ou no mouse | `overlay/tooltip/tooltip` |
+| AppShell | casca do app (barra, navegação, conteúdo) | `shell/app-shell/app-shell` |
+| AppBar | barra superior | `shell/app-bar/app-bar` |
+| Drawer | navegação lateral | `shell/drawer/drawer` |
+| BottomNav | navegação inferior no celular | `shell/bottom-nav/bottom-nav` |
+| NavList | lista de itens de navegação | `shell/nav/nav-list` |
+| Page, PageHeader | página com título e ações | `shell/page/page`, `shell/page/page-header` |
+| Row, Col | grade de 12 colunas responsiva | `shell/row/row` |
+| SplitLayout | conteúdo com lateral presa | `shell/split-layout/split-layout` |
+| Stack | empilhar ou enfileirar com espaço | `shell/stack/stack` |
 
-A automigração `skills` instala as skills e uma seção no `AGENTS.md` da raiz
-do repositório, com `npx`. No próximo upgrade, mova o que ela instalar para
-este pacote e adapte de novo para o `make`; não deixe a seção na raiz.
+## Helpers
 
-`vitest`, `@vitest/browser` e `@vitest/browser-playwright` ficam fixos na
-mesma versão e sobem juntos: o modo navegador recusa versões diferentes.
-
-### Stories como testes travadas
-
-O `make test:stories` para em 10 minutos (a rodada normal leva cerca de
-50 s). Se estourar, apague `packages/reactify/node_modules/.vite/vitest` (cache
-de deps do Vite velho depois de dependência nova) e rode de novo.
-
-## Acoplamentos com o repositório atual
-
-O que a extração do kit para um repositório próprio vai ter de refazer:
-
-- O `make` da raiz: os alvos `docs`, `tools`, `skills`, `test:unit` e `verify` vivem no
-  `Makefile` do monorepo, e este arquivo, as quatro skills de
-  `.claude/skills/` e o README mandam usá-los.
-- O `playwright` 1.62.1 (devDependency fixa do kit) casa com
-  `PLAYWRIGHT_VERSION`/`PLAYWRIGHT_IMAGE` do `Makefile` da raiz: o Chromium das
-  stories como testes vem dessa imagem.
-- A montagem `/w` do `DOCKER_RUN` da raiz: os caminhos `/repo/packages/reactify/...`
-  da skill `ui-review` e deste arquivo, e o `KIT_SB_STATE` do `Makefile`.
-- O lockfile e a guarda `minimumReleaseAge` são os do workspace pnpm da raiz.
+`@geminexus/reactify/helpers` traz: `cn` (classes, ciente da escala do kit;
+nunca use o pacote `cn`), `rules`, `applyMask`, `unmask`, `maskPresets`,
+`createKitErrorMap`, os formatadores (`formatNumber`, `formatDate`,
+`formatBytes`, `formatCount`, `formatMoney`, `compareText`), `useFormat` (já
+ligado ao `locale` do provider), `kitBreakpoints`, `breakpointQuery`,
+`useMediaQuery` e `listItemPresence`. O resto do pacote que não está nos
+subcaminhos acima é interno.

@@ -457,7 +457,7 @@ O carimbo e o selo de estado são o próprio Chip: não há mapa padrão de esta
 
 ### Cards / Containers
 
-O `Card` é o quadro do kit: título (title), descrição (meta, tinta apagada, até 70ch), conteúdo e ações alinhadas ao fim, com 16px entre as áreas.
+O `Card` é o quadro do kit, com título (title), descrição (meta, tinta apagada, até 70ch), conteúdo e ações alinhadas ao fim, com 16px entre as áreas.
 
 - **Corner Style:** quadro (16px, `xl`); peça encostada dentro segue a Raio Aninhado Rule.
 - **Variantes:** `outlined` (padrão) é a folha (`card`) com fio de 1px; `flat`, a folha sem fio; `tonal`, papel batido (`secondary`); `plain`, sem superfície, fio nem padding (seção solta, com `headingLevel`). Cada uma com superfície define `--surface` com o próprio fundo.

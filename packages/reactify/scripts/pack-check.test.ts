@@ -31,14 +31,14 @@ describe("pacote publicado (pnpm pack --dry-run)", () => {
     expect(files).not.toContain("dist/styles.css");
   });
 
-  it("leva o dist, o README e o AGENTS", () => {
-    // LICENSE e CHANGELOG.md ainda não existem no pacote. Quando entrarem,
-    // passam a ser exigidos aqui também.
+  it("leva o dist, o README, o AGENTS, a licença e o changelog", () => {
     expect(files).toEqual(
       expect.arrayContaining([
         "package.json",
         "README.md",
         "AGENTS.md",
+        "LICENSE",
+        "CHANGELOG.md",
         "dist/index.js",
         "dist/index.d.ts",
         "dist/styles/theme.css",
