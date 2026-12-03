@@ -9,6 +9,8 @@ PLAYWRIGHT_VERSION := 1.62.1
 PKG := @geminexus/reactify
 DOCS := @geminexus/reactify-docs
 DOCS_PORT := 16106
+PLAYGROUND := @geminexus/reactify-playground
+PLAYGROUND_PORT := 16107
 
 UID := $(shell id -u)
 GID := $(shell id -g)
@@ -79,11 +81,21 @@ test\:pack: build ## Confere a lista de arquivos do pacote publicado
 test\:types-consumer: build ## Compila um consumidor dos tipos publicados (nodenext e bundler)
 	$(PNPM) --filter $(PKG) run test:types-consumer
 
-# O `verify` ganha playground:test e check:forbidden nas próximas tasks,
-# conforme esses alvos passam a existir.
+# Playground: app consumidor que resolve o pacote só pelo `exports` (o `dist`).
+# O `vite preview` do teste sobe na 16107 dentro do container, sem publicar.
+playground: ## Sobe o playground (dev server) em http://localhost:16107
+	$(RUN) -p $(PLAYGROUND_PORT):$(PLAYGROUND_PORT) $(TOOLS_IMAGE) \
+	  pnpm --filter $(PLAYGROUND) run dev
+
+playground\:test: build ## Build da lib, tsc e vite build do playground, e e2e (Playwright)
+	$(PNPM) --filter $(PLAYGROUND) run typecheck
+	$(PNPM) --filter $(PLAYGROUND) run build
+	$(RUN) $(TOOLS_IMAGE) timeout 300 pnpm --filter $(PLAYGROUND) run test:e2e
+
+# O `verify` ganha check:forbidden na próxima task.
 check: lint typecheck test\:unit ## lint + typecheck + unit
 
-verify: check test\:stories build test\:exports test\:pack test\:types-consumer docs\:build ## Gate completo: check + stories + build + fronteira + vitrine estática
+verify: check test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + stories + build + fronteira + playground + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
@@ -95,4 +107,4 @@ fmt-file: ## Formata um arquivo (FILE=packages/reactify/src/...)
 shell: ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
 
-.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer check verify fmt fmt-file shell
+.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check verify fmt fmt-file shell
