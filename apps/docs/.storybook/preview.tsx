@@ -49,7 +49,7 @@ export default definePreview({
       // O painel Code mostra o JSX da story e segue os controles.
       codePanel: true,
     },
-    // Violação de acessibilidade reprova a story no `make kit:test-stories` e
+    // Violação de acessibilidade reprova a story no `make test:stories` e
     // no painel Testes. Exceção só por story e por regra, com o motivo.
     a11y: { test: "error" },
     viewport: { options: KIT_VIEWPORTS },

@@ -1,7 +1,7 @@
 import { defineMain } from "@storybook/react-vite/node";
 import remarkGfm from "remark-gfm";
 
-// Vitrine do ui-kit: só as peças e os Fundamentos do pacote. As stories das
+// Vitrine do Reactify: só as peças e os Fundamentos do pacote. As stories das
 // telas do app ficam no Storybook do app consumidor.
 export default defineMain({
   framework: "@storybook/react-vite",
@@ -21,7 +21,7 @@ export default defineMain({
     },
     "@storybook/addon-a11y",
     // Stories como testes no Vitest (Chromium): painel Testes da vitrine e
-    // `make kit:test-stories`. O projeto fica no `vitest.config.ts` do kit.
+    // `make test:stories`. O projeto fica no `vitest.config.ts` do kit.
     "@storybook/addon-vitest",
   ],
   // Recursos ligados de propósito, mesmo os que já são padrão da 11: a página

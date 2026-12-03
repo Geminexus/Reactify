@@ -4,21 +4,20 @@ Kit de UI genérico para React: componentes, tema e vitrine, prontos para
 qualquer app. Só depende de pacotes npm, nunca de rota, API ou domínio de quem
 o usa.
 
-O nome `@geminexus/reactify` é provisório: o pacote vai ganhar repositório e
-nome próprios. Até lá, o nome aparece só no `package.json`, na instalação e nos
-caminhos de import.
+O pacote se chama `@geminexus/reactify`. O nome aparece no `package.json`, na
+instalação e nos caminhos de import.
 
-Comandos pela raiz do monorepo (nunca de dentro do pacote):
+Comandos pela raiz do repositório (nunca de dentro do pacote):
 
-- `make kit:docs`: sobe a vitrine (Storybook) em <http://localhost:16006>;
-- `make kit:build`: gera a vitrine estática (`storybook-static/`);
-- `make kit:test-stories`: roda as stories como testes (render, `play` e a11y) no
+- `make docs`: sobe a vitrine (Storybook) em <http://localhost:16106>;
+- `make docs:build`: gera a vitrine estática (`storybook-static/`);
+- `make test:stories`: roda as stories como testes (render, `play` e a11y) no
   Chromium, nos temas claro e escuro;
-- `make kit:tools ARGS="docs list"`: ferramentas de agente do Storybook
+- `make tools ARGS="docs list"`: ferramentas de agente do Storybook
   (`storybook tools`) num container;
-- `make kit:skills ARGS="component-docs"`: imprime o texto de uma skill de
+- `make skills ARGS="component-docs"`: imprime o texto de uma skill de
   agente do Storybook;
-- `make test:unit WS=ui-kit` e `make code:verify`.
+- `make test:unit` e `make verify`.
 
 ## Instalação no monorepo
 
@@ -57,15 +56,15 @@ espelha os subcaminhos TS em `compilerOptions.paths` do `tsconfig.json` dele.
 
 O consumidor importa o Tailwind, aponta um `@source` para o código do kit,
 carrega as fontes e importa o tema. Exemplo de CSS de entrada de um app em
-`app/src/styles.css`, num monorepo com o kit em `packages/ui-kit/`:
+`app/src/styles.css`, num monorepo com o kit em `packages/reactify/`:
 
 ```css
 @import "tailwindcss" source(none);
 @source "../src";
-@source "../../packages/ui-kit/src";
-@source not "../../packages/ui-kit/src/**/*.stories.tsx";
-@source not "../../packages/ui-kit/src/**/*.test.{ts,tsx}";
-@source not "../../packages/ui-kit/src/docs";
+@source "../../packages/reactify/src";
+@source not "../../packages/reactify/src/**/*.stories.tsx";
+@source not "../../packages/reactify/src/**/*.test.{ts,tsx}";
+@source not "../../packages/reactify/src/docs";
 @import "@fontsource-variable/public-sans";
 @import "@fontsource-variable/jetbrains-mono";
 @import "@geminexus/reactify/styles/theme.css";
@@ -322,7 +321,7 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
 5. Componente com lógica ganha um `<nome>.test.tsx` ao lado, que testa
    comportamento por role e nome acessível. A story também roda como teste
    (render, `play` e a11y), mas não substitui o teste unitário.
-6. Rode `make code:verify`, `make kit:test-stories` e `make kit:build`.
+6. Rode `make verify`, `make test:stories` e `make docs:build`.
 
 ### Padrão de story
 
@@ -368,7 +367,7 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
 
 O kit só importa de si mesmo, por caminho relativo, e de pacotes npm. Nada de
 `@/` (alias do app), de `@/lib`, `@/components` nem de contrato de API, e
-nenhum `../` que saia de `packages/ui-kit`. A regra está no
-`eslint.config.js` do pacote e é aplicada por `make code:verify`.
+nenhum `../` que saia de `packages/reactify`. A regra está no
+`eslint.config.js` do pacote e é aplicada por `make verify`.
 
 Se o kit precisa de algo do app, o app passa por props: o kit não busca.

@@ -1,9 +1,9 @@
-# AGENTS.md — ui-kit
+# AGENTS.md — Reactify
 
-O específico do pacote `packages/ui-kit/`. O `CLAUDE.md` daqui só importa este
+O específico do pacote `packages/reactify/`. O `CLAUDE.md` daqui só importa este
 arquivo. O kit é genérico, como um UI kit externo, e vai sair deste repositório
 como pacote próprio: tudo o que ele precisa (config, testes, Storybook, docs,
-skills e estas instruções) fica dentro de `packages/ui-kit/`.
+skills e estas instruções) fica dentro de `packages/reactify/`.
 
 ## Comandos
 
@@ -13,14 +13,14 @@ pacote.
 
 | Para                                       | Comando                                    |
 | ------------------------------------------ | ------------------------------------------ |
-| Subir a vitrine em http://localhost:16006  | `make kit:docs`                            |
-| Gerar a vitrine estática                   | `make kit:build`                           |
-| Testes unitários                           | `make test:unit WS=ui-kit`                 |
-| Stories como testes (claro e escuro, a11y) | `make kit:test-stories`                    |
-| Ferramentas de agente do Storybook         | `make kit:tools ARGS="docs list"`          |
-| Texto de uma skill do Storybook            | `make kit:skills ARGS="component-docs"`    |
-| Formato, lint e tipos                      | `make code:verify`                         |
-| Formatar um arquivo                        | `make fmt-file FILE=packages/ui-kit/<...>` |
+| Subir a vitrine em http://localhost:16106  | `make docs`                            |
+| Gerar a vitrine estática                   | `make docs:build`                           |
+| Testes unitários                           | `make test:unit`                 |
+| Stories como testes (claro e escuro, a11y) | `make test:stories`                    |
+| Ferramentas de agente do Storybook         | `make tools ARGS="docs list"`          |
+| Texto de uma skill do Storybook            | `make skills ARGS="component-docs"`    |
+| Formato, lint e tipos                      | `make verify`                         |
+| Formatar um arquivo                        | `make fmt-file FILE=packages/reactify/<...>` |
 
 ## Onde fica cada coisa
 
@@ -54,51 +54,51 @@ pacote.
 
 As skills oficiais do Storybook 11 ficam em `.claude/skills/` deste pacote:
 `component-docs`, `write-stories`, `test-stories` e `ui-review`. Cada uma manda
-imprimir o texto completo com `make kit:skills ARGS="<skill>"`. Esse texto
+imprimir o texto completo com `make skills ARGS="<skill>"`. Esse texto
 escreve os comandos como `npx storybook tools <args>`: rode-os como
-`make kit:tools ARGS="<args>"`. Caminho absoluto vai como o container o vê
-(`/w/packages/ui-kit/...`); arquivo de story, relativo ao pacote.
+`make tools ARGS="<args>"`. Caminho absoluto vai como o container o vê
+(`/repo/packages/reactify/...`); arquivo de story, relativo ao pacote.
 
 Para toda mudança no visual (criar, mudar ou apagar componente, story,
 estilo, tema ou token), siga estes passos, em ordem. Invoque as skills dos
 passos 1 e 2 antes de editar qualquer arquivo.
 
 1. `/component-docs`: ache as peças a reutilizar, com as props e os exemplos
-   (`make kit:tools ARGS="docs list"`, depois
-   `make kit:tools ARGS="docs show --id <id>"`).
+   (`make tools ARGS="docs list"`, depois
+   `make tools ARGS="docs show --id <id>"`).
 2. `/write-stories`: todo componente criado ou mudado ganha stories, pelas
    regras do Storybook e pelas do kit acima.
 3. Teste as stories. Durante o trabalho, o recorte rápido:
    ```sh
-   make kit:tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
-   make kit:tools ARGS="test run --changed"       # as afetadas pela mudança
+   make tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
+   make tools ARGS="test run --changed"       # as afetadas pela mudança
    ```
-   Antes de terminar, a suíte inteira: `make kit:test-stories`.
+   Antes de terminar, a suíte inteira: `make test:stories`.
 4. Sempre avise a pessoa da skill `/ui-review` depois de uma mudança visível:
    "Use a skill /ui-review para ver no Storybook os componentes que mudaram".
 
 ### Página de revisão de UI
 
-A vitrine em dev (`make kit:docs`) tem uma página de revisão: um agente monta
+A vitrine em dev (`make docs`) tem uma página de revisão: um agente monta
 nela as stories de uma mudança, em grupos com o motivo de cada um, e a pessoa
 vê as peças renderizadas.
 
-1. Suba a vitrine em segundo plano com `make kit:docs`, se ela não estiver de
-   pé (`curl -sf http://localhost:16006` não responde), e deixe-a rodando.
-2. Ache as stories: `make kit:tools ARGS="stories changed"` (e
+1. Suba a vitrine em segundo plano com `make docs`, se ela não estiver de
+   pé (`curl -sf http://localhost:16106` não responde), e deixe-a rodando.
+2. Ache as stories: `make tools ARGS="stories changed"` (e
    `stories find-by-component` para um arquivo que ele não pegou). Use só ids
    que esses comandos devolveram.
 3. Crie a revisão:
-   `make kit:tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
+   `make tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
    Os quatro campos são obrigatórios. Não use `'`, `$` nem crase nos textos:
    o shell do host os interpreta dentro das aspas do `ARGS`. O comando imprime três linhas com o link
    (`/?path=/review/`); termine a resposta com elas, sem mudar nada.
 
-O `kit:tools` acha a vitrine pelo registro de instâncias do Storybook, que o
-`kit:docs` grava em `node_modules/.cache/storybook-state` do kit, e fala com
+O `tools` acha a vitrine pelo registro de instâncias do Storybook, que o
+`docs` grava em `.cache/storybook-state` da raiz, e fala com
 ela pela rede do host. Se `review create` apontar para uma vitrine que não
 está de pé (o `docker stop` deixa o registro para trás), apague
-`packages/ui-kit/node_modules/.cache/storybook-state` e suba `make kit:docs`
+`.cache/storybook-state` e suba `make docs`
 de novo.
 
 ### MCP
@@ -118,20 +118,20 @@ mesma versão e sobem juntos: o modo navegador recusa versões diferentes.
 
 ### Stories como testes travadas
 
-O `make kit:test-stories` para em 10 minutos (a rodada normal leva cerca de
-50 s). Se estourar, apague `packages/ui-kit/node_modules/.vite/vitest` (cache
+O `make test:stories` para em 10 minutos (a rodada normal leva cerca de
+50 s). Se estourar, apague `packages/reactify/node_modules/.vite/vitest` (cache
 de deps do Vite velho depois de dependência nova) e rode de novo.
 
 ## Acoplamentos com o repositório atual
 
 O que a extração do kit para um repositório próprio vai ter de refazer:
 
-- O `make` da raiz: os alvos `kit:*`, `test:unit` e `code:verify` vivem no
+- O `make` da raiz: os alvos `docs`, `tools`, `skills`, `test:unit` e `verify` vivem no
   `Makefile` do monorepo, e este arquivo, as quatro skills de
   `.claude/skills/` e o README mandam usá-los.
 - O `playwright` 1.62.1 (devDependency fixa do kit) casa com
   `PLAYWRIGHT_VERSION`/`PLAYWRIGHT_IMAGE` do `Makefile` da raiz: o Chromium das
   stories como testes vem dessa imagem.
-- A montagem `/w` do `DOCKER_RUN` da raiz: os caminhos `/w/packages/ui-kit/...`
+- A montagem `/w` do `DOCKER_RUN` da raiz: os caminhos `/repo/packages/reactify/...`
   da skill `ui-review` e deste arquivo, e o `KIT_SB_STATE` do `Makefile`.
 - O lockfile e a guarda `minimumReleaseAge` são os do workspace pnpm da raiz.

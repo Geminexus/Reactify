@@ -166,7 +166,7 @@ describe("Chip props nativas", () => {
   });
 });
 
-// Contrato de tipos: o `make code:verify` acusa se um destes erros sumir.
+// Contrato de tipos: o `make verify` acusa se um destes erros sumir.
 // A função nunca roda; só o compilador a lê.
 export function chipTypeContract() {
   return (

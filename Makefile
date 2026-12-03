@@ -92,10 +92,22 @@ playground\:test: build ## Build da lib, tsc e vite build do playground, e e2e (
 	$(PNPM) --filter $(PLAYGROUND) run build
 	$(RUN) $(TOOLS_IMAGE) timeout 300 pnpm --filter $(PLAYGROUND) run test:e2e
 
-# O `verify` ganha check:forbidden na próxima task.
 check: lint typecheck test\:unit ## lint + typecheck + unit
 
-verify: check test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + stories + build + fronteira + playground + vitrine estática
+# Falha se algum arquivo versionável tiver termo proibido (lista em base64).
+check\:forbidden: ## Falha se achar termo proibido no texto público
+	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
+
+# Ferramentas de agente do Storybook. `tools` acha a vitrine pelo registro de
+# instâncias em `.cache/storybook-state` e fala com ela pela rede do host.
+tools: ## Ferramentas de agente do Storybook (ARGS="docs list")
+	$(RUN) --network host -e XDG_STATE_HOME=/repo/.cache/storybook-state $(TOOLS_IMAGE) \
+	  pnpm --filter $(DOCS) exec storybook tools $(ARGS)
+
+skills: ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
+	$(PNPM) --filter $(DOCS) exec storybook skills $(ARGS)
+
+verify: check check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + stories + build + fronteira + playground + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
@@ -107,4 +119,4 @@ fmt-file: ## Formata um arquivo (FILE=packages/reactify/src/...)
 shell: ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
 
-.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check verify fmt fmt-file shell
+.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell
