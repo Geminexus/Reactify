@@ -74,11 +74,16 @@ test\:exports: build ## Importa cada subcaminho público do dist pelo nome do pa
 test\:pack: build ## Confere a lista de arquivos do pacote publicado
 	$(PNPM) --filter $(PKG) run test:pack
 
+# Consumidor mínimo (scripts/consumer-types) compila contra o dist com
+# moduleResolution nodenext e bundler, sem skipLibCheck.
+test\:types-consumer: build ## Compila um consumidor dos tipos publicados (nodenext e bundler)
+	$(PNPM) --filter $(PKG) run test:types-consumer
+
 # O `verify` ganha playground:test e check:forbidden nas próximas tasks,
 # conforme esses alvos passam a existir.
 check: lint typecheck test\:unit ## lint + typecheck + unit
 
-verify: check test\:stories build test\:exports test\:pack docs\:build ## Gate completo: check + stories + build + fronteira + vitrine estática
+verify: check test\:stories build test\:exports test\:pack test\:types-consumer docs\:build ## Gate completo: check + stories + build + fronteira + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
@@ -90,4 +95,4 @@ fmt-file: ## Formata um arquivo (FILE=packages/reactify/src/...)
 shell: ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
 
-.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack check verify fmt fmt-file shell
+.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer check verify fmt fmt-file shell

@@ -12,7 +12,6 @@ Comandos pela raiz do monorepo (nunca de dentro do pacote):
 
 - `make kit:docs`: sobe a vitrine (Storybook) em <http://localhost:16006>;
 - `make kit:build`: gera a vitrine estática (`storybook-static/`);
-- `make kit:css`: gera o CSS compilado (`dist/styles.css`, fora do git);
 - `make kit:test-stories`: roda as stories como testes (render, `play` e a11y) no
   Chromium, nos temas claro e escuro;
 - `make kit:tools ARGS="docs list"`: ferramentas de agente do Storybook
@@ -87,17 +86,6 @@ carrega as fontes e importa o tema. Exemplo de CSS de entrada de um app em
   aplicada pelo `KitProvider` (`theme`, `useTheme`, `ThemeScope` em
   `lib/theme.tsx`). Receita sem piscar e tema próprio: Fundamentos/Tema na
   vitrine.
-
-### Sem Tailwind: CSS compilado
-
-`make kit:css` gera `packages/ui-kit/dist/styles.css`, já com os tokens e só as
-classes que o código do kit usa. Serve para quem não usa Tailwind: importe o
-arquivo uma vez na página, com as duas fontes (os mesmos
-`@fontsource-variable/*`), que o compilado não traz.
-
-Quem usa Tailwind **não** importa o compilado: ele traz um Tailwind próprio
-(preflight, utilitários, `@theme`) que colide com o do consumidor. Use o tema e
-o `@source` da seção anterior.
 
 ## `KitProvider`: a fronteira com o app
 

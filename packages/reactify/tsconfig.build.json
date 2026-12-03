@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "build-env.d.ts"],
   "exclude": [
     "src/**/*.stories.*",
     "src/**/*.test.*",
@@ -13,7 +13,6 @@
   "compilerOptions": {
     "types": ["vite/client"],
     "allowImportingTsExtensions": false,
-    "rewriteRelativeImportExtensions": true,
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,

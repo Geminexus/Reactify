@@ -27,6 +27,10 @@ describe("pacote publicado (pnpm pack --dry-run)", () => {
     expect(leaked).toEqual([]);
   });
 
+  it("não leva CSS pré-compilado de utilitários", () => {
+    expect(files).not.toContain("dist/styles.css");
+  });
+
   it("leva o dist, o README e o AGENTS", () => {
     // LICENSE e CHANGELOG.md ainda não existem no pacote. Quando entrarem,
     // passam a ser exigidos aqui também.

@@ -216,7 +216,10 @@ export function useDataTableModel<R extends RowData>({
   );
 
   useEffect(() => {
-    if (!import.meta.env.DEV || !isClient) return;
+    // `process.env.NODE_ENV` e não `import.meta.env.DEV`: o build da lib
+    // trocaria o segundo por `false`; o primeiro fica para o bundler do
+    // consumidor substituir.
+    if (process.env.NODE_ENV === "production" || !isClient) return;
     const unknown = Object.keys(state.filters).filter((key) => !columnIds.has(key));
     if (unknown.length > 0) {
       console.warn(

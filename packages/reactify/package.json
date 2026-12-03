@@ -89,7 +89,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "rm -rf dist && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "build": "rm -rf dist && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/fix-dts-imports.mjs && node scripts/build-css.mjs",
     "prepublishOnly": "pnpm run build",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
@@ -102,7 +102,7 @@
     "test:watch": "vitest --project unit",
     "test:exports": "vitest run --project boundary src/exports.test.ts",
     "test:pack": "vitest run --project boundary scripts/pack-check.test.ts",
-    "build:css": "tailwindcss --input ./tailwind.css --output ./dist/styles.css --minify"
+    "test:types-consumer": "node scripts/consumer-types/check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

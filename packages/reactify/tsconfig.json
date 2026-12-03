@@ -7,6 +7,8 @@
     "vite.lib.config.ts",
     "eslint.config.js"
   ],
+  // O consumidor de tipos compila contra o `dist`, com os próprios tsconfig.
+  "exclude": ["scripts/consumer-types"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

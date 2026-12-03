@@ -144,6 +144,23 @@ describe("fronteira do pacote (dist)", () => {
     expect(theme).toContain('@import "../foundations/tokens.css";');
   });
 
+  it("o aviso de dev fica para o bundler do consumidor decidir", () => {
+    const withViteEnv = globSync("dist/**/*.js", { cwd: packageDir }).filter((file) =>
+      readFileSync(path.join(packageDir, file), "utf8").includes("import.meta.env"),
+    );
+    expect(withViteEnv).toEqual([]);
+    const model = readFileSync(
+      path.join(distDir, "components/data/data-table/use-data-table-model.js"),
+      "utf8",
+    );
+    expect(model).toContain('process.env.NODE_ENV === "production"');
+    expect(model).toContain("console.warn");
+  });
+
+  it("o dist não leva CSS pré-compilado", () => {
+    expect(existsSync(path.join(distDir, "styles.css"))).toBe(false);
+  });
+
   it("o dist não leva stories, testes, exemplos nem docs", () => {
     const leaked = globSync("dist/**/*", { cwd: packageDir }).filter((file) =>
       /\.stories\.|\.test\.|-examples\.|\.fixtures?\.|\/docs\/|\/test\//.test(file),
