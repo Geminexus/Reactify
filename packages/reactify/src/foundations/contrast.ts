@@ -10,6 +10,7 @@
 import {
   mutedBadgePairs,
   progressPairs,
+  selectedRowPairs,
   toastIconPairs,
   toneOutlinePairs,
 } from "./contrast-groups";
@@ -357,9 +358,10 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
   ...mutedBadgePairs,
   ...toastIconPairs,
   ...progressPairs,
+  ...selectedRowPairs,
   // Item atual da List (`aria-current`, um só): o fundo `accent` (o do
-  // destaque do teclado; a linha marcada da tabela, por caixa de seleção, usa
-  // `muted`) sob o texto (par "texto sobre accent") e o texto secundário
+  // destaque do teclado; a linha marcada da tabela usa a primária tingida,
+  // `selectedRowPairs`) sob o texto (par "texto sobre accent") e o texto secundário
   // ("texto apagado sobre accent"), com o fio interno em `muted-foreground`,
   // marca de estado que pede 3:1 contra o fundo do item (o fio de campo,
   // `input`, não chega a 3:1 sobre `accent`).

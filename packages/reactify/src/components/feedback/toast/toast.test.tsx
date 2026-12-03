@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { toast, Toaster } from "./toast";
+import { KitProvider } from "../../../lib/kit-provider";
+import { toast, ToastCard, Toaster } from "./toast";
 
 // O jsdom não tem `matchMedia`; o sonner lê o tema do sistema por ele.
 beforeEach(() => {
@@ -241,5 +242,40 @@ describe("Toast classNames", () => {
     const title = await screen.findByText("Pedido arquivado");
     expect(title.parentElement?.parentElement).toHaveClass("custom-card", "custom-card-defaults");
     expect(screen.getByRole("button", { name: "Fechar notificação" })).toHaveClass("custom-close");
+  });
+});
+
+describe("ToastCard", () => {
+  it("a ação roda o callback e depois dispensa o cartão", async () => {
+    const calls: string[] = [];
+    const onClick = vi.fn(() => calls.push("action"));
+    const onDismiss = vi.fn(() => calls.push("dismiss"));
+    render(
+      <KitProvider>
+        <ToastCard
+          tone="info"
+          title="Pedido arquivado"
+          action={{ label: "Desfazer", onClick }}
+          onDismiss={onDismiss}
+        />
+      </KitProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+
+    expect(calls).toEqual(["action", "dismiss"]);
+  });
+
+  it("o botão de fechar dispensa o cartão", () => {
+    const onDismiss = vi.fn();
+    render(
+      <KitProvider>
+        <ToastCard tone="success" title="Cliente salvo" onDismiss={onDismiss} />
+      </KitProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar notificação" }));
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });

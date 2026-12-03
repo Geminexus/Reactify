@@ -125,6 +125,8 @@ function ShellDemo(props: DemoProps) {
       href={href}
       {...linkProps}
       onClick={(event) => {
+        // O `onClick` da peça (fechar a gaveta) roda antes.
+        linkProps.onClick?.(event);
         event.preventDefault();
         const item = links.find((candidate) => candidate.href === href);
         if (item) setActiveId(item.id);

@@ -92,7 +92,7 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
 }
 
 function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">) {
-  const { icons, messages } = useKit();
+  const { icons } = useKit();
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -102,7 +102,6 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
       {...props}
     >
       {icons.more}
-      <span className="sr-only">{messages.breadcrumbsMore}</span>
     </span>
   );
 }

@@ -231,7 +231,10 @@ export const CliqueNaLinha = meta.story({
   // pedido dela, e o aviso acima da tabela diz qual.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const firstRow = canvas.getAllByRole("row", { description: "Pressione Enter para abrir." })[0];
+    // Com seleção, a descrição soma "Espaço seleciona.".
+    const firstRow = canvas.getAllByRole("row", {
+      description: "Pressione Enter para abrir. Espaço seleciona.",
+    })[0];
     firstRow.focus();
 
     await userEvent.keyboard("{Enter}");
@@ -242,7 +245,7 @@ export const CliqueNaLinha = meta.story({
     docs: {
       description: {
         story:
-          "`onRowClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, Tab chega na linha e Enter abre.",
+          "`onRowClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, Tab chega na linha e Enter abre. Com linha marcada, o clique marca em vez de abrir (ver Dados/DataTable/Seleção).",
       },
     },
   },
@@ -389,4 +392,68 @@ export const CustomizadoCelular = meta.story({
   ...Customizado.input,
   name: "Customizado no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
+});
+
+export const RodapeAlinhado = meta.story({
+  name: "Rodapé alinhado",
+  render: () => (
+    <div className="p-2">
+      <OrdersTable rows={orders.slice(0, 40)} />
+    </div>
+  ),
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  // Desktop (acima de `@2xl`, 672px de contêiner): o rodapé cabe numa linha, com
+  // "Itens por página", o intervalo e a paginação (à direita) no mesmo centro vertical.
+  // Abaixo de `@2xl` ele pode quebrar em duas linhas.
+  play: async ({ canvas }) => {
+    const center = (element: HTMLElement) => {
+      const box = element.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const label = canvas.getByText("Itens por página");
+    const range = canvas.getByText("1–10 de 40");
+    const pagination = canvas.getByRole("navigation", { name: "Paginação" });
+    await expect(Math.abs(center(label) - center(range))).toBeLessThanOrEqual(1);
+    await expect(Math.abs(center(pagination) - center(range))).toBeLessThanOrEqual(1);
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O rodapé numa linha, acima de `@2xl` (672px do contêiner): itens por página com o seletor, o intervalo e a paginação à direita, todos no mesmo centro vertical. Abaixo do corte pode quebrar em duas linhas. A variante da paginação do rodapé vem só dos padrões (`KitDefaults.Pagination`).",
+      },
+    },
+  },
+});
+
+export const TopoComSlot = meta.story({
+  name: "Topo com slot",
+  render: () => (
+    <div className="p-2">
+      <OrdersTable
+        rows={orders.slice(0, 40)}
+        filters={orderFilters}
+        slots={{
+          summary: ({ total, filters }) =>
+            filters === 0
+              ? `${total} pedidos`
+              : `${total} pedidos · ${filters} ${filters === 1 ? "filtro" : "filtros"}`,
+        }}
+      />
+    </div>
+  ),
+  // O slot `summary` troca o texto do topo e recebe o total e quantos filtros há.
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("40 pedidos")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Cliente" }), "Ana");
+    await expect(await canvas.findByText("8 pedidos · 1 filtro")).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O slot `summary` da `DataTable` troca o resumo do topo (padrão: "40 itens · 2 filtros"); a função recebe `TableTextVars` (`total`, `filters`, `selected`, intervalo e página). O slot `pageInfo` faz o mesmo com o intervalo do rodapé.',
+      },
+    },
+  },
 });

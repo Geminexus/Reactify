@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
-import { StatusBadge, type StatusMap } from "../status-badge/status-badge";
+import { Chip, type ChipAppearance } from "../../content/chip/chip";
 import type { DateFormat, NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKit } from "../../../lib/kit-provider";
@@ -40,13 +40,13 @@ export type ColumnConfig<R> =
   | (ColumnBase<R> & {
       type: "status";
       /**
-       * Aparência de cada valor, mesclada sobre o mapa padrão do `StatusBadge`.
-       * Valor fora do mapa lança erro, como no `StatusBadge`, e derruba a
-       * tabela inteira. Declare o mapa com `satisfies Record<OrderStatus,
-       * StatusDefinition>` (`OrderStatus` é a união dos valores da coluna):
-       * um valor novo sem aparência vira erro de tipo, não erro na tela.
+       * Aparência de cada valor (rótulo, cor, ícone), desenhada como carimbo
+       * do `Chip`. Valor fora do mapa lança erro e derruba a tabela inteira.
+       * Declare o mapa com `satisfies Record<OrderStatus, ChipAppearance>`
+       * (`OrderStatus` é a união dos valores da coluna): um valor novo sem
+       * aparência vira erro de tipo, não erro na tela.
        */
-      statuses: StatusMap;
+      statuses: Record<string, ChipAppearance>;
     })
   | (ColumnBase<R> & {
       type: "date";
@@ -95,7 +95,17 @@ export function CellContent<R>({
     case "status": {
       const value = cellValue(column, row);
       if (value === undefined || value === null || value === "") return <Missing />;
-      return <StatusBadge stamp status={String(value)} statuses={column.statuses} />;
+      const key = String(value);
+      // Valor desconhecido falha explícito; `hasOwn` barra "toString" e afins.
+      if (!Object.hasOwn(column.statuses, key)) {
+        throw new Error(`DataTable: status "${key}" fora do mapa da coluna "${column.id}".`);
+      }
+      const { label, color, icon, loading } = column.statuses[key];
+      return (
+        <Chip variant="stamp" density="compact" color={color} prependIcon={icon} loading={loading}>
+          {label}
+        </Chip>
+      );
     }
     case "number": {
       const text = formatNumber(column.format, cellValue(column, row));

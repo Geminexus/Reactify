@@ -185,6 +185,9 @@
   /* Larguras da Drawer: aberta e recolhida em rail (a faixa de ícones). */
   --drawer-width: 16rem;
   --drawer-rail-width: 3.5rem;
+
+  /* Fio à esquerda da linha marcada da DataTable (seleção múltipla). */
+  --data-table-selected-rail: 3px;
 }
 
 /* Tema claro: no `:root` e em `.light`, para o claro voltar a valer numa

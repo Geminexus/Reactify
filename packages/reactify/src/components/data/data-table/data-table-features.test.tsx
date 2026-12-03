@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
@@ -230,5 +230,161 @@ describe("DataTable: clique na linha", () => {
     await userEvent.keyboard("{Enter}");
 
     expect(onRowClick).toHaveBeenCalledWith(products[0]);
+  });
+});
+
+describe("DataTable: seleção pela linha", () => {
+  const multiple = { bulkActions: () => [] };
+  const selectedRows = () =>
+    within(screen.getAllByRole("rowgroup")[1])
+      .getAllByRole("row")
+      .filter((row) => row.getAttribute("aria-selected") === "true");
+  const clickCell = (name: string) => userEvent.click(within(bodyRow(name)).getByText(name));
+
+  it("sem linha marcada, clicar na célula chama onRowClick e não marca", async () => {
+    const onRowClick = vi.fn();
+    render(<Products onRowClick={onRowClick} selection={multiple} />);
+
+    await clickCell("Garrafa térmica");
+
+    expect(onRowClick).toHaveBeenCalledWith(products[1]);
+    expect(selectedRows()).toEqual([]);
+  });
+
+  it("com uma linha marcada, clicar noutra marca sem chamar onRowClick, e de novo desmarca", async () => {
+    const onRowClick = vi.fn();
+    render(<Products onRowClick={onRowClick} selection={multiple} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Caneca de cerâmica" }));
+
+    await clickCell("Garrafa térmica");
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    await clickCell("Garrafa térmica");
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "false");
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("com selectOnRowClick false, o clique continua abrindo a linha", async () => {
+    const onRowClick = vi.fn();
+    render(
+      <Products onRowClick={onRowClick} selection={{ ...multiple, selectOnRowClick: false }} />,
+    );
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Caneca de cerâmica" }));
+
+    await clickCell("Garrafa térmica");
+
+    expect(onRowClick).toHaveBeenCalledWith(products[1]);
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("Espaço na linha focada marca, e Enter abre", async () => {
+    const onRowClick = vi.fn();
+    render(<Products onRowClick={onRowClick} selection={multiple} />);
+    bodyRow("Garrafa térmica").focus();
+
+    await userEvent.keyboard(" ");
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Enter}");
+    expect(onRowClick).toHaveBeenCalledWith(products[1]);
+  });
+
+  it("sem onRowClick, clicar na célula marca, na múltipla e na única", async () => {
+    const { unmount } = render(<Products selection={multiple} />);
+    await clickCell("Garrafa térmica");
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
+    unmount();
+
+    render(<Products selection={{ mode: "single" }} />);
+    await clickCell("Mochila de lona");
+    expect(screen.getByRole("radio", { name: "Selecionar Mochila de lona" })).toBeChecked();
+  });
+
+  it("sem onRowClick e com selectOnRowClick false, o clique na célula não marca", async () => {
+    render(<Products selection={{ ...multiple, selectOnRowClick: false }} />);
+
+    await clickCell("Garrafa térmica");
+
+    expect(selectedRows()).toEqual([]);
+  });
+
+  it("segurar o Enter não abre a linha de novo a cada repetição da tecla", () => {
+    const onRowClick = vi.fn();
+    render(<Products onRowClick={onRowClick} />);
+    const row = bodyRow("Garrafa térmica");
+
+    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.keyDown(row, { key: "Enter", repeat: true });
+
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("segurar o Espaço não alterna de novo a cada repetição da tecla", () => {
+    render(<Products selection={multiple} />);
+    const row = bodyRow("Garrafa térmica");
+
+    fireEvent.keyDown(row, { key: " " });
+    fireEvent.keyDown(row, { key: " ", repeat: true });
+
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("a classe da instância para a linha marcada chega à linha e vence a do kit", async () => {
+    render(
+      <Products
+        selection={multiple}
+        classNames={{ row: "data-selected:bg-amber-50 data-selected:outline-amber-500" }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Garrafa térmica" }));
+
+    expect(bodyRow("Garrafa térmica")).toHaveClass(
+      "data-selected:bg-amber-50",
+      "data-selected:outline-amber-500",
+    );
+  });
+
+  it("na seleção única, o contorno e a sombra da instância vencem os do kit", () => {
+    render(
+      <Products
+        selection={{ mode: "single" }}
+        classNames={{ row: "data-selected:outline-amber-500 @max-2xl:data-selected:shadow-none" }}
+      />,
+    );
+
+    expect(bodyRow("Garrafa térmica")).toHaveClass(
+      "data-selected:outline-amber-500",
+      "@max-2xl:data-selected:shadow-none",
+    );
+    expect(bodyRow("Garrafa térmica")).not.toHaveClass("@max-2xl:data-selected:shadow-sm");
+  });
+
+  it("a linha com seleção diz ao leitor de tela que Espaço seleciona", () => {
+    render(<Products onRowClick={vi.fn()} selection={multiple} />);
+
+    expect(bodyRow("Caneca de cerâmica")).toHaveAccessibleDescription(
+      "Pressione Enter para abrir. Espaço seleciona.",
+    );
+  });
+
+  it("seleção única: o radio marca, troca e desmarca, e aria-selected acompanha", async () => {
+    render(<Products selection={{ mode: "single" }} />);
+    const radio = (name: string) => screen.getByRole("radio", { name: `Selecionar ${name}` });
+    expect(screen.getByRole("columnheader", { name: "Seleção" })).toBeInTheDocument();
+
+    await userEvent.click(radio("Caneca de cerâmica"));
+    expect(radio("Caneca de cerâmica")).toBeChecked();
+    expect(selectedRows()).toEqual([bodyRow("Caneca de cerâmica")]);
+
+    await userEvent.click(radio("Garrafa térmica"));
+    expect(radio("Caneca de cerâmica")).not.toBeChecked();
+    expect(bodyRow("Caneca de cerâmica")).toHaveAttribute("aria-selected", "false");
+    expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
+
+    await userEvent.click(radio("Garrafa térmica"));
+    expect(selectedRows()).toEqual([]);
+    expect(bodyRow("Mochila de lona")).toHaveAttribute("aria-selected", "false");
   });
 });

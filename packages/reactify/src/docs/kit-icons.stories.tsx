@@ -4,7 +4,6 @@ import { Alert } from "../components/feedback/alert/alert";
 import { Button } from "../components/actions/button/button";
 import { Chip } from "../components/content/chip/chip";
 import { Pagination } from "../components/navigation/pagination/pagination";
-import { StatusBadge } from "../components/data/status-badge/status-badge";
 import { Stepper } from "../components/navigation/stepper/stepper";
 import { defaultIcons, kitIconNames, type KitIconName, type KitIcons } from "../lib/icons";
 import { KitProvider } from "../lib/kit-provider";
@@ -21,6 +20,8 @@ const roles = {
   expand: "Abrir e fechar um trecho (o kit gira): seção, linha da tabela.",
   prev: "Anterior: Pagination, mês do calendário, rolar as abas.",
   next: "Próximo: Pagination, mês do calendário, rolar as abas.",
+  first: "Primeira página: Pagination com bordas.",
+  last: "Última página: Pagination com bordas.",
   scrollUp: "Rolar a lista do Select para cima.",
   scrollDown: "Rolar a lista do Select para baixo.",
   scrollToEnd: "Voltar ao fim da conversa.",
@@ -52,16 +53,11 @@ const roles = {
   sortable: "Coluna que ordena, ainda sem ordem.",
   columns: "Menu de colunas da tabela.",
   clearFilters: "Limpar os filtros.",
+  filter: "Abrir o painel de filtros.",
   trendUp: "Variação para cima (Metric).",
   trendDown: "Variação para baixo (Metric).",
   trendFlat: "Sem variação (Metric).",
   forbidden: "Sem acesso (QueryState).",
-  statusNeutral: "Status neutral do StatusBadge.",
-  statusRunning: "Status running (o kit gira).",
-  statusWaiting: "Status waiting.",
-  statusSuccess: "Status success.",
-  statusDanger: "Status danger.",
-  statusMuted: "Status muted.",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {
@@ -112,10 +108,9 @@ const customIcons: Partial<KitIcons> = {
       <path d="M8 12l3 3 5-6" />
     </Glyph>
   ),
-  statusSuccess: (
+  loading: (
     <Glyph>
-      <rect x="3" y="3" width="18" height="18" rx="4" />
-      <path d="M8 12l3 3 5-6" />
+      <path d="M12 3a9 9 0 1 0 9 9" strokeLinecap="square" />
     </Glyph>
   ),
   check: (
@@ -156,7 +151,9 @@ function Showcase() {
         <Chip closable onClose={() => {}}>
           Status: enviado
         </Chip>
-        <StatusBadge status="success" />
+        <Chip variant="stamp" color="progress" loading>
+          Gerando
+        </Chip>
       </div>
       <Stepper steps={orderSteps} current="payment" label="Etapas do pedido" />
       <Pagination page={2} pageCount={4} onPageChange={() => {}} />

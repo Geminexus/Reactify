@@ -1,5 +1,18 @@
+import { FileTextIcon, HomeIcon, PackageIcon, TruckIcon } from "lucide-react";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+
 import { Breadcrumbs } from "./breadcrumbs";
 import preview from "../../../../.storybook/preview";
+
+const catalogTrail = [
+  { label: "Catálogo", href: "#catalogo" },
+  { label: "Eletrônicos", href: "#catalogo/eletronicos" },
+  { label: "Áudio", href: "#catalogo/eletronicos/audio" },
+  { label: "Fones de ouvido", href: "#catalogo/eletronicos/audio/fones" },
+  { label: "Sem fio", href: "#catalogo/eletronicos/audio/fones/sem-fio" },
+  { label: "Intra-auriculares", href: "#catalogo/eletronicos/audio/fones/sem-fio/intra" },
+  { label: "Fone X200 preto" },
+];
 
 const longTrail = [
   { label: "Início", href: "#inicio" },
@@ -23,13 +36,23 @@ const meta = preview.meta({
   argTypes: {
     items: {
       control: "object",
-      description: "Itens com `label` e `href` pronto; o último é a página atual.",
+      description: "Itens com `label`, `href` pronto e `icon` opcional; o último é a página atual.",
+    },
+    maxItems: {
+      control: { type: "number", min: 2 },
+      description:
+        "Máximo de níveis à vista (mínimo 2). Passando disso, o meio vira o botão `…` com um menu de links.",
     },
     className: { control: false, description: "Classes da raiz (o `nav`)." },
     classNames: {
       control: false,
       description:
-        "Classes por parte: `list`, `item`, `link`, `current` e `separator` (`breadcrumbsParts`). Ver a story Customizado.",
+        "Classes por parte: `list`, `item`, `link`, `current`, `separator`, `icon` e `ellipsis` (`breadcrumbsParts`). Ver a story Customizado.",
+    },
+    slots: {
+      control: false,
+      description:
+        "`separator`: nó ou função `({ index }, renderDefault)`. Ver a story Separador próprio.",
     },
   },
   parameters: {
@@ -84,22 +107,90 @@ export const TrilhaLonga = meta.story({
   args: { items: longTrail },
 });
 
+export const ComIcones = meta.story({
+  name: "Com ícones",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`icon` em cada nível, antes do rótulo. O ícone fica dentro do link, junto do rótulo (um alvo de clique só), e é decorativo: o nome acessível segue o `label`.",
+      },
+    },
+  },
+  args: {
+    items: [
+      { label: "Início", href: "#inicio", icon: <HomeIcon /> },
+      { label: "Estoque", href: "#estoque", icon: <PackageIcon /> },
+      { label: "Entregas", href: "#estoque/entregas", icon: <TruckIcon /> },
+      { label: "Entrega ENT-3107", icon: <FileTextIcon /> },
+    ],
+  },
+});
+
+export const TrilhaLongaRecolhida = meta.story({
+  name: "Trilha longa recolhida",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Catálogo de produtos com sete níveis e `maxItems={4}`: ficam o primeiro nível, o botão `…` e os três últimos. O botão abre um menu de links com os níveis do meio, e o Esc devolve o foco a ele.",
+      },
+    },
+  },
+  args: { maxItems: 4, items: catalogTrail },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Eletrônicos")).not.toBeInTheDocument();
+    // O botão `…` tem ao menos 24px de lado (alvo mínimo).
+    const box = canvas
+      .getByRole("button", { name: "Mostrar 3 níveis ocultos" })
+      .getBoundingClientRect();
+    await expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    await userEvent.click(canvas.getByRole("button", { name: "Mostrar 3 níveis ocultos" }));
+    const menu = within(await screen.findByRole("menu"));
+    await expect(menu.getAllByRole("menuitem")).toHaveLength(3);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Mostrar 3 níveis ocultos" })).toHaveFocus(),
+    );
+  },
+});
+
+export const SeparadorProprio = meta.story({
+  name: "Separador próprio",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O slot `separator` troca o separador; aqui, uma barra. Em função, recebe `{ index }` (0 no primeiro) e o padrão. Para trocar o ícone em todo o kit, use `icons.separator` no `KitProvider`.",
+      },
+    },
+  },
+  args: { slots: { separator: <span aria-hidden>/</span> } },
+});
+
 export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`list`, `item`, `link`, `current` e `separator`, em `breadcrumbsParts`), somadas às do kit: aqui os links ganham sublinhado, a página atual vira negrito e o separador fica mais apagado. A raiz (o `nav`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Breadcrumbs`); no conflito, vence a da instância. O espaço entre itens muda em 640px (`sm`): para vencê-lo, use a mesma variante (`sm:gap-4`). O contraste das classes trocadas é de quem as passa.",
+          "Classes por parte com `classNames` (`list`, `item`, `link`, `current`, `separator`, `icon` e `ellipsis`, em `breadcrumbsParts`), somadas às do kit: aqui os links ganham sublinhado, a página atual vira negrito, o separador fica mais apagado, os ícones ganham cor e o botão `…` ganha realce. A raiz (o `nav`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Breadcrumbs`); no conflito, vence a da instância. O espaço entre itens muda em 640px (`sm`): para vencê-lo, use a mesma variante (`sm:gap-4`). O contraste das classes trocadas é de quem as passa.",
       },
     },
   },
   args: {
+    maxItems: 4,
+    items: catalogTrail.map((item, index) =>
+      index === 0 ? { ...item, icon: <HomeIcon /> } : item,
+    ),
     className: "rounded-md border border-border px-3 py-2",
     classNames: {
       list: "sm:gap-4",
       link: "underline underline-offset-4",
       current: "font-semibold",
       separator: "opacity-50",
+      icon: "text-primary",
+      ellipsis: "rounded-full bg-muted px-1",
     },
   },
 });

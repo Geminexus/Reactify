@@ -1,0 +1,46 @@
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+import {
+  radioDotClassName,
+  radioIndicatorClassName,
+  radioItemClassName,
+} from "../../../primitives/radio-group";
+
+// O radio da seleção única da `DataTable`. Uso interno da tabela.
+
+/**
+ * Um radio por linha, com o visual do `RadioGroupItem`. Não é um
+ * `RadioGroup`: o grupo do Base UI pede um contêiner único, que não cabe
+ * entre `<tr>`, e o radio nativo não desmarca no clique nem deveria andar por
+ * setas aqui. Clicar no marcado desmarca (a seleção única aceita nenhuma).
+ */
+export function RowRadio({
+  checked,
+  label,
+  onToggle,
+}: {
+  checked: boolean;
+  /** Nome da linha, para o nome acessível. */
+  label: string;
+  onToggle: () => void;
+}) {
+  const { messages } = useKit();
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      aria-label={messages.selectRow(label)}
+      data-checked={checked ? "" : undefined}
+      // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
+      className={cn(radioItemClassName, "@max-2xl:after:-inset-3.5")}
+      onClick={onToggle}
+    >
+      {checked && (
+        <span className={radioIndicatorClassName}>
+          <span className={radioDotClassName} />
+        </span>
+      )}
+    </button>
+  );
+}

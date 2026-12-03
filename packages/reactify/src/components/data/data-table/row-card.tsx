@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from "react";
 
 import { CellContent, type ColumnConfig } from "./columns";
-import { ExpandCell, ExpandedRow, clickableRowClass, rowClickProps } from "./row-expansion";
+import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
+import { RowRadio } from "./row-radio";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -156,6 +157,24 @@ export const actionsCellDensityClass: Record<KitDensity, string> = {
 };
 
 /**
+ * A linha marcada. Múltipla (1A): o fundo do `tonal` da primária (o par do
+ * Chip) e o fio de `--data-table-selected-rail` à esquerda, uma sombra por
+ * dentro da célula da caixa na tabela (o `<tr>` de tabela colapsada não
+ * desenha sombra de forma confiável) e a borda inicial no cartão. Única (1C):
+ * contorno da primária; na tabela, um tom leve da primária; no cartão, a
+ * elevação leve (o `<tr>` da tabela não desenha sombra). O cartão repete o
+ * fundo com o prefixo `@max-2xl:` para vencer o `bg-card` dele.
+ */
+const selectedRowClass = {
+  multiple:
+    "data-selected:bg-primary/10 dark:data-selected:bg-primary/20 @max-2xl:data-selected:bg-primary/10 @max-2xl:dark:data-selected:bg-primary/20 @max-2xl:data-selected:border-s-(length:--data-table-selected-rail) @max-2xl:data-selected:border-s-primary",
+  single:
+    "data-selected:outline data-selected:-outline-offset-1 data-selected:outline-primary-outline data-selected:bg-primary/5 dark:data-selected:bg-primary/10 @max-2xl:data-selected:shadow-sm",
+} as const;
+const selectedRailCellClass =
+  "shadow-[inset_var(--data-table-selected-rail)_0_0_0_var(--color-primary)] @max-2xl:shadow-none";
+
+/**
  * Uma linha da tabela; abaixo de `@2xl` do contêiner, o mesmo `<tr>` vira o cartão
  * (classes acima).
  */
@@ -164,12 +183,14 @@ export function RowCard<R>({
   columns,
   label,
   density,
+  selectionMode,
   selected,
-  onSelectedChange,
+  onToggleSelected,
+  selecting,
   renderExpanded,
   expanded,
   onExpandedChange,
-  onClick,
+  onOpen,
   clickHintId,
   fixedLayout,
   classNames,
@@ -178,16 +199,19 @@ export function RowCard<R>({
   columns: ColumnConfig<R>[];
   label: string;
   density: KitDensity;
-  /** `undefined` quando a tabela não tem seleção. */
-  selected?: boolean;
-  onSelectedChange: (checked: boolean) => void;
+  /** Modo da seleção; `undefined` quando a tabela não tem seleção. */
+  selectionMode?: "single" | "multiple";
+  selected: boolean;
+  onToggleSelected: () => void;
+  /** O clique na linha marca em vez de abrir (ver `rowInteractionProps`). */
+  selecting: boolean;
   /** Conteúdo da linha expandida; sem ele, a linha não expande. */
   renderExpanded?: (row: R) => ReactNode;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  /** Clique na linha (`onRowClick`); ver `rowClickProps`. */
-  onClick?: () => void;
-  /** Id da pista "Enter abre" da tabela (`RowClickHint`). */
+  /** Abrir a linha (`onRowClick`); ver `rowInteractionProps`. */
+  onOpen?: () => void;
+  /** Id da pista de teclado da tabela (`RowClickHint`). */
   clickHintId?: string;
   /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
   fixedLayout?: boolean;
@@ -196,44 +220,60 @@ export function RowCard<R>({
 }) {
   const { messages } = useKit();
   const panelId = useId();
-  const colSpan = columns.length + (selected === undefined ? 0 : 1) + (renderExpanded ? 1 : 0);
+  const colSpan = columns.length + (selectionMode ? 1 : 0) + (renderExpanded ? 1 : 0);
   const menuColumn = cardMenuColumn(columns);
   const isExpanded = !!renderExpanded && expanded;
+  const isSelected = !!selectionMode && selected;
   return (
     <>
       <tr
-        data-selected={selected || undefined}
+        aria-selected={selectionMode ? selected : undefined}
+        data-selected={isSelected || undefined}
         data-expanded={isExpanded || undefined}
-        {...rowClickProps(onClick, clickHintId)}
+        {...rowInteractionProps({
+          onOpen,
+          onToggle: selectionMode ? onToggleSelected : undefined,
+          selecting,
+          hintId: clickHintId,
+        })}
         className={cn(
-          "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50 data-selected:bg-muted",
+          "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50",
           // Expandida, a linha e o conteúdo formam um bloco só: sem fio entre os
           // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
           "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
-          onClick && clickableRowClass,
+          (onOpen || selectionMode) && clickableRowClass,
+          // A marcada vem antes de `row`: a classe `data-selected:` da instância vence a do
+          // kit. O tingido do cartão vence o `@max-2xl:bg-card` de baixo pela ordem do CSS
+          // (variantes diferentes, o merge mantém as duas).
+          selectionMode && selectedRowClass[selectionMode],
           classNames?.row,
           // O cartão vem depois da linha: a classe `@max-2xl:` de `card` vence a do kit.
           cardRowClass,
           classNames?.card,
         )}
       >
-        {selected !== undefined && (
+        {selectionMode && (
           <td
             data-row-click="ignore"
             className={cn(
               "w-10 px-3 align-middle",
               cellDensityClass[density],
               cardSelectCellClass,
+              isSelected && selectionMode === "multiple" && selectedRailCellClass,
               classNames?.cell,
             )}
           >
-            <Checkbox
-              aria-label={messages.selectRow(label)}
-              // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-              className="@max-2xl:after:-inset-3.5"
-              checked={selected}
-              onCheckedChange={onSelectedChange}
-            />
+            {selectionMode === "single" ? (
+              <RowRadio checked={selected} label={label} onToggle={onToggleSelected} />
+            ) : (
+              <Checkbox
+                aria-label={messages.selectRow(label)}
+                // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
+                className="@max-2xl:after:-inset-3.5"
+                checked={selected}
+                onCheckedChange={onToggleSelected}
+              />
+            )}
           </td>
         )}
         {renderExpanded && (

@@ -22,7 +22,8 @@ import {
 } from "@tanstack/react-table";
 
 import { cellValue, type ColumnConfig } from "./columns";
-import type { TableState } from "./data-table";
+import type { DataTableSelection, TableState } from "./data-table";
+import { useRowSelection } from "./use-row-selection";
 import { isEmptyFilter } from "../table-filters";
 import { compareText } from "../../../lib/format";
 import { useKit } from "../../../lib/kit-provider";
@@ -99,23 +100,38 @@ function toColumnDef<R extends RowData>(
   } as ColumnDef<Features, R, unknown>;
 }
 
-/** Página, ordem ou filtros mudaram: as linhas em tela deixam de ser as mesmas. */
-function viewChanged(a: TableState, b: TableState): boolean {
-  return (
-    a.page !== b.page ||
-    a.pageSize !== b.pageSize ||
-    a.sort?.id !== b.sort?.id ||
-    a.sort?.desc !== b.sort?.desc ||
-    JSON.stringify(a.filters) !== JSON.stringify(b.filters)
+/**
+ * Os filtros que valem no modo cliente: os de coluna com o mesmo id e com
+ * valor. O mesmo corte serve ao TanStack e à poda da seleção.
+ */
+function activeFilters(
+  filters: Record<string, unknown>,
+  columnIds: ReadonlySet<string>,
+): [string, unknown][] {
+  return Object.entries(filters).filter(
+    ([id, value]) => columnIds.has(id) && !isEmptyFilter(value),
   );
 }
 
 /**
+ * Assinatura dos filtros com as chaves em ordem: os mesmos filtros em outra
+ * ordem (URL remontada, objeto refeito) não contam como troca.
+ */
+function filtersSignature(filters: Record<string, unknown>): string {
+  const keys = Object.keys(filters).sort();
+  return JSON.stringify(keys.map((key) => [key, filters[key]]));
+}
+
+/**
  * O modelo do TanStack Table a partir do `TableState`: no modo cliente ordena,
- * filtra e pagina em memória; no server só reflete a página e o total. A
- * seleção é dela: só guarda ids de linhas presentes em `rows` e se limpa
- * quando a vista muda (página, ordem, filtro), para a ação em lote nunca
- * agir sobre linha que a pessoa não está vendo.
+ * filtra e pagina em memória; no server só reflete a página e o total.
+ *
+ * A seleção (`useRowSelection`) persiste entre páginas e ordens nos dois
+ * modos. Trocar os filtros pela tabela poda o que ela guarda: no cliente,
+ * ficam só os ids que casam com os filtros novos; no servidor, que não sabe
+ * quais casam, ela se esvazia. Filtro trocado por fora (URL, voltar): no
+ * cliente, o conjunto efetivo já é o cruzamento com os filtrados; no servidor,
+ * a assinatura dos filtros difere da última escrita e a seleção se esvazia.
  */
 export function useDataTableModel<R extends RowData>({
   mode,
@@ -125,7 +141,7 @@ export function useDataTableModel<R extends RowData>({
   onStateChange,
   total,
   getRowId,
-  selectable,
+  selection: selectionConfig,
   loaded,
 }: {
   mode: "client" | "server";
@@ -135,13 +151,12 @@ export function useDataTableModel<R extends RowData>({
   onStateChange: (state: TableState) => void;
   total?: number;
   getRowId: (row: R) => string;
-  selectable: boolean;
+  selection: DataTableSelection | undefined;
   /** Dado carregado: só então a página fora do intervalo é corrigida. */
   loaded: boolean;
 }) {
   const isClient = mode === "client";
   const { locale } = useKit();
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const columnDefs = useMemo(
     () =>
@@ -151,15 +166,54 @@ export function useDataTableModel<R extends RowData>({
     [columns, isClient, locale],
   );
   const columnIds = useMemo(() => new Set(columns.map((column) => column.id)), [columns]);
-  const rowIds = useMemo(() => new Set(rows.map(getRowId)), [rows, getRowId]);
 
-  // Linha que saiu da lista (excluída, arquivada) sai da seleção.
+  /**
+   * Modo cliente: os ids de `rows` que passam em todos os `filters`, sem
+   * paginar (a mesma regra do filtro do TanStack). Calculado na hora, serve
+   * para podar a seleção com os filtros que ainda vão valer.
+   */
+  const filteredIdsFor = (filters: Record<string, unknown>): ReadonlySet<string> => {
+    const active = new Map(activeFilters(filters, columnIds));
+    const filtered = columns.filter((column) => active.has(column.id));
+    return new Set(
+      rows
+        .filter((row) =>
+          filtered.every((column) =>
+            matchesFilter(
+              cellValue(column, row),
+              active.get(column.id),
+              column.type === "text",
+              locale,
+            ),
+          ),
+        )
+        .map(getRowId),
+    );
+  };
+  // A assinatura dos filtros da última escrita na seleção. No servidor, se os
+  // filtros mudaram por fora (URL, voltar), a seleção é de outra lista.
+  const filtersKey = filtersSignature(state.filters);
+  const [selectionFiltersKey, setSelectionFiltersKey] = useState(filtersKey);
+  const staleOnServer = !isClient && !!selectionConfig && selectionFiltersKey !== filtersKey;
+  // No cliente, o efetivo é o cruzamento com os filtrados: linha que saiu da
+  // lista ou que o filtro (inclusive trocado por fora) esconde não conta. No
+  // servidor, com filtro trocado por fora, o efetivo é vazio até o efeito limpar.
+  const visibleIds =
+    isClient && selectionConfig
+      ? filteredIdsFor(state.filters)
+      : staleOnServer
+        ? new Set<string>()
+        : null;
+  const selection = useRowSelection({ selection: selectionConfig, visibleIds });
+
   useEffect(() => {
-    setRowSelection((current) => {
-      const kept = Object.entries(current).filter(([id]) => rowIds.has(id));
-      return kept.length === Object.keys(current).length ? current : Object.fromEntries(kept);
-    });
-  }, [rowIds]);
+    if (!staleOnServer) return;
+    selection.replace([]);
+    setSelectionFiltersKey(filtersKey);
+  }, [staleOnServer, filtersKey, selection]);
+  const rowSelection: RowSelectionState = Object.fromEntries(
+    selection.selectedIds.map((id) => [id, true]),
+  );
 
   useEffect(() => {
     if (!import.meta.env.DEV || !isClient) return;
@@ -171,8 +225,16 @@ export function useDataTableModel<R extends RowData>({
     }
   }, [isClient, state.filters, columnIds]);
 
+  // Página e ordem não mexem na seleção; filtro trocado pela tabela a poda.
+  // Texto fora do painel entra com debounce: cada valor que assenta poda (digitar
+  // e apagar não devolve o que saiu).
   const changeState = (next: TableState) => {
-    if (viewChanged(state, next)) setRowSelection({});
+    const nextKey = filtersSignature(next.filters);
+    if (selection.mode && filtersKey !== nextKey) {
+      const kept = isClient ? filteredIdsFor(next.filters) : new Set<string>();
+      selection.replace(selection.selectedIds.filter((id) => kept.has(id)));
+      setSelectionFiltersKey(nextKey);
+    }
     onStateChange(next);
   };
 
@@ -181,10 +243,7 @@ export function useDataTableModel<R extends RowData>({
     [isClient, state.sort],
   );
   const columnFilters = useMemo<ColumnFiltersState>(
-    () =>
-      Object.entries(state.filters)
-        .filter(([id, value]) => columnIds.has(id) && !isEmptyFilter(value))
-        .map(([id, value]) => ({ id, value })),
+    () => activeFilters(state.filters, columnIds).map(([id, value]) => ({ id, value })),
     [state.filters, columnIds],
   );
 
@@ -202,14 +261,16 @@ export function useDataTableModel<R extends RowData>({
     // coluna com ordem padrão decrescente "perdia" a ordem e o adaptador da URL
     // voltava ao padrão, sem inverter.
     enableSortingRemoval: false,
-    enableRowSelection: selectable,
+    // A seleção é do `useRowSelection`; o TanStack só a lê (linha e cabeçalho
+    // marcados) a partir do conjunto efetivo.
+    enableRowSelection: selection.mode !== null,
+    enableMultiRowSelection: selection.mode === "multiple",
     state: {
       sorting,
       columnFilters,
       pagination: { pageIndex: state.page - 1, pageSize: state.pageSize },
       rowSelection,
     },
-    onRowSelectionChange: setRowSelection,
     onSortingChange: (updater) => {
       const [next] = functionalUpdate(updater, sorting);
       changeState({
@@ -235,8 +296,10 @@ export function useDataTableModel<R extends RowData>({
     filteredCount,
     pageCount,
     outOfRange,
-    selectedIds: table.getSelectedRowIds().filter((id) => rowIds.has(id)),
-    clearSelection: () => setRowSelection({}),
+    /** A seleção; `selection.selectedIds` é o conjunto efetivo (barra e lote). */
+    selection,
+    filteredIdsFor,
+    visibleIds,
   };
 }
 

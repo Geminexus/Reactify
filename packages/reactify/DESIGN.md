@@ -445,10 +445,12 @@ Secundárias em `outlined` neutro, "Mais ações" (reticências, `text`) e a pri
 
 ### Chips (Carimbo e Selo de Estado)
 
-O StatusBadge é um preset do Chip, `tonal` na densidade `compact` por padrão: 2px de padding vertical, 8px lateral, raio `xl` (pílula numa linha), ícone de 14px antes do rótulo. O rótulo longo quebra quantas linhas precisar, com cantos de cartão, e nunca é cortado. O mapa padrão traz estados genéricos de processo (`neutral`, `running`, `waiting`, `success`, `danger`, `muted`), com rótulo das mensagens do kit; a tela estende ou sobrescreve com `statuses`, e status fora do mapa é erro explícito. O ícone de `running` gira devagar (parado no movimento reduzido).
+O carimbo e o selo de estado são o próprio Chip: não há mapa padrão de estados nem componente à parte. A tela escolhe o tom (`color`), o rótulo e o ícone (`prependIcon`), e quem quer um mapa de estados o escreve no app (o kit só exporta o tipo `ChipAppearance`). O rótulo longo quebra quantas linhas precisar, com cantos de cartão (raio `xl`, pílula numa linha), e nunca é cortado. `loading` gira o ícone (parado no movimento reduzido).
 
-- **Carimbo** (`stamp`): caixa alta em caption, fio de 1px na tinta do estado a 60%, fundo na via chapada. Para o estado de um pedido (pagamento, aprovação, entrega).
-- **Selo** (sem `stamp`, o padrão): mesmo par de cores em meta peso 500, sem fio; para atributos.
+- **Clicável** (`onClick` ou `href`): o Chip vira botão ou link, com tinta no hover e sem botão de fechar; só nele a variante `plain` existe, e a chave de padrões do Chip não a aceita.
+
+- **Carimbo** (`variant="stamp"`): caixa alta em caption, fio de 1px na tinta do estado a 60%, fundo na via chapada. Para o estado de um pedido (pagamento, aprovação, entrega).
+- **Selo** (qualquer outra variante, `tonal` por padrão): mesmo par de cores em meta peso 500, sem fio; para atributos.
 - **Apagado** (`muted`): a tinta apagada sobre ela mesma a 14% (fundo tingido, não chapado); o par passa AA sobre o fundo e sobre o cartão, nos dois temas.
 - **Chip de filtro:** Chip tonal neutro (papel batido `secondary`, sem fio) na densidade padrão (4px por 10px), rótulo em UI e botão de remover redondo no fim; entra e sai da lista com presença (ver Movimento).
 - **Tons:** neutro, em andamento (azul), aguardando (amarela), concluído (verde), falhou (salmão), apagado.
@@ -483,7 +485,7 @@ O `Card` é o quadro do kit: título (title), descrição (meta, tinta apagada, 
 
 ### Tabela de dados
 
-Pautada como talão: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em meta peso 600 caixa alta com tracking largo e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido (`muted`) a 50%; selecionada em papel batido (`muted`). Marcada (caixa de seleção, várias) = `muted`; atual (`aria-current`, uma, como o item escolhido da Lista) = `accent` + fio. Seleção em massa abre uma faixa em quadro (`xl`) em papel batido com a contagem em tabular.
+Pautada como talão: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em meta peso 600 caixa alta com tracking largo e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido (`muted`) a 50%; linha selecionada com o destaque da primária (abaixo).
 
 - **Densidade:** a linha mede 45px (`compact`, 8px de respiro), 53px (`default`, o padrão, 12px) ou 61px (`comfortable`, 16px): 28px de conteúdo, o respiro em cima e embaixo e o fio. Com coluna de ações, o botão de 36px leva um degrau a menos de respiro e a linha mede o mesmo.
 - **Total e por página:** "1–10 de 64" em meta tabular no topo (à esquerda do menu "Colunas", quando ligado) e no rodapé. O rodapé traz o total, "Itens por página" (só quando há mais linhas que a menor opção; a lista abre alinhada à borda inicial do seletor) e a paginação; fica preso à base da tela (`bg-surface`, fio em cima) enquanto a tabela passa dela.
@@ -493,7 +495,10 @@ Pautada como talão: fio de 1px entre linhas (a última sem fio), cabeçalho de 
 - **Clique na linha** (`onRowClick`): cursor de mão; a linha é uma parada de Tab, com anel de foco de 2px por dentro, e abre com Enter. Controles dentro dela (caixa, botão, menu) não abrem a linha.
 - **Primeira carga:** a mesma tabela, com o cabeçalho real (ordenação inclusa) sobre até 8 linhas de esqueleto na altura da densidade, e um traço no lugar do total. Com `width` em toda coluna, a troca para o dado não mexe nas colunas; sem ela, as colunas podem se ajustar quando as linhas chegam (layout automático).
 - **Cartão** (contêiner abaixo de 672px): cada linha vira um cartão de 16px de raio (`xl`), fio de 1px, folha (`card`) e 12px de padding, com 8px entre cartões. A coluna de prioridade 1 é o título (body peso 600); as de prioridade 2 vêm em pares rótulo (meta, tinta apagada) e valor; o menu de ações fica no canto de cima, em 44px; "Detalhes" (44px) desce ao pé do cartão, com o fundo do hover recuado 6px do fio. O cabeçalho some (a ordenação vai a um seletor "Ordenar por" acima) e o rodapé deixa de ficar preso: segue o fim da lista, sem disputar a base da tela com a barra inferior do celular. O esqueleto tem a mesma forma: traço do título, um par por coluna de prioridade 2, o canto do menu e o pé do "Detalhes".
+- **Seleção** (`selection`): caixa por linha e "selecionar todas desta página" no cabeçalho (`multiple`), ou um radio por linha (`single`). A linha marcada no `multiple` (1A) leva o fundo `tonal` da primária e um fio de 3px à esquerda, o token `--data-table-selected-rail`; no cartão (abaixo de 672px) o fio vira a borda do início. No `single` (1C), contorno de 1px da primária e, na tabela larga, o tom leve da primária (5%, 10% no escuro); no cartão, elevação leve no lugar do tom. A linha marcada e focada mostra o anel de foco, não o contorno. O estado passa também por `aria-selected`, não só pela cor.
+- **Barra de lote:** com linhas marcadas, uma faixa em quadro (`xl`) com a contagem em tabular e as ações. É uma ilha do tema oposto: escura no tema claro e clara no escuro, para se destacar da página nos dois, com sombra média (`shadow-md`). Fica no fluxo, logo abaixo da tabela e do rodapé (sem prender ao pé da tela, para não cobrir a paginação); entra subindo (`motion-rise-in`) e não empurra as linhas: o segundo clique cai onde se mirou.
 - **Filtros:** num cartão próprio acima da tabela; com a tabela dentro de um `Card`, viram faixa com fio embaixo (16px de folga), sem outro quadro. No cartão `tonal` (papel batido), as pílulas aplicadas viram folha (`card`) com fio, para não sumir no fundo.
+- **Painel de filtros** (`collapse`, padrão `md`): abaixo de 768px os campos saem da barra e vão para um painel aberto por um botão "Filtros" com contador; o painel empilha os campos numa coluna (não usa `fieldColumns`, que vale só para a grade) e traz os botões "Limpar" (esvazia só o rascunho) e "Aplicar": nada vale antes do "Aplicar". As pílulas aplicadas seguem sob a barra. Na `DataTable`, `collapse` e `fieldColumns` chegam aos filtros por `filterOptions`.
 
 ### Lista (List)
 
@@ -527,7 +532,7 @@ Cartão passageiro sobre a página: quadro (`xl`) em popover, fio de 1px, sombra
 
 Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor. Cada etapa tem uma bolinha de 28px com o número em meta tabular e o título em UI (descrição em meta, tinta apagada).
 
-- **Estados:** concluída é a bolinha cheia em tinta com o ✓ (`check` do kit); atual tem o contorno e o número no vermelho de contorno da primária (`primary-outline`); futura tem o fio e o texto apagados. O leitor de tela ouve o estado junto do título, e a atual leva `aria-current="step"` (ver The Andamento Em Tinta Rule).
+- **Estados:** concluída é a bolinha cheia em tinta com o ✓ (`check` do kit); atual tem o contorno e o número no vermelho de contorno da primária (`primary-outline`); futura tem o fio e o texto apagados; indisponível (`disabled`) tem o mesmo tom, com a bolinha tracejada e o título riscado, para não depender só da cor. O leitor de tela ouve o estado junto do título (a com erro e indisponível ouve os dois), mesmo com o slot `content` trocando o texto, e a atual leva `aria-current="step"` (ver The Andamento Em Tinta Rule).
 - **`default`:** a partir de 768px (`md`) fica em linha, com um fio de 2px e a seta (`separator` do kit) entre as etapas: o conjunto parte de 64px, o fio nunca fica abaixo de 24px e o título para em 240px e quebra. Abaixo de 768px empilha como o `vertical`.
 - **`compact`:** etapas lado a lado com um fio de 2px no topo, cheio na concluída e na atual; abaixo de 768px empilha.
 - **`vertical`:** coluna, com a linha de ligação de 2px da bolinha até a próxima etapa e 24px entre etapas.

@@ -60,7 +60,7 @@ export type KitColor = KitTone | (string & {});
  *   moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React
  *   definem a densidade. A prop ou o padrão vencem o atributo.
  *
- * `DataTable`, `Chip`, `StatusBadge` e o esqueleto de tabela (`Skeleton`
+ * `DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`
  * `preset="table"`) têm degraus próprios e seguem só a prop e os padrões do
  * React; sem eles, ficam no padrão do componente.
  */

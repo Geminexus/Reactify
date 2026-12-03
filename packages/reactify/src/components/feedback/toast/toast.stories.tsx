@@ -1,31 +1,16 @@
-import { useState } from "react";
-import type { Decorator } from "@storybook/react-vite";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
-import { toast, Toaster, type ToasterProps, type ToastPosition } from "./toast";
+import { toast, ToastCard, Toaster, type ToastPosition } from "./toast";
 import preview from "../../../../.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/Toast",
   component: Toaster,
-  args: { position: "bottom-right" },
-  argTypes: {
-    position: {
-      control: "select",
-      options: [
-        "top-left",
-        "top-center",
-        "top-right",
-        "bottom-left",
-        "bottom-center",
-        "bottom-right",
-      ],
-      description: "Canto da tela onde os toasts aparecem.",
-      table: { defaultValue: { summary: "bottom-right" } },
-    },
-  },
-  // O host entra por story (`withToaster`): a de posições monta o próprio, e
-  // dois hosts mostrariam cada toast duas vezes.
+  // Sem controle de `position`: as stories desenham o cartão parado e o host é
+  // o da página; a prop está na story Posições.
+  // O host é um por página (`withPageToaster`, no preview); só a story de
+  // posições monta o próprio.
   parameters: {
     docs: {
       description: {
@@ -53,69 +38,89 @@ Monte um \`<Toaster />\` uma vez na raiz do app e chame \`toast.success\`, \`toa
   },
 });
 
-const withToaster: Decorator<ToasterProps>[] = [
-  (Story, context) => (
-    <>
-      <Story />
-      <Toaster position={context.args.position} />
-    </>
-  ),
-];
+// Os exemplos desenham o cartão parado (`ToastCard`), sem sobreposição; o
+// botão "Disparar" chama `toast.*` no host único da página.
+const noop = () => {};
 
-export const Playground = meta.story({
-  decorators: withToaster,
-  render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Button onClick={() => toast.success("Pedido salvo")}>Sucesso</Button>
-      <Button
-        onClick={() =>
-          toast.error("Não deu para salvar o pedido", {
-            description: "A conexão caiu. Tente de novo.",
-          })
-        }
-      >
-        Erro
-      </Button>
-      <Button
-        onClick={() =>
-          toast.warning("Estoque baixo", {
-            description: "Restam 3 unidades da cadeira ergonômica.",
-          })
-        }
-      >
-        Aviso
-      </Button>
-      <Button onClick={() => toast.info("Fatura enviada ao cliente")}>Informação</Button>
+function Frame({ children }: { children: ReactNode }) {
+  return <div className="w-[356px] max-w-full">{children}</div>;
+}
+
+function Example({ children, fire }: { children: ReactNode; fire: () => void }) {
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <div className="flex flex-wrap items-start gap-4">{children}</div>
+      <Button onClick={fire}>Disparar</Button>
     </div>
+  );
+}
+
+const longDescription =
+  "42 linhas não têm preço de venda ou código de barras. Baixe o relatório de erros, corrija as linhas e envie de novo só elas.";
+
+/** Os cinco tons: cada um tem ícone e texto, a cor nunca é a única pista. */
+export const Tons = meta.story({
+  render: () => (
+    <Example fire={() => toast.success("Pedido salvo")}>
+      <Frame>
+        <ToastCard tone="success" title="Pedido salvo" onDismiss={noop} />
+      </Frame>
+      <Frame>
+        <ToastCard tone="info" title="Fatura enviada ao cliente" onDismiss={noop} />
+      </Frame>
+      <Frame>
+        <ToastCard
+          tone="warning"
+          title="Estoque baixo"
+          description="Restam 3 unidades da cadeira ergonômica."
+          onDismiss={noop}
+        />
+      </Frame>
+      <Frame>
+        <ToastCard
+          tone="danger"
+          title="Não deu para salvar o pedido"
+          description="A conexão caiu. Tente de novo."
+          onDismiss={noop}
+        />
+      </Frame>
+      <Frame>
+        <ToastCard tone="loading" title="Exportando clientes" onDismiss={noop} />
+      </Frame>
+    </Example>
   ),
 });
 
 /** A ação roda o callback e dispensa o toast. */
 export const ComAcao = meta.story({
   name: "Com ação",
-  decorators: withToaster,
   render: () => (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        onClick={() =>
-          toast.info("Pedido arquivado", {
-            description: "Ele sai da lista de pedidos abertos.",
-            action: { label: "Desfazer", onClick: () => toast.success("Pedido restaurado") },
-          })
-        }
-      >
-        Arquivar pedido
-      </Button>
-      <Button
-        onClick={() =>
-          toast.success("Fatura #1093 emitida", {
-            action: { label: "Ver fatura", onClick: () => {} },
-          })
-        }
-      >
-        Emitir fatura
-      </Button>
-    </div>
+    <Example
+      fire={() =>
+        toast.info("Pedido arquivado", {
+          description: "Ele sai da lista de pedidos abertos.",
+          action: { label: "Desfazer", onClick: () => toast.success("Pedido restaurado") },
+        })
+      }
+    >
+      <Frame>
+        <ToastCard
+          tone="info"
+          title="Pedido arquivado"
+          description="Ele sai da lista de pedidos abertos."
+          action={{ label: "Desfazer", onClick: noop }}
+          onDismiss={noop}
+        />
+      </Frame>
+      <Frame>
+        <ToastCard
+          tone="success"
+          title="Fatura #1093 emitida"
+          action={{ label: "Ver fatura", onClick: noop }}
+          onDismiss={noop}
+        />
+      </Frame>
+    </Example>
   ),
 });
 
@@ -128,7 +133,6 @@ function wait(ms: number, fail = false) {
 
 /** Um toast só: carregando até a promessa terminar, depois sucesso ou erro. */
 export const Promessa = meta.story({
-  decorators: withToaster,
   render: () => (
     <div className="flex flex-wrap gap-2">
       <Button
@@ -162,19 +166,25 @@ export const Promessa = meta.story({
 /** Texto longo quebra em linhas dentro da largura do toast. */
 export const TextoLongo = meta.story({
   name: "Texto longo",
-  decorators: withToaster,
   render: () => (
-    <Button
-      onClick={() =>
+    <Example
+      fire={() =>
         toast.warning("Alguns produtos da planilha ficaram de fora da importação", {
-          description:
-            "42 linhas não têm preço de venda ou código de barras. Baixe o relatório de erros, corrija as linhas e envie de novo só elas.",
-          action: { label: "Baixar relatório", onClick: () => {} },
+          description: longDescription,
+          action: { label: "Baixar relatório", onClick: noop },
         })
       }
     >
-      Importar planilha
-    </Button>
+      <Frame>
+        <ToastCard
+          tone="warning"
+          title="Alguns produtos da planilha ficaram de fora da importação"
+          description={longDescription}
+          action={{ label: "Baixar relatório", onClick: noop }}
+          onDismiss={noop}
+        />
+      </Frame>
+    </Example>
   ),
 });
 
@@ -214,26 +224,46 @@ function PositionsDemo() {
 /** `position` no `Toaster` escolhe o canto. Aqui o host da story troca de canto a cada clique. */
 export const Posicoes = meta.story({
   name: "Posições",
-  // A story monta o próprio host, que acompanha a posição escolhida.
+  // Exceção ao host único da página: trocar de canto exige um host próprio. Fora
+  // da página de docs, onde dois hosts mostrariam cada toast duas vezes.
+  tags: ["!autodocs"],
+  parameters: {
+    pageToaster: false,
+    docs: {
+      description: {
+        story:
+          "`position` (no `Toaster`) é o canto da tela onde os toasts aparecem: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` ou `bottom-right` (o padrão). Abaixo de 600px só vale o lado de cima ou de baixo.",
+      },
+    },
+  },
   render: () => <PositionsDemo />,
 });
 
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [
-    ...withToaster,
     (Story) => (
       <div className="w-full max-w-[358px]">
         <Story />
       </div>
     ),
   ],
-  render: Playground.input.render,
+  render: Tons.input.render,
 });
 
-/** Classes da chamada: `className` no cartão e `classNames` por parte (`toastParts`). */
+const customized = {
+  description: "Enviada ao cliente por e-mail.",
+  action: { label: "Ver fatura", onClick: noop },
+  className: "shadow-xl",
+  classNames: {
+    title: "tracking-wide uppercase",
+    description: "italic",
+    close: "hover:not-data-disabled:bg-foreground/20",
+  },
+};
+
+/** Classes da chamada:`className` no cartão e `classNames` por parte (`toastParts`). */
 export const Customizado = meta.story({
-  decorators: withToaster,
   parameters: {
     docs: {
       description: {
@@ -243,21 +273,10 @@ export const Customizado = meta.story({
     },
   },
   render: () => (
-    <Button
-      onClick={() =>
-        toast.success("Fatura #1093 emitida", {
-          description: "Enviada ao cliente por e-mail.",
-          action: { label: "Ver fatura", onClick: () => {} },
-          className: "shadow-xl",
-          classNames: {
-            title: "tracking-wide uppercase",
-            description: "italic",
-            close: "hover:not-data-disabled:bg-foreground/20",
-          },
-        })
-      }
-    >
-      Emitir fatura
-    </Button>
+    <Example fire={() => toast.success("Fatura #1093 emitida", customized)}>
+      <Frame>
+        <ToastCard tone="success" title="Fatura #1093 emitida" onDismiss={noop} {...customized} />
+      </Frame>
+    </Example>
   ),
 });

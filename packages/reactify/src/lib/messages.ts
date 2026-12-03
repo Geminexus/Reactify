@@ -141,6 +141,15 @@ export interface KitMessages {
   appliedFilters: string;
   removeFilter: (label: string) => string;
   clearFilters: string;
+  /**
+   * Sufixo só para leitor de tela depois do contador do botão "Filtros"
+   * (nome "Filtros 1 ativo"); só é usado com `count` maior que zero.
+   */
+  filtersActive: (count: number) => string;
+  /** Esvazia os campos do painel de filtros, sem aplicar. */
+  filtersClear: string;
+  /** Aplica o que foi escolhido no painel de filtros. */
+  filtersApply: string;
   filteredEmptyTitle: string;
   filteredEmptyDescription: string;
   bulkActions: string;
@@ -154,6 +163,8 @@ export interface KitMessages {
   selectedCount: (count: number) => string;
   pageRange: (from: number, to: number, total: number) => string;
   rowsPerPage: string;
+  /** Resumo do topo da tabela: o total de itens e, se houver, quantos filtros. */
+  tableSummary: (total: number, filters: number) => string;
   /** Botão do menu de mostrar e esconder colunas. */
   columns: string;
   /** Nome acessível do botão que expande a linha; recebe o nome da linha. */
@@ -162,16 +173,13 @@ export interface KitMessages {
   rowDetailsShort: string;
   /** Descrição da linha clicável para leitor de tela: como abrir pelo teclado. */
   rowClickHint: string;
+  /** Soma à descrição da linha quando a tabela tem seleção: o Espaço marca ou desmarca. */
+  rowSelectHint: string;
+  /** Nome da coluna da seleção única (só para leitor de tela). */
+  selectionColumn: string;
   metricIncrease: (amount: string) => string;
   metricDecrease: (amount: string) => string;
   metricNoChange: string;
-  /** Rótulos do mapa padrão do `StatusBadge`, um por status. */
-  statusNeutral: string;
-  statusRunning: string;
-  statusWaiting: string;
-  statusSuccess: string;
-  statusDanger: string;
-  statusMuted: string;
 
   // Conteúdo.
   chipClose: string;
@@ -184,8 +192,8 @@ export interface KitMessages {
 
   // Navegação.
   breadcrumbs: string;
-  /** Texto oculto das reticências do `BreadcrumbEllipsis` (primitivo). */
-  breadcrumbsMore: string;
+  /** Nome do botão `…` da trilha recolhida: quantos níveis ele abre. */
+  breadcrumbsHidden: (count: number) => string;
   pagination: string;
   previousPage: string;
   nextPage: string;
@@ -195,11 +203,19 @@ export interface KitMessages {
   nextPageShort: string;
   pageNumber: (page: number) => string;
   pageOf: (page: number, pageCount: number) => string;
+  /** Versão curta de `pageOf` ("5 de 12"), para a Pagination com bordas. */
+  pageOfShort: (page: number, pageCount: number) => string;
+  firstPage: string;
+  lastPage: string;
   morePages: string;
   steps: string;
   stepDone: string;
   stepCurrent: string;
   stepUpcoming: string;
+  stepError: string;
+  stepDisabled: string;
+  /** Marca sob o título da etapa que pode ser pulada. */
+  stepOptional: string;
   /** Botões de rolar a lista de abas quando ela não cabe. */
   tabsScrollPrevious: string;
   tabsScrollNext: string;
@@ -354,6 +370,9 @@ export const defaultMessages: KitMessages = {
   appliedFilters: "Filtros aplicados",
   removeFilter: (label) => `Remover filtro ${label}`,
   clearFilters: "Limpar filtros",
+  filtersActive: (count) => (count === 1 ? "ativo" : "ativos"),
+  filtersClear: "Limpar",
+  filtersApply: "Aplicar",
   filteredEmptyTitle: "Nada encontrado com esses filtros",
   filteredEmptyDescription: "Ajuste ou limpe os filtros para ver a lista inteira.",
   bulkActions: "Ações em lote",
@@ -367,19 +386,20 @@ export const defaultMessages: KitMessages = {
   selectedCount: (count) => (count === 1 ? "1 selecionada" : `${ptBR(count)} selecionadas`),
   pageRange: (from, to, total) => `${ptBR(from)}–${ptBR(to)} de ${ptBR(total)}`,
   rowsPerPage: "Itens por página",
+  tableSummary: (total, filters) => {
+    const items = total === 1 ? "1 item" : `${ptBR(total)} itens`;
+    if (filters === 0) return items;
+    return `${items} · ${filters === 1 ? "1 filtro" : `${ptBR(filters)} filtros`}`;
+  },
   columns: "Colunas",
   rowDetails: (label) => `Detalhes de ${label}`,
   rowDetailsShort: "Detalhes",
   rowClickHint: "Pressione Enter para abrir.",
+  rowSelectHint: "Espaço seleciona.",
+  selectionColumn: "Seleção",
   metricIncrease: (amount) => `aumento de ${amount}`,
   metricDecrease: (amount) => `queda de ${amount}`,
   metricNoChange: "sem variação",
-  statusNeutral: "Na fila",
-  statusRunning: "Em andamento",
-  statusWaiting: "Aguardando",
-  statusSuccess: "Concluído",
-  statusDanger: "Com erro",
-  statusMuted: "Cancelado",
 
   chipClose: "Remover",
   externalImage: "Imagem externa",
@@ -389,7 +409,8 @@ export const defaultMessages: KitMessages = {
   scrollToEnd: "Rolar até o fim",
 
   breadcrumbs: "Trilha de navegação",
-  breadcrumbsMore: "Mais",
+  breadcrumbsHidden: (count) =>
+    count === 1 ? "Mostrar 1 nível oculto" : `Mostrar ${count} níveis ocultos`,
   pagination: "Paginação",
   previousPage: "Página anterior",
   nextPage: "Próxima página",
@@ -397,11 +418,17 @@ export const defaultMessages: KitMessages = {
   nextPageShort: "Próxima",
   pageNumber: (page) => `Página ${page}`,
   pageOf: (page, pageCount) => `Página ${page} de ${pageCount}`,
+  pageOfShort: (page, pageCount) => `${page} de ${pageCount}`,
+  firstPage: "Primeira página",
+  lastPage: "Última página",
   morePages: "Mais páginas",
   steps: "Etapas",
   stepDone: "concluída",
   stepCurrent: "em andamento",
   stepUpcoming: "pendente",
+  stepError: "com erro",
+  stepDisabled: "indisponível",
+  stepOptional: "Opcional",
   tabsScrollPrevious: "Abas anteriores",
   tabsScrollNext: "Próximas abas",
   tabWithCount: (label, count) => `${label}, ${count}`,

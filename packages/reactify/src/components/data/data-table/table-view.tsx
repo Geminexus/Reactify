@@ -5,8 +5,9 @@ import { cellValue, type ColumnConfig } from "./columns";
 import { ColumnMenu } from "./column-menu";
 import { RowClickHint } from "./row-expansion";
 import type { DataTableModel } from "./use-data-table-model";
+import type { RowSelection } from "./use-row-selection";
 import { RowCard, cardBodyClass, cardHeadClass, cardTableClass } from "./row-card";
-import { ExpandHeader, HeaderCell, SelectAllHeader } from "./table-parts";
+import { ExpandHeader, HeaderCell, SelectAllHeader, SelectionHeader } from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 import type { KitDensity } from "../../../foundations/vocabulary";
@@ -60,10 +61,14 @@ export interface TableViewProps<R extends RowData> {
   /** Todas as colunas: o nome da linha sai delas mesmo com a coluna escondida. */
   columns: ColumnConfig<R>[];
   getRowId: (row: R) => string;
-  range: string;
+  /** O resumo do topo (o slot `summary` da `DataTable`). */
+  summary: ReactNode;
   refreshing: boolean;
   density: KitDensity;
-  selectable: boolean;
+  /** A seleção (`mode` nulo: sem coluna de seleção). */
+  selection: RowSelection;
+  /** `selection.selectOnRowClick` (padrão `true`). */
+  selectOnRowClick: boolean;
   stickyHeader: boolean;
   columnVisibility: boolean;
   renderExpanded?: (row: R) => ReactNode;
@@ -87,10 +92,11 @@ export function TableView<R extends RowData>({
   table,
   columns,
   getRowId,
-  range,
+  summary,
   refreshing,
   density,
-  selectable,
+  selection,
+  selectOnRowClick,
   stickyHeader,
   columnVisibility,
   renderExpanded,
@@ -108,6 +114,11 @@ export function TableView<R extends RowData>({
   const visibleColumns = columns.filter((column) => !hidden.has(column.id));
   const clickHintId = useId();
   const loading = loadingRows !== undefined;
+  const selectable = selection.mode !== null;
+  // Com linha marcada, ou sem `onRowClick` (não há o que abrir), o clique na
+  // linha marca ou desmarca; `selectOnRowClick={false}` deixa o clique só abrir.
+  const selecting =
+    selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !onRowClick);
   // Layout fixo só com largura declarada em toda coluna de dados (ver `width`).
   const fixedLayout =
     visibleColumns.some((column) => column.width !== undefined) &&
@@ -123,7 +134,9 @@ export function TableView<R extends RowData>({
 
   return (
     <div className="flex flex-col gap-3">
-      {onRowClick && <RowClickHint id={clickHintId} />}
+      {(onRowClick || selectable) && (
+        <RowClickHint id={clickHintId} open={!!onRowClick} select={selectable} />
+      )}
       {refreshing && (
         <span role="status" className="sr-only">
           {messages.refreshing}
@@ -143,7 +156,7 @@ export function TableView<R extends RowData>({
         {loading ? (
           <SkeletonBlock aria-hidden className="h-4 w-24" />
         ) : (
-          <p className="text-meta text-muted-foreground tabular-nums">{range}</p>
+          <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
         )}
         {columnVisibility && (
           <ColumnMenu columns={columns} hidden={hidden} onHiddenChange={onHiddenChange} />
@@ -185,7 +198,7 @@ export function TableView<R extends RowData>({
             <TableHead
               table={table}
               columns={visibleColumns}
-              selectable={selectable}
+              selection={selection}
               expandable={!!renderExpanded}
               sticky={stickyHeader}
               cellClassName={classNames?.headerCell}
@@ -209,12 +222,14 @@ export function TableView<R extends RowData>({
                     columns={visibleColumns}
                     label={rowLabel(columns, getRowId, row.original)}
                     density={density}
-                    selected={selectable ? row.getIsSelected() : undefined}
-                    onSelectedChange={(checked) => row.toggleSelected(checked)}
+                    selectionMode={selection.mode ?? undefined}
+                    selected={row.getIsSelected()}
+                    onToggleSelected={() => selection.toggle(row.id)}
+                    selecting={selecting}
                     renderExpanded={renderExpanded}
                     expanded={expanded.has(row.id)}
                     onExpandedChange={(open) => setRowExpanded(row.id, open)}
-                    onClick={onRowClick && (() => onRowClick(row.original))}
+                    onOpen={onRowClick && (() => onRowClick(row.original))}
                     clickHintId={clickHintId}
                     fixedLayout={fixedLayout}
                     classNames={classNames}
@@ -234,14 +249,14 @@ export function TableView<R extends RowData>({
 function TableHead<R extends RowData>({
   table,
   columns,
-  selectable,
+  selection,
   expandable,
   sticky,
   cellClassName,
 }: {
   table: DataTableModel<R>["table"];
   columns: ColumnConfig<R>[];
-  selectable: boolean;
+  selection: RowSelection;
   expandable: boolean;
   sticky: boolean;
   /** A parte `headerCell`, em toda célula do cabeçalho. */
@@ -250,14 +265,20 @@ function TableHead<R extends RowData>({
   return (
     <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>
       <tr className="border-b border-border">
-        {selectable && (
+        {selection.mode === "multiple" && (
           <SelectAllHeader
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={table.getIsSomePageRowsSelected()}
-            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
+            onCheckedChange={(checked) =>
+              selection.setPage(
+                table.getRowModel().rows.map((row) => row.id),
+                checked,
+              )
+            }
             className={cellClassName}
           />
         )}
+        {selection.mode === "single" && <SelectionHeader className={cellClassName} />}
         {expandable && <ExpandHeader className={cellClassName} />}
         {columns.map((column) => {
           const tableColumn = column.type === "actions" ? undefined : table.getColumn(column.id);

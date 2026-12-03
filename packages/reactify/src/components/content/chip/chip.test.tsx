@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 import { Chip } from "./chip";
 
 describe("Chip com fechar", () => {
@@ -83,5 +84,137 @@ describe("Chip classNames", () => {
 
     expect(screen.getByTestId("before").parentElement).toHaveClass("custom-before");
     expect(screen.getByTestId("after").parentElement).toHaveClass("custom-after");
+  });
+});
+
+describe("Chip clicável", () => {
+  it("com onClick vira botão com o nome do rótulo e chama onClick uma vez", async () => {
+    const onClick = vi.fn();
+    render(<Chip onClick={onClick}>Pedidos</Chip>);
+
+    await userEvent.click(screen.getByRole("button", { name: "Pedidos" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("com href desenha o link pelo linkRenderer do kit", () => {
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a href={href} data-router="sim" {...props}>
+            {children}
+          </a>
+        )}
+      >
+        <Chip href="/pedidos">Pedidos</Chip>
+      </KitProvider>,
+    );
+
+    const link = screen.getByRole("link", { name: "Pedidos" });
+    expect(link).toHaveAttribute("href", "/pedidos");
+    expect(link).toHaveAttribute("data-router", "sim");
+  });
+
+  it("o clicável aceita variant plain na instância", () => {
+    render(
+      <Chip variant="plain" onClick={() => {}}>
+        Pedidos
+      </Chip>,
+    );
+
+    expect(screen.getByRole("button", { name: "Pedidos" })).toHaveAttribute(
+      "data-variant",
+      "plain",
+    );
+  });
+});
+
+describe("Chip carregando", () => {
+  it("sem prependIcon desenha o ícone loading do kit", () => {
+    render(
+      <KitProvider icons={{ loading: <svg data-testid="spin" /> }}>
+        <Chip loading>Processando</Chip>
+      </KitProvider>,
+    );
+
+    expect(screen.getByTestId("spin")).toBeInTheDocument();
+  });
+
+  it("com prependIcon só o prependIcon aparece", () => {
+    render(
+      <KitProvider icons={{ loading: <svg data-testid="spin" /> }}>
+        <Chip loading prependIcon={<svg data-testid="own" />}>
+          Processando
+        </Chip>
+      </KitProvider>,
+    );
+
+    expect(screen.getByTestId("own")).toBeInTheDocument();
+    expect(screen.queryByTestId("spin")).not.toBeInTheDocument();
+  });
+});
+
+describe("Chip props nativas", () => {
+  it("data-testid e aria-describedby chegam na raiz", () => {
+    render(
+      <Chip data-testid="selo" aria-describedby="ajuda">
+        Pago
+      </Chip>,
+    );
+
+    expect(screen.getByTestId("selo")).toHaveAttribute("aria-describedby", "ajuda");
+  });
+});
+
+// Contrato de tipos: o `make code:verify` acusa se um destes erros sumir.
+// A função nunca roda; só o compilador a lê.
+export function chipTypeContract() {
+  return (
+    <>
+      {/* @ts-expect-error plain só vale em chip clicável */}
+      <Chip variant="plain">Estático</Chip>
+      {/* @ts-expect-error clicável não aceita closable (botão dentro de botão) */}
+      <Chip onClick={() => {}} closable>
+        Pedidos
+      </Chip>
+      {/* @ts-expect-error os padrões do Chip não aceitam plain */}
+      <KitDefaults value={{ Chip: { variant: "plain" } }}>
+        <Chip>Estático</Chip>
+      </KitDefaults>
+    </>
+  );
+}
+
+describe("Chip repassa props nativas e style", () => {
+  it("no modo href, o link recebe aria-describedby, style e data-slot", () => {
+    render(
+      <Chip href="/pedidos" aria-describedby="ajuda" style={{ marginTop: "7px" }}>
+        Pedidos
+      </Chip>,
+    );
+
+    const link = screen.getByRole("link", { name: "Pedidos" });
+    expect(link).toHaveAttribute("aria-describedby", "ajuda");
+    expect(link).toHaveAttribute("data-slot", "chip");
+    expect(link).toHaveStyle({ marginTop: "7px" });
+  });
+
+  it("o style do usuário soma à cor livre do kit, no estático e no botão", () => {
+    render(
+      <>
+        <Chip color="#7c3aed" style={{ marginTop: "7px" }}>
+          Estático
+        </Chip>
+        <Chip color="#7c3aed" style={{ marginTop: "7px" }} onClick={() => {}}>
+          Botão
+        </Chip>
+      </>,
+    );
+
+    for (const name of ["Estático", "Botão"]) {
+      const root = screen.getByText(name).closest("[data-slot=chip]");
+      expect(root).toHaveStyle({ marginTop: "7px" });
+      expect(root?.getAttribute("style")).toContain("--kit-color");
+    }
   });
 });

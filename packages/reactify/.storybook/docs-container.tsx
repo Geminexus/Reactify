@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { DocsContainer } from "@storybook/addon-docs/blocks";
 import { addons } from "storybook/preview-api";
 import { create } from "storybook/theming";
+import { Toaster } from "../src/components/feedback/toast/toast";
+import { KitProvider } from "../src/lib/kit-provider";
 import "./docs.css";
+import { toolbarLocale } from "./globals";
 import { FONT_BASE, FONT_CODE, THEME_HEX } from "./theme-colors";
 
 type Props = ComponentProps<typeof DocsContainer>;
@@ -46,12 +49,15 @@ function parseTheme(value: unknown): ThemeName | undefined {
 // classe `dark` nunca chegava ao <html>. Aqui o contêiner de docs lê o global
 // `theme`, aplica a mesma classe e troca o tema do próprio Storybook.
 export function ThemedDocsContainer({ context, children, ...rest }: Props) {
-  const [theme, setTheme] = useState<ThemeName>(() => {
-    const globals = (
-      context as unknown as { store?: { userGlobals?: { get?: () => Record<string, unknown> } } }
-    ).store?.userGlobals?.get?.();
-    return parseTheme(globals?.theme) ?? systemTheme();
-  });
+  const initialGlobals = (
+    context as unknown as { store?: { userGlobals?: { get?: () => Record<string, unknown> } } }
+  ).store?.userGlobals?.get?.();
+  const [theme, setTheme] = useState<ThemeName>(
+    () => parseTheme(initialGlobals?.theme) ?? systemTheme(),
+  );
+  // O idioma da barra também chega ao host dos toasts (textos do X e do carregando).
+  const [locale, setLocale] = useState<unknown>(() => initialGlobals?.locale);
+  const language = toolbarLocale(locale);
 
   useEffect(() => {
     const channel = addons.getChannel();
@@ -59,8 +65,10 @@ export function ThemedDocsContainer({ context, children, ...rest }: Props) {
       userGlobals?: Record<string, unknown>;
       globals?: Record<string, unknown>;
     }) => {
-      const next = parseTheme((payload.userGlobals ?? payload.globals)?.theme);
+      const globals = payload.userGlobals ?? payload.globals;
+      const next = parseTheme(globals?.theme);
       if (next) setTheme(next);
+      if (globals && "locale" in globals) setLocale(globals.locale);
     };
     channel.on("globalsUpdated", onUpdate);
     return () => channel.off("globalsUpdated", onUpdate);
@@ -75,6 +83,16 @@ export function ThemedDocsContainer({ context, children, ...rest }: Props) {
   return (
     <DocsContainer context={context} theme={sbTheme} {...rest}>
       {children}
+      {/* Um host só para a página inteira; as stories não montam o seu no modo
+          docs (`withPageToaster`). Dentro do `KitProvider` para herdar o tema. */}
+      <KitProvider
+        theme={theme === "escuro" ? "dark" : "light"}
+        themeStorageKey={null}
+        locale={language?.locale}
+        messages={language?.messages}
+      >
+        <Toaster />
+      </KitProvider>
     </DocsContainer>
   );
 }

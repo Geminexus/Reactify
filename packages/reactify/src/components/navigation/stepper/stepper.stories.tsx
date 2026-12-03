@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CreditCardIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 
 import { Stepper, type StepConfig, type StepperVariant } from "./stepper";
@@ -69,6 +70,11 @@ const meta = preview.meta({
       description: "Cada etapa vira botão: clicar (ir ou voltar) chama `onStepChange` com o `id`.",
     },
     onStepChange: { control: false, description: "Obrigatório com `clickable`." },
+    slots: {
+      control: false,
+      description:
+        "Conteúdo por parte: `indicator` (dentro da bolinha) e `content` (o bloco de texto), com `{ index, status, step }`. Ver a story Customizado.",
+    },
     label: {
       control: "text",
       description: "Nome acessível da lista.",
@@ -222,12 +228,122 @@ export const VerticalClicavel = meta.story({
   render: () => <ClickableDemo steps={customerSignup} variant="vertical" />,
 });
 
+export const CheckoutComErro = meta.story({
+  name: "Checkout com erro",
+  args: {
+    label: "Checkout",
+    current: "confirm",
+    steps: [
+      { id: "cart", title: "Carrinho" },
+      { id: "coupon", title: "Cupom", optional: true },
+      { id: "shipping", title: "Entrega" },
+      { id: "payment", title: "Pagamento", error: true, description: "Cartão recusado" },
+      { id: "review", title: "Revisão", disabled: true },
+      { id: "confirm", title: "Confirmação" },
+    ] satisfies StepConfig[],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`error` troca a bolinha pelo ícone de perigo e o leitor de tela ouve (com erro); `disabled` apaga a etapa (não clicável, não pode ser a atual) e `optional` escreve Opcional sob o título. O fio segue a posição: fica cheio até a etapa atual, mesmo depois de uma etapa com erro.",
+      },
+    },
+  },
+});
+
+/** O traço da bolinha e a decoração do título de uma etapa, achada pelo título. */
+function stepLook(canvas: HTMLElement, title: string) {
+  const label = within(canvas).getByText(title);
+  const indicator = label.closest("li")?.querySelector("[data-slot=stepper-head] > [aria-hidden]");
+  if (!indicator) throw new Error(`Bolinha da etapa "${title}" não encontrada.`);
+  return {
+    border: getComputedStyle(indicator).borderStyle,
+    decoration: getComputedStyle(label).textDecorationLine,
+  };
+}
+
+export const IndisponivelEPendente = meta.story({
+  name: "Indisponível e pendente",
+  args: {
+    label: "Pedido",
+    current: "shipping",
+    steps: [
+      { id: "cart", title: "Carrinho" },
+      { id: "shipping", title: "Entrega" },
+      { id: "payment", title: "Pagamento" },
+      { id: "gift", title: "Embrulho para presente", disabled: true },
+    ] satisfies StepConfig[],
+  },
+  // A indisponível não depende só da cor: bolinha tracejada e título riscado.
+  play: async ({ canvasElement }) => {
+    const pending = stepLook(canvasElement, "Pagamento");
+    const unavailable = stepLook(canvasElement, "Embrulho para presente");
+    await expect(pending).toEqual({ border: "solid", decoration: "none" });
+    await expect(unavailable).toEqual({ border: "dashed", decoration: "line-through" });
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A etapa pendente (`upcoming`) e a indisponível (`disabled`) têm o mesmo tom apagado; a indisponível ganha a bolinha tracejada e o título riscado, para não depender só da cor.",
+      },
+    },
+  },
+});
+
+export const IconesProprios = meta.story({
+  name: "Ícones próprios",
+  args: {
+    label: "Entrega",
+    current: "shipping",
+    steps: [
+      { id: "cart", title: "Carrinho", icon: <PackageIcon className="size-4" /> },
+      { id: "shipping", title: "Entrega", icon: <TruckIcon className="size-4" /> },
+      { id: "payment", title: "Pagamento", icon: <CreditCardIcon className="size-4" /> },
+    ] satisfies StepConfig[],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`icon` vale enquanto a etapa não está concluída (vira ✓) nem com erro (vira perigo).",
+      },
+    },
+  },
+});
+
+export const VerticalComConteudo = meta.story({
+  name: "Vertical com conteúdo",
+  args: {
+    variant: "vertical",
+    label: "Entrega do pedido",
+    current: "shipping",
+    steps: [
+      { id: "cart", title: "Carrinho" },
+      {
+        id: "shipping",
+        title: "Entrega",
+        content: "Rua das Flores, 120 · Curitiba, PR · chega em 3 dias úteis",
+      },
+      { id: "payment", title: "Pagamento" },
+    ] satisfies StepConfig[],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "`content` aparece sob o texto da etapa, como um resumo do que já foi escolhido.",
+      },
+    },
+  },
+});
+
 export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`step`, `indicator`, `label`, `description` e `connector`, em `stepperParts`), somadas às do kit: aqui a bolinha vira quadrado arredondado, o título cresce e a descrição fica em itálico. A raiz segue no `className`. O fio entre etapas é horizontal a partir de 768px (`md`) e vertical abaixo disso, e `connector` vale nos dois: para vencer as classes responsivas dele, use a mesma variante (`md:flex`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Stepper`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+          "Classes por parte com `classNames` (`step`, `indicator`, `label`, `description` e `connector`, em `stepperParts`), somadas às do kit: aqui a bolinha vira quadrado arredondado, o título cresce e a descrição fica em itálico. Os `slots` trocam o conteúdo: `indicator` põe uma letra na bolinha e `content` embrulha o texto padrão com um selo. A raiz segue no `className`. O fio entre etapas é horizontal a partir de 768px (`md`) e vertical abaixo disso, e `connector` vale nos dois: para vencer as classes responsivas dele, use a mesma variante (`md:flex`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Stepper`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
       },
     },
   },
@@ -238,6 +354,17 @@ export const Customizado = meta.story({
       label: "text-base",
       description: "italic",
       connector: "opacity-60",
+    },
+    slots: {
+      indicator: ({ index }) => String.fromCharCode(65 + index),
+      content: ({ status }, renderDefault) => (
+        <span className="flex flex-col gap-1">
+          {renderDefault()}
+          {status === "current" && (
+            <span className="text-meta font-medium text-primary-outline">Você está aqui</span>
+          )}
+        </span>
+      ),
     },
   },
 });

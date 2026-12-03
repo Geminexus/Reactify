@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { TableFilters, type TableFiltersProps } from "./table-filters";
 import { Button } from "../actions/button/button";
@@ -15,7 +15,13 @@ interface DeliveryFilters {
 }
 
 const fields: FilterFieldConfig<DeliveryFilters>[] = [
-  { type: "text", name: "q", label: "Buscar entrega", placeholder: "Código ou destinatário" },
+  {
+    type: "text",
+    name: "q",
+    label: "Buscar entrega",
+    placeholder: "Código ou destinatário",
+    inline: true,
+  },
   {
     type: "select",
     name: "status",
@@ -91,13 +97,31 @@ const meta = preview.meta({
       description: "Mostra “Limpar filtros” ao lado das pílulas.",
       table: { defaultValue: { summary: "true" } },
     },
+    collapse: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg", "xl", "always", false],
+      description:
+        "Abaixo deste corte de tela, os campos vão para o painel do botão “Filtros”; `always` sempre, `false` nunca.",
+      table: { defaultValue: { summary: "md" } },
+    },
+    fieldColumns: {
+      control: "object",
+      description: "Colunas da grade por corte do contêiner (1 a 4).",
+      table: { defaultValue: { summary: "{ base: 1, sm: 2, md: 4 }" } },
+    },
+    slots: {
+      control: false,
+      description:
+        "`button` (o conteúdo do botão “Filtros”) e `panel` (o corpo do painel); recebem `count`.",
+    },
     className: {
       control: false,
       description: "Classes da raiz: o cartão, ou a faixa dentro de um `Card`.",
     },
     classNames: {
       control: false,
-      description: "Classes por parte: `field`, `chips`, `chip` e `clear` (`tableFiltersParts`).",
+      description:
+        "Classes por parte: `field`, `chips`, `chip`, `clear`, `toolbar`, `button`, `counter` e `panel` (`tableFiltersParts`).",
     },
   },
   parameters: {
@@ -115,7 +139,7 @@ const meta = preview.meta({
 - Para editar dados: use o \`FormBuilder\`.
 
 **Responsividade**
-A grade dos campos segue a largura do contêiner (\`@container\`), não a da tela: uma coluna, duas a partir de 448px (\`@md\`) e quatro a partir de 768px (\`@3xl\`). As pílulas quebram linha.`,
+A grade dos campos segue a largura do contêiner (\`@container\`), não a da tela (\`fieldColumns\`): uma coluna, duas a partir de 640px e quatro a partir de 768px de contêiner. Abaixo de 768px de **tela** (\`collapse="md"\`, o padrão), os campos vão para um painel: a barra mostra os campos \`inline\` e o botão “Filtros” com o contador dos filtros do painel; o painel é um bottom sheet no celular e uma caixa centrada acima de 768px. Mexer no painel não aplica nada até “Aplicar”; fechar sem aplicar descarta. As pílulas quebram linha, e remover uma aplica na hora.`,
       },
     },
   },
@@ -125,11 +149,84 @@ export const Playground = meta.story();
 
 export const SemFiltro = meta.story({ name: "Sem filtro", args: { values: {} } });
 
-export const Celular = meta.story({
+/** O `dialog` do painel, num portal fora do canvas, quando a animação de entrada assenta. */
+async function openPanel(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body);
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^Filtros/ }));
+  return body.findByRole("dialog", { name: "Filtros" });
+}
+
+/**
+ * Fecha o painel por Esc e confere o botão com a contagem: o axe roda
+ * depois do `play` e mede o botão "Filtros 2 ativos" (nome contém o visível).
+ */
+async function closePanel(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(
+    within(canvasElement).getByRole("button", { name: "Filtros 2 ativos" }),
+  ).toBeVisible();
+}
+
+export const NoCelular = meta.story({
+  name: "No celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   parameters: {
     docs: {
-      description: { story: "Abaixo de 448px de contêiner, os campos ficam em uma coluna." },
+      description: {
+        story:
+          'Abaixo de 768px de tela (`collapse="md"`), a busca (`inline`) fica na barra e os outros campos vão para o painel do botão “Filtros 2” (nome acessível “Filtros 2 ativos”), um bottom sheet. As pílulas seguem sob a barra.',
+      },
+    },
+  },
+  // Layout no navegador: o painel é um sheet, encostado na borda de baixo da tela.
+  play: async ({ canvasElement }) => {
+    const dialog = await openPanel(canvasElement);
+    const view = canvasElement.ownerDocument.documentElement;
+    await waitFor(() =>
+      expect(
+        Math.abs(dialog.getBoundingClientRect().bottom - view.clientHeight),
+      ).toBeLessThanOrEqual(1),
+    );
+    await closePanel(canvasElement);
+  },
+});
+
+export const PainelNoDesktop = meta.story({
+  name: "Painel no desktop",
+  args: { collapse: "always" },
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`collapse="always"` usa o painel em qualquer largura; acima de 768px de tela ele é a caixa centrada do `Dialog`.',
+      },
+    },
+  },
+  // Layout no navegador: a caixa fica no centro da tela.
+  play: async ({ canvasElement }) => {
+    const dialog = await openPanel(canvasElement);
+    const view = canvasElement.ownerDocument.documentElement;
+    await waitFor(() => {
+      const box = dialog.getBoundingClientRect();
+      expect(Math.abs(box.left + box.width / 2 - view.clientWidth / 2)).toBeLessThanOrEqual(2);
+      expect(Math.abs(box.top + box.height / 2 - view.clientHeight / 2)).toBeLessThanOrEqual(2);
+    });
+    await closePanel(canvasElement);
+  },
+});
+
+export const GradeConfiguravel = meta.story({
+  name: "Grade configurável",
+  args: { collapse: false, fieldColumns: { base: 1, sm: 3 } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`fieldColumns={{ base: 1, sm: 3 }}`: uma coluna abaixo de 640px de contêiner e três a partir de 640px (o quarto campo desce para a linha de baixo). Com `collapse={false}` a grade vale em qualquer tela.",
+      },
     },
   },
 });
@@ -269,19 +366,34 @@ export const DentroDeUmCartao = meta.story({
 
 export const Customizado = meta.story({
   args: {
+    collapse: "always",
     className: "border-dashed",
     classNames: {
       field: "rounded-md bg-muted p-2",
+      toolbar: "items-center",
+      button: "rounded-full",
       chips: "border-t border-border pt-3",
       chip: "font-medium",
       clear: "underline",
+    },
+    slots: {
+      button: ({ count }) => (
+        <>
+          Filtros{" "}
+          {count > 0 && (
+            <span className="inline-flex rounded-full bg-accent px-2 text-caption text-accent-foreground tabular-nums">
+              {count}
+            </span>
+          )}
+        </>
+      ),
     },
   },
   parameters: {
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`field`, `chips`, `chip` e `clear`, listadas em `tableFiltersParts`), somadas às do kit: aqui cada campo ganha uma placa, a faixa das pílulas ganha um fio em cima, as pílulas vão ao peso 500 e o “Limpar filtros” fica sublinhado. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `TableFilters`, que também alcança os filtros da `DataTable`); no conflito, vence a da instância. A grade dos campos muda em `@md` (448px) e `@3xl` (768px) de contêiner.",
+          'Classes por parte com `classNames` (listadas em `tableFiltersParts`), somadas às do kit: a busca ganha uma placa, a barra centra o botão, o botão fica arredondado, a faixa das pílulas ganha um fio em cima, as pílulas vão ao peso 500 e o “Limpar filtros” fica sublinhado. O slot `button` troca o conteúdo do botão (sem o ícone, com o contador numa pílula larga); o nome acessível passa a vir desse conteúdo. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `TableFilters`, que também alcança os filtros da `DataTable`); no conflito, vence a da instância. Aqui o painel vale em qualquer tela (`collapse="always"`).',
       },
     },
   },

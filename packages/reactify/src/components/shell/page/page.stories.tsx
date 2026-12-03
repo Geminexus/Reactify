@@ -3,6 +3,7 @@ import { expect, fn, waitFor, within } from "storybook/test";
 import {
   CopyIcon,
   DownloadIcon,
+  LoaderCircleIcon,
   PlusIcon,
   StoreIcon,
   Trash2Icon,
@@ -15,7 +16,7 @@ import { Page, type PageProps } from "./page";
 import { orderPage } from "./order-page.fixtures";
 import { Card } from "../../content/card/card";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
-import { StatusBadge } from "../../data/status-badge/status-badge";
+import { Chip } from "../../content/chip/chip";
 import preview from "../../../../.storybook/preview";
 
 /**
@@ -157,7 +158,15 @@ export const Registro = meta.story({
     meta: (
       <>
         <span className="font-mono text-foreground">PED-1042</span>
-        <StatusBadge stamp status="running" />
+        <Chip
+          variant="stamp"
+          density="compact"
+          color="progress"
+          prependIcon={<LoaderCircleIcon />}
+          loading
+        >
+          Em andamento
+        </Chip>
         <span>Separação iniciada às 18:40</span>
       </>
     ),

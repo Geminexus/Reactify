@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -14,9 +14,24 @@ import {
 } from "../../../foundations/vocabulary";
 import { Button } from "../../actions/button/button";
 
-export interface ChipProps {
-  /** Estilo da superfície. Padrão: `tonal`. */
-  variant?: KitVariant;
+/**
+ * Estilo da superfície: os do kit mais `stamp` (carimbo: tinta tonal, fio em
+ * volta, letra menor em caixa alta; para o estado de um pedido).
+ */
+export type ChipVariant = KitVariant | "stamp";
+
+/** Como um estado aparece: rótulo, papel da cor, ícone e se está em andamento. */
+export interface ChipAppearance {
+  label: string;
+  color: KitColor;
+  icon?: ReactNode;
+  loading?: boolean;
+}
+
+interface ChipBaseProps extends Omit<
+  ComponentProps<"span">,
+  "children" | "color" | "onClick" | "ref"
+> {
   /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */
   color?: KitColor;
   /** Altura e espaçamento. */
@@ -25,22 +40,51 @@ export interface ChipProps {
   prependIcon?: ReactNode;
   /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */
   appendIcon?: ReactNode;
-  /** Mostra o botão de fechar, que chama `onClose`. */
-  closable?: boolean;
-  /** Chamado ao clicar no botão de fechar (com `closable`); quem usa remove o chip. */
-  onClose?: () => void;
-  /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
-  closeLabel?: string;
+  /**
+   * Em andamento: o `prependIcon` gira; sem ele, gira o ícone `loading` do
+   * `KitProvider`. Parado com movimento reduzido.
+   */
+  loading?: boolean;
   /** Rótulo do chip: texto curto, quebra em qualquer ponto sem corte. */
   children: ReactNode;
-  /** Classes extras no chip; vencem as do kit no merge. */
-  className?: string;
   /**
    * Classes por parte (`chipParts`): `prependIcon`, `appendIcon`, `label` e
    * `close`. A parte que não aparece não recebe classe.
    */
   classNames?: ClassNames<ChipPart>;
 }
+
+/** Chip estático: superfície sem ação; só o fechar é interativo. */
+type ChipStatic = {
+  /** Estilo da superfície. Padrão: `tonal`. `plain` só vale em chip clicável. */
+  variant?: Exclude<ChipVariant, "plain">;
+  onClick?: never;
+  href?: never;
+  /** Mostra o botão de fechar, que chama `onClose`. */
+  closable?: boolean;
+  /** Chamado ao clicar no botão de fechar (com `closable`); quem usa remove o chip. */
+  onClose?: () => void;
+  /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
+  closeLabel?: string;
+};
+
+/**
+ * Chip clicável: `onClick` desenha um botão e `href`, o link do
+ * `linkRenderer`. Não fecha (botão dentro de botão). No link, as props nativas
+ * seguem para o `linkRenderer`, que as espalha no elemento.
+ */
+type ChipClickable = {
+  /** Estilo da superfície. Padrão: `tonal`. */
+  variant?: ChipVariant;
+  closable?: never;
+  onClose?: never;
+  closeLabel?: never;
+} & (
+  | { /** Chamado no clique; desenha um botão. */ onClick: () => void; href?: never }
+  | { /** Destino; desenha o link do `linkRenderer`. */ href: string; onClick?: never }
+);
+
+export type ChipProps = ChipBaseProps & (ChipStatic | ChipClickable);
 
 /** As partes do Chip que aceitam classe em `classNames`. */
 export const chipParts = ["prependIcon", "appendIcon", "label", "close"] as const;
@@ -66,8 +110,11 @@ const closableEnd: Record<KitDensity, string> = {
 };
 
 /**
- * Rótulo curto num tom: atributo, filtro aplicado, etiqueta. É superfície
- * estática (sem tinta no hover); só o botão de fechar é interativo.
+ * Rótulo curto num tom: atributo, filtro aplicado, etiqueta, estado. Por
+ * padrão é superfície estática (sem tinta no hover); só o botão de fechar é
+ * interativo. Com `onClick` vira botão e com `href`, link (tinta no hover;
+ * sem fechar). `variant="stamp"` é o carimbo de estado; `loading` gira o
+ * ícone. `plain` só existe no clicável, e os padrões do Chip não o aceitam.
  *
  * Numa linha, é pílula. Sem espaço, o rótulo quebra e a pílula vira cantos
  * de cartão; o texto nunca é cortado. Os ícones ficam centrados na primeira
@@ -83,8 +130,13 @@ const closableEnd: Record<KitDensity, string> = {
  * dos padrões do `Button`). A raiz segue no `className`.
  */
 export function Chip(allProps: ChipProps) {
+  // Os padrões nunca trazem `plain` (o tipo da chave `Chip` o exclui): só a
+  // instância clicável o usa, então ele passa por fora de `useKitDefaults`.
+  const defaults = useKitDefaults("Chip", {
+    ...allProps,
+    variant: allProps.variant === "plain" ? undefined : allProps.variant,
+  });
   const {
-    variant = "tonal",
     color = "neutral",
     density = "default",
     prependIcon,
@@ -92,28 +144,42 @@ export function Chip(allProps: ChipProps) {
     closable = false,
     onClose,
     closeLabel,
+    loading = false,
+    onClick,
+    href,
     children,
     className,
     classNames,
-  } = useKitDefaults("Chip", allProps);
-  const { messages } = useKit();
-  const surface = surfaceProps(variant, color, { interactive: false });
-  return (
-    <span
-      data-slot="chip"
-      data-variant={variant}
-      data-color={color}
-      className={cn(
-        "inline-flex max-w-full items-start rounded-xl border border-transparent text-ui",
-        densityClasses[density],
-        closable && closableEnd[density],
-        surface.className,
-        className,
-      )}
-      style={surface.style}
-    >
-      {prependIcon ? (
-        <IconSlot className={cn("h-lh", classNames?.prependIcon)}>{prependIcon}</IconSlot>
+    variant: _variant,
+    ...rest
+  } = defaults;
+  const variant: ChipVariant = allProps.variant ?? defaults.variant ?? "tonal";
+  const { messages, linkRenderer: renderLink } = useKit();
+  const clickable = onClick !== undefined || href !== undefined;
+  const stamp = variant === "stamp";
+  const surface = surfaceProps(stamp ? "tonal" : variant, color, { interactive: clickable });
+  const rootClass = cn(
+    "inline-flex max-w-full items-start rounded-xl border border-transparent text-ui",
+    densityClasses[density],
+    closable && closableEnd[density],
+    surface.className,
+    stamp && "border-current/60 text-caption uppercase",
+    clickable &&
+      "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    className,
+  );
+  const content = (
+    <>
+      {prependIcon || loading ? (
+        <IconSlot
+          className={cn(
+            "h-lh",
+            loading && "animate-spin motion-reduce:animate-none",
+            classNames?.prependIcon,
+          )}
+        >
+          {prependIcon ?? <KitIcon name="loading" />}
+        </IconSlot>
       ) : null}
       <span className={cn("min-w-0 [overflow-wrap:anywhere]", classNames?.label)}>{children}</span>
       {appendIcon ? (
@@ -139,6 +205,24 @@ export function Chip(allProps: ChipProps) {
           </Button>
         </span>
       ) : null}
-    </span>
+    </>
   );
+  const common = {
+    ...rest,
+    "data-slot": "chip",
+    "data-variant": variant,
+    "data-color": color,
+    className: rootClass,
+    // A cor livre do kit (`--kit-color`) e o style de quem usa somam.
+    style: { ...surface.style, ...rest.style },
+  };
+  if (onClick !== undefined) {
+    return (
+      <button type="button" {...common} onClick={onClick}>
+        {content}
+      </button>
+    );
+  }
+  if (href !== undefined) return renderLink(href, content, common);
+  return <span {...common}>{content}</span>;
 }

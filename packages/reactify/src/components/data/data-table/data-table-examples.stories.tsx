@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { fn } from "storybook/test";
 import {
+  CircleCheckIcon,
+  HourglassIcon,
   MailIcon,
+  OctagonXIcon,
   PackagePlusIcon,
   PhoneIcon,
   TruckIcon,
@@ -12,7 +15,6 @@ import {
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
-import { statusPresets } from "../status-badge/status-badge";
 import preview from "../../../../.storybook/preview";
 
 /*
@@ -124,10 +126,10 @@ const stockColumns: ColumnConfig<StockRow>[] = [
     type: "status",
     priority: 2,
     statuses: {
-      ok: { ...statusPresets.success, label: "Normal" },
-      low: { ...statusPresets.waiting, label: "Abaixo do mínimo" },
-      out: { ...statusPresets.danger, label: "Esgotado" },
-      incoming: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "A caminho" },
+      ok: { label: "Normal", color: "success", icon: <CircleCheckIcon /> },
+      low: { label: "Abaixo do mínimo", color: "warning", icon: <HourglassIcon /> },
+      out: { label: "Esgotado", color: "danger", icon: <OctagonXIcon /> },
+      incoming: { label: "A caminho", color: "progress", icon: <TruckIcon /> },
     },
   },
 ];
@@ -202,7 +204,7 @@ export const Estoque = meta.story({
     docs: {
       description: {
         story:
-          "Dezoito produtos em páginas de 10, densidade compacta, filtros, seleção com ação em lote que limpa a seleção ao terminar e linha expansível com o saldo por depósito. A coluna Produto tem `width` de 16rem, para o nome não espremer na tabela larga. A situação usa os presets do `StatusBadge` e um estado próprio (A caminho). Categoria e Mínimo têm `priority` 3: somem no cartão.",
+          "Dezoito produtos em páginas de 10, densidade compacta, filtros, seleção com ação em lote que limpa a seleção ao terminar e linha expansível com o saldo por depósito. A coluna Produto tem `width` de 16rem, para o nome não espremer na tabela larga. A situação é um mapa de `ChipAppearance` com cor e ícone de cada estado, incluindo um próprio (A caminho). Categoria e Mínimo têm `priority` 3: somem no cartão.",
       },
     },
   },

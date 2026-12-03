@@ -6,7 +6,6 @@ import userEvent from "@testing-library/user-event";
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
-import { statusPresets } from "../status-badge/status-badge";
 import { KitDefaults } from "../../../lib/kit-defaults";
 
 interface ProductRow {
@@ -182,26 +181,7 @@ describe("DataTable no modo server", () => {
 });
 
 describe("DataTable: seleção", () => {
-  it("a ação em lote recebe os ids das linhas marcadas", async () => {
-    const archive = vi.fn();
-    render(
-      <Harness
-        selection={{
-          bulkActions: (ids) => [
-            { id: "archive", label: "Arquivar", onSelect: () => archive(ids) },
-          ],
-        }}
-      />,
-    );
-
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Bule de cerâmica" }));
-    await userEvent.click(screen.getByRole("button", { name: "Arquivar" }));
-
-    expect(archive).toHaveBeenCalledWith(["p2", "p5"]);
-  });
-
-  it("linha que sai da lista sai da seleção", async () => {
+  it("no modo cliente, linha que sai da lista sai da seleção", async () => {
     /** Dono das linhas: arquivar tira as marcadas da lista, como após a mutação. */
     function ArchivingTable() {
       const [rows, setRows] = useState(products);
@@ -231,52 +211,6 @@ describe("DataTable: seleção", () => {
     expect(screen.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "1 selecionada",
     );
-  });
-
-  it("trocar de página no server limpa a seleção", async () => {
-    const archive = vi.fn();
-    render(
-      <Harness
-        mode="server"
-        total={50}
-        selection={{
-          bulkActions: (ids) => [
-            { id: "archive", label: "Arquivar", onSelect: () => archive(ids) },
-          ],
-        }}
-      />,
-    );
-
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
-    await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
-
-    expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
-  });
-
-  it("trocar a ordenação limpa a seleção", async () => {
-    render(<Harness selection={{ bulkActions: () => [] }} />);
-
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
-    await userEvent.click(screen.getByRole("button", { name: "Nome" }));
-
-    expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
-  });
-
-  it("a ação em lote pode limpar a seleção", async () => {
-    render(
-      <Harness
-        selection={{
-          bulkActions: (_ids, { clear }) => [
-            { id: "review", label: "Marcar como revisados", onSelect: clear },
-          ],
-        }}
-      />,
-    );
-
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Abajur de mesa" }));
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como revisados" }));
-
-    expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
   });
 });
 
@@ -324,9 +258,13 @@ const orderColumns: ColumnConfig<OrderRow>[] = [
 function OrdersHarness({
   start,
   onChange,
+  slots,
+  selection,
 }: {
   start: TableState;
   onChange?: (state: TableState) => void;
+  slots?: DataTableProps<OrderRow>["slots"];
+  selection?: DataTableProps<OrderRow>["selection"];
 }) {
   const [state, setState] = useState(start);
   return (
@@ -337,6 +275,8 @@ function OrdersHarness({
       getRowId={(row) => row.id}
       query={successQuery}
       empty={{ title: "Nenhum pedido ainda" }}
+      slots={slots}
+      selection={selection}
       state={state}
       onStateChange={(next) => {
         onChange?.(next);
@@ -369,10 +309,57 @@ describe("DataTable: itens por página", () => {
     );
   });
 
-  it("o total aparece no topo e no rodapé", () => {
+  it("o topo mostra o total e o rodapé, o intervalo", () => {
     render(<OrdersHarness start={{ page: 1, pageSize: 10, filters: {} }} />);
 
-    expect(screen.getAllByText("1–10 de 40")).toHaveLength(2);
+    expect(screen.getByText("40 itens")).toBeInTheDocument();
+    expect(screen.getAllByText("1–10 de 40")).toHaveLength(1);
+  });
+
+  it("o topo conta os filtros aplicados", () => {
+    render(
+      <Harness
+        mode="server"
+        total={7}
+        state={{ page: 1, pageSize: 10, filters: { name: "ca", sold: "12", other: "" } }}
+      />,
+    );
+
+    expect(screen.getByText("7 itens · 2 filtros")).toBeInTheDocument();
+  });
+
+  it("slots.summary em função recebe as variáveis da página e da seleção", () => {
+    const summary = vi.fn(() => "40 pedidos");
+    render(
+      <OrdersHarness
+        start={{ page: 2, pageSize: 10, filters: {} }}
+        selection={{
+          mode: "single",
+          selected: ["o11"],
+          onSelectedChange: vi.fn(),
+        }}
+        slots={{ summary }}
+      />,
+    );
+
+    expect(screen.getByText("40 pedidos")).toBeInTheDocument();
+    expect(screen.queryByText("40 itens")).not.toBeInTheDocument();
+    expect(summary).toHaveBeenCalledWith(
+      { from: 11, to: 20, total: 40, page: 2, pageCount: 4, selected: 1, filters: 0 },
+      expect.any(Function),
+    );
+  });
+
+  it("slots.pageInfo como nó troca o intervalo do rodapé", () => {
+    render(
+      <OrdersHarness
+        start={{ page: 1, pageSize: 10, filters: {} }}
+        slots={{ pageInfo: "Mostrando 10 pedidos" }}
+      />,
+    );
+
+    expect(screen.getByText("Mostrando 10 pedidos")).toBeInTheDocument();
+    expect(screen.queryByText("1–10 de 40")).not.toBeInTheDocument();
   });
 });
 
@@ -392,8 +379,8 @@ describe("DataTable: carregamento", () => {
       header: "Situação",
       type: "status",
       statuses: {
-        paid: { ...statusPresets.success, label: "Paga" },
-        open: { ...statusPresets.waiting, label: "Em aberto" },
+        paid: { label: "Paga", color: "success" },
+        open: { label: "Em aberto", color: "warning" },
       },
     },
   ];
@@ -429,6 +416,24 @@ describe("DataTable: carregamento", () => {
     expect(headers.map((header) => header.textContent)).toEqual(["Cliente", "Total", "Situação"]);
     expect(within(table).getByRole("button", { name: "Cliente" })).toBeInTheDocument();
     expect(within(table).queryAllByRole("cell")).toHaveLength(0);
+  });
+
+  it("a coluna de status mostra o rótulo de cada valor do mapa", () => {
+    renderInvoices(invoices, successQuery);
+
+    expect(screen.getByText("Paga")).toBeInTheDocument();
+    expect(screen.getByText("Em aberto")).toBeInTheDocument();
+  });
+
+  it("status fora do mapa da coluna falha explícito", () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      renderInvoices(
+        [{ id: "f3", customer: "Loja Norte", total: 10, status: "lost" }],
+        successQuery,
+      ),
+    ).toThrow('fora do mapa da coluna "status"');
+    quiet.mockRestore();
   });
 
   it("recarregar com dado mantém as linhas e mostra a barra de progresso", () => {

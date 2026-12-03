@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
@@ -7,6 +7,7 @@ import type { ColumnConfig } from "./columns";
 import { Pagination } from "../../navigation/pagination/pagination";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
+import { useOptionalTheme } from "../../../lib/theme";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import { Checkbox } from "../../../primitives/checkbox";
@@ -21,7 +22,14 @@ import {
 // Peças de apresentação da `DataTable` (cabeçalho, faixa de lote, rodapé).
 // Uso interno da tabela.
 
-/** Faixa que aparece com linhas marcadas: quantas, limpar, e as ações em lote. */
+/**
+ * Faixa que aparece com linhas marcadas: quantas, limpar, e as ações em lote.
+ * É uma ilha do tema oposto (escura no claro, clara no escuro; escura sem
+ * `KitProvider` de tema): `bg-background` e `text-foreground` da ilha, com os
+ * pares de contraste que esse tema já tem, e os botões de sempre. Fica no
+ * fluxo, logo abaixo da tabela (e do rodapé): entra sem empurrar as linhas e
+ * sem cobrir a paginação, com sombra para se soltar da página.
+ */
 export function BulkBar({
   count,
   actions,
@@ -35,12 +43,14 @@ export function BulkBar({
   className?: string;
 }) {
   const { messages, icons } = useKit();
+  const island = useOptionalTheme()?.resolvedTheme === "dark" ? "light" : "dark";
   return (
     <div
       role="region"
       aria-label={messages.bulkActions}
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2",
+        island,
+        "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-foreground shadow-md motion-rise-in",
         className,
       )}
     >
@@ -108,14 +118,15 @@ export function HeaderCell<R>({
 }
 
 /**
- * Rodapé fixo da tabela: o total ("1–20 de 134"), o seletor de itens por
- * página e a paginação. Fica preso à base da tela enquanto a tabela passa
+ * Rodapé fixo da tabela, numa linha: o seletor de itens por página, o
+ * intervalo ("1–20 de 134") e a paginação à direita (abaixo de `@2xl` pode
+ * quebrar em duas). Fica preso à base da tela enquanto a tabela passa
  * dela (tabela longa); o fundo cobre as linhas que rolam por baixo. No cartão
  * (abaixo de `@2xl`, 672px do contêiner) não fica preso: no celular ele
  * disputaria a base da tela com a barra de navegação e cobriria os cartões.
  */
 export function PageFooter({
-  range,
+  pageInfo,
   page,
   pageCount,
   onPageChange,
@@ -124,7 +135,8 @@ export function PageFooter({
   onPageSizeChange,
   className,
 }: {
-  range: string;
+  /** O intervalo ("1–10 de 40"; o slot `pageInfo` da `DataTable`). */
+  pageInfo: ReactNode;
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
@@ -146,7 +158,6 @@ export function PageFooter({
       )}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-meta text-muted-foreground tabular-nums">{range}</p>
         {pageSizeOptions.length > 0 && (
           <div className="flex items-center gap-2">
             <span id={labelId} className="text-meta text-muted-foreground">
@@ -177,10 +188,11 @@ export function PageFooter({
             </Select>
           </div>
         )}
+        <div className="text-meta text-muted-foreground tabular-nums">{pageInfo}</div>
       </div>
       {/* A `nav` da paginação ocupa a largura toda; o invólucro a deixa do
-          tamanho do conteúdo, na mesma linha do total quando cabe. */}
-      <div className="ml-auto">
+          tamanho do conteúdo, na mesma linha do intervalo quando cabe. */}
+      <div className="ml-auto flex items-center">
         <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} />
       </div>
     </div>
@@ -193,6 +205,16 @@ export function ExpandHeader({ className }: { className?: string }) {
   return (
     <th scope="col" className={cn("w-10 px-3", className)}>
       <span className="sr-only">{messages.rowDetailsShort}</span>
+    </th>
+  );
+}
+
+/** Cabeçalho da coluna do radio (seleção única): sem rótulo à vista, com nome para leitor de tela. */
+export function SelectionHeader({ className }: { className?: string }) {
+  const { messages } = useKit();
+  return (
+    <th scope="col" className={cn("w-10 px-3", className)}>
+      <span className="sr-only">{messages.selectionColumn}</span>
     </th>
   );
 }

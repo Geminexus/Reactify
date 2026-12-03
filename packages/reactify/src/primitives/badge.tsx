@@ -25,9 +25,8 @@ const badgeVariants = cva(
 
 /**
  * Primitivo: selo curto de texto (`variant` própria, fora do vocabulário do
- * kit). Prefira o `Chip` (`components/content/chip`) para atributo ou filtro
- * e o `StatusBadge` (`components/data/status-badge`) para estado; use o
- * primitivo quando precisar só da pílula, sem tom nem ícone.
+ * kit). Prefira o `Chip` (`components/content/chip`) para atributo, filtro ou
+ * estado (`variant="stamp"`); use o primitivo quando precisar só da pílula, sem tom nem ícone.
  */
 function Badge({
   className,

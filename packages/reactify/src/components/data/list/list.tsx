@@ -3,7 +3,6 @@ import { cva } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
-import { StatusBadge, type StatusBadgeProps } from "../status-badge/status-badge";
 import { Skeleton } from "../../feedback/skeleton/skeleton";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataState } from "../../../lib/data-state";
@@ -44,11 +43,10 @@ export interface ListItemContent {
   /** Linha discreta com dados secundários (cliente, data, valor). */
   meta?: ReactNode;
   /**
-   * Situação do registro, como `StatusBadge`. Nas listas da vitrine entra
-   * como carimbo (`stamp: true`); sem `stamp` é o selo simples, para um
-   * atributo discreto.
+   * Situação do registro: em geral um `Chip` (`variant="stamp"` na vitrine).
+   * Na tela larga fica ao lado das ações; no celular, abaixo do título.
    */
-  status?: Pick<StatusBadgeProps, "status" | "statuses" | "stamp">;
+  status?: ReactNode;
   actions?: ReadonlyArray<ActionConfig>;
   /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */
   href?: string;
@@ -112,7 +110,7 @@ const rowsClass: Record<ListDivider, string> = {
 };
 
 // Placa da mídia: neutra por padrão; com `accent`, o fundo e a tinta da via
-// do estado (o par passa AA nos dois temas, como no StatusBadge).
+// do estado (o par passa AA nos dois temas, como no Chip).
 const mediaVariants = cva(
   "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md [&_svg]:size-5",
   {
@@ -277,7 +275,7 @@ function ListRow({
     <div className={cn("relative z-10 flex shrink-0 items-center gap-1", classNames?.actions)}>
       {/* Abaixo de `sm` (640px) o carimbo desce para baixo do texto, e a linha
           fica para o título. */}
-      {status && <StatusBadge {...status} className="max-sm:hidden" />}
+      {status && <div className="max-sm:hidden">{status}</div>}
       {hasActions && <ActionMenu actions={actions} label={messages.actionsOf(title)} />}
     </div>
   );
@@ -320,7 +318,7 @@ function ListRow({
             {meta}
           </div>
         )}
-        {status && <StatusBadge {...status} className="mt-1 w-fit sm:hidden" />}
+        {status && <div className="mt-1 w-fit sm:hidden">{status}</div>}
       </ListItem>
     </motion.li>
   );

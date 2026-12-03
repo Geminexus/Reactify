@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { ArchiveIcon, CopyIcon, MailIcon, PlusIcon, ReceiptIcon, Trash2Icon } from "lucide-react";
+import {
+  ArchiveIcon,
+  CircleCheckIcon,
+  CircleMinusIcon,
+  CopyIcon,
+  HourglassIcon,
+  LoaderCircleIcon,
+  MailIcon,
+  OctagonXIcon,
+  PlusIcon,
+  ReceiptIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { Button } from "../../actions/button/button";
 import { OrdersTable, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
-import { statusPresets } from "../status-badge/status-badge";
 import preview from "../../../../.storybook/preview";
 
 interface InvoiceRow {
@@ -73,11 +84,20 @@ const columns: ColumnConfig<InvoiceRow>[] = [
     type: "status",
     priority: 2,
     statuses: {
-      collecting: { ...statusPresets.running, label: statusLabels.collecting },
-      open: { ...statusPresets.waiting, label: statusLabels.open },
-      paid: { ...statusPresets.success, label: statusLabels.paid },
-      overdue: { ...statusPresets.danger, label: statusLabels.overdue },
-      cancelled: { ...statusPresets.muted, label: statusLabels.cancelled },
+      collecting: {
+        label: statusLabels.collecting,
+        color: "progress",
+        icon: <LoaderCircleIcon />,
+        loading: true,
+      },
+      open: { label: statusLabels.open, color: "warning", icon: <HourglassIcon /> },
+      paid: { label: statusLabels.paid, color: "success", icon: <CircleCheckIcon /> },
+      overdue: { label: statusLabels.overdue, color: "danger", icon: <OctagonXIcon /> },
+      cancelled: {
+        label: statusLabels.cancelled,
+        color: "var(--muted-foreground)",
+        icon: <CircleMinusIcon />,
+      },
     },
   },
   { id: "issuedAt", header: "Emissão", type: "date", sortable: true },

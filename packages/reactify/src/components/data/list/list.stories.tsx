@@ -1,10 +1,21 @@
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { CopyIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon, TruckIcon } from "lucide-react";
+import {
+  CircleCheckIcon,
+  CircleMinusIcon,
+  CopyIcon,
+  HourglassIcon,
+  PackageIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  TruckIcon,
+} from "lucide-react";
 
 import { Button } from "../../actions/button/button";
+import type { ChipAppearance } from "../../content/chip/chip";
 import { List, type ListItemContent, type ListProps } from "./list";
-import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
+import { StatusStamp } from "../../../docs/status-stamp";
 import preview from "../../../../.storybook/preview";
 
 interface OrderRow {
@@ -57,11 +68,11 @@ const orders: OrderRow[] = [
 ];
 
 const orderStatuses = {
-  paid: { ...statusPresets.success, label: "Pago" },
-  pending: { ...statusPresets.waiting, label: "Aguardando" },
-  shipped: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "Enviado" },
-  canceled: { ...statusPresets.muted, label: "Cancelado" },
-} satisfies Record<OrderRow["status"], StatusDefinition>;
+  paid: { label: "Pago", color: "success", icon: <CircleCheckIcon /> },
+  pending: { label: "Aguardando", color: "warning", icon: <HourglassIcon /> },
+  shipped: { label: "Enviado", color: "progress", icon: <TruckIcon /> },
+  canceled: { label: "Cancelado", color: "var(--muted-foreground)", icon: <CircleMinusIcon /> },
+} satisfies Record<OrderRow["status"], ChipAppearance>;
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 const orderActions: ListItemContent["actions"] = [
@@ -89,7 +100,7 @@ function toItem(order: OrderRow): ListItemContent {
         <span>{currency.format(order.total)}</span>
       </>
     ),
-    status: { status: order.status, statuses: orderStatuses, stamp: true },
+    status: <StatusStamp appearance={orderStatuses[order.status]} />,
     href: `#/pedidos/${order.id}`,
     actions: orderActions,
   };

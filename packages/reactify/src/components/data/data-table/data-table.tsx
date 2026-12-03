@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
+import type { FieldValues } from "react-hook-form";
 
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import type { ColumnConfig } from "./columns";
 import { useDataTableModel } from "./use-data-table-model";
 import { CardSortSelect } from "./row-card";
 import { TableView } from "./table-view";
-import { TableFilters, isEmptyFilter, type FilterFieldConfig } from "../table-filters";
+import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataState } from "../../../lib/data-state";
@@ -14,6 +15,7 @@ import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
+import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } from "./table-texts";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
@@ -34,6 +36,72 @@ export interface BulkActionHelpers {
   clear: () => void;
 }
 
+/** Os ids marcados: internos (sem `selected`) ou do app (com `selected`). */
+type SelectionIds =
+  | {
+      /**
+       * Seleção controlada: o que aparece marcado. O kit só chama
+       * `onSelectedChange` com os próximos ids; sem o app atualizar, nada
+       * muda na tela. No `single`, mais de um id é erro (lança).
+       */
+      selected: readonly string[];
+      onSelectedChange: (ids: string[]) => void;
+    }
+  | {
+      selected?: undefined;
+      /** Avisa os ids marcados a cada mudança (a seleção fica na tabela). */
+      onSelectedChange?: (ids: string[]) => void;
+    };
+
+/**
+ * A seleção de linhas da `DataTable`.
+ *
+ * Os ids marcados persistem ao trocar de página e de ordem, nos dois modos.
+ * Trocar os filtros pela tabela poda: no modo `client`, ficam só os ids que
+ * casam com os filtros novos (limpar o filtro depois não devolve os que
+ * saíram); no `server`, que só conhece a página, a seleção se esvazia. O
+ * texto filtrado fora do painel entra com uma pausa (debounce), e cada valor
+ * que assenta poda: digitar e apagar perde o que não casou com o meio do
+ * caminho.
+ *
+ * O que a barra conta e o que `bulkActions` recebe é o conjunto efetivo: no
+ * `client`, os marcados que estão em `rows` e passam nos filtros (inclusive
+ * filtro trocado por fora, pela URL ou pelo voltar); no `server`, os
+ * marcados, mesmo de outras páginas, e filtro trocado por fora também esvazia
+ * a seleção (controlada: o kit chama `onSelectedChange([])`). No `server` a
+ * tabela não sabe que uma linha foi apagada: a ação que apaga chama `helpers.clear()`.
+ *
+ * Na linha: com alguma linha marcada (ou sem `onRowClick`), clicar nela marca
+ * ou desmarca; sem nenhuma marcada, o clique abre (`onRowClick`).
+ * Pelo teclado, a linha focada marca ou desmarca com Espaço e abre com Enter.
+ * Toda linha vira parada de Tab (a linha e a caixa, ou o radio: duas por
+ * linha), e cada `<tr>` tem `aria-selected`. A linha marcada no `multiple`
+ * ganha o fundo do `tonal` da primária e um fio à esquerda
+ * (`--data-table-selected-rail`, 3px); no `single`, contorno da primária e
+ * elevação leve. A barra de lote é uma ilha do tema oposto.
+ */
+export type DataTableSelection = SelectionIds & {
+  /**
+   * Com linha marcada, ou sem `onRowClick`, clicar na linha marca ou desmarca
+   * em vez de chamar o `onRowClick` (padrão `true`). `false` deixa o clique
+   * sempre abrir (sem `onRowClick`, o clique não faz nada); o Espaço continua
+   * marcando.
+   */
+  selectOnRowClick?: boolean;
+} & (
+    | {
+        /** Uma linha por vez: marcar outra troca; marcar a mesma desmarca. Sem barra de lote. */
+        mode: "single";
+        bulkActions?: never;
+      }
+    | {
+        /** Várias linhas, com a barra de lote (o padrão). */
+        mode?: "multiple";
+        /** As ações da barra, com o conjunto efetivo de ids. */
+        bulkActions: (ids: string[], helpers: BulkActionHelpers) => ActionConfig[];
+      }
+  );
+
 interface DataTableBaseProps<R> {
   /** Linhas: a lista inteira no modo `client`, só a página no modo `server`. */
   rows: R[];
@@ -53,12 +121,11 @@ interface DataTableBaseProps<R> {
   /** Id estável da linha: chave do React e valor da seleção. */
   getRowId: (row: R) => string;
   /**
-   * Liga a seleção; as ações em lote recebem os ids marcados (só de linhas que
-   * estão em `rows`). Trocar de página, ordem ou filtro desmarca tudo.
+   * Liga a seleção, única (`mode: "single"`) ou múltipla (o padrão, com
+   * `bulkActions`). Persiste entre páginas e ordens; trocar o filtro poda (ver
+   * `DataTableSelection`).
    */
-  selection?: {
-    bulkActions: (ids: string[], helpers: BulkActionHelpers) => ActionConfig[];
-  };
+  selection?: DataTableSelection;
   /** Estado da busca das linhas (carregando, erro, atualizando). */
   query: Omit<DataState<unknown>, "data">;
   /** Lista vazia sem filtro: o que falta e a ação que resolve. */
@@ -71,6 +138,12 @@ interface DataTableBaseProps<R> {
    * cada campo é a chave em `state.filters`.
    */
   filters?: FilterFieldConfig[];
+  /**
+   * Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` do
+   * `TableFilters`). As classes dos filtros seguem a chave `TableFilters` dos
+   * padrões.
+   */
+  filterOptions?: Pick<TableFiltersProps<FieldValues>, "collapse" | "fieldColumns" | "slots">;
   /**
    * Respiro vertical das linhas na tabela larga. `compact` é o mais justo;
    * `default`, o padrão, tem mais ar. No cartão do celular não muda nada.
@@ -111,7 +184,8 @@ interface DataTableBaseProps<R> {
   renderExpanded?: (row: R) => ReactNode;
   /**
    * Clique na linha (no celular, no cartão inteiro). Não dispara em botão,
-   * link, caixa de seleção ou outro controle dentro dela. Pelo teclado, a
+   * link, caixa de seleção ou outro controle dentro dela, nem quando há
+   * linha marcada (o clique marca; ver `DataTableSelection`). Pelo teclado, a
    * linha recebe foco (Tab) e abre com Enter.
    */
   onRowClick?: (row: R) => void;
@@ -122,7 +196,18 @@ interface DataTableBaseProps<R> {
    * A parte que não aparece não recebe classe.
    */
   classNames?: ClassNames<DataTablePart>;
+  /**
+   * Textos do topo e do rodapé (`TableTextVars`): `summary` troca o resumo do
+   * topo ("40 itens · 2 filtros") e `pageInfo`, o intervalo do rodapé
+   * ("1–10 de 40"). Nó ou função (`SlotRender`); o slot `summary` é o texto,
+   * e a parte `summary` de `classNames`, a faixa que o contém com o menu
+   * "Colunas". A variante da paginação do rodapé vem só dos padrões
+   * (`KitDefaults.Pagination`), não de uma prop da tabela.
+   */
+  slots?: TableTextSlots;
 }
+
+export type { TableTextVars };
 
 /** As partes da DataTable que aceitam classe em `classNames`. */
 export const dataTableParts = [
@@ -180,20 +265,27 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * `classNames` somam às da instância.
  *
  * Partes (`dataTableParts`), com a raiz no `className`:
- * - `summary`: a faixa do topo, com o total e o menu "Colunas";
+ * - `summary`: a faixa do topo, com o resumo (o slot `summary`) à esquerda e o
+ *   menu "Colunas" à direita;
  * - `bulkBar`: a faixa das ações em lote (com linhas marcadas);
  * - `table`: o `<table>`;
  * - `headerCell`: cada célula do cabeçalho, inclusive a da seleção e a do
  *   expandir;
- * - `row`: cada linha de dados (o `<tr>`), na tabela e no cartão;
+ * - `row`: cada linha de dados (o `<tr>`), na tabela e no cartão. A linha
+ *   marcada se customiza com `data-selected:` (que vence a do kit na
+ *   tabela larga); no cartão, o kit pinta a marcada com
+ *   `@max-2xl:data-selected:`, e a instância usa a mesma variante
+ *   (`data-selected:bg-accent @max-2xl:data-selected:bg-accent`);
  * - `cell`: cada célula das linhas de dados;
  * - `card`: o mesmo `<tr>` de `row`, no modo cartão (abaixo de `@2xl` do
  *   contêiner). As classes do kit ali têm o prefixo `@max-2xl:`; a classe
  *   que deve valer só no cartão leva o mesmo prefixo, e o merge só resolve o
  *   conflito dentro da mesma variante (`@max-2xl:bg-muted` vence o
- *   `@max-2xl:bg-card` do kit; `bg-muted` sem prefixo, não);
+ *   `@max-2xl:bg-card` do kit; `bg-muted` sem prefixo, não). Vale também
+ *   para a linha marcada: `@max-2xl:data-selected:`;
  * - `expanded`: o painel da linha expandida;
- * - `footer`: o rodapé (total, itens por página e paginação).
+ * - `footer`: o rodapé, numa linha: itens por página, o intervalo (slot
+ *   `pageInfo`) e a paginação à direita (abaixo de `@2xl` pode quebrar).
  *
  * As linhas de esqueleto da primeira carga não recebem `row` nem `cell`. Os
  * filtros seguem a chave `TableFilters` dos padrões, não uma parte daqui.
@@ -212,6 +304,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     empty,
     emptyFiltered,
     filters,
+    filterOptions,
     density = "default",
     pageSizeOptions = defaultPageSizeOptions,
     stickyHeader = false,
@@ -220,57 +313,54 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     onRowClick,
     className,
     classNames,
+    slots,
   } = useKitDefaults("DataTable", allProps);
   const { messages, icons } = useKit();
   const isClient = mode === "client";
   const loaded = query.status === "success";
-  const { table, changeState, selectedIds, clearSelection, filteredCount, pageCount, outOfRange } =
-    useDataTableModel({
-      mode,
-      rows,
-      columns,
-      state,
-      onStateChange,
-      total,
-      getRowId,
-      selectable: !!selection,
-      loaded,
-    });
+  const model = useDataTableModel({
+    mode,
+    rows,
+    columns,
+    state,
+    onStateChange,
+    total,
+    getRowId,
+    selection,
+    loaded,
+  });
+  const { table, changeState, filteredCount, pageCount, outOfRange } = model;
+  const { selectedIds } = model.selection;
+  const clearSelection = () => model.selection.replace([]);
   // Fica aqui, acima do vazio e do erro: a escolha sobrevive a um filtro sem resultado.
   const [hiddenColumns, setHiddenColumns] = useState<ReadonlySet<string>>(new Set());
   // Tamanho desconhecido falha explícito: o seletor não teria opção marcada.
-  if (!pageSizeOptions.includes(state.pageSize)) {
-    throw new Error(
-      `DataTable: o tamanho de página ${state.pageSize} não está nas opções (${pageSizeOptions.join(", ")}).`,
-    );
-  }
+  assertPageSizeOption(state.pageSize, pageSizeOptions);
 
-  const filtersActive = Object.values(state.filters).some((value) => !isEmptyFilter(value));
   const setFilters = (next: Record<string, unknown>) =>
     changeState({ ...state, page: 1, filters: next });
 
+  const sortableColumns = isClient ? sortableOf(columns, hiddenColumns, state.sort?.id) : [];
+  const textVars = tableTextVars({
+    state,
+    pageRowCount: table.getRowModel().rows.length,
+    total: filteredCount,
+    pageCount,
+    selected: selectedIds.length,
+  });
+  const { summary, pageInfo } = tableTexts(slots, textVars, messages);
+  const filtersActive = textVars.filters > 0;
   const emptyConfig = filtersActive
     ? withClearFilters(emptyFiltered, messages, icons.clearFilters, () => setFilters({}))
     : empty;
-
-  // A coluna escondida só fica no seletor enquanto é a ordenação ativa (ver `columnVisibility`).
-  const sortableColumns = isClient
-    ? columns.filter(
-        (column) =>
-          column.sortable && (!hiddenColumns.has(column.id) || column.id === state.sort?.id),
-      )
-    : [];
-  const firstIndex = (state.page - 1) * state.pageSize;
-  const pageRowCount = table.getRowModel().rows.length;
-  // "1–10 de 40": no topo e no rodapé, para o total ficar à vista nas duas pontas.
-  const range = messages.pageRange(firstIndex + 1, firstIndex + pageRowCount, filteredCount);
   const viewProps = {
     table,
     columns,
     getRowId,
-    range,
+    summary,
     density,
-    selectable: !!selection,
+    selection: model.selection,
+    selectOnRowClick: selection?.selectOnRowClick ?? true,
     stickyHeader,
     columnVisibility,
     renderExpanded,
@@ -295,20 +385,12 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       >
         {filters && filters.length > 0 && (
           <TableFilters
+            {...filterOptions}
             fields={filters}
             values={state.filters}
             onChange={setFilters}
             // O vazio por filtro já traz "Limpar filtros"; um botão só.
             showClearAll={!(loaded && filtersActive && filteredCount === 0)}
-          />
-        )}
-
-        {selection && selectedIds.length > 0 && (
-          <BulkBar
-            count={selectedIds.length}
-            actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
-            onClear={() => clearSelection()}
-            className={classNames?.bulkBar}
           />
         )}
 
@@ -341,7 +423,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
                 refreshing={query.isFetching}
                 footer={
                   <PageFooter
-                    range={range}
+                    pageInfo={pageInfo}
                     page={state.page}
                     pageCount={pageCount}
                     onPageChange={(page) => changeState({ ...state, page })}
@@ -358,9 +440,40 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             )
           }
         </QueryState>
+        {/* Abaixo da tabela, no fluxo: aparecer não empurra as linhas nem cobre o rodapé. */}
+        {selection?.bulkActions && selectedIds.length > 0 && (
+          <BulkBar
+            count={selectedIds.length}
+            actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
+            onClear={() => clearSelection()}
+            className={classNames?.bulkBar}
+          />
+        )}
       </div>
     </TruncatedTextGroup>
   );
+}
+
+/**
+ * As colunas do seletor de ordenação do cartão. A coluna escondida só fica
+ * enquanto é a ordenação ativa (ver `columnVisibility`).
+ */
+function sortableOf<R>(
+  columns: ColumnConfig<R>[],
+  hidden: ReadonlySet<string>,
+  activeId: string | undefined,
+): ColumnConfig<R>[] {
+  return columns.filter(
+    (column) => column.sortable && (!hidden.has(column.id) || column.id === activeId),
+  );
+}
+
+function assertPageSizeOption(pageSize: number, options: readonly number[]) {
+  if (!options.includes(pageSize)) {
+    throw new Error(
+      `DataTable: o tamanho de página ${pageSize} não está nas opções (${options.join(", ")}).`,
+    );
+  }
 }
 
 /** O vazio por filtro (o da tela ou o do kit) sempre oferece "Limpar filtros". */

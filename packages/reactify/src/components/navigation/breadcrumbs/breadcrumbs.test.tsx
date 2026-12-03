@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { Breadcrumbs } from "./breadcrumbs";
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -38,6 +39,108 @@ describe("Breadcrumbs", () => {
     const link = screen.getByRole("link", { name: "Clientes" });
     expect(link).toHaveAttribute("data-router", "1");
     expect(link).toHaveAttribute("href", "/clientes");
+  });
+});
+
+const longItems = [
+  { label: "Início", href: "/" },
+  { label: "Loja", href: "/loja" },
+  { label: "Eletrônicos", href: "/loja/eletronicos" },
+  { label: "Áudio", href: "/loja/eletronicos/audio" },
+  { label: "Fones", href: "/loja/eletronicos/audio/fones" },
+  { label: "Fone X" },
+];
+
+describe("Breadcrumbs recolhida", () => {
+  it("com mais itens que maxItems, mostra o primeiro, o botão e os últimos", () => {
+    render(<Breadcrumbs items={longItems} maxItems={3} />);
+
+    expect(screen.getByText("Início")).toBeInTheDocument();
+    expect(screen.getByText("Fones")).toBeInTheDocument();
+    expect(screen.getByText("Fone X")).toBeInTheDocument();
+    expect(screen.queryByText("Loja")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mostrar 3 níveis ocultos" })).toBeInTheDocument();
+  });
+
+  it("o botão abre um menu de links com os níveis ocultos e o Esc devolve o foco", async () => {
+    const user = userEvent.setup();
+    render(<Breadcrumbs items={longItems} maxItems={3} />);
+    const button = screen.getByRole("button", { name: "Mostrar 3 níveis ocultos" });
+
+    button.focus();
+    await user.keyboard("{Enter}");
+
+    const entries = await screen.findAllByRole("menuitem");
+    expect(entries.map((entry) => entry.textContent)).toEqual(["Loja", "Eletrônicos", "Áudio"]);
+    expect(entries.map((entry) => entry.getAttribute("href"))).toEqual([
+      "/loja",
+      "/loja/eletronicos",
+      "/loja/eletronicos/audio",
+    ]);
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+    expect(button).toHaveFocus();
+  });
+
+  it("cabendo na trilha, não desenha o botão", () => {
+    render(<Breadcrumbs items={items} maxItems={3} />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("maxItems menor que 2 lança erro", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() => render(<Breadcrumbs items={items} maxItems={1} />)).toThrow(
+      "Breadcrumbs: maxItems",
+    );
+  });
+});
+
+describe("Breadcrumbs ícone, slot e props nativas", () => {
+  it("o ícone fica dentro do link, antes do rótulo, e o nome do link segue o label", () => {
+    render(
+      <Breadcrumbs
+        items={[
+          { label: "Clientes", href: "/clientes", icon: <svg data-testid="ico" /> },
+          { label: "Pedido", icon: <svg data-testid="ico-current" /> },
+        ]}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: "Clientes" });
+    const icon = screen.getByTestId("ico");
+    expect(link).toContainElement(icon);
+    expect(link.firstElementChild).toContainElement(icon);
+    expect(link.firstChild).not.toBeInstanceOf(Text);
+  });
+
+  it("a página atual também guarda o ícone dentro do próprio elemento", () => {
+    render(
+      <Breadcrumbs
+        items={[items[0], { label: "Pedido", icon: <svg data-testid="ico-current" /> }]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Pedido" })).toContainElement(
+      screen.getByTestId("ico-current"),
+    );
+  });
+
+  it("slots.separator em função recebe o índice, a partir do 0", () => {
+    const separator = vi.fn(({ index }: { index: number }) => <b>{`/${index}`}</b>);
+    render(<Breadcrumbs items={items} slots={{ separator }} />);
+
+    expect(screen.getByText("/0")).toBeInTheDocument();
+    expect(screen.getByText("/1")).toBeInTheDocument();
+    expect(separator.mock.calls[0][0]).toEqual({ index: 0 });
+  });
+
+  it("repassa data-testid ao nav", () => {
+    render(<Breadcrumbs items={items} data-testid="trilha" />);
+
+    expect(screen.getByTestId("trilha").tagName).toBe("NAV");
   });
 });
 

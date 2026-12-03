@@ -62,19 +62,31 @@ const toneIconClasses: Record<ToastTone, string> = {
   loading: "text-muted-foreground",
 };
 
-interface ToastCardProps {
-  id: ToastId;
+export interface ToastCardProps {
   tone: ToastTone;
   title: ReactNode;
   description?: ReactNode;
   action?: ToastAction;
+  /** Chamado ao clicar no fechar e depois da ação. */
+  onDismiss: () => void;
   className?: string;
   classNames?: ClassNames<ToastPart>;
 }
 
-function ToastCard({ id, tone, title, description, action, ...customization }: ToastCardProps) {
+/**
+ * O cartão do toast, sem o host: o `Toaster` o desenha por `toast.*`, e as
+ * stories o desenham parado, para mostrar os tons lado a lado.
+ */
+export function ToastCard({
+  tone,
+  title,
+  description,
+  action,
+  onDismiss,
+  ...customization
+}: ToastCardProps) {
   const { messages, icons } = useKit();
-  // O cartão é desenhado dentro do `Toaster`, então lê os padrões da chave `Toast`.
+  // Dentro do `Toaster` o cartão lê os padrões da chave `Toast`.
   const { className, classNames } = useKitDefaults("Toast", customization);
   return (
     // Atrás na pilha recolhida, o sonner dá ao toast a altura do da frente: o
@@ -117,7 +129,7 @@ function ToastCard({ id, tone, title, description, action, ...customization }: T
               className={classNames?.action}
               onClick={() => {
                 action.onClick();
-                sonnerToast.dismiss(id);
+                onDismiss();
               }}
             >
               {action.label}
@@ -133,7 +145,7 @@ function ToastCard({ id, tone, title, description, action, ...customization }: T
         size="icon"
         aria-label={messages.closeNotification}
         className={cn("-my-3 -me-3 sm:-my-2 sm:-me-2", classNames?.close)}
-        onClick={() => sonnerToast.dismiss(id)}
+        onClick={onDismiss}
       >
         {icons.close}
       </Button>
@@ -146,7 +158,7 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
   return sonnerToast.custom(
     (toastId) => (
       <ToastCard
-        id={toastId}
+        onDismiss={() => sonnerToast.dismiss(toastId)}
         tone={tone}
         title={title}
         description={description}

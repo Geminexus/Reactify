@@ -94,7 +94,7 @@ describe("Stepper", () => {
 
     render(<Stepper steps={steps} current="shipping" />);
     expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Entrega");
-    expect(screen.getByText(/Carrinho/)).toHaveTextContent("(concluída)");
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Carrinho (concluída)");
   });
 
   it("etapa atual desconhecida falha explícito", () => {
@@ -188,6 +188,134 @@ describe("Stepper", () => {
     // A faixa estreitou: a etapa atual volta para a vista.
     resize({ width: VIEW_WIDTH - 100, height: 80 });
     expect(scrollBy).toHaveBeenCalledTimes(1);
+  });
+});
+
+const flaggedSteps = [
+  { id: "a", title: "Carrinho" },
+  { id: "b", title: "Entrega", error: true },
+  { id: "c", title: "Pagamento", disabled: true },
+  { id: "d", title: "Revisão" },
+];
+
+describe("Stepper erro, desabilitada e opcional", () => {
+  it("stepStatuses: erro e desabilitada vencem a posição; atual desabilitada falha", () => {
+    expect(stepStatuses(flaggedSteps, "d")).toEqual(["done", "error", "disabled", "current"]);
+    expect(() => stepStatuses(flaggedSteps, "c")).toThrow("está desabilitada");
+  });
+
+  it("clickable: a etapa desabilitada é botão inerte e a concluída chama com o id", async () => {
+    const onStepChange = vi.fn();
+    render(<Stepper steps={flaggedSteps} current="d" clickable onStepChange={onStepChange} />);
+
+    const disabled = screen.getByRole("button", { name: /Pagamento/ });
+    expect(disabled).toBeDisabled();
+    await userEvent.click(disabled);
+    expect(onStepChange).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: /Carrinho/ }));
+    expect(onStepChange).toHaveBeenCalledWith("a");
+  });
+
+  it("clickable: etapa com erro e desabilitada ao mesmo tempo não é clicável", async () => {
+    const onStepChange = vi.fn();
+    render(
+      <Stepper
+        steps={[
+          { id: "a", title: "Carrinho" },
+          { id: "b", title: "Entrega", error: true, disabled: true },
+          { id: "c", title: "Revisão" },
+        ]}
+        current="c"
+        clickable
+        onStepChange={onStepChange}
+      />,
+    );
+    const button = screen.getByRole("button", { name: /Entrega/ });
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(onStepChange).not.toHaveBeenCalled();
+  });
+
+  it("anuncia o erro e a indisponibilidade no nome do item", () => {
+    render(<Stepper steps={flaggedSteps} current="d" />);
+    const items = screen.getAllByRole("listitem");
+    expect(items[1]).toHaveTextContent("Entrega (com erro)");
+    expect(items[2]).toHaveTextContent("Pagamento (indisponível)");
+  });
+
+  it("etapa com erro e desabilitada anuncia os dois estados", () => {
+    render(
+      <Stepper
+        steps={[
+          { id: "a", title: "Carrinho" },
+          { id: "b", title: "Entrega", error: true, disabled: true },
+          { id: "c", title: "Revisão" },
+        ]}
+        current="c"
+      />,
+    );
+    expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("(com erro, indisponível)");
+  });
+
+  it("slots.content que troca tudo mantém o estado para o leitor de tela", () => {
+    render(<Stepper steps={flaggedSteps} current="d" slots={{ content: () => <b>Etapa</b> }} />);
+    const items = screen.getAllByRole("listitem");
+    expect(items[1]).toHaveTextContent("(com erro)");
+    expect(items[2]).toHaveTextContent("(indisponível)");
+  });
+
+  it("optional mostra Opcional sob o título", () => {
+    render(
+      <Stepper
+        steps={[
+          { id: "a", title: "Carrinho" },
+          { id: "b", title: "Cupom", optional: true },
+        ]}
+        current="a"
+      />,
+    );
+    expect(screen.getByText("Opcional")).toBeInTheDocument();
+  });
+
+  it("content da etapa aparece sob o título", () => {
+    render(
+      <Stepper
+        steps={[{ id: "a", title: "Entrega", content: <em>Rua das Flores, 10</em> }]}
+        current="a"
+      />,
+    );
+    expect(screen.getByText("Rua das Flores, 10")).toBeInTheDocument();
+  });
+
+  it("slots.indicator em função recebe índice, estado e etapa", () => {
+    const indicator = vi.fn(() => <b>ind</b>);
+    render(<Stepper steps={flaggedSteps} current="d" slots={{ indicator }} />);
+    expect(indicator).toHaveBeenCalledWith(
+      { index: 1, status: "error", step: flaggedSteps[1] },
+      expect.any(Function),
+    );
+    expect(screen.getAllByText("ind")).toHaveLength(flaggedSteps.length);
+  });
+
+  it("slots.content com renderDefault envolve o padrão e o título continua no item", () => {
+    render(
+      <Stepper
+        steps={flaggedSteps}
+        current="d"
+        slots={{
+          content: (_vars, renderDefault) => <div data-testid="wrap">{renderDefault()}</div>,
+        }}
+      />,
+    );
+    const wraps = screen.getAllByTestId("wrap");
+    expect(wraps).toHaveLength(flaggedSteps.length);
+    expect(wraps[1]).toHaveTextContent("Entrega");
+  });
+
+  it("a raiz repassa props nativas", () => {
+    render(<Stepper steps={steps} current="cart" data-testid="root" id="fluxo" />);
+    expect(screen.getByTestId("root")).toHaveAttribute("id", "fluxo");
   });
 });
 

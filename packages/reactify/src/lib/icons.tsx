@@ -10,11 +10,11 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronsLeftIcon,
+  ChevronsRightIcon,
   ChevronUpIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  CircleDotIcon,
-  CircleMinusIcon,
   Columns3Icon,
   CopyIcon,
   EllipsisIcon,
@@ -22,11 +22,10 @@ import {
   EyeOffIcon,
   FileIcon,
   FilterXIcon,
-  HourglassIcon,
+  FunnelIcon,
   InfoIcon,
   KeyRoundIcon,
   Loader2Icon,
-  LoaderCircleIcon,
   LockIcon,
   MenuIcon,
   MinusIcon,
@@ -70,6 +69,10 @@ export const kitIconNames = [
   "prev",
   /** Próximo: Pagination, mês do calendário, rolar as abas. */
   "next",
+  /** Primeira página: Pagination com bordas. */
+  "first",
+  /** Última página: Pagination com bordas. */
+  "last",
   /** Rola a lista do Select para cima. */
   "scrollUp",
   /** Rola a lista do Select para baixo. */
@@ -132,6 +135,8 @@ export const kitIconNames = [
   "columns",
   /** Limpar os filtros (vazio por filtro da DataTable). */
   "clearFilters",
+  /** Abre o painel de filtros (TableFilters no modo painel). */
+  "filter",
   /** Variação para cima (Metric). */
   "trendUp",
   /** Variação para baixo (Metric). */
@@ -140,18 +145,6 @@ export const kitIconNames = [
   "trendFlat",
   /** Sem acesso (QueryState). */
   "forbidden",
-  /** Status `neutral` do StatusBadge. */
-  "statusNeutral",
-  /** Status `running` do StatusBadge (o kit o gira). */
-  "statusRunning",
-  /** Status `waiting` do StatusBadge. */
-  "statusWaiting",
-  /** Status `success` do StatusBadge. */
-  "statusSuccess",
-  /** Status `danger` do StatusBadge. */
-  "statusDanger",
-  /** Status `muted` do StatusBadge. */
-  "statusMuted",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -170,6 +163,8 @@ export const defaultIcons: KitIcons = {
   expand: <ChevronDownIcon aria-hidden />,
   prev: <ChevronLeftIcon aria-hidden />,
   next: <ChevronRightIcon aria-hidden />,
+  first: <ChevronsLeftIcon aria-hidden />,
+  last: <ChevronsRightIcon aria-hidden />,
   scrollUp: <ChevronUpIcon aria-hidden />,
   scrollDown: <ChevronDownIcon aria-hidden />,
   scrollToEnd: <ArrowDownIcon aria-hidden />,
@@ -201,14 +196,9 @@ export const defaultIcons: KitIcons = {
   sortable: <ArrowUpDownIcon aria-hidden />,
   columns: <Columns3Icon aria-hidden />,
   clearFilters: <FilterXIcon aria-hidden />,
+  filter: <FunnelIcon aria-hidden />,
   trendUp: <ArrowUpRightIcon aria-hidden />,
   trendDown: <ArrowDownRightIcon aria-hidden />,
   trendFlat: <MinusIcon aria-hidden />,
   forbidden: <LockIcon aria-hidden />,
-  statusNeutral: <CircleDotIcon aria-hidden />,
-  statusRunning: <LoaderCircleIcon aria-hidden />,
-  statusWaiting: <HourglassIcon aria-hidden />,
-  statusSuccess: <CircleCheckIcon aria-hidden />,
-  statusDanger: <OctagonXIcon aria-hidden />,
-  statusMuted: <CircleMinusIcon aria-hidden />,
 };

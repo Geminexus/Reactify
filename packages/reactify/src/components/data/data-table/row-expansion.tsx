@@ -31,15 +31,32 @@ const interactiveSelector = [
 ].join(", ");
 
 /**
- * Props do `<tr>` clicável (`onRowClick`). O clique vale em qualquer ponto da
- * linha (ou do cartão, no celular) que não seja um controle; o evento que
- * chega de um portal (o menu de ações) também não conta, nem o clique que
- * termina uma seleção de texto. O equivalente de teclado é a linha focável:
- * Tab chega nela e Enter abre, como um link. `hintId` é o texto da tabela que
- * diz isso ao leitor de tela (`aria-describedby`, ver `RowClickHint`).
+ * Props do `<tr>` que abre (`onOpen`, o `onRowClick`) ou marca (`onToggle`,
+ * com seleção). O clique vale em qualquer ponto da linha (ou do cartão, no
+ * celular) que não seja um controle; o evento que chega de um portal (o menu
+ * de ações) também não conta, nem o clique que termina uma seleção de texto.
+ * Com `selecting` (há linha marcada ou não há `onRowClick`, e
+ * `selectOnRowClick` não é `false`), o clique marca ou desmarca; senão, abre
+ * (sem `onOpen`, o clique não faz nada).
+ *
+ * O equivalente de teclado é a linha focável: Tab chega nela, Enter abre (como
+ * um link) e Espaço marca ou desmarca. Com seleção, cada linha é uma parada de
+ * Tab a mais, antes da caixa (ou do radio) dela. `hintId` é o texto da tabela
+ * que diz isso ao leitor de tela (`aria-describedby`, ver `RowClickHint`).
  */
-export function rowClickProps(onClick: (() => void) | undefined, hintId: string | undefined) {
-  if (!onClick) return {};
+export function rowInteractionProps({
+  onOpen,
+  onToggle,
+  selecting,
+  hintId,
+}: {
+  onOpen?: () => void;
+  onToggle?: () => void;
+  selecting: boolean;
+  hintId?: string;
+}) {
+  if (!onOpen && !onToggle) return {};
+  const onClick = selecting ? onToggle : onOpen;
   return {
     tabIndex: 0,
     "aria-describedby": hintId,
@@ -51,26 +68,33 @@ export function rowClickProps(onClick: (() => void) | undefined, hintId: string 
       const control = target.closest(interactiveSelector);
       if (control && row.contains(control)) return;
       if (window.getSelection()?.toString()) return;
-      onClick();
+      onClick?.();
     },
     onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) => {
-      if (event.target !== event.currentTarget || event.key !== "Enter") return;
+      if (event.target !== event.currentTarget) return;
+      const action = event.key === "Enter" ? onOpen : event.key === " " ? onToggle : undefined;
+      if (!action) return;
+      // O Espaço não rola a página; o Enter não envia formulário em volta.
       event.preventDefault();
-      onClick();
+      // Segurar a tecla repete o evento: alterna, ou abre, uma vez só.
+      if (event.repeat) return;
+      action();
     },
   };
 }
 
 /**
- * A pista "Enter abre" das linhas clicáveis, uma vez por tabela: cada linha a
- * aponta por `aria-describedby`. Fica `hidden` (fora da leitura corrida); a
- * descrição lê o texto mesmo assim.
+ * A pista das linhas focáveis, uma vez por tabela: "Enter abre" (com
+ * `onRowClick`) e "Espaço seleciona." (com seleção). Cada linha a aponta por
+ * `aria-describedby`. Fica `hidden` (fora da leitura corrida); a descrição lê
+ * o texto mesmo assim.
  */
-export function RowClickHint({ id }: { id: string }) {
+export function RowClickHint({ id, open, select }: { id: string; open: boolean; select: boolean }) {
   const { messages } = useKit();
+  const parts = [open && messages.rowClickHint, select && messages.rowSelectHint];
   return (
     <span id={id} hidden>
-      {messages.rowClickHint}
+      {parts.filter(Boolean).join(" ")}
     </span>
   );
 }

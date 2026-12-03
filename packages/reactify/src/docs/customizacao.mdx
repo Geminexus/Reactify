@@ -358,8 +358,9 @@ classes dele. A tabela abaixo sai das listas exportadas.
 ## 7. Conteúdo por parte (`slots`)
 
 `slots` troca o conteúdo de uma parte. Hoje o têm a confirmação
-(`Confirmation`: `confirm()` e o "Descartar") e o `Markdown`; as partes são as
-mesmas da tabela acima. A assinatura é uma só no kit:
+(`Confirmation`: `confirm()` e o "Descartar"), o `Markdown`, a `DataTable`
+(`summary` e `pageInfo`), a `Pagination` (`summary`) e o `Stepper`
+(`indicator` e `content`); as partes são as mesmas da tabela acima. A assinatura é uma só no kit:
 
 ```ts
 type Slot<V> = ReactNode | ((vars: V, renderDefault: () => ReactNode) => ReactNode);
@@ -410,6 +411,31 @@ o padrão (a rolagem da tabela, o `rel` do link, a regra de imagem, o
 
 <Canvas of={CustomizationStories.MarkdownComWrapper} />
 
+**Slots de dados e navegação:** cada um recebe as variáveis da própria parte.
+
+- `DataTable.summary` (o resumo do topo, padrão "40 itens · 2 filtros") e
+  `DataTable.pageInfo` (o intervalo do rodapé) recebem `TableTextVars`:
+  `from`, `to`, `total`, `page`, `pageCount`, `selected` e `filters`.
+- `Pagination.summary` recebe `{ page, pageCount }`.
+- `Stepper.indicator` (o conteúdo da bolinha) e `Stepper.content` (o bloco de
+  texto da etapa) recebem `{ index, status, step }`.
+
+```tsx
+<DataTable
+  slots={{
+    summary: ({ total, selected }) =>
+      selected > 0 ? `${selected} de ${total} pedidos marcados` : `${total} pedidos`,
+  }}
+  {...table}
+/>
+
+<Stepper
+  steps={steps}
+  current="payment"
+  slots={{ indicator: ({ index }) => <strong>{index + 1}</strong> }}
+/>
+```
+
 **Slot com hooks:** um slot em função é chamado no render do componente. Se
 ele usa hooks, mantenha-o sempre função: alternar entre função e nó no mesmo
 lugar muda a ordem dos hooks e quebra o render. Para lógica com estado,
@@ -418,7 +444,10 @@ prefira um componente seu dentro do slot (`title: <OrderTitle id={id} />`).
 ## 8. Ícones (`icons`)
 
 `icons` troca os ícones que o kit desenha por conta própria, por papel
-(`close`, `check`, `dropdown`…; a lista completa está em `kitIconNames`). O ícone precisa desenhar um
+(`close`, `check`, `dropdown`…; a lista completa está em `kitIconNames`).
+Os de dados e navegação: `filter` (botão "Filtros" da tabela), `first` e
+`last` (páginas das pontas da `Pagination`) e `separator` (entre os itens do
+`Breadcrumbs` e as etapas do `Stepper`). O ícone precisa desenhar um
 `<svg>`, sem tamanho: o kit dimensiona por CSS em cada lugar. Passe um objeto
 estável (constante de módulo): um objeto novo a cada render redesenha tudo
 que lê o kit. Os papéis que faltam ficam no padrão; nome desconhecido não

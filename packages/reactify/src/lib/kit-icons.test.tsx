@@ -5,7 +5,6 @@ import { KitProvider } from "./kit-provider";
 import { Alert } from "../components/feedback/alert/alert";
 import { Chip } from "../components/content/chip/chip";
 import { Dialog } from "../components/overlay/dialog/dialog";
-import { StatusBadge, statusPresets } from "../components/data/status-badge/status-badge";
 import { toast, Toaster } from "../components/feedback/toast/toast";
 import { Checkbox } from "../primitives/checkbox";
 import { Select, SelectTrigger, SelectValue } from "../primitives/select";
@@ -91,17 +90,14 @@ describe("ícones do kit", () => {
     expect(close.querySelector("svg")).not.toBeNull();
   });
 
-  it("o preset de status espalhado num mapa próprio segue o provider", () => {
+  it("o Chip carregando desenha o `loading` do provider", () => {
     render(
-      <KitProvider icons={{ statusSuccess: <span data-testid="custom-paid" /> }}>
-        <StatusBadge
-          status="paid"
-          statuses={{ paid: { ...statusPresets.success, label: "Pago" } }}
-        />
+      <KitProvider icons={{ loading: <span data-testid="custom-loading" /> }}>
+        <Chip loading>Gerando</Chip>
       </KitProvider>,
     );
 
-    expect(screen.getByTestId("custom-paid")).toBeInTheDocument();
+    expect(screen.getByTestId("custom-loading")).toBeInTheDocument();
   });
 
   it("o toast desenha o ícone do tom e o X do provider", async () => {

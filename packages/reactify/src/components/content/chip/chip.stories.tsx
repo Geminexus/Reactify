@@ -1,11 +1,13 @@
 import { fn } from "storybook/test";
 import { CircleCheckIcon, TagIcon, TruckIcon } from "lucide-react";
 
-import { kitTones, type KitVariant } from "../../../foundations/vocabulary";
-import { Chip } from "./chip";
+import { KitProvider } from "../../../lib/kit-provider";
+import { kitTones } from "../../../foundations/vocabulary";
+import { Chip, type ChipVariant } from "./chip";
 import preview from "../../../../.storybook/preview";
 
-const variants: KitVariant[] = ["flat", "tonal", "outlined", "text", "plain"];
+// `plain` fica de fora: só vale em chip clicável (story `Clicável`).
+const variants: Exclude<ChipVariant, "plain">[] = ["flat", "tonal", "outlined", "text", "stamp"];
 
 const longLabel = "Conciliação dos contratos de manutenção predial de março";
 
@@ -69,8 +71,8 @@ const meta = preview.meta({
 - Filtro aplicado, com \`closable\` para removê-lo.
 
 **Quando não usar**
-- Para o estado de um pedido: use o \`StatusBadge\`.
-- Para ação: o chip não é clicável; use um \`Button\`.
+- Para o estado de um pedido: use \`variant="stamp"\`.
+- Para uma ação de verdade (enviar, salvar): use um \`Button\`; o chip clicável (\`onClick\` ou \`href\`) é para filtro e navegação leve.
 - Para contagem: use o texto tabular ou a \`Metric\`.`,
       },
     },
@@ -158,6 +160,100 @@ export const TextoLongo = meta.story({
         {longLabel}
       </Chip>
     </div>
+  ),
+});
+
+export const Carimbo = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`variant="stamp"`: tinta tonal, fio na cor do estado e letra menor em caixa alta, para o estado de um pedido. O ícone repete o estado sem depender da cor. O rótulo longo quebra em vez de cortar.',
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex w-80 flex-col items-start gap-3">
+      <Chip
+        {...args}
+        variant="stamp"
+        color="success"
+        density="compact"
+        prependIcon={<CircleCheckIcon />}
+      >
+        Pago
+      </Chip>
+      <Chip {...args} variant="stamp" color="warning" density="compact" prependIcon={<TruckIcon />}>
+        Pendente
+      </Chip>
+      <Chip {...args} variant="stamp" color="danger" density="compact" prependIcon={<TagIcon />}>
+        Cancelado: pedido devolvido pelo cliente após a conferência do estoque
+      </Chip>
+    </div>
+  ),
+});
+
+export const Carregando = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`loading` gira o `prependIcon`; sem ele, gira o ícone `loading` do `KitProvider`. Com movimento reduzido o ícone para (troca direta, sem giro).",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Chip {...args} variant="stamp" color="progress" density="compact" loading>
+        Processando
+      </Chip>
+      <Chip
+        {...args}
+        variant="stamp"
+        color="progress"
+        density="compact"
+        loading
+        prependIcon={<TruckIcon />}
+      >
+        Em separação
+      </Chip>
+    </div>
+  ),
+});
+
+export const Clicavel = meta.story({
+  name: "Clicável",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`onClick` desenha um botão; `href`, o link do `linkRenderer` (aqui um `<a>` de teste). Ganha tinta no hover e anel de foco. Não aceita `closable`. `plain` só existe aqui.",
+      },
+    },
+  },
+  render: () => (
+    <KitProvider
+      linkRenderer={(href, children, props) => (
+        <a href={href} onClick={(event) => event.preventDefault()} {...props}>
+          {children}
+        </a>
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip variant="tonal" onClick={fn()}>
+          Pedidos
+        </Chip>
+        <Chip variant="outlined" onClick={fn()}>
+          Clientes
+        </Chip>
+        <Chip variant="plain" onClick={fn()}>
+          Produtos
+        </Chip>
+        <Chip variant="tonal" color="primary" href="/faturas" prependIcon={<TagIcon />}>
+          Faturas
+        </Chip>
+      </div>
+    </KitProvider>
   ),
 });
 

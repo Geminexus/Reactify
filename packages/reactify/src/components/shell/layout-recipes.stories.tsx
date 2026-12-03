@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { z } from "zod";
+import { CircleCheckIcon, HourglassIcon, OctagonXIcon } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { AppShell } from "./app-shell/app-shell";
@@ -13,7 +14,6 @@ import { Card } from "../content/card/card";
 import { DataTable, type DataTableProps, type TableState } from "../data/data-table/data-table";
 import type { ColumnConfig } from "../data/data-table/columns";
 import { Metric } from "../data/metric/metric";
-import { statusPresets } from "../data/status-badge/status-badge";
 import { FormBuilder } from "../form/form-builder";
 import type { FormSection } from "../form/form-sections";
 import preview from "../../../.storybook/preview";
@@ -61,9 +61,9 @@ const orderColumns: ColumnConfig<OrderRow>[] = [
     type: "status",
     priority: 2,
     statuses: {
-      paid: { ...statusPresets.success, label: "Pago" },
-      waiting: { ...statusPresets.waiting, label: "Aguardando" },
-      late: { ...statusPresets.danger, label: "Atrasado" },
+      paid: { label: "Pago", color: "success", icon: <CircleCheckIcon /> },
+      waiting: { label: "Aguardando", color: "warning", icon: <HourglassIcon /> },
+      late: { label: "Atrasado", color: "danger", icon: <OctagonXIcon /> },
     },
   },
   { id: "total", header: "Total", type: "number", format: "currency", priority: 2 },

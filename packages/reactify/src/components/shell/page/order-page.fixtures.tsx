@@ -1,11 +1,11 @@
 import { fn } from "storybook/test";
-import { PencilIcon, PlusIcon, PrinterIcon, TruckIcon, XIcon } from "lucide-react";
+import { HourglassIcon, PencilIcon, PlusIcon, PrinterIcon, TruckIcon, XIcon } from "lucide-react";
 
 import type { PageProps } from "./page";
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import { Card } from "../../content/card/card";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
-import { StatusBadge } from "../../data/status-badge/status-badge";
+import { Chip } from "../../content/chip/chip";
 
 /*
  * Página de um pedido, completa, para a vitrine: a story "Página completa" da
@@ -34,7 +34,9 @@ export const orderPage = {
   meta: (
     <>
       <span className="font-mono text-foreground">PED-1042</span>
-      <StatusBadge stamp status="waiting" />
+      <Chip variant="stamp" density="compact" color="warning" prependIcon={<HourglassIcon />}>
+        Aguardando
+      </Chip>
       <span>Criado em 28/11 às 09:12</span>
     </>
   ),

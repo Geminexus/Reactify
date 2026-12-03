@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { DownloadIcon, PackageIcon, PencilIcon, PrinterIcon, TruckIcon } from "lucide-react";
+import {
+  DownloadIcon,
+  LoaderCircleIcon,
+  PackageIcon,
+  PencilIcon,
+  PrinterIcon,
+  TruckIcon,
+} from "lucide-react";
 import { z } from "zod";
 
 import { ActionBar } from "../components/actions/action-bar/action-bar";
@@ -7,7 +14,6 @@ import { Button } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
 import { ListItem } from "../components/data/list/list-item";
-import { StatusBadge } from "../components/data/status-badge/status-badge";
 import { Alert } from "../components/feedback/alert/alert";
 import { FormBuilder } from "../components/form/form-builder";
 import { KitDefaults } from "../lib/kit-defaults";
@@ -76,7 +82,9 @@ function OrderSummary() {
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        <StatusBadge status="running" />
+        <Chip variant="stamp" color="progress" prependIcon={<LoaderCircleIcon />} loading>
+          Em andamento
+        </Chip>
         <Chip>Frete grátis</Chip>
       </div>
     </Card>
@@ -124,9 +132,9 @@ const meta = preview.meta({
 
 **Precedência**, da que vence para a que perde: a prop escrita no uso; o \`KitDefaults\` mais interno; os externos; os \`defaults\` do \`KitProvider\`; o padrão do componente. Em cada nível, a chave do componente vence a \`global\`. Prop passada como \`undefined\` conta como não passada. Os \`slots\` seguem a mesma ordem, parte a parte; \`className\` e \`classNames\` somam, de fora para dentro, e no conflito vence o mais interno.
 
-**\`global\`** aceita \`variant\`, \`density\` e \`rounded\`, e só chega à prop do componente que aceita o valor comum inteiro: \`global.variant\` vale para Button, Chip e StatusBadge, não para o Card nem para as abas, que têm variantes próprias. A cor não é padrão global: ela diz o papel, e vai por componente (\`Button: { color: "primary" }\`).
+**\`global\`** aceita \`variant\`, \`density\` e \`rounded\`, e só chega à prop do componente que aceita o valor comum inteiro: \`global.variant\` vale para o Button, não para o Chip (cuja chave de padrões não aceita \`plain\`), o Card nem as abas, que têm variantes próprias. A cor não é padrão global: ela diz o papel, e vai por componente (\`Button: { color: "primary" }\`).
 
-**Densidade por CSS:** \`data-density\` num ancestral vale sem React, só nas peças por variável (campos com moldura, Card e ListItem), quando nem a prop nem um padrão definem a densidade. A DataTable, o Chip, o StatusBadge e o esqueleto de tabela seguem só a prop e os padrões.
+**Densidade por CSS:** \`data-density\` num ancestral vale sem React, só nas peças por variável (campos com moldura, Card e ListItem), quando nem a prop nem um padrão definem a densidade. A DataTable, o Chip e o esqueleto de tabela seguem só a prop e os padrões.
 
 **Peças internas:** um componente que usa outro por dentro e fixa a prop (a variante e a cor dos botões da \`ActionBar\`, o fechar do Chip) não muda com o padrão do componente usado. O cartão dos filtros (\`TableFilters\`) é um Card: segue a chave \`Card\`.
 
@@ -147,7 +155,7 @@ export const FormularioCompacto = meta.story({
     docs: {
       description: {
         story:
-          '`global: { density: "compact" }` num `KitDefaults` aperta os campos, o cartão e os itens de lista da subárvore; o StatusBadge já nasce compacto e o Chip segue a mesma chave.',
+          '`global: { density: "compact" }` num `KitDefaults` aperta os campos, o cartão e os itens de lista da subárvore; o Chip segue a mesma chave.',
       },
     },
   },

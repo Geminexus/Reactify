@@ -1,4 +1,5 @@
-import { definePreview } from "@storybook/react-vite";
+import { definePreview, type Decorator } from "@storybook/react-vite";
+import { Toaster } from "../src/components/feedback/toast/toast";
 import "./storybook.css";
 import { kitDecorators } from "./decorators";
 import { ThemedDocsContainer } from "./docs-container";
@@ -8,11 +9,25 @@ import { KIT_VIEWPORTS } from "./viewports";
 import addonDocs from "@storybook/addon-docs";
 import addonA11y from "@storybook/addon-a11y";
 
+// Um `<Toaster />` por página: o decorator roda por story, e na página de docs
+// (várias stories) montaria um host por exemplo, mostrando cada toast N vezes.
+// Por isso só monta no modo story; no modo docs, o `ThemedDocsContainer` monta
+// o dele. Fica fora de `kitDecorators`, que o Storybook do app também usa. A
+// story que monta o próprio host liga `parameters.pageToaster: false`.
+const withPageToaster: Decorator = (Story, context) => (
+  <>
+    <Story />
+    {context.viewMode === "story" && context.parameters.pageToaster !== false && <Toaster />}
+  </>
+);
+
 export default definePreview({
   // Toda peça ganha a página de docs (propósito, quando usar, exemplos), como
   // promete o README do kit.
   tags: ["autodocs"],
-  decorators: kitDecorators,
+  // O primeiro da lista é o mais interno: o `Toaster` fica dentro do
+  // `KitProvider` e herda o tema e os textos do kit.
+  decorators: [withPageToaster, ...kitDecorators],
   // Tema, idioma e densidade do `KitProvider` na barra. A página
   // Fundamentos/Recursos da vitrine explica cada barra.
   globalTypes: KIT_GLOBAL_TYPES,

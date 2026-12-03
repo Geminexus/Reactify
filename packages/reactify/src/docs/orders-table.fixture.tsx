@@ -3,7 +3,14 @@
 // fica em `src/docs/`, fora dos caminhos que o pacote exporta.
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { ArchiveIcon, CopyIcon, TruckIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  CircleCheckIcon,
+  CircleMinusIcon,
+  CopyIcon,
+  HourglassIcon,
+  TruckIcon,
+} from "lucide-react";
 
 import {
   DataTable,
@@ -11,7 +18,6 @@ import {
   type TableState,
 } from "../components/data/data-table/data-table";
 import type { ColumnConfig } from "../components/data/data-table/columns";
-import { statusPresets } from "../components/data/status-badge/status-badge";
 
 const success: DataTableProps<OrderRow>["query"] = {
   status: "success",
@@ -52,10 +58,14 @@ const orderColumns: ColumnConfig<OrderRow>[] = [
     type: "status",
     priority: 2,
     statuses: {
-      paid: { ...statusPresets.success, label: "Pago" },
-      pending: { ...statusPresets.waiting, label: "Pendente" },
-      shipped: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "Enviado" },
-      cancelled: { ...statusPresets.muted, label: "Cancelado" },
+      paid: { label: "Pago", color: "success", icon: <CircleCheckIcon /> },
+      pending: { label: "Pendente", color: "warning", icon: <HourglassIcon /> },
+      shipped: { label: "Enviado", color: "progress", icon: <TruckIcon /> },
+      cancelled: {
+        label: "Cancelado",
+        color: "var(--muted-foreground)",
+        icon: <CircleMinusIcon />,
+      },
     },
   },
   { id: "quantity", header: "Itens", type: "number", format: "integer", sortable: true },
@@ -89,8 +99,10 @@ type OrdersTableFeatures = Partial<
     | "columnVisibility"
     | "renderExpanded"
     | "onRowClick"
+    | "selection"
     | "className"
     | "classNames"
+    | "slots"
   >
 >;
 
@@ -133,14 +145,16 @@ export function OrdersTable({
       state={state}
       onStateChange={setState}
       density={density}
+      // `selection` da story vence; `selectable` liga a múltipla com "Arquivar".
       selection={
-        selectable
+        features.selection ??
+        (selectable
           ? {
               bulkActions: () => [
                 { id: "archive", label: "Arquivar", icon: <ArchiveIcon />, onSelect: fn() },
               ],
             }
-          : undefined
+          : undefined)
       }
     />
   );

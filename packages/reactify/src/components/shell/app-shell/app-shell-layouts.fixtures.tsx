@@ -159,6 +159,8 @@ export function Routed({
       href={href}
       {...linkProps}
       onClick={(event) => {
+        // O `onClick` da peça (fechar a gaveta) roda antes.
+        linkProps.onClick?.(event);
         event.preventDefault();
         const target = destinations.find((item) => item.href === href);
         if (target) setActiveId(target.id);

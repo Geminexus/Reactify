@@ -15,6 +15,14 @@ import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import type { ClassNames } from "../../lib/customization";
+import {
+  breakpointQuery,
+  responsiveEntries,
+  type KitBreakpoint,
+  type Responsive,
+} from "../../lib/breakpoints";
+import { useMediaQuery } from "../../hooks/use-media-query";
+import { TableFiltersPanel, type TableFiltersPanelSlots } from "./table-filters-panel";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
@@ -26,6 +34,12 @@ export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig
   label: string;
   component?: never;
   customErrorHandling?: never;
+  /**
+   * No modo painel (`collapse`), o campo fica à vista na barra, ao lado do
+   * botão "Filtros", e aplica como na grade (o texto, depois da pausa). Na
+   * grade, não muda nada.
+   */
+  inline?: boolean;
 };
 
 export interface TableFiltersProps<V extends FieldValues> {
@@ -47,19 +61,54 @@ export interface TableFiltersProps<V extends FieldValues> {
   variant?: CardProps["variant"];
   /** Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado. */
   density?: CardProps["density"];
+  /**
+   * Quando os campos vão para um painel (o botão "Filtros" abre um Dialog,
+   * bottom sheet no celular): abaixo do corte do kit dado (`"md"`, o padrão:
+   * abaixo de 768px de tela), sempre (`"always"`) ou nunca (`false`). Os
+   * campos `inline` ficam na barra, à vista. Sem `matchMedia` (servidor,
+   * antes de hidratar), vale a grade.
+   */
+  collapse?: KitBreakpoint | "always" | false;
+  /**
+   * Colunas da grade por largura do **contêiner** dos filtros, nos cortes do
+   * kit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:
+   * `{ base: 1, sm: 2, md: 4 }` (uma coluna, duas a partir de 640px e quatro
+   * a partir de 768px de contêiner).
+   */
+  fieldColumns?: Responsive<1 | 2 | 3 | 4>;
+  /**
+   * Conteúdo do modo painel: `button` (o que vai dentro do botão "Filtros";
+   * o kit mantém o botão e o `aria-haspopup`; o nome acessível vem do
+   * conteúdo do slot) e `panel` (o
+   * corpo do Dialog; `renderDefault` desenha os campos empilhados; o kit
+   * mantém o título e as ações). Os dois recebem `count`, os filtros do
+   * painel aplicados.
+   */
+  slots?: TableFiltersPanelSlots;
   /** Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura). */
   className?: string;
   /**
    * Classes por parte (`tableFiltersParts`): `field` (a casa de cada campo
-   * na grade), `chips` (a lista das pílulas aplicadas), `chip` (cada pílula)
-   * e `clear` (o botão "Limpar filtros"). Sem filtro aplicado, `chips`,
-   * `chip` e `clear` não aparecem.
+   * na grade e na barra), `chips` (a lista das pílulas aplicadas), `chip`
+   * (cada pílula), `clear` (o botão "Limpar filtros") e, no modo painel,
+   * `toolbar` (a barra com os campos `inline` e o botão), `button` (o botão
+   * "Filtros"), `counter` (o contador no botão) e `panel` (os campos
+   * empilhados no Dialog). A parte que não aparece não recebe classe.
    */
   classNames?: ClassNames<TableFiltersPart>;
 }
 
 /** As partes do TableFilters que aceitam classe em `classNames`. */
-export const tableFiltersParts = ["field", "chips", "chip", "clear"] as const;
+export const tableFiltersParts = [
+  "field",
+  "chips",
+  "chip",
+  "clear",
+  "toolbar",
+  "button",
+  "counter",
+  "panel",
+] as const;
 export type TableFiltersPart = (typeof tableFiltersParts)[number];
 
 /** Filtro sem valor: some da lista de aplicados e da URL. */
@@ -171,13 +220,64 @@ function useAutocompleteLabels(
 /** Pausa na digitação antes de um filtro de texto valer (cada valor vira URL e query). */
 export const TEXT_FILTER_DELAY_MS = 300;
 
+// Colunas da grade por corte do contêiner, em tabela literal (o Tailwind só
+// gera o que está escrito inteiro no fonte), nas larguras dos cortes do kit.
+const columnClass = {
+  base: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" },
+  sm: {
+    1: "@min-[40rem]:grid-cols-1",
+    2: "@min-[40rem]:grid-cols-2",
+    3: "@min-[40rem]:grid-cols-3",
+    4: "@min-[40rem]:grid-cols-4",
+  },
+  md: {
+    1: "@min-[48rem]:grid-cols-1",
+    2: "@min-[48rem]:grid-cols-2",
+    3: "@min-[48rem]:grid-cols-3",
+    4: "@min-[48rem]:grid-cols-4",
+  },
+  lg: {
+    1: "@min-[64rem]:grid-cols-1",
+    2: "@min-[64rem]:grid-cols-2",
+    3: "@min-[64rem]:grid-cols-3",
+    4: "@min-[64rem]:grid-cols-4",
+  },
+  xl: {
+    1: "@min-[80rem]:grid-cols-1",
+    2: "@min-[80rem]:grid-cols-2",
+    3: "@min-[80rem]:grid-cols-3",
+    4: "@min-[80rem]:grid-cols-4",
+  },
+} as const;
+
+const defaultFieldColumns: Responsive<1 | 2 | 3 | 4> = { base: 1, sm: 2, md: 4 };
+
+/**
+ * Se os campos vão para o painel. O hook roda sempre (regra dos hooks); sem
+ * `matchMedia`, a tela conta como larga e vale a grade.
+ */
+function useCollapsed(collapse: KitBreakpoint | "always" | false): boolean {
+  const breakpoint = collapse === "always" || collapse === false ? "md" : collapse;
+  const wide = useMediaQuery(breakpointQuery(breakpoint), true);
+  if (collapse === "always") return true;
+  if (collapse === false) return false;
+  return !wide;
+}
+
 /**
  * Filtros de uma lista num cartão próprio (o `Card` do kit), com os campos do
  * kit e as pílulas (`Chip` com fechar) do que está aplicado. Cada pílula
  * remove o seu filtro; "Limpar filtros" remove todos. Campo de texto guarda um
  * rascunho local e só aplica depois da pausa. A grade dos campos segue o
- * contêiner: uma coluna, duas a partir de `@md` (448px) e quatro a partir de
- * `@3xl` (768px).
+ * contêiner (`fieldColumns`): uma coluna, duas a partir de 640px e quatro a
+ * partir de 768px de contêiner.
+ *
+ * Abaixo de 768px de tela (`collapse="md"`, o padrão), os campos vão para um
+ * painel: a barra mostra os campos `inline` e o botão "Filtros", com o
+ * contador dos filtros do painel aplicados; o botão abre um Dialog (bottom
+ * sheet no celular) cujos campos editam um rascunho, sem aplicar nada até
+ * "Aplicar" (ver `TableFiltersPanel`). As pílulas continuam sob a barra, e
+ * remover uma aplica na hora.
  *
  * Dentro de um `Card` (a tabela num cartão) os filtros não abrem outro
  * quadro: viram uma faixa separada do que vem abaixo por um fio, sem fundo,
@@ -187,10 +287,11 @@ export const TEXT_FILTER_DELAY_MS = 300;
  * padrões do `Card` (`KitProvider` e `KitDefaults`, chave `Card`; a `global`
  * só alcança a densidade).
  *
- * Partes (`tableFiltersParts`): `field`, `chips`, `chip` e `clear`; a raiz
- * segue no `className`. `className` e `classNames` aceitam padrão pelo
+ * Partes (`tableFiltersParts`): `field`, `chips`, `chip`, `clear`, `toolbar`,
+ * `button`, `counter` e `panel`; a raiz segue no `className`. `collapse`,
+ * `fieldColumns`, `slots`, `className` e `classNames` aceitam padrão pelo
  * `KitProvider` e pelo `KitDefaults` (chave `TableFilters`, que também vale
- * para os filtros dentro da `DataTable`) e somam às da instância.
+ * para os filtros dentro da `DataTable`); as classes somam às da instância.
  * `classNames.chip` vence o `className` dos padrões do `Chip`.
  */
 export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<V>) {
@@ -201,6 +302,9 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
     showClearAll = true,
     variant: ownVariant,
     density: ownDensity,
+    collapse = "md",
+    fieldColumns = defaultFieldColumns,
+    slots,
     className,
     classNames,
   } = useKitDefaults("TableFilters", allProps);
@@ -212,11 +316,10 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   });
   const baseId = useId();
   const insideCard = useInsideCard();
-  const { messages, locale } = useKit();
+  const collapsed = useCollapsed(collapse);
+  const { messages } = useKit();
   const all = fields as FilterFieldConfig[];
   const current = values as Record<string, unknown>;
-  const applied = all.filter((field) => !isEmptyFilter(current[field.name]));
-  const resolved = useAutocompleteLabels(applied, current);
   // O texto aplica com atraso: a troca parte dos filtros de agora, não dos da
   // hora em que a tecla foi digitada.
   const latest = useRef(current);
@@ -224,93 +327,202 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
 
   const setValue = (name: string, value: unknown) =>
     onChange(compactFilters({ ...latest.current, [name]: value }) as Partial<V>);
+  const idOf = (field: FilterFieldConfig) => `${baseId}-${field.name.replaceAll(".", "-")}`;
+  const liveField = (field: FilterFieldConfig, wrapperClassName: string) => (
+    <div key={field.name} className={cn("min-w-0", wrapperClassName, classNames?.field)}>
+      <LiveFilter
+        field={field}
+        id={idOf(field)}
+        value={current[field.name]}
+        onApply={(value) => setValue(field.name, value)}
+      />
+    </div>
+  );
+  const panelFields = all.filter((field) => !field.inline);
 
   return (
     <FiltersFrame insideCard={insideCard} variant={variant} density={density} className={className}>
       {/* O contêiner é o miolo do cartão: a grade mede a largura que tem de
           fato, dentro ou fora da tabela. */}
       <div className="@container flex flex-col gap-3" role="search" aria-label={messages.filters}>
-        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-4">
-          {all.map((field) => {
-            const id = `${baseId}-${field.name.replaceAll(".", "-")}`;
-            return (
-              <div key={field.name} className={cn("min-w-0", classNames?.field)}>
-                {field.type === "text" ? (
-                  <DraftTextFilter
-                    field={field}
-                    id={id}
-                    value={current[field.name]}
-                    onCommit={(value) => setValue(field.name, value)}
-                  />
-                ) : (
-                  <FilterField
-                    field={field}
-                    id={id}
-                    value={current[field.name]}
-                    onChange={(value) => {
-                      // Data em digitação chega como `Date` inválido (no
-                      // formulário, quem barra é o schema). Aqui não há schema:
-                      // o filtro anterior fica até a data valer. Não vira vazio,
-                      // senão o campo apagaria o texto que está sendo digitado.
-                      if (value instanceof Date && Number.isNaN(value.getTime())) return;
-                      setValue(field.name, value);
-                    }}
-                  />
+        {collapsed ? (
+          <div className={cn("flex flex-wrap items-end gap-3", classNames?.toolbar)}>
+            {all
+              .filter((field) => field.inline)
+              .map((field) => liveField(field, "flex-1 basis-48"))}
+            {panelFields.length > 0 && (
+              <TableFiltersPanel
+                fields={panelFields}
+                values={current}
+                count={panelFields.filter((field) => !isEmptyFilter(current[field.name])).length}
+                onApply={(draft) =>
+                  onChange(compactFilters({ ...latest.current, ...draft }) as Partial<V>)
+                }
+                renderField={(field, value, onDraft) => (
+                  <DraftField field={field} id={idOf(field)} value={value} onChange={onDraft} />
                 )}
-              </div>
-            );
-          })}
-        </div>
-        {/* A pílula aplicada entra e a removida sai; a faixa inteira entra com o
-          primeiro filtro e sai com o último. */}
-        <AnimatePresence initial={false}>
-          {applied.length > 0 && (
-            <motion.ul
-              key="applied"
-              {...listItemPresence({ layout: false })}
-              aria-label={messages.appliedFilters}
-              className={cn("flex flex-wrap items-center gap-2", classNames?.chips)}
-            >
-              <AnimatePresence initial={false}>
-                {applied.map((field) => {
-                  const text = `${field.label}: ${valueLabel(field, current[field.name], resolved, messages, locale)}`;
-                  return (
-                    <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
-                      <Chip
-                        // No quadro tonal (papel batido) a pílula tonal sumiria no
-                        // fundo: ela vira folha (`card`) com fio.
-                        {...(variant === "tonal" && !insideCard && { variant: "outlined" })}
-                        className={cn(
-                          variant === "tonal" && !insideCard && "bg-card",
-                          classNames?.chip,
-                        )}
-                        closable
-                        closeLabel={messages.removeFilter(field.label)}
-                        onClose={() => setValue(field.name, undefined)}
-                      >
-                        {text}
-                      </Chip>
-                    </motion.li>
-                  );
-                })}
-              </AnimatePresence>
-              {showClearAll && (
-                <motion.li layout="position" transition={listItemPresence().transition}>
-                  <Button
-                    variant="plain"
-                    color="neutral"
-                    className={classNames?.clear}
-                    onClick={() => onChange({})}
-                  >
-                    {messages.clearFilters}
-                  </Button>
-                </motion.li>
-              )}
-            </motion.ul>
-          )}
-        </AnimatePresence>
+                slots={slots}
+                classNames={classNames}
+              />
+            )}
+          </div>
+        ) : (
+          <div className={cn("grid gap-3", fieldColumnsClass(fieldColumns))}>
+            {all.map((field) => liveField(field, ""))}
+          </div>
+        )}
+        <AppliedFilters
+          fields={all}
+          values={current}
+          onRemove={(name) => setValue(name, undefined)}
+          onClearAll={showClearAll ? () => onChange({}) : undefined}
+          tonalFrame={variant === "tonal" && !insideCard}
+          classNames={classNames}
+        />
       </div>
     </FiltersFrame>
+  );
+}
+
+function fieldColumnsClass(columns: Responsive<1 | 2 | 3 | 4>): string {
+  return cn(
+    responsiveEntries(columns).map(([breakpoint, count]) => columnClass[breakpoint][count]),
+  );
+}
+
+/**
+ * As pílulas dos filtros aplicados, cada uma com o fechar que remove o seu
+ * filtro na hora, e o "Limpar filtros" (com `onClearAll`).
+ */
+function AppliedFilters({
+  fields,
+  values,
+  onRemove,
+  onClearAll,
+  tonalFrame,
+  classNames,
+}: {
+  fields: FilterFieldConfig[];
+  values: Record<string, unknown>;
+  onRemove: (name: string) => void;
+  onClearAll?: () => void;
+  /** O quadro é tonal (papel batido): a pílula tonal sumiria no fundo. */
+  tonalFrame: boolean;
+  classNames?: ClassNames<TableFiltersPart>;
+}) {
+  const { messages, locale } = useKit();
+  const applied = fields.filter((field) => !isEmptyFilter(values[field.name]));
+  const resolved = useAutocompleteLabels(applied, values);
+  return (
+    // A pílula aplicada entra e a removida sai; a faixa inteira entra com o
+    // primeiro filtro e sai com o último.
+    <AnimatePresence initial={false}>
+      {applied.length > 0 && (
+        <motion.ul
+          key="applied"
+          {...listItemPresence({ layout: false })}
+          aria-label={messages.appliedFilters}
+          className={cn("flex flex-wrap items-center gap-2", classNames?.chips)}
+        >
+          <AnimatePresence initial={false}>
+            {applied.map((field) => {
+              const text = `${field.label}: ${valueLabel(field, values[field.name], resolved, messages, locale)}`;
+              return (
+                <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
+                  <Chip
+                    // No quadro tonal a pílula vira folha (`card`) com fio.
+                    {...(tonalFrame && { variant: "outlined" })}
+                    className={cn(tonalFrame && "bg-card", classNames?.chip)}
+                    closable
+                    closeLabel={messages.removeFilter(field.label)}
+                    onClose={() => onRemove(field.name)}
+                  >
+                    {text}
+                  </Chip>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+          {onClearAll && (
+            <motion.li layout="position" transition={listItemPresence().transition}>
+              <Button
+                variant="plain"
+                color="neutral"
+                className={classNames?.clear}
+                onClick={onClearAll}
+              >
+                {messages.clearFilters}
+              </Button>
+            </motion.li>
+          )}
+        </motion.ul>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Data em digitação chega como `Date` inválido; não vale como filtro. */
+function isInvalidDate(value: unknown): boolean {
+  return value instanceof Date && Number.isNaN(value.getTime());
+}
+
+/** Campo que aplica sozinho (grade e barra): texto depois da pausa, o resto na hora. */
+function LiveFilter({
+  field,
+  id,
+  value,
+  onApply,
+}: {
+  field: FieldConfig;
+  id: string;
+  value: unknown;
+  onApply: (value: unknown) => void;
+}) {
+  if (field.type === "text") {
+    return <DraftTextFilter field={field} id={id} value={value} onCommit={onApply} />;
+  }
+  return (
+    <FilterField
+      field={field}
+      id={id}
+      value={value}
+      onChange={(next) => {
+        // No formulário, quem barra a data incompleta é o schema. Aqui não há
+        // schema: o filtro anterior fica até a data valer. Não vira vazio,
+        // senão o campo apagaria o texto que está sendo digitado.
+        if (isInvalidDate(next)) return;
+        onApply(next);
+      }}
+    />
+  );
+}
+
+/**
+ * Campo do painel: edita o rascunho a cada mudança, sem pausa (nada se
+ * aplica antes do "Aplicar"). Texto vazio é `""`, não `undefined`, para o
+ * campo seguir controlado depois do "Limpar".
+ */
+function DraftField({
+  field,
+  id,
+  value,
+  onChange,
+}: {
+  field: FieldConfig;
+  id: string;
+  value: unknown;
+  onChange: (value: unknown) => void;
+}) {
+  return (
+    <FilterField
+      field={field}
+      id={id}
+      value={field.type === "text" && value === undefined ? "" : value}
+      onChange={(next) => {
+        if (isInvalidDate(next)) return;
+        onChange(next);
+      }}
+    />
   );
 }
 

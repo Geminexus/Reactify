@@ -43,7 +43,6 @@ describe("PartsTable", () => {
     expect(rowOf("Markdown").getByText("sim")).toBeInTheDocument();
     expect(rowOf("Confirmation").getByText("sim")).toBeInTheDocument();
     expect(rowOf("Stack").getByText("sem partes")).toBeInTheDocument();
-    expect(rowOf("StatusBadge").getByText("sem partes")).toBeInTheDocument();
     expect(rowOf("Page").getByText("sim")).toBeInTheDocument();
   });
 

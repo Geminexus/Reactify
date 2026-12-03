@@ -8,7 +8,7 @@ import type { ActionBarProps } from "../components/actions/action-bar/action-bar
 import type { ActionMenuProps } from "../components/actions/action-menu/action-menu";
 import type { ButtonProps } from "../components/actions/button/button";
 import type { CardProps } from "../components/content/card/card";
-import type { ChipProps } from "../components/content/chip/chip";
+import type { ChipProps, ChipVariant } from "../components/content/chip/chip";
 import type { CodeBlockProps } from "../components/content/code-block/code-block";
 import type { MarkdownProps } from "../components/content/markdown/markdown";
 import type { TruncatedTextProps } from "../components/content/truncated-text/truncated-text";
@@ -17,7 +17,6 @@ import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
 import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
-import type { StatusBadgeProps } from "../components/data/status-badge/status-badge";
 import type { AlertProps } from "../components/feedback/alert/alert";
 import type { ProgressProps } from "../components/feedback/progress/progress";
 import type { QueryStateProps } from "../components/feedback/query-state/query-state";
@@ -97,12 +96,23 @@ export interface KitComponentDefaults {
   AppBar: Pick<AppBarProps, "className" | "classNames" | "slots">;
   AppShell: Pick<AppShellProps, "layout" | "mobileBreakpoint" | "className" | "classNames">;
   AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
-  Breadcrumbs: Pick<BreadcrumbsProps, "className" | "classNames">;
+  Breadcrumbs: Pick<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
   BottomNav: Pick<BottomNavProps, "className" | "classNames">;
   Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames">;
   Card: Pick<CardProps, "variant" | "density" | "className" | "classNames">;
   CheckboxField: { classNames?: ClassNames<CheckboxFieldPart> };
-  Chip: Pick<ChipProps, "variant" | "color" | "density" | "className" | "classNames">;
+  /**
+   * `variant` não inclui `plain` (só vale em chip clicável, e o chip estático
+   * é o padrão): por isso a `global.variant` (`KitVariant`) não alcança o
+   * Chip; ponha o estilo na chave `Chip`.
+   */
+  Chip: {
+    variant?: Exclude<ChipVariant, "plain">;
+    color?: ChipProps["color"];
+    density?: ChipProps["density"];
+    className?: string;
+    classNames?: ChipProps["classNames"];
+  };
   CodeBlock: Pick<CodeBlockProps, "theme" | "className" | "classNames">;
   CommandPalette: Pick<CommandPaletteProps, "className" | "classNames">;
   /**
@@ -111,7 +121,7 @@ export interface KitComponentDefaults {
    * padrões ficam nesse provider.
    */
   Confirmation: Pick<ConfirmationProps, "className" | "classNames" | "slots">;
-  DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames">;
+  DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames" | "slots">;
   DateField: { classNames?: ClassNames<DateFieldPart> };
   Dialog: Pick<DialogProps, "className" | "classNames">;
   Drawer: Pick<DrawerProps, "mode" | "submenu" | "className" | "classNames">;
@@ -135,7 +145,10 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  Pagination: Pick<PaginationProps, "className" | "classNames">;
+  Pagination: Pick<
+    PaginationProps,
+    "variant" | "siblings" | "boundaries" | "showEdges" | "className" | "classNames" | "slots"
+  >;
   Popover: Pick<PopoverProps, "className" | "classNames">;
   Progress: Pick<ProgressProps, "variant" | "color" | "className" | "classNames">;
   QueryState: Pick<QueryStateProps<never>, "className" | "classNames">;
@@ -146,15 +159,17 @@ export interface KitComponentDefaults {
   SelectField: { classNames?: ClassNames<SelectFieldPart> };
   Skeleton: Pick<SkeletonTableProps, "density" | "className" | "classNames">;
   SliderField: { classNames?: ClassNames<SliderFieldPart> };
-  StatusBadge: Pick<StatusBadgeProps, "variant" | "density">;
   SplitLayout: Pick<
     SplitLayoutProps,
     "asideWidth" | "asideSide" | "stackBelow" | "stickyOffset" | "className" | "classNames"
   >;
   Stack: Pick<StackProps, "gap" | "className">;
-  Stepper: Pick<StepperProps, "variant" | "className" | "classNames">;
+  Stepper: Pick<StepperProps, "variant" | "className" | "classNames" | "slots">;
   SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
-  TableFilters: Pick<TableFiltersProps<FieldValues>, "className" | "classNames">;
+  TableFilters: Pick<
+    TableFiltersProps<FieldValues>,
+    "collapse" | "fieldColumns" | "className" | "classNames" | "slots"
+  >;
   Tabs: Pick<TabsProps, "variant" | "className" | "classNames">;
   Toast: Pick<ToastOptions, "className" | "classNames">;
   Tooltip: Pick<TooltipProps, "delay" | "className" | "classNames">;
@@ -188,8 +203,8 @@ export type KitDefaults = {
 };
 
 // A chave `global` só alcança a prop do componente cujo tipo aceita o valor
-// comum inteiro: `global.variant` (`KitVariant`) vale para Button, Chip e
-// StatusBadge, não para o Card (`CardVariant`) nem para as Tabs.
+// comum inteiro: `global.variant` (`KitVariant`) vale para o Button, não
+// para o Chip (cuja chave de padrões não aceita `plain`), o Card (`CardVariant`) nem as Tabs.
 type GlobalKey<C extends KitComponentName> = {
   [K in keyof VocabularyDefaults]: K extends keyof KitComponentDefaults[C]
     ? VocabularyDefaults[K] extends NonNullable<KitComponentDefaults[C][K]>
@@ -219,11 +234,11 @@ const valueKeys: ValueKeys = {
   AppShell: { layout: false, mobileBreakpoint: false },
   AutocompleteField: {},
   BottomNav: {},
-  Breadcrumbs: {},
+  Breadcrumbs: { maxItems: false },
   Button: { variant: true, color: false, rounded: true },
   Card: { variant: false, density: true },
   CheckboxField: {},
-  Chip: { variant: true, color: false, density: true },
+  Chip: { variant: false, color: false, density: true },
   CodeBlock: { theme: false },
   CommandPalette: {},
   Confirmation: {},
@@ -240,7 +255,7 @@ const valueKeys: ValueKeys = {
   Metric: {},
   OtpField: {},
   Page: { header: false, width: false, actionsPlacement: false, breadcrumbsPlacement: false },
-  Pagination: {},
+  Pagination: { variant: false, siblings: false, boundaries: false, showEdges: false },
   Popover: {},
   Progress: { variant: false, color: false },
   QueryState: {},
@@ -251,12 +266,11 @@ const valueKeys: ValueKeys = {
   SelectField: {},
   Skeleton: { density: true },
   SliderField: {},
-  StatusBadge: { variant: true, density: true },
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
   Stack: { gap: false },
   Stepper: { variant: false },
   SwitchField: {},
-  TableFilters: {},
+  TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false },
   Toast: {},
   Tooltip: { delay: false },

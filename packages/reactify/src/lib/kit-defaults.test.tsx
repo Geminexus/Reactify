@@ -9,7 +9,6 @@ import { Button, type ButtonProps } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
 import { Pagination } from "../components/navigation/pagination/pagination";
-import { StatusBadge } from "../components/data/status-badge/status-badge";
 import { FormBuilder } from "../components/form/form-builder";
 
 // Monta a árvore de padrões dada, de fora para dentro: os `defaults` do
@@ -195,25 +194,6 @@ describe("padrões nos componentes", () => {
       screen.getByRole("textbox", { name }).closest("[data-slot=field-box]");
     expect(frameOf("Cliente")).toHaveAttribute("data-variant", "filled");
     expect(frameOf("Código do pedido")).toHaveAttribute("data-variant", "outlined");
-  });
-
-  it("o StatusBadge segue a própria chave, não a do Chip em que se apoia", () => {
-    render(
-      <KitDefaults value={{ Chip: { variant: "outlined" } }}>
-        <StatusBadge status="success" />
-        <KitDefaults value={{ StatusBadge: { variant: "flat" } }}>
-          <StatusBadge status="danger" />
-        </KitDefaults>
-      </KitDefaults>,
-    );
-    expect(screen.getByText("Concluído").closest("[data-slot=chip]")).toHaveAttribute(
-      "data-variant",
-      "tonal",
-    );
-    expect(screen.getByText("Com erro").closest("[data-slot=chip]")).toHaveAttribute(
-      "data-variant",
-      "flat",
-    );
   });
 
   it("as peças internas não seguem a cor padrão do Button", () => {

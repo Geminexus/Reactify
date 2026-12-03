@@ -224,7 +224,11 @@ Da mais ampla à mais local: tema (tokens, `theme`, `ThemeScope`,
 `[data-theme]`), tipografia (`--font-*`), padrões (`defaults`, `KitDefaults`,
 `data-density`, com props, configuráveis, `className`, `classNames` e
 `slots`), props do vocabulário, `className` e `render`, classes por parte
-(`classNames`), conteúdo por parte (`slots`), ícones (`icons`) e primitivos.
+(`classNames`), conteúdo por parte (`slots`: a confirmação, o Markdown, os
+textos da DataTable, o resumo da Pagination, o separador do Breadcrumbs, a
+bolinha e o texto (`content`) do Stepper e o botão e o painel (`button`,
+`panel`) dos filtros), ícones
+(`icons`, inclusive `filter`, `first`, `last` e `separator`) e primitivos.
 Escolha a camada de cima para baixo e pare na primeira que resolve. As
 camadas, a precedência, a tabela de partes de cada componente, os slots (e a
 exceção do Markdown), o setup completo de um app, a troca de fonte em 3

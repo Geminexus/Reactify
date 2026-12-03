@@ -7,7 +7,7 @@ import { kitTones } from "./vocabulary";
  * principal de `contrast.ts`. Cada grupo entra em `CONTRAST_PAIRS`.
  */
 
-// Selo apagado do `StatusBadge` (preset `muted`): o texto apagado sobre o
+// Selo apagado do `Chip` (cor `var(--muted-foreground)`): o texto apagado sobre o
 // próprio tom a 14% (o `tonal` de cor livre, `color-mix` com transparente),
 // sobre o fundo e sobre o cartão (a tabela dentro de um `Card`).
 export const mutedBadgePairs: ReadonlyArray<ContrastPair> = (
@@ -24,6 +24,31 @@ export const mutedBadgePairs: ReadonlyArray<ContrastPair> = (
   bgTint: { light: 0.14, dark: 0.14 },
   tintOver,
 }));
+
+// Linha marcada da `DataTable` (seleção múltipla): o texto e o texto apagado
+// sobre a primária tingida (`bg-primary/10`, `/20` no escuro; o par do `tonal`
+// da primária do Chip), sobre o fundo e sobre o cartão (a tabela num `Card`).
+export const selectedRowPairs: ReadonlyArray<ContrastPair> = (
+  [
+    ["texto", "foreground"],
+    ["texto apagado", "muted-foreground"],
+  ] as const
+).flatMap(([text, fg]) =>
+  (
+    [
+      ["fundo", "background"],
+      ["cartão", "card"],
+    ] as const
+  ).map(([surface, tintOver]) => ({
+    area: "surfaces" as const,
+    name: `${text} da linha marcada da tabela sobre o ${surface} (primária tingida)`,
+    fg,
+    bg: "primary" as const,
+    min: 4.5 as const,
+    bgTint: { light: 0.1, dark: 0.2 },
+    tintOver,
+  })),
+);
 
 // Ícone do tom no toast (`toast.*`): a cor do tom sobre o popover, marca não
 // textual que pede 3:1 (o texto do toast é o par "texto sobre popover"). O

@@ -1,4 +1,11 @@
-import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 // Import circular (kit-provider → confirm-dialog → confirmation → kit-provider): seguro
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
@@ -15,15 +22,17 @@ import {
 } from "./theme";
 
 /** O que o kit entrega ao link além do destino: a aparência e o estado. */
-export interface LinkRenderProps {
-  className?: string;
-  "aria-current"?: "page";
+export interface LinkRenderProps extends Omit<ComponentProps<"a">, "href" | "children" | "ref"> {
   /** `-1` quando o link não é parada de Tab (o item da paleta é quem recebe a escolha). */
   tabIndex?: number;
   /** Nome acessível quando o link não mostra texto (navegação recolhida, só ícone). */
   "aria-label"?: string;
   /** O `data-testid` que o item da config pede para o link. */
   "data-testid"?: string;
+  /** Marcas de dados que o componente põe na raiz (o Chip clicável). */
+  "data-slot"?: string;
+  "data-variant"?: string;
+  "data-color"?: string;
 }
 
 /**

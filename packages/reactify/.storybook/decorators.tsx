@@ -3,9 +3,17 @@ import { KitProvider, type LinkRenderer } from "../src/lib/kit-provider";
 import { toolbarDensity, toolbarLocale, toolbarTheme } from "./globals";
 
 // Na vitrine não há router: o link do kit (`KitProvider`) não sai da página
-// do exemplo, para um clique não trocar o quadro por uma rota inexistente.
+// do exemplo, para um clique não trocar o quadro por uma rota inexistente. O
+// `onClick` que a peça manda (fechar a gaveta, o menu) roda antes.
 const previewLink: LinkRenderer = (href, children, props) => (
-  <a href={href} {...props} onClick={(event) => event.preventDefault()}>
+  <a
+    href={href}
+    {...props}
+    onClick={(event) => {
+      props.onClick?.(event);
+      event.preventDefault();
+    }}
+  >
     {children}
   </a>
 );

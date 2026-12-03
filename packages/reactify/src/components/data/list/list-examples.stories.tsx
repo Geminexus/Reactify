@@ -1,8 +1,12 @@
 import { fn } from "storybook/test";
 import {
   CheckIcon,
+  CircleCheckIcon,
+  CircleDotIcon,
   ClipboardListIcon,
+  LoaderCircleIcon,
   MapPinIcon,
+  OctagonXIcon,
   PencilIcon,
   RotateCcwIcon,
   StarIcon,
@@ -10,8 +14,9 @@ import {
   UserPlusIcon,
 } from "lucide-react";
 
+import type { ChipAppearance } from "../../content/chip/chip";
 import { List, type ListItemContent, type ListProps } from "./list";
-import { statusPresets, type StatusDefinition } from "../status-badge/status-badge";
+import { StatusStamp } from "../../../docs/status-stamp";
 import preview from "../../../../.storybook/preview";
 
 /*
@@ -81,11 +86,11 @@ const tasks: TaskRow[] = [
 ];
 
 const taskStatuses = {
-  todo: { ...statusPresets.neutral, label: "A fazer" },
-  doing: { ...statusPresets.running, label: "Em andamento" },
-  blocked: { ...statusPresets.danger, label: "Bloqueada" },
-  done: { ...statusPresets.success, label: "Concluída" },
-} satisfies Record<TaskRow["status"], StatusDefinition>;
+  todo: { label: "A fazer", color: "neutral", icon: <CircleDotIcon /> },
+  doing: { label: "Em andamento", color: "progress", icon: <LoaderCircleIcon />, loading: true },
+  blocked: { label: "Bloqueada", color: "danger", icon: <OctagonXIcon /> },
+  done: { label: "Concluída", color: "success", icon: <CircleCheckIcon /> },
+} satisfies Record<TaskRow["status"], ChipAppearance>;
 
 export const Tarefas = meta.story({
   name: "Tarefas da equipe",
@@ -107,7 +112,7 @@ export const Tarefas = meta.story({
             <span>Prazo: {task.due}</span>
           </>
         ),
-        status: { status: task.status, statuses: taskStatuses, stamp: true },
+        status: <StatusStamp appearance={taskStatuses[task.status]} />,
         actions: [
           {
             id: "done",
@@ -165,10 +170,10 @@ const deliveries: DeliveryRow[] = [
 ];
 
 const deliveryStatuses = {
-  route: { color: "progress", icon: <TruckIcon className="size-3.5" />, label: "Em rota" },
-  delivered: { ...statusPresets.success, label: "Entregue" },
-  failed: { ...statusPresets.danger, label: "Ausente" },
-} satisfies Record<DeliveryRow["status"], StatusDefinition>;
+  route: { label: "Em rota", color: "progress", icon: <TruckIcon /> },
+  delivered: { label: "Entregue", color: "success", icon: <CircleCheckIcon /> },
+  failed: { label: "Ausente", color: "danger", icon: <OctagonXIcon /> },
+} satisfies Record<DeliveryRow["status"], ChipAppearance>;
 
 const deliveryAccent = { route: "progress", delivered: "success", failed: "danger" } as const;
 
@@ -180,7 +185,7 @@ function deliveryItem(delivery: DeliveryRow): ListItemContent {
     media: <MapPinIcon aria-hidden />,
     accent: deliveryAccent[delivery.status],
     meta: <span>Janela {delivery.window}</span>,
-    status: { status: delivery.status, statuses: deliveryStatuses, stamp: true },
+    status: <StatusStamp appearance={deliveryStatuses[delivery.status]} />,
     href: `#/entregas/${delivery.id}`,
     actions:
       delivery.status === "failed"

@@ -76,6 +76,11 @@ describe("DataTable no locale do KitProvider", () => {
     expect(rows().map(([name]) => name)).toEqual(order);
   });
 
+  it("o topo conta os itens no idioma do provider", () => {
+    renderIn("en-US");
+    expect(screen.getByText("2 items")).toBeInTheDocument();
+  });
+
   it("coluna de data com format date mostra só o dia", () => {
     const dateOnly: ColumnConfig<CustomerRow>[] = [
       { id: "name", header: "Name", type: "text" },

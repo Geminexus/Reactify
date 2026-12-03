@@ -1,15 +1,24 @@
-import { Fragment } from "react";
+import { Fragment, type ComponentProps, type ReactNode } from "react";
 
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../../../primitives/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from "../../../primitives/dropdown-menu";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 
@@ -17,73 +26,208 @@ export interface BreadcrumbConfig {
   label: string;
   /** Link pronto. O último item é a página atual e ignora o `href`. */
   href?: string;
+  /**
+   * Ícone antes do rótulo (elemento de qualquer biblioteca). Fica
+   * dentro do link (ou da página atual), com o rótulo, no mesmo alvo de
+   * clique; é decorativo: o nome acessível continua o `label`.
+   */
+  icon?: ReactNode;
 }
 
-export interface BreadcrumbsProps {
+export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"> {
   /** Os níveis da trilha, da raiz à página atual (o último item). */
   items: ReadonlyArray<BreadcrumbConfig>;
+  /**
+   * Máximo de níveis à vista (mínimo 2; sem ele, todos). Passando disso,
+   * ficam o primeiro nível, um botão `…` e os últimos `maxItems - 1`; os do
+   * meio abrem num menu de links.
+   */
+  maxItems?: number;
   /** Classes extras na raiz da trilha (o `nav`). */
   className?: string;
   /**
    * Classes por parte (`breadcrumbsParts`): `list` (a lista), `item` (cada
-   * `li` de nível), `link` (os níveis com link), `current` (a página atual) e
-   * `separator` (o separador entre níveis). O `list` troca o espaçamento a
-   * partir de `sm` (640px): para vencer, use a mesma variante (`sm:gap-4`).
+   * `li` de nível), `link` (os níveis com link), `current` (a página atual),
+   * `separator` (o separador entre níveis), `icon` (a casa do ícone do nível)
+   * e `ellipsis` (o botão `…` da trilha recolhida). O `list` troca o
+   * espaçamento a partir de `sm` (640px): para vencer, use a mesma variante
+   * (`sm:gap-4`).
    */
   classNames?: ClassNames<BreadcrumbsPart>;
+  /**
+   * Conteúdo do `separator` entre níveis; recebe `{ index }` (0 no primeiro
+   * separador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do
+   * Stepper).
+   */
+  slots?: Slots<{ separator: { index: number } }>;
 }
 
 /** As partes do Breadcrumbs que aceitam classe em `classNames`. */
-export const breadcrumbsParts = ["list", "item", "link", "current", "separator"] as const;
+export const breadcrumbsParts = [
+  "list",
+  "item",
+  "link",
+  "current",
+  "separator",
+  "icon",
+  "ellipsis",
+] as const;
 export type BreadcrumbsPart = (typeof breadcrumbsParts)[number];
+
+type Entry =
+  { kind: "item"; item: BreadcrumbConfig } | { kind: "hidden"; items: BreadcrumbConfig[] };
+
+/** Recolhe o meio da trilha: o primeiro, o grupo oculto e os últimos `maxItems - 1`. */
+function visibleEntries(items: ReadonlyArray<BreadcrumbConfig>, maxItems?: number): Entry[] {
+  if (maxItems !== undefined && maxItems < 2) {
+    throw new Error(`Breadcrumbs: maxItems must be at least 2, received ${maxItems}`);
+  }
+  const asItems = (list: ReadonlyArray<BreadcrumbConfig>): Entry[] =>
+    list.map((item) => ({ kind: "item", item }));
+  if (maxItems === undefined || items.length <= maxItems) return asItems(items);
+  const tail = maxItems - 1;
+  return [
+    ...asItems(items.slice(0, 1)),
+    { kind: "hidden", items: items.slice(1, items.length - tail) },
+    ...asItems(items.slice(items.length - tail)),
+  ];
+}
 
 /**
  * Trilha de navegação a partir de links prontos; não conhece o router: o link
  * vem do `KitProvider` (sem ele, `<a href>`).
  *
- * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Breadcrumbs`) e somam às da instância.
+ * `maxItems`, `className`, `classNames` e `slots` aceitam padrão pelo
+ * `KitProvider` e pelo `KitDefaults` (chave `Breadcrumbs`) e somam às da
+ * instância.
  */
 export function Breadcrumbs(allProps: BreadcrumbsProps) {
-  const { items, className, classNames } = useKitDefaults("Breadcrumbs", allProps);
-  const { linkRenderer: renderLink, messages } = useKit();
+  const { items, maxItems, className, classNames, slots, ...rest } = useKitDefaults(
+    "Breadcrumbs",
+    allProps,
+  );
+  const { messages, icons } = useKit();
+  const entries = visibleEntries(items, maxItems);
   return (
-    <Breadcrumb aria-label={messages.breadcrumbs} className={className}>
+    <Breadcrumb aria-label={messages.breadcrumbs} {...rest} className={className}>
       <BreadcrumbList className={cn("text-ui sm:gap-2", classNames?.list)}>
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1;
+        {entries.map((entry, index) => {
+          const isLast = index === entries.length - 1;
           return (
-            <Fragment key={`${index}-${item.label}`}>
+            <Fragment key={entry.kind === "item" ? `${index}-${entry.item.label}` : "hidden"}>
               <BreadcrumbItem className={cn("min-w-0", classNames?.item)}>
-                {isLast || !item.href ? (
-                  // Sem teto próprio: a página atual só corta quando não cabe
-                  // na linha (a trilha quebra antes de cortar).
-                  <TruncatedText
-                    text={item.label}
-                    className={cn(
-                      "max-w-full rounded-sm focus-visible:focus-outline",
-                      classNames?.current,
-                    )}
-                    render={<BreadcrumbPage />}
-                  />
+                {entry.kind === "item" ? (
+                  <Level item={entry.item} isLast={isLast} classNames={classNames} />
                 ) : (
-                  // O link é o próprio texto cortado: trunca, recebe o foco e abre o
-                  // tooltip com o nome inteiro.
-                  <TruncatedText
-                    text={item.label}
-                    className={cn(
-                      "max-w-48 rounded-sm transition-colors hover:text-foreground focus-visible:focus-outline",
-                      classNames?.link,
-                    )}
-                    render={renderLink(item.href, item.label, {})}
-                  />
+                  <HiddenLevels items={entry.items} classNames={classNames} />
                 )}
               </BreadcrumbItem>
-              {!isLast && <BreadcrumbSeparator className={classNames?.separator} />}
+              {!isLast && (
+                <BreadcrumbSeparator className={classNames?.separator}>
+                  {renderSlot(slots?.separator, { index }, () => icons.separator)}
+                </BreadcrumbSeparator>
+              )}
             </Fragment>
           );
         })}
       </BreadcrumbList>
     </Breadcrumb>
+  );
+}
+
+interface LevelProps {
+  item: BreadcrumbConfig;
+  isLast: boolean;
+  classNames?: ClassNames<BreadcrumbsPart>;
+}
+
+/** Um nível da trilha: ícone e o rótulo, como link ou como página atual. */
+function Level({ item, isLast, classNames }: LevelProps) {
+  const { linkRenderer: renderLink } = useKit();
+  // O ícone vai dentro do elemento do nível (link ou página atual): o clique
+  // no ícone navega e o nome acessível segue o rótulo.
+  const icon = item.icon && (
+    <IconSlot className={cn("me-1.5 align-middle", classNames?.icon)}>{item.icon}</IconSlot>
+  );
+  if (isLast || !item.href) {
+    // Sem teto próprio: a página atual só corta quando não cabe na linha
+    // (a trilha quebra antes de cortar).
+    return (
+      <TruncatedText
+        text={item.label}
+        className={cn("max-w-full rounded-sm focus-visible:focus-outline", classNames?.current)}
+        render={
+          <BreadcrumbPage>
+            {icon}
+            {item.label}
+          </BreadcrumbPage>
+        }
+      />
+    );
+  }
+  // O link é o próprio texto cortado: trunca, recebe o foco e abre o tooltip
+  // com o nome inteiro.
+  return (
+    <TruncatedText
+      text={item.label}
+      className={cn(
+        "max-w-48 rounded-sm transition-colors hover:text-foreground focus-visible:focus-outline",
+        classNames?.link,
+      )}
+      render={renderLink(
+        item.href,
+        <>
+          {icon}
+          {item.label}
+        </>,
+        {},
+      )}
+    />
+  );
+}
+
+interface HiddenLevelsProps {
+  items: ReadonlyArray<BreadcrumbConfig>;
+  classNames?: ClassNames<BreadcrumbsPart>;
+}
+
+/** O botão `…` e o menu de links com os níveis do meio. */
+function HiddenLevels({ items, classNames }: HiddenLevelsProps) {
+  const { linkRenderer: renderLink, messages } = useKit();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <button
+            type="button"
+            aria-label={messages.breadcrumbsHidden(items.length)}
+            className={cn(
+              // Alvo de 24px no botão; abaixo de `md`, a área de toque cresce por fora (`after:`).
+              "relative inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm transition-colors after:absolute after:-inset-3 hover:text-foreground focus-visible:focus-outline md:after:hidden",
+              classNames?.ellipsis,
+            )}
+          />
+        }
+      >
+        <BreadcrumbEllipsis />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-auto max-w-80 min-w-44">
+        {items.map((item, index) =>
+          item.href ? (
+            <DropdownMenuLinkItem
+              key={`${index}-${item.label}`}
+              render={renderLink(item.href, item.label, {})}
+              closeOnClick
+            >
+              {item.label}
+            </DropdownMenuLinkItem>
+          ) : (
+            <DropdownMenuItem key={`${index}-${item.label}`} disabled>
+              {item.label}
+            </DropdownMenuItem>
+          ),
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
