@@ -38,7 +38,11 @@ export default defineConfig({
     rolldownOptions: {
       // Toda dependência e peer fica de fora: só o código do próprio pacote
       // (caminho relativo ou absoluto) entra no `dist`.
-      external: (id) => !id.startsWith(".") && !path.isAbsolute(id) && !id.startsWith("\0"),
+      // O `import "./x.css"` também fica de fora: o CSS sai do
+      // `scripts/build-css.mjs` e o JS do `dist` mantém o import dele.
+      external: (id) =>
+        id.endsWith(".css") ||
+        (!id.startsWith(".") && !path.isAbsolute(id) && !id.startsWith("\0")),
       output: {
         preserveModules: true,
         preserveModulesRoot: "src",

@@ -1,7 +1,6 @@
 import { definePreview, type Decorator } from "@storybook/react-vite";
 import { Toaster } from "../../../packages/reactify/src/components/feedback/toast/toast";
 import "./storybook.css";
-import "./docs.css";
 import { kitDecorators } from "../../../packages/reactify/src/storybook/decorators";
 import { ThemedDocsContainer } from "../../../packages/reactify/src/storybook/docs-container";
 import { KitDocsPage } from "../../../packages/reactify/src/storybook/docs-page";

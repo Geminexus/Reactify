@@ -4,6 +4,7 @@ import { addons } from "storybook/preview-api";
 import { create } from "storybook/theming";
 import { Toaster } from "../components/feedback/toast/toast";
 import { KitProvider } from "../lib/kit-provider";
+import "./docs.css";
 import { toolbarLocale } from "./globals";
 import { FONT_BASE, FONT_CODE, THEME_HEX } from "./theme-colors";
 
