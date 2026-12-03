@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# pre-commit: formata os arquivos staged do pacote e roda o lint, via `make`.
+# Ativar uma vez por clone: `make setup`.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Só o que o prettier do pacote cobre; exclui os removidos do commit.
+mapfile -t files < <(
+  git diff --cached --name-only --diff-filter=ACMR -- 'packages/reactify/*' |
+    grep -E '\.(ts|tsx|js|mjs|json|css)$' || true
+)
+
+if [ "${#files[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+make fmt-file FILE="${files[*]}"
+git add -- "${files[@]}"
+make lint

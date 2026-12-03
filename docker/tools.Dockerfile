@@ -13,8 +13,8 @@ RUN npm install -g pnpm@${PNPM_VERSION} && npm cache clean --force
 
 # A imagem noble traz `ubuntu` em 1000:1000; realinha ao uid/gid do host. O
 # `pwuser`, padrão das imagens do Playwright, é 1001 e não serve.
-RUN groupmod -o -g "$GID" ubuntu 2>/dev/null || true; \
-    usermod -o -u "$UID" -g "$GID" ubuntu 2>/dev/null || true; \
+RUN groupmod -o -g "$GID" ubuntu && \
+    usermod -o -u "$UID" -g "$GID" ubuntu && \
     chown -R "$UID:$GID" /home/ubuntu
 
 USER $UID:$GID

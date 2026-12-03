@@ -1,0 +1,74 @@
+name: Release
+
+# Fluxo Changesets em push na main:
+#  - com changesets pendentes, abre/atualiza o PR "Version Packages" (bump + CHANGELOG);
+#  - sem changesets, publica no npm a versão que ainda não está no registry.
+#
+# Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance: o repo
+# de origem é público. A primeira versão sai à mão, com
+# `scripts/bootstrap-npm-package.mjs` (uso do dono, uma vez); depois o dono
+# configura o Trusted Publisher do pacote no npmjs.com e o CI assume.
+#
+# O `paths` poupa runner: push sem changeset nem versão nova não tem o que lançar.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".changeset/**"
+      - "packages/reactify/package.json"
+  workflow_dispatch:
+
+concurrency: release-${{ github.ref }}
+
+permissions:
+  contents: write # changesets/action commita na branch do PR e cria tags
+  pull-requests: write # abre/atualiza o PR "Version Packages"
+  id-token: write # OIDC para o npm Trusted Publisher
+
+jobs:
+  npm:
+    name: "@geminexus/reactify → npm"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # pnpm 11.24.0 vem do `packageManager` da raiz (fonte única).
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # OIDC (Trusted Publisher) exige npm >= 11.5.1.
+      # ATENÇÃO: este `@latest` acompanha os majors do npm, e o npm 12 mudou o
+      # `npm info --json` para SEMPRE devolver um array. O @changesets/cli até
+      # 2.31.0 lia `.versions` do objeto de topo, achava que nada estava
+      # publicado e tentava republicar a versão atual: o registry recusava e o
+      # job ficava vermelho. Corrigido no 2.31.1 (por isso `^2.31.1` na raiz).
+      # Se um novo major do npm quebrar de novo, olhe primeiro a versão do Changesets.
+      - name: Atualizar npm (OIDC)
+        run: npm install --global npm@latest
+
+      - run: pnpm install --frozen-lockfile
+
+      # Build antes do changesets/action: o `prepublishOnly` do pacote também
+      # builda, mas aqui o PR de versão já prova que o lote constrói.
+      - name: Build
+        run: pnpm --filter @geminexus/reactify run build
+
+      # Fica no v1 de propósito: o changesets/action@v2 exige o Changesets CLI v3
+      # (major) e renomeia os inputs. Migrar os dois juntos é trabalho à parte.
+      - name: Changesets - PR de versão ou publicação
+        uses: changesets/action@v1
+        with:
+          version: pnpm ci:version
+          publish: pnpm ci:publish
+          # commitMode=github-api cria commit e tag pela API, já assinados pelo
+          # GitHub, sem chave nem conta de bot.
+          commitMode: github-api
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

@@ -52,6 +52,9 @@ Nunca rode `make` de dentro de um pacote.
 | Ferramentas de agente do Storybook | `make tools ARGS="docs list"` |
 | Texto de uma skill do Storybook | `make skills ARGS="component-docs"` |
 | Shell na imagem de ferramentas | `make shell` |
+| Ligar os hooks de git (uma vez por clone) | `make setup` |
+| Criar e ver changesets | `make changeset`, `make changeset-status` |
+| actionlint nos workflows do GitHub | `make lint:workflows` |
 
 Portas: vitrine **16106**, playground **16107**. Conflito de porta é erro:
 não mude uma em um arquivo só.
@@ -231,9 +234,10 @@ reproduz, visto falhar antes.
 - Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres,
   sem atribuição de coautoria. `git add` por caminho; nunca `--no-verify`.
 - Todo PR que muda `packages/reactify` leva um changeset (Changesets). Sem
-  node no host, crie-o dentro do container (`make shell`, depois
-  `pnpm changeset`).
-- O `pre-push` roda `make verify`; a publicação no npm é manual, do dono.
+  node no host, crie-o com `make changeset` (interativo, em container).
+- `make setup` liga os hooks: o `pre-commit` formata e lint os staged, e o
+  `pre-push` roda `make verify`. A publicação inicial no npm é manual, do dono
+  (`scripts/bootstrap-npm-package.mjs`); depois o `release.yml` assume.
 - Termo proibido em texto público é barrado por `make check:forbidden`.
 
 ## Extração do monorepo de origem

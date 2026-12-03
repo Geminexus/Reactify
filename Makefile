@@ -107,7 +107,13 @@ tools: ## Ferramentas de agente do Storybook (ARGS="docs list")
 skills: ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
 	$(PNPM) --filter $(DOCS) exec storybook skills $(ARGS)
 
-verify: check check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + stories + build + fronteira + playground + vitrine estática
+# actionlint oficial em container, sobre .github/workflows (sem workflows ele
+# falha, de propósito). Fixe a tag se o `latest` quebrar o gate.
+lint\:workflows: ## actionlint nos workflows do GitHub
+	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:latest -color
+
+# Espelho do CI: ao mudar este alvo, mude `.github/workflows/ci.yml` (e o inverso).
+verify: check lint\:workflows check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + workflows + stories + build + fronteira + playground + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
@@ -119,4 +125,17 @@ fmt-file: ## Formata um arquivo (FILE=packages/reactify/src/...)
 shell: ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
 
-.PHONY: help image install lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell
+# Uma vez por clone: liga os hooks versionados em .githooks.
+setup: ## Liga os hooks de git (core.hooksPath = .githooks)
+	git config core.hooksPath .githooks
+
+# Interativo (precisa de TTY): cria o .changeset/*.md da mudança.
+changeset: ## Cria um changeset (interativo)
+	docker run --rm -it -v $(CURDIR):/repo -w /repo \
+	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+	  $(TOOLS_IMAGE) pnpm changeset
+
+changeset-status: ## Mostra os changesets pendentes
+	$(PNPM) changeset status
+
+.PHONY: help image install setup changeset changeset-status lint\:workflows lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell

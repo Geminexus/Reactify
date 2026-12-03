@@ -1,0 +1,37 @@
+name: Changeset check
+
+# Exige um changeset novo em PR que mexe no pacote publicável.
+# O PR "Version Packages" (branch changeset-release/*) consome os changesets e
+# por isso é pulado: ele nunca teria um `.md` novo.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changeset-check:
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Exigir changeset para mudanças em packages/reactify
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          RANGE="origin/${BASE}...HEAD"
+          CHANGED=$(git diff --name-only "$RANGE" -- packages/reactify || true)
+          CS=$(git diff --name-only --diff-filter=A "$RANGE" -- .changeset \
+                 | grep -E '^\.changeset/.+\.md$' | grep -v '/README\.md$' || true)
+          if [[ -n "$CHANGED" && -z "$CS" ]]; then
+            echo "::error::Mudança em packages/reactify sem changeset."
+            echo "Rode 'make changeset' e commite o .changeset/*.md."
+            exit 1
+          fi
+          echo "OK"

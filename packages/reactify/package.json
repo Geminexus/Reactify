@@ -102,7 +102,7 @@
     "test:watch": "vitest --project unit",
     "test:exports": "vitest run --project boundary src/exports.test.ts",
     "test:pack": "vitest run --project boundary scripts/pack-check.test.ts",
-    "test:types-consumer": "node scripts/consumer-types/check.mjs"
+    "test:types-consumer": "node --test scripts/consumer-types/classify.test.mjs && node scripts/consumer-types/check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

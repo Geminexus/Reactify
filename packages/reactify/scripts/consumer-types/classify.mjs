@@ -49,7 +49,8 @@ export function classifyTscOutput({ output, status, cwd, repoRoot, known = KNOWN
   const matched = uses.reduce((total, count) => total + count, 0);
   const problems = [];
   // Inclui o erro global sem arquivo (`error TS5xxx`), que nunca casa a lista.
-  if (status !== 0 && errorLines.length > matched) {
+  // Vale com qualquer status: linha "error TS" não casada falha mesmo com 0.
+  if (errorLines.length > matched) {
     problems.push(
       `tsc tem ${errorLines.length} erro(s) e só ${matched} casam a lista:\n${unexpected.join("\n")}`,
     );

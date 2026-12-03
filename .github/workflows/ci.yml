@@ -1,0 +1,92 @@
+name: CI
+
+# Espelho do `make verify`; ao mudar um, mude o outro.
+# Cada passo cita o alvo do Makefile que ele reproduz.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm 11.24.0 vem do `packageManager` da raiz (fonte única).
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Chromium do Playwright 1.62.1, o mesmo da imagem de ferramentas.
+      - name: Chromium do Playwright
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/docs
+
+      # make lint
+      - name: Lint
+        run: pnpm --filter @geminexus/reactify run lint
+
+      # make typecheck
+      - name: Typecheck
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs run typecheck
+
+      # make test:unit
+      - name: Unit
+        run: pnpm --filter @geminexus/reactify run test
+
+      # make lint:workflows
+      - name: Workflows (actionlint)
+        uses: docker://rhysd/actionlint:latest
+        with:
+          args: -color
+
+      # make check:forbidden
+      - name: Termos proibidos
+        run: bash scripts/check-forbidden.sh
+
+      # make test:stories
+      - name: Stories
+        run: timeout 600 pnpm --filter @geminexus/reactify-docs run test:stories
+
+      # make build
+      - name: Build
+        run: pnpm --filter @geminexus/reactify run build
+
+      # make test:exports
+      - name: Exports
+        run: pnpm --filter @geminexus/reactify run test:exports
+
+      # make test:pack
+      - name: Pack
+        run: pnpm --filter @geminexus/reactify run test:pack
+
+      # make test:types-consumer
+      - name: Tipos do consumidor
+        run: pnpm --filter @geminexus/reactify run test:types-consumer
+
+      # make playground:test
+      - name: Playground
+        run: |
+          pnpm --filter @geminexus/reactify-playground run typecheck
+          pnpm --filter @geminexus/reactify-playground run build
+          timeout 300 pnpm --filter @geminexus/reactify-playground run test:e2e
+
+      # make docs:build
+      - name: Vitrine estática
+        run: pnpm --filter @geminexus/reactify-docs run storybook:build

@@ -53,6 +53,14 @@ describe("classifyTscOutput", () => {
     });
   });
 
+  it("falha com linha de erro não casada mesmo com status 0", () => {
+    const stray = "src/a.ts(1,1): error TS2322: Type 'x' is not assignable to type 'y'.";
+    assert.deepEqual(classify(`${stray}\n${knownLine}\n`, 0), {
+      ok: false,
+      problems: [`tsc tem 2 erro(s) e só 1 casam a lista:\n${stray}`],
+    });
+  });
+
   it("falha com status de erro sem nenhuma linha de erro", () => {
     const result = classify("Segmentation fault\n", 134);
     assert.equal(result.ok, false);
