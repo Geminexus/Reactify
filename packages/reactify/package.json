@@ -14,25 +14,83 @@
   "engines": {
     "node": ">=24"
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./components/*": "./src/components/*",
-    "./helpers": "./src/helpers.ts",
-    "./lib/kit-provider": "./src/lib/kit-provider.tsx",
-    "./lib/kit-defaults": "./src/lib/kit-defaults.tsx",
-    "./lib/theme": "./src/lib/theme.tsx",
-    "./lib/messages": "./src/lib/messages.ts",
-    "./lib/messages/en-US": "./src/lib/messages/en-US.ts",
-    "./lib/icons": "./src/lib/icons.tsx",
-    "./lib/customization": "./src/lib/customization.ts",
-    "./lib/data-state": "./src/lib/data-state.ts",
-    "./lib/highlighter": "./src/lib/highlighter.tsx",
-    "./foundations/*": "./src/foundations/*",
-    "./primitives/*": "./src/primitives/*",
-    "./styles/*.css": "./src/styles/*.css",
-    "./storybook/*": "./src/storybook/*"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.js"
+    },
+    "./helpers": {
+      "types": "./dist/helpers.d.ts",
+      "import": "./dist/helpers.js"
+    },
+    "./lib/kit-provider": {
+      "types": "./dist/lib/kit-provider.d.ts",
+      "import": "./dist/lib/kit-provider.js"
+    },
+    "./lib/kit-defaults": {
+      "types": "./dist/lib/kit-defaults.d.ts",
+      "import": "./dist/lib/kit-defaults.js"
+    },
+    "./lib/theme": {
+      "types": "./dist/lib/theme.d.ts",
+      "import": "./dist/lib/theme.js"
+    },
+    "./lib/messages": {
+      "types": "./dist/lib/messages.d.ts",
+      "import": "./dist/lib/messages.js"
+    },
+    "./lib/messages/en-US": {
+      "types": "./dist/lib/messages/en-US.d.ts",
+      "import": "./dist/lib/messages/en-US.js"
+    },
+    "./lib/icons": {
+      "types": "./dist/lib/icons.d.ts",
+      "import": "./dist/lib/icons.js"
+    },
+    "./lib/customization": {
+      "types": "./dist/lib/customization.d.ts",
+      "import": "./dist/lib/customization.js"
+    },
+    "./lib/data-state": {
+      "types": "./dist/lib/data-state.d.ts",
+      "import": "./dist/lib/data-state.js"
+    },
+    "./lib/highlighter": {
+      "types": "./dist/lib/highlighter.d.ts",
+      "import": "./dist/lib/highlighter.js"
+    },
+    "./foundations/*.css": "./dist/foundations/*.css",
+    "./foundations/*": {
+      "types": "./dist/foundations/*.d.ts",
+      "import": "./dist/foundations/*.js"
+    },
+    "./primitives/*": {
+      "types": "./dist/primitives/*.d.ts",
+      "import": "./dist/primitives/*.js"
+    },
+    "./styles/*.css": "./dist/styles/*.css",
+    "./storybook/*": {
+      "types": "./dist/storybook/*.d.ts",
+      "import": "./dist/storybook/*.js"
+    }
   },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
+    "build": "rm -rf dist && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "prepublishOnly": "pnpm run build",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "lint:fix": "eslint . --fix --cache --cache-location node_modules/.cache/eslint/",
@@ -42,6 +100,8 @@
     "test": "vitest run --project unit",
     "test:changed": "vitest run --project unit --changed",
     "test:watch": "vitest --project unit",
+    "test:exports": "vitest run --project boundary src/exports.test.ts",
+    "test:pack": "vitest run --project boundary scripts/pack-check.test.ts",
     "build:css": "tailwindcss --input ./tailwind.css --output ./dist/styles.css --minify"
   },
   "dependencies": {
@@ -51,6 +111,7 @@
     "@tanstack/react-table": "^9.3.1",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
+    "cn": "^0.2.6",
     "date-fns": "^4.1.0",
     "lucide-react": "^1.17.0",
     "maska": "^3.2.2",
@@ -64,6 +125,7 @@
     "tabbable": "^6.2.0"
   },
   "peerDependencies": {
+    "@storybook/addon-docs": "^11.0.0",
     "@storybook/react-vite": "^11.0.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
@@ -72,6 +134,9 @@
     "zod": "^4"
   },
   "peerDependenciesMeta": {
+    "@storybook/addon-docs": {
+      "optional": true
+    },
     "@storybook/react-vite": {
       "optional": true
     },

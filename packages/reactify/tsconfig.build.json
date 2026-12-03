@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": [
+    "src/**/*.stories.*",
+    "src/**/*.test.*",
+    "src/**/*-examples.*",
+    "src/**/*.fixture.*",
+    "src/**/*.fixtures.*",
+    "src/docs/**",
+    "src/test/**"
+  ],
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "./src",
+    "outDir": "./dist"
+  }
+}

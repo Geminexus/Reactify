@@ -10,7 +10,9 @@ import { createCn } from "cn/config";
  * moldura que já mostra o foco), e ele depois de `outline-none` vence.
  * Todo componente do kit importa daqui, nunca de `"cn"` direto.
  */
-export const cn = createCn({
+// Tipo explícito: o inferido aponta para `cn/dist/types`, que o `.d.ts`
+// publicado não consegue nomear.
+export const cn: ReturnType<typeof createCn> = createCn({
   extend: {
     classGroups: {
       "font-size": [{ text: ["caption", "meta", "body", "ui", "title", "heading", "display"] }],

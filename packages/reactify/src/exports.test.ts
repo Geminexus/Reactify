@@ -1,0 +1,153 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, globSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
+// Teste de fronteira do pacote: lê o `exports` do package.json, expande cada
+// `*` sobre os arquivos de `dist` e importa cada subcaminho pelo nome do pacote,
+// como um consumidor faria. Roda só depois do build (`make test:exports`); fica
+// fora do projeto `unit`, que não depende de `dist`.
+
+const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const distDir = path.join(packageDir, "dist");
+
+const jsTarget = z.object({ types: z.string(), import: z.string() }).strict();
+const manifestSchema = z.object({
+  name: z.literal("@geminexus/reactify"),
+  exports: z.record(z.string(), z.union([z.string(), jsTarget])),
+});
+const manifest = manifestSchema.parse(
+  JSON.parse(readFileSync(path.join(packageDir, "package.json"), "utf8")),
+);
+
+interface PublicFile {
+  specifier: string;
+  file: string;
+}
+
+// Expande um par `chave → alvo` do `exports`. Sem `*`, devolve o próprio alvo;
+// com `*`, procura em `dist` os arquivos que casam o alvo e deriva o subcaminho.
+function expand(key: string, target: string): PublicFile[] {
+  const subpath = key.slice(1);
+  if (!key.includes("*")) {
+    return [{ specifier: manifest.name + subpath, file: path.join(packageDir, target) }];
+  }
+  const [prefix, suffix] = target.slice(2).split("*");
+  return globSync(`${prefix}**/*${suffix}`, { cwd: packageDir }).map((relative) => {
+    const capture = relative.slice(prefix.length, relative.length - suffix.length);
+    return {
+      specifier: manifest.name + subpath.replace("*", capture),
+      file: path.join(packageDir, relative),
+    };
+  });
+}
+
+const entries = Object.entries(manifest.exports);
+const jsFiles = entries.flatMap(([key, target]) =>
+  typeof target === "string"
+    ? []
+    : expand(key, target.import).map((entry) => ({
+        ...entry,
+        types: expand(key, target.types).find(
+          (candidate) => candidate.specifier === entry.specifier,
+        ),
+      })),
+);
+const cssFiles = entries.flatMap(([key, target]) =>
+  typeof target === "string" ? expand(key, target) : [],
+);
+
+// Resolve os subcaminhos com o resolvedor do próprio Node (autorreferência pelo
+// nome do pacote), num processo à parte: é o que um consumidor ESM enxerga, sem
+// o resolvedor do Vite no meio.
+function resolveWithNode(specifiers: string[]): string[] {
+  const script = `for (const s of JSON.parse(process.argv[1])) console.log(import.meta.resolve(s));`;
+  const output = execFileSync(
+    "node",
+    ["--input-type=module", "-e", script, JSON.stringify(specifiers)],
+    {
+      cwd: packageDir,
+      encoding: "utf8",
+    },
+  );
+  return output
+    .trim()
+    .split("\n")
+    .map((url) => fileURLToPath(url));
+}
+
+function relativeToDist(files: PublicFile[]) {
+  return files.map((entry) => path.relative(distDir, entry.file)).sort();
+}
+
+describe("fronteira do pacote (dist)", () => {
+  it("cada subcaminho JS público resolve e tem .d.ts", async () => {
+    expect(jsFiles.length).toBeGreaterThan(0);
+    const specifiers = jsFiles.map((entry) => entry.specifier);
+    expect(resolveWithNode(specifiers)).toEqual(jsFiles.map((entry) => entry.file));
+    for (const entry of jsFiles) {
+      await expect(
+        import(/* @vite-ignore */ entry.specifier),
+        entry.specifier,
+      ).resolves.toBeDefined();
+      expect(entry.types?.file, `${entry.specifier} sem .d.ts`).toBe(
+        entry.file.replace(/\.js$/, ".d.ts"),
+      );
+      expect(existsSync(entry.types?.file ?? ""), `${entry.specifier} sem .d.ts`).toBe(true);
+    }
+  });
+
+  it("os subcaminhos que o consumidor escreve hoje entregam o módulo do dist", async () => {
+    expect(
+      resolveWithNode([
+        "@geminexus/reactify",
+        "@geminexus/reactify/components/actions/button/button",
+        "@geminexus/reactify/helpers",
+        "@geminexus/reactify/lib/kit-provider",
+        "@geminexus/reactify/storybook/decorators",
+      ]).map((file) => path.relative(distDir, file)),
+    ).toEqual([
+      "index.js",
+      "components/actions/button/button.js",
+      "helpers.js",
+      "lib/kit-provider.js",
+      "storybook/decorators.js",
+    ]);
+
+    const button = await import("@geminexus/reactify/components/actions/button/button");
+    expect(button.SUCCESS_VISIBLE_MS).toBe(1600);
+    expect(button.buttonParts).toEqual(["prependIcon", "appendIcon", "spinner", "success"]);
+
+    const helpers = await import("@geminexus/reactify/helpers");
+    expect(helpers.applyMask("52998224725", "cpf")).toBe("529.982.247-25");
+
+    const provider = await import("@geminexus/reactify/lib/kit-provider");
+    expect(typeof provider.KitProvider).toBe("function");
+  });
+
+  it("os CSS públicos existem e não importam shadcn nem tw-animate-css", () => {
+    expect(relativeToDist(cssFiles)).toEqual([
+      "foundations/density.css",
+      "foundations/focus.css",
+      "foundations/motion.css",
+      "foundations/tokens.css",
+      "styles/theme.css",
+    ]);
+    const theme = readFileSync(path.join(distDir, "styles/theme.css"), "utf8");
+    expect(theme).not.toContain('@import "shadcn');
+    expect(theme).not.toContain('@import "tw-animate-css');
+    // O conteúdo dos dois veio embutido, e as diretivas do Tailwind seguem cruas.
+    expect(theme).toContain("@custom-variant data-open");
+    expect(theme).toContain("@property --tw-animation-delay");
+    expect(theme).toContain('@import "../foundations/tokens.css";');
+  });
+
+  it("o dist não leva stories, testes, exemplos nem docs", () => {
+    const leaked = globSync("dist/**/*", { cwd: packageDir }).filter((file) =>
+      /\.stories\.|\.test\.|-examples\.|\.fixtures?\.|\/docs\/|\/test\//.test(file),
+    );
+    expect(leaked).toEqual([]);
+  });
+});
