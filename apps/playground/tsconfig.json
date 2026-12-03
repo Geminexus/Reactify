@@ -9,6 +9,7 @@
     "moduleResolution": "bundler",
     "noEmit": true,
     "strict": true,
+    // `framer-motion` (dep do kit) falha com `skipLibCheck: false`; a prova estrita dos tipos do kit é `make test:types-consumer`.
     "skipLibCheck": true,
     "noUncheckedSideEffectImports": true
   }
