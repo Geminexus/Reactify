@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import type { ClassNames } from "../lib/customization";
 import { cn } from "../lib/utils";
@@ -19,6 +19,8 @@ export interface SliderMark {
 type SliderProps = SliderPrimitive.Root.Props & {
   /** Um nome acessível por polegar (intervalo: "Mínimo", "Máximo"). */
   thumbLabels?: readonly string[];
+  /** `ref` do `<input type="range">` do primeiro polegar (o foco de erro do formulário). */
+  inputRef?: Ref<HTMLInputElement>;
   /**
    * Balão com o valor em cima do polegar. `always` fica sempre à vista; `drag`
    * aparece ao arrastar, ao passar o mouse e ao focar pelo teclado.
@@ -52,6 +54,7 @@ function Slider({
   min = 0,
   max = 100,
   thumbLabels,
+  inputRef: forwardedRef,
   showValue,
   formatValue = String,
   marks,
@@ -107,6 +110,11 @@ function Slider({
             // O Base UI não repassa `aria-readonly` ao `<input type="range">`
             // (o `role="slider"`): a marca vai direto nele.
             inputRef={(input) => {
+              // O primeiro polegar entrega o input ao `ref` de fora.
+              if (index === 0 && forwardedRef) {
+                if (typeof forwardedRef === "function") forwardedRef(input);
+                else (forwardedRef as { current: HTMLInputElement | null }).current = input;
+              }
               if (!input) return;
               if (ariaReadOnly) input.setAttribute("aria-readonly", String(ariaReadOnly));
               else input.removeAttribute("aria-readonly");

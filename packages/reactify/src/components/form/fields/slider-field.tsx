@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
@@ -70,6 +70,7 @@ export function SliderFieldRenderer({
   value,
   onChange,
   onBlur,
+  inputRef,
   error,
   disabled,
   readonly,
@@ -139,6 +140,7 @@ export function SliderFieldRenderer({
       >
         <Slider
           disabled={disabled}
+          inputRef={inputRef as Ref<HTMLInputElement>}
           aria-readonly={readonly || undefined}
           data-readonly={readonly || undefined}
           value={current}
