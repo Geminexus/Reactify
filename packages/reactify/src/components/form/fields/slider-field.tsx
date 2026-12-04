@@ -1,4 +1,7 @@
+import type { ReactElement } from "react";
+
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Slider } from "../../../primitives/slider";
 import type { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { useFormat } from "../../../lib/use-format";
@@ -157,5 +160,34 @@ export function SliderFieldRenderer({
         />
       </div>
     </FieldFrame>
+  );
+}
+
+/**
+ * Props do `SliderField`: o valor é `number | null`, ou o par `[de, até]` (ou
+ * `null`) com `range: true`. União discriminada por `range`, para o `onChange`
+ * ter o tipo certo sem cast.
+ */
+export type SliderFieldProps =
+  | (ConventionalProps<SliderFieldConfig, number | null> & { range?: false })
+  | (ConventionalProps<SliderFieldConfig, [number, number] | null> & { range: true });
+
+/**
+ * Valor numa faixa fora do `FormBuilder`, com o desenho do campo `slider`. Com
+ * `range`, o valor é o par `[de, até]`. Sem valor, é `null`; controlado com
+ * `value`, não controlado com `defaultValue`.
+ *
+ * @example <SliderField label="Faixa de valor" range min={0} max={1000} defaultValue={[100, 500]} />
+ */
+export function SliderField(props: SliderFieldProps): ReactElement {
+  // `onChange` e `value` mudam de tipo com `range`; o renderizador fala os dois.
+  return (
+    <SliderFieldRenderer
+      {...useConventionalField<SliderFieldConfig, number | [number, number] | null>(
+        "slider",
+        props as unknown as ConventionalProps<SliderFieldConfig, number | [number, number] | null>,
+        null,
+      )}
+    />
   );
 }

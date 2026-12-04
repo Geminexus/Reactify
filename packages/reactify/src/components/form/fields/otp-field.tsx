@@ -1,6 +1,13 @@
-import { useRef, type ClipboardEvent, type KeyboardEvent, type Ref } from "react";
+import {
+  useRef,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type ReactElement,
+  type Ref,
+} from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Input } from "../../../primitives/input";
 import {
   describedBy,
@@ -195,4 +202,16 @@ function typedIn(previous: string | undefined, text: string) {
 function assignRef<T>(ref: Ref<T>, element: T | null) {
   if (typeof ref === "function") ref(element);
   else if (ref) ref.current = element;
+}
+
+/** Props do `OtpField`: a config do tipo `otp` mais o contrato de valor (string). */
+export type OtpFieldProps = ConventionalProps<OtpFieldConfig, string>;
+
+/**
+ * Código de uso único fora do `FormBuilder`, uma casa por dígito, com colar e navegação pelo teclado. O valor é a string inteira (`"123456"`); controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <OtpField label="Código de verificação" length={6} />
+ */
+export function OtpField(props: OtpFieldProps): ReactElement {
+  return <OtpFieldRenderer {...useConventionalField<OtpFieldConfig, string>("otp", props, "")} />;
 }

@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import type { BaseUIEvent } from "@base-ui/react/types";
 
@@ -9,6 +17,7 @@ import type {
   FieldOption,
   FieldRendererProps,
 } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import type { ClassNames } from "../../../lib/customization";
 import {
   Combobox,
@@ -629,5 +638,39 @@ export function AutocompleteFieldRenderer({
         </Combobox>
       </FieldBox>
     </FieldFrame>
+  );
+}
+
+// Vazio estável do modo `multiple`: o mesmo array a cada render.
+const noItems: string[] = [];
+
+/**
+ * Props do `AutocompleteField`: o valor é `string | null`, ou `string[]` com
+ * `multiple: true`. União discriminada por `multiple`, para o `onChange` ter o
+ * tipo certo sem cast.
+ */
+export type AutocompleteFieldProps =
+  | (ConventionalProps<AutocompleteFieldConfig, string | null> & { multiple?: false })
+  | (ConventionalProps<AutocompleteFieldConfig, string[]> & { multiple: true });
+
+/**
+ * Opção buscável de uma lista longa fora do `FormBuilder`. Com `multiple`, o
+ * valor é a lista dos `value` (`[]` sem escolha); sem ele, um `value` ou
+ * `null`. Controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <AutocompleteField label="Cliente" options={[{ value: "c1", label: "Padaria Estrela" }]} />
+ */
+export function AutocompleteField(props: AutocompleteFieldProps): ReactElement {
+  type Value = string | string[] | null;
+  // As duas formas do valor dividem o mesmo renderizador; o cast só junta a
+  // união, e o `multiple` decide o vazio.
+  return (
+    <AutocompleteFieldRenderer
+      {...useConventionalField<AutocompleteFieldConfig, Value>(
+        "autocomplete",
+        props as unknown as ConventionalProps<AutocompleteFieldConfig, Value>,
+        props.multiple ? noItems : null,
+      )}
+    />
   );
 }

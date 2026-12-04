@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Switch } from "../../../primitives/switch";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
@@ -68,5 +69,21 @@ export function SwitchFieldRenderer({
         />
       </label>
     </FieldFrame>
+  );
+}
+
+/** Props do `SwitchField`: a config do tipo `switch` mais o contrato de valor (boolean). */
+export type SwitchFieldProps = ConventionalProps<SwitchFieldConfig, boolean>;
+
+/**
+ * Ligar e desligar fora do `FormBuilder`. O valor é `boolean`; controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <SwitchField label="Só urgentes" />
+ */
+export function SwitchField(props: SwitchFieldProps): ReactElement {
+  return (
+    <SwitchFieldRenderer
+      {...useConventionalField<SwitchFieldConfig, boolean>("switch", props, false)}
+    />
   );
 }

@@ -179,6 +179,25 @@ inválido no valor enquanto o texto não é uma data aceita (quem barra é o
 `z.date()` do schema; sem ele na chave, a data inválida passa), e o campo de
 arquivo tem erro enquanto um arquivo está enviando ou falhou.
 
+### Campos sem o FormBuilder
+
+`TextField`, `NumberField`, `SelectField` e os demais campos também servem
+soltos. Controlado é ter a prop `value`; sem ela, o campo parte do
+`defaultValue`. O `onChange` recebe o valor, e o `{...field}` do `Controller`
+do react-hook-form encaixa direto:
+
+```tsx
+<TextField label="Nome" defaultValue="Ana" />
+<SelectField label="Situação" options={options} value={status} onChange={setStatus} />
+<Controller
+  name="name"
+  control={control}
+  render={({ field, fieldState }) => (
+    <TextField label="Nome" {...field} error={fieldState.error?.message} />
+  )}
+/>
+```
+
 ## Vocabulário e composição
 
 Os componentes falam a mesma língua de props, onde fizer sentido: `variant`

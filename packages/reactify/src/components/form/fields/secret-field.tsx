@@ -1,7 +1,8 @@
-import { useState, type Ref } from "react";
+import { useState, type ReactElement, type Ref } from "react";
 
 import { Button } from "../../actions/button/button";
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Input } from "../../../primitives/input";
 import {
   describedBy,
@@ -97,5 +98,21 @@ export function SecretFieldRenderer({
         )}
       </FieldBox>
     </FieldFrame>
+  );
+}
+
+/** Props do `SecretField`: a config do tipo `secret` mais o contrato de valor (string). */
+export type SecretFieldProps = ConventionalProps<SecretFieldConfig, string>;
+
+/**
+ * Senha e segredos fora do `FormBuilder`, com o botão de mostrar e ocultar de `revealable`. O valor é a string; controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <SecretField label="Senha de acesso" revealable />
+ */
+export function SecretField(props: SecretFieldProps): ReactElement {
+  return (
+    <SecretFieldRenderer
+      {...useConventionalField<SecretFieldConfig, string>("secret", props, "")}
+    />
   );
 }
