@@ -25,6 +25,7 @@ describe("fronteira pública de helpers", () => {
       "parseMoney",
       "rules",
       "unmask",
+      "useControllableState",
       "useFormat",
       "useMediaQuery",
     ]);

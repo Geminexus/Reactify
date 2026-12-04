@@ -8,6 +8,7 @@ import {
   type KitBreakpoint,
   type Responsive,
 } from "../../../lib/breakpoints";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { spaceScale, type SpaceToken } from "../../../lib/space";
@@ -333,15 +334,6 @@ const orderClass = {
   lg: "lg:order-(--col-order-lg)",
   xl: "xl:order-(--col-order-xl)",
 } as const;
-
-// Avisos já emitidos: cada mensagem sai uma vez só, não a cada renderização.
-const warned = new Set<string>();
-
-function warnOnce(message: string) {
-  if (warned.has(message)) return;
-  warned.add(message);
-  console.error(message);
-}
 
 const firstOrder = -9999;
 const lastOrder = 9999;

@@ -2,6 +2,7 @@ import { useEffect, type ComponentProps, type ReactNode } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
@@ -91,14 +92,6 @@ const menuButtonWarnings = {
   noStart:
     'AppBar: `menuButton="always"` num `AppShell` sem drawer `start` não mostra botão. Passe a navegação em `start` (uma `Drawer`) ou tire o `menuButton`.',
 } as const;
-
-const warned = new Set<string>();
-
-function warnOnce(message: string) {
-  if (warned.has(message)) return;
-  warned.add(message);
-  console.error(message);
-}
 
 const variantClass = {
   docked: "min-h-14 border-b border-border bg-card px-4",
