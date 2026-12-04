@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useState, type HTMLAttributes } from "react";
 
-import { Button, buttonStyle } from "../button/button";
+import { Button } from "../button/button";
 import {
   ActionMenu,
   actionIcon,
@@ -132,7 +132,7 @@ function ActionButton({
   action,
   variant,
   color,
-  rounded: ownRounded,
+  rounded,
   className,
 }: {
   action: ActionConfig;
@@ -141,16 +141,8 @@ function ActionButton({
   rounded?: KitRounded;
   className?: string;
 }) {
-  // O raio padrão do `Button` vale também para a ação-link, que desenha a
-  // cara do botão por `buttonStyle` sem passar pelo `Button`.
-  // O `className` dos padrões do `Button` também chega ao link com a cara do
-  // botão (o `Button` resolve o dele sozinho).
-  const { rounded, className: linkClassName } = useKitDefaults("Button", {
-    rounded: ownRounded,
-    className,
-  });
   const reasonId = useId();
-  const { linkRenderer: renderLink, icons } = useKit();
+  const { icons } = useKit();
   const icon = actionIcon(action, icons);
   const reason = disabledReason(action);
   const content = (
@@ -160,20 +152,11 @@ function ActionButton({
     </>
   );
 
-  // Navegação habilitada é um link com a cara do botão (papel de link, não de
-  // botão); desabilitada, botão, porque link não tem estado desabilitado.
-  if (action.href !== undefined && !action.disabled) {
-    return (
-      <span onClick={action.onSelect} className="contents">
-        {renderLink(action.href, content, {
-          className: cn(buttonStyle({ variant, color, rounded }).className, linkClassName),
-        })}
-      </span>
-    );
-  }
-
+  // Com `href`, o `Button` é o link do app (papel de link, não de botão);
+  // desabilitado, vira botão, porque link não tem estado desabilitado.
   const button = (
     <Button
+      href={action.href}
       variant={variant}
       color={color}
       rounded={rounded}

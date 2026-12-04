@@ -420,15 +420,26 @@ export const ComoLink = meta.story({
     docs: {
       description: {
         story:
-          "`render` troca o `<button>` por um `<a>`; passe `nativeButton={false}`. O visual segue a variante.",
+          'Com `href`, o botão é o link do app (o `linkRenderer` do kit) e segue a variante. Desabilitado ou carregando, volta a ser `<button>` e não navega; `target="_blank"` leva o `rel` seguro.',
       },
     },
   },
   render: () => (
-    <Button variant="outlined" color="neutral" nativeButton={false} render={<a href="#pedidos" />}>
-      Ver todos os pedidos
-      <ArrowRightIcon aria-hidden />
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="flat" color="primary" href="#pedidos/novo">
+        Novo pedido
+      </Button>
+      <Button variant="outlined" color="neutral" href="#pedidos">
+        Ver todos os pedidos
+        <ArrowRightIcon aria-hidden />
+      </Button>
+      <Button variant="outlined" color="neutral" href="https://exemplo.com/nota" target="_blank">
+        Abrir nota fiscal
+      </Button>
+      <Button variant="outlined" color="neutral" href="#pedidos" disabled>
+        Exportar pedidos
+      </Button>
+    </div>
   ),
 });
 
