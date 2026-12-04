@@ -53,6 +53,9 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     setDesktopStartOpen: vi.fn(),
     startMode: null,
     setStartMode: vi.fn(),
+    hasEnd: false,
+    endOpen: false,
+    setEndOpen: vi.fn(),
     ...overrides,
   };
 }
@@ -303,9 +306,27 @@ describe("Drawer dentro do AppShell", () => {
     expect(state.setOpen).toHaveBeenCalledWith(false);
   });
 
-  it("a drawer end ignora o contexto do shell", () => {
+  it("a drawer end não segue o `open` da start: no celular segue o `endOpen`", () => {
+    const { rerender } = render(
+      <AppShellContext.Provider value={shellState({ open: true, endOpen: false })}>
+        <Drawer location="end" nav={nav} label="Detalhes" />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+
+    rerender(
+      <AppShellContext.Provider value={shellState({ open: false, endOpen: true })}>
+        <Drawer location="end" nav={nav} label="Detalhes" />
+      </AppShellContext.Provider>,
+    );
+    expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument();
+  });
+
+  it("no desktop, a drawer end ignora o contexto do shell", () => {
     render(
-      <AppShellContext.Provider value={shellState()}>
+      <AppShellContext.Provider value={shellState({ isMobile: false, endOpen: true })}>
         <Drawer location="end" nav={nav} label="Detalhes" />
       </AppShellContext.Provider>,
       { wrapper: RouterLinks },
@@ -313,6 +334,22 @@ describe("Drawer dentro do AppShell", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("complementary")).toBeInTheDocument();
+  });
+
+  it("no celular, fechar a end chama setEndOpen(false)", async () => {
+    const user = userEvent.setup();
+    const state = shellState({ endOpen: true });
+    render(
+      <AppShellContext.Provider value={state}>
+        <Drawer location="end" nav={nav} label="Detalhes" />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+
+    await user.click(screen.getByRole("link", { name: "Pedidos" }));
+
+    expect(state.setEndOpen).toHaveBeenCalledWith(false);
+    expect(state.setOpen).not.toHaveBeenCalled();
   });
 });
 

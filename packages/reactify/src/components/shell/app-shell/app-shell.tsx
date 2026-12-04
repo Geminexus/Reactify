@@ -47,7 +47,11 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
    * `location="start"` vira temporária e abre pelo botão da `AppBar`.
    */
   start?: ReactNode;
-  /** A drawer do fim (detalhes, filtros). Não muda no celular. */
+  /**
+   * A drawer do fim (detalhes, filtros). No celular, a `Drawer`
+   * `location="end"` vira temporária e abre por `setEndOpen(true)`
+   * (`useAppShell()`), por exemplo do `endButton` da `AppBar`.
+   */
   end?: ReactNode;
   /** A navegação do celular (a `BottomNav`); só aparece abaixo do `mobileBreakpoint`. */
   mobileNav?: ReactNode;
@@ -115,14 +119,15 @@ const layoutClass: Record<AppShellLayout, string> = {
  * pelo teclado mesmo numa página sem nada focável, e o link de pular também
  * leva o foco a ele.
  *
- * O shell guarda o estado da drawer `start` no celular e o entrega por
- * contexto (`useAppShell()`): a `Drawer` `start` vira temporária, a `AppBar`
- * mostra o botão que a abre e a `BottomNav` ganha o "Mais". Abaixo do
+ * O shell guarda o estado das drawers `start` e `end` no celular e o entrega
+ * por contexto (`useAppShell()`): as `Drawer` `start` e `end` viram
+ * temporárias, a `AppBar` mostra o botão que abre a `start` e a `BottomNav`
+ * ganha o "Mais". Abaixo do
  * `mobileBreakpoint` (padrão `md`, 768px) a `mobileNav` aparece e a raiz
  * expõe a altura dela em `--shell-bottom-inset` (`0px` sem ela), que a raiz
  * reserva embaixo: o grid inteiro, rodapé incluído, termina acima da
  * navegação.
- * Voltar ao desktop fecha a drawer temporária. No SSR, antes de hidratar,
+ * Voltar ao desktop fecha as drawers temporárias. No SSR, antes de hidratar,
  * não há `matchMedia`: `isMobile` é `false` (o layout do desktop, com a
  * drawer permanente) até o cliente ler a largura.
  *
@@ -155,6 +160,7 @@ export function AppShell(allProps: AppShellProps) {
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
   useMainHeight(mainElement);
   const [open, setOpen] = useState(false);
+  const [endOpen, setEndOpen] = useState(false);
   // A navegação `start` no desktop: `true` é o estado padrão do modo.
   const [desktopStartOpen, setDesktopStartOpen] = useState(true);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
@@ -162,9 +168,13 @@ export function AppShell(allProps: AppShellProps) {
   // Saiu do celular: a drawer temporária fecha (ajuste de estado no render).
   if (wasMobile !== isMobile) {
     setWasMobile(isMobile);
-    if (!isMobile) setOpen(false);
+    if (!isMobile) {
+      setOpen(false);
+      setEndOpen(false);
+    }
   }
   const hasStart = hasContent(start);
+  const hasEnd = hasContent(end);
   // `inset` só existe no desktop: no celular a tela inteira é da página.
   const variant: AppShellVariant = isMobile ? "flat" : ownVariant;
   const inset = variant === "inset";
@@ -179,8 +189,11 @@ export function AppShell(allProps: AppShellProps) {
       setDesktopStartOpen,
       startMode,
       setStartMode,
+      hasEnd,
+      endOpen,
+      setEndOpen,
     }),
-    [isMobile, open, hasStart, variant, desktopStartOpen, startMode],
+    [isMobile, open, hasStart, variant, desktopStartOpen, startMode, hasEnd, endOpen],
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
   const rootStyle = {
@@ -241,7 +254,7 @@ export function AppShell(allProps: AppShellProps) {
         >
           {children}
         </main>
-        {hasContent(end) && (
+        {hasEnd && (
           <div className={cn("min-h-0 [grid-area:end]", inset && "p-1", classNames?.end)}>
             {end}
           </div>

@@ -49,12 +49,12 @@ export interface DrawerRenderState {
 }
 
 export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
-  /** Lado da tela. Padrão: `start`. Só a `start` segue o `AppShell` no celular. */
+  /** Lado da tela. Padrão: `start`. Dentro do `AppShell`, as duas seguem o shell no celular. */
   location?: DrawerLocation;
   /**
    * Padrão: `permanent`. Aceita um valor por corte
    * (`{ base: "rail", xl: "permanent" }`): vale o do maior corte ativo.
-   * Dentro do `AppShell`, no celular, a `start` vira `temporary`.
+   * Dentro do `AppShell`, no celular, a `start` e a `end` viram `temporary`.
    */
   mode?: Responsive<DrawerMode>;
   /**
@@ -122,7 +122,9 @@ const insetPanelClass =
  * Painel lateral do shell: permanente, rail ou temporário, com `header`,
  * conteúdo (a `nav` ou o `children`) e `footer`. Dentro do `AppShell`, a
  * Drawer `start` no celular vira temporária e abre e fecha pelo estado do
- * shell (`useAppShell()`), ignorando `mode`, `open` e `defaultOpen`. Na
+ * shell (`useAppShell()`), ignorando `mode`, `open` e `defaultOpen`. A `end`
+ * faz o mesmo (`endOpen`/`setEndOpen`), salvo com `open` controlado, que
+ * ela segue. Na
  * temporária, clicar num link de dentro fecha. `mode`, `submenu`,
  * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
  * `Drawer`).
@@ -162,11 +164,17 @@ export function Drawer(allProps: DrawerProps) {
   const shell = useAppShell();
   const ownMode = useResolvedMode(responsiveMode);
   const [openState, setOpenState] = useState(defaultOpen);
-  const fromShell = shell !== null && location === "start" && shell.isMobile;
+  // No celular, dentro do shell, as duas drawers viram temporárias e abrem
+  // pelo estado dele. A `end` com `open` controlado segue o próprio `open`.
+  const fromShell =
+    shell !== null && shell.isMobile && (location === "start" || ownOpen === undefined);
   const mode = fromShell ? "temporary" : ownMode;
-  const open = fromShell ? shell.open : (ownOpen ?? openState);
+  const shellOpen = location === "start" ? shell?.open : shell?.endOpen;
+  const open = fromShell ? (shellOpen ?? false) : (ownOpen ?? openState);
   const setOpen = (next: boolean) => {
-    if (fromShell) return shell.setOpen(next);
+    if (fromShell) {
+      return location === "start" ? shell.setOpen(next) : shell.setEndOpen(next);
+    }
     if (ownOpen === undefined) setOpenState(next);
     onOpenChange?.(next);
   };

@@ -32,6 +32,15 @@ export interface AppShellState {
    */
   startMode: "permanent" | "rail" | "temporary" | null;
   setStartMode: (mode: "permanent" | "rail" | "temporary" | null) => void;
+  /** Se o shell tem drawer `end` (a região `end` com conteúdo). */
+  hasEnd: boolean;
+  /**
+   * Se a drawer `end` está aberta (só vale no celular, onde ela é temporária;
+   * no desktop ela fica no grid). O app abre com `setEndOpen(true)` de um
+   * botão próprio, como o `endButton` da `AppBar`.
+   */
+  endOpen: boolean;
+  setEndOpen: (open: boolean) => void;
 }
 
 export const AppShellContext = createContext<AppShellState | null>(null);

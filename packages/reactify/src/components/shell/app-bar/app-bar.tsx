@@ -10,9 +10,17 @@ import { cn } from "../../../lib/utils";
 /**
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
  * drawer), `brand`, `title`, `content` (a área do `children`, entre o título
- * e as ações) e `actions`.
+ * e as ações), `actions` e `endButton` (a caixa do botão que abre a drawer
+ * `end`, depois das ações).
  */
-export const appBarParts = ["menuButton", "brand", "title", "content", "actions"] as const;
+export const appBarParts = [
+  "menuButton",
+  "brand",
+  "title",
+  "content",
+  "actions",
+  "endButton",
+] as const;
 export type AppBarPart = (typeof appBarParts)[number];
 
 /** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
@@ -54,6 +62,13 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
   children?: ReactNode;
   /** Ações à direita (busca, usuário, novo pedido). */
   actions?: ReactNode;
+  /**
+   * O botão que abre a drawer `end` (detalhes, filtros), depois das ações. O
+   * kit só o posiciona: o app desenha o botão e o clique chama
+   * `useAppShell()?.setEndOpen(true)`. Ele aparece em qualquer largura; para
+   * mostrá-lo só no celular, o app confere `isMobile` no próprio botão.
+   */
+  endButton?: ReactNode;
   /** Classes por parte (`appBarParts`); somam às do kit. */
   classNames?: ClassNames<AppBarPart>;
   /**
@@ -93,6 +108,7 @@ export function AppBar(allProps: AppBarProps) {
     brand,
     title,
     actions,
+    endButton,
     className,
     classNames,
     slots,
@@ -195,6 +211,18 @@ export function AppBar(allProps: AppBarProps) {
           )}
         >
           {actions}
+        </div>
+      )}
+      {hasContent(endButton) && (
+        <div
+          data-slot="app-bar-end-button"
+          className={cn(
+            "flex shrink-0 items-center",
+            !hasContent(title) && !hasContent(children) && !hasContent(actions) && "ms-auto",
+            classNames?.endButton,
+          )}
+        >
+          {endButton}
         </div>
       )}
     </header>
