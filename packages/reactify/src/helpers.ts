@@ -38,3 +38,5 @@ export { kitBreakpoints, breakpointQuery } from "./lib/breakpoints";
 export type { KitBreakpoint, Responsive } from "./lib/breakpoints";
 export { useMediaQuery } from "./hooks/use-media-query";
 export { listItemPresence } from "./lib/presence";
+export { useControllableState } from "./lib/use-controllable-state";
+export type { ControllableStateOptions } from "./lib/use-controllable-state";
