@@ -146,6 +146,53 @@ Scripts da raiz (`scripts/`):
 - Idioma: pt-BR em README, AGENTS, TSDoc, vitrine e commits; código (nomes de
   arquivo, identificadores) em inglês.
 
+## Regras de API (toda peça nova ou mudada)
+
+O kit serve a dois públicos: quem usa a tela e quem programa com o kit (gente
+e agente de IA). As duas experiências pesam igual. Antes de fechar a API de
+uma peça, passe por estas regras; a revisão de código as cobra.
+
+O `useControllableState` e o `currentPath` citados abaixo ainda não existem
+no kit: chegam com a etapa de padrões transversais. Até lá, siga a regra com
+a API de hoje.
+
+1. **O caso comum cabe em uma linha.** Escreva primeiro o uso mínimo (o
+   `@example` do TSDoc) e conte as props: obrigatório é só o que não tem
+   como ter padrão. Compare com o equivalente de uma lib de UI madura; se
+   ela faz em menos, a API está pesada.
+2. **Estado controlado e não controlado.** Peça com estado aceita `value` +
+   `onValueChange` (ou `open` + `onOpenChange`) **e** `defaultValue` (ou
+   `defaultOpen`), pelo `useControllableState`. Ninguém precisa de
+   `useState` para o uso comum.
+3. **Navegar é `href`.** Tudo que leva a outra página aceita `href` e passa
+   pelo `linkRenderer`; o ativo sai da rota (`currentPath`), nunca de um id
+   calculado pelo app.
+4. **Um formato por ideia.** Ação é `ActionConfig`; `variant` é só estilo
+   (forma ou layout tem nome próprio); `readonly`, `disabled`, `loading`,
+   `density`, `color` vêm do vocabulário; peças da mesma família usam os
+   mesmos nomes. Tipo fechado onde dá: valor inválido não compila.
+5. **Nada falha em silêncio.** Uso inválido (prop obrigatória ausente,
+   combinação impossível, valor fora das opções) gera `console.error` em
+   dev dizendo como corrigir. `children` aceito pelo tipo nunca é
+   descartado.
+6. **O conteúdo controla a peça.** Onde cabe conteúdo, aceite `ReactNode`; e
+   o conteúdo de dentro consegue agir na peça (fechar o diálogo, fechar o
+   menu, ir à próxima etapa) por função com estado ou contexto, sem estado
+   no app.
+7. **Estados completos e responsivos.** Carregando, vazio, erro, desabilitado
+   (com o motivo) e somente leitura, quando fazem sentido; layout que muda
+   por largura segue o contêiner quando a peça vive dentro de colunas. Nada
+   cortado em 390, 820 e 1440.
+8. **Teclado e leitor de tela.** Papel e estado ARIA corretos, foco
+   previsível (uma parada de Tab por grupo, setas dentro), campo liga o
+   `ref` ao controle para o foco de erro.
+9. **Idioma e formato pelo provider.** Texto em `messages`, número e data por
+   `useFormat`; o `locale` muda tudo junto (textos, calendário, validação).
+   Nada fixo em pt-BR no código.
+10. **Setup sem adivinhação.** Nada que o consumidor precise descobrir
+    sozinho (caminho de arquivo, script, componente global a montar): o
+    provider monta o que é global, e o guia do pacote diz o resto.
+
 ## Fronteira pública
 
 O que o consumidor pode importar é o `exports` do `packages/reactify/package.json`,
@@ -173,7 +220,8 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 
 1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e `<nome>.stories.tsx`. A
    seção segue a vitrine; se a peça é só um bloco de construção, vai em
-   `primitives/`.
+   `primitives/`. Desenhe a API pelas [Regras de API](#regras-de-api-toda-peça-nova-ou-mudada)
+   antes de escrever o componente.
 2. Construa sobre `@base-ui/react`, com imports só relativos e de pacotes npm.
 3. Customização no formato único: `export const <nome>Parts = [...] as const`,
    o tipo `<Nome>Part = (typeof <nome>Parts)[number]` e

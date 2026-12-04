@@ -16,6 +16,7 @@ Closes #
 - [ ] `make gate:full` rodado localmente (sem CI)
 - [ ] Changeset em `.changeset/`, se mudou `packages/reactify` (o `make gate:changeset` cobra)
 - [ ] Link da revisão de UI (`/ui-review`), se a mudança é visível
+- [ ] Peça nova ou mudada segue as Regras de API do `AGENTS.md`
 
 ## Critérios de aceite
 
