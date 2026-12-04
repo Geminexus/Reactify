@@ -8,14 +8,14 @@ import preview from "../../../../../../apps/docs/.storybook/preview";
 const meta = preview.meta({
   title: "Feedback/Progress",
   component: Progress,
-  args: { label: "Importando pedidos", value: 40, showValue: true, variant: "linear" },
+  args: { label: "Importando pedidos", value: 40, showValue: true, type: "linear" },
   argTypes: {
     label: { control: "text", description: "O que está andando; é o nome acessível." },
     value: {
       control: { type: "range", min: 0, max: 100 },
       description: "0 a 100; ausente é indeterminado.",
     },
-    variant: {
+    type: {
       control: "inline-radio",
       options: ["linear", "circular"],
       description: "`linear` (barra, padrão) ou `circular` (anel).",
@@ -86,10 +86,10 @@ export const Linear = meta.story({
 export const Circular = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
-      <Progress variant="circular" label="Sincronizando clientes" value={40} />
-      <Progress variant="circular" label="Backup concluído" value={100} />
-      <Progress variant="circular" label="Calculando frete" />
-      <Progress variant="circular" label="Enviando catálogo" value={65} hideLabel />
+      <Progress type="circular" label="Sincronizando clientes" value={40} />
+      <Progress type="circular" label="Backup concluído" value={100} />
+      <Progress type="circular" label="Calculando frete" />
+      <Progress type="circular" label="Enviando catálogo" value={65} hideLabel />
     </div>
   ),
   parameters: {
@@ -108,7 +108,7 @@ export const Cores = meta.story({
         <Progress key={tone} label={`Tom ${tone}`} value={60} color={tone} />
       ))}
       <Progress label="Cor livre #2f6f5e" value={60} color="#2f6f5e" />
-      <Progress label="Cor livre no anel" value={60} color="#2f6f5e" variant="circular" />
+      <Progress label="Cor livre no anel" value={60} color="#2f6f5e" type="circular" />
     </div>
   ),
   parameters: {
@@ -136,7 +136,7 @@ function Animated() {
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
       <Progress label="Processando pagamentos" value={value} />
-      <Progress variant="circular" label="Processando pagamentos" value={value} />
+      <Progress type="circular" label="Processando pagamentos" value={value} />
     </div>
   );
 }
@@ -167,7 +167,7 @@ export const EmContexto = meta.story({
         {uploads.map((file) => (
           <li key={file.name} className="flex items-center gap-3">
             <Progress
-              variant="circular"
+              type="circular"
               label={`Enviando ${file.name}`}
               value={file.value}
               showValue={false}

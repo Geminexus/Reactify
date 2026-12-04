@@ -15,7 +15,7 @@ const meta = preview.meta({
       description: "Total de páginas; com 1 não desenha.",
     },
     onPageChange: { action: "onPageChange" },
-    variant: {
+    layout: {
       control: "inline-radio",
       options: ["numbers", "arrows", "edges", "compact"],
       description:
@@ -48,7 +48,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Troca de página, em quatro variantes (\`variant\`): \`numbers\` (padrão), \`arrows\`, \`edges\` e \`compact\`.
+        component: `Troca de página, em quatro desenhos (\`layout\`): \`numbers\` (padrão), \`arrows\`, \`edges\` e \`compact\`.
 
 **Responsividade**
 - Só \`numbers\` muda com a largura. Abaixo de 640px de tela (\`sm\`), a janela de números some: ficam as setas de anterior e próxima e o texto "Página X de Y" entre elas.
@@ -62,7 +62,7 @@ const meta = preview.meta({
 **Quando não usar**
 - Feed que carrega mais ao rolar.
 
-O rodapé da DataTable usa esta peça sem prop própria: a variante dele vem dos padrões (\`KitDefaults\`, chave \`Pagination\`).`,
+O rodapé da DataTable usa esta peça sem prop própria: o desenho dele vem dos padrões (\`KitDefaults\`, chave \`Pagination\`).`,
       },
     },
   },
@@ -79,12 +79,12 @@ export const Playground = meta.story({
 
 export const Numeros = meta.story({
   name: "Números",
-  args: { variant: "numbers", page: 5, pageCount: 12 },
+  args: { layout: "numbers", page: 5, pageCount: 12 },
   parameters: {
     docs: {
       description: {
         story:
-          'A variante padrão. A partir de 640px (`sm`), a janela de números com reticências; abaixo disso, anterior, "Página X de Y" e próxima.',
+          'O desenho padrão. A partir de 640px (`sm`), a janela de números com reticências; abaixo disso, anterior, "Página X de Y" e próxima.',
       },
     },
   },
@@ -92,7 +92,7 @@ export const Numeros = meta.story({
 
 export const NumerosComBordas = meta.story({
   name: "Números com bordas",
-  args: { variant: "numbers", showEdges: true, page: 5, pageCount: 12 },
+  args: { layout: "numbers", showEdges: true, page: 5, pageCount: 12 },
   parameters: {
     docs: {
       description: {
@@ -104,7 +104,7 @@ export const NumerosComBordas = meta.story({
 });
 
 export const Bordas = meta.story({
-  args: { variant: "edges", page: 5, pageCount: 12 },
+  args: { layout: "edges", page: 5, pageCount: 12 },
   parameters: {
     docs: {
       description: {
@@ -115,7 +115,7 @@ export const Bordas = meta.story({
 });
 
 export const Setas = meta.story({
-  args: { variant: "arrows", page: 5, pageCount: 12 },
+  args: { layout: "arrows", page: 5, pageCount: 12 },
   parameters: {
     docs: {
       description: {
@@ -127,7 +127,7 @@ export const Setas = meta.story({
 });
 
 export const Compacta = meta.story({
-  args: { variant: "compact", page: 5, pageCount: 12 },
+  args: { layout: "compact", page: 5, pageCount: 12 },
   parameters: {
     docs: {
       description: { story: 'Anterior, "Página X de Y" e próxima, em toda largura.' },
@@ -163,7 +163,7 @@ export const Customizado = meta.story({
     },
   },
   args: {
-    variant: "edges",
+    layout: "edges",
     page: 5,
     pageCount: 12,
     onPageChange: fn(),
@@ -201,7 +201,7 @@ export const Celular = meta.story({
 export const BordasNoCelular = meta.story({
   name: "Bordas no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-  args: { variant: "edges", page: 5, pageCount: 12, onPageChange: fn() },
+  args: { layout: "edges", page: 5, pageCount: 12, onPageChange: fn() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // `edges` cabe numa linha só, sem corte por largura.

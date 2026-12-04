@@ -12,8 +12,8 @@ import {
   PaginationItem,
 } from "../../../primitives/pagination";
 
-/** O desenho da paginação: ver `PaginationProps.variant`. */
-export type PaginationVariant = "numbers" | "arrows" | "edges" | "compact";
+/** O desenho da paginação: ver `PaginationProps.layout`. */
+export type PaginationLayout = "numbers" | "arrows" | "edges" | "compact";
 
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "children"> {
   /** Página atual, a partir de 1. */
@@ -32,10 +32,10 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    * - `compact`: anterior, "Página X de Y" e próxima.
    *
    * Só `numbers` muda com a largura. Na DataTable, o rodapé usa a Pagination
-   * sem prop própria: a variante vem dos padrões (`KitDefaults`, chave
+   * sem prop própria: o desenho vem dos padrões (`KitDefaults`, chave
    * `Pagination`).
    */
-  variant?: PaginationVariant;
+  layout?: PaginationLayout;
   /**
    * Só em `numbers`: primeira e última página (« e ») nas pontas. Seguem a
    * visibilidade dos números: abaixo de `sm` somem com eles.
@@ -58,7 +58,7 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    */
   classNames?: ClassNames<PaginationPart>;
   /**
-   * Conteúdo do `summary`, em toda variante que o desenha (inclusive o
+   * Conteúdo do `summary`, em todo desenho que o mostra (inclusive o
    * `sr-only` de `arrows`); recebe `{ page, pageCount }` e o padrão.
    */
   slots?: Slots<{ summary: { page: number; pageCount: number } }>;
@@ -138,13 +138,13 @@ function StepButton({ label, icon, disabled, className, onClick }: StepButtonPro
 }
 
 /**
- * Paginação por botões, em quatro variantes (`variant`): `numbers` (janela de
+ * Paginação por botões, em quatro desenhos (`layout`): `numbers` (janela de
  * números, padrão), `arrows`, `edges` e `compact`. Só `numbers` muda por
  * largura: abaixo de `sm` (640px) cai em anterior, "Página X de Y" e próxima.
  * A janela de `numbers` aceita `siblings` e `boundaries`, e `showEdges` põe
  * primeira e última nas pontas.
  *
- * `variant`, `showEdges`, `siblings`, `boundaries`, `className`, `classNames`
+ * `layout`, `showEdges`, `siblings`, `boundaries`, `className`, `classNames`
  * e `slots` aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `Pagination`) e somam às da instância. O rodapé da DataTable usa esta peça
  * e só a configura por esses padrões.
@@ -154,7 +154,7 @@ export function Pagination(allProps: PaginationProps) {
     page,
     pageCount,
     onPageChange,
-    variant = "numbers",
+    layout = "numbers",
     showEdges = false,
     siblings,
     boundaries,
@@ -167,15 +167,15 @@ export function Pagination(allProps: PaginationProps) {
   if (pageCount <= 1) return null;
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
-  const isNumbers = variant === "numbers";
-  const hasEdges = variant === "edges" || (isNumbers && showEdges);
+  const isNumbers = layout === "numbers";
+  const hasEdges = layout === "edges" || (isNumbers && showEdges);
   // Em `numbers`, as bordas seguem os números: só a partir de `sm`.
   const edgeItemClass = isNumbers ? "hidden sm:block" : undefined;
 
   const summaryText = () =>
-    variant === "edges" ? messages.pageOfShort(page, pageCount) : messages.pageOf(page, pageCount);
+    layout === "edges" ? messages.pageOfShort(page, pageCount) : messages.pageOf(page, pageCount);
   const summaryClass =
-    variant === "arrows" ? "sr-only" : cn("px-2 text-ui tabular-nums", isNumbers && "sm:hidden");
+    layout === "arrows" ? "sr-only" : cn("px-2 text-ui tabular-nums", isNumbers && "sm:hidden");
 
   return (
     <PaginationRoot aria-label={messages.pagination} {...rest} className={className}>

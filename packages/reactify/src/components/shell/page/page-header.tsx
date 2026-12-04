@@ -7,7 +7,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { densityClass } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 
-// Aparência do cabeçalho por valor de `header`.
+// Aparência do cabeçalho por valor de `headerVariant`.
 const headerClasses = {
   plain: "border-b border-border pb-4",
   surface: "rounded-xl border border-border bg-card text-card-foreground",
@@ -24,7 +24,7 @@ type HeaderProps = Pick<
   | "primaryAction"
   | "actionsPlacement"
   | "breadcrumbsPlacement"
-  | "header"
+  | "headerVariant"
   | "stickyHeader"
   | "classNames"
   | "slots"
@@ -66,7 +66,7 @@ export function PageHeader({
   primaryAction,
   actionsPlacement = "title",
   breadcrumbsPlacement = "top",
-  header = "plain",
+  headerVariant = "plain",
   stickyHeader = false,
   classNames,
   slots,
@@ -84,8 +84,8 @@ export function PageHeader({
       data-slot="page-header"
       className={cn(
         "flex flex-col gap-4",
-        headerClasses[header],
-        header === "surface" && densityClass(undefined, "block"),
+        headerClasses[headerVariant],
+        headerVariant === "surface" && densityClass(undefined, "block"),
         // Preso abaixo da app bar quando o documento rola (`--shell-sticky-top`
         // do `AppShell`); `0px` quando o `main` rola ou fora do shell.
         stickyHeader && "sticky top-[var(--shell-sticky-top,0px)] z-10",
@@ -93,7 +93,7 @@ export function PageHeader({
         // ganha respiro no topo: o que rola por baixo não aparece ao lado
         // nem acima do título. A margem negativa de cima cabe no `gap-5`.
         stickyHeader &&
-          header === "plain" &&
+          headerVariant === "plain" &&
           "-mx-4 -mt-3 bg-background px-4 pt-3 md:-mx-8 md:px-8",
         classNames?.header,
       )}

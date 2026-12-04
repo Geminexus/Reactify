@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CreditCardIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 
-import { Stepper, type StepConfig, type StepperVariant } from "./stepper";
+import { Stepper, type StepConfig, type StepperLayout } from "./stepper";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const checkout = [
@@ -47,7 +47,7 @@ const invoiceFlow = [
 const meta = preview.meta({
   title: "Navegação/Stepper",
   component: Stepper,
-  args: { steps: checkout, current: "payment", label: "Etapas do pedido", variant: "default" },
+  args: { steps: checkout, current: "payment", label: "Etapas do pedido", layout: "horizontal" },
   argTypes: {
     steps: {
       control: "object",
@@ -58,9 +58,9 @@ const meta = preview.meta({
       options: checkout.map((step) => step.id),
       description: "`id` da etapa em andamento; as anteriores contam como concluídas.",
     },
-    variant: {
+    layout: {
       control: "inline-radio",
-      options: ["default", "compact", "vertical"] satisfies StepperVariant[],
+      options: ["horizontal", "compact", "vertical"] satisfies StepperLayout[],
       description:
         "`default` horizontal com seta; `compact` com fio no topo; `vertical` em coluna.",
       table: { defaultValue: { summary: "default" } },
@@ -104,7 +104,7 @@ const meta = preview.meta({
 **Quando não usar**
 - Para seções que se alternam livremente: use \`Tabs\`.
 
-**Variantes**
+**Layouts**
 - \`default\`: horizontal, com bolinha, título, descrição opcional e seta entre as etapas.
 - \`compact\`: etapas lado a lado com um fio no topo, para espaço apertado (o \`FormDialog\` com \`steps\` usa esta).
 - \`vertical\`: coluna, com a linha de ligação entre as bolinhas; boa para descrições longas e barras laterais.
@@ -175,13 +175,13 @@ export const ComMargem = meta.story({
   },
 });
 
-function ClickableDemo({ steps, variant }: { steps: StepConfig[]; variant: StepperVariant }) {
+function ClickableDemo({ steps, layout }: { steps: StepConfig[]; layout: StepperLayout }) {
   const [current, setCurrent] = useState(steps[1].id);
   return (
     <Stepper
       steps={steps}
       current={current}
-      variant={variant}
+      layout={layout}
       label="Etapas clicáveis"
       clickable
       onStepChange={setCurrent}
@@ -191,7 +191,7 @@ function ClickableDemo({ steps, variant }: { steps: StepConfig[]; variant: Stepp
 
 export const Clicavel = meta.story({
   name: "Clicável",
-  render: () => <ClickableDemo steps={checkout} variant="default" />,
+  render: () => <ClickableDemo steps={checkout} layout="horizontal" />,
   // Integração no navegador, só pelo teclado: o Tab percorre as etapas
   // (botões nativos) e Enter troca a etapa atual.
   play: async ({ canvasElement }) => {
@@ -211,21 +211,21 @@ export const Clicavel = meta.story({
 });
 
 export const Compacto = meta.story({
-  args: { variant: "compact", steps: checkout.map(({ id, title }) => ({ id, title })) },
+  args: { layout: "compact", steps: checkout.map(({ id, title }) => ({ id, title })) },
 });
 
 export const CompactoClicavel = meta.story({
   name: "Compacto clicável",
-  render: () => <ClickableDemo steps={invoiceFlow.slice(0, 5)} variant="compact" />,
+  render: () => <ClickableDemo steps={invoiceFlow.slice(0, 5)} layout="compact" />,
 });
 
 export const Vertical = meta.story({
-  args: { variant: "vertical", steps: customerSignup, current: "contact" },
+  args: { layout: "vertical", steps: customerSignup, current: "contact" },
 });
 
 export const VerticalClicavel = meta.story({
   name: "Vertical clicável",
-  render: () => <ClickableDemo steps={customerSignup} variant="vertical" />,
+  render: () => <ClickableDemo steps={customerSignup} layout="vertical" />,
 });
 
 export const CheckoutComErro = meta.story({
@@ -316,7 +316,7 @@ export const IconesProprios = meta.story({
 export const VerticalComConteudo = meta.story({
   name: "Vertical com conteúdo",
   args: {
-    variant: "vertical",
+    layout: "vertical",
     label: "Entrega do pedido",
     current: "shipping",
     steps: [

@@ -196,6 +196,17 @@ describe("padrões nos componentes", () => {
     expect(frameOf("Código do pedido")).toHaveAttribute("data-variant", "outlined");
   });
 
+  it("Pagination.layout nos padrões chega à Pagination", () => {
+    render(
+      <KitDefaults value={{ Pagination: { layout: "arrows" } }}>
+        <Pagination page={5} pageCount={12} onPageChange={() => {}} />
+      </KitDefaults>,
+    );
+    // Em `arrows` não há botões de número nem "primeira página".
+    expect(screen.queryByRole("button", { name: "Página 6" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Página anterior" })).toBeInTheDocument();
+  });
+
   it("as peças internas não seguem a cor padrão do Button", () => {
     render(
       <KitProvider defaults={{ Button: { color: "primary" } }}>

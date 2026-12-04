@@ -13,7 +13,7 @@ import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
-export type ProgressVariant = "linear" | "circular";
+export type ProgressType = "linear" | "circular";
 
 export interface ProgressProps {
   /** O que está andando ("Importando pedidos"); é o nome acessível. */
@@ -25,7 +25,7 @@ export interface ProgressProps {
    */
   value?: number;
   /** `linear` (padrão) é a barra; `circular`, o anel. */
-  variant?: ProgressVariant;
+  type?: ProgressType;
   /** Mostra a porcentagem: ao lado do rótulo na barra, no centro do anel. */
   showValue?: boolean;
   /**
@@ -127,7 +127,7 @@ function Ring({
  * ou sem valor conhecido. O rótulo é o nome acessível (visível, ou só para
  * leitor de tela com `hideLabel`); `aria-valuenow` acompanha o valor.
  *
- * `variant` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
+ * `type` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
  * (chave `Progress`).
  *
  * Partes (`progressParts`): `label`, `track`, `indicator` e `value`.
@@ -137,7 +137,7 @@ export function Progress(allProps: ProgressProps) {
   const {
     label,
     value,
-    variant = "linear",
+    type = "linear",
     showValue = true,
     hideLabel = false,
     color = "progress",
@@ -147,7 +147,7 @@ export function Progress(allProps: ProgressProps) {
   const current = value ?? null;
   const valueShown = showValue && current !== null;
 
-  if (variant === "circular") {
+  if (type === "circular") {
     return (
       <ProgressRoot.Root
         value={current}

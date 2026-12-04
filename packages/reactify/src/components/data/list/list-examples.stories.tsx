@@ -96,7 +96,7 @@ export const Tarefas = meta.story({
   name: "Tarefas da equipe",
   render: () => (
     <List
-      variant="simple"
+      layout="simple"
       divider="line"
       label="Tarefas"
       items={tasks}
@@ -131,7 +131,7 @@ export const Tarefas = meta.story({
     docs: {
       description: {
         story:
-          "Variante `simple` com fio entre as linhas: título, nota opcional, responsável e prazo na meta, carimbo de situação (`stamp`, como em toda a vitrine para o estado de um registro) e ações. A ação indisponível diz o motivo.",
+          "Layout `simple` com fio entre as linhas: título, nota opcional, responsável e prazo na meta, carimbo de situação (`stamp`, como em toda a vitrine para o estado de um registro) e ações. A ação indisponível diz o motivo.",
       },
     },
   },
@@ -198,7 +198,7 @@ export const Entregas = meta.story({
   name: "Entregas do dia",
   render: () => (
     <List
-      variant="media"
+      layout="media"
       divider="inset"
       label="Entregas de hoje"
       items={deliveries}
@@ -211,7 +211,7 @@ export const Entregas = meta.story({
     docs: {
       description: {
         story:
-          "Variante `media` com fio recuado: a placa do ícone ganha a cor da situação (`accent`), como reforço do carimbo. Só a entrega com ausência tem ação.",
+          "Layout `media` com fio recuado: a placa do ícone ganha a cor da situação (`accent`), como reforço do carimbo. Só a entrega com ausência tem ação.",
       },
     },
   },
@@ -251,7 +251,7 @@ export const Planos = meta.story({
   name: "Escolha de plano em grade",
   render: () => (
     <List
-      variant="grid"
+      layout="grid"
       label="Planos"
       items={plans}
       query={success}
@@ -271,7 +271,7 @@ export const Planos = meta.story({
     docs: {
       description: {
         story:
-          "Variante `grid` para escolher entre poucos itens: o plano atual fica escolhido (`selected`). A grade tem uma coluna abaixo de 640px, duas a partir de 640px e três a partir de 1280px.",
+          "Layout `grid` para escolher entre poucos itens: o plano atual fica escolhido (`selected`). A grade tem uma coluna abaixo de 640px, duas a partir de 640px e três a partir de 1280px.",
       },
     },
   },
@@ -286,7 +286,7 @@ export const PlanosCelular = meta.story({
 export const Customizado = meta.story({
   render: () => (
     <List
-      variant="media"
+      layout="media"
       divider="line"
       label="Entregas de hoje"
       items={deliveries}

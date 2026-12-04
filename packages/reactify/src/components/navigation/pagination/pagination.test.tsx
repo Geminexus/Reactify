@@ -58,10 +58,10 @@ describe("Pagination", () => {
   });
 });
 
-describe("Pagination variantes", () => {
+describe("Pagination layouts", () => {
   it("edges: primeira e última chamam onPageChange e mostram 'X de Y'", async () => {
     const onPageChange = vi.fn();
-    render(<Pagination variant="edges" page={5} pageCount={12} onPageChange={onPageChange} />);
+    render(<Pagination layout="edges" page={5} pageCount={12} onPageChange={onPageChange} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Primeira página" }));
     expect(onPageChange).toHaveBeenLastCalledWith(1);
@@ -71,13 +71,13 @@ describe("Pagination variantes", () => {
   });
 
   it("edges na primeira página desabilita primeira e anterior", () => {
-    render(<Pagination variant="edges" page={1} pageCount={12} onPageChange={vi.fn()} />);
+    render(<Pagination layout="edges" page={1} pageCount={12} onPageChange={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Primeira página" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Página anterior" })).toBeDisabled();
   });
 
   it("arrows não desenha botões de número", () => {
-    render(<Pagination variant="arrows" page={1} pageCount={12} onPageChange={vi.fn()} />);
+    render(<Pagination layout="arrows" page={1} pageCount={12} onPageChange={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Página 2" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Próxima página" })).toBeEnabled();
   });
@@ -97,7 +97,7 @@ describe("Pagination variantes", () => {
     const summary = vi.fn(() => "Lote 5/12");
     render(
       <Pagination
-        variant="compact"
+        layout="compact"
         page={5}
         pageCount={12}
         onPageChange={vi.fn()}

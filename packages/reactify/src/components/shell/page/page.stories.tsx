@@ -347,11 +347,11 @@ export const CabecalhoEmSuperficie = meta.story({
     docs: {
       description: {
         story:
-          '`header="surface"` põe o cabeçalho num cartão; com `breadcrumbsPlacement="bottom"`, a trilha vai para dentro dele, depois de um separador.',
+          '`headerVariant="surface"` põe o cabeçalho num cartão; com `breadcrumbsPlacement="bottom"`, a trilha vai para dentro dele, depois de um separador.',
       },
     },
   },
-  args: { header: "surface", breadcrumbsPlacement: "bottom", breadcrumbs: orderCrumbs },
+  args: { headerVariant: "surface", breadcrumbsPlacement: "bottom", breadcrumbs: orderCrumbs },
   play: async ({ canvasElement }) => {
     const header = canvasElement.querySelector("header");
     if (!header) throw new Error("cabeçalho não encontrado");

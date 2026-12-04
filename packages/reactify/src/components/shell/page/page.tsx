@@ -15,6 +15,7 @@ import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
 import { Container, type ContainerWidth } from "../row/row";
 import { cn } from "../../../lib/utils";
 import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
+import { warnRenamedProp } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
 /** Um aviso fixo no topo da página; `id` é a chave estável na lista. */
@@ -64,6 +65,8 @@ export interface PageProps extends Omit<ComponentProps<"div">, "title" | "childr
   /** Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. */
   breadcrumbsPlacement?: "top" | "bottom";
   /** Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. */
+  headerVariant?: "plain" | "surface";
+  /** @deprecated use `headerVariant`. */
   header?: "plain" | "surface";
   /**
    * Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado.
@@ -73,7 +76,7 @@ export interface PageProps extends Omit<ComponentProps<"div">, "title" | "childr
   width?: ContainerWidth;
   /**
    * Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).
-   * No `header="plain"`, o fundo preso sangra até as calhas (os mesmos
+   * No `headerVariant="plain"`, o fundo preso sangra até as calhas (os mesmos
    * `px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também
    * o `classNames.header`) e tem respiro no topo. Com a `saveBar` em
    * `placement="top"`, a barra fica por cima do cabeçalho.
@@ -168,7 +171,8 @@ export function Page(allProps: PageProps) {
     primaryAction,
     actionsPlacement = "title",
     breadcrumbsPlacement = "top",
-    header = "plain",
+    headerVariant: headerVariantProp,
+    header: legacyHeader,
     width = "full",
     stickyHeader = false,
     tabs,
@@ -183,6 +187,9 @@ export function Page(allProps: PageProps) {
     ref: forwardedRef,
     ...rest
   } = useKitDefaults("Page", allProps);
+  // `header` é o nome antigo de `headerVariant`: segue valendo, com aviso em dev.
+  if (legacyHeader !== undefined) warnRenamedProp("Page", "header", "headerVariant");
+  const headerVariant = headerVariantProp ?? legacyHeader ?? "plain";
   const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
@@ -204,7 +211,7 @@ export function Page(allProps: PageProps) {
     primaryAction,
     actionsPlacement,
     breadcrumbsPlacement,
-    header,
+    headerVariant,
     stickyHeader,
     classNames,
     slots,

@@ -65,6 +65,27 @@ describe("Page — cabeçalho componível", () => {
     expect(within(wrap).getByRole("heading", { level: 1, name: "Pedido 1042" })).toBeVisible();
   });
 
+  it("header (nome antigo) ainda desenha a superfície e avisa uma vez", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container, rerender } = render(<Page title="Pedido 1042" header="surface" />);
+    const surfaceHeader = () => container.querySelector("header");
+    expect(surfaceHeader()?.className).toContain("bg-card");
+    rerender(<Page title="Pedido 1042" header="surface" />);
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Page: `header` foi renomeada para `headerVariant`.");
+    error.mockRestore();
+  });
+
+  it("headerVariant vence header", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(
+      <Page title="Pedido 1042" header="surface" headerVariant="plain" />,
+    );
+    expect(container.querySelector("header")?.className).not.toContain("bg-card");
+    vi.restoreAllMocks();
+  });
+
   it("KitDefaults Page.width vale para a Page sem width", () => {
     const { rerender, container } = render(
       <KitDefaults value={{ Page: { width: "narrow" } }}>

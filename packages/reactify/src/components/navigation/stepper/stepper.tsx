@@ -40,7 +40,7 @@ export interface StepConfig {
  */
 export type StepStatus = "done" | "current" | "upcoming" | "error" | "disabled";
 
-export type StepperVariant = "default" | "compact" | "vertical";
+export type StepperLayout = "horizontal" | "compact" | "vertical";
 
 /** Variáveis dos slots do Stepper: a posição, o estado e a etapa. */
 export interface StepSlotVars {
@@ -60,12 +60,12 @@ interface StepperBaseProps extends Omit<ComponentProps<"div">, "children" | "cla
   /** Nome acessível da lista de etapas. */
   label?: string;
   /**
-   * `default`: horizontal, com bolinha, título e seta entre as etapas (abaixo
+   * `horizontal` (padrão): em linha, com bolinha, título e seta entre as etapas (abaixo
    * de `md`, 768px, empilha como o `vertical`). `compact`: etapas lado a lado
    * com um fio no topo, para espaço apertado. `vertical`: coluna com a linha
    * de ligação entre as bolinhas.
    */
-  variant?: StepperVariant;
+  layout?: StepperLayout;
   /** Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno. */
   className?: string;
   /**
@@ -75,7 +75,7 @@ interface StepperBaseProps extends Omit<ComponentProps<"div">, "children" | "cla
    * do topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o
    * estado das etapas antes dela (também depois de uma com erro). O fio
    * horizontal e o do topo só aparecem a partir de `md` (768px); abaixo disso o
-   * `default` usa o fio vertical, que recebe a mesma classe: para vencer as
+   * `horizontal` usa o fio vertical, que recebe a mesma classe: para vencer as
    * classes responsivas do kit, use a mesma variante (`md:flex`).
    */
   classNames?: ClassNames<StepperPart>;
@@ -186,7 +186,7 @@ const scrollerClass =
 /**
  * Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor.
  *
- * `variant`, `className`, `classNames` e `slots` aceitam padrão pelo
+ * `layout`, `className`, `classNames` e `slots` aceitam padrão pelo
  * `KitProvider` e pelo `KitDefaults` (chave `Stepper`); as classes somam às da
  * instância. Props nativas vão para a raiz.
  */
@@ -195,7 +195,7 @@ export function Stepper(allProps: StepperProps) {
     steps,
     current,
     label,
-    variant = "default",
+    layout = "horizontal",
     className,
     classNames,
     slots,
@@ -218,7 +218,7 @@ export function Stepper(allProps: StepperProps) {
       : undefined;
   const listLabel = label ?? messages.steps;
 
-  if (variant === "vertical") {
+  if (layout === "vertical") {
     return (
       <VerticalSteps
         steps={steps}
@@ -234,7 +234,7 @@ export function Stepper(allProps: StepperProps) {
     );
   }
 
-  const compact = variant === "compact";
+  const compact = layout === "compact";
   // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
   // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
   // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.

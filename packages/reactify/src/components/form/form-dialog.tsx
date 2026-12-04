@@ -249,7 +249,7 @@ export function FormDialog<S extends z.ZodObject>({
         {steps && (
           // Dentro do diálogo o espaço é curto: as etapas vão lado a lado.
           <Stepper
-            variant="compact"
+            layout="compact"
             steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
             current={String(stepIndex)}
           />
