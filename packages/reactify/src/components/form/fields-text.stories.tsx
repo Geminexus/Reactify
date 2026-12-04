@@ -565,7 +565,7 @@ export const NumeroSemPassos = meta.story({
     docs: {
       description: {
         story:
-          '`controls: "hidden"` tira os botões − e + (peso, preço e código não pedem passo). As setas do teclado e a roda seguem andando de `step` em `step`.',
+          '`controls: "hidden"` tira os botões − e + (peso, preço e código não pedem passo). As setas do teclado seguem andando de `step` em `step`.',
       },
     },
   },
