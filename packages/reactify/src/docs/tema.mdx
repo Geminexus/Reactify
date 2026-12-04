@@ -92,9 +92,10 @@ Um `ThemeScope` dentro do app segue a mesma marca, claro ou escuro: a marca não
 subárvore, ponha `--brand` no mesmo elemento da classe do tema (`.light`,
 `.dark` ou o `ThemeScope`): os tokens derivados são calculados ali, e um
 `--brand` num ancestral sem a classe não os recalcula. A derivação usa cor
-relativa do CSS, que pede Chrome 119, Firefox 128 ou Safari 16.4. Escolha uma marca que dê 3:1
-sobre o fundo (ela pinta o anel de foco e as marcas pequenas); o que o kit
-deriva dela já passa AA.
+relativa do CSS, que pede Chrome 119, Firefox 128 ou Safari 16.4. O que o kit
+deriva dela já passa AA, e o anel de foco passa 3:1 com qualquer marca (ele
+escurece a marca no claro e a clareia no escuro, quando preciso). Escolha uma
+marca que dê 3:1 sobre o fundo se ela for pintar marcas pequenas (`bg-brand`, `text-brand`).
 
 <Canvas of={ThemeStories.MarcaPropria} />
 

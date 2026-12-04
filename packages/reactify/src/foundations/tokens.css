@@ -213,7 +213,8 @@
   --popover-foreground: var(--foreground);
   /* Fundo do botão principal: a marca com a luminosidade limitada a 0,56 e o
      croma a 0,225, para passar AA com texto branco (o #EC1940 dá 4,4:1). O
-     texto vira branco ou preto conforme o fundo (limiar de L em 0,62). */
+     texto vira branco ou preto conforme o fundo: preto quando a luminância
+     relativa (Y) dele passa de 0,179, onde os dois dão o mesmo contraste. */
   --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
   --primary-foreground: color(
     from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
@@ -232,7 +233,10 @@
   --border: oklch(0.885 0.008 75);
   /* Borda de campo: 3:1 sobre fundo e cartão (WCAG 1.4.11), mais firme que `--border`. */
   --input: oklch(0.64 0.01 70);
-  --ring: var(--brand);
+  /* Anel de foco: a marca escurecida até L 0,603 (a do vermelho padrão, que
+     fica igual), para dar 3:1 sobre fundo, cartão e muted com qualquer marca
+     (WCAG 1.4.11); uma marca clara, como o amarelo, escurece só no anel. */
+  --ring: oklch(from var(--brand) min(l, 0.603) c h);
 
   /* Estados em cor chapada: vias do talão (amarela, rosa), azul de andamento
      e verde de baixa. O andamento é azul para nunca se confundir com a
@@ -309,7 +313,9 @@
   --border: oklch(0.3 0.006 60);
   /* 3:1 sobre fundo e cartão (WCAG 1.4.11). */
   --input: oklch(0.51 0.008 60);
-  --ring: var(--brand);
+  /* Anel de foco: a marca clareada até L 0,603 (o vermelho padrão fica
+     igual), para dar 3:1 sobre o fundo escuro com qualquer marca. */
+  --ring: oklch(from var(--brand) max(l, 0.603) c h);
 
   --state-warning: oklch(0.34 0.07 90);
   --state-warning-foreground: oklch(0.92 0.1 95);
