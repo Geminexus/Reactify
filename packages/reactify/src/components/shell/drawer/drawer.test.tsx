@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
@@ -593,6 +594,23 @@ describe("Drawer com mode responsivo", () => {
     );
 
     expect(state.setStartMode).toHaveBeenCalledWith("permanent");
+  });
+
+  it("no servidor, a Drawer responsiva sai no modo base", () => {
+    // A temporária fechada não desenha nada no servidor: nada de painel fixo.
+    const temporary = renderToString(
+      <RouterLinks>
+        <Drawer mode={{ base: "temporary", lg: "permanent" }} nav={nav} />
+      </RouterLinks>,
+    );
+    expect(temporary).not.toContain('data-mode="permanent"');
+
+    const rail = renderToString(
+      <RouterLinks>
+        <Drawer mode={{ base: "rail", lg: "permanent" }} nav={nav} />
+      </RouterLinks>,
+    );
+    expect(rail).toContain('data-mode="rail"');
   });
 });
 

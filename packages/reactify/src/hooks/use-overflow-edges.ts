@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useState } from "react";
 
+import { observeResize } from "../lib/resize-store";
+
 /** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
 const EDGE_TOLERANCE_PX = 1;
 
@@ -37,10 +39,11 @@ export function useOverflowEdges(element: HTMLElement | null, content: unknown) 
     // Observa também cada filho: a largura do conteúdo muda sem a faixa mudar
     // de tamanho (contagem que chega depois, fonte que carrega). Filho novo ou
     // removido (`content`) refaz a medida e a lista de observados.
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    return () => observer.disconnect();
+    // Pelo observer compartilhado do kit, um registro por elemento.
+    const unsubscribe = [element, ...element.children].map((target) =>
+      observeResize(target, measure),
+    );
+    return () => unsubscribe.forEach((undo) => undo());
   }, [element, measure, content]);
   return { edges, measure };
 }

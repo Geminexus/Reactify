@@ -1,9 +1,10 @@
-import { useLayoutEffect, useState, type HTMLAttributes } from "react";
+import { useState, type HTMLAttributes } from "react";
 
 import { ActionButton } from "./action-button";
 import { ActionMenu, visibleActions, type ActionConfig } from "../action-menu/action-menu";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import type { ClassNames } from "../../../lib/customization";
+import { contentWidth, useElementMeasure } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
 
 /**
@@ -60,8 +61,13 @@ export function ActionBar(allProps: ActionBarProps) {
   } = useKitDefaults("ActionBar", allProps);
   // Ref por estado: a barra pode nascer vazia (null) e aparecer depois.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
-  const width = useElementWidth(bar);
-  const collapsed = overflowBelow !== undefined && width !== undefined && width < overflowBelow;
+  // A content box da barra, pelo observer compartilhado do kit.
+  const collapsed = useElementMeasure(
+    bar,
+    (element, entry) => overflowBelow !== undefined && contentWidth(element, entry) < overflowBelow,
+    false,
+    [overflowBelow],
+  );
   const visible = visibleActions(actions);
   const inline = collapsed ? [] : visible.filter((action) => !action.destructive);
   const overflow = collapsed ? visible : visible.filter((action) => action.destructive);
@@ -116,16 +122,4 @@ export function ActionBar(allProps: ActionBarProps) {
       {collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
     </div>
   );
-}
-
-/** Largura do elemento, acompanhada por `ResizeObserver`; antes da medida, `undefined`. */
-function useElementWidth(element: HTMLElement | null): number | undefined {
-  const [width, setWidth] = useState<number>();
-  useLayoutEffect(() => {
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-  return width;
 }

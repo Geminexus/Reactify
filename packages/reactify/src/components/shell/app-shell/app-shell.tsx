@@ -12,8 +12,9 @@ import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
 import type { NavConfig } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { useShellMain } from "./use-shell-main";
-import { useMediaQuery } from "../../../hooks/use-media-query";
-import { breakpointQuery, type KitBreakpoint } from "../../../lib/breakpoints";
+import type { KitBreakpoint } from "../../../lib/breakpoints";
+import { observeResize, useElementMeasure } from "../../../lib/resize-store";
+import { useBreakpoint } from "../../../lib/use-display";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { normalizePath } from "../../../lib/active-path";
@@ -157,27 +158,16 @@ function useMainHeight(main: HTMLElement | null, documentScroll: boolean) {
     }
     const measure = () => main.style.setProperty(MAIN_HEIGHT_VAR, `${main.clientHeight}px`);
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(main);
-    return () => observer.disconnect();
+    return observeResize(main, measure);
   }, [main, documentScroll]);
 }
 
+const measureOffsetHeight = (element: Element) => (element as HTMLElement).offsetHeight;
+
 /** Altura do elemento (`offsetHeight`), medida só com `enabled`; senão `0`. */
 function useElementHeight(element: HTMLElement | null, enabled: boolean): number {
-  const [height, setHeight] = useState(0);
-  useLayoutEffect(() => {
-    if (!element || !enabled) {
-      setHeight(0);
-      return;
-    }
-    const measure = () => setHeight(element.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element, enabled]);
-  return height;
+  const height = useElementMeasure(enabled ? element : null, measureOffsetHeight, 0);
+  return enabled && element ? height : 0;
 }
 
 // As áreas do grid por ordem das regiões: colunas início, meio e fim; linhas
@@ -253,7 +243,7 @@ export function AppShell(allProps: AppShellProps) {
   // aqui (o contexto é o de fora), só resolve pelo `currentPath`.
   const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
   // No servidor a consulta "casa": o HTML sai com o layout do desktop.
-  const isMobile = !useMediaQuery(breakpointQuery(mobileBreakpoint), true);
+  const isMobile = !useBreakpoint(mobileBreakpoint);
   // O documento só rola no celular: no desktop, o `main` segue o scroller.
   const documentScroll = isMobile && scroll === "document";
   const { mainRef, mainElement, setMain } = useShellMain(

@@ -1,15 +1,9 @@
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ReactElement, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useElementMeasure } from "../../../lib/resize-store";
 import {
   Tooltip,
   TooltipContent,
@@ -40,20 +34,13 @@ export function TruncatedTextGroup({ children }: { children: ReactNode }) {
  * para a troca de layout (tabela ↔ cartão, girar o celular) mudar o corte.
  */
 export function useIsClipped(element: HTMLElement | null, content: unknown): boolean {
-  const [clipped, setClipped] = useState(false);
-  useLayoutEffect(() => {
-    if (!element) return;
-    const measure = () =>
-      setClipped(
-        element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight,
-      );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element, content]);
-  return clipped;
+  // Pelo observer compartilhado do kit: uma tabela cheia de células cortadas
+  // não cria um observer por célula.
+  return useElementMeasure(element, measureClipped, false, [content]);
 }
+
+const measureClipped = (element: Element) =>
+  element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
 
 export interface TruncatedTextProps {
   /** O texto inteiro; cortado, aparece completo no tooltip. */

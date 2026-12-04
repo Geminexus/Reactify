@@ -17,6 +17,7 @@ import { cn } from "../../../lib/utils";
 import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
 import { warnRenamedProp } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { observeResize } from "../../../lib/resize-store";
 
 /** Um aviso fixo no topo da página; `id` é a chave estável na lista. */
 export type PageAlert = AlertProps & { id: string };
@@ -149,9 +150,7 @@ function useStickyHeaderHeight(root: HTMLElement | null, enabled: boolean): numb
     }
     const measure = () => setHeight(header.offsetHeight);
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(header);
-    return () => observer.disconnect();
+    return observeResize(header, measure);
   }, [root, enabled]);
   return height;
 }
