@@ -349,14 +349,16 @@ export function KitProvider({
           efeito, e o efeito do filho (que roda antes do dos irmãos seguintes)
           pode disparar um `toast()` na montagem. */}
       {isRoot && toaster !== false && <ToasterHost {...toaster} />}
+      {/* Host do confirm(): um só, na raiz, como o tema; o aninhado não monta
+          outro. Vem antes dos filhos pelo mesmo motivo do Toaster: um
+          `confirm()` no efeito de montagem de um filho precisa achar o host
+          já registrado. Fica dentro dos padrões para os botões do confirm()
+          seguirem `defaults` (ex.: `global.rounded`). */}
+      {isRoot && <ConfirmHost />}
       {/* Um `<Toaster />` do app dentro do provider se cala e avisa. */}
       <ToasterMountedContext.Provider value={mountsToaster || inheritedToaster}>
         {children}
       </ToasterMountedContext.Provider>
-      {/* Host do confirm(): um só, na raiz, como o tema; o aninhado não monta
-          outro. Fica dentro dos padrões para os botões do confirm() seguirem
-          `defaults` (ex.: `global.rounded`). O Toaster segue a mesma regra. */}
-      {isRoot && <ConfirmHost />}
     </KitDefaults>
   );
   return (
