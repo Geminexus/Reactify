@@ -21,7 +21,8 @@ export interface ControllableStateOptions<T> {
  * (`defaultValue`). O `setValue` chama `onChange` e só guarda estado interno
  * quando não controlado; se o próximo valor é igual ao atual (`Object.is`),
  * não faz nada. Aceita a forma funcional `(prev) => next`, resolvida contra o
- * valor atual, de modo que duas chamadas no mesmo tick compõem. `T` que seja
+ * valor atual; não controlado, duas chamadas no mesmo tick compõem (controlado,
+ * o valor atual é o `value` do pai até ele aceitar a mudança). `T` que seja
  * função não é suportado (mesma limitação do `useState`). Alternar de modo
  * depois de montar avisa uma vez em desenvolvimento e mantém o último valor
  * visível.
@@ -61,8 +62,12 @@ export function useControllableState<T>(
     const resolved =
       typeof next === "function" ? (next as (prev: T) => T)(currentRef.current) : next;
     if (Object.is(resolved, currentRef.current)) return;
-    currentRef.current = resolved;
-    if (!controlledRef.current) setInternal(resolved);
+    // Controlado, o valor só muda quando o pai devolve o `value` novo: guardar o
+    // pedido aqui engoliria a repetição depois de uma recusa.
+    if (!controlledRef.current) {
+      currentRef.current = resolved;
+      setInternal(resolved);
+    }
     onChangeRef.current?.(resolved);
   }, []);
 

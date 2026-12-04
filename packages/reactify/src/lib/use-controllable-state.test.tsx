@@ -61,6 +61,19 @@ describe("useControllableState", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it("controlado que recusa a mudança recebe o mesmo pedido de novo", () => {
+    // O pai não atualiza o `value` (por exemplo, a confirmação foi cancelada):
+    // o segundo pedido igual precisa chegar ao onChange.
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useControllableState({ value: "a", defaultValue: "x", onChange, name: "Teste.recusa" }),
+    );
+    act(() => result.current[1]("b"));
+    act(() => result.current[1]("b"));
+    expect(result.current[0]).toBe("a");
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
   it("controlado para não controlado avisa uma vez e mantém o último valor", () => {
     const { result, rerender } = renderHook(
       (props: { value?: string }) =>
