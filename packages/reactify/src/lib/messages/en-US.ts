@@ -171,6 +171,7 @@ export const enUSMessages: KitMessages = {
   externalImage: "External image",
   copyCode: "Copy code",
   codeCopied: "Code copied",
+  codeBlock: (language) => (language ? `${language} code` : "Code"),
   scrollToStart: "Scroll to start",
   scrollToEnd: "Scroll to end",
 

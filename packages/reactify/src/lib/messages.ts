@@ -218,6 +218,8 @@ export interface KitMessages {
   externalImage: string;
   copyCode: string;
   codeCopied: string;
+  /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */
+  codeBlock: (language: string | undefined) => string;
   /** Botões de rolar do `MessageScroller` (primitivo) até o começo e o fim. */
   scrollToStart: string;
   scrollToEnd: string;
@@ -467,6 +469,7 @@ export const defaultMessages: KitMessages = {
   externalImage: "Imagem externa",
   copyCode: "Copiar código",
   codeCopied: "Código copiado",
+  codeBlock: (language) => (language ? `Código ${language}` : "Código"),
   scrollToStart: "Rolar até o começo",
   scrollToEnd: "Rolar até o fim",
 
