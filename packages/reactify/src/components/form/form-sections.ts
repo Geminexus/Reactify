@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { ArrayPath, FieldArray, FieldValues } from "react-hook-form";
 
-import type { FieldConfig } from "./field-types";
+import type { ColSpan, FieldConfig } from "./field-types";
+import type { Responsive } from "../../lib/breakpoints";
 
 // Campo de item repetido: sem `show` (o item inteiro entra e sai pelos
 // botões) e com `disabled` só booleano (a função dos valores do formulário não
@@ -34,6 +35,11 @@ interface RepeatOf<V extends FieldValues, K extends ArrayPath<V>> {
   renderItemTitle?: (index: number) => ReactNode;
   /** Ações próprias do item, antes do remover. Recebe o índice (de 0). */
   renderItemActions?: (index: number) => ReactNode;
+  /**
+   * Função pura dos valores: `false` esconde a seção repetível inteira e tira
+   * o array da validação e do envio, como o `show` de um campo.
+   */
+  show?: (values: V) => boolean;
 }
 
 /**
@@ -45,8 +51,29 @@ export type RepeatConfig<V extends FieldValues = FieldValues> = {
   [K in ArrayPath<V>]: RepeatOf<V, K>;
 }[ArrayPath<V>];
 
-/** O que uma seção desenha: um campo ou uma seção repetível (`type: "repeat"`). */
-export type FormEntry<V extends FieldValues = FieldValues> = FieldConfig<V> | RepeatConfig<V>;
+/**
+ * Conteúdo na grade, entre os campos: o total do pedido, um aviso, um
+ * divisor. Recebe os valores atuais e redesenha quando eles mudam; não é
+ * campo, então não entra nos valores nem na validação.
+ */
+export interface ContentEntry<V extends FieldValues = FieldValues> {
+  type: "content";
+  /** Chave da entrada na grade (o conteúdo não tem `name`). */
+  id: string;
+  /** Largura na grade de 12 colunas, como a do campo; padrão a linha inteira. */
+  colSpan?: ColSpan | Responsive<ColSpan>;
+  /** Função pura dos valores: `false` esconde o conteúdo. */
+  show?: (values: V) => boolean;
+  /** O conteúdo, a partir dos valores atuais do formulário. */
+  render: (values: V) => ReactNode;
+}
+
+/**
+ * O que uma seção desenha: um campo, uma seção repetível (`type: "repeat"`)
+ * ou conteúdo (`type: "content"`).
+ */
+export type FormEntry<V extends FieldValues = FieldValues> =
+  FieldConfig<V> | RepeatConfig<V> | ContentEntry<V>;
 
 export interface FormSection<V extends FieldValues = FieldValues> {
   /** Obrigatório quando o `FormDialog` usa `steps` (as etapas citam as seções por id). */
@@ -56,9 +83,23 @@ export interface FormSection<V extends FieldValues = FieldValues> {
   /**
    * O título vira um botão que recolhe e abre a seção (começa aberta). Só
    * visual: os campos recolhidos seguem no formulário, com valor e validação.
-   * Envio com erro numa seção recolhida a abre e leva o foco ao campo.
+   * Erro num campo da seção recolhida (envio, `validate()` ou `setErrors` do
+   * `formRef`) a abre; no envio, o foco vai ao campo.
    */
   collapsible?: boolean;
+  /**
+   * Com `false`, a seção recolhível começa fechada; padrão `true`. Dar o
+   * `defaultOpen` já faz a seção recolhível (dispensa o `collapsible`).
+   */
+  defaultOpen?: boolean;
+  /**
+   * Função pura dos valores: `false` esconde a seção (título, descrição e
+   * tudo dentro) e tira os campos dela da validação e do envio, como o `show`
+   * de cada campo. Seção cujas entradas estão todas escondidas também some.
+   */
+  show?: (values: V) => boolean;
+  /** Classes da seção (somadas à parte `section` do `FormBuilder`). */
+  className?: string;
   fields: FormEntry<V>[];
   /** Seções dentro desta, depois dos campos dela. */
   sections?: FormSection<V>[];
@@ -74,7 +115,9 @@ export function sectionEntries(sections: readonly FormSection[]): FormEntry[] {
 
 /** Os campos comuns (fora de seção repetível), em todas as profundidades. */
 export function sectionFields(sections: readonly FormSection[]): FieldConfig[] {
-  return sectionEntries(sections).filter((entry): entry is FieldConfig => entry.type !== "repeat");
+  return sectionEntries(sections).filter(
+    (entry): entry is FieldConfig => entry.type !== "repeat" && entry.type !== "content",
+  );
 }
 
 /** As seções repetíveis, em todas as profundidades. */

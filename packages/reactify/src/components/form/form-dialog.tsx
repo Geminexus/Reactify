@@ -1,12 +1,13 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { get, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button } from "../actions/button/button";
-import { sectionEntries, type FormSection } from "./form-sections";
+import type { FormSection } from "./form-sections";
+import { hiddenPaths, isHiddenPath, resolveSections, sectionNamedEntries } from "./form-visibility";
 import { FormBody, type FormBuilderProps } from "./form-builder";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
-import { isFieldVisible, useFormController } from "./use-form-controller";
+import { useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
 import { Dialog, type DialogPart } from "../overlay/dialog/dialog";
 import type { ClassNames } from "../../lib/customization";
@@ -21,7 +22,7 @@ export interface FormDialogStep {
 
 export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   FormBuilderProps<S>,
-  "submitLabel" | "className" | "classNames"
+  "submitLabel" | "className" | "classNames" | "actions"
 > {
   /** Classes extras no popup do `Dialog` (repassadas a ele). */
   className?: string;
@@ -42,7 +43,8 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   submitLabel: string;
   /**
    * Wizard: cada etapa agrupa seções. "Próximo" (ou Enter num campo) valida só
-   * os campos visíveis da etapa e avança; o `onSubmit` só roda na última.
+   * os campos visíveis da etapa e avança; o `onSubmit` só roda na última. As
+   * etapas citam as seções por `id`: pedem `sections` (não o atalho `fields`).
    */
   steps?: FormDialogStep[];
   /**
@@ -78,8 +80,10 @@ function resolveSteps<V extends z.ZodObject>(
  * primeiro erro.
  */
 function stepTargets(sections: FormSection[], values: FieldValues) {
-  const entries = sectionEntries(sections).filter(
-    (entry) => entry.type === "repeat" || isFieldVisible(entry, values),
+  // O escondido por `show` (do campo, da repetível ou da seção) não conta.
+  const hidden = hiddenPaths(sections, values);
+  const entries = sectionNamedEntries(sections).filter(
+    (entry) => !isHiddenPath(hidden, entry.name),
   );
   const paths = entries.flatMap((entry) => {
     if (entry.type !== "repeat") return [entry.name];
@@ -119,7 +123,9 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     loadDefaults,
     steps,
     schema,
-    sections,
+    sections: givenSections,
+    fields,
+    headingLevel,
     defaultValues,
     onSubmit,
     onSubmitError,
@@ -133,6 +139,16 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     readonly = false,
     validateOn,
   } = useKitDefaults("FormDialog", allProps);
+  if (steps && !givenSections) {
+    throw new Error(
+      "FormDialog: `steps` cita as seções por `id` e pede `sections`; o atalho `fields` não tem seção para citar.",
+    );
+  }
+  // O atalho `fields` vira uma seção sem título, criada uma vez.
+  const sections = useMemo(
+    () => resolveSections("FormDialog", givenSections, fields),
+    [givenSections, fields],
+  );
   const generatedId = useId();
   const formId = id ?? generatedId;
   const controller = useFormController({
@@ -190,7 +206,9 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     if (pages.length === 1) return;
     // Erro do servidor em campo de outra etapa: leva a pessoa até ele.
     const withError = pages.findIndex((page) =>
-      sectionEntries(page as FormSection[]).some((entry) => form.getFieldState(entry.name).invalid),
+      sectionNamedEntries(page as FormSection[]).some(
+        (entry) => form.getFieldState(entry.name).invalid,
+      ),
     );
     if (withError !== -1 && withError !== stepIndex) setStepIndex(withError);
   };
@@ -254,6 +272,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
             onSubmit={handleFormSubmit}
             disabled={disabled}
             readonly={readonly}
+            headingLevel={headingLevel}
           />
         )}
       </div>
