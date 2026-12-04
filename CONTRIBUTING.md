@@ -29,13 +29,15 @@ Toda mudança vai numa branch a partir de `main`, nunca direto em `main`
 Tudo pelo `make`, em container: `make help` lista os alvos por escopo
 (`escopo:ação`). Primeiro uso: `make setup:init`. Os hooks do git conferem a
 formatação e o lint no commit, os termos proibidos na mensagem e rodam
-`make gate:full` no push.
+`make gate:full` no push. Não há CI (os workflows ficam atrás da variável
+`CI_ENABLED`): o gate local é o que vale.
 
 ## Antes de abrir o PR
 
 - [ ] Só o que o plano pediu
 - [ ] Correção de bug tem teste que **reproduz** o cenário, visto falhar antes
-- [ ] `make gate:full` verde; validação que falhou vai destacada no PR
+- [ ] `make gate:full` verde, rodado localmente (sem CI); validação que
+  falhou vai destacada no PR
 - [ ] Changeset, se mudou `packages/reactify`
 - [ ] Nenhuma credencial no diff
 - [ ] Stories, MDX e guia do consumidor atualizados no mesmo PR

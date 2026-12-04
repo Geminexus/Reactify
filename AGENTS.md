@@ -51,18 +51,20 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | --- | --- |
 | Primeiro uso: hooks de git, imagem e dependências | `make setup:init` |
 | Só instalar as dependências | `make deps:install` |
-| Formatação, lint e tipos (o rápido) | `make code:verify` (ou `make code:lint`, `make code:typecheck`, `make code:format`) |
+| Formatação, lint e tipos do pacote e dos apps (o rápido) | `make code:verify` (ou `make code:lint`, `make code:typecheck`, `make code:format`) |
 | Testes unitários | `make test:unit` (só o que o diff afeta: `make test:changed`) |
 | Subir a vitrine em http://localhost:16106 | `make docs:up` |
 | Gerar a vitrine estática | `make docs:build` |
-| Stories como testes (claro e escuro, a11y) | `make test:stories` |
+| Stories como testes (tema claro, a11y; o escuro fica no `contrast.test.ts`) | `make test:stories` |
 | Build do pacote em `packages/reactify/dist` | `make code:build` |
 | Fronteira: subcaminhos, tarball e consumidor de tipos | `make test:exports`, `make test:pack`, `make test:types-consumer` |
 | Playground em http://localhost:16107 | `make playground:up` |
 | Build do playground e e2e | `make test:playground` |
 | Termo proibido no texto público | `make gate:forbidden` |
-| Gate completo, antes do push | `make gate:full` |
-| Formatar um arquivo | `make fmt-file FILE=packages/reactify/<...>` |
+| Branch que muda o pacote sem changeset | `make gate:changeset` |
+| Gate completo, antes do push (não há CI: é este que vale) | `make gate:full` |
+| Os 15 unitários mais lentos | `make test-durations` |
+| Formatar um arquivo | `make fmt-file FILE=packages/reactify/<...>` (ou `apps/<...>`) |
 | Ferramentas de agente do Storybook | `make docs:tools ARGS="docs list"` |
 | Texto de uma skill do Storybook | `make docs:skills ARGS="component-docs"` |
 | Shell na imagem de ferramentas | `make repo:shell` |
@@ -85,7 +87,9 @@ Scripts da raiz (`scripts/`):
 | `release-guard.mjs` | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação | `pnpm ci:publish` (no `release.yml`) |
 | `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host | `make release:npm-bootstrap` |
 | `extract-from-monorepo.sh` | Reextrai o histórico do pacote do monorepo de origem | à mão (seção abaixo) |
-| `*.test.mjs` | Testes de `check-forbidden.sh`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts` |
+| `check-changeset.mjs` | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova | `make gate:changeset` (no `gate:full`) |
+| `test-durations.mjs` | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest | `make test-durations` |
+| `*.test.mjs` | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts` |
 
 ## Padrões do kit
 
@@ -267,6 +271,9 @@ reproduz, visto falhar antes.
   (sem reescrever: se algum precisar, aborta e pede `make fmt-file FILE=…` e um
   novo stage) e roda o lint; o `commit-msg` passa a mensagem pelo gate de
   termos; o `pre-push` roda `make gate:full`.
+- Não há CI: o `ci.yml` e o `changeset-check.yml` só rodam com a variável
+  `CI_ENABLED` em `true` (desligada; o dono não tem orçamento de Actions). O
+  gate é o `make gate:full` local, no `pre-push`, changeset incluído.
 - A publicação inicial no npm é manual, do dono, uma vez:
   `NPM_TOKEN=<token> make release:npm-bootstrap` (em container, sem `~/.ssh`). O script
   não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele

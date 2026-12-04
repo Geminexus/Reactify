@@ -11,4 +11,4 @@ Rode `make docs:skills ARGS="test-stories"` num comando próprio, sem `head` nem
 
 A saída escreve esse comando como `npx storybook tools test run <args>`. Rode-o como `make docs:tools ARGS="test run <args>"`, com os arquivos relativos a `packages/reactify` (por exemplo, `make docs:tools ARGS="test run src/components/actions/button --changed"`). Ele roda num container que tem o Chromium.
 
-Esse comando é a checagem rápida durante o trabalho. Antes de terminar, rode a suíte inteira com `make test:stories`: cada story nos temas claro e escuro.
+Esse comando é a checagem rápida durante o trabalho. Antes de terminar, rode a suíte inteira com `make test:stories`: cada story no tema claro (o contraste do escuro fica no `contrast.test.ts` dos tokens).
