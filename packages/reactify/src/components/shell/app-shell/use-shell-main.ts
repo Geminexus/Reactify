@@ -30,8 +30,10 @@ export function useShellMain(
   const previousKey = useRef(scrollKey);
   useEffect(() => {
     if (previousKey.current === scrollKey) return;
+    const wasUndefined = previousKey.current === undefined;
     previousKey.current = scrollKey;
-    if (scrollKey == null) return;
+    // `undefined` para um valor é o router assíncrono chegando, não troca de página.
+    if (scrollKey == null || wasUndefined) return;
     if (documentScroll) window.scrollTo(0, 0);
     else mainRef.current?.scrollTo(0, 0);
   }, [scrollKey, documentScroll]);

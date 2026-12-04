@@ -12,7 +12,7 @@ export interface PathCandidate {
 const externalHref = /^[a-z][a-z0-9+.-]*:|^\/\//i;
 
 // Sem `?query` e `#hash`, e sem a barra final (exceto a raiz `/`).
-function normalizePath(path: string): string {
+export function normalizePath(path: string): string {
   const end = path.search(/[?#]/);
   const clean = end === -1 ? path : path.slice(0, end);
   return clean.length > 1 && clean.endsWith("/") ? clean.slice(0, -1) : clean;

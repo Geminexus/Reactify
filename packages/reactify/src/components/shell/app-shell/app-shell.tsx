@@ -16,6 +16,7 @@ import { useMediaQuery } from "../../../hooks/use-media-query";
 import { breakpointQuery, type KitBreakpoint } from "../../../lib/breakpoints";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { normalizePath } from "../../../lib/active-path";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
@@ -90,7 +91,9 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   variant?: AppShellVariant;
   /**
    * Abaixo deste corte, a tela é de celular. Padrão: o `display.mobileBreakpoint`
-   * do `KitProvider` (`md`, 768px).
+   * do `KitProvider` (`md`, 768px). A prop vale só para a casca: o `Dialog`
+   * (sheet), o `Sidebar` e o `useDisplay` seguem o `display.mobileBreakpoint`
+   * do `KitProvider`.
    */
   mobileBreakpoint?: KitBreakpoint;
   /**
@@ -104,7 +107,10 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * Chave da página aberta: quando muda (depois da montagem), o conteúdo volta
    * ao topo (o `main`, ou o documento com `scroll="document"` no celular).
-   * Padrão: o `currentPath` do `KitProvider`; `null` desliga a rolagem.
+   * Padrão: o caminho do `currentPath` do `KitProvider`, sem `?query` nem
+   * `#hash` (paginar, filtrar ou ir a uma âncora não rola; o `currentPath`
+   * chegar depois de `undefined` também não). Para rolar por query, passe um
+   * `scrollKey` próprio; `null` desliga a rolagem.
    */
   scrollKey?: string | number | null;
   /**
@@ -251,7 +257,7 @@ export function AppShell(allProps: AppShellProps) {
   // O documento só rola no celular: no desktop, o `main` segue o scroller.
   const documentScroll = isMobile && scroll === "document";
   const { mainRef, mainElement, setMain } = useShellMain(
-    scrollKey === undefined ? currentPath : scrollKey,
+    scrollKey === undefined && currentPath !== undefined ? normalizePath(currentPath) : scrollKey,
     documentScroll,
   );
   const [appBarElement, setAppBarElement] = useState<HTMLElement | null>(null);

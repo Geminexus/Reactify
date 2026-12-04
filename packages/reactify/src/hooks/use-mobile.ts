@@ -1,12 +1,13 @@
 import { useMediaQuery } from "./use-media-query";
-import type { KitBreakpoint } from "../lib/breakpoints";
+import { breakpointQuery, type KitBreakpoint } from "../lib/breakpoints";
 
-/** Largura mínima de cada corte em px (a de `breakpointQuery`, em rem de 16px). */
-const BREAKPOINT_PX: Record<KitBreakpoint, number> = { sm: 640, md: 768, lg: 1024, xl: 1280 };
-
-/** Media query do celular: abaixo do corte (padrão `md`, 768px). */
+/**
+ * Media query do celular: a negação exata da consulta do corte
+ * (`breakpointQuery`), em rem como ela, para o AppShell, o `useDisplay`, o
+ * Dialog e o Sidebar concordarem em qualquer fonte-base e largura fracionária.
+ */
 export function mobileQuery(breakpoint: KitBreakpoint = "md"): string {
-  return `(max-width: ${BREAKPOINT_PX[breakpoint] - 1}px)`;
+  return `not all and ${breakpointQuery(breakpoint)}`;
 }
 
 /** Media query do celular no corte `md`, a mesma do `useIsMobile()`. */
