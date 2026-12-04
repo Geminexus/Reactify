@@ -135,6 +135,70 @@ describe("FormBuilder formRef", () => {
     expect(onDirtyChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("reset e setValues sem alteração na mesma ação somam na base", () => {
+    const { handle } = setup();
+
+    act(() => {
+      handle().reset({ name: "Mouse sem fio", sku: "MOU-002" });
+      handle().setValues({ sku: "MOU-003" }, { dirty: false });
+    });
+    expect(handle().isDirty()).toBe(false);
+
+    act(() => handle().setValues({ name: "Mouse com fio" }));
+    act(() => handle().reset());
+
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Mouse sem fio");
+    expect(screen.getByRole("textbox", { name: "SKU" })).toHaveValue("MOU-003");
+  });
+
+  it("erro do validate some ao corrigir o campo, antes de qualquer envio", async () => {
+    const { handle } = setup();
+    await act(async () => {
+      await handle().validate();
+    });
+    const name = screen.getByRole("textbox", { name: "Nome" });
+    expect(name).toHaveAttribute("aria-invalid", "true");
+
+    await userEvent.type(name, "Teclado mecânico");
+
+    await waitFor(() => expect(name).not.toHaveAttribute("aria-invalid", "true"));
+  });
+
+  it("erro do setErrors sai quando o campo muda", async () => {
+    const { handle } = setup();
+    act(() => handle().setErrors({ name: "Nome já existe" }));
+    const name = screen.getByRole("textbox", { name: "Nome" });
+    expect(name).toHaveAttribute("aria-invalid", "true");
+
+    await userEvent.type(name, "Teclado mecânico sem fio");
+
+    await waitFor(() => expect(name).not.toHaveAttribute("aria-invalid", "true"));
+  });
+
+  it("onSubmitError que lança cai na mensagem do kit e vai ao console", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const broken = new Error("falha no tradutor de erro");
+      const { submit } = setup({
+        onSubmit: async () => {
+          throw new TypeError("Failed to fetch");
+        },
+        onSubmitError: () => {
+          throw broken;
+        },
+      });
+      await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Teclado mecânico");
+      await userEvent.type(screen.getByRole("textbox", { name: "SKU" }), "TEC-001");
+
+      await submit();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo");
+      expect(error).toHaveBeenCalledWith(broken);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("setErrors mostra lista no campo", () => {
     const { handle } = setup();
 

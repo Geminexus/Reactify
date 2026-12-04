@@ -42,6 +42,7 @@ export * from "./components/feedback/toast/toast";
 // Formulário
 export * from "./components/form/form-builder";
 export * from "./components/form/form-dialog";
+export * from "./components/form/form-submit-error";
 export * from "./components/form/form-sections";
 export * from "./components/form/field-types";
 export * from "./components/form/fields/text-field";

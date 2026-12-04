@@ -18,7 +18,6 @@ import type { FieldConfig, FieldUploads } from "./field-types";
 import {
   sectionFields,
   sectionRepeats,
-  withRepeatDefaults,
   type FormSection,
   type RepeatConfig,
 } from "./form-sections";
@@ -27,6 +26,7 @@ import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
 import { isOptionalPath } from "./schema-paths";
 import { createKitErrorMap } from "../../lib/error-map";
+import { formBase, leafEntries, mergeDeep } from "../../lib/form-base";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKit } from "../../lib/kit-provider";
 
@@ -100,61 +100,6 @@ export interface FormController {
   handle: FormBuilderHandle;
 }
 
-/** Objeto literal (não `Date`, `File`, array): `setValues` desce nele campo a campo. */
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== "object") return false;
-  const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
-
-/** Os caminhos folha de um valor parcial (`{ a: { b: 1 } }` dá `a.b`). */
-function leafEntries(values: Record<string, unknown>, prefix = ""): [string, unknown][] {
-  return Object.entries(values).flatMap(([key, value]) => {
-    const path = `${prefix}${key}`;
-    return isPlainObject(value) ? leafEntries(value, `${path}.`) : [[path, value]];
-  });
-}
-
-/** `base` com `patch` por cima, descendo nos objetos literais; nenhum dos dois muda. */
-function mergeDeep(base: Record<string, unknown>, patch: Record<string, unknown>) {
-  const merged: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(patch)) {
-    const current = merged[key];
-    merged[key] =
-      isPlainObject(value) && isPlainObject(current) ? mergeDeep(current, value) : value;
-  }
-  return merged;
-}
-
-/** O caminho existe como chave (mesmo com `undefined`); `null` quando um pai não é objeto. */
-function hasKeyAt(values: Record<string, unknown>, path: readonly string[]): boolean | null {
-  const [head, ...rest] = path;
-  if (rest.length === 0) return Object.hasOwn(values, head);
-  if (!Object.hasOwn(values, head)) return false;
-  const current = values[head];
-  return isPlainObject(current) ? hasKeyAt(current, rest) : null;
-}
-
-/**
- * A base do formulário: os itens vazios das seções repetíveis
- * (`withRepeatDefaults`) e a chave de todo campo que não veio, com
- * `undefined`. O react-hook-form compara a base com os valores chave a chave,
- * e o campo, ao montar, põe a chave dele nos valores: sem ela na base, o
- * formulário recém-aberto (ou recém-descartado) contaria como alterado. Uso
- * interno do kit (o `FormDialog` também a usa).
- */
-export function formBase(sections: readonly FormSection[], values: object | undefined) {
-  return sectionFields(sections).reduce(
-    (current, field) => {
-      const path = field.name.split(".");
-      if (hasKeyAt(current, path) !== false) return current;
-      const patch = path.reduceRight<unknown>((inner, key) => ({ [key]: inner }), undefined);
-      return mergeDeep(current, patch as Record<string, unknown>);
-    },
-    withRepeatDefaults(sections, values),
-  );
-}
-
 /**
  * Põe os erros de um campo: o primeiro em `message`, a lista inteira em
  * `types` (o campo mostra o primeiro e os demais no "+N"). Lista vazia limpa.
@@ -174,6 +119,22 @@ function applyFieldError(
     message: list[0],
     ...(list.length > 1 && { types: { server: list } }),
   });
+}
+
+/**
+ * O texto do `onSubmitError` para o topo. Se ele próprio lança, o topo fica
+ * com a mensagem do kit, e a falha dele vai ao console em dev.
+ */
+function describeSubmitError(
+  onSubmitError: ((error: unknown) => string | void) | undefined,
+  error: unknown,
+) {
+  try {
+    return onSubmitError?.(error);
+  } catch (failure) {
+    if (process.env.NODE_ENV !== "production") console.error(failure);
+    return undefined;
+  }
 }
 
 /** Os textos de um erro de campo, um ou vários. */
@@ -355,7 +316,7 @@ export function useFormController<S extends z.ZodObject>({
           // `warnOnce`). O topo mostra o texto do `onSubmitError` ou a
           // mensagem genérica do kit.
           if (process.env.NODE_ENV !== "production") console.error(error);
-          const custom = latest.current.onSubmitError?.(error);
+          const custom = describeSubmitError(latest.current.onSubmitError, error);
           setFormErrors([
             typeof custom === "string" && custom !== "" ? custom : messages.formSubmitError,
           ]);
@@ -438,10 +399,16 @@ interface LatestOptions {
 
 /**
  * O `FormBuilderHandle` do controller: um objeto só a vida toda, que lê as
- * opções mais recentes pelo `latest`. O `isDirty` vem da assinatura do
- * react-hook-form (síncrona; o `formState` do render só muda no render
- * seguinte), e o `onDirtyChange` dispara só na troca de estado, não a cada
- * tecla.
+ * opções mais recentes pelo `latest`. O estado vivo (`isDirty`, a base e se
+ * já houve envio) vem da assinatura do react-hook-form, síncrona: o
+ * `formState` do render só muda no render seguinte, e duas chamadas no mesmo
+ * handler leriam um retrato velho. O `onDirtyChange` dispara só na troca de
+ * estado, não a cada tecla.
+ *
+ * Campo com erro revalida quando o valor muda, mesmo antes do primeiro envio
+ * (no modo `onSubmit`, o react-hook-form só revalida depois dele): o erro do
+ * `validate()` some quando a pessoa corrige, e o do `setErrors` (do
+ * servidor) sai quando o campo muda.
  */
 function useFormHandle({
   form,
@@ -454,19 +421,33 @@ function useFormHandle({
   setFormErrors: (errors: string[]) => void;
   revealInvalid: () => void;
 }): FormBuilderHandle {
-  const dirtyRef = useRef(false);
-  useEffect(
-    () =>
-      form.subscribe({
-        formState: { isDirty: true },
-        callback: ({ isDirty = false }) => {
-          if (isDirty === dirtyRef.current) return;
-          dirtyRef.current = isDirty;
-          latest.current.onDirtyChange?.(isDirty);
-        },
-      }),
-    [form, latest],
-  );
+  const live = useRef({
+    dirty: false,
+    submitted: false,
+    base: (form.formState.defaultValues ?? {}) as FieldValues,
+  });
+  useEffect(() => {
+    // `errors` entra para o envio (que não mexe no `isDirty`) também avisar.
+    const unsubscribe = form.subscribe({
+      formState: { isDirty: true, errors: true },
+      callback: ({ isDirty = false, isSubmitted, defaultValues }) => {
+        const state = live.current;
+        state.submitted = isSubmitted ?? state.submitted;
+        if (defaultValues) state.base = defaultValues as FieldValues;
+        if (isDirty === state.dirty) return;
+        state.dirty = isDirty;
+        latest.current.onDirtyChange?.(isDirty);
+      },
+    });
+    // Só avisos com valor novo (digitação ou `setValue`), não os da validação.
+    const watcher = form.watch((_values, { name }) => {
+      if (name && form.getFieldState(name).invalid) void form.trigger(name);
+    });
+    return () => {
+      unsubscribe();
+      watcher.unsubscribe();
+    };
+  }, [form, latest]);
 
   const [handle] = useState<FormBuilderHandle>(() => ({
     reset: (values) => {
@@ -491,12 +472,12 @@ function useFormHandle({
         form.setValue(name, value, {
           shouldDirty: dirty,
           // Depois do primeiro envio, o campo revalida ao mudar (como ao digitar).
-          shouldValidate: form.formState.isSubmitted,
+          shouldValidate: live.current.submitted,
         });
       }
       if (dirty) return;
       // Sem contar como alteração: o escrito entra na base, e o resto da base fica.
-      const base = formBase(latest.current.sections, form.formState.defaultValues);
+      const base = formBase(latest.current.sections, live.current.base);
       form.reset(mergeDeep(base, values as Record<string, unknown>), {
         keepValues: true,
         keepErrors: true,
@@ -517,7 +498,7 @@ function useFormHandle({
         applyFieldError(form, name, value);
       }
     },
-    isDirty: () => dirtyRef.current,
+    isDirty: () => live.current.dirty,
   }));
   return handle;
 }

@@ -191,6 +191,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | toast, Toaster             | avisos passageiros                                       | `feedback/toast/toast`                       |
 | FormBuilder                | formulário inteiro por config e schema zod               | `form/form-builder`                          |
 | FormDialog                 | formulário dentro de um diálogo                          | `form/form-dialog`                           |
+| FormSubmitError            | erro do envio (no `onSubmit`), no campo ou no topo       | `form/form-submit-error`                     |
 | TextField                  | texto de uma linha                                       | `form/fields/text-field`                     |
 | TextareaField              | texto longo                                              | `form/fields/textarea-field`                 |
 | NumberField                | número                                                   | `form/fields/number-field`                   |
