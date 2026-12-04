@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
+import { OtpField } from "./otp-field";
 
 function renderOtp() {
   const onSubmit = vi.fn(async () => {});
@@ -81,5 +82,82 @@ describe("campo de código (OTP): setas e Delete", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(onSubmit).toHaveBeenCalledWith({ code: "123459" });
+  });
+});
+
+describe("campo de código (OTP): código completo", () => {
+  it("onComplete chama uma vez com o código inteiro", async () => {
+    const onComplete = vi.fn();
+    render(<OtpField label="Código" length={6} onComplete={onComplete} />);
+
+    await userEvent.click(digits()[0]!);
+    await userEvent.keyboard("123456");
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith("123456");
+
+    await userEvent.keyboard("{Backspace}");
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("9");
+    expect(onComplete).toHaveBeenCalledTimes(2);
+    expect(onComplete).toHaveBeenLastCalledWith("123459");
+  });
+
+  it("submitOnComplete envia o formulário", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ code: z.string().length(6) })}
+        sections={[
+          {
+            fields: [
+              {
+                type: "otp",
+                name: "code",
+                label: "Código de verificação",
+                length: 6,
+                submitOnComplete: true,
+              },
+            ],
+          },
+        ]}
+        defaultValues={{ code: "" }}
+        onSubmit={onSubmit}
+        submitLabel="Confirmar"
+      />,
+    );
+
+    await userEvent.click(digits()[0]!);
+    await userEvent.keyboard("123456");
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ code: "123456" }));
+  });
+});
+
+describe("campo de código (OTP): letras, erro e carregando", () => {
+  it("alphanumeric aceita letras em maiúsculas", async () => {
+    const onChange = vi.fn();
+    render(<OtpField label="Código" length={4} pattern="alphanumeric" onChange={onChange} />);
+
+    await userEvent.click(screen.getByLabelText("Dígito 1 de 4"));
+    await userEvent.keyboard("a1b2");
+
+    expect(onChange).toHaveBeenLastCalledWith("A1B2");
+    expect(screen.getByLabelText("Dígito 3 de 4")).toHaveValue("B");
+  });
+
+  it("cada casa descreve o erro e a ajuda", () => {
+    render(<OtpField label="Código" length={4} hint="Enviado por SMS" error="Código inválido" />);
+
+    for (let position = 1; position <= 4; position += 1) {
+      const box = screen.getByRole("textbox", { name: `Dígito ${position} de 4` });
+      expect(box).toHaveAccessibleDescription("Enviado por SMS Código inválido");
+    }
+  });
+
+  it("masked esconde os dígitos e loading marca o grupo como ocupado", () => {
+    render(<OtpField label="Código" length={4} masked loading defaultValue="1234" />);
+
+    expect(screen.getByLabelText("Dígito 1 de 4")).toHaveAttribute("type", "password");
+    expect(screen.getByRole("group", { name: "Código" })).toHaveAttribute("aria-busy", "true");
   });
 });

@@ -346,6 +346,40 @@ export const Codigo = meta.story({
   },
 });
 
+export const CodigoVerificando = meta.story({
+  name: "Código verificando, oculto",
+  render: () => (
+    <FormBuilder
+      schema={z.object({ code: z.string().length(6) })}
+      sections={[
+        {
+          fields: [
+            {
+              type: "otp",
+              name: "code",
+              label: "Código de entrega",
+              hint: "Enviado ao cliente por SMS.",
+              length: 6,
+              masked: true,
+              loading: true,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ code: "482913" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Confirmar"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`masked` troca as casas por `type="password"`; `loading` põe o traço na borda de cada casa e `aria-busy` no grupo, enquanto o app confere o código. `onComplete` avisa quando o código fecha, `submitOnComplete` envia o formulário e `pattern="alphanumeric"` aceita letras em maiúsculas.',
+      },
+    },
+  },
+});
 /*
  * Props comuns dos campos de texto, uma story por grupo. Cada campo é
  * opcional, para a story mostrar a aparência sem erro.
