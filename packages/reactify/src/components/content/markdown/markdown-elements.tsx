@@ -101,10 +101,26 @@ function isVisibleNode(child: ReactNode): boolean {
   return typeof child === "string" ? child.trim() !== "" : child !== null && child !== undefined;
 }
 
-/** Enquanto o shiki carrega: o mesmo texto, no mesmo espaço, sem cor. */
-function CodeFallback({ code, className }: { code: string; className?: string }) {
+/**
+ * Enquanto o shiki carrega: o mesmo texto, no mesmo espaço, sem cor. Em tela
+ * estreita o código transborda e o bloco rola: ele entra no Tab (como o
+ * `CodeBlockContent`) e ganha nome, para o leitor de tela dizer o que é.
+ */
+function CodeFallback({
+  code,
+  language,
+  className,
+}: {
+  code: string;
+  language?: string;
+  className?: string;
+}) {
+  const { messages } = useKit();
   return (
     <pre
+      role="group"
+      aria-label={messages.codeBlock(language)}
+      tabIndex={0}
       className={cn(
         "overflow-auto rounded-xl border border-input p-4 font-mono text-meta leading-relaxed",
         className,
@@ -284,7 +300,11 @@ function MarkdownCode({ node }: ElementProps) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
   const vars = codeOf(node);
   return renderSlot(slots?.codeBlock, vars, () => (
-    <Suspense fallback={<CodeFallback code={vars.code} className={classNames?.codeBlock} />}>
+    <Suspense
+      fallback={
+        <CodeFallback code={vars.code} language={vars.language} className={classNames?.codeBlock} />
+      }
+    >
       <CodeBlock code={vars.code} language={vars.language} className={classNames?.codeBlock} />
     </Suspense>
   ));

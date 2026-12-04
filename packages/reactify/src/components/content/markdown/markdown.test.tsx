@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { closePartialMarkdown } from "./close-partial-markdown";
@@ -78,6 +79,33 @@ describe("Markdown: renderizador sob demanda", () => {
     } finally {
       vi.doUnmock("./markdown-renderer");
       consoleError.mockRestore();
+    }
+  });
+});
+
+describe("Markdown: bloco de código enquanto o destaque carrega", () => {
+  it("o bloco provisório rola pelo teclado: recebe o foco pelo Tab e tem nome", async () => {
+    // O destaque nunca chega: o bloco fica no provisório, como na primeira
+    // pintura de uma tela estreita, onde o código transborda.
+    vi.resetModules();
+    vi.doMock("../code-block/code-block", () => new Promise(() => undefined));
+    try {
+      const fresh = await import("./markdown");
+      const user = userEvent.setup();
+      render(
+        <fresh.Markdown>
+          {'Resposta do pedido:\n\n```json\n{ "pedido": 1042 }\n```'}
+        </fresh.Markdown>,
+      );
+      await screen.findByText("Resposta do pedido:");
+
+      await user.tab();
+      expect(screen.getByRole("group", { name: "Código json" })).toHaveFocus();
+    } finally {
+      // Sem o reset, a importação pendurada fica no cache e os testes
+      // seguintes esperam por um destaque que nunca chega.
+      vi.doUnmock("../code-block/code-block");
+      vi.resetModules();
     }
   });
 });
