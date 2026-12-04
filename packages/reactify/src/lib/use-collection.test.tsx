@@ -100,6 +100,19 @@ describe("useCollection", () => {
     expect(result.current.page).toBe(30);
   });
 
+  it("página que não é número (URL velha) volta à 1 e avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onStateChange = vi.fn();
+    const { result } = renderHook(() =>
+      useCollection(products, { defaultState: { page: Number.NaN }, onStateChange }),
+    );
+
+    expect(result.current.items).toHaveLength(10);
+    expect(result.current.state.page).toBe(1);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`page`"));
+    error.mockRestore();
+  });
+
   it("sem pageSize, vale o do KitDefaults Collection", () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <KitDefaults value={{ Collection: { pageSize: 5 } }}>{children}</KitDefaults>
