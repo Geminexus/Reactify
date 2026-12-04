@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -10,11 +11,13 @@ import { Alert, getDismissDirection } from "./alert";
 // O jsdom não implementa `inert`; o aviso não removido fora do Tab se prova
 // no navegador (relatório da Task 32).
 
-describe("Alert dispensável", () => {
-  it("o X chama onDismiss uma vez, mesmo com clique repetido", async () => {
-    const onDismiss = vi.fn();
+describe("Alert closable", () => {
+  it("closable não controlado some depois do X, avisa onOpenChange(false) e depois onExited", async () => {
+    const calls: string[] = [];
+    const onOpenChange = vi.fn((open: boolean) => calls.push(`open:${open}`));
+    const onExited = vi.fn(() => calls.push("exited"));
     render(
-      <Alert title="Custo perto do limite" onDismiss={onDismiss}>
+      <Alert title="Custo perto do limite" closable onOpenChange={onOpenChange} onExited={onExited}>
         O projeto usou 90% do orçamento.
       </Alert>,
     );
@@ -23,32 +26,68 @@ describe("Alert dispensável", () => {
     await userEvent.click(close);
     await userEvent.click(close);
 
-    await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    expect(calls).toEqual(["open:false", "exited"]);
   });
 
-  // Com movimento reduzido não há saída a esperar: o aviso não pode ficar
-  // num estado intermediário (fora do lugar) antes de quem usa removê-lo.
-  it("com movimento reduzido, o X dispensa no mesmo tick", () => {
-    const onDismiss = vi.fn();
-    render(<Alert title="Custo perto do limite" onDismiss={onDismiss} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Dispensar aviso" }));
-
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-  });
-
-  it("sem onDismiss não há botão de dispensar", () => {
+  it("sem closable não há botão de dispensar", () => {
     render(<Alert title="Entrega agendada" />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("actions em função fecham o aviso sem estado no app", async () => {
+    render(
+      <Alert
+        title="Pedido em separação"
+        actions={({ close }) => <button onClick={close}>Entendi</button>}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Entendi" }));
+
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+
+  it("controlado que recusa fechar continua visível e o X segue funcionando", async () => {
+    const onOpenChange = vi.fn();
+    render(<Alert title="Custo perto do limite" closable open onOpenChange={onOpenChange} />);
+
+    const close = screen.getByRole("button", { name: "Dispensar aviso" });
+    await userEvent.click(close);
+    await userEvent.click(close);
+
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.getByRole("status").closest("[inert]")).toBeNull();
+  });
+
+  it("open false vindo do app tira o aviso e open true o mostra de novo", async () => {
+    const onExited = vi.fn();
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button onClick={() => setOpen((current) => !current)}>Alternar</button>
+          <Alert title="Fatura paga" open={open} onExited={onExited} />
+        </>
+      );
+    }
+    render(<Harness />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Alternar" }));
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    expect(onExited).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Alternar" }));
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
   it("dispensar pelo teclado leva o foco ao próximo elemento focável", async () => {
-    const onDismiss = vi.fn();
     render(
       <>
         <button type="button">Antes</button>
-        <Alert title="Custo perto do limite" onDismiss={onDismiss} />
+        <Alert title="Custo perto do limite" closable />
         <button type="button">Depois</button>
       </>,
     );
@@ -56,24 +95,21 @@ describe("Alert dispensável", () => {
     screen.getByRole("button", { name: "Dispensar aviso" }).focus();
     await userEvent.keyboard("{Enter}");
 
-    await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("button", { name: "Depois" })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Depois" })).toHaveFocus());
   });
 
   it("sem próximo focável, o foco volta ao anterior", async () => {
-    const onDismiss = vi.fn();
     render(
       <>
         <button type="button">Antes</button>
-        <Alert title="Custo perto do limite" onDismiss={onDismiss} />
+        <Alert title="Custo perto do limite" closable />
       </>,
     );
 
     screen.getByRole("button", { name: "Dispensar aviso" }).focus();
     await userEvent.keyboard("{Enter}");
 
-    await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("button", { name: "Antes" })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Antes" })).toHaveFocus());
   });
 });
 
@@ -136,11 +172,7 @@ describe("Alert classNames", () => {
   it("classNames.title chega no título e defaults.Alert.classNames.close no botão de dispensar", () => {
     render(
       <KitDefaults value={{ Alert: { classNames: { close: "custom-close-defaults" } } }}>
-        <Alert
-          title="Estoque baixo"
-          classNames={{ title: "custom-title-instance" }}
-          onDismiss={() => {}}
-        >
+        <Alert title="Estoque baixo" classNames={{ title: "custom-title-instance" }} closable>
           Restam 3 unidades.
         </Alert>
       </KitDefaults>,

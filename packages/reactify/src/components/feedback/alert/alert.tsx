@@ -1,14 +1,30 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { motion, useAnimate, useDragControls, type PanInfo } from "motion/react";
 
 import { Button } from "../../actions/button/button";
 import { EASING, MOTION } from "../../../foundations/motion";
-import { surfaceProps, type KitColor } from "../../../foundations/vocabulary";
+import { progressToneTokens } from "../../../foundations/progress-colors";
+import {
+  isKitTone,
+  roundedClass,
+  surfaceProps,
+  type KitColor,
+  type KitDensity,
+  type KitRounded,
+} from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
 import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useControllableState } from "../../../lib/use-controllable-state";
 
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
@@ -26,6 +42,20 @@ const variantBorder: Record<AlertVariant, string> = {
   outlined: "",
   flat: "border-transparent",
 };
+
+// Respiro e vão por densidade. Sem `density` vale o desenho padrão (o mesmo do
+// `default`); o aviso não herda a densidade da subárvore.
+const densityPadding: Record<KitDensity, string> = {
+  compact: "gap-2 px-3 py-2",
+  default: "gap-3 px-4 py-3",
+  comfortable: "gap-4 px-5 py-4",
+};
+
+// Cor da faixa lateral: o traço sólido do tom, o mesmo do `Progress`; cor
+// livre passa direto.
+function accentColor(color: KitColor): string {
+  return isKitTone(color) ? `var(--${progressToneTokens[color]})` : color;
+}
 
 /** Distância do arrasto (spec D4, "Gesto") a partir da qual soltar dispensa. */
 const DISMISS_THRESHOLD_PX = 80;
@@ -100,7 +130,16 @@ export interface AlertProps {
    * Ações do aviso, abaixo do texto (botões do kit, links). Para a ação herdar
    * a cor do aviso em qualquer variante, use `color="currentColor"` no Button.
    */
-  actions?: ReactNode;
+  actions?: ReactNode | ((api: { close: () => void }) => ReactNode);
+  /** Respiro e vão do aviso. Padrão: o desenho `default`. */
+  density?: KitDensity;
+  /** Raio dos cantos. Padrão: `xl`. */
+  rounded?: KitRounded;
+  /**
+   * `start`: faixa de 4px na cor sólida do tom (a do traço do `Progress`) na
+   * borda inicial. Sem ela, o aviso só tem o contorno da variante.
+   */
+  border?: "start";
   /** Classes extras na raiz do aviso (margem, largura). */
   className?: string;
   /**
@@ -112,12 +151,26 @@ export interface AlertProps {
   classNames?: ClassNames<AlertPart>;
   /**
    * Torna o aviso dispensável: aparece o X e arrastar para o lado (toque ou
-   * mouse) além de 80px dispensa; abaixo disso, volta ao lugar. É chamado
-   * uma vez, depois que o aviso saiu e a altura recolheu; quem usa o remove.
+   * mouse) além de 80px pede o fechamento; abaixo disso, volta ao lugar.
    * Espace os avisos com `gap` no contêiner: o vão recolhe junto; com
    * `space-y-*`, os vizinhos saltam esse espaço.
    */
-  onDismiss?: () => void;
+  closable?: boolean;
+  /** Aviso visível (controlado). Padrão: aberto, sem estado no app. */
+  open?: boolean;
+  /** Estado inicial do modo não controlado. Padrão: `true`. */
+  defaultOpen?: boolean;
+  /**
+   * Chamado quando o X, o arrasto ou o `close` de `actions` pedem fechar
+   * (`false`). Controlado, quem usa decide: se o `open` não mudar, o aviso
+   * fica e o X segue valendo.
+   */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Chamado uma vez, ao fim da saída (depois de deslizar e de a altura
+   * recolher): é onde o app tira o aviso da lista.
+   */
+  onExited?: () => void;
   /** Nome acessível do X. Padrão: o `dismissAlert` das mensagens do kit. */
   dismissLabel?: string;
 }
@@ -126,8 +179,8 @@ export interface AlertProps {
  * Aviso fixo na página. Todo tom tem ícone e texto (a cor nunca é a única
  * pista). `danger` e `warning` são anunciados na hora (`role="alert"`).
  *
- * `variant` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
- * (chave `Alert`). Um `color` padrão vale como a prop: troca a cor de todo
+ * `variant`, `color`, `density`, `rounded`, `border` e `closable` aceitam padrão
+ * pelo `KitProvider` e pelo `KitDefaults` (chave `Alert`). Um `color` padrão vale como a prop: troca a cor de todo
  * tom da subárvore, e o ícone e o anúncio continuam os do `tone`.
  *
  * Partes (`alertParts`): `icon`, `title`, `content`, `actions` e `close`.
@@ -144,57 +197,133 @@ export function Alert(allProps: AlertProps) {
     actions,
     className,
     classNames,
-    onDismiss,
+    density = "default",
+    rounded = "xl",
+    border,
+    closable = false,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    onExited,
     dismissLabel,
   } = useKitDefaults("Alert", allProps);
   const { messages, icons } = useKit();
   const surface = surfaceProps(variant, color ?? tone, { interactive: false });
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen ?? true,
+    onChange: onOpenChange,
+    name: "Alert.open",
+  });
+  // Montado enquanto aberto e durante a saída; depois da saída, `null`.
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  const directionRef = useRef<1 | -1>(1);
+  const onExitedRef = useRef(onExited);
+  onExitedRef.current = onExited;
+  const [releaseCount, setReleaseCount] = useState(0);
   // Ícone padrão de cada tom (`icons` do kit): a cor nunca é a única pista do tom.
   const iconNode = icon === false ? null : (icon ?? icons[tone]);
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const dragControls = useDragControls();
-  const dismissingRef = useRef(false);
   const [dragging, setDragging] = useState(false);
 
-  async function dismiss(direction: 1 | -1) {
-    if (dismissingRef.current || !onDismiss) return;
-    dismissingRef.current = true;
+  // A saída roda quando o `open` efetivo vira `false` (pelo X, pelo arrasto,
+  // por `close` ou pelo app). Cada pedido recusado (controlado sem mudar o
+  // `open`) não deixa rastro: nada fica `inert` e o X segue valendo.
+  useEffect(() => {
+    if (open || !mounted) return;
     const element = scope.current;
-    const duration = MOTION.fast;
-    // Com movimento reduzido (duração zero) não há saída a animar: os dois
-    // `animate` resolveriam só no tick seguinte e deixariam o aviso fora do
-    // lugar entre eles. A troca é direta.
-    if (duration > 0) {
-      const exit = { duration: duration / 1000, ease: EASING.exit };
-      // Sai para o lado e some; depois a altura recolhe para os vizinhos subirem
-      // sem salto. O vão do contêiner (`gap`) recolhe junto, pela margem negativa.
-      await animate(element, { x: direction * element.offsetWidth, opacity: 0 }, exit);
-      const parent = element.parentElement;
-      const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0;
-      const gapSide = element.previousElementSibling ? "marginTop" : "marginBottom";
-      element.style.overflow = "hidden";
-      await animate(
-        element,
-        {
-          height: 0,
-          paddingTop: 0,
-          paddingBottom: 0,
-          borderTopWidth: 0,
-          borderBottomWidth: 0,
-          [gapSide]: -gap,
-        },
-        exit,
-      );
+    if (!element) return;
+    let cancelled = false;
+    let finished = false;
+    const running: Array<{ stop: () => void }> = [];
+    const play = (...args: Parameters<typeof animate>) => {
+      const controls = animate(...args);
+      running.push(controls);
+      return controls;
+    };
+
+    async function exit(target: HTMLDivElement) {
+      const duration = MOTION.fast;
+      // Com movimento reduzido (duração zero) não há saída a animar: os dois
+      // `animate` resolveriam só no tick seguinte e deixariam o aviso fora do
+      // lugar entre eles. A troca é direta.
+      if (duration > 0) {
+        const transition = { duration: duration / 1000, ease: EASING.exit };
+        // Sai para o lado e some; depois a altura recolhe para os vizinhos subirem
+        // sem salto. O vão do contêiner (`gap`) recolhe junto, pela margem negativa.
+        await play(
+          target,
+          { x: directionRef.current * target.offsetWidth, opacity: 0 },
+          transition,
+        );
+        if (cancelled) return;
+        const parent = target.parentElement;
+        const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0;
+        const gapSide = target.previousElementSibling ? "marginTop" : "marginBottom";
+        target.style.overflow = "hidden";
+        await play(
+          target,
+          {
+            height: 0,
+            paddingTop: 0,
+            paddingBottom: 0,
+            borderTopWidth: 0,
+            borderBottomWidth: 0,
+            [gapSide]: -gap,
+          },
+          transition,
+        );
+        if (cancelled) return;
+      }
+      // O foco sai antes de o aviso sumir; `inert` garante que ele não fique
+      // no Tab nem na árvore de acessibilidade até o `null` entrar.
+      moveFocusOutOf(target);
+      target.inert = true;
+      finished = true;
+      setMounted(false);
+      onExitedRef.current?.();
     }
-    // O foco sai antes de o aviso ficar `inert`; `inert` garante que, se quem
-    // usa não o remover, ele não fique no Tab nem na árvore de acessibilidade.
-    moveFocusOutOf(element);
-    element.inert = true;
-    onDismiss();
+    void exit(element);
+
+    return () => {
+      cancelled = true;
+      if (finished) return;
+      // `open` voltou a `true` no meio da saída: para a animação e devolve o
+      // aviso ao estado de repouso.
+      for (const controls of running) controls.stop();
+      element.inert = false;
+      element.style.overflow = "";
+      for (const property of [
+        "height",
+        "padding-top",
+        "padding-bottom",
+        "border-top-width",
+        "border-bottom-width",
+        "margin-top",
+        "margin-bottom",
+      ]) {
+        element.style.removeProperty(property);
+      }
+      void animate(element, { x: 0, opacity: 1 }, { duration: 0 });
+    };
+  }, [open, mounted, animate, scope]);
+
+  // Pedido recusado no arrasto (controlado que não mudou o `open`): o aviso
+  // volta ao lugar. Roda depois do commit do pedido, com o `open` já resolvido.
+  useEffect(() => {
+    if (releaseCount === 0 || !open || !scope.current) return;
+    void animate(scope.current, { x: 0 }, { duration: MOTION.fast / 1000, ease: EASING.enter });
+  }, [releaseCount, open, animate, scope]);
+
+  function requestClose(direction: 1 | -1 = 1) {
+    directionRef.current = direction;
+    setOpen(false);
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (dismissingRef.current) return;
+    if (!open) return;
     if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) return;
     dragControls.start(event);
   }
@@ -203,34 +332,45 @@ export function Alert(allProps: AlertProps) {
     setDragging(false);
     const direction = getDismissDirection(info.offset.x);
     if (direction !== 0) {
-      void dismiss(direction);
+      requestClose(direction);
+      setReleaseCount((count) => count + 1);
       return;
     }
     // Abaixo do limiar, volta ao lugar com os tokens (zera no movimento reduzido).
     void animate(scope.current, { x: 0 }, { duration: MOTION.fast / 1000, ease: EASING.enter });
   }
 
+  if (!mounted) return null;
+
+  const accent: CSSProperties | undefined =
+    border === "start"
+      ? ({ "--alert-accent": accentColor(color ?? tone) } as CSSProperties)
+      : undefined;
+
   return (
     <motion.div
       ref={scope}
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-      style={surface.style}
+      style={{ ...surface.style, ...accent }}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-ui",
+        "flex w-full items-start border text-ui",
+        densityPadding[density],
+        roundedClass(rounded),
         variantBorder[variant],
+        border === "start" && "border-s-4 border-s-(--alert-accent)",
         surface.className,
         // `pan-y`: o arrasto é só horizontal e a rolagem vertical segue livre.
-        onDismiss && "touch-pan-y",
+        closable && "touch-pan-y",
         // Com `dragListener={false}` o motion não bloqueia a seleção: só
         // durante o arrasto o texto deixa de ser selecionável.
         dragging && "select-none",
         className,
       )}
-      drag={onDismiss ? "x" : false}
+      drag={closable ? "x" : false}
       dragListener={false}
       dragControls={dragControls}
       dragMomentum={false}
-      onPointerDown={onDismiss ? startDrag : undefined}
+      onPointerDown={closable ? startDrag : undefined}
       onDragStart={() => setDragging(true)}
       onDragEnd={handleDragEnd}
     >
@@ -240,11 +380,11 @@ export function Alert(allProps: AlertProps) {
         {children && <div className={cn("break-words", classNames?.content)}>{children}</div>}
         {actions && (
           <div className={cn("mt-2 flex flex-wrap items-center gap-2", classNames?.actions)}>
-            {actions}
+            {typeof actions === "function" ? actions({ close: () => requestClose() }) : actions}
           </div>
         )}
       </div>
-      {onDismiss && (
+      {closable && (
         // A margem negativa encaixa o alvo de toque (44px no celular) no
         // respiro do aviso, sem aumentar a altura dele.
         <Button
@@ -253,7 +393,7 @@ export function Alert(allProps: AlertProps) {
           size="icon"
           aria-label={dismissLabel ?? messages.dismissAlert}
           className={cn("-my-3 -me-3 text-current sm:-my-2 sm:-me-2", classNames?.close)}
-          onClick={() => void dismiss(1)}
+          onClick={() => requestClose()}
         >
           {icons.close}
         </Button>

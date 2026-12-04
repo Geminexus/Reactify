@@ -95,7 +95,10 @@ export type CustomizationKey = "className" | "classNames" | "slots";
 export interface KitComponentDefaults {
   ActionBar: Pick<ActionBarProps, "variant" | "className" | "classNames">;
   ActionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
-  Alert: Pick<AlertProps, "variant" | "color" | "className" | "classNames">;
+  Alert: Pick<
+    AlertProps,
+    "variant" | "color" | "density" | "rounded" | "border" | "closable" | "className" | "classNames"
+  >;
   AppBar: Pick<AppBarProps, "variant" | "menuButton" | "className" | "classNames" | "slots">;
   AppShell: Pick<
     AppShellProps,
@@ -294,7 +297,14 @@ type GlobalAccess = boolean | readonly unknown[];
 const valueKeys: ValueKeys = {
   ActionBar: { variant: false },
   ActionMenu: { rounded: true },
-  Alert: { variant: ["tonal", "outlined", "flat"], color: false },
+  Alert: {
+    variant: ["tonal", "outlined", "flat"],
+    color: false,
+    density: true,
+    rounded: true,
+    border: false,
+    closable: false,
+  },
   AppBar: { variant: false, menuButton: false },
   AppShell: { variant: false, layout: false, mobileBreakpoint: false, scroll: false },
   AutocompleteField: {},

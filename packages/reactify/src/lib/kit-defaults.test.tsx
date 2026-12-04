@@ -135,7 +135,8 @@ describe("useKitDefaults", () => {
     // `Card.variant` não aceita `text`: só a densidade comum chega.
     expect(card.result.current).toEqual({ density: "compact" });
     const alert = renderHook(() => useKitDefaults("Alert", {}), { wrapper });
-    expect(alert.result.current).toEqual({});
+    // O Alert também só aceita a densidade comum; o `text` fica de fora.
+    expect(alert.result.current).toEqual({ density: "compact" });
     const chip = renderHook(() => useKitDefaults("Chip", {}), { wrapper });
     expect(chip.result.current).toEqual({ variant: "text", density: "compact" });
   });

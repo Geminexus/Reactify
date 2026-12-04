@@ -145,7 +145,7 @@ const orderSteps = [
 function Showcase() {
   return (
     <div className="flex flex-col gap-4">
-      <Alert tone="success" title="Fatura paga" onDismiss={() => {}}>
+      <Alert tone="success" title="Fatura paga" closable>
         O cliente recebe o recibo por e-mail.
       </Alert>
       <div className="flex flex-wrap items-center gap-2">
