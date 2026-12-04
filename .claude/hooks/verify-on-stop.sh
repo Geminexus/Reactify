@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Stop: antes de encerrar o turno, roda `make check` (lint, tipos e unit) se
+# houver código alterado e ainda não commitado, e devolve o erro ao agente em
+# vez de deixar passar.
+#
+# Complementa os hooks de git: aqueles agem no commit e no push, este age antes,
+# dentro do loop do agente. Código já commitado não é reverificado.
+#
+# Verifica o CONTEÚDO, não o turno: o resumo é o hash dos arquivos de código
+# alterados, e uma verificação que passou grava o seu. Turno que só leu não
+# muda o resumo e sai sem custo.
+#
+# Portável: raiz pelo git, verificação pelo Makefile. Sem caminho absoluto.
+set -euo pipefail
+
+entrada=$(cat 2>/dev/null || echo '{}')
+
+# stop_hook_active = este Stop já veio de um bloqueio nosso. Não bloquear de
+# novo, ou o turno nunca termina.
+if printf '%s' "$entrada" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+  exit 0
+fi
+
+raiz=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$raiz" || exit 0
+
+# Um par "hash caminho" por arquivo de código alterado, tracked ou não.
+# Vazio = nada a verificar.
+alterados=$(git status --porcelain 2>/dev/null \
+  | cut -c4- \
+  | grep -E '^(packages|apps|scripts)/.*\.(ts|tsx|js|jsx|mjs|cjs)$' \
+  | sort || true)
+[ -n "$alterados" ] || exit 0
+
+resumo=$(
+  while IFS= read -r arquivo; do
+    [ -f "$arquivo" ] || continue
+    printf '%s %s\n' "$(git hash-object -- "$arquivo")" "$arquivo"
+  done <<< "$alterados" | sha1sum | cut -d' ' -f1
+)
+
+# Fora do versionamento e some junto com o clone.
+cache="$raiz/.git/claude-verify-state"
+if [ -f "$cache" ] && [ "$(cat "$cache" 2>/dev/null)" = "$resumo" ]; then
+  exit 0
+fi
+
+if saida=$(make --no-print-directory check 2>&1); then
+  printf '%s' "$resumo" > "$cache"
+  exit 0
+fi
+
+if command -v jq >/dev/null; then
+  printf '%s' "$saida" | tail -40 | jq -Rs \
+    '{decision:"block", reason:("`make check` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
+else
+  printf '{"decision":"block","reason":"`make check` falhou; rode e corrija antes de encerrar."}\n'
+fi
+exit 0

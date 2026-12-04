@@ -15,7 +15,9 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | `packages/reactify/` | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md` |
 | `apps/docs/` | A vitrine (Storybook 11): `.storybook/` (config de dev, não exportada) e os testes das stories |
 | `apps/playground/` | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado |
-| `.claude/skills/` | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`) |
+| `.claude/skills/` | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
+| `.claude/agents/` | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins) |
+| `.claude/settings.json`, `.claude/hooks/` | Hooks do agente: formatam o arquivo editado do pacote e rodam `make check` antes de encerrar o turno, se houver código alterado |
 | `docs/` | `testing-policy.md` |
 | `docker/` | Imagem de ferramentas (node, pnpm, Chromium) |
 | `scripts/` | Scripts da raiz, cada um com o alvo do `make` que o roda (tabela abaixo) |
@@ -32,7 +34,9 @@ tipografia, contraste, movimento, vocabulário), `styles/theme.css`, `lib/` e
 ## Comandos
 
 **Todo comando roda em container, pelo `make`, na raiz.** Não há node, pnpm nem
-python no host, de propósito. No host rodam só `git`, `gh`, `curl` e `make`.
+python no host, de propósito. No host rodam só `git`, `gh`, `curl`, `make` e
+o launcher da `impeccable` (`.claude/skills/impeccable/scripts/impeccable`,
+binário autocontido).
 Nunca rode `make` de dentro de um pacote.
 
 | Para | Comando |
