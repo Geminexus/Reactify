@@ -226,6 +226,7 @@ export function Button(allProps: ButtonProps) {
     target,
     render,
     nativeButton,
+    onKeyUp,
     ...props
   } = useKitDefaults("Button", allProps);
   const { messages, linkRenderer: renderLink } = useKit();
@@ -271,6 +272,12 @@ export function Button(allProps: ButtonProps) {
       // Carregando continua focável: o foco não some do meio do formulário.
       focusableWhenDisabled={loading || focusableWhenDisabled}
       nativeButton={asLink ? false : nativeButton}
+      onKeyUp={(event) => {
+        onKeyUp?.(event);
+        // Com `nativeButton={false}` o Base UI clica no Space; link nativo só
+        // ativa com Enter, então o Space não passa para o clique.
+        if (asLink && event.key === " ") event.preventBaseUIHandler();
+      }}
       render={
         asLink
           ? (linkProps) =>

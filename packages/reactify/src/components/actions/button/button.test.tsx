@@ -317,3 +317,65 @@ describe("Button com href", () => {
     error.mockRestore();
   });
 });
+
+/** Link nativo não ativa com Space, só com Enter: o botão com `href` segue o mesmo. */
+describe("Button com href e teclado", () => {
+  function setup(extra?: { onKeyUp?: () => void }) {
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <Button href="/pedidos/novo" onClick={onClick} {...extra}>
+        Novo pedido
+      </Button>,
+    );
+    screen.getByRole("link", { name: "Novo pedido" }).focus();
+    return onClick;
+  }
+
+  it("Space não ativa o link", async () => {
+    const user = userEvent.setup();
+    const onClick = setup();
+
+    await user.keyboard(" ");
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("Enter ativa o link", async () => {
+    const user = userEvent.setup();
+    const onClick = setup();
+
+    await user.keyboard("{Enter}");
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserva o onKeyUp de quem usa", async () => {
+    const user = userEvent.setup();
+    const onKeyUp = vi.fn();
+    const onClick = setup({ onKeyUp });
+
+    await user.keyboard(" ");
+
+    expect(onKeyUp).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("desabilitado e focável (com motivo) não navega e segue no foco", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Button href="/pedidos/novo" disabled focusableWhenDisabled onClick={onClick}>
+        Novo pedido
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Novo pedido" });
+
+    await user.tab();
+    await user.keyboard("{Enter} ");
+    await user.click(button);
+
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
