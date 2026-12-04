@@ -49,10 +49,3 @@ estilo chega; comportamento de componente se prova nas camadas de baixo.
 
 Toda correção carrega o teste que reproduz o bug, e ele foi visto falhar antes
 da correção. Sem esse teste, a correção não está pronta.
-
-## Referência
-
-O guia `writing-good-tests.md` da skill `test-driven-development` do plugin
-superpowers detalha como manter teste honesto (nomear a mudança que faria o
-teste falhar, asserção sobre comportamento real, dublê só onde entende o efeito
-colateral). É referência citada, não copiada: onde divergir, vale este arquivo.

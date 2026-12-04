@@ -16,9 +16,9 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | `apps/docs/` | A vitrine (Storybook 11): `.storybook/` (config de dev, não exportada) e os testes das stories |
 | `apps/playground/` | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado |
 | `.claude/skills/` | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`) |
-| `docs/` | `testing-policy.md`, `specs/` e `plans/` |
+| `docs/` | `testing-policy.md` |
 | `docker/` | Imagem de ferramentas (node, pnpm, Chromium) |
-| `scripts/` | `check-forbidden.sh` e `extract-from-monorepo.sh` |
+| `scripts/` | Scripts da raiz, cada um com o alvo do `make` que o roda (tabela abaixo) |
 | `Makefile` | A porta única de trabalho (`make help`) |
 
 Dentro de `packages/reactify/src/`: `components/<seção>/<nome>/` (a API do
@@ -55,9 +55,22 @@ Nunca rode `make` de dentro de um pacote.
 | Ligar os hooks de git (uma vez por clone) | `make setup` |
 | Criar e ver changesets | `make changeset`, `make changeset-status` |
 | actionlint nos workflows do GitHub | `make lint:workflows` |
+| Testes dos scripts da raiz | `make test:scripts` |
+| Primeira publicação no npm (dono, uma vez) | `NPM_TOKEN=<token> make npm-bootstrap` |
 
 Portas: vitrine **16106**, playground **16107**. Conflito de porta é erro:
 não mude uma em um arquivo só.
+
+Scripts da raiz (`scripts/`):
+
+| Script | O que faz | Alvo |
+| --- | --- | --- |
+| `check-forbidden.sh` | Gate de termos proibidos no repo ou numa mensagem de commit | `make check:forbidden`, `make check:forbidden-msg` (hook `commit-msg`) |
+| `check-staged-format.sh` | Confere o prettier do conteúdo staged, sem reescrever | `make fmt-check-staged` (hook `pre-commit`) |
+| `release-guard.mjs` | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação | `pnpm ci:publish` (no `release.yml`) |
+| `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host | `make npm-bootstrap` |
+| `extract-from-monorepo.sh` | Reextrai o histórico do pacote do monorepo de origem | à mão (seção abaixo) |
+| `*.test.mjs` | Testes de `check-forbidden.sh`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts` |
 
 ## Padrões do kit
 
@@ -235,16 +248,27 @@ reproduz, visto falhar antes.
   sem atribuição de coautoria. `git add` por caminho; nunca `--no-verify`.
 - Todo PR que muda `packages/reactify` leva um changeset (Changesets). Sem
   node no host, crie-o com `make changeset` (interativo, em container).
-- `make setup` liga os hooks: o `pre-commit` formata e lint os staged, e o
-  `pre-push` roda `make verify`. A publicação inicial no npm é manual, do dono
-  (`scripts/bootstrap-npm-package.mjs`); depois o `release.yml` assume.
-- Termo proibido em texto público é barrado por `make check:forbidden`.
+- `make setup` liga os hooks: o `pre-commit` confere a formatação dos staged
+  (sem reescrever: se algum precisar, aborta e pede `make fmt-file FILE=…` e um
+  novo stage) e roda o lint; o `commit-msg` passa a mensagem pelo gate de
+  termos; o `pre-push` roda `make verify`.
+- A publicação inicial no npm é manual, do dono, uma vez:
+  `NPM_TOKEN=<token> make npm-bootstrap` (em container, sem `~/.ssh`). O script
+  não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele
+  imprime os comandos da tag para o host no fim. Depois o `release.yml` assume.
+- O `release.yml` e o `pages.yml` só rodam com as variáveis do repositório
+  `RELEASE_ENABLED` e `PAGES_ENABLED` em `true`: o dono liga cada uma quando
+  publicar.
+- Termo proibido em texto público é barrado por `make check:forbidden` (e, na
+  mensagem de commit, pelo hook `commit-msg`).
 
 ## Extração do monorepo de origem
 
 O histórico do pacote vem do monorepo de origem, extraído por
 `scripts/extract-from-monorepo.sh <ref> <destino> --source <caminho>`: clone
-novo, `git filter-repo` num container descartável e limpeza dos termos
-proibidos. É reaplicável: depois de o monorepo de origem mudar, rode de novo e
+novo, `git filter-repo` (versão fixa) num container descartável, limpeza dos
+termos proibidos e das linhas `Co-authored-by:` das mensagens. O trabalho fica
+num diretório temporário, apagado na saída; com `--force`, o destino só é
+trocado depois de o filtro dar certo. É reaplicável: depois de o monorepo de origem mudar, rode de novo e
 reaplique os commits daqui com `git rebase --onto <base-nova> <base-velha>`.
 A origem nunca é alterada pelo script.

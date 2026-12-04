@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 // O kit é reaproveitável em outro projeto: só importa de si mesmo, por caminho
-// relativo, e de pacotes npm. Rota, `lib/api`, Orval e domínio ficam no app.
+// relativo, e de pacotes npm. Rota, API e domínio ficam no app.
 const cnRestriction = {
   // O `cn` padrão lê a escala tipográfica do kit (`text-ui`…) como cor; o
   // `shadcn add` trouxe os primitivos com `from "cn"`; o lint obriga o do kit.

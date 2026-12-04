@@ -5,13 +5,11 @@ qualquer app. Só depende de pacotes npm, nunca de rota, API ou domínio de quem
 o usa. Os componentes são feitos sobre o Base UI, com Tailwind 4 e tokens de
 tema.
 
-Vitrine (Storybook com cada componente, props e exemplos): `make docs`, no
-repositório do kit.
-
 ## Instalação
 
 ```sh
 pnpm add @geminexus/reactify react react-dom tailwindcss zod
+pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
 ```
 
 Peers obrigatórios: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4 e `zod` ^4.
@@ -30,6 +28,8 @@ as classes lendo o `dist`. No CSS de entrada do app:
 ```css
 @import "tailwindcss";
 @source "<node_modules>/@geminexus/reactify/dist";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/jetbrains-mono";
 @import "@geminexus/reactify/styles/theme.css";
 ```
 
@@ -40,8 +40,8 @@ as classes lendo o `dist`. No CSS de entrada do app:
   primitivos dependem, os tokens (cor, tipografia, raio, sombra, movimento) e
   os utilitários de movimento.
 - As fontes (Public Sans e JetBrains Mono, pelos pacotes
-  `@fontsource-variable/*`) ficam fora do tema: sem elas o texto usa a fonte do
-  sistema.
+  `@fontsource-variable/*`) ficam fora do tema: sem os dois `@import` delas, o
+  texto usa a fonte do sistema.
 - O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro),
   aplicada pelo `KitProvider` (`theme`, `useTheme` e `ThemeScope`, em
   `@geminexus/reactify/lib/theme`).

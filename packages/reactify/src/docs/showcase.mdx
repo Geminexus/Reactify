@@ -82,9 +82,9 @@ vai morar (um `Chip` dentro de um cartão, um campo sobre `muted`). A grade de
 - **Pelo terminal**: `make test:stories` roda todas as stories duas vezes,
   no tema claro e no escuro, porque o contraste AA vale nos dois. O navegador
   abre com movimento reduzido, então o axe mede o estado final, sem pegar um
-  fade no meio. A config fica no `vitest.config.ts` do kit (projetos
-  `stories-claro` e `stories-escuro`; o `unit` é o `make test:unit`). O alvo
-  entra no `make gate:full`.
+  fade no meio. A config fica em `apps/docs/vitest.config.ts` (projetos
+  `stories-claro` e `stories-escuro`; o `unit` é o `make test:unit`, no
+  `vitest.config.ts` do pacote). O alvo entra no `make verify`.
 - **Pela vitrine**: com `make docs` de pé, o botão **Run tests**, embaixo da
   lateral, roda as mesmas stories no tema claro. O resultado aparece na
   lateral, uma marca por story. O painel **Interactions** mostra cada passo do

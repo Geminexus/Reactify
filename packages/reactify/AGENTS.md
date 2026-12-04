@@ -1,19 +1,20 @@
 # @geminexus/reactify — guia para agentes
 
 Para quem **usa** o pacote num app. Kit de UI genérico para React 19:
-componentes, tema e utilitários. A vitrine com cada componente, props e
-exemplos é o Storybook do repositório do kit (`make docs`).
+componentes, tema e utilitários.
 
 ## Instalação e peers
 
 ```sh
 pnpm add @geminexus/reactify react react-dom tailwindcss zod
+pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
 ```
 
 Peers: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4 e `zod` ^4 (o schema do
 app entra no `FormBuilder`; duas cópias do Zod quebram a validação). Os peers
 `storybook`, `@storybook/react-vite` e `@storybook/addon-docs` (^11) são
-opcionais: só para `@geminexus/reactify/storybook/*`.
+opcionais: só para `@geminexus/reactify/storybook/*`. O pacote é ESM, e os
+tipos servem `moduleResolution` `bundler` e `nodenext`.
 
 ## CSS
 
@@ -23,13 +24,16 @@ O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
 ```css
 @import "tailwindcss";
 @source "<node_modules>/@geminexus/reactify/dist";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/jetbrains-mono";
 @import "@geminexus/reactify/styles/theme.css";
 ```
 
 `<node_modules>` é o caminho relativo do CSS até a pasta `node_modules`. Sem o
 `@source`, os componentes saem sem estilo. O tema vai como classe no `<html>`
-(`.dark` ou `.light`; sem classe, claro). Fontes (Public Sans, JetBrains Mono)
-ficam por conta do app; sem elas o texto usa a fonte do sistema.
+(`.dark` ou `.light`; sem classe, claro). As fontes (Public Sans e JetBrains
+Mono) ficam fora do tema: sem os dois `@import` delas, o texto usa a fonte do
+sistema.
 
 ## `KitProvider`
 
@@ -82,6 +86,7 @@ Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
 | DataTable | tabela de dados com ordenação, filtro, seleção | `data/data-table/data-table` |
 | TableFilters | filtros de uma tabela | `data/table-filters` |
 | List | lista de itens, alimentada por um `DataState` | `data/list/list` |
+| ListItem | um item de lista (mídia, título, descrição, meta, ações) | `data/list/list-item` |
 | Metric | número com rótulo e tendência | `data/metric/metric` |
 | Alert | aviso fixo no conteúdo | `feedback/alert/alert` |
 | confirm | confirmar uma ação (promessa; exige `KitProvider`) | `feedback/confirm-dialog/confirm-dialog` |
@@ -120,6 +125,7 @@ Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
 | Drawer | navegação lateral | `shell/drawer/drawer` |
 | BottomNav | navegação inferior no celular | `shell/bottom-nav/bottom-nav` |
 | NavList | lista de itens de navegação | `shell/nav/nav-list` |
+| NavItemLabel, NavIconBadge | rótulo e ícone de item de navegação com contagem (selo) | `shell/nav/nav-badge` |
 | Page, PageHeader | página com título e ações | `shell/page/page`, `shell/page/page-header` |
 | Row, Col | grade de 12 colunas responsiva | `shell/row/row` |
 | SplitLayout | conteúdo com lateral presa | `shell/split-layout/split-layout` |

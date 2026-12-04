@@ -9,7 +9,6 @@ qualquer app. O pacote publicado é `@geminexus/reactify`.
 - Guia para quem desenvolve o Reactify: [`AGENTS.md`](AGENTS.md).
 - Vitrine (Storybook): `make docs`.
 - Política de testes: [`docs/testing-policy.md`](docs/testing-policy.md).
-- Spec e plano da Fase A: [`docs/specs`](docs/specs) e [`docs/plans`](docs/plans).
 
 O histórico do repositório começa na extração do pacote de um monorepo de
 origem; as mensagens antigas ficam como estão.
