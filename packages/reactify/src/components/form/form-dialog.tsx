@@ -15,7 +15,12 @@ import type { z } from "zod";
 import { Button } from "../actions/button/button";
 import type { FormSection } from "./form-sections";
 import { hiddenPaths, isHiddenPath, resolveSections, sectionNamedEntries } from "./form-visibility";
-import { FormBody, type FormBuilderPart, type FormBuilderProps } from "./form-builder";
+import {
+  FormBody,
+  type FormActions,
+  type FormBuilderPart,
+  type FormBuilderProps,
+} from "./form-builder";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import { useFormController, type FormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
@@ -80,7 +85,7 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
    * exemplo). Não enviam o formulário. Em função, recebe `{ submitting }`
    * para desabilitar a ação enquanto o envio corre, como o Cancelar.
    */
-  actions?: ReactNode | ((state: { submitting: boolean }) => ReactNode);
+  actions?: FormActions;
   /** Verbo do envio ("Cadastrar produto"); o diálogo fecha quando o `onSubmit` resolve. */
   submitLabel: string;
   /**

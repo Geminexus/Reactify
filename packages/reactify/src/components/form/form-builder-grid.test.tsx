@@ -93,6 +93,31 @@ describe("FormBuilder: grade e seções", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("actions em função recebe submitting e a ação desabilita durante o envio", async () => {
+    let finish!: () => void;
+    const onSubmit = vi.fn(() => new Promise<void>((done) => (finish = done)));
+    render(
+      <FormBuilder
+        schema={z.object({ cliente: z.string().optional() })}
+        fields={[{ type: "text", name: "cliente", label: "Cliente" }]}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+        actions={({ submitting }) => <Button disabled={submitting}>Excluir pedido</Button>}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Excluir pedido" })).toBeEnabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Excluir pedido" })).toBeDisabled(),
+    );
+    await act(async () => finish());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Excluir pedido" })).toBeEnabled(),
+    );
+  });
+
   it("seção com show falso some e não bloqueia o envio", async () => {
     const onSubmit = vi.fn(async () => {});
     render(
