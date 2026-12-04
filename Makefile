@@ -140,10 +140,11 @@ test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
 	$(PNPM) --filter $(PKG) run test:changed $(REF)
 
 # Cada story vira teste (render, `play` e a11y) no Chromium da imagem de
-# ferramentas, nos dois temas. O `timeout` (10 min) faz o gate falhar em vez
-# de pendurar. Estourou? Quase sempre é o cache de deps do Vite velho depois de
-# dependência nova: apague `apps/docs/node_modules/.vite/vitest` e rode de novo.
-test\:stories: tools-image ## Stories como testes (play + a11y) nos temas claro e escuro
+# ferramentas, só no tema claro (o escuro fica no `contrast.test.ts` dos
+# tokens). O `timeout` (10 min) faz o gate falhar em vez de pendurar.
+# Estourou? Quase sempre é o cache de deps do Vite velho depois de dependência
+# nova: apague `apps/docs/node_modules/.vite/vitest` e rode de novo.
+test\:stories: tools-image ## Stories como testes (play + a11y) no tema claro
 	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(DOCS) run test:stories
 
 # Testes de fronteira: leem `dist` e o tarball (`pnpm pack --dry-run`), por
