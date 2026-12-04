@@ -208,6 +208,7 @@ export interface KitComponentDefaults {
   Col: Pick<ColProps, "className">;
   SaveBar: Pick<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
   SelectField: { classNames?: ClassNames<SelectFieldPart> };
+  // `density` vale nos presets `table`, `list` e `card` (o tipo é o mesmo nos três).
   Skeleton: Pick<SkeletonTableProps, "density" | "className" | "classNames">;
   SliderField: { classNames?: ClassNames<SliderFieldPart> };
   SplitLayout: Pick<

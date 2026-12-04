@@ -182,7 +182,12 @@ export function Progress(allProps: ProgressProps) {
   } = useKitDefaults("Progress", allProps);
   const label = labelProp ?? messages.loading;
   const hideLabel = hideLabelProp ?? labelProp === undefined;
-  const current = value ?? null;
+  if (value !== undefined && value > max) {
+    warnOnce(
+      `Progress: \`value\` (${value}) passa de \`max\` (${max}); o valor foi limitado a \`max\`. Corrija o \`value\`.`,
+    );
+  }
+  const current = value === undefined ? null : Math.min(value, max);
   const ringPixels = typeof size === "number" ? size : sizePixels[size].ring;
   const trackPixels = typeof size === "number" ? size : sizePixels[size].track;
   const circular = type === "circular";
