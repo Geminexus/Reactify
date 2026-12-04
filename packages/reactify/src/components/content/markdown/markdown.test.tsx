@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { closePartialMarkdown } from "./close-partial-markdown";
 import {
@@ -17,6 +17,27 @@ import { KitProvider } from "../../../lib/kit-provider";
 function codeBlocksText(container: HTMLElement): string[] {
   return Array.from(container.querySelectorAll("pre")).map((pre) => pre.textContent ?? "");
 }
+
+describe("Markdown: renderizador sob demanda", () => {
+  it("mostra o texto cru na primeira pintura e troca pelo renderizado quando o renderizador chega", async () => {
+    // Módulo novo: o renderizador ainda não carregou nesta instância do `lazy`.
+    vi.resetModules();
+    const fresh = await import("./markdown");
+    const source = "**Pedido 42** confirmado.\n\n- Caneca\n- Camiseta";
+
+    const { container } = render(<fresh.Markdown className="max-w-md">{source}</fresh.Markdown>);
+
+    // Antes do renderizador, o fonte aparece como veio, sem caixa vazia.
+    const root = container.querySelector("[data-slot=markdown]");
+    expect(root).toHaveTextContent("**Pedido 42** confirmado. - Caneca - Camiseta");
+    expect(root).toHaveClass("max-w-md");
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+
+    expect(await screen.findByRole("list")).toBeInTheDocument();
+    expect(screen.getByText("Pedido 42", { selector: "strong" })).toBeInTheDocument();
+    expect(container.querySelector("[data-slot=markdown]")).not.toHaveTextContent("**");
+  });
+});
 
 describe("Markdown em stream (Review Focus 4)", () => {
   it("cerca de código aberta: o código já recebido aparece como código, sem o fechamento pela metade", async () => {
@@ -41,19 +62,19 @@ describe("Markdown em stream (Review Focus 4)", () => {
     expect(screen.getByText("Pronto, a consulta lista os pedidos.")).toBeInTheDocument();
   });
 
-  it("abertura de cerca sem a linguagem completa não desenha bloco vazio", () => {
+  it("abertura de cerca sem a linguagem completa não desenha bloco vazio", async () => {
     const { container } = render(<Markdown streaming>{"Segue o script:\n\n```pyt"}</Markdown>);
 
-    expect(screen.getByText("Segue o script:")).toBeInTheDocument();
+    expect(await screen.findByText("Segue o script:")).toBeInTheDocument();
     expect(container.querySelector("pre")).toBeNull();
     expect(container).not.toHaveTextContent("```");
   });
 
-  it("tabela pela metade: segura o cabeçalho até a linha separadora e então vira tabela", () => {
+  it("tabela pela metade: segura o cabeçalho até a linha separadora e então vira tabela", async () => {
     const header = "Resumo da semana:\n\n| Produto | Preço |";
     const { rerender } = render(<Markdown streaming>{header}</Markdown>);
 
-    expect(screen.getByText("Resumo da semana:")).toBeInTheDocument();
+    expect(await screen.findByText("Resumo da semana:")).toBeInTheDocument();
     expect(screen.queryByText(/\| Produto/)).not.toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
 
@@ -63,26 +84,27 @@ describe("Markdown em stream (Review Focus 4)", () => {
     expect(screen.getByRole("cell", { name: "Caneca" })).toBeInTheDocument();
   });
 
-  it("com o stream encerrado, o texto aparece como veio", () => {
+  it("com o stream encerrado, o texto aparece como veio", async () => {
     // Em stream, esta linha seria segurada como cabeçalho de tabela.
     render(<Markdown>{"| a | b |"}</Markdown>);
 
-    expect(screen.getByText("| a | b |")).toBeInTheDocument();
+    // O parágrafo é do renderizador; o texto cru de antes dele não está num `<p>`.
+    expect(await screen.findByText("| a | b |", { selector: "p" })).toBeInTheDocument();
   });
 
   it.each(["Opções:\n-", "Opções:\n- ", "Opções:\n=="])(
     "linha de traços pela metade não transforma o parágrafo anterior em título (%j)",
-    (text) => {
+    async (text) => {
       render(<Markdown streaming>{text}</Markdown>);
 
+      expect(await screen.findByText("Opções:")).toBeInTheDocument();
       expect(screen.queryByRole("heading")).not.toBeInTheDocument();
-      expect(screen.getByText("Opções:")).toBeInTheDocument();
     },
   );
 });
 
 describe("Markdown — conteúdo não confiável", () => {
-  it("não executa HTML cru nem link javascript:", () => {
+  it("não executa HTML cru nem link javascript:", async () => {
     const { container } = render(
       <Markdown>
         {
@@ -91,9 +113,9 @@ describe("Markdown — conteúdo não confiável", () => {
       </Markdown>,
     );
 
+    expect(await screen.findByText("abrir")).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
-    expect(screen.getByText("abrir")).toBeInTheDocument();
     expect(container.querySelector('[href^="javascript:"]')).toBeNull();
   });
 });
@@ -122,67 +144,67 @@ describe("closePartialMarkdown", () => {
 });
 
 describe("Markdown: imagens", () => {
-  it("imagem de outra origem não carrega: vira link para a imagem", () => {
+  it("imagem de outra origem não carrega: vira link para a imagem", async () => {
     const { container } = render(
       <Markdown>{"Veja: ![Gráfico de custo](https://rastreio.example/pixel.png)"}</Markdown>,
     );
 
-    expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByRole("link", { name: "Gráfico de custo" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Gráfico de custo" })).toHaveAttribute(
       "href",
       "https://rastreio.example/pixel.png",
     );
+    expect(container.querySelector("img")).toBeNull();
   });
 
-  it("imagem da mesma origem aparece", () => {
+  it("imagem da mesma origem aparece", async () => {
     render(<Markdown>{"![Gráfico de custo](/files/grafico.png)"}</Markdown>);
-    expect(screen.getByRole("img", { name: "Gráfico de custo" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Gráfico de custo" })).toBeInTheDocument();
   });
 
-  it("origem permitida pela prop aparece", () => {
+  it("origem permitida pela prop aparece", async () => {
     render(
       <Markdown allowedImageOrigins={["https://arquivos.example"]}>
         {"![Capa](https://arquivos.example/capa.png)"}
       </Markdown>,
     );
-    expect(screen.getByRole("img", { name: "Capa" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Capa" })).toBeInTheDocument();
   });
 });
 
 describe("Markdown: lista de tarefas", () => {
-  it("cada item vira uma caixa só de leitura, marcada ou não como no texto", () => {
+  it("cada item vira uma caixa só de leitura, marcada ou não como no texto", async () => {
     render(<Markdown>{"- [x] Fazer backup do tema\n- [ ] Avisar o atendimento"}</Markdown>);
 
-    const boxes = screen.getAllByRole("checkbox");
+    const boxes = await screen.findAllByRole("checkbox");
     expect(boxes).toHaveLength(2);
     expect(boxes[0]).toBeChecked();
     expect(boxes[1]).not.toBeChecked();
     for (const box of boxes) expect(box).toBeDisabled();
   });
 
-  it("a caixa tem o texto do item como nome acessível", () => {
+  it("a caixa tem o texto do item como nome acessível", async () => {
     render(<Markdown>{"- [x] Fazer backup do tema\n- [ ] Avisar o atendimento"}</Markdown>);
 
-    expect(screen.getByRole("checkbox", { name: "Fazer backup do tema" })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Fazer backup do tema" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Avisar o atendimento" })).not.toBeChecked();
   });
 
-  it("com subtarefas, a caixa de fora tem só o texto do próprio item como nome", () => {
+  it("com subtarefas, a caixa de fora tem só o texto do próprio item como nome", async () => {
     render(
       <Markdown>
         {"- [ ] Fechar o pedido\n  - [x] Conferir o estoque\n  - [ ] Emitir a fatura"}
       </Markdown>,
     );
 
-    expect(screen.getByRole("checkbox", { name: "Fechar o pedido" })).not.toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Fechar o pedido" })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Conferir o estoque" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Emitir a fatura" })).not.toBeChecked();
   });
 
-  it("em lista solta (itens com parágrafo), cada caixa tem o texto do próprio item", () => {
+  it("em lista solta (itens com parágrafo), cada caixa tem o texto do próprio item", async () => {
     render(<Markdown>{"- [x] Separar os produtos\n\n- [ ] Agendar a entrega"}</Markdown>);
 
-    expect(screen.getByRole("checkbox", { name: "Separar os produtos" })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Separar os produtos" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Agendar a entrega" })).not.toBeChecked();
   });
 });
@@ -190,7 +212,7 @@ describe("Markdown: lista de tarefas", () => {
 const invoiceTable = "| Item | Valor |\n| --- | ---: |\n| Caneca | 39,90 |\n| Camiseta | 79,00 |";
 
 describe("Markdown: slots", () => {
-  it("slot table embrulha o padrão: o wrapper e a tabela aparecem", () => {
+  it("slot table embrulha o padrão: o wrapper e a tabela aparecem", async () => {
     render(
       <Markdown
         slots={{
@@ -203,12 +225,12 @@ describe("Markdown: slots", () => {
       </Markdown>,
     );
 
-    const region = screen.getByRole("region", { name: "Itens da fatura" });
+    const region = await screen.findByRole("region", { name: "Itens da fatura" });
     expect(within(region).getByRole("table")).toBeInTheDocument();
     expect(within(region).getByRole("cell", { name: "Caneca" })).toBeInTheDocument();
   });
 
-  it("slot a troca o link e recebe o href", () => {
+  it("slot a troca o link e recebe o href", async () => {
     render(
       <Markdown
         slots={{
@@ -223,13 +245,13 @@ describe("Markdown: slots", () => {
       </Markdown>,
     );
 
-    const link = screen.getByRole("link", { name: "pedido 42" });
+    const link = await screen.findByRole("link", { name: "pedido 42" });
     expect(link).toHaveAttribute("href", "/pedidos/42");
     expect(link).toHaveAttribute("data-router-link");
     expect(link).not.toHaveAttribute("target");
   });
 
-  it("slot de img que embrulha o padrão não carrega imagem de outra origem", () => {
+  it("slot de img que embrulha o padrão não carrega imagem de outra origem", async () => {
     const seen: boolean[] = [];
     const { container } = render(
       <Markdown
@@ -244,16 +266,16 @@ describe("Markdown: slots", () => {
       </Markdown>,
     );
 
-    expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByRole("link", { name: "Foto do produto" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Foto do produto" })).toHaveAttribute(
       "href",
       "https://rastreio.example/pixel.png",
     );
+    expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("figure")).not.toBeNull();
     expect(seen.at(-1)).toBe(false);
   });
 
-  it("slot de img recebe allowed verdadeiro para a mesma origem", () => {
+  it("slot de img recebe allowed verdadeiro para a mesma origem", async () => {
     const seen: boolean[] = [];
     render(
       <Markdown
@@ -268,20 +290,20 @@ describe("Markdown: slots", () => {
       </Markdown>,
     );
 
-    expect(screen.getByRole("img", { name: "Foto do produto" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Foto do produto" })).toBeInTheDocument();
     expect(seen.at(-1)).toBe(true);
   });
 
-  it("slot null de hr não desenha o divisor", () => {
+  it("slot null de hr não desenha o divisor", async () => {
     const { container } = render(
       <Markdown slots={{ hr: null }}>{"Pedido fechado.\n\n---\n\nFatura emitida."}</Markdown>,
     );
 
+    expect(await screen.findByText("Fatura emitida.")).toBeInTheDocument();
     expect(container.querySelector("hr")).toBeNull();
-    expect(screen.getByText("Fatura emitida.")).toBeInTheDocument();
   });
 
-  it("slot do KitDefaults interno substitui o do provider, e o da instância substitui ambos", () => {
+  it("slot do KitDefaults interno substitui o do provider, e o da instância substitui ambos", async () => {
     const text = "Pedido fechado.\n\n---\n\nFatura emitida.";
     const outer = <span data-testid="level-provider" />;
     const inner = <span data-testid="level-subtree" />;
@@ -293,7 +315,7 @@ describe("Markdown: slots", () => {
       </KitProvider>,
     );
 
-    expect(screen.getByTestId("level-subtree")).toBeInTheDocument();
+    expect(await screen.findByTestId("level-subtree")).toBeInTheDocument();
     expect(screen.queryByTestId("level-provider")).not.toBeInTheDocument();
 
     rerender(
@@ -309,29 +331,29 @@ describe("Markdown: slots", () => {
     expect(screen.queryByTestId("level-provider")).not.toBeInTheDocument();
   });
 
-  it("slot undefined na instância não apaga o dos padrões", () => {
+  it("slot undefined na instância não apaga o dos padrões", async () => {
     render(
       <KitDefaults value={{ Markdown: { slots: { hr: <span data-testid="level-subtree" /> } } }}>
         <Markdown slots={{ hr: undefined }}>{"Pedido fechado.\n\n---\n\nFatura emitida."}</Markdown>
       </KitDefaults>,
     );
 
-    expect(screen.getByTestId("level-subtree")).toBeInTheDocument();
+    expect(await screen.findByTestId("level-subtree")).toBeInTheDocument();
   });
 
-  it("slot null na instância vence o slot dos padrões: o elemento não aparece", () => {
+  it("slot null na instância vence o slot dos padrões: o elemento não aparece", async () => {
     const { container } = render(
       <KitDefaults value={{ Markdown: { slots: { hr: <span data-testid="level-subtree" /> } } }}>
         <Markdown slots={{ hr: null }}>{"Pedido fechado.\n\n---\n\nFatura emitida."}</Markdown>
       </KitDefaults>,
     );
 
+    expect(await screen.findByText("Fatura emitida.")).toBeInTheDocument();
     expect(screen.queryByTestId("level-subtree")).not.toBeInTheDocument();
     expect(container.querySelector("hr")).toBeNull();
-    expect(screen.getByText("Fatura emitida.")).toBeInTheDocument();
   });
 
-  it("slot li que embrulha o padrão mantém a caixa da tarefa com o texto do item", () => {
+  it("slot li que embrulha o padrão mantém a caixa da tarefa com o texto do item", async () => {
     const tasks: boolean[] = [];
     render(
       <Markdown
@@ -346,13 +368,13 @@ describe("Markdown: slots", () => {
       </Markdown>,
     );
 
-    expect(screen.getByRole("checkbox", { name: "Fechar o pedido" })).not.toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Fechar o pedido" })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Conferir o estoque" })).toBeChecked();
     expect(tasks).toContain(true);
     expect(tasks).toContain(false);
   });
 
-  it("slot codeBlock recebe o código e a linguagem", () => {
+  it("slot codeBlock recebe o código e a linguagem", async () => {
     render(
       <Markdown
         slots={{
@@ -367,21 +389,21 @@ describe("Markdown: slots", () => {
       </Markdown>,
     );
 
-    const block = screen.getByTestId("custom-code");
+    const block = await screen.findByTestId("custom-code");
     expect(block).toHaveTextContent("select * from pedidos;");
     expect(block).toHaveAttribute("data-language", "sql");
   });
 });
 
 describe("Markdown: classNames", () => {
-  it("classNames.th chega em cada cabeçalho e o padrão de Markdown soma em td", () => {
+  it("classNames.th chega em cada cabeçalho e o padrão de Markdown soma em td", async () => {
     render(
       <KitDefaults value={{ Markdown: { classNames: { td: "level-subtree" } } }}>
         <Markdown classNames={{ th: "custom-head", td: "custom-cell" }}>{invoiceTable}</Markdown>
       </KitDefaults>,
     );
 
-    for (const header of screen.getAllByRole("columnheader")) {
+    for (const header of await screen.findAllByRole("columnheader")) {
       expect(header).toHaveClass("custom-head");
     }
     for (const cell of screen.getAllByRole("cell")) {
@@ -404,8 +426,8 @@ describe("Markdown: classNames", () => {
       </Markdown>,
     );
 
+    expect(await screen.findByRole("listitem")).toHaveClass("custom-item");
     expect(container.querySelector("blockquote")).toHaveClass("custom-quote");
-    expect(screen.getByRole("listitem")).toHaveClass("custom-item");
     expect(screen.getByRole("checkbox", { name: "Separar" })).toHaveClass("custom-box");
     for (const row of screen.getAllByRole("row")) expect(row).toHaveClass("custom-row");
     await screen.findByRole("button", { name: "Copiar código" });

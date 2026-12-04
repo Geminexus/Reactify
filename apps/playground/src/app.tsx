@@ -1,12 +1,15 @@
 import { z } from "zod";
 
-import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { Card } from "@geminexus/reactify/components/content/card/card";
-import { FormBuilder } from "@geminexus/reactify/components/form/form-builder";
-import type { FormSection } from "@geminexus/reactify/components/form/form-sections";
-import { applyMask, rules } from "@geminexus/reactify/helpers";
-import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
-import { Badge } from "@geminexus/reactify/primitives/badge";
+import {
+  Button,
+  Card,
+  FormBuilder,
+  KitProvider,
+  applyMask,
+  rules,
+  type FormSection,
+} from "@geminexus/reactify";
+import { Badge } from "@geminexus/reactify/primitives";
 
 // Pedido de exemplo: cliente, documento e itens.
 const orderSchema = z.object({

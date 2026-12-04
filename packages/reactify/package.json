@@ -87,6 +87,10 @@
       "types": "./dist/foundations/*.d.ts",
       "default": "./dist/foundations/*.js"
     },
+    "./primitives": {
+      "types": "./dist/primitives/index.d.ts",
+      "default": "./dist/primitives/index.js"
+    },
     "./primitives/*": {
       "types": "./dist/primitives/*.d.ts",
       "default": "./dist/primitives/*.js"

@@ -124,6 +124,8 @@ describe("fronteira do pacote (dist)", () => {
         "@geminexus/reactify/components/actions/button/button",
         "@geminexus/reactify/helpers",
         "@geminexus/reactify/lib/kit-provider",
+        "@geminexus/reactify/primitives",
+        "@geminexus/reactify/primitives/badge",
         "@geminexus/reactify/storybook/decorators",
       ]).map((file) => path.relative(distDir, file)),
     ).toEqual([
@@ -131,6 +133,8 @@ describe("fronteira do pacote (dist)", () => {
       "components/actions/button/button.js",
       "helpers.js",
       "lib/kit-provider.js",
+      "primitives/index.js",
+      "primitives/badge.js",
       "storybook/decorators.js",
     ]);
 
@@ -143,6 +147,44 @@ describe("fronteira do pacote (dist)", () => {
 
     const provider = await import("@geminexus/reactify/lib/kit-provider");
     expect(typeof provider.KitProvider).toBe("function");
+
+    // A raiz entrega o mesmo módulo do subcaminho, não uma cópia.
+    const root = await import("@geminexus/reactify");
+    expect(root.Button).toBe(button.Button);
+    expect(root.KitProvider).toBe(provider.KitProvider);
+    expect(root.applyMask).toBe(helpers.applyMask);
+
+    const primitives = await import("@geminexus/reactify/primitives");
+    const badge = await import("@geminexus/reactify/primitives/badge");
+    expect(primitives.Badge).toBe(badge.Badge);
+  });
+
+  it("a raiz não puxa o renderizador de Markdown nem o realce de código", () => {
+    const heavy = /^(react-markdown|remark-gfm|shiki)(\/|$)/;
+    // Só import e export estáticos: o `import(...)` carrega sob demanda e fica de fora.
+    const staticImport = /(?:^|[\s;])(?:import|export)\s*(?:[^"'();]*?\sfrom\s*)?["']([^"']+)["']/g;
+    const seen = new Set<string>();
+    const offenders: string[] = [];
+    const pending = [path.join(distDir, "index.js")];
+
+    while (pending.length > 0) {
+      const file = pending.pop() as string;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      const source = readFileSync(file, "utf8");
+      for (const [, specifier] of source.matchAll(staticImport)) {
+        if (specifier.startsWith(".")) {
+          if (specifier.endsWith(".js")) pending.push(path.resolve(path.dirname(file), specifier));
+        } else if (heavy.test(specifier)) {
+          offenders.push(`${path.relative(distDir, file)} → ${specifier}`);
+        }
+      }
+    }
+
+    // Prova de que o percurso andou: a raiz alcança o Button e o Markdown.
+    expect(seen).toContain(path.join(distDir, "components/actions/button/button.js"));
+    expect(seen).toContain(path.join(distDir, "components/content/markdown/markdown.js"));
+    expect(offenders).toEqual([]);
   });
 
   it("os CSS públicos existem e não importam shadcn nem tw-animate-css", () => {

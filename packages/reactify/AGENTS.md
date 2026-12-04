@@ -69,11 +69,20 @@ props de vocabulário (`variant`, `color`, `density`, `rounded`), `className`,
 
 ## Subcaminhos
 
-Importe sempre por subcaminho; `.` é vazio de propósito.
-
+- `@geminexus/reactify`: a raiz traz os componentes da tabela abaixo, os
+  helpers, os módulos de `lib` listados abaixo e os tipos do vocabulário
+  (`KitColor`, `KitTone`, `KitVariant`, `KitDensity`, `KitRounded`):
+  `import { Button, DataTable, KitProvider } from "@geminexus/reactify"`. O
+  bundler descarta o que não é usado (um `Button` pela raiz custa o mesmo que
+  pelo subcaminho), e o renderizador de Markdown e o realce de código carregam
+  sob demanda. Ficam fora da raiz os primitivos, `storybook/*` e o CSS. Nos
+  dois conflitos de nome, a raiz traz o `disabledReason` das ações e o
+  `ColSpan` da grade (`Row`/`Col`); os outros seguem nos subcaminhos
+  (`shell/nav/nav`, `form/field-types`).
 - `@geminexus/reactify/components/<seção>/<nome>/<arquivo>`: ver a tabela.
-- `@geminexus/reactify/primitives/<nome>`: peças básicas (`button`, `dialog`,
-  `table`, `tabs`…) para estrutura própria; prefira o componente pronto.
+- `@geminexus/reactify/primitives`: todas as peças básicas (`Button`,
+  `Dialog`, `Table`, `Tabs`…) para estrutura própria; prefira o componente
+  pronto. Cada uma também em `@geminexus/reactify/primitives/<nome>`.
 - `@geminexus/reactify/helpers`: utilitários públicos (abaixo).
 - `@geminexus/reactify/lib/<x>`: `kit-provider`, `kit-defaults`, `theme`,
   `messages`, `messages/en-US`, `icons`, `customization`, `data-state`,
@@ -82,7 +91,8 @@ Importe sempre por subcaminho; `.` é vazio de propósito.
 
 ## Qual componente usar para quê
 
-Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
+Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
+`@geminexus/reactify/components/` + o valor da coluna.
 
 | Componente                 | Quando usar                                              | Subcaminho                                   |
 | -------------------------- | -------------------------------------------------------- | -------------------------------------------- |
@@ -145,7 +155,7 @@ Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
 
 ## Helpers
 
-`@geminexus/reactify/helpers` traz: `cn` (classes, ciente da escala do kit;
+`@geminexus/reactify/helpers` (e a raiz) traz: `cn` (classes, ciente da escala do kit;
 nunca use o pacote `cn`), `rules`, `applyMask`, `unmask`, `maskPresets`,
 `createKitErrorMap`, os formatadores (`formatNumber`, `formatDate`,
 `formatBytes`, `formatCount`, `formatMoney`, `compareText`), `useFormat` (já
