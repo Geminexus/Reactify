@@ -57,12 +57,14 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   layout?: AppShellLayout;
   /** Abaixo deste corte, a tela é de celular. Padrão: `md` (768px). */
   mobileBreakpoint?: KitBreakpoint;
-  /** Classes extras da raiz. */
+  /**
+   * Classes extras da raiz. A raiz reserva embaixo a folga da `mobileNav`
+   * com `pb-(--shell-bottom-inset)`: um `p-*` ou `pb-*` aqui substitui essa
+   * folga.
+   */
   className?: string;
   /**
-   * Classes por parte (`appShellParts`); somam às do kit. O `main` reserva
-   * embaixo a folga da `mobileNav` com `pb-(--shell-bottom-inset)`: um
-   * `p-*` ou `pb-*` em `classNames.main` substitui essa folga.
+   * Classes por parte (`appShellParts`); somam às do kit.
    * `classNames.mobileNav` vai na caixa fixa no pé da tela que envolve a
    * `mobileNav`: serve para posição e `z-index` (a `BottomNav` já é `fixed`).
    */
@@ -110,9 +112,9 @@ const layoutClass: Record<AppShellLayout, string> = {
  * contexto (`useAppShell()`): a `Drawer` `start` vira temporária, a `AppBar`
  * mostra o botão que a abre e a `BottomNav` ganha o "Mais". Abaixo do
  * `mobileBreakpoint` (padrão `md`, 768px) a `mobileNav` aparece e a raiz
- * expõe a altura dela em `--shell-bottom-inset` (`0px` sem ela), que o `main`
- * reserva embaixo; o `sticky` dos flutuantes (SaveBar) já mede a partir dessa
- * folga.
+ * expõe a altura dela em `--shell-bottom-inset` (`0px` sem ela), que a raiz
+ * reserva embaixo: o grid inteiro, rodapé incluído, termina acima da
+ * navegação.
  * Voltar ao desktop fecha a drawer temporária. No SSR, antes de hidratar,
  * não há `matchMedia`: `isMobile` é `false` (o layout do desktop, com a
  * drawer permanente) até o cliente ler a largura.
@@ -170,7 +172,9 @@ export function AppShell(allProps: AppShellProps) {
         {...rest}
         style={rootStyle}
         className={cn(
-          "grid h-dvh w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background",
+          // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé
+          // incluído, termina acima da navegação fixa.
+          "grid h-dvh w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background pb-(--shell-bottom-inset)",
           layoutClass[layout],
           className,
         )}
@@ -197,7 +201,7 @@ export function AppShell(allProps: AppShellProps) {
           id="conteudo"
           tabIndex={0}
           className={cn(
-            "flex min-h-0 min-w-0 flex-col overflow-auto pb-(--shell-bottom-inset) outline-none focus-visible:focus-outline-inset [grid-area:main]",
+            "flex min-h-0 min-w-0 flex-col overflow-auto outline-none focus-visible:focus-outline-inset [grid-area:main]",
             classNames?.main,
           )}
         >

@@ -24,8 +24,8 @@ const alignClasses: Record<SaveBarPlacement, string> = {
 };
 
 // Distância da borda do contêiner que rola. O `sticky` mede desde o padding
-// dele: no `main` do shell, o `padding-bottom` já é a folga da BottomNav
-// (`--shell-bottom-inset`), e somá-la de novo a duplicaria.
+// dele: o `main` do shell já termina acima da BottomNav (a raiz reserva a
+// folga, `--shell-bottom-inset`), e somá-la de novo a duplicaria.
 const offsetStyles: Record<SaveBarPlacement, CSSProperties> = {
   bottom: { bottom: "calc(var(--spacing) * 4)" },
   "bottom-start": { bottom: "calc(var(--spacing) * 4)" },
