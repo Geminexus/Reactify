@@ -13,4 +13,3 @@ minimumReleaseAge: 1440
 # explícita, não um `allow all`.
 allowBuilds:
   esbuild: true # binário nativo — Vite
-  '@parcel/watcher': false # do @tailwindcss/cli; usa o binário pré-compilado, o script só recompila

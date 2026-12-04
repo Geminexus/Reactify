@@ -13,6 +13,8 @@ const srcDir = path.join(packageDir, "src");
 const distDir = path.join(packageDir, "dist");
 
 const IMPORT_LINE = /^@import "([^"]+)";$/gm;
+const LEFTOVER_IMPORT =
+  /@import\s+(?:url\(\s*)?(?:"(?<double>[^"]+)"|'(?<single>[^']+)'|(?<bare>[^\s"')]+))/g;
 
 // `@scope/nome/sub` → ["@scope/nome", "sub"]; `nome` → ["nome", ""].
 function splitSpecifier(specifier) {
@@ -58,10 +60,11 @@ function inlineThirdParty(css, source) {
 const files = globSync("**/*.css", { cwd: srcDir, exclude: ["docs/**", "test/**"] });
 for (const file of files) {
   const output = inlineThirdParty(readFileSync(path.join(srcDir, file), "utf8"), file);
-  const leftover = [...output.matchAll(/@import "([^"]+)"/g)].find(
-    ([, specifier]) => !specifier.startsWith("."),
-  );
-  if (leftover) throw new Error(`build-css: @import de pacote sobrou em ${file}: ${leftover[1]}`);
+  // Qualquer forma de `@import`: aspas duplas ou simples, com ou sem `url()`.
+  const leftover = [...output.matchAll(LEFTOVER_IMPORT)]
+    .map(({ groups }) => groups.double ?? groups.single ?? groups.bare)
+    .find((specifier) => !specifier.startsWith("."));
+  if (leftover) throw new Error(`build-css: @import de pacote sobrou em ${file}: ${leftover}`);
   const target = path.join(distDir, file);
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, output);

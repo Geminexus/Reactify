@@ -1,83 +1,100 @@
 {
   "name": "@geminexus/reactify",
   "version": "0.1.0",
+  "description": "Kit de UI genérico para React 19: componentes, tema e utilitários sobre Base UI e Tailwind 4.",
+  "keywords": [
+    "react",
+    "ui-kit",
+    "components",
+    "design-system",
+    "tailwindcss",
+    "base-ui"
+  ],
   "license": "MIT",
+  "homepage": "https://github.com/geminexus/Reactify#readme",
+  "bugs": {
+    "url": "https://github.com/geminexus/Reactify/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/geminexus/Reactify.git",
     "directory": "packages/reactify"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "sideEffects": [
     "**/*.css"
   ],
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=20.19"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./components/*": {
       "types": "./dist/components/*.d.ts",
-      "import": "./dist/components/*.js"
+      "default": "./dist/components/*.js"
     },
     "./helpers": {
       "types": "./dist/helpers.d.ts",
-      "import": "./dist/helpers.js"
+      "default": "./dist/helpers.js"
     },
     "./lib/kit-provider": {
       "types": "./dist/lib/kit-provider.d.ts",
-      "import": "./dist/lib/kit-provider.js"
+      "default": "./dist/lib/kit-provider.js"
     },
     "./lib/kit-defaults": {
       "types": "./dist/lib/kit-defaults.d.ts",
-      "import": "./dist/lib/kit-defaults.js"
+      "default": "./dist/lib/kit-defaults.js"
     },
     "./lib/theme": {
       "types": "./dist/lib/theme.d.ts",
-      "import": "./dist/lib/theme.js"
+      "default": "./dist/lib/theme.js"
     },
     "./lib/messages": {
       "types": "./dist/lib/messages.d.ts",
-      "import": "./dist/lib/messages.js"
+      "default": "./dist/lib/messages.js"
     },
     "./lib/messages/en-US": {
       "types": "./dist/lib/messages/en-US.d.ts",
-      "import": "./dist/lib/messages/en-US.js"
+      "default": "./dist/lib/messages/en-US.js"
     },
     "./lib/icons": {
       "types": "./dist/lib/icons.d.ts",
-      "import": "./dist/lib/icons.js"
+      "default": "./dist/lib/icons.js"
     },
     "./lib/customization": {
       "types": "./dist/lib/customization.d.ts",
-      "import": "./dist/lib/customization.js"
+      "default": "./dist/lib/customization.js"
     },
     "./lib/data-state": {
       "types": "./dist/lib/data-state.d.ts",
-      "import": "./dist/lib/data-state.js"
+      "default": "./dist/lib/data-state.js"
     },
     "./lib/highlighter": {
       "types": "./dist/lib/highlighter.d.ts",
-      "import": "./dist/lib/highlighter.js"
+      "default": "./dist/lib/highlighter.js"
     },
     "./foundations/*.css": "./dist/foundations/*.css",
     "./foundations/*": {
       "types": "./dist/foundations/*.d.ts",
-      "import": "./dist/foundations/*.js"
+      "default": "./dist/foundations/*.js"
     },
     "./primitives/*": {
       "types": "./dist/primitives/*.d.ts",
-      "import": "./dist/primitives/*.js"
+      "default": "./dist/primitives/*.js"
     },
     "./styles/*.css": "./dist/styles/*.css",
     "./storybook/*": {
       "types": "./dist/storybook/*.d.ts",
-      "import": "./dist/storybook/*.js"
+      "default": "./dist/storybook/*.js"
     }
   },
   "files": [
@@ -100,7 +117,7 @@
     "test": "vitest run --project unit",
     "test:changed": "vitest run --project unit --changed",
     "test:watch": "vitest --project unit",
-    "test:exports": "vitest run --project boundary src/exports.test.ts",
+    "test:exports": "vitest run --project boundary src/exports.test.ts scripts/declared-deps.test.ts",
     "test:pack": "vitest run --project boundary scripts/pack-check.test.ts",
     "test:types-consumer": "node --test scripts/consumer-types/classify.test.mjs && node scripts/consumer-types/check.mjs"
   },
@@ -152,7 +169,6 @@
     "tw-animate-css": "^1.3.4",
     "zod": "^4.4.3",
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/cli": "4.3.3",
     "@tailwindcss/vite": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

@@ -6,7 +6,9 @@
     "target": "ES2022",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": [],
+    // `node`: os tipos do `storybook` (peer de `storybook/*`) citam `node:stream`
+    // e `Buffer`; o consumidor que usa a vitrine roda o Storybook no Node.
+    "types": ["node"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": false

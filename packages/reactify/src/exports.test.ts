@@ -13,7 +13,10 @@ import { z } from "zod";
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(packageDir, "dist");
 
-const jsTarget = z.object({ types: z.string(), import: z.string() }).strict();
+// `default` e não `import`: o resolvedor que não conhece a condição `import`
+// (`require` do Node com ESM, ferramentas que só leem `default`) também acha o
+// arquivo. `types` vem antes, porque o TypeScript para na primeira condição que casa.
+const jsTarget = z.object({ types: z.string(), default: z.string() }).strict();
 const manifestSchema = z.object({
   name: z.literal("@geminexus/reactify"),
   exports: z.record(z.string(), z.union([z.string(), jsTarget])),
@@ -48,7 +51,7 @@ const entries = Object.entries(manifest.exports);
 const jsFiles = entries.flatMap(([key, target]) =>
   typeof target === "string"
     ? []
-    : expand(key, target.import).map((entry) => ({
+    : expand(key, target.default).map((entry) => ({
         ...entry,
         types: expand(key, target.types).find(
           (candidate) => candidate.specifier === entry.specifier,
@@ -83,6 +86,21 @@ function relativeToDist(files: PublicFile[]) {
 }
 
 describe("fronteira do pacote (dist)", () => {
+  it("cada entrada JS do exports põe `types` antes de `default`", () => {
+    const orders = entries.flatMap(([, target]) =>
+      typeof target === "string" ? [] : [Object.keys(target)],
+    );
+    expect(orders.length).toBeGreaterThan(0);
+    for (const order of orders) expect(order).toEqual(["types", "default"]);
+  });
+
+  it("os .d.ts não importam CSS (o consumidor de tipos não resolve `.css`)", () => {
+    const withCss = globSync("dist/**/*.d.ts", { cwd: packageDir }).filter((file) =>
+      /\bimport\s*["'][^"']+\.css["']/.test(readFileSync(path.join(packageDir, file), "utf8")),
+    );
+    expect(withCss).toEqual([]);
+  });
+
   it("cada subcaminho JS público resolve e tem .d.ts", async () => {
     expect(jsFiles.length).toBeGreaterThan(0);
     const specifiers = jsFiles.map((entry) => entry.specifier);

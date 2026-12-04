@@ -7,6 +7,7 @@ import { FormBuilder } from "@geminexus/reactify/components/form/form-builder";
 import { Badge } from "@geminexus/reactify/primitives/badge";
 import { applyMask, cn } from "@geminexus/reactify/helpers";
 import { KitProvider, useKit } from "@geminexus/reactify/lib/kit-provider";
+import { ThemedDocsContainer } from "@geminexus/reactify/storybook/docs-container";
 
 export const masked: string = applyMask("52998224725", "cpf");
 export const classes: string = cn("px-2", "px-4");
@@ -23,3 +24,6 @@ export const wrong: number = applyMask("52998224725", "cpf");
 export const card: typeof Card = Card;
 export const formBuilder: typeof FormBuilder = FormBuilder;
 export const badge: typeof Badge = Badge;
+
+// Bloco da vitrine com CSS de efeito no JS: o `.d.ts` não pode importar o `.css`.
+export const docsContainer: typeof ThemedDocsContainer = ThemedDocsContainer;

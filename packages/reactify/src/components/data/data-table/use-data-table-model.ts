@@ -14,6 +14,7 @@ import {
   useTable,
   type ColumnDef,
   type ColumnFiltersState,
+  type ReactTable,
   type Row,
   type RowData,
   type RowSelectionState,
@@ -23,14 +24,28 @@ import {
 
 import { cellValue, type ColumnConfig } from "./columns";
 import type { DataTableSelection, TableState } from "./data-table";
-import { useRowSelection } from "./use-row-selection";
+import { useRowSelection, type RowSelection } from "./use-row-selection";
 import { isEmptyFilter } from "../table-filters";
 import { compareText } from "../../../lib/format";
 import { useKit } from "../../../lib/kit-provider";
 
+// Os recursos da tabela, com tipo escrito a partir do `@tanstack/react-table`.
+// Inferido, o `.d.ts` citaria `import("@tanstack/table-core")`, pacote que o
+// kit não declara (chega só como dependência do react-table).
+type Features = {
+  columnFilteringFeature: typeof columnFilteringFeature;
+  filteredRowModel: ReturnType<typeof createFilteredRowModel>;
+  rowSortingFeature: typeof rowSortingFeature;
+  sortedRowModel: ReturnType<typeof createSortedRowModel>;
+  sortFns: { basic: typeof sortFn_basic; datetime: typeof sortFn_datetime };
+  rowPaginationFeature: typeof rowPaginationFeature;
+  paginatedRowModel: ReturnType<typeof createPaginatedRowModel>;
+  rowSelectionFeature: typeof rowSelectionFeature;
+};
+
 // O modelo da `DataTable` sobre o TanStack Table: colunas, filtro, ordem,
 // paginação e seleção a partir do `TableState`. Uso interno da tabela.
-const features = tableFeatures({
+const features: Features = tableFeatures({
   columnFilteringFeature,
   filteredRowModel: createFilteredRowModel(),
   rowSortingFeature,
@@ -40,8 +55,6 @@ const features = tableFeatures({
   paginatedRowModel: createPaginatedRowModel(),
   rowSelectionFeature,
 });
-
-type Features = typeof features;
 
 /** Texto sem caixa nem acento, para "revisao" achar "Revisão". */
 function fold(text: string, locale: string): string {
@@ -154,7 +167,7 @@ export function useDataTableModel<R extends RowData>({
   selection: DataTableSelection | undefined;
   /** Dado carregado: só então a página fora do intervalo é corrigida. */
   loaded: boolean;
-}) {
+}): DataTableModel<R> {
   const isClient = mode === "client";
   const { locale } = useKit();
 
@@ -299,7 +312,6 @@ export function useDataTableModel<R extends RowData>({
     filteredCount,
     pageCount,
     outOfRange,
-    /** A seleção; `selection.selectedIds` é o conjunto efetivo (barra e lote). */
     selection,
     filteredIdsFor,
     visibleIds,
@@ -307,4 +319,14 @@ export function useDataTableModel<R extends RowData>({
 }
 
 /** O que o `useDataTableModel` devolve (o `table` do TanStack e os derivados). */
-export type DataTableModel<R extends RowData> = ReturnType<typeof useDataTableModel<R>>;
+export interface DataTableModel<R extends RowData> {
+  table: ReactTable<Features, R>;
+  changeState: (next: TableState) => void;
+  filteredCount: number;
+  pageCount: number;
+  outOfRange: boolean;
+  /** A seleção; `selection.selectedIds` é o conjunto efetivo (barra e lote). */
+  selection: RowSelection;
+  filteredIdsFor: (filters: Record<string, unknown>) => ReadonlySet<string>;
+  visibleIds: ReadonlySet<string> | null;
+}

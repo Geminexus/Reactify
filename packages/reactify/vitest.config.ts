@@ -3,7 +3,11 @@ import react from "@vitejs/plugin-react";
 
 // Testes de fronteira: leem `dist` e o tarball, então só rodam depois do build
 // (`make test:exports` e `make test:pack`) e ficam fora do `unit`.
-const boundaryTests = ["src/exports.test.ts", "scripts/pack-check.test.ts"];
+const boundaryTests = [
+  "src/exports.test.ts",
+  "scripts/declared-deps.test.ts",
+  "scripts/pack-check.test.ts",
+];
 
 // Projetos `unit` (o `pnpm test`) e `boundary` (pós-build), ambos em jsdom. As
 // stories como testes vivem em `apps/docs/vitest.config.ts`.
