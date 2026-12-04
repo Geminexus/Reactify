@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -259,6 +259,26 @@ describe("confirm() na montagem de um filho", () => {
   });
 });
 
+describe("confirm() no layout effect de um filho", () => {
+  it("confirm() no useLayoutEffect de montagem de um filho abre a confirmação", async () => {
+    function Child() {
+      useLayoutEffect(() => {
+        void confirm(options);
+      }, []);
+      return <p>filho</p>;
+    }
+    render(
+      <KitProvider>
+        <Child />
+      </KitProvider>,
+    );
+
+    expect(
+      await screen.findByRole("alertdialog", { name: "Excluir a fatura?" }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("confirm() com onConfirm assíncrono", () => {
   it("onConfirm assíncrono mantém aberta com carregando e resolve true ao terminar", async () => {
     renderApp();
@@ -269,7 +289,7 @@ describe("confirm() com onConfirm assíncrono", () => {
           finish = resolve;
         }),
     );
-    let settled = false;
+    let settled: boolean | undefined;
     const result = ask({ ...options, onConfirm }).then((value) => {
       settled = value;
       return value;
@@ -277,6 +297,7 @@ describe("confirm() com onConfirm assíncrono", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("button", { name: "Excluir fatura" })).toHaveAttribute(
       "aria-busy",
       "true",
@@ -285,11 +306,32 @@ describe("confirm() com onConfirm assíncrono", () => {
 
     await userEvent.keyboard("{Escape}");
     expect(screen.getByRole("alertdialog", { name: "Excluir a fatura?" })).toBeInTheDocument();
-    expect(settled).toBe(false);
+    expect(settled).toBeUndefined();
 
     await act(async () => finish());
     await expect(result).resolves.toBe(true);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("confirm() novo durante o envio espera: o primeiro resolve true e depois abre o segundo", async () => {
+    renderApp();
+    let finish!: () => void;
+    const first = ask({
+      ...options,
+      onConfirm: () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+    const second = ask({ ...options, title: "Excluir outro?" });
+
+    expect(screen.getByRole("alertdialog", { name: "Excluir a fatura?" })).toBeInTheDocument();
+    await act(async () => finish());
+    await expect(first).resolves.toBe(true);
+    await screen.findByRole("alertdialog", { name: "Excluir outro?" });
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    await expect(second).resolves.toBe(false);
   });
 
   it("onConfirm que rejeita mostra o erro na caixa e deixa tentar de novo", async () => {

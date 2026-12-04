@@ -334,6 +334,7 @@ export function Dialog(allProps: DialogProps) {
           data-maximized={maximized ? "" : undefined}
           ref={sheetRef}
           initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
+          aria-busy={busy || undefined}
           {...refusal.popupProps}
           className={cn(sheetClass, refusal.className, className)}
           classNames={{ backdrop: classNames?.backdrop }}
@@ -380,6 +381,7 @@ export function Dialog(allProps: DialogProps) {
         role={role}
         showCloseButton={false}
         data-fullscreen={isFullscreen ? "" : undefined}
+        aria-busy={busy || undefined}
         {...refusal.popupProps}
         className={cn(
           "grid-rows-[auto_minmax(0,1fr)_auto] px-0",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Confirmation, type ConfirmationProps } from "../../overlay/dialog/confirmation";
 import { useKit } from "../../../lib/kit-provider";
@@ -48,9 +48,15 @@ const hosts: OpenConfirm[] = [];
  * chegam aqui; um `KitDefaults` ou provider aninhado em volta de quem chama
  * não chega. Para um trecho, passe as opções na própria chamada.
  *
- * Sob `StrictMode`, um `confirm()` no efeito de montagem roda duas vezes em
- * desenvolvimento: a segunda chamada cancela a primeira, cuja promessa resolve
- * `false`.
+ * Com um `onConfirm` em andamento, um `confirm()` novo entra numa fila e a caixa
+ * só abre para ele quando o pedido em andamento terminar.
+ *
+ * Sob `StrictMode`, em desenvolvimento, o host é desmontado e remontado: a
+ * promessa de um `confirm()` feito no efeito de montagem resolve `false` na
+ * limpeza, e o efeito, rodando de novo, abre outra caixa. Se o efeito se protege
+ * por `ref` e não roda duas vezes, a primeira caixa continua aberta sem dono (a
+ * promessa já resolveu `false`) e confirmar nela não roda o `onConfirm`. A fila
+ * não muda isso; só afeta o desenvolvimento.
  */
 export function confirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
@@ -72,15 +78,36 @@ export function ConfirmHost() {
   // Espelho do pendente para resolvê-lo fora do ciclo de render (troca e desmontagem).
   const pendingRef = useRef<Pending | null>(null);
 
-  useEffect(() => {
-    const openConfirm: OpenConfirm = (next) => {
-      // Uma confirmação nova cancela a anterior em aberto.
-      pendingRef.current?.resolve(false);
+  // Pedidos que chegaram com um `onConfirm` em andamento: esperam a vez.
+  const queueRef = useRef<Pending[]>([]);
+  const sendingRef = useRef(false);
+  const showNextRef = useRef<() => boolean>(() => false);
+
+  // Layout effect: o host precisa estar registrado também quando um filho
+  // chama `confirm()` no próprio `useLayoutEffect` de montagem.
+  useLayoutEffect(() => {
+    const queue = queueRef.current;
+    const show = (next: Pending) => {
       pendingRef.current = next;
       setPending(next);
       setLoading(false);
       setError(null);
       setOpen(true);
+    };
+    const openConfirm: OpenConfirm = (next) => {
+      if (pendingRef.current && sendingRef.current) {
+        // Enviando: a caixa em andamento fica, e o novo pedido espera o desfecho dela.
+        queue.push(next);
+        return;
+      }
+      // Parada (sem envio), a confirmação anterior é cancelada pela nova.
+      pendingRef.current?.resolve(false);
+      show(next);
+    };
+    showNextRef.current = () => {
+      const next = queue.shift();
+      if (next) show(next);
+      return next !== undefined;
     };
     hosts.push(openConfirm);
     return () => {
@@ -88,13 +115,17 @@ export function ConfirmHost() {
       // Host desmontado: quem aguardava não fica pendurado.
       pendingRef.current?.resolve(false);
       pendingRef.current = null;
+      sendingRef.current = false;
+      for (const waiting of queue.splice(0)) waiting.resolve(false);
     };
   }, []);
 
   function settle(confirmed: boolean) {
     pendingRef.current?.resolve(confirmed);
     pendingRef.current = null;
-    setOpen(false);
+    sendingRef.current = false;
+    // Com pedido na fila, a caixa fica aberta e troca de conteúdo.
+    if (!showNextRef.current()) setOpen(false);
   }
 
   async function runConfirm() {
@@ -102,17 +133,20 @@ export function ConfirmHost() {
     if (!current?.onConfirm) return settle(true);
     setError(null);
     setLoading(true);
+    sendingRef.current = true;
     try {
       await current.onConfirm();
     } catch (failure) {
       // Outra chamada ou o desmonte já resolveram este pedido: nada a mostrar.
       if (pendingRef.current !== current) return;
+      sendingRef.current = false;
       setLoading(false);
       setError(errorDetail(failure) ?? true);
       return;
     }
     if (pendingRef.current !== current) return;
-    setLoading(false);
+    // Sem `setLoading(false)`: o botão segue carregando até a caixa sair; o
+    // próximo pedido zera o estado.
     settle(true);
   }
 
