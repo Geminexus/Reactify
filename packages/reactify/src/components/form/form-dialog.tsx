@@ -11,6 +11,7 @@ import { isFieldVisible, useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
 import { Dialog, type DialogPart } from "../overlay/dialog/dialog";
 import type { ClassNames } from "../../lib/customization";
+import { useKitDefaults } from "../../lib/kit-defaults";
 import { useKit } from "../../lib/kit-provider";
 
 export interface FormDialogStep {
@@ -27,8 +28,7 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   className?: string;
   /**
    * Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. O
-   * `FormDialog` não tem chave própria nos padrões: valem os da chave
-   * `Dialog`.
+   * Somam às da chave `FormDialog` e às da chave `Dialog` dos padrões.
    */
   classNames?: ClassNames<DialogPart>;
   /** Diálogo aberto (controlado). */
@@ -109,26 +109,28 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  * e Esc, clique fora e o gesto pulsam. O estado do formulário vive acima do
  * diálogo, então nada se perde se ele trocar de forma.
  *
- * `className` e `classNames` vão ao `Dialog` como vieram (as partes são as
- * `dialogParts`); os padrões da chave `Dialog` valem aqui também.
+ * `className` e `classNames` vão ao `Dialog` (as partes são as
+ * `dialogParts`); os padrões da chave `Dialog` valem aqui também, e a chave
+ * `FormDialog` (com o `confirmOnClose`) soma a eles.
  */
-export function FormDialog<S extends z.ZodObject>({
-  open,
-  onOpenChange,
-  title,
-  description,
-  submitLabel,
-  loadDefaults,
-  steps,
-  schema,
-  sections,
-  defaultValues,
-  onSubmit,
-  id,
-  confirmOnClose = true,
-  className,
-  classNames,
-}: FormDialogProps<S>) {
+export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) {
+  const {
+    open,
+    onOpenChange,
+    title,
+    description,
+    submitLabel,
+    loadDefaults,
+    steps,
+    schema,
+    sections,
+    defaultValues,
+    onSubmit,
+    id,
+    confirmOnClose = true,
+    className,
+    classNames,
+  } = useKitDefaults("FormDialog", allProps);
   const generatedId = useId();
   const formId = id ?? generatedId;
   const controller = useFormController({
