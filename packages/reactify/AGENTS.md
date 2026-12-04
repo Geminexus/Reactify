@@ -12,7 +12,7 @@ pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
 
 Peers: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4, `zod` ^4 (o schema do
 app entra no `FormBuilder`; duas cópias do Zod quebram a validação) e
-`react-hook-form` ^7.71 (o `component` de um campo lê e escreve os vizinhos
+`react-hook-form` ^7.92, a versão testada (o `component` de um campo lê e escreve os vizinhos
 pelo `useFormContext`; duas cópias não se enxergam). Os peers
 `storybook`, `@storybook/react-vite` e `@storybook/addon-docs` (^11) são
 opcionais: só para `@geminexus/reactify/storybook/*`. O pacote é ESM, e os
@@ -251,8 +251,13 @@ formRef.current?.setErrors({ sku: ["SKU já cadastrado", "Use só letras e núme
 ```
 
 `onDirtyChange(dirty)` liga o formulário à `saveBar` da `Page`: guarde o
-estado e use o `formRef` em `onSave` (`validate()` e, se passar, `getValues()`)
-e em `onReset` (`reset()`). O `FormBuilder` e o `FormDialog` também têm a
+estado e use o `formRef` em `onSave` e em `onReset` (`reset()`). No `onSave`,
+`validate()` e, se passar, `getValues()`; ele entrega os valores crus, antes
+das transformações do schema (passe-os pelo `schema.parse` se o schema
+transforma). Depois de salvar, `reset(valoresSalvos)` faz deles a nova base:
+sem isso, o `dirty` fica `true` e a barra não some. O envio pelo próprio
+formulário (`submitLabel`, ou `requestSubmit()` no `<form>` com o `id` dado)
+já faz do enviado a base quando dá certo. O `FormBuilder` também tem a
 `saveBar` própria, sem a `Page`.
 
 ```tsx
@@ -262,7 +267,11 @@ const [dirty, setDirty] = useState(false);
   saveBar={{
     dirty,
     onSave: async () => {
-      if (await formRef.current?.validate()) await saveProduct(formRef.current.getValues());
+      const form = formRef.current;
+      if (!form || !(await form.validate())) return;
+      const values = form.getValues();
+      await saveProduct(schema.parse(values));
+      form.reset(values); // o salvo vira a base: o dirty volta a false
     },
     onReset: () => formRef.current?.reset(),
   }}
@@ -282,7 +291,8 @@ Para uma seção só, sem título, `fields` dispensa `sections`. `disabled` e
 `disabled` do campo pode ser função dos valores). `colSpan` aceita um número
 de 1 a 12 ou um valor por corte (`{ base: 12, md: 6 }`). Uma entrada `type: "content"` desenha
 conteúdo com os valores atuais (o total do pedido); uma seção sem campo
-visível não mostra título.
+visível não mostra título. `actions` (ao lado do enviar) aceita um `ReactNode`
+ou uma função `({ submitting }) => ReactNode`, como no `FormDialog`.
 
 Valores: no formulário, o vazio de texto (`text`, `textarea`, `secret`, `otp`)
 é `undefined`, também no `onSubmit`; use `.optional()` no schema (o
@@ -343,19 +353,21 @@ const [status, setStatus] = useState<string | null>(null);
 />
 ```
 
-O vazio de cada valor: texto `""`; checkbox e switch `false`; autocomplete com
-`multiple`, `[]`. Nos demais (número, moeda, select, radio, autocomplete e
-slider; com `range`, o par `[de, até]`), limpo é `undefined`, que combina com
-`.optional()` do schema; `null` também é aceito como valor vazio na entrada
-(`value`, `defaultValue`). Data e intervalo (`DateField`, com `range`) limpam
-como `undefined`; `FileField` esvazia como `[]`.
+O vazio de cada valor: texto `""` (no `FormBuilder`, `undefined`); checkbox e
+switch `false`; listas `[]`: select e autocomplete com `multiple`, grupo de
+checkbox (`options`) e `FileField`, também no Limpar e no formulário. Nos
+demais (número, moeda, select, radio, autocomplete e slider; com `range`, o
+par `[de, até]`), limpo é `undefined`, que combina com `.optional()` do
+schema; `null` também é aceito como valor vazio na entrada (`value`,
+`defaultValue`). Data e intervalo (`DateField`, com `range`) limpam como
+`undefined`.
 
 `options` aceita `{ value, label }` (o `value` é texto ou número), uma lista de
 textos ou os objetos da sua API; neste caso, `optionLabel` e `optionValue`
 (uma chave ou uma função do item) dizem onde estão o rótulo e o valor, e o
 campo guarda o valor original. O genérico `V` do valor sai das opções. O
 `SelectField` aceita `multiple` (o valor é a lista, na ordem da escolha) e
-`clearable` (botão Limpar, que devolve `undefined`).
+`clearable` (botão Limpar, que devolve `undefined`; com `multiple`, `[]`).
 
 ```tsx
 <SelectField
