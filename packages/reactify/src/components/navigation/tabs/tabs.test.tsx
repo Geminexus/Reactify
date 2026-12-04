@@ -186,6 +186,36 @@ describe("Tabs com href", () => {
     expect(screen.getByRole("tab", { name: "Resumo" })).toHaveAttribute("aria-selected", "true");
   });
 
+  it("com a rota numa aba que não é a primeira, clicar na primeira avisa onValueChange", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <KitProvider
+        currentPath="/pedidos/42/itens"
+        linkRenderer={(href, children, props) => (
+          <a
+            href={href}
+            {...props}
+            onClick={(event) => {
+              event.preventDefault();
+              props.onClick?.(event);
+            }}
+          >
+            {children}
+          </a>
+        )}
+      >
+        <Tabs label="Seções do pedido" tabs={linkTabs} onValueChange={onValueChange} />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Resumo" }));
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith("summary");
+  });
+
   it("value controlado vence a rota", () => {
     render(
       <KitProvider currentPath="/pedidos/42/itens">
