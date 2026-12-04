@@ -5,7 +5,7 @@ import { KitProvider } from "./kit-provider";
 import { Alert } from "../components/feedback/alert/alert";
 import { Chip } from "../components/content/chip/chip";
 import { Dialog } from "../components/overlay/dialog/dialog";
-import { toast, Toaster } from "../components/feedback/toast/toast";
+import { toast } from "../components/feedback/toast/toast";
 import { Checkbox } from "../primitives/checkbox";
 import { Select, SelectTrigger, SelectValue } from "../primitives/select";
 import type { KitIcons } from "./icons";
@@ -108,7 +108,7 @@ describe("ícones do kit", () => {
           close: <span data-testid="custom-close" />,
         }}
       >
-        <Toaster />
+        {null}
       </KitProvider>,
     );
 

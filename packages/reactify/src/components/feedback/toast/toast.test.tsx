@@ -213,6 +213,62 @@ describe("Toast", () => {
   });
 });
 
+describe("Toaster montado pelo KitProvider", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("só o KitProvider: o toast aparece", async () => {
+    render(<KitProvider>{null}</KitProvider>);
+
+    act(() => {
+      toast.success("Pedido salvo");
+    });
+
+    expect(await screen.findByText("Pedido salvo")).toBeInTheDocument();
+  });
+
+  it("um Toaster do app dentro do provider não duplica e avisa no console", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <KitProvider>
+        <Toaster />
+      </KitProvider>,
+    );
+
+    act(() => {
+      toast.success("Pedido salvo");
+    });
+
+    expect(await screen.findAllByText("Pedido salvo")).toHaveLength(1);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]?.[0]).toMatch(/KitProvider já monta o Toaster/);
+  });
+
+  it("toaster={false} não monta o do provider", async () => {
+    render(<KitProvider toaster={false}>{null}</KitProvider>);
+
+    act(() => {
+      toast.success("Pedido salvo");
+    });
+
+    await act(async () => {});
+    expect(screen.queryByText("Pedido salvo")).not.toBeInTheDocument();
+  });
+
+  it("provider aninhado não monta um segundo Toaster", async () => {
+    render(
+      <KitProvider>
+        <KitProvider locale="en-US">{null}</KitProvider>
+      </KitProvider>,
+    );
+
+    act(() => {
+      toast.success("Pedido salvo");
+    });
+
+    expect(await screen.findAllByText("Pedido salvo")).toHaveLength(1);
+  });
+});
+
 describe("Toast classNames", () => {
   it("classNames da chamada chegam no título do toast", async () => {
     render(<Toaster />);

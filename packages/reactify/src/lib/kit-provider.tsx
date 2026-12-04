@@ -1,8 +1,13 @@
 import type { DayPickerLocale } from "react-day-picker";
 import {
+  cloneElement,
   createContext,
+  isValidElement,
+  useCallback,
   useContext,
+  useInsertionEffect,
   useMemo,
+  useRef,
   type ComponentProps,
   type ReactElement,
   type ReactNode,
@@ -16,6 +21,8 @@ import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
 import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
 import { resolveMessages } from "./resolve-messages";
+import { ToasterHost, ToasterMountedContext, type ToasterProps } from "./toaster-host";
+import { useShallowStable } from "./use-shallow-stable";
 import {
   defaultThemeStorageKey,
   ThemeProvider,
@@ -112,6 +119,44 @@ const KitContext = createContext<KitContextValue | null>(null);
 // Nível vazio do provider sem `defaults`: constante, para o nível não mudar a
 // cada render.
 const noDefaults: KitDefaults = {};
+const noToaster: ToasterProps = {};
+
+// Classe de tamanho do Tailwind (`size-8`, `w-6`, `h-4`, com variante e `!`).
+const sizeClassPattern = /^(?:[\w-]+:)*!?(?:size|w|h)-\S+$/;
+
+// O kit dimensiona o ícone onde o desenha: tira as classes de tamanho do
+// `className` do elemento e guarda as demais (cor, giro).
+function withoutIconSize(icons: Partial<KitIcons>): Partial<KitIcons> {
+  const result: Partial<KitIcons> = {};
+  for (const key of Object.keys(icons) as Array<keyof KitIcons>) {
+    const icon = icons[key];
+    if (isValidElement<{ className?: string }>(icon) && typeof icon.props.className === "string") {
+      const className = icon.props.className
+        .split(/\s+/)
+        .filter((token) => token !== "" && !sizeClassPattern.test(token))
+        .join(" ");
+      result[key] = cloneElement(icon, { className: className === "" ? undefined : className });
+    } else {
+      result[key] = icon;
+    }
+  }
+  return result;
+}
+
+// O `linkRenderer` do app vira uma função de identidade fixa que chama a
+// última recebida: trocá-lo a cada render não recria o contexto, e o uso
+// seguinte já chama o novo.
+function useStableLink(linkRenderer: LinkRenderer | undefined): LinkRenderer | undefined {
+  const latest = useRef(linkRenderer);
+  useInsertionEffect(() => {
+    latest.current = linkRenderer;
+  });
+  const stable = useCallback<LinkRenderer>(
+    (href, children, props) => (latest.current ?? anchorLink)(href, children, props),
+    [],
+  );
+  return linkRenderer ? stable : undefined;
+}
 
 export interface KitProviderProps {
   /**
@@ -121,7 +166,7 @@ export interface KitProviderProps {
    * sobre as do provider de fora, sem `locale`). Um mapa por locale
    * (`{ "es-ES": { retry: "Reintentar" } }`) usa a entrada do `locale` (a
    * exata ou a da mesma língua) sobre o catálogo dele; o que falta cai em
-   * pt-BR. Passe um objeto estável.
+   * pt-BR.
    *
    * Num provider aninhado: sem `locale` novo, herda as mensagens de fora (o
    * objeto parcial entra por cima). Com `locale` novo, vale o catálogo do novo
@@ -138,7 +183,7 @@ export interface KitProviderProps {
   locale?: string;
   /**
    * Locale do calendário (`react-day-picker/locale`), para uma língua que o
-   * kit não traz. Vence o que o `locale` escolheria. Passe um objeto estável.
+   * kit não traz. Vence o que o `locale` escolheria.
    */
   dateLocale?: DayPickerLocale;
   /**
@@ -183,20 +228,18 @@ export interface KitProviderProps {
    * entram como mais um nível, dentro dos `KitDefaults` de fora, e os vencem.
    * Para mudar padrões numa subárvore, prefira `KitDefaults`.
    *
-   * Passe um objeto estável (constante de módulo ou `useMemo`): um objeto
-   * novo a cada render redesenha todo componente que lê padrões.
+   * O objeto pode ir inline: enquanto as chaves do primeiro nível forem as
+   * mesmas, o kit não redesenha nada.
    */
   defaults?: KitDefaults;
   /**
    * Ícones a trocar, por papel (`{ close: <XIcon /> }`); os que faltam ficam
    * no padrão (lucide). O ícone precisa desenhar um `<svg>`: o kit o
-   * dimensiona por CSS em cada lugar, e o tamanho é decisão dele. Passe o
-   * ícone sem tamanho (um `size-*` ou `width` próprio é ignorado em alguns
-   * lugares e vence em outros) e decorativo. As chaves e onde cada uma
-   * aparece estão no tipo `KitIcons` (`lib/icons`).
-   *
-   * Passe um objeto estável (constante de módulo ou `useMemo`): um objeto
-   * novo a cada render recria o contexto do kit e redesenha tudo que o lê.
+   * dimensiona por CSS em cada lugar, e o tamanho é decisão dele: o provider
+   * tira do `className` do ícone as classes de tamanho (`size-*`, `w-*`,
+   * `h-*`, com ou sem variante) e guarda as demais (cor, giro). Passe o ícone
+   * decorativo. As chaves e onde cada uma aparece estão no tipo `KitIcons`
+   * (`lib/icons`). O objeto pode ir inline.
    */
   icons?: Partial<KitIcons>;
   /**
@@ -215,6 +258,13 @@ export interface KitProviderProps {
    * do `AppShell` e o `KitDefaults` vencem). Sem ele, o do provider de fora.
    */
   display?: { mobileBreakpoint?: KitBreakpoint };
+  /**
+   * Configuração do `Toaster` que o provider da raiz monta (`position`,
+   * `duration` etc.; padrão `{}`). `false` não monta: o app monta o dele. Um
+   * `<Toaster />` do app dentro do provider não desenha nada e avisa no
+   * console. Ignorada no provider aninhado.
+   */
+  toaster?: ToasterProps | false;
   children: ReactNode;
 }
 
@@ -236,25 +286,34 @@ export interface KitProviderProps {
  *
  * Monta também o host do `confirm()`, só no provider da raiz (como o tema): o
  * `confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`
- * rejeita.
+ * rejeita. O `Toaster` também é montado aqui, só na raiz (configure por
+ * `toaster`; `false` não monta). Os objetos (`messages`, `icons`, `defaults`,
+ * `display`, `toaster`) e o `linkRenderer` podem ir inline.
  */
 export function KitProvider({
-  messages,
-  linkRenderer,
+  messages: messagesProp,
+  linkRenderer: linkRendererProp,
   locale,
   dateLocale,
   currency,
   theme = "system",
   themeStorageKey = defaultThemeStorageKey,
-  defaults,
-  icons,
+  defaults: defaultsProp,
+  icons: iconsProp,
   currentPath,
-  display,
+  display: displayProp,
+  toaster: toasterProp = noToaster,
   children,
 }: KitProviderProps) {
   // Aninhado, o ponto de partida é o provider de fora; na raiz, os padrões.
   const base = useContext(KitContext) ?? defaultKit;
-  // Só o corte entra nas dependências: `display` inline não recria o contexto.
+  // Objetos passados inline e iguais não recriam o contexto do kit.
+  const messages = useShallowStable(messagesProp);
+  const icons = useShallowStable(iconsProp);
+  const defaults = useShallowStable(defaultsProp);
+  const display = useShallowStable(displayProp);
+  const toaster = useShallowStable(toasterProp);
+  const linkRenderer = useStableLink(linkRendererProp);
   const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(() => {
     const resolved = resolveMessages(base, locale, messages);
@@ -268,7 +327,7 @@ export function KitProvider({
         dateLocale ??
         (locale === undefined || locale === base.locale ? base.dateLocale : undefined),
       currency: currency ?? base.currency,
-      icons: mergeDefined(base.icons, icons),
+      icons: mergeDefined(base.icons, icons && withoutIconSize(icons)),
       currentPath: currentPath ?? base.currentPath,
       display: { mobileBreakpoint: mobileBreakpoint ?? base.display.mobileBreakpoint },
     };
@@ -288,17 +347,23 @@ export function KitProvider({
   // `themeStorageKey`).
   const parentTheme = useOptionalTheme();
   const isRoot = !parentTheme;
+  const mountsToaster = isRoot && toaster !== false;
+  const inheritedToaster = useContext(ToasterMountedContext);
   const content = (
     // Os padrões do provider são o nível mais externo: todo `KitDefaults` da
     // árvore fica dentro deles e os vence. Sempre montado (vazio sem
     // `defaults`), para a árvore não mudar de forma e remontar o app quando
     // `defaults` aparece ou some.
     <KitDefaults value={defaults ?? noDefaults}>
-      {children}
+      {/* Um `<Toaster />` do app dentro do provider se cala e avisa. */}
+      <ToasterMountedContext.Provider value={mountsToaster || inheritedToaster}>
+        {children}
+      </ToasterMountedContext.Provider>
       {/* Host do confirm(): um só, na raiz, como o tema; o aninhado não monta
           outro. Fica dentro dos padrões para os botões do confirm() seguirem
-          `defaults` (ex.: `global.rounded`). */}
+          `defaults` (ex.: `global.rounded`). O Toaster segue a mesma regra. */}
       {isRoot && <ConfirmHost />}
+      {isRoot && toaster !== false && <ToasterHost {...toaster} />}
     </KitDefaults>
   );
   return (

@@ -5,7 +5,8 @@ import { cn } from "./utils";
 /**
  * Casa de um ícone que o consumidor passa (de qualquer biblioteca). É
  * decorativo: o nome acessível vem do rótulo ou do `aria-label` do controle.
- * O kit dimensiona o SVG, mas um `size-*` explícito no ícone vence.
+ * O kit dimensiona o SVG (`size-4`), mas um `size-*` explícito no ícone passado
+ * direto (fora dos `icons` do provider, que o tira) vence.
  */
 export function IconSlot({ children, className }: { children: ReactNode; className?: string }) {
   return (

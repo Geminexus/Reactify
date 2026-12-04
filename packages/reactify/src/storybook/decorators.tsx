@@ -47,6 +47,14 @@ export const kitDecorators: Decorator[] = [
         locale={language?.locale}
         messages={language?.messages}
         defaults={toolbarDensity(context.globals.density)}
+        // Um host de toasts por página: o decorator roda por story, e na página
+        // de docs (várias stories) montaria um por exemplo, mostrando cada
+        // toast N vezes. Só monta no modo story; no modo docs, o
+        // `ThemedDocsContainer` monta o dele. A story que monta o próprio host
+        // liga `parameters.pageToaster: false`.
+        toaster={
+          context.viewMode === "story" && context.parameters.pageToaster !== false ? {} : false
+        }
       >
         <Story />
       </KitProvider>
