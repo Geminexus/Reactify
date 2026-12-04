@@ -50,6 +50,8 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     hasEnd: false,
     endOpen: false,
     setEndOpen: vi.fn(),
+    nav: undefined,
+    activeId: undefined,
     ...overrides,
   };
 }
@@ -63,6 +65,25 @@ function setup(ui: ReactNode, state: AppShellState | null) {
 }
 
 describe("BottomNav", () => {
+  it("sem nav própria nem da casca, avisa no console e não desenha nada", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = setup(<BottomNav label="Atalhos do aviso" />, shellState());
+    expect(container).toBeEmptyDOMElement();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("BottomNav"));
+    error.mockRestore();
+  });
+
+  it("sem nav própria, usa a nav e o activeId da casca", () => {
+    render(
+      <KitProvider linkRenderer={renderLink}>
+        <AppShellContext.Provider value={shellState({ nav, activeId: "customers" })}>
+          <BottomNav />
+        </AppShellContext.Provider>
+      </KitProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Clientes" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("mostra só os links mobile, em uma navegação nomeada", () => {
     setup(<BottomNav nav={nav} />, shellState());
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();

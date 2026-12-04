@@ -80,6 +80,53 @@ describe("AppShell", () => {
     );
   });
 
+  it("com nav na casca, Drawer e BottomNav sem nav marcam o ativo pelo currentPath", async () => {
+    stubMatchMedia(phone);
+    const user = userEvent.setup();
+    render(
+      <KitProvider linkRenderer={renderLink} currentPath="/clientes/9">
+        <AppShell
+          nav={nav}
+          appBar={<AppBar brand="Acme" />}
+          start={<Drawer label="Navegação da loja" />}
+          mobileNav={<BottomNav label="Atalhos" />}
+        >
+          <p>Conteúdo</p>
+        </AppShell>
+      </KitProvider>,
+    );
+
+    const bottom = screen.getByRole("navigation", { name: "Atalhos" });
+    expect(within(bottom).getByRole("link", { name: "Clientes" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await user.click(screen.getByRole("button", { name: "Abrir menu" }));
+    const drawer = await screen.findByRole("dialog", { name: "Navegação da loja" });
+    expect(
+      within(drawer)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Pedidos", "Clientes", "Faturas"]);
+    expect(within(drawer).getByRole("link", { name: "Clientes" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("o activeId do AppShell vence o currentPath", () => {
+    stubMatchMedia(desktop);
+    render(
+      <KitProvider linkRenderer={renderLink} currentPath="/clientes">
+        <AppShell nav={nav} activeId="invoices" start={<Drawer label="Navegação da loja" />}>
+          <p>Conteúdo</p>
+        </AppShell>
+      </KitProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Clientes" })).not.toHaveAttribute("aria-current");
+  });
+
   it("no desktop, a drawer start é complementar e a mobileNav não aparece", () => {
     stubMatchMedia(desktop);
     render(<Shell />, { wrapper: RouterLinks });

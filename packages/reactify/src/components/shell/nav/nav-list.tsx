@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import {
@@ -10,6 +10,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
@@ -21,6 +22,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
 import {
+  disabledReason,
   groupContains,
   isNavAction,
   isNavGroup,
@@ -31,6 +33,7 @@ import {
   type NavLink,
 } from "./nav";
 import { renderNavLink } from "./render-nav-link";
+import { useNavActive } from "./use-nav-active";
 
 /**
  * As partes da lista, para `classNames`: `nav` (o `<nav>`), `sectionLabel`
@@ -44,7 +47,10 @@ export type NavListPart = (typeof navListParts)[number];
 export interface NavListProps {
   /** As seções e os itens (`NavConfig`). */
   nav: NavConfig;
-  /** `id` do item da página aberta; o grupo que o contém fica marcado. */
+  /**
+   * `id` do item da página aberta; o grupo que o contém fica marcado. Sem
+   * ele, vale o item cujo `href` casa o `currentPath` do `KitProvider`.
+   */
   activeId?: string;
   /** Como o grupo abre os filhos: menu ao lado (`flyout`) ou painel embaixo (`accordion`). */
   submenu: "flyout" | "accordion";
@@ -81,13 +87,15 @@ const collapsedClass = "justify-center px-0";
  */
 export function NavList({
   nav,
-  activeId,
+  activeId: ownActiveId,
   submenu,
   collapsed = false,
   label,
   classNames,
 }: NavListProps) {
   const { messages } = useKit();
+  // Sem `activeId`, vale o item cujo `href` casa o `currentPath` do provider.
+  const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
   return (
     <nav
       aria-label={label ?? messages.mainNavigation}
@@ -131,7 +139,9 @@ interface EntryProps {
 
 function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { item: NavLink }) {
   const { linkRenderer: renderLink, messages } = useKit();
-  const active = item.id === activeId;
+  // Desabilitado nunca é a página aberta, nem com o `activeId` apontando para ele.
+  const active = item.id === activeId && !item.disabled;
+  const reason = disabledReason(item.disabled);
   const link = renderNavLink(
     renderLink,
     item,
@@ -150,11 +160,27 @@ function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { 
     },
   );
   // A dica fica sempre na árvore e só liga recolhido: trocar a árvore
-  // recriaria o link e tiraria o foco dele quando o rail expande.
+  // recriaria o link e tiraria o foco dele quando o rail expande. Com motivo,
+  // a dica liga também aberta: no rail traz o rótulo e o motivo.
   return (
-    <Tooltip content={item.label} side="right" disabled={!collapsed}>
+    <Tooltip
+      content={collapsed ? <TipWithReason label={item.label} reason={reason} /> : reason}
+      side="right"
+      disabled={!collapsed && reason === undefined}
+    >
       {link}
     </Tooltip>
+  );
+}
+
+// A dica do rail: o rótulo e, num item desabilitado, o motivo embaixo.
+function TipWithReason({ label, reason }: { label: string; reason: string | undefined }) {
+  if (reason === undefined) return label;
+  return (
+    <span className="flex flex-col">
+      <span>{label}</span>
+      <span>{reason}</span>
+    </span>
   );
 }
 
@@ -214,26 +240,49 @@ function ChildLink({
   classNames,
 }: Omit<EntryProps, "collapsed"> & { child: NavChildLink }) {
   const { linkRenderer: renderLink } = useKit();
-  const active = child.id === activeId;
-  return renderLink(child.href, <ChildContent child={child} />, {
+  const active = child.id === activeId && !child.disabled;
+  const reason = disabledReason(child.disabled);
+  const link = renderNavLink(renderLink, child, <ChildContent child={child} />, {
     className: cn(itemClass, active && activeLinkClass, classNames?.item),
     ...(active ? { "aria-current": "page" as const } : {}),
     ...(child["data-testid"] ? { "data-testid": child["data-testid"] } : {}),
   });
+  return (
+    <Tooltip content={reason} side="right" disabled={reason === undefined}>
+      {link}
+    </Tooltip>
+  );
 }
 
 function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { group: NavGroup }) {
   const { linkRenderer: renderLink, messages } = useKit();
   const active = groupContains(group, activeId);
   const items = group.children.map((child) => {
-    const current = child.id === activeId;
     const content = <ChildContent child={child} />;
+    if (child.disabled) {
+      // Sem `href`: o item do menu segue focável e descrito pelo motivo, mas
+      // não navega nem é ativo.
+      return (
+        <DisabledFlyoutItem
+          key={child.id}
+          child={child}
+          content={content}
+          className={cn("min-h-11 text-ui md:min-h-9", classNames?.item)}
+        />
+      );
+    }
+    const current = child.id === activeId;
     return (
       <DropdownMenuLinkItem
         key={child.id}
         // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props
         // do elemento devolvido vencem as do item.
-        render={renderLink(child.href, content, current ? { "aria-current": "page" } : {})}
+        render={renderNavLink(
+          renderLink,
+          child,
+          content,
+          current ? { "aria-current": "page" } : {},
+        )}
         closeOnClick
         data-testid={child["data-testid"]}
         className={cn("min-h-11 text-ui md:min-h-9", current && "font-semibold", classNames?.item)}
@@ -287,6 +336,36 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
         )}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+// O filho desabilitado do flyout: item de menu desabilitado, com o motivo (se
+// houver) como descrição acessível.
+function DisabledFlyoutItem({
+  child,
+  content,
+  className,
+}: {
+  child: NavChildLink;
+  content: ReactNode;
+  className: string;
+}) {
+  const reasonId = useId();
+  const reason = disabledReason(child.disabled);
+  return (
+    <DropdownMenuItem
+      disabled
+      aria-describedby={reason ? reasonId : undefined}
+      data-testid={child["data-testid"]}
+      className={className}
+    >
+      {content}
+      {reason && (
+        <span id={reasonId} hidden>
+          {reason}
+        </span>
+      )}
+    </DropdownMenuItem>
   );
 }
 

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { matchActivePath, type PathCandidate } from "../../../lib/active-path";
+
 /** Link de primeiro nível da navegação. */
 export interface NavLink {
   /** Chave estável; o kit compara o `activeId` com ela. */
@@ -11,10 +13,16 @@ export interface NavLink {
   /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */
   badge?: number;
   /**
-   * Item indisponível: fica visível com `aria-disabled="true"`, sem navegar.
-   * Diga o motivo ao lado do item (na ajuda ou na página), não só no estilo.
+   * Casa só o caminho igual ao `href` (com `currentPath`), não as páginas
+   * dentro dele. Padrão: casa também `href/...`.
    */
-  disabled?: boolean;
+  exact?: boolean;
+  /**
+   * Item indisponível: fica visível com `aria-disabled="true"`, sem navegar e
+   * nunca ativo. Em texto, é o motivo: o leitor de tela o lê como descrição
+   * e a drawer aberta e o rail o mostram numa dica.
+   */
+  disabled?: boolean | string;
   /** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */
   target?: string;
   /** `true` põe o link na barra inferior do celular (`BottomNav`). */
@@ -29,6 +37,12 @@ export interface NavChildLink {
   label: string;
   href: string;
   badge?: number;
+  /** Casa só o caminho igual ao `href` (ver `NavLink.exact`). */
+  exact?: boolean;
+  /** Indisponível, com o motivo em texto (ver `NavLink.disabled`). */
+  disabled?: boolean | string;
+  /** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */
+  target?: string;
   "data-testid"?: string;
 }
 
@@ -86,6 +100,27 @@ export function isNavAction(item: NavItem): item is NavAction {
 
 export function isNavLink(item: NavItem): item is NavLink {
   return !isNavGroup(item) && !isNavAction(item);
+}
+
+/**
+ * O `id` do item da config que é a página aberta (`path`): o link ou o filho
+ * de grupo de `href` mais longo que casa (`matchActivePath`). `undefined` se
+ * nenhum casa.
+ */
+export function findActiveNavId(nav: NavConfig, path: string): string | undefined {
+  const candidates: PathCandidate[] = [];
+  for (const section of nav) {
+    for (const item of section.items) {
+      if (isNavGroup(item)) candidates.push(...item.children);
+      else if (isNavLink(item)) candidates.push(item);
+    }
+  }
+  return matchActivePath(candidates, path);
+}
+
+/** O motivo de um item desabilitado, quando é texto; senão `undefined`. */
+export function disabledReason(disabled: boolean | string | undefined): string | undefined {
+  return typeof disabled === "string" && disabled !== "" ? disabled : undefined;
 }
 
 /** Se a página aberta (`activeId`) é um dos filhos do grupo. */

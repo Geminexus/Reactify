@@ -27,6 +27,8 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     hasEnd: false,
     endOpen: false,
     setEndOpen: vi.fn(),
+    nav: undefined,
+    activeId: undefined,
     ...overrides,
   };
 }

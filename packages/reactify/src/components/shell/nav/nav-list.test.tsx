@@ -356,3 +356,111 @@ describe("NavList itens opcionais", () => {
     expect(onSelect).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("NavList, item ativo pela rota", () => {
+  function AtPath({ path, children }: { path: string; children: ReactNode }) {
+    return (
+      <KitProvider linkRenderer={renderLink} currentPath={path}>
+        {children}
+      </KitProvider>
+    );
+  }
+
+  it("sem activeId, o currentPath marca o link da página aberta", () => {
+    render(
+      <AtPath path="/pedidos/42">
+        <NavList nav={nav} submenu="accordion" />
+      </AtPath>,
+    );
+    expect(screen.getByRole("link", { name: /Pedidos/ })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("sem activeId, o grupo que contém o filho do currentPath fica marcado", () => {
+    render(
+      <AtPath path="/estoque">
+        <NavList nav={nav} submenu="accordion" />
+      </AtPath>,
+    );
+    expect(screen.getByRole("button", { name: "Cadastros" })).toHaveAttribute("data-active");
+    expect(screen.getByRole("link", { name: "Estoque" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("o activeId explícito vence o currentPath", () => {
+    render(
+      <AtPath path="/pedidos">
+        <NavList nav={nav} activeId="invoices" submenu="accordion" />
+      </AtPath>,
+    );
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /Pedidos/ })).not.toHaveAttribute("aria-current");
+  });
+
+  it("o provider aninhado herda o currentPath do de fora", () => {
+    render(
+      <AtPath path="/faturas">
+        <KitProvider>
+          <NavList nav={nav} submenu="accordion" />
+        </KitProvider>
+      </AtPath>,
+    );
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("disabled com motivo descreve o link e nunca leva aria-current", () => {
+    const withReason: NavConfig = [
+      {
+        id: "s",
+        items: [
+          { id: "orders", label: "Pedidos", href: "/pedidos", disabled: "Sem permissão" },
+          { id: "invoices", label: "Faturas", href: "/faturas" },
+        ],
+      },
+    ];
+    render(
+      <AtPath path="/pedidos">
+        <NavList nav={withReason} activeId="orders" submenu="accordion" />
+      </AtPath>,
+    );
+    const link = screen.getByRole("link", { name: "Pedidos" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).not.toHaveAttribute("aria-current");
+    expect(link).toHaveAccessibleDescription("Sem permissão");
+    expect(screen.getByRole("link", { name: "Faturas" })).not.toHaveAccessibleDescription();
+  });
+
+  it("filho desabilitado não chama o linkRenderer e _blank leva rel", () => {
+    const calls: string[] = [];
+    const spy = (href: string, children: ReactNode, props: LinkRenderProps) => {
+      calls.push(href);
+      return renderLink(href, children, props);
+    };
+    const group: NavConfig = [
+      {
+        id: "s",
+        items: [
+          {
+            id: "catalog",
+            label: "Cadastros",
+            children: [
+              { id: "products", label: "Produtos", href: "/produtos", disabled: "Em breve" },
+              { id: "docs", label: "Manual", href: "/manual", target: "_blank" },
+            ],
+          },
+        ],
+      },
+    ];
+    render(
+      <KitProvider linkRenderer={spy}>
+        <NavList nav={group} activeId="docs" submenu="accordion" />
+      </KitProvider>,
+    );
+    const products = screen.getByRole("link", { name: "Produtos" });
+    expect(products).toHaveAttribute("aria-disabled", "true");
+    expect(products).toHaveAccessibleDescription("Em breve");
+    expect(calls).not.toContain("/produtos");
+    expect(screen.getByRole("link", { name: "Manual" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
+  });
+});

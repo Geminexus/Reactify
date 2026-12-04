@@ -95,18 +95,12 @@ function OrdersTable() {
 function OrdersDashboard() {
   return (
     <Routed nav={flatNav}>
-      {(route) => (
+      {() => (
         <AppShell
+          nav={flatNav}
           // A marca fica só na drawer; a app bar leva o título da área.
           appBar={<AppBar title="Vendas" />}
-          start={
-            <Drawer
-              header={<Brand />}
-              footer={<UserCard />}
-              nav={flatNav}
-              activeId={route.activeId}
-            />
-          }
+          start={<Drawer header={<Brand />} footer={<UserCard />} />}
         >
           <Page
             title="Pedidos"

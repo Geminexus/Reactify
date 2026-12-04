@@ -10,7 +10,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 
-import { isNavAction, isNavGroup, type NavConfig, type NavItem } from "../nav/nav";
+import { findActiveNavId, isNavAction, isNavGroup, type NavConfig, type NavItem } from "../nav/nav";
 import { Page } from "../page/page";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 
@@ -140,8 +140,9 @@ export interface RouteState {
 }
 
 /**
- * Roteador de vitrine: o `linkRenderer` troca o item ativo em vez de navegar.
- * Dá o `activeId` e o rótulo a quem desenha o app.
+ * Roteador de vitrine: o `linkRenderer` troca o caminho aberto em vez de
+ * navegar, e o `KitProvider` o recebe em `currentPath`, que marca o item
+ * ativo da navegação. Dá o `activeId` e o rótulo a quem desenha o app.
  */
 export function Routed({
   nav,
@@ -152,8 +153,11 @@ export function Routed({
   initial?: string;
   children: (route: RouteState) => ReactNode;
 }) {
-  const [activeId, setActiveId] = useState(initial);
   const destinations = destinationsIn(nav);
+  const [path, setPath] = useState(
+    () => destinations.find((item) => item.id === initial)?.href ?? "/",
+  );
+  const activeId = findActiveNavId(nav, path) ?? "";
   const active = destinations.find((item) => item.id === activeId);
   const renderLink = (href: string, content: ReactNode, linkProps: LinkRenderProps) => (
     <a
@@ -163,15 +167,14 @@ export function Routed({
         // O `onClick` da peça (fechar a gaveta) roda antes.
         linkProps.onClick?.(event);
         event.preventDefault();
-        const target = destinations.find((item) => item.href === href);
-        if (target) setActiveId(target.id);
+        setPath(href);
       }}
     >
       {content}
     </a>
   );
   return (
-    <KitProvider linkRenderer={renderLink}>
+    <KitProvider linkRenderer={renderLink} currentPath={path}>
       {children({ activeId, label: active?.label ?? "" })}
     </KitProvider>
   );

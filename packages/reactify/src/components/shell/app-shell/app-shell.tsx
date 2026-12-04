@@ -9,6 +9,8 @@ import {
 
 import { AppShellContext, type AppShellState, type AppShellVariant } from "./app-shell-context";
 import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
+import type { NavConfig } from "../nav/nav";
+import { useNavActive } from "../nav/use-nav-active";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { breakpointQuery, type KitBreakpoint } from "../../../lib/breakpoints";
 import { hasContent, type ClassNames } from "../../../lib/customization";
@@ -63,6 +65,17 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   end?: ReactNode;
   /** A navegação do celular (a `BottomNav`); só aparece abaixo do `mobileBreakpoint`. */
   mobileNav?: ReactNode;
+  /**
+   * A config da navegação, uma vez só: a `Drawer` `start` (sem `children`) e
+   * a `BottomNav` sem `nav` própria a leem daqui. Uma `nav` escrita na peça
+   * vence.
+   */
+  nav?: NavConfig;
+  /**
+   * `id` do item da página aberta. Sem ele, vale o item da `nav` cujo `href`
+   * casa o `currentPath` do `KitProvider`.
+   */
+  activeId?: string;
   /** O rodapé (barra de status). */
   footer?: ReactNode;
   /** Ordem das regiões. Padrão: `appBarFirst`. */
@@ -203,6 +216,8 @@ export function AppShell(allProps: AppShellProps) {
     start,
     end,
     mobileNav,
+    nav,
+    activeId: ownActiveId,
     footer,
     variant: ownVariant = "flat",
     layout = "appBarFirst",
@@ -215,6 +230,9 @@ export function AppShell(allProps: AppShellProps) {
     ...rest
   } = useKitDefaults("AppShell", allProps);
   const { messages } = useKit();
+  // Os próprios `nav` e `activeId` da casca: o `useNavActive` não lê o shell
+  // aqui (o contexto é o de fora), só resolve pelo `currentPath`.
+  const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
   // No servidor a consulta "casa": o HTML sai com o layout do desktop.
   const isMobile = !useMediaQuery(breakpointQuery(mobileBreakpoint), true);
   // O documento só rola no celular: no desktop, o `main` segue o scroller.
@@ -260,8 +278,22 @@ export function AppShell(allProps: AppShellProps) {
       hasEnd,
       endOpen,
       setEndOpen,
+      nav,
+      activeId,
     }),
-    [isMobile, open, hasStart, variant, railPinned, startHidden, startMode, hasEnd, endOpen],
+    [
+      isMobile,
+      open,
+      hasStart,
+      variant,
+      railPinned,
+      startHidden,
+      startMode,
+      hasEnd,
+      endOpen,
+      nav,
+      activeId,
+    ],
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
   const bottomInset = showMobileNav ? BOTTOM_NAV_INSET : "0px";

@@ -56,6 +56,8 @@ const meta = preview.meta({
           hasEnd: false,
           endOpen: false,
           setEndOpen: () => {},
+          nav: undefined,
+          activeId: undefined,
         }}
       >
         <div className="h-48">

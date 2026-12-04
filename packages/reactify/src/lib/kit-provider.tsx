@@ -75,6 +75,12 @@ export interface KitContextValue {
   currency: string;
   /** Os ícones que o kit desenha por conta própria, por papel (`KitIcons`). */
   icons: KitIcons;
+  /**
+   * O caminho da página aberta (`/pedidos/42`), que o app lê do router. Sem
+   * `activeId`, a navegação e as abas por `href` marcam o item cujo `href` é o
+   * maior prefixo dele. `undefined` sem provider ou sem a prop.
+   */
+  currentPath: string | undefined;
 }
 
 const defaultKit: KitContextValue = {
@@ -83,6 +89,7 @@ const defaultKit: KitContextValue = {
   locale: "pt-BR",
   currency: "BRL",
   icons: defaultIcons,
+  currentPath: undefined,
 };
 
 // `null` sem provider: o provider aninhado sabe que tem um de fora e herda dele.
@@ -164,6 +171,15 @@ export interface KitProviderProps {
    * novo a cada render recria o contexto do kit e redesenha tudo que o lê.
    */
   icons?: Partial<KitIcons>;
+  /**
+   * O caminho da página aberta, do router do app (`/pedidos/42`; a query e o
+   * hash são ignorados). Com ele, a `Drawer`, a `BottomNav` e as `Tabs` por
+   * `href` marcam o item ativo sozinhos, sem `activeId`: vale o `href` mais
+   * longo que é o caminho ou um prefixo dele (`exact` no item exige o
+   * caminho inteiro). O `activeId` escrito no uso vence. Sem ele, o do
+   * provider de fora.
+   */
+  currentPath?: string;
   children: ReactNode;
 }
 
@@ -196,6 +212,7 @@ export function KitProvider({
   themeStorageKey = defaultThemeStorageKey,
   defaults,
   icons,
+  currentPath,
   children,
 }: KitProviderProps) {
   // Aninhado, o ponto de partida é o provider de fora; na raiz, os padrões.
@@ -207,8 +224,9 @@ export function KitProvider({
       locale: locale ?? base.locale,
       currency: currency ?? base.currency,
       icons: mergeDefined(base.icons, icons),
+      currentPath: currentPath ?? base.currentPath,
     }),
-    [base, messages, linkRenderer, locale, currency, icons],
+    [base, messages, linkRenderer, locale, currency, icons, currentPath],
   );
   // O tema é do app: só o provider da raiz guarda a escolha e escreve no
   // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e
