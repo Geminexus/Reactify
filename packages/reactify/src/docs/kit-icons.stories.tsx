@@ -40,7 +40,6 @@ const roles = {
   file: "Arquivo sem miniatura.",
   upload: "Área de soltar arquivos.",
   retry: "Tentar de novo o envio de um arquivo.",
-  secret: "Valor guardado do campo de segredo.",
   show: "Mostrar o segredo.",
   hide: "Esconder o segredo.",
   increment: "Somar um passo no campo de número.",

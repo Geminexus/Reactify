@@ -447,11 +447,6 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       ReadonlyConfig & {
         type: "secret";
         /**
-         * Já existe um valor guardado no servidor. O campo mostra "Definido" e
-         * um botão para substituir; o valor em si nunca chega à tela.
-         */
-        configured?: boolean;
-        /**
          * Botão de mostrar e ocultar dentro da moldura: troca o texto entre
          * oculto e à vista. Só muda a exibição; o valor é o mesmo.
          */

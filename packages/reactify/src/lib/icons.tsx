@@ -24,7 +24,6 @@ import {
   FilterXIcon,
   FunnelIcon,
   InfoIcon,
-  KeyRoundIcon,
   Loader2Icon,
   LockIcon,
   MenuIcon,
@@ -109,8 +108,6 @@ export const kitIconNames = [
   "upload",
   /** Tentar de novo o envio de um arquivo. */
   "retry",
-  /** Valor guardado do campo de segredo. */
-  "secret",
   /** Mostra o segredo. */
   "show",
   /** Esconde o segredo. */
@@ -183,7 +180,6 @@ export const defaultIcons: KitIcons = {
   file: <FileIcon aria-hidden />,
   upload: <UploadIcon aria-hidden />,
   retry: <RotateCcwIcon aria-hidden />,
-  secret: <KeyRoundIcon aria-hidden />,
   show: <EyeIcon aria-hidden />,
   hide: <EyeOffIcon aria-hidden />,
   increment: <PlusIcon aria-hidden />,

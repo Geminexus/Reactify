@@ -103,9 +103,6 @@ export interface KitMessages {
   otpDigit: (position: number, length: number) => string;
   rangeMin: string;
   rangeMax: string;
-  secretSet: string;
-  secretReplace: string;
-  secretKeep: string;
   /**
    * Nome fixo do botão do segredo `revealable`; o `aria-pressed` diz se o
    * texto está à vista.
@@ -351,9 +348,6 @@ export const defaultMessages: KitMessages = {
   otpDigit: (position, length) => `Dígito ${position} de ${length}`,
   rangeMin: "Mínimo",
   rangeMax: "Máximo",
-  secretSet: "Definido",
-  secretReplace: "Substituir",
-  secretKeep: "Manter o atual",
   secretReveal: "Mostrar valor",
   fileDropPrompt: (multiple) =>
     multiple
