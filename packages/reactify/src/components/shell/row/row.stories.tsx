@@ -310,6 +310,42 @@ export const Ordem = meta.story({
   },
 });
 
+export const GapPorEixo = meta.story({
+  name: "Gap por eixo",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`gap={{ x: "lg", y: "xs" }}` separa as colunas em 24px na horizontal e 4px na vertical. Três `Col cols={4}` numa `Row` de 600px ficam na mesma linha e somam 600px com os dois espaços.',
+      },
+    },
+  },
+  render: () => (
+    <Frame>
+      <Row gap={{ x: "lg", y: "xs" }}>
+        {[
+          { id: "a", order: "Pedido 1042", detail: "3 itens, entrega expressa" },
+          { id: "b", order: "Pedido 1043", detail: "1 item, retirada na loja" },
+          { id: "c", order: "Pedido 1044", detail: "5 itens, entrega agendada" },
+        ].map((item) => (
+          <Col cols={4} key={item.id} data-testid={item.id}>
+            <div className="rounded-md border border-border bg-card p-3">
+              <p className="text-ui font-medium text-foreground">{item.order}</p>
+              <p className="text-ui text-muted-foreground">{item.detail}</p>
+            </div>
+          </Col>
+        ))}
+      </Row>
+    </Frame>
+  ),
+  play: async ({ canvas }) => {
+    const [a, b, c] = ["a", "b", "c"].map((id) => canvas.getByTestId(id).getBoundingClientRect());
+    await expect(Math.abs(a.width + b.width + c.width + 2 * 24 - 600)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(a.top - b.top)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(b.top - c.top)).toBeLessThanOrEqual(1);
+  },
+});
+
 export const ResumoDePedidos = meta.story({
   name: "Resumo de pedidos",
   parameters: {
