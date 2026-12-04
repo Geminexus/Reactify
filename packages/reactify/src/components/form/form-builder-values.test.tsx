@@ -1,9 +1,10 @@
+import { createRef, useEffect, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
-import { FormBuilder } from "./form-builder";
+import { FormBuilder, type FormBuilderHandle } from "./form-builder";
 import type { FormSection } from "./form-sections";
 import { KitDefaults } from "../../lib/kit-defaults";
 
@@ -80,6 +81,123 @@ describe("FormBuilder: defaultValues que muda", () => {
     rerender(view({ nome: "Bia" }));
     await waitFor(() => expect(textbox("Nome")).toHaveValue("Bia"));
     expect(textbox("Telefone")).toHaveValue("11912345678");
+  });
+
+  const orderSchema = z.object({
+    nome: z.string().min(1),
+    telefone: z.string().optional(),
+    entrega: z.date().optional(),
+  });
+  type Order = z.infer<typeof orderSchema>;
+  const orderSections: FormSection<Order>[] = [
+    {
+      fields: [
+        { type: "text", name: "nome", label: "Nome" },
+        { type: "text", name: "telefone", label: "Telefone" },
+        { type: "date", name: "entrega", label: "Entrega" },
+      ],
+    },
+  ];
+
+  it("objeto igual, com Date recriado, não reinicia a base escrita de fora", async () => {
+    const formRef = createRef<FormBuilderHandle<Order>>();
+    const view = () => (
+      <FormBuilder
+        schema={orderSchema}
+        sections={orderSections}
+        // Conteúdo igual, objetos novos a cada render (o `Date` também).
+        defaultValues={{ nome: "Ana", entrega: new Date(2026, 4, 20) }}
+        formRef={formRef}
+        onSubmit={async () => {}}
+      />
+    );
+    const { rerender } = render(view());
+    expect(textbox("Entrega")).toHaveValue("20/05/2026");
+
+    act(() => formRef.current?.setValues({ entrega: new Date(2026, 5, 1) }, { dirty: false }));
+    expect(textbox("Entrega")).toHaveValue("01/06/2026");
+
+    rerender(view());
+    rerender(view());
+    expect(textbox("Entrega")).toHaveValue("01/06/2026");
+  });
+
+  it("valor do loadDefaults fica quando o defaultValues do pai muda em outra chave", async () => {
+    const loadDefaults = async () => ({ nome: "Joana Ribeiro" });
+    const view = (telefone?: string) => (
+      <FormBuilder
+        schema={orderSchema}
+        sections={orderSections}
+        defaultValues={{ telefone }}
+        loadDefaults={loadDefaults}
+        onSubmit={async () => {}}
+      />
+    );
+    const { rerender } = render(view());
+    expect(await screen.findByRole("textbox", { name: "Nome" })).toHaveValue("Joana Ribeiro");
+
+    rerender(view());
+    rerender(view("11912345678"));
+
+    await waitFor(() => expect(textbox("Telefone")).toHaveValue("11912345678"));
+    expect(textbox("Nome")).toHaveValue("Joana Ribeiro");
+  });
+
+  it("erro do envio sobrevive a um rerender do pai com defaultValues inline", async () => {
+    const view = (telefone?: string) => (
+      <FormBuilder
+        schema={orderSchema}
+        sections={orderSections}
+        defaultValues={{ nome: "", telefone }}
+        onSubmit={async () => {}}
+        submitLabel="Salvar pedido"
+      />
+    );
+    const { rerender } = render(view());
+    await userEvent.click(screen.getByRole("button", { name: "Salvar pedido" }));
+    await waitFor(() => expect(textbox("Nome")).toHaveAttribute("aria-invalid", "true"));
+
+    rerender(view());
+    rerender(view("11912345678"));
+
+    await waitFor(() => expect(textbox("Telefone")).toHaveValue("11912345678"));
+    expect(textbox("Nome")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("new Date() inline a cada render não reinicia nem entra em laço", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    let tick = 0;
+    // Cada render do pai cria outro instante, como `new Date()` inline.
+    const now = () => new Date(2026, 4, 20, 10, 0, tick++);
+    let rerenderParent = () => {};
+    function Parent() {
+      const [renders, setRenders] = useState(0);
+      rerenderParent = () => setRenders((count) => count + 1);
+      // Renders seguidos do pai, sem ação da pessoa.
+      useEffect(() => {
+        if (renders < 4) setRenders(renders + 1);
+      }, [renders]);
+      return (
+        <FormBuilder
+          schema={orderSchema}
+          sections={orderSections}
+          defaultValues={{ nome: "", entrega: now() }}
+          onSubmit={async () => {}}
+          submitLabel="Salvar pedido"
+        />
+      );
+    }
+    render(<Parent />);
+    await userEvent.type(textbox("Telefone"), "11912345678");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar pedido" }));
+    await waitFor(() => expect(textbox("Nome")).toHaveAttribute("aria-invalid", "true"));
+
+    // Outros renders do pai, depois do envio: o erro e o digitado ficam.
+    await act(async () => rerenderParent());
+    expect(textbox("Nome")).toHaveAttribute("aria-invalid", "true");
+    expect(textbox("Telefone")).toHaveValue("11912345678");
+    expect(error).not.toHaveBeenCalledWith(expect.stringMatching(/Maximum update depth/));
+    error.mockRestore();
   });
 });
 

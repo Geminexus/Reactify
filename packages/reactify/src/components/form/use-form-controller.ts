@@ -229,19 +229,48 @@ function checkShowFields(
   }
 }
 
+/** Os caminhos folha cujo valor difere entre os dois objetos (igualdade profunda). */
+function changedLeaves(before: Record<string, unknown>, after: Record<string, unknown>) {
+  const paths = new Set([...leafEntries(before), ...leafEntries(after)].map(([path]) => path));
+  return [...paths].filter((path) => !deepEqual(get(before, path), get(after, path)));
+}
+
 /**
- * `defaultValues` que muda depois (dado que chega) vira a nova base, e o que
- * a pessoa editou fica (`keepDirtyValues`). Igualdade profunda decide: objeto
- * inline recriado a cada render não reinicia nada. Não é o `values` do
+ * `defaultValues` que muda depois (dado que chega) entra por baixo da base
+ * atual, só nas chaves que mudaram nele em relação ao anterior: a carga do
+ * `loadDefaults`, o `setValues(..., { dirty: false })` e a base pós-envio
+ * ficam nas outras chaves. O que a pessoa editou fica (`keepDirtyValues`), e
+ * erros, tocados e o estado de enviado também.
+ *
+ * Igualdade profunda decide (o `Date` pelo instante): objeto inline recriado
+ * a cada render não muda nada. Um `new Date()` inline é outro instante a cada
+ * render do pai: o campo, enquanto não editado, segue o último; para fixar,
+ * passe um `Date` estável (`useMemo`, constante). Não é o `values` do
  * react-hook-form: o `resetOptions` dele valeria para todo `reset`
  * (Descartar, `formRef.reset`), que deve trocar tudo.
  */
-function useBaseFromDefaults(form: UseFormReturn<FieldValues>, base: Record<string, unknown>) {
-  const applied = useRef(base);
+function useBaseFromDefaults(form: UseFormReturn<FieldValues>, defaults: Record<string, unknown>) {
+  const applied = useRef(defaults);
   useEffect(() => {
-    if (deepEqual(applied.current, base)) return;
-    applied.current = base;
-    form.reset(base, { keepDirtyValues: true });
+    const changed = changedLeaves(applied.current, defaults);
+    applied.current = defaults;
+    if (changed.length === 0) return;
+    const base = changed.reduce(
+      (current, path) => {
+        const patch = path
+          .split(".")
+          .reduceRight<unknown>((inner, key) => ({ [key]: inner }), get(defaults, path));
+        return mergeDeep(current, patch as Record<string, unknown>);
+      },
+      form.control._defaultValues as Record<string, unknown>,
+    );
+    form.reset(base, {
+      keepDirtyValues: true,
+      keepErrors: true,
+      keepTouched: true,
+      keepIsSubmitted: true,
+      keepSubmitCount: true,
+    });
   });
 }
 
@@ -363,16 +392,17 @@ export function useFormController<S extends z.ZodObject>({
     return { values: {}, errors };
   };
 
-  const base = initialValues(sections as FormSection[], defaultValues);
+  // O `defaultValues` já sem o vazio de texto; a base completa sai dele.
+  const defaults = emptyTextAsUndefined(sections as FormSection[], defaultValues);
   const form = useForm<FieldValues>({
     resolver,
-    defaultValues: base as DefaultValues<FieldValues>,
+    defaultValues: formBase(sections as FormSection[], defaults) as DefaultValues<FieldValues>,
     ...validationModes[validateOn],
     // Todos os erros de cada campo (não só o primeiro): o campo mostra o
     // primeiro e os demais no selo "+N".
     criteriaMode: "all",
   });
-  useBaseFromDefaults(form, base);
+  useBaseFromDefaults(form, defaults);
   const uploads = useFormUploads(form, messagesRef);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [invalidAttempt, setInvalidAttempt] = useState(0);
