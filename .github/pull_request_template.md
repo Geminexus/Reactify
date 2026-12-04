@@ -1,0 +1,29 @@
+## Resumo
+
+<!-- 1-3 linhas: o que muda para quem usa o kit, e por quê. -->
+
+Closes #
+
+## Mudanças
+
+-
+
+## Validação
+
+<!-- Cole a saída relevante. Se algo FALHOU, destaque aqui em vez de omitir:
+     PR verde enganoso é pior que PR vermelho honesto. -->
+
+- [ ] `make gate:full`
+- [ ] Changeset em `.changeset/`, se mudou `packages/reactify`
+- [ ] Link da revisão de UI (`/ui-review`), se a mudança é visível
+
+## Critérios de aceite
+
+<!-- Passos que o revisor segue para validar o comportamento. -->
+
+- [ ] Dado <contexto>, quando <ação>, então <resultado>
+- [ ] <caso de borda>
+
+## Documentação
+
+- [ ] Stories, MDX e guia do consumidor (`packages/reactify/AGENTS.md`) atualizados, ou marcado aqui por que não se aplica
