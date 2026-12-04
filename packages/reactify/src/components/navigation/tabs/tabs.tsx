@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { matchActivePath } from "../../../lib/active-path";
+import { warnOnce } from "../../../lib/dev-warning";
+import { useControllableState } from "../../../lib/use-controllable-state";
+
 import { Tabs as TabsRoot, TabsContent, TabsList, TabsTrigger } from "../../../primitives/tabs";
 import { Button } from "../../actions/button/button";
 import { useFormat } from "../../../lib/use-format";
 import { IconSlot } from "../../../lib/icon-slot";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -23,13 +27,30 @@ export interface TabConfig {
   disabled?: boolean;
   /** Painel da aba. Sem ele, a tela mostra o conteúdo por conta própria. */
   content?: ReactNode;
+  /**
+   * Destino da aba: ela vira link, desenhado pelo `linkRenderer` do kit, e
+   * mantém o papel de aba. Com `currentPath` no `KitProvider`, a aba cujo
+   * `href` casa a rota fica ativa (a de `href` mais longo; ver `exact`).
+   * Desabilitada, não navega.
+   */
+  href?: string;
+  /** Só casa a rota igual ao `href`, não as páginas dentro dele (a aba "Resumo" de `/pedidos/42`). */
+  exact?: boolean;
 }
 
 export interface TabsProps {
   /** As abas, na ordem: `value`, rótulo, ícone e contagem opcionais, e o conteúdo do painel. */
   tabs: ReadonlyArray<TabConfig>;
-  /** Controlado. Sem `value`, a primeira aba começa ativa. */
+  /**
+   * Controlado: vence a rota. Sem `value`, vale a aba de `href` que casa o
+   * `currentPath` do `KitProvider` e, senão, a escolhida (estado interno).
+   */
   value?: string;
+  /**
+   * Aba inicial sem controlar. Aba desabilitada ou inexistente avisa em
+   * desenvolvimento. Padrão: a primeira aba habilitada.
+   */
+  defaultValue?: string;
   /** Recebe o `value` da aba escolhida. */
   onValueChange?: (value: string) => void;
   /** `line` (padrão): fio sob a aba ativa. `pill`: abas em pílula, a ativa preenchida. */
@@ -75,6 +96,7 @@ export function Tabs(allProps: TabsProps) {
   const {
     tabs,
     value,
+    defaultValue,
     onValueChange,
     variant = "line",
     grow = false,
@@ -82,10 +104,9 @@ export function Tabs(allProps: TabsProps) {
     className,
     classNames,
   } = useKitDefaults("Tabs", allProps);
-  const { messages, icons } = useKit();
+  const { messages, icons, linkRenderer: renderLink } = useKit();
   const { formatCount } = useFormat();
-  const [uncontrolledValue, setUncontrolledValue] = useState(tabs[0]?.value);
-  const activeValue = value ?? uncontrolledValue;
+  const [activeValue, setValue] = useActiveTab(tabs, value, defaultValue, onValueChange);
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(list, tabs);
 
@@ -109,11 +130,7 @@ export function Tabs(allProps: TabsProps) {
   return (
     <TabsRoot
       value={activeValue}
-      onValueChange={(next) => {
-        const nextValue = String(next);
-        setUncontrolledValue(nextValue);
-        onValueChange?.(nextValue);
-      }}
+      onValueChange={(next) => setValue(String(next))}
       className={className}
     >
       <div className="flex min-w-0 items-center gap-1">
@@ -146,11 +163,26 @@ export function Tabs(allProps: TabsProps) {
         >
           {tabs.map((tab) => {
             const count = tab.count === undefined ? undefined : formatCount(tab.count);
+            // Aba desabilitada com `href` volta ao botão: não navega.
+            const link = tab.disabled ? undefined : tab.href;
             return (
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
                 disabled={tab.disabled}
+                // Com `href`, o gatilho é o link do app (`linkRenderer`), que
+                // mantém o `role="tab"` e os ouvintes do Base UI.
+                nativeButton={link ? undefined : true}
+                render={
+                  link
+                    ? (triggerProps) =>
+                        renderLink(
+                          link,
+                          triggerProps.children,
+                          triggerProps as unknown as LinkRenderProps,
+                        )
+                    : undefined
+                }
                 // Com contagem, o nome diz os dois com pausa ("Itens, 12"): o
                 // texto colado do rótulo e do número sairia "Itens12".
                 aria-label={
@@ -202,6 +234,50 @@ export function Tabs(allProps: TabsProps) {
       )}
     </TabsRoot>
   );
+}
+
+/**
+ * A aba ativa, nesta ordem: `value` controlado; a aba de `href` que casa o
+ * `currentPath` do provider; o estado interno (`defaultValue` se é uma aba
+ * habilitada, senão a primeira habilitada).
+ */
+function useActiveTab(
+  tabs: ReadonlyArray<TabConfig>,
+  value: string | undefined,
+  defaultValue: string | undefined,
+  onValueChange: ((value: string) => void) | undefined,
+): [string | undefined, (next: string) => void] {
+  const { currentPath } = useKit();
+  const defaultIsUsable =
+    defaultValue !== undefined && tabs.some((tab) => tab.value === defaultValue && !tab.disabled);
+  const [stateValue, setValue] = useControllableState<string | undefined>({
+    value,
+    defaultValue: defaultIsUsable ? defaultValue : tabs.find((tab) => !tab.disabled)?.value,
+    onChange: (next) => {
+      if (next !== undefined) onValueChange?.(next);
+    },
+    name: "Tabs.value",
+  });
+  useEffect(() => {
+    if (defaultValue !== undefined && !defaultIsUsable) {
+      warnOnce(
+        `Tabs.defaultValue: "${defaultValue}" não é uma aba habilitada; a primeira aba habilitada fica ativa.`,
+      );
+    }
+  }, [defaultValue, defaultIsUsable]);
+
+  const routeValue =
+    value === undefined && currentPath !== undefined
+      ? matchActivePath(
+          tabs.flatMap((tab) =>
+            tab.href === undefined
+              ? []
+              : [{ id: tab.value, href: tab.href, exact: tab.exact, disabled: tab.disabled }],
+          ),
+          currentPath,
+        )
+      : undefined;
+  return [routeValue ?? stateValue, setValue];
 }
 
 /**
