@@ -502,4 +502,19 @@ describe("campo de arquivo: layout input", () => {
     expect(onChange).toHaveBeenCalledWith([file]);
     expect(document.querySelector("[data-slot=field-box]")).toHaveTextContent("contrato.pdf");
   });
+
+  it("classNames.box vai à moldura e dropzone não vai ao botão", () => {
+    render(
+      <FileField
+        label="Anexos"
+        layout="input"
+        classNames={{ box: "classe-da-moldura", dropzone: "classe-da-area" }}
+      />,
+    );
+
+    expect(document.querySelector("[data-slot=field-box]")).toHaveClass("classe-da-moldura");
+    expect(screen.getByRole("button", { name: /Escolher arquivo/ })).not.toHaveClass(
+      "classe-da-area",
+    );
+  });
 });

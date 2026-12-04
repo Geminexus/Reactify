@@ -84,8 +84,18 @@ function writeIsoDay(date: Date): string {
  */
 function readIsoValue(value: unknown, name: string, range: boolean | undefined) {
   if (range) {
-    const parsed = readValue(isoRangeSchema, value, name, "{ from: string; to: string }");
-    return parsed && { from: readIsoDay(parsed.from), to: readIsoDay(parsed.to) };
+    const expected = '{ from: "yyyy-MM-dd"; to: "yyyy-MM-dd" }';
+    const parsed = readValue(isoRangeSchema, value, name, expected);
+    if (!parsed) return undefined;
+    const from = readIsoDay(parsed.from);
+    const to = readIsoDay(parsed.to);
+    // O intervalo não se digita: texto que não é data vem de fora e é erro.
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+      throw new Error(
+        `O campo de data "${name}" recebeu um valor que não é ${expected}: ${JSON.stringify(value)}. Passe as duas pontas como datas que existem, no formato yyyy-MM-dd.`,
+      );
+    }
+    return { from, to };
   }
   const text = readValue(isoSchema, value, name, "um texto yyyy-MM-dd");
   return text === undefined || text === "" ? undefined : readIsoDay(text);
@@ -515,8 +525,10 @@ export type DateFieldProps =
  * com `value`, não controlado com `defaultValue`; o `onChange` recebe o
  * `Date` (ou `{ from, to }` com `range`) e `undefined` ao limpar. Texto
  * digitado que não é uma data aceita chega como `Date` inválido, que o
- * `z.date()` do schema recusa. Serve direto no `Controller` do react-hook-form
- * (`{...field}`).
+ * `z.date()` do schema recusa. Com `valueFormat="iso"`, o valor é o texto
+ * `"yyyy-MM-dd"` (`{ from, to }` em texto com `range`) e o texto digitado que
+ * não é data chega como o próprio texto, que o `z.iso.date()` recusa. Serve
+ * direto no `Controller` do react-hook-form (`{...field}`).
  *
  * @example <DateField label="Entrega" min={new Date()} />
  */
