@@ -84,7 +84,9 @@ export function NumberField({
           }
           className={cn("overflow-hidden", classNames?.box)}
         >
-          <NumberFieldPrimitive.Group className="flex flex-1 items-stretch">
+          {/* `min-w-0`: item flex com `min-width: auto` não encolhe abaixo do
+              `<input size=20>`, e numa coluna estreita o "+" sai da moldura. */}
+          <NumberFieldPrimitive.Group className="flex min-w-0 flex-1 items-stretch">
             <NumberFieldPrimitive.Decrement aria-label={messages.decrease} className={stepButton}>
               <KitIcon name="decrement" className="[&_svg]:size-4!" />
             </NumberFieldPrimitive.Decrement>
