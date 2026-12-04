@@ -172,7 +172,7 @@ export function Page(allProps: PageProps) {
     actionsPlacement = "title",
     breadcrumbsPlacement = "top",
     headerVariant: headerVariantProp,
-    header: legacyHeader,
+    header: _legacyHeader,
     width = "full",
     stickyHeader = false,
     tabs,
@@ -188,8 +188,10 @@ export function Page(allProps: PageProps) {
     ...rest
   } = useKitDefaults("Page", allProps);
   // `header` é o nome antigo de `headerVariant`: segue valendo, com aviso em dev.
-  if (legacyHeader !== undefined) warnRenamedProp("Page", "header", "headerVariant");
-  const headerVariant = headerVariantProp ?? legacyHeader ?? "plain";
+  // A instância (nova ou antiga) vence os padrões, que já vieram mesclados.
+  if (allProps.header !== undefined) warnRenamedProp("Page", "header", "headerVariant");
+  const instanceVariant = allProps.headerVariant ?? allProps.header;
+  const headerVariant = instanceVariant ?? headerVariantProp ?? "plain";
   const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {

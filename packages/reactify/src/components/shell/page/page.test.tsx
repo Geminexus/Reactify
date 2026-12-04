@@ -1,9 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Page } from "./page";
 import { KitDefaults } from "../../../lib/kit-defaults";
+
+afterEach(() => vi.restoreAllMocks());
 
 function renderPage(saveBar: { dirty: boolean; saving?: boolean }) {
   const onSave = vi.fn();
@@ -65,16 +67,17 @@ describe("Page — cabeçalho componível", () => {
     expect(within(wrap).getByRole("heading", { level: 1, name: "Pedido 1042" })).toBeVisible();
   });
 
-  it("header (nome antigo) ainda desenha a superfície e avisa uma vez", () => {
+  it("header (nome antigo) ainda vale e avisa uma vez", async () => {
+    // Módulo novo: o aviso único não depende de outro teste já ter avisado.
+    vi.resetModules();
+    const { Page: FreshPage } = await import("./page");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container, rerender } = render(<Page title="Pedido 1042" header="surface" />);
-    const surfaceHeader = () => container.querySelector("header");
-    expect(surfaceHeader()?.className).toContain("bg-card");
-    rerender(<Page title="Pedido 1042" header="surface" />);
+    const { container, rerender } = render(<FreshPage title="Pedido 1042" header="surface" />);
+    expect(container.querySelector("header")).toHaveAttribute("data-header-variant", "surface");
+    rerender(<FreshPage title="Pedido 1042" header="surface" />);
 
     expect(error).toHaveBeenCalledTimes(1);
     expect(error).toHaveBeenCalledWith("Page: `header` foi renomeada para `headerVariant`.");
-    error.mockRestore();
   });
 
   it("headerVariant vence header", () => {
@@ -82,8 +85,32 @@ describe("Page — cabeçalho componível", () => {
     const { container } = render(
       <Page title="Pedido 1042" header="surface" headerVariant="plain" />,
     );
-    expect(container.querySelector("header")?.className).not.toContain("bg-card");
-    vi.restoreAllMocks();
+    expect(container.querySelector("header")).toHaveAttribute("data-header-variant", "plain");
+  });
+
+  it("a instância vence o KitDefaults, nos dois nomes", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container, rerender } = render(
+      <KitDefaults value={{ Page: { headerVariant: "surface" } }}>
+        <Page title="Pedido 1042" header="plain" />
+      </KitDefaults>,
+    );
+    const variant = () => container.querySelector("header")?.getAttribute("data-header-variant");
+    expect(variant()).toBe("plain");
+
+    rerender(
+      <KitDefaults value={{ Page: { headerVariant: "surface" } }}>
+        <Page title="Pedido 1042" headerVariant="plain" />
+      </KitDefaults>,
+    );
+    expect(variant()).toBe("plain");
+
+    rerender(
+      <KitDefaults value={{ Page: { headerVariant: "surface" } }}>
+        <Page title="Pedido 1042" />
+      </KitDefaults>,
+    );
+    expect(variant()).toBe("surface");
   });
 
   it("KitDefaults Page.width vale para a Page sem width", () => {

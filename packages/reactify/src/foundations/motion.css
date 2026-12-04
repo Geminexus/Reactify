@@ -461,7 +461,7 @@
   }
 }
 
-/* Anel indeterminado (`Progress variant="circular"` sem valor): um arco de um
+/* Anel indeterminado (`Progress type="circular"` sem valor): um arco de um
    quarto do anel gira em ritmo constante no ciclo `--duration-loop`. O
    círculo gira em torno do próprio centro (`fill-box`).
 

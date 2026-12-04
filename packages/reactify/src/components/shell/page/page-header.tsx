@@ -82,6 +82,7 @@ export function PageHeader({
   return (
     <header
       data-slot="page-header"
+      data-header-variant={headerVariant}
       className={cn(
         "flex flex-col gap-4",
         headerClasses[headerVariant],
