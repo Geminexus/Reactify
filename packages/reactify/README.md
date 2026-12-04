@@ -48,21 +48,53 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
   aplicada pelo `KitProvider` (`theme`, `useTheme` e `ThemeScope`, em
   `@geminexus/reactify/lib/theme`).
 
-## Uso
+## Setup mínimo
 
-Cada peça se importa pelo seu subcaminho; o ponto de entrada `.` é vazio de
-propósito.
+Marca, tema escuro e provider, em três trechos (o guia completo, com `locale`,
+`messages`, `currentPath`, `display` e Next.js, está em `AGENTS.md`):
 
-```tsx
-import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { cn } from "@geminexus/reactify/helpers";
+```css
+:root {
+  --brand: #ec1940;
+}
 ```
 
-Subcaminhos públicos (o `exports` do `package.json`, sempre sobre o `dist`):
+```tsx
+// no <head>: aplica o tema gravado antes da primeira pintura
+import { themeScript } from "@geminexus/reactify";
+
+<script dangerouslySetInnerHTML={{ __html: themeScript() }} />;
+```
+
+```tsx
+import { KitProvider } from "@geminexus/reactify";
+
+<KitProvider linkRenderer={linkRenderer} currentPath={pathname}>
+  {app}
+</KitProvider>;
+```
+
+No Next.js, para o import pela raiz não carregar o pacote inteiro no dev:
+`experimental: { optimizePackageImports: ["@geminexus/reactify"] }`.
+
+## Uso
+
+Importe pela raiz; os subcaminhos importam o mesmo módulo e valem como
+alternativa.
+
+```tsx
+import { Button, cn } from "@geminexus/reactify";
+// ou: "@geminexus/reactify/components/actions/button/button"
+```
+
+A raiz traz os componentes, os helpers, os módulos de setup de `lib` e os
+tipos do vocabulário; ficam fora os primitivos (`./primitives`), `storybook/*`
+e o CSS. Subcaminhos públicos (o `exports` do `package.json`, sempre sobre o
+`dist`):
 
 - `./components/<seção>/<nome>/<arquivo>`: a API do kit, agrupada em ações,
   conteúdo, dados, feedback, formulário, navegação, overlay e casca (shell);
-- `./primitives/<nome>`: peças básicas sobre o Base UI (e `cmdk`, `sonner`,
+- `./primitives` (todas) e `./primitives/<nome>`: peças básicas sobre o Base UI (e `cmdk`, `sonner`,
   `react-day-picker`), de que os componentes são feitos; a saída para quem não
   quer o componente pronto. O vocabulário de props vale para os componentes, não
   para os primitivos, que têm as variantes deles;
@@ -101,6 +133,12 @@ monta o dele) e recebe:
   ordenação de texto, mensagens de validação e campos de data); padrão
   `"pt-BR"`. O calendário conhece pt-BR, pt-PT, en-US, en e es. O `locale` não
   troca os textos: esses vêm de `messages`;
+- `dateLocale`: locale do calendário, para uma língua que o kit não traz;
+- `currentPath`: o caminho da página aberta (do router); a navegação e as
+  abas por `href` marcam o item ativo sozinhas, pelo `href` mais longo que
+  casa (`exact` no item exige o caminho inteiro);
+- `display.mobileBreakpoint`: o corte do celular do app (padrão `md`), lido
+  pelo `Dialog`, pelo `Sidebar` e pelo `AppShell`; `useDisplay()` o expõe;
 - `currency`: código ISO 4217 da moeda dos números e do campo de moeda; padrão
   `"BRL"`;
 - `linkRenderer`: o único tipo de link do kit,
@@ -171,7 +209,12 @@ cima para baixo e pare na primeira que resolve.
 - formatação: `formatNumber`, `formatCount`, `formatMoney`, `formatDate`,
   `formatBytes`, `compareText` e `useFormat`, que já vem ligado ao `locale` e
   à `currency` do provider (as funções puras recebem o locale como argumento);
-- largura de tela: `kitBreakpoints`, `breakpointQuery` e `useMediaQuery`;
+  dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
+  `dateInputFormat`, `formatDateInput` e `parseDateInput`;
+- largura de tela: `kitBreakpoints`, `breakpointQuery`, `useMediaQuery` e
+  `useDisplay`;
+- `findActiveNavId` (o item de navegação da página aberta) e
+  `useControllableState` (estado controlado ou não, para peça própria);
 - `listItemPresence`: animação de entrada e saída de item de lista.
 
 O que não está em `helpers` nem nos subcaminhos acima é interno e pode mudar

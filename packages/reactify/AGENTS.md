@@ -16,7 +16,13 @@ app entra no `FormBuilder`; duas cópias do Zod quebram a validação). Os peers
 opcionais: só para `@geminexus/reactify/storybook/*`. O pacote é ESM, e os
 tipos servem `moduleResolution` `bundler` e `nodenext`.
 
-## CSS
+## Setup do app
+
+Seis passos, todos na raiz do app: CSS, marca, tema escuro, `KitProvider`,
+ícones e, no Next.js, o import pela raiz. Nada além disso é global: o
+`KitProvider` monta o que o kit precisa (`Toaster`, host do `confirm()`).
+
+### CSS
 
 O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
 `dist`. No CSS de entrada do app, duas linhas do kit:
@@ -29,29 +35,46 @@ O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
 ```
 
 O `theme.css` já traz o `@source` do `dist`: não escreva caminho de
-`node_modules`. A marca é uma variável, `:root { --brand: <cor>; }`, e o kit
-deriva dela primária, contorno e foco nos dois temas (um `ThemeScope` dentro
-do app segue a mesma marca; para trocá-la numa subárvore, ponha `--brand` no
-mesmo elemento da classe do tema, `.light`, `.dark` ou `ThemeScope`). A
-derivação usa cor relativa do CSS: Chrome 119, Firefox 128 ou Safari 16.4. O tema vai como classe no `<html>`
-(`.dark` ou `.light`; sem classe, claro); `themeScript()` (de
-`lib/theme`) no `<head>` aplica a classe gravada antes da primeira pintura, e
-`useTheme().toggleTheme()` alterna claro e escuro. As fontes (Public Sans e JetBrains
-Mono) ficam fora do tema: sem os dois `@import` delas, o texto usa a fonte do
-sistema.
+`node_modules`. As fontes (Public Sans e JetBrains Mono) ficam fora do tema:
+sem os dois `@import` delas, o texto usa a fonte do sistema.
 
-## `KitProvider`
+### Marca e tema escuro
 
-Monte uma vez, na raiz. Ele já monta o `Toaster` (e o host do `confirm()`):
-não ponha um `<Toaster />` seu dentro dele.
+A marca é uma variável: `:root { --brand: <cor>; }`. O kit deriva dela
+primária, contorno e foco nos dois temas; um `ThemeScope` dentro do app segue
+a mesma marca. Para trocá-la numa subárvore, ponha `--brand` no mesmo
+elemento da classe do tema (`.light`, `.dark` ou o `ThemeScope`). A derivação
+usa cor relativa do CSS: Chrome 119, Firefox 128 ou Safari 16.4 no mínimo.
+
+O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro).
+Para sair no tema certo na primeira pintura, ponha `themeScript()` (de
+`@geminexus/reactify/lib/theme`; use a mesma `storageKey` do provider) num
+`<script>` do `<head>`. `useTheme()` (mesmo módulo) devolve `theme`,
+`resolvedTheme`, `setTheme` e `toggleTheme()`, que alterna claro e escuro.
+
+```tsx
+<script dangerouslySetInnerHTML={{ __html: themeScript() }} />;
+
+const { toggleTheme } = useTheme();
+```
+
+### `KitProvider`
+
+Monte uma vez, na raiz, dentro do router (para ler a rota). Ele já monta o
+`Toaster` e o host do `confirm()`: não ponha um `<Toaster />` seu dentro dele.
 
 ```tsx
 import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
+
+// React Router
+const { pathname } = useLocation();
 
 <KitProvider
   locale="pt-BR"
   currency="BRL"
   linkRenderer={linkRenderer} // função estável (useCallback ou fora do componente)
+  currentPath={pathname}
+  display={{ mobileBreakpoint: "md" }}
   toaster={{ position: "top-right" }}
 >
   {app}
@@ -59,15 +82,60 @@ import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 ```
 
 Sem o provider o kit funciona (textos pt-BR, `<a href>`), mas `confirm()`
-rejeita. Props: `messages` (textos; `enUSMessages` de `lib/messages/en-US`),
-`locale`, `currency`, `linkRenderer`, `defaults` (`KitDefaults`), `icons` e
-`toaster` (config do `Toaster`; `false` não monta, e aí o app monta o dele).
-Objetos inline e iguais não recriam o contexto; função inline sim (passe o
-`linkRenderer` e as mensagens-função estáveis). Customização, da mais ampla à mais local: tema, `defaults`,
-props de vocabulário (`variant`, `color`, `density`, `rounded`), `className`,
-`classNames` (por parte), `slots` (conteúdo por parte) e `icons`.
+rejeita. Props:
 
-## Subcaminhos
+- `locale`: formatação (números, moeda, datas, ordenação, validação, campo de
+  data) e, quando há catálogo (pt-BR e en-US), os textos do kit. Outro
+  locale cai em pt-BR com um aviso, até você dar `messages` para ele;
+- `messages`: textos a trocar. Um objeto parcial vale sobre o catálogo do
+  `locale`; um mapa por locale (`{ "es-ES": { retry: "Reintentar" } }`) usa a
+  entrada do `locale` ativo (a exata ou a da mesma língua), e o que falta
+  cai em pt-BR. `enUSMessages` está em `lib/messages/en-US`. Provider
+  aninhado: sem `locale` novo, herda as mensagens de fora; com `locale` novo,
+  vale o catálogo dele (as trocas parciais de fora não passam, o mapa por
+  locale continua);
+- `dateLocale`: locale do calendário (`react-day-picker/locale`) para uma
+  língua que o kit não traz (ele conhece pt-BR, pt-PT, en-US, en e es);
+- `currency`: moeda ISO 4217 (padrão `BRL`);
+- `linkRenderer`: o link do router, `(href, children, props) => ReactElement`;
+  espalhe `props` no elemento. **Tem de ser função estável**: uma nova a cada
+  render recria o contexto e redesenha tudo que o lê;
+- `currentPath`: o caminho da página aberta (a query e o hash são ignorados).
+  `Drawer`, `BottomNav`, `NavList` e `Tabs` por `href` marcam o item ativo
+  sozinhos: vale o `href` mais longo que é o caminho ou um prefixo dele
+  (`exact` no item exige o caminho inteiro). O `activeId` escrito no uso
+  vence;
+- `display.mobileBreakpoint`: o corte do celular do app (`sm`, `md`, `lg` ou
+  `xl`; padrão `md`), lido pelo `Dialog` (sheet), pelo `Sidebar` e pelo
+  `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name` e
+  `smAndUp`…`xlAndUp`;
+- `toaster`: config do `Toaster` que o provider monta; `false` não monta, e
+  aí o app monta o dele;
+- `defaults`: `KitDefaults` (abaixo); `icons`: ícones por papel (abaixo);
+  `theme` e `themeStorageKey`: o tema inicial e a chave gravada.
+
+Objetos inline e iguais não recriam o contexto; função inline sim (passe o
+`linkRenderer` e as mensagens-função estáveis). Customização, da mais ampla
+à mais local: tema, `defaults`, props de vocabulário (`variant`, `color`,
+`density`, `rounded`), `className`, `classNames` (por parte), `slots`
+(conteúdo por parte) e `icons`.
+
+### Ícones
+
+`icons` troca os ícones que o kit desenha, por papel (`close`, `check`,
+`loading`, `prev`…; o padrão é lucide). Passe o ícone sem tamanho (o kit
+dimensiona o `<svg>` por CSS e tira do `className` as classes `size-*`,
+`w-*`, `h-*`) e um objeto estável (constante de módulo ou `useMemo`).
+
+### Next.js
+
+Para o import pela raiz não puxar o pacote inteiro no dev, em
+`next.config`: `experimental: { optimizePackageImports: ["@geminexus/reactify"] }`.
+
+## Imports
+
+Importe pela raiz; os subcaminhos importam o mesmo módulo e valem como
+alternativa.
 
 - `@geminexus/reactify`: a raiz traz os componentes da tabela abaixo, os
   helpers, os módulos de `lib` listados abaixo e os tipos do vocabulário
@@ -155,13 +223,43 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 
 ## Helpers
 
-`@geminexus/reactify/helpers` (e a raiz) traz: `cn` (classes, ciente da escala do kit;
-nunca use o pacote `cn`), `rules`, `applyMask`, `unmask`, `maskPresets`,
-`createKitErrorMap`, os formatadores (`formatNumber`, `formatDate`,
-`formatBytes`, `formatCount`, `formatMoney`, `compareText`), `useFormat` (já
-ligado ao `locale` do provider), `kitBreakpoints`, `breakpointQuery`,
-`useMediaQuery` e `listItemPresence`. O resto do pacote que não está nos
-subcaminhos acima é interno.
+`@geminexus/reactify/helpers` (e a raiz) traz:
+
+- `cn`: classes, ciente da escala do kit (nunca use o pacote `cn`);
+- `rules`, `applyMask`, `unmask`, `maskPresets`, `createKitErrorMap`;
+- formatadores: `formatNumber`, `formatDate`, `formatBytes`, `formatCount`,
+  `formatMoney`, `compareText`; `useFormat` (já ligado ao `locale` e à
+  `currency` do provider);
+- dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
+  `dateInputFormat`, `formatDateInput`, `parseDateInput`;
+- tela: `kitBreakpoints`, `breakpointQuery`, `useMediaQuery` e `useDisplay`
+  (usa o `display.mobileBreakpoint` do provider);
+- `findActiveNavId(nav, path)`: o `id` do item da config cujo `href` casa o
+  caminho (o mesmo cálculo da navegação), para peça própria que precisa saber
+  a página aberta;
+- `useControllableState({ value, defaultValue, onChange, name })`: estado
+  que aceita os dois modos (controlado por `value`, ou não controlado por
+  `defaultValue`), para a peça própria que segue o mesmo contrato do kit;
+- `listItemPresence`.
+
+O resto do pacote que não está nos subcaminhos acima é interno.
+
+## Tons, formas e padrões
+
+- Tons (`color`): `info` é rosa e `progress` é azul (andamento); `danger` é o
+  estado de erro e `destructive`, a ação que apaga.
+- A forma tem nome próprio, `variant` é só estilo: `Progress` usa `type`
+  (`linear`, `circular`); `Pagination`, `Stepper` e `List` usam `layout`; a
+  `Page` usa `headerVariant` (`plain`, `surface`; o `header` antigo segue
+  aceito, mas está obsoleto).
+- `KitDefaults.global.variant` vale por peça: o primeiro nível que traz a
+  `global` decide, e o valor que a peça não suporta (como `text` no `Card`) faz a peça usar o padrão dela, com um aviso em
+  desenvolvimento. A chave do componente vence a `global` no mesmo nível.
+- `KitDefaults.Button.size` (`sm`, `md`, `lg`; não inclui `icon`) vale para
+  todo botão de texto sem `size`, inclusive os de dentro de peças do kit
+  (rodapé do diálogo, `SaveBar`, filtros); a instância com `size` vence.
+- `KitDefaults.Card.defaults` são padrões só para o conteúdo do cartão
+  (um `KitDefaults` em volta dos filhos); o que vem da instância vence.
 
 ## `useAppShell()`
 
@@ -169,7 +267,14 @@ subcaminhos acima é interno.
 `useAppShell()`: o estado que o `AppShell` compartilha com o que está dentro
 dele, ou `null` fora de um `AppShell`. Devolve:
 
-- `isMobile` (abaixo do `mobileBreakpoint`), `hasStart`, `variant` (`flat`
+- `nav` e `activeId`: a config da navegação que o `AppShell` recebeu e o item
+  ativo já resolvido (o `activeId` dele ou, sem ele, o item cujo `href` casa
+  o `currentPath`); `Drawer` e `BottomNav` sem `nav` própria leem daqui;
+- `mainRef`: o `<main>` da casca (`null` antes de montar), para rolar a
+  página ou medir o conteúdo;
+- `isMobile` (abaixo do `mobileBreakpoint`; a prop `mobileBreakpoint` do
+  `AppShell` vale só para a casca, e o padrão é o `display.mobileBreakpoint`
+  do `KitProvider`), `hasStart`, `variant` (`flat`
   ou `inset`, já resolvido: `inset` vira `flat` no celular);
 - `open` e `setOpen`: a drawer `start` temporária (no celular, onde toda
   `start` vira temporária, e no desktop, com `mode="temporary"`);
@@ -198,6 +303,10 @@ com drawer `start`, ele avisa no console em desenvolvimento). O
 `null`: fora do `AppShell` não há estado.
 
 ### Rolagem e variáveis CSS do `AppShell`
+
+Ao trocar de página, o conteúdo volta ao topo: a chave é o `scrollKey`
+(padrão: o `currentPath` sem `?query` nem `#hash`, então paginar ou filtrar
+não rola). Passe um `scrollKey` próprio para rolar por query; `null` desliga.
 
 Por padrão (`scroll="main"`) a raiz fica na altura da tela e só o `main` rola.
 Com `scroll="document"`, abaixo do `mobileBreakpoint` quem rola é o
