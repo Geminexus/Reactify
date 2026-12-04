@@ -90,8 +90,8 @@ function OptionItem({ option, className }: { option: FieldOption; className?: st
  * fica vazio (com `loading`, espera as opções chegarem).
  *
  * Com `multiple`, o valor é a lista na ordem da escolha. Com `clearable`, o
- * "Limpar" da moldura esvazia o campo (`undefined` no formulário) e devolve
- * o foco ao gatilho.
+ * "Limpar" da moldura esvazia o campo (`undefined` no formulário; `[]` com
+ * `multiple`, como desmarcar uma a uma) e devolve o foco ao gatilho.
  *
  * Partes: as da chave `Field` (`control` é o gatilho dentro da moldura) e as
  * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
@@ -213,7 +213,10 @@ export function SelectFieldRenderer({
         disabled={disabled}
         className={classNames?.box}
         onClear={
-          clearable && !readonly && chosen.length > 0 ? () => onChange(undefined) : undefined
+          // No `multiple`, o vazio é a lista vazia, como desmarcar uma a uma.
+          clearable && !readonly && chosen.length > 0
+            ? () => onChange(multiple ? [] : undefined)
+            : undefined
         }
       >
         {multiple ? (
