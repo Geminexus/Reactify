@@ -235,6 +235,10 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     formRef,
     component: "FormDialog",
     validateOn,
+    // O `submit()` do handle envia como o botão da última etapa: recusa o que
+    // ele recusa (caixa fechada, etapa anterior, carregando, desabilitado, só
+    // leitura) e, se deu certo, fecha a caixa pelo `onSubmitted`.
+    submitAction: () => (canSend() ? submit() : Promise.resolve(false)),
   });
   const { form } = controller;
   // Ler `isDirty` no render assina o formulário a ele (o proxy do
@@ -265,15 +269,17 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
   const isLast = stepIndex === pages.length - 1;
 
   const { goNext, submit } = stepActions({ pages, stepIndex, setStepIndex, controller });
+  // Só a última etapa, com a caixa aberta, envia; desabilitado ou só leitura,
+  // não há o que enviar.
+  const canSend = () => open && isLast && load === "ready" && !disabled && !readonly;
 
   // "Próximo" e o envio são os dois `type="submit"` do form: clicar neles ou
   // dar Enter num campo cai aqui. Na etapa intermediária, valida a etapa e
   // avança (nada vai ao `onSubmit`); na última, envia.
   const handleFormSubmit = (event: FormEvent) => {
     event.preventDefault();
-    // Desabilitado ou só leitura: não há o que enviar (avançar de etapa segue livre).
-    if (isLast && (disabled || readonly)) return;
-    void (isLast ? submit() : goNext());
+    if (!isLast) void goNext();
+    else if (canSend()) void submit();
   };
 
   const footer = (
@@ -374,13 +380,14 @@ function stepActions({
   };
 
   const submit = async () => {
-    await controller.submit();
-    if (pages.length === 1) return;
+    const sent = await controller.submit();
+    if (pages.length === 1) return sent;
     // Erro do servidor em campo de outra etapa: leva a pessoa até ele.
     const withError = pages.findIndex((page) =>
       sectionNamedEntries(page).some((entry) => form.getFieldState(entry.name).invalid),
     );
     if (withError !== -1 && withError !== stepIndex) setStepIndex(withError);
+    return sent;
   };
   return { goNext, submit };
 }

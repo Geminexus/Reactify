@@ -110,7 +110,7 @@ const meta = preview.meta({
     saveBar: {
       control: "object",
       description:
-        "Barra de salvar (props da `SaveBar`): aparece só com `dirty`; “Descartar” chama `onReset`; `placement` põe no pé ou no topo.",
+        "Barra de salvar (props da `SaveBar`): aparece só com `dirty`; “Descartar” chama `onDiscard`; `onSave` com `Promise` mostra salvando até ela terminar; `placement` põe no pé ou no topo.",
     },
     children: { control: false, description: "Conteúdo da página." },
   },
@@ -244,7 +244,7 @@ function EditingPage() {
       saveBar={{
         dirty: value !== stored,
         saving,
-        onReset: () => setValue(stored),
+        onDiscard: () => setValue(stored),
         onSave: () => {
           setSaving(true);
           setTimeout(() => {
@@ -331,7 +331,7 @@ export const TextosLongos = meta.story({
 export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-  args: { title: longTitle, saveBar: { dirty: true, onSave: fn(), onReset: fn() } },
+  args: { title: longTitle, saveBar: { dirty: true, onSave: fn(), onDiscard: fn() } },
 });
 
 const desktop = { viewport: { value: "desktop", isRotated: false } } as const;
@@ -463,7 +463,7 @@ export const CabecalhoFixoComBarraNoTopo = meta.story({
   },
   args: {
     stickyHeader: true,
-    saveBar: { dirty: true, placement: "top", onSave: fn(), onReset: fn() },
+    saveBar: { dirty: true, placement: "top", onSave: fn(), onDiscard: fn() },
   },
   render: (args) => <StickyScroller {...args} />,
   play: async ({ canvasElement }) => {

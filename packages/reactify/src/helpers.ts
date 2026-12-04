@@ -44,3 +44,5 @@ export { findActiveNavId } from "./components/shell/nav/nav";
 export { errorStatus, errorDetail } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";
 export type { ControllableStateOptions } from "./lib/use-controllable-state";
+export { useDraft } from "./lib/use-draft";
+export type { Draft, DraftOptions } from "./lib/use-draft";

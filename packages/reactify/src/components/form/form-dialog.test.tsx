@@ -34,6 +34,7 @@ function Harness(props: {
   steps?: { title: string; sectionIds: string[] }[];
   confirmOnClose?: boolean;
   classNames?: FormDialogProps<typeof schema>["classNames"];
+  formRef?: FormDialogProps<typeof schema>["formRef"];
 }) {
   const [open, setOpen] = useState(true);
   return (
@@ -52,6 +53,7 @@ function Harness(props: {
         steps={props.steps}
         confirmOnClose={props.confirmOnClose}
         classNames={props.classNames}
+        formRef={props.formRef}
       />
     </>
   );
@@ -272,6 +274,30 @@ describe("FormDialog em etapas", () => {
 
     expect(await screen.findByRole("textbox", { name: "Papel" })).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("formRef.submit() só envia na última etapa e fecha como o botão", async () => {
+    const ref = createRef<FormBuilderHandle<Values>>();
+    const onSubmit = vi.fn(async () => {});
+    render(<Harness steps={steps} onSubmit={onSubmit} formRef={ref} />);
+    await typeName("Joana");
+    let sent: boolean | undefined;
+
+    await act(async () => {
+      sent = await ref.current!.submit();
+    });
+    expect(sent).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Próximo" }));
+    await screen.findByRole("textbox", { name: "Papel" });
+    await act(async () => {
+      sent = await ref.current!.submit();
+    });
+
+    expect(sent).toBe(true);
+    expect(onSubmit).toHaveBeenCalledWith({ name: "Joana" });
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
   });
 });
 

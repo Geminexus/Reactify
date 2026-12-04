@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,9 +6,9 @@ import { SaveBar } from "./save-bar";
 
 function setup(props: { dirty: boolean; saving?: boolean }) {
   const onSave = vi.fn();
-  const onReset = vi.fn();
-  render(<SaveBar {...props} onSave={onSave} onReset={onReset} />);
-  return { onSave, onReset };
+  const onDiscard = vi.fn();
+  render(<SaveBar {...props} onSave={onSave} onDiscard={onDiscard} />);
+  return { onSave, onDiscard };
 }
 
 describe("SaveBar", () => {
@@ -28,27 +28,46 @@ describe("SaveBar", () => {
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
   });
 
-  it("Salvar chama onSave e Descartar chama onReset", async () => {
+  it("Salvar chama onSave e Descartar chama onDiscard", async () => {
     const user = userEvent.setup();
-    const { onSave, onReset } = setup({ dirty: true });
+    const { onSave, onDiscard } = setup({ dirty: true });
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     expect(onSave).toHaveBeenCalledTimes(1);
-    expect(onReset).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Descartar" }));
-    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onDiscard).toHaveBeenCalledTimes(1);
   });
 
   it("salvando, o Descartar fica desabilitado e o Salvar não envia de novo", async () => {
     const user = userEvent.setup();
-    const { onSave, onReset } = setup({ dirty: true, saving: true });
+    const { onSave, onDiscard } = setup({ dirty: true, saving: true });
 
     expect(screen.getByRole("button", { name: "Descartar" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: /Salvar|Salvando/ }));
     await user.click(screen.getByRole("button", { name: "Descartar" }));
     expect(onSave).not.toHaveBeenCalled();
-    expect(onReset).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it("onSave que devolve Promise mostra salvando até terminar", async () => {
+    const user = userEvent.setup();
+    let finish!: () => void;
+    const onSave = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(<SaveBar dirty onSave={onSave} onDiscard={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(screen.getByRole("button", { name: "Salvar" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Descartar" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+
+    await act(async () => finish());
+
+    expect(screen.getByRole("button", { name: "Salvar" })).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("button", { name: "Descartar" })).toBeEnabled();
   });
 
   it("slots.text troca o texto e a região continua nomeada", () => {
@@ -56,7 +75,7 @@ describe("SaveBar", () => {
       <SaveBar
         dirty
         onSave={vi.fn()}
-        onReset={vi.fn()}
+        onDiscard={vi.fn()}
         slots={{ text: <span>3 campos alterados</span> }}
       />,
     );
@@ -72,7 +91,7 @@ describe("SaveBar", () => {
         dirty
         saving
         onSave={vi.fn()}
-        onReset={vi.fn()}
+        onDiscard={vi.fn()}
         slots={{
           save: ({ saving }, renderDefault) => (
             <div data-testid="wrap" data-saving={String(saving)}>
@@ -91,7 +110,7 @@ describe("SaveBar", () => {
       <SaveBar
         dirty
         onSave={vi.fn()}
-        onReset={vi.fn()}
+        onDiscard={vi.fn()}
         className="custom-root"
         classNames={{ text: "custom-text", discard: "custom-discard", save: "custom-save" }}
         data-testid="bar"
