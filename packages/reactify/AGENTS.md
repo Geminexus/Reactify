@@ -159,7 +159,11 @@ dele, ou `null` fora de um `AppShell`. Devolve `isMobile` (abaixo do
 celular), `hasStart`, `variant` (`flat` ou `inset`, já resolvido: `inset`
 vira `flat` no celular), `desktopStartOpen` e `setDesktopStartOpen` (no
 desktop, a navegação `start` no estado padrão do modo: a permanente à vista
-ou o rail recolhido; `false` esconde a permanente e fixa o rail expandido), mais `startMode` (o modo da `Drawer` `start`, que ela registra).
+ou o rail recolhido; `false` esconde a permanente e fixa o rail expandido), mais `startMode` (o modo da `Drawer` `start`, que ela registra). A drawer `end`
+tem `hasEnd` (o shell tem região `end`), `endOpen` e `setEndOpen`: no celular
+a `Drawer` `location="end"` vira temporária e abre por `setEndOpen(true)`; no
+desktop fica no grid e `endOpen` não vale. O botão que a abre é do app: passe-o
+em `endButton` na `AppBar` e chame `useAppShell()?.setEndOpen(true)` no clique.
 
 Use para uma peça própria que muda com a casca: um botão que abre a
 navegação (`setOpen(true)` no celular, `setDesktopStartOpen` no desktop) ou um

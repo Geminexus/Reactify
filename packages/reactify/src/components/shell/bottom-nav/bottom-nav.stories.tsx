@@ -51,6 +51,9 @@ const meta = preview.meta({
           setDesktopStartOpen: () => {},
           startMode: null,
           setStartMode: () => {},
+          hasEnd: false,
+          endOpen: false,
+          setEndOpen: () => {},
         }}
       >
         <div className="h-48">

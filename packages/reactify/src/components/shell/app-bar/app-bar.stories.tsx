@@ -32,6 +32,9 @@ function MobileShell({ children }: { children: React.ReactNode }) {
         setDesktopStartOpen: () => {},
         startMode: null,
         setStartMode: () => {},
+        hasEnd: false,
+        endOpen: false,
+        setEndOpen: () => {},
       }}
     >
       {children}

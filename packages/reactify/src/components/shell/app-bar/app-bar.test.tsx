@@ -21,6 +21,9 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     setDesktopStartOpen: vi.fn(),
     startMode: null,
     setStartMode: vi.fn(),
+    hasEnd: false,
+    endOpen: false,
+    setEndOpen: vi.fn(),
     ...overrides,
   };
 }

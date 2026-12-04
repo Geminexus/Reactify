@@ -3,6 +3,7 @@ import { LogOutIcon, UserIcon } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { AppShell, type AppShellProps } from "./app-shell";
+import { useAppShell } from "./app-shell-context";
 import {
   Brand,
   RoutePage,
@@ -404,7 +405,7 @@ export const DrawerDeDetalhes = meta.story({
     docs: {
       description: {
         story:
-          'Em qualquer largura. A `Drawer` `location="end"` e `mode="temporary"` mostra os detalhes do pedido por cima da página, como diálogo, sem tirar a navegação do lugar. Ela não segue o shell no celular (só a `start` segue) e pede `label` próprio.',
+          'Em qualquer largura. A `Drawer` `location="end"` e `mode="temporary"` mostra os detalhes do pedido por cima da página, como diálogo, sem tirar a navegação do lugar. Com `open` controlado, como aqui, ela segue o próprio estado em qualquer largura; sem ele, no celular ela segue o shell (veja a story seguinte). Pede `label` próprio.',
       },
     },
   },
@@ -414,6 +415,79 @@ export const DrawerDeDetalhes = meta.story({
     const body = bodyOf(canvasElement);
     await expect(body.queryByRole("dialog")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Ver detalhes do pedido" }));
+    const dialog = await body.findByRole("dialog", { name: "Detalhes do pedido" });
+    await expect(within(dialog).getByText("Mercado Boa Vista")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+  },
+});
+
+// O ativador da drawer `end`: o app o desenha e chama `setEndOpen` do shell.
+function DetailsButton() {
+  const shell = useAppShell();
+  return (
+    <Button
+      variant="text"
+      onClick={() => shell?.setEndOpen(true)}
+      aria-haspopup="dialog"
+      aria-expanded={shell?.endOpen ?? false}
+    >
+      Detalhes
+    </Button>
+  );
+}
+
+function ShellDetailsDrawer() {
+  return (
+    <Drawer
+      location="end"
+      label="Detalhes do pedido"
+      header={<span className="text-ui font-semibold">Pedido PED-1042</span>}
+    >
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 p-2 text-ui">
+        {orderDetails.map(([term, value]) => (
+          <div key={term} className="contents">
+            <dt className="text-muted-foreground">{term}</dt>
+            <dd className="text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Drawer>
+  );
+}
+
+export const DrawerDeDetalhesCelular = meta.story({
+  name: "F · Drawer end de detalhes no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Corte: abaixo de 768px (`md`). A `Drawer` `location="end"` sai do grid e vira temporária, como a `start`; abre pelo botão Detalhes na app bar (`endButton`), que chama `setEndOpen(true)` de `useAppShell()`. Acima do corte ela volta a ocupar o lado do fim. Na aba Docs o viewport não vale: veja na story.',
+      },
+    },
+  },
+  render: () => (
+    <ShellDemo
+      nav={flatNav}
+      mobileNav
+      drawer={{ header: <Brand /> }}
+      appBar={() => <AppBar brand={<Brand />} endButton={<DetailsButton />} />}
+      end={<ShellDetailsDrawer />}
+    >
+      {() => (
+        <Page title="Pedidos" description="Abra os detalhes pelo botão da barra.">
+          <p className="text-body text-muted-foreground">PED-1042 · Mercado Boa Vista</p>
+        </Page>
+      )}
+    </ShellDemo>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = bodyOf(canvasElement);
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await expect(body.queryByRole("dialog")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Detalhes" }));
     const dialog = await body.findByRole("dialog", { name: "Detalhes do pedido" });
     await expect(within(dialog).getByText("Mercado Boa Vista")).toBeVisible();
     await userEvent.keyboard("{Escape}");

@@ -6,6 +6,7 @@ import { FileTextIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppShell, type AppShellProps } from "./app-shell";
+import { useAppShell } from "./app-shell-context";
 import { AppBar } from "../app-bar/app-bar";
 import { BOTTOM_NAV_INSET, BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer } from "../drawer/drawer";
@@ -188,5 +189,73 @@ describe("AppShell", () => {
 
     expect(screen.getByRole("main")).toHaveClass("custom-main");
     expect(screen.getByTestId("casca")).toContainElement(screen.getByRole("main"));
+  });
+});
+
+function DetailsButton() {
+  const shell = useAppShell();
+  return (
+    <button type="button" onClick={() => shell?.setEndOpen(true)}>
+      Detalhes
+    </button>
+  );
+}
+
+function DetailsShell() {
+  return (
+    <AppShell
+      appBar={<AppBar brand="Acme" endButton={<DetailsButton />} />}
+      end={
+        <Drawer location="end" label="Detalhes do pedido">
+          <p>PED-1042</p>
+        </Drawer>
+      }
+    >
+      <p>Lista de pedidos</p>
+    </AppShell>
+  );
+}
+
+describe("AppShell, drawer end", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("no celular, a end não ocupa o grid e abre como diálogo pelo botão da app bar", async () => {
+    stubMatchMedia(phone);
+    const user = userEvent.setup();
+    render(<DetailsShell />, { wrapper: RouterLinks });
+
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Detalhes" }));
+    const dialog = await screen.findByRole("dialog", { name: "Detalhes do pedido" });
+    expect(within(dialog).getByText("PED-1042")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("no desktop, a end é complementar e o botão da app bar não abre diálogo", () => {
+    stubMatchMedia(desktop);
+    render(<DetailsShell />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("complementary", { name: "Detalhes do pedido" })).toBeInTheDocument();
+  });
+
+  it("do celular para o desktop com a end aberta, o diálogo fecha e a complementar volta", async () => {
+    const change = stubMatchMedia(phone);
+    const user = userEvent.setup();
+    render(<DetailsShell />, { wrapper: RouterLinks });
+    await user.click(screen.getByRole("button", { name: "Detalhes" }));
+    await screen.findByRole("dialog");
+
+    act(() => change(desktop));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("complementary", { name: "Detalhes do pedido" })).toBeInTheDocument();
+
+    // De volta ao celular, a end continua fechada.
+    act(() => change(phone));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
