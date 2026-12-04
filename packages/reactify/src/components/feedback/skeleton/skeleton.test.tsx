@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -106,5 +106,20 @@ describe("Skeleton envoltório", () => {
 
     expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
     expect(screen.queryByText("Pedido 1042")).not.toBeInTheDocument();
+  });
+
+  it("preset com filhos e sem loading avisa que os filhos não aparecem", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <Skeleton preset="card">
+          <p>Fatura 2024-118</p>
+        </Skeleton>,
+      );
+
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("`loading`"));
+    } finally {
+      error.mockRestore();
+    }
   });
 });

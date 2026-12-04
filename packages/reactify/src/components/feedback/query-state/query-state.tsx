@@ -1,4 +1,4 @@
-import { isValidElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { Button } from "../../actions/button/button";
@@ -73,7 +73,8 @@ export interface QueryStateProps<T> {
   errorMessage?: string;
   /**
    * Esqueleto: um nó (fica numa região "Carregando") ou o objeto de um preset
-   * (`{ preset: "list" }`), que já anuncia. Sem ele (`undefined`), um bloco
+   * (`{ preset: "list" }`), que já anuncia. O nó `<Skeleton preset>` também
+   * já anuncia e entra sem a região de fora. Sem ele (`undefined`), um bloco
    * genérico; `null` ou `false`, nenhum esqueleto (nada é desenhado).
    */
   skeleton?: ReactNode | SkeletonPreset;
@@ -108,6 +109,17 @@ function isSkeletonPreset(skeleton: unknown): skeleton is SkeletonPreset {
     !Array.isArray(skeleton) &&
     !isValidElement(skeleton) &&
     "preset" in skeleton
+  );
+}
+
+/** O nó é o `<Skeleton preset>` do kit, que já traz a região que anuncia. */
+function isPresetElement(
+  skeleton: ReactNode,
+): skeleton is ReactElement<SkeletonProps & { className?: string }> {
+  return (
+    isValidElement<SkeletonProps>(skeleton) &&
+    skeleton.type === Skeleton &&
+    skeleton.props.preset !== undefined
   );
 }
 
@@ -252,6 +264,12 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
           }
           // `null` e `false` pedem sem esqueleto: nada é desenhado.
           if (!hasContent(skeleton)) return null;
+          // O `<Skeleton preset>` do kit já anuncia: embrulhar daria duas regiões.
+          if (isPresetElement(skeleton)) {
+            return cloneElement(skeleton, {
+              className: cn(className, skeleton.props.className),
+            });
+          }
           return (
             <LoadingRegion hideContent={false} className={className}>
               {skeleton}

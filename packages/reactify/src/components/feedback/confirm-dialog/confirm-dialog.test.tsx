@@ -334,6 +334,35 @@ describe("confirm() com onConfirm assíncrono", () => {
     await expect(second).resolves.toBe(false);
   });
 
+  it("confirm() novo depois de uma falha respeita a fila", async () => {
+    renderApp();
+    let fail!: () => void;
+    const first = ask({
+      ...options,
+      onConfirm: () =>
+        new Promise<void>((_resolve, reject) => {
+          fail = () => reject(new Error("Falha de rede"));
+        }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+    const second = ask({ ...options, title: "Excluir o pedido 1042?" });
+    await act(async () => fail());
+    await screen.findByRole("alert");
+
+    // A caixa com o erro segue, e o terceiro entra atrás do segundo.
+    const third = ask({ ...options, title: "Excluir o cliente?" });
+    expect(screen.getByRole("alertdialog", { name: "Excluir a fatura?" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    await expect(first).resolves.toBe(false);
+    await screen.findByRole("alertdialog", { name: "Excluir o pedido 1042?" });
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    await expect(second).resolves.toBe(false);
+    await screen.findByRole("alertdialog", { name: "Excluir o cliente?" });
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    await expect(third).resolves.toBe(false);
+  });
+
   it("onConfirm que rejeita mostra o erro na caixa e deixa tentar de novo", async () => {
     renderApp();
     const onConfirm = vi
