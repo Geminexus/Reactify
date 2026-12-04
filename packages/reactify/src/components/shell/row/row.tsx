@@ -10,7 +10,7 @@ import {
 } from "../../../lib/breakpoints";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import { spaceScale, type SpaceToken } from "../stack/stack";
+import { spaceScale, type SpaceToken } from "../../../lib/space";
 
 /**
  * Largura de uma `Col` num corte: de 1 a 12 doze avos da `Row`, `"auto"` pela
@@ -221,7 +221,7 @@ const rowGapClasses = {
   xl: "xl:[--row-gap-x:var(--rgx-xl)] xl:[--row-gap-y:var(--rgy-xl)]",
 } as const;
 
-export interface RowProps extends Omit<ComponentProps<"div">, "align"> {
+export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align"> {
   /**
    * Espaço entre as colunas, na escala do kit (`none` a `xl`). Um token vale
    * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por corte.
@@ -254,7 +254,7 @@ export interface RowProps extends Omit<ComponentProps<"div">, "align"> {
  * Linha de 12 colunas que quebra quando falta largura; os filhos são `Col`.
  * `gap`, `align` e `justify` aceitam um valor por corte. `gap` e `className`
  * aceitam padrão pelo `KitDefaults` (chave `Row`); o `className` soma ao do
- * padrão.
+ * padrão. `render` troca a tag (uma lista vira `render={<ul />}`).
  */
 export function Row(allProps: RowProps) {
   const {
@@ -263,29 +263,33 @@ export function Row(allProps: RowProps) {
     justify = "start",
     className,
     style,
-    children,
+    render,
     ...rest
   } = useKitDefaults("Row", allProps);
   const rowStyle = { ...gapStyle(gap, "rg"), ...style };
   const gapBreakpoints = ["base", ...responsiveEntries(gap).map(([breakpoint]) => breakpoint)];
-  return (
-    <div
-      {...rest}
-      data-slot="row"
-      style={rowStyle as CSSProperties}
-      className={cn(
-        "flex min-w-0 flex-wrap gap-x-(--row-gap-x) gap-y-(--row-gap-y)",
-        [...new Set(gapBreakpoints)].map(
-          (breakpoint) => rowGapClasses[breakpoint as keyof typeof rowGapClasses],
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        style: rowStyle as CSSProperties,
+        className: cn(
+          "flex min-w-0 flex-wrap gap-x-(--row-gap-x) gap-y-(--row-gap-y)",
+          [...new Set(gapBreakpoints)].map(
+            (breakpoint) => rowGapClasses[breakpoint as keyof typeof rowGapClasses],
+          ),
+          responsiveEntries(align).map(([breakpoint, value]) => alignClasses[breakpoint][value]),
+          responsiveEntries(justify).map(
+            ([breakpoint, value]) => justifyClasses[breakpoint][value],
+          ),
+          className,
         ),
-        responsiveEntries(align).map(([breakpoint, value]) => alignClasses[breakpoint][value]),
-        responsiveEntries(justify).map(([breakpoint, value]) => justifyClasses[breakpoint][value]),
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+      },
+      rest,
+    ),
+    render,
+    state: { slot: "row" },
+  });
 }
 
 // Classes por corte, em tabelas literais (o Tailwind só gera o que está
@@ -329,6 +333,15 @@ const orderClass = {
   lg: "lg:order-(--col-order-lg)",
   xl: "xl:order-(--col-order-xl)",
 } as const;
+
+// Avisos já emitidos: cada mensagem sai uma vez só, não a cada renderização.
+const warned = new Set<string>();
+
+function warnOnce(message: string) {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.error(message);
+}
 
 const firstOrder = -9999;
 const lastOrder = 9999;
@@ -382,7 +395,7 @@ const selfClass = {
   },
 } as const;
 
-export interface ColProps extends ComponentProps<"div"> {
+export interface ColProps extends useRender.ComponentProps<"div"> {
   /**
    * Largura a partir do menor corte (celular): 1 a 12 doze avos, `"auto"` pelo
    * conteúdo, `true` para ocupar o que sobra. Sem nenhum span, vale `true`; só
@@ -422,7 +435,7 @@ export interface ColProps extends ComponentProps<"div"> {
  * pelo `KitDefaults` (chave `Col`).
  */
 export function Col(allProps: ColProps) {
-  const { cols, sm, md, lg, xl, offset, order, alignSelf, className, style, children, ...rest } =
+  const { cols, sm, md, lg, xl, offset, order, alignSelf, className, style, render, ...rest } =
     useKitDefaults("Col", allProps);
   const shortcuts = { sm, md, lg, xl };
   const colsByBreakpoint = Object.fromEntries(responsiveEntries(cols)) as Partial<
@@ -431,7 +444,7 @@ export function Col(allProps: ColProps) {
   if (process.env.NODE_ENV !== "production") {
     for (const breakpoint of kitBreakpoints) {
       if (shortcuts[breakpoint] !== undefined && colsByBreakpoint[breakpoint] !== undefined) {
-        console.error(
+        warnOnce(
           `Col: \`${breakpoint}\` aparece em \`cols\` e como atalho; o atalho \`${breakpoint}\` vence.`,
         );
       }
@@ -473,14 +486,16 @@ export function Col(allProps: ColProps) {
   for (const [breakpoint, value] of responsiveEntries(alignSelf)) {
     classes.push(selfClass[breakpoint][value]);
   }
-  return (
-    <div
-      {...rest}
-      data-slot="col"
-      style={{ ...vars, ...style } as CSSProperties}
-      className={cn("min-w-0", classes, className)}
-    >
-      {children}
-    </div>
-  );
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        style: { ...vars, ...style } as CSSProperties,
+        className: cn("min-w-0", classes, className),
+      },
+      rest,
+    ),
+    render,
+    state: { slot: "col" },
+  });
 }
