@@ -31,7 +31,9 @@ O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
 O `theme.css` já traz o `@source` do `dist`: não escreva caminho de
 `node_modules`. A marca é uma variável, `:root { --brand: <cor>; }`, e o kit
 deriva dela primária, contorno e foco nos dois temas (um `ThemeScope` dentro
-do app segue a mesma marca). O tema vai como classe no `<html>`
+do app segue a mesma marca; para trocá-la numa subárvore, ponha `--brand` no
+mesmo elemento da classe do tema, `.light`, `.dark` ou `ThemeScope`). A
+derivação usa cor relativa do CSS: Chrome 119, Firefox 128 ou Safari 16.4. O tema vai como classe no `<html>`
 (`.dark` ou `.light`; sem classe, claro); `themeScript()` (de
 `lib/theme`) no `<head>` aplica a classe gravada antes da primeira pintura, e
 `useTheme().toggleTheme()` alterna claro e escuro. As fontes (Public Sans e JetBrains
