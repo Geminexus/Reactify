@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
+import { warnOnce } from "./dev-warning";
 import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
 import type { ActionBarProps } from "../components/actions/action-bar/action-bar";
@@ -105,7 +106,9 @@ export interface KitComponentDefaults {
   BottomNav: Pick<BottomNavProps, "className" | "classNames">;
   /**
    * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
-   * padrão de tamanho não o alcança.
+   * padrão de tamanho não o alcança. O padrão vale para todo botão de texto
+   * sem `size`, inclusive os de dentro das peças do kit (rodapé do diálogo,
+   * `SaveBar`, filtros); a instância com `size` vence.
    */
   Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames"> & {
     size?: "sm" | "md" | "lg";
@@ -474,9 +477,14 @@ function defaultFor(
     if (own !== undefined) return own;
     if (access === false) continue;
     const shared = (level.global as Record<string, unknown> | undefined)?.[key];
-    // Valor da global fora do subconjunto da peça conta como não dito: segue
-    // para o nível de fora e, sem nenhum, a peça fica no próprio padrão.
-    if (shared !== undefined && (access === true || access.includes(shared))) return shared;
+    if (shared === undefined) continue;
+    if (access === true || access.includes(shared)) return shared;
+    // O primeiro nível que traz a global decide: fora do subconjunto da peça,
+    // ela fica no próprio padrão, sem herdar de um nível de fora.
+    warnOnce(
+      `${component} não aceita ${key} "${String(shared)}" do global; usando o padrão da peça.`,
+    );
+    return undefined;
   }
   return undefined;
 }

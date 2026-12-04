@@ -111,7 +111,8 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  *
  * `className` e `classNames` vão ao `Dialog` (as partes são as
  * `dialogParts`); os padrões da chave `Dialog` valem aqui também, e a chave
- * `FormDialog` (com o `confirmOnClose`) soma a eles.
+ * `FormDialog` (com o `confirmOnClose`) soma a eles. O `FormDialog` fixa
+ * `size="lg"` no `Dialog`: o `Dialog.size` dos padrões não o altera.
  */
 export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) {
   const {
