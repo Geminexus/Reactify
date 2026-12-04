@@ -96,3 +96,20 @@ describe("campo slider com snap e valor fora das marcas", () => {
     expect(thumb).toHaveValue("50");
   });
 });
+
+describe("campo slider com erro no envio", () => {
+  it("envio com erro leva o foco ao slider", async () => {
+    render(
+      <FormBuilder
+        schema={z.object({ desconto: z.number() })}
+        sections={[{ fields: [{ type: "slider", name: "desconto", label: "Desconto" }] }]}
+        onSubmit={vi.fn(async () => {})}
+        submitLabel="Salvar"
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(screen.getByRole("slider", { hidden: true })).toHaveFocus();
+  });
+});
