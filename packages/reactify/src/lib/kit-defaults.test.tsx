@@ -103,6 +103,20 @@ describe("useKitDefaults", () => {
     expect(resolveButton({}, wrapper)).toEqual({ variant: "tonal" });
   });
 
+  it("o primeiro nível com global decide: fora do subconjunto, a peça não herda de fora e avisa uma vez", () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const wrapper = tree({ global: { variant: "tonal" } }, { global: { variant: "text" } });
+    const first = renderHook(() => useKitDefaults("Card", {}), { wrapper });
+    expect(first.result.current).toEqual({});
+    first.rerender();
+    renderHook(() => useKitDefaults("Card", {}), { wrapper });
+    const messages = warn.mock.calls.map(([message]) => message);
+    expect(messages).toEqual([
+      'Card não aceita variant "text" do global; usando o padrão da peça.',
+    ]);
+    warn.mockRestore();
+  });
+
   it("a global alcança a peça só quando o valor está no subconjunto dela", () => {
     const wrapper = tree({ global: { variant: "tonal" } });
     const resolve = <C extends "Button" | "Card" | "Alert" | "Chip" | "Field">(component: C) =>
@@ -254,6 +268,21 @@ describe("padrões nos componentes", () => {
       "data-variant",
       "outlined",
     );
+  });
+
+  it("Button.size dos padrões vale para o botão de texto, a instância vence e o ícone segue ícone", () => {
+    render(
+      <KitDefaults value={{ Button: { size: "sm" } }}>
+        <Button>Padrão do kit</Button>
+        <Button size="lg">Instância grande</Button>
+        <Button size="icon" aria-label="Fechar painel" />
+      </KitDefaults>,
+    );
+    expect(screen.getByRole("button", { name: "Padrão do kit" })).toHaveClass("h-8");
+    expect(screen.getByRole("button", { name: "Instância grande" })).toHaveClass("h-12");
+    const icon = screen.getByRole("button", { name: "Fechar painel" });
+    expect(icon).toHaveClass("size-11");
+    expect(icon).not.toHaveClass("h-8");
   });
 
   it("Card.defaults vale só para o conteúdo do cartão", () => {
