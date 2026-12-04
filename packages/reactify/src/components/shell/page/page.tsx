@@ -23,10 +23,9 @@ export type PageAlert = AlertProps & { id: string };
 
 /**
  * O que a Page repassa à `SaveBar`: as props dela, sem as nativas do `div`
- * (fora `className`). `onReset` fica: a `SaveBar` o redefine como "Descartar",
- * mesmo existindo no `div` (evento de formulário).
+ * (fora `className`).
  */
-export type PageSaveBarProps = Omit<SaveBarProps, Exclude<keyof ComponentProps<"div">, "onReset">> &
+export type PageSaveBarProps = Omit<SaveBarProps, keyof ComponentProps<"div">> &
   Pick<SaveBarProps, "className">;
 
 /**
@@ -119,8 +118,10 @@ export interface PageProps extends Omit<ComponentProps<"div">, "title" | "childr
   /**
    * Barra de salvar (`SaveBar`) no pé da página, ou no topo com
    * `placement: "top"`: aparece com `dirty` e oferece Salvar (`onSave`) e
-   * Descartar (`onReset`). Aceita as props da `SaveBar`, menos as nativas do
-   * `div` (fora `className`).
+   * Descartar (`onDiscard`). O `onSave` que devolve uma `Promise` mostra
+   * "salvando" até ela terminar; com um `FormBuilder`, use
+   * `onSave: () => formRef.current?.submit()`. Aceita as props da `SaveBar`,
+   * menos as nativas do `div` (fora `className`).
    */
   saveBar?: PageSaveBarProps;
   /** Conteúdo da página, abaixo do cabeçalho, dos avisos e das abas. */

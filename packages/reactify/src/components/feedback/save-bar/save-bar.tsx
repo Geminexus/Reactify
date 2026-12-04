@@ -1,7 +1,8 @@
-import type { ComponentProps, CSSProperties } from "react";
+import { useState, type ComponentProps, type CSSProperties } from "react";
 
 import { Button } from "../../actions/button/button";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -40,11 +41,17 @@ const offsetStyles: Record<SaveBarPlacement, CSSProperties> = {
 export interface SaveBarProps extends Omit<ComponentProps<"div">, "children"> {
   /** Há alteração não salva. Sem ela, a barra não desenha nada. */
   dirty: boolean;
-  /** "Salvar": grava a alteração. */
-  onSave: () => void;
+  /**
+   * "Salvar": grava a alteração. Se devolve uma `Promise`, a barra fica em
+   * "salvando" até ela terminar (sem precisar de `saving`).
+   */
+  onSave: () => void | Promise<unknown>;
   /** "Descartar": volta ao que estava salvo. */
-  onReset: () => void;
-  /** Gravação em andamento: Descartar fica desabilitado e Salvar, carregando. */
+  onDiscard: () => void;
+  /**
+   * Gravação em andamento: Descartar fica desabilitado e Salvar, carregando.
+   * Quando passado, vence o automático da `Promise` do `onSave`.
+   */
   saving?: boolean;
   /**
    * Onde a pílula fica no contêiner que rola: centro-inferior (padrão),
@@ -75,22 +82,52 @@ export function useSaveBarPlacement(placement?: SaveBarPlacement): SaveBarPlacem
   return useKitDefaults("SaveBar", { placement }).placement ?? "bottom";
 }
 
+/** `Promise` ou outro objeto com `then` (de outra biblioteca ou outro frame). */
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { then?: unknown }).then === "function"
+  );
+}
+
+/**
+ * "Salvando" automático: liga quando o `onSave` devolve uma `Promise` e
+ * desliga quando ela termina, bem ou mal. A falha segue para quem chamou (a
+ * `Promise` derivada rejeita com o mesmo erro), sem ser engolida aqui.
+ */
+function usePendingSave(onSave: SaveBarProps["onSave"]) {
+  const [pending, setPending] = useState(false);
+  const save = () => {
+    const result = onSave();
+    if (!isThenable(result)) return;
+    setPending(true);
+    void Promise.resolve(result).finally(() => setPending(false));
+  };
+  return [pending, save] as const;
+}
+
 /**
  * Barra de salvar em pílula: indicador, texto e os botões Descartar e Salvar,
  * numa região nomeada que só existe com `dirty`. Fica `sticky` no contêiner
  * que rola (o `main` do `AppShell` ou o documento) e, no celular, acima da
  * `BottomNav` (a folga que o `main` reserva embaixo vale para ela). A `Page`
  * (`saveBar`) e o `FormBuilder` (`saveBar`) a montam; sozinha, ponha-a no fim
- * do conteúdo.
+ * do conteúdo. Com um rascunho fora do formulário, o `useDraft` (de
+ * `helpers`) dá o `dirty`, o `onDiscard` (`reset`) e a base depois de salvar
+ * (`commit`).
  * `className`, `classNames`, `slots` e `placement` aceitam padrão pelo
  * `KitDefaults` (chave `SaveBar`).
+ *
+ * @example
+ * <SaveBar dirty={dirty} onSave={() => save(draft)} onDiscard={reset} />
  */
 export function SaveBar(allProps: SaveBarProps) {
   const {
     dirty,
     onSave,
-    onReset,
-    saving = false,
+    onDiscard,
+    saving: savingProp,
     placement = "bottom",
     className,
     classNames,
@@ -99,7 +136,14 @@ export function SaveBar(allProps: SaveBarProps) {
     ...rest
   } = useKitDefaults("SaveBar", allProps);
   const { messages } = useKit();
+  const [pending, save] = usePendingSave(onSave);
+  if (typeof onDiscard !== "function") {
+    warnOnce(
+      "SaveBar: sem `onDiscard`, o Descartar não faz nada. Passe `onDiscard` (o antigo `onReset`), como `onDiscard={() => formRef.current?.reset()}`.",
+    );
+  }
   if (!dirty) return null;
+  const saving = savingProp ?? pending;
   const vars = { saving };
 
   return (
@@ -136,7 +180,7 @@ export function SaveBar(allProps: SaveBarProps) {
             variant="text"
             color="neutral"
             disabled={saving}
-            onClick={onReset}
+            onClick={onDiscard}
             className={classNames?.discard}
           >
             {messages.discard}
@@ -147,7 +191,7 @@ export function SaveBar(allProps: SaveBarProps) {
             variant="flat"
             color="primary"
             loading={saving}
-            onClick={onSave}
+            onClick={save}
             className={classNames?.save}
           >
             {messages.save}

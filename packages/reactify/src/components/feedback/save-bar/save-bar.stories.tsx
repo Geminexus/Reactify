@@ -5,6 +5,8 @@ import { z } from "zod";
 
 import { SaveBar, type SaveBarPlacement } from "./save-bar";
 import { FormBuilder } from "../../form/form-builder";
+import { RadioField } from "../../form/fields/radio-field";
+import { SwitchField } from "../../form/fields/switch-field";
 import type { FormSection } from "../../form/form-sections";
 import { AppBar } from "../../shell/app-bar/app-bar";
 import { AppShell } from "../../shell/app-shell/app-shell";
@@ -12,12 +14,13 @@ import { BottomNav } from "../../shell/bottom-nav/bottom-nav";
 import { Drawer } from "../../shell/drawer/drawer";
 import type { NavConfig } from "../../shell/nav/nav";
 import { Page } from "../../shell/page/page";
+import { useDraft } from "../../../lib/use-draft";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/SaveBar",
   component: SaveBar,
-  args: { dirty: true, saving: false, onSave: fn(), onReset: fn() },
+  args: { dirty: true, saving: false, onSave: fn(), onDiscard: fn() },
   argTypes: {
     dirty: {
       control: "boolean",
@@ -25,8 +28,8 @@ const meta = preview.meta({
     },
     saving: {
       control: "boolean",
-      description: "Gravação em andamento: Descartar desabilitado e Salvar carregando.",
-      table: { defaultValue: { summary: "false" } },
+      description:
+        "Gravação em andamento: Descartar desabilitado e Salvar carregando. Quando passado, vence o automático do `onSave` com `Promise`.",
     },
     placement: {
       control: "inline-radio",
@@ -34,8 +37,12 @@ const meta = preview.meta({
       description: "Onde a pílula fica no contêiner que rola.",
       table: { defaultValue: { summary: "bottom" } },
     },
-    onSave: { control: false, description: "“Salvar”: grava a alteração." },
-    onReset: { control: false, description: "“Descartar”: volta ao que estava salvo." },
+    onSave: {
+      control: false,
+      description:
+        "“Salvar”: grava a alteração. Se devolve uma `Promise`, a barra fica em salvando até ela terminar.",
+    },
+    onDiscard: { control: false, description: "“Descartar”: volta ao que estava salvo." },
   },
   parameters: {
     layout: "fullscreen",
@@ -47,8 +54,12 @@ const meta = preview.meta({
 - A pílula é \`sticky\` no contêiner que rola (o \`main\` do \`AppShell\` ou o documento), não \`fixed\`: ela centraliza na coluna do conteúdo sem saber a largura da drawer. Quem monta põe a barra no fim do fluxo (\`bottom*\`) ou no começo (\`top\`); a \`Page\` e o \`FormBuilder\` fazem isso.
 - Abaixo de 768px (\`md\`), com a \`BottomNav\` no shell, a pílula fica acima dela: a casca reserva a folga dela embaixo (\`--shell-bottom-inset\`), e o \`main\` termina acima da navegação.
 
+**Salvar assíncrono**
+- \`onSave\` que devolve uma \`Promise\` (como \`formRef.current?.submit()\`) deixa a barra em salvando até ela terminar, sem \`saving\` à mão.
+
 **Quando usar**
 - Página de edição sem diálogo (\`Page.saveBar\`) e formulário longo (\`FormBuilder.saveBar\`).
+- Edição fora de formulário (preferências, filtros salvos): o \`useDraft\` (de \`helpers\`) dá o \`dirty\`, o \`reset\` do Descartar e o \`commit\` depois de salvar.
 
 **Quando não usar**
 - Formulário curto num diálogo: o \`FormDialog\` já tem salvar e cancelar.`,
@@ -64,7 +75,7 @@ function Scroller({ placement, testId }: { placement: SaveBarPlacement; testId: 
       dirty
       placement={placement}
       onSave={fn()}
-      onReset={fn()}
+      onDiscard={fn()}
       aria-label={`Alterações não salvas (${placement})`}
       data-testid={`${testId}-bar`}
     />
@@ -149,6 +160,99 @@ export const Salvando = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Descartar" })).toBeDisabled();
+  },
+});
+
+interface NotificationPreferences {
+  invoiceDue: boolean;
+  orderShipped: boolean;
+  deliveryDelayed: boolean;
+  channel: string;
+}
+
+const storedPreferences: NotificationPreferences = {
+  invoiceDue: true,
+  orderShipped: true,
+  deliveryDelayed: false,
+  channel: "email",
+};
+
+const channelOptions = [
+  { value: "email", label: "E-mail de cobrança" },
+  { value: "whatsapp", label: "WhatsApp do comprador" },
+  { value: "sms", label: "SMS" },
+];
+
+/** Preferências de aviso de um cliente, salvas fora de formulário com o `useDraft`. */
+function CustomerNotifications() {
+  const { draft, setDraft, dirty, reset, commit } = useDraft(storedPreferences);
+  const toggle = (key: "invoiceDue" | "orderShipped" | "deliveryDelayed") => (on: boolean) =>
+    setDraft((prev) => ({ ...prev, [key]: on }));
+  // A gravação leva um instante, como uma chamada ao servidor.
+  const save = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    commit();
+  };
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-title text-foreground">Avisos do cliente</h2>
+        <p className="text-body text-muted-foreground">
+          Mercado Central Ltda recebe estes avisos sobre pedidos, entregas e faturas.
+        </p>
+      </div>
+      <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
+        <SwitchField
+          label="Fatura perto do vencimento"
+          hint="Três dias antes, com o boleto e o código Pix."
+          value={draft.invoiceDue}
+          onChange={toggle("invoiceDue")}
+        />
+        <SwitchField
+          label="Pedido despachado"
+          hint="Com o código de rastreio da transportadora."
+          value={draft.orderShipped}
+          onChange={toggle("orderShipped")}
+        />
+        <SwitchField
+          label="Entrega atrasada"
+          hint="Quando a previsão de entrega muda."
+          value={draft.deliveryDelayed}
+          onChange={toggle("deliveryDelayed")}
+        />
+        <RadioField
+          label="Canal dos avisos"
+          options={channelOptions}
+          value={draft.channel}
+          onChange={(channel) =>
+            setDraft((prev) => ({ ...prev, channel: channel ?? prev.channel }))
+          }
+        />
+      </div>
+      <SaveBar dirty={dirty} onSave={save} onDiscard={reset} />
+    </div>
+  );
+}
+
+export const ComRascunho = meta.story({
+  name: "Com rascunho",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Preferências de um cliente fora de formulário: o `useDraft` dá o `dirty`, o Descartar (`reset`) e a nova base (`commit`). O `onSave` assíncrono deixa a barra em salvando até a gravação terminar, sem `saving` à mão.",
+      },
+    },
+  },
+  render: () => <CustomerNotifications />,
+  play: async ({ canvas, userEvent }) => {
+    const bar = () => canvas.queryByRole("region", { name: "Alterações não salvas" });
+    await expect(bar()).toBeNull();
+    await userEvent.click(canvas.getByRole("switch", { name: /Entrega atrasada/ }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Salvar" }));
+    await expect(canvas.getByRole("button", { name: "Descartar" })).toBeDisabled();
+    await waitFor(() => expect(bar()).toBeNull(), { timeout: 3000 });
+    await expect(canvas.getByRole("switch", { name: /Entrega atrasada/ })).toBeChecked();
   },
 });
 
@@ -252,7 +356,7 @@ function PhoneShell() {
           dirty: true,
           saving,
           onSave: () => setSaving(true),
-          onReset: fn(),
+          onDiscard: fn(),
         }}
       >
         {Array.from({ length: 24 }, (_, index) => (

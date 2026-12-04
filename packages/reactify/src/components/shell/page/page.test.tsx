@@ -9,13 +9,13 @@ afterEach(() => vi.restoreAllMocks());
 
 function renderPage(saveBar: { dirty: boolean; saving?: boolean }) {
   const onSave = vi.fn();
-  const onReset = vi.fn();
+  const onDiscard = vi.fn();
   const view = render(
-    <Page title="Política de frete" saveBar={{ ...saveBar, onSave, onReset }}>
+    <Page title="Política de frete" saveBar={{ ...saveBar, onSave, onDiscard }}>
       <p>Regras de frete grátis</p>
     </Page>,
   );
-  return { ...view, onSave, onReset };
+  return { ...view, onSave, onDiscard };
 }
 
 describe("Page — cabeçalho componível", () => {
@@ -140,11 +140,11 @@ describe("Page — barra de salvar", () => {
   });
 
   it("aparece com alteração pendente e some quando ela é resolvida", () => {
-    const { rerender, onSave, onReset } = renderPage({ dirty: true });
+    const { rerender, onSave, onDiscard } = renderPage({ dirty: true });
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
 
     rerender(
-      <Page title="Política de frete" saveBar={{ dirty: false, onSave, onReset }}>
+      <Page title="Política de frete" saveBar={{ dirty: false, onSave, onDiscard }}>
         <p>Regras de frete grátis</p>
       </Page>,
     );
@@ -153,12 +153,12 @@ describe("Page — barra de salvar", () => {
 
   it("placement top põe a barra antes do conteúdo e bottom depois", () => {
     const view = (placement: "top" | "bottom") => (
-      <Page title="Política de frete" saveBar={{ dirty: true, placement, onSave, onReset }}>
+      <Page title="Política de frete" saveBar={{ dirty: true, placement, onSave, onDiscard }}>
         <p>Regras de frete grátis</p>
       </Page>
     );
     const onSave = vi.fn();
-    const onReset = vi.fn();
+    const onDiscard = vi.fn();
     const { rerender } = render(view("top"));
     const bar = () => screen.getByRole("region", { name: "Alterações não salvas" });
     const content = () => screen.getByText("Regras de frete grátis");
@@ -178,7 +178,7 @@ describe("Page — barra de salvar", () => {
       <KitDefaults value={{ SaveBar: { placement: "top" } }}>
         <Page
           title="Política de frete"
-          saveBar={{ dirty: true, onSave: vi.fn(), onReset: vi.fn() }}
+          saveBar={{ dirty: true, onSave: vi.fn(), onDiscard: vi.fn() }}
         >
           <p>Regras de frete grátis</p>
         </Page>
@@ -190,12 +190,12 @@ describe("Page — barra de salvar", () => {
     expect(bar.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("Descartar chama onReset e Salvar chama onSave", async () => {
+  it("Descartar chama onDiscard e Salvar chama onSave", async () => {
     const user = userEvent.setup();
-    const { onSave, onReset } = renderPage({ dirty: true });
+    const { onSave, onDiscard } = renderPage({ dirty: true });
 
     await user.click(screen.getByRole("button", { name: "Descartar" }));
-    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onDiscard).toHaveBeenCalledTimes(1);
     expect(onSave).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
@@ -204,11 +204,11 @@ describe("Page — barra de salvar", () => {
 
   it("salvando, não deixa descartar nem salvar de novo", async () => {
     const user = userEvent.setup();
-    const { onSave, onReset } = renderPage({ dirty: true, saving: true });
+    const { onSave, onDiscard } = renderPage({ dirty: true, saving: true });
 
     await user.click(screen.getByRole("button", { name: "Descartar" }));
     await user.click(screen.getByRole("button", { name: /Salvar|Salvando/ }));
-    expect(onReset).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
   });
 });

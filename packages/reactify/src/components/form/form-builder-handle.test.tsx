@@ -1,4 +1,4 @@
-import { createRef } from "react";
+import { createRef, useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -8,6 +8,8 @@ import { z } from "zod";
 import { FormBuilder, type FormBuilderHandle } from "./form-builder";
 import type { CustomFieldProps } from "./field-types";
 import type { FormSection } from "./form-sections";
+import { FormSubmitError } from "./form-submit-error";
+import { Page } from "../shell/page/page";
 
 const schema = z.object({
   name: z.string().min(1),
@@ -280,5 +282,156 @@ describe("FormBuilder formRef", () => {
 
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]).toMatchObject({ name: "Teclado mecânico", sku: "TEC-001" });
+  });
+});
+
+/** Envia pelo handle, dentro do `act`, e devolve o resultado. */
+async function submitBy(ref: { current: Pick<FormBuilderHandle, "submit"> | null }) {
+  let sent: boolean | undefined;
+  await act(async () => {
+    sent = await ref.current!.submit();
+  });
+  return sent;
+}
+
+const trimmedSchema = z.object({ name: z.string().trim().min(1) });
+
+describe("FormBuilder formRef.submit()", () => {
+  it("submit() valida, transforma pelo schema, envia e faz do enviado a base", async () => {
+    const ref = createRef<FormBuilderHandle<z.infer<typeof trimmedSchema>>>();
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={trimmedSchema}
+        fields={[{ type: "text", name: "name", label: "Nome" }]}
+        formRef={ref}
+        onSubmit={onSubmit}
+      />,
+    );
+    const name = screen.getByRole("textbox", { name: "Nome" });
+
+    expect(await submitBy(ref)).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(name).toHaveAttribute("aria-invalid", "true");
+
+    await userEvent.type(name, "  Teclado mecânico  ");
+    expect(await submitBy(ref)).toBe(true);
+
+    expect(onSubmit).toHaveBeenCalledWith({ name: "Teclado mecânico" });
+    expect(ref.current!.isDirty()).toBe(false);
+    expect(name).toHaveValue("  Teclado mecânico  ");
+  });
+
+  it("submit() devolve false quando o onSubmit lança", async () => {
+    const ref = createRef<FormBuilderHandle<z.infer<typeof trimmedSchema>>>();
+    render(
+      <FormBuilder
+        schema={trimmedSchema}
+        fields={[{ type: "text", name: "name", label: "Nome" }]}
+        defaultValues={{ name: "Teclado mecânico" }}
+        formRef={ref}
+        onSubmit={async () => {
+          throw new FormSubmitError({ fieldErrors: { name: "Nome já cadastrado" } });
+        }}
+      />,
+    );
+
+    expect(await submitBy(ref)).toBe(false);
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveAccessibleDescription(
+      "Nome já cadastrado",
+    );
+  });
+
+  it("submit() devolve false sem enviar com o formulário desabilitado ou já enviando", async () => {
+    const ref = createRef<FormBuilderHandle<z.infer<typeof trimmedSchema>>>();
+    let finish!: () => void;
+    const onSubmit = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const props = {
+      schema: trimmedSchema,
+      fields: [{ type: "text" as const, name: "name" as const, label: "Nome" }],
+      defaultValues: { name: "Teclado mecânico" },
+      formRef: ref,
+      onSubmit,
+    };
+    const { rerender } = render(<FormBuilder {...props} disabled />);
+
+    expect(await submitBy(ref)).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    rerender(<FormBuilder {...props} />);
+    let first: Promise<boolean> | undefined;
+    act(() => {
+      first = ref.current!.submit();
+    });
+    expect(await submitBy(ref)).toBe(false);
+    await act(async () => finish());
+    expect(await first).toBe(true);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+});
+
+// A receita do guia: a `saveBar` da `Page` salva pelo `submit()` do handle.
+const deliverySchema = z
+  .object({
+    customer: z.string().trim().min(1),
+    pickup: z.boolean(),
+    address: z.string().min(8).optional(),
+  })
+  .superRefine((values, context) => {
+    if (!values.pickup && !values.address) {
+      context.addIssue({ code: "custom", path: ["address"], message: "Informe o endereço" });
+    }
+  });
+type Delivery = z.infer<typeof deliverySchema>;
+
+function DeliveryPage({ onSubmit }: { onSubmit: (values: Delivery) => Promise<void> }) {
+  const formRef = useRef<FormBuilderHandle<Delivery>>(null);
+  const [dirty, setDirty] = useState(false);
+  return (
+    <Page
+      title="Entrega do pedido"
+      saveBar={{
+        dirty,
+        onSave: () => formRef.current?.submit(),
+        onDiscard: () => formRef.current?.reset(),
+      }}
+    >
+      <FormBuilder
+        schema={deliverySchema}
+        fields={[
+          { type: "text", name: "customer", label: "Cliente" },
+          { type: "switch", name: "pickup", label: "Retirar na loja" },
+          { type: "text", name: "address", label: "Endereço", show: (values) => !values.pickup },
+        ]}
+        // O endereço escondido é curto demais: o schema inteiro reprovaria.
+        defaultValues={{ customer: "Mercado Central", pickup: true, address: "Rua" }}
+        formRef={formRef}
+        onDirtyChange={setDirty}
+        onSubmit={onSubmit}
+      />
+    </Page>
+  );
+}
+
+describe("Page saveBar com o submit() do FormBuilder", () => {
+  it("submit() com campo escondido e superRefine no objeto não lança", async () => {
+    let finish!: () => void;
+    const onSubmit = vi.fn(
+      (_values: Delivery) => new Promise<void>((resolve) => (finish = resolve)),
+    );
+    render(<DeliveryPage onSubmit={onSubmit} />);
+    const bar = () => screen.queryByRole("region", { name: "Alterações não salvas" });
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Cliente" }), " Ltda ");
+    await userEvent.click(await screen.findByRole("button", { name: "Salvar" }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ customer: "Mercado Central Ltda", pickup: true }),
+    );
+    expect(screen.getByRole("button", { name: "Salvar" })).toHaveAttribute("aria-busy", "true");
+
+    await act(async () => finish());
+
+    await waitFor(() => expect(bar()).not.toBeInTheDocument());
   });
 });

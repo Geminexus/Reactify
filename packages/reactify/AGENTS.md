@@ -233,8 +233,14 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 O `formRef` (no `FormBuilder` e no `FormDialog`) dá o `FormBuilderHandle`:
 `reset(valores?)` (nova base), `validate()`, `resetValidation()`,
 `setValues(parcial, { dirty })`, `getValues()`, `setErrors({ campo: texto ou
-lista })` e `isDirty()`. `onDirtyChange` avisa só na troca de estado. Dentro de
-um `component`, o `useFormContext` do react-hook-form lê e escreve os vizinhos.
+lista })`, `isDirty()` e `submit()`. O `submit()` é o envio do botão (valida
+sem os campos escondidos por `show`, passa pelo schema, chama o `onSubmit` e
+faz do enviado a base) e devolve `true` só se deu certo; com o formulário
+desabilitado, só leitura, já enviando ou, no `FormDialog`, fechado ou antes
+da última etapa, devolve `false` sem enviar (no `FormDialog`, o envio que dá
+certo fecha a caixa, como o botão). `onDirtyChange` avisa só na troca de
+estado. Dentro de um `component`, o `useFormContext` do react-hook-form lê e
+escreve os vizinhos.
 Erro do `onSubmit` que não é `FormSubmitError` vai ao console em dev; o
 `onSubmitError` devolve o texto do topo. `FormSubmitError` (da raiz) leva o
 erro do servidor ao campo: `fieldErrors` aceita texto ou lista, e o que não
@@ -251,14 +257,12 @@ formRef.current?.setErrors({ sku: ["SKU já cadastrado", "Use só letras e núme
 ```
 
 `onDirtyChange(dirty)` liga o formulário à `saveBar` da `Page`: guarde o
-estado e use o `formRef` em `onSave` e em `onReset` (`reset()`). No `onSave`,
-`validate()` e, se passar, `getValues()`; ele entrega os valores crus, antes
-das transformações do schema (passe-os pelo `schema.parse` se o schema
-transforma). Depois de salvar, `reset(valoresSalvos)` faz deles a nova base:
-sem isso, o `dirty` fica `true` e a barra não some. O envio pelo próprio
-formulário (`submitLabel`, ou `requestSubmit()` no `<form>` com o `id` dado)
-já faz do enviado a base quando dá certo. O `FormBuilder` também tem a
-`saveBar` própria, sem a `Page`.
+estado e use o `formRef` em `onSave` (`submit()`) e em `onDiscard`
+(`reset()`). O `submit()` devolve uma `Promise`: a barra fica em "salvando"
+até o envio terminar e, se deu certo, o enviado vira a base e a barra some.
+Não valide e envie à mão com `getValues()` e `schema.parse`: os valores crus
+trazem os campos escondidos por `show`, que o envio do kit tira antes de
+validar. O `FormBuilder` também tem a `saveBar` própria, sem a `Page`.
 
 ```tsx
 const [dirty, setDirty] = useState(false);
@@ -266,14 +270,8 @@ const [dirty, setDirty] = useState(false);
   title="Produto"
   saveBar={{
     dirty,
-    onSave: async () => {
-      const form = formRef.current;
-      if (!form || !(await form.validate())) return;
-      const values = form.getValues();
-      await saveProduct(schema.parse(values));
-      form.reset(values); // o salvo vira a base: o dirty volta a false
-    },
-    onReset: () => formRef.current?.reset(),
+    onSave: () => formRef.current?.submit(),
+    onDiscard: () => formRef.current?.reset(),
   }}
 >
   <FormBuilder
@@ -415,6 +413,18 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
 - `useControllableState({ value, defaultValue, onChange, name })`: estado
   que aceita os dois modos (controlado por `value`, ou não controlado por
   `defaultValue`), para a peça própria que segue o mesmo contrato do kit;
+- `useDraft(valorSalvo, { isEqual? })`: rascunho de um valor salvo para
+  editar fora do `FormBuilder` com a `SaveBar`. Devolve `draft`, `setDraft`,
+  `dirty`, `reset()` (volta à base) e `commit(salvo?)` (a base passa a ser o
+  salvo, ou o rascunho). O valor salvo novo vira a base e o rascunho o segue
+  só sem alteração pendente; a igualdade padrão é profunda, com `Date` pelo
+  instante (um refetch com o mesmo conteúdo não conta como alteração):
+
+  ```tsx
+  const { draft, setDraft, dirty, reset, commit } = useDraft(preferences);
+  <SaveBar dirty={dirty} onDiscard={reset} onSave={async () => commit(await save(draft))} />;
+  ```
+
 - `errorStatus(error)` e `errorDetail(error)`: o status HTTP e o detalhe do
   servidor lidos por estrutura de um erro (`status`, `problem.status`,
   `problem.detail`, `detail`; nunca a `message` crua), para o app tratar o

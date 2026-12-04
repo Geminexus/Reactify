@@ -58,6 +58,14 @@ export interface FormControllerOptions<S extends z.ZodObject> {
   component?: "FormBuilder" | "FormDialog";
   /** Ver `FormBuilderProps.validateOn`. Padrão `"submit"`. */
   validateOn?: ValidateOn;
+  /**
+   * O envio como o botão o faz, para o `submit()` do handle: quem monta
+   * recusa o que o botão recusa (desabilitado, só leitura, carregando, etapa
+   * que não é a última) e faz o que o botão faz em volta, chamando o `submit`
+   * do controller. Lido na hora da chamada. Sem ele, o handle chama o
+   * `submit` direto.
+   */
+  submitAction?: () => Promise<boolean>;
 }
 
 /** Quando o campo valida: no envio, ao sair do campo ou a cada mudança. */
@@ -103,6 +111,15 @@ export interface FormBuilderHandle<V extends FieldValues = FieldValues> {
   setErrors(errors: Record<string, string | readonly string[]>): void;
   /** Há alteração em relação à base. */
   isDirty(): boolean;
+  /**
+   * O envio do botão: valida (sem os campos escondidos por `show`), passa
+   * pelo schema, chama o `onSubmit` e faz do enviado a base. Devolve `true`
+   * só se validou e o `onSubmit` não lançou; `false`, sem enviar, com o
+   * formulário desabilitado, só leitura, carregando os valores, já enviando
+   * ou (no `FormDialog`) com a caixa fechada ou antes da última etapa. No
+   * `FormDialog`, o envio que dá certo fecha a caixa, como o botão.
+   */
+  submit(): Promise<boolean>;
 }
 
 export interface FormController {
@@ -110,7 +127,11 @@ export interface FormController {
   fields: FieldConfig[];
   /** Erros gerais do último envio (sem campo visível para mostrar). */
   formErrors: string[];
-  submit: (event?: React.BaseSyntheticEvent) => Promise<void>;
+  /**
+   * Valida, chama o `onSubmit` e, se deu certo, o `onSubmitted`. Devolve se
+   * deu certo; com um envio em curso, ignora e devolve `false`.
+   */
+  submit: (event?: React.BaseSyntheticEvent) => Promise<boolean>;
   /** O envio dos arquivos de um campo (ver `FieldUploads`). */
   uploadsOf: (name: string) => FieldUploads;
   /**
@@ -443,6 +464,7 @@ export function useFormController<S extends z.ZodObject>({
   formRef,
   component = "FormBuilder",
   validateOn = "submit",
+  submitAction,
 }: FormControllerOptions<S>): FormController {
   // Memorizado pela lista de seções: o `controller` fica estável entre renders.
   const fields = useMemo(() => sectionFields(sections as FormSection[]), [sections]);
@@ -468,6 +490,7 @@ export function useFormController<S extends z.ZodObject>({
     validateOn,
     onDirtyChange,
     onSubmitError,
+    submitAction,
   };
   const latest = useRef(options);
   useEffect(() => {
@@ -497,7 +520,8 @@ export function useFormController<S extends z.ZodObject>({
   const countInvalid = useCallback(() => setInvalidAttempt((count) => count + 1), []);
   const revealInvalid = useCallback(() => flushSync(countInvalid), [countInvalid]);
 
-  const submitting = useRef(false);
+  // O envio em curso deu certo (validou e o `onSubmit` não lançou).
+  const succeeded = useRef(false);
   const handleSubmit = form.handleSubmit(
     async (values) => {
       setFormErrors([]);
@@ -533,6 +557,7 @@ export function useFormController<S extends z.ZodObject>({
         }
         return;
       }
+      succeeded.current = true;
       onSubmitted?.();
       // O react-hook-form chama o `onInvalid` antes de levar o foco ao primeiro
       // campo com erro: a seção recolhida abre a tempo.
@@ -543,23 +568,16 @@ export function useFormController<S extends z.ZodObject>({
     },
   );
 
-  // O `submit` é estável e chama o `handleSubmit` do render mais recente.
-  const handleSubmitRef = useRef(handleSubmit);
-  useEffect(() => {
-    handleSubmitRef.current = handleSubmit;
-  });
-  const submit = useCallback(async (event?: React.BaseSyntheticEvent) => {
-    event?.preventDefault();
-    if (submitting.current) return;
-    submitting.current = true;
-    try {
-      await handleSubmitRef.current(event);
-    } finally {
-      submitting.current = false;
-    }
-  }, []);
+  const submit = useStableSubmit(handleSubmit, succeeded);
 
-  const handle = useFormHandle({ form, latest, setFormErrors, revealInvalid, countInvalid });
+  const handle = useFormHandle({
+    form,
+    latest,
+    setFormErrors,
+    revealInvalid,
+    countInvalid,
+    submit,
+  });
   // O handle é o mesmo objeto a vida toda: o `formRef` não muda a cada render.
   useImperativeHandle(formRef as Ref<FormBuilderHandle> | undefined, () => handle, [handle]);
 
@@ -604,6 +622,37 @@ export function useFormController<S extends z.ZodObject>({
   );
 }
 
+/**
+ * O `submit` do controller: estável, chama o `handleSubmit` do render mais
+ * recente e devolve se o envio deu certo (o `succeeded`, que o envio válido
+ * liga). Envio repetido enquanto o anterior corre é ignorado e dá `false`.
+ */
+function useStableSubmit(
+  handleSubmit: (event?: React.BaseSyntheticEvent) => Promise<void>,
+  succeeded: { current: boolean },
+) {
+  const submitting = useRef(false);
+  const handleSubmitRef = useRef(handleSubmit);
+  useEffect(() => {
+    handleSubmitRef.current = handleSubmit;
+  });
+  return useCallback(
+    async (event?: React.BaseSyntheticEvent) => {
+      event?.preventDefault();
+      if (submitting.current) return false;
+      submitting.current = true;
+      succeeded.current = false;
+      try {
+        await handleSubmitRef.current(event);
+        return succeeded.current;
+      } finally {
+        submitting.current = false;
+      }
+    },
+    [succeeded],
+  );
+}
+
 /** O que o `handle` (estável) e os avisos de fora leem na hora da chamada. */
 interface LatestOptions {
   schema: z.ZodObject;
@@ -612,6 +661,7 @@ interface LatestOptions {
   validateOn: ValidateOn;
   onDirtyChange?: (dirty: boolean) => void;
   onSubmitError?: (error: unknown) => string | void;
+  submitAction?: () => Promise<boolean>;
 }
 
 /**
@@ -633,6 +683,7 @@ function useFormHandle({
   setFormErrors,
   revealInvalid,
   countInvalid,
+  submit,
 }: {
   form: UseFormReturn<FieldValues>;
   latest: { readonly current: LatestOptions };
@@ -640,6 +691,8 @@ function useFormHandle({
   revealInvalid: () => void;
   /** Conta uma tentativa com erro sem desenhar na hora (sem `flushSync`). */
   countInvalid: () => void;
+  /** O `submit` do controller (estável), quando quem monta não dá o `submitAction`. */
+  submit: () => Promise<boolean>;
 }): FormBuilderHandle {
   const live = useRef({
     dirty: false,
@@ -737,6 +790,8 @@ function useFormHandle({
       if (shown) countInvalid();
     },
     isDirty: () => live.current.dirty,
+    // O mesmo caminho do botão de quem monta (o `FormBuilder`, o `FormDialog`).
+    submit: () => (latest.current.submitAction ?? submit)(),
   }));
   return handle;
 }

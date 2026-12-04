@@ -121,7 +121,8 @@ export interface FormBuilderProps<S extends z.ZodObject> {
   onSubmitError?: (error: unknown) => string | void;
   /**
    * Acesso de fora ao formulário (`FormBuilderHandle`): `reset`, `validate`,
-   * `resetValidation`, `setValues`, `getValues`, `setErrors` e `isDirty`.
+   * `resetValidation`, `setValues`, `getValues`, `setErrors`, `isDirty` e
+   * `submit` (o envio do botão, que devolve se deu certo).
    * Dentro de um `component`, o `useFormContext` do react-hook-form também
    * lê e escreve os campos.
    */
@@ -244,6 +245,8 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     onDirtyChange,
     formRef,
     validateOn,
+    // O `submit()` do handle passa pelo mesmo envio do botão (abaixo).
+    submitAction: () => send(),
   });
   // Uma carga só, na montagem; sem `loadDefaults`, nada a carregar.
   const load = useDefaultsLoader({
@@ -267,7 +270,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
         dirty={dirty}
         saving={submitting}
         onSave={() => formElementRef.current?.requestSubmit()}
-        onReset={() => controller.form.reset()}
+        onDiscard={() => controller.form.reset()}
       />
     ) : null;
 
@@ -278,16 +281,17 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     return () => clearTimeout(timer);
   }, [successCount]);
 
+  // O envio do botão, do Enter, do `requestSubmit` e do `submit()` do handle.
   // Um envio novo apaga o sucesso anterior: se ele falhar, o "Salvo" não
   // volta nem é anunciado de novo.
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    // Desabilitado ou só leitura: o envio (botão, Enter, `requestSubmit`) é ignorado.
-    if (disabled || readonly) {
-      event.preventDefault();
-      return;
+  const send = (event?: FormEvent<HTMLFormElement>): Promise<boolean> => {
+    // Desabilitado, só leitura ou carregando os valores: o envio é ignorado.
+    if (disabled || readonly || load.state !== "ready") {
+      event?.preventDefault();
+      return Promise.resolve(false);
     }
     setSuccessCount(0);
-    void controller.submit(event);
+    return controller.submit(event);
   };
 
   if (load.state === "loading") return <LoadingFields />;
@@ -298,7 +302,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       sections={sections}
       id={id}
       formElementRef={formElementRef}
-      onSubmit={submit}
+      onSubmit={(event) => void send(event)}
       className={className}
       classNames={classNames}
       disabled={disabled}

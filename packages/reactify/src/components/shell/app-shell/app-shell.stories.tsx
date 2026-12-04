@@ -418,7 +418,7 @@ export const CelularRolaDocumento = meta.story({
       {...args}
       page={{
         stickyHeader: true,
-        saveBar: { dirty: true, onSave: fn(), onReset: fn() },
+        saveBar: { dirty: true, onSave: fn(), onDiscard: fn() },
       }}
     />
   ),
