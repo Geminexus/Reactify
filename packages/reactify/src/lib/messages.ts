@@ -338,7 +338,7 @@ export const defaultMessages: KitMessages = {
   searching: "Buscando…",
   searchError: "Não foi possível buscar. Digite de novo para tentar.",
   nothingFound: "Nada encontrado.",
-  createOption: (text) => `Enter adiciona “${text}”.`,
+  createOption: (text) => `Criar “${text}”`,
   removeOption: (label) => `Remover ${label}`,
   clearInput: "Limpar",
   characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),

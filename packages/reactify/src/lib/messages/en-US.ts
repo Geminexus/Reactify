@@ -89,7 +89,7 @@ export const enUSMessages: KitMessages = {
   searching: "Searching…",
   searchError: "Could not search. Type again to retry.",
   nothingFound: "Nothing found.",
-  createOption: (text) => `Enter adds “${text}”.`,
+  createOption: (text) => `Create “${text}”`,
   removeOption: (label) => `Remove ${label}`,
   clearInput: "Clear",
   characterCount: (count, max) => (max === undefined ? enUS(count) : `${enUS(count)}/${enUS(max)}`),

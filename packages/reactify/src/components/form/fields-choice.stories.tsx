@@ -205,12 +205,20 @@ export const AutocompleteTags = meta.story({
     await expect(
       await canvas.findByRole("button", { name: "Remover contratos" }),
     ).toBeInTheDocument();
+    // Reabre a lista: a criada está nela, marcada.
+    await userEvent.type(canvas.getByRole("combobox", { name: "Etiquetas" }), "{ArrowDown}");
+    await expect(
+      await page.findByRole("option", { name: "contratos", selected: true }),
+    ).toBeInTheDocument();
+    // Fecha a lista para o fim da story não ter o fundo inerte.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());
   },
   parameters: {
     docs: {
       description: {
         story:
-          "`allowCreate` com `multiple`: Enter com um texto que não é rótulo de opção guarda o próprio texto como valor.",
+          "`allowCreate` com `multiple`: um texto que não é rótulo de opção ganha o item “Criar”, escolhido por seta, clique ou Enter; a criada fica na lista, marcada.",
       },
     },
   },

@@ -381,8 +381,12 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         renderItem?: (option: FieldOption, state: AutocompleteItemState) => ReactNode;
         /**
-         * Aceita valor novo (tags): Enter com um texto que não é rótulo de
-         * nenhuma opção guarda o próprio texto como `value`.
+         * Aceita valor novo (tags): com um texto que não é rótulo de nenhuma
+         * opção (sem caixa nem acento), a lista mostra por último o item
+         * "Criar “texto”", que se escolhe por seta, clique ou Enter (Enter sem
+         * destaque também cria). A opção criada guarda o próprio texto como
+         * `value` e fica na lista, marcada, nas aberturas seguintes e nas
+         * buscas de `loadOptions`.
          */
         allowCreate?: boolean;
       })
