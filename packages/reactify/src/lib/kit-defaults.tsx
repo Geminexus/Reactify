@@ -198,7 +198,7 @@ export interface KitComponentDefaults {
     "layout" | "siblings" | "boundaries" | "showEdges" | "className" | "classNames" | "slots"
   >;
   Popover: Pick<PopoverProps, "className" | "classNames">;
-  Progress: Pick<ProgressProps, "type" | "color" | "className" | "classNames">;
+  Progress: Pick<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
   QueryState: Pick<
     QueryStateProps<never>,
     "empty" | "errorMessage" | "className" | "classNames" | "slots"
@@ -335,7 +335,7 @@ const valueKeys: ValueKeys = {
   },
   Pagination: { layout: false, siblings: false, boundaries: false, showEdges: false },
   Popover: {},
-  Progress: { type: false, color: false },
+  Progress: { type: false, size: false, color: false },
   QueryState: { empty: false, errorMessage: false },
   RadioField: {},
   Row: { gap: false },

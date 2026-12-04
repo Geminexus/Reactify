@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -82,5 +82,41 @@ describe("Progress classNames", () => {
     expect(bar.querySelector("[data-slot=progress-ring-indicator]")).toHaveClass(
       "custom-indicator",
     );
+  });
+});
+
+describe("Progress max e formatValue", () => {
+  it("max 18 com value 3 anuncia o valor e mostra o formatValue", () => {
+    render(
+      <Progress
+        label="Enviando arquivos"
+        value={3}
+        max={18}
+        formatValue={(value, max) => `${value} de ${max} arquivos`}
+      />,
+    );
+
+    const bar = screen.getByRole("progressbar", { name: "Enviando arquivos" });
+    expect(bar).toHaveAttribute("aria-valuenow", "3");
+    expect(bar).toHaveAttribute("aria-valuemax", "18");
+    expect(bar).toHaveAttribute("aria-valuetext", "3 de 18 arquivos");
+    expect(screen.getByText("3 de 18 arquivos")).toBeVisible();
+  });
+
+  it("sem formatValue e com max diferente de 100, mostra a porcentagem de value/max", () => {
+    render(<Progress label="Enviando arquivos" value={9} max={18} />);
+
+    expect(screen.getByText("50%")).toBeVisible();
+  });
+});
+
+describe("Progress size", () => {
+  it("anel sm com showValue avisa e não mostra o valor", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Progress label="Sincronizando" type="circular" size="sm" value={40} showValue />);
+
+    expect(screen.queryByText("40%")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("showValue"));
+    error.mockRestore();
   });
 });
