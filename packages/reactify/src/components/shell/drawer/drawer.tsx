@@ -17,8 +17,8 @@ import type { NavConfig } from "../nav/nav";
 import { NavList, navListParts, type NavListPart } from "../nav/nav-list";
 import { useNavActive } from "../nav/use-nav-active";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
-import { useMediaQuery } from "../../../hooks/use-media-query";
-import { breakpointQuery, responsiveEntries, type Responsive } from "../../../lib/breakpoints";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -412,20 +412,10 @@ export function Drawer(allProps: DrawerProps) {
   );
 }
 
-// O modo do maior corte ativo (`base` vale abaixo de `sm`). Os quatro hooks
-// rodam sempre, na mesma ordem.
+// O modo do maior corte ativo (`base` vale abaixo de `sm`). No servidor, o
+// modo `base`: o HTML sai como antes da engine de cortes.
 function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
-  const active = {
-    sm: useMediaQuery(breakpointQuery("sm")),
-    md: useMediaQuery(breakpointQuery("md")),
-    lg: useMediaQuery(breakpointQuery("lg")),
-    xl: useMediaQuery(breakpointQuery("xl")),
-  };
-  let resolved: DrawerMode | undefined;
-  for (const [breakpoint, mode] of responsiveEntries(value)) {
-    if (breakpoint === "base" || active[breakpoint]) resolved = mode;
-  }
-  return resolved ?? "permanent";
+  return useResponsiveValue(value, { server: "base" }) ?? "permanent";
 }
 
 /**

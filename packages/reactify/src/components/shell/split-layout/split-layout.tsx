@@ -11,6 +11,7 @@ import { resolveCssLength } from "../../../lib/css-length";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { observeResize } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
 
 /** Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral. */
@@ -117,10 +118,10 @@ function useScrollsBlock(element: HTMLElement | null): boolean {
     const measure = () =>
       setScrolls(element.scrollHeight > element.clientHeight + OVERFLOW_TOLERANCE_PX);
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    return () => observer.disconnect();
+    const unsubscribe = [element, ...element.children].map((target) =>
+      observeResize(target, measure),
+    );
+    return () => unsubscribe.forEach((undo) => undo());
   }, [element]);
   return scrolls;
 }

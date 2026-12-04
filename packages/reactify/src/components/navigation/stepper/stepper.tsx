@@ -4,6 +4,7 @@ import { cn } from "../../../lib/utils";
 import type { ClassNames, Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { observeResize, resizeBatch } from "../../../lib/resize-store";
 import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import {
   ConnectorFill,
@@ -156,18 +157,21 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string) {
   useLayoutEffect(() => {
     if (!scroller) return;
     revealCurrentStep(scroller);
+    // Pelo observer compartilhado, um aviso por elemento: a faixa e a lista
+    // que mudam no mesmo aviso revelam uma vez só.
     const widths = new Map<Element, number>();
-    const observer = new ResizeObserver((entries) => {
-      let widthChanged = false;
-      for (const { target, contentRect } of entries) {
-        if (widths.get(target) !== contentRect.width) widthChanged = true;
-        widths.set(target, contentRect.width);
-      }
-      if (widthChanged) revealCurrentStep(scroller);
-    });
-    observer.observe(scroller);
-    for (const child of scroller.children) observer.observe(child);
-    return () => observer.disconnect();
+    let revealedIn = -1;
+    const onResize = ({ target, contentRect }: ResizeObserverEntry) => {
+      const widthChanged = widths.get(target) !== contentRect.width;
+      widths.set(target, contentRect.width);
+      if (!widthChanged || revealedIn === resizeBatch()) return;
+      revealedIn = resizeBatch();
+      revealCurrentStep(scroller);
+    };
+    const unsubscribe = [scroller, ...scroller.children].map((target) =>
+      observeResize(target, onResize),
+    );
+    return () => unsubscribe.forEach((undo) => undo());
   }, [scroller, current]);
 }
 

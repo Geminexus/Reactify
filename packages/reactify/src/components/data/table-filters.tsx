@@ -17,13 +17,8 @@ import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import type { ClassNames } from "../../lib/customization";
-import {
-  breakpointQuery,
-  responsiveEntries,
-  type KitBreakpoint,
-  type Responsive,
-} from "../../lib/breakpoints";
-import { useMediaQuery } from "../../hooks/use-media-query";
+import { responsiveEntries, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
+import { useBreakpoint } from "../../lib/use-display";
 import { TableFiltersPanel, type TableFiltersPanelSlots } from "./table-filters-panel";
 
 /**
@@ -230,32 +225,33 @@ function useAutocompleteLabels(
 export const TEXT_FILTER_DELAY_MS = 300;
 
 // Colunas da grade por corte do contêiner, em tabela literal (o Tailwind só
-// gera o que está escrito inteiro no fonte), nas larguras dos cortes do kit.
+// gera o que está escrito inteiro no fonte), pelas variantes de contêiner do
+// kit (`@kit-md:`), que seguem o `--container-kit-*` do app.
 const columnClass = {
   base: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" },
   sm: {
-    1: "@min-[40rem]:grid-cols-1",
-    2: "@min-[40rem]:grid-cols-2",
-    3: "@min-[40rem]:grid-cols-3",
-    4: "@min-[40rem]:grid-cols-4",
+    1: "@kit-sm:grid-cols-1",
+    2: "@kit-sm:grid-cols-2",
+    3: "@kit-sm:grid-cols-3",
+    4: "@kit-sm:grid-cols-4",
   },
   md: {
-    1: "@min-[48rem]:grid-cols-1",
-    2: "@min-[48rem]:grid-cols-2",
-    3: "@min-[48rem]:grid-cols-3",
-    4: "@min-[48rem]:grid-cols-4",
+    1: "@kit-md:grid-cols-1",
+    2: "@kit-md:grid-cols-2",
+    3: "@kit-md:grid-cols-3",
+    4: "@kit-md:grid-cols-4",
   },
   lg: {
-    1: "@min-[64rem]:grid-cols-1",
-    2: "@min-[64rem]:grid-cols-2",
-    3: "@min-[64rem]:grid-cols-3",
-    4: "@min-[64rem]:grid-cols-4",
+    1: "@kit-lg:grid-cols-1",
+    2: "@kit-lg:grid-cols-2",
+    3: "@kit-lg:grid-cols-3",
+    4: "@kit-lg:grid-cols-4",
   },
   xl: {
-    1: "@min-[80rem]:grid-cols-1",
-    2: "@min-[80rem]:grid-cols-2",
-    3: "@min-[80rem]:grid-cols-3",
-    4: "@min-[80rem]:grid-cols-4",
+    1: "@kit-xl:grid-cols-1",
+    2: "@kit-xl:grid-cols-2",
+    3: "@kit-xl:grid-cols-3",
+    4: "@kit-xl:grid-cols-4",
   },
 } as const;
 
@@ -267,7 +263,7 @@ const defaultFieldColumns: Responsive<1 | 2 | 3 | 4> = { base: 1, sm: 2, md: 4 }
  */
 function useCollapsed(collapse: KitBreakpoint | "always" | false): boolean {
   const breakpoint = collapse === "always" || collapse === false ? "md" : collapse;
-  const wide = useMediaQuery(breakpointQuery(breakpoint), true);
+  const wide = useBreakpoint(breakpoint);
   if (collapse === "always") return true;
   if (collapse === false) return false;
   return !wide;
