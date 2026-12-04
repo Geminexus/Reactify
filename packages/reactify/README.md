@@ -127,12 +127,14 @@ O `KitProvider` monta o host do `confirm()` (sem provider, `confirm()` rejeita
 explícito) e o do `Toaster` (config em `toaster`; `false` não monta, e aí o app
 monta o dele) e recebe:
 
-- `messages`: troca qualquer texto embutido; o que não vier fica em pt-BR. Para
-  tudo em inglês, passe `enUSMessages` (`lib/messages/en-US`);
+- `messages`: troca qualquer texto embutido, num objeto parcial ou num mapa
+  por locale (`{ "es-ES": { … } }`); o que não vier sai do catálogo embutido
+  do `locale` (o en-US para `en-*`) ou, se não há catálogo, do pt-BR;
 - `locale`: o locale de toda a formatação (números, moeda, datas, tamanhos,
   ordenação de texto, mensagens de validação e campos de data); padrão
-  `"pt-BR"`. O calendário conhece pt-BR, pt-PT, en-US, en e es. O `locale` não
-  troca os textos: esses vêm de `messages`;
+  `"pt-BR"`. O calendário conhece pt-BR, pt-PT, en-US, en e es. Com
+  `locale="en-US"` (ou `en-*`), os textos do kit saem em inglês
+  (`enUSMessages`, de `lib/messages/en-US`);
 - `dateLocale`: locale do calendário, para uma língua que o kit não traz;
 - `currentPath`: o caminho da página aberta (do router); a navegação e as
   abas por `href` marcam o item ativo sozinhas, pelo `href` mais longo que
@@ -152,8 +154,8 @@ monta o dele) e recebe:
   componente; `className` e `classNames` somam;
 - `icons`: troca os ícones que o kit desenha por papel (`close`, `check`,
   `loading`, `prev`…); o padrão é lucide. Passe o ícone sem tamanho (o kit
-  dimensiona o `<svg>` por CSS) e um objeto estável (constante de módulo ou
-  `useMemo`).
+  dimensiona o `<svg>` por CSS). O objeto pode ser inline: o kit o compara por
+  valor; só função dentro dele precisa ser estável.
 
 Sem provider o kit funciona, com textos em pt-BR e `<a href>` comum.
 

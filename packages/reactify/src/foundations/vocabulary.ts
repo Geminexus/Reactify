@@ -64,8 +64,9 @@ export type KitCssColor =
  * `currentColor`).
  *
  * Com cor livre, o kit deriva fundo, hover e contorno por `color-mix` a partir
- * dela. No `flat`, o texto vira preto ou branco, conforme a luminância da cor
- * (`oklch(from ...)`); nos outros estilos o texto usa a própria cor, e o
+ * dela. No `flat`, o texto vira preto ou branco conforme a luminância relativa
+ * da cor (`color(from ... xyz-d65 ...)`: preto acima de Y 0,179, branco abaixo,
+ * a mesma regra do `--primary-foreground`); nos outros estilos o texto usa a própria cor, e o
  * contraste AA dela sobre o fundo da página é de quem a passa: o kit não tem
  * como verificá-lo. Valor inválido não quebra a renderização: ele só vira o
  * valor de uma variável CSS, que o navegador ignora.
