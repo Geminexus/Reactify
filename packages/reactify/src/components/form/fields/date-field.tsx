@@ -10,7 +10,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
-import { Calendar, calendarLocale } from "../../../primitives/calendar";
+import { Calendar } from "../../../primitives/calendar";
 import { Input } from "../../../primitives/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover";
 import {
@@ -251,9 +251,6 @@ export function DateField({
   error,
 }: FieldRendererProps<DateConfig>) {
   const { messages, locale, icons } = useKit();
-  // Locale que o calendário não conhece falha já na montagem do campo, não
-  // só quando alguém abre o calendário.
-  calendarLocale(locale);
   const typing = useDateTyping(config, value, onChange);
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("DateField", { classNames: config.classNames }).classNames;

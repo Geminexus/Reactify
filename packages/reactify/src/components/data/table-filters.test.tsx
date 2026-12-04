@@ -110,7 +110,8 @@ describe("TableFilters: pílulas", () => {
         />
       </KitProvider>,
     );
-    const pills = screen.getByRole("list", { name: "Filtros aplicados" });
+    // O locale en-US também traz os textos do kit em inglês.
+    const pills = screen.getByRole("list", { name: "Applied filters" });
     expect(within(pills).getByText("Vencimento: 3/9/26")).toBeInTheDocument();
   });
 

@@ -9,34 +9,52 @@
 import { format as formatWithPattern, isValid, parse } from "date-fns";
 
 /**
- * Como um número aparece: inteiro com milhar, dinheiro na moeda dada,
- * duração em milissegundos ou contagem compacta ("48,2 mil"). Sempre com
- * algarismos tabulares.
+ * Como um número aparece: inteiro com milhar, decimal (até 2 casas), porcentagem
+ * (recebe a fração: `0.125` vira "12,5%"), dinheiro na moeda dada, duração em
+ * milissegundos ou contagem compacta ("48,2 mil"). Sempre com algarismos
+ * tabulares.
  */
-export type NumberFormat = "integer" | "currency" | "duration" | "compact";
+export type NumberFormat = "integer" | "decimal" | "percent" | "currency" | "duration" | "compact";
 
-/** O locale do número e, para `currency`, a moeda (código ISO 4217, como `"BRL"`). */
+/**
+ * O locale do número, para `currency` a moeda (código ISO 4217, como `"BRL"`)
+ * e, para `decimal` e `percent`, `fractionDigits`: as casas fixas (mínimo e
+ * máximo). Sem ele, `decimal` mostra até 2 casas e `percent` até 1.
+ */
 export interface NumberFormatOptions {
   locale: string;
   currency?: string;
+  fractionDigits?: number;
 }
 
 const numberOptions = {
   integer: { maximumFractionDigits: 0 },
-  decimal: { maximumFractionDigits: 1 },
+  // Uma casa: tamanhos e durações ("1,2 MB", "4,2 s").
+  oneDecimal: { maximumFractionDigits: 1 },
+  decimal: { maximumFractionDigits: 2 },
+  percent: { style: "percent", maximumFractionDigits: 1 },
   compact: { notation: "compact", maximumFractionDigits: 1 },
   count: {},
 } as const satisfies Record<string, Intl.NumberFormatOptions>;
 
-// Um formato por par locale + formato, criado uma vez: o kit não cria
+// Um formato por locale + formato + casas, criado uma vez: o kit não cria
 // `Intl.*Format` a cada chamada.
 const numberFormatCache = new Map<string, Intl.NumberFormat>();
 
-function numberFormatter(kind: keyof typeof numberOptions, locale: string): Intl.NumberFormat {
-  const key = `${locale}\u0000${kind}`;
+function numberFormatter(
+  kind: keyof typeof numberOptions,
+  locale: string,
+  fractionDigits?: number,
+): Intl.NumberFormat {
+  const key = `${locale}\u0000${kind}\u0000${fractionDigits ?? ""}`;
   let formatter = numberFormatCache.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, numberOptions[kind]);
+    formatter = new Intl.NumberFormat(locale, {
+      ...numberOptions[kind],
+      ...(fractionDigits === undefined
+        ? {}
+        : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }),
+    });
     numberFormatCache.set(key, formatter);
   }
   return formatter;
@@ -71,7 +89,7 @@ function formatDuration(ms: number, locale: string): string {
     return `${numberFormatter("integer", locale).format(Math.max(0, Math.round(ms)))} ms`;
   }
   const seconds = ms / 1000;
-  if (seconds < 60) return `${numberFormatter("decimal", locale).format(seconds)} s`;
+  if (seconds < 60) return `${numberFormatter("oneDecimal", locale).format(seconds)} s`;
   const totalSeconds = Math.round(seconds);
   const minutes = Math.floor(totalSeconds / 60);
   if (minutes < 60) return `${minutes} min ${String(totalSeconds % 60).padStart(2, "0")} s`;
@@ -86,12 +104,16 @@ function formatDuration(ms: number, locale: string): string {
 export function formatNumber(
   format: NumberFormat,
   value: unknown,
-  { locale, currency }: NumberFormatOptions,
+  { locale, currency, fractionDigits }: NumberFormatOptions,
 ): string | undefined {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
   switch (format) {
     case "integer":
       return numberFormatter("integer", locale).format(value);
+    case "decimal":
+      return numberFormatter("decimal", locale, fractionDigits).format(value);
+    case "percent":
+      return numberFormatter("percent", locale, fractionDigits).format(value);
     case "currency":
       if (!currency) throw new Error('formatNumber("currency") precisa da moeda (`currency`).');
       return formatMoney(value, locale, currency);
@@ -166,7 +188,7 @@ export function formatBytes(bytes: number, locale: string): string {
     value /= 1024;
     unit += 1;
   }
-  return `${numberFormatter("decimal", locale).format(value)} ${sizeUnits[unit]}`;
+  return `${numberFormatter("oneDecimal", locale).format(value)} ${sizeUnits[unit]}`;
 }
 
 /**

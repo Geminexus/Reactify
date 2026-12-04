@@ -61,6 +61,20 @@ describe("formatNumber", () => {
     expect(formatNumber("duration", 4200, { locale: "en-US" })).toBe("4.2 s");
   });
 
+  it("decimal: até 2 casas, ou as casas pedidas (mínimo e máximo)", () => {
+    expect(formatNumber("decimal", 1234.567, { locale: "pt-BR" })).toBe("1.234,57");
+    expect(formatNumber("decimal", 1234.5, { locale: "pt-BR" })).toBe("1.234,5");
+    expect(formatNumber("decimal", 1234.5, { locale: "pt-BR", fractionDigits: 2 })).toBe(
+      "1.234,50",
+    );
+  });
+
+  it("percent recebe a fração, com até 1 casa", () => {
+    expect(formatNumber("percent", 0.125, { locale: "pt-BR" })).toBe("12,5%");
+    expect(formatNumber("percent", 0.5, { locale: "en-US" })).toBe("50%");
+    expect(formatNumber("percent", 0.1234, { locale: "en-US", fractionDigits: 2 })).toBe("12.34%");
+  });
+
   it("valor que não é número finito vira undefined", () => {
     expect(formatNumber("integer", "12", { locale: "pt-BR" })).toBeUndefined();
     expect(formatNumber("integer", Number.NaN, { locale: "pt-BR" })).toBeUndefined();

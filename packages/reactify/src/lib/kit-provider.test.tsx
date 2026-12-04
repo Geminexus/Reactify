@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { enUS } from "react-day-picker/locale";
 
-import { KitProvider, type LinkRenderProps } from "./kit-provider";
+import { Calendar } from "../primitives/calendar";
+import { KitProvider, useKit, type LinkRenderProps } from "./kit-provider";
 import { useFormat } from "./use-format";
 import type { DataState } from "./data-state";
 import { QueryState } from "../components/feedback/query-state/query-state";
@@ -74,6 +76,79 @@ function FormattedTotal() {
   return <p>total: {formatNumber("integer", 1234)}</p>;
 }
 
+function MessagesProbe() {
+  const { messages } = useKit();
+  return (
+    <p>
+      {messages.retry} | {messages.cancel}
+    </p>
+  );
+}
+
+describe("KitProvider: o locale escolhe os textos", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("locale en-US sem messages mostra o texto do kit em inglês", () => {
+    render(<KitProvider locale="en-US">{renderFailed(new Error("Failed to fetch"))}</KitProvider>);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("mapa por locale usa o do mapa e cai no pt-BR por chave faltante", () => {
+    render(
+      <KitProvider locale="es-ES" messages={{ "es-ES": { retry: "Reintentar" } }}>
+        <MessagesProbe />
+      </KitProvider>,
+    );
+    expect(screen.getByText("Reintentar | Cancelar")).toBeInTheDocument();
+  });
+
+  it("mapa com a região do locale cai na chave da língua", () => {
+    render(
+      <KitProvider locale="en-GB" messages={{ en: { retry: "Have another go" } }}>
+        <MessagesProbe />
+      </KitProvider>,
+    );
+    expect(screen.getByText("Have another go | Cancel")).toBeInTheDocument();
+  });
+
+  it("objeto parcial com locale vai sobre o embutido do locale", () => {
+    render(
+      <KitProvider locale="en-US" messages={{ retry: "Reload" }}>
+        <MessagesProbe />
+      </KitProvider>,
+    );
+    expect(screen.getByText("Reload | Cancel")).toBeInTheDocument();
+  });
+
+  it("locale sem catálogo: textos em pt-BR, calendário na língua e um aviso só", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { rerender } = render(
+      <KitProvider locale="es-MX">
+        <MessagesProbe />
+        <Calendar defaultMonth={new Date(2026, 2, 1)} />
+      </KitProvider>,
+    );
+    rerender(
+      <KitProvider locale="es-MX">
+        <MessagesProbe />
+        <Calendar defaultMonth={new Date(2026, 2, 1)} />
+      </KitProvider>,
+    );
+    expect(screen.getByText("Tentar de novo | Cancelar")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /marzo/i })).toBeInTheDocument();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("dateLocale do provider vence o locale no calendário", () => {
+    render(
+      <KitProvider locale="pt-BR" dateLocale={enUS}>
+        <Calendar defaultMonth={new Date(2026, 2, 1)} />
+      </KitProvider>,
+    );
+    expect(screen.getByRole("button", { name: /march/i })).toBeInTheDocument();
+  });
+});
+
 describe("KitProvider aninhado", () => {
   it("herda do provider de fora o link, as mensagens e o locale que não passa", () => {
     render(
@@ -104,6 +179,7 @@ describe("KitProvider aninhado", () => {
     );
     expect(screen.getByText("total: 1.234")).toBeInTheDocument();
     expect(screen.getByText("total: 1,234")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Recarregar" })).toBeInTheDocument();
+    // O quadro em en-US usa o catálogo dele, não a troca em pt-BR de fora.
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });
