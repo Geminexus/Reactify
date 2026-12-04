@@ -472,7 +472,16 @@ export function FileFieldRenderer({
 }
 
 /** Props do `FileField`: a config do tipo `file` mais o contrato de valor (lista de `File`, vazia `[]`). */
-export type FileFieldProps = ConventionalProps<FileFieldConfig, File[]>;
+export type FileFieldProps = ConventionalProps<FileFieldConfig, File[]> & {
+  /**
+   * Chamado quando o estado agregado do envio muda: `uploading` com algum
+   * arquivo subindo, `failed` com algum que falhou (e segue na lista). Nunca
+   * repete o mesmo estado. Fora do `FormBuilder` nada bloqueia o envio do
+   * formulário: use isto para desabilitar o botão de enviar enquanto
+   * `uploading` ou `failed` for `true`.
+   */
+  onUploadStateChange?: (state: { uploading: boolean; failed: boolean }) => void;
+};
 
 /**
  * Arquivos fora do `FormBuilder`, com a mesma área de soltar, as mesmas
@@ -480,13 +489,25 @@ export type FileFieldProps = ConventionalProps<FileFieldConfig, File[]>;
  * progresso e "Tentar de novo") do campo `file` do formulário. O estado do
  * envio fica no próprio campo: sem formulário, nada bloqueia o envio de quem
  * usa. Controlado com `value`, não controlado com `defaultValue`; o
- * `onChange` recebe a lista de `File` (`[]` ao esvaziar). Serve direto no
+ * `onChange` recebe a lista de `File` (`[]` ao esvaziar). Com `upload`, nada
+ * bloqueia o envio de quem usa: bloqueie com `onUploadStateChange`. Serve direto no
  * `Controller` do react-hook-form (`{...field}`).
  *
  * @example <FileField label="Nota fiscal" accept=".pdf" maxSize={2_000_000} />
  */
-export function FileField(props: FileFieldProps): ReactElement {
+export function FileField({ onUploadStateChange, ...props }: FileFieldProps): ReactElement {
   const uploads = useLocalUploads();
+  const statuses = [...uploads.states.values()].map((state) => state.status);
+  const uploading = statuses.includes("uploading");
+  const failed = statuses.includes("failed");
+  // Último estado avisado: o mesmo estado não é avisado de novo.
+  const notified = useRef({ uploading: false, failed: false });
+  useEffect(() => {
+    const last = notified.current;
+    if (last.uploading === uploading && last.failed === failed) return;
+    notified.current = { uploading, failed };
+    onUploadStateChange?.({ uploading, failed });
+  }, [uploading, failed, onUploadStateChange]);
   return (
     <FileFieldRenderer
       {...useConventionalField<FileFieldConfig, File[]>("file", props, [])}

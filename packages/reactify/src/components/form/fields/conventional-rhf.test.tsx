@@ -153,6 +153,37 @@ describe("campos convencionais no Controller do react-hook-form", () => {
     expect(screen.getByRole("textbox", { name: "Nome" })).toHaveFocus();
   });
 
+  it("DateField: erro no envio foca o campo de data e disabled o desabilita", async () => {
+    function OnlyDate({ locked }: { locked?: boolean }) {
+      const form = useForm<{ entrega: Date }>({
+        resolver: zodResolver(z.object({ entrega: z.date({ error: "Informe a data." }) })),
+      });
+      return (
+        <form onSubmit={form.handleSubmit(vi.fn())} noValidate>
+          <Controller
+            control={form.control}
+            name="entrega"
+            disabled={locked}
+            render={({ field, fieldState }) => (
+              <DateField {...field} label="Entrega" error={fieldState.error?.message} />
+            )}
+          />
+          <button type="submit">Agendar</button>
+        </form>
+      );
+    }
+    const { unmount } = render(<OnlyDate />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Agendar" }));
+
+    expect(await screen.findByText("Informe a data.")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Entrega" })).toHaveFocus();
+    unmount();
+
+    render(<OnlyDate locked />);
+    expect(screen.getByRole("textbox", { name: "Entrega" })).toBeDisabled();
+  });
+
   it("disabled do Controller desabilita o controle", () => {
     function Locked() {
       const form = useForm<{ nome: string }>();

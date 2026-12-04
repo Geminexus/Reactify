@@ -99,5 +99,7 @@ export function useUploadStore({ retained, onChange }: UploadStoreOptions = {}) 
     [retained, update],
   );
 
-  return { states: store.current, current: () => store.current, start, keepOnly };
+  const current = useCallback(() => store.current, []);
+
+  return { states: store.current, current, start, keepOnly };
 }

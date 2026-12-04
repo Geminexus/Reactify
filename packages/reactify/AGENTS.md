@@ -253,7 +253,17 @@ O vazio de cada valor: texto `""`; checkbox e switch `false`; autocomplete com
 `multiple`, `[]`. Nos demais (número, moeda, select, radio, autocomplete e
 slider; com `range`, o par `[de, até]`), limpo é `undefined`, que combina com
 `.optional()` do schema; `null` também é aceito como valor vazio na entrada
-(`value`, `defaultValue`).
+(`value`, `defaultValue`). Data e intervalo (`DateField`, com `range`) limpam
+como `undefined`; `FileField` esvazia como `[]`.
+
+Solto, o `FileField` com `upload` não tem formulário que bloqueie o envio:
+use `onUploadStateChange` (`{ uploading, failed }`, chamado só quando o estado
+muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
+
+```tsx
+<FileField label="Nota fiscal" upload={sendInvoice} onUploadStateChange={setUploadState} />
+<Button disabled={uploadState.uploading || uploadState.failed}>Enviar</Button>
+```
 
 ## Helpers
 
