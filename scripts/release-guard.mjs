@@ -42,7 +42,7 @@ export function releaseProblems(pkg, versions) {
   if (versions === null) {
     return [
       `${pkg.name} nunca foi publicado no npm, e o Trusted Publisher não existe para um pacote novo: ` +
-        "rode scripts/bootstrap-npm-package.mjs e configure o Trusted Publisher.",
+        "rode `make npm-bootstrap` (scripts/bootstrap-npm-package.mjs) e configure o Trusted Publisher.",
     ];
   }
   return [];

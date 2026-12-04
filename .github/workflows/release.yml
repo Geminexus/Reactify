@@ -5,9 +5,10 @@ name: Release
 #  - sem changesets, publica no npm a versão que ainda não está no registry.
 #
 # Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance: o repo
-# de origem é público. A primeira versão sai à mão, com
-# `scripts/bootstrap-npm-package.mjs` (uso do dono, uma vez); depois o dono
-# configura o Trusted Publisher do pacote no npmjs.com e o CI assume.
+# de origem é público. Quem publica é o pnpm 11 (o `changeset publish` chama
+# `pnpm publish`), com OIDC próprio. A primeira versão sai à mão, com
+# `make npm-bootstrap` (uso do dono, uma vez); depois o dono configura o
+# Trusted Publisher do pacote no npmjs.com e o CI assume.
 #
 # O `paths` poupa runner: push sem changeset nem versão nova não tem o que lançar.
 on:
@@ -28,6 +29,9 @@ permissions:
 jobs:
   npm:
     name: "@geminexus/reactify → npm"
+    # Desligado até a primeira publicação: o dono liga a variável quando publicar
+    # (Settings > Secrets and variables > Actions > Variables: RELEASE_ENABLED=true).
+    if: vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,14 +46,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # OIDC (Trusted Publisher) exige npm >= 11.5.1.
+      # O npm não publica: só serve ao `npm info` do Changesets (que decide o
+      # que falta publicar) e ao `npm view` do release-guard.
       # ATENÇÃO: este `@latest` acompanha os majors do npm, e o npm 12 mudou o
       # `npm info --json` para SEMPRE devolver um array. O @changesets/cli até
       # 2.31.0 lia `.versions` do objeto de topo, achava que nada estava
       # publicado e tentava republicar a versão atual: o registry recusava e o
       # job ficava vermelho. Corrigido no 2.31.1 (por isso `^2.31.1` na raiz).
       # Se um novo major do npm quebrar de novo, olhe primeiro a versão do Changesets.
-      - name: Atualizar npm (OIDC)
+      - name: Atualizar npm (npm info do Changesets)
         run: npm install --global npm@latest
 
       - run: pnpm install --frozen-lockfile
@@ -74,4 +79,8 @@ jobs:
           commitMode: github-api
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+          # O pnpm 11 só lê config de ambiente com prefixo `pnpm_config_` (o
+          # `NPM_CONFIG_*` não chega a ele) e ignora `publishConfig.provenance`
+          # do package.json (que fica para quem publica com o npm). Sob OIDC ele
+          # já tenta provenance sozinho; a variável a torna exigência explícita.
+          pnpm_config_provenance: "true"

@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
-# pre-commit: formata os arquivos staged do pacote e roda o lint, via `make`.
+# pre-commit: confere a formatação dos arquivos staged do pacote e roda o lint,
+# via `make`. Não formata nem faz stage: se algum arquivo precisar de
+# formatação, aborta e diz o `make fmt-file` de cada um.
 # Ativar uma vez por clone: `make setup`.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-# Só o que o prettier do pacote cobre; exclui os removidos do commit.
-mapfile -t files < <(
-  git diff --cached --name-only --diff-filter=ACMR -- 'packages/reactify/*' |
-    grep -E '\.(ts|tsx|js|mjs|json|css)$' || true
-)
+# Só o que o prettier do pacote cobre; exclui os removidos do commit. Lista
+# separada por NUL e guardada em array: nome com espaço passa inteiro.
+files=()
+while IFS= read -r -d '' file; do
+  [[ "$file" =~ \.(ts|tsx|js|mjs|json|css)$ ]] && files+=("$file")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- 'packages/reactify/*')
 
 if [ "${#files[@]}" -eq 0 ]; then
   exit 0
 fi
 
-make fmt-file FILE="${files[*]}"
-git add -- "${files[@]}"
+printf '%s\0' "${files[@]}" | make fmt-check-staged
 make lint

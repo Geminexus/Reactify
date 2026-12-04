@@ -98,6 +98,10 @@ check: lint typecheck test\:unit ## lint + typecheck + unit
 check\:forbidden: ## Falha se achar termo proibido no texto público
 	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
 
+# A mesma lista sobre uma mensagem de commit, pela entrada padrão (hook commit-msg).
+check\:forbidden-msg: ## Termo proibido na mensagem lida da entrada padrão
+	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-forbidden.sh -
+
 # Ferramentas de agente do Storybook. `tools` acha a vitrine pelo registro de
 # instâncias em `.cache/storybook-state` e fala com ela pela rede do host.
 tools: ## Ferramentas de agente do Storybook (ARGS="docs list")
@@ -108,23 +112,39 @@ skills: ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
 	$(PNPM) --filter $(DOCS) exec storybook skills $(ARGS)
 
 # actionlint oficial em container, sobre .github/workflows (sem workflows ele
-# falha, de propósito). Fixe a tag se o `latest` quebrar o gate.
+# falha, de propósito). A tag é a mesma do `ci.yml`: mude as duas juntas.
+ACTIONLINT_VERSION := 1.7.12
 lint\:workflows: ## actionlint nos workflows do GitHub
-	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:latest -color
+	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:$(ACTIONLINT_VERSION) -color
 
-# Lógica do release-guard (scripts/release-guard.mjs) sem rede: `npm view` simulado.
-test\:release-guard: ## Testa o release-guard (node --test, em container)
-	$(RUN) $(TOOLS_IMAGE) node --test scripts/release-guard.test.mjs
+# Os testes dos scripts da raiz (release-guard, bootstrap, gate de termos), sem
+# rede nem git de verdade: `npm view` e o estado do repo são simulados.
+test\:scripts: ## Testa os scripts de scripts/ (node --test, em container)
+	$(RUN) $(TOOLS_IMAGE) node --test scripts/*.test.mjs
+
+# Primeira publicação do pacote, uso do dono, uma vez (scripts/bootstrap-npm-package.mjs).
+# Interativo (-it). O token vem do ambiente do host (`-e NPM_TOKEN`, sem valor na
+# linha de comando) e o container não monta ~/.ssh: fetch, tag e push ficam no
+# host, e o script imprime os comandos.
+npm-bootstrap: ## Primeira publicação no npm (NPM_TOKEN=<token> make npm-bootstrap)
+	@test -n "$$NPM_TOKEN" || { echo "uso: NPM_TOKEN=<token> make npm-bootstrap"; exit 1; }
+	docker run --rm -it -v $(CURDIR):/repo -w /repo \
+	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+	  -e NPM_TOKEN $(TOOLS_IMAGE) node scripts/bootstrap-npm-package.mjs
+
+# Formatação do conteúdo staged, lista separada por NUL na entrada padrão (hook pre-commit).
+fmt-check-staged: ## Confere a formatação dos arquivos staged (lista NUL na entrada)
+	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-staged-format.sh
 
 # Espelho do CI: ao mudar este alvo, mude `.github/workflows/ci.yml` (e o inverso).
-verify: check lint\:workflows test\:release-guard check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + workflows + stories + build + fronteira + playground + vitrine estática
+verify: check lint\:workflows test\:scripts check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + workflows + stories + build + fronteira + playground + vitrine estática
 
 fmt: ## Formata o pacote com o prettier
 	$(PNPM) --filter $(PKG) run format
 
 fmt-file: ## Formata um arquivo (FILE=packages/reactify/src/...)
 	@test -n "$(FILE)" || { echo "uso: make fmt-file FILE=<caminho>"; exit 1; }
-	$(RUN) $(TOOLS_IMAGE) pnpm exec prettier --write $(FILE)
+	$(RUN) $(TOOLS_IMAGE) pnpm exec prettier --write "$(FILE)"
 
 shell: ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
@@ -142,4 +162,4 @@ changeset: ## Cria um changeset (interativo)
 changeset-status: ## Mostra os changesets pendentes
 	$(PNPM) changeset status
 
-.PHONY: help image install setup changeset changeset-status lint\:workflows test\:release-guard lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell
+.PHONY: help image install setup changeset changeset-status lint\:workflows test\:scripts npm-bootstrap fmt-check-staged check\:forbidden-msg lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell

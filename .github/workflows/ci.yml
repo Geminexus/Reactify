@@ -50,15 +50,15 @@ jobs:
       - name: Unit
         run: pnpm --filter @geminexus/reactify run test
 
-      # make lint:workflows
+      # make lint:workflows (mesma tag do ACTIONLINT_VERSION do Makefile)
       - name: Workflows (actionlint)
-        uses: docker://rhysd/actionlint:latest
+        uses: docker://rhysd/actionlint:1.7.12
         with:
           args: -color
 
-      # make test:release-guard
-      - name: Release guard
-        run: node --test scripts/release-guard.test.mjs
+      # make test:scripts
+      - name: Scripts (release-guard, bootstrap, termos)
+        run: node --test scripts/*.test.mjs
 
       # make check:forbidden
       - name: Termos proibidos

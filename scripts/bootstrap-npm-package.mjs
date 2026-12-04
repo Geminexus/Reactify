@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // bootstrap-npm-package.mjs: a primeira publicação de @geminexus/reactify.
 //
-// Uso exclusivo do dono, uma vez.
+// Uso exclusivo do dono, uma vez. Roda em container, pelo `make`:
 //
-//   NPM_TOKEN=<token> node scripts/bootstrap-npm-package.mjs
-//   (ou `npm login` antes e sem NPM_TOKEN)
+//   git fetch origin main          # no host: o script só lê o origin/main local
+//   NPM_TOKEN=<token> make npm-bootstrap
 //
 // Por que existe: a publicação é por OIDC Trusted Publisher, configurado POR
 // PACOTE no npmjs.com, e um pacote que nunca foi publicado não tem página onde
@@ -12,18 +12,22 @@
 // assume.
 //
 // Publicar é IRREVERSÍVEL, então o script recusa tudo o que não for exatamente
-// o bootstrap e pede confirmação antes de cada passo com efeito fora da máquina
-// (publish e push da tag). Ordem:
-//   1. checagens (main sincronizada e limpa, versão ≠ 0.0.0, pacote NOVO no
-//      npm, credencial válida);
+// o bootstrap e pede confirmação antes do publish. Ordem:
+//   1. checagens (main limpa e igual ao origin/main local, versão ≠ 0.0.0,
+//      pacote NOVO no npm, credencial válida);
 //   2. publish só do pacote (`pnpm publish`: o prepublishOnly constrói o dist);
 //   3. confere a versão no registry;
 //   4. espera você configurar o Trusted Publisher no npmjs.com;
-//   5. cria a tag `<pacote>@<versão>` se o CI não a criou.
+//   5. imprime os comandos da tag `<pacote>@<versão>` para você rodar no host.
 //
-// O token nunca vai para a linha de comando: com NPM_TOKEN, ele é gravado num
-// .npmrc temporário (modo 600) apontado por `npm_config_userconfig` e apagado no
-// fim, aconteça o que acontecer. Revogue o token depois do bootstrap.
+// O container não tem chave SSH nem fala com o origin: o script só lê o git
+// (branch, árvore limpa, origin/main já buscado) e nunca roda fetch, tag nem
+// push. Esses ficam com o dono, no host.
+//
+// O token nunca vai para a linha de comando: o `make` o repassa por ambiente,
+// ele é gravado num .npmrc temporário (modo 600) apontado por
+// `npm_config_userconfig` (o npm e o pnpm leem) e apagado no fim, aconteça o que
+// acontecer. Revogue o token depois do bootstrap.
 // ─────────────────────────────────────────────────────────────
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -52,7 +56,7 @@ export function bootstrapProblems(state) {
   if (dirty) problems.push("a árvore tem alterações não commitadas: o tarball sairia delas.");
   if (ahead > 0 || behind > 0) {
     problems.push(
-      `a main local não bate com origin/main (${ahead} à frente, ${behind} atrás): rode \`git pull\`.`,
+      `a main local não bate com origin/main (${ahead} à frente, ${behind} atrás): no host, rode \`git fetch origin main\` e \`git pull\`.`,
     );
   }
   if (registry !== null) {
@@ -61,14 +65,19 @@ export function bootstrapProblems(state) {
     );
   }
   if (npmUser === null) {
-    problems.push("sem credencial do npm: passe NPM_TOKEN=<token> ou rode `npm login` antes.");
+    problems.push("sem credencial do npm: rode `NPM_TOKEN=<token> make npm-bootstrap`.");
   }
   return problems;
 }
 
-/** Linha de comando do publish: só o pacote, pelo pnpm (troca `workspace:`). */
+/** Argumentos do `pnpm` no publish: só o pacote (o pnpm troca o `workspace:`). */
 export function publishArgs() {
-  return ["pnpm", "--filter", PKG_NAME, "publish", "--access", "public", "--no-git-checks"];
+  return ["--filter", PKG_NAME, "publish", "--access", "public", "--no-git-checks"];
+}
+
+/** Comandos da tag `<pacote>@<versão>`, presa ao commit publicado, para o host. */
+export function tagCommands(spec, sha) {
+  return ["git fetch --tags origin", `git tag ${spec} ${sha}`, `git push origin ${spec}`];
 }
 
 /** Conteúdo do .npmrc temporário com o token. */
@@ -121,7 +130,7 @@ async function main() {
       delete env.NPM_TOKEN;
     }
 
-    git("fetch", "origin", "main", "--quiet");
+    // Só leitura: o origin/main é o que o dono buscou no host antes.
     const [behind, ahead] = git("rev-list", "--left-right", "--count", "origin/main...HEAD")
       .split(/\s+/)
       .map(Number);
@@ -151,7 +160,8 @@ async function main() {
       return;
     }
 
-    run("corepack", publishArgs(), env);
+    const sha = git("rev-parse", "HEAD");
+    run("pnpm", publishArgs(), env);
 
     // O registry pode demorar alguns segundos para servir a versão nova.
     let live = false;
@@ -172,14 +182,15 @@ async function main() {
     );
     await rl.question("Enter quando estiver configurado... ");
 
-    const tagExists = git("ls-remote", "--tags", "origin", `refs/tags/${spec}`) !== "";
-    if (!tagExists && (await confirm(`A tag ${spec} não existe no origin. Criar no HEAD e dar push?`))) {
-      git("tag", spec, "HEAD");
-      git("push", "origin", spec);
-      console.log(`tag ${spec} enviada.`);
-    }
-
-    console.log("\nBootstrap concluído. Revogue o token usado (npmjs.com > Access Tokens).");
+    console.log(
+      [
+        "",
+        `Se a tag ${spec} ainda não existe no origin, rode no host:`,
+        ...tagCommands(spec, sha).map((command) => `  ${command}`),
+        "",
+        "Bootstrap concluído. Revogue o token usado (npmjs.com > Access Tokens).",
+      ].join("\n"),
+    );
   } finally {
     rl.close();
     if (tmp) rmSync(tmp, { recursive: true, force: true });

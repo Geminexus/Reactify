@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# commit-msg: o gate de termos proibidos (`make check:forbidden`) sobre a
+# mensagem do commit. A mensagem vai pela entrada padrão, então o caminho que o
+# git passa em "$1" não precisa existir dentro do container.
+# Ativar uma vez por clone: `make setup`.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+make check:forbidden-msg < "$1"
