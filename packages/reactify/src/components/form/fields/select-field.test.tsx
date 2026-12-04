@@ -165,6 +165,31 @@ describe("campo select", () => {
     expect(screen.getByRole("combobox", { name: "Etiquetas" })).not.toHaveAttribute("aria-invalid");
   });
 
+  it('opção 42 e opção "42" se distinguem', async () => {
+    const onChange = vi.fn();
+    render(
+      <form aria-label="Pedido">
+        <SelectField
+          name="referencia"
+          label="Referência"
+          options={[
+            { value: 42, label: "Pedido 42" },
+            { value: "42", label: "Código 42" },
+          ]}
+          onChange={onChange}
+        />
+      </form>,
+    );
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Referência" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Código 42" }));
+
+    expect(onChange).toHaveBeenLastCalledWith("42");
+    // O envio nativo do `<form>` leva o valor, nunca a chave interna.
+    const form = screen.getByRole("form", { name: "Pedido" }) as HTMLFormElement;
+    expect(new FormData(form).get("referencia")).toBe("42");
+  });
+
   it("opção desabilitada não se escolhe", async () => {
     const onChange = vi.fn();
     render(

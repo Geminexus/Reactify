@@ -21,7 +21,13 @@ import type {
   FieldOptions,
   FieldRendererProps,
 } from "../field-types";
-import { configOptions, findOption, sameOptionValue } from "../field-options";
+import {
+  configOptions,
+  findOption,
+  optionKey,
+  sameOptionValue,
+  warnUnknownValue,
+} from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import type { ClassNames } from "../../../lib/customization";
 import {
@@ -214,6 +220,29 @@ function useOptionLabels(
   return { labelOf, remember };
 }
 
+/**
+ * Avisa, em desenvolvimento, o valor guardado que não está nas `options`
+ * fixas, como o `select`. Não avisa sem lista fixa (`loadOptions`), com
+ * `allowCreate` (o valor de fora é uma tag criada) nem com `loading` (as
+ * opções ainda vêm).
+ */
+function useWarnUnknownValues(
+  name: string,
+  values: readonly FieldOptionValue[],
+  fixedOptions: readonly FieldOption[] | undefined,
+  skip: boolean,
+) {
+  const unknown =
+    fixedOptions && !skip ? values.filter((item) => !findOption(fixedOptions, item)) : [];
+  // Em JSON, para o efeito rodar só quando a lista muda e o número seguir número.
+  const unknownKey = JSON.stringify(unknown);
+  useEffect(() => {
+    for (const item of JSON.parse(unknownKey) as FieldOptionValue[]) {
+      warnUnknownValue("AutocompleteField", name, item);
+    }
+  }, [unknownKey, name]);
+}
+
 /** Valor do formulário como lista de `value`, nos dois modos. */
 function toValues(value: unknown, multiple: boolean): FieldOptionValue[] {
   if (multiple) return Array.isArray(value) ? value.filter(isOptionValue) : [];
@@ -393,7 +422,7 @@ function ChosenChips({
     <ComboboxPrimitive.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1 ps-1.5">
       {shown.map((option) => (
         <ComboboxPrimitive.Chip
-          key={option.value}
+          key={optionKey(option.value)}
           className="inline-flex max-w-full rounded-xl focus-visible:focus-outline"
         >
           <Chip
@@ -456,7 +485,7 @@ function OptionsPopup({
             />
           ) : (
             <OptionItem
-              key={option.value}
+              key={optionKey(option.value)}
               option={option}
               renderItem={renderItem}
               className={classNames?.option}
@@ -482,7 +511,9 @@ function OptionsPopup({
  *
  * As `options` fixas aceitam `FieldOption`, textos ou objetos da API (com
  * `optionLabel` e `optionValue`). Opção `disabled` aparece e não se escolhe;
- * o autocomplete não agrupa (`group` vale só no `select`).
+ * o autocomplete não agrupa (`group` vale só no `select`). Com `options` e
+ * sem `allowCreate`, valor guardado que não está nelas avisa em
+ * desenvolvimento (com `loading`, espera as opções chegarem).
  *
  * O formulário guarda só o `value` (ou a lista deles, com `multiple`), com o
  * tipo original (o número continua número). O rótulo sai das opções já vistas; o valor que nenhuma busca trouxe (edição)
@@ -540,6 +571,7 @@ export function AutocompleteFieldRenderer({
         : undefined,
     [fixedList, optionLabel, optionValue, config.name],
   );
+  useWarnUnknownValues(config.name, values, fixedOptions, !!config.allowCreate || !!config.loading);
   const { labelOf, remember } = useOptionLabels(values, fixedOptions, config.loadOption);
   const remote = useRemoteSearch(config.loadOptions, remember, config.minQueryLength);
   const selected = values.map(labelOf);

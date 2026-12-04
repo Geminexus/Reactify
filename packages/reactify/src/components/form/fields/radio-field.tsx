@@ -86,11 +86,10 @@ export function RadioFieldRenderer({
         disabled={disabled}
         readOnly={readonly}
         aria-required={required || undefined}
-        // O Base UI recebe a chave em texto; o formulário, o `value` original.
-        value={chosen ? optionKey(chosen.value) : null}
-        onValueChange={(next) =>
-          onChange(options.find((option) => optionKey(option.value) === next)?.value)
-        }
+        // O Base UI recebe o `value` original e compara por `===`: as opções
+        // `42` e `"42"` são duas, e o envio nativo do `<form>` leva o valor.
+        value={chosen ? chosen.value : null}
+        onValueChange={(next) => onChange(findOption(options, next)?.value)}
         inputRef={inputRef as Ref<HTMLInputElement>}
         aria-labelledby={labelId(id)}
         aria-invalid={!!error || undefined}
@@ -111,7 +110,7 @@ export function RadioFieldRenderer({
               )}
             >
               <RadioGroupItem
-                value={optionKey(option.value)}
+                value={option.value}
                 disabled={option.disabled}
                 onBlur={onBlur}
                 className="mt-0.5"
