@@ -114,9 +114,18 @@ export function fieldBoxStyle({
   rounded,
   prependIcon,
   appendIcon,
+  slots,
   loading,
 }: FieldBoxStyle): FieldBoxStyle {
-  return { variant, density, rounded, prependIcon, appendIcon, loading };
+  return { variant, density, rounded, prependIcon, appendIcon, slots, loading };
+}
+
+/**
+ * Se o campo mostra o "Limpar": a config `clearable` do campo ou, sem ela, o
+ * padrão da chave `Field` do `KitDefaults`.
+ */
+export function useFieldClearable(clearable: boolean | undefined): boolean {
+  return !!useKitDefaults("Field", { clearable }).clearable;
 }
 
 /**
@@ -157,6 +166,7 @@ export function FieldBox(
     rounded,
     prependIcon,
     appendIcon,
+    slots,
     loading,
     readonly,
     disabled,
@@ -197,6 +207,14 @@ export function FieldBox(
     >
       {loading && <LoadingBorder shape={variant === "filled" ? "line" : "box"} />}
       {prependIcon && <IconSlot className="pl-2.5 text-muted-foreground">{prependIcon}</IconSlot>}
+      {slots?.prependInner && (
+        <div
+          data-slot="field-prepend-inner"
+          className="flex shrink-0 items-center self-center pl-1"
+        >
+          {slots.prependInner}
+        </div>
+      )}
       {children}
       {onClear && !disabled && (
         <Button
@@ -214,6 +232,11 @@ export function FieldBox(
         >
           {icons.clear}
         </Button>
+      )}
+      {slots?.appendInner && (
+        <div data-slot="field-append-inner" className="flex shrink-0 items-center self-center pr-1">
+          {slots.appendInner}
+        </div>
       )}
       {appendIcon && <IconSlot className="pr-2.5 text-muted-foreground">{appendIcon}</IconSlot>}
     </div>
@@ -259,6 +282,11 @@ export function counterText(
 ): string | undefined {
   if (counter === undefined || counter === false) return undefined;
   return messages.characterCount(text.length, counter === true ? undefined : counter);
+}
+
+/** O texto passou do limite do `counter` (só com limite numérico). */
+export function counterOver(counter: boolean | number | undefined, text: string): boolean {
+  return typeof counter === "number" && text.length > counter;
 }
 
 /**
@@ -393,6 +421,8 @@ interface FieldFrameProps {
   hint?: ReactNode;
   /** Texto do contador de caracteres (`messages.characterCount`), ao lado da ajuda. */
   counter?: string;
+  /** O contador passou do limite: `data-over` e a cor de erro (ver `counterOver`). */
+  counterOver?: boolean;
   /** Erros do campo, na ordem do schema (ver `FieldErrorText`). */
   error?: readonly string[];
   /**
@@ -432,6 +462,7 @@ export function FieldFrame({
   disabled,
   hint,
   counter,
+  counterOver: over,
   error,
   labelMode = "control",
   children,
@@ -470,8 +501,10 @@ export function FieldFrame({
           {hintText}
           <p
             id={counterId(id)}
+            data-over={over || undefined}
             className={cn(
-              "ml-auto shrink-0 text-meta text-muted-foreground tabular-nums",
+              "ml-auto shrink-0 text-meta tabular-nums",
+              over ? "text-destructive" : "text-muted-foreground",
               classNames?.counter,
             )}
           >

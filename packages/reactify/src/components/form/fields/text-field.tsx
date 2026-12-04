@@ -14,10 +14,12 @@ import {
   prefixId,
   suffixId,
   useFieldClassNames,
+  useFieldClearable,
+  counterOver,
 } from "./field-frame";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { useKit } from "../../../lib/kit-provider";
-import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
+import { caretAfterTokens, countTokens, createMask, maskInputMode } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
 
 export type TextFieldConfig = Extract<FieldConfig, { type: "text" }>;
@@ -48,6 +50,7 @@ export function TextFieldRenderer({
 }: FieldRendererProps<TextFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
+  const clearable = useFieldClearable(config.clearable);
   const text = typeof value === "string" ? value : "";
   const mask = useMemo(() => (config.mask ? createMask(config.mask) : undefined), [config.mask]);
   const display = mask ? mask.masked(text) : text;
@@ -83,6 +86,7 @@ export function TextFieldRenderer({
       label={config.label}
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
+      counterOver={counterOver(config.counter, text)}
       error={error}
       required={required}
       disabled={disabled}
@@ -93,7 +97,7 @@ export function TextFieldRenderer({
         {...fieldBoxStyle(config)}
         readonly={readonly}
         disabled={disabled}
-        onClear={config.clearable && !readonly && text !== "" ? () => onChange("") : undefined}
+        onClear={clearable && !readonly && text !== "" ? () => onChange("") : undefined}
         className={classNames?.box}
       >
         {config.prefix && (
@@ -106,6 +110,9 @@ export function TextFieldRenderer({
           id={id}
           ref={inputRef as Ref<HTMLInputElement>}
           name={config.name}
+          type={config.inputType}
+          inputMode={maskInputMode(config.mask)}
+          autoComplete={config.autoComplete}
           value={display}
           onChange={(event) => change(event.target)}
           onBlur={onBlur}

@@ -197,6 +197,15 @@ export interface FieldBoxStyle {
   /** Ícone depois do controle, dentro da moldura. Decorativo. */
   appendIcon?: ReactNode;
   /**
+   * Conteúdo interativo dentro da moldura (um botão "Copiar" ou "Buscar CEP",
+   * um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes
+   * do controle; `appendInner` fica depois do controle (e do "Limpar"), antes
+   * do `appendIcon`. Clicar num botão ou campo deles não move o foco para o
+   * controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que
+   * for interativo.
+   */
+  slots?: { prependInner?: ReactNode; appendInner?: ReactNode };
+  /**
    * Carregando (opções, validação no servidor): um traço percorre a borda da
    * moldura e o controle fica `aria-busy`. O campo segue editável.
    */
@@ -222,7 +231,9 @@ interface ClearableConfig {
   /**
    * Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há
    * valor (e o campo não é `readonly`). Limpa pelo formulário (validação e
-   * estado de alterado acompanham) e devolve o foco ao controle.
+   * estado de alterado acompanham) e devolve o foco ao controle. O padrão do
+   * app vem da chave `Field` do `KitDefaults` (`clearable`); a config do
+   * campo vence, inclusive com `false`.
    */
   clearable?: boolean;
 }
@@ -231,7 +242,8 @@ interface CounterConfig {
   /**
    * Contador de caracteres sob o campo: `true` mostra quantos há; um número
    * mostra "atual/máximo". Só mostra: o limite em si é regra do schema
-   * (`max`), e o campo não corta a digitação.
+   * (`max`), e o campo não corta a digitação. Acima do número, o contador
+   * fica `text-destructive` e leva `data-over`.
    */
   counter?: boolean | number;
 }
@@ -332,17 +344,39 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       ClearableConfig &
       CounterConfig &
       AffixConfig &
-      MaskConfig & { type: "text" })
+      MaskConfig & {
+        type: "text";
+        /**
+         * O `type` do input, que decide o teclado do celular e a validação do
+         * navegador. Padrão `"text"`. Com `mask`, o teclado numérico ou de
+         * telefone já vem do preset.
+         */
+        inputType?: "text" | "email" | "tel" | "url" | "search";
+        /** O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…). */
+        autoComplete?: string;
+      })
   | (FieldBase<V> &
       FieldBoxStyle &
       ClearableConfig &
-      CounterConfig & { type: "textarea"; rows?: number })
+      CounterConfig & {
+        type: "textarea";
+        /** Altura mínima, em linhas. Sem `rows`, a área começa com 96px. */
+        rows?: number;
+        /** Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. */
+        maxRows?: number;
+      })
   | (FieldBase<V> &
       FieldBoxStyle &
       ClearableConfig &
       AffixConfig &
       RangeConfig & {
         type: "number";
+        /**
+         * Botões de passo: `split` (padrão) põe − e + nas pontas; `hidden`
+         * esconde os dois (peso, preço, código), e as setas do teclado e a
+         * roda seguem valendo.
+         */
+        controls?: "split" | "hidden";
         /** Casas decimais fixas na exibição, no `locale` do `KitProvider`. */
         precision?: number;
       })
@@ -459,6 +493,12 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * oculto e à vista. Só muda a exibição; o valor é o mesmo.
          */
         revealable?: boolean;
+        /**
+         * O `autocomplete` do input. Padrão `"new-password"` (cadastro e troca
+         * de senha); use `"current-password"` num login, para o gerenciador de
+         * senhas preencher.
+         */
+        autoComplete?: "new-password" | "current-password" | "off";
       })
   | (FieldBase<V, FileFieldPart> & {
       /**

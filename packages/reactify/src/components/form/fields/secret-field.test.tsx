@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
+import { SecretField } from "./secret-field";
 
 describe("segredo revealable", () => {
   it("o botão alterna o texto entre oculto e à vista, sem mudar o valor", async () => {
@@ -35,5 +36,22 @@ describe("segredo revealable", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(onSubmit).toHaveBeenCalledWith({ apiKey: "sk-123" });
+  });
+});
+
+describe("segredo com autoComplete", () => {
+  it("sem a prop pede senha nova; com current-password, a de login", () => {
+    render(
+      <>
+        <SecretField label="Nova senha" />
+        <SecretField label="Senha de acesso" autoComplete="current-password" />
+      </>,
+    );
+
+    expect(screen.getByLabelText("Nova senha")).toHaveAttribute("autocomplete", "new-password");
+    expect(screen.getByLabelText("Senha de acesso")).toHaveAttribute(
+      "autocomplete",
+      "current-password",
+    );
   });
 });

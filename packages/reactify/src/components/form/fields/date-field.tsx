@@ -22,6 +22,7 @@ import {
   fieldControlClass,
   FieldFrame,
   useFieldClassNames,
+  useFieldClearable,
 } from "./field-frame";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
@@ -260,6 +261,7 @@ export function DateFieldRenderer({
   const { messages, locale, icons } = useKit();
   const typing = useDateTyping(config, value, onChange);
   const classNames = useFieldClassNames(config.classNames);
+  const clearable = useFieldClearable(config.clearable);
   const own = useKitDefaults("DateField", { classNames: config.classNames }).classNames;
   // Texto digitado que não serve vai ao formulário como `Date` inválido (o
   // schema o recusa). O campo pode remontar com ele (etapa do diálogo, `show`)
@@ -326,7 +328,7 @@ export function DateFieldRenderer({
             readonly={readonly}
             disabled={disabled}
             onClear={
-              config.clearable && !readonly && (display !== "" || invalidValue)
+              clearable && !readonly && (display !== "" || invalidValue)
                 ? () => {
                     typing.reset();
                     onChange(undefined);

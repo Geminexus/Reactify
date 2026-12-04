@@ -35,6 +35,7 @@ import {
   fieldControlClass,
   FieldFrame,
   useFieldClassNames,
+  useFieldClearable,
 } from "./field-frame";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { Button } from "../../actions/button/button";
@@ -455,6 +456,7 @@ export function AutocompleteFieldRenderer({
 }: FieldRendererProps<AutocompleteFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
+  const clearable = useFieldClearable(config.clearable);
   const own = useKitDefaults("AutocompleteField", { classNames: config.classNames }).classNames;
   const multiple = config.multiple ?? false;
   const anchor = useComboboxAnchor();
@@ -625,7 +627,7 @@ export function AutocompleteFieldRenderer({
               input
             )}
             <BoxAction
-              clear={!!config.clearable && !readonly && !disabled && values.length > 0}
+              clear={clearable && !readonly && !disabled && values.length > 0}
               readonly={readonly || disabled}
             />
           </div>

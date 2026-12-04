@@ -153,6 +153,12 @@ export interface KitComponentDefaults {
      * que não são. Padrão `false` (sem marca).
      */
     requiredMark?: "required" | "optional" | false;
+    /**
+     * Botão "Limpar" em todo campo que o aceita (texto, área, número, moeda,
+     * autocomplete e data). A config `clearable` do campo vence, inclusive
+     * `false`.
+     */
+    clearable?: boolean;
     classNames?: ClassNames<FieldPart>;
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
@@ -297,7 +303,13 @@ const valueKeys: ValueKeys = {
   DateField: {},
   Dialog: { size: false, mobile: false, fullscreen: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },
-  Field: { variant: ["outlined"], density: true, rounded: true, requiredMark: false },
+  Field: {
+    variant: ["outlined"],
+    density: true,
+    rounded: true,
+    requiredMark: false,
+    clearable: false,
+  },
   FileField: {},
   FormBuilder: {},
   FormDialog: { confirmOnClose: false },

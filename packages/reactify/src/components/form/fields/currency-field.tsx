@@ -11,6 +11,7 @@ import {
   fieldControlClass,
   FieldFrame,
   useFieldClassNames,
+  useFieldClearable,
 } from "./field-frame";
 import { formatMoney, formatMoneyInput, parseMoney } from "../../../lib/format";
 import { useKit } from "../../../lib/kit-provider";
@@ -58,6 +59,7 @@ export function CurrencyFieldRenderer({
   const [draft, setDraft] = useState<string | null>(null);
   const display = draft ?? (amount === undefined ? "" : formatMoney(amount, locale, currency));
   const classNames = useFieldClassNames(config.classNames);
+  const clearable = useFieldClearable(config.clearable);
 
   return (
     <FieldFrame
@@ -76,7 +78,7 @@ export function CurrencyFieldRenderer({
         disabled={disabled}
         className={classNames?.box}
         onClear={
-          config.clearable && !readonly && amount !== undefined
+          clearable && !readonly && amount !== undefined
             ? () => {
                 latest.current = undefined;
                 onChange(undefined);
