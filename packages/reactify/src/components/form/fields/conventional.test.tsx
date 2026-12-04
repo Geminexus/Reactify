@@ -86,22 +86,25 @@ describe("camada dos campos convencionais", () => {
     expect(ref.current).toBe(screen.getByRole("textbox", { name: "Entrega" }));
   });
 
-  it("vazio do renderizador vira o vazio do campo", () => {
+  it("limpar entrega undefined, como o FormBuilder; null e undefined entram como vazio", () => {
     const onChange = vi.fn();
     const { result, rerender } = renderHook(
-      ({ value }: { value: number | null }) =>
+      ({ value }: { value: number | null | undefined }) =>
         useConventionalField<NumberFieldConfig, number | null>(
           "number",
           { label: "Qtd", value, onChange },
           null,
         ),
-      { initialProps: { value: 3 as number | null } },
+      { initialProps: { value: 3 as number | null | undefined } },
     );
 
     result.current.onChange(undefined);
-    expect(onChange).toHaveBeenCalledWith(null);
+    expect(onChange).toHaveBeenCalledWith(undefined);
 
     rerender({ value: null });
+    expect(result.current.value).toBeUndefined();
+
+    rerender({ value: undefined });
     expect(result.current.value).toBeUndefined();
   });
 });

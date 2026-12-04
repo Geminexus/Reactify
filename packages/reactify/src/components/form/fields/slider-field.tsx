@@ -181,6 +181,8 @@ export type SliderFieldProps =
  */
 export function SliderField(props: SliderFieldProps): ReactElement {
   // `onChange` e `value` mudam de tipo com `range`; o renderizador fala os dois.
+  // A segurança de tipos vem da união pública (`SliderFieldProps`), não deste
+  // cast interno.
   return (
     <SliderFieldRenderer
       {...useConventionalField<SliderFieldConfig, number | [number, number] | null>(
