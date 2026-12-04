@@ -19,19 +19,22 @@ tipos servem `moduleResolution` `bundler` e `nodenext`.
 ## CSS
 
 O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
-`dist`. No CSS de entrada do app:
+`dist`. No CSS de entrada do app, duas linhas do kit:
 
 ```css
 @import "tailwindcss";
-@source "<node_modules>/@geminexus/reactify/dist";
+@import "@geminexus/reactify/styles/theme.css";
 @import "@fontsource-variable/public-sans";
 @import "@fontsource-variable/jetbrains-mono";
-@import "@geminexus/reactify/styles/theme.css";
 ```
 
-`<node_modules>` é o caminho relativo do CSS até a pasta `node_modules`. Sem o
-`@source`, os componentes saem sem estilo. O tema vai como classe no `<html>`
-(`.dark` ou `.light`; sem classe, claro). As fontes (Public Sans e JetBrains
+O `theme.css` já traz o `@source` do `dist`: não escreva caminho de
+`node_modules`. A marca é uma variável, `:root { --brand: <cor>; }`, e o kit
+deriva dela primária, contorno e foco nos dois temas (um `ThemeScope` dentro
+do app segue a mesma marca). O tema vai como classe no `<html>`
+(`.dark` ou `.light`; sem classe, claro); `themeScript()` (de
+`lib/theme`) no `<head>` aplica a classe gravada antes da primeira pintura, e
+`useTheme().toggleTheme()` alterna claro e escuro. As fontes (Public Sans e JetBrains
 Mono) ficam fora do tema: sem os dois `@import` delas, o texto usa a fonte do
 sistema.
 

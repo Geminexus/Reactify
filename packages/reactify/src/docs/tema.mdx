@@ -19,8 +19,9 @@ O `KitProvider` aplica a classe e guarda a escolha:
   escolha feita por `setTheme` fica gravada e vence a prop `theme` ao
   recarregar. `null` não grava: o app guarda a escolha em outro lugar e a
   passa por `theme`.
-- `useTheme()` devolve `{ theme, resolvedTheme, setTheme }`. `theme` é a
-  escolha; `resolvedTheme` é o tema em vigor (`light` ou `dark`).
+- `useTheme()` devolve `{ theme, resolvedTheme, setTheme, toggleTheme }`.
+  `theme` é a escolha; `resolvedTheme` é o tema em vigor (`light` ou `dark`);
+  `toggleTheme()` alterna claro e escuro a partir dele e grava.
 
 ```tsx
 <KitProvider theme="system" themeStorageKey="pedidos-theme">
@@ -28,12 +29,8 @@ O `KitProvider` aplica a classe e guarda a escolha:
 </KitProvider>;
 
 function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
-  return (
-    <Button onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-      Trocar tema
-    </Button>
-  );
+  const { toggleTheme } = useTheme();
+  return <Button onClick={toggleTheme}>Trocar tema</Button>;
 }
 ```
 
@@ -51,25 +48,23 @@ um provider só.
 O provider aplica a classe quando o React monta. Até lá, a página pinta no
 claro. Para sair no tema gravado desde a primeira pintura, ponha este script
 no `<head>`, antes do CSS. Ele é opcional e fica com o app: o kit não injeta
-script. Use a mesma chave e o mesmo tema padrão do provider.
+script. O `themeScript()` (de `@geminexus/reactify/lib/theme`) devolve o código
+como string; passe a mesma chave e o mesmo tema padrão do provider.
 
-```html
-<script>
-  (function () {
-    var key = "kit-theme";
-    var fallback = "system";
-    var theme;
-    try {
-      theme = localStorage.getItem(key);
-    } catch (e) {}
-    if (theme !== "light" && theme !== "dark" && theme !== "system") theme = fallback;
-    if (theme === "system") {
-      theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    document.documentElement.classList.add(theme);
-  })();
-</script>
+```tsx
+import { themeScript } from "@geminexus/reactify/lib/theme";
+
+<head>
+  <script
+    dangerouslySetInnerHTML={{
+      __html: themeScript({ storageKey: "pedidos-theme", defaultTheme: "system" }),
+    }}
+  />
+</head>;
 ```
+
+Sem opções, usa a chave `"kit-theme"` e o tema padrão `"system"`, os mesmos do
+provider.
 
 Com renderização no servidor, o script muda a classe do `<html>` antes de o
 React hidratar. Marque o `<html>` com `suppressHydrationWarning`, para o React
@@ -80,6 +75,24 @@ Com um tema fixo, basta escrever a classe no `<html>` e passar o mesmo valor
 ao `theme` do provider, a partir de uma constante só, com
 `themeStorageKey={null}`: sem isso, uma escolha gravada antes venceria a
 constante.
+
+## A marca do app
+
+A marca é uma variável só, no `:root` do app. O kit deriva dela, em cada tema,
+o fundo do botão principal, o texto sobre ele, o contorno e o anel de foco:
+
+```css
+:root {
+  --brand: #1d4ed8;
+}
+```
+
+Um `ThemeScope` dentro do app segue a mesma marca, claro ou escuro: a marca não
+é redeclarada nas classes `.light` e `.dark`. Escolha uma marca que dê 3:1
+sobre o fundo (ela pinta o anel de foco e as marcas pequenas); o que o kit
+deriva dela já passa AA.
+
+<Canvas of={ThemeStories.MarcaPropria} />
 
 ## Tema numa subárvore
 
@@ -154,15 +167,17 @@ O kit exporta, em `foundations/contrast` e `foundations/theme-contrast`:
 
 `values` leva o valor resolvido de **todos** os tokens de `kitThemeTokens`,
 não só os que o tema redefine: o contraste de um par depende dos dois lados.
-O kit não exporta os valores resolvidos dos próprios temas. Copie-os de
-`foundations/tokens.css` (`:root` para o claro, `.dark` para o escuro,
-seguindo cada `var()` até o valor) e troque os que o tema próprio redefine.
+O kit exporta os valores resolvidos dos próprios temas em `kitThemeValues`
+(`light` e `dark`, de `foundations/theme-contrast`): parta deles e troque os
+que o tema próprio redefine.
 
 ```ts
 // Subcaminho `foundations/theme-contrast` do pacote do kit.
-import { checkThemeContrast } from "@geminexus/reactify/foundations/theme-contrast";
+import { checkThemeContrast, kitThemeValues } from "@geminexus/reactify/foundations/theme-contrast";
 
 // `oceanLight` tem um valor para cada nome de `kitThemeTokens`.
+const oceanLight = { ...kitThemeValues.light, primary: "oklch(0.45 0.09 220)" };
+
 it("o tema ocean passa o contraste no claro", () => {
   const failures = checkThemeContrast(oceanLight, "light");
   expect(failures.map(({ pair, ratio }) => `${pair.name}: ${ratio.toFixed(2)}`)).toEqual([]);
