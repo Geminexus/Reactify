@@ -488,14 +488,32 @@ export const CorLivre = meta.story({
       <Button variant="flat" color="#1d4ed8">
         Azul
       </Button>
+      <Button variant="flat" color="#808080">
+        Cinza
+      </Button>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const yellow = getComputedStyle(await canvas.findByRole("button", { name: "Amarelo" }));
-    const blue = getComputedStyle(await canvas.findByRole("button", { name: "Azul" }));
-    // O navegador devolve a cor derivada em oklch: a luminosidade é 0 (preto) ou 1 (branco).
-    await expect(yellow.color).toMatch(/^oklch\(0 /);
-    await expect(blue.color).toMatch(/^oklch\(1 /);
+    // O navegador devolve cores em oklch: pinta num canvas 1x1 e lê o pixel sRGB.
+    const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const toLinear = (value: number) => {
+      const c = value / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (css: string) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = css;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return 0.2126 * toLinear(r!) + 0.7152 * toLinear(g!) + 0.0722 * toLinear(b!);
+    };
+    for (const name of ["Amarelo", "Azul", "Cinza"]) {
+      const style = getComputedStyle(await canvas.findByRole("button", { name }));
+      const [a, b] = [luminance(style.color), luminance(style.backgroundColor)].sort(
+        (x, y) => y - x,
+      );
+      await expect((a! + 0.05) / (b! + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
   },
 });
