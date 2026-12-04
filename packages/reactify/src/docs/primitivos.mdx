@@ -132,6 +132,9 @@ import {
 </SidebarProvider>;
 ```
 
+O `KitProvider` já monta o `Toaster` do kit. Use o primitivo só fora de um
+`KitProvider`, ou com `toaster={false}` nele:
+
 ```tsx
 import { Toaster } from "@geminexus/reactify/primitives/sonner";
 import { toast } from "sonner";

@@ -77,25 +77,21 @@ O guia curto, com a tabela "qual componente usar para quê", está em
 
 ## `KitProvider`: a fronteira com o app
 
-Duas peças vão uma vez só, na raiz do app: o `<Toaster />`
-(`components/feedback/toast/toast`), host dos `toast.*`, e o
-`<KitProvider>` (`lib/kit-provider`).
+O `<KitProvider>` (`lib/kit-provider`) vai uma vez só, na raiz do app, e já
+monta o `Toaster` dos `toast.*`: não ponha um `<Toaster />` seu dentro dele.
 
 ```tsx
 <KitProvider
-  linkRenderer={(href, children, props) => (
-    <Link to={href} {...props}>
-      {children}
-    </Link>
-  )}
+  linkRenderer={linkRenderer} // função estável (useCallback ou fora do componente)
+  toaster={{ position: "top-right" }}
 >
   {app}
-  <Toaster />
 </KitProvider>
 ```
 
 O `KitProvider` monta o host do `confirm()` (sem provider, `confirm()` rejeita
-explícito) e recebe:
+explícito) e o do `Toaster` (config em `toaster`; `false` não monta, e aí o app
+monta o dele) e recebe:
 
 - `messages`: troca qualquer texto embutido; o que não vier fica em pt-BR. Para
   tudo em inglês, passe `enUSMessages` (`lib/messages/en-US`);
