@@ -36,6 +36,7 @@ import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
 import { isOptionalPath } from "./schema-paths";
 import { emptyTextAsUndefined } from "./empty-text";
+import { cloneValue } from "./repeat-values";
 import { createKitErrorMap } from "../../lib/error-map";
 import { deepEqual, formBase, leafEntries, mergeDeep } from "../../lib/form-base";
 import { warnOnce } from "../../lib/dev-warning";
@@ -49,6 +50,12 @@ export interface FormControllerOptions<S extends z.ZodObject> {
   onSubmit: (values: z.infer<S>) => void | Promise<void>;
   /** Chamado depois de um envio que deu certo (o `FormDialog` fecha aqui). */
   onSubmitted?: () => void;
+  /**
+   * O envio que dá certo faz do enviado a nova base, com os valores na tela
+   * mantidos (`sentAsBase`). O `FormBuilder` liga; o `FormDialog`, que fecha
+   * ao enviar, não.
+   */
+  sentBecomesBase?: boolean;
   /** Ver `FormBuilderProps.onDirtyChange`. */
   onDirtyChange?: (dirty: boolean) => void;
   /** Ver `FormBuilderProps.onSubmitError`. */
@@ -360,6 +367,39 @@ function changedLeaves(before: Record<string, unknown>, after: Record<string, un
   return [...paths].filter((path) => !deepEqual(get(before, path), get(after, path)));
 }
 
+/** `target` com o valor de `source` em cada caminho folha dado; nenhum dos dois muda. */
+function withLeavesFrom(
+  target: Record<string, unknown>,
+  source: Record<string, unknown>,
+  paths: readonly string[],
+) {
+  return paths.reduce((current, path) => {
+    const patch = path
+      .split(".")
+      .reduceRight<unknown>((inner, key) => ({ [key]: inner }), get(source, path));
+    return mergeDeep(current, patch as Record<string, unknown>);
+  }, target);
+}
+
+/**
+ * Depois de um envio que deu certo, o enviado vira a base; os valores na
+ * tela ficam (a pessoa pode ter editado no meio do envio). `sent` é a cópia
+ * funda tirada no começo: a edição feita no meio, num campo aninhado ou num
+ * item de repetível, não entra na base, porque o servidor não a recebeu.
+ *
+ * A base parte da viva, não do retrato do render, e as folhas que mudaram
+ * nela durante o envio valem mais que o enviado: o `setValues(..., { dirty:
+ * false })` do id que o servidor devolveu, um `defaultValues` novo.
+ */
+function sentAsBase(
+  form: UseFormReturn<FieldValues>,
+  sent: FieldValues,
+  base: { atSubmit: FieldValues; now: FieldValues },
+) {
+  const written = changedLeaves(base.atSubmit, base.now);
+  form.reset(withLeavesFrom(mergeDeep(base.now, sent), base.now, written), { keepValues: true });
+}
+
 /**
  * `defaultValues` que muda depois (dado que chega) entra por baixo da base
  * atual, só nas chaves que mudaram nele em relação ao anterior: a carga do
@@ -392,15 +432,7 @@ function useBaseFromDefaults(
     // O que entra na base passa pela mesma normalização da abertura (itens
     // das repetíveis com a chave de cada campo): trocar o array não conta como alteração.
     const normalized = initialValues(sections, defaults);
-    const base = changed.reduce(
-      (current, path) => {
-        const patch = path
-          .split(".")
-          .reduceRight<unknown>((inner, key) => ({ [key]: inner }), get(normalized, path));
-        return mergeDeep(current, patch as Record<string, unknown>);
-      },
-      live.current.base as Record<string, unknown>,
-    );
+    const base = withLeavesFrom(live.current.base, normalized, changed);
     const keep = {
       keepErrors: true,
       keepTouched: true,
@@ -465,6 +497,7 @@ export function useFormController<S extends z.ZodObject>({
   defaultValues,
   onSubmit,
   onSubmitted,
+  sentBecomesBase = false,
   onDirtyChange,
   onSubmitError,
   formRef,
@@ -519,7 +552,7 @@ export function useFormController<S extends z.ZodObject>({
     // primeiro e os demais no selo "+N".
     criteriaMode: "all",
   });
-  const live = useLiveFormState(form, latest);
+  const live = useLiveFormState(form, latest, initial);
   useBaseFromDefaults(form, sections as FormSection[], defaults, live);
   const uploads = useFormUploads(form, messagesRef);
   const [formErrors, setFormErrors] = useState<string[]>([]);
@@ -532,6 +565,12 @@ export function useFormController<S extends z.ZodObject>({
   const handleSubmit = form.handleSubmit(
     async (values) => {
       setFormErrors([]);
+      // Os valores crus (como estão nos campos, antes do schema transformar),
+      // em cópia funda, e a base de agora: se o envio der certo, o enviado
+      // vira a base (`sentAsBase`). A base parseada (`.trim()`, coerção) nunca
+      // bateria com a tela.
+      const sent = sentBecomesBase ? cloneValue(form.getValues()) : undefined;
+      const baseAtSubmit = live.current.base;
       try {
         await onSubmit(values as z.infer<S>);
       } catch (error) {
@@ -565,6 +604,7 @@ export function useFormController<S extends z.ZodObject>({
         return;
       }
       succeeded.current = true;
+      if (sent) sentAsBase(form, sent, { atSubmit: baseAtSubmit, now: live.current.base });
       onSubmitted?.();
       // O react-hook-form chama o `onInvalid` antes de levar o foco ao primeiro
       // campo com erro: a seção recolhida abre a tempo.
@@ -693,12 +733,10 @@ interface LiveFormState {
 function useLiveFormState(
   form: UseFormReturn<FieldValues>,
   latest: { readonly current: LatestOptions },
+  // A base da abertura, a mesma que o `useForm` recebeu.
+  initial: FieldValues,
 ) {
-  const live = useRef<LiveFormState>({
-    dirty: false,
-    submitted: false,
-    base: (form.formState.defaultValues ?? {}) as FieldValues,
-  });
+  const live = useRef<LiveFormState>({ dirty: false, submitted: false, base: initial });
   useLayoutEffect(
     () =>
       // `errors` entra para o envio (que não mexe no `isDirty`) também avisar.

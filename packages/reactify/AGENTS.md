@@ -366,11 +366,11 @@ como `undefined`.
 textos ou os objetos da sua API; neste caso, `optionLabel` e `optionValue`
 (uma chave ou uma função do item) dizem onde estão o rótulo e o valor, e o
 campo guarda o valor original (o número `42` e o texto `"42"` são opções
-diferentes). Valor guardado fora das opções avisa no console em dev; o grupo
-de checkbox o mantém ao marcar outra opção. O genérico `V` do valor sai das
-opções. O `SelectField` aceita `multiple` (o valor é a lista, na ordem da
-escolha) e `clearable` (botão Limpar, que devolve `undefined`; com
-`multiple`, `[]`).
+diferentes). Valor guardado fora das opções avisa no console em dev (no
+autocomplete, só com `options` fixas e sem `allowCreate`); o grupo de checkbox
+o mantém ao marcar outra opção. O genérico `V` do valor sai das opções. O
+`SelectField` aceita `multiple` (o valor é a lista, na ordem da escolha) e
+`clearable` (botão Limpar, que devolve `undefined`; com `multiple`, `[]`).
 
 ```tsx
 <SelectField

@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { FormProvider, useWatch, type FieldValues } from "react-hook-form";
+import { FormProvider, useWatch } from "react-hook-form";
 import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
@@ -219,28 +219,16 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // novo zera a conta, e o sucesso dele reinicia o tempo.
   const [successCount, setSuccessCount] = useState(0);
   const formElementRef = useRef<HTMLFormElement>(null);
-  // Os valores crus (como estão nos campos, antes do schema transformar) do
-  // último envio em andamento, para virarem a base se ele der certo: a base
-  // parseada (`.trim()`, coerção) nunca bateria com a tela.
-  const sentRef = useRef<FieldValues | null>(null);
   const controller = useFormController({
     schema,
     sections,
     defaultValues,
-    onSubmit: async (values) => {
-      sentRef.current = controller.form.getValues();
-      await onSubmit(values);
-    },
-    onSubmitted: () => {
-      setSuccessCount((count) => count + 1);
-      // O salvo vira a nova base, com ou sem `saveBar`: `isDirty`,
-      // `onDirtyChange` e Descartar passam a olhar para ele. Os valores na
-      // tela ficam (a pessoa pode ter editado no meio do envio).
-      if (sentRef.current) {
-        const { form } = controller;
-        form.reset({ ...form.formState.defaultValues, ...sentRef.current }, { keepValues: true });
-      }
-    },
+    onSubmit,
+    onSubmitted: () => setSuccessCount((count) => count + 1),
+    // O salvo vira a nova base, com ou sem `saveBar`: `isDirty`,
+    // `onDirtyChange` e Descartar passam a olhar para ele. Os valores na tela
+    // ficam (a pessoa pode ter editado no meio do envio).
+    sentBecomesBase: true,
     onSubmitError,
     onDirtyChange,
     formRef,

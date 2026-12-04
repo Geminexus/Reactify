@@ -190,6 +190,30 @@ describe("campo select", () => {
     expect(new FormData(form).get("referencia")).toBe("42");
   });
 
+  it('multiple com 42 e "42" escolhidos envia os dois sem chave repetida', () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <form aria-label="Pedido">
+        <SelectField
+          name="referencias"
+          label="Referências"
+          multiple
+          options={[
+            { value: 42, label: "Pedido 42" },
+            { value: "42", label: "Código 42" },
+          ]}
+          defaultValue={[42, "42"]}
+        />
+      </form>,
+    );
+
+    const form = screen.getByRole("form", { name: "Pedido" }) as HTMLFormElement;
+    expect(new FormData(form).getAll("referencias")).toEqual(["42", "42"]);
+    const messages = error.mock.calls.map(([message]) => String(message));
+    expect(messages.filter((message) => message.includes("same key"))).toEqual([]);
+    error.mockRestore();
+  });
+
   it("opção desabilitada não se escolhe", async () => {
     const onChange = vi.fn();
     render(
