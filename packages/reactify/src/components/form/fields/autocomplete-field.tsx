@@ -463,6 +463,8 @@ export function AutocompleteField({
     ...creatable,
   });
   const isOpen = useRef(false);
+  // Marcada ao criar com `multiple`: o fechamento que o Base UI faz em seguida é cancelado.
+  const keepOpen = useRef(false);
   // Texto digitado que a próxima busca usa (o rótulo posto ao escolher não conta).
   const query = useRef("");
   const highlighted = useRef<FieldOption | undefined>(undefined);
@@ -541,7 +543,10 @@ export function AutocompleteField({
             const made = picked.find((option) => option.creating);
             if (made) {
               keep(toOption(made));
-              if (multiple) setText("");
+              if (multiple) {
+                setText("");
+                keepOpen.current = true;
+              }
             }
             commit(list);
             // Depois de escolher, a próxima abertura busca do começo.
@@ -565,6 +570,13 @@ export function AutocompleteField({
           onOpenChange={(open, details) => {
             // Só leitura: o input segue focável, mas a lista não abre.
             if (open && config.readonly) {
+              details.cancel();
+              return;
+            }
+            // O Base UI fecha a lista do `multiple` ao escolher com texto no
+            // input; criar uma tag a mantém aberta, como o Enter.
+            if (!open && keepOpen.current) {
+              keepOpen.current = false;
               details.cancel();
               return;
             }
