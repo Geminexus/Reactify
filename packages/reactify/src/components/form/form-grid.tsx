@@ -7,7 +7,7 @@ import { colSpanClass, FieldCell, fieldPresence } from "./form-field-cell";
 import type { ContentEntry, FormEntry, FormSection } from "./form-sections";
 import { isEntryVisible, isSectionVisible, sectionNamedEntries } from "./form-visibility";
 import { RepeatEntry, type RepeatClassNames } from "./form-repeat";
-import type { FormController } from "./use-form-controller";
+import type { FormGridController } from "./use-form-controller";
 import { cn } from "../../lib/utils";
 import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
@@ -19,7 +19,7 @@ const sectionRuleClass = "border-t border-border pt-5 first:border-t-0 first:pt-
 export type SectionLevel = 2 | 3 | 4;
 
 interface SectionViewProps {
-  controller: FormController;
+  controller: FormGridController;
   section: FormSection;
   formId: string;
   /**
@@ -101,7 +101,7 @@ export function FormSectionView({
 }
 
 /** Algum campo da seção (ou das de dentro) tem erro agora. */
-function sectionHasError(section: FormSection, controller: FormController) {
+function sectionHasError(section: FormSection, controller: FormGridController) {
   return sectionNamedEntries([section]).some(
     (entry) => controller.form.getFieldState(entry.name).invalid,
   );
@@ -121,7 +121,7 @@ function CollapsibleFormSection({
   className,
   children,
 }: {
-  controller: FormController;
+  controller: FormGridController;
   section: FormSection;
   level: SectionLevel;
   className?: string;
@@ -202,7 +202,7 @@ function EntryGrid({
   values,
   repeatClassNames,
 }: {
-  controller: FormController;
+  controller: FormGridController;
   entries: readonly FormEntry[];
   formId: string;
   values: FieldValues;

@@ -82,17 +82,21 @@ export function emptyTextAsUndefined(
  * duplicar): a chave de cada campo e o vazio de texto como `undefined`.
  * `keepOnlyUploaded` tira dos campos `file` os `File` escolhidos agora (o
  * envio deles é por caminho e não acompanha a cópia) e deixa os
- * `ExistingFile`. O objeto de quem chamou não muda.
+ * `ExistingFile`. `keepEmptyText` deixa o `""` como está (o form do app, no
+ * `FormSections`). O objeto de quem chamou não muda.
  */
 export function normalizeRepeatItem(
   repeat: RepeatConfig,
   given: unknown,
-  { keepOnlyUploaded = false }: { keepOnlyUploaded?: boolean } = {},
+  {
+    keepOnlyUploaded = false,
+    keepEmptyText = false,
+  }: { keepOnlyUploaded?: boolean; keepEmptyText?: boolean } = {},
 ): Record<string, unknown> {
   let item: unknown = withItemKeys(repeat, given);
   for (const field of repeat.fields as readonly { name: string; type: FieldType }[]) {
     const path = field.name.split(".");
-    if (textFieldTypes.has(field.type)) item = clearAt(item, path);
+    if (!keepEmptyText && textFieldTypes.has(field.type)) item = clearAt(item, path);
     if (keepOnlyUploaded && field.type === "file") {
       const files: unknown = get(item, field.name);
       if (Array.isArray(files)) {

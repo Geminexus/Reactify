@@ -51,6 +51,8 @@ export const formBuilderParts = [
 export type FormBuilderPart = (typeof formBuilderParts)[number];
 
 export type { FormBuilderHandle, ValidateOn };
+// As seções do `FormBuilder` sobre o `useForm` do app, no mesmo subcaminho.
+export { FormSections, type FormSectionsProps } from "./form-sections-view";
 
 export interface FormBuilderProps<S extends z.ZodObject> {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */

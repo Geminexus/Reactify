@@ -8,8 +8,8 @@ import { Card } from "../content/card/card";
 import { errorId, FieldErrorText } from "./fields/field-frame";
 import { newRepeatItem, normalizeRepeatItem } from "./empty-text";
 import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
-import { cloneValue, type RepeatConfig } from "./form-sections";
-import type { FormController } from "./use-form-controller";
+import { buildRepeatItem, cloneValue, type RepeatConfig } from "./form-sections";
+import type { FormGridController } from "./use-form-controller";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
 
@@ -36,7 +36,7 @@ export function RepeatEntry({
   formId,
   classNames,
 }: {
-  controller: FormController;
+  controller: FormGridController;
   config: RepeatConfig;
   formId: string;
   classNames?: RepeatClassNames;
@@ -185,7 +185,7 @@ export function RepeatEntry({
           aria-describedby={arrayMessage ? errorId(arrayId) : undefined}
           prependIcon={icons.add}
           className={cn("self-start", classNames?.add)}
-          onClick={() => append(newRepeatItem(config))}
+          onClick={() => append(newItemFor(controller, config))}
         >
           {config.addLabel ?? messages.addItem}
         </Button>
@@ -194,10 +194,18 @@ export function RepeatEntry({
   );
 }
 
+// O item novo; no form do app (`FormSections`), como o `newItem`, sem a normalização do vazio.
+function newItemFor(controller: FormGridController, config: RepeatConfig) {
+  return controller.appForm ? buildRepeatItem(config) : newRepeatItem(config);
+}
+
 // A cópia do item entra pela mesma normalização do item novo; do arquivo, só o que já subiu.
-function copyOfItem(controller: FormController, config: RepeatConfig, index: number) {
+function copyOfItem(controller: FormGridController, config: RepeatConfig, index: number) {
   const current = controller.form.getValues(`${config.name}.${index}`) as unknown;
-  return normalizeRepeatItem(config, cloneValue(current), { keepOnlyUploaded: true });
+  return normalizeRepeatItem(config, cloneValue(current), {
+    keepOnlyUploaded: true,
+    keepEmptyText: controller.appForm,
+  });
 }
 
 /** Subir e descer o item (`sortable`); o primeiro não sobe e o último não desce. */

@@ -137,7 +137,23 @@ export interface FormController {
    * argumento, a base dos campos vazios.
    */
   resetTo: (values?: object) => void;
+  /**
+   * O formulário é do app (`FormSections`): o kit não mexe nos valores. O
+   * vazio de texto fica `""` (sem virar `undefined`) e o item novo da
+   * repetível entra como o `newItem`, sem a normalização do vazio.
+   */
+  appForm: boolean;
 }
+
+/**
+ * O que a grade (seções, células de campo e repetível) usa do controller. O
+ * `FormBuilder` e o `FormDialog` passam o `FormController` inteiro; o
+ * `FormSections` passa o `useExternalFormController`, sobre o `useForm` do app.
+ */
+export type FormGridController = Pick<
+  FormController,
+  "form" | "invalidAttempt" | "revealInvalid" | "isRequired" | "uploadsOf" | "appForm"
+>;
 
 /**
  * Põe os erros de um campo: o primeiro em `message`, a lista inteira em
@@ -565,6 +581,7 @@ export function useFormController<S extends z.ZodObject>({
       isRequired,
       handle,
       resetTo,
+      appForm: false,
     }),
     [
       form,
@@ -716,4 +733,53 @@ function useFormHandle({
     isDirty: () => live.current.dirty,
   }));
   return handle;
+}
+
+/**
+ * O controller da grade sobre o `useForm` do app (`FormSections`). O app é
+ * dono do formulário: o kit não reinicia, não normaliza e não valida.
+ *
+ * - A validação é a do app (o resolver e o modo do `useForm` dele); nada de
+ *   `required` vindo do schema (`isRequired` é sempre `false`).
+ * - O envio de arquivo funciona (estado aqui, por `File`), mas não bloqueia o
+ *   envio do app.
+ * - A tentativa de envio com erro (o `submitCount` do app sobe com erros)
+ *   conta como tentativa: os campos com erro tremem e a seção recolhida com
+ *   erro abre antes de o react-hook-form levar o foco ao primeiro campo.
+ *
+ * Estável enquanto o `form` e o contador de tentativas não mudam: as células
+ * de campo (em `memo`) não redesenham a cada tecla.
+ */
+export function useExternalFormController(form: UseFormReturn<FieldValues>): FormGridController {
+  const { messages } = useKit();
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  });
+  const { uploadsOf } = useFormUploads(form, messagesRef);
+  const [invalidAttempt, setInvalidAttempt] = useState(0);
+  const revealInvalid = useCallback(
+    () => flushSync(() => setInvalidAttempt((count) => count + 1)),
+    [],
+  );
+  useEffect(() => {
+    let seen = form.formState.submitCount;
+    // O react-hook-form avisa o `submitCount` depois do primeiro foco no erro
+    // e tenta o foco de novo num `setTimeout`: a seção aberta aqui, na hora
+    // (`flushSync`), já está aberta nessa segunda vez. O `reset` do app zera
+    // a contagem sem contar tentativa.
+    return form.subscribe({
+      formState: { submitCount: true },
+      callback: ({ submitCount = 0, errors }) => {
+        const grew = submitCount > seen;
+        seen = submitCount;
+        if (grew && errors && Object.keys(errors).length > 0) revealInvalid();
+      },
+    });
+  }, [form, revealInvalid]);
+  const isRequired = useCallback(() => false, []);
+  return useMemo(
+    () => ({ form, invalidAttempt, revealInvalid, isRequired, uploadsOf, appForm: true }),
+    [form, invalidAttempt, revealInvalid, isRequired, uploadsOf],
+  );
 }
