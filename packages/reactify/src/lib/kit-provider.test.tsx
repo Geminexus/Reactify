@@ -183,17 +183,14 @@ const ContextReader = memo(function ContextReader() {
 });
 
 describe("KitProvider: contexto estável", () => {
-  it("messages, icons e linkRenderer inline e iguais não redesenham quem lê o kit", () => {
+  it("messages, icons e defaults inline e iguais, com linkRenderer estável, não redesenham quem lê o kit", () => {
     countingChildRenders.mockClear();
     const tree = () => (
       <KitProvider
         messages={{ retry: "Recarregar" }}
         icons={{ close: <svg data-testid="close" /> }}
-        linkRenderer={(href, children, props) => (
-          <a href={href} {...props}>
-            {children}
-          </a>
-        )}
+        defaults={{ Button: { variant: "text" } }}
+        linkRenderer={routerLink}
         display={{ mobileBreakpoint: "lg" }}
       >
         <ContextReader />
@@ -205,9 +202,21 @@ describe("KitProvider: contexto estável", () => {
     expect(countingChildRenders).toHaveBeenCalledTimes(1);
   });
 
-  it("o linkRenderer novo é o chamado no uso seguinte", () => {
-    const first: LinkRenderer = (href, children) => <a href={href}>primeiro {children}</a>;
-    const second: LinkRenderer = (href, children) => <a href={href}>segundo {children}</a>;
+  it("mapa de messages por locale inline e igual não redesenha quem lê o kit", () => {
+    countingChildRenders.mockClear();
+    const tree = () => (
+      <KitProvider locale="es-ES" messages={{ "es-ES": { retry: "Reintentar" } }}>
+        <ContextReader />
+      </KitProvider>
+    );
+    const { rerender } = render(tree());
+    rerender(tree());
+    expect(countingChildRenders).toHaveBeenCalledTimes(1);
+  });
+
+  it("o linkRenderer novo vale já no render seguinte", () => {
+    const first: LinkRenderer = (href, children) => <a href={`/a${href}`}>primeiro {children}</a>;
+    const second: LinkRenderer = (href, children) => <a href={`/b${href}`}>segundo {children}</a>;
     const actions = [{ id: "orders", label: "Ver pedidos", href: "/orders" }];
     const tree = (link: LinkRenderer) => (
       <KitProvider linkRenderer={link}>
@@ -216,11 +225,9 @@ describe("KitProvider: contexto estável", () => {
     );
     const { rerender } = render(tree(first));
     expect(screen.getByRole("link")).toHaveTextContent("primeiro Ver pedidos");
-    // A ref do renderer atualiza depois do render que o recebe (efeito de
-    // inserção): o desenho seguinte já chama o novo.
-    rerender(tree(second));
     rerender(tree(second));
     expect(screen.getByRole("link")).toHaveTextContent("segundo Ver pedidos");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/b/orders");
   });
 
   it("o ícone passado perde as classes de tamanho e guarda as demais", () => {

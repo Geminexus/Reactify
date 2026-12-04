@@ -3,11 +3,8 @@ import {
   cloneElement,
   createContext,
   isValidElement,
-  useCallback,
   useContext,
-  useInsertionEffect,
   useMemo,
-  useRef,
   type ComponentProps,
   type ReactElement,
   type ReactNode,
@@ -143,21 +140,6 @@ function withoutIconSize(icons: Partial<KitIcons>): Partial<KitIcons> {
   return result;
 }
 
-// O `linkRenderer` do app vira uma função de identidade fixa que chama a
-// última recebida: trocá-lo a cada render não recria o contexto, e o uso
-// seguinte já chama o novo.
-function useStableLink(linkRenderer: LinkRenderer | undefined): LinkRenderer | undefined {
-  const latest = useRef(linkRenderer);
-  useInsertionEffect(() => {
-    latest.current = linkRenderer;
-  });
-  const stable = useCallback<LinkRenderer>(
-    (href, children, props) => (latest.current ?? anchorLink)(href, children, props),
-    [],
-  );
-  return linkRenderer ? stable : undefined;
-}
-
 export interface KitProviderProps {
   /**
    * Mensagens a trocar. Sem `messages`, o `locale` escolhe o catálogo que o
@@ -174,7 +156,11 @@ export interface KitProviderProps {
    * provider de fora continua valendo, sobre o embutido daquele locale.
    */
   messages?: Partial<KitMessages> | KitMessagesByLocale;
-  /** Link do router do app; sem ele, o do provider de fora ou `<a href>` comum. */
+  /**
+   * Link do router do app; sem ele, o do provider de fora ou `<a href>` comum.
+   * Passe uma função estável (`useCallback` ou fora do componente): uma nova a
+   * cada render recria o contexto do kit e redesenha tudo que o lê.
+   */
   linkRenderer?: LinkRenderer;
   /**
    * Locale da formatação (números, datas, ordenação). Sem ele, o do provider
@@ -228,8 +214,9 @@ export interface KitProviderProps {
    * entram como mais um nível, dentro dos `KitDefaults` de fora, e os vencem.
    * Para mudar padrões numa subárvore, prefira `KitDefaults`.
    *
-   * O objeto pode ir inline: enquanto as chaves do primeiro nível forem as
-   * mesmas, o kit não redesenha nada.
+   * O objeto pode ir inline: enquanto o conteúdo for igual (comparado em
+   * profundidade), o kit não redesenha nada. Função inline (um `render`, um
+   * callback) muda a cada render: passe-a estável.
    */
   defaults?: KitDefaults;
   /**
@@ -288,11 +275,12 @@ export interface KitProviderProps {
  * `confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`
  * rejeita. O `Toaster` também é montado aqui, só na raiz (configure por
  * `toaster`; `false` não monta). Os objetos (`messages`, `icons`, `defaults`,
- * `display`, `toaster`) e o `linkRenderer` podem ir inline.
+ * `display`, `toaster`) podem ir inline, desde que não tragam função inline
+ * (mensagem-função, callback): essas, e o `linkRenderer`, passe estáveis.
  */
 export function KitProvider({
   messages: messagesProp,
-  linkRenderer: linkRendererProp,
+  linkRenderer,
   locale,
   dateLocale,
   currency,
@@ -313,7 +301,6 @@ export function KitProvider({
   const defaults = useShallowStable(defaultsProp);
   const display = useShallowStable(displayProp);
   const toaster = useShallowStable(toasterProp);
-  const linkRenderer = useStableLink(linkRendererProp);
   const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(() => {
     const resolved = resolveMessages(base, locale, messages);
@@ -355,6 +342,10 @@ export function KitProvider({
     // `defaults`), para a árvore não mudar de forma e remontar o app quando
     // `defaults` aparece ou some.
     <KitDefaults value={defaults ?? noDefaults}>
+      {/* O host do Toaster vem antes dos filhos: ele assina os toasts num
+          efeito, e o efeito do filho (que roda antes do dos irmãos seguintes)
+          pode disparar um `toast()` na montagem. */}
+      {isRoot && toaster !== false && <ToasterHost {...toaster} />}
       {/* Um `<Toaster />` do app dentro do provider se cala e avisa. */}
       <ToasterMountedContext.Provider value={mountsToaster || inheritedToaster}>
         {children}
@@ -363,7 +354,6 @@ export function KitProvider({
           outro. Fica dentro dos padrões para os botões do confirm() seguirem
           `defaults` (ex.: `global.rounded`). O Toaster segue a mesma regra. */}
       {isRoot && <ConfirmHost />}
-      {isRoot && toaster !== false && <ToasterHost {...toaster} />}
     </KitDefaults>
   );
   return (
