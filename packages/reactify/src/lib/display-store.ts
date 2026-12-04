@@ -117,10 +117,14 @@ function snapshotOf(up: ScreenSnapshot): ScreenSnapshot {
   return snapshot;
 }
 
+// Lê o `matches` vivo de cada corte, não o guardado: num salto por vários
+// cortes, o primeiro `change` já publica a tela inteira, coerente, e os
+// seguintes não mudam nada.
 function readScreen(): ScreenSnapshot {
   const up = {} as Record<KitBreakpoint, boolean>;
   for (const breakpoint of kitBreakpoints) {
-    up[breakpoint] = readQuery(breakpointQuery(breakpoint)) ?? true;
+    const query = breakpointQuery(breakpoint);
+    up[breakpoint] = queries.get(query)?.mql.matches ?? readQuery(query) ?? true;
   }
   return snapshotOf(up);
 }

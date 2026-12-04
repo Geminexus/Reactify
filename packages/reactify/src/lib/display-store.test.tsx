@@ -1,8 +1,11 @@
-import { act, render } from "@testing-library/react";
+import { StrictMode } from "react";
+import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useMediaQuery } from "../hooks/use-media-query";
 import { stubMatchMedia } from "../test/match-media";
+import { getScreenSnapshot, subscribeScreen } from "./display-store";
+import { useResponsiveValue } from "./use-container-display";
 import { useBreakpoint, useDisplay } from "./use-display";
 
 /** Casa as consultas `min-width` até os cortes dados (a tela tem esta largura). */
@@ -46,5 +49,64 @@ describe("store da tela", () => {
     act(() => setMatch(upTo(40)));
     expect(renders).toBe(first + 1);
     expect(getByText("estreito")).toBeInTheDocument();
+  });
+
+  it("um salto por vários cortes publica um snapshot só, coerente", () => {
+    const setMatch = stubMatchMedia(upTo(40, 48, 64, 80));
+    // O store avisa fora do React (o `act` juntaria os renders): cada aviso
+    // registra o snapshot publicado.
+    const seen: string[] = [];
+    const unsubscribe = subscribeScreen(() => {
+      const snapshot = getScreenSnapshot();
+      seen.push(`${snapshot?.md}-${snapshot?.xl}`);
+    });
+
+    setMatch(upTo(40));
+    unsubscribe();
+    expect(seen).toEqual(["false-false"]);
+  });
+
+  it("no StrictMode, cada corte tem uma assinatura só e a desmontagem a desfaz", () => {
+    let opened = 0;
+    const active = new Set<() => void>();
+    vi.stubGlobal("matchMedia", (query: string) => {
+      if (query.startsWith("(min-width")) opened += 1;
+      return {
+        matches: upTo(40, 48)(query),
+        media: query,
+        addEventListener: (_: string, listener: () => void) => active.add(listener),
+        removeEventListener: (_: string, listener: () => void) => active.delete(listener),
+      };
+    });
+    function Consumers() {
+      useDisplay();
+      useBreakpoint("md");
+      return null;
+    }
+    const { unmount } = render(
+      <StrictMode>
+        <Consumers />
+      </StrictMode>,
+    );
+
+    expect(opened).toBe(4);
+    expect(active.size).toBe(4);
+    unmount();
+    expect(active.size).toBe(0);
+  });
+
+  it("useResponsiveValue segue o corte da tela e, sem matchMedia, o server", () => {
+    const setMatch = stubMatchMedia(upTo(40));
+    const columns = { base: 1, sm: 2, md: 3 };
+    const { result, unmount } = renderHook(() => useResponsiveValue(columns));
+    expect(result.current).toBe(2);
+
+    act(() => setMatch(upTo(40, 48, 64)));
+    expect(result.current).toBe(3);
+    unmount();
+
+    vi.stubGlobal("matchMedia", undefined);
+    const fallback = renderHook(() => useResponsiveValue(columns, { server: "base" }));
+    expect(fallback.result.current).toBe(1);
   });
 });

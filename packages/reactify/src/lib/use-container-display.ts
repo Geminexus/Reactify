@@ -7,7 +7,13 @@ import {
   type Responsive,
 } from "./breakpoints";
 import { subscribeScreen, getScreenSnapshot, screenName } from "./display-store";
-import { contentWidth, useElementMeasure, type ElementTarget } from "./resize-store";
+import {
+  contentHeight,
+  contentWidth,
+  hasBox,
+  useElementMeasure,
+  type ElementTarget,
+} from "./resize-store";
 import { breakpointFlags, type KitBreakpointFlags } from "./use-display";
 
 export type { ElementTarget } from "./resize-store";
@@ -24,8 +30,9 @@ export interface ElementSize {
   height: number;
 }
 
+// Sem caixa (jsdom, `display: none`), ainda não medido: `null`.
 const measureName = (element: Element, entry?: ResizeObserverEntry) =>
-  containerBreakpointName(contentWidth(element, entry));
+  hasBox(element, entry) ? containerBreakpointName(contentWidth(element, entry)) : null;
 
 /**
  * A largura de um elemento pelos cortes do kit, com os mesmos nomes e
@@ -45,10 +52,10 @@ export function useContainerDisplay(target: ElementTarget): ContainerDisplay {
 }
 
 const measureWidth = (element: Element, entry?: ResizeObserverEntry) =>
-  contentWidth(element, entry);
+  hasBox(element, entry) ? contentWidth(element, entry) : undefined;
 
 const measureHeight = (element: Element, entry?: ResizeObserverEntry) =>
-  entry ? entry.contentRect.height : element.clientHeight;
+  hasBox(element, entry) ? contentHeight(element, entry) : undefined;
 
 /**
  * Tamanho da content box do elemento em px, acompanhado pelo observer

@@ -92,9 +92,9 @@ export function useDisplay(): KitDisplay {
 }
 
 /**
- * Se a tela está no corte ou acima dele. Só renderiza de novo quando esse
- * corte vira. No servidor (e sem `matchMedia`) responde `server`, `true` por
- * padrão (desktop).
+ * `const largo = useBreakpoint("md")`: se a tela está no corte (obrigatório)
+ * ou acima dele. Só renderiza de novo quando esse corte vira. No servidor (e
+ * sem `matchMedia`) responde `server`, `true` por padrão (desktop).
  *
  * @example const largo = useBreakpoint("md"); // tela ≥ md; só renderiza quando vira
  */

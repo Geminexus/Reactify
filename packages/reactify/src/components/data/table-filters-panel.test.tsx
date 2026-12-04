@@ -9,7 +9,7 @@ import {
   type FilterFieldConfig,
   type TableFiltersProps,
 } from "./table-filters";
-import { MOBILE_QUERY } from "../../hooks/use-mobile";
+import { mobileQuery } from "../../hooks/use-mobile";
 
 interface OrderFilters {
   q?: string;
@@ -196,7 +196,8 @@ describe("TableFilters: collapse por corte", () => {
   /** `matchMedia` falso: só a largura de `md` decide; o Dialog lê o corte do celular. */
   function stubWidth(atLeastMd: boolean) {
     vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query === MOBILE_QUERY ? !atLeastMd : query === "(min-width: 48rem)" && atLeastMd,
+      matches:
+        query === mobileQuery("md") ? !atLeastMd : query === "(min-width: 48rem)" && atLeastMd,
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),

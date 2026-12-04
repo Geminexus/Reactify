@@ -156,7 +156,7 @@ export const Cortes = meta.story({
     docs: {
       description: {
         story:
-          "A engine de cortes por contêiner: o controle muda a largura do painel, e o `useContainerDisplay` diz o corte dele, com os mesmos nomes e valores da tela (`sm` 640px, `md` 768px, medidos na área de dentro). A grade de produtos usa `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`: uma coluna abaixo de 640px, duas até 768px e três a partir dele. O `useDisplay()` da tela não muda com o painel.",
+          'A engine de cortes por contêiner: o controle muda a largura do painel, e o `useContainerDisplay` diz o corte dele, com os mesmos nomes e valores da tela (`sm` 640px, `md` 768px, medidos na área de dentro). A grade de produtos usa `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`: uma coluna abaixo de 640px, duas até 768px e três a partir dele. A linha de cima faz o mesmo só com CSS, pela variante `@kit-md:`. O `useDisplay()` e o `useBreakpoint("md")` da tela não mudam com o painel.',
       },
     },
   },
@@ -170,9 +170,21 @@ export const Cortes = meta.story({
     fireEvent.change(slider, { target: { value: "740" } });
     await waitFor(() => expect(canvas.getByTestId("container-name")).toHaveTextContent("sm"));
     await expect(columns()).toBe(2);
+    // 790px de caixa dão 756px de área de dentro: ainda `sm` (a borda de fora
+    // daria `md`). O JS e o `@kit-md:` do CSS concordam no limite.
+    const cssBelow = canvas.getByText("Pelo CSS (@kit-md:): abaixo de md");
+    const cssFromMd = canvas.getByText("Pelo CSS (@kit-md:): md ou mais");
+    fireEvent.change(slider, { target: { value: "790" } });
+    await waitFor(() => expect(canvas.getByText("756 px")).toBeInTheDocument());
+    await expect(canvas.getByTestId("container-name")).toHaveTextContent("sm");
+    await expect(columns()).toBe(2);
+    await expect(cssBelow).toBeVisible();
+    await expect(cssFromMd).not.toBeVisible();
     fireEvent.change(slider, { target: { value: "860" } });
     await waitFor(() => expect(canvas.getByTestId("container-name")).toHaveTextContent("md"));
     await expect(columns()).toBe(3);
+    await expect(cssBelow).not.toBeVisible();
+    await expect(cssFromMd).toBeVisible();
     fireEvent.change(slider, { target: { value: "500" } });
     await waitFor(() => expect(canvas.getByTestId("container-name")).toHaveTextContent("base"));
     await expect(columns()).toBe(1);
