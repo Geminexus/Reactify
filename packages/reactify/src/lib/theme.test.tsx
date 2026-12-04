@@ -264,6 +264,36 @@ describe("themeScript", () => {
     expect(documentTheme()).toEqual(["dark"]);
   });
 
+  it("a chave com `</script>` não fecha a tag inline e continua valendo como chave", () => {
+    mockSystemTheme("light");
+    const separator = String.fromCharCode(0x2028);
+    const key = `</script><script>x${separator}y`;
+    const script = themeScript({ storageKey: key });
+    expect(script).not.toContain("</script>");
+    expect(script).not.toContain(separator);
+    window.localStorage.setItem(key, "dark");
+    run(script);
+    expect(documentTheme()).toEqual(["dark"]);
+  });
+
+  it("tema padrão fora de light, dark e system cai em system e avisa", () => {
+    mockSystemTheme("dark");
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const script = themeScript({ defaultTheme: '"});alert(1);//' as "light" });
+    expect(script).not.toContain("alert");
+    run(script);
+    expect(documentTheme()).toEqual(["dark"]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("troca a classe do documento em vez de somar a oposta", () => {
+    mockSystemTheme("light");
+    document.documentElement.className = "light";
+    window.localStorage.setItem("kit-theme", "dark");
+    run(themeScript());
+    expect(documentTheme()).toEqual(["dark"]);
+  });
+
   it("usa a chave pedida", () => {
     mockSystemTheme("light");
     window.localStorage.setItem("app-theme", "dark");

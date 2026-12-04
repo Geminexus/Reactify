@@ -9,6 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 
+import { warnOnce } from "./dev-warning";
 import { cn } from "./utils";
 
 /** Escolha de tema: claro, escuro ou o do sistema (`prefers-color-scheme`). */
@@ -140,6 +141,9 @@ export function useThemeState(initialTheme: KitTheme, storageKey: string | null)
   );
 }
 
+// U+2028 e U+2029: separadores de linha que terminam um literal de string no JS.
+const LINE_SEPARATORS = new RegExp(`[${String.fromCharCode(0x2028, 0x2029)}]`, "g");
+
 /**
  * Script da primeira pintura: devolve o JS (uma função que se chama sozinha)
  * que põe `.light` ou `.dark` no `<html>` com a escolha gravada, antes do CSS e
@@ -155,8 +159,20 @@ export function useThemeState(initialTheme: KitTheme, storageKey: string | null)
 export function themeScript(
   options: { storageKey?: string; defaultTheme?: KitTheme } = {},
 ): string {
-  const { storageKey = defaultThemeStorageKey, defaultTheme = "system" } = options;
-  return `(function(){var theme;try{theme=localStorage.getItem(${JSON.stringify(storageKey)})}catch(e){}if(theme!=="light"&&theme!=="dark"&&theme!=="system")theme=${JSON.stringify(defaultTheme)};if(theme==="system")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.classList.add(theme)})()`;
+  const { storageKey = defaultThemeStorageKey } = options;
+  let defaultTheme: KitTheme = "system";
+  if (options.defaultTheme === undefined || isKitTheme(options.defaultTheme)) {
+    defaultTheme = options.defaultTheme ?? "system";
+  } else {
+    warnOnce("themeScript: `defaultTheme` deve ser light, dark ou system; usando system.");
+  }
+  // O texto entra num `<script>` inline: `<` (de `</script>`) e os separadores de
+  // linha do JS viram escape, que o JS lê como o mesmo caractere.
+  const literal = (value: string) =>
+    JSON.stringify(value)
+      .replace(/</g, "\\u003c")
+      .replace(LINE_SEPARATORS, (char) => `\\u${char.charCodeAt(0).toString(16)}`);
+  return `(function(){var theme;try{theme=localStorage.getItem(${literal(storageKey)})}catch(e){}if(theme!=="light"&&theme!=="dark"&&theme!=="system")theme=${literal(defaultTheme)};if(theme==="system")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var list=document.documentElement.classList;list.remove("light","dark");list.add(theme)})()`;
 }
 
 /** Expõe o tema do app à árvore; o `KitProvider` o monta. */

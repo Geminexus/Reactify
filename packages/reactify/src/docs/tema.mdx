@@ -88,7 +88,11 @@ o fundo do botão principal, o texto sobre ele, o contorno e o anel de foco:
 ```
 
 Um `ThemeScope` dentro do app segue a mesma marca, claro ou escuro: a marca não
-é redeclarada nas classes `.light` e `.dark`. Escolha uma marca que dê 3:1
+é redeclarada nas classes `.light` e `.dark`. Para trocar a marca só numa
+subárvore, ponha `--brand` no mesmo elemento da classe do tema (`.light`,
+`.dark` ou o `ThemeScope`): os tokens derivados são calculados ali, e um
+`--brand` num ancestral sem a classe não os recalcula. A derivação usa cor
+relativa do CSS, que pede Chrome 119, Firefox 128 ou Safari 16.4. Escolha uma marca que dê 3:1
 sobre o fundo (ela pinta o anel de foco e as marcas pequenas); o que o kit
 deriva dela já passa AA.
 
