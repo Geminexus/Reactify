@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
+import { DateField } from "./date-field";
 import { FormBody, FormBuilder } from "../form-builder";
 import { FormDialog } from "../form-dialog";
 import { useFormController } from "../use-form-controller";
@@ -455,5 +456,25 @@ describe("campo de data com valor inválido de fora do campo", () => {
     await userEvent.type(input, "15032027{Enter}");
     expect(input).toHaveAccessibleDescription("Use uma data até 31/12/2026.");
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("DateField convencional: intervalo com clearable", () => {
+  it("Limpar entrega undefined e esvazia o campo", async () => {
+    const onChange = vi.fn();
+    render(
+      <DateField
+        label="Janela de coleta"
+        range
+        clearable
+        defaultValue={{ from: new Date(2026, 2, 12), to: new Date(2026, 2, 14) }}
+        onChange={onChange}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Limpar" }));
+
+    expect(onChange).toHaveBeenCalledWith(undefined);
+    expect(screen.getByRole("textbox", { name: "Janela de coleta" })).toHaveValue("");
   });
 });

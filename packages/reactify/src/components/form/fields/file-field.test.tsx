@@ -370,3 +370,34 @@ describe("campo de arquivo convencional", () => {
     ).toBeNull();
   });
 });
+
+describe("campo de arquivo convencional: estado do envio", () => {
+  it("avisa envio em andamento, falha e a remoção do arquivo falho", async () => {
+    const onUploadStateChange = vi.fn();
+    let rejectUpload: (reason: Error) => void = () => {};
+    const upload = vi.fn(
+      (_file: File, _onProgress: (ratio: number) => void) =>
+        new Promise<void>((_resolve, reject) => {
+          rejectUpload = reject;
+        }),
+    );
+    render(<FileField label="Anexos" upload={upload} onUploadStateChange={onUploadStateChange} />);
+    expect(onUploadStateChange).not.toHaveBeenCalled();
+
+    drop([pdf("nota.pdf")]);
+    await waitFor(() =>
+      expect(onUploadStateChange).toHaveBeenLastCalledWith({ uploading: true, failed: false }),
+    );
+
+    await act(async () => rejectUpload(new Error("rede")));
+    await waitFor(() =>
+      expect(onUploadStateChange).toHaveBeenLastCalledWith({ uploading: false, failed: true }),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /Remover/ }));
+    await waitFor(() =>
+      expect(onUploadStateChange).toHaveBeenLastCalledWith({ uploading: false, failed: false }),
+    );
+    expect(onUploadStateChange).toHaveBeenCalledTimes(3);
+  });
+});
