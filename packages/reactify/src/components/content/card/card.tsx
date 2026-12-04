@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { KitDefaults, useKitDefaults } from "../../../lib/kit-defaults";
 import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
 
@@ -55,6 +55,12 @@ export interface CardProps extends Omit<ComponentProps<"div">, "title" | "classN
    * conflito, vence a daqui.
    */
   classNames?: ClassNames<CardPart>;
+  /**
+   * Padrões para o conteúdo do cartão: o Card os aplica com um `KitDefaults`
+   * em volta dos filhos, por cima dos de fora. Vence o `defaults` da chave
+   * `Card` dos padrões (substitui, não soma).
+   */
+  defaults?: KitDefaults;
 }
 
 // O cartão é folha (`bg-card`) com o fio de estrutura (`border-border`). O
@@ -90,9 +96,10 @@ function cardSurface(variant: CardVariant): string {
  * (os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está
  * num, e vira faixa separada por fio.
  *
- * `variant` e `density` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Card`; a `global` só alcança a densidade). Na mesma
- * chave, `className` e `classNames` somam às da instância.
+ * `variant`, `density` e `defaults` aceitam padrão pelo `KitProvider` e pelo
+ * `KitDefaults` (chave `Card`; a `global` alcança a densidade e as variantes
+ * `outlined`, `flat`, `tonal` e `plain`). Na mesma chave, `className` e
+ * `classNames` somam às da instância.
  */
 export function Card(allProps: CardProps) {
   const {
@@ -106,6 +113,7 @@ export function Card(allProps: CardProps) {
     children,
     className,
     classNames,
+    defaults,
     ...rest
   } = useKitDefaults("Card", allProps);
   const headingId = useId();
@@ -138,6 +146,8 @@ export function Card(allProps: CardProps) {
       )}
     </>
   );
+  // Padrões do conteúdo: só envolve os filhos quando há `defaults` (prop ou chave).
+  const content = defaults ? <KitDefaults value={defaults}>{children}</KitDefaults> : children;
   return (
     <Root
       {...rest}
@@ -175,9 +185,9 @@ export function Card(allProps: CardProps) {
       )}
       {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
       {variant === "plain" ? (
-        children
+        content
       ) : (
-        <InsideCardContext.Provider value>{children}</InsideCardContext.Provider>
+        <InsideCardContext.Provider value>{content}</InsideCardContext.Provider>
       )}
       {actions != null && (
         <div className={cn("flex flex-wrap items-center justify-end gap-2", classNames?.actions)}>

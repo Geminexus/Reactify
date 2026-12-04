@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, renderHook, screen } from "@testing-library/react";
+import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
 import { KitDefaults, useKitDefaults } from "./kit-defaults";
@@ -9,6 +9,8 @@ import { Button, type ButtonProps } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
 import { Pagination } from "../components/navigation/pagination/pagination";
+import { Drawer } from "../components/shell/drawer/drawer";
+import type { NavConfig } from "../components/shell/nav/nav";
 import { FormBuilder } from "../components/form/form-builder";
 
 // Monta a árvore de padrões dada, de fora para dentro: os `defaults` do
@@ -101,11 +103,42 @@ describe("useKitDefaults", () => {
     expect(resolveButton({}, wrapper)).toEqual({ variant: "tonal" });
   });
 
-  it("a global não alcança a prop de tipo próprio do componente", () => {
+  it("a global alcança a peça só quando o valor está no subconjunto dela", () => {
+    const wrapper = tree({ global: { variant: "tonal" } });
+    const resolve = <C extends "Button" | "Card" | "Alert" | "Chip" | "Field">(component: C) =>
+      renderHook(() => useKitDefaults(component, {}), { wrapper }).result.current;
+    expect(resolve("Button")).toEqual({ variant: "tonal" });
+    expect(resolve("Card")).toEqual({ variant: "tonal" });
+    expect(resolve("Alert")).toEqual({ variant: "tonal" });
+    expect(resolve("Chip")).toEqual({ variant: "tonal" });
+    // O campo só aceita `outlined` da global: `tonal` o deixa no próprio padrão.
+    expect(resolve("Field")).toEqual({});
+  });
+
+  it("global.variant fora do subconjunto da peça deixa a peça no próprio padrão", () => {
     const wrapper = tree({ global: { variant: "text", density: "compact" } });
-    const { result } = renderHook(() => useKitDefaults("Card", {}), { wrapper });
-    // `Card.variant` é `CardVariant`, sem `text`: só a densidade comum chega.
-    expect(result.current).toEqual({ density: "compact" });
+    const card = renderHook(() => useKitDefaults("Card", {}), { wrapper });
+    // `Card.variant` não aceita `text`: só a densidade comum chega.
+    expect(card.result.current).toEqual({ density: "compact" });
+    const alert = renderHook(() => useKitDefaults("Alert", {}), { wrapper });
+    expect(alert.result.current).toEqual({});
+    const chip = renderHook(() => useKitDefaults("Chip", {}), { wrapper });
+    expect(chip.result.current).toEqual({ variant: "text", density: "compact" });
+  });
+
+  it("Button.size e Dialog.size, mobile e fullscreen chegam pelos padrões", () => {
+    const wrapper = tree({
+      Button: { size: "sm" },
+      Dialog: { size: "lg", mobile: "dialog", fullscreen: "mobile" },
+    });
+    expect(renderHook(() => useKitDefaults("Button", {}), { wrapper }).result.current).toEqual({
+      size: "sm",
+    });
+    expect(renderHook(() => useKitDefaults("Dialog", {}), { wrapper }).result.current).toEqual({
+      size: "lg",
+      mobile: "dialog",
+      fullscreen: "mobile",
+    });
   });
 
   it("preenche só as props de vocabulário do componente", () => {
@@ -194,6 +227,94 @@ describe("padrões nos componentes", () => {
       screen.getByRole("textbox", { name }).closest("[data-slot=field-box]");
     expect(frameOf("Cliente")).toHaveAttribute("data-variant", "filled");
     expect(frameOf("Código do pedido")).toHaveAttribute("data-variant", "outlined");
+  });
+
+  it("global.variant tonal chega ao Button e ao Card, e o texto segue o próprio padrão no Card", () => {
+    render(
+      <KitProvider defaults={{ global: { variant: "tonal" } }}>
+        <Button>Salvar pedido</Button>
+        <Card title="Pedido 1042" />
+      </KitProvider>,
+    );
+    render(
+      <KitProvider defaults={{ global: { variant: "text" } }}>
+        <Card title="Pedido 1043" />
+      </KitProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Salvar pedido" })).toHaveAttribute(
+      "data-variant",
+      "tonal",
+    );
+    expect(screen.getByText("Pedido 1042").closest("[data-slot=card]")).toHaveAttribute(
+      "data-variant",
+      "tonal",
+    );
+    // `text` não está no conjunto do Card: ele fica no próprio padrão.
+    expect(screen.getByText("Pedido 1043").closest("[data-slot=card]")).toHaveAttribute(
+      "data-variant",
+      "outlined",
+    );
+  });
+
+  it("Card.defaults vale só para o conteúdo do cartão", () => {
+    render(
+      <KitProvider defaults={{ Card: { defaults: { Button: { variant: "text" } } } }}>
+        <Card title="Pedido 1042">
+          <Button>Dentro do cartão</Button>
+        </Card>
+        <Button>Fora do cartão</Button>
+      </KitProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Dentro do cartão" })).toHaveAttribute(
+      "data-variant",
+      "text",
+    );
+    expect(screen.getByRole("button", { name: "Fora do cartão" })).toHaveAttribute(
+      "data-variant",
+      "outlined",
+    );
+  });
+
+  it("a prop defaults do Card vence a chave Card dos padrões", () => {
+    render(
+      <KitProvider defaults={{ Card: { defaults: { Button: { variant: "text" } } } }}>
+        <Card title="Fatura 88" defaults={{ Button: { variant: "tonal" } }}>
+          <Button>Pagar fatura</Button>
+        </Card>
+      </KitProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Pagar fatura" })).toHaveAttribute(
+      "data-variant",
+      "tonal",
+    );
+  });
+
+  it("NavList.submenu nos padrões vale na Drawer sem submenu, e a prop dela vence", () => {
+    const nav: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "catalog",
+            label: "Cadastros",
+            children: [{ id: "stock", label: "Estoque", href: "/estoque" }],
+          },
+        ],
+      },
+    ];
+    render(
+      <KitProvider>
+        <KitDefaults value={{ NavList: { submenu: "flyout" } }}>
+          <Drawer nav={nav} activeId="stock" label="Menu do flyout" />
+          <Drawer nav={nav} activeId="stock" submenu="accordion" label="Menu do acordeão" />
+        </KitDefaults>
+      </KitProvider>,
+    );
+    // O acordeão abre o grupo da página atual de início; o flyout só no clique.
+    const flyout = screen.getByRole("navigation", { name: "Menu do flyout" });
+    const accordion = screen.getByRole("navigation", { name: "Menu do acordeão" });
+    expect(within(flyout).queryByRole("link", { name: "Estoque" })).not.toBeInTheDocument();
+    expect(within(accordion).getByRole("link", { name: "Estoque" })).toBeInTheDocument();
   });
 
   it("Pagination.layout nos padrões chega à Pagination", () => {

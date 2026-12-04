@@ -106,7 +106,10 @@ export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
    * vem dele) ou o item cujo `href` casa o `currentPath` do `KitProvider`.
    */
   activeId?: string;
-  /** Como o grupo da `nav` abre os filhos. Padrão: `accordion`. */
+  /**
+   * Como o grupo da `nav` abre os filhos. Padrão: `accordion`. Sem a prop,
+   * valem o da chave `Drawer` e, depois, o da chave `NavList` dos padrões.
+   */
   submenu?: "flyout" | "accordion";
   /**
    * Nome da navegação e título da temporária (este, só para leitor de tela).
@@ -178,7 +181,7 @@ export function Drawer(allProps: DrawerProps) {
     footer,
     nav: ownNav,
     activeId: ownActiveId,
-    submenu = "accordion",
+    submenu,
     label,
     className,
     classNames,

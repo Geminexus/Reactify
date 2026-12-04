@@ -236,7 +236,8 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * `description`, `body` (o corpo que rola), `footer` (o rodapé das ações),
  * `close` (o X, que vence o `className` dos padrões do `Button`) e `handle`
  * (a alça do sheet). O popup segue no `className`. Na chave `Dialog` do
- * `KitProvider.defaults` e do `KitDefaults`, `className` e `classNames` somam
+ * `KitProvider.defaults` e do `KitDefaults`, `size`, `mobile` e `fullscreen`
+ * valem quando a instância não os passa, e `className` e `classNames` somam
  * às da instância; valem também no `FormDialog` e nas confirmações do kit
  * (o `confirm()` e o "Descartar alterações?"), que são diálogos do kit.
  *

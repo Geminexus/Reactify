@@ -44,6 +44,7 @@ import { appShellParts } from "../components/shell/app-shell/app-shell";
 import { bottomNavParts } from "../components/shell/bottom-nav/bottom-nav";
 import { drawerParts } from "../components/shell/drawer/drawer";
 import { pageParts } from "../components/shell/page/page";
+import { navListParts } from "../components/shell/nav/nav-list";
 import { splitLayoutParts } from "../components/shell/split-layout/split-layout";
 import type { KitComponentDefaults, KitComponentName } from "../lib/kit-defaults";
 
@@ -124,10 +125,22 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Field: { where: "moldura de todo campo", parts: fieldParts, root: false, slots: false },
   FileField: { where: "campo file", parts: fileFieldParts, root: false, slots: false },
   FormBuilder: { where: "FormBuilder", parts: formBuilderParts, root: true, slots: false },
+  FormDialog: {
+    where: "FormDialog (soma à chave Dialog)",
+    parts: dialogParts,
+    root: true,
+    slots: false,
+  },
   List: { where: "List", parts: listParts, root: true, slots: false },
   ListItem: { where: "ListItem", parts: listItemParts, root: true, slots: false },
   Markdown: { where: "Markdown", parts: markdownParts, root: true, slots: true },
   Metric: { where: "Metric", parts: metricParts, root: true, slots: false },
+  NavList: {
+    where: "a navegação da Drawer (submenu e partes)",
+    parts: navListParts,
+    root: false,
+    slots: false,
+  },
   OtpField: { where: "campo otp", parts: otpFieldParts, root: false, slots: false },
   Page: { where: "Page", parts: pageParts, root: true, slots: true },
   Pagination: { where: "Pagination", parts: paginationParts, root: true, slots: true },

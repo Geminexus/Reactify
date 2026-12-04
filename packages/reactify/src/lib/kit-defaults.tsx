@@ -37,6 +37,8 @@ import type {
   SwitchFieldPart,
 } from "../components/form/field-types";
 import type { FormBuilderProps } from "../components/form/form-builder";
+import type { FormDialogProps } from "../components/form/form-dialog";
+import type { NavListProps } from "../components/shell/nav/nav-list";
 import type { ClassNames } from "./customization";
 import type { BreadcrumbsProps } from "../components/navigation/breadcrumbs/breadcrumbs";
 import type { CommandPaletteProps } from "../components/navigation/command-palette/command-palette";
@@ -101,13 +103,25 @@ export interface KitComponentDefaults {
   AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
   Breadcrumbs: Pick<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
   BottomNav: Pick<BottomNavProps, "className" | "classNames">;
-  Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames">;
-  Card: Pick<CardProps, "variant" | "density" | "className" | "classNames">;
+  /**
+   * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
+   * padrão de tamanho não o alcança.
+   */
+  Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames"> & {
+    size?: "sm" | "md" | "lg";
+  };
+  /**
+   * `defaults` são padrões só para o conteúdo do cartão: o Card os aplica com
+   * um `KitDefaults` em volta dos filhos, e o que vem da instância vence o da
+   * chave. A `global.variant` alcança o Card só com `outlined`, `flat`,
+   * `tonal` e `plain`.
+   */
+  Card: Pick<CardProps, "variant" | "density" | "className" | "classNames" | "defaults">;
   CheckboxField: { classNames?: ClassNames<CheckboxFieldPart> };
   /**
    * `variant` não inclui `plain` (só vale em chip clicável, e o chip estático
-   * é o padrão): por isso a `global.variant` (`KitVariant`) não alcança o
-   * Chip; ponha o estilo na chave `Chip`.
+   * é o padrão): a `global.variant` alcança o Chip só com `flat`, `tonal`,
+   * `outlined` e `text`.
    */
   Chip: {
     variant?: Exclude<ChipVariant, "plain">;
@@ -127,17 +141,27 @@ export interface KitComponentDefaults {
   Container: Pick<ContainerProps, "width" | "gutters" | "className">;
   DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames" | "slots">;
   DateField: { classNames?: ClassNames<DateFieldPart> };
-  Dialog: Pick<DialogProps, "className" | "classNames">;
+  Dialog: Pick<DialogProps, "size" | "mobile" | "fullscreen" | "className" | "classNames">;
   Drawer: Pick<DrawerProps, "mode" | "expandOnHover" | "submenu" | "className" | "classNames">;
   Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     classNames?: ClassNames<FieldPart>;
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
   FormBuilder: Pick<FormBuilderProps<z.ZodObject>, "className" | "classNames">;
+  /**
+   * O `confirmOnClose` do `FormDialog`; `className` e `classNames` (as partes
+   * do `Dialog`) somam aos da chave `Dialog`.
+   */
+  FormDialog: Pick<FormDialogProps<z.ZodObject>, "confirmOnClose" | "className" | "classNames">;
   List: Pick<ListProps<never>, "className" | "classNames">;
   ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
   Markdown: Pick<MarkdownProps, "className" | "classNames" | "slots">;
   Metric: Pick<MetricProps, "className" | "classNames">;
+  /**
+   * A navegação por config da `Drawer`. O `submenu` vale quando a `Drawer`
+   * não recebe o dela (nem o tem na chave `Drawer`).
+   */
+  NavList: Pick<NavListProps, "submenu" | "classNames">;
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
   Page: Pick<
     PageProps,
@@ -206,58 +230,73 @@ export type KitDefaults = {
   [C in KitComponentName]?: Partial<KitComponentDefaults[C]>;
 };
 
-// A chave `global` só alcança a prop do componente cujo tipo aceita o valor
-// comum inteiro: `global.variant` (`KitVariant`) vale para o Button, não
-// para o Chip (cuja chave de padrões não aceita `plain`), o Card (`CardVariant`) nem as Tabs.
-type GlobalKey<C extends KitComponentName> = {
-  [K in keyof VocabularyDefaults]: K extends keyof KitComponentDefaults[C]
-    ? VocabularyDefaults[K] extends NonNullable<KitComponentDefaults[C][K]>
-      ? K
-      : never
-    : never;
-}[keyof VocabularyDefaults];
+// O que a `global` pode dar à prop `K` do componente `C`: os valores do
+// vocabulário comum que o tipo da prop também aceita.
+type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyDefaults> = Extract<
+  VocabularyDefaults[K],
+  NonNullable<KitComponentDefaults[C][K & keyof KitComponentDefaults[C]]>
+>;
+
+// A regra da `global` para uma prop de valor: `true` quando o tipo comum
+// inteiro cabe na prop (`global.variant` vale para o Button); a lista dos
+// valores aceitos quando só um subconjunto cabe (o Card não tem `text`, o campo
+// só tem `outlined`; `false` deixa a peça fora da global); `false` quando nenhum
+// valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
+// subconjunto do vocabulário comum e do tipo da prop.
+type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefaults
+  ? VocabularyDefaults[K] extends NonNullable<
+      KitComponentDefaults[C][K & keyof KitComponentDefaults[C]]
+    >
+    ? true
+    : [GlobalSubset<C, K>] extends [never]
+      ? false
+      : false | readonly GlobalSubset<C, K>[]
+  : false;
 
 // O contrato em tempo de execução: cada prop de valor (vocabulário e
-// configuráveis) de cada componente, e se a `global` a alcança. O tipo obriga
-// a listar toda prop de `KitComponentDefaults` fora das chaves de
-// customização e a marcar `true` exatamente as que `GlobalKey` deixa; a
-// configurável fora do vocabulário fica `false`.
+// configuráveis) de cada componente, e como a `global` a alcança (ver
+// `GlobalRule`). O tipo obriga a listar toda prop de `KitComponentDefaults`
+// fora das chaves de customização; a configurável fora do vocabulário fica
+// `false`.
 type ValueKeys = {
   [C in KitComponentName]: {
-    [K in Exclude<keyof KitComponentDefaults[C], CustomizationKey>]-?: K extends GlobalKey<C>
-      ? true
-      : false;
+    [K in Exclude<keyof KitComponentDefaults[C], CustomizationKey>]-?: GlobalRule<C, K>;
   };
 };
+
+// A regra da `global` para uma prop, como o laço a lê.
+type GlobalAccess = boolean | readonly unknown[];
 
 const valueKeys: ValueKeys = {
   ActionBar: { variant: false },
   ActionMenu: { rounded: true },
-  Alert: { variant: false, color: false },
+  Alert: { variant: ["tonal", "outlined", "flat"], color: false },
   AppBar: { variant: false, menuButton: false },
   AppShell: { variant: false, layout: false, mobileBreakpoint: false, scroll: false },
   AutocompleteField: {},
   BottomNav: {},
   Breadcrumbs: { maxItems: false },
-  Button: { variant: true, color: false, rounded: true },
-  Card: { variant: false, density: true },
+  Button: { variant: true, color: false, rounded: true, size: false },
+  Card: { variant: ["outlined", "flat", "tonal", "plain"], density: true, defaults: false },
   CheckboxField: {},
-  Chip: { variant: false, color: false, density: true },
+  Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },
   CodeBlock: { theme: false },
   CommandPalette: {},
   Confirmation: {},
   Container: { width: false, gutters: false },
   DataTable: { density: true },
   DateField: {},
-  Dialog: {},
+  Dialog: { size: false, mobile: false, fullscreen: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },
-  Field: { variant: false, density: true, rounded: true },
+  Field: { variant: ["outlined"], density: true, rounded: true },
   FileField: {},
   FormBuilder: {},
+  FormDialog: { confirmOnClose: false },
   List: {},
   ListItem: { density: true },
   Markdown: {},
   Metric: {},
+  NavList: { submenu: false },
   OtpField: {},
   Page: {
     headerVariant: false,
@@ -338,7 +377,7 @@ export function useKitDefaults<
 >(component: C, props: P): P {
   const levels = useContext(KitDefaultsContext);
   if (levels.length === 0) return props;
-  const keys: Record<string, boolean> = valueKeys[component];
+  const keys: Record<string, GlobalAccess> = valueKeys[component];
   const given = props as Record<string, unknown>;
   const resolved: Record<string, unknown> = { ...given };
   for (const key of Object.keys(keys)) {
@@ -427,15 +466,17 @@ function defaultFor(
   levels: readonly KitDefaults[],
   component: KitComponentName,
   key: string,
-  acceptsGlobal: boolean,
+  access: GlobalAccess,
 ): unknown {
   for (let index = levels.length - 1; index >= 0; index--) {
     const level = levels[index];
     const own = (level[component] as Record<string, unknown> | undefined)?.[key];
     if (own !== undefined) return own;
-    if (!acceptsGlobal) continue;
+    if (access === false) continue;
     const shared = (level.global as Record<string, unknown> | undefined)?.[key];
-    if (shared !== undefined) return shared;
+    // Valor da global fora do subconjunto da peça conta como não dito: segue
+    // para o nível de fora e, sem nenhum, a peça fica no próprio padrão.
+    if (shared !== undefined && (access === true || access.includes(shared))) return shared;
   }
   return undefined;
 }

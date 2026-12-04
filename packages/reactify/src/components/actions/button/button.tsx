@@ -200,15 +200,21 @@ export const SUCCESS_VISIBLE_MS = 1600;
  * Botão do kit, sobre o `Button` do Base UI. `render` troca o elemento
  * (um `<a>` de navegação, por exemplo; nesse caso passe `nativeButton={false}`).
  *
- * `variant`, `color` e `rounded` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Button`); `className` e `classNames` também, e as
- * classes somam às da instância.
+ * `variant`, `color`, `rounded` e `size` (sem `icon`) aceitam padrão pelo
+ * `KitProvider` e pelo `KitDefaults` (chave `Button`); `className` e
+ * `classNames` também, e as classes somam às da instância.
  */
 export function Button(allProps: ButtonProps) {
+  // O padrão de tamanho nunca traz `icon` (o tipo da chave o exclui): só a
+  // instância só de ícone o usa, então ele passa por fora de `useKitDefaults`.
+  const defaults = useKitDefaults("Button", {
+    ...allProps,
+    size: allProps.size === "icon" ? undefined : allProps.size,
+  });
   const {
     variant = "outlined",
     color = "neutral",
-    size = "md",
+    size: _size,
     rounded,
     prependIcon,
     appendIcon,
@@ -228,7 +234,8 @@ export function Button(allProps: ButtonProps) {
     nativeButton,
     onKeyUp,
     ...props
-  } = useKitDefaults("Button", allProps);
+  } = defaults;
+  const size: ButtonSize = allProps.size ?? defaults.size ?? "md";
   const { messages, linkRenderer: renderLink } = useKit();
   if (href !== undefined && render !== undefined) {
     warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");

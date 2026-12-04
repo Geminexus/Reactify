@@ -17,6 +17,7 @@ import {
 } from "../../../primitives/dropdown-menu";
 import type { ClassNames } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -52,8 +53,11 @@ export interface NavListProps {
    * ele, vale o item cujo `href` casa o `currentPath` do `KitProvider`.
    */
   activeId?: string;
-  /** Como o grupo abre os filhos: menu ao lado (`flyout`) ou painel embaixo (`accordion`). */
-  submenu: "flyout" | "accordion";
+  /**
+   * Como o grupo abre os filhos: menu ao lado (`flyout`) ou painel embaixo
+   * (`accordion`, o padrão). Sem a prop, vale o da chave `NavList` dos padrões.
+   */
+  submenu?: "flyout" | "accordion";
   /**
    * Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e
    * dica no hover e no foco), com a contagem do `badge` quando passa de zero
@@ -85,14 +89,15 @@ const collapsedClass = "justify-center px-0";
  * fecha e devolve o foco) ou como acordeão (aberto de início quando contém
  * a página aberta).
  */
-export function NavList({
-  nav,
-  activeId: ownActiveId,
-  submenu,
-  collapsed = false,
-  label,
-  classNames,
-}: NavListProps) {
+export function NavList(allProps: NavListProps) {
+  const {
+    nav,
+    activeId: ownActiveId,
+    submenu = "accordion",
+    collapsed = false,
+    label,
+    classNames,
+  } = useKitDefaults("NavList", allProps);
   const { messages } = useKit();
   // Sem `activeId`, vale o item cujo `href` casa o `currentPath` do provider.
   const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
