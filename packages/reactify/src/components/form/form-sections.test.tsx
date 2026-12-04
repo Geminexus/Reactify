@@ -12,7 +12,13 @@ const customerSchema = z.object({
   nome: z.string().min(1, "Informe o nome"),
   observacao: z.string(),
   cidade: z.string().min(1, "Informe a cidade"),
-  contatos: z.array(z.object({ email: z.string(), tipo: z.string() })),
+  contatos: z.array(
+    z.object({
+      nome: z.string().min(1, "Informe o contato"),
+      email: z.string(),
+      tipo: z.string(),
+    }),
+  ),
 });
 type Customer = z.infer<typeof customerSchema>;
 
@@ -37,7 +43,10 @@ const sections: FormSection<Customer>[] = [
         name: "contatos",
         addLabel: "Adicionar contato",
         newItem: { tipo: "comercial" },
-        fields: [{ type: "text", name: "email", label: "E-mail" }],
+        fields: [
+          { type: "text", name: "nome", label: "Contato" },
+          { type: "text", name: "email", label: "E-mail" },
+        ],
       },
     ],
   },
@@ -47,11 +56,17 @@ const sections: FormSection<Customer>[] = [
 function CustomerForm({
   defaultValues,
   onSubmit,
+  disabled,
 }: {
   defaultValues: Customer;
   onSubmit: (values: Customer) => void;
+  disabled?: boolean;
 }) {
-  const form = useForm<Customer>({ resolver: zodResolver(customerSchema), defaultValues });
+  const form = useForm<Customer>({
+    resolver: zodResolver(customerSchema),
+    defaultValues,
+    disabled,
+  });
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
       <FormSections form={form} sections={sections} />
@@ -107,15 +122,45 @@ describe("FormSections", () => {
     render(<CustomerForm defaultValues={{ ...filled, nome: "Ana Souza" }} onSubmit={onSubmit} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Adicionar contato" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "E-mail" }), "ana@loja.com");
+    await userEvent.type(screen.getByRole("textbox", { name: "Contato" }), "Marina Lopes");
+    await userEvent.type(screen.getByRole("textbox", { name: "E-mail" }), "marina@loja.com");
     await userEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
 
     // O item novo é o `newItem`, com a chave de cada campo.
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ contatos: [{ email: "ana@loja.com", tipo: "comercial" }] }),
+        expect.objectContaining({
+          contatos: [{ nome: "Marina Lopes", email: "marina@loja.com", tipo: "comercial" }],
+        }),
         expect.anything(),
       ),
     );
+  });
+
+  it("item novo sem tocar no texto opcional envia o vazio como string", async () => {
+    const onSubmit = vi.fn();
+    render(<CustomerForm defaultValues={{ ...filled, nome: "Ana Souza" }} onSubmit={onSubmit} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar contato" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Contato" }), "Marina Lopes");
+    await userEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
+
+    // O texto que falta no `newItem` nasce `""`: o `z.string()` do app aceita.
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          contatos: [{ nome: "Marina Lopes", email: "", tipo: "comercial" }],
+        }),
+        expect.anything(),
+      ),
+    );
+    expect(screen.getByRole("textbox", { name: "E-mail" })).not.toHaveAccessibleDescription();
+  });
+
+  it("o disabled do useForm do app desabilita os campos", () => {
+    render(<CustomerForm defaultValues={filled} onSubmit={vi.fn()} disabled />);
+
+    expect(screen.getByRole("textbox", { name: "Nome" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Adicionar contato" })).toBeDisabled();
   });
 });
