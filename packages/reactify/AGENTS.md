@@ -236,8 +236,9 @@ O `formRef` (no `FormBuilder` e no `FormDialog`) dá o `FormBuilderHandle`:
 lista })`, `isDirty()` e `submit()`. O `submit()` é o envio do botão (valida
 sem os campos escondidos por `show`, passa pelo schema, chama o `onSubmit` e
 faz do enviado a base) e devolve `true` só se deu certo; com o formulário
-desabilitado, só leitura, já enviando ou, no `FormDialog`, fechado ou antes
-da última etapa, devolve `false` sem enviar (no `FormDialog`, o envio que dá
+desabilitado, só leitura, carregando os valores (`loadDefaults`), já enviando
+ou, no `FormDialog`, fechado ou antes da última etapa, devolve `false` sem
+enviar (no `FormDialog`, o envio que dá
 certo fecha a caixa, como o botão). `onDirtyChange` avisa só na troca de
 estado. Dentro de um `component`, o `useFormContext` do react-hook-form lê e
 escreve os vizinhos.
@@ -415,14 +416,25 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
   `defaultValue`), para a peça própria que segue o mesmo contrato do kit;
 - `useDraft(valorSalvo, { isEqual? })`: rascunho de um valor salvo para
   editar fora do `FormBuilder` com a `SaveBar`. Devolve `draft`, `setDraft`,
-  `dirty`, `reset()` (volta à base) e `commit(salvo?)` (a base passa a ser o
-  salvo, ou o rascunho). O valor salvo novo vira a base e o rascunho o segue
-  só sem alteração pendente; a igualdade padrão é profunda, com `Date` pelo
-  instante (um refetch com o mesmo conteúdo não conta como alteração):
+  `dirty`, `reset()` (volta à base) e `commit(enviado)` (a base passa a ser o
+  que foi enviado: passe o `draft` do clique, e a edição feita durante o
+  envio segue pendente; o que o servidor devolve entra pelo valor salvo, no
+  refetch). O valor salvo novo vira a base e o rascunho o segue só sem
+  alteração pendente; a igualdade padrão é profunda, com `Date` pelo instante
+  (um refetch com o mesmo conteúdo não conta como alteração). `Set`, `Map` ou
+  instância de classe criados no render entram em laço: passe um valor
+  estável (`useMemo`, o dado da query) ou um `isEqual` próprio.
 
   ```tsx
   const { draft, setDraft, dirty, reset, commit } = useDraft(preferences);
-  <SaveBar dirty={dirty} onDiscard={reset} onSave={async () => commit(await save(draft))} />;
+  <SaveBar
+    dirty={dirty}
+    onDiscard={reset}
+    onSave={async () => {
+      await save(draft);
+      commit(draft); // a base é o que foi enviado
+    }}
+  />;
   ```
 
 - `errorStatus(error)` e `errorDetail(error)`: o status HTTP e o detalhe do

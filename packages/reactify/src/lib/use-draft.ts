@@ -13,9 +13,13 @@ export interface Draft<T> {
   /** Descarta a edição: o rascunho volta à base. */
   reset: () => void;
   /**
-   * Depois de salvar: a base passa a ser `saved` (o que o servidor devolveu)
-   * ou, sem argumento, o rascunho. O rascunho fica como está (a pessoa pode
-   * ter editado durante o envio).
+   * Depois de salvar, a base passa a ser `saved`: passe o que foi enviado (o
+   * `draft` do clique), como o `FormBuilder` faz. O rascunho fica como está:
+   * a edição feita durante o envio segue pendente (`dirty`). Sem argumento,
+   * vale o rascunho do momento da chamada, que inclui essa edição não
+   * enviada. Se `saved` difere do rascunho (um campo que o servidor
+   * acrescenta, como `updatedAt`), o `dirty` continua `true`: o que o
+   * servidor devolveu entra pelo `value` (o refetch), não aqui.
    */
   commit: (saved?: T) => void;
 }
@@ -24,7 +28,10 @@ export interface DraftOptions<T> {
   /**
    * Quando dois valores são iguais (para o `dirty` e para o `value` novo).
    * Padrão: igualdade profunda de objetos literais e listas, com `Date` pelo
-   * instante; o resto (`File`, instância de classe) pela identidade.
+   * instante; o resto (`Set`, `Map`, `File`, instância de classe) pela
+   * identidade. Valor com um desses criado no render (`new Set(tags)`) é
+   * outro a cada render e entra em laço ("Too many re-renders"): passe uma
+   * referência estável (`useMemo`, o dado da query) ou um `isEqual` próprio.
    */
   isEqual?: (a: T, b: T) => boolean;
 }
@@ -46,9 +53,23 @@ interface DraftState<T> {
  * refetch que traz o mesmo conteúdo em objetos novos (a mesma data noutro
  * `Date`) não muda nada.
  *
+ * `Set`, `Map` ou instância de classe criados no render (`new Set(tags)`)
+ * entram em laço, porque a igualdade padrão os compara pela identidade: passe
+ * um valor estável (`useMemo`, o dado da query) ou um `isEqual` próprio.
+ *
+ * Depois de salvar, `commit(draft)` com o `draft` do clique: a base passa a
+ * ser o que foi enviado, e a edição feita durante o envio segue pendente.
+ *
  * @example
  * const { draft, setDraft, dirty, reset, commit } = useDraft(preferences);
- * <SaveBar dirty={dirty} onDiscard={reset} onSave={async () => commit(await save(draft))} />
+ * <SaveBar
+ *   dirty={dirty}
+ *   onDiscard={reset}
+ *   onSave={async () => {
+ *     await save(draft);
+ *     commit(draft);
+ *   }}
+ * />
  */
 export function useDraft<T>(value: T, options?: DraftOptions<T>): Draft<T> {
   const isEqual = options?.isEqual ?? deepEqual;
