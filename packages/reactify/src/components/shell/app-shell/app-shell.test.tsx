@@ -380,6 +380,29 @@ describe("AppShell: rolagem ao topo e corte de celular", () => {
     expect(mainScroll).toHaveBeenCalledWith(0, 0);
   });
 
+  it("mudar só a query ou o hash do currentPath não rola", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll } = renderWithMain(({ path }) => shellAt({ path }));
+
+    rerender(shellAt({ path: "/pedidos?page=2" }));
+    rerender(shellAt({ path: "/pedidos?page=2#resumo" }));
+    rerender(shellAt({ path: "/pedidos/" }));
+
+    expect(mainScroll).not.toHaveBeenCalled();
+  });
+
+  it("currentPath indo de undefined para um valor não rola", () => {
+    stubMatchMedia(desktop);
+    const view = render(shellAt({ path: undefined }));
+    const main = screen.getByRole("main");
+    const mainScroll = vi.fn();
+    main.scrollTo = mainScroll as unknown as typeof main.scrollTo;
+
+    view.rerender(shellAt({ path: "/pedidos" }));
+
+    expect(mainScroll).not.toHaveBeenCalled();
+  });
+
   it("scrollKey={null} desliga a rolagem", () => {
     stubMatchMedia(desktop);
     const { rerender, mainScroll } = renderWithMain(({ path }) =>

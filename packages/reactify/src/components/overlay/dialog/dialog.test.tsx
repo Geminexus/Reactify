@@ -304,9 +304,9 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
   });
 
   it("display.mobileBreakpoint lg do provider abre como sheet a 900px", async () => {
-    // A tela de 900px não casa o celular de `md` (até 767px), mas casa o de `lg`.
+    // A tela de 900px não é celular em `md` (768px), mas é em `lg` (1024px).
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === "(max-width: 1023px)",
+      matches: query === "not all and (min-width: 64rem)",
       addEventListener: () => {},
       removeEventListener: () => {},
     })) as unknown as typeof window.matchMedia;
