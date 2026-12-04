@@ -3,9 +3,6 @@ import type { ToasterProps as SonnerToasterProps } from "sonner";
 import { Toaster as ToasterPrimitive } from "../primitives/sonner";
 import { useOptionalTheme } from "./theme";
 
-// O contexto vive no módulo folha; reexportado para quem já o importa daqui.
-export { ToasterMountedContext } from "./toaster-mounted";
-
 export type ToastPosition = NonNullable<SonnerToasterProps["position"]>;
 
 export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {

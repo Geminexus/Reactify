@@ -255,6 +255,10 @@ describe("Toast: tom neutro, tempo e onClose", () => {
 
     expect(screen.getByText("Pedido arquivado")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(3400);
+    });
+    expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
     act(() => {
@@ -264,6 +268,51 @@ describe("Toast: tom neutro, tempo e onClose", () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledWith("action");
+  });
+
+  it("com action e sem clique, sai aos 8 s com onClose timeout", () => {
+    render(<Toaster />);
+    const onClose = vi.fn();
+
+    act(() => {
+      toast("Pedido arquivado", { action: { label: "Desfazer", onSelect: () => {} }, onClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(8100);
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith("timeout");
+  });
+
+  it("com action, o duration do Toaster maior que 8 s vale, e o da chamada sempre vence", () => {
+    render(<Toaster duration={12_000} />);
+    const onClose = vi.fn();
+    const onShortClose = vi.fn();
+    const action = { label: "Desfazer", onSelect: () => {} };
+
+    act(() => {
+      toast("Pedido arquivado", { action, onClose });
+      toast("Fatura emitida", { action, duration: 2000, onClose: onShortClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(9000);
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onShortClose).toHaveBeenCalledWith("timeout");
+  });
+
+  it("ação com show false não é desenhada", () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast("Pedido arquivado", { action: { label: "Desfazer", onSelect: () => {}, show: false } });
+    });
+    tick();
+
+    expect(screen.getByText("Pedido arquivado")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
   });
 
   it("sem clique, onClose timeout uma vez", () => {

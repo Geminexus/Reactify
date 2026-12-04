@@ -7,18 +7,31 @@ import { createContext } from "react";
  */
 export const ToasterMountedContext = createContext(false);
 
-// Hosts de toast montados agora (o do provider e o `<Toaster />` do app).
-let mountedHosts = 0;
+// Hosts de toast montados agora (o do provider e o `<Toaster />` do app), com
+// o `duration` que cada um configurou.
+const mountedHosts = new Set<{ duration?: number }>();
 
 /** Registra um host montado; devolve a função que o desregistra. Interno. */
-export function registerToasterHost(): () => void {
-  mountedHosts += 1;
+export function registerToasterHost(duration?: number): () => void {
+  const host = { duration };
+  mountedHosts.add(host);
   return () => {
-    mountedHosts -= 1;
+    mountedHosts.delete(host);
   };
 }
 
 /** Há algum host de toast montado? Sem ele, `toast()` não aparece em lugar nenhum. */
 export function hasToasterHost(): boolean {
-  return mountedHosts > 0;
+  return mountedHosts.size > 0;
+}
+
+/** O maior `duration` configurado nos hosts montados, ou `undefined` se nenhum configurou. */
+export function toasterHostDuration(): number | undefined {
+  let longest: number | undefined;
+  for (const host of mountedHosts) {
+    if (host.duration !== undefined && (longest === undefined || host.duration > longest)) {
+      longest = host.duration;
+    }
+  }
+  return longest;
 }

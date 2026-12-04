@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { PackageIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { toast, ToastCard, Toaster, type ToastPosition } from "./toast";
@@ -40,9 +41,11 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
       control: "number",
       description:
         "`options.duration` em ms. Vazio: 4000 (8000 com ação); o carregando fica até ser trocado.",
+      table: { defaultValue: { summary: "4000 (com ação, 8000)" } },
     },
     dismissible: {
       control: "boolean",
+      table: { defaultValue: { summary: "true" } },
       description: "`options.dismissible`: `false` tira o X e o gesto de arrastar.",
     },
   },
@@ -65,7 +68,7 @@ Sem o provider na raiz, monte um \`<Toaster />\` uma vez.
 - Confirmar uma ação ("Pedido salvo") ou avisar uma falha que não bloqueia a tela.
 
 **Fechar**
-- O X fica sempre visível; arrastar para o lado também dispensa.
+- O X fica visível e arrastar para o lado também dispensa; \`dismissible: false\` tira os dois.
 
 **Responsividade**
 - A partir de 600px, o toast tem largura fixa no canto escolhido em \`position\`.
@@ -118,6 +121,28 @@ export const Playground = meta.story({
     >
       Disparar
     </Button>
+  ),
+});
+
+/** `icon` troca o ícone do tom por outro; `icon={false}` o tira. */
+export const Icone = meta.story({
+  name: "Ícone",
+  render: () => (
+    <Example
+      fire={() => toast.success("Fatura #1093 emitida", { icon: <PackageIcon aria-hidden /> })}
+    >
+      <Frame>
+        <ToastCard
+          tone="success"
+          title="Pedido enviado"
+          icon={<PackageIcon aria-hidden />}
+          onDismiss={noop}
+        />
+      </Frame>
+      <Frame>
+        <ToastCard tone="warning" title="Estoque baixo" icon={false} onDismiss={noop} />
+      </Frame>
+    </Example>
   ),
 });
 

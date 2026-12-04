@@ -2,17 +2,15 @@ import { type ReactNode } from "react";
 import { toast as sonnerToast } from "sonner";
 
 import { Button } from "../../actions/button/button";
-import { ActionButton } from "../../actions/action-bar/action-button";
-import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ClassNames } from "../../../lib/customization";
-import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { ToasterHost, type ToasterProps } from "../../../lib/toaster-host";
-import { hasToasterHost } from "../../../lib/toaster-mounted";
+import { hasToasterHost, toasterHostDuration } from "../../../lib/toaster-mounted";
 import { cn } from "../../../lib/utils";
 
 /**
@@ -25,11 +23,11 @@ export type ToastTone = "neutral" | "success" | "info" | "warning" | "danger" | 
 export type ToastId = string | number;
 
 /**
- * Ação do toast: a forma do `ActionConfig` sem `id`, `show` e `destructive`
- * (que só fazem sentido numa lista). Com `href`, o botão vira o link do app.
- * Clicar roda `onSelect`, dispensa o toast e dá `onClose("action")`.
+ * Ação do toast: o mesmo formato da ação do vazio (`ActionConfig` com `id`
+ * opcional). `show: false` não a desenha. Com `href`, o botão vira o link do
+ * app. Clicar roda `onSelect`, dispensa o toast e dá `onClose("action")`.
  */
-export type ToastAction = DistributiveOmit<ActionConfig, "id" | "show" | "destructive">;
+export type ToastAction = IdlessAction;
 
 /** Por que o toast saiu: clicou na ação, dispensou (X, arrasto, `toast.dismiss`) ou o tempo acabou. */
 export type ToastCloseReason = "action" | "dismiss" | "timeout";
@@ -45,13 +43,20 @@ export interface ToastOptions {
   description?: ReactNode;
   /** Ação rápida ligada ao que aconteceu ("Desfazer", "Ver pedido"). */
   action?: ToastAction;
-  /** Tempo na tela em ms. Padrão 4000 (com `action`, 8000). `Infinity` fica até dispensar. */
+  /**
+   * Tempo na tela em ms; o da chamada sempre vence. Padrão: o `duration` do
+   * `Toaster` (4000). Com `action`, o maior entre ele e 8000, para dar tempo
+   * de ler e clicar. `Infinity` fica até dispensar.
+   */
   duration?: number;
   /** Troca o ícone do tom; `false` tira o ícone. */
   icon?: ReactNode | false;
   /** `false` tira o X e o gesto de arrastar: o toast só sai pelo tempo ou por `toast.dismiss`. */
   dismissible?: boolean;
-  /** Chamado uma vez, quando o toast sai, com o motivo. */
+  /**
+   * Chamado uma vez, quando o toast sai, com o motivo. Um toast trocado por
+   * outro de mesmo `id` não chama o `onClose` do anterior.
+   */
   onClose?: (reason: ToastCloseReason) => void;
   /** Classes extras no cartão do toast. Somam às dos padrões (chave `Toast`). */
   className?: string;
@@ -156,7 +161,7 @@ export function ToastCard({
             {description}
           </div>
         )}
-        {action && (
+        {action && action.show !== false && (
           <div className="mt-1">
             {/* Nos dois ramos (clique e link), a ação roda `onSelect` e dispensa. */}
             <ActionButton
@@ -205,11 +210,15 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
     className,
     classNames,
   } = options;
-  if (!hasToasterHost()) {
-    warnOnce(
-      "toast: nenhum Toaster montado. Monte o KitProvider na raiz do app ou um <Toaster />.",
-    );
-  }
+  // A checagem espera um tick: o host do app pode montar depois dos filhos
+  // (um `toast()` no efeito de um filho), e o toast aparece assim mesmo.
+  setTimeout(() => {
+    if (!hasToasterHost()) {
+      warnOnce(
+        "toast: nenhum Toaster montado. Monte o KitProvider na raiz do app ou um <Toaster />.",
+      );
+    }
+  }, 0);
   // Cada toast avisa a saída uma vez: o clique na ação marca `"action"` antes
   // de dispensar, e o `onDismiss` do sonner que vem depois já não conta.
   let closed = false;
@@ -222,7 +231,11 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
     // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
     // → sucesso), um valor ausente herdaria o `Infinity` do carregando. Com
     // ação, o tempo é maior; sem, `undefined` cai no padrão do `Toaster`.
-    duration: duration ?? (action ? ACTION_DURATION : undefined),
+    duration:
+      duration ??
+      (action && action.show !== false
+        ? Math.max(toasterHostDuration() ?? 0, ACTION_DURATION)
+        : undefined),
     dismissible,
     onAutoClose: () => close("timeout"),
     onDismiss: () => close("dismiss"),
@@ -284,7 +297,7 @@ export interface ToastApi {
 
 /**
  * Notificação passageira. Cada tom tem ícone e texto (a cor nunca é a única
- * pista; o neutro é só texto); o fechar fica sempre visível, além do gesto de
+ * pista; o neutro é só texto); o fechar fica visível (salvo `dismissible: false`), além do gesto de
  * arrastar para o lado. O `KitProvider` da raiz já monta o host; sem ele,
  * monte um `<Toaster />` uma vez.
  *

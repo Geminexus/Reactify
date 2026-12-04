@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useContext, useLayoutEffect } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 import { cn } from "../lib/utils";
@@ -20,10 +20,12 @@ import { registerToasterHost, ToasterMountedContext } from "../lib/toaster-mount
 const Toaster = ({ ...props }: ToasterProps) => {
   const { messages } = useKit();
   const mountedByProvider = useContext(ToasterMountedContext);
-  useEffect(() => {
+  // No efeito de layout: roda antes de qualquer efeito comum, então um
+  // `toast()` disparado na montagem de um filho já encontra o host.
+  useLayoutEffect(() => {
     if (mountedByProvider) return;
-    return registerToasterHost();
-  }, [mountedByProvider]);
+    return registerToasterHost(props.duration);
+  }, [mountedByProvider, props.duration]);
   if (mountedByProvider) {
     warnOnce(
       "Toaster: o KitProvider já monta o Toaster; tire o seu ou passe `toaster={false}` ao KitProvider.",
