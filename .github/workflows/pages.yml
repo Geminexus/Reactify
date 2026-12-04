@@ -43,7 +43,7 @@ jobs:
       - name: Vitrine estática
         run: pnpm --filter @geminexus/reactify-docs run storybook:build
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: apps/docs/storybook-static
 

@@ -13,7 +13,9 @@ permissions:
 
 jobs:
   changeset-check:
-    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+    # Desligado junto com a CI (`CI_ENABLED`): sem ela, o `make gate:changeset`
+    # do gate local cobra a mesma regra.
+    if: ${{ vars.CI_ENABLED == 'true' && !startsWith(github.head_ref, 'changeset-release/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
