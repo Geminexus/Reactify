@@ -324,6 +324,77 @@ describe("Drawer dentro do AppShell", () => {
     expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument();
   });
 
+  it("end controlada no celular: o shell é a fonte única (setEndOpen abre; mudar `open` empurra)", () => {
+    const state = shellState({ endOpen: false });
+    const { rerender } = render(
+      <AppShellContext.Provider value={state}>
+        <Drawer location="end" nav={nav} label="Detalhes" open={false} />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // O botão da AppBar abre pelo shell, mesmo com `open={false}` do app.
+    const opened = shellState({ endOpen: true, setEndOpen: state.setEndOpen });
+    rerender(
+      <AppShellContext.Provider value={opened}>
+        <Drawer location="end" nav={nav} label="Detalhes" open={false} />
+      </AppShellContext.Provider>,
+    );
+    expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument();
+
+    // Mudar o `open` do app empurra o valor para o shell.
+    rerender(
+      <AppShellContext.Provider value={opened}>
+        <Drawer location="end" nav={nav} label="Detalhes" open />
+      </AppShellContext.Provider>,
+    );
+    expect(state.setEndOpen).toHaveBeenLastCalledWith(true);
+    rerender(
+      <AppShellContext.Provider value={opened}>
+        <Drawer location="end" nav={nav} label="Detalhes" open={false} />
+      </AppShellContext.Provider>,
+    );
+    expect(state.setEndOpen).toHaveBeenLastCalledWith(false);
+  });
+
+  it("no celular, Escape fecha a end e chama onOpenChange(false) uma vez", async () => {
+    const user = userEvent.setup();
+    const state = shellState({ endOpen: true });
+    const onOpenChange = vi.fn();
+    render(
+      <AppShellContext.Provider value={state}>
+        <Drawer location="end" nav={nav} label="Detalhes" onOpenChange={onOpenChange} />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+
+    await user.keyboard("{Escape}");
+
+    expect(state.setEndOpen).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it.each([
+    ["end", "endOpen"],
+    ["start", "open"],
+  ] as const)("voltar ao desktop com a %s aberta chama onOpenChange(false)", (location, key) => {
+    const onOpenChange = vi.fn();
+    const ui = (state: AppShellState) => (
+      <AppShellContext.Provider value={state}>
+        <Drawer location={location} nav={nav} label="Menu" onOpenChange={onOpenChange} />
+      </AppShellContext.Provider>
+    );
+    const { rerender } = render(ui(shellState({ [key]: true })), { wrapper: RouterLinks });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerender(ui(shellState({ isMobile: false, [key]: false })));
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("no desktop, a drawer end ignora o contexto do shell", () => {
     render(
       <AppShellContext.Provider value={shellState({ isMobile: false, endOpen: true })}>

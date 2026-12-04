@@ -64,10 +64,15 @@ export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
   expandOnHover?: boolean;
   /**
    * Na temporária, se está aberta; no rail, se a expansão está fixa (empurra
-   * o conteúdo). Na permanente, ignorado. Sem ela, estado interno.
+   * o conteúdo). Na permanente, ignorado. Sem ela, estado interno. No celular,
+   * dentro do `AppShell`, o estado mora no shell: um `open` controlado é
+   * empurrado para ele quando muda, e `onOpenChange` avisa todo fechamento.
    */
   open?: boolean;
-  /** Estado inicial do `open` sem controle. Padrão: `false`. */
+  /**
+   * Estado inicial do `open` sem controle. Padrão: `false`. No celular,
+   * dentro do `AppShell`, é ignorado: o estado mora no shell.
+   */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /**
@@ -165,19 +170,38 @@ export function Drawer(allProps: DrawerProps) {
   const ownMode = useResolvedMode(responsiveMode);
   const [openState, setOpenState] = useState(defaultOpen);
   // No celular, dentro do shell, as duas drawers viram temporárias e abrem
-  // pelo estado dele. A `end` com `open` controlado segue o próprio `open`.
-  const fromShell =
-    shell !== null && shell.isMobile && (location === "start" || ownOpen === undefined);
+  // pelo estado dele, que é a fonte única. Um `open` controlado é empurrado
+  // para o shell quando muda, e o `onOpenChange` dispara em todo fechamento.
+  const fromShell = shell !== null && shell.isMobile;
   const mode = fromShell ? "temporary" : ownMode;
-  const shellOpen = location === "start" ? shell?.open : shell?.endOpen;
-  const open = fromShell ? (shellOpen ?? false) : (ownOpen ?? openState);
+  const shellOpen = (location === "start" ? shell?.open : shell?.endOpen) ?? false;
+  const setShellOpen = location === "start" ? shell?.setOpen : shell?.setEndOpen;
+  const open = fromShell ? shellOpen : (ownOpen ?? openState);
+  // `true` quando o fechamento do shell passou pelo `setOpen` daqui, que já
+  // chamou o `onOpenChange`.
+  const closedBySetOpen = useRef(false);
   const setOpen = (next: boolean) => {
     if (fromShell) {
-      return location === "start" ? shell.setOpen(next) : shell.setEndOpen(next);
-    }
-    if (ownOpen === undefined) setOpenState(next);
+      if (!next && shellOpen) closedBySetOpen.current = true;
+      setShellOpen?.(next);
+    } else if (ownOpen === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
+  // `open` controlado no celular: o valor do app vai para o shell quando muda.
+  useEffect(() => {
+    if (fromShell && ownOpen !== undefined) setShellOpen?.(ownOpen);
+    // Só reage a mudança do `open` do app (ou a entrada no celular).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromShell, ownOpen]);
+  // O shell fechou sem passar pelo `setOpen` daqui (voltou ao desktop): avisa.
+  const wasShellOpen = useRef(shellOpen);
+  useEffect(() => {
+    if (wasShellOpen.current && !shellOpen && !closedBySetOpen.current) onOpenChange?.(false);
+    closedBySetOpen.current = false;
+    wasShellOpen.current = shellOpen;
+    // `onOpenChange` instável não deve repetir o aviso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shellOpen]);
   // `start` no desktop, dentro do shell: o botão da AppBar (`menuButton="always"`)
   // alterna `desktopStartOpen`. Permanente: `false` a esconde. Rail: `false` a
   // fixa expandida.
