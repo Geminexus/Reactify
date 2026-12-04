@@ -77,7 +77,10 @@ export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"
    * - só número (`"4"`, `"1.5"`): token de espaçamento do tema (4 × `--spacing`);
    * - valor CSS (`"4rem"`, `"64px"`, `"var(--header-h)"`, `"calc(...)"`, `"env(...)"`): usado como veio;
    *   a função é uma chamada só, com os parênteses balanceados.
-   * Qualquer outra coisa lança erro. Padrão: `"4"`.
+   * Qualquer outra coisa lança erro. Padrão: 4 × `--spacing` somados à altura do
+   * cabeçalho preso da `Page` (`--page-header-height`, `0` fora dela ou sem
+   * `stickyHeader`): a lateral para abaixo dele, não por baixo. Um valor
+   * explícito é usado como veio, sem somar o cabeçalho.
    */
   stickyOffset?: string;
   /**
@@ -91,7 +94,9 @@ export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"
   children: ReactNode;
 }
 
-const DEFAULT_OFFSET = "4";
+// Padrão do offset: respiro de 4 × `--spacing` abaixo do cabeçalho preso da `Page`
+// (a variável é publicada pela `Page` com `stickyHeader`; sem ela, vale `0px`).
+const DEFAULT_OFFSET = "calc(var(--page-header-height, 0px) + var(--spacing) * 4)";
 const DEFAULT_ASIDE_WIDTH = "80";
 const DEFAULT_STACK_BELOW: KitBreakpoint = "lg";
 const OFFSET_VAR = "--split-sticky-offset";
@@ -197,7 +202,7 @@ export function SplitLayout(allProps: SplitLayoutProps) {
     fill = false,
     mainLabel,
     sticky: stickyProp,
-    stickyOffset = DEFAULT_OFFSET,
+    stickyOffset,
     className,
     classNames,
     style: styleProp,
@@ -213,7 +218,10 @@ export function SplitLayout(allProps: SplitLayoutProps) {
   } as CSSProperties;
   const stickyStyle: CSSProperties | undefined = sticky
     ? ({
-        [OFFSET_VAR]: resolveCssLength(stickyOffset, "SplitLayout: stickyOffset"),
+        [OFFSET_VAR]:
+          stickyOffset === undefined
+            ? DEFAULT_OFFSET
+            : resolveCssLength(stickyOffset, "SplitLayout: stickyOffset"),
       } as CSSProperties)
     : undefined;
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);

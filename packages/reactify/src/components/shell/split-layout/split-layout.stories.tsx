@@ -1,6 +1,8 @@
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { SplitLayout } from "./split-layout";
+import { AppShell } from "../app-shell/app-shell";
+import { Page } from "../page/page";
 import { Card } from "../../content/card/card";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -461,5 +463,43 @@ export const Customizado = meta.story({
     const root = canvas.getByTestId("divisao");
     const aside = canvas.getByRole("complementary", { name: "Filtros" });
     await expect(rect(aside).width / rect(root).width).toBeCloseTo(0.3, 1);
+  },
+});
+
+export const SplitLayoutComCabecalhoPreso = meta.story({
+  name: "Com cabeçalho da página preso",
+  globals: desktop,
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story:
+          'Na `Page` com `stickyHeader`, a lateral presa (`sticky="end"`) para abaixo do cabeçalho preso em vez de deslizar por baixo dele. Dentro do `AppShell` quem rola é o `main`.',
+      },
+    },
+  },
+  // Sem `stickyOffset`: vale o padrão, que soma a altura do cabeçalho preso.
+  args: { "data-testid": "divisao", stickyOffset: undefined },
+  render: (args) => (
+    <AppShell>
+      <Page title="Pedido #4821" description="Mercado Boa Vista · entrega em 3 dias." stickyHeader>
+        <SplitLayout {...args}>
+          <div className="flex flex-col gap-6">
+            <ItemList />
+            <InvoiceHistory />
+            <div aria-hidden className="h-96 rounded-lg bg-muted/40" />
+          </div>
+        </SplitLayout>
+      </Page>
+    </AppShell>
+  ),
+  // Rolada a página, a lateral para abaixo da base do cabeçalho preso.
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole("main");
+    const aside = canvas.getByRole("complementary", { name: "Resumo do pedido" });
+    const header = main.querySelector("[data-slot='page-header']") as HTMLElement;
+    main.scrollTop = 600;
+    await waitFor(() => expect(main.scrollTop).toBeGreaterThan(0));
+    await waitFor(() => expect(rect(aside).top).toBeGreaterThanOrEqual(rect(header).bottom));
   },
 });
