@@ -170,3 +170,23 @@ navegação (`setOpen(true)` no celular, `setDesktopStartOpen` no desktop) ou um
 bloco que some no celular. A `AppBar` e a `Drawer` já o usam: com
 `menuButton="always"` na `AppBar`, o botão de menu aparece em qualquer
 largura. Trate o `null`: fora do `AppShell` não há estado.
+
+### Rolagem e variáveis CSS do `AppShell`
+
+Por padrão (`scroll="main"`) a raiz fica na altura da tela e só o `main` rola.
+Com `scroll="document"`, abaixo do `mobileBreakpoint` quem rola é o
+documento (a barra de endereço do navegador recolhe): a raiz cresce com o
+conteúdo e a região `appBar` fica `sticky` no topo. No desktop nada muda. A
+raiz e o `main` expõem, para peças próprias com `sticky`:
+
+| Variável                          | Modo `main`                                                   | Modo `document` (celular)                                                                             |
+| --------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `--shell-bottom-inset`            | folga da `mobileNav` (`0px` sem ela), reservada no pé da raiz | igual                                                                                                 |
+| `--shell-sticky-top`              | `0px`                                                         | altura da app bar presa                                                                               |
+| `--shell-sticky-bottom`           | `0px`                                                         | folga da `mobileNav`                                                                                  |
+| `--shell-main-height` (no `main`) | altura visível do `main` (`clientHeight`, em px)              | tela menos a app bar e a folga: `calc(100dvh - var(--shell-sticky-top) - var(--shell-sticky-bottom))` |
+
+Some `--shell-sticky-top` ao `top` e `--shell-sticky-bottom` ao `bottom` do
+seu `sticky` (com fallback `0px` fora do shell); a `Page` com
+`stickyHeader`, a `SaveBar`, o rodapé da `DataTable` e o `SplitLayout` já
+fazem isso.
