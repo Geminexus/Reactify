@@ -3,6 +3,7 @@ import { fn } from "storybook/test";
 import { z } from "zod";
 
 import { Button } from "../actions/button/button";
+import { confirm } from "../feedback/confirm-dialog/confirm-dialog";
 import {
   productDefaults,
   productSchema,
@@ -22,7 +23,6 @@ const meta = preview.meta({
   title: "Formulário/FormDialog",
   component: FormDialog<typeof productSchema>,
   args: {
-    open: false,
     onOpenChange: fn(),
     title: "Cadastrar produto",
     description: "Ele fica fora do catálogo até você publicar.",
@@ -36,10 +36,62 @@ const meta = preview.meta({
     }),
   },
   argTypes: {
-    open: { control: false, description: "Estado controlado (a story abre pelo botão)." },
-    onOpenChange: { action: "onOpenChange" },
+    open: {
+      control: false,
+      description:
+        "Estado aberto controlado. Sem ele, o diálogo guarda o próprio estado (a story abre pelo `trigger`).",
+    },
+    defaultOpen: {
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+      description: "Começa aberto, no modo não controlado.",
+    },
+    onOpenChange: { action: "onOpenChange", description: "Pedido de abrir ou fechar." },
+    trigger: {
+      control: false,
+      description:
+        "Elemento que abre o diálogo (um `Button`); o foco volta a ele ao fechar. Sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre.",
+    },
     title: { control: "text", description: "Título; é o nome acessível do diálogo." },
     description: { control: "text", description: "Frase de apoio opcional." },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      table: { defaultValue: { summary: "lg" } },
+      description: "Largura máxima a partir de `sm`.",
+    },
+    fullscreen: {
+      control: "inline-radio",
+      options: [false, true, "mobile"],
+      description: "Tela cheia em qualquer tamanho (`true`) ou só no celular (`mobile`).",
+    },
+    mobile: {
+      control: "inline-radio",
+      options: ["sheet", "dialog"],
+      description: "Forma no celular: bottom sheet com alça ou caixa centrada.",
+    },
+    actions: {
+      control: false,
+      description:
+        "Ações extras do rodapé, antes do Cancelar (um Excluir destrutivo, por exemplo). Não enviam o formulário.",
+    },
+    formClassNames: {
+      control: false,
+      description:
+        "Classes por parte do formulário de dentro (`formBuilderParts`); somam às da chave `FormBuilder` dos padrões.",
+    },
+    formRef: {
+      control: false,
+      description: "Recebe o `FormBuilderHandle` (`setValues`, `setErrors`, `isDirty`...).",
+    },
+    onDirtyChange: {
+      control: false,
+      description: "Chamado quando o formulário passa a ter (ou deixa de ter) alteração.",
+    },
+    onSubmitError: {
+      control: false,
+      description: "Texto do erro geral no topo quando o `onSubmit` falha sem `FormSubmitError`.",
+    },
     submitLabel: {
       control: "text",
       description: "Verbo do envio. O diálogo fecha quando o `onSubmit` resolve.",
@@ -96,22 +148,20 @@ O gesto "voltar" do celular não é interceptado: o kit não conhece o históric
   },
 });
 
-function Demo({ trigger, ...props }: ProductFormDialogProps & { trigger: string }) {
-  const [open, setOpen] = useState(false);
+/** O diálogo abre pelo `trigger`: a story não guarda estado de aberto. */
+function Demo({
+  trigger,
+  ...props
+}: Omit<ProductFormDialogProps, "trigger"> & { trigger: string }) {
   return (
-    <>
-      <Button variant="flat" color="primary" onClick={() => setOpen(true)}>
-        {trigger}
-      </Button>
-      <FormDialog
-        {...props}
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          props.onOpenChange(next);
-        }}
-      />
-    </>
+    <FormDialog
+      {...props}
+      trigger={
+        <Button variant="flat" color="primary">
+          {trigger}
+        </Button>
+      }
+    />
   );
 }
 
@@ -141,6 +191,59 @@ export const Edicao = meta.story({
   },
 });
 
+export const EdicaoComExcluir = meta.story({
+  name: "Edição com excluir",
+  args: {
+    title: "Editar produto",
+    submitLabel: "Salvar produto",
+    size: "md",
+    defaultValues: savedProduct,
+  },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <FormDialog
+        {...args}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          args.onOpenChange?.(next);
+        }}
+        trigger={
+          <Button variant="flat" color="primary">
+            Editar produto
+          </Button>
+        }
+        actions={
+          <Button
+            variant="outlined"
+            color="destructive"
+            onClick={async () => {
+              const confirmed = await confirm({
+                title: "Excluir o pedido 10.482?",
+                description: "Os 3 itens voltam ao estoque. Não dá para desfazer.",
+                confirmLabel: "Excluir pedido",
+                destructive: true,
+              });
+              if (confirmed) setOpen(false);
+            }}
+          >
+            Excluir pedido
+          </Button>
+        }
+      />
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`actions` entra no rodapé, antes do Cancelar. Ação destrutiva pede confirmação com `confirm()`; o app fecha o diálogo (`open` controlado) só se a pessoa confirmar.",
+      },
+    },
+  },
+});
+
 export const Customizado = meta.story({
   args: {
     classNames: {
@@ -155,7 +258,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`className` e `classNames` vão ao `Dialog` como vieram (as partes são as `dialogParts`): aqui cabeçalho e rodapé ganham fio e o título fica em negrito. O `FormDialog` não tem chave própria nos padrões: vale a chave `Dialog` do `KitProvider.defaults` e do `KitDefaults`.",
+          "`className` e `classNames` vão ao `Dialog` como vieram (as partes são as `dialogParts`): aqui cabeçalho e rodapé ganham fio e o título fica em negrito. Valem também as chaves `Dialog` e `FormDialog` do `KitProvider.defaults` e do `KitDefaults`; as partes do formulário de dentro vão em `formClassNames`.",
       },
     },
   },
@@ -256,7 +359,6 @@ function schemaArgs<S extends z.ZodObject>(args: Partial<FormDialogProps<S>>) {
 export const EntregaEmEtapas = meta.story({
   name: "Agendar entrega em etapas",
   args: schemaArgs({
-    open: false,
     onOpenChange: fn(),
     title: "Agendar entrega",
     description: "Pedido 10.482 · 3 volumes",
@@ -316,24 +418,7 @@ export const EntregaEmEtapas = meta.story({
       },
     ],
   }),
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <>
-        <Button variant="flat" color="primary" onClick={() => setOpen(true)}>
-          Agendar entrega
-        </Button>
-        <FormDialog
-          {...args}
-          open={open}
-          onOpenChange={(next) => {
-            setOpen(next);
-            args.onOpenChange(next);
-          }}
-        />
-      </>
-    );
-  },
+  render: (args) => <Demo {...args} trigger="Agendar entrega" />,
   parameters: {
     docs: {
       description: {

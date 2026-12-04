@@ -128,7 +128,11 @@ function CollapsibleFormSection({
   children: ReactNode;
 }) {
   const panelId = useId();
-  const [open, setOpen] = useState(section.defaultOpen ?? true);
+  // Quem monta já com erro dentro (diálogo aberto depois, seção que volta por
+  // `show`) nasce aberta: o erro não pode ficar escondido.
+  const [open, setOpen] = useState(
+    () => (section.defaultOpen ?? true) || sectionHasError(section, controller),
+  );
   // Abre na tentativa com erro (contada pelo `controller`), durante o render
   // que a conta: o foco só procura o campo depois.
   const [seenAttempt, setSeenAttempt] = useState(controller.invalidAttempt);

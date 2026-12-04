@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
+import { Button } from "../actions/button/button";
 import { KitDefaults } from "../../lib/kit-defaults";
+import type { FormBuilderHandle } from "./form-builder";
 import { FormDialog, type FormDialogProps } from "./form-dialog";
 import type { FormSection } from "./form-sections";
 
@@ -272,3 +274,203 @@ describe("FormDialog em etapas", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
+
+const dialogProps = {
+  title: "Editar contato",
+  submitLabel: "Salvar contato",
+  schema,
+  sections,
+  defaultValues: { name: "" },
+};
+
+describe("FormDialog não controlado e gatilho", () => {
+  it("trigger abre sem estado no app e o envio fecha", async () => {
+    render(
+      <FormDialog
+        {...dialogProps}
+        trigger={<Button>Novo contato</Button>}
+        onSubmit={async () => {}}
+      />,
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Novo contato" }));
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "Joana");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar contato" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("o onClick do trigger segue valendo", async () => {
+    const onClick = vi.fn();
+    render(
+      <FormDialog
+        {...dialogProps}
+        trigger={<Button onClick={onClick}>Novo contato</Button>}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Novo contato" }));
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(await screen.findByRole("dialog", { name: "Editar contato" })).toBeInTheDocument();
+  });
+
+  it("trigger com open controlado chama onOpenChange(true)", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <FormDialog
+        {...dialogProps}
+        open={false}
+        onOpenChange={onOpenChange}
+        trigger={<Button>Novo contato</Button>}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Novo contato" }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("defaultOpen começa aberto", async () => {
+    render(<FormDialog {...dialogProps} defaultOpen onSubmit={async () => {}} />);
+
+    expect(await screen.findByRole("dialog", { name: "Editar contato" })).toBeInTheDocument();
+  });
+
+  it("sem open, defaultOpen nem trigger avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<FormDialog {...dialogProps} onSubmit={async () => {}} />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("FormDialog:"));
+    error.mockRestore();
+  });
+});
+
+describe("FormDialog com actions, classes e formRef", () => {
+  it("actions entra no rodapé antes do Cancelar", async () => {
+    render(
+      <FormDialog
+        {...dialogProps}
+        defaultOpen
+        onSubmit={async () => {}}
+        actions={
+          <Button variant="outlined" color="destructive">
+            Excluir contato
+          </Button>
+        }
+      />,
+    );
+
+    const remove = await screen.findByRole("button", { name: "Excluir contato" });
+    const cancel = screen.getByRole("button", { name: "Cancelar" });
+    expect(remove.parentElement).toBe(cancel.parentElement);
+    expect(remove.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("formClassNames e o KitDefaults FormBuilder chegam às seções", async () => {
+    render(
+      <KitDefaults value={{ FormBuilder: { classNames: { section: "section-defaults" } } }}>
+        <FormDialog
+          {...dialogProps}
+          defaultOpen
+          onSubmit={async () => {}}
+          sections={[
+            { title: "Identidade", fields: [{ type: "text", name: "name", label: "Nome" }] },
+          ]}
+          formClassNames={{ section: "section-instance" }}
+        />
+      </KitDefaults>,
+    );
+
+    const heading = await screen.findByRole("heading", { name: "Identidade" });
+    expect(heading.closest(".section-instance")).not.toBeNull();
+    expect(heading.closest(".section-defaults")).not.toBeNull();
+  });
+
+  it("formRef funciona dentro do diálogo", async () => {
+    const ref = createRef<FormBuilderHandle<Values>>();
+    render(<FormDialog {...dialogProps} defaultOpen formRef={ref} onSubmit={async () => {}} />);
+    await screen.findByRole("textbox", { name: "Nome" });
+
+    act(() => ref.current!.setValues({ name: "Joana" }));
+
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Joana");
+    expect(ref.current!.isDirty()).toBe(true);
+  });
+
+  it("o handle do formRef é o mesmo entre renderizações", async () => {
+    const ref = createRef<FormBuilderHandle<Values>>();
+    const { rerender } = render(
+      <FormDialog {...dialogProps} defaultOpen formRef={ref} onSubmit={async () => {}} />,
+    );
+    await screen.findByRole("textbox", { name: "Nome" });
+    const first = ref.current;
+
+    rerender(
+      <FormDialog
+        {...dialogProps}
+        title="Outro título"
+        defaultOpen
+        formRef={ref}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    expect(first).not.toBeNull();
+    expect(ref.current).toBe(first);
+  });
+
+  it("validateOn da chave FormBuilder do KitDefaults vale no diálogo", async () => {
+    render(
+      <KitDefaults value={{ FormBuilder: { validateOn: "change" } }}>
+        <FormDialog {...dialogProps} defaultOpen onSubmit={async () => {}} />
+      </KitDefaults>,
+    );
+    const name = await screen.findByRole("textbox", { name: "Nome" });
+
+    await userEvent.type(name, "J");
+    await userEvent.clear(name);
+
+    await waitFor(() => expect(name).toHaveAttribute("aria-invalid", "true"));
+  });
+
+  it("seção recolhida com erro nasce aberta no diálogo", async () => {
+    const ref = createRef<FormBuilderHandle<Values>>();
+    render(
+      <FormDialog
+        {...dialogProps}
+        defaultOpen
+        formRef={ref}
+        sections={[
+          { fields: [{ type: "text", name: "name", label: "Nome" }] },
+          {
+            title: "Mais detalhes",
+            defaultOpen: false,
+            fields: [{ type: "text", name: "role", label: "Papel" }],
+          },
+        ]}
+        onSubmit={async () => {}}
+      />,
+    );
+    const toggle = await screen.findByRole("button", { name: "Mais detalhes" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    act(() => ref.current!.setErrors({ role: "Papel inválido." }));
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+// A API não aceita o que o diálogo não desenha.
+void (() => (
+  <FormDialog
+    {...dialogProps}
+    onSubmit={async () => {}}
+    // @ts-expect-error saveBar não existe no FormDialog
+    saveBar
+  />
+));

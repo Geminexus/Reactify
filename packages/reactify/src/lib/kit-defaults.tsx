@@ -165,12 +165,13 @@ export interface KitComponentDefaults {
   /** O `validateOn` (quando o campo valida), além de `className` e `classNames`. */
   FormBuilder: Pick<FormBuilderProps<z.ZodObject>, "validateOn" | "className" | "classNames">;
   /**
-   * O `confirmOnClose` e o `validateOn` do `FormDialog`; `className` e
-   * `classNames` (as partes do `Dialog`) somam aos da chave `Dialog`.
+   * O `confirmOnClose`, o `size` e o `validateOn` do `FormDialog` (sem o
+   * `validateOn`, vale o da chave `FormBuilder`); `className` e `classNames`
+   * (as partes do `Dialog`) somam aos da chave `Dialog`.
    */
   FormDialog: Pick<
     FormDialogProps<z.ZodObject>,
-    "confirmOnClose" | "validateOn" | "className" | "classNames"
+    "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
   List: Pick<ListProps<never>, "className" | "classNames">;
   ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
@@ -316,7 +317,7 @@ const valueKeys: ValueKeys = {
   },
   FileField: {},
   FormBuilder: { validateOn: false },
-  FormDialog: { confirmOnClose: false, validateOn: false },
+  FormDialog: { confirmOnClose: false, size: false, validateOn: false },
   List: {},
   ListItem: { density: true },
   Markdown: {},
