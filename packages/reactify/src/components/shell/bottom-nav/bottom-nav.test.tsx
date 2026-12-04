@@ -35,7 +35,14 @@ function renderLink(href: string, children: ReactNode, props: LinkRenderProps) {
 }
 
 function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
-  return { isMobile: true, open: false, setOpen: vi.fn(), hasStart: true, ...overrides };
+  return {
+    isMobile: true,
+    open: false,
+    setOpen: vi.fn(),
+    hasStart: true,
+    variant: "flat",
+    ...overrides,
+  };
 }
 
 function setup(ui: ReactNode, state: AppShellState | null) {

@@ -11,6 +11,7 @@ import { BOTTOM_NAV_INSET, BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer } from "../drawer/drawer";
 import type { NavConfig } from "../nav/nav";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
+import { stubMatchMedia } from "../../../test/match-media";
 
 const nav: NavConfig = [
   {
@@ -40,27 +41,6 @@ function renderLink(href: string, children: ReactNode, props: LinkRenderProps) {
 
 function RouterLinks({ children }: { children: ReactNode }) {
   return <KitProvider linkRenderer={renderLink}>{children}</KitProvider>;
-}
-
-/**
- * matchMedia falso: cada consulta casa conforme `matches(query)`, e os
- * ouvintes guardados disparam `change` à mão.
- */
-function stubMatchMedia(initial: (query: string) => boolean) {
-  const listeners = new Set<() => void>();
-  let matches = initial;
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    get matches() {
-      return matches(query);
-    },
-    media: query,
-    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
-    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
-  }));
-  return (next: (query: string) => boolean) => {
-    matches = next;
-    for (const listener of listeners) listener();
-  };
 }
 
 const desktop = () => true;

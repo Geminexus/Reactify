@@ -1,13 +1,22 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppBar } from "./app-bar";
+import { AppShell } from "../app-shell/app-shell";
 import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { stubMatchMedia } from "../../../test/match-media";
 
 function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
-  return { isMobile: true, open: false, setOpen: vi.fn(), hasStart: true, ...overrides };
+  return {
+    isMobile: true,
+    open: false,
+    setOpen: vi.fn(),
+    hasStart: true,
+    variant: "flat",
+    ...overrides,
+  };
 }
 
 function inShell(state: AppShellState, children: React.ReactNode) {
@@ -15,6 +24,53 @@ function inShell(state: AppShellState, children: React.ReactNode) {
 }
 
 describe("AppBar", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  describe("variant", () => {
+    it("fora da casca é docked", () => {
+      render(<AppBar data-testid="bar" />);
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "docked");
+    });
+
+    it("na casca flat é docked", () => {
+      render(inShell(shellState({ variant: "flat" }), <AppBar data-testid="bar" />));
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "docked");
+    });
+
+    it("na casca inset é inset", () => {
+      render(inShell(shellState({ variant: "inset" }), <AppBar data-testid="bar" />));
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "inset");
+    });
+
+    it("floating na instância vale dentro da casca inset", () => {
+      render(
+        inShell(shellState({ variant: "inset" }), <AppBar data-testid="bar" variant="floating" />),
+      );
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "floating");
+    });
+
+    it("o padrão do KitDefaults vence a casca", () => {
+      render(
+        <KitDefaults value={{ AppBar: { variant: "floating" } }}>
+          {inShell(shellState({ variant: "inset" }), <AppBar data-testid="bar" />)}
+        </KitDefaults>,
+      );
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "floating");
+    });
+
+    it("no celular a casca inset vira flat e a barra fica docked", () => {
+      stubMatchMedia(false);
+      render(<AppShell variant="inset" appBar={<AppBar data-testid="bar" />} />);
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "docked");
+    });
+
+    it("no desktop a casca inset dá a barra inset", () => {
+      stubMatchMedia(true);
+      render(<AppShell variant="inset" appBar={<AppBar data-testid="bar" />} />);
+      expect(screen.getByTestId("bar")).toHaveAttribute("data-variant", "inset");
+    });
+  });
+
   it("é um banner com marca, título e ações", () => {
     render(<AppBar brand="Loja Centro" title="Pedidos" actions={<button>Novo pedido</button>} />);
     expect(screen.getByRole("banner")).toBeInTheDocument();

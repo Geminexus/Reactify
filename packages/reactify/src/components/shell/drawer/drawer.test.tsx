@@ -41,7 +41,14 @@ function RouterLinks({ children }: { children: ReactNode }) {
 }
 
 function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
-  return { isMobile: true, open: true, setOpen: vi.fn(), hasStart: true, ...overrides };
+  return {
+    isMobile: true,
+    open: true,
+    setOpen: vi.fn(),
+    hasStart: true,
+    variant: "flat",
+    ...overrides,
+  };
 }
 
 describe("Drawer permanente", () => {

@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { AppShellContext, type AppShellState } from "./app-shell-context";
+import { AppShellContext, type AppShellState, type AppShellVariant } from "./app-shell-context";
 import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { breakpointQuery, type KitBreakpoint } from "../../../lib/breakpoints";
@@ -55,6 +55,13 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   footer?: ReactNode;
   /** Ordem das regiões. Padrão: `appBarFirst`. */
   layout?: AppShellLayout;
+  /**
+   * Acabamento: `flat` cola as regiões, separadas por filetes; `inset` faz
+   * da barra, das drawers e do `main` painéis com borda e raio, a 8px um do
+   * outro, sobre um fundo neutro. Abaixo do `mobileBreakpoint`, `inset` vale
+   * como `flat`. Padrão: `flat`.
+   */
+  variant?: AppShellVariant;
   /** Abaixo deste corte, a tela é de celular. Padrão: `md` (768px). */
   mobileBreakpoint?: KitBreakpoint;
   /**
@@ -133,6 +140,7 @@ export function AppShell(allProps: AppShellProps) {
     end,
     mobileNav,
     footer,
+    variant: ownVariant = "flat",
     layout = "appBarFirst",
     mobileBreakpoint = "md",
     className,
@@ -154,9 +162,12 @@ export function AppShell(allProps: AppShellProps) {
     if (!isMobile) setOpen(false);
   }
   const hasStart = hasContent(start);
+  // `inset` só existe no desktop: no celular a tela inteira é da página.
+  const variant: AppShellVariant = isMobile ? "flat" : ownVariant;
+  const inset = variant === "inset";
   const shell = useMemo<AppShellState>(
-    () => ({ isMobile, open, setOpen, hasStart }),
-    [isMobile, open, hasStart],
+    () => ({ isMobile, open, setOpen, hasStart, variant }),
+    [isMobile, open, hasStart, variant],
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
   const rootStyle = {
@@ -169,12 +180,17 @@ export function AppShell(allProps: AppShellProps) {
       <div
         data-slot="app-shell"
         data-layout={layout}
+        data-variant={variant}
         {...rest}
         style={rootStyle}
         className={cn(
           // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé
           // incluído, termina acima da navegação fixa.
           "grid h-dvh w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background pb-(--shell-bottom-inset)",
+          // `inset` só chega aqui no desktop, onde a folga é `0px`: o `p-1`
+          // (com o `p-1` de cada região, 8px na borda e entre painéis) vem
+          // depois e a substitui. Sem `gap`: a região ausente não deixa vão.
+          inset && "bg-sidebar p-1",
           layoutClass[layout],
           className,
         )}
@@ -189,10 +205,14 @@ export function AppShell(allProps: AppShellProps) {
           {messages.skipToContent}
         </a>
         {hasContent(appBar) && (
-          <div className={cn("min-w-0 [grid-area:bar]", classNames?.appBar)}>{appBar}</div>
+          <div className={cn("min-w-0 [grid-area:bar]", inset && "p-1", classNames?.appBar)}>
+            {appBar}
+          </div>
         )}
         {hasStart && (
-          <div className={cn("min-h-0 [grid-area:start]", classNames?.start)}>{start}</div>
+          <div className={cn("min-h-0 [grid-area:start]", inset && "p-1", classNames?.start)}>
+            {start}
+          </div>
         )}
         {/* Único container que rola: entra na ordem do Tab (`tabIndex=0`) para
             rolar pelo teclado mesmo numa página sem nada focável (Safari). */}
@@ -202,16 +222,27 @@ export function AppShell(allProps: AppShellProps) {
           tabIndex={0}
           className={cn(
             "flex min-h-0 min-w-0 flex-col overflow-auto outline-none focus-visible:focus-outline-inset [grid-area:main]",
+            inset && "m-1 rounded-xl border border-border bg-background",
             classNames?.main,
           )}
         >
           {children}
         </main>
         {hasContent(end) && (
-          <div className={cn("min-h-0 [grid-area:end]", classNames?.end)}>{end}</div>
+          <div className={cn("min-h-0 [grid-area:end]", inset && "p-1", classNames?.end)}>
+            {end}
+          </div>
         )}
         {hasContent(footer) && (
-          <div className={cn("min-w-0 [grid-area:footer]", classNames?.footer)}>{footer}</div>
+          <div
+            className={cn(
+              "min-w-0 [grid-area:footer]",
+              inset && "p-1 text-meta text-muted-foreground",
+              classNames?.footer,
+            )}
+          >
+            {footer}
+          </div>
         )}
         {showMobileNav && (
           // Caixa fixa no pé da tela, fora do grid: a navegação fica por cima

@@ -20,7 +20,18 @@ export interface AppBarMenuButtonVars {
   setOpen: (open: boolean) => void;
 }
 
+/**
+ * `docked`: faixa na largura toda, com filete embaixo, sem raio nem sombra.
+ * `floating`: pílula com sombra, afastada das bordas.
+ */
+export type AppBarVariant = "docked" | "floating";
+
 export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
+  /**
+   * Acabamento da barra. Padrão: `docked`; dentro de um `AppShell` `inset`
+   * (no desktop), a barra vira um painel com borda e raio.
+   */
+  variant?: AppBarVariant;
   /** Logo ou nome do app, à esquerda. */
   brand?: ReactNode;
   /**
@@ -39,30 +50,44 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
   slots?: Slots<{ menuButton: AppBarMenuButtonVars }>;
 }
 
+const variantClass = {
+  docked: "min-h-14 border-b border-border bg-card px-4",
+  floating: "mx-2 mt-2 min-h-14 rounded-full border border-border bg-card px-3 shadow-sm",
+  inset: "min-h-14 rounded-xl border border-border bg-card px-4",
+} as const;
+
 /**
- * Barra do topo, uma pílula flutuante: botão de menu (só no celular, dentro
+ * Barra do topo: botão de menu (só no celular, dentro
  * de um `AppShell` com drawer `start`), marca, título e ações. A raiz é um
  * `<header>` (região `banner` quando é filha direta do `body`). Com o botão
  * de menu à vista, abaixo de `sm` (640px) a marca sai e o título fica com o
  * espaço; um `classNames.brand` que mude a exibição usa o mesmo prefixo
- * (`sm:`). `className`,
- * `classNames` e `slots` aceitam padrão pelo `KitDefaults` (chave `AppBar`).
+ * (`sm:`).
+ *
+ * O `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um
+ * `AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`
+ * é sempre escolha explícita. A raiz expõe o resultado em `data-variant`.
+ * `variant`, `className`, `classNames` e `slots` aceitam padrão pelo
+ * `KitDefaults` (chave `AppBar`).
  */
 export function AppBar(allProps: AppBarProps) {
-  const { brand, title, actions, className, classNames, slots, ...rest } = useKitDefaults(
+  const { variant, brand, title, actions, className, classNames, slots, ...rest } = useKitDefaults(
     "AppBar",
     allProps,
   );
   const { messages } = useKit();
   const shell = useAppShell();
   const showMenu = shell !== null && shell.isMobile && shell.hasStart;
+  const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
 
   return (
     <header
       data-slot="app-bar"
+      data-variant={resolved}
       {...rest}
       className={cn(
-        "mx-2 mt-2 flex min-h-14 items-center gap-3 rounded-full border border-border bg-card px-3 text-card-foreground shadow-sm",
+        "flex items-center gap-3 text-card-foreground",
+        variantClass[resolved],
         className,
       )}
     >

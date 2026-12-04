@@ -1,16 +1,23 @@
 import { createContext, useContext } from "react";
 
 /**
+ * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
+ * `inset` (regiões viram painéis com borda e raio sobre um fundo neutro).
+ */
+export type AppShellVariant = "flat" | "inset";
+
+/**
  * O estado que o `AppShell` compartilha com as peças dentro dele: se a tela é
  * de celular, se a drawer `start` está aberta (só vale no celular, onde ela é
- * temporária) e se o shell tem drawer `start` (para a AppBar mostrar o botão
- * que a abre).
+ * temporária), se o shell tem drawer `start` (para a AppBar mostrar o botão
+ * que a abre) e o `variant` já resolvido (`inset` vira `flat` no celular).
  */
 export interface AppShellState {
   isMobile: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   hasStart: boolean;
+  variant: AppShellVariant;
 }
 
 export const AppShellContext = createContext<AppShellState | null>(null);
