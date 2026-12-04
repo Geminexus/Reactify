@@ -199,7 +199,10 @@ export interface KitComponentDefaults {
   >;
   Popover: Pick<PopoverProps, "className" | "classNames">;
   Progress: Pick<ProgressProps, "type" | "color" | "className" | "classNames">;
-  QueryState: Pick<QueryStateProps<never>, "className" | "classNames">;
+  QueryState: Pick<
+    QueryStateProps<never>,
+    "empty" | "errorMessage" | "className" | "classNames" | "slots"
+  >;
   RadioField: { classNames?: ClassNames<RadioFieldPart> };
   Row: Pick<RowProps, "gap" | "className">;
   Col: Pick<ColProps, "className">;
@@ -333,7 +336,7 @@ const valueKeys: ValueKeys = {
   Pagination: { layout: false, siblings: false, boundaries: false, showEdges: false },
   Popover: {},
   Progress: { type: false, color: false },
-  QueryState: {},
+  QueryState: { empty: false, errorMessage: false },
   RadioField: {},
   Row: { gap: false },
   Col: {},

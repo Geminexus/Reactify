@@ -41,5 +41,6 @@ export { useDisplay } from "./lib/use-display";
 export type { KitDisplay } from "./lib/use-display";
 export { listItemPresence } from "./lib/presence";
 export { findActiveNavId } from "./components/shell/nav/nav";
+export { errorStatus, errorDetail } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";
 export type { ControllableStateOptions } from "./lib/use-controllable-state";

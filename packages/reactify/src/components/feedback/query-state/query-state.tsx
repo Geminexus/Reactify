@@ -1,11 +1,15 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { Button } from "../../actions/button/button";
 import { Alert } from "../alert/alert";
-import { Skeleton } from "../skeleton/skeleton";
-import type { DataState } from "../../../lib/data-state";
-import type { ClassNames } from "../../../lib/customization";
+import { Skeleton, type SkeletonProps } from "../skeleton/skeleton";
+import { LoadingRegion } from "../skeleton/loading-region";
+import type { DataStateInput } from "../../../lib/data-state";
+import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import type { DistributiveOmit } from "../../../lib/distributive-omit";
+import { warnOnce } from "../../../lib/dev-warning";
+import { errorDetail, errorStatus } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
@@ -31,26 +35,54 @@ export interface EmptyConfig {
   action?: EmptyAction;
 }
 
+/**
+ * Esqueleto em objeto: os props de um preset do `Skeleton` (`{ preset: "list",
+ * rows: 4 }`). Sem `className`, `classNames`, `loading` e `children`: a classe
+ * é a do `QueryState`, e quem decide o carregando é a `query`.
+ */
+export type SkeletonPreset = DistributiveOmit<
+  Extract<SkeletonProps, { preset: string }>,
+  "className" | "classNames" | "loading" | "children"
+>;
+
+/**
+ * Conteúdo de cada estado, por slot. `loading` troca o esqueleto (o
+ * `renderDefault` dele é o esqueleto já resolvido de `skeleton`); `empty`, o
+ * vazio; `error`, o erro sem dado em tela (com dado, o aviso e o conteúdo
+ * ficam); `forbidden`, o 403.
+ */
+export type QueryStateSlots = Slots<{
+  loading: Record<string, never>;
+  empty: { config: EmptyConfig };
+  error: { error: unknown; detail?: string; refetch?: () => unknown };
+  forbidden: { error: unknown };
+}>;
+
 export interface QueryStateProps<T> {
   /**
-   * Estado da busca (`DataState`): carregando, erro, sucesso com o dado e o
-   * "atualizando" de quem já tem dado.
+   * Estado da busca (`DataStateInput`): o resultado do TanStack Query serve
+   * direto. Só `status` é obrigatório; sem `refetch`, o erro não oferece
+   * "Tentar de novo".
    */
-  query: DataState<T>;
-  /** Diz se o dado, já carregado, conta como vazio (lista sem itens). */
+  query: DataStateInput<T>;
+  /** Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`. */
   isEmpty?: (data: T) => boolean;
-  /** O que o vazio mostra: o que falta e a ação que resolve. */
-  empty: EmptyConfig;
+  /** O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. */
+  empty?: EmptyConfig;
   /** Texto do erro; sem ele, o `loadError` das mensagens do kit. */
   errorMessage?: string;
-  /** Esqueleto do conteúdo; sem ele, um bloco genérico. */
-  skeleton?: ReactNode;
+  /**
+   * Esqueleto: um nó (fica numa região "Carregando") ou o objeto de um preset
+   * (`{ preset: "list" }`), que já anuncia. Sem ele, um bloco genérico.
+   */
+  skeleton?: ReactNode | SkeletonPreset;
+  /** Conteúdo de cada estado (`QueryStateSlots`). */
+  slots?: QueryStateSlots;
   /** Desenha o conteúdo com o dado carregado (e não vazio). */
   children: (data: T) => ReactNode;
   /**
    * Classes extras na raiz do estado que está em tela (o vazio, o erro, o
-   * esqueleto padrão ou o envoltório do conteúdo). Um `skeleton` próprio
-   * não recebe classe.
+   * esqueleto ou o envoltório do conteúdo).
    */
   className?: string;
   /**
@@ -66,44 +98,31 @@ export interface QueryStateProps<T> {
 export const queryStateParts = ["icon", "title", "description", "action"] as const;
 export type QueryStatePart = (typeof queryStateParts)[number];
 
-/** Campo de um valor desconhecido, sem supor o formato: `undefined` se não for objeto. */
-function field(value: unknown, key: string): unknown {
-  if (typeof value !== "object" || value === null) return undefined;
-  const read: unknown = Reflect.get(value, key);
-  return read ?? undefined;
+// Objeto de preset x nó: um array de nós também é `object`, e um elemento
+// também; só o objeto simples com `preset` é preset.
+function isSkeletonPreset(skeleton: unknown): skeleton is SkeletonPreset {
+  return (
+    typeof skeleton === "object" &&
+    skeleton !== null &&
+    !Array.isArray(skeleton) &&
+    !isValidElement(skeleton) &&
+    "preset" in skeleton
+  );
 }
 
-/**
- * Status HTTP do erro, lido por estrutura (o kit não conhece o tipo de erro do
- * app): `error.status`, ou `error.problem.status` quando o erro carrega um
- * Problem Details (RFC 7807) em `.problem`.
- */
-function errorStatus(error: unknown): number | undefined {
-  const status = field(error, "status") ?? field(field(error, "problem"), "status");
-  return typeof status === "number" ? status : undefined;
-}
-
-/**
- * Detalhe do servidor, quando o erro o expõe por estrutura (`error.problem.detail`
- * ou `error.detail`). Nunca a `message` crua, que pode vir em inglês ("Failed to fetch").
- */
-function errorDetail(error: unknown): string | undefined {
-  const detail = field(field(error, "problem"), "detail") ?? field(error, "detail");
-  return typeof detail === "string" && detail ? detail : undefined;
+function defaultIsEmpty(data: unknown): boolean {
+  return data === null || data === undefined || (Array.isArray(data) && data.length === 0);
 }
 
 function DefaultSkeleton({ className }: { className?: string }) {
-  const { messages } = useKit();
   return (
-    <div
-      role="status"
-      aria-label={messages.loading}
-      className={cn("flex flex-col gap-3", className)}
-    >
-      <Skeleton className="h-6 w-1/3" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-5/6" />
-    </div>
+    <LoadingRegion className={className}>
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-6 w-1/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+      </div>
+    </LoadingRegion>
   );
 }
 
@@ -146,28 +165,88 @@ function EmptyView({
   );
 }
 
+function RetryButton({
+  refetch,
+  variant = "outlined",
+  size,
+  className,
+}: {
+  refetch: () => unknown;
+  variant?: "outlined";
+  size?: "sm";
+  className?: string;
+}) {
+  const { messages } = useKit();
+  return (
+    <Button
+      variant={variant}
+      color="neutral"
+      size={size}
+      className={className}
+      onClick={() => void refetch()}
+    >
+      {messages.retry}
+    </Button>
+  );
+}
+
 /**
  * Decide o que a tela de uma query mostra: carregando (esqueleto), sem acesso
- * (403, sem tentar de novo), erro (com "Tentar de novo"), vazio ou o conteúdo.
- * Com dado em tela e nova busca em andamento, o conteúdo fica e aparece a marca
- * "Atualizando".
+ * (403, sem tentar de novo), erro (com "Tentar de novo" se há `refetch`), vazio
+ * ou o conteúdo. Com dado em tela e nova busca em andamento, o conteúdo fica e
+ * aparece a marca "Atualizando" (anunciada por uma região que já existe antes).
+ *
+ * @example
+ * <QueryState query={ordersQuery}>{(orders) => <OrderList orders={orders} />}</QueryState>
  *
  * Contrato do erro (duck-typed, sem importar tipo do app): o 403 é lido de
  * `error.status` ou de `error.problem.status`; o detalhe, de `error.problem.detail`
- * ou `error.detail`. A `error.message` crua nunca aparece (pode vir em inglês).
+ * ou `error.detail` (`errorStatus` e `errorDetail`, de `helpers`). A
+ * `error.message` crua nunca aparece (pode vir em inglês).
  *
- * `className` é a raiz do estado em tela; as partes (`queryStateParts`) são
- * `icon`, `title`, `description` e `action`. Ambos somam aos dos padrões
- * (chave `QueryState` do `KitDefaults`).
+ * `slots` troca o conteúdo de cada estado (`loading`, `empty`, `error`,
+ * `forbidden`); com `slots.loading` em nó e `skeleton` juntos, o slot vence e
+ * o aviso sai no console. `className` é a raiz do estado em tela; as partes
+ * (`queryStateParts`) são `icon`, `title`, `description` e `action`. Ambos
+ * somam aos dos padrões (chave `QueryState` do `KitDefaults`).
  */
 export function QueryState<T>(allProps: QueryStateProps<T>) {
-  const { query, isEmpty, empty, errorMessage, skeleton, children, className, classNames } =
-    useKitDefaults("QueryState", allProps);
-  const { status, data, error, isFetching, refetch } = query;
+  const {
+    query,
+    isEmpty = defaultIsEmpty,
+    empty,
+    errorMessage,
+    skeleton,
+    slots,
+    children,
+    className,
+    classNames,
+  } = useKitDefaults("QueryState", allProps);
+  const { status, data, error, isFetching = false, refetch } = query;
   const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;
 
-  if (status === "pending") return <>{skeleton ?? <DefaultSkeleton className={className} />}</>;
+  if (status === "pending") {
+    const loadingSlot = slots?.loading;
+    if (skeleton !== undefined && loadingSlot !== undefined && typeof loadingSlot !== "function") {
+      warnOnce(
+        "QueryState: `slots.loading` e `skeleton` juntos; o slot vence e o `skeleton` é ignorado.",
+      );
+    }
+    return (
+      <>
+        {renderSlot(loadingSlot, {}, () => {
+          if (skeleton === undefined) return <DefaultSkeleton className={className} />;
+          if (isSkeletonPreset(skeleton)) return <Skeleton {...skeleton} className={className} />;
+          return (
+            <LoadingRegion hideContent={false} className={className}>
+              {skeleton}
+            </LoadingRegion>
+          );
+        })}
+      </>
+    );
+  }
 
   if (status === "error") {
     const forbidden = errorStatus(error) === 403;
@@ -182,22 +261,16 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             classNames={{ icon: classNames?.icon, title: classNames?.title }}
           >
             {detail && <p className={classNames?.description}>{detail}</p>}
-            <Button
-              variant="outlined"
-              color="neutral"
-              size="sm"
-              className={cn("mt-2", classNames?.action)}
-              onClick={() => void refetch()}
-            >
-              {messages.retry}
-            </Button>
+            {refetch && (
+              <RetryButton refetch={refetch} size="sm" className={cn("mt-2", classNames?.action)} />
+            )}
           </Alert>
-          {children(data as T)}
+          {children(data)}
         </div>
       );
     }
     if (forbidden) {
-      return (
+      return renderSlot(slots?.forbidden, { error }, () => (
         <Empty className={cn("border", className)} role="alert">
           <EmptyHeader>
             <EmptyMedia variant="icon" className={classNames?.icon}>
@@ -209,9 +282,9 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-      );
+      ));
     }
-    return (
+    return renderSlot(slots?.error, { error, detail, refetch }, () => (
       <Empty className={cn("border", className)} role="alert">
         <EmptyHeader>
           <EmptyMedia variant="icon" className={cn("text-destructive", classNames?.icon)}>
@@ -222,32 +295,35 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             <EmptyDescription className={classNames?.description}>{detail}</EmptyDescription>
           )}
         </EmptyHeader>
-        <EmptyContent>
-          <Button
-            variant="outlined"
-            color="neutral"
-            className={classNames?.action}
-            onClick={() => void refetch()}
-          >
-            {messages.retry}
-          </Button>
-        </EmptyContent>
+        {refetch && (
+          <EmptyContent>
+            <RetryButton refetch={refetch} className={classNames?.action} />
+          </EmptyContent>
+        )}
       </Empty>
-    );
+    ));
   }
 
   const value = data as T;
-  if (isEmpty?.(value)) {
-    return <EmptyView config={empty} className={className} classNames={classNames} />;
+  if (isEmpty(value)) {
+    const config = empty ?? { title: messages.emptyTitle };
+    return renderSlot(slots?.empty, { config }, () => (
+      <EmptyView config={config} className={className} classNames={classNames} />
+    ));
   }
 
   // Montar aqui é a troca do esqueleto pelo conteúdo: entra com fade curto.
   // Numa nova busca o nó fica o mesmo, e o conteúdo não pisca de novo.
   return (
     <div className={cn("motion-fade-in flex flex-col gap-2", className)}>
+      {/* A região viva já existe antes da nova busca (leitor de tela só anuncia
+          região pré-existente); só o texto entra e sai. A marca visível é à parte. */}
+      <span role="status" className="sr-only">
+        {isFetching && messages.refreshing}
+      </span>
       {isFetching && (
         <p
-          role="status"
+          aria-hidden
           className="flex items-center gap-1.5 self-end text-meta text-muted-foreground"
         >
           <KitIcon

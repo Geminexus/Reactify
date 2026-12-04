@@ -11,6 +11,8 @@ describe("fronteira pública de helpers", () => {
       "compareText",
       "createKitErrorMap",
       "dateInputFormat",
+      "errorDetail",
+      "errorStatus",
       "findActiveNavId",
       "formatBytes",
       "formatCount",

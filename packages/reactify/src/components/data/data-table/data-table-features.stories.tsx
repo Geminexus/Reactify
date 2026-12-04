@@ -208,7 +208,7 @@ function ClickableOrders() {
   const [opened, setOpened] = useState<OrderRow>();
   return (
     <div className="flex flex-col gap-3 p-2">
-      <p role="status" className="text-ui text-muted-foreground">
+      <p role="status" aria-label="Último pedido aberto" className="text-ui text-muted-foreground">
         {opened
           ? `Abrindo o pedido ${opened.number} de ${opened.customer}`
           : "Nenhum pedido aberto"}
@@ -239,7 +239,9 @@ export const CliqueNaLinha = meta.story({
 
     await userEvent.keyboard("{Enter}");
     await expect(onRowClick).toHaveBeenCalled();
-    await expect(canvas.getByRole("status")).toHaveTextContent(/Abrindo o pedido PED-01204/);
+    await expect(canvas.getByRole("status", { name: "Último pedido aberto" })).toHaveTextContent(
+      /Abrindo o pedido PED-01204/,
+    );
   },
   parameters: {
     docs: {

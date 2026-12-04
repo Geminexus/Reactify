@@ -162,15 +162,31 @@ monta o dele) e recebe:
 
 Sem provider o kit funciona, com textos em pt-BR e `<a href>` comum.
 
-## Dados: `DataState`
+## Dados: `DataStateInput`
 
-List, DataTable e QueryState recebem o estado da busca como `DataState`
-(`lib/data-state`: `status`, `data`, `error`, `isFetching`, `refetch`), sem
-depender da biblioteca que busca. O app adapta a query dele a esse formato.
+O `QueryState` recebe a busca como `DataStateInput` (`lib/data-state`): só o
+`status` é obrigatório; `data`, `error`, `isFetching` e `refetch` são
+opcionais (sem `refetch`, o erro não oferece "Tentar de novo"). O resultado do
+TanStack Query serve direto, sem adaptador:
 
 ```tsx
-<QueryState query={toDataState(orders)} empty={{ title: "Nenhum pedido ainda" }}>
-  {(data) => <OrderList orders={data} />}
+<QueryState query={ordersQuery}>{(orders) => <OrderList orders={orders} />}</QueryState>
+```
+
+Sem `isEmpty`, lista vazia (ou `null` e `undefined`) mostra o vazio; sem
+`empty`, o vazio padrão do idioma. Para outra biblioteca, mapeie os campos:
+
+```tsx
+<QueryState
+  query={{
+    status: swr.isLoading ? "pending" : swr.error ? "error" : "success",
+    data: swr.data,
+    error: swr.error,
+    isFetching: swr.isValidating,
+    refetch: swr.mutate,
+  }}
+>
+  {(orders) => <OrderList orders={orders} />}
 </QueryState>
 ```
 
@@ -251,6 +267,8 @@ cima para baixo e pare na primeira que resolve.
   `useDisplay`;
 - `findActiveNavId` (o item de navegação da página aberta) e
   `useControllableState` (estado controlado ou não, para peça própria);
+- `errorStatus` e `errorDetail`: o status HTTP e o detalhe do servidor lidos
+  por estrutura de um erro, como o `QueryState` os lê;
 - `listItemPresence`: animação de entrada e saída de item de lista.
 
 O que não está em `helpers` nem nos subcaminhos acima é interno e pode mudar

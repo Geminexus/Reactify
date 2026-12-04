@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 import { QueryState } from "./query-state";
 import type { DataState } from "../../../lib/data-state";
 
@@ -123,7 +124,7 @@ describe("QueryState", () => {
   it("isFetching com dado mostra o conteúdo mais a marca de atualizando", () => {
     renderState({ data: ["Ana Ribeiro"], isFetching: true });
     expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
-    expect(screen.getByText("Atualizando")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Atualizando");
   });
 });
 
@@ -224,5 +225,120 @@ describe("QueryState ação do vazio", () => {
     expect(screen.getByRole("button", { name: "Importar" })).toHaveAccessibleDescription(
       "Sem permissão para importar",
     );
+  });
+});
+
+describe("QueryState contrato da query", () => {
+  const list = (data: string[]) => (
+    <ul aria-label="Pedidos">
+      {data.map((id) => (
+        <li key={id}>{id}</li>
+      ))}
+    </ul>
+  );
+
+  it("sem isEmpty e sem empty, lista vazia mostra o vazio padrão do locale", () => {
+    render(
+      <KitProvider locale="en-US">
+        <QueryState query={{ status: "success", data: [] as string[] }}>{list}</QueryState>
+      </KitProvider>,
+    );
+    expect(screen.getByText("No items")).toBeInTheDocument();
+  });
+
+  it("erro sem refetch não oferece Tentar de novo", () => {
+    render(
+      <QueryState query={{ status: "error", error: new Error("x") }}>{() => null}</QueryState>,
+    );
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).not.toBeInTheDocument();
+  });
+
+  it("o resultado do TanStack Query serve como query sem adaptador", () => {
+    // Forma do `useQuery` (campos a mais incluídos), sem adaptador: se o tipo
+    // de `query` recusar, o `make code:typecheck` reprova.
+    const result = {
+      status: "success" as const,
+      data: ["PED-1201"],
+      error: null,
+      isFetching: false,
+      isPending: false,
+      isError: false,
+      refetch: () => Promise.resolve({}),
+    };
+    render(<QueryState query={result}>{list}</QueryState>);
+    expect(screen.getByRole("list", { name: "Pedidos" })).toHaveTextContent("PED-1201");
+  });
+
+  it("esqueleto próprio fica numa região de carregando", () => {
+    render(
+      <QueryState query={{ status: "pending" }} skeleton={<p>Montando a lista</p>}>
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getByRole("status", { name: "Carregando" })).toContainElement(
+      screen.getByText("Montando a lista"),
+    );
+  });
+
+  it("esqueleto em objeto desenha o preset, que já anuncia", () => {
+    render(
+      <QueryState query={{ status: "pending" }} skeleton={{ preset: "list", rows: 2 }}>
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+  });
+
+  it("slots.error recebe o erro e o refetch", async () => {
+    const refetch = vi.fn();
+    const error = new Error("falhou");
+    render(
+      <QueryState
+        query={{ status: "error", error, refetch }}
+        slots={{
+          error: ({ error: received, refetch: retry }) => (
+            <button type="button" onClick={() => void retry?.()}>
+              {`Falha: ${(received as Error).message}`}
+            </button>
+          ),
+        }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Falha: falhou" }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("slots.loading em nó com skeleton avisa em dev e o slot vence", () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <QueryState
+        query={{ status: "pending" }}
+        skeleton={{ preset: "text" }}
+        slots={{ loading: <p>Carregando pedidos…</p> }}
+      >
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getByText("Carregando pedidos…")).toBeInTheDocument();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("QueryState"));
+    warn.mockRestore();
+  });
+
+  it("a região de atualizando existe antes e o texto entra com isFetching", () => {
+    const { rerender } = render(
+      <QueryState query={{ status: "success", data: ["PED-1201"] }}>{list}</QueryState>,
+    );
+    const region = screen.getByRole("status");
+    expect(region).toBeEmptyDOMElement();
+    rerender(
+      <QueryState query={{ status: "success", data: ["PED-1201"], isFetching: true }}>
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getByRole("status")).toBe(region);
+    expect(region).toHaveTextContent("Atualizando");
   });
 });

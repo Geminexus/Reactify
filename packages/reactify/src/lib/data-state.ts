@@ -15,3 +15,18 @@ export interface DataState<T> {
   isFetching: boolean;
   refetch: () => void;
 }
+
+/**
+ * O mínimo que o kit lê de uma busca. O resultado do TanStack Query já serve,
+ * sem adaptador; para outra biblioteca, mapeie estes campos.
+ */
+export interface DataStateInput<T> {
+  status: DataStatus;
+  data?: T;
+  /** O erro como veio; o kit só lê `status`/`problem.status` e `detail`/`problem.detail`. */
+  error?: unknown;
+  /** Nova busca em andamento (com ou sem dado em tela). Padrão: `false`. */
+  isFetching?: boolean;
+  /** Sem ele, o erro não oferece "Tentar de novo". */
+  refetch?: () => unknown;
+}

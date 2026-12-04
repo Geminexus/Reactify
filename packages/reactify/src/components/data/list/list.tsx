@@ -3,7 +3,6 @@ import { cva } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
-import { Skeleton } from "../../feedback/skeleton/skeleton";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataState } from "../../../lib/data-state";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
@@ -213,14 +212,7 @@ export function List<R>(allProps: ListProps<R>) {
       }}
       isEmpty={() => items.length === 0}
       empty={empty}
-      skeleton={
-        <Skeleton
-          preset="list"
-          rows={layout === "grid" ? 6 : 4}
-          avatar={layout !== "simple"}
-          className={className}
-        />
-      }
+      skeleton={{ preset: "list", rows: layout === "grid" ? 6 : 4, avatar: layout !== "simple" }}
     >
       {() => (
         <ul
