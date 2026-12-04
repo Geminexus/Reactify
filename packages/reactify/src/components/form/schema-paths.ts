@@ -21,7 +21,9 @@ function unwrap(schema: z.ZodType): z.ZodType {
  * `optional`, `nullable` e `default`) e por array no segmento numérico
  * (`itens.0.qtd`). Devolve `isOptional()` do schema da folha, ou `undefined`
  * quando o caminho não existe (ou passa por algo que não é objeto nem array).
- * É o que decide a marca de obrigatório e o `aria-required` do campo.
+ * É o que decide a marca de obrigatório e o `aria-required` do campo. O
+ * `z.boolean()` conta como opcional (`false` é válido); só `z.literal(true)`
+ * obriga.
  */
 export function isOptionalPath(schema: z.ZodObject, path: string): boolean | undefined {
   let leaf: z.ZodType = schema;
@@ -36,5 +38,8 @@ export function isOptionalPath(schema: z.ZodObject, path: string): boolean | und
     if (!child) return undefined;
     leaf = child;
   }
+  // `false` é um valor válido do `z.boolean()`: marcar ou não é escolha, não
+  // pendência. Só `z.literal(true)` (termos de aceite) obriga a marcar.
+  if (unwrap(leaf) instanceof z.ZodBoolean) return true;
   return leaf.isOptional();
 }

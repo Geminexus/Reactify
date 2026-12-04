@@ -178,3 +178,95 @@ describe("FormBuilder: desabilitado, só leitura e obrigatório", () => {
     expect(seen.at(-1)).toEqual({ disabled: true, readonly: false });
   });
 });
+
+describe("FormBuilder: revisão do estado do campo", () => {
+  it("saveBar não deixa Salvar e Descartar ativos com o formulário desabilitado ou só leitura", async () => {
+    const onSubmit = vi.fn(async () => {});
+    const view = render(
+      <FormBuilder
+        schema={schema}
+        sections={sections}
+        defaultValues={{ name: "Mercado" }}
+        onSubmit={onSubmit}
+        saveBar
+      />,
+    );
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), " Central");
+    expect(await screen.findByRole("button", { name: "Salvar" })).toBeEnabled();
+
+    for (const state of [{ disabled: true }, { readonly: true }]) {
+      view.rerender(
+        <FormBuilder schema={schema} sections={sections} onSubmit={onSubmit} saveBar {...state} />,
+      );
+      expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Descartar" })).not.toBeInTheDocument();
+    }
+  });
+
+  it("boolean do schema não é obrigatório; literal(true) é", () => {
+    const terms = z.object({
+      urgent: z.boolean(),
+      accepted: z.literal(true),
+    });
+    render(
+      <FormBuilder
+        schema={terms}
+        sections={[
+          {
+            fields: [
+              { type: "checkbox", name: "urgent", label: "Urgente" },
+              { type: "checkbox", name: "accepted", label: "Aceito os termos" },
+            ],
+          },
+        ]}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Urgente" })).not.toHaveAttribute("aria-required");
+    expect(screen.getByRole("checkbox", { name: "Aceito os termos" })).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
+  });
+
+  it("avisa uma vez quando o erro cai num campo desabilitado", async () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const taxSchema = z.object({ taxIdDisabledWarn: z.string().min(1) });
+    render(
+      <FormBuilder
+        schema={taxSchema}
+        sections={[
+          {
+            fields: [{ type: "text", name: "taxIdDisabledWarn", label: "CNPJ", disabled: true }],
+          },
+        ]}
+        onSubmit={async () => {}}
+        submitLabel="Salvar"
+      />,
+    );
+    const save = screen.getByRole("button", { name: "Salvar" });
+    await userEvent.click(save);
+    await userEvent.click(save);
+
+    const message =
+      'O campo "taxIdDisabledWarn" está desabilitado e reprovou na validação; torne-o opcional no schema (`.optional()`/`superRefine`) quando ele fica desabilitado.';
+    await waitFor(() => expect(warn).toHaveBeenCalledWith(message));
+    expect(warn.mock.calls.filter(([text]) => text === message)).toHaveLength(1);
+    warn.mockRestore();
+  });
+
+  it("o slider só leitura marca aria-readonly no thumb", () => {
+    const rate = z.object({ rate: z.number().optional() });
+    render(
+      <FormBuilder
+        schema={rate}
+        readonly
+        sections={[{ fields: [{ type: "slider", name: "rate", label: "Taxa" }] }]}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    expect(screen.getByRole("slider", { hidden: true })).toHaveAttribute("aria-readonly", "true");
+  });
+});

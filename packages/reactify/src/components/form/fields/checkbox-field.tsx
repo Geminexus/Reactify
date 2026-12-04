@@ -44,7 +44,8 @@ export function CheckboxField({
       <label
         className={cn(
           "flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ui text-foreground md:min-h-8",
-          disabled && "cursor-not-allowed opacity-50",
+          // A caixa já esmaece pelo primitivo; só o texto esmaece aqui.
+          disabled && "cursor-not-allowed",
           classNames?.label,
         )}
       >
@@ -62,7 +63,7 @@ export function CheckboxField({
           aria-describedby={describedBy(id, { hint: config.hint, error })}
           className={own?.control}
         />
-        <FieldLabelText label={config.label} required={required} />
+        <FieldLabelText label={config.label} required={required} dimmed={disabled} />
       </label>
     </FieldFrame>
   );

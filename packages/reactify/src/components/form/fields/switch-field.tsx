@@ -44,11 +44,12 @@ export function SwitchField({
       <label
         className={cn(
           "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground md:min-h-8",
-          disabled && "cursor-not-allowed opacity-50",
+          // O interruptor já esmaece pelo primitivo; só o texto esmaece aqui.
+          disabled && "cursor-not-allowed",
           classNames?.label,
         )}
       >
-        <FieldLabelText label={config.label} required={required} />
+        <FieldLabelText label={config.label} required={required} dimmed={disabled} />
         <Switch
           disabled={disabled}
           readOnly={readonly}

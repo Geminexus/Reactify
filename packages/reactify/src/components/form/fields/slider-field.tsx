@@ -128,7 +128,10 @@ export function SliderField({
       labelMode="group"
       classNames={classNames}
     >
-      <div className={cn("flex min-h-11 items-center md:min-h-8", disabled && "opacity-50")}>
+      {/* A régua e o polegar já esmaecem pelo primitivo. */}
+      <div
+        className={cn("flex min-h-11 items-center md:min-h-8", disabled && "cursor-not-allowed")}
+      >
         <Slider
           disabled={disabled}
           aria-readonly={readonly || undefined}
