@@ -1,26 +1,42 @@
-import { useContext, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { toast as sonnerToast } from "sonner";
 
 import { Button } from "../../actions/button/button";
+import { ActionButton } from "../../actions/action-bar/action-button";
+import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ClassNames } from "../../../lib/customization";
+import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
-import { ToasterHost, ToasterMountedContext, type ToasterProps } from "../../../lib/toaster-host";
+import { ToasterHost, type ToasterProps } from "../../../lib/toaster-host";
+import { hasToasterHost } from "../../../lib/toaster-mounted";
 import { cn } from "../../../lib/utils";
 
-/** Tom do toast: escolhe o ícone e a cor dele. `loading` é o estado do `toast.promise`. */
-export type ToastTone = "success" | "info" | "warning" | "danger" | "loading";
+/**
+ * Tom do toast: escolhe o ícone e a cor dele. `neutral` é o aviso sem
+ * semântica (sem ícone); `loading` é o estado do `toast.promise` e do
+ * `toast.loading`.
+ */
+export type ToastTone = "neutral" | "success" | "info" | "warning" | "danger" | "loading";
 
 export type ToastId = string | number;
 
-/** Ação do toast: um botão ao lado do texto. Clicar roda `onClick` e dispensa o toast. */
-export interface ToastAction {
-  label: string;
-  onClick: () => void;
-}
+/**
+ * Ação do toast: a forma do `ActionConfig` sem `id`, `show` e `destructive`
+ * (que só fazem sentido numa lista). Com `href`, o botão vira o link do app.
+ * Clicar roda `onSelect`, dispensa o toast e dá `onClose("action")`.
+ */
+export type ToastAction = DistributiveOmit<ActionConfig, "id" | "show" | "destructive">;
+
+/** Por que o toast saiu: clicou na ação, dispensou (X, arrasto, `toast.dismiss`) ou o tempo acabou. */
+export type ToastCloseReason = "action" | "dismiss" | "timeout";
+
+// Tempo na tela: o do `Toaster` (4 s) e, com ação, mais longo, para dar tempo
+// de ler e clicar. Regra interna, sem prop.
+const ACTION_DURATION = 8000;
 
 export interface ToastOptions {
   /** Id estável: um toast novo com o mesmo id substitui o que está na tela. */
@@ -29,8 +45,14 @@ export interface ToastOptions {
   description?: ReactNode;
   /** Ação rápida ligada ao que aconteceu ("Desfazer", "Ver pedido"). */
   action?: ToastAction;
-  /** Tempo na tela em ms. Padrão: o do `Toaster` (4s). `Infinity` fica até dispensar. */
+  /** Tempo na tela em ms. Padrão 4000 (com `action`, 8000). `Infinity` fica até dispensar. */
   duration?: number;
+  /** Troca o ícone do tom; `false` tira o ícone. */
+  icon?: ReactNode | false;
+  /** `false` tira o X e o gesto de arrastar: o toast só sai pelo tempo ou por `toast.dismiss`. */
+  dismissible?: boolean;
+  /** Chamado uma vez, quando o toast sai, com o motivo. */
+  onClose?: (reason: ToastCloseReason) => void;
   /** Classes extras no cartão do toast. Somam às dos padrões (chave `Toast`). */
   className?: string;
   /**
@@ -53,8 +75,10 @@ export interface ToastPromiseMessages<T> {
 }
 
 // Cor do ícone por tom; o texto fica na cor do popover. `loading` usa o
-// texto apagado: andamento não é estado de sucesso nem de erro.
+// texto apagado: andamento não é estado de sucesso nem de erro. O neutro não
+// tem ícone próprio; a cor vale para o `icon` que a chamada der.
 const toneIconClasses: Record<ToastTone, string> = {
+  neutral: "text-muted-foreground",
   success: "text-state-success-foreground",
   info: "text-state-info-foreground",
   warning: "text-state-warning-foreground",
@@ -67,8 +91,12 @@ export interface ToastCardProps {
   title: ReactNode;
   description?: ReactNode;
   action?: ToastAction;
-  /** Chamado ao clicar no fechar e depois da ação. */
-  onDismiss: () => void;
+  /** Troca o ícone do tom; `false` tira o ícone. O tom neutro não tem ícone. */
+  icon?: ReactNode | false;
+  /** `false` tira o botão de fechar. */
+  dismissible?: boolean;
+  /** Chamado ao clicar no fechar (`"dismiss"`) e depois da ação (`"action"`). */
+  onDismiss: (reason: "action" | "dismiss") => void;
   className?: string;
   classNames?: ClassNames<ToastPart>;
 }
@@ -82,10 +110,20 @@ export function ToastCard({
   title,
   description,
   action,
+  icon,
+  dismissible = true,
   onDismiss,
   ...customization
 }: ToastCardProps) {
   const { messages, icons } = useKit();
+  // `icon` troca o do tom e `false` o tira; o neutro não tem ícone próprio.
+  const tonalIcon =
+    tone === "loading" ? (
+      <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
+    ) : tone === "neutral" ? undefined : (
+      icons[tone]
+    );
+  const shownIcon = icon === false ? undefined : (icon ?? tonalIcon);
   // Dentro do `Toaster` o cartão lê os padrões da chave `Toast`.
   const { className, classNames } = useKitDefaults("Toast", customization);
   return (
@@ -106,13 +144,11 @@ export function ToastCard({
     >
       {/* O ícone do tom vem dos `icons` do kit (as chaves têm o nome do tom);
           o de carregando gira. */}
-      <IconSlot className={cn("h-5", toneIconClasses[tone], classNames?.icon)}>
-        {tone === "loading" ? (
-          <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
-        ) : (
-          icons[tone]
-        )}
-      </IconSlot>
+      {shownIcon && (
+        <IconSlot className={cn("h-5", toneIconClasses[tone], classNames?.icon)}>
+          {shownIcon}
+        </IconSlot>
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className={cn("font-semibold break-words", classNames?.title)}>{title}</div>
         {description && (
@@ -122,56 +158,95 @@ export function ToastCard({
         )}
         {action && (
           <div className="mt-1">
-            <Button
+            {/* Nos dois ramos (clique e link), a ação roda `onSelect` e dispensa. */}
+            <ActionButton
               variant="outlined"
               color="neutral"
               size="sm"
               className={classNames?.action}
-              onClick={() => {
-                action.onClick();
-                onDismiss();
+              action={{
+                ...action,
+                onSelect: () => {
+                  action.onSelect?.();
+                  onDismiss("action");
+                },
               }}
-            >
-              {action.label}
-            </Button>
+            />
           </div>
         )}
       </div>
       {/* A margem negativa encaixa o alvo de toque (44px no celular) no
           respiro do toast, sem aumentar a altura dele. */}
-      <Button
-        variant="text"
-        color="neutral"
-        size="icon"
-        aria-label={messages.closeNotification}
-        className={cn("-my-3 -me-3 sm:-my-2 sm:-me-2", classNames?.close)}
-        onClick={onDismiss}
-      >
-        {icons.close}
-      </Button>
+      {dismissible && (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          aria-label={messages.closeNotification}
+          className={cn("-my-3 -me-3 sm:-my-2 sm:-me-2", classNames?.close)}
+          onClick={() => onDismiss("dismiss")}
+        >
+          {icons.close}
+        </Button>
+      )}
     </div>
   );
 }
 
 function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): ToastId {
-  const { id, description, action, duration, className, classNames } = options;
+  const {
+    id,
+    description,
+    action,
+    duration,
+    icon,
+    dismissible = true,
+    onClose,
+    className,
+    classNames,
+  } = options;
+  if (!hasToasterHost()) {
+    warnOnce(
+      "toast: nenhum Toaster montado. Monte o KitProvider na raiz do app ou um <Toaster />.",
+    );
+  }
+  // Cada toast avisa a saída uma vez: o clique na ação marca `"action"` antes
+  // de dispensar, e o `onDismiss` do sonner que vem depois já não conta.
+  let closed = false;
+  const close = (reason: ToastCloseReason) => {
+    if (closed) return;
+    closed = true;
+    onClose?.(reason);
+  };
+  const data = {
+    // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
+    // → sucesso), um valor ausente herdaria o `Infinity` do carregando. Com
+    // ação, o tempo é maior; sem, `undefined` cai no padrão do `Toaster`.
+    duration: duration ?? (action ? ACTION_DURATION : undefined),
+    dismissible,
+    onAutoClose: () => close("timeout"),
+    onDismiss: () => close("dismiss"),
+  };
   return sonnerToast.custom(
     (toastId) => (
       <ToastCard
-        onDismiss={() => sonnerToast.dismiss(toastId)}
+        onDismiss={(reason) => {
+          close(reason);
+          sonnerToast.dismiss(toastId);
+        }}
         tone={tone}
         title={title}
         description={description}
         action={action}
+        icon={icon}
+        dismissible={dismissible}
         className={className}
         classNames={classNames}
       />
     ),
-    // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
-    // → sucesso), um valor ausente herdaria o `Infinity` do carregando. O `id`
-    // só vai quando existe: uma chave `id: undefined` sobrescreveria o id que
-    // o sonner gerou, e fechar, ação e promessa perderiam o toast.
-    id === undefined ? { duration } : { id, duration },
+    // O `id` só vai quando existe: uma chave `id: undefined` sobrescreveria o
+    // id que o sonner gerou, e fechar, ação e promessa perderiam o toast.
+    id === undefined ? data : { ...data, id },
   );
 }
 
@@ -185,67 +260,100 @@ function resolveMessage<V>(message: ReactNode | ((value: V) => ReactNode), value
   return typeof message === "function" ? message(value) : message;
 }
 
+/** A API do `toast`: chamável (aviso neutro) e com um método por tom. */
+export interface ToastApi {
+  /** Aviso neutro, sem ícone: "Pedido arquivado". */
+  (title: ReactNode, options?: ToastOptions): ToastId;
+  success: (title: ReactNode, options?: ToastOptions) => ToastId;
+  info: (title: ReactNode, options?: ToastOptions) => ToastId;
+  warning: (title: ReactNode, options?: ToastOptions) => ToastId;
+  error: (title: ReactNode, options?: ToastOptions) => ToastId;
+  /**
+   * Carregando sem promessa: fica na tela até um toast de mesmo `id` o
+   * trocar (`toast.success("Pronto", { id })`) ou o `toast.dismiss(id)`.
+   */
+  loading: (title: ReactNode, options?: ToastOptions) => ToastId;
+  promise: <T>(
+    promise: Promise<T>,
+    messages: ToastPromiseMessages<T>,
+    options?: Omit<ToastOptions, "duration">,
+  ) => Promise<T>;
+  /** Dispensa o toast do id; sem id, todos. */
+  dismiss: (id?: ToastId) => string | number;
+}
+
 /**
  * Notificação passageira. Cada tom tem ícone e texto (a cor nunca é a única
- * pista); o fechar fica sempre visível, além do gesto de arrastar para o lado.
- * Monte um `<Toaster />` uma vez na raiz do app.
+ * pista; o neutro é só texto); o fechar fica sempre visível, além do gesto de
+ * arrastar para o lado. O `KitProvider` da raiz já monta o host; sem ele,
+ * monte um `<Toaster />` uma vez.
  *
  * Cada chamada aceita `className` (o cartão) e `classNames` (as partes em
  * `toastParts`); somam aos padrões da chave `Toast` do `KitDefaults`.
+ *
+ * @example
+ * toast("Pedido arquivado", { action: { label: "Desfazer", onSelect: undo } });
  */
-export const toast = {
-  success: (title: ReactNode, options?: ToastOptions) => show("success", title, options),
-  info: (title: ReactNode, options?: ToastOptions) => show("info", title, options),
-  warning: (title: ReactNode, options?: ToastOptions) => show("warning", title, options),
-  error: (title: ReactNode, options?: ToastOptions) => show("danger", title, options),
-  /**
-   * Um toast só acompanha a promessa: fica em carregando até ela terminar e
-   * então vira o de sucesso ou o de erro. Devolve a própria promessa, para
-   * quem chama seguir com o resultado (ou tratar a falha).
-   *
-   * `description` vale nas três fases; `action` aparece só no sucesso (no
-   * carregando ainda não há resultado e, no erro, a ação ligada ao resultado
-   * não faz sentido).
-   *
-   * Dispensar o carregando antes de a promessa terminar não a cancela: quando
-   * ela termina, o resultado volta como um toast novo. Se `success` ou `error`
-   * (a função) lançar, o toast vira o de erro: o de sucesso cai no `error` com
-   * o que foi lançado, e o `error` que lança cai num texto genérico do kit.
-   */
-  promise<T>(
-    promise: Promise<T>,
-    messages: ToastPromiseMessages<T>,
-    options: Omit<ToastOptions, "duration"> = {},
-  ): Promise<T> {
-    const { action, ...phaseOptions } = options;
-    const id = show("loading", messages.loading, { ...phaseOptions, duration: Infinity });
-    // A mensagem que lança não pode deixar o toast preso em carregando nem
-    // virar rejeição solta: a de sucesso cai no erro com o que ela lançou, e a
-    // de erro cai no texto genérico do kit.
-    const showError = (reason: unknown) => {
-      let title: ReactNode;
-      try {
-        title = resolveMessage(messages.error, reason);
-      } catch {
-        title = <FallbackErrorTitle />;
-      }
-      show("danger", title, { ...phaseOptions, id, duration: undefined });
-    };
-    promise.then((value) => {
-      let title: ReactNode;
-      try {
-        title = resolveMessage(messages.success, value);
-      } catch (error) {
-        showError(error);
-        return;
-      }
-      show("success", title, { ...phaseOptions, action, id, duration: undefined });
-    }, showError);
-    return promise;
+export const toast: ToastApi = Object.assign(
+  (title: ReactNode, options?: ToastOptions) => show("neutral", title, options),
+  {
+    success: (title: ReactNode, options?: ToastOptions) => show("success", title, options),
+    info: (title: ReactNode, options?: ToastOptions) => show("info", title, options),
+    warning: (title: ReactNode, options?: ToastOptions) => show("warning", title, options),
+    error: (title: ReactNode, options?: ToastOptions) => show("danger", title, options),
+    loading: (title: ReactNode, options: ToastOptions = {}) =>
+      show("loading", title, { ...options, duration: options.duration ?? Infinity }),
+    /**
+     * Um toast só acompanha a promessa: fica em carregando até ela terminar e
+     * então vira o de sucesso ou o de erro. Devolve a própria promessa, para
+     * quem chama seguir com o resultado (ou tratar a falha).
+     *
+     * `description` vale nas três fases; `action` aparece só no sucesso (no
+     * carregando ainda não há resultado e, no erro, a ação ligada ao resultado
+     * não faz sentido).
+     *
+     * Dispensar o carregando antes de a promessa terminar não a cancela: quando
+     * ela termina, o resultado volta como um toast novo. Se `success` ou `error`
+     * (a função) lançar, o toast vira o de erro: o de sucesso cai no `error` com
+     * o que foi lançado, e o `error` que lança cai num texto genérico do kit.
+     */
+    promise<T>(
+      promise: Promise<T>,
+      messages: ToastPromiseMessages<T>,
+      options: Omit<ToastOptions, "duration"> = {},
+    ): Promise<T> {
+      // `onClose` e `icon` ficam só nas fases finais: o carregando tem o giro
+      // próprio e o `onClose` vale uma vez, no toast que fica (Decisão 15).
+      const { action, onClose, icon, ...phaseOptions } = options;
+      const id = show("loading", messages.loading, { ...phaseOptions, duration: Infinity });
+      // A mensagem que lança não pode deixar o toast preso em carregando nem
+      // virar rejeição solta: a de sucesso cai no erro com o que ela lançou, e a
+      // de erro cai no texto genérico do kit.
+      const showError = (reason: unknown) => {
+        let title: ReactNode;
+        try {
+          title = resolveMessage(messages.error, reason);
+        } catch {
+          title = <FallbackErrorTitle />;
+        }
+        show("danger", title, { ...phaseOptions, icon, onClose, id, duration: undefined });
+      };
+      promise.then((value) => {
+        let title: ReactNode;
+        try {
+          title = resolveMessage(messages.success, value);
+        } catch (error) {
+          showError(error);
+          return;
+        }
+        show("success", title, { ...phaseOptions, icon, onClose, action, id, duration: undefined });
+      }, showError);
+      return promise;
+    },
+    /** Dispensa o toast do id; sem id, todos. */
+    dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
   },
-  /** Dispensa o toast do id; sem id, todos. */
-  dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
-};
+);
 
 export type { ToastPosition, ToasterProps } from "../../../lib/toaster-host";
 
@@ -257,12 +365,6 @@ export type { ToastPosition, ToasterProps } from "../../../lib/toaster-host";
  * (`useTheme`); a prop `theme` fixa outro.
  */
 export function Toaster(props: ToasterProps) {
-  const mountedByProvider = useContext(ToasterMountedContext);
-  if (mountedByProvider) {
-    warnOnce(
-      "Toaster: o KitProvider já monta o Toaster; tire o seu ou passe `toaster={false}` ao KitProvider.",
-    );
-    return null;
-  }
+  // O primitivo cala e avisa quando o provider já monta o host.
   return <ToasterHost {...props} />;
 }

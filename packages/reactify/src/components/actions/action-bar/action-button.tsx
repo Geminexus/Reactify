@@ -20,12 +20,14 @@ export function ActionButton({
   variant,
   color,
   rounded,
+  size,
   className,
 }: {
   action: ActionConfig | IdlessAction;
   variant: "flat" | "outlined";
   color: "primary" | "neutral" | "destructive";
   rounded?: KitRounded;
+  size?: "sm" | "md" | "lg";
   className?: string;
 }) {
   const reasonId = useId();
@@ -47,6 +49,7 @@ export function ActionButton({
       variant={variant}
       color={color}
       rounded={rounded}
+      size={size}
       disabled={Boolean(action.disabled)}
       // Com motivo, o botão desabilitado segue focável e com ponteiro, para o
       // tooltip abrir no teclado e no mouse.

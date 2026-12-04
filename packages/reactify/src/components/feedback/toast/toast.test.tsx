@@ -106,7 +106,7 @@ describe("Toast", () => {
       void toast.promise(
         exportJob.promise,
         { loading: "Exportando clientes", success: "Clientes exportados", error: "Falhou" },
-        { action: { label: "Baixar arquivo", onClick: () => {} } },
+        { action: { label: "Baixar arquivo", onSelect: () => {} } },
       );
     });
 
@@ -134,7 +134,7 @@ describe("Toast", () => {
             success: "Produtos exportados",
             error: "Exportação falhou",
           },
-          { action: { label: "Baixar arquivo", onClick: () => {} } },
+          { action: { label: "Baixar arquivo", onSelect: () => {} } },
         )
         .catch(() => {});
     });
@@ -203,7 +203,7 @@ describe("Toast", () => {
     act(() => {
       toast.info("Pedido arquivado", {
         description: "Ele sai da lista de pedidos abertos.",
-        action: { label: "Desfazer", onClick: onUndo },
+        action: { label: "Desfazer", onSelect: onUndo },
       });
     });
 
@@ -211,6 +211,137 @@ describe("Toast", () => {
 
     expect(onUndo).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByText("Pedido arquivado")).not.toBeInTheDocument());
+  });
+});
+
+// Deixa o sonner montar ou trocar o toast (ele o faz num tick, não no `act`).
+function tick() {
+  act(() => {
+    vi.advanceTimersByTime(50);
+  });
+}
+
+describe("Toast: tom neutro, tempo e onClose", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("toast chamável mostra o aviso neutro", () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast("Pedido arquivado", { description: "Ele sai da lista de abertos." });
+    });
+    tick();
+
+    expect(screen.getByText("Pedido arquivado")).toBeInTheDocument();
+    expect(screen.getByText("Ele sai da lista de abertos.")).toBeInTheDocument();
+  });
+
+  it("com action, fica 8 s e o clique dá onClose action", () => {
+    render(<Toaster />);
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+
+    act(() => {
+      toast("Pedido arquivado", { action: { label: "Desfazer", onSelect }, onClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(4500);
+    });
+
+    expect(screen.getByText("Pedido arquivado")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith("action");
+  });
+
+  it("sem clique, onClose timeout uma vez", () => {
+    render(<Toaster />);
+    const onClose = vi.fn();
+
+    act(() => {
+      toast.success("Pedido salvo", { onClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(4100);
+    });
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith("timeout");
+  });
+
+  it("dismissible false tira o fechar", () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.info("Sincronizando estoque", { dismissible: false });
+    });
+    tick();
+
+    expect(screen.getByText("Sincronizando estoque")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fechar notificação" })).not.toBeInTheDocument();
+  });
+
+  it("toast.loading fica até ser trocado pelo mesmo id", () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.loading("Exportando clientes", { id: "export" });
+    });
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByText("Exportando clientes")).toBeInTheDocument();
+
+    act(() => {
+      toast.success("Clientes exportados", { id: "export" });
+    });
+    tick();
+
+    expect(screen.queryByText("Exportando clientes")).not.toBeInTheDocument();
+    expect(screen.getByText("Clientes exportados")).toBeInTheDocument();
+  });
+
+  it("toast.promise chama onClose uma vez, só no toast final", async () => {
+    render(<Toaster />);
+    const onClose = vi.fn();
+    const job = deferred<void>();
+
+    act(() => {
+      void toast.promise(
+        job.promise,
+        { loading: "Enviando faturas", success: "Faturas enviadas", error: "Falhou" },
+        { onClose },
+      );
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+
+    await act(async () => {
+      job.resolve();
+      await job.promise;
+    });
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith("timeout");
   });
 });
 
@@ -261,6 +392,8 @@ describe("Toaster montado pelo KitProvider", () => {
   });
 
   it("toaster={false} não monta o do provider", async () => {
+    // Sem host, o `toast` avisa no console; o aviso em si tem teste próprio.
+    vi.spyOn(console, "error").mockImplementation(() => {});
     render(<KitProvider toaster={false}>{null}</KitProvider>);
 
     act(() => {
@@ -321,14 +454,14 @@ describe("Toast classNames", () => {
 describe("ToastCard", () => {
   it("a ação roda o callback e depois dispensa o cartão", async () => {
     const calls: string[] = [];
-    const onClick = vi.fn(() => calls.push("action"));
+    const onSelect = vi.fn(() => calls.push("action"));
     const onDismiss = vi.fn(() => calls.push("dismiss"));
     render(
       <KitProvider>
         <ToastCard
           tone="info"
           title="Pedido arquivado"
-          action={{ label: "Desfazer", onClick }}
+          action={{ label: "Desfazer", onSelect }}
           onDismiss={onDismiss}
         />
       </KitProvider>,

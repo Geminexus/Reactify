@@ -41,6 +41,7 @@ export const enUSMessages: KitMessages = {
 
   dismissAlert: "Dismiss alert",
   closeNotification: "Close notification",
+  notifications: "Notifications",
   toastFallbackError: "Something went wrong",
 
   dialogFullscreen: "Full screen",

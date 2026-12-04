@@ -4,9 +4,48 @@ import { Button } from "../../actions/button/button";
 import { toast, ToastCard, Toaster, type ToastPosition } from "./toast";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
-const meta = preview.meta({
+/** Controles do Playground: o que o botão "Disparar" passa ao `toast`. */
+type PlaygroundArgs = {
+  tone: "neutral" | "success" | "info" | "warning" | "error" | "loading";
+  title: string;
+  description: string;
+  withAction: boolean;
+  duration?: number;
+  dismissible: boolean;
+};
+
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: "Feedback/Toast",
   component: Toaster,
+  args: {
+    tone: "neutral",
+    title: "Pedido arquivado",
+    description: "Ele sai da lista de pedidos abertos.",
+    withAction: true,
+    dismissible: true,
+  },
+  argTypes: {
+    tone: {
+      control: "inline-radio",
+      options: ["neutral", "success", "info", "warning", "error", "loading"],
+      description: "O método chamado: `toast`, `toast.success`, `toast.info` e os demais.",
+    },
+    title: { control: "text", description: "Primeiro argumento do `toast`." },
+    description: { control: "text", description: "`options.description`, abaixo do título." },
+    withAction: {
+      control: "boolean",
+      description: 'Liga `options.action` ("Desfazer"): com ação, o toast fica 8 s.',
+    },
+    duration: {
+      control: "number",
+      description:
+        "`options.duration` em ms. Vazio: 4000 (8000 com ação); o carregando fica até ser trocado.",
+    },
+    dismissible: {
+      control: "boolean",
+      description: "`options.dismissible`: `false` tira o X e o gesto de arrastar.",
+    },
+  },
   // Sem controle de `position`: as stories desenham o cartão parado e o host é
   // o da página; a prop está na story Posições.
   // O host é um por página (`withPageToaster`, no preview); só a story de
@@ -16,9 +55,11 @@ const meta = preview.meta({
       description: {
         component: `Notificação passageira de algo que acabou de acontecer.
 
-Monte um \`<Toaster />\` uma vez na raiz do app e chame \`toast.success\`, \`toast.info\`,
-\`toast.warning\` ou \`toast.error\` (título, \`description\`, \`action\`, \`duration\`, \`id\`).
+O \`KitProvider\` da raiz já monta o host; chame \`toast("Pedido arquivado")\` (neutro, sem ícone) ou
+\`toast.success\`, \`toast.info\`, \`toast.warning\` e \`toast.error\` (título, \`description\`, \`action\`,
+\`duration\`, \`id\`, \`onClose\`). \`toast.loading\` fica até um toast de mesmo \`id\` o trocar, e
 \`toast.promise\` acompanha uma promessa: carregando, depois sucesso ou erro.
+Sem o provider na raiz, monte um \`<Toaster />\` uma vez.
 
 **Quando usar**
 - Confirmar uma ação ("Pedido salvo") ou avisar uma falha que não bloqueia a tela.
@@ -58,10 +99,57 @@ function Example({ children, fire }: { children: ReactNode; fire: () => void }) 
 const longDescription =
   "42 linhas não têm preço de venda ou código de barras. Baixe o relatório de erros, corrija as linhas e envie de novo só elas.";
 
-/** Os cinco tons: cada um tem ícone e texto, a cor nunca é a única pista. */
+/** O botão chama o método do `tone` com os args, como o app chamaria. */
+export const Playground = meta.story({
+  render: ({ tone, title, description, withAction, duration, dismissible }) => (
+    <Button
+      onClick={() => {
+        const options = {
+          description: description || undefined,
+          action: withAction
+            ? { label: "Desfazer", onSelect: () => toast.success("Pedido restaurado") }
+            : undefined,
+          duration,
+          dismissible,
+        };
+        if (tone === "neutral") toast(title, options);
+        else toast[tone](title, options);
+      }}
+    >
+      Disparar
+    </Button>
+  ),
+});
+
+/** Sem ícone e com as cores do popover: o aviso que não é bom nem ruim. */
+export const Neutro = meta.story({
+  render: () => (
+    <Example
+      fire={() =>
+        toast("Pedido arquivado", {
+          action: { label: "Desfazer", onSelect: () => toast.success("Pedido restaurado") },
+        })
+      }
+    >
+      <Frame>
+        <ToastCard
+          tone="neutral"
+          title="Pedido arquivado"
+          action={{ label: "Desfazer", onSelect: noop }}
+          onDismiss={noop}
+        />
+      </Frame>
+    </Example>
+  ),
+});
+
+/** Os seis tons: cada um tem texto, e os com significado têm ícone; a cor nunca é a única pista. */
 export const Tons = meta.story({
   render: () => (
     <Example fire={() => toast.success("Pedido salvo")}>
+      <Frame>
+        <ToastCard tone="neutral" title="Pedido arquivado" onDismiss={noop} />
+      </Frame>
       <Frame>
         <ToastCard tone="success" title="Pedido salvo" onDismiss={noop} />
       </Frame>
@@ -99,7 +187,7 @@ export const ComAcao = meta.story({
       fire={() =>
         toast.info("Pedido arquivado", {
           description: "Ele sai da lista de pedidos abertos.",
-          action: { label: "Desfazer", onClick: () => toast.success("Pedido restaurado") },
+          action: { label: "Desfazer", onSelect: () => toast.success("Pedido restaurado") },
         })
       }
     >
@@ -108,7 +196,7 @@ export const ComAcao = meta.story({
           tone="info"
           title="Pedido arquivado"
           description="Ele sai da lista de pedidos abertos."
-          action={{ label: "Desfazer", onClick: noop }}
+          action={{ label: "Desfazer", onSelect: noop }}
           onDismiss={noop}
         />
       </Frame>
@@ -116,7 +204,7 @@ export const ComAcao = meta.story({
         <ToastCard
           tone="success"
           title="Fatura #1093 emitida"
-          action={{ label: "Ver fatura", onClick: noop }}
+          action={{ label: "Ver fatura", onSelect: noop }}
           onDismiss={noop}
         />
       </Frame>
@@ -171,7 +259,7 @@ export const TextoLongo = meta.story({
       fire={() =>
         toast.warning("Alguns produtos da planilha ficaram de fora da importação", {
           description: longDescription,
-          action: { label: "Baixar relatório", onClick: noop },
+          action: { label: "Baixar relatório", onSelect: noop },
         })
       }
     >
@@ -180,7 +268,7 @@ export const TextoLongo = meta.story({
           tone="warning"
           title="Alguns produtos da planilha ficaram de fora da importação"
           description={longDescription}
-          action={{ label: "Baixar relatório", onClick: noop }}
+          action={{ label: "Baixar relatório", onSelect: noop }}
           onDismiss={noop}
         />
       </Frame>
@@ -253,7 +341,7 @@ export const Celular = meta.story({
 
 const customized = {
   description: "Enviada ao cliente por e-mail.",
-  action: { label: "Ver fatura", onClick: noop },
+  action: { label: "Ver fatura", onSelect: noop },
   className: "shadow-xl",
   classNames: {
     title: "tracking-wide uppercase",

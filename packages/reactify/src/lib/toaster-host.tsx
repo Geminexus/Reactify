@@ -1,8 +1,10 @@
-import { createContext } from "react";
 import type { ToasterProps as SonnerToasterProps } from "sonner";
 
 import { Toaster as ToasterPrimitive } from "../primitives/sonner";
 import { useOptionalTheme } from "./theme";
+
+// O contexto vive no módulo folha; reexportado para quem já o importa daqui.
+export { ToasterMountedContext } from "./toaster-mounted";
 
 export type ToastPosition = NonNullable<SonnerToasterProps["position"]>;
 
@@ -14,12 +16,6 @@ export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
    */
   position?: ToastPosition;
 }
-
-/**
- * Marca, para a árvore de dentro, que o `KitProvider` da raiz já monta o
- * `Toaster`. Interno: só o provider a escreve.
- */
-export const ToasterMountedContext = createContext(false);
 
 /** O host do sonner com o tema do kit; o `Toaster` público e o provider o usam. */
 export function ToasterHost({ position = "bottom-right", ...props }: ToasterProps) {
