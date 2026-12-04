@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -372,11 +373,16 @@ function changedLeaves(before: Record<string, unknown>, after: Record<string, un
  * passe um `Date` estável (`useMemo`, constante). Não é o `values` do
  * react-hook-form: o `resetOptions` dele valeria para todo `reset`
  * (Descartar, `formRef.reset`), que deve trocar tudo.
+ *
+ * A base atual vem do estado vivo (`useLiveFormState`), não do `formState`:
+ * outro `reset` no mesmo commit (um `setValues(..., { dirty: false })` no
+ * efeito de um irmão) ainda não desenhou, e o retrato do render o perderia.
  */
 function useBaseFromDefaults(
   form: UseFormReturn<FieldValues>,
   sections: readonly FormSection[],
   defaults: Record<string, unknown>,
+  live: { readonly current: LiveFormState },
 ) {
   const applied = useRef(defaults);
   useEffect(() => {
@@ -393,7 +399,7 @@ function useBaseFromDefaults(
           .reduceRight<unknown>((inner, key) => ({ [key]: inner }), get(normalized, path));
         return mergeDeep(current, patch as Record<string, unknown>);
       },
-      form.control._defaultValues as Record<string, unknown>,
+      live.current.base as Record<string, unknown>,
     );
     const keep = {
       keepErrors: true,
@@ -513,7 +519,8 @@ export function useFormController<S extends z.ZodObject>({
     // primeiro e os demais no selo "+N".
     criteriaMode: "all",
   });
-  useBaseFromDefaults(form, sections as FormSection[], defaults);
+  const live = useLiveFormState(form, latest);
+  useBaseFromDefaults(form, sections as FormSection[], defaults, live);
   const uploads = useFormUploads(form, messagesRef);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [invalidAttempt, setInvalidAttempt] = useState(0);
@@ -573,6 +580,7 @@ export function useFormController<S extends z.ZodObject>({
   const handle = useFormHandle({
     form,
     latest,
+    live,
     setFormErrors,
     revealInvalid,
     countInvalid,
@@ -664,13 +672,56 @@ interface LatestOptions {
   submitAction?: () => Promise<boolean>;
 }
 
+/** O estado vivo do formulário: se mudou, se já houve envio e a base atual. */
+interface LiveFormState {
+  dirty: boolean;
+  submitted: boolean;
+  base: FieldValues;
+}
+
+/**
+ * O estado vivo (`isDirty`, a base e se já houve envio), pela assinatura do
+ * react-hook-form, que avisa na hora de cada `reset` e de cada mudança: o
+ * `formState` do render só muda no render seguinte, e duas leituras no mesmo
+ * handler (ou dois efeitos do mesmo commit) leriam um retrato velho. O
+ * `onDirtyChange` dispara aqui, só na troca de estado, não a cada tecla.
+ *
+ * A assinatura entra no layout, antes de qualquer efeito comum: o
+ * `setValues` que um irmão ou um campo faz pelo `formRef` no efeito de
+ * montagem já atualiza a base.
+ */
+function useLiveFormState(
+  form: UseFormReturn<FieldValues>,
+  latest: { readonly current: LatestOptions },
+) {
+  const live = useRef<LiveFormState>({
+    dirty: false,
+    submitted: false,
+    base: (form.formState.defaultValues ?? {}) as FieldValues,
+  });
+  useLayoutEffect(
+    () =>
+      // `errors` entra para o envio (que não mexe no `isDirty`) também avisar.
+      form.subscribe({
+        formState: { isDirty: true, errors: true },
+        callback: ({ isDirty = false, isSubmitted, defaultValues }) => {
+          const state = live.current;
+          state.submitted = isSubmitted ?? state.submitted;
+          if (defaultValues) state.base = defaultValues as FieldValues;
+          if (isDirty === state.dirty) return;
+          state.dirty = isDirty;
+          latest.current.onDirtyChange?.(isDirty);
+        },
+      }),
+    [form, latest],
+  );
+  return live;
+}
+
 /**
  * O `FormBuilderHandle` do controller: um objeto só a vida toda, que lê as
- * opções mais recentes pelo `latest`. O estado vivo (`isDirty`, a base e se
- * já houve envio) vem da assinatura do react-hook-form, síncrona: o
- * `formState` do render só muda no render seguinte, e duas chamadas no mesmo
- * handler leriam um retrato velho. O `onDirtyChange` dispara só na troca de
- * estado, não a cada tecla.
+ * opções mais recentes pelo `latest` e o estado vivo pelo `live`
+ * (`useLiveFormState`).
  *
  * Campo com erro revalida quando o valor muda, mesmo antes do primeiro envio
  * (no modo `onSubmit`, o react-hook-form só revalida depois dele): o erro do
@@ -680,6 +731,7 @@ interface LatestOptions {
 function useFormHandle({
   form,
   latest,
+  live,
   setFormErrors,
   revealInvalid,
   countInvalid,
@@ -687,6 +739,7 @@ function useFormHandle({
 }: {
   form: UseFormReturn<FieldValues>;
   latest: { readonly current: LatestOptions };
+  live: { readonly current: LiveFormState };
   setFormErrors: (errors: string[]) => void;
   revealInvalid: () => void;
   /** Conta uma tentativa com erro sem desenhar na hora (sem `flushSync`). */
@@ -694,24 +747,7 @@ function useFormHandle({
   /** O `submit` do controller (estável), quando quem monta não dá o `submitAction`. */
   submit: () => Promise<boolean>;
 }): FormBuilderHandle {
-  const live = useRef({
-    dirty: false,
-    submitted: false,
-    base: (form.formState.defaultValues ?? {}) as FieldValues,
-  });
   useEffect(() => {
-    // `errors` entra para o envio (que não mexe no `isDirty`) também avisar.
-    const unsubscribe = form.subscribe({
-      formState: { isDirty: true, errors: true },
-      callback: ({ isDirty = false, isSubmitted, defaultValues }) => {
-        const state = live.current;
-        state.submitted = isSubmitted ?? state.submitted;
-        if (defaultValues) state.base = defaultValues as FieldValues;
-        if (isDirty === state.dirty) return;
-        state.dirty = isDirty;
-        latest.current.onDirtyChange?.(isDirty);
-      },
-    });
     // Só avisos com valor novo (digitação ou `setValue`), não os da validação.
     const watcher = form.watch((_values, { name, type }) => {
       if (!name || !form.getFieldState(name).invalid) return;
@@ -723,11 +759,8 @@ function useFormHandle({
       if (type === "change" && revalidatedByMode) return;
       void form.trigger(name);
     });
-    return () => {
-      unsubscribe();
-      watcher.unsubscribe();
-    };
-  }, [form, latest]);
+    return () => watcher.unsubscribe();
+  }, [form, latest, live]);
 
   const [handle] = useState<FormBuilderHandle>(() => ({
     reset: (values) => {
