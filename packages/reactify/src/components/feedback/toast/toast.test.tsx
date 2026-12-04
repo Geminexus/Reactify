@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -241,6 +242,22 @@ describe("Toaster montado pelo KitProvider", () => {
     expect(await screen.findAllByText("Pedido salvo")).toHaveLength(1);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0]?.[0]).toMatch(/KitProvider já monta o Toaster/);
+  });
+
+  it("toast disparado no efeito de montagem de um filho aparece", async () => {
+    function Welcome() {
+      useEffect(() => {
+        toast.success("Bem-vindo");
+      }, []);
+      return null;
+    }
+    render(
+      <KitProvider>
+        <Welcome />
+      </KitProvider>,
+    );
+
+    expect(await screen.findByText("Bem-vindo")).toBeInTheDocument();
   });
 
   it("toaster={false} não monta o do provider", async () => {
