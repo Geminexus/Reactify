@@ -34,4 +34,10 @@ describe("ponto de entrada do pacote", () => {
     // O `Badge` só existe como primitivo: pela raiz, ele não aparece.
     expect(root).not.toHaveProperty("Badge");
   });
+
+  it("não expõe os utilitários internos da seção repetível", () => {
+    for (const name of ["cloneValue", "withItemKeys", "buildRepeatItem"]) {
+      expect(root, name).not.toHaveProperty(name);
+    }
+  });
 });
