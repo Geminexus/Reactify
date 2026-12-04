@@ -11,6 +11,7 @@ import { configOptions, optionKey, sameOptionValue, warnUnknownValue } from "../
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Checkbox } from "../../../primitives/checkbox";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { warnOnce } from "../../../lib/dev-warning";
 import { cn } from "../../../lib/utils";
 import {
   choiceListClass,
@@ -72,6 +73,14 @@ function SingleCheckboxRenderer({
 }: FieldRendererProps<CheckboxFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("CheckboxField", { classNames: config.classNames }).classNames;
+  const { inline, name } = config;
+  useEffect(() => {
+    if (inline) {
+      warnOnce(
+        `CheckboxField "${name}": \`inline\` só vale com \`options\` (grupo de caixas); passe \`options\` ou remova \`inline\`.`,
+      );
+    }
+  }, [inline, name]);
   return (
     <FieldFrame
       id={id}

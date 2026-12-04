@@ -470,7 +470,9 @@ export const ClientesComLimite = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole("button", { name: /^Remover / })).toHaveLength(2);
-    await expect(canvas.getByRole("button", { name: /Mostrar mais 2/ })).toHaveTextContent("+2");
+    await expect(
+      canvas.getByRole("button", { name: "+2, mostrar mais escolhas" }),
+    ).toHaveTextContent("+2");
   },
   parameters: {
     docs: {

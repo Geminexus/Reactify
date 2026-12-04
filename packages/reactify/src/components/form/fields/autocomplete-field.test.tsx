@@ -520,7 +520,7 @@ describe("campo autocomplete: limpar, chips, filtro e busca mínima", () => {
     );
 
     expect(screen.getAllByRole("button", { name: /^Remover / })).toHaveLength(2);
-    const more = screen.getByRole("button", { name: "Mostrar mais 3 escolhas" });
+    const more = screen.getByRole("button", { name: "+3, mostrar mais escolhas" });
     expect(more).toHaveTextContent("+3");
 
     await userEvent.click(more);
@@ -550,10 +550,52 @@ describe("campo autocomplete: limpar, chips, filtro e busca mínima", () => {
     const input = setupField({ loadOptions, minQueryLength: 2 }, {});
 
     await userEvent.click(input);
-    expect(await screen.findByText("Nada encontrado.")).toBeInTheDocument();
+    expect(await screen.findByText("Digite ao menos 2 letras para buscar.")).toBeInTheDocument();
+    expect(screen.queryByText("Nada encontrado.")).not.toBeInTheDocument();
     expect(loadOptions).not.toHaveBeenCalled();
 
     await userEvent.type(input, "ma");
     await waitFor(() => expect(loadOptions).toHaveBeenCalledWith("ma"));
+  });
+});
+
+describe("campo autocomplete: avisos de config inválida", () => {
+  const items: FieldOption[] = [
+    { value: "a", label: "Alfa" },
+    { value: "b", label: "Beta" },
+    { value: "c", label: "Gama" },
+  ];
+
+  function renderWith(field: Record<string, unknown>, name: string) {
+    render(
+      <FormBuilder
+        schema={z.object({ [name]: z.any() })}
+        sections={
+          [
+            { fields: [{ type: "autocomplete", name, label: "Itens", options: items, ...field }] },
+          ] as never
+        }
+        defaultValues={{ [name]: field.multiple ? ["a", "b", "c"] : "a" }}
+        onSubmit={async () => {}}
+      />,
+    );
+  }
+
+  it("maxChips sem multiple avisa e não limita", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderWith({ maxChips: 1 }, "soloItem");
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('AutocompleteField "soloItem"'));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("multiple"));
+    error.mockRestore();
+  });
+
+  it("maxChips menor que 1 avisa e mostra todos os chips", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderWith({ multiple: true, maxChips: 0 }, "zeroItems");
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('AutocompleteField "zeroItems"'));
+    expect(screen.getAllByRole("button", { name: /^Remover / })).toHaveLength(3);
+    error.mockRestore();
   });
 });

@@ -44,3 +44,13 @@ describe("campo checkbox", () => {
     expect(onChange).toHaveBeenCalledWith(true);
   });
 });
+
+describe("campo checkbox: avisos", () => {
+  it("inline sem options avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<CheckboxField label="Com nota" name="invoiceInline" inline />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('CheckboxField "invoiceInline"'));
+    error.mockRestore();
+  });
+});
