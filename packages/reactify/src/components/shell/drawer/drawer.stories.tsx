@@ -426,6 +426,48 @@ export const Submenus = meta.story({
   },
 });
 
+/**
+ * "Ajuda" é um link externo (`target: "_blank"`, com `rel` seguro), "Sair" é
+ * uma ação (`type: "action"`, um botão) e "Relatórios" está desabilitado:
+ * aparece com `aria-disabled`, sem navegar, porque o plano da loja não o
+ * inclui. Nenhum dos três precisa de ícone.
+ */
+const navWithEnd: NavConfig = [
+  ...nav,
+  {
+    id: "end",
+    items: [
+      { id: "reports", label: "Relatórios", href: "#relatorios", disabled: true },
+      { id: "help", label: "Ajuda", href: "https://exemplo.com/ajuda", target: "_blank" },
+      { type: "action", id: "logout", label: "Sair", onSelect: () => {} },
+    ],
+  },
+];
+
+export const AjudaESair = meta.story({
+  name: "Ajuda, ação e item desabilitado",
+  args: { nav: navWithEnd },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Link externo, ação (`type: 'action'`) e item desabilitado no fim da nav, sem ícone.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Ajuda" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
+    await expect(canvas.getByRole("button", { name: "Sair" })).toBeVisible();
+    await expect(canvas.getByText("Relatórios").closest("[aria-disabled]")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  },
+});
+
 export const Customizado = meta.story({
   name: "Customizado",
   decorators: beside,

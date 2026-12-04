@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { NavConfig } from "./nav";
 import { NavList } from "./nav-list";
@@ -270,5 +270,85 @@ describe("NavList customização", () => {
     expect(screen.getByText("Vendas")).toHaveClass("custom-section");
     expect(screen.getByRole("link", { name: "Faturas" })).toHaveClass("custom-item");
     expect(screen.getByRole("button", { name: "Cadastros" })).toHaveClass("custom-item");
+  });
+});
+
+describe("NavList itens opcionais", () => {
+  const extras: NavConfig = [
+    {
+      id: "extras",
+      items: [
+        { id: "plain", label: "Sem ícone", href: "/sem-icone" },
+        { id: "off", label: "Em breve", href: "/em-breve", disabled: true },
+        { id: "help", label: "Ajuda", href: "https://ajuda.exemplo.com", target: "_blank" },
+      ],
+    },
+  ];
+
+  it("link sem ícone não reserva casa vazia para ele", () => {
+    render(<NavList nav={extras} submenu="accordion" />, { wrapper: RouterLinks });
+
+    const plain = screen.getByRole("link", { name: "Sem ícone" });
+    expect(plain).toHaveTextContent("Sem ícone");
+    expect(plain.querySelector("[data-slot=icon-slot]")).toBeNull();
+  });
+
+  it("link com ícone mantém a casa do ícone", () => {
+    render(<NavList nav={nav} submenu="accordion" />, { wrapper: RouterLinks });
+
+    const link = screen.getByRole("link", { name: "Faturas" });
+    expect(link.querySelector("[data-slot=icon-slot]")).not.toBeNull();
+  });
+
+  it("item desabilitado tem aria-disabled e não navega nem chama o renderer", async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    function Tracking({ children }: { children: ReactNode }) {
+      return (
+        <KitProvider
+          linkRenderer={(href, content, props) => {
+            calls.push(href);
+            return renderLink(href, content, props);
+          }}
+        >
+          {children}
+        </KitProvider>
+      );
+    }
+    render(<NavList nav={extras} submenu="accordion" />, { wrapper: Tracking });
+
+    const off = screen.getByText("Em breve").closest("[aria-disabled]") as HTMLElement;
+    expect(off).toHaveAttribute("aria-disabled", "true");
+    expect(off).not.toHaveAttribute("href");
+    expect(calls).not.toContain("/em-breve");
+    await user.click(off);
+    expect(window.location.pathname).not.toBe("/em-breve");
+  });
+
+  it("target _blank soma rel noopener noreferrer", () => {
+    render(<NavList nav={extras} submenu="accordion" />, { wrapper: RouterLinks });
+
+    const help = screen.getByRole("link", { name: "Ajuda" });
+    expect(help).toHaveAttribute("target", "_blank");
+    expect(help).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("link", { name: "Sem ícone" })).not.toHaveAttribute("rel");
+  });
+
+  it("a ação é um botão que chama onSelect, aberta e recolhida", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const withAction: NavConfig = [
+      { id: "end", items: [{ type: "action", id: "logout", label: "Sair", onSelect }] },
+    ];
+    const { rerender } = render(<NavList nav={withAction} submenu="accordion" />, {
+      wrapper: RouterLinks,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+
+    rerender(<NavList nav={withAction} submenu="accordion" collapsed />);
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+    expect(onSelect).toHaveBeenCalledTimes(2);
   });
 });

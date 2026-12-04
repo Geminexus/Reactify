@@ -22,12 +22,15 @@ import { cn } from "../../../lib/utils";
 import { NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
 import {
   groupContains,
+  isNavAction,
   isNavGroup,
+  type NavAction,
   type NavChildLink,
   type NavConfig,
   type NavGroup,
   type NavLink,
 } from "./nav";
+import { renderNavLink } from "./render-nav-link";
 
 /**
  * As partes da lista, para `classNames`: `nav` (o `<nav>`), `sectionLabel`
@@ -106,7 +109,8 @@ export function NavList({
             {section.items.map((item) => {
               const shared = { activeId, collapsed, classNames };
               let entry: ReactNode;
-              if (!isNavGroup(item)) entry = <NavLinkEntry item={item} {...shared} />;
+              if (isNavAction(item)) entry = <NavActionEntry item={item} {...shared} />;
+              else if (!isNavGroup(item)) entry = <NavLinkEntry item={item} {...shared} />;
               else if (collapsed || submenu === "flyout")
                 entry = <FlyoutGroup group={item} {...shared} />;
               else entry = <AccordionGroup group={item} {...shared} />;
@@ -128,8 +132,9 @@ interface EntryProps {
 function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { item: NavLink }) {
   const { linkRenderer: renderLink, messages } = useKit();
   const active = item.id === activeId;
-  const link = renderLink(
-    item.href,
+  const link = renderNavLink(
+    renderLink,
+    item,
     <ItemContent icon={item.icon} label={item.label} badge={item.badge} collapsed={collapsed} />,
     {
       className: cn(
@@ -149,6 +154,24 @@ function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { 
   return (
     <Tooltip content={item.label} side="right" disabled={!collapsed}>
       {link}
+    </Tooltip>
+  );
+}
+
+// A ação é um `button` com o mesmo visual e a mesma dica do link no rail.
+function NavActionEntry({ item, collapsed, classNames }: EntryProps & { item: NavAction }) {
+  return (
+    <Tooltip content={item.label} side="right" disabled={!collapsed}>
+      <button
+        type="button"
+        data-slot="nav-action"
+        onClick={item.onSelect}
+        aria-label={collapsed ? item.label : undefined}
+        data-testid={item["data-testid"]}
+        className={cn(itemClass, collapsed && collapsedClass, classNames?.item)}
+      >
+        <ItemContent icon={item.icon} label={item.label} badge={undefined} collapsed={collapsed} />
+      </button>
     </Tooltip>
   );
 }
@@ -273,17 +296,17 @@ function ItemContent({
   badge,
   collapsed,
 }: {
-  icon: ReactNode;
+  icon: ReactNode | undefined;
   label: string;
   badge: number | undefined;
   collapsed: boolean;
 }) {
-  // Recolhido: só o ícone, com o selo sobre ele (o nome vem do `aria-label`).
-  if (collapsed) return <NavIconBadge icon={icon} badge={badge} />;
+  // Recolhido: só o ícone (ou a inicial), com o selo sobre ele (o nome vem do `aria-label`).
+  if (collapsed) return <NavIconBadge icon={icon} label={label} badge={badge} />;
   const count = visibleCount(badge);
   return (
     <>
-      <IconSlot>{icon}</IconSlot>
+      {icon != null && <IconSlot>{icon}</IconSlot>}
       <NavItemLabel label={label} badge={badge} className="min-w-0 flex-1 truncate" />
       {count !== undefined && <Count value={count} hidden />}
     </>

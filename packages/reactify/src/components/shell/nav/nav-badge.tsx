@@ -51,11 +51,22 @@ export function NavItemLabel({
 }
 
 /** O ícone do item com o selo da contagem por cima, no canto do fim (rail e BottomNav). */
-export function NavIconBadge({ icon, badge }: { icon: ReactNode; badge: number | undefined }) {
+export function NavIconBadge({
+  icon,
+  label,
+  badge,
+}: {
+  icon: ReactNode | undefined;
+  /** Sem `icon`, a inicial do rótulo ocupa o lugar dele. */
+  label: string;
+  badge: number | undefined;
+}) {
   const count = visibleCount(badge);
   return (
     <span className="relative inline-flex">
-      <IconSlot className="[&_svg:not([class*='size-'])]:size-5">{icon}</IconSlot>
+      <IconSlot className="[&_svg:not([class*='size-'])]:size-5">
+        {icon ?? <span className="text-ui font-semibold uppercase">{label.charAt(0)}</span>}
+      </IconSlot>
       {count !== undefined && (
         <span
           aria-hidden

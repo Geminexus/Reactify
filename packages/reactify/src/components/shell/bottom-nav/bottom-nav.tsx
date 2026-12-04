@@ -1,9 +1,10 @@
 import { Fragment, type ComponentProps } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
-import { isNavGroup, type NavConfig, type NavLink } from "../nav/nav";
+import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { renderNavLink } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
@@ -19,7 +20,7 @@ export type BottomNavPart = (typeof bottomNavParts)[number];
  */
 export const BOTTOM_NAV_INSET = "calc(var(--spacing) * 20 + env(safe-area-inset-bottom))";
 
-export interface BottomNavProps extends ComponentProps<"nav"> {
+export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children"> {
   /** A mesma config da Drawer: entram os links com `mobile: true`. */
   nav: NavConfig;
   /** `id` do item da página aberta. */
@@ -51,8 +52,9 @@ export function BottomNav(allProps: BottomNavProps) {
   const { messages, linkRenderer: renderLink } = useKit();
   const shell = useAppShell();
   const items = nav.flatMap((section) => section.items);
-  const links = items.filter((item): item is NavLink => !isNavGroup(item) && item.mobile === true);
-  const hasLeftover = items.some((item) => isNavGroup(item) || item.mobile !== true);
+  // Só link `mobile` entra na barra; grupo e ação ficam na drawer (o "Mais").
+  const links = items.filter((item): item is NavLink => isNavLink(item) && item.mobile === true);
+  const hasLeftover = items.some((item) => !isNavLink(item) || item.mobile !== true);
   const showMore = shell !== null && shell.hasStart && hasLeftover;
 
   return (
@@ -68,10 +70,11 @@ export function BottomNav(allProps: BottomNavProps) {
     >
       {links.map((link) => {
         const active = link.id === activeId;
-        const element = renderLink(
-          link.href,
+        const element = renderNavLink(
+          renderLink,
+          link,
           <>
-            <NavIconBadge icon={link.icon} badge={link.badge} />
+            <NavIconBadge icon={link.icon} label={link.label} badge={link.badge} />
             <NavItemLabel label={link.label} badge={link.badge} className="max-w-full truncate" />
           </>,
           {
