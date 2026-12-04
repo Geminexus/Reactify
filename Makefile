@@ -37,7 +37,7 @@ REF ?= origin/main
 
 .DEFAULT_GOAL := help
 
-.PHONY: help tools-image tools-image-rebuild fmt-file fmt-check-staged check-forbidden-msg \
+.PHONY: help tools-image tools-image-rebuild fmt-file fmt-check-staged check-forbidden-msg test-durations \
         setup\:init setup\:hooks deps\:install \
         code\:verify code\:lint code\:format code\:typecheck code\:build code\:lint-workflows \
         test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
@@ -87,6 +87,12 @@ fmt-check-staged: tools-image
 # Termo proibido na mensagem lida da entrada padrão (hook commit-msg).
 check-forbidden-msg: tools-image
 	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-forbidden.sh -
+
+# Os 15 arquivos de teste unitário mais lentos (`<ms>\t<arquivo>`), pelo
+# reporter JSON do Vitest. Serve para achar o teste fora da curva.
+test-durations: tools-image .cache
+	$(PNPM) --filter $(PKG) exec vitest run --project unit --reporter=json --outputFile=/repo/.cache/vitest-unit.json
+	$(RUN) $(TOOLS_IMAGE) node scripts/test-durations.mjs .cache/vitest-unit.json
 
 # ── setup ───────────────────────────────────────────────────────────────────
 setup\:init: setup\:hooks deps\:install ## Primeiro uso: liga os hooks de git e instala as deps (constrói a imagem se faltar)
