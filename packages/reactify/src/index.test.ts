@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 // Import estático: carregar o kit inteiro pela raiz conta na coleta do arquivo,
 // não no tempo de cada teste.
 import * as root from "./index";
+import * as actionMenu from "./components/actions/action-menu/action-menu";
+import * as nav from "./components/shell/nav/nav";
 
 describe("ponto de entrada do pacote", () => {
   it("expõe componentes, helpers e setup pela raiz", () => {
@@ -19,6 +21,11 @@ describe("ponto de entrada do pacote", () => {
     ]) {
       expect(root, name).toHaveProperty(name);
     }
+  });
+
+  it("no conflito de nome, `disabledReason` da raiz é o das ações", () => {
+    expect(root.disabledReason).toBe(actionMenu.disabledReason);
+    expect(root.disabledReason).not.toBe(nav.disabledReason);
   });
 
   it("não expõe os blocos do Storybook nem os primitivos", () => {

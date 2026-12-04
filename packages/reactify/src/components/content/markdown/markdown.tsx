@@ -1,6 +1,15 @@
-import { lazy, Suspense, useMemo, type CSSProperties, type ReactNode } from "react";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { closePartialMarkdown } from "./close-partial-markdown";
+import { warnOnce } from "../../../lib/dev-warning";
 import type { MarkdownCustomization } from "./markdown-elements";
 import type { ClassNames, Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -118,9 +127,54 @@ export interface MarkdownProps {
 
 const noOrigins: ReadonlyArray<string> = [];
 
+/** Falha ao baixar o módulo do renderizador (rede, chunk ausente). */
+class MarkdownLoadError extends Error {}
+
+function createRenderer() {
+  return lazy(() =>
+    import("./markdown-renderer").catch((cause: unknown) => {
+      // O `lazy` guarda a rejeição para sempre: a próxima montagem usa outro
+      // `lazy`, que refaz o `import()`.
+      currentRenderer = createRenderer();
+      throw new MarkdownLoadError("Markdown: o renderizador não carregou.", { cause });
+    }),
+  );
+}
+
 // O `react-markdown` e o GFM carregam no primeiro `Markdown` da tela: quem
 // importa o kit pela raiz não leva o renderizador sem usá-lo.
-const MarkdownRenderer = lazy(() => import("./markdown-renderer"));
+let currentRenderer = createRenderer();
+
+interface LoadBoundaryProps {
+  fallback: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * Falha no carregamento do renderizador fica no `Markdown`: mostra o texto
+ * cru e avisa em desenvolvimento. Outro erro (de um slot, por exemplo) sobe
+ * para o boundary do app, como antes.
+ */
+class MarkdownLoadBoundary extends Component<LoadBoundaryProps, { error: unknown }> {
+  state = { error: undefined as unknown };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error };
+  }
+
+  componentDidCatch(error: unknown) {
+    if (error instanceof MarkdownLoadError) {
+      warnOnce(`${error.message} O texto aparece sem formatação.`);
+    }
+  }
+
+  render() {
+    const { error } = this.state;
+    if (error === undefined) return this.props.children;
+    if (error instanceof MarkdownLoadError) return this.props.fallback;
+    throw error;
+  }
+}
 
 /**
  * Markdown (mensagem de conversa, descrição de produto, arquivo .md). É o
@@ -161,6 +215,10 @@ export function Markdown(props: MarkdownProps) {
     () => (streaming ? closePartialMarkdown(children) : children),
     [children, streaming],
   );
+  // O renderizador é fixo na vida da instância; depois de uma falha, a próxima
+  // montagem pega o `lazy` novo.
+  const [MarkdownRenderer] = useState(() => currentRenderer);
+  const raw = <div className="whitespace-pre-wrap">{children}</div>;
 
   return (
     <div
@@ -172,10 +230,13 @@ export function Markdown(props: MarkdownProps) {
       )}
     >
       {/* Enquanto o renderizador carrega, o fonte aparece como veio, na mesma
-          raiz: a primeira pintura já tem o texto, não uma caixa vazia. */}
-      <Suspense fallback={<div className="whitespace-pre-wrap">{children}</div>}>
-        <MarkdownRenderer source={source} customization={customization} />
-      </Suspense>
+          raiz: a primeira pintura já tem o texto, não uma caixa vazia. Se ele
+          não carregar, o texto fica. */}
+      <MarkdownLoadBoundary fallback={raw}>
+        <Suspense fallback={raw}>
+          <MarkdownRenderer source={source} customization={customization} />
+        </Suspense>
+      </MarkdownLoadBoundary>
     </div>
   );
 }
