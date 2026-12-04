@@ -423,7 +423,8 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
   (`{ label, onSelect }` ou `{ label, href }`). Toast com ação dura 8 s, ou o
   `duration` do `Toaster` se for maior; o `duration` da chamada sempre vence. Sem `Toaster` montado (o `KitProvider` monta;
   `toaster={false}` desliga), `toast()` avisa no console.
-- `confirm({ title, onConfirm })`: com `onConfirm` assíncrono a caixa mostra
+- `confirm({ title, confirmLabel, onConfirm })`: `confirmLabel` é obrigatório
+  (um verbo, como "Excluir pedido"). Com `onConfirm` assíncrono a caixa mostra
   "carregando" e só resolve `true` quando ele resolve; se rejeitar, fica aberta
   com o erro (`errorDetail`) e deixa tentar de novo. Um `confirm()` feito
   durante o envio espera na fila. Funciona também na montagem de um filho do
@@ -442,6 +443,7 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
 toast("Rascunho salvo", { action: { label: "Desfazer", onSelect: undo } });
 const ok = await confirm({
   title: "Excluir pedido?",
+  confirmLabel: "Excluir pedido",
   destructive: true,
   onConfirm: () => deleteOrder(id),
 });
