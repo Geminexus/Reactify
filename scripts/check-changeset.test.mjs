@@ -2,7 +2,18 @@
 // Node, em container: `node --test scripts/check-changeset.test.mjs`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { needsChangeset } from "./check-changeset.mjs";
+import { diffBase, needsChangeset } from "./check-changeset.mjs";
+
+describe("diffBase", () => {
+  it("usa a main local quando não há origin/main", () =>
+    assert.equal(diffBase({ hasOrigin: false, originBehindMain: false }), "main"));
+
+  it("usa a main local quando ela está à frente da origin/main (commits sem push)", () =>
+    assert.equal(diffBase({ hasOrigin: true, originBehindMain: true }), "main"));
+
+  it("usa a origin/main quando a main local ficou para trás", () =>
+    assert.equal(diffBase({ hasOrigin: true, originBehindMain: false }), "origin/main"));
+});
 
 describe("needsChangeset", () => {
   it("exige changeset quando o pacote muda e nenhum .changeset/*.md entrou", () =>
