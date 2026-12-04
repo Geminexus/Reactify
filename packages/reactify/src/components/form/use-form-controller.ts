@@ -374,13 +374,18 @@ function useBaseFromDefaults(
       },
       form.control._defaultValues as Record<string, unknown>,
     );
-    form.reset(base, {
-      keepDirtyValues: true,
+    const keep = {
       keepErrors: true,
       keepTouched: true,
       keepIsSubmitted: true,
       keepSubmitCount: true,
-    });
+    };
+    // `keepDirty`: sem ele, o `reset` publica `isDirty: false` por um instante
+    // (o `onDirtyChange` e a `saveBar` piscariam) até o render seguinte corrigir.
+    form.reset(base, { ...keep, keepDirtyValues: true, keepDirty: true });
+    // Se a base nova passou a valer o que a pessoa editou, nada fica pendente:
+    // o `reset` com `keepValues` recalcula o `isDirty` (o `keepDirty` o manteria).
+    if (deepEqual(form.getValues(), base)) form.reset(base, { ...keep, keepValues: true });
   });
 }
 
