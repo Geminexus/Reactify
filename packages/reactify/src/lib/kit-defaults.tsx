@@ -128,7 +128,7 @@ export interface KitComponentDefaults {
   DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames" | "slots">;
   DateField: { classNames?: ClassNames<DateFieldPart> };
   Dialog: Pick<DialogProps, "className" | "classNames">;
-  Drawer: Pick<DrawerProps, "mode" | "submenu" | "className" | "classNames">;
+  Drawer: Pick<DrawerProps, "mode" | "expandOnHover" | "submenu" | "className" | "classNames">;
   Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     classNames?: ClassNames<FieldPart>;
   };
@@ -250,7 +250,7 @@ const valueKeys: ValueKeys = {
   DataTable: { density: true },
   DateField: {},
   Dialog: {},
-  Drawer: { mode: false, submenu: false },
+  Drawer: { mode: false, expandOnHover: false, submenu: false },
   Field: { variant: false, density: true, rounded: true },
   FileField: {},
   FormBuilder: {},

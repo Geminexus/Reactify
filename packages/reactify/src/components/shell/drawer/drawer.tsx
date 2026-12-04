@@ -16,6 +16,8 @@ import { useAppShell } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
 import { NavList, navListParts, type NavListPart } from "../nav/nav-list";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
+import { useMediaQuery } from "../../../hooks/use-media-query";
+import { breakpointQuery, responsiveEntries, type Responsive } from "../../../lib/breakpoints";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -40,11 +42,26 @@ export type DrawerLocation = "start" | "end";
  */
 export type DrawerMode = "permanent" | "rail" | "temporary";
 
+/** O que `header` e `footer` recebem quando são função. */
+export interface DrawerRenderState {
+  /** `true` só no rail recolhido (faixa de ícones); permanente, temporária e rail expandido: `false`. */
+  collapsed: boolean;
+}
+
 export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
   /** Lado da tela. Padrão: `start`. Só a `start` segue o `AppShell` no celular. */
   location?: DrawerLocation;
-  /** Padrão: `permanent`. Dentro do `AppShell`, no celular, a `start` vira `temporary`. */
-  mode?: DrawerMode;
+  /**
+   * Padrão: `permanent`. Aceita um valor por corte
+   * (`{ base: "rail", xl: "permanent" }`): vale o do maior corte ativo.
+   * Dentro do `AppShell`, no celular, a `start` vira `temporary`.
+   */
+  mode?: Responsive<DrawerMode>;
+  /**
+   * No rail, se o hover expande o painel. Padrão: `true`. Com `false`, só o
+   * foco e o botão expandem (o teclado continua chegando nos itens).
+   */
+  expandOnHover?: boolean;
   /**
    * Na temporária, se está aberta; no rail, se a expansão está fixa (empurra
    * o conteúdo). Na permanente, ignorado. Sem ela, estado interno.
@@ -53,10 +70,14 @@ export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
   /** Estado inicial do `open` sem controle. Padrão: `false`. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Topo (a logo). Vai num `div`, nunca num `<header>`. */
-  header?: ReactNode;
-  /** Rodapé (o usuário). */
-  footer?: ReactNode;
+  /**
+   * Topo (a logo). Vai num `div`, nunca num `<header>`. Função: recebe
+   * `{ collapsed }` para trocar o conteúdo no rail recolhido (a linha centraliza
+   * e perde o `px`).
+   */
+  header?: ReactNode | ((state: DrawerRenderState) => ReactNode);
+  /** Rodapé (o usuário). Função: como no `header`. */
+  footer?: ReactNode | ((state: DrawerRenderState) => ReactNode);
   /** A navegação por config; no lugar dela, o `children`. */
   nav?: NavConfig;
   /** `id` do item da página aberta. */
@@ -110,6 +131,10 @@ const insetPanelClass =
  * (3.5rem); o rail expande por cima do conteúdo, em `--duration-base`, e
  * troca direto com movimento reduzido.
  *
+ * Ganchos de estilo do rail: `data-expanded` na raiz (presente enquanto o
+ * painel está aberto) e o grupo `group/drawer`, para o `classNames` reagir
+ * com `group-data-expanded/drawer:`.
+ *
  * No desktop, a `start` também segue o botão da `AppBar` com
  * `menuButton="always"`: a permanente some e o rail fica fixo expandido
  * enquanto o botão marcar a navegação como fora do estado padrão.
@@ -117,7 +142,8 @@ const insetPanelClass =
 export function Drawer(allProps: DrawerProps) {
   const {
     location = "start",
-    mode: ownMode = "permanent",
+    mode: responsiveMode = "permanent",
+    expandOnHover = true,
     open: ownOpen,
     defaultOpen = false,
     onOpenChange,
@@ -134,6 +160,7 @@ export function Drawer(allProps: DrawerProps) {
   } = useKitDefaults("Drawer", allProps);
   const { messages } = useKit();
   const shell = useAppShell();
+  const ownMode = useResolvedMode(responsiveMode);
   const [openState, setOpenState] = useState(defaultOpen);
   const fromShell = shell !== null && location === "start" && shell.isMobile;
   const mode = fromShell ? "temporary" : ownMode;
@@ -160,42 +187,61 @@ export function Drawer(allProps: DrawerProps) {
   const inset = shell?.variant === "inset";
 
   // `close` (só na temporária) entra no fim da linha do header.
-  const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => (
-    <>
-      {(hasContent(header) || close) && (
-        // `px-5`: o header e o footer alinham com os ícones da lista (o `p-2`
-        // do conteúdo mais o `px-3` do item).
-        <div className={cn("flex shrink-0 items-center gap-2 px-5 py-3", classNames?.header)}>
-          {header}
-          {close}
-        </div>
-      )}
-      <div
-        className={cn("min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2", classNames?.content)}
-      >
-        {nav ? (
-          <NavList
-            nav={nav}
-            activeId={activeId}
-            submenu={submenu}
-            collapsed={collapsed}
-            label={name}
-            classNames={pickNavClassNames(classNames)}
-          />
-        ) : (
-          children
+  const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => {
+    const state: DrawerRenderState = { collapsed };
+    const headerNode = typeof header === "function" ? header(state) : header;
+    const footerNode = typeof footer === "function" ? footer(state) : footer;
+    return (
+      <>
+        {(hasContent(headerNode) || close) && (
+          // `px-5`: o header e o footer alinham com os ícones da lista (o `p-2`
+          // do conteúdo mais o `px-3` do item). Recolhido, centraliza como o
+          // botão do rail.
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-2 py-3",
+              collapsed ? "justify-center px-0" : "px-5",
+              classNames?.header,
+            )}
+          >
+            {headerNode}
+            {close}
+          </div>
         )}
-      </div>
-      {toggle}
-      {hasContent(footer) && (
         <div
-          className={cn("shrink-0 border-t border-sidebar-border px-5 py-3", classNames?.footer)}
+          className={cn(
+            "min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2",
+            classNames?.content,
+          )}
         >
-          {footer}
+          {nav ? (
+            <NavList
+              nav={nav}
+              activeId={activeId}
+              submenu={submenu}
+              collapsed={collapsed}
+              label={name}
+              classNames={pickNavClassNames(classNames)}
+            />
+          ) : (
+            children
+          )}
         </div>
-      )}
-    </>
-  );
+        {toggle}
+        {hasContent(footerNode) && (
+          <div
+            className={cn(
+              "flex shrink-0 flex-col justify-center border-t border-sidebar-border py-3",
+              collapsed ? "items-center px-0" : "px-5",
+              classNames?.footer,
+            )}
+          >
+            {footerNode}
+          </div>
+        )}
+      </>
+    );
+  };
 
   if (mode === "temporary") {
     const { onClick, ref, ...popupProps } = rest;
@@ -261,6 +307,7 @@ export function Drawer(allProps: DrawerProps) {
         className={className}
         toggleClassName={classNames?.railToggle}
         inset={inset}
+        expandOnHover={expandOnHover}
         body={body}
       />
     );
@@ -285,6 +332,22 @@ export function Drawer(allProps: DrawerProps) {
       {body(false)}
     </aside>
   );
+}
+
+// O modo do maior corte ativo (`base` vale abaixo de `sm`). Os quatro hooks
+// rodam sempre, na mesma ordem.
+function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
+  const active = {
+    sm: useMediaQuery(breakpointQuery("sm")),
+    md: useMediaQuery(breakpointQuery("md")),
+    lg: useMediaQuery(breakpointQuery("lg")),
+    xl: useMediaQuery(breakpointQuery("xl")),
+  };
+  let resolved: DrawerMode | undefined;
+  for (const [breakpoint, mode] of responsiveEntries(value)) {
+    if (breakpoint === "base" || active[breakpoint]) resolved = mode;
+  }
+  return resolved ?? "permanent";
 }
 
 function pickNavClassNames(
@@ -314,6 +377,7 @@ interface DrawerRailProps extends Omit<ComponentProps<"aside">, "children"> {
   onPinnedChange: (pinned: boolean) => void;
   toggleClassName: string | undefined;
   inset: boolean;
+  expandOnHover: boolean;
   body: (collapsed: boolean, toggle: ReactNode) => ReactNode;
 }
 
@@ -330,6 +394,7 @@ function DrawerRail({
   className,
   toggleClassName,
   inset,
+  expandOnHover,
   body,
   onPointerEnter,
   onPointerLeave,
@@ -340,7 +405,7 @@ function DrawerRail({
   const { messages } = useKit();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const expanded = pinned || hovered || focused;
+  const expanded = pinned || (expandOnHover && hovered) || focused;
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   // Chave (`data-nav-id`) do botão de grupo que recebeu o foco com o rail

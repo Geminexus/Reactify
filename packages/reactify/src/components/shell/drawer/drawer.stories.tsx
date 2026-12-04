@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
-import { Drawer } from "./drawer";
+import { Drawer, type DrawerRenderState } from "./drawer";
 import type { NavConfig } from "../nav/nav";
 import { Button } from "../../actions/button/button";
 import preview from "../../../../../../apps/docs/.storybook/preview";
@@ -79,6 +79,35 @@ function User() {
   );
 }
 
+// Recolhido, só o ícone da marca; expandido, o nome da loja.
+function railHeader({ collapsed }: DrawerRenderState) {
+  return collapsed ? (
+    <StoreIcon data-testid="brand" aria-hidden className="size-5 shrink-0" />
+  ) : (
+    <Logo />
+  );
+}
+
+// Recolhido, só o avatar de 32px; expandido, o nome e o cargo.
+function railFooter({ collapsed }: DrawerRenderState) {
+  const avatar = (
+    <span
+      data-testid="avatar"
+      aria-hidden
+      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-meta font-semibold text-primary-outline"
+    >
+      AS
+    </span>
+  );
+  if (collapsed) return avatar;
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {avatar}
+      <span className="truncate text-ui">Ana Souza · Gerente</span>
+    </span>
+  );
+}
+
 // Conteúdo ao lado da drawer, para ver o que ela empurra e o que ela cobre.
 function PageBeside({ children }: { children: ReactNode }) {
   return (
@@ -112,7 +141,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["permanent", "rail", "temporary"],
       description:
-        "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima.",
+        "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima. Aceita um valor por corte, como `{ base: 'rail', xl: 'permanent' }`.",
       table: { defaultValue: { summary: "permanent" } },
     },
     submenu: {
@@ -131,8 +160,20 @@ const meta = preview.meta({
       table: { defaultValue: { summary: "Navegação principal" } },
     },
     nav: { control: false, description: "A config da navegação (`NavConfig`)." },
-    header: { control: false, description: "Topo (a logo), num `div`." },
-    footer: { control: false, description: "Rodapé (o usuário)." },
+    expandOnHover: {
+      control: "boolean",
+      description: "Rail: se o hover expande o painel. Com `false`, só o foco e o botão expandem.",
+      table: { defaultValue: { summary: "true" } },
+    },
+    header: {
+      control: false,
+      description:
+        "Topo (a logo), num `div`. Função: recebe `{ collapsed }` para trocar o conteúdo no rail recolhido.",
+    },
+    footer: {
+      control: false,
+      description: "Rodapé (o usuário). Função: recebe `{ collapsed }`, como o `header`.",
+    },
     className: { control: false, description: "Classes extras da raiz." },
     classNames: {
       control: false,
@@ -192,23 +233,32 @@ export const PermanenteComLogoEUsuario = meta.story({
 export const Rail = meta.story({
   name: "Rail",
   decorators: beside,
-  args: { mode: "rail", submenu: "flyout" },
+  args: { mode: "rail", submenu: "flyout", header: railHeader, footer: railFooter },
   parameters: {
     docs: {
       description: {
         story:
-          "Recolhido, só os ícones (o nome e a contagem viram dica e nome acessível). Hover ou foco dentro expandem por cima do conteúdo; sair recolhe.",
+          "Recolhido, só os ícones (o nome e a contagem viram dica e nome acessível); `header` e `footer` como função trocam a marca e o usuário pelo ícone e pelo avatar. Hover ou foco dentro expandem por cima do conteúdo; sair recolhe.",
       },
     },
   },
-  // O foco num item expande o painel por cima (a faixa e o conteúdo não se
-  // movem); o Tab para fora recolhe.
+  // Recolhido, a marca e o avatar ficam no centro da faixa. O foco num item
+  // expande o painel por cima (a faixa e o conteúdo não se movem); o Tab para
+  // fora recolhe.
   play: async ({ canvas }) => {
     const drawer = canvas.getByRole("complementary");
     const panel = drawer.firstElementChild as HTMLElement;
     const content = canvas.getByTestId("conteudo");
     const contentLeft = rect(content).left;
     await expect(rect(drawer).width).toBeCloseTo(remToPx(3.5), 0);
+
+    const railCenter = rect(drawer).left + rect(drawer).width / 2;
+    for (const id of ["brand", "avatar"]) {
+      const box = rect(canvas.getByTestId(id));
+      await expect(Math.abs(box.left + box.width / 2 - railCenter)).toBeLessThanOrEqual(1);
+    }
+    const headerRow = canvas.getByTestId("brand").parentElement as HTMLElement;
+    await expect(headerRow.scrollWidth).toBeLessThanOrEqual(headerRow.clientWidth);
 
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: /^Pedidos/ })).toHaveFocus();
