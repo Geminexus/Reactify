@@ -194,3 +194,35 @@ describe("QueryState classNames", () => {
     expect(screen.getByText("conteúdo").parentElement).toHaveClass("custom-root");
   });
 });
+
+describe("QueryState ação do vazio", () => {
+  function renderEmpty(action: NonNullable<Parameters<typeof QueryState>[0]["empty"]>["action"]) {
+    render(
+      <QueryState
+        query={{
+          status: "success",
+          data: [] as string[],
+          error: null,
+          isFetching: false,
+          refetch: vi.fn(),
+        }}
+        isEmpty={(items) => items.length === 0}
+        empty={{ title: "Nenhum pedido", action }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+  }
+
+  it("ação do vazio com href vira link pelo linkRenderer", () => {
+    renderEmpty({ label: "Ver pedidos", href: "/pedidos" });
+    expect(screen.getByRole("link", { name: "Ver pedidos" })).toHaveAttribute("href", "/pedidos");
+  });
+
+  it("ação do vazio desabilitada com motivo descreve o motivo", () => {
+    renderEmpty({ label: "Importar", onSelect: vi.fn(), disabled: "Sem permissão para importar" });
+    expect(screen.getByRole("button", { name: "Importar" })).toHaveAccessibleDescription(
+      "Sem permissão para importar",
+    );
+  });
+});

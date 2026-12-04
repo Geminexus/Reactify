@@ -58,12 +58,12 @@ export function visibleActions(actions: ReadonlyArray<ActionConfig>): ActionConf
 }
 
 /** Motivo de uma ação desabilitada, quando `disabled` é texto. */
-export function disabledReason(action: ActionConfig): string | undefined {
+export function disabledReason(action: Omit<ActionConfig, "id">): string | undefined {
   return typeof action.disabled === "string" ? action.disabled : undefined;
 }
 
 /** Ícone a desenhar: a destrutiva nunca fica só no texto (ganha o `warning` do kit). */
-export function actionIcon(action: ActionConfig, icons: KitIcons): ReactNode {
+export function actionIcon(action: Omit<ActionConfig, "id">, icons: KitIcons): ReactNode {
   return action.icon ?? (action.destructive ? icons.warning : undefined);
 }
 
