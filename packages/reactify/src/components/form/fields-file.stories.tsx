@@ -220,6 +220,73 @@ export const ArquivosComUpload = meta.story({
   },
 });
 
+const invoiceFilesSchema = z.object({
+  attachments: z.array(
+    z.union([
+      z.instanceof(File),
+      z.object({ name: z.string(), url: z.string(), size: z.number() }),
+    ]),
+  ),
+});
+
+export const AnexoJaEnviado = meta.story({
+  name: "Anexo já enviado",
+  render: () => (
+    <FormBuilder
+      schema={invoiceFilesSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "file",
+              name: "attachments",
+              label: "Anexos da fatura 1032",
+              multiple: true,
+              accept: ".pdf",
+              maxFiles: 3,
+              hint: "PDF, até 3 arquivos no total.",
+            },
+          ],
+        },
+      ]}
+      defaultValues={{
+        attachments: [
+          {
+            name: "nota-fiscal-1032.pdf",
+            url: "https://arquivos.example.com/faturas/nota-fiscal-1032.pdf",
+            size: 184_320,
+          },
+        ],
+      }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Salvar fatura"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Edição de uma fatura com o PDF que já está no servidor: o `ExistingFile` (`name`, `url`, `size` opcional) aparece na lista com link para a nova aba e botão de remover. Não passa por `upload`, `accept` nem `maxSize`, e conta no `maxFiles`.",
+      },
+    },
+  },
+});
+
+export const AnexoCompacto = meta.story({
+  name: "Anexo compacto",
+  render: fileStory({ label: "Comprovante de entrega", layout: "input", accept: ".pdf,image/*" }, [
+    sampleFile("comprovante-entrega-8841.pdf", "application/pdf", 96 * KB),
+  ]),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`layout: "input"`: uma moldura de campo com os nomes dos arquivos e o botão "Escolher arquivo", para formulário denso. A lista com remover, progresso e erro segue sob a moldura. O padrão é `"dropzone"`.',
+      },
+    },
+  },
+});
+
 export const Customizado = meta.story({
   render: fileStory(
     {
