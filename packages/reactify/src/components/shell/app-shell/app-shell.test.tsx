@@ -338,3 +338,108 @@ describe("AppShell, drawer end", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("AppShell: rolagem ao topo e corte de celular", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function renderWithMain(
+    ui: (props: { path?: string; scrollKey?: string | number | null }) => ReactNode,
+  ) {
+    const view = render(ui({ path: "/pedidos" }));
+    const main = screen.getByRole("main");
+    const mainScroll = vi.fn();
+    main.scrollTo = mainScroll as unknown as typeof main.scrollTo;
+    return { ...view, main, mainScroll };
+  }
+
+  const shellAt = ({ path, scrollKey }: { path?: string; scrollKey?: string | number | null }) => (
+    <KitProvider currentPath={path}>
+      <Shell scrollKey={scrollKey} />
+    </KitProvider>
+  );
+
+  it("scrollKey novo volta o main ao topo; a montagem não rola", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll } = renderWithMain(({ path }) =>
+      shellAt({ path, scrollKey: "a" }),
+    );
+    expect(mainScroll).not.toHaveBeenCalled();
+
+    rerender(shellAt({ path: "/pedidos", scrollKey: "b" }));
+
+    expect(mainScroll).toHaveBeenCalledWith(0, 0);
+  });
+
+  it("sem scrollKey, o currentPath novo do provider volta o main ao topo", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll } = renderWithMain(({ path }) => shellAt({ path }));
+
+    rerender(shellAt({ path: "/clientes" }));
+
+    expect(mainScroll).toHaveBeenCalledTimes(1);
+    expect(mainScroll).toHaveBeenCalledWith(0, 0);
+  });
+
+  it("scrollKey={null} desliga a rolagem", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll } = renderWithMain(({ path }) =>
+      shellAt({ path, scrollKey: null }),
+    );
+
+    rerender(shellAt({ path: "/clientes", scrollKey: null }));
+
+    expect(mainScroll).not.toHaveBeenCalled();
+  });
+
+  it('scroll="document" no celular rola a janela, não o main', () => {
+    stubMatchMedia(phone);
+    const windowScroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const view = render(
+      <KitProvider currentPath="/pedidos">
+        <Shell scroll="document" />
+      </KitProvider>,
+    );
+    const main = screen.getByRole("main");
+    const mainScroll = vi.fn();
+    main.scrollTo = mainScroll as unknown as typeof main.scrollTo;
+
+    view.rerender(
+      <KitProvider currentPath="/clientes">
+        <Shell scroll="document" />
+      </KitProvider>,
+    );
+
+    expect(windowScroll).toHaveBeenCalledWith(0, 0);
+    expect(mainScroll).not.toHaveBeenCalled();
+    windowScroll.mockRestore();
+  });
+
+  it("useAppShell().mainRef aponta para o <main>", () => {
+    stubMatchMedia(desktop);
+    let mainRef: NonNullable<ReturnType<typeof useAppShell>>["mainRef"] | undefined;
+    function Probe() {
+      mainRef = useAppShell()?.mainRef;
+      return null;
+    }
+    render(
+      <AppShell>
+        <Probe />
+      </AppShell>,
+    );
+
+    expect(mainRef?.current).toBe(screen.getByRole("main"));
+  });
+
+  it("display.mobileBreakpoint lg do provider deixa o shell no celular a 900px", () => {
+    // A tela casa os cortes até md (768px) e não o lg.
+    stubMatchMedia((query) => query === "(min-width: 40rem)" || query === "(min-width: 48rem)");
+    render(
+      <KitProvider display={{ mobileBreakpoint: "lg" }}>
+        <Shell />
+      </KitProvider>,
+    );
+
+    expect(screen.getByTestId("casca")).toHaveAttribute("data-scroll", "main");
+    expect(screen.getByRole("navigation", { name: "Atalhos" })).toBeInTheDocument();
+  });
+});

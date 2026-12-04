@@ -37,6 +37,8 @@ export type { KitFormat } from "./lib/use-format";
 export { kitBreakpoints, breakpointQuery } from "./lib/breakpoints";
 export type { KitBreakpoint, Responsive } from "./lib/breakpoints";
 export { useMediaQuery } from "./hooks/use-media-query";
+export { useDisplay } from "./lib/use-display";
+export type { KitDisplay } from "./lib/use-display";
 export { listItemPresence } from "./lib/presence";
 export { findActiveNavId } from "./components/shell/nav/nav";
 export { useControllableState } from "./lib/use-controllable-state";

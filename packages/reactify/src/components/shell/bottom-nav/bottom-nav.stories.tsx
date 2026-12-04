@@ -58,6 +58,7 @@ const meta = preview.meta({
           setEndOpen: () => {},
           nav: undefined,
           activeId: undefined,
+          mainRef: { current: null },
         }}
       >
         <div className="h-48">

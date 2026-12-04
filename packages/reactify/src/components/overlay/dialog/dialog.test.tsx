@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { Button } from "../../actions/button/button";
 import { Dialog, type DialogProps } from "./dialog";
@@ -300,6 +301,22 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
     await screen.findByRole("dialog", { name: "Editar produto" });
     expect(document.querySelector('[data-slot="drawer-popup"]')).not.toBeNull();
     expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
+  });
+
+  it("display.mobileBreakpoint lg do provider abre como sheet a 900px", async () => {
+    // A tela de 900px não casa o celular de `md` (até 767px), mas casa o de `lg`.
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(max-width: 1023px)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    render(
+      <KitProvider display={{ mobileBreakpoint: "lg" }}>
+        <Harness />
+      </KitProvider>,
+    );
+    await screen.findByRole("dialog", { name: "Editar produto" });
+    expect(document.querySelector('[data-slot="drawer-popup"]')).not.toBeNull();
   });
 
   it('mobile="dialog" abre o diálogo centrado também no celular', async () => {

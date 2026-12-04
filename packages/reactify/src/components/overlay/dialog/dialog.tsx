@@ -263,7 +263,8 @@ export function Dialog(allProps: DialogProps) {
     className,
     classNames,
   } = useKitDefaults("Dialog", allProps);
-  const [isMobile, setIsMobile] = useState(matchesMobile);
+  const { mobileBreakpoint } = useKit().display;
+  const [isMobile, setIsMobile] = useState(() => matchesMobile(mobileBreakpoint));
   const [wasOpen, setWasOpen] = useState(open);
   const [maximized, setMaximized] = useState(false);
   const refusal = useRefusal();
@@ -277,7 +278,7 @@ export function Dialog(allProps: DialogProps) {
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setIsMobile(matchesMobile());
+      setIsMobile(matchesMobile(mobileBreakpoint));
       setMaximized(false);
       // Recusas de uma abertura anterior não pulsam de novo na entrada.
       refusal.reset();
