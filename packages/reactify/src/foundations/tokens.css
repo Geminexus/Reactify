@@ -215,7 +215,10 @@
      croma a 0,225, para passar AA com texto branco (o #EC1940 dá 4,4:1). O
      texto vira branco ou preto conforme o fundo (limiar de L em 0,62). */
   --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
-  --primary-foreground: oklch(from var(--brand) clamp(0, (0.62 - l) * 999, 1) 0 0);
+  --primary-foreground: color(
+    from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
+      clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
+  );
   --secondary: oklch(0.935 0.008 80);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.955 0.006 80);
@@ -291,7 +294,10 @@
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
-  --primary-foreground: oklch(from var(--brand) clamp(0, (0.62 - l) * 999, 1) 0 0);
+  --primary-foreground: color(
+    from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
+      clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
+  );
   --secondary: oklch(0.265 0.006 60);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.235 0.005 60);

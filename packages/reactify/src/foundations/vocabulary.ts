@@ -277,9 +277,11 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
 // Cor livre: tudo deriva de `--kit-color`, que `surfaceProps` põe no `style`.
 const freeColorClasses: Record<KitVariant, SurfaceClasses> = {
   flat: {
-    // Texto preto ou branco pela luminosidade da cor; `color:` evita que o
-    // Tailwind leia o valor como tamanho de fonte.
-    base: "bg-(--kit-color) text-[color:oklch(from_var(--kit-color)_clamp(0,(0.56_-_l)*999,1)_0_0)]",
+    // Texto preto ou branco pela luminância relativa (Y) da cor, a mesma regra
+    // do `--primary-foreground`: branco abaixo de Y 0,179, preto acima, onde os
+    // dois dão ao menos 4,5:1. `color:` evita que o Tailwind leia o valor como
+    // tamanho de fonte.
+    base: "bg-(--kit-color) text-[color:color(from_var(--kit-color)_xyz-d65_calc(0.9505*clamp(0,(0.179_-_y)*999,1))_clamp(0,(0.179_-_y)*999,1)_calc(1.089*clamp(0,(0.179_-_y)*999,1)))]",
     hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color),black_12%)]",
   },
   tonal: {
