@@ -40,6 +40,7 @@ export function LoadingBorder({ shape }: { shape: "box" | "line" }) {
 // `motion-loading-stroke`. A pílula (`full`) fica fora: o raio dela é metade
 // da altura, que cada peça conhece pelo tamanho ou pela densidade.
 const loadingRadiusClasses: Record<Exclude<KitRounded, "full">, string> = {
+  none: "[--loading-radius:0px]",
   xs: "[--loading-radius:var(--radius-xs)]",
   sm: "[--loading-radius:var(--radius-sm)]",
   md: "[--loading-radius:var(--radius-md)]",

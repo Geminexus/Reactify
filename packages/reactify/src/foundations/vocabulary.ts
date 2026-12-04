@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 
+import { warnOnce } from "../lib/dev-warning";
+
 /**
  * Vocabulário comum de props do kit (spec D2): `variant` diz o estilo, nunca o
  * papel; `color` diz o papel (um tom do kit) ou uma cor livre; `density`, a
@@ -38,16 +40,36 @@ export const kitTones = [
 export type KitTone = (typeof kitTones)[number];
 
 /**
+ * Cor CSS livre, pelos formatos aceitos: hexadecimal, funções de cor
+ * (`rgb`, `hsl`, `oklch`, `oklab`, `lab`, `lch`, `color`, `color-mix`) e
+ * variável CSS (`var(--x)`). Nome solto (`red`) não compila.
+ */
+export type KitCssColor =
+  | `#${string}`
+  | `rgb(${string}`
+  | `rgba(${string}`
+  | `hsl(${string}`
+  | `hsla(${string}`
+  | `oklch(${string}`
+  | `oklab(${string}`
+  | `lab(${string}`
+  | `lch(${string}`
+  | `color(${string}`
+  | `color-mix(${string}`
+  | `var(--${string})`
+  | "currentColor";
+
+/**
  * Um tom do kit ou uma cor CSS livre (`#3366ff`, `oklch(...)`, `var(--x)`).
  *
  * Com cor livre, o kit deriva fundo, hover e contorno por `color-mix` a partir
- * dela, e o contraste AA do texto é responsabilidade de quem passa a cor: o kit
- * não tem como verificá-lo. No `flat`, o texto é branco; escolha uma cor
- * escura o bastante. Valor inválido não quebra a renderização: ele só vira o
- * valor de uma variável CSS, que o navegador ignora. No `flat`, isso deixa o
- * fundo sem cor com o texto ainda branco: sobre fundo claro, o rótulo some.
+ * dela. No `flat`, o texto vira preto ou branco, conforme a luminância da cor
+ * (`oklch(from ...)`); nos outros estilos o texto usa a própria cor, e o
+ * contraste AA dela sobre o fundo da página é de quem a passa: o kit não tem
+ * como verificá-lo. Valor inválido não quebra a renderização: ele só vira o
+ * valor de uma variável CSS, que o navegador ignora.
  */
-export type KitColor = KitTone | (string & {});
+export type KitColor = KitTone | KitCssColor;
 
 /**
  * Altura e espaçamento. `default` é o tamanho atual do kit.
@@ -66,8 +88,8 @@ export type KitColor = KitTone | (string & {});
  */
 export type KitDensity = "default" | "comfortable" | "compact";
 
-/** Papel da escala de raio (`--radius-*`) ou `full` (pílula). */
-export type KitRounded = "xs" | "sm" | "md" | "lg" | "xl" | "full";
+/** Papel da escala de raio (`--radius-*`), `none` (reto) ou `full` (pílula). */
+export type KitRounded = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full";
 
 /**
  * Escala a que a densidade se aplica: campo de formulário, linha de lista ou
@@ -254,7 +276,9 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
 // Cor livre: tudo deriva de `--kit-color`, que `surfaceProps` põe no `style`.
 const freeColorClasses: Record<KitVariant, SurfaceClasses> = {
   flat: {
-    base: "bg-(--kit-color) text-white",
+    // Texto preto ou branco pela luminosidade da cor; `color:` evita que o
+    // Tailwind leia o valor como tamanho de fonte.
+    base: "bg-(--kit-color) text-[color:oklch(from_var(--kit-color)_clamp(0,(0.62_-_l)*999,1)_0_0)]",
     hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color),black_12%)]",
   },
   tonal: {
@@ -278,8 +302,8 @@ const freeColorClasses: Record<KitVariant, SurfaceClasses> = {
  *
  * Só cor: a largura do contorno fica com o componente (`border
  * border-transparent` na base, para `outlined` não mudar o tamanho da peça).
- * Cor livre não é validada; o AA do texto dela fica com quem passa a cor, e
- * no `flat` um valor inválido deixa o texto branco sem fundo (ver `KitColor`).
+ * Cor livre fora dos formatos de `KitCssColor` (só chega por JS) avisa uma vez
+ * com os tons aceitos; o AA do texto dela fica com quem passa a cor.
  *
  * `interactive` (padrão `true`) inclui a tinta de hover; superfície estática
  * (cartão, chip sem ação) passa `false` para não parecer clicável.
@@ -290,9 +314,18 @@ export function surfaceProps(
   { interactive = true }: { interactive?: boolean } = {},
 ): { className: string; style?: CSSProperties } {
   if (isKitTone(color)) return { className: joinSurface(toneClasses[color][variant], interactive) };
+  if (!cssColorPattern.test(color)) {
+    warnOnce(
+      `Reactify: cor "${color}" não é um tom nem uma cor CSS aceita. Use um dos tons (${kitTones.join(", ")}) ou #hex, rgb(), hsl(), oklch(), color-mix() ou var(--x).`,
+    );
+  }
   const style: CSSProperties & { "--kit-color": string } = { "--kit-color": color };
   return { className: joinSurface(freeColorClasses[variant], interactive), style };
 }
+
+// Espelha `KitCssColor` em tempo de execução, para o que chega por JS.
+const cssColorPattern =
+  /^(#|(rgba?|hsla?|oklch|oklab|lab|lch|color|color-mix)\(|var\(--|currentColor$)/;
 
 // Junta duas strings literais inteiras; nenhum nome de classe é montado.
 function joinSurface({ base, hover }: SurfaceClasses, interactive: boolean): string {
@@ -345,6 +378,7 @@ export function densityClass(density: KitDensity | undefined, scale: KitDensityS
 }
 
 const roundedClasses: Record<KitRounded, string> = {
+  none: "rounded-none",
   xs: "rounded-xs",
   sm: "rounded-sm",
   md: "rounded-md",
@@ -359,6 +393,7 @@ export function roundedClass(rounded: KitRounded): string {
 }
 
 const roundedTopClasses: Record<KitRounded, string> = {
+  none: "rounded-t-none",
   xs: "rounded-t-xs",
   sm: "rounded-t-sm",
   md: "rounded-t-md",
