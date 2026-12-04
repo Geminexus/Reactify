@@ -35,6 +35,7 @@ const meta = preview.meta({
       await wait(800);
     }),
     submitLabel: "Cadastrar produto",
+    onDirtyChange: fn(),
   },
   argTypes: {
     schema: {
@@ -50,7 +51,20 @@ const meta = preview.meta({
     defaultValues: { control: "object", description: "Valores iniciais." },
     onSubmit: {
       description:
-        "Recebe os valores validados. Lance `FormSubmitError` para mostrar erro no campo ou no topo.",
+        "Recebe os valores validados (síncrono ou `async`). Lance `FormSubmitError` para mostrar erro no campo (texto ou lista) ou no topo.",
+    },
+    onSubmitError: {
+      control: false,
+      description:
+        "Erro do `onSubmit` que não é `FormSubmitError`: devolva um texto para trocar a mensagem do topo. O erro vai ao console em dev.",
+    },
+    onDirtyChange: {
+      description: "Avisa quando o formulário passa a ter, ou deixa de ter, alteração pendente.",
+    },
+    formRef: {
+      control: false,
+      description:
+        "Acesso de fora (`FormBuilderHandle`): `reset`, `validate`, `resetValidation`, `setValues`, `getValues`, `setErrors` e `isDirty`.",
     },
     submitLabel: {
       control: "text",

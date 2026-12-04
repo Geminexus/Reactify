@@ -20,6 +20,9 @@ importers:
       '@geminexus/reactify':
         specifier: workspace:*
         version: link:../../packages/reactify
+      react-hook-form:
+        specifier: ^7.71.2
+        version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1
@@ -123,6 +126,9 @@ importers:
       react-dom:
         specifier: ^19.2.7
         version: 19.3.1(react@19.3.1)
+      react-hook-form:
+        specifier: ^7.71.2
+        version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       zod:
         specifier: ^4.4.3
         version: 4.6.7
@@ -214,9 +220,6 @@ importers:
       react-day-picker:
         specifier: ^10.0.2
         version: 10.0.2(@types/react@19.3.3)(react@19.3.1)
-      react-hook-form:
-        specifier: ^7.71.2
-        version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       react-markdown:
         specifier: ^10.1.0
         version: 10.1.0(@types/react@19.3.3)(react@19.3.1)
@@ -293,6 +296,9 @@ importers:
       react-dom:
         specifier: ^19.2.7
         version: 19.3.1(react@19.3.1)
+      react-hook-form:
+        specifier: ^7.71.2
+        version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       shadcn:
         specifier: ^4.23.1
         version: 4.23.1

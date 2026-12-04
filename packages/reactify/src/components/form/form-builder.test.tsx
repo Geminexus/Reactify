@@ -164,6 +164,8 @@ describe("FormBuilder", () => {
   });
 
   it("erro que não é FormSubmitError vira o erro geral genérico", async () => {
+    // A falha vai ao console em dev; aqui só importa o aviso na tela.
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const { submit } = setup(async () => {
       throw new TypeError("Failed to fetch");
     });
@@ -172,6 +174,27 @@ describe("FormBuilder", () => {
     await submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo");
+  });
+
+  it("FormSubmitError sem mensagem usa a do locale", async () => {
+    render(
+      <KitProvider locale="en-US" currency="USD" messages={enUSMessages}>
+        <FormBuilder
+          schema={schema}
+          sections={sections}
+          defaultValues={{ name: "", useCoupon: false }}
+          onSubmit={async () => {
+            throw new FormSubmitError({});
+          }}
+          submitLabel="Cadastrar cliente"
+        />
+      </KitProvider>,
+    );
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
+    await userEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(enUSMessages.formSubmitError);
   });
 
   it("campo aninhado escondido não bloqueia o envio e o default do schema continua", async () => {

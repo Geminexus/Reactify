@@ -5,9 +5,9 @@ import type { z } from "zod";
 import { Button } from "../actions/button/button";
 import { Alert } from "../feedback/alert/alert";
 import { Skeleton } from "../feedback/skeleton/skeleton";
-import { sectionEntries, withRepeatDefaults, type FormSection } from "./form-sections";
+import { sectionEntries, type FormSection } from "./form-sections";
 import { FormBody, type FormBuilderProps } from "./form-builder";
-import { isFieldVisible, useFormController } from "./use-form-controller";
+import { formBase, isFieldVisible, useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
 import { Dialog, type DialogPart } from "../overlay/dialog/dialog";
 import type { ClassNames } from "../../lib/customization";
@@ -127,6 +127,9 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     sections,
     defaultValues,
     onSubmit,
+    onSubmitError,
+    formRef,
+    onDirtyChange,
     id,
     confirmOnClose = true,
     className,
@@ -142,6 +145,10 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     defaultValues,
     onSubmit,
     onSubmitted: () => onOpenChange(false),
+    onSubmitError,
+    onDirtyChange,
+    formRef,
+    component: "FormDialog",
   });
   const { form } = controller;
   // Ler `isDirty` no render assina o formulário a ele (o proxy do
@@ -175,14 +182,14 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     const { defaultValues: initial, loadDefaults: loader } = latest.current;
     // Os itens vazios das seções repetíveis entram como valor inicial.
     const config = latest.current.sections as FormSection[];
-    form.reset(withRepeatDefaults(config, initial));
+    form.reset(formBase(config, initial));
     if (!loader) return;
     let current = true;
     loader().then(
       (loaded) => {
         if (!current) return;
         // `reset` com o carregado: valor que veio do servidor não conta como alteração.
-        form.reset(withRepeatDefaults(config, { ...initial, ...loaded }));
+        form.reset(formBase(config, { ...initial, ...loaded }));
         setLoad("ready");
       },
       () => current && setLoad("error"),

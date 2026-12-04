@@ -12,6 +12,7 @@ import {
 import { flushSync } from "react-dom";
 import { AnimatePresence } from "motion/react";
 import {
+  FormProvider,
   get,
   useFieldArray,
   useFormState,
@@ -34,7 +35,12 @@ import {
   type FormSection,
   type RepeatConfig,
 } from "./form-sections";
-import { isFieldVisible, useFormController, type FormController } from "./use-form-controller";
+import {
+  isFieldVisible,
+  useFormController,
+  type FormBuilderHandle,
+  type FormController,
+} from "./use-form-controller";
 import type { ClassNames } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
@@ -55,6 +61,8 @@ const sectionRuleClass = "border-t border-border pt-5 first:border-t-0 first:pt-
 export const formBuilderParts = ["section", "error", "actions", "submit"] as const;
 export type FormBuilderPart = (typeof formBuilderParts)[number];
 
+export type { FormBuilderHandle };
+
 export interface FormBuilderProps<S extends z.ZodObject> {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
   schema: S;
@@ -66,10 +74,27 @@ export interface FormBuilderProps<S extends z.ZodObject> {
   /** Valores iniciais dos campos; o que falta começa vazio. */
   defaultValues?: DefaultValues<z.infer<S>>;
   /**
-   * Envia os valores já validados. Para mostrar erro do servidor no campo,
-   * lance `FormSubmitError`; o que não tem campo vai para o erro geral.
+   * Envia os valores já validados (síncrono ou `async`). Para mostrar erro do
+   * servidor no campo, lance `FormSubmitError`; o que não tem campo vai para
+   * o erro geral. Outro erro vai ao console em dev e o topo mostra a mensagem
+   * do `onSubmitError` (ou a do kit).
    */
-  onSubmit: (values: z.infer<S>) => Promise<void>;
+  onSubmit: (values: z.infer<S>) => void | Promise<void>;
+  /**
+   * Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada).
+   * Devolva um texto para trocar a mensagem do topo; sem texto, fica a do
+   * kit (`messages.formSubmitError`).
+   */
+  onSubmitError?: (error: unknown) => string | void;
+  /**
+   * Acesso de fora ao formulário (`FormBuilderHandle`): `reset`, `validate`,
+   * `resetValidation`, `setValues`, `getValues`, `setErrors` e `isDirty`.
+   * Dentro de um `component`, o `useFormContext` do react-hook-form também
+   * lê e escreve os campos.
+   */
+  formRef?: Ref<FormBuilderHandle<z.infer<S>>>;
+  /** Avisa quando o formulário passa a ter (ou deixa de ter) alteração pendente. */
+  onDirtyChange?: (dirty: boolean) => void;
   /** `id` do `<form>`, para um botão de fora enviar com `form={id}`. */
   id?: string;
   /** Rótulo do botão de enviar no fim do formulário; sem ele, o botão fica de fora. */
@@ -128,6 +153,9 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     sections,
     defaultValues,
     onSubmit,
+    onSubmitError,
+    formRef,
+    onDirtyChange,
     id,
     submitLabel,
     className,
@@ -139,7 +167,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // Conta os envios que deram certo; zero = sem sucesso à vista. Um envio
   // novo zera a conta, e o sucesso dele reinicia o tempo.
   const [successCount, setSuccessCount] = useState(0);
-  const formRef = useRef<HTMLFormElement>(null);
+  const formElementRef = useRef<HTMLFormElement>(null);
   // Com `saveBar`, os valores crus (como estão nos campos, antes do schema
   // transformar) do último envio em andamento, para virarem a base se ele der
   // certo: a base parseada (`.trim()`, coerção) nunca bateria com a tela.
@@ -161,6 +189,9 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
         form.reset({ ...form.formState.defaultValues, ...sentRef.current }, { keepValues: true });
       }
     },
+    onSubmitError,
+    onDirtyChange,
+    formRef,
   });
   const submitting = controller.form.formState.isSubmitting;
   const dirty = controller.form.formState.isDirty;
@@ -172,9 +203,11 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       <SaveBar
         {...saveBarProps}
         placement={saveBarPlacement}
+        // No topo, a barra passa por cima do conteúdo que rola, como a da `Page`.
+        className={cn(saveBarPlacement === "top" && "z-20", saveBarProps?.className)}
         dirty={dirty}
         saving={submitting}
-        onSave={() => formRef.current?.requestSubmit()}
+        onSave={() => formElementRef.current?.requestSubmit()}
         onReset={() => controller.form.reset()}
       />
     ) : null;
@@ -203,7 +236,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       controller={controller}
       sections={sections}
       id={id}
-      formRef={formRef}
+      formElementRef={formElementRef}
       onSubmit={submit}
       className={className}
       classNames={classNames}
@@ -234,7 +267,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
 interface FormBodyProps<S extends z.ZodObject> {
   controller: FormController;
   /** Ref do `<form>`, para quem precisa chamar `requestSubmit()`. */
-  formRef?: Ref<HTMLFormElement>;
+  formElementRef?: Ref<HTMLFormElement>;
   /** Conteúdo antes de tudo no formulário (a barra de salvar no topo). */
   before?: ReactNode;
   /** As seções desenhadas agora (no wizard, as da etapa atual). */
@@ -255,7 +288,7 @@ interface FormBodyProps<S extends z.ZodObject> {
 /** O `<form>` em si: erro geral no topo, seções em grade de 12 colunas. Uso interno do kit. */
 export function FormBody<S extends z.ZodObject>({
   controller,
-  formRef,
+  formElementRef,
   before,
   sections,
   id,
@@ -274,42 +307,46 @@ export function FormBody<S extends z.ZodObject>({
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
 
   return (
-    <FormStateContext.Provider value={state}>
-      <form
-        ref={formRef}
-        id={formId}
-        noValidate
-        onSubmit={onSubmit ?? submit}
-        className={cn("flex flex-col gap-6", className)}
-      >
-        {before}
-        {formErrors.length > 0 && (
-          <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
-            {formErrors.length === 1 ? (
-              formErrors[0]
-            ) : (
-              <ul className="ml-4 list-disc">
-                {formErrors.map((message, index) => (
-                  <li key={index}>{message}</li>
-                ))}
-              </ul>
-            )}
-          </Alert>
-        )}
-        {(sections as FormSection[]).map((section, index) => (
-          <FormSectionView
-            key={section.id ?? index}
-            controller={controller}
-            section={section}
-            formId={formId}
-            values={values}
-            level={3}
-            sectionClassName={classNames?.section}
-          />
-        ))}
-        {children}
-      </form>
-    </FormStateContext.Provider>
+    // O `FormProvider` deixa o `component` de um campo ler e escrever os
+    // vizinhos pelo `useFormContext` do react-hook-form.
+    <FormProvider {...controller.form}>
+      <FormStateContext.Provider value={state}>
+        <form
+          ref={formElementRef}
+          id={formId}
+          noValidate
+          onSubmit={onSubmit ?? submit}
+          className={cn("flex flex-col gap-6", className)}
+        >
+          {before}
+          {formErrors.length > 0 && (
+            <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
+              {formErrors.length === 1 ? (
+                formErrors[0]
+              ) : (
+                <ul className="ml-4 list-disc">
+                  {formErrors.map((message, index) => (
+                    <li key={index}>{message}</li>
+                  ))}
+                </ul>
+              )}
+            </Alert>
+          )}
+          {(sections as FormSection[]).map((section, index) => (
+            <FormSectionView
+              key={section.id ?? index}
+              controller={controller}
+              section={section}
+              formId={formId}
+              values={values}
+              level={3}
+              sectionClassName={classNames?.section}
+            />
+          ))}
+          {children}
+        </form>
+      </FormStateContext.Provider>
+    </FormProvider>
   );
 }
 

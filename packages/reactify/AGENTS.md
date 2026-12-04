@@ -6,12 +6,14 @@ componentes, tema e utilitários.
 ## Instalação e peers
 
 ```sh
-pnpm add @geminexus/reactify react react-dom tailwindcss zod
+pnpm add @geminexus/reactify react react-dom tailwindcss zod react-hook-form
 pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
 ```
 
-Peers: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4 e `zod` ^4 (o schema do
-app entra no `FormBuilder`; duas cópias do Zod quebram a validação). Os peers
+Peers: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4, `zod` ^4 (o schema do
+app entra no `FormBuilder`; duas cópias do Zod quebram a validação) e
+`react-hook-form` ^7.71 (o `component` de um campo lê e escreve os vizinhos
+pelo `useFormContext`; duas cópias não se enxergam). Os peers
 `storybook`, `@storybook/react-vite` e `@storybook/addon-docs` (^11) são
 opcionais: só para `@geminexus/reactify/storybook/*`. O pacote é ESM, e os
 tipos servem `moduleResolution` `bundler` e `nodenext`.
@@ -223,6 +225,22 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | Container                  | largura máxima centrada, com calhas laterais             | `shell/row/row`                              |
 | SplitLayout                | conteúdo com lateral presa                               | `shell/split-layout/split-layout`            |
 | Stack                      | empilhar ou enfileirar com espaço                        | `shell/stack/stack`                          |
+
+## FormBuilder visto de fora
+
+O `formRef` (no `FormBuilder` e no `FormDialog`) dá o `FormBuilderHandle`:
+`reset(valores?)` (nova base), `validate()`, `resetValidation()`,
+`setValues(parcial, { dirty })`, `getValues()`, `setErrors({ campo: texto ou
+lista })` e `isDirty()`. `onDirtyChange` avisa só na troca de estado. Dentro de
+um `component`, o `useFormContext` do react-hook-form lê e escreve os vizinhos.
+Erro do `onSubmit` que não é `FormSubmitError` vai ao console em dev; o
+`onSubmitError` devolve o texto do topo.
+
+```tsx
+const formRef = useRef<FormBuilderHandle<Product>>(null);
+<FormBuilder schema={schema} sections={sections} formRef={formRef} onSubmit={saveProduct} />;
+formRef.current?.setErrors({ sku: ["SKU já cadastrado", "Use só letras e números"] });
+```
 
 ## Campos sem o FormBuilder
 
