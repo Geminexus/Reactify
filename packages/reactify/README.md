@@ -8,13 +8,16 @@ tema.
 ## Instalação
 
 ```sh
-pnpm add @geminexus/reactify react react-dom tailwindcss zod
+pnpm add @geminexus/reactify react react-dom tailwindcss zod react-hook-form
 pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
 ```
 
-Peers obrigatórios: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4 e `zod` ^4.
-O Zod é peer porque o schema do app entra no `FormBuilder`: duas cópias do Zod
-quebram `instanceof` e o mapa de erros. `storybook`, `@storybook/react-vite` e
+Peers obrigatórios: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4, `zod` ^4
+e `react-hook-form` ^7.71. O Zod é peer porque o schema do app entra no
+`FormBuilder`: duas cópias do Zod quebram `instanceof` e o mapa de erros. O
+react-hook-form é peer porque o `component` de um campo e o app usam o
+`useFormContext` dele sobre o formulário do kit: duas cópias não se enxergam.
+`storybook`, `@storybook/react-vite` e
 `@storybook/addon-docs` (^11) são peers opcionais, só para quem usa
 `@geminexus/reactify/storybook/*` no próprio Storybook.
 
