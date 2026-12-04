@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { DocsContainer } from "@storybook/addon-docs/blocks";
 import { addons } from "storybook/preview-api";
 import { create } from "storybook/theming";
-import { Toaster } from "../components/feedback/toast/toast";
 import { KitProvider } from "../lib/kit-provider";
 import "./docs.css";
 import { toolbarLocale } from "./globals";
@@ -83,15 +82,15 @@ export function ThemedDocsContainer({ context, children, ...rest }: Props) {
   return (
     <DocsContainer context={context} theme={sbTheme} {...rest}>
       {children}
-      {/* Um host só para a página inteira; as stories não montam o seu no modo
-          docs (`withPageToaster`). Dentro do `KitProvider` para herdar o tema. */}
+      {/* Um host só para a página inteira, o do `KitProvider`; as stories não
+          montam o seu no modo docs (`kitDecorators`). */}
       <KitProvider
         theme={theme === "escuro" ? "dark" : "light"}
         themeStorageKey={null}
         locale={language?.locale}
         messages={language?.messages}
       >
-        <Toaster />
+        {null}
       </KitProvider>
     </DocsContainer>
   );

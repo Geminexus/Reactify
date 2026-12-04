@@ -46,10 +46,10 @@ import {
  * trocá-los separadamente. Troque pelo `icons` do `KitProvider`.
  *
  * O valor é um elemento (`<XIcon />` de qualquer biblioteca) que desenhe um
- * `<svg>`. O kit não mexe nele: dimensiona o `<svg>` por CSS no lugar onde o
- * desenha, e o tamanho é decisão dele. Passe o ícone sem tamanho (um
- * `size-*` ou `width` próprio é ignorado em alguns lugares e vence em
- * outros) e decorativo (`aria-hidden`); o nome acessível vem do controle.
+ * `<svg>`. O kit dimensiona o `<svg>` por CSS no lugar onde o desenha, e o
+ * tamanho é decisão dele: o `KitProvider` tira do `className` do elemento as
+ * classes de tamanho (`size-*`, `w-*`, `h-*`). Passe o ícone decorativo
+ * (`aria-hidden`); o nome acessível vem do controle.
  */
 export const kitIconNames = [
   /** Fecha ou dispensa: Dialog, painel lateral, Alert, Toast, Chip, arquivo do campo. */

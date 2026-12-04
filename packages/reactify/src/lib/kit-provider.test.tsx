@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { enUS } from "react-day-picker/locale";
 
 import { Calendar } from "../primitives/calendar";
-import { KitProvider, useKit, type LinkRenderProps } from "./kit-provider";
+import { KitProvider, useKit, type LinkRenderer, type LinkRenderProps } from "./kit-provider";
 import { useFormat } from "./use-format";
 import type { DataState } from "./data-state";
 import { QueryState } from "../components/feedback/query-state/query-state";
@@ -170,6 +170,74 @@ describe("KitProvider: o locale escolhe os textos", () => {
       </KitProvider>,
     );
     expect(screen.getByRole("button", { name: /march/i })).toBeInTheDocument();
+  });
+});
+
+const countingChildRenders = vi.fn();
+
+// Filho `memo`: só renderiza de novo se o contexto do kit mudar de referência.
+const ContextReader = memo(function ContextReader() {
+  const { messages } = useKit();
+  countingChildRenders();
+  return <p>{messages.retry}</p>;
+});
+
+describe("KitProvider: contexto estável", () => {
+  it("messages, icons e linkRenderer inline e iguais não redesenham quem lê o kit", () => {
+    countingChildRenders.mockClear();
+    const tree = () => (
+      <KitProvider
+        messages={{ retry: "Recarregar" }}
+        icons={{ close: <svg data-testid="close" /> }}
+        linkRenderer={(href, children, props) => (
+          <a href={href} {...props}>
+            {children}
+          </a>
+        )}
+        display={{ mobileBreakpoint: "lg" }}
+      >
+        <ContextReader />
+      </KitProvider>
+    );
+    const { rerender } = render(tree());
+    rerender(tree());
+    rerender(tree());
+    expect(countingChildRenders).toHaveBeenCalledTimes(1);
+  });
+
+  it("o linkRenderer novo é o chamado no uso seguinte", () => {
+    const first: LinkRenderer = (href, children) => <a href={href}>primeiro {children}</a>;
+    const second: LinkRenderer = (href, children) => <a href={href}>segundo {children}</a>;
+    const actions = [{ id: "orders", label: "Ver pedidos", href: "/orders" }];
+    const tree = (link: LinkRenderer) => (
+      <KitProvider linkRenderer={link}>
+        <ActionBar actions={actions} />
+      </KitProvider>
+    );
+    const { rerender } = render(tree(first));
+    expect(screen.getByRole("link")).toHaveTextContent("primeiro Ver pedidos");
+    // A ref do renderer atualiza depois do render que o recebe (efeito de
+    // inserção): o desenho seguinte já chama o novo.
+    rerender(tree(second));
+    rerender(tree(second));
+    expect(screen.getByRole("link")).toHaveTextContent("segundo Ver pedidos");
+  });
+
+  it("o ícone passado perde as classes de tamanho e guarda as demais", () => {
+    let closeIcon: ReactNode = null;
+    function Probe() {
+      closeIcon = useKit().icons.close;
+      return null;
+    }
+    render(
+      <KitProvider
+        icons={{ close: <svg className="size-8 md:w-6 h-4 text-state-info-foreground" /> }}
+      >
+        <Probe />
+      </KitProvider>,
+    );
+    const { container } = render(<>{closeIcon}</>);
+    expect(container.querySelector("svg")).toHaveAttribute("class", "text-state-info-foreground");
   });
 });
 

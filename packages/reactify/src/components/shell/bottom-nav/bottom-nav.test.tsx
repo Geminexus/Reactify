@@ -59,7 +59,8 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
 
 function setup(ui: ReactNode, state: AppShellState | null) {
   return render(
-    <KitProvider linkRenderer={renderLink}>
+    // Sem o Toaster do provider: o teste confere que a BottomNav não desenha nada.
+    <KitProvider linkRenderer={renderLink} toaster={false}>
       <AppShellContext.Provider value={state}>{ui}</AppShellContext.Provider>
     </KitProvider>,
   );

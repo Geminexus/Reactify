@@ -15,7 +15,8 @@ export interface KitIconProps extends Omit<ComponentProps<"span">, "children"> {
  * `[&_svg]:size-*` (com `!` onde o pai já dimensiona o `<svg>` sem
  * `size-*`), e giro ou rotação valem para o ícone de qualquer biblioteca.
  * Onde o pai dimensiona o `<svg>` filho direto, use o elemento de
- * `useKit().icons` sem a casa.
+ * `useKit().icons` sem a casa. Os `icons` do `KitProvider` já chegam sem
+ * classes de tamanho: o kit sempre dimensiona.
  */
 export function KitIcon({ name, className, ...props }: KitIconProps) {
   const { icons } = useKit();

@@ -1,15 +1,15 @@
-import type { ReactNode } from "react";
-import { toast as sonnerToast, type ToasterProps as SonnerToasterProps } from "sonner";
+import { useContext, type ReactNode } from "react";
+import { toast as sonnerToast } from "sonner";
 
 import { Button } from "../../actions/button/button";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ClassNames } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
-import { useOptionalTheme } from "../../../lib/theme";
+import { ToasterHost, ToasterMountedContext, type ToasterProps } from "../../../lib/toaster-host";
 import { cn } from "../../../lib/utils";
-import { Toaster as ToasterPrimitive } from "../../../primitives/sonner";
 
 /** Tom do toast: escolhe o ícone e a cor dele. `loading` é o estado do `toast.promise`. */
 export type ToastTone = "success" | "info" | "warning" | "danger" | "loading";
@@ -247,24 +247,22 @@ export const toast = {
   dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
 };
 
-export type ToastPosition = NonNullable<SonnerToasterProps["position"]>;
-
-export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
-  /**
-   * Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de
-   * 600px, o toast ocupa a largura da tela (menos a margem) e só o lado de
-   * cima ou de baixo vale.
-   */
-  position?: ToastPosition;
-}
+export type { ToastPosition, ToasterProps } from "../../../lib/toaster-host";
 
 /**
- * Host dos toasts, com as cores dos tokens. Um por app, na raiz. Segue o tema
- * do `KitProvider` (`useTheme`); a prop `theme` fixa outro.
+ * Host dos toasts, com as cores dos tokens. O `KitProvider` já monta um na
+ * raiz (configure-o por `toaster`); monte este só com `toaster={false}` no
+ * provider, ou fora dele. Dentro de um provider que já monta o dele, não
+ * desenha nada e avisa no console. Segue o tema do `KitProvider`
+ * (`useTheme`); a prop `theme` fixa outro.
  */
-export function Toaster({ position = "bottom-right", ...props }: ToasterProps) {
-  const kitTheme = useOptionalTheme()?.resolvedTheme;
-  return (
-    <ToasterPrimitive {...props} position={position} theme={props.theme ?? kitTheme ?? "system"} />
-  );
+export function Toaster(props: ToasterProps) {
+  const mountedByProvider = useContext(ToasterMountedContext);
+  if (mountedByProvider) {
+    warnOnce(
+      "Toaster: o KitProvider já monta o Toaster; tire o seu ou passe `toaster={false}` ao KitProvider.",
+    );
+    return null;
+  }
+  return <ToasterHost {...props} />;
 }
