@@ -3,7 +3,7 @@
  *
  * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
  * máscaras, regras de validação, mapa de erros do Zod, formatação, cortes de
- * largura de tela e animação de lista. Todo o resto de `lib/` e `hooks/` é
+ * tela e de contêiner e animação de lista. Todo o resto de `lib/` e `hooks/` é
  * interno ao kit e pode mudar sem aviso.
  */
 export { cn } from "./lib/utils";
@@ -34,11 +34,17 @@ export type {
 } from "./lib/format";
 export { useFormat } from "./lib/use-format";
 export type { KitFormat } from "./lib/use-format";
-export { kitBreakpoints, breakpointQuery } from "./lib/breakpoints";
-export type { KitBreakpoint, Responsive } from "./lib/breakpoints";
+export { kitBreakpoints, breakpointQuery, resolveResponsive } from "./lib/breakpoints";
+export type { KitBreakpoint, KitBreakpointName, Responsive } from "./lib/breakpoints";
 export { useMediaQuery } from "./hooks/use-media-query";
-export { useDisplay } from "./lib/use-display";
-export type { KitDisplay } from "./lib/use-display";
+export { useDisplay, useBreakpoint } from "./lib/use-display";
+export type { KitDisplay, KitBreakpointFlags } from "./lib/use-display";
+export {
+  useContainerDisplay,
+  useElementSize,
+  useResponsiveValue,
+} from "./lib/use-container-display";
+export type { ContainerDisplay, ElementSize, ElementTarget } from "./lib/use-container-display";
 export { listItemPresence } from "./lib/presence";
 export { findActiveNavId } from "./components/shell/nav/nav";
 export { errorStatus, errorDetail } from "./lib/error-detail";

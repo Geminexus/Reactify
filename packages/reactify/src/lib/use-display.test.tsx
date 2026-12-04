@@ -30,6 +30,9 @@ describe("useDisplay", () => {
       mdAndUp: false,
       lgAndUp: false,
       xlAndUp: false,
+      smAndDown: true,
+      mdAndDown: true,
+      lgAndDown: true,
     });
   });
 

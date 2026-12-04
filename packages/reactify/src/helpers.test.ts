@@ -26,13 +26,18 @@ describe("fronteira pública de helpers", () => {
       "maskPresets",
       "parseDateInput",
       "parseMoney",
+      "resolveResponsive",
       "rules",
       "unmask",
+      "useBreakpoint",
+      "useContainerDisplay",
       "useControllableState",
       "useDisplay",
       "useDraft",
+      "useElementSize",
       "useFormat",
       "useMediaQuery",
+      "useResponsiveValue",
     ]);
   });
 });
