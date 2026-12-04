@@ -145,6 +145,20 @@ describe("Drawer temporária", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("clicar numa ação da nav chama onSelect uma vez e fecha", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const withAction: NavConfig = [
+      { id: "end", items: [{ type: "action", id: "logout", label: "Sair", onSelect }] },
+    ];
+    render(<Drawer mode="temporary" defaultOpen nav={withAction} />, { wrapper: RouterLinks });
+
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
   it("Ctrl, ⌘ ou Shift + clique num link (nova aba ou janela) não fecha", () => {
     const onOpenChange = vi.fn();
     render(<Drawer mode="temporary" defaultOpen nav={nav} onOpenChange={onOpenChange} />, {
