@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { Tabs, type TabConfig } from "./tabs";
 
 /**
@@ -113,6 +115,123 @@ describe("Tabs", () => {
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(
       screen.getByRole("tab", { name: "Histórico" }),
     );
+  });
+});
+
+describe("Tabs aba ativa", () => {
+  it("com a primeira aba desabilitada, a primeira habilitada começa ativa", () => {
+    render(
+      <Tabs
+        label="Seções do pedido"
+        tabs={[
+          { value: "summary", label: "Resumo", disabled: true },
+          { value: "items", label: "Itens" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("tab", { name: "Itens" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("defaultValue abre na aba pedida e a pessoa segue podendo trocar", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    render(<Tabs label="Seções do pedido" tabs={orderTabs} defaultValue="payment" />);
+    expect(screen.getByRole("tab", { name: "Pagamento" })).toHaveAttribute("aria-selected", "true");
+
+    await user.click(screen.getByRole("tab", { name: "Entrega" }));
+
+    expect(screen.getByRole("tab", { name: "Entrega" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("defaultValue de aba desabilitada ou inexistente avisa e cai na primeira habilitada", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Tabs
+        label="Seções do pedido"
+        defaultValue="no-such-tab"
+        tabs={[
+          { value: "summary", label: "Resumo", disabled: true },
+          { value: "items", label: "Itens" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("tab", { name: "Itens" })).toHaveAttribute("aria-selected", "true");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Tabs.defaultValue"));
+  });
+});
+
+const linkTabs: TabConfig[] = [
+  { value: "summary", label: "Resumo", href: "/pedidos/42", exact: true },
+  { value: "items", label: "Itens", href: "/pedidos/42/itens" },
+  { value: "payment", label: "Pagamento", href: "/pedidos/42/pagamento" },
+];
+
+describe("Tabs com href", () => {
+  it("ativa a aba pela rota do KitProvider", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const { rerender } = render(
+      <KitProvider currentPath="/pedidos/42/itens">
+        <Tabs label="Seções do pedido" tabs={linkTabs} />
+      </KitProvider>,
+    );
+    expect(screen.getByRole("tab", { name: "Itens" })).toHaveAttribute("aria-selected", "true");
+
+    rerender(
+      <KitProvider currentPath="/pedidos/42">
+        <Tabs label="Seções do pedido" tabs={linkTabs} />
+      </KitProvider>,
+    );
+    expect(screen.getByRole("tab", { name: "Resumo" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("value controlado vence a rota", () => {
+    render(
+      <KitProvider currentPath="/pedidos/42/itens">
+        <Tabs label="Seções do pedido" tabs={linkTabs} value="payment" />
+      </KitProvider>,
+    );
+
+    expect(screen.getByRole("tab", { name: "Pagamento" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("sem currentPath, clicar troca a aba e desenha o link pelo linkRenderer", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const linkRenderer = vi.fn((href: string, children: ReactNode, props: LinkRenderProps) => (
+      <a
+        href={href}
+        data-router="1"
+        {...props}
+        onClick={(event) => {
+          event.preventDefault();
+          props.onClick?.(event);
+        }}
+      >
+        {children}
+      </a>
+    ));
+    render(
+      <KitProvider linkRenderer={linkRenderer}>
+        <Tabs label="Seções do pedido" tabs={linkTabs} onValueChange={onValueChange} />
+      </KitProvider>,
+    );
+
+    expect(linkRenderer).toHaveBeenCalledWith(
+      "/pedidos/42/itens",
+      expect.anything(),
+      expect.anything(),
+    );
+    const items = screen.getByRole("tab", { name: "Itens" });
+    expect(items).toHaveAttribute("href", "/pedidos/42/itens");
+    expect(items).toHaveAttribute("data-router", "1");
+
+    await user.click(items);
+
+    expect(items).toHaveAttribute("aria-selected", "true");
+    expect(onValueChange).toHaveBeenCalledWith("items");
   });
 });
 

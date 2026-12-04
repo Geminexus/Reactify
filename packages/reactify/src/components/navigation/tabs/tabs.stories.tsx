@@ -13,6 +13,7 @@ import {
 
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
+import { KitProvider } from "../../../lib/kit-provider";
 import { Button } from "../../actions/button/button";
 import { Tabs, type TabConfig } from "./tabs";
 import preview from "../../../../../../apps/docs/.storybook/preview";
@@ -95,9 +96,18 @@ const meta = preview.meta({
     tabs: {
       control: "object",
       description:
-        'Abas: `value`, `label`, `icon?`, `count?` (entra no nome acessível: "Itens, 12"), `disabled?`, `content?`.',
+        'Abas: `value`, `label`, `icon?`, `count?` (entra no nome acessível: "Itens, 12"), `disabled?`, `content?`, `href?` (a aba vira link) e `exact?`.',
     },
-    value: { control: false, description: "Controlado; sem ele a primeira aba começa ativa." },
+    value: {
+      control: false,
+      description:
+        "Controlado; vence a rota. Sem ele vale a aba de `href` que casa o `currentPath` e, senão, a escolhida.",
+    },
+    defaultValue: {
+      control: "text",
+      description:
+        "Aba inicial sem controlar. Desabilitada ou inexistente avisa e cai na primeira habilitada.",
+    },
     onValueChange: { action: "onValueChange" },
     className: { control: false, description: "Classes da raiz (lista e painéis)." },
     classNames: {
@@ -279,6 +289,78 @@ export const Controlado = meta.story({
           'A tela guarda a aba (`value` + `onValueChange`) e pode trocá-la de fora, como o botão acima. A aba ativa entra na vista com `scrollIntoView({ inline: "nearest", block: "nearest" })`: com a lista à vista, só ela rola; com a lista fora da vista (rolada para fora da tela), o `block: "nearest"` rola a página o mínimo para mostrá-la.',
       },
     },
+  },
+});
+
+const orderLinkTabs: TabConfig[] = [
+  {
+    value: "summary",
+    label: "Resumo",
+    href: "/pedidos/42",
+    exact: true,
+    content: <Panel>Pedido 42, pago no cartão, entrega prevista para 18/03.</Panel>,
+  },
+  {
+    value: "items",
+    label: "Itens",
+    href: "/pedidos/42/itens",
+    count: 12,
+    content: <Panel>12 itens em 3 volumes.</Panel>,
+  },
+  {
+    value: "payment",
+    label: "Pagamento",
+    href: "/pedidos/42/pagamento",
+    content: <Panel>Cartão final 4021, em 3 parcelas sem juros.</Panel>,
+  },
+];
+
+/** Vitrine sem router: o clique no link só troca o `currentPath` do provider. */
+function LinkedTabs() {
+  const [path, setPath] = useState("/pedidos/42/itens");
+  return (
+    <KitProvider
+      currentPath={path}
+      linkRenderer={(href, children, props) => (
+        <a
+          href={href}
+          {...props}
+          onClick={(event) => {
+            event.preventDefault();
+            props.onClick?.(event);
+            setPath(href);
+          }}
+        >
+          {children}
+        </a>
+      )}
+    >
+      <Tabs label="Seções do pedido" tabs={orderLinkTabs} />
+    </KitProvider>
+  );
+}
+
+export const ComLinks = meta.story({
+  name: "Com links (ativa pela rota)",
+  render: () => <LinkedTabs />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Aba com `href` é desenhada pelo `linkRenderer` do kit e segue sendo uma aba. Com `currentPath` no `KitProvider`, a aba cujo `href` casa a rota fica ativa (a de `href` mais longo; `exact` só casa o caminho igual, como o Resumo). Aqui a vitrine não tem router: o clique só troca o `currentPath`. O `value` controlado vence a rota.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("tab", { name: "Itens, 12" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("tab", { name: "Resumo" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("tab", { name: "Resumo" })).toHaveAttribute("aria-selected", "true"),
+    );
   },
 });
 
