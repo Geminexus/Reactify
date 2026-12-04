@@ -111,6 +111,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: true,
   },
+  Container: { where: "Container", parts: null, root: true, slots: false },
   DataTable: { where: "DataTable", parts: dataTableParts, root: true, slots: true },
   DateField: { where: "campo date", parts: dateFieldParts, root: false, slots: false },
   Dialog: {

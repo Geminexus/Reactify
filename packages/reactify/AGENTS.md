@@ -136,6 +136,7 @@ Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
 | NavItemLabel, NavIconBadge | rótulo e ícone de item de navegação com contagem (selo)  | `shell/nav/nav-badge`                        |
 | Page, PageHeader           | página com título e ações                                | `shell/page/page`, `shell/page/page-header`  |
 | Row, Col                   | grade de 12 colunas responsiva                           | `shell/row/row`                              |
+| Container                  | largura máxima centrada, com calhas laterais             | `shell/row/row`                              |
 | SplitLayout                | conteúdo com lateral presa                               | `shell/split-layout/split-layout`            |
 | Stack                      | empilhar ou enfileirar com espaço                        | `shell/stack/stack`                          |
 
