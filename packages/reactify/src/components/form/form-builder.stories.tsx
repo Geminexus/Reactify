@@ -118,7 +118,7 @@ const meta = preview.meta({
     classNames: {
       control: false,
       description:
-        "Classes por parte (`formBuilderParts`: `section`, `error`, `actions`, `submit`), somadas às do kit e às dos padrões (chave `FormBuilder`). Os campos se customizam pela config (`className` e `classNames`, chave `Field` e a do tipo). Exemplo em Exemplos › Customizado.",
+        "Classes por parte (`formBuilderParts`: `section`, `error`, `actions`, `submit` e, na seção repetível, `repeatItem`, `repeatItemTitle`, `repeatAdd`), somadas às do kit e às dos padrões (chave `FormBuilder`). Os campos se customizam pela config (`className` e `classNames`, chave `Field` e a do tipo). Exemplo em Exemplos › Customizado.",
     },
   },
   parameters: {
@@ -509,7 +509,7 @@ export const SecaoRepetivel = meta.story({
             min: 1,
             max: 3,
             addLabel: "Adicionar contato",
-            renderItemTitle: (index) => `Contato ${index + 1}`,
+            renderItemTitle: ({ index }) => `Contato ${index + 1}`,
             fields: [
               { type: "text", name: "name", label: "Nome", colSpan: 6 },
               { type: "text", name: "email", label: "E-mail", colSpan: 6 },

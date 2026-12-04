@@ -6,7 +6,7 @@ import { Card } from "../content/card/card";
 import { colSpanClass, FieldCell, fieldPresence } from "./form-field-cell";
 import type { ContentEntry, FormEntry, FormSection } from "./form-sections";
 import { isEntryVisible, isSectionVisible, sectionNamedEntries } from "./form-visibility";
-import { RepeatEntry } from "./form-repeat";
+import { RepeatEntry, type RepeatClassNames } from "./form-repeat";
 import type { FormController } from "./use-form-controller";
 import { cn } from "../../lib/utils";
 import { KitIcon } from "../../lib/kit-icon";
@@ -31,6 +31,8 @@ interface SectionViewProps {
   level: SectionLevel;
   /** A parte `section` do `FormBuilder`, em toda seção (inclusive as de dentro). */
   sectionClassName?: string;
+  /** As partes `repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`. */
+  repeatClassNames?: RepeatClassNames;
 }
 
 /**
@@ -46,12 +48,19 @@ export function FormSectionView({
   values,
   level,
   sectionClassName,
+  repeatClassNames,
 }: SectionViewProps) {
   if (!isSectionVisible(section, values)) return null;
   const className = cn(sectionRuleClass, sectionClassName, section.className);
   const content = (
     <>
-      <EntryGrid controller={controller} entries={section.fields} formId={formId} values={values} />
+      <EntryGrid
+        controller={controller}
+        entries={section.fields}
+        formId={formId}
+        values={values}
+        repeatClassNames={repeatClassNames}
+      />
       {section.sections?.map((child, index) => (
         <FormSectionView
           key={child.id ?? index}
@@ -61,6 +70,7 @@ export function FormSectionView({
           values={values}
           level={Math.min(level + 1, 4) as SectionLevel}
           sectionClassName={sectionClassName}
+          repeatClassNames={repeatClassNames}
         />
       ))}
     </>
@@ -186,11 +196,13 @@ function EntryGrid({
   entries,
   formId,
   values,
+  repeatClassNames,
 }: {
   controller: FormController;
   entries: readonly FormEntry[];
   formId: string;
   values: FieldValues;
+  repeatClassNames?: RepeatClassNames;
 }) {
   return (
     // Sem `gap-y`: o vão entre linhas é o `pb-5` de cada campo, que entra na
@@ -206,7 +218,12 @@ function EntryGrid({
           if (entry.type === "repeat") {
             return (
               <div key={entry.name} className="col-span-12 min-w-0 pb-5">
-                <RepeatEntry controller={controller} config={entry} formId={formId} />
+                <RepeatEntry
+                  controller={controller}
+                  config={entry}
+                  formId={formId}
+                  classNames={repeatClassNames}
+                />
               </div>
             );
           }

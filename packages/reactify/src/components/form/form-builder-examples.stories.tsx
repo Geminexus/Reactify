@@ -264,7 +264,7 @@ export const PedidoComItens = meta.story({
             min: 1,
             max: 6,
             addLabel: "Adicionar item",
-            renderItemTitle: (index) => `Item ${index + 1}`,
+            renderItemTitle: ({ index }) => `Item ${index + 1}`,
             fields: [
               {
                 type: "select",
@@ -560,6 +560,87 @@ export const PedidoComTotal = meta.story({
       description: {
         story:
           'O total (`type: "content"`) acompanha quantidade e preço pelo `useFormat`, sem entrar nos valores. A seção de entrega tem `show`: some na retirada e sai da validação. Observações começa recolhida (`defaultOpen: false`), e Cancelar fica em `actions`, ao lado do enviar. Abaixo de 1024px (`lg`), produto ocupa a linha e quantidade e preço dividem a seguinte (`colSpan` por corte).',
+      },
+    },
+  },
+});
+
+const orderItemsSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        product: z.string().min(1, "Escolha o produto."),
+        quantity: z.number().int().min(1, "Use ao menos 1."),
+        note: z.string().max(80, "Use até 80 caracteres.").optional(),
+      }),
+    )
+    .min(1, "Inclua ao menos um item."),
+});
+
+export const ItensDoPedido = meta.story({
+  name: "Itens do pedido",
+  args: schemaArgs({
+    schema: orderItemsSchema,
+    defaultValues: {
+      items: [
+        { product: "p-101", quantity: 2 },
+        { product: "p-104", quantity: 5, note: "Embalar separado" },
+      ],
+    },
+    onSubmit: fn(async () => {
+      await wait(400);
+    }),
+    submitLabel: "Registrar pedido",
+    sections: [
+      {
+        title: "Itens",
+        description: "Suba e desça para ordenar a separação no estoque.",
+        fields: [
+          {
+            type: "repeat",
+            name: "items",
+            min: 1,
+            max: 5,
+            sortable: true,
+            addLabel: "Adicionar item",
+            newItem: { quantity: 1 },
+            renderItemTitle: ({ index, item }) =>
+              `Item ${index + 1}${item.quantity ? ` · ${item.quantity} un.` : ""}`,
+            renderItemActions: ({ duplicate }) => (
+              <Button variant="text" color="neutral" size="sm" onClick={duplicate}>
+                Duplicar
+              </Button>
+            ),
+            fields: [
+              {
+                type: "select",
+                name: "product",
+                label: "Produto",
+                options: productOptions,
+                colSpan: 7,
+              },
+              { type: "number", name: "quantity", label: "Quantidade", min: 1, colSpan: 5 },
+              { type: "text", name: "note", label: "Observação do item" },
+            ],
+          },
+        ],
+      },
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Adicionar item" }));
+    const quantities = canvas.getAllByRole("textbox", { name: "Quantidade" });
+    await expect(quantities).toHaveLength(3);
+    await expect(quantities[2]).toHaveValue("1");
+    await userEvent.click(canvas.getByRole("button", { name: /Mover Item 3 .* para cima/ }));
+    await expect(canvas.queryByRole("button", { name: /Mover Item 1 .* para cima/ })).toBeNull();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O item novo nasce com `newItem` (quantidade 1). `sortable` põe subir e descer em cada item, e o foco acompanha o item que mudou de lugar. Duplicar vem de `renderItemActions`, que recebe também o item para montar o título. O remover usa o título do item no nome acessível.",
       },
     },
   },

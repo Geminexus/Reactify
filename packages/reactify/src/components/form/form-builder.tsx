@@ -34,11 +34,20 @@ import { useKitDefaults } from "../../lib/kit-defaults";
 /**
  * Partes do `FormBuilder`: `section` (cada seção, inclusive as de dentro e as
  * recolhíveis), `error` (o aviso do erro geral no topo), `actions` (a linha
- * do botão de enviar) e `submit` (o botão). A raiz (o `<form>`) é o
- * `className`; os campos se customizam pela config (`className` e
- * `classNames` de cada campo).
+ * do botão de enviar) e `submit` (o botão); na seção repetível, `repeatItem`
+ * (o cartão de cada item), `repeatItemTitle` (o título dele) e `repeatAdd` (o
+ * botão de adicionar). A raiz (o `<form>`) é o `className`; os campos se
+ * customizam pela config (`className` e `classNames` de cada campo).
  */
-export const formBuilderParts = ["section", "error", "actions", "submit"] as const;
+export const formBuilderParts = [
+  "section",
+  "error",
+  "actions",
+  "submit",
+  "repeatItem",
+  "repeatItemTitle",
+  "repeatAdd",
+] as const;
 export type FormBuilderPart = (typeof formBuilderParts)[number];
 
 export type { FormBuilderHandle, ValidateOn };
@@ -359,6 +368,11 @@ export function FormBody<S extends z.ZodObject>({
     disabled: !dependsOnValues(sections as FormSection[]),
   });
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
+  const repeatClassNames = {
+    item: classNames?.repeatItem,
+    title: classNames?.repeatItemTitle,
+    add: classNames?.repeatAdd,
+  };
 
   return (
     // O `FormProvider` deixa o `component` de um campo ler e escrever os
@@ -395,6 +409,7 @@ export function FormBody<S extends z.ZodObject>({
               values={values}
               level={headingLevel}
               sectionClassName={classNames?.section}
+              repeatClassNames={repeatClassNames}
             />
           ))}
           {children}

@@ -124,7 +124,9 @@ export const enUSMessages: KitMessages = {
   moreErrors: (count) => (count === 1 ? "1 more error" : `${enUS(count)} more errors`),
   moreErrorsTitle: "Other errors",
   addItem: "Add",
-  removeItem: (position) => `Remove item ${enUS(position)}`,
+  removeItem: (title) => `Remove ${title}`,
+  moveItemUp: (title) => `Move ${title} up`,
+  moveItemDown: (title) => `Move ${title} down`,
   repeatItemTitle: (position) => `Item ${enUS(position)}`,
 
   filters: "Filters",
