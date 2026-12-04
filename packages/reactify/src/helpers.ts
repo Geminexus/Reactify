@@ -10,7 +10,7 @@ export { cn } from "./lib/utils";
 export { applyMask, unmask, maskPresets } from "./lib/masks";
 export type { MaskPreset, MaskPattern } from "./lib/masks";
 export { rules } from "./lib/rules";
-export type { RuleOptions } from "./lib/rules";
+export type { Rule, RuleOptions } from "./lib/rules";
 export { createKitErrorMap } from "./lib/error-map";
 export {
   formatNumber,

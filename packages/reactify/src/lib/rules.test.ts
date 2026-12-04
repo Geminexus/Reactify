@@ -73,6 +73,11 @@ describe("rules", () => {
     expect(rules.cpf({ required: false }).safeParse("52998224724").success).toBe(false);
   });
 
+  it("required: false aceita undefined (o vazio do FormBuilder)", () => {
+    expect(rules.phone({ required: false }).safeParse(undefined).success).toBe(true);
+    expect(rules.phone().safeParse(undefined).success).toBe(false);
+  });
+
   it("message explícita", () => {
     const issues = rules
       .cnpj({ message: "CNPJ do fornecedor inválido." })

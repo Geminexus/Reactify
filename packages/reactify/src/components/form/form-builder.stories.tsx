@@ -48,7 +48,23 @@ const meta = preview.meta({
       description:
         'Seções com título, descrição, `collapsible` e `sections` aninhadas, e campos tipados (`type`, `name`, `label`, `hint`, `placeholder`, `colSpan`, `show`, `component`). Uma entrada `type: "repeat"` é a seção repetível.',
     },
-    defaultValues: { control: "object", description: "Valores iniciais." },
+    defaultValues: {
+      control: "object",
+      description:
+        'Valores iniciais. O vazio de texto (`""`) vira `undefined`; mudar depois preenche só os campos que a pessoa não editou.',
+    },
+    loadDefaults: {
+      control: false,
+      description:
+        "Busca os valores iniciais ao montar, por cima do `defaultValues`: esqueleto enquanto carrega, erro com “Tentar de novo” na falha.",
+    },
+    validateOn: {
+      control: "inline-radio",
+      options: ["submit", "blur", "change"],
+      description:
+        "Quando o campo valida: no envio (e depois a cada mudança), ao sair do campo ou a cada mudança. Aceita padrão pelo `KitDefaults` (chave `FormBuilder`).",
+      table: { defaultValue: { summary: "submit" } },
+    },
     onSubmit: {
       description:
         "Recebe os valores validados (síncrono ou `async`). Lance `FormSubmitError` para mostrar erro no campo (texto ou lista) ou no topo.",
@@ -133,6 +149,31 @@ export const Edicao = meta.story({
       description: {
         story:
           "Produto já salvo: o formulário abre com os valores guardados. O token do fornecedor é só de escrita: vem vazio e só muda se alguém digitar.",
+      },
+    },
+  },
+});
+
+export const EdicaoComCarga = meta.story({
+  name: "Edição com carga",
+  args: {
+    loadDefaults: async () => {
+      await wait(1200);
+      return savedProduct;
+    },
+    submitLabel: "Salvar produto",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole("textbox", { name: "Nome" }, { timeout: 4000 }),
+    ).toHaveValue("Cafeteira italiana 6 xícaras");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O produto vem do servidor ao abrir (`loadDefaults`): o esqueleto ocupa o lugar dos campos até os valores chegarem. O que chega não conta como alteração.",
       },
     },
   },

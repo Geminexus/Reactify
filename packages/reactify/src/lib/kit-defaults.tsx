@@ -162,12 +162,16 @@ export interface KitComponentDefaults {
     classNames?: ClassNames<FieldPart>;
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
-  FormBuilder: Pick<FormBuilderProps<z.ZodObject>, "className" | "classNames">;
+  /** O `validateOn` (quando o campo valida), além de `className` e `classNames`. */
+  FormBuilder: Pick<FormBuilderProps<z.ZodObject>, "validateOn" | "className" | "classNames">;
   /**
-   * O `confirmOnClose` do `FormDialog`; `className` e `classNames` (as partes
-   * do `Dialog`) somam aos da chave `Dialog`.
+   * O `confirmOnClose` e o `validateOn` do `FormDialog`; `className` e
+   * `classNames` (as partes do `Dialog`) somam aos da chave `Dialog`.
    */
-  FormDialog: Pick<FormDialogProps<z.ZodObject>, "confirmOnClose" | "className" | "classNames">;
+  FormDialog: Pick<
+    FormDialogProps<z.ZodObject>,
+    "confirmOnClose" | "validateOn" | "className" | "classNames"
+  >;
   List: Pick<ListProps<never>, "className" | "classNames">;
   ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
   Markdown: Pick<MarkdownProps, "className" | "classNames" | "slots">;
@@ -311,8 +315,8 @@ const valueKeys: ValueKeys = {
     clearable: false,
   },
   FileField: {},
-  FormBuilder: {},
-  FormDialog: { confirmOnClose: false },
+  FormBuilder: { validateOn: false },
+  FormDialog: { confirmOnClose: false, validateOn: false },
   List: {},
   ListItem: { density: true },
   Markdown: {},

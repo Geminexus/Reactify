@@ -66,7 +66,8 @@ describe("FormBuilder: campo customizado", () => {
   it("sem customErrorHandling, a ajuda e o erro do FormBuilder descrevem o controle", async () => {
     render(
       <FormBuilder
-        schema={z.object({ cor: z.string().min(1, "Escolha uma cor.") })}
+        // O vazio de texto chega `undefined`: a mensagem vai no tipo e no `min`.
+        schema={z.object({ cor: z.string("Escolha uma cor.").min(1, "Escolha uma cor.") })}
         sections={[
           {
             fields: [
@@ -98,7 +99,7 @@ describe("FormBuilder: campo customizado", () => {
   it("com customErrorHandling, o rótulo e os erros são os do component", async () => {
     render(
       <FormBuilder
-        schema={z.object({ apelido: z.string().min(1, "Diga um apelido.") })}
+        schema={z.object({ apelido: z.string("Diga um apelido.").min(1, "Diga um apelido.") })}
         sections={[
           {
             fields: [

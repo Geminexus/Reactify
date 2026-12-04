@@ -62,10 +62,8 @@ de texto que checam o formato e os dígitos verificadores.
   (`"529.982.247-25"`). Qualquer outra variação falha.
 - **Vazio:** o campo é obrigatório por padrão, e o vazio mostra só "Preencha
   este campo.".
-- **`required: false`:** aceita `""`, não `undefined`. No `FormBuilder`, um
-  campo de texto nunca tocado chega `undefined` sem `defaultValues`: passe
-  `defaultValues={{ phone: "" }}` ou componha
-  `rules.phone({ required: false }).optional()`.
+- **`required: false`:** a regra já vem com `.optional()` e aceita o vazio,
+  `""` e `undefined` (o vazio de texto do `FormBuilder`).
 - **`message`:** a mensagem própria vence a do kit.
 - **E-mail:** use `z.email()`; o mapa de erros do kit traduz a falha.
 

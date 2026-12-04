@@ -243,6 +243,14 @@ const formRef = useRef<FormBuilderHandle<Product>>(null);
 formRef.current?.setErrors({ sku: ["SKU já cadastrado", "Use só letras e números"] });
 ```
 
+Valores: no formulário, o vazio de texto (`text`, `textarea`, `secret`, `otp`)
+é `undefined`, também no `onSubmit`; use `.optional()` no schema (o
+`rules.*({ required: false })` já vem opcional). `defaultValues` que muda
+depois preenche os campos não editados; `loadDefaults` busca os valores ao
+montar, com esqueleto e "Tentar de novo". `validateOn` (`"submit"`, `"blur"`,
+`"change"`) diz quando o campo valida. Campo com `show` deve ser `.optional()`
+no schema; refinement no objeto continua valendo.
+
 ## Campos sem o FormBuilder
 
 Os campos da tabela (`TextField`, `NumberField`, `SelectField`…) também servem

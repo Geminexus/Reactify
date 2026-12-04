@@ -246,32 +246,41 @@ describe("FormBuilder", () => {
     );
   });
 
-  it("show com schema refinado falha na montagem, não no envio", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+  it("show com schema refinado monta, e o campo escondido não bloqueia o envio", async () => {
     const refined = z
-      .object({ name: z.string(), usesPortal: z.boolean().optional(), portalToken: z.string() })
+      .object({
+        name: z.string().min(1),
+        usesPortal: z.boolean().optional(),
+        portalToken: z.string().min(20).optional(),
+      })
       .refine((values) => values.name !== values.portalToken);
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={refined}
+        sections={[
+          {
+            fields: [
+              { type: "text", name: "name", label: "Nome" },
+              {
+                type: "text",
+                name: "portalToken",
+                label: "Token",
+                show: (values) => values.usesPortal === true,
+              },
+            ],
+          },
+        ]}
+        defaultValues={{ portalToken: "curto" }}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
 
-    expect(() =>
-      render(
-        <FormBuilder
-          schema={refined}
-          sections={[
-            {
-              fields: [
-                {
-                  type: "text",
-                  name: "portalToken",
-                  label: "Token",
-                  show: (values) => values.usesPortal === true,
-                },
-              ],
-            },
-          ]}
-          onSubmit={async () => {}}
-        />,
-      ),
-    ).toThrow(/refine/);
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Mercado Bom Preço");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ name: "Mercado Bom Preço" }));
   });
 
   it("envio que resolve anuncia o sucesso no botão, que volta ao normal depois de 1600ms", async () => {
