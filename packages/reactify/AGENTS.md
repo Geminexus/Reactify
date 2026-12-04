@@ -90,7 +90,8 @@ rejeita. Props:
 - `messages`: textos a trocar. Um objeto parcial vale sobre o catálogo do
   `locale`; um mapa por locale (`{ "es-ES": { retry: "Reintentar" } }`) usa a
   entrada do `locale` ativo (a exata ou a da mesma língua), e o que falta
-  cai em pt-BR. `enUSMessages` está em `lib/messages/en-US`. Provider
+  vem do catálogo embutido do `locale` (o en-US para `en-*`) ou, se não há
+  catálogo, do pt-BR. `enUSMessages` está em `lib/messages/en-US`. Provider
   aninhado: sem `locale` novo, herda as mensagens de fora; com `locale` novo,
   vale o catálogo dele (as trocas parciais de fora não passam, o mapa por
   locale continua);
@@ -125,7 +126,9 @@ Objetos inline e iguais não recriam o contexto; função inline sim (passe o
 `icons` troca os ícones que o kit desenha, por papel (`close`, `check`,
 `loading`, `prev`…; o padrão é lucide). Passe o ícone sem tamanho (o kit
 dimensiona o `<svg>` por CSS e tira do `className` as classes `size-*`,
-`w-*`, `h-*`) e um objeto estável (constante de módulo ou `useMemo`).
+`w-*`, `h-*`). O objeto pode ser inline: o kit o compara por valor, e um
+igual ao anterior não redesenha nada; só função dentro dele precisa ser
+estável.
 
 ### Next.js
 
