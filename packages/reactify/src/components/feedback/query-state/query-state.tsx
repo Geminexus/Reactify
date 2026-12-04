@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { Button } from "../../actions/button/button";
 import { Alert } from "../alert/alert";
 import { Skeleton } from "../skeleton/skeleton";
@@ -20,12 +20,15 @@ import {
   EmptyTitle,
 } from "../../../primitives/empty";
 
+/** A ação do vazio é uma `ActionConfig`; o `id` não serve (só há uma ação). */
+export type EmptyAction = IdlessAction;
+
 /** O que um estado vazio mostra: o que falta, por quê, e a ação que resolve. */
 export interface EmptyConfig {
   icon?: ReactNode;
   title: string;
   description?: string;
-  action?: ActionConfig;
+  action?: EmptyAction;
 }
 
 export interface QueryStateProps<T> {
@@ -131,16 +134,12 @@ function EmptyView({
       </EmptyHeader>
       {action && action.show !== false && (
         <EmptyContent>
-          <Button
+          <ActionButton
+            action={action}
             variant="flat"
             color={action.destructive ? "destructive" : "primary"}
             className={classNames?.action}
-            disabled={Boolean(action.disabled)}
-            onClick={action.onSelect}
-          >
-            {action.icon && <IconSlot>{action.icon}</IconSlot>}
-            {action.label}
-          </Button>
+          />
         </EmptyContent>
       )}
     </Empty>
