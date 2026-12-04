@@ -60,7 +60,8 @@ export type KitCssColor =
   | "currentColor";
 
 /**
- * Um tom do kit ou uma cor CSS livre (`#3366ff`, `oklch(...)`, `var(--x)`).
+ * Um tom do kit ou uma cor CSS livre (`#3366ff`, `oklch(...)`, `var(--x)`,
+ * `currentColor`).
  *
  * Com cor livre, o kit deriva fundo, hover e contorno por `color-mix` a partir
  * dela. No `flat`, o texto vira preto ou branco, conforme a luminância da cor
@@ -278,7 +279,7 @@ const freeColorClasses: Record<KitVariant, SurfaceClasses> = {
   flat: {
     // Texto preto ou branco pela luminosidade da cor; `color:` evita que o
     // Tailwind leia o valor como tamanho de fonte.
-    base: "bg-(--kit-color) text-[color:oklch(from_var(--kit-color)_clamp(0,(0.62_-_l)*999,1)_0_0)]",
+    base: "bg-(--kit-color) text-[color:oklch(from_var(--kit-color)_clamp(0,(0.56_-_l)*999,1)_0_0)]",
     hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color),black_12%)]",
   },
   tonal: {
@@ -325,7 +326,7 @@ export function surfaceProps(
 
 // Espelha `KitCssColor` em tempo de execução, para o que chega por JS.
 const cssColorPattern =
-  /^(#|(rgba?|hsla?|oklch|oklab|lab|lch|color|color-mix)\(|var\(--|currentColor$)/;
+  /^(#|(rgba?|hsla?|oklch|oklab|lab|lch|color|color-mix)\(|var\(--[^)]+\)$|currentColor$)/;
 
 // Junta duas strings literais inteiras; nenhum nome de classe é montado.
 function joinSurface({ base, hover }: SurfaceClasses, interactive: boolean): string {
