@@ -68,6 +68,7 @@ export const enUSMessages: KitMessages = {
   lessThan: (max) => `Use a value less than ${max}.`,
 
   selectPlaceholder: "Choose an option",
+  selectedMore: (labels, more) => `${labels} +${more}`,
   datePartLetters: (part) => ({ day: "dd", month: "mm", year: "yyyy" })[part],
   dateRange: (from, to) => `${from} – ${to}`,
   dateInvalid: (pattern) => `Enter a valid date, in the format ${pattern}.`,

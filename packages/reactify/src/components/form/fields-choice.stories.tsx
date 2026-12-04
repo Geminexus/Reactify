@@ -46,6 +46,81 @@ const meta = preview.meta({
 
 export const Select = meta.story();
 
+/** Produtos do catálogo, como a API os devolve: `id` numérico e a categoria. */
+const catalog = [
+  { id: 101, nome: "Caneca esmaltada 350 ml", sku: "CAN-350", categoria: "Cozinha", estoque: 42 },
+  { id: 102, nome: "Jogo de facas inox", sku: "FAC-06", categoria: "Cozinha", estoque: 0 },
+  { id: 103, nome: "Tábua de bambu", sku: "TAB-40", categoria: "Cozinha", estoque: 18 },
+  {
+    id: 204,
+    nome: "Luminária de mesa articulada",
+    sku: "LUM-ART",
+    categoria: "Escritório",
+    estoque: 7,
+  },
+  { id: 205, nome: "Organizador de gaveta", sku: "ORG-03", categoria: "Escritório", estoque: 25 },
+  { id: 301, nome: "Vaso autoirrigável", sku: "VAS-AI", categoria: "Jardim", estoque: 12 },
+];
+
+const productOptions = catalog.map((product) => ({
+  value: product.id,
+  label: product.nome,
+  description: product.estoque > 0 ? `SKU ${product.sku}` : `SKU ${product.sku} · sem estoque`,
+  group: product.categoria,
+  disabled: product.estoque === 0,
+}));
+
+export const SelectMultiploComGrupos = meta.story({
+  name: "Select múltiplo com grupos",
+  render: () => (
+    <FormBuilder
+      schema={z.object({ produtos: z.array(z.number()).min(1) })}
+      sections={[
+        {
+          fields: [
+            {
+              type: "select",
+              name: "produtos",
+              label: "Produtos do pedido",
+              hint: "Os sem estoque aparecem, mas não se escolhem.",
+              multiple: true,
+              clearable: true,
+              options: productOptions,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ produtos: [101, 204, 301] }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("combobox", { name: /Produtos do pedido/ });
+    await expect(trigger).toHaveTextContent(
+      "Caneca esmaltada 350 ml, Luminária de mesa articulada +1",
+    );
+    await userEvent.click(trigger);
+    const kitchen = await page.findByRole("group", { name: "Cozinha" });
+    await expect(
+      within(kitchen).getByRole("option", { name: /Jogo de facas inox/ }),
+    ).toHaveAttribute("aria-disabled", "true");
+    // Fecha a lista para o fim da story não ter o fundo inerte.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Produtos da API com `id` numérico, que volta número no envio. `group` junta por categoria, `description` traz o SKU e `disabled` trava o sem estoque. Com `multiple`, o gatilho mostra 2 rótulos e "+N".',
+      },
+    },
+  },
+});
+
 export const Autocomplete = meta.story({
   args: oneField("autocomplete"),
   parameters: {
@@ -435,7 +510,7 @@ export const Customizado = meta.story({
         },
       ]}
       defaultValues={{
-        category: categoryOptions[0].value,
+        category: "kitchen",
         channels: ["online-store", "marketplace", "physical-store"],
         shipping: "standard",
         discount: 10,

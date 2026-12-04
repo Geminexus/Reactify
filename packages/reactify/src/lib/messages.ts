@@ -70,6 +70,11 @@ export interface KitMessages {
 
   // Campos.
   selectPlaceholder: string;
+  /**
+   * Gatilho do select `multiple` com mais escolhas do que cabem: os primeiros
+   * rótulos (já juntos) e quantos faltam, já formatado ("Caneca, Luminária +2").
+   */
+  selectedMore: (labels: string, more: string) => string;
   /** As letras de cada parte no padrão de digitação ("dd/mm/aaaa"). */
   datePartLetters: (part: "day" | "month" | "year") => string;
   /** Intervalo de datas, no campo e no padrão ("dd/mm/aaaa – dd/mm/aaaa"). */
@@ -338,6 +343,7 @@ export const defaultMessages: KitMessages = {
   lessThan: (max) => `Use um valor menor que ${max}.`,
 
   selectPlaceholder: "Escolha uma opção",
+  selectedMore: (labels, more) => `${labels} +${more}`,
   datePartLetters: (part) => ({ day: "dd", month: "mm", year: "aaaa" })[part],
   dateRange: (from, to) => `${from} – ${to}`,
   dateInvalid: (pattern) => `Digite uma data válida, no formato ${pattern}.`,

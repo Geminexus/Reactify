@@ -6,7 +6,8 @@ import { Button } from "../actions/button/button";
 import { Card, type CardProps } from "../content/card/card";
 import { useInsideCard } from "../content/card/card-context";
 import { Chip } from "../content/chip/chip";
-import type { DateRangeValue, FieldConfig } from "../form/field-types";
+import type { DateRangeValue, FieldConfig, FieldOptionValue } from "../form/field-types";
+import { configOptions, findOption } from "../form/field-options";
 import { rendererFor } from "../form/field-registry";
 import { noUploads } from "../form/fields/conventional";
 import { formatDate } from "../../lib/format";
@@ -148,10 +149,14 @@ function valueLabel(
     return messages.dateRange(date(value.from), date(value.to));
   }
   if (field.type === "date") return date(value);
-  const options = "options" in field ? field.options : undefined;
+  const options =
+    (field.type === "select" || field.type === "radio" || field.type === "autocomplete") &&
+    field.options
+      ? configOptions({ ...field, options: field.options })
+      : undefined;
   const label = (raw: unknown) =>
-    options?.find((option) => option.value === raw)?.label ??
-    (field.type === "autocomplete" && typeof raw === "string"
+    (options && findOption(options, raw)?.label) ??
+    (field.type === "autocomplete" && isOptionValue(raw)
       ? resolved.get(labelKey(field.name, raw))
       : undefined) ??
     String(raw);
@@ -172,8 +177,13 @@ function isDateRange(value: unknown): value is DateRangeValue {
   );
 }
 
-function labelKey(name: string, value: string): string {
-  return `${name}\u0000${value}`;
+// Em JSON, o texto "42" e o número 42 dão chaves diferentes.
+function labelKey(name: string, value: FieldOptionValue): string {
+  return `${name}\u0000${JSON.stringify(value)}`;
+}
+
+function isOptionValue(value: unknown): value is FieldOptionValue {
+  return typeof value === "string" || typeof value === "number";
 }
 
 /**
@@ -191,9 +201,7 @@ function useAutocompleteLabels(
     const { loadOption } = field;
     const raw = values[field.name];
     // Com `multiple`, cada valor da lista pede o próprio rótulo.
-    const chosen = (Array.isArray(raw) ? raw : [raw]).filter(
-      (item): item is string => typeof item === "string",
-    );
+    const chosen = (Array.isArray(raw) ? raw : [raw]).filter(isOptionValue);
     return chosen.map((value) => ({ key: labelKey(field.name, value), value, loadOption }));
   });
   const pendingKeys = pending.map((item) => item.key).join("\n");

@@ -78,11 +78,54 @@ export type SwitchFieldPart = (typeof switchFieldParts)[number];
 /** Largura do campo na grade de 12 colunas (a partir de `md`; no celular ocupa a linha). */
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
+/**
+ * Valor de uma opção: texto ou número. O formulário guarda o valor com o tipo
+ * original (o número `42` continua número no envio) e compara com
+ * `Object.is`: o texto `"42"` não casa com a opção `42`.
+ */
+export type FieldOptionValue = string | number;
+
 /** Opção de select, radio e autocomplete. O `value` é o que vai no formulário. */
 export interface FieldOption {
-  value: string;
+  value: FieldOptionValue;
   label: string;
+  /** Texto de apoio sob o rótulo da opção, em `text-meta`. */
   description?: string;
+  /** Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. */
+  disabled?: boolean;
+  /**
+   * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam
+   * juntas num `role="group"` com esse nome, na ordem da primeira aparição.
+   * O radio e o autocomplete não agrupam.
+   */
+  group?: string;
+}
+
+/**
+ * Opções como lista de objetos do kit (`FieldOption`), de textos (`"Pago"` é
+ * valor e rótulo) ou de objetos da API, lidos por `optionLabel` e
+ * `optionValue`.
+ */
+export type FieldOptions<T = unknown> = readonly FieldOption[] | readonly string[] | readonly T[];
+
+/**
+ * Como ler o rótulo e o valor de cada objeto da API em `options`: o nome de
+ * uma chave (`"nome"`, `"id"`) ou uma função do item. Sem eles, o item segue
+ * o formato `FieldOption` (`label` e `value`).
+ */
+export interface FieldOptionAccessors<T = never> {
+  optionLabel?: keyof T | ((item: T) => string);
+  optionValue?: keyof T | ((item: T) => FieldOptionValue);
+}
+
+/**
+ * As opções na config do `FormBuilder`: a lista não tem tipo próprio de item
+ * (a config é uma união), então a chave é qualquer texto e a função anota o
+ * item (`(cliente: Cliente) => cliente.nome`). O campo convencional
+ * (`SelectField` e afins) infere o tipo do item e confere as chaves.
+ */
+interface OptionsConfig extends FieldOptionAccessors {
+  options: FieldOptions<object>;
 }
 
 /** `P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`). */
@@ -217,12 +260,12 @@ export interface FieldBoxStyle {
  * `disabled` e `readonly` valem para todo campo (`FieldBase`); as demais, por
  * campo:
  *
- * | prop               | text | textarea | number | currency | autocomplete | date | secret |
- * | ------------------ | ---- | -------- | ------ | -------- | ------------ | ---- | ------ |
- * | `clearable`        | sim  | sim      | sim    | sim      | sim          | sim  | —      |
- * | `counter`          | sim  | sim      | —      | —        | —            | —    | —      |
- * | `prefix`/`suffix`  | sim  | —        | sim    | —        | —            | —    | —      |
- * | `mask`             | sim  | —        | —      | —        | —            | —    | —      |
+ * | prop               | text | textarea | number | currency | select | autocomplete | date | secret |
+ * | ------------------ | ---- | -------- | ------ | -------- | ------ | ------------ | ---- | ------ |
+ * | `clearable`        | sim  | sim      | sim    | sim      | sim    | sim          | sim  | —      |
+ * | `counter`          | sim  | sim      | —      | —        | —      | —            | —    | —      |
+ * | `prefix`/`suffix`  | sim  | —        | sim    | —        | —      | —            | —    | —      |
+ * | `mask`             | sim  | —        | —      | —        | —      | —            | —    | —      |
  *
  * O `otp` tem uma moldura por casa e aceita só `variant`, `density` e `rounded`.
  */
@@ -316,14 +359,16 @@ export interface AutocompleteItemState {
  * campo, ou o servidor, por `loadOptions`. Uma das duas, nunca as duas.
  */
 type AutocompleteSource =
-  | {
+  | (OptionsConfig & {
       /** Opções fixas; o texto digitado as filtra pelo rótulo. */
-      options: readonly FieldOption[];
+      options: FieldOptions<object>;
       loadOptions?: never;
       loadOption?: never;
-    }
+    })
   | {
       options?: never;
+      optionLabel?: never;
+      optionValue?: never;
       /**
        * Busca as opções no servidor: ao abrir a lista (com o texto digitado
        * até ali, vazio na primeira vez) e a cada tecla com ela aberta. Vale a
@@ -333,9 +378,12 @@ type AutocompleteSource =
       loadOptions: (query: string) => Promise<FieldOption[]>;
       /**
        * Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição).
-       * Sem ela, o campo mostra o próprio valor.
+       * Sem ela, o campo mostra o próprio valor. Recebe o valor com o tipo
+       * guardado; uma função que só aceita texto (`(id: string) => …`) também
+       * serve, para os valores que são sempre texto.
        */
-      loadOption?: (value: string) => Promise<FieldOption | null>;
+      // Assinatura de método (parâmetro bivariante): aceita `(id: string) => …`.
+      loadOption?(value: FieldOptionValue): Promise<FieldOption | null>;
     };
 
 export type FieldConfig<V extends FieldValues = FieldValues> =
@@ -421,7 +469,18 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         submitOnComplete?: boolean;
       })
   | (FieldBase<V, SelectFieldPart> &
-      FieldBoxStyle & { type: "select"; options: readonly FieldOption[] })
+      FieldBoxStyle &
+      ClearableConfig &
+      OptionsConfig & {
+        type: "select";
+        /**
+         * Várias escolhas: o valor vira a lista dos `value`, na ordem em que
+         * foram escolhidos, e a lista segue aberta a cada escolha. O gatilho
+         * mostra os 2 primeiros rótulos e "+N" para o resto ("Caneca,
+         * Luminária +2"). Padrão `false` (um `value` só).
+         */
+        multiple?: boolean;
+      })
   | (FieldBase<V, AutocompleteFieldPart> &
       FieldBoxStyle &
       ClearableConfig &
@@ -451,7 +510,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       })
   | (FieldBase<V, CheckboxFieldPart> & { type: "checkbox" })
   | (FieldBase<V, SwitchFieldPart> & { type: "switch" })
-  | (FieldBase<V, RadioFieldPart> & { type: "radio"; options: readonly FieldOption[] })
+  | (FieldBase<V, RadioFieldPart> & OptionsConfig & { type: "radio" })
   | (FieldBase<V, SliderFieldPart> &
       RangeConfig & {
         type: "slider";
