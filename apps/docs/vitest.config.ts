@@ -4,9 +4,9 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 
 // Stories como testes no Chromium: renderiza cada story, roda o `play` e o
-// a11y. Um projeto por tema da barra (`claro`/`escuro`), porque o contraste AA
-// vale nos dois.
-function storiesProject(name: string, theme: "claro" | "escuro"): TestProjectInlineConfiguration {
+// a11y, só no tema claro. O contraste AA do escuro fica coberto pelo
+// `contrast.test.ts` dos tokens (unitário), o que corta a rodada pela metade.
+function storiesProject(name: string, theme: "claro"): TestProjectInlineConfiguration {
   return {
     // Mesmos plugins da vitrine (React e Tailwind): a story roda com o CSS de
     // verdade, então o a11y mede o contraste dos tokens.
@@ -66,19 +66,10 @@ function storiesProject(name: string, theme: "claro" | "escuro"): TestProjectInl
   };
 }
 
-// O painel Testes da vitrine roda o Vitest com `VITEST_STORYBOOK=true`, e o
-// plugin dá então o mesmo nome (`storybook:<pasta>`) a todo projeto de
-// stories: lá só cabe um. O painel testa o tema claro; o escuro fica para o
-// `make test:stories`.
-const insideStorybook = process.env.VITEST_STORYBOOK === "true";
-
-// Projetos de story (`stories-claro` e `stories-escuro`). Ficam neste arquivo
-// porque o painel Testes do Storybook procura o `storybookTest` aqui.
+// Projeto de story (`stories-claro`). Fica neste arquivo porque o painel
+// Testes do Storybook procura o `storybookTest` aqui.
 export default defineConfig({
   test: {
-    projects: [
-      storiesProject("stories-claro", "claro"),
-      ...(insideStorybook ? [] : [storiesProject("stories-escuro", "escuro")]),
-    ],
+    projects: [storiesProject("stories-claro", "claro")],
   },
 });
