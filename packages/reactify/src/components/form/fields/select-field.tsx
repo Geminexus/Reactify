@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement, type ReactNode, type Ref } from "react";
+import { useEffect, useMemo, type ReactElement, type ReactNode, type Ref } from "react";
 
 import type {
   FieldConfig,
@@ -119,7 +119,12 @@ export function SelectFieldRenderer({
   const own = useKitDefaults("SelectField", { classNames: config.classNames }).classNames;
   const clearable = useFieldClearable(config.clearable);
   const multiple = config.multiple ?? false;
-  const options = configOptions(config);
+  const { options: list, optionLabel, optionValue, name } = config;
+  // Normaliza só quando a lista ou a leitura mudam.
+  const options = useMemo(
+    () => configOptions({ options: list, optionLabel, optionValue }, "SelectField", name),
+    [list, optionLabel, optionValue, name],
+  );
   const stored = storedValues(value, multiple);
   const chosen = stored.flatMap((item) => findOption(options, item) ?? []);
   // `""` vazio de um campo de texto não é valor estranho, salvo se for opção.

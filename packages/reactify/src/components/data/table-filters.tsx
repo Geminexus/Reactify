@@ -152,7 +152,7 @@ function valueLabel(
   const options =
     (field.type === "select" || field.type === "radio" || field.type === "autocomplete") &&
     field.options
-      ? configOptions({ ...field, options: field.options })
+      ? configOptions({ ...field, options: field.options }, "TableFilters", field.name)
       : undefined;
   const label = (raw: unknown) =>
     (options && findOption(options, raw)?.label) ??

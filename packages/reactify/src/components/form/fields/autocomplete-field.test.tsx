@@ -294,6 +294,39 @@ describe("campo autocomplete com multiple", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["urgent", "nova"] }));
   });
 
+  it("allowCreate: o rótulo exato de uma opção desabilitada e Enter não a escolhem", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={tagsSchema}
+        sections={[
+          {
+            fields: [
+              {
+                type: "autocomplete",
+                name: "tags",
+                label: "Etiquetas",
+                multiple: true,
+                allowCreate: true,
+                options: [...tagOptions, { value: "fragile", label: "Frágil", disabled: true }],
+              },
+            ],
+          },
+        ]}
+        defaultValues={{ tags: ["urgent"] }}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox", { name: "Etiquetas" }), "Frágil{Enter}");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: "Remover Frágil" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["urgent"] }));
+  });
+
   it("allowCreate sem multiple: Enter guarda o texto e fecha a lista", async () => {
     const onSubmit = vi.fn(async () => {});
     render(

@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement, type Ref } from "react";
+import { useEffect, useMemo, type ReactElement, type Ref } from "react";
 
 import type {
   FieldConfig,
@@ -47,7 +47,12 @@ export function RadioFieldRenderer({
 }: FieldRendererProps<RadioFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("RadioField", { classNames: config.classNames }).classNames;
-  const options = configOptions(config);
+  const { options: list, optionLabel, optionValue, name } = config;
+  // Normaliza só quando a lista ou a leitura mudam.
+  const options = useMemo(
+    () => configOptions({ options: list, optionLabel, optionValue }, "RadioField", name),
+    [list, optionLabel, optionValue, name],
+  );
   const chosen = findOption(options, value);
   const unknown = value !== undefined && value !== null && value !== "" && !chosen;
 
