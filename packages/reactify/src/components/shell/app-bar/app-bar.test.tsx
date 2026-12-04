@@ -1,12 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppBar } from "./app-bar";
-import { Drawer } from "../drawer/drawer";
+import { Drawer, type DrawerProps } from "../drawer/drawer";
 import { AppShell } from "../app-shell/app-shell";
-import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
+import { AppShellContext, useAppShell, type AppShellState } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
+import { breakpointQuery } from "../../../lib/breakpoints";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { stubMatchMedia } from "../../../test/match-media";
 
@@ -17,8 +18,10 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     setOpen: vi.fn(),
     hasStart: true,
     variant: "flat",
-    desktopStartOpen: true,
-    setDesktopStartOpen: vi.fn(),
+    railPinned: false,
+    setRailPinned: vi.fn(),
+    startHidden: false,
+    setStartHidden: vi.fn(),
     startMode: null,
     setStartMode: vi.fn(),
     hasEnd: false,
@@ -283,5 +286,112 @@ describe("AppBar: aria-expanded e o estado único do rail", () => {
       "aria-expanded",
       "false",
     );
+  });
+});
+
+describe("AppBar: menuButton always e o modo da drawer start", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const xl = breakpointQuery("xl");
+
+  function responsiveShell(mode: DrawerProps["mode"]) {
+    return (
+      <AppShell
+        appBar={<AppBar title="Pedidos" menuButton="always" />}
+        start={<Drawer mode={mode} nav={salesNav} label="Navegação da loja" />}
+      />
+    );
+  }
+
+  it("rail fixado pelo próprio botão e a tela crescendo para xl: a permanente segue à vista", async () => {
+    const change = stubMatchMedia((query) => query !== xl);
+    render(responsiveShell({ base: "rail", xl: "permanent" }));
+    await userEvent.click(screen.getByRole("button", { name: "Expandir menu" }));
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
+
+    act(() => change(true));
+
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-mode", "permanent");
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("permanente escondida pelo menu e a tela encolhendo: o rail volta recolhido", async () => {
+    const change = stubMatchMedia(true);
+    render(responsiveShell({ base: "rail", xl: "permanent" }));
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+
+    act(() => change((query) => query !== xl));
+
+    const rail = screen.getByRole("complementary");
+    expect(rail).toHaveAttribute("data-mode", "rail");
+    expect(rail).not.toHaveAttribute("data-pinned");
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("o modo registrado no shell acompanha a troca de corte", () => {
+    function ModeProbe() {
+      return <output>{useAppShell()?.startMode ?? "nenhum"}</output>;
+    }
+    const change = stubMatchMedia(true);
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" menuButton="always" />}
+        start={<Drawer mode={{ base: "rail", xl: "permanent" }} nav={salesNav} />}
+      >
+        <ModeProbe />
+      </AppShell>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("permanent");
+
+    act(() => change((query) => query !== xl));
+
+    expect(screen.getByRole("status")).toHaveTextContent("rail");
+  });
+
+  it.each([
+    ["temporary", "temporary" as const],
+    ["temporary entre md e xl", { base: "temporary", xl: "permanent" } as const],
+  ])("start %s no desktop: o botão abre a drawer temporária", async (_, mode) => {
+    stubMatchMedia((query) => query !== xl);
+    render(responsiveShell(mode));
+    const button = screen.getByRole("button", { name: "Abrir menu" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(button);
+
+    expect(await screen.findByRole("dialog", { name: "Navegação da loja" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir menu", hidden: true })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("fora do AppShell, menuButton=always avisa uma vez no console como corrigir", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { rerender } = render(<AppBar title="Pedidos" menuButton="always" />);
+    rerender(<AppBar title="Faturas" menuButton="always" />);
+    render(<AppBar title="Clientes" menuButton="always" />);
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toMatch(/AppShell/);
+    error.mockRestore();
+  });
+
+  it("num AppShell sem drawer start, menuButton=always avisa uma vez no console", () => {
+    stubMatchMedia(true);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<AppShell appBar={<AppBar title="Pedidos" menuButton="always" />} />);
+    render(<AppShell appBar={<AppBar title="Faturas" menuButton="always" />} />);
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toMatch(/start/);
+    error.mockRestore();
   });
 });

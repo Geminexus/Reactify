@@ -7,7 +7,9 @@ import { stubMatchMedia } from "../../../test/match-media";
 import { breakpointQuery } from "../../../lib/breakpoints";
 
 import { Drawer } from "./drawer";
-import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
+import { AppBar } from "../app-bar/app-bar";
+import { AppShell } from "../app-shell/app-shell";
+import { AppShellContext, useAppShell, type AppShellState } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
@@ -49,8 +51,10 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     setOpen: vi.fn(),
     hasStart: true,
     variant: "flat",
-    desktopStartOpen: true,
-    setDesktopStartOpen: vi.fn(),
+    railPinned: false,
+    setRailPinned: vi.fn(),
+    startHidden: false,
+    setStartHidden: vi.fn(),
     startMode: null,
     setStartMode: vi.fn(),
     hasEnd: false,
@@ -338,37 +342,26 @@ describe("Drawer dentro do AppShell", () => {
     expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument();
   });
 
-  it("end controlada no celular: o shell é a fonte única (setEndOpen abre; mudar `open` empurra)", () => {
+  it("end temporária controlada no celular: o shell é a fonte única (setEndOpen abre; mudar `open` empurra)", () => {
     const state = shellState({ endOpen: false });
+    const end = (open: boolean) => (
+      <Drawer location="end" mode="temporary" nav={nav} label="Detalhes" open={open} />
+    );
     const { rerender } = render(
-      <AppShellContext.Provider value={state}>
-        <Drawer location="end" nav={nav} label="Detalhes" open={false} />
-      </AppShellContext.Provider>,
+      <AppShellContext.Provider value={state}>{end(false)}</AppShellContext.Provider>,
       { wrapper: RouterLinks },
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     // O botão da AppBar abre pelo shell, mesmo com `open={false}` do app.
     const opened = shellState({ endOpen: true, setEndOpen: state.setEndOpen });
-    rerender(
-      <AppShellContext.Provider value={opened}>
-        <Drawer location="end" nav={nav} label="Detalhes" open={false} />
-      </AppShellContext.Provider>,
-    );
+    rerender(<AppShellContext.Provider value={opened}>{end(false)}</AppShellContext.Provider>);
     expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument();
 
     // Mudar o `open` do app empurra o valor para o shell.
-    rerender(
-      <AppShellContext.Provider value={opened}>
-        <Drawer location="end" nav={nav} label="Detalhes" open />
-      </AppShellContext.Provider>,
-    );
+    rerender(<AppShellContext.Provider value={opened}>{end(true)}</AppShellContext.Provider>);
     expect(state.setEndOpen).toHaveBeenLastCalledWith(true);
-    rerender(
-      <AppShellContext.Provider value={opened}>
-        <Drawer location="end" nav={nav} label="Detalhes" open={false} />
-      </AppShellContext.Provider>,
-    );
+    rerender(<AppShellContext.Provider value={opened}>{end(false)}</AppShellContext.Provider>);
     expect(state.setEndOpen).toHaveBeenLastCalledWith(false);
   });
 
@@ -420,6 +413,50 @@ describe("Drawer dentro do AppShell", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("complementary")).toBeInTheDocument();
   });
+
+  it.each([
+    ["start", "rail", "setOpen"],
+    ["start", "permanent", "setOpen"],
+    ["end", "permanent", "setEndOpen"],
+  ] as const)(
+    "no celular, a %s %s com `open` controlado não abre a temporária do shell",
+    (location, mode, setter) => {
+      const state = shellState({ open: false, endOpen: false });
+      render(
+        <AppShellContext.Provider value={state}>
+          <Drawer location={location} mode={mode} open nav={nav} label="Menu" />
+        </AppShellContext.Provider>,
+        { wrapper: RouterLinks },
+      );
+
+      expect(state[setter]).not.toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ["end", "endOpen"],
+    ["start", "open"],
+  ] as const)(
+    "no celular, o shell abrir a %s chama onOpenChange(true) uma vez",
+    (location, key) => {
+      const onOpenChange = vi.fn();
+      const ui = (state: AppShellState) => (
+        <AppShellContext.Provider value={state}>
+          <Drawer location={location} nav={nav} label="Menu" onOpenChange={onOpenChange} />
+        </AppShellContext.Provider>
+      );
+      const { rerender } = render(ui(shellState({ open: false, endOpen: false })), {
+        wrapper: RouterLinks,
+      });
+
+      rerender(ui(shellState({ [key]: true })));
+      rerender(ui(shellState({ [key]: true })));
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(true);
+    },
+  );
 
   it("no celular, fechar a end chama setEndOpen(false)", async () => {
     const user = userEvent.setup();
@@ -553,5 +590,98 @@ describe("Drawer com mode responsivo", () => {
     );
 
     expect(state.setStartMode).toHaveBeenCalledWith("permanent");
+  });
+});
+
+describe("Drawer start no AppShell real: open, defaultOpen e onOpenChange", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("no desktop, o rail com defaultOpen começa fixado", () => {
+    stubMatchMedia(true);
+    render(<AppShell start={<Drawer mode="rail" defaultOpen nav={nav} />} />, {
+      wrapper: RouterLinks,
+    });
+
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
+  });
+
+  it("no desktop, o `open` controlado do rail fixa e solta a expansão", () => {
+    stubMatchMedia(true);
+    const ui = (open: boolean) => <AppShell start={<Drawer mode="rail" open={open} nav={nav} />} />;
+    const { rerender } = render(ui(true), { wrapper: RouterLinks });
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
+
+    rerender(ui(false));
+    expect(screen.getByRole("complementary")).not.toHaveAttribute("data-pinned");
+
+    rerender(ui(true));
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
+  });
+
+  it("no desktop, fixar o rail pelo botão da AppBar chama onOpenChange(true) uma vez", async () => {
+    stubMatchMedia(true);
+    const onOpenChange = vi.fn();
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" menuButton="always" />}
+        start={<Drawer mode="rail" nav={nav} onOpenChange={onOpenChange} />}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it("no celular, abrir pelo menu e fechar com Esc avisa true e false, sem repetir", async () => {
+    stubMatchMedia(false);
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" />}
+        start={<Drawer nav={nav} label="Menu da loja" onOpenChange={onOpenChange} />}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    await user.click(screen.getByRole("button", { name: "Abrir menu" }));
+    await screen.findByRole("dialog", { name: "Menu da loja" });
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("no celular, setEndOpen(true) de um botão do app chama onOpenChange(true) da end", async () => {
+    stubMatchMedia(false);
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    function DetailsButton() {
+      const shell = useAppShell();
+      return (
+        <button type="button" onClick={() => shell?.setEndOpen(true)}>
+          Detalhes
+        </button>
+      );
+    }
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" endButton={<DetailsButton />} />}
+        end={
+          <Drawer location="end" label="Detalhes do pedido" onOpenChange={onOpenChange}>
+            <p>PED-1042</p>
+          </Drawer>
+        }
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    await user.click(screen.getByRole("button", { name: "Detalhes" }));
+    await screen.findByRole("dialog", { name: "Detalhes do pedido" });
+
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
   });
 });

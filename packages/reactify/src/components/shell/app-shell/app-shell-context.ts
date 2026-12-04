@@ -8,36 +8,46 @@ export type AppShellVariant = "flat" | "inset";
 
 /**
  * O estado que o `AppShell` compartilha com as peças dentro dele: se a tela é
- * de celular, se a drawer `start` está aberta (só vale no celular, onde ela é
- * temporária), se o shell tem drawer `start` (para a AppBar mostrar o botão
- * que a abre) e o `variant` já resolvido (`inset` vira `flat` no celular).
+ * de celular, se a drawer `start` temporária está aberta, se o shell tem
+ * drawer `start` (para a AppBar mostrar o botão que a abre) e o `variant` já
+ * resolvido (`inset` vira `flat` no celular).
  */
 export interface AppShellState {
   isMobile: boolean;
+  /**
+   * Se a drawer `start` temporária está aberta: no celular, onde toda `start`
+   * vira temporária, e no desktop, quando o modo dela é `temporary`.
+   */
   open: boolean;
   setOpen: (open: boolean) => void;
   hasStart: boolean;
   variant: AppShellVariant;
   /**
-   * No desktop, se a navegação `start` está no estado padrão do modo: a
-   * permanente à vista (`false` a esconde) e o rail recolhido (`false` o fixa
-   * expandido). Padrão: `true`. No celular não vale: ali manda `open`.
+   * No desktop, se o rail `start` está fixo expandido (empurra o conteúdo).
+   * Só o rail lê este estado. Padrão: `false`.
    */
-  desktopStartOpen: boolean;
-  setDesktopStartOpen: (open: boolean) => void;
+  railPinned: boolean;
+  setRailPinned: (pinned: boolean) => void;
   /**
-   * O modo da `Drawer` `start`, que ela mesma registra (`null` sem drawer).
-   * No `rail`, `desktopStartOpen=false` é o rail fixo expandido; na
-   * `permanent`, é ela escondida.
+   * No desktop, se a drawer `start` permanente está escondida. Só a
+   * permanente lê este estado. Padrão: `false`.
+   */
+  startHidden: boolean;
+  setStartHidden: (hidden: boolean) => void;
+  /**
+   * O modo da `Drawer` `start` no desktop, que ela mesma registra (`null`
+   * sem drawer): diz à `AppBar` qual estado o botão de menu alterna
+   * (`railPinned`, `startHidden` ou `open`).
    */
   startMode: "permanent" | "rail" | "temporary" | null;
   setStartMode: (mode: "permanent" | "rail" | "temporary" | null) => void;
   /** Se o shell tem drawer `end` (a região `end` com conteúdo). */
   hasEnd: boolean;
   /**
-   * Se a drawer `end` está aberta (só vale no celular, onde ela é temporária;
-   * no desktop ela fica no grid). O app abre com `setEndOpen(true)` de um
-   * botão próprio, como o `endButton` da `AppBar`.
+   * Se a drawer `end` temporária está aberta: no celular, onde ela vira
+   * temporária, e no desktop, quando o modo dela é `temporary` (a permanente
+   * e o rail ficam no grid e não leem este estado). O app abre com
+   * `setEndOpen(true)` de um botão próprio, como o `endButton` da `AppBar`.
    */
   endOpen: boolean;
   setEndOpen: (open: boolean) => void;

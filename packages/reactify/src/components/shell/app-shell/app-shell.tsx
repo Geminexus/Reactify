@@ -57,7 +57,8 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * A drawer do fim (detalhes, filtros). No celular, a `Drawer`
    * `location="end"` vira temporária e abre por `setEndOpen(true)`
-   * (`useAppShell()`), por exemplo do `endButton` da `AppBar`.
+   * (`useAppShell()`), por exemplo do `endButton` da `AppBar`; no desktop,
+   * a de `mode="temporary"` abre pelo mesmo estado.
    */
   end?: ReactNode;
   /** A navegação do celular (a `BottomNav`); só aparece abaixo do `mobileBreakpoint`. */
@@ -166,10 +167,13 @@ const layoutClass: Record<AppShellLayout, string> = {
  * pelo teclado mesmo numa página sem nada focável, e o link de pular também
  * leva o foco a ele.
  *
- * O shell guarda o estado das drawers `start` e `end` no celular e o entrega
- * por contexto (`useAppShell()`): as `Drawer` `start` e `end` viram
+ * O shell guarda o estado das drawers `start` e `end` e o entrega por
+ * contexto (`useAppShell()`): no celular as `Drawer` `start` e `end` viram
  * temporárias, a `AppBar` mostra o botão que abre a `start` e a `BottomNav`
- * ganha o "Mais". Abaixo do
+ * ganha o "Mais"; no desktop, a `start` guarda um estado por modo (o rail
+ * fixo em `railPinned`, a permanente escondida em `startHidden`, a temporária
+ * aberta em `open`), que o botão da `AppBar` com `menuButton="always"`
+ * alterna. Abaixo do
  * `mobileBreakpoint` (padrão `md`, 768px) a `mobileNav` aparece e a raiz
  * expõe a altura dela em `--shell-bottom-inset` (`0px` sem ela), que a raiz
  * reserva embaixo: o grid inteiro, rodapé incluído, termina acima da
@@ -221,17 +225,19 @@ export function AppShell(allProps: AppShellProps) {
   const appBarHeight = useElementHeight(appBarElement, documentScroll);
   const [open, setOpen] = useState(false);
   const [endOpen, setEndOpen] = useState(false);
-  // A navegação `start` no desktop: `true` é o estado padrão do modo.
-  const [desktopStartOpen, setDesktopStartOpen] = useState(true);
+  // A navegação `start` no desktop: um estado por modo, para a troca de corte
+  // não levar o sentido de um para o outro.
+  const [railPinned, setRailPinned] = useState(false);
+  const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
   const [wasMobile, setWasMobile] = useState(isMobile);
-  // Saiu do celular: a drawer temporária fecha (ajuste de estado no render).
+  // Trocou de lado do corte (ajuste de estado no render). Saindo do celular,
+  // as temporárias fecham. Nas duas direções a `end` fecha: um `endButton`
+  // clicado no desktop não abre a temporária sozinho ao entrar no celular.
   if (wasMobile !== isMobile) {
     setWasMobile(isMobile);
-    if (!isMobile) {
-      setOpen(false);
-      setEndOpen(false);
-    }
+    if (!isMobile) setOpen(false);
+    setEndOpen(false);
   }
   const hasStart = hasContent(start);
   const hasEnd = hasContent(end);
@@ -245,15 +251,17 @@ export function AppShell(allProps: AppShellProps) {
       setOpen,
       hasStart,
       variant,
-      desktopStartOpen,
-      setDesktopStartOpen,
+      railPinned,
+      setRailPinned,
+      startHidden,
+      setStartHidden,
       startMode,
       setStartMode,
       hasEnd,
       endOpen,
       setEndOpen,
     }),
-    [isMobile, open, hasStart, variant, desktopStartOpen, startMode, hasEnd, endOpen],
+    [isMobile, open, hasStart, variant, railPinned, startHidden, startMode, hasEnd, endOpen],
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
   const bottomInset = showMobileNav ? BOTTOM_NAV_INSET : "0px";
@@ -313,8 +321,12 @@ export function AppShell(allProps: AppShellProps) {
             {appBar}
           </div>
         )}
+        {/* `empty:p-0`: a região sem nada no grid (a permanente escondida, a
+            temporária fechada) não deixa a faixa de 8px do `inset`. */}
         {hasStart && (
-          <div className={cn("min-h-0 [grid-area:start]", inset && "p-1", classNames?.start)}>
+          <div
+            className={cn("min-h-0 [grid-area:start]", inset && "p-1 empty:p-0", classNames?.start)}
+          >
             {start}
           </div>
         )}
@@ -339,7 +351,7 @@ export function AppShell(allProps: AppShellProps) {
           {children}
         </main>
         {hasEnd && (
-          <div className={cn("min-h-0 [grid-area:end]", inset && "p-1", classNames?.end)}>
+          <div className={cn("min-h-0 [grid-area:end]", inset && "p-1 empty:p-0", classNames?.end)}>
             {end}
           </div>
         )}

@@ -279,4 +279,15 @@ describe("AppShell, drawer end", () => {
     act(() => change(phone));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("o botão da end clicado no desktop não abre a temporária ao entrar no celular", async () => {
+    const change = stubMatchMedia(desktop);
+    const user = userEvent.setup();
+    render(<DetailsShell />, { wrapper: RouterLinks });
+    await user.click(screen.getByRole("button", { name: "Detalhes" }));
+
+    act(() => change(phone));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });

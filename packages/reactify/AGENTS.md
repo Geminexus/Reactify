@@ -154,22 +154,35 @@ subcaminhos acima é interno.
 
 `@geminexus/reactify/components/shell/app-shell/app-shell-context` exporta
 `useAppShell()`: o estado que o `AppShell` compartilha com o que está dentro
-dele, ou `null` fora de um `AppShell`. Devolve `isMobile` (abaixo do
-`mobileBreakpoint`), `open` e `setOpen` (a drawer `start` temporária do
-celular), `hasStart`, `variant` (`flat` ou `inset`, já resolvido: `inset`
-vira `flat` no celular), `desktopStartOpen` e `setDesktopStartOpen` (no
-desktop, a navegação `start` no estado padrão do modo: a permanente à vista
-ou o rail recolhido; `false` esconde a permanente e fixa o rail expandido), mais `startMode` (o modo da `Drawer` `start`, que ela registra). A drawer `end`
-tem `hasEnd` (o shell tem região `end`), `endOpen` e `setEndOpen`: no celular
-a `Drawer` `location="end"` vira temporária e abre por `setEndOpen(true)`; no
-desktop fica no grid e `endOpen` não vale. O botão que a abre é do app: passe-o
-em `endButton` na `AppBar` e chame `useAppShell()?.setEndOpen(true)` no clique.
+dele, ou `null` fora de um `AppShell`. Devolve:
+
+- `isMobile` (abaixo do `mobileBreakpoint`), `hasStart`, `variant` (`flat`
+  ou `inset`, já resolvido: `inset` vira `flat` no celular);
+- `open` e `setOpen`: a drawer `start` temporária (no celular, onde toda
+  `start` vira temporária, e no desktop, com `mode="temporary"`);
+- `railPinned` e `setRailPinned`: no desktop, o rail `start` fixo expandido
+  (só o rail lê);
+- `startHidden` e `setStartHidden`: no desktop, a permanente `start`
+  escondida (só a permanente lê);
+- `startMode`: o modo da `Drawer` `start` no desktop, que ela registra, e que
+  diz qual dos três estados vale agora. Cada modo só lê o próprio estado: a
+  troca de corte (`mode={{ base: "rail", xl: "permanent" }}`) não leva o rail
+  fixo para a permanente escondida, nem o contrário;
+- `hasEnd` (o shell tem região `end`), `endOpen` e `setEndOpen`: no celular a
+  `Drawer` `location="end"` vira temporária e abre por `setEndOpen(true)`; no
+  desktop a permanente e o rail ficam no grid e só a de `mode="temporary"`
+  lê `endOpen`. Trocar de lado do corte fecha a `end`. O botão que a abre é
+  do app: passe-o em `endButton` na `AppBar` e chame
+  `useAppShell()?.setEndOpen(true)` no clique.
 
 Use para uma peça própria que muda com a casca: um botão que abre a
-navegação (`setOpen(true)` no celular, `setDesktopStartOpen` no desktop) ou um
-bloco que some no celular. A `AppBar` e a `Drawer` já o usam: com
-`menuButton="always"` na `AppBar`, o botão de menu aparece em qualquer
-largura. Trate o `null`: fora do `AppShell` não há estado.
+navegação (confira `isMobile` e `startMode` e alterne `open`, `railPinned`
+ou `startHidden`, como o botão de menu da `AppBar`) ou um bloco que some no
+celular. A `AppBar` e a `Drawer` já o usam: com `menuButton="always"` na
+`AppBar`, o botão de menu aparece em qualquer largura (fora de um `AppShell`
+com drawer `start`, ele avisa no console em desenvolvimento). O
+`onOpenChange` da `Drawer` avisa também o que o shell abre e fecha. Trate o
+`null`: fora do `AppShell` não há estado.
 
 ### Rolagem e variáveis CSS do `AppShell`
 
