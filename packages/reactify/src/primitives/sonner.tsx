@@ -1,8 +1,11 @@
+import { useContext, useEffect } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 import { cn } from "../lib/utils";
+import { warnOnce } from "../lib/dev-warning";
 import { KitIcon } from "../lib/kit-icon";
 import { useKit } from "../lib/kit-provider";
+import { registerToasterHost, ToasterMountedContext } from "../lib/toaster-mounted";
 
 // O tema chega por prop (o `Toaster` do kit passa o do `useTheme`); sem
 // `next-themes`: o tema do kit é o do `KitProvider`.
@@ -10,13 +13,27 @@ import { useKit } from "../lib/kit-provider";
  * Primitivo: o host do `sonner` com as cores dos tokens. Prefira o `Toaster`
  * e o `toast` de `components/feedback/toast` (cartão do kit, tons, ação,
  * `toast.promise`, tema do `KitProvider`); use o primitivo só para toasts do
- * próprio `sonner`.
+ * próprio `sonner`. Dentro de um `KitProvider` que já monta o host, não
+ * desenha nada e avisa no console. Conta os hosts montados: sem nenhum, o
+ * `toast` avisa que não há onde aparecer.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { messages } = useKit();
+  const mountedByProvider = useContext(ToasterMountedContext);
+  useEffect(() => {
+    if (mountedByProvider) return;
+    return registerToasterHost();
+  }, [mountedByProvider]);
+  if (mountedByProvider) {
+    warnOnce(
+      "Toaster: o KitProvider já monta o Toaster; tire o seu ou passe `toaster={false}` ao KitProvider.",
+    );
+    return null;
+  }
   return (
     <Sonner
       theme="system"
+      containerAriaLabel={messages.notifications}
       className="toaster group"
       icons={{
         success: <KitIcon name="success" className="[&_svg]:size-4" />,

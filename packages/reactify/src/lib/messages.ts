@@ -38,6 +38,8 @@ export interface KitMessages {
   // Avisos e notificações.
   dismissAlert: string;
   closeNotification: string;
+  /** Nome acessível da região que reúne os toasts. */
+  notifications: string;
   /** Título do toast de erro quando a própria mensagem de erro do `toast.promise` falha. */
   toastFallbackError: string;
 
@@ -330,6 +332,7 @@ export const defaultMessages: KitMessages = {
 
   dismissAlert: "Dispensar aviso",
   closeNotification: "Fechar notificação",
+  notifications: "Notificações",
   toastFallbackError: "Algo deu errado",
 
   dialogFullscreen: "Tela inteira",
