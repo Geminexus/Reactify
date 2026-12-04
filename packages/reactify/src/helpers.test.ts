@@ -27,6 +27,7 @@ describe("fronteira pública de helpers", () => {
       "rules",
       "unmask",
       "useControllableState",
+      "useDisplay",
       "useFormat",
       "useMediaQuery",
     ]);

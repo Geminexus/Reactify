@@ -11,6 +11,7 @@ import { AppShellContext, type AppShellState, type AppShellVariant } from "./app
 import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
 import type { NavConfig } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
+import { useShellMain } from "./use-shell-main";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { breakpointQuery, type KitBreakpoint } from "../../../lib/breakpoints";
 import { hasContent, type ClassNames } from "../../../lib/customization";
@@ -87,7 +88,10 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
    * como `flat`. Padrão: `flat`.
    */
   variant?: AppShellVariant;
-  /** Abaixo deste corte, a tela é de celular. Padrão: `md` (768px). */
+  /**
+   * Abaixo deste corte, a tela é de celular. Padrão: o `display.mobileBreakpoint`
+   * do `KitProvider` (`md`, 768px).
+   */
   mobileBreakpoint?: KitBreakpoint;
   /**
    * Quem rola abaixo do `mobileBreakpoint`. `main` (padrão): a raiz fica na
@@ -97,6 +101,12 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
    * `mobileNav` segue na raiz. No desktop nada muda: só o `main` rola.
    */
   scroll?: AppShellScroll;
+  /**
+   * Chave da página aberta: quando muda (depois da montagem), o conteúdo volta
+   * ao topo (o `main`, ou o documento com `scroll="document"` no celular).
+   * Padrão: o `currentPath` do `KitProvider`; `null` desliga a rolagem.
+   */
+  scrollKey?: string | number | null;
   /**
    * Classes extras da raiz. A raiz reserva embaixo a folga da `mobileNav`
    * com `pb-(--shell-bottom-inset)`: um `p-*` ou `pb-*` aqui substitui essa
@@ -221,15 +231,18 @@ export function AppShell(allProps: AppShellProps) {
     footer,
     variant: ownVariant = "flat",
     layout = "appBarFirst",
-    mobileBreakpoint = "md",
+    mobileBreakpoint: ownBreakpoint,
     scroll = "main",
+    scrollKey,
     className,
     classNames,
     style,
     children,
     ...rest
   } = useKitDefaults("AppShell", allProps);
-  const { messages } = useKit();
+  const { messages, currentPath, display } = useKit();
+  // A prop vence o `KitDefaults`, que vence o corte do `KitProvider`.
+  const mobileBreakpoint = ownBreakpoint ?? display.mobileBreakpoint;
   // Os próprios `nav` e `activeId` da casca: o `useNavActive` não lê o shell
   // aqui (o contexto é o de fora), só resolve pelo `currentPath`.
   const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
@@ -237,7 +250,10 @@ export function AppShell(allProps: AppShellProps) {
   const isMobile = !useMediaQuery(breakpointQuery(mobileBreakpoint), true);
   // O documento só rola no celular: no desktop, o `main` segue o scroller.
   const documentScroll = isMobile && scroll === "document";
-  const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
+  const { mainRef, mainElement, setMain } = useShellMain(
+    scrollKey === undefined ? currentPath : scrollKey,
+    documentScroll,
+  );
   const [appBarElement, setAppBarElement] = useState<HTMLElement | null>(null);
   useMainHeight(mainElement, documentScroll);
   const appBarHeight = useElementHeight(appBarElement, documentScroll);
@@ -280,8 +296,10 @@ export function AppShell(allProps: AppShellProps) {
       setEndOpen,
       nav,
       activeId,
+      mainRef,
     }),
     [
+      mainRef,
       isMobile,
       open,
       hasStart,
@@ -367,7 +385,7 @@ export function AppShell(allProps: AppShellProps) {
             Com o documento rolando, o `main` não rola: sai da ordem do Tab
             (`tabIndex=-1`), mas o link de pular ainda leva o foco a ele. */}
         <main
-          ref={setMainElement}
+          ref={setMain}
           id="conteudo"
           tabIndex={documentScroll ? -1 : 0}
           className={cn(

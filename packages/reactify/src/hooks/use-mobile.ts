@@ -1,32 +1,27 @@
-import * as React from "react";
+import { useMediaQuery } from "./use-media-query";
+import type { KitBreakpoint } from "../lib/breakpoints";
 
-/** Corte do celular do kit: abaixo de `md` (768px). */
-const MOBILE_BREAKPOINT = 768;
+/** Largura mínima de cada corte em px (a de `breakpointQuery`, em rem de 16px). */
+const BREAKPOINT_PX: Record<KitBreakpoint, number> = { sm: 640, md: 768, lg: 1024, xl: 1280 };
 
-/** Media query do celular, a mesma do `useIsMobile`. */
-export const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
+/** Media query do celular: abaixo do corte (padrão `md`, 768px). */
+export function mobileQuery(breakpoint: KitBreakpoint = "md"): string {
+  return `(max-width: ${BREAKPOINT_PX[breakpoint] - 1}px)`;
+}
+
+/** Media query do celular no corte `md`, a mesma do `useIsMobile()`. */
+export const MOBILE_QUERY = mobileQuery("md");
 
 /**
  * Leitura pontual do corte, sem assinar mudanças. Sem `window` ou `matchMedia`
  * (SSR, ambiente de teste): desktop.
  */
-export function matchesMobile(): boolean {
+export function matchesMobile(breakpoint: KitBreakpoint = "md"): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia(MOBILE_QUERY).matches;
+  return window.matchMedia(mobileQuery(breakpoint)).matches;
 }
 
-export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
-
-  React.useEffect(() => {
-    const mql = window.matchMedia(MOBILE_QUERY);
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    };
-    mql.addEventListener("change", onChange);
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  return !!isMobile;
+/** Se a tela está abaixo do corte (padrão `md`); no servidor, `false`. */
+export function useIsMobile(breakpoint: KitBreakpoint = "md"): boolean {
+  return useMediaQuery(mobileQuery(breakpoint));
 }

@@ -39,6 +39,7 @@ function MobileShell({ children }: { children: React.ReactNode }) {
         setEndOpen: () => {},
         nav: undefined,
         activeId: undefined,
+        mainRef: { current: null },
       }}
     >
       {children}

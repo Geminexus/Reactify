@@ -10,6 +10,7 @@ import {
 // Import circular (kit-provider → confirm-dialog → confirmation → kit-provider): seguro
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
+import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
 import { defaultMessages, type KitMessages } from "./messages";
@@ -81,6 +82,11 @@ export interface KitContextValue {
    * maior prefixo dele. `undefined` sem provider ou sem a prop.
    */
   currentPath: string | undefined;
+  /**
+   * A tela: o corte do celular do app (`mobileBreakpoint`, padrão `md`), que
+   * o Dialog (sheet), o Sidebar e o AppShell leem.
+   */
+  display: { mobileBreakpoint: KitBreakpoint };
 }
 
 const defaultKit: KitContextValue = {
@@ -90,6 +96,7 @@ const defaultKit: KitContextValue = {
   currency: "BRL",
   icons: defaultIcons,
   currentPath: undefined,
+  display: { mobileBreakpoint: "md" },
 };
 
 // `null` sem provider: o provider aninhado sabe que tem um de fora e herda dele.
@@ -180,6 +187,13 @@ export interface KitProviderProps {
    * provider de fora.
    */
   currentPath?: string;
+  /**
+   * A tela. `mobileBreakpoint` é o corte do celular do app inteiro (padrão
+   * `md`, 768px): o `Dialog` abre como sheet abaixo dele, o `Sidebar` vira
+   * gaveta e o `AppShell` vira a casca de celular (a prop `mobileBreakpoint`
+   * do `AppShell` e o `KitDefaults` vencem). Sem ele, o do provider de fora.
+   */
+  display?: { mobileBreakpoint?: KitBreakpoint };
   children: ReactNode;
 }
 
@@ -213,10 +227,13 @@ export function KitProvider({
   defaults,
   icons,
   currentPath,
+  display,
   children,
 }: KitProviderProps) {
   // Aninhado, o ponto de partida é o provider de fora; na raiz, os padrões.
   const base = useContext(KitContext) ?? defaultKit;
+  // Só o corte entra nas dependências: `display` inline não recria o contexto.
+  const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(
     () => ({
       messages: mergeDefined(base.messages, messages),
@@ -225,8 +242,9 @@ export function KitProvider({
       currency: currency ?? base.currency,
       icons: mergeDefined(base.icons, icons),
       currentPath: currentPath ?? base.currentPath,
+      display: { mobileBreakpoint: mobileBreakpoint ?? base.display.mobileBreakpoint },
     }),
-    [base, messages, linkRenderer, locale, currency, icons, currentPath],
+    [base, messages, linkRenderer, locale, currency, icons, currentPath, mobileBreakpoint],
   );
   // O tema é do app: só o provider da raiz guarda a escolha e escreve no
   // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e

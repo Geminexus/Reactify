@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type RefObject } from "react";
 
 import type { NavConfig } from "../nav/nav";
 
@@ -60,6 +60,11 @@ export interface AppShellState {
    * da `nav` cujo `href` casa o `currentPath` do `KitProvider`.
    */
   activeId: string | undefined;
+  /**
+   * O `<main>` da casca (`null` antes de montar), para o app rolar a página ou
+   * medir o conteúdo.
+   */
+  mainRef: RefObject<HTMLElement | null>;
 }
 
 export const AppShellContext = createContext<AppShellState | null>(null);
