@@ -176,6 +176,10 @@ export function Tabs(allProps: TabsProps) {
                 render={
                   link
                     ? (triggerProps) =>
+                        // As props do Base UI (ref, role, ouvintes, `aria-*`)
+                        // são as de um elemento HTML; o cast duplo só ajusta
+                        // o tipo, que o Base UI declara como `HTMLProps`
+                        // genérico, ao `LinkRenderProps` (sem `ref`).
                         renderLink(
                           link,
                           triggerProps.children,
@@ -277,7 +281,15 @@ function useActiveTab(
           currentPath,
         )
       : undefined;
-  return [routeValue ?? stateValue, setValue];
+  const displayed = routeValue ?? stateValue;
+  // Compara com a aba exibida, não com o estado interno: com a rota numa aba,
+  // o interno pode seguir na primeira, e clicar nela precisa avisar.
+  const select = (next: string) => {
+    if (next === displayed) return;
+    if (next === stateValue) onValueChange?.(next);
+    else setValue(next);
+  };
+  return [displayed, select];
 }
 
 /**
