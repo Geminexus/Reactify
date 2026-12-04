@@ -440,29 +440,43 @@ export const CelularRolaDocumento = meta.story({
     await expect(main.scrollHeight).toBeLessThanOrEqual(main.clientHeight);
     await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
 
-    scroller.scrollTo(0, 400);
-    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
-    // A app bar continua no topo; o cabeçalho preso da página, logo abaixo dela.
-    await expect(Math.round(rect(bar).top)).toBe(0);
-    const header = canvasElement.querySelector('[data-slot="page-header"]');
-    if (!header) throw new Error("cabeçalho da página não encontrado");
-    await waitFor(() => expect(Math.round(rect(header).top)).toBe(Math.round(rect(bar).bottom)));
-    // A `SaveBar` presa ao pé fica acima da `BottomNav`.
-    const saveBar = canvasElement.querySelector('[data-slot="save-bar"]');
-    if (!saveBar) throw new Error("SaveBar não encontrada");
-    await expect(rect(saveBar).bottom).toBeLessThanOrEqual(rect(nav).top + 0.5);
+    try {
+      scroller.scrollTo(0, 400);
+      await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+      // A app bar continua no topo; o cabeçalho preso da página, logo abaixo dela.
+      await expect(Math.round(rect(bar).top)).toBe(0);
+      const header = canvasElement.querySelector('[data-slot="page-header"]');
+      if (!header) throw new Error("cabeçalho da página não encontrado");
+      await waitFor(() => expect(Math.round(rect(header).top)).toBe(Math.round(rect(bar).bottom)));
+      // A `SaveBar` presa ao pé fica acima da `BottomNav`.
+      const saveBar = canvasElement.querySelector('[data-slot="save-bar"]');
+      if (!saveBar) throw new Error("SaveBar não encontrada");
+      await expect(rect(saveBar).bottom).toBeLessThanOrEqual(rect(nav).top + 0.5);
 
-    // No fim da página, o rodapé termina acima da `BottomNav`.
-    scroller.scrollTo(0, scroller.scrollHeight);
-    const footer = canvas.getByText("Estoque sincronizado há 2 minutos");
-    await waitFor(() =>
-      expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(
-        scroller.scrollHeight - 1,
-      ),
-    );
-    await expect(rect(footer).bottom).toBeLessThanOrEqual(rect(nav).top + 0.5);
-    await expect(Math.round(rect(bar).top)).toBe(0);
-    scroller.scrollTo(0, 0);
+      // No fim da página, o rodapé termina acima da `BottomNav`.
+      scroller.scrollTo(0, scroller.scrollHeight);
+      const footer = canvas.getByText("Estoque sincronizado há 2 minutos");
+      await waitFor(() =>
+        expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(
+          scroller.scrollHeight - 1,
+        ),
+      );
+      await expect(rect(footer).bottom).toBeLessThanOrEqual(rect(nav).top + 0.5);
+      await expect(Math.round(rect(bar).top)).toBe(0);
+
+      // "Pular para o conteúdo" leva ao `main` sem deixar o começo dele sob a
+      // app bar presa. Trocar o hash do iframe derruba o executor dos testes:
+      // a ida ao fragmento é refeita como o navegador a faz (`scrollIntoView`
+      // no início, que respeita o `scroll-margin`, e foco).
+      const skipLink = canvas.getByRole("link", { name: "Pular para o conteúdo" });
+      await expect(skipLink).toHaveAttribute("href", `#${main.id}`);
+      main.scrollIntoView({ block: "start" });
+      main.focus();
+      await waitFor(() => expect(main).toHaveFocus());
+      await waitFor(() => expect(rect(main).top).toBeGreaterThanOrEqual(rect(bar).bottom - 0.5));
+    } finally {
+      scroller.scrollTo(0, 0);
+    }
   },
 });
 

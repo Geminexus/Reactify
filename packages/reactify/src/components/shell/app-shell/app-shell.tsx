@@ -329,6 +329,9 @@ export function AppShell(allProps: AppShellProps) {
           className={cn(
             "flex min-h-0 min-w-0 flex-col outline-none focus-visible:focus-outline-inset [grid-area:main]",
             !documentScroll && "overflow-auto",
+            // A ida a `#conteudo` (link de pular) para abaixo da app bar presa;
+            // `0px` quando o `main` rola.
+            "scroll-mt-(--shell-sticky-top)",
             inset && "m-1 rounded-xl border border-border bg-background",
             classNames?.main,
           )}
