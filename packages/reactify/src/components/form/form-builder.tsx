@@ -134,8 +134,9 @@ export interface FormBuilderProps<S extends z.ZodObject> {
   /**
    * Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração
    * pendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o
-   * `onSubmit`) e Descartar volta ao que estava salvo. Um envio que dá certo
-   * faz dos valores enviados a nova base. `true` usa a posição padrão; o
+   * `onSubmit`) e Descartar volta ao que estava salvo. Todo envio que dá certo
+   * (com ou sem `saveBar`) faz dos valores enviados a nova base, e o
+   * `onDirtyChange(false)` chega. `true` usa a posição padrão; o
    * objeto aceita `placement`, `slots`, `className` e `classNames`. Os botões
    * de envio do formulário (`submitLabel`) seguem como estão.
    */
@@ -209,23 +210,24 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // novo zera a conta, e o sucesso dele reinicia o tempo.
   const [successCount, setSuccessCount] = useState(0);
   const formElementRef = useRef<HTMLFormElement>(null);
-  // Com `saveBar`, os valores crus (como estão nos campos, antes do schema
-  // transformar) do último envio em andamento, para virarem a base se ele der
-  // certo: a base parseada (`.trim()`, coerção) nunca bateria com a tela.
+  // Os valores crus (como estão nos campos, antes do schema transformar) do
+  // último envio em andamento, para virarem a base se ele der certo: a base
+  // parseada (`.trim()`, coerção) nunca bateria com a tela.
   const sentRef = useRef<FieldValues | null>(null);
   const controller = useFormController({
     schema,
     sections,
     defaultValues,
     onSubmit: async (values) => {
-      if (saveBar) sentRef.current = controller.form.getValues();
+      sentRef.current = controller.form.getValues();
       await onSubmit(values);
     },
     onSubmitted: () => {
       setSuccessCount((count) => count + 1);
-      // O salvo vira a nova base: `isDirty` e Descartar passam a olhar para
-      // ele. Os valores na tela ficam (a pessoa pode ter editado no meio do envio).
-      if (saveBar && sentRef.current) {
+      // O salvo vira a nova base, com ou sem `saveBar`: `isDirty`,
+      // `onDirtyChange` e Descartar passam a olhar para ele. Os valores na
+      // tela ficam (a pessoa pode ter editado no meio do envio).
+      if (sentRef.current) {
         const { form } = controller;
         form.reset({ ...form.formState.defaultValues, ...sentRef.current }, { keepValues: true });
       }
