@@ -263,6 +263,48 @@ describe("Tabs com href", () => {
     expect(items).toHaveAttribute("aria-selected", "true");
     expect(onValueChange).toHaveBeenCalledWith("items");
   });
+
+  it("no teclado, as setas percorrem as abas com link e Enter ou Espaço escolhem a aba", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a
+            href={href}
+            {...props}
+            onClick={(event) => {
+              event.preventDefault();
+              props.onClick?.(event);
+            }}
+          >
+            {children}
+          </a>
+        )}
+      >
+        <Tabs label="Seções do pedido" tabs={linkTabs} onValueChange={onValueChange} />
+      </KitProvider>,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("tab", { name: "Resumo" })).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    const items = screen.getByRole("tab", { name: "Itens" });
+    expect(items).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(items).toHaveAttribute("aria-selected", "true");
+    expect(onValueChange).toHaveBeenLastCalledWith("items");
+
+    // Espaço ativa a aba como em qualquer aba; num `<a>` tratado como botão
+    // nativo, o navegador não faz nada com ele.
+    await user.keyboard("{ArrowRight}");
+    const payment = screen.getByRole("tab", { name: "Pagamento" });
+    expect(payment).toHaveFocus();
+    await user.keyboard(" ");
+    expect(payment).toHaveAttribute("aria-selected", "true");
+    expect(onValueChange).toHaveBeenLastCalledWith("payment");
+  });
 });
 
 describe("Tabs classNames", () => {
