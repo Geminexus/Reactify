@@ -422,11 +422,12 @@ o padrão (a rolagem da tabela, o `rel` do link, a regra de imagem, o
 
 ```tsx
 <DataTable
+  items={orders}
+  columns={columns}
   slots={{
     summary: ({ total, selected }) =>
       selected > 0 ? `${selected} de ${total} pedidos marcados` : `${total} pedidos`,
   }}
-  {...table}
 />
 
 <Stepper

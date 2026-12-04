@@ -1,19 +1,12 @@
 import { useState } from "react";
 import { fn } from "storybook/test";
 
-import { DataTable, type DataTableProps, type TableState } from "./data-table";
+import { DataTable, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { orders, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
 
 // Dados e tabelas das composições de seleção e filtros: só para as stories.
-
-const success: DataTableProps<unknown>["query"] = {
-  status: "success",
-  error: null,
-  isFetching: false,
-  refetch: fn(),
-};
 
 export interface CustomerRow {
   id: string;
@@ -87,25 +80,16 @@ export function PanelFiltersTable({
 }: {
   onApply: (filters: TableState["filters"]) => void;
 }) {
-  const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, filters: {} });
   return (
-    <div className="p-2">
-      <DataTable<PeriodOrderRow>
-        mode="client"
-        rows={periodOrders}
-        columns={periodColumns}
-        getRowId={(row) => row.id}
-        query={success}
-        empty={{ title: "Nenhum pedido ainda" }}
-        emptyFiltered={{ title: "Nenhum pedido com esses filtros" }}
-        filters={mobileFilters}
-        state={state}
-        onStateChange={(next) => {
-          onApply(next.filters);
-          setState(next);
-        }}
-      />
-    </div>
+    <DataTable
+      className="p-2"
+      items={periodOrders}
+      columns={periodColumns}
+      empty={{ title: "Nenhum pedido ainda" }}
+      emptyFiltered={{ title: "Nenhum pedido com esses filtros" }}
+      filterFields={mobileFilters}
+      onStateChange={(next) => onApply(next.filters)}
+    />
   );
 }
 
@@ -137,12 +121,10 @@ export function ServerOrdersTable({
       <DataTable<OrderRow>
         mode="server"
         total={matching.length}
-        rows={matching.slice(start, start + state.pageSize)}
+        items={matching.slice(start, start + state.pageSize)}
         columns={serverColumns}
-        getRowId={(row) => row.id}
-        query={success}
         empty={{ title: "Nenhum pedido ainda" }}
-        filters={serverFilters}
+        filterFields={serverFilters}
         state={state}
         onStateChange={setState}
         selection={{

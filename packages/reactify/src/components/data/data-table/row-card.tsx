@@ -70,7 +70,9 @@ export function cardDataCellClass<R>(column: ColumnConfig<R>, reservesMenu: bool
  * o título (prioridade 1, posto à frente) ou, sem título, a primeira célula
  * visível. Sem menu, nenhuma.
  */
-export function cardMenuColumn<R>(columns: ColumnConfig<R>[]): ColumnConfig<R> | undefined {
+export function cardMenuColumn<R>(
+  columns: readonly ColumnConfig<R>[],
+): ColumnConfig<R> | undefined {
   if (!columns.some((column) => column.type === "actions")) return undefined;
   return (
     columns.find((column) => column.priority === 1) ??
@@ -196,7 +198,7 @@ export function RowCard<R>({
   classNames,
 }: {
   row: R;
-  columns: ColumnConfig<R>[];
+  columns: readonly ColumnConfig<R>[];
   label: string;
   density: KitDensity;
   /** Modo da seleção; `undefined` quando a tabela não tem seleção. */
@@ -209,7 +211,7 @@ export function RowCard<R>({
   renderExpanded?: (row: R) => ReactNode;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  /** Abrir a linha (`onRowClick`); ver `rowInteractionProps`. */
+  /** Abrir a linha (`onItemClick`); ver `rowInteractionProps`. */
   onOpen?: () => void;
   /** Id da pista de teclado da tabela (`RowClickHint`). */
   clickHintId?: string;

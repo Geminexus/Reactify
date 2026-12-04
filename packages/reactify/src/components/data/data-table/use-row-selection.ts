@@ -1,6 +1,5 @@
-import { useState } from "react";
-
 import type { DataTableSelection } from "./data-table";
+import { useControllableState } from "../../../lib/use-controllable-state";
 
 // A seleção de linhas da `DataTable`: os ids marcados, guardados aqui ou no
 // app (controlada), e o conjunto efetivo que a tabela mostra e entrega às
@@ -11,7 +10,7 @@ export interface RowSelection {
   mode: "single" | "multiple" | null;
   /**
    * O conjunto efetivo: no modo cliente, os marcados que ainda passam nos
-   * filtros (e estão em `rows`); no servidor, os marcados. É o que a barra
+   * filtros (e estão em `items`); no servidor, os marcados. É o que a barra
    * conta e o que `bulkActions` recebe.
    */
   selectedIds: string[];
@@ -38,9 +37,15 @@ export function useRowSelection({
   /** Ids que passam nos filtros (modo cliente, sem paginar); `null` no servidor. */
   visibleIds: ReadonlySet<string> | null;
 }): RowSelection {
-  const [internal, setInternal] = useState<readonly string[]>([]);
+  const onSelectedChange = selection?.onSelectedChange;
+  const [stored, setStored] = useControllableState<readonly string[]>({
+    value: selection?.selected,
+    defaultValue: [],
+    // O `replace` só escreve arrays novos (`string[]`).
+    onChange: onSelectedChange && ((ids) => onSelectedChange(ids as string[])),
+    name: "DataTable.selection.selected",
+  });
   const mode = selection ? (selection.mode ?? "multiple") : null;
-  const stored = selection?.selected ?? internal;
   // Valor inválido falha explícito: a seleção única não escolhe por conta própria um dos ids.
   if (mode === "single" && stored.length > 1) {
     throw new Error(
@@ -53,8 +58,7 @@ export function useRowSelection({
   const replace = (ids: string[]) => {
     // Mesmos ids na mesma ordem: nada a avisar (a poda de filtro chama sempre).
     if (ids.length === stored.length && ids.every((id, index) => id === stored[index])) return;
-    if (selection?.selected === undefined) setInternal(ids);
-    selection?.onSelectedChange?.(ids);
+    setStored(ids);
   };
 
   return {

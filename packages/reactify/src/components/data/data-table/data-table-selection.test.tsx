@@ -44,12 +44,12 @@ const firstPage: TableState = { page: 1, pageSize: 10, filters: {} };
 /** As props comuns da tabela de pedidos; o teste completa modo, estado e seleção. */
 function baseProps() {
   return {
-    rows: orders,
+    items: orders,
     columns,
-    getRowId: (row: OrderRow) => row.id,
+    getItemId: (row: OrderRow) => row.id,
     query: successQuery,
     empty: { title: "Nenhum pedido ainda" },
-    filters: statusFilter,
+    filterFields: statusFilter,
   };
 }
 
@@ -101,7 +101,7 @@ function ServerTable({ selection }: { selection: DataTableSelection }) {
       {...baseProps()}
       mode="server"
       total={25}
-      rows={orders.slice(start, start + state.pageSize)}
+      items={orders.slice(start, start + state.pageSize)}
       state={state}
       onStateChange={setState}
       selection={selection}
@@ -262,7 +262,7 @@ describe("DataTable: seleção persistente no modo servidor", () => {
         {...baseProps()}
         mode="server"
         total={25}
-        rows={orders.slice(0, 10)}
+        items={orders.slice(0, 10)}
         state={state}
         onStateChange={() => {}}
         selection={selection}
@@ -289,7 +289,7 @@ describe("DataTable: seleção persistente no modo servidor", () => {
         {...baseProps()}
         mode="server"
         total={25}
-        rows={orders.slice(0, 10)}
+        items={orders.slice(0, 10)}
         state={{ ...firstPage, filters }}
         onStateChange={() => {}}
         selection={selection}
@@ -316,7 +316,7 @@ describe("DataTable: seleção persistente no modo servidor", () => {
           {...baseProps()}
           mode="server"
           total={25}
-          rows={orders.slice(0, 10)}
+          items={orders.slice(0, 10)}
           state={{ ...firstPage, filters }}
           onStateChange={() => {}}
           selection={archiveSelection(vi.fn(), {

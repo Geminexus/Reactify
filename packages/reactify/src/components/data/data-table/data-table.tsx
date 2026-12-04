@@ -5,13 +5,14 @@ import type { FieldValues } from "react-hook-form";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import type { ColumnConfig } from "./columns";
 import { useDataTableModel } from "./use-data-table-model";
+import { useTableSource } from "./use-table-source";
 import { CardSortSelect } from "./row-card";
 import { TableView } from "./table-view";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import { LoadingRegion } from "../../feedback/skeleton/loading-region";
-import type { DataState } from "../../../lib/data-state";
+import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
@@ -29,6 +30,8 @@ export interface TableState {
   sort?: { id: string; desc: boolean };
   /** Filtros pela chave; no modo cliente, a chave é o `id` da coluna que filtra. */
   filters: Record<string, unknown>;
+  /** Texto da busca. */
+  search?: string;
 }
 
 /** O que as ações em lote recebem além dos ids. */
@@ -66,14 +69,14 @@ type SelectionIds =
  * caminho.
  *
  * O que a barra conta e o que `bulkActions` recebe é o conjunto efetivo: no
- * `client`, os marcados que estão em `rows` e passam nos filtros (inclusive
+ * `client`, os marcados que estão em `items` e passam nos filtros (inclusive
  * filtro trocado por fora, pela URL ou pelo voltar); no `server`, os
  * marcados, mesmo de outras páginas, e filtro trocado por fora também esvazia
  * a seleção (controlada: o kit chama `onSelectedChange([])`). No `server` a
  * tabela não sabe que uma linha foi apagada: a ação que apaga chama `helpers.clear()`.
  *
- * Na linha: com alguma linha marcada (ou sem `onRowClick`), clicar nela marca
- * ou desmarca; sem nenhuma marcada, o clique abre (`onRowClick`).
+ * Na linha: com alguma linha marcada (ou sem `onItemClick`), clicar nela marca
+ * ou desmarca; sem nenhuma marcada, o clique abre (`onItemClick`).
  * Pelo teclado, a linha focada marca ou desmarca com Espaço e abre com Enter.
  * Toda linha vira parada de Tab (a linha e a caixa, ou o radio: duas por
  * linha), e cada `<tr>` tem `aria-selected`. A linha marcada no `multiple`
@@ -83,9 +86,9 @@ type SelectionIds =
  */
 export type DataTableSelection = SelectionIds & {
   /**
-   * Com linha marcada, ou sem `onRowClick`, clicar na linha marca ou desmarca
-   * em vez de chamar o `onRowClick` (padrão `true`). `false` deixa o clique
-   * sempre abrir (sem `onRowClick`, o clique não faz nada); o Espaço continua
+   * Com linha marcada, ou sem `onItemClick`, clicar na linha marca ou desmarca
+   * em vez de chamar o `onItemClick` (padrão `true`). `false` deixa o clique
+   * sempre abrir (sem `onItemClick`, o clique não faz nada); o Espaço continua
    * marcando.
    */
   selectOnRowClick?: boolean;
@@ -103,42 +106,62 @@ export type DataTableSelection = SelectionIds & {
       }
   );
 
+// Sem distribuir: `R` nu distribuiria sobre `never`, e o `DataTableProps<never>`
+// do `KitComponentDefaults.DataTable` viraria `never`.
+type ItemIdProp<R> = [R] extends [{ id: string | number }]
+  ? {
+      /** Id estável do item: chave do React e valor da seleção. Padrão: `String(item.id)`. */
+      getItemId?: (item: R) => string;
+    }
+  : {
+      /** Id estável do item: chave do React e valor da seleção (o item não tem `id`). */
+      getItemId: (item: R) => string;
+    };
+
+/**
+ * Um campo de filtro da `DataTable`: o `name` é a chave em `state.filters`. O
+ * `R` é o tipo do item, para o filtro por função que o campo vai aceitar.
+ */
+export type DataTableFilterField<R> = FilterFieldConfig;
+
 interface DataTableBaseProps<R> {
-  /** Linhas: a lista inteira no modo `client`, só a página no modo `server`. */
-  rows: R[];
+  /** Itens: a lista inteira no modo `client`, só a página no modo `server`. */
+  items: readonly R[];
   /**
    * Colunas por configuração (`text`, `status`, `date`, `number`, `actions`
    * ou `custom`), com `priority` para o cartão do celular: 1 é o título, 2
    * aparece com rótulo e 3 some.
    */
-  columns: ColumnConfig<R>[];
-  /**
-   * Página, tamanho da página, ordenação e filtros (controlado). É o que o
-   * app liga à URL.
-   */
-  state: TableState;
-  /** Recebe o estado novo a cada troca de página, tamanho, ordem ou filtro. */
-  onStateChange: (state: TableState) => void;
-  /** Id estável da linha: chave do React e valor da seleção. */
-  getRowId: (row: R) => string;
+  columns: readonly ColumnConfig<R>[];
   /**
    * Liga a seleção, única (`mode: "single"`) ou múltipla (o padrão, com
    * `bulkActions`). Persiste entre páginas e ordens; trocar o filtro poda (ver
    * `DataTableSelection`).
    */
   selection?: DataTableSelection;
-  /** Estado da busca das linhas (carregando, erro, atualizando). */
-  query: Omit<DataState<unknown>, "data">;
-  /** Lista vazia sem filtro: o que falta e a ação que resolve. */
-  empty: EmptyConfig;
+  /**
+   * Estado da busca dos itens (`DataStateInput` sem `data`): o resultado do
+   * TanStack Query serve direto. Padrão: `status` `"success"`. O `status`
+   * `"error"` vence o `loading`.
+   */
+  query?: Partial<Omit<DataStateInput<unknown>, "data">>;
+  /**
+   * Carregando, sem montar uma `query`: sem itens, o esqueleto; com itens, a
+   * barra de "atualizando" sob o cabeçalho.
+   */
+  loading?: boolean;
+  /** Lista vazia sem filtro: o que falta e a ação que resolve. Padrão: o `emptyTitle` das mensagens. */
+  empty?: EmptyConfig;
   /** Lista vazia por causa dos filtros; ganha sempre "Limpar filtros". */
   emptyFiltered?: EmptyConfig;
+  /** Texto do erro; sem ele, o `loadError` das mensagens do kit. */
+  errorMessage?: string;
   /**
    * Campos de filtro, num cartão próprio acima da tabela (com a tabela dentro
    * de um `Card`, uma faixa com fio embaixo, sem outro quadro); o `name` de
    * cada campo é a chave em `state.filters`.
    */
-  filters?: FilterFieldConfig[];
+  filterFields?: DataTableFilterField<R>[];
   /**
    * Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` do
    * `TableFilters`). As classes dos filtros seguem a chave `TableFilters` dos
@@ -189,7 +212,7 @@ interface DataTableBaseProps<R> {
    * linha marcada (o clique marca; ver `DataTableSelection`). Pelo teclado, a
    * linha recebe foco (Tab) e abre com Enter.
    */
-  onRowClick?: (row: R) => void;
+  onItemClick?: (item: R) => void;
   /** Classes da raiz (margem, largura, `--data-table-max-height`). */
   className?: string;
   /**
@@ -228,16 +251,31 @@ export type DataTablePart = (typeof dataTableParts)[number];
 export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
 
 /**
- * `client`: a lista inteira chega em `rows` e a tabela ordena, filtra e pagina
- * em memória. `server`: `rows` é a página já filtrada pelo servidor, `total`
- * (obrigatório) dá o número de páginas e a ordenação fica desligada.
+ * `client` (o padrão): a lista inteira chega em `items` e a tabela ordena,
+ * filtra e pagina em memória, com o estado guardado nela (`defaultState`) ou
+ * no app (`state` + `onStateChange`). `server`: `items` é a página já
+ * filtrada pelo servidor, `total` dá o número de páginas, a ordenação fica
+ * desligada e o estado é sempre do app.
  */
 export type DataTableProps<R> = DataTableBaseProps<R> &
+  ItemIdProp<R> &
   (
     | {
-        /** `client`: a tabela ordena, filtra e pagina em memória. */
-        mode: "client";
-        total?: undefined;
+        /** `client`: a tabela ordena, filtra e pagina em memória (o padrão). */
+        mode?: "client";
+        /**
+         * Página, tamanho da página, ordenação e filtros, controlados pelo app
+         * (o que ele liga à URL). Sem ele, a tabela guarda o estado.
+         */
+        state?: TableState;
+        /**
+         * Estado inicial sem controlar: o que falta vem de `{ page: 1,
+         * pageSize: pageSizeOptions[0], filters: {} }`.
+         */
+        defaultState?: Partial<TableState>;
+        /** Recebe o estado novo a cada troca de página, tamanho, ordem ou filtro. */
+        onStateChange?: (state: TableState) => void;
+        total?: never;
       }
     | {
         /**
@@ -245,13 +283,26 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
          * de páginas e a ordenação pelo cabeçalho fica desligada.
          */
         mode: "server";
-        /** Total de linhas no servidor. */
+        /** Página, tamanho, ordenação e filtros: o que o app pede ao backend. */
+        state: TableState;
+        /** Recebe o estado novo a cada troca de página, tamanho, ordem ou filtro. */
+        onStateChange: (state: TableState) => void;
+        /** Total de itens no servidor. */
         total: number;
+        defaultState?: never;
       }
   );
 
 /**
  * Tabela de dados sobre `@tanstack/react-table`, por configuração de colunas.
+ *
+ * @example
+ * <DataTable items={orders} columns={orderColumns} />
+ *
+ * Sem `state`, a tabela guarda página, ordem e filtros (`defaultState` dá o
+ * início); com `state` + `onStateChange`, o app controla (para ligar à URL).
+ * `loading` e `query` (o resultado do TanStack Query serve) dão a carga e o erro.
+ *
  * Cobre a primeira carga (a mesma tabela, com o cabeçalho real e a ordenação
  * sobre linhas de esqueleto; com `width` em toda coluna, sem salto quando as
  * linhas chegam), o "atualizando" (barra sob o cabeçalho, com as linhas à
@@ -292,41 +343,45 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * filtros seguem a chave `TableFilters` dos padrões, não uma parte daqui.
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
+  const props = useKitDefaults("DataTable", allProps);
   const {
-    mode,
-    rows,
+    mode = "client",
+    items,
     columns,
-    state,
-    onStateChange,
     total,
-    getRowId,
     selection,
-    query,
-    empty,
     emptyFiltered,
-    filters,
+    errorMessage,
+    filterFields,
     filterOptions,
     density = "default",
     pageSizeOptions = defaultPageSizeOptions,
     stickyHeader = false,
     columnVisibility = false,
     renderExpanded,
-    onRowClick,
+    onItemClick,
     className,
     classNames,
     slots,
-  } = useKitDefaults("DataTable", allProps);
+  } = props;
   const { messages, icons } = useKit();
   const isClient = mode === "client";
+  const empty = props.empty ?? { title: messages.emptyTitle };
+  const { state, setState, query, getItemId } = useTableSource({
+    ...props,
+    // O `getItemId` mora num tipo condicional sobre `R`: lido pelo formato comum.
+    getItemId: (props as { getItemId?: (item: R) => string }).getItemId,
+    pageSizeOptions,
+  });
   const loaded = query.status === "success";
   const model = useDataTableModel({
     mode,
-    rows,
+    items,
     columns,
     state,
-    onStateChange,
+    setState,
     total,
-    getRowId,
+    getItemId,
     selection,
     loaded,
   });
@@ -341,7 +396,11 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const setFilters = (next: Record<string, unknown>) =>
     changeState({ ...state, page: 1, filters: next });
 
-  const sortableColumns = isClient ? sortableOf(columns, hiddenColumns, state.sort?.id) : [];
+  // Vazio, vazio por filtro ou erro sem itens: não há o que ordenar no cartão.
+  const nothingShown =
+    (loaded && filteredCount === 0) || (query.status === "error" && items.length === 0);
+  const sortableColumns =
+    isClient && !nothingShown ? sortableOf(columns, hiddenColumns, state.sort?.id) : [];
   const textVars = tableTextVars({
     state,
     pageRowCount: table.getRowModel().rows.length,
@@ -357,7 +416,6 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const viewProps = {
     table,
     columns,
-    getRowId,
     summary,
     density,
     selection: model.selection,
@@ -365,7 +423,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     stickyHeader,
     columnVisibility,
     renderExpanded,
-    onRowClick,
+    onItemClick,
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
     classNames,
@@ -384,10 +442,10 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
         data-slot="data-table"
         className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
       >
-        {filters && filters.length > 0 && (
+        {filterFields && filterFields.length > 0 && (
           <TableFilters
             {...filterOptions}
-            fields={filters}
+            fields={filterFields}
             values={state.filters}
             onChange={setFilters}
             // O vazio por filtro já traz "Limpar filtros"; um botão só.
@@ -406,13 +464,10 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
         <QueryState
           // O "atualizando" da tabela é a barra sob o cabeçalho, sem linha extra que
           // empurra a lista; por isso o `isFetching` não chega ao `QueryState`.
-          query={{
-            ...query,
-            isFetching: false,
-            data: query.status === "error" && rows.length === 0 ? undefined : rows,
-          }}
+          query={{ ...query, isFetching: false }}
           isEmpty={() => filteredCount === 0}
           empty={emptyConfig}
+          errorMessage={errorMessage}
           skeleton={skeleton}
         >
           {() =>
@@ -421,7 +476,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             ) : (
               <TableView
                 {...viewProps}
-                refreshing={query.isFetching}
+                refreshing={query.isFetching ?? false}
                 footer={
                   <PageFooter
                     pageInfo={pageInfo}
@@ -460,7 +515,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
  * enquanto é a ordenação ativa (ver `columnVisibility`).
  */
 function sortableOf<R>(
-  columns: ColumnConfig<R>[],
+  columns: readonly ColumnConfig<R>[],
   hidden: ReadonlySet<string>,
   activeId: string | undefined,
 ): ColumnConfig<R>[] {

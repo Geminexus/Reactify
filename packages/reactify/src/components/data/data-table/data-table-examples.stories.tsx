@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { fn } from "storybook/test";
 import {
   CircleCheckIcon,
@@ -12,7 +11,7 @@ import {
   WarehouseIcon,
 } from "lucide-react";
 
-import { DataTable, type DataTableProps, type TableState } from "./data-table";
+import { DataTable } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { FilterFieldConfig } from "../table-filters";
 import preview from "../../../../../../apps/docs/.storybook/preview";
@@ -22,28 +21,6 @@ import preview from "../../../../../../apps/docs/.storybook/preview";
  * estoque (seleção, expansão, filtros e densidade compacta) e uma agenda de
  * contatos (curta, confortável, só com ações de linha).
  */
-
-const success: DataTableProps<unknown>["query"] = {
-  status: "success",
-  error: null,
-  isFetching: false,
-  refetch: fn(),
-};
-
-/** Tabela dona do próprio estado, como a tela faria com o estado na URL. */
-function OwnedTable<R extends object>(
-  props: Omit<
-    Extract<DataTableProps<R>, { mode: "client" }>,
-    "state" | "onStateChange" | "mode" | "total"
-  >,
-) {
-  const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, filters: {} });
-  return (
-    <div className="p-2">
-      <DataTable<R> {...props} mode="client" state={state} onStateChange={setState} />
-    </div>
-  );
-}
 
 interface StockRow {
   id: string;
@@ -166,13 +143,12 @@ const meta = preview.meta({
 export const Estoque = meta.story({
   name: "Estoque por depósito",
   render: () => (
-    <OwnedTable<StockRow>
-      rows={stock}
+    <DataTable
+      className="p-2"
+      items={stock}
       columns={stockColumns}
-      getRowId={(row) => row.id}
-      query={success}
       density="compact"
-      filters={stockFilters}
+      filterFields={stockFilters}
       empty={{ icon: <WarehouseIcon />, title: "Nenhum produto em estoque" }}
       emptyFiltered={{ title: "Nenhum produto com esses filtros" }}
       selection={{
@@ -274,14 +250,13 @@ const contactColumns: ColumnConfig<ContactRow>[] = [
 export const Contatos = meta.story({
   name: "Agenda de contatos",
   render: () => (
-    <OwnedTable<ContactRow>
-      rows={contacts}
+    <DataTable
+      className="p-2"
+      items={contacts}
       columns={contactColumns}
-      getRowId={(row) => row.id}
-      query={success}
       density="comfortable"
       empty={{ icon: <UsersIcon />, title: "Nenhum contato ainda" }}
-      onRowClick={fn()}
+      onItemClick={fn()}
     />
   ),
   parameters: {

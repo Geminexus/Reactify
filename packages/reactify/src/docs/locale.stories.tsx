@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { DataTable, type TableState } from "../components/data/data-table/data-table";
+import { DataTable } from "../components/data/data-table/data-table";
 import type { ColumnConfig } from "../components/data/data-table/columns";
 import { Metric } from "../components/data/metric/metric";
 import { KitProvider } from "../lib/kit-provider";
@@ -81,27 +81,17 @@ function LocaleFrame(props: {
 }
 
 function CustomersExample({ copy }: { copy: ExampleCopy }) {
-  const [state, setState] = useState<TableState>({
-    page: 1,
-    pageSize: 10,
-    filters: {},
-    sort: { id: "name", desc: false },
-  });
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-6">
         <Metric label={copy.customers} value={1_482_310} format="compact" />
         <Metric label={copy.revenue} value={48_210.5} format="currency" delta={{ value: -1_250 }} />
       </div>
-      <DataTable<CustomerRow>
-        mode="client"
-        rows={customers}
+      <DataTable
+        items={customers}
         columns={customerColumns(copy)}
-        getRowId={(row) => row.id}
-        query={{ status: "success", error: null, isFetching: false, refetch: () => {} }}
         empty={{ title: copy.empty }}
-        state={state}
-        onStateChange={setState}
+        defaultState={{ sort: { id: "name", desc: false } }}
       />
     </div>
   );

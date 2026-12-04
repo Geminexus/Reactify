@@ -31,9 +31,9 @@ function CustomersTable() {
   return (
     <DataTable<CustomerRow>
       mode="client"
-      rows={customers}
+      items={customers}
       columns={columns}
-      getRowId={(row) => row.id}
+      getItemId={(row) => row.id}
       query={{ status: "success", error: null, isFetching: false, refetch: vi.fn() }}
       empty={{ title: "No customers yet" }}
       state={state}
@@ -90,9 +90,9 @@ describe("DataTable no locale do KitProvider", () => {
       <KitProvider locale="en-US" messages={enUSMessages}>
         <DataTable<CustomerRow>
           mode="client"
-          rows={customers}
+          items={customers}
           columns={dateOnly}
-          getRowId={(row) => row.id}
+          getItemId={(row) => row.id}
           query={{ status: "success", error: null, isFetching: false, refetch: vi.fn() }}
           empty={{ title: "No customers yet" }}
           state={{ page: 1, pageSize: 10, filters: {} }}

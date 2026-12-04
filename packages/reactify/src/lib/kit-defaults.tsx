@@ -145,7 +145,17 @@ export interface KitComponentDefaults {
    */
   Confirmation: Pick<ConfirmationProps, "className" | "classNames" | "slots">;
   Container: Pick<ContainerProps, "width" | "gutters" | "className">;
-  DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames" | "slots">;
+  DataTable: Pick<
+    DataTableProps<never>,
+    | "density"
+    | "pageSizeOptions"
+    | "stickyHeader"
+    | "empty"
+    | "errorMessage"
+    | "className"
+    | "classNames"
+    | "slots"
+  >;
   DateField: { classNames?: ClassNames<DateFieldPart> };
   Dialog: Pick<DialogProps, "size" | "mobile" | "fullscreen" | "className" | "classNames">;
   Drawer: Pick<DrawerProps, "mode" | "expandOnHover" | "submenu" | "className" | "classNames">;
@@ -318,7 +328,13 @@ const valueKeys: ValueKeys = {
   CommandPalette: {},
   Confirmation: {},
   Container: { width: false, gutters: false },
-  DataTable: { density: true },
+  DataTable: {
+    density: true,
+    pageSizeOptions: false,
+    stickyHeader: false,
+    empty: false,
+    errorMessage: false,
+  },
   DateField: {},
   Dialog: { size: false, mobile: false, fullscreen: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },

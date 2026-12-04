@@ -17,7 +17,7 @@ import {
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { Button } from "../../actions/button/button";
-import { OrdersTable, type OrderRow } from "../../../docs/orders-table.fixture";
+import { OrdersTable } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -144,36 +144,22 @@ const filterFields: FilterFieldConfig[] = [
   },
 ];
 
-const success: DataTableProps<InvoiceRow>["query"] = {
-  status: "success",
-  error: null,
-  isFetching: false,
-  refetch: fn(),
-};
-
-const initialState: TableState = { page: 1, pageSize: 10, filters: {} };
-
 /**
- * Dono do estado na story, como o app consumidor faz na tela (ligando o
- * estado à URL, por exemplo). No modo
- * server, simula o servidor: devolve só a página pedida e o total.
+ * Simula o servidor na story: o estado fica no app (como a tela que o liga à
+ * URL) e a tabela recebe só a página pedida e o total.
  */
-function ControlledTable(props: DataTableProps<InvoiceRow>) {
-  const [state, setState] = useState(props.state);
-  const tableProps: DataTableProps<InvoiceRow> =
-    props.mode === "server"
-      ? {
-          ...props,
-          rows: props.rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize),
-          total: props.rows.length,
-        }
-      : props;
+function ServerTable({ onStateChange }: { onStateChange?: (state: TableState) => void }) {
+  const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, filters: {} });
+  const start = (state.page - 1) * state.pageSize;
   return (
-    <DataTable<InvoiceRow>
-      {...tableProps}
+    <DataTable
+      items={invoices.slice(start, start + state.pageSize)}
+      columns={columns}
+      mode="server"
+      total={invoices.length}
       state={state}
       onStateChange={(next) => {
-        props.onStateChange(next);
+        onStateChange?.(next);
         setState(next);
       }}
     />
@@ -184,20 +170,22 @@ const meta = preview.meta({
   title: "Dados/DataTable",
   component: DataTable<InvoiceRow>,
   // Moldura própria, mais fina que o `padded` (ver `layout`): as colunas padrão
-  // cabem no quadro da página de docs a 1440 sem rolagem lateral.
+  // cabem no quadro da página de docs a 1440 sem rolagem lateral. No modo
+  // `client` o estado fica na tabela; o `server` pede o estado no app.
   render: (args) => (
     <div className="p-2">
-      <ControlledTable {...args} />
+      {args.mode === "server" ? (
+        <ServerTable onStateChange={args.onStateChange} />
+      ) : (
+        <DataTable<InvoiceRow> {...args} />
+      )}
     </div>
   ),
   args: {
     mode: "client",
-    rows: invoices,
+    items: invoices,
     columns,
-    state: initialState,
     onStateChange: fn(),
-    getRowId: (row: InvoiceRow) => row.id,
-    query: success,
     empty: {
       icon: <ReceiptIcon />,
       title: "Nenhuma fatura ainda",
@@ -216,9 +204,9 @@ const meta = preview.meta({
       description:
         "`client`: ordena, filtra e pagina em memória. `server`: a página vem pronta, `total` dá as páginas e a ordenação fica desligada.",
     },
-    rows: {
+    items: {
       control: "object",
-      description: "Linhas: a lista inteira (cliente) ou a página (server).",
+      description: "Itens: a lista inteira (cliente) ou a página (server).",
     },
     columns: {
       control: "object",
@@ -226,12 +214,22 @@ const meta = preview.meta({
         "Colunas por configuração: `text`, `status`, `date`, `number`, `actions` ou `custom`, com `priority` para o cartão do celular. A coluna `date` aceita `format` (`date`, `datetime` ou `time`; padrão `datetime`) e `number` exige o `format` do número.",
     },
     state: {
-      control: "object",
-      description: "Página, tamanho, ordenação e filtros (o que o app liga à URL).",
+      control: false,
+      description:
+        "Página, tamanho, ordenação e filtros controlados pelo app (o que ele liga à URL). Sem ele, no modo `client`, a tabela guarda o estado.",
+    },
+    defaultState: {
+      control: false,
+      description:
+        "Estado inicial sem controlar; o que falta vem de `{ page: 1, pageSize: pageSizeOptions[0], filters: {} }`.",
     },
     onStateChange: { description: "Recebe o estado novo a cada troca de página, ordem ou filtro." },
-    total: { control: "number", description: "Total de linhas no servidor (só no modo server)." },
-    getRowId: { control: false, description: "Id estável da linha (seleção e chave)." },
+    total: { control: "number", description: "Total de itens no servidor (só no modo server)." },
+    getItemId: {
+      control: false,
+      description:
+        "Id estável do item (seleção e chave). Padrão `String(item.id)`; obrigatório quando o item não tem `id`.",
+    },
     selection: {
       control: false,
       description: "Liga a seleção; `bulkActions` recebe os ids marcados.",
@@ -239,17 +237,26 @@ const meta = preview.meta({
     query: {
       control: "object",
       description:
-        "Estado da busca (`DataState` sem `data`): `status`, `error`, `isFetching` e `refetch`.",
+        "Estado da busca (`DataStateInput` sem `data`, parcial): `status` (padrão `success`), `error`, `isFetching` e `refetch`. O resultado do TanStack Query serve direto.",
+    },
+    loading: {
+      control: "boolean",
+      description: "Carregando: sem itens, o esqueleto; com itens, a barra de atualizando.",
+      table: { defaultValue: { summary: "false" } },
     },
     empty: {
       control: "object",
-      description: "Vazio sem filtro: o que falta e a ação que resolve.",
+      description: "Vazio sem filtro: o que falta e a ação que resolve. Padrão: “Nenhum item”.",
     },
     emptyFiltered: {
       control: "object",
       description: "Vazio por filtro; ganha sempre o botão “Limpar filtros”.",
     },
-    filters: {
+    errorMessage: {
+      control: "text",
+      description: "Texto do erro; sem ele, o do kit (“Não foi possível carregar”).",
+    },
+    filterFields: {
       control: "object",
       description: "Campos de filtro (os mesmos do `FormBuilder`); o `name` é a chave do filtro.",
     },
@@ -262,9 +269,9 @@ const meta = preview.meta({
     pageSizeOptions: {
       control: "object",
       description:
-        "Opções do seletor de itens por página (padrão `[10, 25, 50, 100]`); `state.pageSize` é uma delas.",
+        "Opções do seletor de itens por página (padrão `[10, 25, 50, 100]`); `state.pageSize` é uma delas e a primeira é o tamanho inicial.",
     },
-    // A descrição destas (e de `renderExpanded` e `onRowClick`, funções sem
+    // A descrição destas (e de `renderExpanded` e `onItemClick`, funções sem
     // controle) vem do TSDoc (docgen); os exemplos estão em Recursos.
     stickyHeader: { control: "boolean", table: { defaultValue: { summary: "false" } } },
     columnVisibility: { control: "boolean", table: { defaultValue: { summary: "false" } } },
@@ -278,6 +285,7 @@ const meta = preview.meta({
 
 **Quando usar**
 - Para listas de registros que a pessoa compara, ordena ou filtra (faturas, pedidos, clientes).
+- O caso comum é \`<DataTable items={pedidos} columns={colunas} />\`: a tabela guarda página, ordem e filtros sozinha.
 - Quando a lista precisa guardar página e filtros na URL: o app consumidor liga o \`state\` e o \`onStateChange\` à URL.
 
 **Quando não usar**
@@ -288,7 +296,7 @@ const meta = preview.meta({
 A forma segue a largura do contêiner (\`@container\`), não a da tela:
 - A partir de 672px (\`@2xl\`): tabela com cabeçalho, rolagem lateral se as colunas não cabem, cabeçalho e rodapé presos na rolagem.
 - Abaixo de 672px: cada linha vira um cartão. A coluna de \`priority\` 1 é o título, as de 2 aparecem com rótulo e as de 3 somem; a ordenação vai para um seletor; o texto longo quebra linha em vez de cortar; o rodapé segue o fim da lista.
-- Os filtros (\`filters\`) têm uma coluna, duas a partir de 448px e quatro a partir de 768px de contêiner.`,
+- Os filtros (\`filterFields\`) têm uma coluna, duas a partir de 448px e quatro a partir de 768px de contêiner.`,
       },
     },
   },
@@ -298,19 +306,24 @@ export const Playground = meta.story({});
 
 export const Cliente = meta.story({
   name: "Cliente",
-  args: { state: { page: 1, pageSize: 10, filters: {}, sort: { id: "total", desc: true } } },
+  args: { defaultState: { sort: { id: "total", desc: true } } },
   parameters: {
     docs: {
       description: {
-        story: "A lista inteira chega de uma vez; ordenar e paginar acontecem em memória.",
+        story:
+          "A lista inteira chega de uma vez; ordenar e paginar acontecem em memória, com o estado na própria tabela (`defaultState` começa pela maior fatura).",
       },
     },
   },
 });
 
 export const Server = meta.story({
-  // O `total` real sai do `ControlledTable`, que pagina a lista como o servidor faria.
-  args: { mode: "server", total: invoices.length },
+  // O `ServerTable` pagina a lista como o servidor faria e dá o `total`.
+  render: (args) => (
+    <div className="p-2">
+      <ServerTable onStateChange={args.onStateChange} />
+    </div>
+  ),
   parameters: {
     docs: {
       description: {
@@ -343,8 +356,8 @@ export const SelecaoELote = meta.story({
 
 export const Filtros = meta.story({
   args: {
-    filters: filterFields,
-    state: { page: 1, pageSize: 10, filters: { status: "overdue" } },
+    filterFields,
+    defaultState: { filters: { status: "overdue" } },
   },
   parameters: {
     docs: {
@@ -356,26 +369,39 @@ export const Filtros = meta.story({
   },
 });
 
-export const Vazio = meta.story({ args: { rows: [] } });
+export const Vazio = meta.story({ args: { items: [] } });
+
+export const VazioPadrao = meta.story({
+  name: "Vazio padrão",
+  args: { items: [], empty: undefined },
+  parameters: {
+    docs: {
+      description: {
+        story: "Sem `empty`, o vazio mostra o `emptyTitle` das mensagens do kit.",
+      },
+    },
+  },
+});
 
 export const VazioPorFiltro = meta.story({
   name: "Vazio por filtro",
   args: {
-    filters: filterFields,
-    state: { page: 1, pageSize: 10, filters: { customer: "distribuidora internacional" } },
+    filterFields,
+    defaultState: { filters: { customer: "distribuidora internacional" } },
   },
 });
 
 export const Erro = meta.story({
   args: {
-    rows: [],
-    query: { ...success, status: "error", error: new Error("O servidor não respondeu.") },
+    items: [],
+    query: { status: "error", error: new Error("O servidor não respondeu."), refetch: fn() },
+    errorMessage: "Não deu para carregar as faturas",
   },
 });
 
 export const Celular = meta.story({
   args: {
-    filters: filterFields,
+    filterFields,
     selection: {
       bulkActions: () => [
         { id: "archive", label: "Arquivar", icon: <ArchiveIcon />, onSelect: fn() },
@@ -407,7 +433,7 @@ const longInvoices: InvoiceRow[] = invoices.slice(0, 4).map((invoice, index) => 
 
 export const TextosLongos = meta.story({
   name: "Textos longos",
-  args: { rows: longInvoices },
+  args: { items: longInvoices },
   parameters: {
     docs: {
       description: {
@@ -420,7 +446,7 @@ export const TextosLongos = meta.story({
 
 export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
-  args: { rows: longInvoices },
+  args: { items: longInvoices },
   globals: { viewport: { value: "celular", isRotated: false } },
 });
 
@@ -465,19 +491,18 @@ export const ItensPorPagina = meta.story({
   },
 });
 
-const pending: DataTableProps<OrderRow>["query"] = { ...success, status: "pending" };
-
 export const Carregando = meta.story({
   render: () => (
     <div className="flex flex-col gap-8 p-2">
       <section className="flex flex-col gap-2">
         <h3 className="text-meta font-semibold text-muted-foreground">Pedidos</h3>
-        <OrdersTable query={pending} />
+        <OrdersTable loading items={[]} />
       </section>
       <section className="flex flex-col gap-2">
         <h3 className="text-meta font-semibold text-muted-foreground">Com seleção e expansão</h3>
         <OrdersTable
-          query={pending}
+          loading
+          items={[]}
           selectable
           renderExpanded={(row) => <p className="text-meta">{row.product}</p>}
         />
@@ -488,7 +513,7 @@ export const Carregando = meta.story({
     docs: {
       description: {
         story:
-          "Primeira carga, sem dado: a mesma tabela, com o cabeçalho real (e o botão de ordenar) sobre até 8 linhas de esqueleto na altura da linha real, com a caixa de seleção e o botão de expandir quando há. Sem `width` nas colunas, o layout é automático e as larguras podem mudar quando as linhas chegam (ver a story Larguras declaradas). Abaixo de 672px de contêiner, cada linha do esqueleto vira o cartão, como as linhas reais.",
+          "Primeira carga, sem dado (`loading` sem itens): a mesma tabela, com o cabeçalho real (e o botão de ordenar) sobre até 8 linhas de esqueleto na altura da linha real, com a caixa de seleção e o botão de expandir quando há. Sem `width` nas colunas, o layout é automático e as larguras podem mudar quando as linhas chegam (ver a story Larguras declaradas). Abaixo de 672px de contêiner, cada linha do esqueleto vira o cartão, como as linhas reais.",
       },
     },
   },
@@ -500,7 +525,8 @@ export const CarregandoCelular = meta.story({
   render: () => (
     <div className="p-2">
       <OrdersTable
-        query={pending}
+        loading
+        items={[]}
         renderExpanded={(row) => <p className="text-meta">{row.product}</p>}
       />
     </div>
@@ -525,7 +551,7 @@ function RefreshingOrders() {
           {fetching ? "Parar a recarga" : "Recarregar"}
         </Button>
       </div>
-      <OrdersTable query={{ ...success, isFetching: fetching }} />
+      <OrdersTable loading={fetching} />
     </div>
   );
 }
@@ -536,7 +562,7 @@ export const Atualizando = meta.story({
     docs: {
       description: {
         story:
-          "Nova busca com dado na tela: uma barra linear corre sob o cabeçalho e as linhas seguem visíveis. A barra é sobreposta, então aparecer e sumir não muda a altura de nada. Abaixo de 672px de contêiner ela fica no vão entre o total e o primeiro cartão. Com movimento reduzido, a barra fica cheia, esmaecida e parada.",
+          "Nova busca com dado na tela (`loading` com itens): uma barra linear corre sob o cabeçalho e as linhas seguem visíveis. A barra é sobreposta, então aparecer e sumir não muda a altura de nada. Abaixo de 672px de contêiner ela fica no vão entre o total e o primeiro cartão. Com movimento reduzido, a barra fica cheia, esmaecida e parada.",
       },
     },
   },
@@ -555,7 +581,7 @@ export const CarregandoDensidade = meta.story({
       {(["compact", "default", "comfortable"] as const).map((density) => (
         <section key={density} className="flex flex-col gap-2">
           <h3 className="text-meta font-semibold text-muted-foreground">{density}</h3>
-          <OrdersTable density={density} query={pending} />
+          <OrdersTable density={density} loading items={[]} />
         </section>
       ))}
     </div>

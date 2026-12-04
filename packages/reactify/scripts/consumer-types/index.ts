@@ -51,14 +51,8 @@ const rootColumns: RootColumnConfig<RootOrder>[] = [
 ];
 
 export const rootTable: RootDataTableProps<RootOrder> = {
-  mode: "client",
-  rows: [{ id: "p1", customer: "Ana Souza", total: 129.9 }],
+  items: [{ id: "p1", customer: "Ana Souza", total: 129.9 }],
   columns: rootColumns,
-  getRowId: (row) => row.id,
-  query: { status: "success", error: null, isFetching: false, refetch: () => undefined },
-  empty: { title: "Nenhum pedido ainda" },
-  state: { page: 1, pageSize: 10, filters: {} },
-  onStateChange: () => undefined,
 };
 
 export const rootSections: RootFormSection<{ customer: string }>[] = [

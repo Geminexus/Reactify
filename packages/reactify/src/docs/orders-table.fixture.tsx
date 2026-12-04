@@ -1,7 +1,6 @@
 // Pedidos de exemplo das stories da DataTable (densidade, itens por página e
 // carregamento): dados e uma tabela dona do próprio estado. Só para a vitrine:
 // fica em `src/docs/`, fora dos caminhos que o pacote exporta.
-import { useState } from "react";
 import { fn } from "storybook/test";
 import {
   ArchiveIcon,
@@ -12,19 +11,8 @@ import {
   TruckIcon,
 } from "lucide-react";
 
-import {
-  DataTable,
-  type DataTableProps,
-  type TableState,
-} from "../components/data/data-table/data-table";
+import { DataTable, type DataTableProps } from "../components/data/data-table/data-table";
 import type { ColumnConfig } from "../components/data/data-table/columns";
-
-const success: DataTableProps<OrderRow>["query"] = {
-  status: "success",
-  error: null,
-  isFetching: false,
-  refetch: fn(),
-};
 
 export interface OrderRow {
   id: string;
@@ -94,11 +82,12 @@ const orderColumnsWithWidths: ColumnConfig<OrderRow>[] = orderColumns.map((colum
 type OrdersTableFeatures = Partial<
   Pick<
     DataTableProps<OrderRow>,
-    | "filters"
+    | "filterFields"
+    | "loading"
     | "stickyHeader"
     | "columnVisibility"
     | "renderExpanded"
-    | "onRowClick"
+    | "onItemClick"
     | "selection"
     | "className"
     | "classNames"
@@ -107,43 +96,37 @@ type OrdersTableFeatures = Partial<
 >;
 
 /**
- * Tabela de pedidos dona do próprio estado, para as stories de densidade,
- * página, carga e recursos (filtros, cabeçalho fixo, colunas, expansão, clique).
+ * Tabela de pedidos para as stories de densidade, página, carga e recursos
+ * (filtros, cabeçalho fixo, colunas, expansão, clique). O estado fica na
+ * própria tabela (`defaultState`).
  */
 export function OrdersTable({
   density,
   pageSize = 10,
-  query = success,
   selectable = false,
-  rows = orders,
+  items = orders,
   widths = false,
   ...features
 }: OrdersTableFeatures & {
   density?: DataTableProps<OrderRow>["density"];
   pageSize?: number;
-  query?: DataTableProps<OrderRow>["query"];
   selectable?: boolean;
-  rows?: OrderRow[];
+  /** Os pedidos; a primeira carga passa `loading` com `[]`. */
+  items?: OrderRow[];
   /** Declara `width` em toda coluna de dados. */
   widths?: boolean;
 }) {
-  const [state, setState] = useState<TableState>({ page: 1, pageSize, filters: {} });
   return (
-    <DataTable<OrderRow>
+    <DataTable
       {...features}
-      mode="client"
-      // Primeira carga: ainda não há linha nenhuma.
-      rows={query.status === "pending" ? [] : rows}
+      items={items}
       columns={widths ? orderColumnsWithWidths : orderColumns}
-      getRowId={(row) => row.id}
-      query={query}
       empty={{ title: "Nenhum pedido ainda" }}
       emptyFiltered={{
         title: "Nenhum pedido com esses filtros",
         description: "Troque a situação ou o cliente, ou limpe os filtros.",
       }}
-      state={state}
-      onStateChange={setState}
+      defaultState={{ pageSize }}
       density={density}
       // `selection` da story vence; `selectable` liga a múltipla com "Arquivar".
       selection={

@@ -50,17 +50,16 @@ const stickyHeadClass =
  * Nome da linha para leitor de tela: o valor da coluna de prioridade 1, senão
  * da primeira de texto, senão o id.
  */
-function rowLabel<R>(columns: ColumnConfig<R>[], getRowId: (row: R) => string, row: R): string {
+function rowLabel<R>(columns: readonly ColumnConfig<R>[], id: string, item: R): string {
   const column = columns.find((c) => c.priority === 1) ?? columns.find((c) => c.type === "text");
-  const value = column ? cellValue(column, row) : undefined;
-  return value === undefined || value === null || value === "" ? getRowId(row) : String(value);
+  const value = column ? cellValue(column, item) : undefined;
+  return value === undefined || value === null || value === "" ? id : String(value);
 }
 
 export interface TableViewProps<R extends RowData> {
   table: DataTableModel<R>["table"];
   /** Todas as colunas: o nome da linha sai delas mesmo com a coluna escondida. */
-  columns: ColumnConfig<R>[];
-  getRowId: (row: R) => string;
+  columns: readonly ColumnConfig<R>[];
   /** O resumo do topo (o slot `summary` da `DataTable`). */
   summary: ReactNode;
   refreshing: boolean;
@@ -72,7 +71,7 @@ export interface TableViewProps<R extends RowData> {
   stickyHeader: boolean;
   columnVisibility: boolean;
   renderExpanded?: (row: R) => ReactNode;
-  onRowClick?: (row: R) => void;
+  onItemClick?: (item: R) => void;
   /** Ids das colunas escondidas pelo menu. */
   hidden: ReadonlySet<string>;
   onHiddenChange: (hidden: ReadonlySet<string>) => void;
@@ -91,7 +90,6 @@ export interface TableViewProps<R extends RowData> {
 export function TableView<R extends RowData>({
   table,
   columns,
-  getRowId,
   summary,
   refreshing,
   density,
@@ -100,7 +98,7 @@ export function TableView<R extends RowData>({
   stickyHeader,
   columnVisibility,
   renderExpanded,
-  onRowClick,
+  onItemClick,
   hidden,
   onHiddenChange,
   footer,
@@ -115,10 +113,10 @@ export function TableView<R extends RowData>({
   const clickHintId = useId();
   const loading = loadingRows !== undefined;
   const selectable = selection.mode !== null;
-  // Com linha marcada, ou sem `onRowClick` (não há o que abrir), o clique na
+  // Com linha marcada, ou sem `onItemClick` (não há o que abrir), o clique na
   // linha marca ou desmarca; `selectOnRowClick={false}` deixa o clique só abrir.
   const selecting =
-    selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !onRowClick);
+    selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !onItemClick);
   // Layout fixo só com largura declarada em toda coluna de dados (ver `width`).
   const fixedLayout =
     visibleColumns.some((column) => column.width !== undefined) &&
@@ -134,8 +132,8 @@ export function TableView<R extends RowData>({
 
   return (
     <div className="flex flex-col gap-3">
-      {(onRowClick || selectable) && (
-        <RowClickHint id={clickHintId} open={!!onRowClick} select={selectable} />
+      {(onItemClick || selectable) && (
+        <RowClickHint id={clickHintId} open={!!onItemClick} select={selectable} />
       )}
       {refreshing && (
         <span role="status" className="sr-only">
@@ -215,7 +213,7 @@ export function TableView<R extends RowData>({
                     key={row.id}
                     row={row.original}
                     columns={visibleColumns}
-                    label={rowLabel(columns, getRowId, row.original)}
+                    label={rowLabel(columns, row.id, row.original)}
                     density={density}
                     selectionMode={selection.mode ?? undefined}
                     selected={row.getIsSelected()}
@@ -224,7 +222,7 @@ export function TableView<R extends RowData>({
                     renderExpanded={renderExpanded}
                     expanded={expanded.has(row.id)}
                     onExpandedChange={(open) => setRowExpanded(row.id, open)}
-                    onOpen={onRowClick && (() => onRowClick(row.original))}
+                    onOpen={onItemClick && (() => onItemClick(row.original))}
                     clickHintId={clickHintId}
                     fixedLayout={fixedLayout}
                     classNames={classNames}
@@ -250,7 +248,7 @@ function TableHead<R extends RowData>({
   cellClassName,
 }: {
   table: DataTableModel<R>["table"];
-  columns: ColumnConfig<R>[];
+  columns: readonly ColumnConfig<R>[];
   selection: RowSelection;
   expandable: boolean;
   sticky: boolean;
