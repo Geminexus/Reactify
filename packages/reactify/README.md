@@ -267,6 +267,8 @@ cima para baixo e pare na primeira que resolve.
   `useDisplay`;
 - `findActiveNavId` (o item de navegação da página aberta) e
   `useControllableState` (estado controlado ou não, para peça própria);
+- `useDraft(valorSalvo)`: rascunho de um valor salvo, com `dirty`, `reset` e
+  `commit`, para editar fora do `FormBuilder` com a `SaveBar`;
 - `errorStatus` e `errorDetail`: o status HTTP e o detalhe do servidor lidos
   por estrutura de um erro, como o `QueryState` os lê;
 - `listItemPresence`: animação de entrada e saída de item de lista.

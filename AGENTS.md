@@ -144,6 +144,12 @@ Scripts da raiz (`scripts/`):
 - **Texto cortado** usa `TruncatedText`, que abre o texto inteiro num tooltip
   no mouse e no foco; nunca `title` nativo, que não abre no teclado nem no
   toque.
+- **Botão de ação e erro mostrado.** O botão de um `ActionConfig` (vazio do
+  `QueryState`, ação do toast) sai do `ActionButton`
+  (`components/actions/action-bar/action-button.tsx`): link por `href`, motivo
+  do desabilitado e ícone destrutivo ficam num lugar só. O erro mostrado ao
+  usuário sai do `errorDetail` (`lib/error-detail.ts`), nunca da `message`
+  crua.
 - **Qual Button e qual `cn`.** Código novo usa o Button de `components/actions`;
   `primitives/button` é o primitivo. `cn` vem de `lib/utils` (e de `helpers`
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
@@ -207,6 +213,9 @@ abaixo existem: use-os.
 10. **Setup sem adivinhação.** Nada que o consumidor precise descobrir
     sozinho (caminho de arquivo, script, componente global a montar): o
     provider monta o que é global, e o guia do pacote diz o resto.
+11. **Mecanismo interno útil ao dev vira ferramenta pública.** Mecanismo
+    interno útil ao dev vira ferramenta pública em `helpers`, parametrizável
+    e otimizada; o trivial ou preso a uma peça fica interno.
 
 ## Fronteira pública
 
