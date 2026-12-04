@@ -14,8 +14,10 @@ REMOTE="git@github.com:geminexus/Reactify.git"
 FILTER_REPO_VERSION="2.47.0"
 
 # Listas de termos proibidos, em base64 (decodificadas só em tempo de execução).
-RULES_B64='QHNraWxsLWZvcmdlL3VpLWtpdD09PkBnZW1pbmV4dXMvcmVhY3RpZnkKcmVnZXg6KD9pKXNraWxsWyBfLV0/Zm9yZ2U9PT5tb25vcmVwbyBkZSBvcmlnZW0KcmVnZXg6KD9pKXZ1ZXRpZnk9PT4KcmVnZXg6L3Zhci93d3dcUyo9PT4KcmVnZXg6KD9pKW5vbWUgcHJvdmlzXFMqPT0+bm9tZQo='
-SCAN_B64='dnVldGlmeQpza2lsbFsgXy1dP2ZvcmdlCi92YXIvd3d3Cm5vbWUgcHJvdmlzCg=='
+# RULES_B64 são as trocas do filter-repo; SCAN_B64 é a mesma lista do gate
+# (PATTERNS_B64 de check-forbidden.sh): mudou lá, muda aqui.
+RULES_B64='QHNraWxsLWZvcmdlL3VpLWtpdD09PkBnZW1pbmV4dXMvcmVhY3RpZnkKcmVnZXg6KD9pKXNraWxsWyBfLV0/Zm9yZ2U9PT5tb25vcmVwbyBkZSBvcmlnZW0KcmVnZXg6KD9pKXZ1ZXRpZnk9PT4KcmVnZXg6L3Zhci93d3dcUyo9PT4KcmVnZXg6KD9pKW5vbWUgcHJvdmlzXFMqPT0+bm9tZQpyZWdleDooP2kpcGRmWyBfLV0/bWFrZXI9PT4KcmVnZXg6KD9pKWNvcmRpeD09PgpyZWdleDooP2ltKV4uKnB1YmxpY2Eow6d8Yykow6N8YSlvLnswLDgwfWRlc2NhcnRhZC4qXG49PT4K'
+SCAN_B64='dnVldGlmeQpza2lsbFsgXy1dP2ZvcmdlCi92YXIvd3d3Cm5vbWUgcHJvdmlzKG98w7MpcmlvCnB1YmxpY2Eow6d8Yykow6N8YSlvLnswLDgwfWRlc2NhcnRhZApwZGZbIF8tXT9tYWtlcgpjb3JkaXgK'
 
 REF=""; DEST=""; FORCE=0
 while [ $# -gt 0 ]; do
