@@ -23,13 +23,16 @@ function extras(item: Record<string, unknown>): Partial<FieldOption> {
  * `description`, `disabled` e `group`. O valor mantém o tipo original.
  *
  * Objeto sem rótulo nem valor legível avisa em desenvolvimento e cai no
- * texto do próprio valor.
+ * texto do próprio valor. `owner` diz no aviso de qual campo é a opção, no
+ * formato `<Componente> "<name>"`.
  */
 export function normalizeOptions<T>(
   options: FieldOptions<T>,
   optionLabel?: Accessor<T, string>,
   optionValue?: Accessor<T, FieldOptionValue>,
+  owner?: { component: string; name: string },
 ): FieldOption[] {
+  const lead = owner ? `${owner.component} "${owner.name}": opção` : "Opção";
   return (options as readonly unknown[]).map((item): FieldOption => {
     if (typeof item === "string") return { value: item, label: item };
     const record = item as Record<string, unknown>;
@@ -37,12 +40,12 @@ export function normalizeOptions<T>(
     const label = optionLabel === undefined ? record.label : read(item as T, optionLabel);
     if (typeof value !== "string" && typeof value !== "number") {
       warnOnce(
-        "Opção sem valor: passe `optionValue` (chave ou função) para opções que não têm `value` em texto ou número.",
+        `${lead} sem valor: passe \`optionValue\` (chave ou função) para opções que não têm \`value\` em texto ou número.`,
       );
     }
     if (typeof label !== "string") {
       warnOnce(
-        "Opção sem rótulo: passe `optionLabel` (chave ou função) para opções que não têm `label` em texto.",
+        `${lead} sem rótulo: passe \`optionLabel\` (chave ou função) para opções que não têm \`label\` em texto.`,
       );
     }
     const safeValue = typeof value === "number" ? value : String(value);
@@ -60,17 +63,23 @@ export function normalizeOptions<T>(
 /**
  * As opções de uma config de campo (`select`, `radio`, `autocomplete`), já
  * normalizadas. A config não tem tipo próprio de item (ver `OptionsConfig`);
- * a leitura é a mesma de `normalizeOptions`.
+ * a leitura é a mesma de `normalizeOptions`. `component` e `name` entram no
+ * aviso de opção sem rótulo ou valor.
  */
-export function configOptions(config: {
-  options: FieldOptions<object>;
-  optionLabel?: PropertyKey | ((item: never) => string);
-  optionValue?: PropertyKey | ((item: never) => FieldOptionValue);
-}): FieldOption[] {
+export function configOptions(
+  config: {
+    options: FieldOptions<object>;
+    optionLabel?: PropertyKey | ((item: never) => string);
+    optionValue?: PropertyKey | ((item: never) => FieldOptionValue);
+  },
+  component: string,
+  name: string,
+): FieldOption[] {
   return normalizeOptions<object>(
     config.options,
     config.optionLabel as Accessor<object, string> | undefined,
     config.optionValue as Accessor<object, FieldOptionValue> | undefined,
+    { component, name },
   );
 }
 

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -258,8 +259,12 @@ function useCreatableItems({
       (!remoteSearch || plain(option.label).includes(plain(typed))),
   );
   const options: readonly FieldOption[] = [...found, ...kept];
-  const exact = options.find((option) => compareText(option.label, typed) === 0);
-  const canCreate = allowCreate && typed !== "" && !exact && !blocked;
+  const match = options.find((option) => compareText(option.label, typed) === 0);
+  // A opção desabilitada não se escolhe pelo Enter, e o rótulo dela também
+  // não vira tag nova (seria uma cópia em texto da opção travada).
+  const exact = match?.disabled ? undefined : match;
+  const lockedMatch = !!match?.disabled;
+  const canCreate = allowCreate && typed !== "" && !match && !blocked;
   const items: readonly ListOption[] = canCreate
     ? [...options, { value: typed, label: typed, creating: true }]
     : options;
@@ -274,7 +279,7 @@ function useCreatableItems({
     );
   };
 
-  return { items, exact, keep };
+  return { items, exact, lockedMatch, keep };
 }
 
 /** Limpar (com valor e `clearable`) ou abrir a lista, na ponta da moldura. */
@@ -477,9 +482,20 @@ export function AutocompleteFieldRenderer({
   const multiple = config.multiple ?? false;
   const anchor = useComboboxAnchor();
   const values = toValues(value, multiple);
-  const fixedOptions = config.options
-    ? configOptions({ ...config, options: config.options })
-    : undefined;
+  const { options: fixedList, optionLabel, optionValue } = config;
+  // Normaliza só quando a lista ou a leitura mudam (a config estável do
+  // `FormBuilder` não refaz a cada render).
+  const fixedOptions = useMemo(
+    () =>
+      fixedList
+        ? configOptions(
+            { options: fixedList, optionLabel, optionValue },
+            "AutocompleteField",
+            config.name,
+          )
+        : undefined,
+    [fixedList, optionLabel, optionValue, config.name],
+  );
   const { labelOf, remember } = useOptionLabels(values, fixedOptions, config.loadOption);
   const remote = useRemoteSearch(config.loadOptions, remember);
   const selected = values.map(labelOf);
@@ -491,7 +507,7 @@ export function AutocompleteFieldRenderer({
   const typed = text.trim();
   const blocked = remote.status === "loading" || remote.status === "error";
   const creatable = { allowCreate: !!config.allowCreate, remoteSearch: !!config.loadOptions };
-  const { items, exact, keep } = useCreatableItems({
+  const { items, exact, lockedMatch, keep } = useCreatableItems({
     found,
     typed,
     blocked,
@@ -519,6 +535,8 @@ export function AutocompleteFieldRenderer({
     // Nem envia o formulário nem deixa o Combobox fechar a lista.
     event.preventDefault();
     event.preventBaseUIHandler();
+    // Texto igual ao rótulo de uma opção desabilitada: o Enter não faz nada.
+    if (lockedMatch) return;
     const option = exact ?? { value: typed, label: typed };
     keep(option);
     if (!values.some((item) => sameOptionValue(item, option.value))) {
