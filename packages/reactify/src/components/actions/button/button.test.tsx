@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CheckIcon, SaveIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "./button";
+import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitDefaults } from "../../../lib/kit-defaults";
 
 /**
@@ -219,5 +221,99 @@ describe("Button customização", () => {
     expect(
       screen.getByRole("button", { name: "Enviando" }).querySelector("[data-slot=button-spinner]"),
     ).toHaveClass("custom-spinner");
+  });
+});
+
+/**
+ * Com `href`, o botão é o link do app (`linkRenderer` do kit), com a cara de
+ * botão. Desabilitado ou carregando, volta a ser `<button>`: link não tem
+ * estado desabilitado e não pode navegar.
+ */
+describe("Button com href", () => {
+  const linkRenderer = vi.fn((href: string, children: ReactNode, props: LinkRenderProps) => (
+    <a href={href} data-router="1" {...props}>
+      {children}
+    </a>
+  ));
+
+  function renderInKit(ui: ReactNode) {
+    linkRenderer.mockClear();
+    return render(<KitProvider linkRenderer={linkRenderer}>{ui}</KitProvider>);
+  }
+
+  it("vira link pelo linkRenderer, com a cara de botão e sem <button> dentro", () => {
+    renderInKit(<Button href="/pedidos/novo">Novo pedido</Button>);
+
+    const link = screen.getByRole("link", { name: "Novo pedido" });
+    expect(link).toHaveAttribute("href", "/pedidos/novo");
+    expect(link).toHaveAttribute("data-router", "1");
+    expect(link).toHaveAttribute("data-slot", "button");
+    expect(link.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("clicar chama o onClick", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    renderInKit(
+      <Button href="/pedidos/novo" onClick={onClick}>
+        Novo pedido
+      </Button>,
+    );
+
+    await user.click(screen.getByRole("link", { name: "Novo pedido" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("desabilitado vira botão desabilitado e não chama o renderer", () => {
+    renderInKit(
+      <Button href="/pedidos/novo" disabled>
+        Novo pedido
+      </Button>,
+    );
+
+    expect(screen.getByRole("button", { name: "Novo pedido" })).toBeDisabled();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(linkRenderer).not.toHaveBeenCalled();
+  });
+
+  it("carregando vira botão aria-busy e não navega", () => {
+    renderInKit(
+      <Button href="/pedidos/novo" loading>
+        Novo pedido
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Novo pedido" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).not.toHaveAttribute("href");
+    expect(linkRenderer).not.toHaveBeenCalled();
+  });
+
+  it('target="_blank" leva o rel seguro', () => {
+    renderInKit(
+      <Button href="https://exemplo.com/nota" target="_blank">
+        Ver nota
+      </Button>,
+    );
+
+    const link = screen.getByRole("link", { name: "Ver nota" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("href junto de render: vale o render e avisa uma vez", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderInKit(
+      <Button href="/pedidos/novo" nativeButton={false} render={<span data-custom="1" />}>
+        Novo pedido
+      </Button>,
+    );
+
+    expect(document.querySelector("[data-custom]")).not.toBeNull();
+    expect(linkRenderer).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Button"));
+    error.mockRestore();
   });
 });

@@ -2,7 +2,8 @@ import { Children, isValidElement, type CSSProperties, type ReactNode } from "re
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import { cn } from "../../../lib/utils";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
+import { warnOnce } from "../../../lib/dev-warning";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -164,6 +165,14 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
   success?: boolean;
   /** Rótulo curto do sucesso. Padrão: o `saved` das mensagens do kit ("Salvo"). */
   successLabel?: string;
+  /**
+   * Destino: o botão vira o link do app (`linkRenderer` do kit), com a cara de
+   * botão e o papel de link. Desabilitado ou carregando, volta a ser um
+   * `<button>` desabilitado, que não navega. Com `render`, vale o `render`.
+   */
+  href?: string;
+  /** Alvo do link (`href`). Em `_blank`, o link leva `rel="noopener noreferrer"`. */
+  target?: string;
   /** Classes extras no botão; vencem as do kit no merge. */
   className?: string;
   /** Classes por parte (`buttonParts`); somam às do kit e às dos padrões. */
@@ -213,9 +222,18 @@ export function Button(allProps: ButtonProps) {
     classNames,
     style,
     children,
+    href,
+    target,
+    render,
+    nativeButton,
     ...props
   } = useKitDefaults("Button", allProps);
-  const { messages } = useKit();
+  const { messages, linkRenderer: renderLink } = useKit();
+  if (href !== undefined && render !== undefined) {
+    warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");
+  }
+  // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
+  const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
   const prepend = prependIcon ? (
     <IconSlot className={classNames?.prependIcon}>{prependIcon}</IconSlot>
@@ -252,6 +270,20 @@ export function Button(allProps: ButtonProps) {
       disabled={disabled || loading}
       // Carregando continua focável: o foco não some do meio do formulário.
       focusableWhenDisabled={loading || focusableWhenDisabled}
+      nativeButton={asLink ? false : nativeButton}
+      render={
+        asLink
+          ? (linkProps) =>
+              // As props do Base UI são as de um elemento HTML; o cast duplo
+              // ajusta o tipo ao `LinkRenderProps`, como nas abas.
+              renderLink(href, linkProps.children, {
+                ...(linkProps as unknown as LinkRenderProps),
+                role: undefined,
+                ...(target ? { target } : {}),
+                ...(target === "_blank" ? { rel: "noopener noreferrer" } : {}),
+              })
+          : render
+      }
       className={cn(
         look.className,
         borderLoading && [
