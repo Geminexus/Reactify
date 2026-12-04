@@ -52,7 +52,7 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
 
 const variantClass = {
   docked: "min-h-14 border-b border-border bg-card px-4",
-  floating: "mx-2 mt-2 min-h-14 rounded-full border border-border bg-card px-3 shadow-sm",
+  floating: "min-h-14 rounded-full border border-border bg-card px-3 shadow-sm",
   inset: "min-h-14 rounded-xl border border-border bg-card px-4",
 } as const;
 
@@ -88,6 +88,8 @@ export function AppBar(allProps: AppBarProps) {
       className={cn(
         "flex items-center gap-3 text-card-foreground",
         variantClass[resolved],
+        // Dentro do inset a região já dá o espaço de 8px: sem margem própria.
+        resolved === "floating" && shell?.variant !== "inset" && "mx-2 mt-2",
         className,
       )}
     >

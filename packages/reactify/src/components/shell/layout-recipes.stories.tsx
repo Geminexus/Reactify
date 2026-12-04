@@ -430,7 +430,8 @@ export const Configuracoes = meta.story({
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const page = canvas.getByTestId("config");
+    const page = canvas.getByTestId("config").querySelector("[data-slot=container]");
+    if (!page) throw new Error("contêiner da página não encontrado");
     await expect(rect(page).width).toBeLessThanOrEqual(768);
     await expect(rect(page).width).toBeLessThan(rect(canvasElement).width);
     await expect(canvas.getByRole("heading", { name: "Notificações" })).toBeVisible();
