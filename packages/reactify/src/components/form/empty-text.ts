@@ -1,8 +1,12 @@
 import type { FieldType } from "./field-types";
+import { get, set } from "react-hook-form";
+
 import {
   buildRepeatItem,
+  cloneValue,
   sectionFields,
   sectionRepeats,
+  withItemKeys,
   type FormSection,
   type RepeatConfig,
 } from "./form-sections";
@@ -74,13 +78,40 @@ export function emptyTextAsUndefined(
 }
 
 /**
- * Um item novo da seção repetível (`buildRepeatItem`) com o vazio de texto
- * como `undefined`, pronto para entrar nos valores (adicionar, duplicar).
+ * O item de uma seção repetível pronto para entrar nos valores (adicionar,
+ * duplicar): a chave de cada campo e o vazio de texto como `undefined`.
+ * `keepOnlyUploaded` tira dos campos `file` os `File` escolhidos agora (o
+ * envio deles é por caminho e não acompanha a cópia) e deixa os
+ * `ExistingFile`. O objeto de quem chamou não muda.
  */
-export function newRepeatItem(repeat: RepeatConfig): Record<string, unknown> {
-  let item: unknown = buildRepeatItem(repeat);
+export function normalizeRepeatItem(
+  repeat: RepeatConfig,
+  given: unknown,
+  { keepOnlyUploaded = false }: { keepOnlyUploaded?: boolean } = {},
+): Record<string, unknown> {
+  let item: unknown = withItemKeys(repeat, given);
   for (const field of repeat.fields as readonly { name: string; type: FieldType }[]) {
-    if (textFieldTypes.has(field.type)) item = clearAt(item, field.name.split("."));
+    const path = field.name.split(".");
+    if (textFieldTypes.has(field.type)) item = clearAt(item, path);
+    if (keepOnlyUploaded && field.type === "file") {
+      const files: unknown = get(item, field.name);
+      if (Array.isArray(files)) {
+        item = cloneValue(item);
+        set(
+          item as object,
+          field.name,
+          files.filter((entry) => !(entry instanceof File)),
+        );
+      }
+    }
   }
   return item as Record<string, unknown>;
+}
+
+/**
+ * Um item novo da seção repetível (`buildRepeatItem`) com o vazio de texto
+ * como `undefined`, pronto para entrar nos valores.
+ */
+export function newRepeatItem(repeat: RepeatConfig): Record<string, unknown> {
+  return normalizeRepeatItem(repeat, buildRepeatItem(repeat));
 }

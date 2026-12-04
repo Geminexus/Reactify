@@ -21,7 +21,12 @@ export interface RepeatItemContext<T> {
 
 /** O contexto do item mais o que as ações dele podem fazer na lista. */
 export interface RepeatItemActions<T> extends RepeatItemContext<T> {
-  /** Copia o item logo depois dele e leva o foco ao primeiro campo da cópia. Sem efeito no `max`. */
+  /**
+   * Copia o item logo depois dele e leva o foco ao primeiro campo da cópia.
+   * Sem efeito no `max`, só leitura ou desabilitado. Campo `file`: a cópia leva
+   * só os `ExistingFile` (já enviados); os `File` escolhidos agora ficam de
+   * fora, porque o envio deles é por caminho e não acompanha a cópia.
+   */
   duplicate(): void;
   /** Leva o item à posição `to` (de 0); o foco acompanha o item. */
   move(to: number): void;

@@ -1,13 +1,12 @@
 import { useContext, useId, useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence } from "motion/react";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { get, useFieldArray, useFormState, useWatch, type FieldError } from "react-hook-form";
 
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import { errorId, FieldErrorText } from "./fields/field-frame";
-import { newRepeatItem } from "./empty-text";
+import { newRepeatItem, normalizeRepeatItem } from "./empty-text";
 import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
 import { cloneValue, type RepeatConfig } from "./form-sections";
 import type { FormController } from "./use-form-controller";
@@ -76,7 +75,7 @@ export function RepeatEntry({
   };
 
   const removeAt = (index: number) => {
-    if (!canRemove) return;
+    if (!canRemove || disabled) return;
     // Desenha já sem o item, para o foco achar o campo que fica.
     flushSync(() => remove(index));
     if (items.length === 1 || firstField === undefined) {
@@ -87,15 +86,15 @@ export function RepeatEntry({
   };
 
   const duplicateAt = (index: number) => {
-    if (!canAdd) return;
-    const copy = cloneValue(controller.form.getValues(`${config.name}.${index}`) as unknown);
-    flushSync(() => insert(index + 1, copy as Record<string, unknown>, { shouldFocus: false }));
+    if (!canAdd || disabled) return;
+    const copy = copyOfItem(controller, config, index);
+    flushSync(() => insert(index + 1, copy, { shouldFocus: false }));
     focusFirstField(index + 1);
   };
 
   const moveItem = (from: number, to: number) => {
     const target = Math.min(Math.max(to, 0), items.length - 1);
-    if (readonly || target === from) return;
+    if (readonly || disabled || target === from) return;
     const active = document.activeElement;
     flushSync(() => move(from, target));
     // O item muda de lugar no DOM e pode largar o foco: volta ao controle que o
@@ -195,6 +194,12 @@ export function RepeatEntry({
   );
 }
 
+// A cópia do item entra pela mesma normalização do item novo; do arquivo, só o que já subiu.
+function copyOfItem(controller: FormController, config: RepeatConfig, index: number) {
+  const current = controller.form.getValues(`${config.name}.${index}`) as unknown;
+  return normalizeRepeatItem(config, cloneValue(current), { keepOnlyUploaded: true });
+}
+
 /** Subir e descer o item (`sortable`); o primeiro não sobe e o último não desce. */
 function MoveButtons({
   title,
@@ -211,7 +216,7 @@ function MoveButtons({
   index: number;
   onMove: (to: number) => void;
 }) {
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
   return (
     <>
       {canUp && (
@@ -223,7 +228,7 @@ function MoveButtons({
           aria-label={messages.moveItemUp(title)}
           onClick={() => onMove(index - 1)}
         >
-          <ArrowUpIcon aria-hidden />
+          {icons.moveUp}
         </Button>
       )}
       {canDown && (
@@ -235,7 +240,7 @@ function MoveButtons({
           aria-label={messages.moveItemDown(title)}
           onClick={() => onMove(index + 1)}
         >
-          <ArrowDownIcon aria-hidden />
+          {icons.moveDown}
         </Button>
       )}
     </>
