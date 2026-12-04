@@ -45,6 +45,33 @@ describe("campo checkbox", () => {
     error.mockRestore();
   });
 
+  it('opção 42 e opção "42" se distinguem', async () => {
+    const onChange = vi.fn();
+    render(
+      <form aria-label="Pedido">
+        <CheckboxField
+          name="referencias"
+          label="Referências"
+          options={[
+            { value: 42, label: "Pedido 42" },
+            { value: "42", label: "Código 42" },
+          ]}
+          onChange={onChange}
+        />
+      </form>,
+    );
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Código 42" }));
+    expect(onChange).toHaveBeenLastCalledWith(["42"]);
+    expect(screen.getByRole("checkbox", { name: "Pedido 42" })).not.toBeChecked();
+    // O envio nativo do `<form>` leva o valor, nunca a chave interna.
+    const form = screen.getByRole("form", { name: "Pedido" }) as HTMLFormElement;
+    expect(new FormData(form).getAll("referencias")).toEqual(["42"]);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Pedido 42" }));
+    expect(onChange).toHaveBeenLastCalledWith([42, "42"]);
+  });
+
   it("opção desabilitada não se marca", async () => {
     const onChange = vi.fn();
     render(<CheckboxField label="Avisos por" options={channels} onChange={onChange} />);
