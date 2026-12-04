@@ -322,7 +322,11 @@ describe("NavList itens opcionais", () => {
     expect(off).not.toHaveAttribute("href");
     expect(calls).not.toContain("/em-breve");
     await user.click(off);
+    act(() => off.focus());
+    expect(off).toHaveFocus();
+    await user.keyboard("{Enter}");
     expect(window.location.pathname).not.toBe("/em-breve");
+    expect(calls).not.toContain("/em-breve");
   });
 
   it("target _blank soma rel noopener noreferrer", () => {
