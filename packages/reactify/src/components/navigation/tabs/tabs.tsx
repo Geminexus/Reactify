@@ -171,8 +171,9 @@ export function Tabs(allProps: TabsProps) {
                 value={tab.value}
                 disabled={tab.disabled}
                 // Com `href`, o gatilho é o link do app (`linkRenderer`), que
-                // mantém o `role="tab"` e os ouvintes do Base UI.
-                nativeButton={link ? undefined : true}
+                // mantém o `role="tab"` e os ouvintes do Base UI. O link não é
+                // botão nativo: o Base UI cuida do Espaço e não acusa erro.
+                nativeButton={!link}
                 render={
                   link
                     ? (triggerProps) =>
