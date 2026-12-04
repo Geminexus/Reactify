@@ -216,6 +216,15 @@ abaixo existem: use-os.
 11. **Mecanismo interno útil ao dev vira ferramenta pública.** Mecanismo
     interno útil ao dev vira ferramenta pública em `helpers`, parametrizável
     e otimizada; o trivial ou preso a uma peça fica interno.
+12. **Simples de usar, customizável quando precisa.** O caso comum pede pouco
+    código do app; o padrão do dev entra por parâmetro, `KitDefaults` ou CSS,
+    sem fork. Helper novo é curto de chamar e não obriga o app a montar
+    estado ou adaptador.
+13. **Crítica de UX antes de entregar.** Toda peça visual nova ou mudada passa
+    por uma crítica de UX (skill `impeccable`: critique e polish) nas stories:
+    hierarquia, alinhamento, espaço sobrando, densidade, AA, toque e corte em 390. Defeito de layout se corrige no componente, não só no exemplo; os
+    refinamentos pequenos contam. Captura feita para avaliar não fica no
+    repositório.
 
 ## Fronteira pública
 
