@@ -9,6 +9,7 @@ Fundação e padrões transversais: rota ativa, estado controlável, setup sem p
   - `Pagination variant` → `layout`;
   - `Stepper variant` → `layout` (`default` virou `horizontal`);
   - `List variant` → `layout` (opcional, padrão `simple`).
+- **Quebra:** nas chaves de `KitDefaults`, os nomes antigos não têm alias: `Page.header` → `headerVariant`, `Progress.variant` → `type`, `Pagination.variant` e `Stepper.variant` → `layout`. Padrão com o nome antigo deixa de valer.
 - **Quebra:** `Page header` está depreciado. Use `headerVariant` (o nome antigo segue como alias e avisa em desenvolvimento).
 - **Quebra:** `KitColor` não aceita mais string solta: só um tom do kit ou uma cor CSS (`#…`, `rgb(…)`, `oklch(…)`, `var(--…)`, `color-mix(…)`, `currentColor`).
 - **Quebra:** o `flat` com cor livre e a primária derivada escolhem o texto (preto ou branco) pela luminância do fundo. Uma cor clara passa a ter texto preto.
@@ -16,9 +17,12 @@ Fundação e padrões transversais: rota ativa, estado controlável, setup sem p
 - **Quebra:** `locale` sem `messages` troca os textos do kit pelo catálogo do idioma (`locale="en-US"` vira inglês). Um provider aninhado com outro `locale` não herda as trocas parciais do de fora, só o mapa por locale. `KitMessages` ganhou a chave obrigatória `zodFallback`.
 - **Quebra:** o `linkRenderer` precisa ser uma função estável (`useCallback` ou fora do componente).
 - **Quebra:** ícones trocados em `icons` perdem as classes `size-*`/`w-*`/`h-*` (o kit dimensiona por CSS).
-- **Quebra:** a marca é uma variável só, `--brand` em `:root`, e a primária, o contorno e o anel derivam dela (cor relativa: Chrome 119, Firefox 128, Safari 16.4). Em uma subárvore, `--brand` vai no mesmo elemento da classe de tema (`.light`, `.dark` ou `ThemeScope`). O contorno da primária no claro ficou um pouco mais escuro (AA).
-- **Quebra:** o CSS de entrada traz o próprio `@source`: o app não precisa mais do dele.
+- **Quebra:** a marca é uma variável só, `--brand` em `:root`, e a primária, o contorno e o anel derivam dela (cor relativa: Chrome 119, Firefox 128, Safari 16.4). Em uma subárvore, `--brand` vai no mesmo elemento da classe de tema (`.light`, `.dark` ou `ThemeScope`). O contorno da primária no claro ficou um pouco mais escuro (AA). O anel de foco passa 3:1 com qualquer marca: escurece a marca clara no tema claro e clareia a escura no escuro (o vermelho padrão não muda).
 - **Quebra:** `AppShellState` ganhou campos (`nav`, `activeId`, `mainRef`). Quem monta o contexto à mão precisa passá-los.
+- **Quebra:** `ThemeValue` ganhou o campo obrigatório `toggleTheme`. Quem monta o contexto do tema à mão precisa passá-lo.
+- **Quebra:** o `Markdown` renderiza de forma assíncrona (o renderizador carrega sob demanda). Testes do app que procuram o texto renderizado precisam de `findBy*` em vez de `getBy*`.
+- **Quebra:** a media query do corte de celular passou de `px` para `rem`. App com fonte base diferente de 16px vê o corte em outra largura.
+- O CSS de entrada traz o próprio `@source`: o app não precisa mais do dele.
 - Rota ativa:
   - `KitProvider currentPath` marca o item ativo pelo prefixo mais longo, com `exact` opcional, em Nav/Drawer, BottomNav e Tabs;
   - `findActiveNavId` em `helpers`;
@@ -36,7 +40,7 @@ Fundação e padrões transversais: rota ativa, estado controlável, setup sem p
 - Idioma e formato:
   - `messages` por locale (com queda pela língua), `ptBRMessages`, `KitMessagesByLocale` e `dateLocale`;
   - o calendário não quebra mais com `es-ES`/`en-GB` (`calendarLocale` não lança);
-  - a validação do Zod sai no idioma do provider;
+  - a validação do Zod sai no idioma do provider; os locales do Zod só carregam com quem valida, não com o `KitProvider`;
   - formatos `decimal` e `percent`, com `fractionDigits`.
 - Tema: `themeScript()` (sem piscar o tema), `toggleTheme` e `kitThemeValues`.
 - Import pela raiz: `import { Button, DataTable } from "@geminexus/reactify"` (componentes, helpers, setup e tipos), sem arrastar o que pesa (Markdown e realce carregam sob demanda e caem no texto se o carregamento falhar). Os primitivos ganham o ponto `@geminexus/reactify/primitives`.
