@@ -284,7 +284,11 @@ export function Drawer(allProps: DrawerProps) {
     const closeOnLink = (event: MouseEvent<HTMLElement>) => {
       onClick?.(event);
       if (opensElsewhere(event)) return;
-      if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
+      if (
+        event.target instanceof Element &&
+        event.target.closest("a[href], [data-slot=nav-action]")
+      )
+        setOpen(false);
     };
     return (
       <Sheet open={open} onOpenChange={(next) => setOpen(next)}>

@@ -10,6 +10,7 @@ import { cn } from "./utils";
 export function IconSlot({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
+      data-slot="icon-slot"
       aria-hidden
       className={cn(
         "inline-flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4",

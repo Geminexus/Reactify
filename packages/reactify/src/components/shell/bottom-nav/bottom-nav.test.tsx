@@ -132,9 +132,7 @@ describe("BottomNav", () => {
     const withBadge: NavConfig = [
       {
         id: "main",
-        items: [
-          { id: "orders", label: "Pedidos", icon: null, href: "/pedidos", mobile: true, badge: 3 },
-        ],
+        items: [{ id: "orders", label: "Pedidos", href: "/pedidos", mobile: true, badge: 3 }],
       },
     ];
     setup(<BottomNav nav={withBadge} />, null);

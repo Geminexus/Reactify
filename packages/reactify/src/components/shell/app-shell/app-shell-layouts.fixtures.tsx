@@ -10,7 +10,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 
-import { isNavGroup, type NavConfig, type NavItem } from "../nav/nav";
+import { isNavAction, isNavGroup, type NavConfig, type NavItem } from "../nav/nav";
 import { Page } from "../page/page";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 
@@ -95,6 +95,7 @@ interface Destination {
 }
 
 function destinationsOf(item: NavItem): Destination[] {
+  if (isNavAction(item)) return [];
   if (!isNavGroup(item)) return [item];
   return item.children.map((child) => ({ ...child, icon: item.icon }));
 }

@@ -14,7 +14,7 @@ import { AppShell, type AppShellProps } from "./app-shell";
 import { AppBar } from "../app-bar/app-bar";
 import { BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer } from "../drawer/drawer";
-import { isNavGroup, type NavConfig, type NavLink } from "../nav/nav";
+import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
 import { Page } from "../page/page";
 import { Button } from "../../actions/button/button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
@@ -50,7 +50,7 @@ const nav: NavConfig = [
 
 const links = nav
   .flatMap((section) => section.items)
-  .filter((item): item is NavLink => !isNavGroup(item));
+  .filter((item): item is NavLink => isNavLink(item));
 
 /** Marca neutra de exemplo: um sinal na cor de marca e um nome fictício. */
 function Brand() {
