@@ -48,6 +48,10 @@ describe("matchActivePath", () => {
     expect(matchActivePath(candidates, "/pedidos")).toBe(undefined);
   });
 
+  it.each(["", "#", "#secao", "?q=1"])("ignora o href sem caminho (%j)", (href) => {
+    expect(matchActivePath([{ id: "x", href }], "/pedidos")).toBe(undefined);
+  });
+
   it("no empate, vence o primeiro da config", () => {
     const candidates = [
       { id: "first", href: "/pedidos" },
