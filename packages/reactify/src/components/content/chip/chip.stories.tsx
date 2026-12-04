@@ -97,7 +97,7 @@ export const Matriz = meta.story({
       {variants.map((variant) => (
         <div key={variant} className="flex flex-wrap items-center gap-2">
           <span className="w-20 text-meta text-muted-foreground">{variant}</span>
-          {[...kitTones, "#7c3aed"].map((color) => (
+          {[...kitTones, "#7c3aed" as const].map((color) => (
             <Chip key={color} {...args} variant={variant} color={color}>
               {color}
             </Chip>

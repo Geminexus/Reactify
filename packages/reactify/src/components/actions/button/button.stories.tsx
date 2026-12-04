@@ -12,6 +12,7 @@
  *   exemplo funciona, o objeto editado perde a ação.
  */
 import type { ReactNode } from "react";
+import { expect, within } from "storybook/test";
 import {
   Controls,
   Description,
@@ -462,9 +463,39 @@ export const IconesERaio = meta.story({
       <Button variant="flat" color="primary" rounded="full" prependIcon={<PlusIcon />}>
         Novo projeto
       </Button>
-      <Button variant="flat" color="#3366ff">
-        Cor livre
+      <Button variant="flat" rounded="none">
+        Raio reto
       </Button>
     </div>
   ),
+});
+
+export const CorLivre = meta.story({
+  name: "Cor livre",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "No `flat` com cor livre, o texto vira preto ou branco conforme a luminosidade da cor: preto no amarelo, branco no azul.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="flat" color="#f5c518">
+        Amarelo
+      </Button>
+      <Button variant="flat" color="#1d4ed8">
+        Azul
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const yellow = getComputedStyle(await canvas.findByRole("button", { name: "Amarelo" }));
+    const blue = getComputedStyle(await canvas.findByRole("button", { name: "Azul" }));
+    // O navegador devolve a cor derivada em oklch: a luminosidade é 0 (preto) ou 1 (branco).
+    await expect(yellow.color).toMatch(/^oklch\(0 /);
+    await expect(blue.color).toMatch(/^oklch\(1 /);
+  },
 });
