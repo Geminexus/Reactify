@@ -105,6 +105,74 @@ describe("FormBuilder: defaultValues que muda", () => {
     expect(textbox("Telefone")).toHaveValue("11912345678");
   });
 
+  it("base escrita de fora e defaultValues novo no mesmo commit, sem render no meio, ficam os dois", async () => {
+    const formRef = createRef<FormBuilderHandle<Customer>>();
+    let advance = () => {};
+    // Escreve na base pelo `formRef` no efeito do mesmo commit em que o
+    // `defaultValues` muda: o efeito do formulário vem logo depois, sem o
+    // render que atualizaria o `formState` (o retrato da base ficaria velho).
+    function BaseWriter({ step }: { step: number }) {
+      useEffect(() => {
+        if (step === 1) formRef.current?.setValues({ telefone: "11912345678" }, { dirty: false });
+      }, [step]);
+      return null;
+    }
+    function Parent() {
+      const [step, setStep] = useState(0);
+      advance = () => setStep(1);
+      return (
+        <>
+          <BaseWriter step={step} />
+          <FormBuilder
+            schema={customerSchema}
+            sections={customerSections}
+            defaultValues={{ nome: step === 0 ? "Ana" : "Bia" }}
+            formRef={formRef}
+            onSubmit={async () => {}}
+          />
+        </>
+      );
+    }
+    render(<Parent />);
+
+    act(() => advance());
+
+    await waitFor(() => expect(textbox("Nome")).toHaveValue("Bia"));
+    expect(textbox("Telefone")).toHaveValue("11912345678");
+    expect(formRef.current!.isDirty()).toBe(false);
+  });
+
+  it("base escrita de fora na montagem vale para a troca seguinte de defaultValues", async () => {
+    const formRef = createRef<FormBuilderHandle<Customer>>();
+    // Um irmão antes do formulário escreve na base no efeito de montagem, que
+    // roda antes dos efeitos do próprio formulário.
+    function BaseWriter() {
+      useEffect(() => {
+        formRef.current?.setValues({ telefone: "11912345678" }, { dirty: false });
+      }, []);
+      return null;
+    }
+    const view = (nome: string) => (
+      <>
+        <BaseWriter />
+        <FormBuilder
+          schema={customerSchema}
+          sections={customerSections}
+          defaultValues={{ nome }}
+          formRef={formRef}
+          onSubmit={async () => {}}
+        />
+      </>
+    );
+    const { rerender } = render(view("Ana"));
+
+    rerender(view("Bia"));
+
+    await waitFor(() => expect(textbox("Nome")).toHaveValue("Bia"));
+    expect(textbox("Telefone")).toHaveValue("11912345678");
+    expect(formRef.current!.isDirty()).toBe(false);
+  });
+
   it("defaultValues que passa a valer o que a pessoa digitou deixa de contar como alteração", async () => {
     const onDirtyChange = vi.fn();
     const view = (defaults: Partial<Customer>) => (
