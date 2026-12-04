@@ -1,5 +1,6 @@
-import { useMediaQuery } from "./use-media-query";
 import { breakpointQuery, type KitBreakpoint } from "../lib/breakpoints";
+import { readBreakpoint } from "../lib/display-store";
+import { useBreakpoint } from "../lib/use-display";
 
 /**
  * Media query do celular: a negação exata da consulta do corte
@@ -14,15 +15,15 @@ export function mobileQuery(breakpoint: KitBreakpoint = "md"): string {
 export const MOBILE_QUERY = mobileQuery("md");
 
 /**
- * Leitura pontual do corte, sem assinar mudanças. Sem `window` ou `matchMedia`
- * (SSR, ambiente de teste): desktop.
+ * Leitura pontual do corte, sem assinar mudanças: pelo store da tela, sem
+ * abrir consulta nova quando ele já está assinado. Sem `window` ou
+ * `matchMedia` (SSR, ambiente de teste): desktop.
  */
 export function matchesMobile(breakpoint: KitBreakpoint = "md"): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia(mobileQuery(breakpoint)).matches;
+  return !readBreakpoint(breakpoint);
 }
 
 /** Se a tela está abaixo do corte (padrão `md`); no servidor, `false`. */
 export function useIsMobile(breakpoint: KitBreakpoint = "md"): boolean {
-  return useMediaQuery(mobileQuery(breakpoint));
+  return !useBreakpoint(breakpoint);
 }

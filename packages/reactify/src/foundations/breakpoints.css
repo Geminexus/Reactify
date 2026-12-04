@@ -1,0 +1,26 @@
+/* Cortes do kit, a fonte única para o CSS e para o JS.
+
+   - `--breakpoint-*`: a tela (`md:`, `max-md:`). São os nomes do Tailwind,
+     com os mesmos valores do padrão dele.
+   - `--container-kit-*`: o contêiner (`@kit-md:`, `@max-kit-md:`). Container
+     query não aceita `var()`, então a escala é própria; os valores são os
+     mesmos da tela. Os `--container-sm…xl` do Tailwind (`max-w-sm`) ficam
+     intocados.
+
+   O app troca os valores no próprio CSS, depois do `theme.css` do kit, com
+   `@theme static` (sem o `static`, a variável não chega ao `:root` e o JS do
+   kit não a vê). Troque as duas escalas juntas, para um modelo mental só.
+   O JS (`useDisplay`, `useBreakpoint`, `useContainerDisplay`) lê os valores
+   do `:root` uma vez, na primeira medida; sem a variável, vale o padrão
+   abaixo, espelhado em `BREAKPOINT_REM` (`lib/breakpoints.ts`). */
+@theme static {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --container-kit-sm: 40rem;
+  --container-kit-md: 48rem;
+  --container-kit-lg: 64rem;
+  --container-kit-xl: 80rem;
+}

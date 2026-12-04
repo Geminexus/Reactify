@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
+import { matchesWidth } from "../../../test/match-media";
 import { Button } from "../../actions/button/button";
 import { Dialog, type DialogProps } from "./dialog";
 
@@ -41,8 +42,9 @@ const changeListeners = new Set<() => void>();
 
 function setViewport(width: number) {
   Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
-  window.matchMedia = vi.fn().mockImplementation(() => ({
-    matches: width < 768,
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    // Como o navegador: o Dialog lê `(min-width: 48rem)` pelo store da tela.
+    matches: matchesWidth(query, width),
     addEventListener: (_type: string, listener: () => void) => changeListeners.add(listener),
     removeEventListener: (_type: string, listener: () => void) => changeListeners.delete(listener),
   })) as unknown as typeof window.matchMedia;

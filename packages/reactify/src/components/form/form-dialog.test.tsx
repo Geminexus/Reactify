@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { Button } from "../actions/button/button";
 import { KitDefaults } from "../../lib/kit-defaults";
+import { matchesWidth } from "../../test/match-media";
 import type { FormBuilderHandle } from "./form-builder";
 import { FormDialog, type FormDialogProps } from "./form-dialog";
 import type { FormSection } from "./form-sections";
@@ -60,8 +61,9 @@ function Harness(props: {
 }
 
 beforeEach(() => {
-  window.matchMedia = vi.fn().mockImplementation(() => ({
-    matches: false,
+  // Tela de desktop: o Dialog lê `(min-width: 48rem)` pelo store da tela.
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: matchesWidth(query, 1280),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })) as unknown as typeof window.matchMedia;

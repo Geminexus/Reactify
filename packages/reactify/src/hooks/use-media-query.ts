@@ -1,23 +1,18 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-function canMatch(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function";
-}
+import { readQuery, subscribeQuery } from "../lib/display-store";
 
 /**
  * Se a media query casa agora e reage quando muda. Sem `matchMedia` (SSR,
  * antes de hidratar): `serverValue`, `false` por padrão.
+ *
+ * Consultas de mesmo texto dividem um `MediaQueryList` só, com o
+ * `useDisplay` e o `useBreakpoint` (que montam `breakpointQuery(corte)`).
+ * Para um corte do kit, prefira o `useBreakpoint`; este é para consulta que
+ * não é corte (`(prefers-reduced-motion: reduce)`, `(orientation: portrait)`).
  */
 export function useMediaQuery(query: string, serverValue = false): boolean {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      if (!canMatch()) return () => {};
-      const mql = window.matchMedia(query);
-      mql.addEventListener("change", onChange);
-      return () => mql.removeEventListener("change", onChange);
-    },
-    [query],
-  );
-  const getSnapshot = () => (canMatch() ? window.matchMedia(query).matches : serverValue);
+  const subscribe = useCallback((onChange: () => void) => subscribeQuery(query, onChange), [query]);
+  const getSnapshot = () => readQuery(query) ?? serverValue;
   return useSyncExternalStore(subscribe, getSnapshot, () => serverValue);
 }

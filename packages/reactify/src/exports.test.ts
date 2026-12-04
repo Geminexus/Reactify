@@ -181,6 +181,8 @@ describe("fronteira do pacote (dist)", () => {
     expect(root.Button).toBe(button.Button);
     expect(root.KitProvider).toBe(provider.KitProvider);
     expect(root.applyMask).toBe(helpers.applyMask);
+    expect(typeof helpers.useContainerDisplay).toBe("function");
+    expect(root.useContainerDisplay).toBe(helpers.useContainerDisplay);
 
     const primitives = await import("@geminexus/reactify/primitives");
     const badge = await import("@geminexus/reactify/primitives/badge");
@@ -231,6 +233,7 @@ describe("fronteira do pacote (dist)", () => {
 
   it("os CSS públicos existem e não importam shadcn nem tw-animate-css", () => {
     expect(relativeToDist(cssFiles)).toEqual([
+      "foundations/breakpoints.css",
       "foundations/density.css",
       "foundations/focus.css",
       "foundations/motion.css",

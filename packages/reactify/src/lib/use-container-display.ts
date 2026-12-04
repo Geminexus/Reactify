@@ -1,0 +1,100 @@
+import { useMemo, useSyncExternalStore } from "react";
+
+import {
+  containerBreakpointName,
+  resolveResponsive,
+  type KitBreakpointName,
+  type Responsive,
+} from "./breakpoints";
+import { subscribeScreen, getScreenSnapshot, screenName } from "./display-store";
+import { contentWidth, useElementMeasure, type ElementTarget } from "./resize-store";
+import { breakpointFlags, type KitBreakpointFlags } from "./use-display";
+
+export type { ElementTarget } from "./resize-store";
+
+/** O contêiner em relação aos cortes do kit (`useContainerDisplay`). */
+export interface ContainerDisplay extends KitBreakpointFlags {
+  /** Se o contêiner já foi medido; antes disso, `name` é `xl`. */
+  measured: boolean;
+}
+
+/** Tamanho do elemento em px (`useElementSize`). */
+export interface ElementSize {
+  width: number;
+  height: number;
+}
+
+const measureName = (element: Element, entry?: ResizeObserverEntry) =>
+  containerBreakpointName(contentWidth(element, entry));
+
+/**
+ * A largura de um elemento pelos cortes do kit, com os mesmos nomes e
+ * valores da tela (`--container-kit-*`): `md` é 768px na tela e no
+ * contêiner. Mede a content box, como o container query do CSS (`@kit-md:`).
+ * Guarda só o nome do corte: renderiza de novo quando ele muda, não a cada
+ * pixel. Antes da primeira medida (e no servidor), `name: "xl"` e
+ * `measured: false`.
+ *
+ * @example
+ * const [panel, setPanel] = useState<HTMLElement | null>(null);
+ * const { mdAndUp } = useContainerDisplay(panel); // <section ref={setPanel}>
+ */
+export function useContainerDisplay(target: ElementTarget): ContainerDisplay {
+  const name = useElementMeasure<KitBreakpointName | null>(target, measureName, null);
+  return useMemo(() => ({ ...breakpointFlags(name ?? "xl"), measured: name !== null }), [name]);
+}
+
+const measureWidth = (element: Element, entry?: ResizeObserverEntry) =>
+  contentWidth(element, entry);
+
+const measureHeight = (element: Element, entry?: ResizeObserverEntry) =>
+  entry ? entry.contentRect.height : element.clientHeight;
+
+/**
+ * Tamanho da content box do elemento em px, acompanhado pelo observer
+ * compartilhado. Antes da primeira medida (e no servidor), `undefined`.
+ * Renderiza a cada mudança de tamanho: para decidir layout por corte, o
+ * `useContainerDisplay` renderiza menos.
+ */
+export function useElementSize(target: ElementTarget): ElementSize | undefined {
+  const width = useElementMeasure<number | undefined>(target, measureWidth, undefined);
+  const height = useElementMeasure<number | undefined>(target, measureHeight, undefined);
+  return useMemo(
+    () => (width === undefined || height === undefined ? undefined : { width, height }),
+    [width, height],
+  );
+}
+
+const noSubscribe = () => () => {};
+
+/**
+ * O valor do corte em vigor: da tela ou, com `container`, do contêiner.
+ * Renderiza de novo só quando o corte muda. No servidor (e antes de medir o
+ * contêiner) vale o corte `server`, `xl` por padrão.
+ *
+ * @example
+ * const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel });
+ */
+export function useResponsiveValue<T>(
+  value: Responsive<T>,
+  options: { container?: ElementTarget; server?: KitBreakpointName } = {},
+): T | undefined {
+  const { container, server = "xl" } = options;
+  const byContainer = container !== undefined;
+  // Pelo contêiner, a tela não é assinada.
+  const screen = useSyncExternalStore(
+    byContainer ? noSubscribe : subscribeScreen,
+    () => {
+      if (byContainer) return server;
+      const snapshot = getScreenSnapshot();
+      return snapshot ? screenName(snapshot) : server;
+    },
+    () => server,
+  );
+  const measured = useElementMeasure<KitBreakpointName | null>(
+    container ?? null,
+    measureName,
+    null,
+  );
+  return resolveResponsive(value, byContainer ? (measured ?? server) : screen);
+}
