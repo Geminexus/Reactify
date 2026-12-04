@@ -137,6 +137,8 @@ export interface KitComponentDefaults {
     classNames?: ChipProps["classNames"];
   };
   CodeBlock: Pick<CodeBlockProps, "theme" | "className" | "classNames">;
+  /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
+  Collection: { pageSize?: number };
   CommandPalette: Pick<CommandPaletteProps, "className" | "classNames">;
   /**
    * O `confirm()` e o "Descartar alterações?" do `Dialog`. O host do
@@ -325,6 +327,7 @@ const valueKeys: ValueKeys = {
   CheckboxField: {},
   Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },
   CodeBlock: { theme: false },
+  Collection: { pageSize: false },
   CommandPalette: {},
   Confirmation: {},
   Container: { width: false, gutters: false },

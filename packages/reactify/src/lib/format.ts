@@ -164,6 +164,37 @@ function toDate(value: unknown): Date | undefined {
   return undefined;
 }
 
+// ISO 8601 com hora: `yyyy-MM-ddTHH:mm`, com segundos, fração e fuso opcionais.
+const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+
+/**
+ * Lê uma data: `Date`, timestamp (milissegundos) ou texto ISO 8601
+ * (`yyyy-MM-dd`, `yyyy-MM-ddTHH:mm…`). `yyyy-MM-dd` vira a meia-noite local
+ * (não UTC: "2026-03-09" continua dia 9 no Brasil); a hora sem fuso também é
+ * local. Outro texto, como "09/03/2026" ou "ontem", e data inválida
+ * ("2026-02-31") dão `undefined`.
+ *
+ * @example
+ * toLocalDate("2026-03-09"); // 9 de março, 00:00 no fuso do navegador
+ */
+export function toLocalDate(value: unknown): Date | undefined {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? toLocalDate(new Date(value)) : undefined;
+  }
+  if (typeof value !== "string") return undefined;
+  const dateOnly = DATE_ONLY.exec(value);
+  if (dateOnly) {
+    const [year, month, day] = [Number(dateOnly[1]), Number(dateOnly[2]), Number(dateOnly[3])];
+    const date = new Date(year, month - 1, day);
+    // O `Date` rola "31 de fevereiro" para março: o dia que não existe é inválido.
+    return date.getMonth() === month - 1 && date.getDate() === day ? date : undefined;
+  }
+  if (!DATE_TIME.test(value)) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
 /**
  * Data no `locale`: `date` ("09/03/2026" em pt-BR, "3/9/26" em en-US),
  * `datetime` ("09/03/2026, 14:05") ou `time` ("14:05"). Valor que não é data

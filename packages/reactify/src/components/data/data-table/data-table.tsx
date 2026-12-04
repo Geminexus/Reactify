@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
@@ -11,7 +11,6 @@ import { TableView } from "./table-view";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
-import { LoadingRegion } from "../../feedback/skeleton/loading-region";
 import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
@@ -21,18 +20,15 @@ import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } fr
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
+import type { CollectionState, QueryContext } from "../../../lib/collection";
+import { useCollection } from "../../../lib/use-collection";
 
-/** Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. */
-export interface TableState {
-  /** Página atual, a partir de 1. */
-  page: number;
-  pageSize: number;
-  sort?: { id: string; desc: boolean };
-  /** Filtros pela chave; no modo cliente, a chave é o `id` da coluna que filtra. */
-  filters: Record<string, unknown>;
-  /** Texto da busca. */
-  search?: string;
-}
+/**
+ * Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. É o
+ * `CollectionState` do motor de dados: no modo cliente, a chave de
+ * `filters` é o `id` da coluna que filtra.
+ */
+export type TableState = CollectionState;
 
 /** O que as ações em lote recebem além dos ids. */
 export interface BulkActionHelpers {
@@ -161,7 +157,7 @@ interface DataTableBaseProps<R> {
    * de um `Card`, uma faixa com fio embaixo, sem outro quadro); o `name` de
    * cada campo é a chave em `state.filters`.
    */
-  filterFields?: DataTableFilterField<R>[];
+  filterFields?: readonly DataTableFilterField<R>[];
   /**
    * Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` do
    * `TableFilters`). As classes dos filtros seguem a chave `TableFilters` dos
@@ -364,28 +360,43 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     classNames,
     slots,
   } = props;
-  const { messages, icons } = useKit();
+  const { messages, icons, locale } = useKit();
   const isClient = mode === "client";
   const empty = props.empty ?? { title: messages.emptyTitle };
-  const { state, setState, query, getItemId } = useTableSource({
-    ...props,
+  const { query, getItemId } = useTableSource({
+    items,
+    query: props.query,
+    loading: props.loading,
     // O `getItemId` mora num tipo condicional sobre `R`: lido pelo formato comum.
     getItemId: (props as { getItemId?: (item: R) => string }).getItemId,
-    pageSizeOptions,
   });
   const loaded = query.status === "success";
+  // Uma camada de estado só: o motor guarda (ou recebe) o estado e devolve a
+  // página. No cliente, ele ordena, filtra e pagina; no servidor, só guarda.
+  // Sem `state`, a tabela começa na página 1, com a primeira opção de tamanho.
+  const collection = useCollection(items, {
+    fields: columns,
+    state: props.state,
+    defaultState: { pageSize: pageSizeOptions[0], ...props.defaultState },
+    onStateChange: props.onStateChange,
+    manual: !isClient,
+    total,
+    name: "DataTable.state",
+  });
+  const { state } = collection;
+  const context = useMemo<QueryContext<R>>(() => ({ fields: columns, locale }), [columns, locale]);
   const model = useDataTableModel({
     mode,
     items,
     columns,
-    state,
-    setState,
-    total,
+    collection,
+    context,
     getItemId,
     selection,
-    loaded,
   });
-  const { table, changeState, filteredCount, pageCount, outOfRange } = model;
+  const { table, changeState } = model;
+  const filteredCount = collection.total;
+  const pageCount = collection.pageCount;
   const { selectedIds } = model.selection;
   const clearSelection = () => model.selection.replace([]);
   // Fica aqui, acima do vazio e do erro: a escolha sobrevive a um filtro sem resultado.
@@ -402,8 +413,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const sortableColumns =
     isClient && !nothingShown ? sortableOf(columns, hiddenColumns, state.sort?.id) : [];
   const textVars = tableTextVars({
-    state,
-    pageRowCount: table.getRowModel().rows.length,
+    // A página mostrada: além do fim, a última, até o motor corrigir o estado.
+    state: { ...state, page: collection.page },
+    pageRowCount: collection.items.length,
     total: filteredCount,
     pageCount,
     selected: selectedIds.length,
@@ -470,31 +482,27 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
           errorMessage={errorMessage}
           skeleton={skeleton}
         >
-          {() =>
-            outOfRange ? (
-              <LoadingRegion hideContent={false}>{skeleton}</LoadingRegion>
-            ) : (
-              <TableView
-                {...viewProps}
-                refreshing={query.isFetching ?? false}
-                footer={
-                  <PageFooter
-                    pageInfo={pageInfo}
-                    page={state.page}
-                    pageCount={pageCount}
-                    onPageChange={(page) => changeState({ ...state, page })}
-                    pageSize={state.pageSize}
-                    // Mais itens que a menor opção: só então trocar o tamanho muda algo.
-                    pageSizeOptions={
-                      filteredCount > Math.min(...pageSizeOptions) ? pageSizeOptions : []
-                    }
-                    onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
-                    className={classNames?.footer}
-                  />
-                }
-              />
-            )
-          }
+          {() => (
+            <TableView
+              {...viewProps}
+              refreshing={query.isFetching ?? false}
+              footer={
+                <PageFooter
+                  pageInfo={pageInfo}
+                  page={collection.page}
+                  pageCount={pageCount}
+                  onPageChange={(page) => changeState({ ...state, page })}
+                  pageSize={state.pageSize}
+                  // Mais itens que a menor opção: só então trocar o tamanho muda algo.
+                  pageSizeOptions={
+                    filteredCount > Math.min(...pageSizeOptions) ? pageSizeOptions : []
+                  }
+                  onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
+                  className={classNames?.footer}
+                />
+              }
+            />
+          )}
         </QueryState>
         {/* Abaixo da tabela, no fluxo: aparecer não empurra as linhas nem cobre o rodapé. */}
         {selection?.bulkActions && selectedIds.length > 0 && (

@@ -171,6 +171,65 @@ describe("DataTable: contrato local", () => {
     expect(screen.getByRole("progressbar", { name: "Atualizando" })).toBeInTheDocument();
   });
 
+  it("com loading e sem itens, a página 3 do estado fica 3", () => {
+    const many = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      customer: `Cliente ${String(index + 1).padStart(2, "0")}`,
+    }));
+    const onStateChange = vi.fn();
+    const { rerender } = render(
+      <DataTable
+        items={[]}
+        columns={orderItemColumns}
+        loading
+        defaultState={{ page: 3 }}
+        onStateChange={onStateChange}
+      />,
+    );
+
+    rerender(
+      <DataTable
+        items={many}
+        columns={orderItemColumns}
+        defaultState={{ page: 3 }}
+        onStateChange={onStateChange}
+      />,
+    );
+
+    expect(onStateChange).not.toHaveBeenCalled();
+    expect(screen.getByText("21–30 de 30")).toBeInTheDocument();
+  });
+
+  it("item sem id avisa uma vez como passar getItemId", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Uso sem tipo (JS, ou dado de API sem tipo): o item não tem `id` e o `getItemId` falta.
+    const untyped = {
+      items: [{ sku: "CAD-01" }, { sku: "CAD-02" }],
+      columns: [{ id: "sku", header: "SKU", type: "text" }],
+    } as unknown as DataTableProps<{ id: string }>;
+    render(<DataTable {...untyped} />);
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("getItemId"));
+    expect(screen.getByRole("cell", { name: "CAD-02" })).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  it("state sem onStateChange avisa como corrigir", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <DataTable
+        items={orderItems}
+        columns={orderItemColumns}
+        state={{ page: 1, pageSize: 10, filters: {} }}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("onStateChange"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("defaultState"));
+    error.mockRestore();
+  });
+
   it("errorMessage e os padrões do KitDefaults chegam à tabela", () => {
     const defaults = {
       DataTable: {

@@ -3,7 +3,8 @@
  *
  * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
  * máscaras, regras de validação, mapa de erros do Zod, formatação, cortes de
- * tela e de contêiner e animação de lista. Todo o resto de `lib/` e `hooks/` é
+ * tela e de contêiner, animação de lista e o motor de dados (filtro, busca,
+ * ordem e página). Todo o resto de `lib/` e `hooks/` é
  * interno ao kit e pode mudar sem aviso.
  */
 export { cn } from "./lib/utils";
@@ -24,6 +25,7 @@ export {
   dateInputFormat,
   formatDateInput,
   parseDateInput,
+  toLocalDate,
 } from "./lib/format";
 export type {
   NumberFormat,
@@ -52,3 +54,13 @@ export { useControllableState } from "./lib/use-controllable-state";
 export type { ControllableStateOptions } from "./lib/use-controllable-state";
 export { useDraft } from "./lib/use-draft";
 export type { Draft, DraftOptions } from "./lib/use-draft";
+export { filterItems, searchItems, sortItems, paginateItems, queryItems } from "./lib/collection";
+export type {
+  CollectionState,
+  DataField,
+  CollectionOptions,
+  QueryContext,
+  CollectionPage,
+} from "./lib/collection";
+export { useCollection } from "./lib/use-collection";
+export type { UseCollectionOptions, CollectionResult } from "./lib/use-collection";

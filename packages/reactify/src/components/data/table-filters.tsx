@@ -10,6 +10,7 @@ import type { DateRangeValue, FieldConfig, FieldOptionValue } from "../form/fiel
 import { configOptions, findOption } from "../form/field-options";
 import { rendererFor } from "../form/field-registry";
 import { noUploads } from "../form/fields/conventional";
+import { isEmptyFilter } from "../../lib/collection";
 import { formatDate } from "../../lib/format";
 import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
@@ -41,7 +42,7 @@ export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig
 
 export interface TableFiltersProps<V extends FieldValues> {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
-  fields: FilterFieldConfig<V>[];
+  fields: readonly FilterFieldConfig<V>[];
   /** Filtros aplicados (controlado): cada chave preenchida vira uma pílula. */
   values: Partial<V>;
   /** Recebe os filtros inteiros, sem as chaves vazias. */
@@ -108,16 +109,9 @@ export const tableFiltersParts = [
 ] as const;
 export type TableFiltersPart = (typeof tableFiltersParts)[number];
 
-/** Filtro sem valor: some da lista de aplicados e da URL. */
-export function isEmptyFilter(value: unknown): boolean {
-  return (
-    value === undefined ||
-    value === null ||
-    value === "" ||
-    value === false ||
-    (Array.isArray(value) && value.length === 0)
-  );
-}
+// Filtro sem valor: some da lista de aplicados e da URL. A regra é a do motor
+// de dados, que também o ignora ao filtrar.
+export { isEmptyFilter };
 
 /** Tira as chaves vazias. */
 export function compactFilters<V extends Record<string, unknown>>(values: V): Partial<V> {
@@ -186,7 +180,7 @@ function isOptionValue(value: unknown): value is FieldOptionValue {
  * vez por valor (a pílula não mostra o id cru quando a busca sabe o nome).
  */
 function useAutocompleteLabels(
-  fields: FieldConfig[],
+  fields: readonly FieldConfig[],
   values: Record<string, unknown>,
 ): ReadonlyMap<string, string> {
   const [labels, setLabels] = useState<ReadonlyMap<string, string>>(new Map());
@@ -323,7 +317,7 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   const insideCard = useInsideCard();
   const collapsed = useCollapsed(collapse);
   const { messages } = useKit();
-  const all = fields as FilterFieldConfig[];
+  const all = fields as readonly FilterFieldConfig[];
   const current = values as Record<string, unknown>;
   // O texto aplica com atraso: a troca parte dos filtros de agora, não dos da
   // hora em que a tecla foi digitada.
@@ -407,7 +401,7 @@ function AppliedFilters({
   tonalFrame,
   classNames,
 }: {
-  fields: FilterFieldConfig[];
+  fields: readonly FilterFieldConfig[];
   values: Record<string, unknown>;
   onRemove: (name: string) => void;
   onClearAll?: () => void;

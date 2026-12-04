@@ -9,6 +9,7 @@ import {
   formatDateInput,
   formatNumber,
   parseDateInput,
+  toLocalDate,
 } from "./format";
 
 // O `Intl` separa o símbolo da moeda e o "mil" do número com espaço rígido.
@@ -33,6 +34,18 @@ describe("formatDate", () => {
 
   it("texto que não é data vira undefined", () => {
     expect(formatDate("ontem", "date", "pt-BR")).toBeUndefined();
+  });
+});
+
+describe("toLocalDate", () => {
+  it("lê Date, timestamp e ISO, e recusa o resto", () => {
+    expect(toLocalDate("2026-03-09")).toEqual(new Date(2026, 2, 9));
+    expect(toLocalDate("2026-03-09T14:05")).toEqual(new Date(2026, 2, 9, 14, 5));
+    expect(toLocalDate(new Date(2026, 2, 9).getTime())).toEqual(new Date(2026, 2, 9));
+    expect(toLocalDate("2026-02-31")).toBeUndefined();
+    expect(toLocalDate("09/03/2026")).toBeUndefined();
+    expect(toLocalDate("March 9, 2026")).toBeUndefined();
+    expect(toLocalDate(Number.NaN)).toBeUndefined();
   });
 });
 

@@ -271,6 +271,10 @@ cima para baixo e pare na primeira que resolve.
   `commit`, para editar fora do `FormBuilder` com a `SaveBar`;
 - `errorStatus` e `errorDetail`: o status HTTP e o detalhe do servidor lidos
   por estrutura de um erro, como o `QueryState` os lê;
+- motor de dados: `useCollection(itens, opções)` (filtro, busca, ordem e
+  página com o estado controlado ou não, o mesmo da `DataTable`) e as funções
+  puras `filterItems`, `searchItems`, `sortItems`, `paginateItems` e
+  `queryItems`; `toLocalDate` lê uma data ISO no dia local;
 - `listItemPresence`: animação de entrada e saída de item de lista.
 
 O que não está em `helpers` nem nos subcaminhos acima é interno e pode mudar

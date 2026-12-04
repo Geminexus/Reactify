@@ -105,6 +105,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: false,
   },
+  Collection: { where: "useCollection", parts: null, root: false, slots: false },
   CommandPalette: { where: "CommandPalette", parts: commandPaletteParts, root: true, slots: false },
   Confirmation: {
     where: "confirm() e o Descartar do Dialog",

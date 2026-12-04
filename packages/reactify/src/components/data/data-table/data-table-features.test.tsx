@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
+import { queryItems } from "../../../lib/collection";
 
 // Recursos da tabela: colunas escondíveis, linha expansível e clique na linha.
 
@@ -386,5 +387,101 @@ describe("DataTable: seleção pela linha", () => {
     await userEvent.click(radio("Garrafa térmica"));
     expect(selectedRows()).toEqual([]);
     expect(bodyRow("Mochila de lona")).toHaveAttribute("aria-selected", "false");
+  });
+});
+
+describe("DataTable: filtro e ordem pelo motor de dados", () => {
+  interface DeliveryRow {
+    id: string;
+    customer: string;
+    /** Data e hora em texto ISO, como chega de uma API. */
+    scheduledAt: string;
+    status: "late" | "route" | "done";
+    weight: number;
+  }
+
+  const deliveries: DeliveryRow[] = [
+    {
+      id: "e1",
+      customer: "Padaria São João",
+      scheduledAt: "2026-03-08T18:40:00",
+      status: "done",
+      weight: 12,
+    },
+    {
+      id: "e2",
+      customer: "Mercado Boa Vista",
+      scheduledAt: "2026-03-09T08:15:00",
+      status: "route",
+      weight: 40,
+    },
+    {
+      id: "e3",
+      customer: "Livraria Central",
+      scheduledAt: "2026-03-09T16:30:00",
+      status: "late",
+      weight: 3,
+    },
+    {
+      id: "e4",
+      customer: "Ótica Avenida",
+      scheduledAt: "2026-03-10T10:00:00",
+      status: "route",
+      weight: 21,
+    },
+  ];
+
+  const deliveryColumns: ColumnConfig<DeliveryRow>[] = [
+    { id: "customer", header: "Cliente", type: "text", priority: 1, sortable: true },
+    { id: "scheduledAt", header: "Agendada", type: "date", sortable: true },
+    {
+      id: "status",
+      header: "Situação",
+      type: "status",
+      sortable: true,
+      statuses: {
+        late: { label: "Atrasada", color: "danger" },
+        route: { label: "Em rota", color: "progress" },
+        done: { label: "Entregue", color: "success" },
+      },
+    },
+    { id: "weight", header: "Peso", type: "number", format: "integer", sortable: true },
+  ];
+
+  const customers = () =>
+    within(screen.getAllByRole("rowgroup")[1])
+      .getAllByRole("row")
+      .map((row) => within(row).getAllByRole("cell")[0].textContent ?? "");
+
+  it("filtro de data no modo cliente acha o pedido do dia", () => {
+    render(
+      <DataTable
+        items={deliveries}
+        columns={deliveryColumns}
+        defaultState={{ filters: { scheduledAt: "2026-03-09" } }}
+      />,
+    );
+
+    expect(customers()).toEqual(["Mercado Boa Vista", "Livraria Central"]);
+  });
+
+  it("a DataTable e o motor dão a mesma ordem para os mesmos itens e estado", () => {
+    const sorts = deliveryColumns.flatMap((column) => [
+      { id: column.id, desc: false },
+      { id: column.id, desc: true },
+    ]);
+    for (const sort of sorts) {
+      const state: TableState = { page: 1, pageSize: 10, filters: {}, sort };
+      const { unmount } = render(
+        <DataTable items={deliveries} columns={deliveryColumns} defaultState={state} />,
+      );
+      const fromEngine = queryItems(deliveries, state, {
+        fields: deliveryColumns,
+        locale: "pt-BR",
+      }).items.map((row) => row.customer);
+
+      expect(customers(), `${sort.id} ${sort.desc ? "desc" : "asc"}`).toEqual(fromEngine);
+      unmount();
+    }
   });
 });
