@@ -83,6 +83,47 @@ describe("FormBuilder: defaultValues que muda", () => {
     expect(textbox("Telefone")).toHaveValue("11912345678");
   });
 
+  it("defaultValues que muda com campo editado não faz o onDirtyChange oscilar", async () => {
+    const onDirtyChange = vi.fn();
+    const view = (defaults: Partial<Customer>) => (
+      <FormBuilder
+        schema={customerSchema}
+        sections={customerSections}
+        defaultValues={defaults}
+        onDirtyChange={onDirtyChange}
+        onSubmit={async () => {}}
+      />
+    );
+    const { rerender } = render(view({ nome: "Ana" }));
+    await userEvent.type(textbox("Telefone"), "11912345678");
+    expect(onDirtyChange.mock.calls).toEqual([[true]]);
+
+    rerender(view({ nome: "Bia" }));
+    await waitFor(() => expect(textbox("Nome")).toHaveValue("Bia"));
+
+    expect(onDirtyChange.mock.calls).toEqual([[true]]);
+    expect(textbox("Telefone")).toHaveValue("11912345678");
+  });
+
+  it("defaultValues que passa a valer o que a pessoa digitou deixa de contar como alteração", async () => {
+    const onDirtyChange = vi.fn();
+    const view = (defaults: Partial<Customer>) => (
+      <FormBuilder
+        schema={customerSchema}
+        sections={customerSections}
+        defaultValues={defaults}
+        onDirtyChange={onDirtyChange}
+        onSubmit={async () => {}}
+      />
+    );
+    const { rerender } = render(view({ nome: "Ana" }));
+    await userEvent.type(textbox("Telefone"), "11912345678");
+
+    rerender(view({ nome: "Ana", telefone: "11912345678" }));
+
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
+  });
+
   const orderSchema = z.object({
     nome: z.string().min(1),
     telefone: z.string().optional(),
