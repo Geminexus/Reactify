@@ -60,7 +60,9 @@ export interface FormSectionsProps<V extends FieldValues> {
  * - `show` só esconde o campo: o schema do app decide se o escondido valida
  *   (o valor fica no formulário);
  * - o envio de arquivo funciona, mas não bloqueia o envio do app;
- * - o item novo da repetível entra como o `newItem`, sem normalizar o vazio.
+ * - o item novo da repetível entra como o `newItem` dá; só o campo de texto
+ *   (`text`, `textarea`, `secret`, `otp`) que falta nele nasce `""` (o vazio
+ *   que um `z.string()` aceita), e os outros que faltam ficam `undefined`.
  *
  * O envio com erro (o `submitCount` do app sobe com erros) faz os campos com
  * erro tremerem e abre a seção recolhida que tem erro; o foco vai ao primeiro
@@ -90,11 +92,12 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
   const values = useWatch({ control: appForm.control, disabled: !dependsOnValues(sections) });
   const disabled = props.disabled === true || appForm.formState.disabled === true;
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
-  const repeatClassNames = {
-    item: classNames?.repeatItem,
-    title: classNames?.repeatItemTitle,
-    add: classNames?.repeatAdd,
-  };
+  // Pelas strings, não pelo objeto `classNames` (que pode vir novo a cada render).
+  const { repeatItem, repeatItemTitle, repeatAdd } = classNames ?? {};
+  const repeatClassNames = useMemo(
+    () => ({ item: repeatItem, title: repeatItemTitle, add: repeatAdd }),
+    [repeatItem, repeatItemTitle, repeatAdd],
+  );
 
   return (
     // O `FormProvider` deixa o `component` de um campo ler e escrever os

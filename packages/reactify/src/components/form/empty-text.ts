@@ -113,6 +113,23 @@ export function normalizeRepeatItem(
 }
 
 /**
+ * Um item novo da seção repetível no form do app (`FormSections`): o
+ * `newItem` como veio, e o campo de texto (`text`, `textarea`, `secret`,
+ * `otp`) que falta nele nasce `""`, o vazio que um `z.string()` aceita. Os
+ * outros campos que faltam ficam `undefined`.
+ */
+export function newAppRepeatItem(repeat: RepeatConfig): Record<string, unknown> {
+  // Cópia: o `newItem` em função pode devolver um objeto compartilhado.
+  const item = cloneValue(buildRepeatItem(repeat));
+  for (const field of repeat.fields as readonly { name: string; type: FieldType }[]) {
+    if (textFieldTypes.has(field.type) && get(item, field.name) === undefined) {
+      set(item, field.name, "");
+    }
+  }
+  return item;
+}
+
+/**
  * Um item novo da seção repetível (`buildRepeatItem`) com o vazio de texto
  * como `undefined`, pronto para entrar nos valores.
  */

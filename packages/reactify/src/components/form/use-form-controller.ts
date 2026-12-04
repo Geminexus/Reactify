@@ -140,7 +140,8 @@ export interface FormController {
   /**
    * O formulário é do app (`FormSections`): o kit não mexe nos valores. O
    * vazio de texto fica `""` (sem virar `undefined`) e o item novo da
-   * repetível entra como o `newItem`, sem a normalização do vazio.
+   * repetível entra como o `newItem`, com o campo de texto que falta como `""`
+   * (`newAppRepeatItem`).
    */
   appForm: boolean;
 }

@@ -6,9 +6,9 @@ import { get, useFieldArray, useFormState, useWatch, type FieldError } from "rea
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import { errorId, FieldErrorText } from "./fields/field-frame";
-import { newRepeatItem, normalizeRepeatItem } from "./empty-text";
+import { newAppRepeatItem, newRepeatItem, normalizeRepeatItem } from "./empty-text";
 import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
-import { buildRepeatItem, cloneValue, type RepeatConfig } from "./form-sections";
+import { cloneValue, type RepeatConfig } from "./form-sections";
 import type { FormGridController } from "./use-form-controller";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
@@ -194,9 +194,9 @@ export function RepeatEntry({
   );
 }
 
-// O item novo; no form do app (`FormSections`), como o `newItem`, sem a normalização do vazio.
+// O item novo; no form do app (`FormSections`), o `newItem` com o texto que falta como `""`.
 function newItemFor(controller: FormGridController, config: RepeatConfig) {
-  return controller.appForm ? buildRepeatItem(config) : newRepeatItem(config);
+  return controller.appForm ? newAppRepeatItem(config) : newRepeatItem(config);
 }
 
 // A cópia do item entra pela mesma normalização do item novo; do arquivo, só o que já subiu.
