@@ -94,12 +94,32 @@ export function contentWidth(element: Element, entry?: ResizeObserverEntry): num
   return Math.max(0, element.clientWidth - padding);
 }
 
+/** Altura da content box, pela mesma regra do `contentWidth`. */
+export function contentHeight(element: Element, entry?: ResizeObserverEntry): number {
+  if (entry) return entry.contentRect.height;
+  const style = getComputedStyle(element);
+  const padding =
+    (Number.parseFloat(style.paddingTop) || 0) + (Number.parseFloat(style.paddingBottom) || 0);
+  return Math.max(0, element.clientHeight - padding);
+}
+
+/**
+ * Se dá para medir agora: com a entrada do observer, sim; sem ela, só se o
+ * elemento tem caixa. Elemento sem caixa (`display: none`, fora do documento,
+ * jsdom sem layout) mede 0, o que não é medida: quem decide por largura
+ * espera o observer.
+ */
+export function hasBox(element: Element, entry?: ResizeObserverEntry): boolean {
+  return entry !== undefined || element.getClientRects().length > 0;
+}
+
 /**
  * Uma medida do elemento, refeita a cada mudança de tamanho dele. Mede na
  * hora em que assina (sem entrada) e a cada aviso do observer (com ela). O
  * estado só muda quando o valor muda (`Object.is`): medida que devolve um
  * nome ou um booleano não renderiza a cada pixel. `deps` refaz a medida e a
- * assinatura (conteúdo novo que muda a medida sem mudar o tamanho).
+ * assinatura (conteúdo novo que muda a medida sem mudar o tamanho). Sem
+ * elemento (alvo `null`), volta ao `initial`.
  */
 export function useElementMeasure<T>(
   target: ElementTarget,
@@ -112,18 +132,24 @@ export function useElementMeasure<T>(
   // O último valor, fora do estado: medida igual nem chama o `setValue` (o
   // React renderizaria o componente uma vez antes de descartar).
   const valueRef = useRef(initial);
+  const initialRef = useRef(initial);
   useLayoutEffect(() => {
     measureRef.current = measure;
+    initialRef.current = initial;
   });
   useLayoutEffect(() => {
     const element = resolveTarget(target);
-    if (!element) return;
-    const update = (entry?: ResizeObserverEntry) => {
-      const next = measureRef.current(element, entry);
+    const publish = (next: T) => {
       if (Object.is(valueRef.current, next)) return;
       valueRef.current = next;
       setValue(next);
     };
+    if (!element) {
+      // O alvo sumiu: a medida velha não vale mais.
+      publish(initialRef.current);
+      return;
+    }
+    const update = (entry?: ResizeObserverEntry) => publish(measureRef.current(element, entry));
     update();
     return observeResize(element, update);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `deps` é a lista extra de quem chama.

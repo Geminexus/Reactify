@@ -4,7 +4,7 @@ import { ActionButton } from "./action-button";
 import { ActionMenu, visibleActions, type ActionConfig } from "../action-menu/action-menu";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import type { ClassNames } from "../../../lib/customization";
-import { contentWidth, useElementMeasure } from "../../../lib/resize-store";
+import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
 
 /**
@@ -64,7 +64,11 @@ export function ActionBar(allProps: ActionBarProps) {
   // A content box da barra, pelo observer compartilhado do kit.
   const collapsed = useElementMeasure(
     bar,
-    (element, entry) => overflowBelow !== undefined && contentWidth(element, entry) < overflowBelow,
+    // Sem caixa (jsdom, `display: none`) não há medida: a barra não recolhe.
+    (element, entry) =>
+      overflowBelow !== undefined &&
+      hasBox(element, entry) &&
+      contentWidth(element, entry) < overflowBelow,
     false,
     [overflowBelow],
   );

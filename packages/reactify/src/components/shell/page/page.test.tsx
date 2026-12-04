@@ -131,6 +131,20 @@ describe("Page — cabeçalho componível", () => {
   });
 });
 
+describe("Page — ações do cabeçalho", () => {
+  it("sem layout (jsdom), a ação secundária fica à vista, fora do Mais ações", () => {
+    render(
+      <Page
+        title="Pedido 4521"
+        primaryAction={{ id: "invoice", label: "Faturar pedido", onSelect: () => {} }}
+        actions={[{ id: "export", label: "Exportar", onSelect: () => {} }]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument();
+  });
+});
+
 describe("Page — barra de salvar", () => {
   it("não aparece sem alteração pendente", () => {
     renderPage({ dirty: false });

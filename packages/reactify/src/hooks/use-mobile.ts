@@ -11,9 +11,6 @@ export function mobileQuery(breakpoint: KitBreakpoint = "md"): string {
   return `not all and ${breakpointQuery(breakpoint)}`;
 }
 
-/** Media query do celular no corte `md`, a mesma do `useIsMobile()`. */
-export const MOBILE_QUERY = mobileQuery("md");
-
 /**
  * Leitura pontual do corte, sem assinar mudanças: pelo store da tela, sem
  * abrir consulta nova quando ele já está assinado. Sem `window` ou

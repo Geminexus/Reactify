@@ -13,6 +13,7 @@ import {
   parseMoney,
   rules,
   unmask,
+  useBreakpoint,
   useContainerDisplay,
   useDisplay,
   useElementSize,
@@ -237,6 +238,7 @@ export function ContainerBreakpoints() {
   const sliderId = useId();
   const { formatNumber } = useFormat();
   const screen = useDisplay();
+  const screenFromMd = useBreakpoint("md");
   const box = useContainerDisplay(panel);
   const size = useElementSize(panel);
   const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel }) ?? 1;
@@ -248,6 +250,12 @@ export function ContainerBreakpoints() {
           <dt className="text-muted-foreground">Tela (useDisplay)</dt>
           <dd className="m-0">
             <Chip>{screen.name}</Chip>
+          </dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Tela ≥ md (useBreakpoint)</dt>
+          <dd className="m-0">
+            <Chip>{screenFromMd ? "sim" : "não"}</Chip>
           </dd>
         </div>
         <div className="flex items-center gap-2">
@@ -282,8 +290,13 @@ export function ContainerBreakpoints() {
         ref={setPanel}
         aria-label="Catálogo de produtos"
         style={{ width }}
-        className="max-w-full rounded-lg border border-border bg-card p-4 text-card-foreground"
+        className="@container flex max-w-full flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
       >
+        {/* Só CSS, sem JS: a variante `@kit-md:` lê o mesmo corte do contêiner. */}
+        <p className="m-0 text-caption text-muted-foreground">
+          <span className="@kit-md:hidden">Pelo CSS (@kit-md:): abaixo de md</span>
+          <span className="hidden @kit-md:inline">Pelo CSS (@kit-md:): md ou mais</span>
+        </p>
         <ul
           aria-label="Produtos"
           className="m-0 grid list-none gap-3 p-0"

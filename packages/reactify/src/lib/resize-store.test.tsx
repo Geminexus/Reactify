@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ActionBar } from "../components/actions/action-bar/action-bar";
 import { TruncatedText } from "../components/content/truncated-text/truncated-text";
-import { useContainerDisplay } from "./use-container-display";
+import { useContainerDisplay, useElementSize, useResponsiveValue } from "./use-container-display";
 
 /**
  * `ResizeObserver` falso que conta as instâncias e entrega, a cada
@@ -42,7 +42,10 @@ function stubResizeObserver() {
   return { instances: () => observers.length, resize };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("store de medida", () => {
   it("dois elementos medidos usam um ResizeObserver só", () => {
@@ -81,5 +84,103 @@ describe("store de medida", () => {
     resize(800);
     expect(screen.getByText("md")).toBeInTheDocument();
     expect(renders).toBe(atSm + 1);
+  });
+
+  it("elemento sem caixa (jsdom, sem aviso) não conta como medido", () => {
+    function Panel() {
+      const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+      const { name, measured } = useContainerDisplay(panel);
+      return <div ref={setPanel}>{`${name} ${measured ? "medido" : "sem medida"}`}</div>;
+    }
+    render(<Panel />);
+
+    expect(screen.getByText("xl sem medida")).toBeInTheDocument();
+  });
+
+  it("o alvo que vira null volta ao valor de antes da medida", () => {
+    const { resize } = stubResizeObserver();
+    function Panel({ watch }: { watch: boolean }) {
+      const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+      const { name, measured } = useContainerDisplay(watch ? panel : null);
+      return <div ref={setPanel}>{`${name} ${measured ? "medido" : "sem medida"}`}</div>;
+    }
+    const { rerender } = render(<Panel watch />);
+    resize(800);
+    expect(screen.getByText("md medido")).toBeInTheDocument();
+
+    rerender(<Panel watch={false} />);
+    expect(screen.getByText("xl sem medida")).toBeInTheDocument();
+  });
+
+  it("useElementSize mede a content box, com aviso do observer e sem ele", () => {
+    const { resize } = stubResizeObserver();
+    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([
+      new DOMRect(0, 0, 320, 120),
+    ] as unknown as DOMRectList);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(120);
+    function Box() {
+      const [box, setBox] = useState<HTMLDivElement | null>(null);
+      const size = useElementSize(box);
+      return (
+        <div ref={setBox} style={{ padding: "10px" }}>
+          {size ? `${size.width}×${size.height}` : "sem medida"}
+        </div>
+      );
+    }
+    render(<Box />);
+    // Primeira leitura, sem entrada: o client menos o padding.
+    expect(screen.getByText("300×100")).toBeInTheDocument();
+
+    resize(500);
+    expect(screen.getByText("500×40")).toBeInTheDocument();
+  });
+
+  it("useResponsiveValue pelo contêiner vale o server até medir e depois o corte dele", () => {
+    const { resize } = stubResizeObserver();
+    function Grid() {
+      const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+      const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel });
+      return <div ref={setPanel}>{`colunas ${columns}`}</div>;
+    }
+    render(<Grid />);
+    expect(screen.getByText("colunas 3")).toBeInTheDocument();
+
+    resize(500);
+    expect(screen.getByText("colunas 1")).toBeInTheDocument();
+  });
+
+  it("no StrictMode, o observer compartilhado termina sem nada observado", () => {
+    const observed = new Set<Element>();
+    let disconnected = 0;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(target: Element) {
+          observed.add(target);
+        }
+        unobserve(target: Element) {
+          observed.delete(target);
+        }
+        disconnect() {
+          disconnected += 1;
+          observed.clear();
+        }
+      },
+    );
+    function Panel() {
+      const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+      return <div ref={setPanel}>{useContainerDisplay(panel).name}</div>;
+    }
+    const { unmount } = render(
+      <StrictMode>
+        <Panel />
+      </StrictMode>,
+    );
+    expect(observed.size).toBe(1);
+
+    unmount();
+    expect(observed.size).toBe(0);
+    expect(disconnected).toBeGreaterThan(0);
   });
 });
