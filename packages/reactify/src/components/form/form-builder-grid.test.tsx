@@ -192,6 +192,37 @@ describe("FormBuilder: grade e seções", () => {
     );
   });
 
+  it("seção recolhida que monta depois do erro nasce aberta", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const ref = createRef<FormBuilderHandle<{ tipo?: string; observacao?: string }>>();
+    render(
+      <FormBuilder
+        schema={z.object({ tipo: z.string().optional(), observacao: z.string().optional() })}
+        sections={[
+          { fields: [{ type: "text", name: "tipo", label: "Tipo" }] },
+          {
+            title: "Observações",
+            defaultOpen: false,
+            show: (values) => values.tipo === "pj",
+            fields: [{ type: "text", name: "observacao", label: "Observação" }],
+          },
+        ]}
+        onSubmit={async () => {}}
+        formRef={ref}
+      />,
+    );
+    // O erro chega com a seção escondida e fica guardado até ela voltar.
+    act(() => ref.current!.setErrors({ observacao: "Revise a observação." }));
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Tipo" }), "pj");
+
+    expect(await screen.findByRole("button", { name: "Observações" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    error.mockRestore();
+  });
+
   it("setErrors em campo escondido por show avisa em dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const ref = createRef<FormBuilderHandle<{ tipo?: string; cnpj?: string }>>();

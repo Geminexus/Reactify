@@ -1,18 +1,35 @@
-import { useId, useMemo, useState, type FormEvent } from "react";
+import {
+  cloneElement,
+  useId,
+  useMemo,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+  type MouseEventHandler,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { get, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button } from "../actions/button/button";
 import type { FormSection } from "./form-sections";
 import { hiddenPaths, isHiddenPath, resolveSections, sectionNamedEntries } from "./form-visibility";
-import { FormBody, type FormBuilderProps } from "./form-builder";
+import { FormBody, type FormBuilderPart, type FormBuilderProps } from "./form-builder";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import { useFormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
-import { Dialog, type DialogPart } from "../overlay/dialog/dialog";
+import {
+  Dialog,
+  type DialogPart,
+  type DialogProps,
+  type DialogSize,
+} from "../overlay/dialog/dialog";
 import type { ClassNames } from "../../lib/customization";
+import { warnOnce } from "../../lib/dev-warning";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import { useKit } from "../../lib/kit-provider";
+import { useControllableState } from "../../lib/use-controllable-state";
 
 export interface FormDialogStep {
   title: string;
@@ -22,23 +39,47 @@ export interface FormDialogStep {
 
 export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   FormBuilderProps<S>,
-  "submitLabel" | "className" | "classNames" | "actions"
+  "submitLabel" | "className" | "classNames" | "saveBar" | "actions"
 > {
   /** Classes extras no popup do `Dialog` (repassadas a ele). */
   className?: string;
   /**
-   * Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. O
-   * Somam às da chave `FormDialog` e às da chave `Dialog` dos padrões.
+   * Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. Somam às
+   * da chave `FormDialog` e às da chave `Dialog` dos padrões.
    */
   classNames?: ClassNames<DialogPart>;
-  /** Diálogo aberto (controlado). */
-  open: boolean;
-  /** Pedido de abrir ou fechar (Cancelar, Esc, envio bem-sucedido). */
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Classes por parte do formulário de dentro (`formBuilderParts`: `section`,
+   * `error`, `repeatItem`...). Somam às da chave `FormBuilder` dos padrões.
+   */
+  formClassNames?: ClassNames<FormBuilderPart>;
+  /** Diálogo aberto (controlado). Sem ele, o diálogo guarda o próprio estado. */
+  open?: boolean;
+  /** Começa aberto (não controlado). Padrão `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (gatilho, Cancelar, Esc, envio bem-sucedido). */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Elemento que abre o diálogo (um `Button`): o `onClick` dele é preservado e
+   * o foco volta a ele ao fechar. Sem `open`, `defaultOpen` nem `trigger`, o
+   * diálogo nunca abre.
+   */
+  trigger?: ReactElement<{ onClick?: MouseEventHandler }>;
   /** Título; é o nome acessível do diálogo. */
-  title: string;
+  title: ReactNode;
   /** Frase de apoio sob o título. */
-  description?: string;
+  description?: ReactNode;
+  /** Largura máxima a partir de `sm`. Padrão `"lg"`. */
+  size?: DialogSize;
+  /** Tela cheia em qualquer tamanho ou só no celular (ver `Dialog`). */
+  fullscreen?: DialogProps["fullscreen"];
+  /** Forma no celular: bottom sheet ou caixa (ver `Dialog`). */
+  mobile?: DialogProps["mobile"];
+  /**
+   * Ações extras no rodapé, antes do Cancelar (um "Excluir" destrutivo, por
+   * exemplo). Não enviam o formulário.
+   */
+  actions?: ReactNode;
   /** Verbo do envio ("Cadastrar produto"); o diálogo fecha quando o `onSubmit` resolve. */
   submitLabel: string;
   /**
@@ -110,15 +151,35 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  *
  * `className` e `classNames` vão ao `Dialog` (as partes são as
  * `dialogParts`); os padrões da chave `Dialog` valem aqui também, e a chave
- * `FormDialog` (com o `confirmOnClose`) soma a eles. O `FormDialog` fixa
- * `size="lg"` no `Dialog`: o `Dialog.size` dos padrões não o altera.
+ * `FormDialog` (com o `confirmOnClose`) soma a eles. O `size` tem padrão
+ * `"lg"` e vem da chave `FormDialog`; o `Dialog.size` dos padrões não o
+ * altera. O estado aberto é controlado (`open`) ou não (`defaultOpen`), e o
+ * `trigger` abre o diálogo; `formClassNames` e a chave `FormBuilder` dos
+ * padrões (inclusive o `validateOn`) valem no formulário de dentro.
+ *
+ * @example
+ * <FormDialog
+ *   trigger={<Button>Novo contato</Button>}
+ *   title="Novo contato"
+ *   submitLabel="Salvar contato"
+ *   schema={schema}
+ *   fields={fields}
+ *   onSubmit={save}
+ * />
  */
 export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) {
   const {
-    open,
+    open: givenOpen,
+    defaultOpen,
     onOpenChange,
+    trigger,
     title,
     description,
+    size = "lg",
+    fullscreen,
+    mobile,
+    actions,
+    formClassNames,
     submitLabel,
     loadDefaults,
     steps,
@@ -137,8 +198,25 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     classNames,
     disabled = false,
     readonly = false,
-    validateOn,
+    validateOn: givenValidateOn,
   } = useKitDefaults("FormDialog", allProps);
+  // O formulário de dentro lê a chave `FormBuilder` como o `FormBuilder`: a
+  // chave `FormDialog` vence no `validateOn`, e as classes dos dois somam.
+  const { validateOn, classNames: formParts } = useKitDefaults("FormBuilder", {
+    validateOn: givenValidateOn,
+    classNames: formClassNames,
+  });
+  if (givenOpen === undefined && defaultOpen === undefined && !trigger) {
+    warnOnce(
+      "FormDialog: sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
+    );
+  }
+  const [open, setOpen] = useControllableState({
+    value: givenOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "FormDialog.open",
+  });
   if (steps && !givenSections) {
     throw new Error(
       "FormDialog: `steps` cita as seções por `id` e pede `sections`; o atalho `fields` não tem seção para citar.",
@@ -156,7 +234,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     sections,
     defaultValues,
     onSubmit,
-    onSubmitted: () => onOpenChange(false),
+    onSubmitted: () => setOpen(false),
     onSubmitError,
     onDirtyChange,
     formRef,
@@ -233,50 +311,63 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
       ready={load === "ready"}
       disabled={disabled}
       readonly={readonly}
-      onCancel={() => onOpenChange(false)}
+      actions={actions}
+      onCancel={() => setOpen(false)}
       onBack={() => setStepIndex(stepIndex - 1)}
     />
   );
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      // Lido na hora de fechar: só pergunta com alteração pendente.
-      confirmOnClose={confirmOnClose && (() => form.formState.isDirty)}
-      // Enviando, nada fecha nem pergunta: o X desabilita e o resto pulsa.
-      busy={isSubmitting}
-      title={title}
-      description={description}
-      size="lg"
-      actions={footer}
-      className={className}
-      classNames={classNames}
-    >
-      <div className="flex flex-col gap-6">
-        {steps && (
-          // Dentro do diálogo o espaço é curto: as etapas vão lado a lado.
-          <Stepper
-            layout="compact"
-            steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
-            current={String(stepIndex)}
-          />
-        )}
-        {load === "loading" && <LoadingFields />}
-        {load === "error" && <LoadError onRetry={retry} />}
-        {load === "ready" && (
-          <FormBody
-            controller={controller}
-            sections={pages[stepIndex]}
-            id={formId}
-            onSubmit={handleFormSubmit}
-            disabled={disabled}
-            readonly={readonly}
-            headingLevel={headingLevel}
-          />
-        )}
-      </div>
-    </Dialog>
+    <>
+      {trigger &&
+        cloneElement(trigger, {
+          onClick: (event: MouseEvent) => {
+            trigger.props.onClick?.(event);
+            setOpen(true);
+          },
+        })}
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        // Lido na hora de fechar: só pergunta com alteração pendente.
+        confirmOnClose={confirmOnClose && (() => form.formState.isDirty)}
+        // Enviando, nada fecha nem pergunta: o X desabilita e o resto pulsa.
+        busy={isSubmitting}
+        title={title}
+        description={description}
+        size={size}
+        fullscreen={fullscreen}
+        mobile={mobile}
+        actions={footer}
+        className={className}
+        classNames={classNames}
+      >
+        <div className="flex flex-col gap-6">
+          {steps && (
+            // Dentro do diálogo o espaço é curto: as etapas vão lado a lado.
+            <Stepper
+              layout="compact"
+              steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
+              current={String(stepIndex)}
+            />
+          )}
+          {load === "loading" && <LoadingFields />}
+          {load === "error" && <LoadError onRetry={retry} />}
+          {load === "ready" && (
+            <FormBody
+              controller={controller}
+              sections={pages[stepIndex]}
+              id={formId}
+              onSubmit={handleFormSubmit}
+              disabled={disabled}
+              readonly={readonly}
+              headingLevel={headingLevel}
+              classNames={formParts}
+            />
+          )}
+        </div>
+      </Dialog>
+    </>
   );
 }
 
@@ -292,6 +383,8 @@ interface FormDialogFooterProps {
   disabled: boolean;
   /** Formulário só leitura: a última etapa não tem botão de envio. */
   readonly: boolean;
+  /** Ações extras do app, antes do Cancelar. */
+  actions?: ReactNode;
   onCancel: () => void;
   onBack: () => void;
 }
@@ -306,12 +399,14 @@ function FormDialogFooter({
   ready,
   disabled,
   readonly,
+  actions,
   onCancel,
   onBack,
 }: FormDialogFooterProps) {
   const { messages } = useKit();
   return (
     <>
+      {actions}
       <Button variant="outlined" color="neutral" disabled={submitting} onClick={onCancel}>
         {messages.cancel}
       </Button>
