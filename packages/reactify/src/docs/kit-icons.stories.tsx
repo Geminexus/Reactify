@@ -46,6 +46,8 @@ const roles = {
   decrement: "Tirar um passo no campo de número.",
   add: "Adicionar um item (seção repetível).",
   delete: "Excluir ou descartar.",
+  moveUp: "Subir um item (seção repetível ordenável).",
+  moveDown: "Descer um item (seção repetível ordenável).",
   calendar: "Abrir o calendário.",
   sortAscending: "Coluna em ordem crescente.",
   sortDescending: "Coluna em ordem decrescente.",

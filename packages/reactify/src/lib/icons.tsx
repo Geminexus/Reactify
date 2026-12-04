@@ -120,6 +120,10 @@ export const kitIconNames = [
   "add",
   /** Exclui ou descarta: item repetível, confirmação destrutiva. */
   "delete",
+  /** Sobe o item na seção repetível (`sortable`). */
+  "moveUp",
+  /** Desce o item na seção repetível (`sortable`). */
+  "moveDown",
   /** Abre o calendário do campo de data. */
   "calendar",
   /** Coluna em ordem crescente. */
@@ -186,6 +190,8 @@ export const defaultIcons: KitIcons = {
   decrement: <MinusIcon aria-hidden />,
   add: <PlusIcon aria-hidden />,
   delete: <Trash2Icon aria-hidden />,
+  moveUp: <ArrowUpIcon aria-hidden />,
+  moveDown: <ArrowDownIcon aria-hidden />,
   calendar: <CalendarIcon aria-hidden />,
   sortAscending: <ArrowUpIcon aria-hidden />,
   sortDescending: <ArrowDownIcon aria-hidden />,

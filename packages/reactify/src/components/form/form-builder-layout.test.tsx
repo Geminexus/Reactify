@@ -532,3 +532,112 @@ describe("FormBuilder: seção repetível, item padrão e ações", () => {
     expect(copy).toHaveBeenCalledWith("Anax");
   });
 });
+
+describe("FormBuilder: duplicar e ações do item", () => {
+  const schema = z.object({
+    contatos: z.array(z.object({ nome: z.string().optional() })),
+  });
+  type Values = z.infer<typeof schema>;
+
+  function setup({
+    disabled,
+    formRef,
+  }: { disabled?: boolean; formRef?: Ref<FormBuilderHandle<Values>> } = {}) {
+    render(
+      <FormBuilder
+        schema={schema}
+        formRef={formRef}
+        disabled={disabled}
+        sections={[
+          {
+            fields: [
+              {
+                type: "repeat",
+                name: "contatos",
+                renderItemActions: ({ duplicate, move, remove }) => (
+                  <>
+                    <button type="button" onClick={duplicate}>
+                      Duplicar
+                    </button>
+                    <button type="button" onClick={() => move(1)}>
+                      Descer
+                    </button>
+                    <button type="button" onClick={remove}>
+                      Tirar
+                    </button>
+                  </>
+                ),
+                fields: [{ type: "text", name: "nome", label: "Nome" }],
+              },
+            ],
+          },
+        ]}
+        defaultValues={{ contatos: [{ nome: "Ana" }, { nome: "Bia" }] }}
+        onSubmit={async () => {}}
+      />,
+    );
+  }
+
+  it("duplicar e remover a cópia volta o formulário a não alterado", async () => {
+    const handle = createRef<FormBuilderHandle<Values>>();
+    setup({ formRef: handle });
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Duplicar" })[0]);
+    expect(handle.current!.isDirty()).toBe(true);
+    await userEvent.click(screen.getAllByRole("button", { name: "Tirar" })[1]);
+
+    expect(handle.current!.isDirty()).toBe(false);
+  });
+
+  it("com o formulário desabilitado, duplicar, mover e remover não fazem nada", async () => {
+    const handle = createRef<FormBuilderHandle<Values>>();
+    setup({ disabled: true, formRef: handle });
+    const before = structuredClone(handle.current!.getValues());
+
+    // Uma ação por vez: juntas, duplicar, mover e tirar se anulariam.
+    for (const name of ["Duplicar", "Descer", "Tirar"]) {
+      fireEvent.click(screen.getAllByRole("button", { name })[0]);
+      expect(handle.current!.getValues()).toEqual(before);
+    }
+  });
+
+  it("duplicar um item com arquivo leva só o que já está no servidor", async () => {
+    const handle = createRef<FormBuilderHandle<FileValues>>();
+    const existing = { name: "nota.pdf", url: "https://exemplo.test/nota.pdf" };
+    const pending = new File(["x"], "novo.pdf", { type: "application/pdf" });
+    const fileSchema = z.object({
+      itens: z.array(z.object({ anexo: z.array(z.any()).optional() })),
+    });
+    type FileValues = z.infer<typeof fileSchema>;
+    render(
+      <FormBuilder
+        schema={fileSchema}
+        formRef={handle}
+        sections={[
+          {
+            fields: [
+              {
+                type: "repeat",
+                name: "itens",
+                renderItemActions: ({ duplicate }: RepeatItemActions<unknown>) => (
+                  <button type="button" onClick={duplicate}>
+                    Duplicar
+                  </button>
+                ),
+                fields: [{ type: "file", name: "anexo", label: "Anexo", upload: async () => {} }],
+              },
+            ],
+          },
+        ]}
+        defaultValues={{ itens: [{ anexo: [existing, pending] }] }}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Duplicar" }));
+
+    const { itens } = handle.current!.getValues();
+    expect(itens).toHaveLength(2);
+    expect(itens[1].anexo).toEqual([existing]);
+  });
+});
