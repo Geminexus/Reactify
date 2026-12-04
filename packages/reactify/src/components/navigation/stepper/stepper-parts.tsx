@@ -220,7 +220,7 @@ interface VerticalStepsProps {
   rest: object;
 }
 
-/** A variante `vertical`: coluna de etapas com a linha de ligação entre as bolinhas. */
+/** O layout `vertical`: coluna de etapas com a linha de ligação entre as bolinhas. */
 export function VerticalSteps({
   steps,
   statuses,

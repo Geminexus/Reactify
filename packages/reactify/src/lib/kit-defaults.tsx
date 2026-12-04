@@ -141,7 +141,7 @@ export interface KitComponentDefaults {
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
   Page: Pick<
     PageProps,
-    | "header"
+    | "headerVariant"
     | "width"
     | "actionsPlacement"
     | "breadcrumbsPlacement"
@@ -151,10 +151,10 @@ export interface KitComponentDefaults {
   >;
   Pagination: Pick<
     PaginationProps,
-    "variant" | "siblings" | "boundaries" | "showEdges" | "className" | "classNames" | "slots"
+    "layout" | "siblings" | "boundaries" | "showEdges" | "className" | "classNames" | "slots"
   >;
   Popover: Pick<PopoverProps, "className" | "classNames">;
-  Progress: Pick<ProgressProps, "variant" | "color" | "className" | "classNames">;
+  Progress: Pick<ProgressProps, "type" | "color" | "className" | "classNames">;
   QueryState: Pick<QueryStateProps<never>, "className" | "classNames">;
   RadioField: { classNames?: ClassNames<RadioFieldPart> };
   Row: Pick<RowProps, "gap" | "className">;
@@ -168,7 +168,7 @@ export interface KitComponentDefaults {
     "asideWidth" | "asideSide" | "stackBelow" | "stickyOffset" | "className" | "classNames"
   >;
   Stack: Pick<StackProps, "gap" | "className">;
-  Stepper: Pick<StepperProps, "variant" | "className" | "classNames" | "slots">;
+  Stepper: Pick<StepperProps, "layout" | "className" | "classNames" | "slots">;
   SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
   TableFilters: Pick<
     TableFiltersProps<FieldValues>,
@@ -259,10 +259,15 @@ const valueKeys: ValueKeys = {
   Markdown: {},
   Metric: {},
   OtpField: {},
-  Page: { header: false, width: false, actionsPlacement: false, breadcrumbsPlacement: false },
-  Pagination: { variant: false, siblings: false, boundaries: false, showEdges: false },
+  Page: {
+    headerVariant: false,
+    width: false,
+    actionsPlacement: false,
+    breadcrumbsPlacement: false,
+  },
+  Pagination: { layout: false, siblings: false, boundaries: false, showEdges: false },
   Popover: {},
-  Progress: { variant: false, color: false },
+  Progress: { type: false, color: false },
   QueryState: {},
   RadioField: {},
   Row: { gap: false },
@@ -273,7 +278,7 @@ const valueKeys: ValueKeys = {
   SliderField: {},
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
   Stack: { gap: false },
-  Stepper: { variant: false },
+  Stepper: { layout: false },
   SwitchField: {},
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false },

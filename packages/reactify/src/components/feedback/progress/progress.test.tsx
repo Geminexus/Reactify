@@ -7,8 +7,8 @@ import { Progress } from "./progress";
 describe("Progress", () => {
   it.each(["linear", "circular"] as const)(
     "%s com valor mostra a porcentagem e expõe o valor ao leitor de tela",
-    (variant) => {
-      render(<Progress label="Importando pedidos" variant={variant} value={40} showValue />);
+    (type) => {
+      render(<Progress label="Importando pedidos" type={type} value={40} showValue />);
 
       const bar = screen.getByRole("progressbar", { name: "Importando pedidos" });
       expect(bar).toHaveAttribute("aria-valuenow", "40");
@@ -18,8 +18,8 @@ describe("Progress", () => {
 
   it.each(["linear", "circular"] as const)(
     "%s sem valor é indeterminado: sem número para o leitor de tela nem porcentagem",
-    (variant) => {
-      render(<Progress label="Gerando relatório" variant={variant} showValue />);
+    (type) => {
+      render(<Progress label="Gerando relatório" type={type} showValue />);
 
       const bar = screen.getByRole("progressbar", { name: "Gerando relatório" });
       expect(bar).not.toHaveAttribute("aria-valuenow");
@@ -71,7 +71,7 @@ describe("Progress classNames", () => {
     render(
       <Progress
         label="Importando pedidos"
-        variant="circular"
+        type="circular"
         value={40}
         classNames={{ track: "custom-track", indicator: "custom-indicator" }}
       />,

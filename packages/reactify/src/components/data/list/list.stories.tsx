@@ -117,7 +117,7 @@ const meta = preview.meta({
   title: "Dados/List",
   component: List<OrderRow>,
   args: {
-    variant: "media",
+    layout: "media",
     divider: "none",
     items: orders,
     render: toItem,
@@ -131,7 +131,7 @@ const meta = preview.meta({
     },
   },
   argTypes: {
-    variant: {
+    layout: {
       control: "inline-radio",
       options: ["simple", "media", "grid"],
       description:
@@ -163,7 +163,7 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Lista de registros por configuração, em três variantes sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`.
+        component: `Lista de registros por configuração, em três layouts sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`.
 
 O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título, em qualquer largura: com descrição longa, a mídia não desce para o meio.
 
@@ -209,9 +209,9 @@ export const Divisores = meta.story({
   ),
 });
 
-export const Simples = meta.story({ name: "Simples", args: { variant: "simple" } });
+export const Simples = meta.story({ name: "Simples", args: { layout: "simple" } });
 
-export const ComMidia = meta.story({ name: "Com mídia", args: { variant: "media" } });
+export const ComMidia = meta.story({ name: "Com mídia", args: { layout: "media" } });
 
 export const Grade = meta.story({
   name: "Grade",
@@ -224,7 +224,7 @@ export const Grade = meta.story({
     },
   },
   args: {
-    variant: "grid",
+    layout: "grid",
     render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
   },
 });
@@ -265,7 +265,7 @@ export const ComAvatar = meta.type<{ args: ListProps<CustomerRow> }>().story({
   },
   render: () => (
     <List
-      variant="media"
+      layout="media"
       label="Clientes"
       items={customers}
       query={success}
@@ -319,7 +319,7 @@ export const ComImagem = meta.type<{ args: ListProps<ProductRow> }>().story({
   },
   render: () => (
     <List
-      variant="media"
+      layout="media"
       divider="inset"
       label="Produtos"
       items={products}
@@ -358,7 +358,7 @@ export const MuitosItens = meta.type<{ args: ListProps<DocumentRow> }>().story({
   },
   render: () => (
     <List
-      variant="simple"
+      layout="simple"
       divider="line"
       label="Anexos"
       items={documents}

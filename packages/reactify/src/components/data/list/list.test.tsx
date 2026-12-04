@@ -19,7 +19,7 @@ const query: ListProps<Row>["query"] = {
 function CustomerList({ items, selectedId }: { items: Row[]; selectedId?: string }) {
   return (
     <List
-      variant="simple"
+      layout="simple"
       label="Clientes"
       items={items}
       render={(row) => ({ id: row.id, title: row.name, selected: row.id === selectedId })}
@@ -84,7 +84,7 @@ describe("List classNames", () => {
     render(
       <KitDefaults value={{ List: { classNames: { item: "custom-item-defaults" } } }}>
         <List
-          variant="simple"
+          layout="simple"
           label="Clientes"
           items={[padaria, livraria]}
           render={(row) => ({ id: row.id, title: row.name, meta: `Cliente ${row.id}` })}

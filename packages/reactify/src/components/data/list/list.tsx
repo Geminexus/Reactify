@@ -14,10 +14,10 @@ import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { ListItem } from "./list-item";
 
-export type ListVariant = "simple" | "media" | "grid";
+export type ListLayout = "simple" | "media" | "grid";
 
 /**
- * Separação entre as linhas (variantes `simple` e `media`; a grade separa por
+ * Separação entre as linhas (formas `simple` e `media`; a grade separa por
  * cartão). `none`: espaço entre os itens, cada um arredondado. `line`: fio de
  * borda a borda. `inset`: fio recuado até o texto, depois da mídia.
  */
@@ -32,7 +32,7 @@ export interface ListItemContent {
   id: string;
   title: string;
   description?: string;
-  /** Ícone, avatar ou miniatura (variantes `media` e `grid`). */
+  /** Ícone, avatar ou miniatura (formas `media` e `grid`). */
   media?: ReactNode;
   /**
    * Tinge a placa da mídia com a via de um estado, para marcar um tipo de
@@ -64,9 +64,9 @@ export interface ListProps<R> {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
    * miniatura. `grid`: grade de cartões (uma coluna, duas a partir de 640px e
-   * três a partir de 1280px).
+   * três a partir de 1280px). Padrão: `simple`.
    */
-  variant: ListVariant;
+  layout?: ListLayout;
   /** Registros a listar, na ordem em que aparecem. */
   items: ReadonlyArray<R>;
   /** Converte um registro no conteúdo do item (título, mídia, carimbo, ações). */
@@ -134,7 +134,7 @@ const itemVariants = cva(
   "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline-inset",
   {
     variants: {
-      variant: {
+      layout: {
         simple: "px-3",
         media: "px-3",
         grid: "rounded-xl border border-border px-4 py-2 shadow-xs",
@@ -153,17 +153,17 @@ const itemVariants = cva(
       // nem do peso do título. A primária fica para a ação principal. No
       // cartão, o fio é a própria borda, que escurece.
       {
-        variant: ["simple", "media"],
+        layout: ["simple", "media"],
         selected: true,
         className: "bg-accent ring-1 ring-muted-foreground ring-inset",
       },
-      { variant: "grid", selected: true, className: "border-muted-foreground bg-accent" },
-      { variant: "grid", selected: false, className: "bg-card" },
+      { layout: "grid", selected: true, className: "border-muted-foreground bg-accent" },
+      { layout: "grid", selected: false, className: "bg-card" },
       // Sem fio, cada linha é um item arredondado (raio de item de menu).
-      { variant: ["simple", "media"], divider: "none", className: "rounded-sm" },
+      { layout: ["simple", "media"], divider: "none", className: "rounded-sm" },
       // Fio recuado: começa onde começa o texto (padding, ou padding + mídia + vão).
       {
-        variant: ["simple", "media"],
+        layout: ["simple", "media"],
         divider: "inset",
         className:
           "before:absolute before:right-0 before:bottom-0 before:left-3 before:border-b before:border-border last:before:hidden data-media:before:left-16",
@@ -193,7 +193,7 @@ const stretchedLink =
  */
 export function List<R>(allProps: ListProps<R>) {
   const {
-    variant,
+    layout = "simple",
     items,
     render,
     query,
@@ -216,8 +216,8 @@ export function List<R>(allProps: ListProps<R>) {
       skeleton={
         <Skeleton
           preset="list"
-          rows={variant === "grid" ? 6 : 4}
-          avatar={variant !== "simple"}
+          rows={layout === "grid" ? 6 : 4}
+          avatar={layout !== "simple"}
           className={className}
         />
       }
@@ -225,7 +225,7 @@ export function List<R>(allProps: ListProps<R>) {
       {() => (
         <ul
           aria-label={label}
-          className={cn(variant === "grid" ? gridClass : rowsClass[divider], className)}
+          className={cn(layout === "grid" ? gridClass : rowsClass[divider], className)}
         >
           {/* Item novo entra e item removido sai; a primeira renderização não anima. */}
           <AnimatePresence initial={false}>
@@ -233,7 +233,7 @@ export function List<R>(allProps: ListProps<R>) {
               <ListRow
                 key={content.id}
                 content={content}
-                variant={variant}
+                layout={layout}
                 divider={divider}
                 renderLink={renderLink}
                 messages={messages}
@@ -249,14 +249,14 @@ export function List<R>(allProps: ListProps<R>) {
 
 function ListRow({
   content,
-  variant,
+  layout,
   divider,
   renderLink,
   messages,
   classNames,
 }: {
   content: ListItemContent;
-  variant: ListVariant;
+  layout: ListLayout;
   divider: ListDivider;
   renderLink: LinkRenderer;
   messages: KitMessages;
@@ -264,7 +264,7 @@ function ListRow({
 }) {
   const { title, description, media, accent, meta, status, actions, href, selected } = content;
   const titleNode = <span className="[overflow-wrap:anywhere]">{title}</span>;
-  const mediaBox = variant !== "simple" && media !== undefined && (
+  const mediaBox = layout !== "simple" && media !== undefined && (
     <div className={cn(mediaVariants({ accent: accent ?? "none" }), classNames?.media)}>
       {media}
     </div>
@@ -287,7 +287,7 @@ function ListRow({
       data-media={mediaBox ? "" : undefined}
       className={cn(
         itemVariants({
-          variant,
+          layout,
           divider,
           interactive: href !== undefined,
           selected: Boolean(selected),
@@ -301,7 +301,7 @@ function ListRow({
         className={
           status && !hasActions ? "max-sm:[&>[data-slot=list-item-actions]]:hidden" : undefined
         }
-        density={variant === "grid" ? "default" : "comfortable"}
+        density={layout === "grid" ? "default" : "comfortable"}
         media={mediaBox || undefined}
         title={href ? renderLink(href, titleNode, { className: stretchedLink }) : titleNode}
         description={description}
