@@ -1,0 +1,42 @@
+---
+"@geminexus/reactify": minor
+---
+
+Fundação e padrões transversais: rota ativa, estado controlável, setup sem pegadinha, vocabulário fechado e import pela raiz.
+
+- **Quebra:** renomeações de forma, sem alias:
+  - `Progress variant` → `type`;
+  - `Pagination variant` → `layout`;
+  - `Stepper variant` → `layout` (`default` virou `horizontal`);
+  - `List variant` → `layout` (opcional, padrão `simple`).
+- **Quebra:** `Page header` está depreciado. Use `headerVariant` (o nome antigo segue como alias e avisa em desenvolvimento).
+- **Quebra:** `KitColor` não aceita mais string solta: só um tom do kit ou uma cor CSS (`#…`, `rgb(…)`, `oklch(…)`, `var(--…)`, `color-mix(…)`, `currentColor`).
+- **Quebra:** o `flat` com cor livre e a primária derivada escolhem o texto (preto ou branco) pela luminância do fundo. Uma cor clara passa a ter texto preto.
+- **Quebra:** o `KitProvider` monta o `Toaster` (prop `toaster`; `false` desliga). Um `<Toaster />` do app dentro do provider não desenha e avisa: tire o seu.
+- **Quebra:** `locale` sem `messages` troca os textos do kit pelo catálogo do idioma (`locale="en-US"` vira inglês). Um provider aninhado com outro `locale` não herda as trocas parciais do de fora, só o mapa por locale. `KitMessages` ganhou a chave obrigatória `zodFallback`.
+- **Quebra:** o `linkRenderer` precisa ser uma função estável (`useCallback` ou fora do componente).
+- **Quebra:** ícones trocados em `icons` perdem as classes `size-*`/`w-*`/`h-*` (o kit dimensiona por CSS).
+- **Quebra:** a marca é uma variável só, `--brand` em `:root`, e a primária, o contorno e o anel derivam dela (cor relativa: Chrome 119, Firefox 128, Safari 16.4). Em uma subárvore, `--brand` vai no mesmo elemento da classe de tema (`.light`, `.dark` ou `ThemeScope`). O contorno da primária no claro ficou um pouco mais escuro (AA).
+- **Quebra:** o CSS de entrada traz o próprio `@source`: o app não precisa mais do dele.
+- **Quebra:** `AppShellState` ganhou campos (`nav`, `activeId`, `mainRef`). Quem monta o contexto à mão precisa passá-los.
+- Rota ativa:
+  - `KitProvider currentPath` marca o item ativo pelo prefixo mais longo, com `exact` opcional, em Nav/Drawer, BottomNav e Tabs;
+  - `findActiveNavId` em `helpers`;
+  - `AppShell` com `nav`/`activeId` entregues às peças, `scrollKey` (rola ao topo na troca de caminho, ignorando `?` e `#`) e `mainRef`.
+- `disabled` com motivo em texto na família `NavLink` (e `disabled`/`target`/`exact` no filho de grupo). O grupo do item ativo abre sozinho.
+- `useControllableState` (controlado ou não, `onChange` só quando muda, setter funcional) e avisos de desenvolvimento uma vez por mensagem.
+- Tabs: `defaultValue`, primeira aba habilitada por padrão, `href` por aba e ativa pela rota.
+- Button: `href` pelo `linkRenderer`, com `disabled`/`loading` sem navegar.
+- `rounded="none"`.
+- `KitDefaults`:
+  - `global.variant` por peça (o primeiro nível decide; valor que a peça não aceita cai no padrão dela, com aviso);
+  - `Button.size` alcança os botões de texto de dentro das peças;
+  - chaves de `Dialog`, `Card.defaults`, `FormDialog` e `NavList`.
+- `display.mobileBreakpoint` no `KitProvider` e `useDisplay()`: um corte de celular para o kit inteiro.
+- Idioma e formato:
+  - `messages` por locale (com queda pela língua), `ptBRMessages`, `KitMessagesByLocale` e `dateLocale`;
+  - o calendário não quebra mais com `es-ES`/`en-GB` (`calendarLocale` não lança);
+  - a validação do Zod sai no idioma do provider;
+  - formatos `decimal` e `percent`, com `fractionDigits`.
+- Tema: `themeScript()` (sem piscar o tema), `toggleTheme` e `kitThemeValues`.
+- Import pela raiz: `import { Button, DataTable } from "@geminexus/reactify"` (componentes, helpers, setup e tipos), sem arrastar o que pesa (Markdown e realce carregam sob demanda e caem no texto se o carregamento falhar). Os primitivos ganham o ponto `@geminexus/reactify/primitives`.
