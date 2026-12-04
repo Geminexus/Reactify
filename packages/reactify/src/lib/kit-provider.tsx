@@ -18,7 +18,8 @@ import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
 import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
 import { resolveMessages } from "./resolve-messages";
-import { ToasterHost, ToasterMountedContext, type ToasterProps } from "./toaster-host";
+import { ToasterHost, type ToasterProps } from "./toaster-host";
+import { ToasterMountedContext } from "./toaster-mounted";
 import { useShallowStable } from "./use-shallow-stable";
 import {
   defaultThemeStorageKey,
