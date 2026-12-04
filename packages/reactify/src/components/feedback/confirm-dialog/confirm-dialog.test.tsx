@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { describe, expect, it } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { useEffect, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitProvider } from "../../../lib/kit-provider";
@@ -236,5 +236,25 @@ describe("confirm() customizado", () => {
     expect(within(discard).getByRole("button", { name: "Descartar" })).toHaveClass(
       "custom-confirm",
     );
+  });
+});
+
+describe("confirm() na montagem de um filho", () => {
+  it("confirm() no efeito de montagem de um filho abre a confirmação", async () => {
+    function Child() {
+      useEffect(() => {
+        void confirm(options);
+      }, []);
+      return <p>filho</p>;
+    }
+    render(
+      <KitProvider>
+        <Child />
+      </KitProvider>,
+    );
+
+    expect(
+      await screen.findByRole("alertdialog", { name: "Excluir a fatura?" }),
+    ).toBeInTheDocument();
   });
 });
