@@ -1,6 +1,7 @@
-import { expect, userEvent, waitFor } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 
 import {
+  ContainerBreakpoints,
   CustomerForm,
   CustomerFormEnglish,
   FormatPanel,
@@ -147,4 +148,33 @@ export const Responsivo = meta.story({
     },
   },
   render: () => <MediaQueryBadge />,
+});
+
+export const Cortes = meta.story({
+  name: "Cortes",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A engine de cortes por contêiner: o controle muda a largura do painel, e o `useContainerDisplay` diz o corte dele, com os mesmos nomes e valores da tela (`sm` 640px, `md` 768px, medidos na área de dentro). A grade de produtos usa `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`: uma coluna abaixo de 640px, duas até 768px e três a partir dele. O `useDisplay()` da tela não muda com o painel.",
+      },
+    },
+  },
+  render: () => <ContainerBreakpoints />,
+  play: async ({ canvas }) => {
+    const slider = canvas.getByLabelText("Largura do painel");
+    const grid = canvas.getByRole("list", { name: "Produtos" });
+    const columns = () => getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    // O painel tem 16px de padding e 1px de borda de cada lado: a área de dentro
+    // é a largura menos 34px.
+    fireEvent.change(slider, { target: { value: "740" } });
+    await waitFor(() => expect(canvas.getByTestId("container-name")).toHaveTextContent("sm"));
+    await expect(columns()).toBe(2);
+    fireEvent.change(slider, { target: { value: "860" } });
+    await waitFor(() => expect(canvas.getByTestId("container-name")).toHaveTextContent("md"));
+    await expect(columns()).toBe(3);
+    fireEvent.change(slider, { target: { value: "500" } });
+    await waitFor(() => expect(canvas.getByTestId("container-name")).toHaveTextContent("base"));
+    await expect(columns()).toBe(1);
+  },
 });

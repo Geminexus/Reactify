@@ -13,8 +13,12 @@ import {
   parseMoney,
   rules,
   unmask,
+  useContainerDisplay,
+  useDisplay,
+  useElementSize,
   useFormat,
   useMediaQuery,
+  useResponsiveValue,
   type MaskPreset,
 } from "../helpers";
 import { KitProvider, useKit } from "../lib/kit-provider";
@@ -210,4 +214,100 @@ export function FormatPanel() {
 export function MediaQueryBadge() {
   const fromMd = useMediaQuery(breakpointQuery("md"));
   return <Chip>{fromMd ? "A partir de md (768px)" : "Abaixo de md (768px)"}</Chip>;
+}
+
+const products = [
+  { sku: "CAF-250", name: "Café torrado em grãos 250 g", price: 38.9, stock: 124 },
+  { sku: "CAN-350", name: "Caneca de cerâmica esmaltada 350 ml", price: 54, stock: 37 },
+  { sku: "FIL-102", name: "Filtro de papel nº 102, caixa com 40", price: 12.5, stock: 410 },
+  { sku: "PRE-600", name: "Prensa francesa de vidro 600 ml", price: 149, stock: 0 },
+  { sku: "MOE-MAN", name: "Moedor manual com regulagem de moagem", price: 219, stock: 12 },
+  { sku: "GAR-1L", name: "Garrafa térmica de inox 1 litro", price: 129.9, stock: 58 },
+];
+
+/**
+ * A engine de cortes para o dev: um painel com largura ajustável, medido pelo
+ * `useContainerDisplay` e pelo `useElementSize`, com uma grade de produtos em
+ * `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`. Ao lado, o
+ * `useDisplay()` da tela, que não muda com o painel.
+ */
+export function ContainerBreakpoints() {
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+  const [width, setWidth] = useState(860);
+  const sliderId = useId();
+  const { formatNumber } = useFormat();
+  const screen = useDisplay();
+  const box = useContainerDisplay(panel);
+  const size = useElementSize(panel);
+  const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel }) ?? 1;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body">
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Tela (useDisplay)</dt>
+          <dd className="m-0">
+            <Chip>{screen.name}</Chip>
+          </dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Contêiner (useContainerDisplay)</dt>
+          <dd className="m-0" data-testid="container-name">
+            <Chip color="primary">{box.measured ? box.name : "medindo"}</Chip>
+          </dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Largura medida (useElementSize)</dt>
+          <dd className="m-0 tabular-nums">
+            {size ? `${formatNumber("integer", Math.round(size.width))} px` : "—"}
+          </dd>
+        </div>
+      </dl>
+      <div className="flex max-w-md items-center gap-3">
+        <Label htmlFor={sliderId} className="shrink-0">
+          Largura do painel
+        </Label>
+        <input
+          id={sliderId}
+          type="range"
+          min={320}
+          max={1100}
+          step={10}
+          value={width}
+          onChange={(event) => setWidth(Number(event.target.value))}
+          className="w-full accent-primary"
+        />
+      </div>
+      <section
+        ref={setPanel}
+        aria-label="Catálogo de produtos"
+        style={{ width }}
+        className="max-w-full rounded-lg border border-border bg-card p-4 text-card-foreground"
+      >
+        <ul
+          aria-label="Produtos"
+          className="m-0 grid list-none gap-3 p-0"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
+          {products.map((product) => (
+            <li
+              key={product.sku}
+              className="flex flex-col gap-1 rounded-md border border-border p-3 text-body"
+            >
+              <span className="font-medium">{product.name}</span>
+              <span className="font-mono text-caption text-muted-foreground">{product.sku}</span>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="tabular-nums">{formatNumber("currency", product.price)}</span>
+                <span className="text-caption text-muted-foreground tabular-nums">
+                  {product.stock === 0
+                    ? "Sem estoque"
+                    : `${formatNumber("integer", product.stock)} em estoque`}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
 }
