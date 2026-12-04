@@ -8,11 +8,12 @@ const enUS = (value: number) => formatCount(value, "en-US");
 
 /**
  * As mensagens do kit em inglês (en-US), completas: chave nova em
- * `KitMessages` sem tradução aqui falha na checagem de tipos. Passe ao
- * provider junto do locale:
+ * `KitMessages` sem tradução aqui falha na checagem de tipos. O kit já a usa
+ * quando o provider tem `locale="en-US"` (ou `en-*`); importe-a só para
+ * usar fora do provider (ou como base de uma troca):
  *
  * @example
- * <KitProvider locale="en-US" currency="USD" messages={enUSMessages}>
+ * <KitProvider locale="en-US" currency="USD">
  */
 export const enUSMessages: KitMessages = {
   loading: "Loading",

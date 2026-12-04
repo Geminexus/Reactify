@@ -139,6 +139,30 @@ describe("KitProvider: o locale escolhe os textos", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  it("o mapa do provider de fora vale no aninhado com outro locale", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <KitProvider
+        locale="pt-BR"
+        messages={{ es: { retry: "Reintentar" }, "en-US": { retry: "Reload" } }}
+      >
+        <KitProvider locale="es-MX">
+          <section aria-label="es">
+            <MessagesProbe />
+          </section>
+        </KitProvider>
+        <KitProvider locale="en-US">
+          <section aria-label="en">
+            <MessagesProbe />
+          </section>
+        </KitProvider>
+      </KitProvider>,
+    );
+    expect(screen.getByLabelText("es")).toHaveTextContent("Reintentar | Cancelar");
+    expect(screen.getByLabelText("en")).toHaveTextContent("Reload | Cancel");
+    expect(spy).not.toHaveBeenCalled();
+  });
+
   it("dateLocale do provider vence o locale no calendário", () => {
     render(
       <KitProvider locale="pt-BR" dateLocale={enUS}>
