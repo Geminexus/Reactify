@@ -31,7 +31,7 @@ jobs:
                  | grep -E '^\.changeset/.+\.md$' | grep -v '/README\.md$' || true)
           if [[ -n "$CHANGED" && -z "$CS" ]]; then
             echo "::error::Mudança em packages/reactify sem changeset."
-            echo "Rode 'make changeset' e commite o .changeset/*.md."
+            echo "Rode 'make release:changeset' e commite o .changeset/*.md."
             exit 1
           fi
           echo "OK"

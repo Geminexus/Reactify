@@ -1,6 +1,6 @@
 name: CI
 
-# Espelho do `make verify`; ao mudar um, mude o outro.
+# Espelho do `make gate:full`; ao mudar um, mude o outro.
 # Cada passo cita o alvo do Makefile que ele reproduz.
 
 on:
@@ -38,11 +38,13 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/docs
 
-      # make lint
+      # make code:verify (formatação, lint e tipos)
+      - name: Formatação
+        run: pnpm --filter @geminexus/reactify run format:check
+
       - name: Lint
         run: pnpm --filter @geminexus/reactify run lint
 
-      # make typecheck
       - name: Typecheck
         run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs run typecheck
 
@@ -50,7 +52,7 @@ jobs:
       - name: Unit
         run: pnpm --filter @geminexus/reactify run test
 
-      # make lint:workflows (mesma tag do ACTIONLINT_VERSION do Makefile)
+      # make code:lint-workflows (mesma tag do ACTIONLINT_VERSION do Makefile)
       - name: Workflows (actionlint)
         uses: docker://rhysd/actionlint:1.7.12
         with:
@@ -60,7 +62,7 @@ jobs:
       - name: Scripts (release-guard, bootstrap, termos)
         run: node --test scripts/*.test.mjs
 
-      # make check:forbidden
+      # make gate:forbidden
       - name: Termos proibidos
         run: bash scripts/check-forbidden.sh
 
@@ -68,7 +70,7 @@ jobs:
       - name: Stories
         run: timeout 600 pnpm --filter @geminexus/reactify-docs run test:stories
 
-      # make build
+      # make code:build
       - name: Build
         run: pnpm --filter @geminexus/reactify run build
 
@@ -84,7 +86,7 @@ jobs:
       - name: Tipos do consumidor
         run: pnpm --filter @geminexus/reactify run test:types-consumer
 
-      # make playground:test
+      # make test:playground
       - name: Playground
         run: |
           pnpm --filter @geminexus/reactify-playground run typecheck

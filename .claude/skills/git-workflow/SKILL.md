@@ -29,7 +29,7 @@ Merge direto em `main` também não existe: toda mudança vai por PR.
 ## 2. Changeset quando o pacote muda
 
 Todo PR que muda `packages/reactify` leva um changeset em `.changeset/`. O
-`make changeset` é interativo (precisa de TTY); sem TTY, escreva o arquivo à
+`make release:changeset` é interativo (precisa de TTY); sem TTY, escreva o arquivo à
 mão, no formato do Changesets:
 
 ```markdown
@@ -41,7 +41,7 @@ mão, no formato do Changesets:
 ```
 
 `patch` para correção, `minor` para recurso ou mudança de API (enquanto o
-pacote estiver em `0.x`). Confira com `make changeset-status`.
+pacote estiver em `0.x`). Confira com `make release:status`.
 
 ## 3. Conta certa no `gh`
 
@@ -95,7 +95,7 @@ com o comando e a saída. PR verde enganoso é pior que PR vermelho honesto.
 
 ## 5. Guardas
 
-- Hooks rodam: nada de `--no-verify`. O `pre-push` roda `make verify`.
+- Hooks rodam: nada de `--no-verify`. O `pre-push` roda `make gate:full`.
 - `--amend` só em commit ainda não enviado, ou a pedido explícito.
 - Force push nunca em `main`; nas outras, `--force-with-lease` e com autorização.
 - Autoria vem da config local do git (e-mail noreply do GitHub) — nunca

@@ -37,9 +37,9 @@ A revisão barra:
 | Unitário (a maioria) | função, hook, componente com lógica, por role e nome acessível | `make test:unit` |
 | Stories como testes | render, `play` e a11y de cada story, nos temas claro e escuro | `make test:stories` |
 | Fronteira do pacote | subcaminhos do `exports` importáveis, tarball sem fonte nem stories, consumidor de tipos | `make test:exports`, `make test:pack`, `make test:types-consumer` |
-| Playground (e2e) | o pacote consumido só pelo `dist`, com estilo computado medido | `make playground:test` |
+| Playground (e2e) | o pacote consumido só pelo `dist`, com estilo computado medido | `make test:playground` |
 
-`make verify` roda tudo, sem seleção, antes do push.
+`make gate:full` roda tudo, sem seleção, antes do push.
 
 A story não substitui o teste unitário de um componente com lógica. O e2e do
 playground não cresce além de provar que o consumo pelo `dist` funciona e que o

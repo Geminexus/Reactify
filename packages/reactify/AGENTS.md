@@ -43,7 +43,15 @@ Monte uma vez, na raiz, junto com o `<Toaster />`:
 import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import { Toaster } from "@geminexus/reactify/components/feedback/toast/toast";
 
-<KitProvider locale="pt-BR" currency="BRL" linkRenderer={(href, children, props) => <Link to={href} {...props}>{children}</Link>}>
+<KitProvider
+  locale="pt-BR"
+  currency="BRL"
+  linkRenderer={(href, children, props) => (
+    <Link to={href} {...props}>
+      {children}
+    </Link>
+  )}
+>
   {app}
   <Toaster />
 </KitProvider>;
@@ -73,63 +81,63 @@ Importe sempre por subcaminho; `.` é vazio de propósito.
 
 Subcaminho = `@geminexus/reactify/components/` + o valor da coluna.
 
-| Componente | Quando usar | Subcaminho |
-| --- | --- | --- |
-| Button | ação clicável (carregando, sucesso) | `actions/button/button` |
-| ActionMenu | menu de ações a partir de uma lista de configs | `actions/action-menu/action-menu` |
-| ActionBar | barra de ações de uma página ou painel | `actions/action-bar/action-bar` |
-| Card | agrupar conteúdo numa superfície | `content/card/card` |
-| Chip | estado ou etiqueta curta (inclui `stamp`) | `content/chip/chip` |
-| CodeBlock | trecho de código com destaque | `content/code-block/code-block` |
-| Markdown | renderizar texto Markdown | `content/markdown/markdown` |
-| TruncatedText | texto de uma linha que pode não caber (tooltip) | `content/truncated-text/truncated-text` |
-| DataTable | tabela de dados com ordenação, filtro, seleção | `data/data-table/data-table` |
-| TableFilters | filtros de uma tabela | `data/table-filters` |
-| List | lista de itens, alimentada por um `DataState` | `data/list/list` |
-| ListItem | um item de lista (mídia, título, descrição, meta, ações) | `data/list/list-item` |
-| Metric | número com rótulo e tendência | `data/metric/metric` |
-| Alert | aviso fixo no conteúdo | `feedback/alert/alert` |
-| confirm | confirmar uma ação (promessa; exige `KitProvider`) | `feedback/confirm-dialog/confirm-dialog` |
-| Progress | progresso de uma tarefa | `feedback/progress/progress` |
-| QueryState | carregando, erro e vazio de uma busca | `feedback/query-state/query-state` |
-| SaveBar | barra de alterações não salvas | `feedback/save-bar/save-bar` |
-| Skeleton | placeholder de carregamento | `feedback/skeleton/skeleton` |
-| toast, Toaster | avisos passageiros | `feedback/toast/toast` |
-| FormBuilder | formulário inteiro por config e schema zod | `form/form-builder` |
-| FormDialog | formulário dentro de um diálogo | `form/form-dialog` |
-| TextField | texto de uma linha | `form/fields/text-field` |
-| TextareaField | texto longo | `form/fields/textarea-field` |
-| NumberField | número | `form/fields/number-field` |
-| CurrencyField | valor em moeda | `form/fields/currency-field` |
-| SecretField | senha e segredos | `form/fields/secret-field` |
-| OtpField | código de uso único | `form/fields/otp-field` |
-| DateField | data digitada ou no calendário | `form/fields/date-field` |
-| SelectField | uma opção de uma lista curta | `form/fields/select-field` |
-| AutocompleteField | opção buscável de uma lista longa | `form/fields/autocomplete-field` |
-| RadioField | uma opção, todas visíveis | `form/fields/radio-field` |
-| CheckboxField | sim ou não, ou várias opções | `form/fields/checkbox-field` |
-| SwitchField | ligar e desligar | `form/fields/switch-field` |
-| SliderField | valor numa faixa | `form/fields/slider-field` |
-| FileField | envio de arquivos | `form/fields/file-field` |
-| Breadcrumbs | trilha de onde o usuário está | `navigation/breadcrumbs/breadcrumbs` |
-| CommandPalette | busca e atalhos de ações | `navigation/command-palette/command-palette` |
-| Pagination | páginas de uma lista | `navigation/pagination/pagination` |
-| Stepper | etapas de um fluxo | `navigation/stepper/stepper` |
-| Tabs | alternar painéis da mesma tela | `navigation/tabs/tabs` |
-| Dialog | conteúdo modal | `overlay/dialog/dialog` |
-| Confirmation | confirmação modal pronta (`confirm`, `discard`) | `overlay/dialog/confirmation` |
-| Popover | conteúdo flutuante preso a um gatilho | `overlay/popover/popover` |
-| Tooltip | dica curta no foco ou no mouse | `overlay/tooltip/tooltip` |
-| AppShell | casca do app (barra, navegação, conteúdo) | `shell/app-shell/app-shell` |
-| AppBar | barra superior | `shell/app-bar/app-bar` |
-| Drawer | navegação lateral | `shell/drawer/drawer` |
-| BottomNav | navegação inferior no celular | `shell/bottom-nav/bottom-nav` |
-| NavList | lista de itens de navegação | `shell/nav/nav-list` |
-| NavItemLabel, NavIconBadge | rótulo e ícone de item de navegação com contagem (selo) | `shell/nav/nav-badge` |
-| Page, PageHeader | página com título e ações | `shell/page/page`, `shell/page/page-header` |
-| Row, Col | grade de 12 colunas responsiva | `shell/row/row` |
-| SplitLayout | conteúdo com lateral presa | `shell/split-layout/split-layout` |
-| Stack | empilhar ou enfileirar com espaço | `shell/stack/stack` |
+| Componente                 | Quando usar                                              | Subcaminho                                   |
+| -------------------------- | -------------------------------------------------------- | -------------------------------------------- |
+| Button                     | ação clicável (carregando, sucesso)                      | `actions/button/button`                      |
+| ActionMenu                 | menu de ações a partir de uma lista de configs           | `actions/action-menu/action-menu`            |
+| ActionBar                  | barra de ações de uma página ou painel                   | `actions/action-bar/action-bar`              |
+| Card                       | agrupar conteúdo numa superfície                         | `content/card/card`                          |
+| Chip                       | estado ou etiqueta curta (inclui `stamp`)                | `content/chip/chip`                          |
+| CodeBlock                  | trecho de código com destaque                            | `content/code-block/code-block`              |
+| Markdown                   | renderizar texto Markdown                                | `content/markdown/markdown`                  |
+| TruncatedText              | texto de uma linha que pode não caber (tooltip)          | `content/truncated-text/truncated-text`      |
+| DataTable                  | tabela de dados com ordenação, filtro, seleção           | `data/data-table/data-table`                 |
+| TableFilters               | filtros de uma tabela                                    | `data/table-filters`                         |
+| List                       | lista de itens, alimentada por um `DataState`            | `data/list/list`                             |
+| ListItem                   | um item de lista (mídia, título, descrição, meta, ações) | `data/list/list-item`                        |
+| Metric                     | número com rótulo e tendência                            | `data/metric/metric`                         |
+| Alert                      | aviso fixo no conteúdo                                   | `feedback/alert/alert`                       |
+| confirm                    | confirmar uma ação (promessa; exige `KitProvider`)       | `feedback/confirm-dialog/confirm-dialog`     |
+| Progress                   | progresso de uma tarefa                                  | `feedback/progress/progress`                 |
+| QueryState                 | carregando, erro e vazio de uma busca                    | `feedback/query-state/query-state`           |
+| SaveBar                    | barra de alterações não salvas                           | `feedback/save-bar/save-bar`                 |
+| Skeleton                   | placeholder de carregamento                              | `feedback/skeleton/skeleton`                 |
+| toast, Toaster             | avisos passageiros                                       | `feedback/toast/toast`                       |
+| FormBuilder                | formulário inteiro por config e schema zod               | `form/form-builder`                          |
+| FormDialog                 | formulário dentro de um diálogo                          | `form/form-dialog`                           |
+| TextField                  | texto de uma linha                                       | `form/fields/text-field`                     |
+| TextareaField              | texto longo                                              | `form/fields/textarea-field`                 |
+| NumberField                | número                                                   | `form/fields/number-field`                   |
+| CurrencyField              | valor em moeda                                           | `form/fields/currency-field`                 |
+| SecretField                | senha e segredos                                         | `form/fields/secret-field`                   |
+| OtpField                   | código de uso único                                      | `form/fields/otp-field`                      |
+| DateField                  | data digitada ou no calendário                           | `form/fields/date-field`                     |
+| SelectField                | uma opção de uma lista curta                             | `form/fields/select-field`                   |
+| AutocompleteField          | opção buscável de uma lista longa                        | `form/fields/autocomplete-field`             |
+| RadioField                 | uma opção, todas visíveis                                | `form/fields/radio-field`                    |
+| CheckboxField              | sim ou não, ou várias opções                             | `form/fields/checkbox-field`                 |
+| SwitchField                | ligar e desligar                                         | `form/fields/switch-field`                   |
+| SliderField                | valor numa faixa                                         | `form/fields/slider-field`                   |
+| FileField                  | envio de arquivos                                        | `form/fields/file-field`                     |
+| Breadcrumbs                | trilha de onde o usuário está                            | `navigation/breadcrumbs/breadcrumbs`         |
+| CommandPalette             | busca e atalhos de ações                                 | `navigation/command-palette/command-palette` |
+| Pagination                 | páginas de uma lista                                     | `navigation/pagination/pagination`           |
+| Stepper                    | etapas de um fluxo                                       | `navigation/stepper/stepper`                 |
+| Tabs                       | alternar painéis da mesma tela                           | `navigation/tabs/tabs`                       |
+| Dialog                     | conteúdo modal                                           | `overlay/dialog/dialog`                      |
+| Confirmation               | confirmação modal pronta (`confirm`, `discard`)          | `overlay/dialog/confirmation`                |
+| Popover                    | conteúdo flutuante preso a um gatilho                    | `overlay/popover/popover`                    |
+| Tooltip                    | dica curta no foco ou no mouse                           | `overlay/tooltip/tooltip`                    |
+| AppShell                   | casca do app (barra, navegação, conteúdo)                | `shell/app-shell/app-shell`                  |
+| AppBar                     | barra superior                                           | `shell/app-bar/app-bar`                      |
+| Drawer                     | navegação lateral                                        | `shell/drawer/drawer`                        |
+| BottomNav                  | navegação inferior no celular                            | `shell/bottom-nav/bottom-nav`                |
+| NavList                    | lista de itens de navegação                              | `shell/nav/nav-list`                         |
+| NavItemLabel, NavIconBadge | rótulo e ícone de item de navegação com contagem (selo)  | `shell/nav/nav-badge`                        |
+| Page, PageHeader           | página com título e ações                                | `shell/page/page`, `shell/page/page-header`  |
+| Row, Col                   | grade de 12 colunas responsiva                           | `shell/row/row`                              |
+| SplitLayout                | conteúdo com lateral presa                               | `shell/split-layout/split-layout`            |
+| Stack                      | empilhar ou enfileirar com espaço                        | `shell/stack/stack`                          |
 
 ## Helpers
 

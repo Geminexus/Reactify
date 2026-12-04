@@ -23,12 +23,12 @@ Formas de construir, mais ou menos nesta ordem:
 
 1. **Teste unitário que falha** na costura que alcança o bug (`make test:unit`):
    lógica, estado, composição de classe.
-2. **`play` de story que falha** (`make tools ARGS="test run <arquivo>"`), no
+2. **`play` de story que falha** (`make docs:tools ARGS="test run <arquivo>"`), no
    Chromium: tudo que depende de layout, foco, teclado ou medida de caixa
    (algo cortado, coberto, fora da moldura).
-3. **Playwright headless contra a vitrine viva** (`make docs`, porta 16106),
+3. **Playwright headless contra a vitrine viva** (`make docs:up`, porta 16106),
    afirmando sobre DOM, `getBoundingClientRect` e console de uma story.
-4. **O playground** (`make playground:test`) quando o bug só aparece em quem
+4. **O playground** (`make test:playground`) quando o bug só aparece em quem
    consome o `dist`: `exports`, tipos, CSS que o Tailwind do consumidor gera.
 5. **Loop de propriedade** — saída às vezes errada (máscara, formatação, regra
    de validação): rode 1000 entradas e procure o modo de falha.

@@ -17,8 +17,9 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | `apps/playground/` | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado |
 | `.claude/skills/` | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
 | `.claude/agents/` | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins) |
-| `.claude/settings.json`, `.claude/hooks/` | Hooks do agente: formatam o arquivo editado do pacote e rodam `make check` antes de encerrar o turno, se houver código alterado |
+| `.claude/settings.json`, `.claude/hooks/` | Hooks do agente: formatam o arquivo editado do pacote e rodam `make code:verify` antes de encerrar o turno, se houver código alterado |
 | `docs/` | `testing-policy.md` |
+| `CONTRIBUTING.md`, `.github/` | O fluxo de trabalho (spec e plano fora do repo, PR, checklist), templates de PR e de issue, e os workflows |
 | `docker/` | Imagem de ferramentas (node, pnpm, Chromium) |
 | `scripts/` | Scripts da raiz, cada um com o alvo do `make` que o roda (tabela abaixo) |
 | `Makefile` | A porta única de trabalho (`make help`) |
@@ -39,28 +40,38 @@ o launcher da `impeccable` (`.claude/skills/impeccable/scripts/impeccable`,
 binário autocontido).
 Nunca rode `make` de dentro de um pacote.
 
+Os alvos seguem o formato `escopo:ação` (`setup`, `deps`, `code`, `test`,
+`gate`, `docs`, `playground`, `release`, `repo`); `make help` lista por
+escopo. Alvo sem `##` (como `fmt-file`, `fmt-check-staged`,
+`check-forbidden-msg` e `tools-image`) é interno: hooks e outros alvos o
+chamam. A imagem de ferramentas se constrói sozinha quando falta;
+`make tools-image-rebuild` força.
+
 | Para | Comando |
 | --- | --- |
-| Construir a imagem de ferramentas e instalar dependências | `make install` |
-| Lint, tipos e testes unitários | `make check` (ou `make lint`, `make typecheck`, `make test:unit`) |
-| Subir a vitrine em http://localhost:16106 | `make docs` |
+| Primeiro uso: hooks de git, imagem e dependências | `make setup:init` |
+| Só instalar as dependências | `make deps:install` |
+| Formatação, lint e tipos (o rápido) | `make code:verify` (ou `make code:lint`, `make code:typecheck`, `make code:format`) |
+| Testes unitários | `make test:unit` (só o que o diff afeta: `make test:changed`) |
+| Subir a vitrine em http://localhost:16106 | `make docs:up` |
 | Gerar a vitrine estática | `make docs:build` |
 | Stories como testes (claro e escuro, a11y) | `make test:stories` |
-| Build do pacote em `packages/reactify/dist` | `make build` |
+| Build do pacote em `packages/reactify/dist` | `make code:build` |
 | Fronteira: subcaminhos, tarball e consumidor de tipos | `make test:exports`, `make test:pack`, `make test:types-consumer` |
-| Playground em http://localhost:16107 | `make playground` |
-| Build do playground e e2e | `make playground:test` |
-| Termo proibido no texto público | `make check:forbidden` |
-| Gate completo, antes do push | `make verify` |
+| Playground em http://localhost:16107 | `make playground:up` |
+| Build do playground e e2e | `make test:playground` |
+| Termo proibido no texto público | `make gate:forbidden` |
+| Gate completo, antes do push | `make gate:full` |
 | Formatar um arquivo | `make fmt-file FILE=packages/reactify/<...>` |
-| Ferramentas de agente do Storybook | `make tools ARGS="docs list"` |
-| Texto de uma skill do Storybook | `make skills ARGS="component-docs"` |
-| Shell na imagem de ferramentas | `make shell` |
-| Ligar os hooks de git (uma vez por clone) | `make setup` |
-| Criar e ver changesets | `make changeset`, `make changeset-status` |
-| actionlint nos workflows do GitHub | `make lint:workflows` |
+| Ferramentas de agente do Storybook | `make docs:tools ARGS="docs list"` |
+| Texto de uma skill do Storybook | `make docs:skills ARGS="component-docs"` |
+| Shell na imagem de ferramentas | `make repo:shell` |
+| Estado do repo, sincronizar com `origin/main`, limpar artefatos | `make repo:status`, `make repo:sync`, `make repo:clean` |
+| Ligar os hooks de git (uma vez por clone) | `make setup:hooks` |
+| Criar e ver changesets | `make release:changeset`, `make release:status` |
+| actionlint nos workflows do GitHub | `make code:lint-workflows` |
 | Testes dos scripts da raiz | `make test:scripts` |
-| Primeira publicação no npm (dono, uma vez) | `NPM_TOKEN=<token> make npm-bootstrap` |
+| Primeira publicação no npm (dono, uma vez) | `NPM_TOKEN=<token> make release:npm-bootstrap` |
 
 Portas: vitrine **16106**, playground **16107**. Conflito de porta é erro:
 não mude uma em um arquivo só.
@@ -69,10 +80,10 @@ Scripts da raiz (`scripts/`):
 
 | Script | O que faz | Alvo |
 | --- | --- | --- |
-| `check-forbidden.sh` | Gate de termos proibidos no repo ou numa mensagem de commit | `make check:forbidden`, `make check:forbidden-msg` (hook `commit-msg`) |
+| `check-forbidden.sh` | Gate de termos proibidos no repo ou numa mensagem de commit | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
 | `check-staged-format.sh` | Confere o prettier do conteúdo staged, sem reescrever | `make fmt-check-staged` (hook `pre-commit`) |
 | `release-guard.mjs` | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação | `pnpm ci:publish` (no `release.yml`) |
-| `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host | `make npm-bootstrap` |
+| `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host | `make release:npm-bootstrap` |
 | `extract-from-monorepo.sh` | Reextrai o histórico do pacote do monorepo de origem | à mão (seção abaixo) |
 | `*.test.mjs` | Testes de `check-forbidden.sh`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts` |
 
@@ -153,7 +164,7 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 5. Componente com lógica ganha `<nome>.test.tsx` ao lado, que testa
    comportamento por role e nome acessível. A story também roda como teste,
    mas não substitui o unitário.
-6. Rode `make check`, `make test:stories` e `make docs:build`; e atualize a
+6. Rode `make code:verify`, `make test:unit`, `make test:stories` e `make docs:build`; e atualize a
    tabela do guia do consumidor.
 
 ### Padrão de story
@@ -189,8 +200,8 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 ## Storybook e skills
 
 As 4 skills ficam em `.claude/skills/`. Cada uma manda imprimir o texto
-completo com `make skills ARGS="<skill>"`. Esse texto escreve os comandos como
-`npx storybook tools <args>`: rode-os como `make tools ARGS="<args>"`. Caminho
+completo com `make docs:skills ARGS="<skill>"`. Esse texto escreve os comandos como
+`npx storybook tools <args>`: rode-os como `make docs:tools ARGS="<args>"`. Caminho
 absoluto vai como o container o vê (`/repo/packages/reactify/...`); arquivo de
 story, relativo a `packages/reactify`.
 
@@ -199,12 +210,12 @@ tema ou token), siga em ordem; invoque as skills dos passos 1 e 2 antes de
 editar qualquer arquivo:
 
 1. `/component-docs`: ache as peças a reutilizar
-   (`make tools ARGS="docs list"`, depois `make tools ARGS="docs show --id <id>"`).
+   (`make docs:tools ARGS="docs list"`, depois `make docs:tools ARGS="docs show --id <id>"`).
 2. `/write-stories`: todo componente criado ou mudado ganha stories.
 3. Teste as stories. No trabalho, o recorte rápido:
    ```sh
-   make tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
-   make tools ARGS="test run --changed"       # as afetadas pela mudança
+   make docs:tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
+   make docs:tools ARGS="test run --changed"       # as afetadas pela mudança
    ```
    Antes de terminar, a suíte inteira: `make test:stories`.
 4. Depois de uma mudança visível, avise a pessoa da skill `/ui-review`: "Use a
@@ -212,13 +223,13 @@ editar qualquer arquivo:
 
 ### Página de revisão de UI
 
-1. Suba a vitrine em segundo plano com `make docs`, se ela não responder em
+1. Suba a vitrine em segundo plano com `make docs:up`, se ela não responder em
    `curl -sf http://localhost:16106`, e deixe-a rodando.
-2. Ache as stories: `make tools ARGS="stories changed"` (e
+2. Ache as stories: `make docs:tools ARGS="stories changed"` (e
    `stories find-by-component` para um arquivo que ele não pegou). Use só ids
    que esses comandos devolveram.
 3. Crie a revisão:
-   `make tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
+   `make docs:tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
    Os quatro campos são obrigatórios. Não use `'`, `$` nem crase nos textos: o
    shell do host os interpreta dentro das aspas do `ARGS`. O comando imprime
    três linhas com o link (`/?path=/review/`); termine a resposta com elas.
@@ -226,7 +237,7 @@ editar qualquer arquivo:
 O `tools` acha a vitrine pelo registro de instâncias em `.cache/storybook-state`.
 Se `review create` apontar para uma vitrine que não está de pé (o `docker stop`
 deixa o registro para trás), apague `.cache/storybook-state` e suba
-`make docs` de novo.
+`make docs:up` de novo.
 
 O servidor MCP do Storybook não está ligado: as skills e o `storybook tools`
 dão as mesmas ferramentas sem a vitrine de pé. A automigração `skills` de um
@@ -251,19 +262,19 @@ reproduz, visto falhar antes.
 - Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres,
   sem atribuição de coautoria. `git add` por caminho; nunca `--no-verify`.
 - Todo PR que muda `packages/reactify` leva um changeset (Changesets). Sem
-  node no host, crie-o com `make changeset` (interativo, em container).
-- `make setup` liga os hooks: o `pre-commit` confere a formatação dos staged
+  node no host, crie-o com `make release:changeset` (interativo, em container).
+- `make setup:hooks` liga os hooks: o `pre-commit` confere a formatação dos staged
   (sem reescrever: se algum precisar, aborta e pede `make fmt-file FILE=…` e um
   novo stage) e roda o lint; o `commit-msg` passa a mensagem pelo gate de
-  termos; o `pre-push` roda `make verify`.
+  termos; o `pre-push` roda `make gate:full`.
 - A publicação inicial no npm é manual, do dono, uma vez:
-  `NPM_TOKEN=<token> make npm-bootstrap` (em container, sem `~/.ssh`). O script
+  `NPM_TOKEN=<token> make release:npm-bootstrap` (em container, sem `~/.ssh`). O script
   não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele
   imprime os comandos da tag para o host no fim. Depois o `release.yml` assume.
 - O `release.yml` e o `pages.yml` só rodam com as variáveis do repositório
   `RELEASE_ENABLED` e `PAGES_ENABLED` em `true`: o dono liga cada uma quando
   publicar.
-- Termo proibido em texto público é barrado por `make check:forbidden` (e, na
+- Termo proibido em texto público é barrado por `make gate:forbidden` (e, na
   mensagem de commit, pelo hook `commit-msg`).
 
 ## Extração do monorepo de origem

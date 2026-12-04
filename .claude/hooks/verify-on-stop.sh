@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop: antes de encerrar o turno, roda `make check` (lint, tipos e unit) se
+# Stop: antes de encerrar o turno, roda `make code:verify` (formato, lint e tipos) se
 # houver código alterado e ainda não commitado, e devolve o erro ao agente em
 # vez de deixar passar.
 #
@@ -45,15 +45,15 @@ if [ -f "$cache" ] && [ "$(cat "$cache" 2>/dev/null)" = "$resumo" ]; then
   exit 0
 fi
 
-if saida=$(make --no-print-directory check 2>&1); then
+if saida=$(make --no-print-directory code:verify 2>&1); then
   printf '%s' "$resumo" > "$cache"
   exit 0
 fi
 
 if command -v jq >/dev/null; then
   printf '%s' "$saida" | tail -40 | jq -Rs \
-    '{decision:"block", reason:("`make check` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
+    '{decision:"block", reason:("`make code:verify` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
 else
-  printf '{"decision":"block","reason":"`make check` falhou; rode e corrija antes de encerrar."}\n'
+  printf '{"decision":"block","reason":"`make code:verify` falhou; rode e corrija antes de encerrar."}\n'
 fi
 exit 0

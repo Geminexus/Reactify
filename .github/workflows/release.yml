@@ -7,7 +7,7 @@ name: Release
 # Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance: o repo
 # de origem é público. Quem publica é o pnpm 11 (o `changeset publish` chama
 # `pnpm publish`), com OIDC próprio. A primeira versão sai à mão, com
-# `make npm-bootstrap` (uso do dono, uma vez); depois o dono configura o
+# `make release:npm-bootstrap` (uso do dono, uma vez); depois o dono configura o
 # Trusted Publisher do pacote no npmjs.com e o CI assume.
 #
 # O `paths` poupa runner: push sem changeset nem versão nova não tem o que lançar.

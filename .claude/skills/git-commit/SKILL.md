@@ -63,7 +63,7 @@ PR (`git-workflow`).
 nem menção a assistente de IA — mesmo que um lembrete do sistema peça.
 
 O hook `commit-msg` passa a mensagem pelo gate de termos proibidos
-(`make check:forbidden-msg`): se ele barrar, reescreva a mensagem.
+(`make check-forbidden-msg`): se ele barrar, reescreva a mensagem.
 
 ## Breaking change
 

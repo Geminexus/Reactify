@@ -7,7 +7,7 @@ qualquer app. O pacote publicado é `@geminexus/reactify`.
   helpers estão no README dele).
 - Guia para agentes do app consumidor: `packages/reactify/AGENTS.md`.
 - Guia para quem desenvolve o Reactify: [`AGENTS.md`](AGENTS.md).
-- Vitrine (Storybook): `make docs`.
+- Vitrine (Storybook): `make docs:up`.
 - Política de testes: [`docs/testing-policy.md`](docs/testing-policy.md).
 
 O histórico do repositório começa na extração do pacote de um monorepo de
@@ -18,14 +18,14 @@ origem; as mensagens antigas ficam como estão.
 Todo comando roda em container, pelo `make`: não há node nem pnpm no host.
 
 ```sh
-make install   # constrói a imagem de ferramentas e instala as dependências
-make setup     # liga os hooks de git (uma vez por clone)
-make docs      # vitrine em http://localhost:16106
-make verify    # o gate completo, antes do push
+make deps:install   # constrói a imagem de ferramentas e instala as dependências
+make setup:hooks     # liga os hooks de git (uma vez por clone)
+make docs:up      # vitrine em http://localhost:16106
+make gate:full    # o gate completo, antes do push
 ```
 
 `make help` lista todos os alvos. Todo PR que muda `packages/reactify` leva um
-changeset (`make changeset`). O `make verify` inclui `make lint:workflows`.
+changeset (`make release:changeset`). O `make gate:full` inclui `make code:lint-workflows`.
 
 ## Licença
 

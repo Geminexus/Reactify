@@ -10,7 +10,7 @@ describe("releaseProblems", () => {
   it("falha com orientação quando o pacote nunca foi publicado (E404)", () => {
     const problems = releaseProblems(pkg, null);
     assert.equal(problems.length, 1);
-    assert.match(problems[0], /rode `make npm-bootstrap` .* e configure o Trusted Publisher/);
+    assert.match(problems[0], /rode `make release:npm-bootstrap` .* e configure o Trusted Publisher/);
   });
 
   it("não publica nem falha quando a versão local já está no npm", () => {

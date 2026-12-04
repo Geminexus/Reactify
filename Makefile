@@ -1,7 +1,14 @@
-# Reactify — porta única de trabalho.
+# Reactify — atalhos do repositório.
 #
-# Todo comando do projeto roda em container: não há node nem pnpm no host.
-# Uso: `make help`. Alvos no formato escopo:ação (o `:` é escapado no Makefile).
+# Você só precisa de `docker` e `make`. Todo comando do PROJETO roda dentro de
+# container: node, pnpm e Chromium nunca são exigidos da máquina. Git e `gh`
+# são a exceção natural e rodam direto no host.
+#
+# Primeiro uso:  make setup:init
+# Ajuda:         make help (alvos no formato escopo:ação, agrupados por escopo)
+#
+# Os alvos usam `:` escapado (`code\:lint:`); na linha de comando é só
+# `make code:lint`. O autocompletar do bash quebra no `:`; use `make help`.
 SHELL := /bin/bash
 
 PNPM_VERSION := 11.24.0
@@ -21,11 +28,34 @@ TOOLS_IMAGE := reactify-tools:$(UID)-$(GID)
 RUN := docker run --rm -v $(CURDIR):/repo -w /repo \
 	-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
 PNPM := $(RUN) $(TOOLS_IMAGE) pnpm
+# Estado do Storybook (registro de instâncias) em `.cache/`, fora do git.
+SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
+
+# Base de comparação de `test:changed`. `make test:changed REF=HEAD~3` para
+# outro recorte.
+REF ?= origin/main
 
 .DEFAULT_GOAL := help
 
-help: ## Lista os alvos
-	@grep -hE '^[a-zA-Z_\\:-]+:.*## ' $(MAKEFILE_LIST) | tr -d '\\'
+.PHONY: help tools-image tools-image-rebuild fmt-file fmt-check-staged check-forbidden-msg \
+        setup\:init setup\:hooks deps\:install \
+        code\:verify code\:lint code\:format code\:typecheck code\:build code\:lint-workflows \
+        test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
+        test\:playground test\:scripts \
+        gate\:full gate\:forbidden \
+        docs\:up docs\:build docs\:tools docs\:skills playground\:up \
+        release\:changeset release\:status release\:npm-bootstrap \
+        repo\:status repo\:sync repo\:shell repo\:clean
+
+# Lista `escopo:ação  descrição`, com um título por escopo, na ordem do arquivo.
+# Só entra alvo com `##`; os internos (sem `##`) ficam de fora de propósito.
+help: ## Lista os alvos disponíveis, agrupados por escopo
+	@awk '/^[a-z]+\\:[a-z0-9-]+:.*## / { \
+	  match($$0, /^[a-z]+\\:[a-z0-9-]+/); t = substr($$0, 1, RLENGTH); sub(/\\/, "", t); \
+	  split(t, p, ":"); if (p[1] != s) { s = p[1]; printf "\n\033[1m%s\033[0m\n", s } \
+	  d = $$0; sub(/^.*## /, "", d); printf "  \033[36m%-22s\033[0m %s\n", t, d }' $(MAKEFILE_LIST)
+
+# ── internos (sem `##`: fora do help) ───────────────────────────────────────
 
 # Constrói a imagem de ferramentas só quando falta (a tag carrega uid/gid, então
 # trocar de usuário constrói a dele sozinho). `make tools-image-rebuild` força.
@@ -36,7 +66,8 @@ tools-image:
 	    --build-arg UID=$(UID) --build-arg GID=$(GID) \
 	    --build-arg PNPM_VERSION=$(PNPM_VERSION) -t $(TOOLS_IMAGE) . >/dev/null; }
 
-tools-image-rebuild: ## Reconstrói a imagem de ferramentas (node + pnpm + Chromium)
+# Força a reconstrução da imagem de ferramentas (node + pnpm + Chromium).
+tools-image-rebuild:
 	docker build -f docker/tools.Dockerfile \
 	  --build-arg UID=$(UID) --build-arg GID=$(GID) --build-arg PNPM_VERSION=$(PNPM_VERSION) \
 	  -t $(TOOLS_IMAGE) .
@@ -44,131 +75,155 @@ tools-image-rebuild: ## Reconstrói a imagem de ferramentas (node + pnpm + Chrom
 .cache .pnpm-store:
 	mkdir -p $@
 
-install: tools-image .cache .pnpm-store ## Instala as dependências (gera o pnpm-lock.yaml)
+# Formata um arquivo (FILE=packages/reactify/src/...). O hook do agente chama.
+fmt-file: tools-image
+	@test -n "$(FILE)" || { echo "uso: make fmt-file FILE=<caminho>"; exit 1; }
+	$(RUN) $(TOOLS_IMAGE) pnpm exec prettier --write "$(FILE)"
+
+# Formatação do conteúdo staged, lista separada por NUL na entrada padrão (hook pre-commit).
+fmt-check-staged: tools-image
+	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-staged-format.sh
+
+# Termo proibido na mensagem lida da entrada padrão (hook commit-msg).
+check-forbidden-msg: tools-image
+	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-forbidden.sh -
+
+# ── setup ───────────────────────────────────────────────────────────────────
+setup\:init: setup\:hooks deps\:install ## Primeiro uso: liga os hooks de git e instala as deps (constrói a imagem se faltar)
+	@echo "pronto; agora: make docs:up"
+
+setup\:hooks: ## Aponta o git para os hooks versionados em .githooks
+	git config core.hooksPath .githooks
+
+# ── deps ────────────────────────────────────────────────────────────────────
+deps\:install: tools-image .cache .pnpm-store ## Instala as dependências do workspace (lockfile único)
 	$(PNPM) install
 
-lint: tools-image ## ESLint do pacote
+# ── code ────────────────────────────────────────────────────────────────────
+code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e da vitrine
+	$(PNPM) --filter $(PKG) run format:check
 	$(PNPM) --filter $(PKG) run lint
-
-typecheck: tools-image ## tsc --noEmit do pacote e do app de docs
 	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck
 
+code\:lint: tools-image ## ESLint do pacote
+	$(PNPM) --filter $(PKG) run lint
+
+code\:format: tools-image ## Prettier --write no pacote
+	$(PNPM) --filter $(PKG) run format
+
+code\:typecheck: tools-image ## tsc --noEmit do pacote e da vitrine
+	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck
+
+code\:build: tools-image ## Builda o pacote em packages/reactify/dist (JS ESM, .d.ts e CSS)
+	$(PNPM) --filter $(PKG) run build
+
+# actionlint oficial em container, sobre .github/workflows (sem workflows ele
+# falha, de propósito). A tag é a mesma do `ci.yml`: mude as duas juntas.
+ACTIONLINT_VERSION := 1.7.12
+code\:lint-workflows: ## actionlint nos workflows do GitHub
+	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:$(ACTIONLINT_VERSION) -color
+
+# ── test ────────────────────────────────────────────────────────────────────
 test\:unit: tools-image ## Testes unitários (vitest, projeto unit)
 	$(PNPM) --filter $(PKG) run test
 
-# Vitrine (Storybook) do app de docs. O estado do Storybook (registro de
-# instâncias) fica em `.cache/`, fora do git. A porta é publicada no host.
-docs: tools-image ## Sobe a vitrine (Storybook) em http://localhost:16106
-	$(RUN) -e XDG_STATE_HOME=/repo/.cache/storybook-state -p $(DOCS_PORT):$(DOCS_PORT) \
-	  $(TOOLS_IMAGE) pnpm --filter $(DOCS) run storybook
-
-docs\:build: tools-image ## Gera a vitrine estática (apps/docs/storybook-static)
-	$(RUN) -e XDG_STATE_HOME=/repo/.cache/storybook-state $(TOOLS_IMAGE) \
-	  pnpm --filter $(DOCS) run storybook:build
+test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
+	$(PNPM) --filter $(PKG) run test:changed $(REF)
 
 # Cada story vira teste (render, `play` e a11y) no Chromium da imagem de
 # ferramentas, nos dois temas. O `timeout` (10 min) faz o gate falhar em vez
 # de pendurar. Estourou? Quase sempre é o cache de deps do Vite velho depois de
 # dependência nova: apague `apps/docs/node_modules/.vite/vitest` e rode de novo.
-test\:stories: tools-image ## Roda as stories como testes (play + a11y) nos temas claro e escuro
-	$(RUN) -e XDG_STATE_HOME=/repo/.cache/storybook-state $(TOOLS_IMAGE) \
-	  timeout 600 pnpm --filter $(DOCS) run test:stories
+test\:stories: tools-image ## Stories como testes (play + a11y) nos temas claro e escuro
+	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(DOCS) run test:stories
 
 # Testes de fronteira: leem `dist` e o tarball (`pnpm pack --dry-run`), por
 # isso cada um builda antes. Ficam fora do `test:unit`, que não depende do build.
-build: tools-image ## Builda o pacote em packages/reactify/dist (JS ESM, .d.ts e CSS)
-	$(PNPM) --filter $(PKG) run build
-
-test\:exports: build ## Importa cada subcaminho público do dist pelo nome do pacote
+test\:exports: code\:build ## Importa cada subcaminho público do dist pelo nome do pacote
 	$(PNPM) --filter $(PKG) run test:exports
 
-test\:pack: build ## Confere a lista de arquivos do pacote publicado
+test\:pack: code\:build ## Confere a lista de arquivos do pacote publicado
 	$(PNPM) --filter $(PKG) run test:pack
 
 # Consumidor mínimo (scripts/consumer-types) compila contra o dist com
 # moduleResolution nodenext e bundler, sem skipLibCheck.
-test\:types-consumer: build ## Compila um consumidor dos tipos publicados (nodenext e bundler)
+test\:types-consumer: code\:build ## Compila um consumidor dos tipos publicados (nodenext e bundler)
 	$(PNPM) --filter $(PKG) run test:types-consumer
 
 # Playground: app consumidor que resolve o pacote só pelo `exports` (o `dist`).
 # O `vite preview` do teste sobe na 16107 dentro do container, sem publicar.
-playground: tools-image ## Sobe o playground (dev server) em http://localhost:16107
-	$(RUN) -p $(PLAYGROUND_PORT):$(PLAYGROUND_PORT) $(TOOLS_IMAGE) \
-	  pnpm --filter $(PLAYGROUND) run dev
-
-playground\:test: build ## Build da lib, tsc e vite build do playground, e e2e (Playwright)
+test\:playground: code\:build ## Build da lib, tsc e vite build do playground, e e2e (Playwright)
 	$(PNPM) --filter $(PLAYGROUND) run typecheck
 	$(PNPM) --filter $(PLAYGROUND) run build
 	$(RUN) $(TOOLS_IMAGE) timeout 300 pnpm --filter $(PLAYGROUND) run test:e2e
 
-check: lint typecheck test\:unit ## lint + typecheck + unit
-
-# Falha se algum arquivo versionável tiver termo proibido (lista em base64).
-check\:forbidden: tools-image ## Falha se achar termo proibido no texto público
-	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
-
-# A mesma lista sobre uma mensagem de commit, pela entrada padrão (hook commit-msg).
-check\:forbidden-msg: tools-image ## Termo proibido na mensagem lida da entrada padrão
-	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-forbidden.sh -
-
-# Ferramentas de agente do Storybook. `tools` acha a vitrine pelo registro de
-# instâncias em `.cache/storybook-state` e fala com ela pela rede do host.
-tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
-	$(RUN) --network host -e XDG_STATE_HOME=/repo/.cache/storybook-state $(TOOLS_IMAGE) \
-	  pnpm --filter $(DOCS) exec storybook tools $(ARGS)
-
-skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
-	$(PNPM) --filter $(DOCS) exec storybook skills $(ARGS)
-
-# actionlint oficial em container, sobre .github/workflows (sem workflows ele
-# falha, de propósito). A tag é a mesma do `ci.yml`: mude as duas juntas.
-ACTIONLINT_VERSION := 1.7.12
-lint\:workflows: ## actionlint nos workflows do GitHub
-	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:$(ACTIONLINT_VERSION) -color
-
 # Os testes dos scripts da raiz (release-guard, bootstrap, gate de termos), sem
 # rede nem git de verdade: `npm view` e o estado do repo são simulados.
-test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test, em container)
+test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 	$(RUN) $(TOOLS_IMAGE) node --test scripts/*.test.mjs
+
+# ── gate ────────────────────────────────────────────────────────────────────
+# Espelho do CI: ao mudar este alvo, mude `.github/workflows/ci.yml` (e o inverso).
+gate\:full: code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden test\:stories code\:build test\:exports test\:pack test\:types-consumer test\:playground docs\:build ## Gate completo, sem seleção: o que o CI e o pre-push cobram
+	@echo "gate:full: ok"
+
+# Falha se algum arquivo versionável tiver termo proibido (lista em base64).
+gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público
+	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
+
+# ── docs ────────────────────────────────────────────────────────────────────
+docs\:up: tools-image ## Sobe a vitrine (Storybook) em http://localhost:16106
+	$(RUN) $(SB_STATE) -p $(DOCS_PORT):$(DOCS_PORT) \
+	  $(TOOLS_IMAGE) pnpm --filter $(DOCS) run storybook
+
+docs\:build: tools-image ## Gera a vitrine estática (apps/docs/storybook-static)
+	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) pnpm --filter $(DOCS) run storybook:build
+
+# `docs:tools` acha a vitrine pelo registro de instâncias em
+# `.cache/storybook-state` e fala com ela pela rede do host.
+docs\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
+	$(RUN) --network host $(SB_STATE) $(TOOLS_IMAGE) \
+	  pnpm --filter $(DOCS) exec storybook tools $(ARGS)
+
+docs\:skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
+	$(PNPM) --filter $(DOCS) exec storybook skills $(ARGS)
+
+# ── playground ──────────────────────────────────────────────────────────────
+playground\:up: tools-image ## Sobe o playground (dev server) em http://localhost:16107
+	$(RUN) -p $(PLAYGROUND_PORT):$(PLAYGROUND_PORT) $(TOOLS_IMAGE) \
+	  pnpm --filter $(PLAYGROUND) run dev
+
+# ── release ─────────────────────────────────────────────────────────────────
+# Interativo (precisa de TTY): cria o .changeset/*.md da mudança.
+release\:changeset: tools-image ## Cria um changeset (interativo)
+	docker run --rm -it -v $(CURDIR):/repo -w /repo \
+	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+	  $(TOOLS_IMAGE) pnpm changeset
+
+release\:status: tools-image ## Mostra os changesets pendentes
+	$(PNPM) changeset status
 
 # Primeira publicação do pacote, uso do dono, uma vez (scripts/bootstrap-npm-package.mjs).
 # Interativo (-it). O token vem do ambiente do host (`-e NPM_TOKEN`, sem valor na
 # linha de comando) e o container não monta ~/.ssh: fetch, tag e push ficam no
 # host, e o script imprime os comandos.
-npm-bootstrap: tools-image ## Primeira publicação no npm (NPM_TOKEN=<token> make npm-bootstrap)
-	@test -n "$$NPM_TOKEN" || { echo "uso: NPM_TOKEN=<token> make npm-bootstrap"; exit 1; }
+release\:npm-bootstrap: tools-image ## Primeira publicação no npm (NPM_TOKEN=<token> make release:npm-bootstrap)
+	@test -n "$$NPM_TOKEN" || { echo "uso: NPM_TOKEN=<token> make release:npm-bootstrap"; exit 1; }
 	docker run --rm -it -v $(CURDIR):/repo -w /repo \
 	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
 	  -e NPM_TOKEN $(TOOLS_IMAGE) node scripts/bootstrap-npm-package.mjs
 
-# Formatação do conteúdo staged, lista separada por NUL na entrada padrão (hook pre-commit).
-fmt-check-staged: tools-image ## Confere a formatação dos arquivos staged (lista NUL na entrada)
-	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-staged-format.sh
+# ── repo ────────────────────────────────────────────────────────────────────
+repo\:status: ## Estado do repositório (branch, working tree, x origin)
+	@git status --short --branch
 
-# Espelho do CI: ao mudar este alvo, mude `.github/workflows/ci.yml` (e o inverso).
-verify: check lint\:workflows test\:scripts check\:forbidden test\:stories build test\:exports test\:pack test\:types-consumer playground\:test docs\:build ## Gate completo: check + workflows + stories + build + fronteira + playground + vitrine estática
+repo\:sync: ## Traz o que há em origin/main sem sobrescrever trabalho local
+	git pull --ff-only origin main
 
-fmt: tools-image ## Formata o pacote com o prettier
-	$(PNPM) --filter $(PKG) run format
-
-fmt-file: tools-image ## Formata um arquivo (FILE=packages/reactify/src/...)
-	@test -n "$(FILE)" || { echo "uso: make fmt-file FILE=<caminho>"; exit 1; }
-	$(RUN) $(TOOLS_IMAGE) pnpm exec prettier --write "$(FILE)"
-
-shell: tools-image ## Shell interativo na imagem de ferramentas
+repo\:shell: tools-image ## Shell interativo na imagem de ferramentas
 	docker run --rm -it -v $(CURDIR):/repo -w /repo $(TOOLS_IMAGE) bash
 
-# Uma vez por clone: liga os hooks versionados em .githooks.
-setup: ## Liga os hooks de git (core.hooksPath = .githooks)
-	git config core.hooksPath .githooks
-
-# Interativo (precisa de TTY): cria o .changeset/*.md da mudança.
-changeset: tools-image ## Cria um changeset (interativo)
-	docker run --rm -it -v $(CURDIR):/repo -w /repo \
-	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-	  $(TOOLS_IMAGE) pnpm changeset
-
-changeset-status: tools-image ## Mostra os changesets pendentes
-	$(PNPM) changeset status
-
-.PHONY: help tools-image tools-image-rebuild install setup changeset changeset-status lint\:workflows test\:scripts npm-bootstrap fmt-check-staged check\:forbidden-msg lint typecheck test\:unit docs docs\:build test\:stories build test\:exports test\:pack test\:types-consumer playground playground\:test check check\:forbidden tools skills verify fmt fmt-file shell
+repo\:clean: ## Remove node_modules, builds e artefatos de teste
+	rm -rf node_modules packages/*/node_modules apps/*/node_modules \
+	       packages/reactify/dist apps/docs/storybook-static apps/playground/dist \
+	       test-results playwright-report apps/*/test-results apps/*/playwright-report
