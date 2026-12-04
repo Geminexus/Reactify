@@ -93,8 +93,11 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
 
 /**
  * "Salvando" automático: liga quando o `onSave` devolve uma `Promise` e
- * desliga quando ela termina, bem ou mal. A falha segue para quem chamou (a
- * `Promise` derivada rejeita com o mesmo erro), sem ser engolida aqui.
+ * desliga quando ela termina, bem ou mal. A falha não é engolida nem tratada
+ * aqui: vira rejeição não tratada (o console mostra o erro original), como
+ * quando o clique ignorava o retorno do `onSave`. Quem quer mostrar a falha a
+ * trata dentro do `onSave`; o `submit()` do `FormBuilder` nunca rejeita
+ * (devolve `false` e mostra o erro no formulário).
  */
 function usePendingSave(onSave: SaveBarProps["onSave"]) {
   const [pending, setPending] = useState(false);
@@ -115,12 +118,19 @@ function usePendingSave(onSave: SaveBarProps["onSave"]) {
  * (`saveBar`) e o `FormBuilder` (`saveBar`) a montam; sozinha, ponha-a no fim
  * do conteúdo. Com um rascunho fora do formulário, o `useDraft` (de
  * `helpers`) dá o `dirty`, o `onDiscard` (`reset`) e a base depois de salvar
- * (`commit`).
+ * (`commit` com o que foi enviado).
  * `className`, `classNames`, `slots` e `placement` aceitam padrão pelo
  * `KitDefaults` (chave `SaveBar`).
  *
  * @example
- * <SaveBar dirty={dirty} onSave={() => save(draft)} onDiscard={reset} />
+ * <SaveBar
+ *   dirty={dirty}
+ *   onDiscard={reset}
+ *   onSave={async () => {
+ *     await save(draft);
+ *     commit(draft);
+ *   }}
+ * />
  */
 export function SaveBar(allProps: SaveBarProps) {
   const {

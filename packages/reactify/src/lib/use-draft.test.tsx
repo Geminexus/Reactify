@@ -36,6 +36,20 @@ describe("useDraft", () => {
     expect(result.current.draft.invoiceReminder).toBe(false);
   });
 
+  it("editar durante o envio continua dirty depois do commit do enviado", () => {
+    const { result } = renderHook(() => useDraft(saved));
+    act(() => result.current.setDraft((prev) => ({ ...prev, channel: "sms" })));
+    // O clique em Salvar envia o rascunho deste render.
+    const sent = result.current.draft;
+
+    act(() => result.current.setDraft((prev) => ({ ...prev, invoiceReminder: false })));
+    act(() => result.current.commit(sent));
+
+    expect(result.current.dirty).toBe(true);
+    act(() => result.current.reset());
+    expect(result.current.draft).toEqual(sent);
+  });
+
   it("value novo entra quando não há alteração e não apaga a pendente", () => {
     const { result, rerender } = renderHook(({ value }) => useDraft(value), {
       initialProps: { value: saved },

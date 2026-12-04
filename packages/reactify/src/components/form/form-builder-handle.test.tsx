@@ -322,6 +322,24 @@ describe("FormBuilder formRef.submit()", () => {
     expect(name).toHaveValue("  Teclado mecânico  ");
   });
 
+  it("submit() devolve false sem enviar enquanto o loadDefaults carrega", async () => {
+    const ref = createRef<FormBuilderHandle<z.infer<typeof trimmedSchema>>>();
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={trimmedSchema}
+        fields={[{ type: "text", name: "name", label: "Nome" }]}
+        defaultValues={{ name: "Teclado mecânico" }}
+        loadDefaults={() => new Promise<never>(() => {})}
+        formRef={ref}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    expect(await submitBy(ref)).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("submit() devolve false quando o onSubmit lança", async () => {
     const ref = createRef<FormBuilderHandle<z.infer<typeof trimmedSchema>>>();
     render(

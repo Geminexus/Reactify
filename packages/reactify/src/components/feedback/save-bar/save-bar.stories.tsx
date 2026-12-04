@@ -20,7 +20,7 @@ import preview from "../../../../../../apps/docs/.storybook/preview";
 const meta = preview.meta({
   title: "Feedback/SaveBar",
   component: SaveBar,
-  args: { dirty: true, saving: false, onSave: fn(), onDiscard: fn() },
+  args: { dirty: true, onSave: fn(), onDiscard: fn() },
   argTypes: {
     dirty: {
       control: "boolean",
@@ -183,15 +183,21 @@ const channelOptions = [
   { value: "sms", label: "SMS" },
 ];
 
+/** A gravação leva um instante, como uma chamada ao servidor. */
+function savePreferences(_preferences: NotificationPreferences) {
+  return new Promise((resolve) => setTimeout(resolve, 900));
+}
+
 /** Preferências de aviso de um cliente, salvas fora de formulário com o `useDraft`. */
 function CustomerNotifications() {
   const { draft, setDraft, dirty, reset, commit } = useDraft(storedPreferences);
   const toggle = (key: "invoiceDue" | "orderShipped" | "deliveryDelayed") => (on: boolean) =>
     setDraft((prev) => ({ ...prev, [key]: on }));
-  // A gravação leva um instante, como uma chamada ao servidor.
+  // A base passa a ser o que foi enviado (o `draft` do clique): o que a pessoa
+  // mudar durante a gravação segue pendente.
   const save = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    commit();
+    await savePreferences(draft);
+    commit(draft);
   };
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 p-4">
@@ -240,7 +246,7 @@ export const ComRascunho = meta.story({
     docs: {
       description: {
         story:
-          "Preferências de um cliente fora de formulário: o `useDraft` dá o `dirty`, o Descartar (`reset`) e a nova base (`commit`). O `onSave` assíncrono deixa a barra em salvando até a gravação terminar, sem `saving` à mão.",
+          "Preferências de um cliente fora de formulário: o `useDraft` dá o `dirty`, o Descartar (`reset`) e a nova base (`commit(draft)`, o que foi enviado: a mudança feita durante a gravação segue pendente). O `onSave` assíncrono deixa a barra em salvando até a gravação terminar, sem `saving` à mão.",
       },
     },
   },

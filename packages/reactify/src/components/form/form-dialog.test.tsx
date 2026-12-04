@@ -298,6 +298,13 @@ describe("FormDialog em etapas", () => {
     expect(sent).toBe(true);
     expect(onSubmit).toHaveBeenCalledWith({ name: "Joana" });
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+
+    // Fechada, a caixa não envia os valores da sessão que acabou.
+    await act(async () => {
+      sent = await ref.current!.submit();
+    });
+    expect(sent).toBe(false);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });
 
