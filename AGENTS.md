@@ -118,6 +118,14 @@ Scripts da raiz (`scripts/`):
   de `foundations/tokens.css`; use o papel (`text-body`, `bg-primary`). Todo
   par texto/fundo passa AA nos temas claro e escuro; números e durações usam
   `tabular-nums`; fonte mono só em código e identificadores.
+- **Campos do formulário.** Campo novo são duas peças: o renderizador
+  (`*Renderer`, interno, recebe `config` e `FieldRendererProps` com `disabled`,
+  `readonly` e `required`) e o invólucro convencional (`TextField`…), que vem
+  da camada `fields/conventional.tsx` (controlado ou não, `onChange(valor)`,
+  nunca o evento). Entra na tabela do guia do consumidor, no `src/index.ts` e
+  em `field-registry.tsx`. O vazio de texto é `undefined` no formulário (no
+  `onSubmit` também); o campo solto entrega `undefined` ao limpar, e `null`
+  vale como vazio só na entrada.
 - **Formatação** de número, moeda, data, tamanho e ordem de texto sai das
   funções de `helpers` (`lib/format.ts`), ligadas ao `locale` e à `currency`
   do `KitProvider` por `useFormat()`. Componente não cria o próprio `Intl.*`.

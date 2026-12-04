@@ -236,13 +236,53 @@ O `formRef` (no `FormBuilder` e no `FormDialog`) dá o `FormBuilderHandle`:
 lista })` e `isDirty()`. `onDirtyChange` avisa só na troca de estado. Dentro de
 um `component`, o `useFormContext` do react-hook-form lê e escreve os vizinhos.
 Erro do `onSubmit` que não é `FormSubmitError` vai ao console em dev; o
-`onSubmitError` devolve o texto do topo.
+`onSubmitError` devolve o texto do topo. `FormSubmitError` (da raiz) leva o
+erro do servidor ao campo: `fieldErrors` aceita texto ou lista, e o que não
+tem campo (ou o `formError`) vai ao topo; sem nenhum dos dois, o topo usa
+`messages.formSubmitError` do `locale`. O erro some quando a pessoa edita o
+campo.
 
 ```tsx
 const formRef = useRef<FormBuilderHandle<Product>>(null);
 <FormBuilder schema={schema} sections={sections} formRef={formRef} onSubmit={saveProduct} />;
 formRef.current?.setErrors({ sku: ["SKU já cadastrado", "Use só letras e números"] });
+
+// No onSubmit: throw new FormSubmitError({ fieldErrors: { sku: "SKU já cadastrado" } });
 ```
+
+`onDirtyChange(dirty)` liga o formulário à `saveBar` da `Page`: guarde o
+estado e use o `formRef` em `onSave` (`validate()` e, se passar, `getValues()`)
+e em `onReset` (`reset()`). O `FormBuilder` e o `FormDialog` também têm a
+`saveBar` própria, sem a `Page`.
+
+```tsx
+const [dirty, setDirty] = useState(false);
+<Page
+  title="Produto"
+  saveBar={{
+    dirty,
+    onSave: async () => {
+      if (await formRef.current?.validate()) await saveProduct(formRef.current.getValues());
+    },
+    onReset: () => formRef.current?.reset(),
+  }}
+>
+  <FormBuilder
+    schema={schema}
+    sections={sections}
+    formRef={formRef}
+    onDirtyChange={setDirty}
+    onSubmit={saveProduct}
+  />
+</Page>;
+```
+
+Para uma seção só, sem título, `fields` dispensa `sections`. `disabled` e
+`readonly` valem para o formulário todo (cada campo também aceita o seu;
+`disabled` do campo pode ser função dos valores). `colSpan` aceita um número
+de 1 a 12 ou um valor por corte (`{ base: 12, md: 6 }`). Uma entrada `type: "content"` desenha
+conteúdo com os valores atuais (o total do pedido); uma seção sem campo
+visível não mostra título.
 
 Valores: no formulário, o vazio de texto (`text`, `textarea`, `secret`, `otp`)
 é `undefined`, também no `onSubmit`; use `.optional()` no schema (o
@@ -256,6 +296,27 @@ Formulário do app (o `useForm`, o `<form>` e o botão são dele): use
 `<FormSections form={form} sections={sections} />` dentro do `<form>`. A
 validação, os valores iniciais e o modo são os do `useForm` do app; o kit não
 normaliza o vazio de texto nem marca `required`, e `show` só esconde.
+`FormSections` aceita `sections` ou o atalho `fields`, `disabled`, `readonly`,
+`headingLevel` (`2` ou `3`), `className` e `classNames`.
+
+`FormDialog` leva o `FormBuilder` para um diálogo: `title` e `description`
+aceitam `ReactNode`; `open`/`onOpenChange` são opcionais (sem `open`, use
+`defaultOpen` ou o `trigger`); `size`, `steps` e `confirmOnClose` ajustam o
+resto. `actions` (antes do Cancelar) aceita um `ReactNode` ou uma função
+`({ submitting }) => ReactNode`, para desabilitar a ação durante o envio. A
+barra de salvar é do `FormBuilder`, não do diálogo.
+
+```tsx
+<FormDialog
+  trigger={<Button>Novo produto</Button>}
+  title="Novo produto"
+  schema={schema}
+  fields={fields}
+  submitLabel="Cadastrar produto"
+  actions={({ submitting }) => <Button disabled={submitting}>Excluir</Button>}
+  onSubmit={saveProduct}
+/>
+```
 
 ## Campos sem o FormBuilder
 
@@ -288,6 +349,31 @@ slider; com `range`, o par `[de, até]`), limpo é `undefined`, que combina com
 `.optional()` do schema; `null` também é aceito como valor vazio na entrada
 (`value`, `defaultValue`). Data e intervalo (`DateField`, com `range`) limpam
 como `undefined`; `FileField` esvazia como `[]`.
+
+`options` aceita `{ value, label }` (o `value` é texto ou número), uma lista de
+textos ou os objetos da sua API; neste caso, `optionLabel` e `optionValue`
+(uma chave ou uma função do item) dizem onde estão o rótulo e o valor, e o
+campo guarda o valor original. O genérico `V` do valor sai das opções. O
+`SelectField` aceita `multiple` (o valor é a lista, na ordem da escolha) e
+`clearable` (botão Limpar, que devolve `undefined`).
+
+```tsx
+<SelectField
+  label="Cliente"
+  options={customers}
+  optionLabel="name"
+  optionValue="id"
+  multiple
+  clearable
+/>
+```
+
+`DateField` com `valueFormat: "iso"` guarda o texto `"yyyy-MM-dd"` (ou
+`{ from, to }` com `range`), o que a API e o `z.iso.date()` esperam, em vez de
+um `Date`. `FileField` tem `layout`: `"dropzone"` (padrão) ou `"input"`, uma
+moldura de campo com o botão "Escolher arquivo". O valor é `FileFieldItem[]`:
+um `File` novo ou um `ExistingFile` (`{ name, url, size? }`, o arquivo que já
+está no servidor, com link e botão de remover, sem envio).
 
 Solto, o `FileField` com `upload` não tem formulário que bloqueie o envio:
 use `onUploadStateChange` (`{ uploading, failed }`, chamado só quando o estado
