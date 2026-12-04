@@ -4,7 +4,7 @@
 // Uso exclusivo do dono, uma vez. Roda em container, pelo `make`:
 //
 //   git fetch origin main          # no host: o script só lê o origin/main local
-//   NPM_TOKEN=<token> make npm-bootstrap
+//   NPM_TOKEN=<token> make release:npm-bootstrap
 //
 // Por que existe: a publicação é por OIDC Trusted Publisher, configurado POR
 // PACOTE no npmjs.com, e um pacote que nunca foi publicado não tem página onde
@@ -65,7 +65,7 @@ export function bootstrapProblems(state) {
     );
   }
   if (npmUser === null) {
-    problems.push("sem credencial do npm: rode `NPM_TOKEN=<token> make npm-bootstrap`.");
+    problems.push("sem credencial do npm: rode `NPM_TOKEN=<token> make release:npm-bootstrap`.");
   }
   return problems;
 }

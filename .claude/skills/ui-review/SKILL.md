@@ -7,13 +7,13 @@ description: Use esta skill quando a pessoa pedir uma revisão, ou pedir para ve
 
 O Storybook 11 está instalado em `apps/docs` (config em `apps/docs/.storybook`). Nada roda no host: todo comando do Storybook passa pelo `make`, na raiz do repositório.
 
-Rode `make skills ARGS="ui-review"` num comando próprio, sem `head` nem `tail`, e siga a saída: como usar o servidor de desenvolvimento do Storybook que está de pé e quais comandos acham as stories a mostrar (as de uma mudança ou as dos componentes que a pessoa citou) e criam a revisão.
+Rode `make docs:skills ARGS="ui-review"` num comando próprio, sem `head` nem `tail`, e siga a saída: como usar o servidor de desenvolvimento do Storybook que está de pé e quais comandos acham as stories a mostrar (as de uma mudança ou as dos componentes que a pessoa citou) e criam a revisão.
 
 Adapte a saída a este repositório:
 
-- Ela escreve os comandos como `npx storybook tools <args>`. Rode cada um como `make tools ARGS="<args>"`. Ponha o JSON de `--input` entre aspas simples dentro das aspas duplas do `ARGS`, com as aspas duplas dele escapadas: `make tools ARGS="review create --input '{\"title\": \"...\", \"description\": \"...\", \"collections\": [...], \"changedFiles\": [...]}'"`. `title`, `description`, `collections` e `changedFiles` são obrigatórios. Não use `'`, `$` nem crase em nenhum valor (nada de trecho de código em Markdown): o shell do host os interpreta dentro das aspas do `ARGS`.
+- Ela escreve os comandos como `npx storybook tools <args>`. Rode cada um como `make docs:tools ARGS="<args>"`. Ponha o JSON de `--input` entre aspas simples dentro das aspas duplas do `ARGS`, com as aspas duplas dele escapadas: `make docs:tools ARGS="review create --input '{\"title\": \"...\", \"description\": \"...\", \"collections\": [...], \"changedFiles\": [...]}'"`. `title`, `description`, `collections` e `changedFiles` são obrigatórios. Não use `'`, `$` nem crase em nenhum valor (nada de trecho de código em Markdown): o shell do host os interpreta dentro das aspas do `ARGS`.
 - Caminho absoluto vai como o container o vê: `/repo/packages/reactify/...` (por exemplo, em `stories find-by-component --componentPaths`).
-- Quando ela mandar subir o servidor de desenvolvimento, rode `make docs` em segundo plano (serve http://localhost:16106) e deixe-o rodando, a menos que já esteja de pé (`curl -sf http://localhost:16106` responde): um segundo falha ao abrir a porta.
-- Se o `review create` apontar para um Storybook que não está de pé, apague `.cache/storybook-state` e suba `make docs` de novo.
+- Quando ela mandar subir o servidor de desenvolvimento, rode `make docs:up` em segundo plano (serve http://localhost:16106) e deixe-o rodando, a menos que já esteja de pé (`curl -sf http://localhost:16106` responde): um segundo falha ao abrir a porta.
+- Se o `review create` apontar para um Storybook que não está de pé, apague `.cache/storybook-state` e suba `make docs:up` de novo.
 
 Ao criar uma revisão, termine a resposta final com as três linhas que o `review create` imprime, sem mudar nada, e não cite o link da revisão em outro lugar da resposta.

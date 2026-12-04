@@ -84,8 +84,8 @@ vai morar (um `Chip` dentro de um cartão, um campo sobre `muted`). A grade de
   abre com movimento reduzido, então o axe mede o estado final, sem pegar um
   fade no meio. A config fica em `apps/docs/vitest.config.ts` (projetos
   `stories-claro` e `stories-escuro`; o `unit` é o `make test:unit`, no
-  `vitest.config.ts` do pacote). O alvo entra no `make verify`.
-- **Pela vitrine**: com `make docs` de pé, o botão **Run tests**, embaixo da
+  `vitest.config.ts` do pacote). O alvo entra no `make gate:full`.
+- **Pela vitrine**: com `make docs:up` de pé, o botão **Run tests**, embaixo da
   lateral, roda as mesmas stories no tema claro. O resultado aparece na
   lateral, uma marca por story. O painel **Interactions** mostra cada passo do
   `play` da story aberta, e o painel **Accessibility** mostra o resultado do
@@ -107,13 +107,13 @@ O fluxo completo está no `AGENTS.md` do kit. Em resumo:
 
 - **Skills**: `component-docs`, `write-stories`, `test-stories` e `ui-review`
   ficam em `.claude/skills/` do kit. São as oficiais do Storybook, adaptadas
-  para o `make`: o texto de cada uma sai de `make skills ARGS="<skill>"`.
-- **Ferramentas**: `make tools ARGS="…"` roda o `storybook tools` num
+  para o `make`: o texto de cada uma sai de `make docs:skills ARGS="<skill>"`.
+- **Ferramentas**: `make docs:tools ARGS="…"` roda o `storybook tools` num
   container, sem a vitrine de pé: `docs list` e `docs show` leem as peças, as
   props e os exemplos; `stories changed` acha as stories que uma mudança afeta;
   `test run` testa algumas stories.
-- **Página de revisão de UI**: com `make docs` de pé,
-  `make tools ARGS="review create --input '…'"` monta uma página com as
+- **Página de revisão de UI**: com `make docs:up` de pé,
+  `make docs:tools ARGS="review create --input '…'"` monta uma página com as
   stories escolhidas, agrupadas e com o motivo de cada grupo. O link
   (`/?path=/review/` na porta 16106) mostra as peças renderizadas, o que uma
   lista de nomes não mostra. A página guarda as stories como estavam ao ser
@@ -159,7 +159,7 @@ hoje. **Descartado** ficou de fora, com o motivo.
 | Snippets que seguem os controles                               | Adotado    | Ligado pelo docgen no servidor; o Code mostra os args trocados.                                           |
 | Skills oficiais para agentes                                   | Adotado    | `component-docs`, `write-stories`, `test-stories` e `ui-review` no `.claude/skills/` do kit, com `make`.  |
 | Skills de instalação, configuração e upgrade                   | Descartado | `storybook-init`, `storybook-setup` e `storybook-upgrade`: o kit já tem Storybook 11 configurado.         |
-| CLI `storybook tools`                                          | Adotado    | `make tools ARGS="…"`, num container; nada roda no host.                                              |
+| CLI `storybook tools`                                          | Adotado    | `make docs:tools ARGS="…"`, num container; nada roda no host.                                             |
 | Servidor MCP (`addon-mcp`)                                     | Descartado | Skills e `storybook tools` cobrem as mesmas ferramentas, e a documentação os recomenda no lugar dele.     |
 | Página de revisão de UI                                        | Adotado    | `review create` com a vitrine de pé; o fluxo está na seção Agentes e no `AGENTS.md` do kit.               |
 | Extração por `react-component-meta` (flag experimental)        | Descartado | O docgen no servidor já entrega as props; a flag é experimental e não acrescenta nada aqui.               |
@@ -181,7 +181,7 @@ hoje. **Descartado** ficou de fora, com o motivo.
 | Actions (`fn()`)                                                    | Adotado    | Os callbacks aparecem no painel.                                                      |
 | Painel de acessibilidade (a11y)                                     | Adotado    | axe na story aberta.                                                                  |
 | Interactions e funções `play`                                       | Adotado    | `play` nas peças interativas: foco, teclado, abrir e fechar no navegador.             |
-| Testes de story (`addon-vitest`)                                    | Adotado    | Vitest 4 no Chromium, a11y como erro, nos dois temas; `make test:stories`.        |
+| Testes de story (`addon-vitest`)                                    | Adotado    | Vitest 4 no Chromium, a11y como erro, nos dois temas; `make test:stories`.            |
 | Cobertura no painel Testes                                          | Descartado | Pediria mais um pacote no kit, que não tem meta de cobertura.                         |
 | Testes visuais (`addon-visual-tests`)                               | Descartado | Dependem de serviço externo; o visual se prova por captura na revisão.                |
 | Portable stories (`composeStories`)                                 | Descartado | O addon-vitest já roda cada story; o teste unitário testa o componente direto.        |

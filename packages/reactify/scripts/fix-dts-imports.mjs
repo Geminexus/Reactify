@@ -9,7 +9,7 @@
 //    resolvem `nodenext` e `bundler`. Cada relativo vira `./x.js` ou
 //    `./x/index.js`, conforme o `.d.ts` que existir.
 //
-// Roda em container (`make build`), depois do tsc.
+// Roda em container (`make code:build`), depois do tsc.
 import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
