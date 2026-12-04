@@ -72,6 +72,8 @@ export interface KitContextValue {
    * sai em inglês com um aviso, até o app passar `dateLocale`.
    */
   locale: string;
+  /** O mapa de mensagens por locale em vigor, que o provider aninhado com outro `locale` herda. */
+  messagesByLocale?: KitMessagesByLocale;
   /** O locale do calendário passado ao provider; sem ele, vem do `locale`. */
   dateLocale?: DayPickerLocale;
   /**
@@ -120,6 +122,11 @@ export interface KitProviderProps {
    * (`{ "es-ES": { retry: "Reintentar" } }`) usa a entrada do `locale` (a
    * exata ou a da mesma língua) sobre o catálogo dele; o que falta cai em
    * pt-BR. Passe um objeto estável.
+   *
+   * Num provider aninhado: sem `locale` novo, herda as mensagens de fora (o
+   * objeto parcial entra por cima). Com `locale` novo, vale o catálogo do novo
+   * locale (as trocas parciais de fora não passam), e o mapa por locale do
+   * provider de fora continua valendo, sobre o embutido daquele locale.
    */
   messages?: Partial<KitMessages> | KitMessagesByLocale;
   /** Link do router do app; sem ele, o do provider de fora ou `<a href>` comum. */
@@ -249,9 +256,11 @@ export function KitProvider({
   const base = useContext(KitContext) ?? defaultKit;
   // Só o corte entra nas dependências: `display` inline não recria o contexto.
   const mobileBreakpoint = display?.mobileBreakpoint;
-  const value = useMemo<KitContextValue>(
-    () => ({
-      messages: resolveMessages(base, locale, messages),
+  const value = useMemo<KitContextValue>(() => {
+    const resolved = resolveMessages(base, locale, messages);
+    return {
+      messages: resolved.messages,
+      messagesByLocale: resolved.byLocale,
       linkRenderer: linkRenderer ?? base.linkRenderer,
       locale: locale ?? base.locale,
       // O calendário de fora não vale para outro locale: o de dentro recalcula.
@@ -262,19 +271,18 @@ export function KitProvider({
       icons: mergeDefined(base.icons, icons),
       currentPath: currentPath ?? base.currentPath,
       display: { mobileBreakpoint: mobileBreakpoint ?? base.display.mobileBreakpoint },
-    }),
-    [
-      base,
-      messages,
-      linkRenderer,
-      locale,
-      dateLocale,
-      currency,
-      icons,
-      currentPath,
-      mobileBreakpoint,
-    ],
-  );
+    };
+  }, [
+    base,
+    messages,
+    linkRenderer,
+    locale,
+    dateLocale,
+    currency,
+    icons,
+    currentPath,
+    mobileBreakpoint,
+  ]);
   // O tema é do app: só o provider da raiz guarda a escolha e escreve no
   // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e
   // `themeStorageKey`).

@@ -42,28 +42,43 @@ function overlay(base: KitMessages, patch: Partial<KitMessages> | undefined): Ki
   return merged;
 }
 
+/** O catálogo do locale: a entrada do mapa (exata ou da língua) sobre o embutido. */
+function fromCatalogs(locale: string, byLocale: KitMessagesByLocale): KitMessages {
+  const entry = resolveByLocale(byLocale, locale);
+  const catalog = resolveByLocale(builtInMessages, locale);
+  if (!entry && !catalog) return overlay(builtInFor(locale), undefined);
+  return overlay(catalog ?? ptBRMessages, entry);
+}
+
+/** O resultado: as mensagens em vigor e o mapa por locale que o aninhado herda. */
+export interface ResolvedMessages {
+  messages: KitMessages;
+  byLocale: KitMessagesByLocale | undefined;
+}
+
 /**
  * As mensagens em vigor do `KitProvider`. Sem `messages` e sem `locale` novo,
  * as de fora. Com `locale`, o catálogo embutido do locale (pt-BR, en-US);
  * `messages` entra por cima: o objeto parcial sobre o embutido do locale (se o
  * provider passa `locale`) ou sobre as de fora; o mapa por locale, a entrada
  * do locale (exata, senão da mesma língua) sobre o embutido. Locale sem
- * catálogo cai no pt-BR, com um aviso.
+ * catálogo cai no pt-BR, com um aviso. O mapa vale também para os providers
+ * aninhados que mudam o `locale` sem mapa próprio (`byLocale` no contexto).
  */
 export function resolveMessages(
-  base: { messages: KitMessages; locale: string },
+  base: { messages: KitMessages; locale: string; messagesByLocale?: KitMessagesByLocale },
   locale: string | undefined,
   messages: Partial<KitMessages> | KitMessagesByLocale | undefined,
-): KitMessages {
+): ResolvedMessages {
   if (messages && isMessagesByLocale(messages)) {
-    const effective = locale ?? base.locale;
-    const entry = resolveByLocale(messages, effective);
-    const catalog = resolveByLocale(builtInMessages, effective);
-    if (!entry && !catalog) return overlay(builtInFor(effective), undefined);
-    return overlay(catalog ?? ptBRMessages, entry);
+    return { messages: fromCatalogs(locale ?? base.locale, messages), byLocale: messages };
   }
+  const byLocale = base.messagesByLocale;
   const patch = messages as Partial<KitMessages> | undefined;
   // Mesmo locale do de fora: as mensagens de fora (com as trocas dele) seguem.
-  if (locale === undefined || locale === base.locale) return overlay(base.messages, patch);
-  return overlay(builtInFor(locale), patch);
+  if (locale === undefined || locale === base.locale) {
+    return { messages: overlay(base.messages, patch), byLocale };
+  }
+  const catalog = byLocale ? fromCatalogs(locale, byLocale) : builtInFor(locale);
+  return { messages: overlay(catalog, patch), byLocale };
 }
