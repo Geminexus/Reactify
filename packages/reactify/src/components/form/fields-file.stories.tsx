@@ -103,7 +103,7 @@ export const Arquivo = meta.story({
     docs: {
       description: {
         story:
-          "Um arquivo: a área de soltar também é botão (clique, Enter ou espaço abrem o seletor do sistema). Sem `multiple`, cada escolha substitui a anterior. O valor é `File[]`; o kit não sobe nada sozinho.",
+          "Um arquivo: a área de soltar também é botão (clique, Enter ou espaço abrem o seletor do sistema). Sem `multiple`, cada escolha substitui a anterior. O valor é `FileFieldItem[]` (`File`, e `ExistingFile` na edição); o kit não sobe nada sozinho.",
       },
     },
   },
@@ -281,7 +281,7 @@ export const AnexoCompacto = meta.story({
     docs: {
       description: {
         story:
-          '`layout: "input"`: uma moldura de campo com os nomes dos arquivos e o botão "Escolher arquivo", para formulário denso. A lista com remover, progresso e erro segue sob a moldura. O padrão é `"dropzone"`.',
+          '`layout: "input"`: uma moldura de campo com os nomes dos arquivos e o botão "Escolher arquivo", para formulário denso. A lista com remover, progresso e erro segue sob a moldura. O padrão é `"dropzone"`. A moldura recebe a parte `box` da chave `Field`; `dropzone` só vale na área de soltar.',
       },
     },
   },

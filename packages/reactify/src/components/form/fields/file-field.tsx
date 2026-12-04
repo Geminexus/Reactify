@@ -100,7 +100,7 @@ let lastFileKey = 0;
 function fileKey(item: FileFieldItem): string {
   // O formulário pode copiar o objeto do `ExistingFile` a cada leitura: ele
   // se identifica pelo endereço, não pela identidade do objeto.
-  if (isExistingFile(item)) return `existing-${item.url}`;
+  if (isExistingFile(item)) return `existing-${item.url}-${item.name}`;
   let key = fileKeys.get(item);
   if (key === undefined) {
     lastFileKey += 1;
@@ -393,7 +393,12 @@ function FileInputBox({
 }) {
   const { messages } = useKit();
   return (
-    <FieldBox readonly={readonly} disabled={disabled} loading={config.loading}>
+    <FieldBox
+      readonly={readonly}
+      disabled={disabled}
+      loading={config.loading}
+      className={className}
+    >
       <Button
         {...fieldControlAttrs(config.loading)}
         type="button"
@@ -409,7 +414,7 @@ function FileInputBox({
         aria-labelledby={`${labelId(id)} ${id}`}
         aria-describedby={describedBy(id, { hint: config.hint, error })}
         aria-invalid={!!error || undefined}
-        className={cn("m-0.5 shrink-0 self-center", className)}
+        className="m-0.5 shrink-0 self-center"
         onClick={() => {
           if (!readonly) onPick();
         }}
@@ -447,7 +452,9 @@ function FileInputBox({
  * `File`: ele aparece na lista com link para `url` (nova aba) e botão de
  * remover, não passa por `upload`, `accept` nem `maxSize` e conta no
  * `maxFiles`. Com `layout: "input"`, o campo é uma moldura com o botão
- * "Escolher arquivo" e os nomes, em vez da área de soltar.
+ * "Escolher arquivo" e os nomes, em vez da área de soltar: a parte `dropzone`
+ * só vale no layout `dropzone`, e a moldura do `input` recebe a parte `box` da
+ * chave `Field`.
  *
  * Partes: da chave `Field`, `label`, `hint` e `error`; próprias
  * (`fileFieldParts`, chave `FileField`), `dropzone` (a área de soltar) e
@@ -511,7 +518,7 @@ export function FileFieldRenderer({
           error={error}
           disabled={disabled}
           readonly={readonly}
-          className={own?.dropzone}
+          className={classNames?.box}
           onBlur={onBlur}
           onPick={() => picker.current?.click()}
         />
@@ -673,7 +680,7 @@ export type FileFieldProps = ConventionalProps<FileFieldConfig, FileFieldItem[]>
  * progresso e "Tentar de novo") do campo `file` do formulário. O estado do
  * envio fica no próprio campo: sem formulário, nada bloqueia o envio de quem
  * usa. Controlado com `value`, não controlado com `defaultValue`; o
- * `onChange` recebe a lista de `File` (`[]` ao esvaziar). Com `upload`, nada
+ * `onChange` recebe a lista de `File` e `ExistingFile` (`[]` ao esvaziar). Com `upload`, nada
  * bloqueia o envio de quem usa: bloqueie com `onUploadStateChange`. Serve direto no
  * `Controller` do react-hook-form (`{...field}`).
  *

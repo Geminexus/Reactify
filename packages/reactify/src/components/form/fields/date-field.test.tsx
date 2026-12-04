@@ -633,3 +633,20 @@ describe("campo de data em intervalo: teclado", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 });
+
+describe("campo de data com valueFormat iso: valor inválido de fora", () => {
+  it("intervalo com texto que não é data lança erro que cita yyyy-MM-dd", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      render(
+        <DateField
+          label="Período"
+          range
+          valueFormat="iso"
+          value={{ from: "2026-13-01", to: "2026-03-14" }}
+        />,
+      ),
+    ).toThrow(/{ from: "yyyy-MM-dd"; to: "yyyy-MM-dd" }/);
+    spy.mockRestore();
+  });
+});
