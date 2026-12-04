@@ -25,6 +25,13 @@ export interface AppShellState {
    */
   desktopStartOpen: boolean;
   setDesktopStartOpen: (open: boolean) => void;
+  /**
+   * O modo da `Drawer` `start`, que ela mesma registra (`null` sem drawer).
+   * No `rail`, `desktopStartOpen=false` é o rail fixo expandido; na
+   * `permanent`, é ela escondida.
+   */
+  startMode: "permanent" | "rail" | "temporary" | null;
+  setStartMode: (mode: "permanent" | "rail" | "temporary" | null) => void;
 }
 
 export const AppShellContext = createContext<AppShellState | null>(null);

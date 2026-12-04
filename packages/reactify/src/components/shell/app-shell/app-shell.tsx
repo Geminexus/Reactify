@@ -157,6 +157,7 @@ export function AppShell(allProps: AppShellProps) {
   const [open, setOpen] = useState(false);
   // A navegação `start` no desktop: `true` é o estado padrão do modo.
   const [desktopStartOpen, setDesktopStartOpen] = useState(true);
+  const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
   const [wasMobile, setWasMobile] = useState(isMobile);
   // Saiu do celular: a drawer temporária fecha (ajuste de estado no render).
   if (wasMobile !== isMobile) {
@@ -176,8 +177,10 @@ export function AppShell(allProps: AppShellProps) {
       variant,
       desktopStartOpen,
       setDesktopStartOpen,
+      startMode,
+      setStartMode,
     }),
-    [isMobile, open, hasStart, variant, desktopStartOpen],
+    [isMobile, open, hasStart, variant, desktopStartOpen, startMode],
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
   const rootStyle = {

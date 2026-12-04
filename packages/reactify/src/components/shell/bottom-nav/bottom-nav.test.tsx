@@ -43,6 +43,8 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     variant: "flat",
     desktopStartOpen: true,
     setDesktopStartOpen: vi.fn(),
+    startMode: null,
+    setStartMode: vi.fn(),
     ...overrides,
   };
 }
