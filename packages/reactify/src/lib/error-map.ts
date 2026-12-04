@@ -1,9 +1,16 @@
-import type { FieldError } from "react-hook-form";
 import { z } from "zod";
 
-import type { KitMessages } from "../../lib/messages";
+import { maskPresets, type MaskPreset } from "./masks";
+import type { KitMessages } from "./messages";
 
 const ptLocale = z.locales.pt().localeError;
+
+const kitRuleMessages = {
+  cpf: "invalidCpf",
+  cnpj: "invalidCnpj",
+  phone: "invalidPhone",
+  cep: "invalidCep",
+} as const satisfies Record<MaskPreset, keyof KitMessages>;
 
 function formatNumber(value: number | bigint, locale: string) {
   return value.toLocaleString(locale);
@@ -13,12 +20,31 @@ function isEmpty(input: unknown) {
   return input === undefined || input === null || input === "";
 }
 
+function isMaskPreset(value: unknown): value is MaskPreset {
+  return typeof value === "string" && (maskPresets as readonly string[]).includes(value);
+}
+
 /**
- * Mensagens de validação para quem preenche (não para quem programa), vindas
- * das mensagens do kit. Mensagem escrita no próprio schema tem precedência; os
- * casos que não estão aqui caem no locale `pt` do Zod.
+ * Mapa de erros do Zod com as mensagens do kit: texto para quem preenche (não
+ * para quem programa). Mensagem escrita no próprio schema tem precedência. As
+ * regras do kit (`rules.cpf()` etc.) e o `z.email()` usam as chaves
+ * `invalidCpf`, `invalidCnpj`, `invalidPhone`, `invalidCep` e `invalidEmail`.
+ *
+ * O que não está aqui (`kitRule` desconhecida e issues não traduzidas) cai no
+ * locale `pt` do Zod, mesmo com mensagens em outro idioma: o parâmetro `locale`
+ * só formata números e não troca o locale do Zod no fallback.
+ *
+ * Fora do formulário:
+ * ```ts
+ * schema.safeParse(value, { error: createKitErrorMap(messages, locale) });
+ * ```
+ * Em componente:
+ * ```ts
+ * const { messages, locale } = useKit();
+ * const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
+ * ```
  */
-export function createFormErrorMap(messages: KitMessages, locale: string): z.core.$ZodErrorMap {
+export function createKitErrorMap(messages: KitMessages, locale: string): z.core.$ZodErrorMap {
   return (issue) => {
     if (issue.code === "invalid_type" && isEmpty(issue.input)) {
       return issue.expected === "array" ? messages.chooseAtLeastOne : messages.required;
@@ -50,23 +76,11 @@ export function createFormErrorMap(messages: KitMessages, locale: string): z.cor
         return issue.inclusive ? messages.maxValue(max) : messages.lessThan(max);
       }
     }
+    if (issue.code === "custom") {
+      const kitRule = issue.params?.kitRule;
+      if (isMaskPreset(kitRule)) return messages[kitRuleMessages[kitRule]];
+    }
+    if (issue.code === "invalid_format" && issue.format === "email") return messages.invalidEmail;
     return ptLocale(issue);
   };
-}
-
-/**
- * Os erros do campo, do primeiro ao último, sem repetir texto. Com
- * `criteriaMode: "all"`, o react-hook-form guarda cada erro do schema em
- * `types` (um texto ou uma lista por código); `message` é o primeiro.
- */
-export function fieldErrorMessages(error: FieldError | undefined): string[] | undefined {
-  if (!error) return undefined;
-  const all = [
-    error.message,
-    ...Object.values(error.types ?? {}).flatMap((value) =>
-      Array.isArray(value) ? value : [value],
-    ),
-  ].filter((message): message is string => typeof message === "string" && message !== "");
-  const unique = [...new Set(all)];
-  return unique.length > 0 ? unique : undefined;
 }

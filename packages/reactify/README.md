@@ -32,13 +32,22 @@ pela raiz (`make deps:install`):
 
 Não há build de JS: o pacote publica o TypeScript-fonte pelos subcaminhos de
 `exports`, e o consumidor precisa de um bundler que compile TS (Vite, por
-exemplo). Os subcaminhos são `.`, `./components/*`, `./lib/*`,
-`./foundations/*`, `./primitives/*`, `./styles/*.css` e `./storybook/*` (os
-blocos da vitrine, para o Storybook do consumidor).
+exemplo). Os subcaminhos são `.`, `./components/*`, `./helpers` (os
+utilitários públicos), os nove `lib` de setup (`./lib/kit-provider`,
+`./lib/kit-defaults`, `./lib/theme`, `./lib/messages`, `./lib/messages/en-US`,
+`./lib/icons`, `./lib/customization`, `./lib/data-state` e
+`./lib/highlighter`), `./foundations/*`, `./primitives/*`, `./styles/*.css` e
+`./storybook/*` (os blocos da vitrine, para o Storybook do consumidor).
 
 ```tsx
 import { Button } from "@geminexus/reactify/components/actions/button/button";
+import { cn, rules } from "@geminexus/reactify/helpers";
 ```
+
+`cn`, as máscaras e regras de validação, o mapa de erros, as funções de
+formatação, `useFormat` e os helpers de breakpoint saem só por `helpers`. A
+lista e um exemplo de cada estão na vitrine, **Fundamentos/Utilitários**
+(`src/docs/utilitarios.mdx`).
 
 O TypeScript não completa extensão em alvo de `exports`, então o consumidor
 espelha os subcaminhos TS em `compilerOptions.paths` do `tsconfig.json` dele.
@@ -255,7 +264,9 @@ passos e as receitas de preset (objeto `KitProviderProps`) e de alias
 - `styles/theme.css`: o tema para quem usa Tailwind.
 - `hooks/` e `lib/`: utilitários que o kit usa (`cn`, destaque de código,
   `useIsMobile`, os formatadores de `lib/format.ts`, o `KitProvider` e o
-  `DataState`).
+  `DataState`). A fronteira pública dos helpers é `src/helpers.ts`
+  (`@geminexus/reactify/helpers`), mais os `lib/…` de setup listados em "Uso";
+  o resto de `hooks/` e `lib/` é interno.
 - `docs/`: as páginas de Fundamentos da vitrine.
 
 A vitrine documenta cada componente (quando usar, quando não usar), com um
@@ -270,12 +281,13 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
 
 ### Formatação e texto cortado
 
-- Número, moeda, data, tamanho de arquivo, contagem e ordem de texto saem de
-  `lib/format.ts`. Componente não cria o próprio `Intl.*`.
-- Nos componentes, use `useFormat()` (`lib/use-format.ts`): ele entrega
+- Número, moeda, data, tamanho de arquivo, contagem e ordem de texto saem das
+  funções de formatação de `@geminexus/reactify/helpers` (no kit, a fonte é
+  `lib/format.ts`). Componente não cria o próprio `Intl.*`.
+- Nos componentes, use `useFormat()` (de `helpers`): ele entrega
   `formatNumber`, `formatDate`, `formatCount`, `formatBytes` e `compareText`
   já ligados ao `locale` e à `currency` do `KitProvider`.
-- As funções puras de `lib/format.ts` recebem o locale como argumento, sem
+- As funções puras de `helpers` recebem o locale como argumento, sem
   padrão: `formatNumber(formato, valor, { locale, currency })`,
   `formatDate(valor, "date" | "datetime" | "time", locale)`,
   `formatCount(valor, locale)`, `formatBytes(bytes, locale)` e
@@ -295,7 +307,7 @@ duração usam `tabular-nums`; fonte mono só em código e identificadores.
   as variantes dos primitivos (`default`, `outline`, `ghost`…): atende os
   outros primitivos e quem precisa só da caixa clicável. Diálogo e diálogo
   de alerta já usam o Button do kit nos botões de ação e de fechar.
-- `cn` vem de `lib/utils` do kit, nunca do pacote `cn` direto (o lint barra).
+- `cn` vem de `@geminexus/reactify/helpers` (dentro do kit, de `lib/utils`), nunca do pacote `cn` direto (o lint barra).
   O `cn` padrão lê a escala por papel (`text-ui`, `text-title`…) como cor e
   descarta `text-foreground` e afins no merge; o do kit conhece a escala.
   Primitivo novo trazido pelo `shadcn add` chega com `from "cn"`: troque o

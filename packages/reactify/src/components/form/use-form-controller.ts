@@ -21,9 +21,9 @@ import {
   type RepeatConfig,
 } from "./form-sections";
 import { useFormUploads } from "./use-form-uploads";
-import { createFormErrorMap } from "./form-error-map";
 import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
+import { createKitErrorMap } from "../../lib/error-map";
 import { useKit } from "../../lib/kit-provider";
 
 export interface FormControllerOptions<S extends z.ZodObject> {
@@ -125,14 +125,14 @@ export function useFormController<S extends z.ZodObject>({
 
   // O resolver lê a config mais recente sem recriar o formulário.
   const { messages, locale } = useKit();
-  const errorMapRef = useRef(createFormErrorMap(messages, locale));
+  const errorMapRef = useRef(createKitErrorMap(messages, locale));
   const fieldsRef = useRef(fields);
   const repeats = sectionRepeats(sections as FormSection[]);
   const repeatsRef = useRef(repeats);
   useEffect(() => {
     fieldsRef.current = fields;
     repeatsRef.current = repeats;
-    errorMapRef.current = createFormErrorMap(messages, locale);
+    errorMapRef.current = createKitErrorMap(messages, locale);
   });
 
   const messagesRef = useRef(messages);

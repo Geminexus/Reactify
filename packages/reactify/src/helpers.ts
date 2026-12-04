@@ -1,0 +1,40 @@
+/**
+ * Fronteira pública dos helpers do kit (`@geminexus/reactify/helpers`).
+ *
+ * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
+ * máscaras, regras de validação, mapa de erros do Zod, formatação, cortes de
+ * largura de tela e animação de lista. Todo o resto de `lib/` e `hooks/` é
+ * interno ao kit e pode mudar sem aviso.
+ */
+export { cn } from "./lib/utils";
+export { applyMask, unmask, maskPresets } from "./lib/masks";
+export type { MaskPreset, MaskPattern } from "./lib/masks";
+export { rules } from "./lib/rules";
+export type { RuleOptions } from "./lib/rules";
+export { createKitErrorMap } from "./lib/error-map";
+export {
+  formatNumber,
+  formatCount,
+  formatMoney,
+  formatMoneyInput,
+  parseMoney,
+  formatDate,
+  formatBytes,
+  compareText,
+  dateInputFormat,
+  formatDateInput,
+  parseDateInput,
+} from "./lib/format";
+export type {
+  NumberFormat,
+  NumberFormatOptions,
+  DateFormat,
+  DateInputFormat,
+  DateInputPart,
+} from "./lib/format";
+export { useFormat } from "./lib/use-format";
+export type { KitFormat } from "./lib/use-format";
+export { kitBreakpoints, breakpointQuery } from "./lib/breakpoints";
+export type { KitBreakpoint, Responsive } from "./lib/breakpoints";
+export { useMediaQuery } from "./hooks/use-media-query";
+export { listItemPresence } from "./lib/presence";

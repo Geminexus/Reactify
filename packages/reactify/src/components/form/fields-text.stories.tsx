@@ -162,7 +162,7 @@ export const Mascara = meta.story({
     docs: {
       description: {
         story:
-          '`mask` aceita um preset (`cpf`, `cnpj`, `phone`, `cep`), um padrão (`#` dígito, `A` letra, `X` qualquer; o resto é fixo) ou uma função que devolve o padrão para o texto digitado. O campo sempre mostra o valor mascarado; o formulário recebe só o que foi digitado nos tokens ("12345678901"), ou o valor mascarado com `preserveMask`.',
+          '`mask` aceita um preset (`cpf`, `cnpj`, `phone`, `cep`; o `cnpj` aceita letras nas 12 primeiras posições, maiusculizadas), um padrão (`#` dígito, `A` letra, `X` qualquer; o resto é fixo) ou uma função que devolve o padrão para o texto digitado. O campo sempre mostra o valor mascarado; o formulário recebe só o que foi digitado nos tokens ("12345678901"), ou o valor mascarado com `preserveMask`.',
       },
     },
   },

@@ -4,7 +4,7 @@ import { Controller, useWatch } from "react-hook-form";
 
 import type { ColSpan, FieldConfig } from "./field-types";
 import { rendererFor } from "./field-registry";
-import { fieldErrorMessages } from "./form-error-map";
+import { fieldErrorMessages } from "./field-error-messages";
 import { describedBy, FieldFrame, useFieldClassNames } from "./fields/field-frame";
 import type { FormController } from "./use-form-controller";
 import { EASING, MOTION } from "../../foundations/motion";

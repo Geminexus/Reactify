@@ -7,6 +7,9 @@ import { FormBuilder } from "./form-builder";
 import type { FormSection } from "./form-sections";
 import { FormSubmitError } from "./form-submit-error";
 import { KitDefaults } from "../../lib/kit-defaults";
+import { KitProvider } from "../../lib/kit-provider";
+import { enUSMessages } from "../../lib/messages/en-US";
+import { rules } from "../../lib/rules";
 
 const schema = z.object({
   name: z.string().min(1),
@@ -349,6 +352,51 @@ describe("FormBuilder", () => {
     await act(async () => finish());
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FormBuilder com regras do kit", () => {
+  const documentSchema = z.object({ document: rules.cpf() });
+  const documentSections: FormSection<z.infer<typeof documentSchema>>[] = [
+    { fields: [{ type: "text", name: "document", label: "CPF", mask: "cpf" }] },
+  ];
+  const form = (
+    <FormBuilder
+      schema={documentSchema}
+      sections={documentSections}
+      defaultValues={{ document: "" }}
+      onSubmit={async () => {}}
+      submitLabel="Cadastrar cliente"
+    />
+  );
+
+  it("campo vazio com regra do kit mostra só Preencha este campo", async () => {
+    render(form);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "CPF" })).toHaveAccessibleDescription(
+        "Preencha este campo.",
+      ),
+    );
+  });
+
+  it("em inglês", async () => {
+    render(
+      <KitProvider locale="en-US" currency="USD" messages={enUSMessages}>
+        {form}
+      </KitProvider>,
+    );
+
+    await userEvent.type(screen.getByRole("textbox", { name: "CPF" }), "52998224724");
+    await userEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "CPF" })).toHaveAccessibleDescription(
+        "Enter a valid CPF.",
+      ),
+    );
   });
 });
 

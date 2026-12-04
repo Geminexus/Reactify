@@ -148,6 +148,17 @@ describe("campo de texto com máscara", () => {
     expect(onSubmit).toHaveBeenCalledWith({ document: "12345678901" });
   });
 
+  it("CNPJ alfanumérico: maiusculiza e guarda sem pontuação", async () => {
+    const onSubmit = renderMasked({ mask: "cnpj" });
+
+    const input = screen.getByLabelText("Documento");
+    await userEvent.type(input, "12abc34501de35");
+    expect(input).toHaveValue("12.ABC.345/01DE-35");
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ document: "12ABC34501DE35" });
+  });
+
   it("com preserveMask, guarda o valor mascarado", async () => {
     const onSubmit = renderMasked({ mask: "cpf", preserveMask: true });
 

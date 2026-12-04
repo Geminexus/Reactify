@@ -1,0 +1,213 @@
+import { useId, useMemo, useState } from "react";
+import { z } from "zod";
+
+import { Button } from "../components/actions/button/button";
+import { Chip } from "../components/content/chip/chip";
+import { FormBuilder } from "../components/form/form-builder";
+import { FormSubmitError } from "../components/form/form-submit-error";
+import {
+  applyMask,
+  breakpointQuery,
+  createKitErrorMap,
+  maskPresets,
+  parseMoney,
+  rules,
+  unmask,
+  useFormat,
+  useMediaQuery,
+  type MaskPreset,
+} from "../helpers";
+import { KitProvider, useKit } from "../lib/kit-provider";
+import { enUSMessages } from "../lib/messages/en-US";
+import { Input } from "../primitives/input";
+import { Label } from "../primitives/label";
+
+// Os exemplos da página Fundamentos/Utilitários (`utilitarios.mdx`). Tudo o
+// que os quadros usam dos helpers vem de `../helpers`, como o app faria pelo
+// subcaminho `@geminexus/reactify/helpers`.
+
+const presetLabels = {
+  cpf: "CPF",
+  cnpj: "CNPJ",
+  phone: "Telefone",
+  cep: "CEP",
+} satisfies Record<MaskPreset, string>;
+
+/** Um preset por botão; o texto digitado passa por `applyMask` e `unmask`. */
+export function MaskPlayground() {
+  // Começa preenchido para o quadro já mostrar `applyMask` e `unmask`.
+  const [preset, setPreset] = useState<MaskPreset>("cnpj");
+  const [value, setValue] = useState("12abc34501de35");
+  const inputId = useId();
+  return (
+    <div className="flex max-w-md flex-col gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Máscara">
+        {maskPresets.map((item) => (
+          <Button
+            key={item}
+            variant={item === preset ? "flat" : "outlined"}
+            aria-pressed={item === preset}
+            onClick={() => setPreset(item)}
+          >
+            {presetLabels[item]}
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={inputId}>Valor</Label>
+        <Input id={inputId} value={value} onChange={(event) => setValue(event.target.value)} />
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body">
+        <dt className="text-muted-foreground">applyMask</dt>
+        <dd className="m-0 font-mono">{applyMask(value, preset)}</dd>
+        <dt className="text-muted-foreground">unmask</dt>
+        <dd className="m-0 font-mono">{unmask(value, preset)}</dd>
+      </dl>
+    </div>
+  );
+}
+
+const customerSchema = z.object({
+  cpf: rules.cpf(),
+  cnpj: rules.cnpj(),
+  phone: rules.phone({ required: false }),
+  cep: rules.cep(),
+  email: z.email(),
+});
+
+/**
+ * O cadastro com as regras do kit. O envio devolve o erro do servidor no campo
+ * `cnpj`, como um app que converte a resposta da API em `FormSubmitError`.
+ */
+export function CustomerForm() {
+  return (
+    <div className="max-w-2xl">
+      <FormBuilder
+        schema={customerSchema}
+        // Campo de texto sem valor inicial começa `undefined`, e o `z.string()`
+        // de `required: false` só aceita `""`.
+        defaultValues={{ cpf: "", cnpj: "", phone: "", cep: "", email: "" }}
+        submitLabel="Cadastrar cliente"
+        onSubmit={async () => {
+          throw new FormSubmitError({
+            fieldErrors: { cnpj: "Já existe um cliente com este CNPJ." },
+          });
+        }}
+        sections={[
+          {
+            title: "Cadastrar cliente",
+            fields: [
+              { type: "text", name: "cpf", label: "CPF", mask: "cpf", colSpan: 6 },
+              { type: "text", name: "cnpj", label: "CNPJ", mask: "cnpj", colSpan: 6 },
+              { type: "text", name: "phone", label: "Telefone", mask: "phone", colSpan: 6 },
+              { type: "text", name: "cep", label: "CEP", mask: "cep", colSpan: 6 },
+              { type: "text", name: "email", label: "E-mail" },
+            ],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+/** O mesmo formulário sob um `KitProvider` em inglês: as mensagens das regras mudam. */
+export function CustomerFormEnglish() {
+  return (
+    <KitProvider locale="en-US" currency="USD" messages={enUSMessages}>
+      <CustomerForm />
+    </KitProvider>
+  );
+}
+
+/** `safeParse` do schema fora do formulário, com o mapa de erros do kit. */
+export function StandaloneCheck() {
+  const { messages, locale } = useKit();
+  const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
+  function check(input: string) {
+    const result = rules.cpf().safeParse(input, { error: errorMap });
+    return result.success ? "CPF válido." : (result.error.issues[0]?.message ?? "");
+  }
+
+  // Começa com um CPF de dígito errado já validado, para o quadro mostrar o erro.
+  const [value, setValue] = useState("52998224724");
+  const [status, setStatus] = useState(() => check("52998224724"));
+  const inputId = useId();
+
+  function validate() {
+    setStatus(check(value));
+  }
+
+  return (
+    <div className="flex max-w-md flex-col gap-3">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={inputId}>CPF</Label>
+        <Input id={inputId} value={value} onChange={(event) => setValue(event.target.value)} />
+      </div>
+      <div className="flex items-center gap-3">
+        <Button onClick={validate}>Validar</Button>
+        <p role="status" className="m-0 text-body">
+          {status}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// Meio-dia no horário local: o dia mostrado é o mesmo em qualquer fuso.
+const orderDate = new Date(2026, 2, 9, 12);
+
+function FormatRows() {
+  const { locale, currency, formatNumber, formatDate, formatCount, formatBytes } = useFormat();
+  const money = formatNumber("currency", 1234.5) ?? "";
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body">
+      <dt className="text-muted-foreground">formatNumber</dt>
+      <dd className="m-0">{money}</dd>
+      <dt className="text-muted-foreground">formatDate</dt>
+      <dd className="m-0">{formatDate(orderDate, "date")}</dd>
+      <dt className="text-muted-foreground">formatCount</dt>
+      <dd className="m-0">{formatCount(48210)}</dd>
+      <dt className="text-muted-foreground">formatBytes</dt>
+      <dd className="m-0">{formatBytes(1536)}</dd>
+      <dt className="text-muted-foreground">parseMoney</dt>
+      <dd className="m-0">{String(parseMoney(money, locale, currency))}</dd>
+    </dl>
+  );
+}
+
+const formatLocales = {
+  "pt-BR": { currency: "BRL", label: "pt-BR · BRL" },
+  "en-US": { currency: "USD", label: "en-US · USD" },
+} as const;
+
+type FormatLocale = keyof typeof formatLocales;
+
+/** Os formatadores do `useFormat`, com o `locale` do provider trocado por botão. */
+export function FormatPanel() {
+  const [locale, setLocale] = useState<FormatLocale>("pt-BR");
+  return (
+    <div className="flex max-w-md flex-col gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Locale">
+        {(Object.keys(formatLocales) as FormatLocale[]).map((item) => (
+          <Button
+            key={item}
+            variant={item === locale ? "flat" : "outlined"}
+            aria-pressed={item === locale}
+            onClick={() => setLocale(item)}
+          >
+            {formatLocales[item].label}
+          </Button>
+        ))}
+      </div>
+      <KitProvider locale={locale} currency={formatLocales[locale].currency}>
+        <FormatRows />
+      </KitProvider>
+    </div>
+  );
+}
+
+/** O corte `md` (768px) lido por `useMediaQuery`. */
+export function MediaQueryBadge() {
+  const fromMd = useMediaQuery(breakpointQuery("md"));
+  return <Chip>{fromMd ? "A partir de md (768px)" : "Abaixo de md (768px)"}</Chip>;
+}

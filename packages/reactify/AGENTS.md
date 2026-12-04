@@ -27,6 +27,8 @@ pacote.
 - Peças: `src/components/<seção>/<nome>/`, com o componente, a story
   (`<nome>.stories.tsx`) e, quando há lógica, o teste. Primitivos (API pública)
   em `src/primitives/`; tokens em `src/foundations/`.
+- Utilitários públicos: `src/helpers.ts`, só reexport nomeado. Helper novo
+  público entra lá e no `helpers.test.ts`; o que não está lá é interno.
 - Páginas de Fundamentos da vitrine: `src/docs/*.mdx`. Os recursos da vitrine e
   o inventário do Storybook 11 estão em `src/docs/showcase.mdx`.
 - Config do Storybook: `.storybook/`. Config dos testes: `vitest.config.ts`.

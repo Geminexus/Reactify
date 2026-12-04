@@ -14,7 +14,7 @@
   "rtl": false,
   "aliases": {
     "components": "@geminexus/reactify/components",
-    "utils": "@geminexus/reactify/lib/utils",
+    "utils": "@geminexus/reactify/helpers",
     "ui": "@geminexus/reactify/primitives",
     "lib": "@geminexus/reactify/lib",
     "hooks": "@geminexus/reactify/lib"

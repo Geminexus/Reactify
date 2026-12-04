@@ -18,7 +18,7 @@ export type MaskPattern = MaskPreset | (string & {}) | ((value: string) => strin
 // usa a que comporta o que foi digitado.
 const presetPatterns: Record<MaskPreset, string | string[]> = {
   cpf: "###.###.###-##",
-  cnpj: "##.###.###/####-##",
+  cnpj: "CC.CCC.CCC/CCCC-##",
   phone: ["(##) ####-####", "(##) #####-####"],
   cep: "#####-###",
 };
@@ -28,6 +28,14 @@ const tokens: MaskTokens = {
   "#": { pattern: /[0-9]/ },
   A: { pattern: /[a-zA-Z]/ },
   X: { pattern: /./ },
+};
+
+// CNPJ alfanumérico: as 12 primeiras posições aceitam dígito ou letra (que
+// vira maiúscula). O token `C` vale só no preset `cnpj`; num padrão do dev o
+// `C` continua literal.
+const cnpjTokens: MaskTokens = {
+  ...tokens,
+  C: { pattern: /[0-9A-Za-z]/, transform: (char: string) => char.toUpperCase() },
 };
 
 function isPreset(mask: MaskPattern): mask is MaskPreset {
@@ -47,9 +55,29 @@ export function createMask(mask: MaskPattern): Mask {
   }
   return new Mask({
     mask: isPreset(mask) ? presetPatterns[mask] : mask,
-    tokens,
+    tokens: mask === "cnpj" ? cnpjTokens : tokens,
     tokensReplace: true,
   });
+}
+
+/**
+ * Formata `value` com o preset ou padrão. Preset desconhecido lança erro.
+ *
+ * @example
+ * applyMask("52998224725", "cpf"); // "529.982.247-25"
+ */
+export function applyMask(value: string, mask: MaskPattern): string {
+  return createMask(mask).masked(value);
+}
+
+/**
+ * Devolve só o que foi digitado nos tokens da máscara, sem a pontuação fixa.
+ *
+ * @example
+ * unmask("529.982.247-25", "cpf"); // "52998224725"
+ */
+export function unmask(value: string, mask: MaskPattern): string {
+  return createMask(mask).unmasked(value);
 }
 
 /**

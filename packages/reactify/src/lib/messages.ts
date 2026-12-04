@@ -74,6 +74,11 @@ export interface KitMessages {
   dateInvalid: (pattern: string) => string;
   /** Erro do schema para o `Date` inválido (texto de data que não serve). */
   invalidDate: string;
+  invalidCpf: string;
+  invalidCnpj: string;
+  invalidPhone: string;
+  invalidCep: string;
+  invalidEmail: string;
   dateMin: (min: string) => string;
   dateMax: (max: string) => string;
   dateUnavailable: string;
@@ -317,6 +322,11 @@ export const defaultMessages: KitMessages = {
   dateRange: (from, to) => `${from} – ${to}`,
   dateInvalid: (pattern) => `Digite uma data válida, no formato ${pattern}.`,
   invalidDate: "Digite uma data válida.",
+  invalidCpf: "Digite um CPF válido.",
+  invalidCnpj: "Digite um CNPJ válido.",
+  invalidPhone: "Digite um telefone válido.",
+  invalidCep: "Digite um CEP válido.",
+  invalidEmail: "Digite um e-mail válido.",
   dateMin: (min) => `Use uma data a partir de ${min}.`,
   dateMax: (max) => `Use uma data até ${max}.`,
   dateUnavailable: "Esta data não está disponível. Escolha outra.",

@@ -1,0 +1,234 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as UtilitiesStories from "./utilities.stories";
+
+{/* `name="Docs"`: o endereço da página fica `fundamentos-utilitários--docs`. */}
+
+<Meta of={UtilitiesStories} name="Docs" />
+
+# Utilitários
+
+Além dos componentes, o kit entrega funções e hooks para o que todo app
+precisa: máscaras, regras de validação, mensagens de erro, formatação,
+largura de tela, movimento e classes. Tudo sai de um subcaminho só:
+
+```ts
+import { rules, applyMask } from "@geminexus/reactify/helpers";
+```
+
+Dos utilitários, só o que `helpers` reexporta por nome é API pública. Fora os
+nove subcaminhos de setup da tabela, o restante de `lib/` e `hooks/` é
+interno e pode mudar sem aviso.
+
+{/* A tabela rola dentro da própria caixa no celular: o miolo tem largura mínima. */}
+
+<div style={{ overflowX: "auto" }}>
+<div style={{ minWidth: "40rem" }}>
+
+| Caminho                                                                                                                                                          | O que é                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `@geminexus/reactify/helpers`                                                                                                                                    | `cn`, máscaras, `rules`, `createKitErrorMap`, formatação, breakpoints, `useMediaQuery`, `listItemPresence` |
+| `lib/kit-provider`, `lib/kit-defaults`, `lib/theme`, `lib/messages`, `lib/messages/en-US`, `lib/icons`, `lib/customization`, `lib/data-state`, `lib/highlighter` | Setup do app: provider, padrões, tema, mensagens, ícones, classes por parte, estado de dados e realce      |
+| `components/*`                                                                                                                                                   | Os componentes, incluindo `components/form/form-submit-error` (`FormSubmitError`)                          |
+| `primitives/*`, `foundations/*`, `styles/*.css`, `storybook/*`                                                                                                   | Camada pública: primitivos, tokens, estilos e configuração da vitrine                                      |
+| Qualquer outro caminho de `lib/` e `hooks/`                                                                                                                      | Interno                                                                                                    |
+
+</div>
+</div>
+
+## Máscaras
+
+`applyMask(valor, preset)` formata e `unmask(valor, preset)` devolve só o que
+foi digitado nos tokens. Os presets vêm de `maskPresets`: `cpf`, `cnpj`,
+`phone` e `cep`. O preset `cnpj` aceita letras nas 12 primeiras posições (CNPJ
+alfanumérico) e as põe em maiúscula. O campo de texto do `FormBuilder` usa o
+mesmo preset em `mask`.
+
+<Canvas of={UtilitiesStories.Mascaras} />
+
+```ts
+import { applyMask, unmask } from "@geminexus/reactify/helpers";
+
+applyMask("52998224725", "cpf"); // "529.982.247-25"
+unmask("529.982.247-25", "cpf"); // "52998224725"
+applyMask("12abc34501de35", "cnpj"); // "12.ABC.345/01DE-35"
+```
+
+## Regras de validação
+
+`rules.cpf()`, `rules.cnpj()`, `rules.phone()` e `rules.cep()` são schemas Zod
+de texto que checam o formato e os dígitos verificadores.
+
+- **Duas formas aceitas:** a crua (`"52998224725"`) e a mascarada completa
+  (`"529.982.247-25"`). Qualquer outra variação falha.
+- **Vazio:** o campo é obrigatório por padrão, e o vazio mostra só "Preencha
+  este campo.".
+- **`required: false`:** aceita `""`, não `undefined`. No `FormBuilder`, um
+  campo de texto nunca tocado chega `undefined` sem `defaultValues`: passe
+  `defaultValues={{ phone: "" }}` ou componha
+  `rules.phone({ required: false }).optional()`.
+- **`message`:** a mensagem própria vence a do kit.
+- **E-mail:** use `z.email()`; o mapa de erros do kit traduz a falha.
+
+Digite um CPF inválido e envie; com dados válidos, o envio mostra o erro do
+servidor no CNPJ.
+
+<Canvas of={UtilitiesStories.Regras} />
+
+```tsx
+import { z } from "zod";
+import { FormBuilder } from "@geminexus/reactify/components/form/form-builder";
+import { rules } from "@geminexus/reactify/helpers";
+
+const customerSchema = z.object({
+  cpf: rules.cpf(),
+  cnpj: rules.cnpj({ message: "CNPJ do cliente inválido." }),
+  phone: rules.phone({ required: false }),
+  cep: rules.cep(),
+  email: z.email(),
+});
+
+<FormBuilder
+  schema={customerSchema}
+  defaultValues={{ cpf: "", cnpj: "", phone: "", cep: "", email: "" }}
+  submitLabel="Cadastrar cliente"
+  onSubmit={onSubmit}
+  sections={[
+    {
+      title: "Cadastrar cliente",
+      fields: [
+        { type: "text", name: "cpf", label: "CPF", mask: "cpf", colSpan: 6 },
+        { type: "text", name: "cnpj", label: "CNPJ", mask: "cnpj", colSpan: 6 },
+        { type: "text", name: "phone", label: "Telefone", mask: "phone", colSpan: 6 },
+        { type: "text", name: "cep", label: "CEP", mask: "cep", colSpan: 6 },
+        { type: "text", name: "email", label: "E-mail" },
+      ],
+    },
+  ]}
+/>;
+```
+
+As mensagens vêm do `KitProvider` (`invalidCpf`, `invalidCnpj`,
+`invalidPhone`, `invalidCep` e `invalidEmail`, em pt-BR e en-US):
+
+<Canvas of={UtilitiesStories.RegrasEmIngles} />
+
+## Mensagens fora do formulário
+
+O `FormBuilder` já usa o mapa de erros do kit. Para validar sem formulário,
+crie o mesmo mapa com `createKitErrorMap(messages, locale)` e passe-o em
+`error`. Em componente, pegue `messages` e `locale` do `useKit` e memorize o
+mapa.
+
+A issue que o kit não traduz cai nas mensagens do Zod em português: o `locale`
+do mapa só formata números e não troca o idioma do Zod.
+
+<Canvas of={UtilitiesStories.ForaDoFormulario} />
+
+```tsx
+import { useMemo } from "react";
+import { createKitErrorMap, rules } from "@geminexus/reactify/helpers";
+import { useKit } from "@geminexus/reactify/lib/kit-provider";
+
+function useCpfCheck() {
+  const { messages, locale } = useKit();
+  const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
+  return (value: string) => rules.cpf().safeParse(value, { error: errorMap });
+}
+```
+
+## Erro do servidor no formulário
+
+O `onSubmit` do `FormBuilder` lança `FormSubmitError` para mostrar a falha do
+envio. `fieldErrors` vai para o campo de mesmo `name`; o `formError` e o que
+não tem campo visível vão para o erro geral, no topo. O kit não conhece o
+formato de erro do servidor: o app converte o dele neste. O formulário de
+Regras termina assim, com o erro no campo CNPJ.
+
+```ts
+import { FormSubmitError } from "@geminexus/reactify/components/form/form-submit-error";
+
+async function onSubmit(values: CustomerValues) {
+  const response = await saveCustomer(values);
+  if (response.status === 409) {
+    throw new FormSubmitError({
+      fieldErrors: { cnpj: "Já existe um cliente com este CNPJ." },
+      formError: "Não foi possível cadastrar o cliente.",
+    });
+  }
+}
+```
+
+## Formatação
+
+`useFormat()` entrega `formatNumber`, `formatDate`, `formatCount`,
+`formatBytes` e `compareText` ligados ao `locale` e à `currency` do
+`KitProvider`. As funções puras (`formatNumber`, `formatMoney`, `parseMoney`,
+`formatDate` e outras) também saem de `helpers`; elas recebem o locale como
+argumento. A comparação lado a lado está em
+[Fundamentos/Locale](?path=/docs/fundamentos-locale--docs).
+
+<Canvas of={UtilitiesStories.Formatacao} />
+
+```tsx
+import { parseMoney, useFormat } from "@geminexus/reactify/helpers";
+
+function OrderSummary({ order }: { order: Order }) {
+  const { locale, currency, formatNumber, formatDate, formatCount, formatBytes } = useFormat();
+  const total = formatNumber("currency", 1234.5); // "R$ 1.234,50"
+  formatDate(order.createdAt, "date"); // "09/03/2026"
+  formatCount(48210); // "48.210"
+  formatBytes(1536); // "1,5 KB"
+  parseMoney(total ?? "", locale, currency); // 1234.5
+  // …
+}
+```
+
+## Responsivo
+
+`useMediaQuery(query, serverValue = false)` acompanha uma media query; o
+segundo parâmetro é o valor na renderização do servidor, antes de o navegador
+medir. `breakpointQuery("md")` monta a query de um corte e `kitBreakpoints`
+lista os nomes (`sm`, `md`, `lg`, `xl`). A tabela com os valores de cada corte
+está em [Fundamentos/Responsividade](?path=/docs/fundamentos-responsividade--docs).
+
+<Canvas of={UtilitiesStories.Responsivo} />
+
+```tsx
+import { breakpointQuery, useMediaQuery } from "@geminexus/reactify/helpers";
+
+function OrdersLayout() {
+  const fromMd = useMediaQuery(breakpointQuery("md"));
+  return fromMd ? <OrdersTable /> : <OrdersList />;
+}
+```
+
+## Movimento
+
+`listItemPresence()` devolve as props de `motion` para um item de lista que
+entra com fade e sobe 4px, sai com fade, e deixa os vizinhos se reacomodarem.
+Use dentro de um `AnimatePresence initial={false}`. No movimento reduzido a
+troca é direta. Só código: o efeito aparece quando um item entra ou sai da
+lista.
+
+```tsx
+import { AnimatePresence, motion } from "motion/react";
+import { listItemPresence } from "@geminexus/reactify/helpers";
+
+<AnimatePresence initial={false}>
+  {orders.map((order) => (
+    <motion.li key={order.id} {...listItemPresence()}>
+      {order.customer}
+    </motion.li>
+  ))}
+</AnimatePresence>;
+```
+
+## Classes
+
+`cn` junta classes e resolve conflitos do Tailwind: a última vence. É um utilitário de classe, sem saída visual.
+
+```ts
+import { cn } from "@geminexus/reactify/helpers";
+
+cn("px-2 py-1", isActive && "bg-primary", className);
+```
