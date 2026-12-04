@@ -91,6 +91,23 @@ describe("FormBuilder formRef", () => {
     expect(onDirtyChange).toHaveBeenCalledWith(true);
   });
 
+  it("envio que dá certo, sem saveBar, vira a base: isDirty e onDirtyChange voltam a false", async () => {
+    const onDirtyChange = vi.fn();
+    const onSubmit = vi.fn(async () => {});
+    const { handle, submit } = setup({ onDirtyChange, onSubmit });
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Teclado mecânico");
+    await userEvent.type(screen.getByRole("textbox", { name: "SKU" }), "TEC-001");
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+
+    await submit();
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
+    expect(handle().isDirty()).toBe(false);
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Teclado mecânico");
+  });
+
   it("setValues com dirty false não conta como alteração", () => {
     const onDirtyChange = vi.fn();
     const { handle } = setup({ onDirtyChange });
