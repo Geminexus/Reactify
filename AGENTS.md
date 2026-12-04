@@ -101,7 +101,12 @@ Scripts da raiz (`scripts/`):
   props nativas, aceite `ReactNode` onde cabe conteúdo e use só tokens.
 - **Vocabulário de props** comum: `variant`, `color`, `density`, `rounded`,
   `loading`, `prependIcon`/`appendIcon`, `disabled`/`readonly`, em
-  `foundations/vocabulary.ts`.
+  `foundations/vocabulary.ts`. `variant` vale `flat`, `tonal`, `outlined`,
+  `text` ou `plain` (estilo, nunca papel); `color` é um tom do kit ou uma cor
+  CSS livre. Os resolvedores `surfaceProps`, `densityClass` e `roundedClass`
+  traduzem as props em classes: use-os em vez de repetir o mapa. Toda prop de
+  ícone recebe um `ReactNode` (`icon={<PlayIcon aria-hidden />}`), de
+  qualquer biblioteca; o kit dimensiona o ícone por CSS.
 - **Tokens, nunca valor solto.** Cor, tipografia, raio, sombra e movimento vêm
   de `foundations/tokens.css`; use o papel (`text-body`, `bg-primary`). Todo
   par texto/fundo passa AA nos temas claro e escuro; números e durações usam
@@ -109,7 +114,21 @@ Scripts da raiz (`scripts/`):
 - **Formatação** de número, moeda, data, tamanho e ordem de texto sai das
   funções de `helpers` (`lib/format.ts`), ligadas ao `locale` e à `currency`
   do `KitProvider` por `useFormat()`. Componente não cria o próprio `Intl.*`.
-- **Texto cortado** usa `TruncatedText`, nunca `title` nativo.
+  - Nos componentes, `useFormat()` entrega `formatNumber`, `formatDate`,
+    `formatCount`, `formatBytes` e `compareText` já ligados ao `locale` e à
+    `currency` do provider.
+  - As funções puras de `helpers` recebem o locale como argumento, sem
+    padrão: `formatNumber(formato, valor, { locale, currency })`,
+    `formatDate(valor, "date" | "datetime" | "time", locale)`,
+    `formatCount(valor, locale)`, `formatBytes(bytes, locale)` e
+    `compareText(a, b, locale)` (ordem do `Intl.Collator`, sem caixa nem
+    acento, números na ordem natural).
+  - Formatos de número: `integer`, `currency` (a moeda dada, com as casas
+    dela; sem moeda, lança erro), `duration` (milissegundos) e `compact`
+    (contagem exata abaixo de 10 mil e compacta acima, como "48,2 mil").
+- **Texto cortado** usa `TruncatedText`, que abre o texto inteiro num tooltip
+  no mouse e no foco; nunca `title` nativo, que não abre no teclado nem no
+  toque.
 - **Qual Button e qual `cn`.** Código novo usa o Button de `components/actions`;
   `primitives/button` é o primitivo. `cn` vem de `lib/utils` (e de `helpers`
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
@@ -186,7 +205,9 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    blocos **Quando usar** e **Quando não usar**, em listas. Peça com variantes
    visuais ganha `docs.page` com o quadro de variantes e estados (modelo:
    `button.stories.tsx`).
-5. A primeira story exportada é `Playground`, com todos os controles.
+5. A primeira story exportada é `Playground`, com todos os controles. Se uma
+   combinação exige outra prop (`size="icon"` e `aria-label`), o `render` do
+   Playground a deriva.
 6. Exemplos como stories objeto: `name` em pt-BR com acento, export em ASCII
    (`SoIcone`), e `parameters.docs.description.story` de uma frase quando o
    exemplo ensina algo.
