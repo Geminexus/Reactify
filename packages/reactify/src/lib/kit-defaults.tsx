@@ -93,7 +93,7 @@ export interface KitComponentDefaults {
   ActionBar: Pick<ActionBarProps, "variant" | "className" | "classNames">;
   ActionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
   Alert: Pick<AlertProps, "variant" | "color" | "className" | "classNames">;
-  AppBar: Pick<AppBarProps, "variant" | "className" | "classNames" | "slots">;
+  AppBar: Pick<AppBarProps, "variant" | "menuButton" | "className" | "classNames" | "slots">;
   AppShell: Pick<
     AppShellProps,
     "variant" | "layout" | "mobileBreakpoint" | "className" | "classNames"
@@ -234,7 +234,7 @@ const valueKeys: ValueKeys = {
   ActionBar: { variant: false },
   ActionMenu: { rounded: true },
   Alert: { variant: false, color: false },
-  AppBar: { variant: false },
+  AppBar: { variant: false, menuButton: false },
   AppShell: { variant: false, layout: false, mobileBreakpoint: false },
   AutocompleteField: {},
   BottomNav: {},
