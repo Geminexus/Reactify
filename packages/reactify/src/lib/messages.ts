@@ -15,6 +15,8 @@ export interface KitMessages {
   refreshing: string;
   retry: string;
   loadError: string;
+  /** Título do erro de uma ação que falhou (ex.: a confirmação assíncrona). */
+  actionFailed: string;
   noAccessTitle: string;
   noAccessDescription: string;
   /** Título do vazio quando o `QueryState` não recebe `empty`. */
@@ -311,6 +313,7 @@ export const defaultMessages: KitMessages = {
   refreshing: "Atualizando",
   retry: "Tentar de novo",
   loadError: "Não foi possível carregar",
+  actionFailed: "Não foi possível concluir",
   emptyTitle: "Nenhum item",
   noAccessTitle: "Sem acesso",
   noAccessDescription:

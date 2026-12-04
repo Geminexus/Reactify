@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
+import { Alert } from "../../feedback/alert/alert";
 import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -23,6 +24,7 @@ export const confirmationParts = [
   "cancel",
   "confirm",
   "confirmIcon",
+  "error",
 ] as const;
 export type ConfirmationPart = (typeof confirmationParts)[number];
 
@@ -45,18 +47,29 @@ export interface ConfirmationProps {
   open: boolean;
   /** Pedido de abrir ou fechar (Cancelar, Esc, clique fora, X). */
   onOpenChange: (open: boolean) => void;
-  /** Qual pedido do kit ela atende; chega aos slots em `vars.kind`. */
-  kind: ConfirmationKind;
+  /** Qual pedido do kit ela atende; chega aos slots em `vars.kind`. Padrão: `confirm`. */
+  kind?: ConfirmationKind;
   /** Pergunta; é o nome acessível do `alertdialog`. */
   title: string;
   /** Frase de apoio sob a pergunta. */
   description?: string;
   /** Verbo do que acontece ("Excluir fatura"), nunca "OK". */
   confirmLabel: string;
-  /** Rótulo de quem desiste. */
-  cancelLabel: string;
-  /** Apaga ou interrompe: botão destrutivo, com o ícone `icons.delete`. */
-  destructive: boolean;
+  /** Rótulo de quem desiste. Padrão: o `cancel` das mensagens do kit. */
+  cancelLabel?: string;
+  /** Apaga ou interrompe: botão destrutivo, com o ícone `icons.delete`. Padrão: `false`. */
+  destructive?: boolean;
+  /**
+   * A ação de confirmar está em andamento: o botão de confirmar carrega (o
+   * rótulo não muda), e Cancelar, o X, o Esc e o clique fora não fecham.
+   */
+  loading?: boolean;
+  /**
+   * A ação falhou: um aviso `danger` abaixo da descrição, com o título
+   * `actionFailed` das mensagens e este conteúdo como detalhe (`true` mostra
+   * só o título). Os botões seguem ativos, para tentar de novo.
+   */
+  error?: ReactNode;
   /** Clique no botão de confirmar. */
   onConfirm: () => void;
   /** Classes extras no popup (a caixa), como o `className` do `Dialog`. */
@@ -80,7 +93,9 @@ export interface ConfirmationProps {
  * - `cancel` e `confirm`: o slot troca o conteúdo dentro do botão, que
  *   continua com o clique e o foco do kit; a classe vai no botão;
  * - `confirmIcon`: o ícone do botão de confirmar. O padrão é `icons.delete`
- *   só quando `destructive`; o slot vale também num pedido não destrutivo.
+ *   só quando `destructive`; o slot vale também num pedido não destrutivo;
+ * - `error`: o detalhe dentro do aviso de erro (`error`); `null` deixa só o
+ *   título.
  *
  * Os slots em função recebem `{ kind, destructive }` e o `renderDefault`.
  *
@@ -95,18 +110,21 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
   const {
     open,
     onOpenChange,
-    kind,
+    kind = "confirm",
     title,
     description,
     confirmLabel,
-    cancelLabel,
-    destructive,
+    cancelLabel: cancelLabelProp,
+    destructive = false,
+    loading = false,
+    error,
     onConfirm,
     className,
     classNames,
     slots,
   } = useKitDefaults("Confirmation", allProps);
-  const { icons } = useKit();
+  const { icons, messages } = useKit();
+  const cancelLabel = cancelLabelProp ?? messages.cancel;
   const vars: ConfirmationVars = { kind, destructive };
   // Título e botões dão o nome acessível: slot que desenha vazio cai no texto padrão.
   const named = (slot: ConfirmationSlots["title"], text: string): ReactNode => {
@@ -114,6 +132,10 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
     return hasContent(content) ? content : text;
   };
   const icon = renderSlot(slots?.confirmIcon, vars, () => (destructive ? icons.delete : null));
+  const hasError = error !== undefined && error !== null && error !== false;
+  const errorDetail: ReactNode = renderSlot(slots?.error, vars, () =>
+    error === true ? null : error,
+  );
   const descriptionContent: ReactNode =
     description === undefined && slots?.description === undefined
       ? undefined
@@ -127,6 +149,7 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
       description={descriptionContent}
       size="sm"
       mobile="dialog"
+      busy={loading}
       role="alertdialog"
       className={className}
       classNames={{ title: classNames?.title, description: classNames?.description }}
@@ -136,6 +159,7 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
             variant="outlined"
             color="neutral"
             className={classNames?.cancel}
+            disabled={loading}
             onClick={() => onOpenChange(false)}
           >
             {named(slots?.cancel, cancelLabel)}
@@ -144,6 +168,7 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
             variant="flat"
             color={destructive ? "destructive" : "primary"}
             className={classNames?.confirm}
+            loading={loading}
             onClick={onConfirm}
           >
             {hasContent(icon) && <IconSlot className={classNames?.confirmIcon}>{icon}</IconSlot>}
@@ -151,6 +176,17 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
           </Button>
         </>
       }
-    />
+    >
+      {hasError && (
+        <Alert
+          tone="danger"
+          density="compact"
+          title={messages.actionFailed}
+          className={classNames?.error}
+        >
+          {hasContent(errorDetail) ? errorDetail : null}
+        </Alert>
+      )}
+    </Dialog>
   );
 }

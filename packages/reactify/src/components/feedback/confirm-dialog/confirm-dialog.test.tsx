@@ -258,3 +258,56 @@ describe("confirm() na montagem de um filho", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("confirm() com onConfirm assíncrono", () => {
+  it("onConfirm assíncrono mantém aberta com carregando e resolve true ao terminar", async () => {
+    renderApp();
+    let finish!: () => void;
+    const onConfirm = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    let settled = false;
+    const result = ask({ ...options, onConfirm }).then((value) => {
+      settled = value;
+      return value;
+    });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Excluir fatura" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("alertdialog", { name: "Excluir a fatura?" })).toBeInTheDocument();
+    expect(settled).toBe(false);
+
+    await act(async () => finish());
+    await expect(result).resolves.toBe(true);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("onConfirm que rejeita mostra o erro na caixa e deixa tentar de novo", async () => {
+    renderApp();
+    const onConfirm = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce({ problem: { detail: "Fatura já paga" } })
+      .mockResolvedValueOnce(undefined);
+    const result = ask({ ...options, onConfirm });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Não foi possível concluir");
+    expect(alert).toHaveTextContent("Fatura já paga");
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeEnabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Excluir fatura" }));
+    await expect(result).resolves.toBe(true);
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+});

@@ -146,12 +146,47 @@ const invoiceOptions: ConfirmOptions = {
   },
 };
 
+/** Falha na primeira tentativa, sucesso na segunda: o erro do servidor aparece na caixa. */
+function deleteInvoiceWithWait() {
+  let attempts = 0;
+  return async () => {
+    attempts += 1;
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    if (attempts === 1)
+      throw { problem: { detail: "A fatura FAT-2026-0318 já tem pagamento conciliado." } };
+  };
+}
+
+export const ExcluirComEspera = meta.story({
+  name: "Excluir com espera",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`onConfirm` assíncrono: a caixa fica aberta com o botão carregando (o rótulo não muda) e Cancelar, o X e o Esc travados. Se a promessa rejeitar, o erro aparece abaixo da descrição, com o detalhe do servidor, e confirmar de novo tenta outra vez. Aqui a primeira tentativa falha e a segunda passa.",
+      },
+    },
+  },
+  render: () => (
+    <Demo
+      trigger="Excluir fatura"
+      options={{
+        title: "Excluir a fatura FAT-2026-0318?",
+        description: "Os pagamentos registrados e o PDF enviado ao cliente também saem.",
+        confirmLabel: "Excluir fatura",
+        destructive: true,
+        onConfirm: deleteInvoiceWithWait(),
+      }}
+    />
+  ),
+});
+
 export const Customizada = meta.story({
   parameters: {
     docs: {
       description: {
         story:
-          "`className`, `classNames` e `slots` na própria chamada valem só para ela e somam aos padrões da chave `Confirmation` do `KitProvider` da raiz (o host do `confirm()` só existe nele). Partes (`confirmationParts`): `title`, `description`, `cancel`, `confirm` e `confirmIcon`. Os slots em função recebem `{ kind, destructive }` e o `renderDefault`. Arquivar ganha ícone próprio (`slots.confirmIcon`, também num pedido não destrutivo) e a mesma largura mínima nos dois botões (`classNames.cancel` e `classNames.confirm`); a cor e a variante do botão de confirmar são do kit (`destructive` escolhe), não de `className`. Excluir mostra o número em negrito no título, que continua nomeando o `alertdialog`, e uma descrição longa.",
+          "`className`, `classNames` e `slots` na própria chamada valem só para ela e somam aos padrões da chave `Confirmation` do `KitProvider` da raiz (o host do `confirm()` só existe nele). Partes (`confirmationParts`): `title`, `description`, `cancel`, `confirm`, `confirmIcon` e `error`. Os slots em função recebem `{ kind, destructive }` e o `renderDefault`. Arquivar ganha ícone próprio (`slots.confirmIcon`, também num pedido não destrutivo) e a mesma largura mínima nos dois botões (`classNames.cancel` e `classNames.confirm`); a cor e a variante do botão de confirmar são do kit (`destructive` escolhe), não de `className`. Excluir mostra o número em negrito no título, que continua nomeando o `alertdialog`, e uma descrição longa.",
       },
     },
   },
