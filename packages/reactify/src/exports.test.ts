@@ -183,6 +183,8 @@ describe("fronteira do pacote (dist)", () => {
     expect(root.applyMask).toBe(helpers.applyMask);
     expect(typeof helpers.useContainerDisplay).toBe("function");
     expect(root.useContainerDisplay).toBe(helpers.useContainerDisplay);
+    expect(typeof helpers.useCollection).toBe("function");
+    expect(root.queryItems).toBe(helpers.queryItems);
 
     const primitives = await import("@geminexus/reactify/primitives");
     const badge = await import("@geminexus/reactify/primitives/badge");

@@ -496,6 +496,30 @@ const ok = await confirm({
   servidor lidos por estrutura de um erro (`status`, `problem.status`,
   `problem.detail`, `detail`; nunca a `message` crua), para o app tratar o
   erro como o `QueryState`;
+- motor de dados, o mesmo do modo cliente da `DataTable`:
+  `useCollection(itens, { fields?, state?, defaultState?, onStateChange?, manual?, total? })`
+  devolve a página (`items`), `filtered`, `total`, `page`, `pageCount`, o
+  `state` (`CollectionState`) e os setters (`setPage`, `setPageSize`,
+  `setSort`, `setFilters`, `setSearch`; os quatro últimos voltam à página
+  1). Sem `fields`, lê as propriedades do item (`useCollection(produtos)`
+  basta). Por campo (`DataField`, a coluna da `DataTable` cabe): `accessor`,
+  `type`, `statuses`, `sort`, `filter`, `searchable`, `sortable`; por
+  chamada: `filterBy`, `sortBy` e `search: { keys, match }`. Data filtra pelo
+  dia local (intervalo `{ from, to }` inclusivo); texto, por trecho sem caixa
+  nem acento. `manual: true` só guarda o estado (página do servidor, com
+  `total`). Declare `fields` fora do render. O tamanho padrão vem do
+  `KitDefaults` (`Collection: { pageSize }`, padrão 10). Sem React, as
+  funções puras `filterItems`, `searchItems`, `sortItems`, `paginateItems` e
+  `queryItems` recebem o `locale`;
+
+  ```tsx
+  const orders = useCollection(items, { fields: orderFields });
+  // orders.items é a página: passe-a à lista; orders.setSearch("ana") busca.
+  <Pagination page={orders.page} pageCount={orders.pageCount} onPageChange={orders.setPage} />;
+  ```
+
+- `toLocalDate(valor)`: `Date`, timestamp ou texto ISO 8601; `yyyy-MM-dd`
+  vira a meia-noite local (não UTC), e outro texto dá `undefined`;
 - `listItemPresence`.
 
 O resto do pacote que não está nos subcaminhos acima é interno.
