@@ -45,7 +45,7 @@ const meta = preview.meta({
 
 **Posição**
 - A pílula é \`sticky\` no contêiner que rola (o \`main\` do \`AppShell\` ou o documento), não \`fixed\`: ela centraliza na coluna do conteúdo sem saber a largura da drawer. Quem monta põe a barra no fim do fluxo (\`bottom*\`) ou no começo (\`top\`); a \`Page\` e o \`FormBuilder\` fazem isso.
-- Abaixo de 768px (\`md\`), com a \`BottomNav\` no shell, a pílula fica acima dela: o \`main\` reserva a folga dela embaixo (\`--shell-bottom-inset\`) e o \`sticky\` mede a partir dela.
+- Abaixo de 768px (\`md\`), com a \`BottomNav\` no shell, a pílula fica acima dela: a casca reserva a folga dela embaixo (\`--shell-bottom-inset\`), e o \`main\` termina acima da navegação.
 
 **Quando usar**
 - Página de edição sem diálogo (\`Page.saveBar\`) e formulário longo (\`FormBuilder.saveBar\`).
@@ -272,7 +272,7 @@ export const NoCelular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 768px (`md`), com a `BottomNav` no shell: a pílula fica acima dela, sem cobrir nenhum item (o `main` reserva a folga dela embaixo, `--shell-bottom-inset`). Na aba Docs o viewport não vale: veja na story.",
+          "Abaixo de 768px (`md`), com a `BottomNav` no shell: a pílula fica acima dela, sem cobrir nenhum item (a casca reserva a folga dela embaixo, `--shell-bottom-inset`). Na aba Docs o viewport não vale: veja na story.",
       },
     },
   },

@@ -214,7 +214,7 @@ const meta = preview.meta({
 
 **Responsividade**
 - A partir do \`mobileBreakpoint\` (padrão \`md\`, 768px): a drawer \`start\` fica na tela (permanente ou rail) e a \`mobileNav\` não aparece.
-- Abaixo dele: a drawer \`start\` vira temporária e abre pelo botão de menu da \`AppBar\`; a \`mobileNav\` aparece fixa no pé, e o \`main\` reserva embaixo a altura dela (\`--shell-bottom-inset\`, \`0px\` sem ela). Voltar ao desktop fecha a drawer temporária.
+- Abaixo dele: a drawer \`start\` vira temporária e abre pelo botão de menu da \`AppBar\`; a \`mobileNav\` aparece fixa no pé, e a raiz reserva embaixo a altura dela (\`--shell-bottom-inset\`, \`0px\` sem ela): o \`main\` e o rodapé terminam acima da navegação. Voltar ao desktop fecha a drawer temporária.
 
 **Quando usar**
 - Uma vez, na raiz do app, com as peças de cada região (\`AppBar\`, \`Drawer\`, \`BottomNav\`).
@@ -252,6 +252,9 @@ export const AppBarPrimeiro = meta.story({
     await expect(bar.left).toBeLessThan(drawer.right);
     await expect(status.top).toBeGreaterThanOrEqual(drawer.bottom);
     await expect(Math.round(status.left)).toBe(Math.round(root.left));
+    // Sem `mobileNav` na tela, a raiz não reserva folga embaixo.
+    const shellRoot = canvasElement.querySelector("[data-slot=app-shell]") as HTMLElement;
+    await expect(getComputedStyle(shellRoot).paddingBottom).toBe("0px");
     await expectOnlyMainScrolls(canvasElement);
   },
 });
@@ -288,7 +291,7 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 768px (`md`): a drawer sai de cena e abre como temporária pelo botão de menu da app bar; a `BottomNav` flutua no pé e o `main` reserva a altura dela embaixo. Na aba Docs o viewport não vale: veja na story.",
+          "Abaixo de 768px (`md`): a drawer sai de cena e abre como temporária pelo botão de menu da app bar; a `BottomNav` flutua no pé e a casca reserva a altura dela embaixo, para o `main` e o rodapé terminarem acima dela. Na aba Docs o viewport não vale: veja na story.",
       },
     },
   },
@@ -297,8 +300,13 @@ export const Celular = meta.story({
     const body = within(canvasElement.ownerDocument.body);
     await expect(canvas.queryByRole("complementary")).toBeNull();
     await expect(canvas.getByRole("navigation", { name: "Atalhos" })).toBeVisible();
-    // A folga da BottomNav: 5rem (80px) mais a área segura, zero no navegador.
-    await expect(getComputedStyle(canvas.getByRole("main")).paddingBottom).toBe("80px");
+    // A BottomNav não cobre o rodapé nem o fim do conteúdo rolado do `main`.
+    const nav = canvas.getByRole("navigation", { name: "Atalhos" }).getBoundingClientRect();
+    const footer = canvas.getByText("Estoque sincronizado há 2 minutos").getBoundingClientRect();
+    await expect(footer.bottom).toBeLessThanOrEqual(nav.top + 0.5);
+    await expect(canvas.getByRole("main").getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      nav.top + 0.5,
+    );
 
     await userEvent.click(canvas.getByRole("button", { name: "Abrir menu" }));
     const dialog = await body.findByRole("dialog");
@@ -323,7 +331,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`className` na raiz e `classNames` nas regiões (`appBar`, `start`, `end`, `main`, `footer`, `mobileNav` e `skipLink`, em `appShellParts`), somadas às do kit: aqui o fundo da raiz fica tonal e o `main` vira um cartão entre a app bar e o rodapé. Um `p-*` ou `pb-*` em `classNames.main` substitui a folga da `mobileNav`. As mesmas chaves, mais `layout` e `mobileBreakpoint`, valem nos padrões (`KitDefaults`, chave `AppShell`).",
+          "`className` na raiz e `classNames` nas regiões (`appBar`, `start`, `end`, `main`, `footer`, `mobileNav` e `skipLink`, em `appShellParts`), somadas às do kit: aqui o fundo da raiz fica tonal e o `main` vira um cartão entre a app bar e o rodapé. Um `p-*` ou `pb-*` no `className` da raiz substitui a folga da `mobileNav`. As mesmas chaves, mais `layout` e `mobileBreakpoint`, valem nos padrões (`KitDefaults`, chave `AppShell`).",
       },
     },
   },

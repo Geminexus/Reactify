@@ -341,7 +341,7 @@ export const NoAppShellCelular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 768px a casca (`AppShell`) troca a drawer pelo botão de menu da app bar e mostra a `BottomNav` flutuante; o `main` reserva embaixo a folga dela (`--shell-bottom-inset`). Abaixo de 672px de contêiner a tabela vira cartões e o rodapé (total, itens por página e paginação) não fica preso à base da tela: ele segue o fim da lista, acima da barra, e não cobre os cartões ao rolar.",
+          "Abaixo de 768px a casca (`AppShell`) troca a drawer pelo botão de menu da app bar e mostra a `BottomNav` flutuante; a casca reserva embaixo a folga dela (`--shell-bottom-inset`). Abaixo de 672px de contêiner a tabela vira cartões e o rodapé (total, itens por página e paginação) não fica preso à base da tela: ele segue o fim da lista, acima da barra, e não cobre os cartões ao rolar.",
       },
     },
   },
