@@ -13,7 +13,7 @@ pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
 ```
 
 Peers obrigatórios: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4, `zod` ^4
-e `react-hook-form` ^7.71. O Zod é peer porque o schema do app entra no
+e `react-hook-form` ^7.92 (a versão testada). O Zod é peer porque o schema do app entra no
 `FormBuilder`: duas cópias do Zod quebram `instanceof` e o mapa de erros. O
 react-hook-form é peer porque o `component` de um campo e o app usam o
 `useFormContext` dele sobre o formulário do kit: duas cópias não se enxergam.
@@ -186,9 +186,20 @@ arquivo tem erro enquanto um arquivo está enviando ou falhou.
 
 `TextField`, `NumberField`, `SelectField` e os demais campos também servem
 soltos. Controlado é ter a prop `value`; sem ela, o campo parte do
-`defaultValue`. Limpo é `undefined` (combina com `.optional()`); `null` também
-é aceito como valor vazio. O `onChange` recebe o valor, e o `{...field}` do `Controller`
-do react-hook-form encaixa direto:
+`defaultValue`. O vazio de cada valor:
+
+- texto (`TextField`, `TextareaField`, `SecretField`, `OtpField`): `""` no
+  campo solto e `undefined` dentro do `FormBuilder`. Com
+  `<TextField {...field} />` e `z.email().optional()`, o campo apagado chega
+  como `""` e reprova: aceite o `""` no schema (`z.email().or(z.literal(""))`);
+- listas (`multiple` do select e do autocomplete, grupo de checkbox,
+  `FileField`): `[]`, também no Limpar;
+- checkbox e switch sem opções: `false`;
+- os demais (número, moeda, select, radio, autocomplete, data, slider):
+  `undefined`, que combina com `.optional()`.
+
+`null` também é aceito como valor vazio na entrada. O `onChange` recebe o
+valor, e o `{...field}` do `Controller` do react-hook-form encaixa direto:
 
 ```tsx
 <TextField label="Nome" defaultValue="Ana" />
