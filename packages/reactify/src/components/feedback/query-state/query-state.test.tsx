@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 import { QueryState } from "./query-state";
+import { Skeleton } from "../skeleton/skeleton";
 import type { DataState } from "../../../lib/data-state";
 
 const empty = { title: "Nenhum contato ainda", description: "Cadastre o primeiro contato." };
@@ -284,6 +285,15 @@ describe("QueryState contrato da query", () => {
   it("esqueleto em objeto desenha o preset, que já anuncia", () => {
     render(
       <QueryState query={{ status: "pending" }} skeleton={{ preset: "list", rows: 2 }}>
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+  });
+
+  it("esqueleto em nó com o Skeleton de preset anuncia uma vez só", () => {
+    render(
+      <QueryState query={{ status: "pending" }} skeleton={<Skeleton preset="list" rows={2} />}>
         {list}
       </QueryState>,
     );

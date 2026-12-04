@@ -95,8 +95,9 @@ export function ConfirmHost() {
       setOpen(true);
     };
     const openConfirm: OpenConfirm = (next) => {
-      if (pendingRef.current && sendingRef.current) {
+      if (pendingRef.current && (sendingRef.current || queue.length > 0)) {
         // Enviando: a caixa em andamento fica, e o novo pedido espera o desfecho dela.
+        // Com fila (a caixa ficou com o erro de um envio), o novo entra no fim dela.
         queue.push(next);
         return;
       }

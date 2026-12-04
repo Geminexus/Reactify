@@ -27,6 +27,20 @@ describe("Progress", () => {
     },
   );
 
+  it("indeterminado com max próprio mantém o texto padrão, sem aria-valuetext vazio", () => {
+    render(
+      <>
+        <Progress label="Gerando relatório" />
+        <Progress label="Enviando arquivos" max={18} />
+      </>,
+    );
+
+    const standard = screen.getByRole("progressbar", { name: "Gerando relatório" });
+    const custom = screen.getByRole("progressbar", { name: "Enviando arquivos" });
+    expect(custom).not.toHaveAttribute("aria-valuetext", "");
+    expect(custom.getAttribute("aria-valuetext")).toBe(standard.getAttribute("aria-valuetext"));
+  });
+
   it("com o rótulo escondido, o nome continua acessível e a porcentagem segue à vista", () => {
     render(<Progress label="Enviando fatura.pdf" value={75} showValue hideLabel />);
 

@@ -209,9 +209,11 @@ export function Progress(allProps: ProgressProps) {
     value: current,
     max,
     "data-slot": "progress",
-    getAriaValueText: customText
-      ? (_: string, shown: number | null) => text(shown) ?? ""
-      : undefined,
+    // Indeterminado: sem texto próprio, fica o padrão do Base UI (nunca vazio).
+    getAriaValueText:
+      customText && current !== null
+        ? (_: string, shown: number | null) => text(shown) ?? ""
+        : undefined,
   };
   const valueChildren = customText
     ? (_: string | null, shown: number | null) => text(shown)

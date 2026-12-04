@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
-import type { ClassNames } from "../../../lib/customization";
+import { hasContent, type ClassNames } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { LoadingRegion } from "./loading-region";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
@@ -146,6 +147,11 @@ export function Skeleton(props: SkeletonProps) {
     classNames: props.classNames,
   });
   const block = classNames?.block;
+  if (props.preset !== undefined && props.loading === undefined && hasContent(props.children)) {
+    warnOnce(
+      "Skeleton: `preset` com `children` e sem `loading` desenha só o preset, e os filhos nunca aparecem. Passe `loading` (por exemplo `loading={query.isPending}`).",
+    );
+  }
   // Sem carregar, só o conteúdo: nenhuma região anuncia "Carregando" à toa.
   if (props.preset !== undefined && props.loading === false) return <>{props.children}</>;
   switch (props.preset) {
