@@ -37,6 +37,49 @@ describe("Markdown: renderizador sob demanda", () => {
     expect(screen.getByText("Pedido 42", { selector: "strong" })).toBeInTheDocument();
     expect(container.querySelector("[data-slot=markdown]")).not.toHaveTextContent("**");
   });
+
+  it("falha ao carregar o renderizador: mostra o texto cru, não derruba a árvore e tenta de novo na próxima montagem", async () => {
+    const network = { fail: true };
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.resetModules();
+    vi.doMock("./markdown-renderer", async (importOriginal) => {
+      if (network.fail) throw new Error("Falha de rede ao baixar o chunk.");
+      return importOriginal();
+    });
+    try {
+      const fresh = await import("./markdown");
+      const source = "**Pedido 42** confirmado.\n\n- Caneca\n- Camiseta";
+      const page = (
+        <main>
+          <h1>Resumo do pedido</h1>
+          <fresh.Markdown>{source}</fresh.Markdown>
+        </main>
+      );
+
+      const first = render(page);
+      // O aviso de dev sai quando a falha chega ao boundary do Markdown.
+      await vi.waitFor(() =>
+        expect(consoleError).toHaveBeenCalledWith(
+          "Markdown: o renderizador não carregou. O texto aparece sem formatação.",
+        ),
+      );
+      expect(screen.getByRole("heading", { name: "Resumo do pedido" })).toBeInTheDocument();
+      expect(first.container.querySelector("[data-slot=markdown]")).toHaveTextContent(
+        "**Pedido 42** confirmado. - Caneca - Camiseta",
+      );
+      expect(screen.queryByRole("list")).not.toBeInTheDocument();
+      first.unmount();
+
+      // A rede volta: a próxima montagem refaz o `import()` e renderiza.
+      network.fail = false;
+      render(page);
+      expect(await screen.findByRole("list")).toBeInTheDocument();
+      expect(screen.getByText("Pedido 42", { selector: "strong" })).toBeInTheDocument();
+    } finally {
+      vi.doUnmock("./markdown-renderer");
+      consoleError.mockRestore();
+    }
+  });
 });
 
 describe("Markdown em stream (Review Focus 4)", () => {
