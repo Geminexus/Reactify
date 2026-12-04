@@ -124,7 +124,7 @@ export type SkeletonProps =
  * decorativo; os presets são o placeholder de uma região inteira e anunciam o
  * carregamento com `messages.loading` (ou o `aria-label` recebido).
  *
- * O `density` do preset `table` aceita padrão pelo `KitProvider` e pelo
+ * O `density` dos presets `table`, `list` e `card` aceita padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Skeleton`, ou a `global`). Não segue o
  * `data-density` do ancestral: sem prop nem padrão, fica em `default`.
  *
@@ -269,18 +269,23 @@ function ListShape({
       {Array.from({ length: rows }, (_, index) => (
         <div
           key={index}
-          className={cn("flex items-start gap-3 rounded-xl", densityClass(density, "block"))}
+          className={cn("flex items-start gap-3 rounded-xl", densityClass(density, "row"))}
         >
           {avatar && <SkeletonBlock className={cn("size-10 shrink-0 rounded-full", block)} />}
-          <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
-            <SkeletonBlock
-              className={cn("h-4", block)}
-              style={{ width: `${40 * lineFactors[index % 5]}%` }}
-            />
-            <SkeletonBlock
-              className={cn("h-3.5", block)}
-              style={{ width: `${80 * lineFactors[index % 5]}%` }}
-            />
+          {/* Cada traço fica na caixa da linha de texto do `ListItem` (título e descrição, com o vão de 2px). */}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div className="flex h-5 items-center">
+              <SkeletonBlock
+                className={cn("h-4", block)}
+                style={{ width: `${40 * lineFactors[index % 5]}%` }}
+              />
+            </div>
+            <div className="flex h-5 items-center">
+              <SkeletonBlock
+                className={cn("h-3.5", block)}
+                style={{ width: `${80 * lineFactors[index % 5]}%` }}
+              />
+            </div>
           </div>
         </div>
       ))}

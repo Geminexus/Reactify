@@ -120,3 +120,15 @@ describe("Progress size", () => {
     error.mockRestore();
   });
 });
+
+describe("Progress value acima do max", () => {
+  it("limita ao max e avisa para corrigir o value", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Progress label="Enviando arquivos" value={25} max={18} />);
+
+    const bar = screen.getByRole("progressbar", { name: "Enviando arquivos" });
+    expect(bar).toHaveAttribute("aria-valuenow", "18");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("value"));
+    error.mockRestore();
+  });
+});

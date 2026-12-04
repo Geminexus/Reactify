@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { expect } from "storybook/test";
 
+import { ListItem } from "../../data/list/list-item";
 import { Skeleton, type SkeletonProps } from "./skeleton";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -275,6 +277,44 @@ export const Envoltorio = meta.story({
       description: {
         story:
           "O esqueleto guarda o lugar dos `children`: com `loading` ele desenha o preset; sem, só o conteúdo, sem a região “Carregando”.",
+      },
+    },
+  },
+});
+
+const listDensities = ["compact", "default", "comfortable"] as const;
+
+export const AlturaDoItem = meta.story({
+  name: "Altura do item de lista",
+  render: () => (
+    <div className="flex w-80 max-w-full flex-col gap-4">
+      {listDensities.map((density) => (
+        <div key={density} className="flex flex-col gap-1" data-density-case={density}>
+          <h3 className="text-meta font-semibold text-muted-foreground">{density}</h3>
+          <Skeleton preset="list" rows={1} density={density} />
+          <ListItem
+            title="Pedido 1042"
+            description="3 itens, entrega na sexta-feira"
+            density={density}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // O item do esqueleto tem a altura do `ListItem` real, nas três densidades.
+    for (const density of listDensities) {
+      const group = canvasElement.querySelector(`[data-density-case=${density}]`)!;
+      const skeleton = group.querySelector("[role=status]")!;
+      const item = group.querySelector("[data-slot=list-item]")!;
+      expect(skeleton.getBoundingClientRect().height).toBe(item.getBoundingClientRect().height);
+    }
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Esqueleto de uma linha acima do `ListItem` real, em cada densidade: as alturas batem.",
       },
     },
   },
