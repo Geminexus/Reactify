@@ -399,6 +399,55 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
 <Button disabled={uploadState.uploading || uploadState.failed}>Enviar</Button>
 ```
 
+## Feedback
+
+- `QueryState`: recebe o resultado do TanStack Query direto (`DataStateInput`:
+  só `status` é obrigatório; ver o README). Sem `empty`, o vazio padrão do
+  `locale`; sem `refetch`, o erro não oferece "Tentar de novo". `skeleton`
+  aceita um nó ou um preset por objeto (`skeleton={{ preset: "list", rows: 5 }}`),
+  e o esqueleto fica numa região `role="status"` "Carregando" (não ponha o
+  `role` no seu nó). `slots` troca `loading`, `empty`, `error` e `forbidden`.
+  A ação do vazio é a do `ActionConfig` (link por `href`, motivo do
+  desabilitado, ícone no destrutivo).
+- `Skeleton` também é envoltório: `<Skeleton preset="list" loading={q.isPending}>`
+  com `children` mostra o conteúdo quando `loading` é `false`. `density` vale em
+  `table`, `list` e `card` (o `card` tem o respiro do `Card`, 24 px no padrão).
+- `Progress`: `size` (`sm`, `md`, `lg` ou px), `max` (padrão 100) e
+  `formatValue(value, max)` para o texto (`"12 de 18 arquivos"`). `value` acima
+  do `max` é limitado, com aviso em dev.
+- `toast("título", opções)` é o aviso neutro (sem ícone); `toast.success`,
+  `info`, `warning`, `error`, `loading` (sem fechar sozinho) e `promise` seguem
+  o tom. Opções: `onClose(motivo)` (`"action"`, `"dismiss"`, `"timeout"`, uma
+  vez por toast), `icon` (`ReactNode` ou `false`), `dismissible: false` (sem X
+  nem arrasto) e `action` no formato do `ActionConfig` sem `id`
+  (`{ label, onSelect }` ou `{ label, href }`). Toast com ação dura 8 s, ou o
+  `duration` do `Toaster` se for maior; o `duration` da chamada sempre vence. Sem `Toaster` montado (o `KitProvider` monta;
+  `toaster={false}` desliga), `toast()` avisa no console.
+- `confirm({ title, onConfirm })`: com `onConfirm` assíncrono a caixa mostra
+  "carregando" e só resolve `true` quando ele resolve; se rejeitar, fica aberta
+  com o erro (`errorDetail`) e deixa tentar de novo. Um `confirm()` feito
+  durante o envio espera na fila. Funciona também na montagem de um filho do
+  provider (efeito ou `useLayoutEffect`). A `Confirmation` direta aceita
+  `loading` e `error` (`true` mostra só o título).
+- `Alert`: `closable` (X e arrasto), `open`/`onOpenChange` (controlado),
+  `onExited` (ao fim da saída: tire da lista aqui), `actions` como nó ou
+  `({ close }) => …`, `density`, `rounded` e `border="start"` (faixa no tom).
+  Lê a `density` do `KitDefaults`.
+- `SaveBar`: `onDiscard` (obrigatório) descarta; `onSave` pode devolver uma
+  `Promise`, e a barra fica em "salvando" até ela terminar. Com o
+  `FormBuilder`, `onSave: () => formRef.current?.submit()`; fora dele, `useDraft`
+  (seção "Helpers"). O mesmo vale para a `saveBar` da `Page`.
+
+```tsx
+toast("Rascunho salvo", { action: { label: "Desfazer", onSelect: undo } });
+const ok = await confirm({
+  title: "Excluir pedido?",
+  destructive: true,
+  onConfirm: () => deleteOrder(id),
+});
+<Alert closable onExited={() => remove(id)} title="Fatura vencida" />;
+```
+
 ## Helpers
 
 `@geminexus/reactify/helpers` (e a raiz) traz:
