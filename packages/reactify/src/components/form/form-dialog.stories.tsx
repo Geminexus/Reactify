@@ -214,23 +214,24 @@ export const EdicaoComExcluir = meta.story({
             Editar produto
           </Button>
         }
-        actions={
+        actions={({ submitting }) => (
           <Button
             variant="outlined"
             color="destructive"
+            disabled={submitting}
             onClick={async () => {
               const confirmed = await confirm({
-                title: "Excluir o pedido 10.482?",
-                description: "Os 3 itens voltam ao estoque. Não dá para desfazer.",
-                confirmLabel: "Excluir pedido",
+                title: "Excluir este produto?",
+                description: "Ele sai do catálogo e dos pedidos em aberto. Não dá para desfazer.",
+                confirmLabel: "Excluir produto",
                 destructive: true,
               });
               if (confirmed) setOpen(false);
             }}
           >
-            Excluir pedido
+            Excluir produto
           </Button>
-        }
+        )}
       />
     );
   },

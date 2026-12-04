@@ -474,3 +474,74 @@ void (() => (
     saveBar
   />
 ));
+
+describe("FormDialog: foco, veto do gatilho e ações no envio", () => {
+  async function openByTrigger() {
+    render(
+      <FormDialog
+        {...dialogProps}
+        trigger={<Button>Novo contato</Button>}
+        onSubmit={async () => {}}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Novo contato" });
+    await userEvent.click(trigger);
+    await screen.findByRole("dialog", { name: "Editar contato" });
+    return trigger;
+  }
+
+  it("o foco volta ao gatilho ao fechar pelo Cancelar", async () => {
+    const trigger = await openByTrigger();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
+
+  it("o foco volta ao gatilho ao fechar com Esc", async () => {
+    const trigger = await openByTrigger();
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
+
+  it("preventDefault no onClick do gatilho impede de abrir", async () => {
+    render(
+      <FormDialog
+        {...dialogProps}
+        trigger={<Button onClick={(event) => event.preventDefault()}>Novo contato</Button>}
+        onSubmit={async () => {}}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Novo contato" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("actions em função recebe submitting e a ação desabilita durante o envio", async () => {
+    let finish!: () => void;
+    const onSubmit = () => new Promise<void>((done) => (finish = done));
+    render(
+      <FormDialog
+        {...dialogProps}
+        defaultOpen
+        onSubmit={onSubmit}
+        actions={({ submitting }) => <Button disabled={submitting}>Excluir contato</Button>}
+      />,
+    );
+    await typeName("Joana");
+    expect(screen.getByRole("button", { name: "Excluir contato" })).toBeEnabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar contato" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Excluir contato" })).toBeDisabled(),
+    );
+    await act(async () => finish());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+});
