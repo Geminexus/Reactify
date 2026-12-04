@@ -323,8 +323,35 @@ describe("QueryState contrato da query", () => {
       </QueryState>,
     );
     expect(screen.getByText("Carregando pedidos…")).toBeInTheDocument();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("QueryState"));
+    // O slot em nó fica na região de carregando, uma só (o preset ignorado não desenha a dele).
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.getByRole("status", { name: "Carregando" })).toContainElement(
+      screen.getByText("Carregando pedidos…"),
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("renderDefault"));
     warn.mockRestore();
+  });
+
+  it("skeleton null não desenha esqueleto nem região", () => {
+    render(
+      <QueryState query={{ status: "pending" }} skeleton={null}>
+        {list}
+      </QueryState>,
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("o className do QueryState e o do preset chegam à região do esqueleto", () => {
+    render(
+      <QueryState
+        query={{ status: "pending" }}
+        className="da-lista"
+        skeleton={{ preset: "list", className: "do-preset" }}
+      >
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getByRole("status")).toHaveClass("da-lista", "do-preset");
   });
 
   it("a região de atualizando existe antes e o texto entra com isFetching", () => {

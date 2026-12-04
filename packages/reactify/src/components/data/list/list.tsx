@@ -212,7 +212,12 @@ export function List<R>(allProps: ListProps<R>) {
       }}
       isEmpty={() => items.length === 0}
       empty={empty}
-      skeleton={{ preset: "list", rows: layout === "grid" ? 6 : 4, avatar: layout !== "simple" }}
+      skeleton={{
+        preset: "list",
+        rows: layout === "grid" ? 6 : 4,
+        avatar: layout !== "simple",
+        className,
+      }}
     >
       {() => (
         <ul

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import {
   CircleCheckIcon,
   CircleMinusIcon,
@@ -391,6 +391,41 @@ export const ItemEscolhido = meta.story({
 
 export const Carregando = meta.story({
   args: { query: { ...success, status: "pending" }, items: [] },
+});
+
+export const CarregandoComClasse = meta.story({
+  name: "Carregando com a classe da lista",
+  args: { className: "mx-auto max-w-2xl border p-2" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O esqueleto leva o `className` da lista: a largura é a mesma antes e depois do dado chegar, sem salto de layout.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex w-full flex-col gap-4">
+      <div data-testid="loading">
+        <List {...args} label="Pedidos carregando" query={{ ...success, status: "pending" }} />
+      </div>
+      <div data-testid="loaded">
+        <List {...args} label="Pedidos carregados" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const skeleton = canvasElement.querySelector<HTMLElement>(
+      "[data-testid=loading] [role=status]",
+    );
+    const list = canvasElement.querySelector<HTMLElement>("[data-testid=loaded] ul");
+    await expect(skeleton).not.toBeNull();
+    await expect(list).not.toBeNull();
+    await expect(skeleton!.getBoundingClientRect().width).toBeCloseTo(
+      list!.getBoundingClientRect().width,
+      0,
+    );
+  },
 });
 
 export const Vazio = meta.story({ args: { items: [] } });

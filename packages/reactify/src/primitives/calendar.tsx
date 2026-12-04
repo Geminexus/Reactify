@@ -19,6 +19,7 @@ import { Button, buttonVariants } from "./button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 import { useKit } from "../lib/kit-provider";
 import { cn } from "../lib/utils";
+import type { DistributiveOmit } from "../lib/distributive-omit";
 
 /**
  * Locales do `KitProvider` que o calendário conhece (nomes de mês e de dia da
@@ -53,8 +54,6 @@ export interface CalendarHoliday {
   date: Date;
   name: string;
 }
-
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /**
  * As props do `DayPicker`, menos as que o calendário controla: o locale vem do
