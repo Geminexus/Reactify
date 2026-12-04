@@ -6,7 +6,7 @@ import { Alert } from "../alert/alert";
 import { Skeleton, type SkeletonProps } from "../skeleton/skeleton";
 import { LoadingRegion } from "../skeleton/loading-region";
 import type { DataStateInput } from "../../../lib/data-state";
-import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail, errorStatus } from "../../../lib/error-detail";
@@ -37,12 +37,12 @@ export interface EmptyConfig {
 
 /**
  * Esqueleto em objeto: os props de um preset do `Skeleton` (`{ preset: "list",
- * rows: 4 }`). Sem `className`, `classNames`, `loading` e `children`: a classe
- * é a do `QueryState`, e quem decide o carregando é a `query`.
+ * rows: 4 }`). Sem `classNames`, `loading` e `children`: quem decide o
+ * carregando é a `query`. O `className` soma ao do `QueryState`.
  */
 export type SkeletonPreset = DistributiveOmit<
   Extract<SkeletonProps, { preset: string }>,
-  "className" | "classNames" | "loading" | "children"
+  "classNames" | "loading" | "children"
 >;
 
 /**
@@ -73,7 +73,8 @@ export interface QueryStateProps<T> {
   errorMessage?: string;
   /**
    * Esqueleto: um nó (fica numa região "Carregando") ou o objeto de um preset
-   * (`{ preset: "list" }`), que já anuncia. Sem ele, um bloco genérico.
+   * (`{ preset: "list" }`), que já anuncia. Sem ele (`undefined`), um bloco
+   * genérico; `null` ou `false`, nenhum esqueleto (nada é desenhado).
    */
   skeleton?: ReactNode | SkeletonPreset;
   /** Conteúdo de cada estado (`QueryStateSlots`). */
@@ -116,7 +117,7 @@ function defaultIsEmpty(data: unknown): boolean {
 
 function DefaultSkeleton({ className }: { className?: string }) {
   return (
-    <LoadingRegion className={className}>
+    <LoadingRegion className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-1/3" />
         <Skeleton className="h-4 w-full" />
@@ -228,16 +229,29 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
 
   if (status === "pending") {
     const loadingSlot = slots?.loading;
-    if (skeleton !== undefined && loadingSlot !== undefined && typeof loadingSlot !== "function") {
+    const slotNode = loadingSlot !== undefined && typeof loadingSlot !== "function";
+    if (skeleton !== undefined && slotNode) {
       warnOnce(
-        "QueryState: `slots.loading` e `skeleton` juntos; o slot vence e o `skeleton` é ignorado.",
+        "QueryState: `slots.loading` e `skeleton` juntos; o slot vence e o `skeleton` é ignorado. Use um dos dois, ou o slot em função, que recebe `renderDefault` (o esqueleto) para embrulhá-lo.",
       );
+    }
+    // Slot em nó também é o lugar do carregando: fica na região que anuncia.
+    if (slotNode) {
+      return hasContent(loadingSlot) ? (
+        <LoadingRegion hideContent={false} className={className}>
+          {loadingSlot}
+        </LoadingRegion>
+      ) : null;
     }
     return (
       <>
         {renderSlot(loadingSlot, {}, () => {
           if (skeleton === undefined) return <DefaultSkeleton className={className} />;
-          if (isSkeletonPreset(skeleton)) return <Skeleton {...skeleton} className={className} />;
+          if (isSkeletonPreset(skeleton)) {
+            return <Skeleton {...skeleton} className={cn(className, skeleton.className)} />;
+          }
+          // `null` e `false` pedem sem esqueleto: nada é desenhado.
+          if (!hasContent(skeleton)) return null;
           return (
             <LoadingRegion hideContent={false} className={className}>
               {skeleton}
