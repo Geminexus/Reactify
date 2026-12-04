@@ -42,6 +42,10 @@ export function NumberField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<NumberConfig>) {
   const { messages, locale } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -52,6 +56,9 @@ export function NumberField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       classNames={classNames}
     >
       <NumberFieldPrimitive.Root
@@ -71,16 +78,16 @@ export function NumberField({
                 maximumFractionDigits: config.precision,
               }
         }
-        readOnly={config.readonly}
+        readOnly={readonly}
+        disabled={disabled}
         inputRef={inputRef as Ref<HTMLInputElement>}
       >
         <FieldBox
           {...fieldBoxStyle(config)}
-          readonly={config.readonly}
+          readonly={readonly}
+          disabled={disabled}
           onClear={
-            config.clearable && !config.readonly && number !== null
-              ? () => onChange(undefined)
-              : undefined
+            config.clearable && !readonly && number !== null ? () => onChange(undefined) : undefined
           }
           className={cn("overflow-hidden", classNames?.box)}
         >
@@ -100,6 +107,7 @@ export function NumberField({
               <NumberFieldPrimitive.Input
                 {...fieldControlAttrs(config.loading)}
                 onBlur={onBlur}
+                aria-required={required || undefined}
                 placeholder={config.placeholder}
                 aria-invalid={!!error || undefined}
                 aria-describedby={describedBy(id, { ...config, error })}

@@ -24,6 +24,10 @@ export function RadioField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<RadioConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("RadioField", { classNames: config.classNames }).classNames;
@@ -33,25 +37,32 @@ export function RadioField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       labelMode="group"
       classNames={classNames}
     >
       <RadioGroup
         id={id}
         name={config.name}
+        disabled={disabled}
+        readOnly={readonly}
+        aria-required={required || undefined}
         value={typeof value === "string" ? value : null}
         onValueChange={(next) => onChange(typeof next === "string" ? next : undefined)}
         inputRef={inputRef as Ref<HTMLInputElement>}
         aria-labelledby={labelId(id)}
         aria-invalid={!!error || undefined}
         aria-describedby={describedBy(id, { hint: config.hint, error })}
-        className="gap-1"
+        className={cn("gap-1", disabled && "opacity-50")}
       >
         {config.options.map((option) => (
           <label
             key={option.value}
             className={cn(
               "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1",
+              disabled && "cursor-not-allowed",
               own?.option,
             )}
           >

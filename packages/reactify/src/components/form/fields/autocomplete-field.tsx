@@ -437,6 +437,10 @@ export function AutocompleteField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<AutocompleteConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -503,6 +507,7 @@ export function AutocompleteField({
       id={id}
       onBlur={onBlur}
       onKeyDown={onKeyDown}
+      aria-required={required || undefined}
       placeholder={
         multiple && values.length > 0
           ? undefined
@@ -520,12 +525,16 @@ export function AutocompleteField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       classNames={classNames}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
         loading={busy}
-        readonly={config.readonly}
+        readonly={readonly}
+        disabled={disabled}
         className={classNames?.box}
       >
         <Combobox<FieldOption, boolean>
@@ -566,10 +575,11 @@ export function AutocompleteField({
           itemToStringLabel={(option: FieldOption) => option.label}
           isItemEqualToValue={(a: FieldOption, b: FieldOption) => a.value === b.value}
           inputRef={inputRef as Ref<HTMLInputElement>}
-          readOnly={config.readonly}
+          readOnly={readonly}
+          disabled={disabled}
           onOpenChange={(open, details) => {
             // Só leitura: o input segue focável, mas a lista não abre.
-            if (open && config.readonly) {
+            if (open && readonly) {
               details.cancel();
               return;
             }
@@ -591,7 +601,7 @@ export function AutocompleteField({
             {multiple ? (
               <ChosenChips
                 selected={selected}
-                readonly={config.readonly}
+                readonly={readonly || disabled}
                 chipClassName={own?.chip}
                 onRemove={(option) => {
                   commit(selected.filter((item) => item.value !== option.value));
@@ -604,8 +614,8 @@ export function AutocompleteField({
               input
             )}
             <BoxAction
-              clear={!!config.clearable && !config.readonly && values.length > 0}
-              readonly={config.readonly}
+              clear={!!config.clearable && !readonly && !disabled && values.length > 0}
+              readonly={readonly || disabled}
             />
           </div>
           <OptionsPopup

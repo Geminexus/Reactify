@@ -147,6 +147,12 @@ export interface KitComponentDefaults {
   Dialog: Pick<DialogProps, "size" | "mobile" | "fullscreen" | "className" | "classNames">;
   Drawer: Pick<DrawerProps, "mode" | "expandOnHover" | "submenu" | "className" | "classNames">;
   Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
+    /**
+     * Marca no rótulo: `"required"` põe ` *` (decorativo, `aria-hidden`) nos
+     * campos obrigatórios; `"optional"` põe ` (opcional)` no nome acessível dos
+     * que não são. Padrão `false` (sem marca).
+     */
+    requiredMark?: "required" | "optional" | false;
     classNames?: ClassNames<FieldPart>;
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
@@ -291,7 +297,7 @@ const valueKeys: ValueKeys = {
   DateField: {},
   Dialog: { size: false, mobile: false, fullscreen: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },
-  Field: { variant: ["outlined"], density: true, rounded: true },
+  Field: { variant: ["outlined"], density: true, rounded: true, requiredMark: false },
   FileField: {},
   FormBuilder: {},
   FormDialog: { confirmOnClose: false },

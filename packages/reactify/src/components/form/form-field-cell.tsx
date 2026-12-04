@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { motion, type MotionProps } from "motion/react";
 import { Controller, useWatch } from "react-hook-form";
 
@@ -25,6 +25,14 @@ const colSpanClass: Record<ColSpan, string> = {
   11: "md:col-span-11",
   12: "md:col-span-12",
 };
+
+/**
+ * O estado do formulário inteiro (`disabled` e `readonly` do `FormBuilder`),
+ * lido por cada campo e pelos botões da seção repetível. Quem monta o
+ * `FormBody` o provê; cada campo soma o próprio (`disabled` da config, que
+ * também aceita função dos valores).
+ */
+export const FormStateContext = createContext({ disabled: false, readonly: false });
 
 /** `id` do controle de um campo, derivado do formulário e do caminho. */
 export function controlId(formId: string, name: string) {
@@ -121,6 +129,16 @@ function FieldSlot({
   // volta no valor inicial quando o campo vira `undefined` (o vazio de número,
   // data e autocomplete), e o campo limpo voltaria a mostrar o valor antigo.
   const value = useWatch({ control: controller.form.control, name });
+  // O `disabled` do campo pode ser função dos valores (como o `show`). O
+  // `FormBody` já redesenha tudo a cada mudança, então ler os valores aqui não
+  // custa outra rodada. O estado do formulário vale para todo campo.
+  const values = useWatch({ control: controller.form.control });
+  const form = useContext(FormStateContext);
+  const fieldDisabled =
+    typeof config.disabled === "function" ? config.disabled(values) : config.disabled === true;
+  const disabled = form.disabled || fieldDisabled;
+  const readonly = form.readonly || config.readonly === true;
+  const required = controller.isRequired(name);
   return (
     <Controller
       control={controller.form.control}
@@ -142,8 +160,8 @@ function FieldSlot({
                   ? undefined
                   : describedBy(id, { hint: config.hint, error })
               }
-              disabled={control.disabled ?? false}
-              readonly={"readonly" in config && config.readonly === true}
+              disabled={disabled}
+              readonly={readonly}
             />
           );
           // O foco do envio com erro chega ao controle que leva o `id`.
@@ -158,6 +176,8 @@ function FieldSlot({
                   label={config.label}
                   hint={config.hint}
                   error={error}
+                  required={required}
+                  disabled={disabled}
                   classNames={classNames}
                 >
                   {custom}
@@ -176,6 +196,9 @@ function FieldSlot({
             onBlur={control.onBlur}
             inputRef={control.ref}
             error={error}
+            disabled={disabled}
+            readonly={readonly}
+            required={required}
             uploads={controller.uploadsOf(name)}
           />
         );

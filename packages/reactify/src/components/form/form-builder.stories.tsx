@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { z } from "zod";
 
@@ -56,6 +57,18 @@ const meta = preview.meta({
       description: "Verbo do botão de enviar; sem ele, o botão fica de fora (use `form={id}`).",
     },
     id: { control: "text", description: "`id` do `<form>`, para um botão de fora enviar." },
+    disabled: {
+      control: "boolean",
+      description:
+        "Formulário todo desabilitado: campos esmaecidos, botão de enviar desabilitado e envio ignorado. O campo também aceita o próprio `disabled`, inclusive como função dos valores.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    readonly: {
+      control: "boolean",
+      description:
+        "Formulário só para ler: campos só leitura, sem botão de enviar nem `saveBar`. O campo também aceita o próprio `readonly`.",
+      table: { defaultValue: { summary: "false" } },
+    },
     classNames: {
       control: false,
       description:
@@ -489,6 +502,89 @@ export const Tremor = meta.story({
       description: {
         story:
           "Enviar com erro faz os campos com erro tremerem uma vez (320ms) e leva o foco ao primeiro. Cada envio com erro treme de novo; o erro que aparece ao digitar, não. No movimento reduzido não há tremor.",
+      },
+    },
+  },
+});
+
+const customerSchema = z.object({
+  name: z.string().min(1, "Informe o nome."),
+  kind: z.enum(["person", "company"]),
+  taxId: z.string().min(1, "Informe o documento."),
+  email: z.email("Use um e-mail válido.").optional(),
+  notes: z.string().optional(),
+});
+
+export const DesabilitadoESoLeitura = meta.story({
+  name: "Desabilitado e só leitura",
+  args: schemaArgs({
+    schema: customerSchema,
+    defaultValues: {
+      name: "Mercado Bom Preço",
+      kind: "person",
+      taxId: "11222333000181",
+      email: "compras@bompreco.example",
+    },
+    onSubmit: fn(async () => {}),
+    submitLabel: "Salvar cliente",
+    sections: [
+      {
+        title: "Cliente",
+        fields: [
+          { type: "text", name: "name", label: "Nome", colSpan: 6 },
+          {
+            type: "radio",
+            name: "kind",
+            label: "Tipo",
+            colSpan: 6,
+            options: [
+              { value: "person", label: "Pessoa física" },
+              { value: "company", label: "Pessoa jurídica" },
+            ],
+          },
+          {
+            type: "text",
+            name: "taxId",
+            label: "CNPJ",
+            hint: "Só pessoa jurídica tem CNPJ.",
+            colSpan: 6,
+            disabled: (values) => values.kind === "person",
+          },
+          { type: "text", name: "email", label: "E-mail", colSpan: 6 },
+          { type: "textarea", name: "notes", label: "Observações", readonly: true },
+        ],
+      },
+    ],
+  }),
+  render: function Render(args) {
+    const [readonly, setReadonly] = useState(false);
+    return (
+      <div className="flex flex-col gap-4">
+        <Button
+          variant="outlined"
+          color="neutral"
+          aria-pressed={readonly}
+          className="self-start"
+          onClick={() => setReadonly((current) => !current)}
+        >
+          {readonly ? "Voltar a editar" : "Só leitura"}
+        </Button>
+        <FormBuilder {...args} readonly={readonly} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: /CNPJ/ })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Só leitura" }));
+    await expect(canvas.getByRole("textbox", { name: /Nome/ })).toHaveAttribute("readonly");
+    await expect(canvas.queryByRole("button", { name: "Salvar cliente" })).toBeNull();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O CNPJ fica desabilitado enquanto o tipo é pessoa física (`disabled` é uma função dos valores, como o `show`), e o valor segue no envio. O botão alterna o `readonly` do formulário: os campos viram só leitura e o botão de salvar some. As observações são só leitura por campo.",
       },
     },
   },

@@ -73,7 +73,7 @@ export function fieldControlAttrs(loading?: boolean) {
  * `md:text-sm` do primitivo no merge, por ser a mesma variante.
  */
 export const fieldControlClass =
-  "h-auto min-w-0 flex-1 self-stretch rounded-none border-0 bg-transparent text-base shadow-none outline-none md:text-body focus-visible:outline-none focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
+  "h-auto min-w-0 flex-1 self-stretch rounded-none border-0 bg-transparent text-base shadow-none outline-none md:text-body focus-visible:outline-none focus-visible:ring-0 aria-invalid:ring-0 disabled:opacity-100 data-disabled:opacity-100 dark:bg-transparent";
 
 // Foco e erro acendem a moldura inteira. O anel só segue o controle marcado,
 // para um botão interno (passo do número, limpar do autocomplete) não
@@ -141,6 +141,11 @@ export function fieldBoxStyle({
 export function FieldBox(
   allProps: FieldBoxStyle & {
     readonly?: boolean;
+    /**
+     * Desabilitado: a moldura esmaece (o controle de dentro já não soma o
+     * próprio esmaecimento), o cursor vira `not-allowed` e o "Limpar" some.
+     */
+    disabled?: boolean;
     onClear?: () => void;
     className?: string;
     children: ReactNode;
@@ -154,6 +159,7 @@ export function FieldBox(
     appendIcon,
     loading,
     readonly,
+    disabled,
     onClear,
     className,
     children,
@@ -164,6 +170,7 @@ export function FieldBox(
       data-slot="field-box"
       data-variant={variant}
       data-readonly={readonly || undefined}
+      data-disabled={disabled || undefined}
       onClick={focusControl}
       className={cn(
         boxBaseClass,
@@ -172,6 +179,7 @@ export function FieldBox(
         // No `filled`, o raio pedido vale só em cima: o fio de baixo segue reto.
         rounded && (variant === "filled" ? roundedTopClass(rounded) : roundedClass(rounded)),
         readonly && "border-dashed shadow-none",
+        disabled && "cursor-not-allowed opacity-50",
         // No `filled`, o traço anda só no fio de baixo.
         loading &&
           (variant === "filled"
@@ -190,7 +198,7 @@ export function FieldBox(
       {loading && <LoadingBorder shape={variant === "filled" ? "line" : "box"} />}
       {prependIcon && <IconSlot className="pl-2.5 text-muted-foreground">{prependIcon}</IconSlot>}
       {children}
-      {onClear && (
+      {onClear && !disabled && (
         <Button
           variant="text"
           color="neutral"
@@ -319,9 +327,50 @@ export function FieldErrorText({
   );
 }
 
+type RequiredMarkProps = { requiredMark?: "required" | "optional" | false };
+
+/**
+ * O texto do rótulo com a marca (`requiredMark` da chave `Field`): o
+ * asterisco, decorativo e fora do nome acessível, nos obrigatórios
+ * (`"required"`), ou o "(opcional)", que entra no nome acessível, nos que não
+ * são (`"optional"`). Sem `required` (ou com o padrão `false`), devolve o
+ * rótulo como veio. Vai dentro do `<label>` (ou do título do grupo).
+ */
+export function FieldLabelText({ label, required }: { label: ReactNode; required?: boolean }) {
+  const { messages } = useKit();
+  const { requiredMark = false } = useKitDefaults("Field", {} as RequiredMarkProps);
+  if (required === undefined || requiredMark === false) return <>{label}</>;
+  if (requiredMark === "required") {
+    if (!required) return <>{label}</>;
+    return (
+      <span>
+        {label}{" "}
+        <span aria-hidden="true" className="text-destructive">
+          *
+        </span>
+      </span>
+    );
+  }
+  if (required) return <>{label}</>;
+  // O espaço fica fora do `<span>` da marca: dentro dele, o nome acessível o descarta.
+  return (
+    <span>
+      {label} <span className="text-muted-foreground">({messages.optionalMark})</span>
+    </span>
+  );
+}
+
 interface FieldFrameProps {
   id: string;
   label: ReactNode;
+  /**
+   * Obrigatório: com `requiredMark: "required"` nos padrões, o rótulo ganha o
+   * asterisco; com `"optional"`, o campo `false` ganha o "(opcional)". O
+   * `aria-required` do controle é do campo.
+   */
+  required?: boolean;
+  /** Desabilitado: o `data-disabled` vai na raiz e o rótulo esmaece (a ajuda não). */
+  disabled?: boolean;
   hint?: ReactNode;
   /** Texto do contador de caracteres (`messages.characterCount`), ao lado da ajuda. */
   counter?: string;
@@ -360,6 +409,8 @@ export function useFieldClassNames(
 export function FieldFrame({
   id,
   label,
+  required,
+  disabled,
   hint,
   counter,
   error,
@@ -369,20 +420,32 @@ export function FieldFrame({
   classNames,
 }: FieldFrameProps) {
   const hintText = hint && (
+    // A ajuda não esmaece com o campo: ela explica por que ele está
+    // desabilitado e precisa seguir legível (contraste AA).
     <FieldDescription id={hintId(id)} className={cn("text-ui", classNames?.hint)}>
       {hint}
     </FieldDescription>
   );
   return (
-    <Field data-invalid={!!error || undefined} className={cn("gap-2", className)}>
+    <Field
+      data-invalid={!!error || undefined}
+      data-disabled={disabled || undefined}
+      className={cn("gap-2", className)}
+    >
       {labelMode === "control" && (
-        <FieldLabel htmlFor={id} className={cn("text-ui text-foreground", classNames?.label)}>
-          {label}
+        <FieldLabel
+          htmlFor={id}
+          className={cn("text-ui text-foreground", disabled && "opacity-50", classNames?.label)}
+        >
+          <FieldLabelText label={label} required={required} />
         </FieldLabel>
       )}
       {labelMode === "group" && (
-        <FieldTitle id={labelId(id)} className={cn("text-ui text-foreground", classNames?.label)}>
-          {label}
+        <FieldTitle
+          id={labelId(id)}
+          className={cn("text-ui text-foreground", disabled && "opacity-50", classNames?.label)}
+        >
+          <FieldLabelText label={label} required={required} />
         </FieldTitle>
       )}
       {children}

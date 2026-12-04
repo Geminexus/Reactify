@@ -31,6 +31,10 @@ export function TextareaField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<TextareaConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -42,14 +46,16 @@ export function TextareaField({
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       classNames={classNames}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
-        readonly={config.readonly}
-        onClear={
-          config.clearable && !config.readonly && text !== "" ? () => onChange("") : undefined
-        }
+        readonly={readonly}
+        disabled={disabled}
+        onClear={config.clearable && !readonly && text !== "" ? () => onChange("") : undefined}
         className={classNames?.box}
       >
         <Textarea
@@ -61,7 +67,9 @@ export function TextareaField({
           value={text}
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
-          readOnly={config.readonly}
+          readOnly={readonly}
+          disabled={disabled}
+          aria-required={required || undefined}
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { ...config, error })}

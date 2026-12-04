@@ -4,7 +4,7 @@ import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Checkbox } from "../../../primitives/checkbox";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import { describedBy, FieldFrame, useFieldClassNames } from "./field-frame";
+import { describedBy, FieldFrame, FieldLabelText, useFieldClassNames } from "./field-frame";
 
 type CheckboxConfig = Extract<FieldConfig, { type: "checkbox" }>;
 
@@ -23,6 +23,10 @@ export function CheckboxField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<CheckboxConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("CheckboxField", { classNames: config.classNames }).classNames;
@@ -32,12 +36,15 @@ export function CheckboxField({
       label={config.label}
       hint={config.hint}
       error={error}
+      disabled={disabled}
+      className={className}
       labelMode="none"
       classNames={classNames}
     >
       <label
         className={cn(
           "flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ui text-foreground md:min-h-8",
+          disabled && "cursor-not-allowed opacity-50",
           classNames?.label,
         )}
       >
@@ -48,11 +55,14 @@ export function CheckboxField({
           onCheckedChange={(checked) => onChange(checked)}
           onBlur={onBlur}
           inputRef={inputRef as Ref<HTMLInputElement>}
+          disabled={disabled}
+          readOnly={readonly}
+          aria-required={required || undefined}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
           className={own?.control}
         />
-        {config.label}
+        <FieldLabelText label={config.label} required={required} />
       </label>
     </FieldFrame>
   );

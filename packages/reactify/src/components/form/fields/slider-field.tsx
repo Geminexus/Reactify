@@ -4,6 +4,7 @@ import type { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { useFormat } from "../../../lib/use-format";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { cn } from "../../../lib/utils";
 import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
 type SliderConfig = Extract<FieldConfig, { type: "slider" }>;
@@ -65,6 +66,10 @@ export function SliderField({
   onChange,
   onBlur,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<SliderConfig>) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
@@ -104,6 +109,8 @@ export function SliderField({
     next: number | readonly number[],
     reason: SliderPrimitive.Root.ChangeEventReason,
   ) {
+    // O Base UI não tem só leitura: a mudança é ignorada aqui e o valor fica.
+    if (readonly) return;
     const list = Array.isArray(next) ? next : [next];
     const snapped = snapping ? snapToMarks(list, current, markValues, reason === "keyboard") : list;
     onChange(range ? [snapped[0], snapped[1]] : snapped[0]);
@@ -115,11 +122,17 @@ export function SliderField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       labelMode="group"
       classNames={classNames}
     >
-      <div className="flex min-h-11 items-center md:min-h-8">
+      <div className={cn("flex min-h-11 items-center md:min-h-8", disabled && "opacity-50")}>
         <Slider
+          disabled={disabled}
+          aria-readonly={readonly || undefined}
+          data-readonly={readonly || undefined}
           value={current}
           min={min}
           max={max}
@@ -129,7 +142,9 @@ export function SliderField({
           formatValue={unset ? () => "—" : formatCount}
           thumbLabels={range ? [messages.rangeMin, messages.rangeMax] : undefined}
           onValueChange={(next, details) => handleChange(next, details.reason)}
-          onValueCommitted={onBlur}
+          onValueCommitted={() => {
+            if (!readonly) onBlur();
+          }}
           aria-labelledby={labelId(id)}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
           className="flex-1"

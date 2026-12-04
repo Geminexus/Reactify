@@ -249,6 +249,10 @@ export function DateField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<DateConfig>) {
   const { messages, locale, icons } = useKit();
   const typing = useDateTyping(config, value, onChange);
@@ -282,13 +286,16 @@ export function DateField({
       label={config.label}
       hint={config.hint}
       error={shownError}
+      required={required}
+      disabled={disabled}
+      className={className}
       classNames={classNames}
     >
       <Popover
         open={open}
         onOpenChange={(next) => {
-          // Só leitura: o calendário não abre.
-          if (next && config.readonly) return;
+          // Só leitura ou desabilitado: o calendário não abre.
+          if (next && (readonly || disabled)) return;
           setOpen(next);
           if (!next) {
             typing.leave();
@@ -313,9 +320,10 @@ export function DateField({
         >
           <FieldBox
             {...fieldBoxStyle(config)}
-            readonly={config.readonly}
+            readonly={readonly}
+            disabled={disabled}
             onClear={
-              config.clearable && !config.readonly && (display !== "" || invalidValue)
+              config.clearable && !readonly && (display !== "" || invalidValue)
                 ? () => {
                     typing.reset();
                     onChange(undefined);
@@ -324,7 +332,7 @@ export function DateField({
             }
             className={classNames?.box}
           >
-            {config.readonly ? (
+            {readonly || disabled ? (
               <IconSlot className="pl-2.5 text-muted-foreground">{icons.calendar}</IconSlot>
             ) : (
               <PopoverTrigger
@@ -358,9 +366,11 @@ export function DateField({
               onBlur={onBlur}
               // O intervalo se escolhe no calendário: clicar no texto o abre.
               onClick={() => {
-                if (config.range && !config.readonly) setOpen(true);
+                if (config.range && !readonly && !disabled) setOpen(true);
               }}
-              readOnly={config.readonly || config.range}
+              readOnly={readonly || config.range}
+              disabled={disabled}
+              aria-required={required || undefined}
               placeholder={
                 config.placeholder ??
                 (config.range ? messages.dateRange(typing.pattern, typing.pattern) : typing.pattern)
