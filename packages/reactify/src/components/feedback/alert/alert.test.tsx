@@ -59,7 +59,8 @@ describe("Alert closable", () => {
 
     expect(onOpenChange).toHaveBeenCalledTimes(2);
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByRole("status").closest("[inert]")).toBeNull();
+    // O jsdom não cria o atributo `inert`, mas guarda o valor atribuído a `.inert`.
+    expect((screen.getByRole("status") as HTMLElement).inert).toBeFalsy();
   });
 
   it("open false vindo do app tira o aviso e open true o mostra de novo", async () => {

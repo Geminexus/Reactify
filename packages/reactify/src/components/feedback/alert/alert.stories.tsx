@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { expect } from "storybook/test";
 import { BellRingIcon, TruckIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
@@ -388,6 +389,35 @@ export const DensidadeEFaixa = meta.story({
       </Alert>
     </div>
   ),
+});
+
+/** A faixa lateral vence o fio do `tonal` e do `outlined`: a borda inicial sai na cor do tom. */
+export const FaixaVenceOFio = meta.story({
+  name: "Faixa vence o fio",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-3">
+      <Alert tone="success" variant="tonal" border="start" title="Tonal" />
+      <Alert tone="success" variant="outlined" border="start" title="Contorno" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [tonal, outlined] = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>("[role=status]"),
+    );
+    for (const alert of [tonal, outlined]) {
+      const style = getComputedStyle(alert);
+      expect(style.borderInlineStartWidth).toBe("4px");
+      // A cor do tom é a do traço do Progress: o sólido do sucesso.
+      const probe = document.createElement("span");
+      probe.style.color = "var(--state-success-solid)";
+      canvasElement.appendChild(probe);
+      const expected = getComputedStyle(probe).color;
+      probe.remove();
+      expect(style.borderInlineStartColor).toBe(expected);
+      expect(style.borderInlineStartColor).not.toBe(style.borderTopColor);
+    }
+  },
 });
 
 /** Arraste para o lado (além de 80px) ou feche no X; os vizinhos sobem sem salto. */
