@@ -25,12 +25,16 @@ const alignClasses: Record<SaveBarPlacement, string> = {
 
 // Distância da borda do contêiner que rola. O `sticky` mede desde o padding
 // dele: o `main` do shell já termina acima da BottomNav (a raiz reserva a
-// folga, `--shell-bottom-inset`), e somá-la de novo a duplicaria.
+// folga, `--shell-bottom-inset`), e somá-la de novo a duplicaria. Com o
+// documento rolando (`scroll="document"` no celular), a app bar presa e a
+// `mobileNav` cobrem as bordas da tela: o shell expõe as alturas delas em
+// `--shell-sticky-top` e `--shell-sticky-bottom` (`0px` quando o `main` rola).
+const BOTTOM_OFFSET = "calc(var(--shell-sticky-bottom, 0px) + var(--spacing) * 4)";
 const offsetStyles: Record<SaveBarPlacement, CSSProperties> = {
-  bottom: { bottom: "calc(var(--spacing) * 4)" },
-  "bottom-start": { bottom: "calc(var(--spacing) * 4)" },
-  "bottom-end": { bottom: "calc(var(--spacing) * 4)" },
-  top: { top: "calc(var(--spacing) * 4)" },
+  bottom: { bottom: BOTTOM_OFFSET },
+  "bottom-start": { bottom: BOTTOM_OFFSET },
+  "bottom-end": { bottom: BOTTOM_OFFSET },
+  top: { top: "calc(var(--shell-sticky-top, 0px) + var(--spacing) * 4)" },
 };
 
 export interface SaveBarProps extends Omit<ComponentProps<"div">, "children"> {

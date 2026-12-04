@@ -96,7 +96,7 @@ export interface KitComponentDefaults {
   AppBar: Pick<AppBarProps, "variant" | "menuButton" | "className" | "classNames" | "slots">;
   AppShell: Pick<
     AppShellProps,
-    "variant" | "layout" | "mobileBreakpoint" | "className" | "classNames"
+    "variant" | "layout" | "mobileBreakpoint" | "scroll" | "className" | "classNames"
   >;
   AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
   Breadcrumbs: Pick<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
@@ -235,7 +235,7 @@ const valueKeys: ValueKeys = {
   ActionMenu: { rounded: true },
   Alert: { variant: false, color: false },
   AppBar: { variant: false, menuButton: false },
-  AppShell: { variant: false, layout: false, mobileBreakpoint: false },
+  AppShell: { variant: false, layout: false, mobileBreakpoint: false, scroll: false },
   AutocompleteField: {},
   BottomNav: {},
   Breadcrumbs: { maxItems: false },

@@ -153,7 +153,9 @@ export function PageFooter({
     <div
       data-slot="data-table-footer"
       className={cn(
-        "sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2 @max-2xl:static",
+        // Acima da `mobileNav` quando o documento rola (`--shell-sticky-bottom`
+        // do `AppShell`); `0px` quando o `main` rola ou fora do shell.
+        "sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2 @max-2xl:static",
         className,
       )}
     >

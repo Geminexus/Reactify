@@ -86,7 +86,9 @@ export function PageHeader({
         "flex flex-col gap-4",
         headerClasses[header],
         header === "surface" && densityClass(undefined, "block"),
-        stickyHeader && "sticky top-0 z-10",
+        // Preso abaixo da app bar quando o documento rola (`--shell-sticky-top`
+        // do `AppShell`); `0px` quando o `main` rola ou fora do shell.
+        stickyHeader && "sticky top-[var(--shell-sticky-top,0px)] z-10",
         // Preso, o fundo sangra até as calhas da `Page` (mesmos `px` dela) e
         // ganha respiro no topo: o que rola por baixo não aparece ao lado
         // nem acima do título. A margem negativa de cima cabe no `gap-5`.

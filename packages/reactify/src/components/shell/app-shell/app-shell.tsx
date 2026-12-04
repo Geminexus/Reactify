@@ -39,6 +39,13 @@ export type AppShellPart = (typeof appShellParts)[number];
  */
 export type AppShellLayout = "appBarFirst" | "drawerFirst";
 
+/**
+ * Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela)
+ * ou `document` (a página inteira, para a barra de endereço do navegador
+ * recolher). No desktop só o `main` rola nos dois.
+ */
+export type AppShellScroll = "main" | "document";
+
 export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** A barra do topo (a `AppBar`). */
   appBar?: ReactNode;
@@ -69,6 +76,14 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
   /** Abaixo deste corte, a tela é de celular. Padrão: `md` (768px). */
   mobileBreakpoint?: KitBreakpoint;
   /**
+   * Quem rola abaixo do `mobileBreakpoint`. `main` (padrão): a raiz fica na
+   * altura da tela e só o `main` rola. `document`: a raiz cresce com o
+   * conteúdo e o documento rola, para a barra de endereço do navegador
+   * recolher; a região `appBar` fica presa no topo (`sticky`) e a folga da
+   * `mobileNav` segue na raiz. No desktop nada muda: só o `main` rola.
+   */
+  scroll?: AppShellScroll;
+  /**
    * Classes extras da raiz. A raiz reserva embaixo a folga da `mobileNav`
    * com `pb-(--shell-bottom-inset)`: um `p-*` ou `pb-*` aqui substitui essa
    * folga.
@@ -86,21 +101,53 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
 
 const INSET_VAR = "--shell-bottom-inset";
 const MAIN_HEIGHT_VAR = "--shell-main-height";
+// Distâncias que o `sticky` de dentro do conteúdo soma às bordas do contêiner
+// que rola. Com o `main` rolando, `0px`: ele já começa abaixo da app bar e
+// termina acima da `mobileNav`. Com o documento rolando, a app bar presa e a
+// `mobileNav` fixa cobrem as bordas da tela, e os valores são as alturas delas.
+const STICKY_TOP_VAR = "--shell-sticky-top";
+const STICKY_BOTTOM_VAR = "--shell-sticky-bottom";
 
 /**
- * Grava no `main` a altura visível dele (`clientHeight`) em
- * `--shell-main-height` e a atualiza quando ele muda de tamanho. Vai direto no
+ * Grava no `main` a altura visível dele em `--shell-main-height` e a atualiza
+ * quando ele muda de tamanho. Com o `main` rolando, é o `clientHeight` dele;
+ * com o documento rolando, é a tela menos a app bar presa e a folga da
+ * `mobileNav`, em CSS (`100dvh` acompanha a barra de endereço). Vai direto no
  * DOM: o React não controla o `style` do `main`, e a medida não re-renderiza.
  */
-function useMainHeight(main: HTMLElement | null) {
+function useMainHeight(main: HTMLElement | null, documentScroll: boolean) {
   useLayoutEffect(() => {
     if (!main) return;
+    if (documentScroll) {
+      main.style.setProperty(
+        MAIN_HEIGHT_VAR,
+        `calc(100dvh - var(${STICKY_TOP_VAR}) - var(${STICKY_BOTTOM_VAR}))`,
+      );
+      return;
+    }
     const measure = () => main.style.setProperty(MAIN_HEIGHT_VAR, `${main.clientHeight}px`);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(main);
     return () => observer.disconnect();
-  }, [main]);
+  }, [main, documentScroll]);
+}
+
+/** Altura do elemento (`offsetHeight`), medida só com `enabled`; senão `0`. */
+function useElementHeight(element: HTMLElement | null, enabled: boolean): number {
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    if (!element || !enabled) {
+      setHeight(0);
+      return;
+    }
+    const measure = () => setHeight(element.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, enabled]);
+  return height;
 }
 
 // As áreas do grid por ordem das regiões: colunas início, meio e fim; linhas
@@ -134,9 +181,17 @@ const layoutClass: Record<AppShellLayout, string> = {
  * O `main` expõe a própria altura visível em `--shell-main-height` (medida no
  * cliente; antes disso a variável não existe), para quem fica preso dentro
  * dele limitar a altura ao `main` e não à tela: o `SplitLayout` com `sticky`
- * usa `var(--shell-main-height, 100dvh)`. `layout`, `mobileBreakpoint`,
- * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
- * `AppShell`).
+ * usa `var(--shell-main-height, 100dvh)`.
+ *
+ * Com `scroll="document"`, abaixo do `mobileBreakpoint` quem rola é o
+ * documento: a raiz vira `min-h-dvh`, a região `appBar` fica `sticky` no topo
+ * e `--shell-main-height` passa a ser a tela menos a app bar e a folga da
+ * `mobileNav`. A raiz expõe `--shell-sticky-top` (altura da app bar presa) e
+ * `--shell-sticky-bottom` (a folga da `mobileNav`), `0px` quando o `main`
+ * rola: o cabeçalho preso da `Page`, a `SaveBar`, o rodapé da `DataTable` e o
+ * `SplitLayout` os somam ao próprio `sticky`. `layout`, `mobileBreakpoint`,
+ * `scroll`, `className` e `classNames` aceitam padrão pelo `KitDefaults`
+ * (chave `AppShell`).
  */
 export function AppShell(allProps: AppShellProps) {
   const {
@@ -148,6 +203,7 @@ export function AppShell(allProps: AppShellProps) {
     variant: ownVariant = "flat",
     layout = "appBarFirst",
     mobileBreakpoint = "md",
+    scroll = "main",
     className,
     classNames,
     style,
@@ -157,8 +213,12 @@ export function AppShell(allProps: AppShellProps) {
   const { messages } = useKit();
   // No servidor a consulta "casa": o HTML sai com o layout do desktop.
   const isMobile = !useMediaQuery(breakpointQuery(mobileBreakpoint), true);
+  // O documento só rola no celular: no desktop, o `main` segue o scroller.
+  const documentScroll = isMobile && scroll === "document";
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
-  useMainHeight(mainElement);
+  const [appBarElement, setAppBarElement] = useState<HTMLElement | null>(null);
+  useMainHeight(mainElement, documentScroll);
+  const appBarHeight = useElementHeight(appBarElement, documentScroll);
   const [open, setOpen] = useState(false);
   const [endOpen, setEndOpen] = useState(false);
   // A navegação `start` no desktop: `true` é o estado padrão do modo.
@@ -196,9 +256,12 @@ export function AppShell(allProps: AppShellProps) {
     [isMobile, open, hasStart, variant, desktopStartOpen, startMode, hasEnd, endOpen],
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
+  const bottomInset = showMobileNav ? BOTTOM_NAV_INSET : "0px";
   const rootStyle = {
     ...style,
-    [INSET_VAR]: showMobileNav ? BOTTOM_NAV_INSET : "0px",
+    [INSET_VAR]: bottomInset,
+    [STICKY_TOP_VAR]: documentScroll ? `${appBarHeight}px` : "0px",
+    [STICKY_BOTTOM_VAR]: documentScroll ? bottomInset : "0px",
   } as CSSProperties;
 
   return (
@@ -207,12 +270,16 @@ export function AppShell(allProps: AppShellProps) {
         data-slot="app-shell"
         data-layout={layout}
         data-variant={variant}
+        data-scroll={documentScroll ? "document" : "main"}
         {...rest}
         style={rootStyle}
         className={cn(
           // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé
           // incluído, termina acima da navegação fixa.
-          "grid h-dvh w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background pb-(--shell-bottom-inset)",
+          "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-background pb-(--shell-bottom-inset)",
+          // Com o documento rolando, a raiz cresce com o conteúdo (no mínimo a
+          // tela); senão fica na altura da tela e só o `main` rola.
+          documentScroll ? "min-h-dvh" : "h-dvh overflow-hidden",
           // `inset` só chega aqui no desktop, onde a folga é `0px`: o `p-1`
           // (com o `p-1` de cada região, 8px na borda e entre painéis) vem
           // depois e a substitui. Sem `gap`: a região ausente não deixa vão.
@@ -231,7 +298,18 @@ export function AppShell(allProps: AppShellProps) {
           {messages.skipToContent}
         </a>
         {hasContent(appBar) && (
-          <div className={cn("min-w-0 [grid-area:bar]", inset && "p-1", classNames?.appBar)}>
+          <div
+            ref={setAppBarElement}
+            className={cn(
+              "min-w-0 [grid-area:bar]",
+              // Com o documento rolando, a barra fica presa no topo da tela,
+              // acima do que é `sticky` no conteúdo (`z-10`) e abaixo da
+              // `mobileNav` (`z-30`).
+              documentScroll && "sticky top-0 z-20",
+              inset && "p-1",
+              classNames?.appBar,
+            )}
+          >
             {appBar}
           </div>
         )}
@@ -241,13 +319,16 @@ export function AppShell(allProps: AppShellProps) {
           </div>
         )}
         {/* Único container que rola: entra na ordem do Tab (`tabIndex=0`) para
-            rolar pelo teclado mesmo numa página sem nada focável (Safari). */}
+            rolar pelo teclado mesmo numa página sem nada focável (Safari).
+            Com o documento rolando, o `main` não rola: sai da ordem do Tab
+            (`tabIndex=-1`), mas o link de pular ainda leva o foco a ele. */}
         <main
           ref={setMainElement}
           id="conteudo"
-          tabIndex={0}
+          tabIndex={documentScroll ? -1 : 0}
           className={cn(
-            "flex min-h-0 min-w-0 flex-col overflow-auto outline-none focus-visible:focus-outline-inset [grid-area:main]",
+            "flex min-h-0 min-w-0 flex-col outline-none focus-visible:focus-outline-inset [grid-area:main]",
+            !documentScroll && "overflow-auto",
             inset && "m-1 rounded-xl border border-border bg-background",
             classNames?.main,
           )}
