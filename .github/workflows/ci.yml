@@ -18,6 +18,10 @@ concurrency:
 
 jobs:
   verify:
+    # Desligado: o gate é local (`make gate:full` no pre-push), sem orçamento de
+    # Actions. O dono liga a variável quando quiser a CI
+    # (Settings > Secrets and variables > Actions > Variables: CI_ENABLED=true).
+    if: vars.CI_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -40,10 +44,10 @@ jobs:
 
       # make code:verify (formatação, lint e tipos)
       - name: Formatação
-        run: pnpm --filter @geminexus/reactify run format:check
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs --filter @geminexus/reactify-playground run format:check
 
       - name: Lint
-        run: pnpm --filter @geminexus/reactify run lint
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs --filter @geminexus/reactify-playground run lint
 
       - name: Typecheck
         run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs run typecheck
@@ -65,6 +69,8 @@ jobs:
       # make gate:forbidden
       - name: Termos proibidos
         run: bash scripts/check-forbidden.sh
+
+      # make gate:changeset: no CI, quem cobra é o `changeset-check.yml`.
 
       # make test:stories
       - name: Stories
