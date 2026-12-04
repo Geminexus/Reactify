@@ -15,7 +15,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 
-type OtpConfig = Extract<FieldConfig, { type: "otp" }>;
+export type OtpFieldConfig = Extract<FieldConfig, { type: "otp" }>;
 
 const onlyDigits = (text: string) => text.replace(/\D/g, "");
 
@@ -34,8 +34,10 @@ const onlyDigits = (text: string) => text.replace(/\D/g, "");
  * própria (`otpFieldParts`, chave `OtpField`): `cell`, a moldura de cada
  * casa, só no código. A casa tem 44px de largura abaixo de 768px (`md`) e
  * 36px a partir dele: para trocar a de cima, use `md:`.
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function OtpField({
+export function OtpFieldRenderer({
   config,
   id,
   value,
@@ -47,7 +49,7 @@ export function OtpField({
   readonly,
   required,
   className,
-}: FieldRendererProps<OtpConfig>) {
+}: FieldRendererProps<OtpFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("OtpField", { classNames: config.classNames }).classNames;
