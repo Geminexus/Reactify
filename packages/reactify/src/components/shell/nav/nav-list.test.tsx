@@ -385,6 +385,29 @@ describe("NavList, item ativo pela rota", () => {
     expect(screen.getByRole("link", { name: "Estoque" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("mudar o currentPath para um filho de grupo fechado abre o grupo", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <AtPath path="/pedidos">
+        <NavList nav={nav} submenu="accordion" />
+      </AtPath>,
+    );
+    expect(screen.queryByRole("link", { name: "Estoque" })).not.toBeInTheDocument();
+
+    rerender(
+      <AtPath path="/estoque">
+        <NavList nav={nav} submenu="accordion" />
+      </AtPath>,
+    );
+    expect(screen.getByRole("link", { name: "Estoque" })).toHaveAttribute("aria-current", "page");
+
+    // A pessoa ainda pode fechar o grupo depois.
+    await user.click(screen.getByRole("button", { name: "Cadastros" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: "Estoque" })).not.toBeInTheDocument(),
+    );
+  });
+
   it("o activeId explícito vence o currentPath", () => {
     render(
       <AtPath path="/pedidos">

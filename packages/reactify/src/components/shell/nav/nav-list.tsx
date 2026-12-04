@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import {
@@ -207,8 +207,16 @@ function NavActionEntry({ item, collapsed, classNames }: EntryProps & { item: Na
 // essa chave para devolver o foco.
 function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: NavGroup }) {
   const active = groupContains(group, activeId);
+  const [open, setOpen] = useState(active);
+  // O ativo passou a ser filho deste grupo (navegação por fora da lista): abre,
+  // sem impedir que a pessoa o feche depois (ajuste de estado no render).
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (active) setOpen(true);
+  }
   return (
-    <Collapsible defaultOpen={active}>
+    <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger
         data-nav-id={group.id}
         data-active={active || undefined}

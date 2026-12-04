@@ -36,6 +36,8 @@ export function matchActivePath(
   for (const candidate of candidates) {
     if (candidate.disabled || externalHref.test(candidate.href)) continue;
     const href = normalizePath(candidate.href);
+    // Sem caminho (`""`, `#secao`, `?q=1`): casaria qualquer rota.
+    if (!href.startsWith("/")) continue;
     const matches =
       href === current || (!candidate.exact && href !== "/" && current.startsWith(`${href}/`));
     // `>` estrito: no empate fica o primeiro.
