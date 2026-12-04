@@ -85,7 +85,8 @@ function OptionItem({ option, className }: { option: FieldOption; className?: st
  *
  * As `options` aceitam `FieldOption`, textos ou objetos da API (com
  * `optionLabel` e `optionValue`). O formulário guarda o `value` original (o
- * número continua número); o Base UI recebe só a chave em texto, por dentro.
+ * número continua número, e as opções `42` e `"42"` são duas); o Base UI
+ * recebe só a chave em texto, por dentro, e o envio nativo leva o valor.
  * Valor guardado que não está nas opções avisa em desenvolvimento e o campo
  * fica vazio (com `loading`, espera as opções chegarem).
  *
@@ -157,6 +158,8 @@ export function SelectFieldRenderer({
     disabled,
     readOnly: readonly,
     inputRef: inputRef as Ref<HTMLInputElement>,
+    // O envio nativo do `<form>` leva o valor da opção, não a chave interna.
+    itemToStringValue: (key: string) => String(fromKey(key) ?? key),
   };
 
   const trigger = (

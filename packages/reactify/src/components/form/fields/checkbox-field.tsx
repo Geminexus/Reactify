@@ -39,7 +39,9 @@ function toValues(value: unknown): FieldOptionValue[] {
  *
  * Com `options`, vira um grupo (`role="group"` com o rótulo do campo): cada
  * opção é uma caixa e o valor é a lista dos `value` marcados, na ordem das
- * opções (`[]` sem marca). As `options` aceitam as mesmas formas do `radio`
+ * opções (`[]` sem marca). Valor guardado que não está nas opções avisa em
+ * desenvolvimento e fica na lista, na frente, ao marcar ou desmarcar outra
+ * opção. As `options` aceitam as mesmas formas do `radio`
  * (`FieldOption`, textos, objetos da API com `optionLabel` e `optionValue`);
  * opção `disabled` não se marca. O grupo usa o layout do radio: coluna e, com
  * `inline`, linha a partir de `md`.
@@ -154,16 +156,19 @@ function CheckboxGroupRenderer({
     }
   }, [unknownKey, name]);
 
+  // O valor fora das opções (de uma lista antiga, arquivado) não tem caixa,
+  // mas marcar ou desmarcar outra opção não o apaga: ele fica na frente.
   const toggle = (target: FieldOptionValue, on: boolean) =>
-    onChange(
-      options
+    onChange([
+      ...unknown,
+      ...options
         .filter((option) =>
           sameOptionValue(option.value, target)
             ? on
             : checked.some((item) => sameOptionValue(item, option.value)),
         )
         .map((option) => option.value),
-    );
+    ]);
 
   return (
     <FieldFrame
@@ -200,7 +205,8 @@ function CheckboxGroupRenderer({
             >
               <Checkbox
                 name={name}
-                value={optionKey(option.value)}
+                // O envio nativo do `<form>` leva o valor da opção, não a chave.
+                value={String(option.value)}
                 checked={checked.some((item) => sameOptionValue(item, option.value))}
                 onCheckedChange={(on) => toggle(option.value, on)}
                 onBlur={onBlur}

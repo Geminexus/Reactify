@@ -293,13 +293,14 @@ conteúdo com os valores atuais (o total do pedido); uma seção sem campo
 visível não mostra título. `actions` (ao lado do enviar) aceita um `ReactNode`
 ou uma função `({ submitting }) => ReactNode`, como no `FormDialog`.
 
-Valores: no formulário, o vazio de texto (`text`, `textarea`, `secret`, `otp`)
-é `undefined`, também no `onSubmit`; use `.optional()` no schema (o
-`rules.*({ required: false })` já vem opcional). `defaultValues` que muda
-depois preenche os campos não editados; `loadDefaults` busca os valores ao
-montar, com esqueleto e "Tentar de novo". `validateOn` (`"submit"`, `"blur"`,
-`"change"`) diz quando o campo valida. Campo com `show` deve ser `.optional()`
-no schema; refinement no objeto continua valendo.
+Valores: no `FormBuilder` e no `FormDialog`, o vazio de texto (`text`,
+`textarea`, `secret`, `otp`) é `undefined`, também no `onSubmit`; use
+`.optional()` no schema (o `rules.*({ required: false })` já vem opcional).
+`defaultValues` que muda depois preenche os campos não editados;
+`loadDefaults` busca os valores ao montar, com esqueleto e "Tentar de novo".
+`validateOn` (`"submit"`, `"blur"`, `"change"`) diz quando o campo valida.
+Campo com `show` deve ser `.optional()` no schema; refinement no objeto
+continua valendo.
 
 Formulário do app (o `useForm`, o `<form>` e o botão são dele): use
 `<FormSections form={form} sections={sections} />` dentro do `<form>`. A
@@ -352,21 +353,24 @@ const [status, setStatus] = useState<string | null>(null);
 />
 ```
 
-O vazio de cada valor: texto `""` (no `FormBuilder`, `undefined`); checkbox e
-switch `false`; listas `[]`: select e autocomplete com `multiple`, grupo de
-checkbox (`options`) e `FileField`, também no Limpar e no formulário. Nos
-demais (número, moeda, select, radio, autocomplete e slider; com `range`, o
-par `[de, até]`), limpo é `undefined`, que combina com `.optional()` do
-schema; `null` também é aceito como valor vazio na entrada (`value`,
-`defaultValue`). Data e intervalo (`DateField`, com `range`) limpam como
-`undefined`.
+O vazio de cada valor: texto `""` (no `FormBuilder` e no `FormDialog`,
+`undefined`); checkbox e switch `false`; listas `[]`: select e autocomplete
+com `multiple`, grupo de checkbox (`options`) e `FileField`, também no Limpar
+e no formulário. Nos demais (número, moeda, select, radio, autocomplete e
+slider; com `range`, o par `[de, até]`), limpo é `undefined`, que combina com
+`.optional()` do schema; `null` também é aceito como valor vazio na entrada
+(`value`, `defaultValue`). Data e intervalo (`DateField`, com `range`) limpam
+como `undefined`.
 
 `options` aceita `{ value, label }` (o `value` é texto ou número), uma lista de
 textos ou os objetos da sua API; neste caso, `optionLabel` e `optionValue`
 (uma chave ou uma função do item) dizem onde estão o rótulo e o valor, e o
-campo guarda o valor original. O genérico `V` do valor sai das opções. O
-`SelectField` aceita `multiple` (o valor é a lista, na ordem da escolha) e
-`clearable` (botão Limpar, que devolve `undefined`; com `multiple`, `[]`).
+campo guarda o valor original (o número `42` e o texto `"42"` são opções
+diferentes). Valor guardado fora das opções avisa no console em dev; o grupo
+de checkbox o mantém ao marcar outra opção. O genérico `V` do valor sai das
+opções. O `SelectField` aceita `multiple` (o valor é a lista, na ordem da
+escolha) e `clearable` (botão Limpar, que devolve `undefined`; com
+`multiple`, `[]`).
 
 ```tsx
 <SelectField

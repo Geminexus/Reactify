@@ -26,6 +26,25 @@ describe("campo checkbox", () => {
     expect(onChange).toHaveBeenLastCalledWith(["sms"]);
   });
 
+  it("marcar uma opção mantém o valor que está fora das opções", async () => {
+    // O valor solto avisa em dev; aqui o que importa é ele não sumir.
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onChange = vi.fn();
+    render(
+      <CheckboxField
+        label="Etapas"
+        options={["a", "b"]}
+        value={["arquivado", "a"]}
+        onChange={onChange}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "b" }));
+
+    expect(onChange).toHaveBeenLastCalledWith(["arquivado", "a", "b"]);
+    error.mockRestore();
+  });
+
   it("opção desabilitada não se marca", async () => {
     const onChange = vi.fn();
     render(<CheckboxField label="Avisos por" options={channels} onChange={onChange} />);

@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
 import type { FieldConfig, FieldOption } from "../field-types";
+import { AutocompleteField } from "./autocomplete-field";
 
 const people: FieldOption[] = [
   { value: "u-01", label: "Ana Lúcia Ferreira" },
@@ -596,6 +597,34 @@ describe("campo autocomplete: avisos de config inválida", () => {
 
     expect(error).toHaveBeenCalledWith(expect.stringContaining('AutocompleteField "zeroItems"'));
     expect(screen.getAllByRole("button", { name: /^Remover / })).toHaveLength(3);
+    error.mockRestore();
+  });
+
+  it("autocomplete com opções fixas avisa valor fora das opções", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <AutocompleteField
+        name="responsavelFixo"
+        label="Responsável"
+        options={people}
+        value="u-09"
+      />,
+    );
+    // Com `allowCreate`, o valor fora das opções é uma etiqueta criada: não avisa.
+    render(
+      <AutocompleteField
+        name="etiquetaCriada"
+        label="Etiqueta"
+        options={tagOptions}
+        allowCreate
+        value="retirar na loja"
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(
+      'AutocompleteField "responsavelFixo": o valor "u-09" não está nas opções.',
+    );
+    expect(error).not.toHaveBeenCalledWith(expect.stringContaining('"etiquetaCriada"'));
     error.mockRestore();
   });
 });

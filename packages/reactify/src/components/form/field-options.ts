@@ -101,11 +101,13 @@ export function findOption(
 
 /**
  * Chave em texto de um valor, para o primitivo do Base UI (que guarda a
- * escolha como texto por dentro). O formulário nunca vê a chave: o campo
- * volta ao `value` original pela opção.
+ * escolha como texto por dentro) e para o `key` do React. O tipo entra na
+ * chave (`"n:42"` para o número, `"s:42"` para o texto), então as opções `42`
+ * e `"42"` não colidem. O formulário nunca vê a chave: o campo volta ao
+ * `value` original pela opção, e o envio nativo do `<form>` leva o valor.
  */
 export function optionKey(value: FieldOptionValue): string {
-  return String(value);
+  return `${typeof value === "number" ? "n" : "s"}:${value}`;
 }
 
 /** Avisa, em desenvolvimento, o valor guardado que não está nas opções. */
