@@ -190,14 +190,20 @@
   --data-table-selected-rail: 3px;
 }
 
+/* Marca: #EC1940, a única cor que o app escolhe (`:root { --brand: … }`). Fica
+   em `:where(:root)`, com especificidade zero, para o `:root` do app vencer em
+   qualquer ordem; e fora de `.light` e `.dark`, para um `ThemeScope` dentro do
+   app herdar a marca dele em vez de voltar ao vermelho do kit. Os tokens de
+   ação (`--primary`, `--primary-outline`) derivam dela em cada tema. */
+:where(:root) {
+  --brand: oklch(0.603 0.233 20.55);
+}
+
 /* Tema claro: no `:root` e em `.light`, para o claro voltar a valer numa
    subárvore dentro de um `.dark`. O movimento fica fora daqui: um `.light`
    repetiria as durações e desfaria o movimento reduzido na subárvore. */
 :root,
 .light {
-  /* Marca: #EC1940, só para logo, acento, foco e marcas pequenas. */
-  --brand: oklch(0.603 0.233 20.55);
-
   /* Papel quente e tinta preta. */
   --background: oklch(0.985 0.004 85);
   --foreground: oklch(0.2 0.008 55);
@@ -205,10 +211,11 @@
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  /* Fundo do botão principal: o vermelho da marca um pouco mais escuro, para
-     passar AA com texto branco (o #EC1940 dá 4,4:1). */
-  --primary: oklch(0.56 0.225 20.55);
-  --primary-foreground: oklch(1 0 0);
+  /* Fundo do botão principal: a marca com a luminosidade limitada a 0,56 e o
+     croma a 0,225, para passar AA com texto branco (o #EC1940 dá 4,4:1). O
+     texto vira branco ou preto conforme o fundo (limiar de L em 0,62). */
+  --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
+  --primary-foreground: oklch(from var(--brand) clamp(0, (0.62 - l) * 999, 1) 0 0);
   --secondary: oklch(0.935 0.008 80);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.955 0.006 80);
@@ -243,7 +250,7 @@
      `text`, `plain`) usa o `-foreground` tonal, que já passa sobre fundo e
      cartão. A primária tem sólido (`--primary`), mas não um tom que leia como
      texto no escuro: `--primary-outline` é o texto e o contorno dela. */
-  --primary-outline: oklch(0.5 0.2 20.55);
+  --primary-outline: oklch(from var(--brand) 0.48 min(c, 0.2) h);
   --state-warning-solid: oklch(0.84 0.15 92);
   --state-warning-solid-foreground: oklch(0.3 0.06 75);
   --state-info-solid: oklch(0.5 0.16 355);
@@ -283,8 +290,8 @@
   --popover: oklch(0.215 0.005 60);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.56 0.225 20.55);
-  --primary-foreground: oklch(1 0 0);
+  --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
+  --primary-foreground: oklch(from var(--brand) clamp(0, (0.62 - l) * 999, 1) 0 0);
   --secondary: oklch(0.265 0.006 60);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.235 0.005 60);
@@ -310,7 +317,7 @@
   --state-danger-foreground: oklch(0.88 0.08 40);
 
   /* Sólidos claros com texto escuro, como o `--destructive` do escuro. */
-  --primary-outline: oklch(0.74 0.15 20.55);
+  --primary-outline: oklch(from var(--brand) 0.74 min(c, 0.15) h);
   --state-warning-solid: oklch(0.84 0.13 92);
   --state-warning-solid-foreground: oklch(0.165 0.004 60);
   --state-info-solid: oklch(0.78 0.11 355);

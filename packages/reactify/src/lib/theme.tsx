@@ -30,6 +30,8 @@ export interface ThemeValue {
   resolvedTheme: KitResolvedTheme;
   /** Troca a escolha do app (o documento) e a grava. */
   setTheme: (theme: KitTheme) => void;
+  /** Alterna claro e escuro a partir do `resolvedTheme` do app e grava a escolha. */
+  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeValue | null>(null);
@@ -126,7 +128,35 @@ export function useThemeState(initialTheme: KitTheme, storageKey: string | null)
     [storageKey],
   );
 
-  return useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme]);
+  // Alterna a partir do tema do app (o documento), não do de um `ThemeScope`.
+  const toggleTheme = useCallback(
+    () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+    [resolvedTheme, setTheme],
+  );
+
+  return useMemo(
+    () => ({ theme, resolvedTheme, setTheme, toggleTheme }),
+    [theme, resolvedTheme, setTheme, toggleTheme],
+  );
+}
+
+/**
+ * Script da primeira pintura: devolve o JS (uma função que se chama sozinha)
+ * que põe `.light` ou `.dark` no `<html>` com a escolha gravada, antes do CSS e
+ * do React. Sem ele, a página pinta no claro até o provider montar. Use a mesma
+ * chave e o mesmo tema padrão do `KitProvider`. O kit não injeta script: o app
+ * o põe no `<head>`.
+ *
+ * @example
+ * <head>
+ *   <script dangerouslySetInnerHTML={{ __html: themeScript({ storageKey: "pedidos-theme" }) }} />
+ * </head>
+ */
+export function themeScript(
+  options: { storageKey?: string; defaultTheme?: KitTheme } = {},
+): string {
+  const { storageKey = defaultThemeStorageKey, defaultTheme = "system" } = options;
+  return `(function(){var theme;try{theme=localStorage.getItem(${JSON.stringify(storageKey)})}catch(e){}if(theme!=="light"&&theme!=="dark"&&theme!=="system")theme=${JSON.stringify(defaultTheme)};if(theme==="system")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.classList.add(theme)})()`;
 }
 
 /** Expõe o tema do app à árvore; o `KitProvider` o monta. */

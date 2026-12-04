@@ -23,22 +23,24 @@ O pacote é ESM e traz tipos para `moduleResolution` `bundler` e `nodenext`.
 ## Estilo
 
 O pacote não publica CSS pré-compilado de utilitários: o Tailwind do app gera
-as classes lendo o `dist`. No CSS de entrada do app:
+as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
 
 ```css
 @import "tailwindcss";
-@source "<node_modules>/@geminexus/reactify/dist";
+@import "@geminexus/reactify/styles/theme.css";
 @import "@fontsource-variable/public-sans";
 @import "@fontsource-variable/jetbrains-mono";
-@import "@geminexus/reactify/styles/theme.css";
 ```
 
-- `<node_modules>` é o caminho relativo do seu CSS até a pasta `node_modules`
-  (por exemplo, `../node_modules`). O `@source` é obrigatório: sem ele o
-  Tailwind não vê as classes dos componentes, e eles saem sem estilo.
-- `styles/theme.css` traz as variantes `data-*` e as animações de que os
-  primitivos dependem, os tokens (cor, tipografia, raio, sombra, movimento) e
-  os utilitários de movimento.
+- `styles/theme.css` já aponta o `@source` para o `dist` do kit (sem caminho
+  de `node_modules` no seu CSS), e traz as variantes `data-*` e as animações de
+  que os primitivos dependem, os tokens (cor, tipografia, raio, sombra,
+  movimento) e os utilitários de movimento.
+- A marca é uma variável: `:root { --brand: <cor>; }` no seu CSS. O kit deriva
+  dela a primária, o contorno e o anel de foco, nos dois temas.
+- Sem tema gravado, a página pinta no claro até o React montar: para sair no
+  tema certo, ponha `themeScript()` (de `@geminexus/reactify/lib/theme`) num
+  `<script>` do `<head>`.
 - As fontes (Public Sans e JetBrains Mono, pelos pacotes
   `@fontsource-variable/*`) ficam fora do tema: sem os dois `@import` delas, o
   texto usa a fonte do sistema.

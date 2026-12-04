@@ -160,6 +160,8 @@ describe("fronteira do pacote (dist)", () => {
     expect(theme).toContain("@custom-variant data-open");
     expect(theme).toContain("@property --tw-animation-delay");
     expect(theme).toContain('@import "../foundations/tokens.css";');
+    // O `@source` do `dist` inteiro vem do próprio arquivo: o app não escreve caminho.
+    expect(theme).toContain('@source "../";');
   });
 
   it("o aviso de dev fica para o bundler do consumidor decidir", () => {

@@ -1,7 +1,7 @@
 /* Tema do kit para quem usa Tailwind 4: variantes do shadcn, animações, tokens
-   e movimento. O consumidor importa o `tailwindcss` antes deste arquivo, aponta
-   um `@source` para o código do kit e carrega as fontes (ver README do pacote):
-   elas ficam fora daqui porque o CSS compilado não leva os arquivos de fonte. */
+   e movimento. O consumidor importa o `tailwindcss` antes deste arquivo e
+   carrega as fontes (ver README do pacote): elas ficam fora daqui porque o CSS
+   compilado não leva os arquivos de fonte. */
 @import "tw-animate-css";
 /* Variantes que os primitivos (shadcn sobre Base UI) usam: `data-horizontal:`,
    `data-open:`, `data-checked:` etc. Sem este import elas viram seletores de
@@ -15,3 +15,6 @@
 @import "../foundations/motion.css";
 /* Foco visível do kit (`focus-outline`, `-inset`, `-flush`). */
 @import "../foundations/focus.css";
+/* Onde o Tailwind do app procura as classes do kit: a pasta acima de `styles`,
+   o `dist` inteiro (o caminho é relativo a este arquivo). */
+@source "../";

@@ -6,7 +6,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { KitProvider } from "./kit-provider";
-import { ThemeScope, useTheme } from "./theme";
+import { ThemeScope, themeScript, useTheme } from "./theme";
 
 // `prefers-color-scheme` simulado: o jsdom não tem `matchMedia`.
 function mockSystemTheme(initial: "light" | "dark") {
@@ -29,11 +29,12 @@ function mockSystemTheme(initial: "light" | "dark") {
 }
 
 function ThemeProbe() {
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
   return (
     <div>
       <p>escolha: {theme}</p>
       <p>aplicado: {resolvedTheme}</p>
+      <button onClick={toggleTheme}>Alternar</button>
       <button onClick={() => setTheme("light")}>Claro</button>
       <button onClick={() => setTheme("dark")}>Escuro</button>
       <button onClick={() => setTheme("system")}>Sistema</button>
@@ -210,6 +211,64 @@ describe("tema em runtime (KitProvider + useTheme)", () => {
   it("useTheme sem KitProvider falha explícito", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<ThemeProbe />)).toThrow(/KitProvider/);
+  });
+});
+
+describe("toggleTheme", () => {
+  it("alterna claro e escuro a partir do tema em vigor e grava", async () => {
+    mockSystemTheme("dark");
+    render(
+      <KitProvider>
+        <ThemeProbe />
+      </KitProvider>,
+    );
+    // Escolha `system` com sistema escuro: o em vigor é o escuro.
+    await userEvent.click(screen.getByRole("button", { name: "Alternar" }));
+    expect(screen.getByText("escolha: light")).toBeInTheDocument();
+    expect(documentTheme()).toEqual(["light"]);
+    expect(window.localStorage.getItem("kit-theme")).toBe("light");
+
+    await userEvent.click(screen.getByRole("button", { name: "Alternar" }));
+    expect(screen.getByText("escolha: dark")).toBeInTheDocument();
+    expect(window.localStorage.getItem("kit-theme")).toBe("dark");
+  });
+});
+
+describe("themeScript", () => {
+  // O script roda como o do `<head>`: avaliado solto, sobre o documento real.
+  const run = (script: string) => new Function(script)();
+
+  it("põe a classe gravada no <html>", () => {
+    mockSystemTheme("light");
+    window.localStorage.setItem("kit-theme", "dark");
+    run(themeScript());
+    expect(documentTheme()).toEqual(["dark"]);
+  });
+
+  it("com `system`, segue o prefers-color-scheme", () => {
+    mockSystemTheme("dark");
+    window.localStorage.setItem("kit-theme", "system");
+    run(themeScript());
+    expect(documentTheme()).toEqual(["dark"]);
+  });
+
+  it("valor inválido ou ausente cai no tema padrão", () => {
+    mockSystemTheme("dark");
+    window.localStorage.setItem("kit-theme", "sepia");
+    run(themeScript({ defaultTheme: "light" }));
+    expect(documentTheme()).toEqual(["light"]);
+
+    document.documentElement.className = "";
+    window.localStorage.clear();
+    run(themeScript());
+    expect(documentTheme()).toEqual(["dark"]);
+  });
+
+  it("usa a chave pedida", () => {
+    mockSystemTheme("light");
+    window.localStorage.setItem("app-theme", "dark");
+    run(themeScript({ storageKey: "app-theme" }));
+    expect(documentTheme()).toEqual(["dark"]);
   });
 });
 
