@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
@@ -32,7 +32,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "15032026");
+    await userEvent.type(input, "15032026", { delay: null });
     expect(input).toHaveValue("15/03/2026");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -53,7 +53,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Review on" });
-    await userEvent.type(input, "03152026");
+    await userEvent.type(input, "03152026", { delay: null });
     expect(input).toHaveValue("03/15/2026");
 
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -72,7 +72,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "31022026");
+    await userEvent.type(input, "31022026", { delay: null });
     await userEvent.tab();
     expect(input).toHaveAccessibleDescription("Digite uma data válida, no formato dd/mm/aaaa.");
 
@@ -91,7 +91,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "1503");
+    await userEvent.type(input, "1503", { delay: null });
     await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(input).not.toHaveAttribute("aria-invalid");
@@ -113,7 +113,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "{Backspace}{Backspace}");
+    await userEvent.type(input, "{Backspace}{Backspace}", { delay: null });
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(onSubmit).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "1503");
+    await userEvent.type(input, "1503", { delay: null });
     await userEvent.tab({ shift: true });
     expect(screen.getByRole("button", { name: "Abrir calendário" })).toHaveFocus();
     expect(input).not.toHaveAttribute("aria-invalid");
@@ -164,7 +164,7 @@ describe("campo de data: digitação", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "15032027");
+    await userEvent.type(input, "15032027", { delay: null });
     await userEvent.tab();
     expect(input).toHaveAccessibleDescription("Use uma data até 31/12/2026.");
     expect(input).toHaveAttribute("aria-invalid", "true");
@@ -388,9 +388,13 @@ describe("campo de data com valor inválido de fora do campo", () => {
       />,
     );
 
-    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "Contrato anual");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "Contrato anual", {
+      delay: null,
+    });
     await userEvent.click(screen.getByRole("button", { name: "Próximo" }));
-    await userEvent.type(await screen.findByRole("textbox", { name: "Revisar em" }), "1503");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Revisar em" }), "1503", {
+      delay: null,
+    });
     await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
     await userEvent.click(await screen.findByRole("button", { name: "Próximo" }));
 
@@ -426,7 +430,7 @@ describe("campo de data com valor inválido de fora do campo", () => {
     render(<Harness />);
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "31022026");
+    await userEvent.type(input, "31022026", { delay: null });
     await userEvent.tab();
     expect(input).toHaveAttribute("aria-invalid", "true");
 
@@ -453,7 +457,7 @@ describe("campo de data com valor inválido de fora do campo", () => {
     );
 
     const input = screen.getByRole("textbox", { name: "Revisar em" });
-    await userEvent.type(input, "15032027{Enter}");
+    await userEvent.type(input, "15032027{Enter}", { delay: null });
     expect(input).toHaveAccessibleDescription("Use uma data até 31/12/2026.");
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -476,5 +480,156 @@ describe("DateField convencional: intervalo com clearable", () => {
 
     expect(onChange).toHaveBeenCalledWith(undefined);
     expect(screen.getByRole("textbox", { name: "Janela de coleta" })).toHaveValue("");
+  });
+});
+
+describe("campo de data com valueFormat iso", () => {
+  it("iso lê e grava texto yyyy-MM-dd", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ review: z.iso.date() })}
+        sections={[
+          { fields: [{ type: "date", name: "review", label: "Revisar em", valueFormat: "iso" }] },
+        ]}
+        defaultValues={{ review: "2026-03-15" }}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Revisar em" })).toHaveValue("15/03/2026");
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    await userEvent.click(await screen.findByRole("button", { name: /20 de março de 2026/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ review: "2026-03-20" });
+  });
+
+  it("iso digitado grava o texto do dia local, sem passar por UTC", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ review: z.iso.date() })}
+        sections={[
+          { fields: [{ type: "date", name: "review", label: "Revisar em", valueFormat: "iso" }] },
+        ]}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+
+    // Primeiro dia do ano: em fuso à frente de UTC, `toISOString` voltaria ao ano anterior.
+    await userEvent.type(screen.getByRole("textbox", { name: "Revisar em" }), "01012027", {
+      delay: null,
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ review: "2027-01-01" });
+  });
+
+  it("iso no intervalo grava from e to em texto", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ period: z.object({ from: z.iso.date(), to: z.iso.date() }) })}
+        sections={[
+          {
+            fields: [
+              { type: "date", name: "period", label: "Período", range: true, valueFormat: "iso" },
+            ],
+          },
+        ]}
+        defaultValues={{ period: { from: "2026-03-12", to: "2026-03-14" } }}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Período" })).toHaveValue("12/03/2026 – 14/03/2026");
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    await userEvent.click(await screen.findByRole("button", { name: /20 de março de 2026/ }));
+    await userEvent.click(screen.getByRole("button", { name: /16 de março de 2026/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ period: { from: "2026-03-16", to: "2026-03-20" } });
+  });
+
+  it("iso com texto inválido reprova no z.iso.date", async () => {
+    const onSubmit = vi.fn(async () => {});
+    const seen: unknown[] = [];
+    // Registra o que chega ao schema antes de validá-lo como `z.iso.date()`.
+    const isoDate = z.string().refine((value) => {
+      seen.push(value);
+      return z.iso.date().safeParse(value).success;
+    });
+    render(
+      <FormBuilder
+        schema={z.object({ review: isoDate })}
+        sections={[
+          { fields: [{ type: "date", name: "review", label: "Revisar em", valueFormat: "iso" }] },
+        ]}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Revisar em" });
+    await userEvent.type(input, "1503", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(seen.at(-1)).toBe("15/03");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("DateField convencional entrega o texto e aceita o texto como valor", async () => {
+    const onChange = vi.fn();
+    render(
+      <DateField label="Entrega" valueFormat="iso" defaultValue="2026-03-15" onChange={onChange} />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Entrega" })).toHaveValue("15/03/2026");
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    await userEvent.click(await screen.findByRole("button", { name: /20 de março de 2026/ }));
+
+    expect(onChange).toHaveBeenCalledWith("2026-03-20");
+  });
+});
+
+describe("campo de data em intervalo: teclado", () => {
+  it("Enter, espaço e Alt+ArrowDown abrem o calendário do intervalo", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ period: z.object({ from: z.date(), to: z.date() }).optional() })}
+        sections={[{ fields: [{ type: "date", name: "period", label: "Período", range: true }] }]}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: "Período" });
+
+    input.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    // Enter abre o calendário em vez de enviar o formulário.
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    input.focus();
+    await userEvent.keyboard(" ");
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    input.focus();
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 });

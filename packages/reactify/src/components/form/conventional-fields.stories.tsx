@@ -6,7 +6,7 @@ import { CheckboxField } from "./fields/checkbox-field";
 import { CurrencyField } from "./fields/currency-field";
 import { DateField } from "./fields/date-field";
 import { FileField } from "./fields/file-field";
-import type { DateRangeValue } from "./field-types";
+import type { DateRangeValue, FileFieldItem } from "./field-types";
 import { NumberField } from "./fields/number-field";
 import { OtpField } from "./fields/otp-field";
 import { RadioField } from "./fields/radio-field";
@@ -233,7 +233,7 @@ function sendInvoice(_file: File, onProgress: (ratio: number) => void) {
 function DeliverySchedule() {
   const [delivery, setDelivery] = useState<Date | undefined>(undefined);
   const [pickup, setPickup] = useState<DateRangeValue | undefined>(undefined);
-  const [invoices, setInvoices] = useState<File[]>([]);
+  const [invoices, setInvoices] = useState<FileFieldItem[]>([]);
   const today = new Date();
 
   return (

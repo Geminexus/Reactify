@@ -129,6 +129,10 @@ export interface KitMessages {
   /** A área de soltar enquanto um arquivo é arrastado sobre ela. */
   fileDropActive: string;
   fileList: string;
+  /** Botão do campo de arquivo no `layout="input"`; `multiple` aceita vários. */
+  fileChoose: (multiple: boolean) => string;
+  /** Texto da moldura do `layout="input"` sem arquivo escolhido. */
+  fileNone: string;
   removeFile: (name: string) => string;
   /** Arquivo acima de `maxSize`; recebe o limite formatado ("5 MB"). */
   fileTooLarge: (max: string) => string;
@@ -392,6 +396,8 @@ export const defaultMessages: KitMessages = {
       : "Solte o arquivo aqui ou clique para escolher",
   fileDropActive: "Solte para adicionar",
   fileList: "Arquivos",
+  fileChoose: (multiple) => (multiple ? "Escolher arquivos" : "Escolher arquivo"),
+  fileNone: "Nenhum arquivo",
   removeFile: (name) => `Remover ${name}`,
   fileTooLarge: (max) => `Maior que o limite de ${max}.`,
   fileTypeNotAccepted: (accept) => `Tipo não aceito. Use ${accept}.`,

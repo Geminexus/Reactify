@@ -1,9 +1,22 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactElement, type Ref } from "react";
-import { eachDayOfInterval, isAfter, isBefore, startOfDay } from "date-fns";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type Ref,
+} from "react";
+import { eachDayOfInterval, format, isAfter, isBefore, isValid, parse, startOfDay } from "date-fns";
 import type { Matcher } from "react-day-picker";
 import { z } from "zod";
 
-import type { DateRangeValue, FieldConfig, FieldRendererProps } from "../field-types";
+import type {
+  DateRangeValue,
+  FieldConfig,
+  FieldRendererProps,
+  IsoDateRangeValue,
+} from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Button } from "../../actions/button/button";
 import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/format";
@@ -43,6 +56,59 @@ function readValue<T>(schema: z.ZodType<T>, value: unknown, name: string, expect
   return parsed.data;
 }
 
+const isoSchema = z.string().optional();
+const isoRangeSchema = z.object({ from: z.string(), to: z.string() }).optional();
+
+const isoDayPattern = "yyyy-MM-dd";
+
+/**
+ * Lê o texto "yyyy-MM-dd" como o dia local (meia-noite local), nunca pelo
+ * `new Date("2026-03-15")`, que lê em UTC e volta um dia em fuso negativo.
+ * Texto que não é uma data que existe vira `Date` inválido.
+ */
+function readIsoDay(text: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return new Date(Number.NaN);
+  const date = parse(text, isoDayPattern, new Date(2000, 0, 1));
+  // A volta confere que nada foi ajustado na leitura ("2026-02-31").
+  return isValid(date) && format(date, isoDayPattern) === text ? date : new Date(Number.NaN);
+}
+
+/** Grava o dia local como "yyyy-MM-dd", a partir dos componentes locais (não `toISOString`). */
+function writeIsoDay(date: Date): string {
+  return format(date, isoDayPattern);
+}
+
+/**
+ * O valor do formulário em `valueFormat: "iso"` como o campo o usa por dentro:
+ * `Date` (inválido, se o texto não é uma data) ou `{ from, to }` de `Date`.
+ */
+function readIsoValue(value: unknown, name: string, range: boolean | undefined) {
+  if (range) {
+    const parsed = readValue(isoRangeSchema, value, name, "{ from: string; to: string }");
+    return parsed && { from: readIsoDay(parsed.from), to: readIsoDay(parsed.to) };
+  }
+  const text = readValue(isoSchema, value, name, "um texto yyyy-MM-dd");
+  return text === undefined || text === "" ? undefined : readIsoDay(text);
+}
+
+/** O valor que o campo escolheu, escrito como o `valueFormat: "iso"` guarda. */
+function writeIsoValue(
+  picked: Date | DateRangeValue | undefined,
+  text?: string,
+): string | IsoDateRangeValue | undefined {
+  if (picked === undefined) return undefined;
+  if (!(picked instanceof Date)) {
+    return { from: writeIsoDay(picked.from), to: writeIsoDay(picked.to) };
+  }
+  // Texto digitado que não virou data segue como o próprio texto.
+  return Number.isNaN(picked.getTime()) ? (text ?? "") : writeIsoDay(picked);
+}
+
+/** A tecla que abre o calendário no campo de intervalo: Enter, espaço e Alt+↓. */
+function opensCalendar(event: KeyboardEvent): boolean {
+  return event.key === "Enter" || event.key === " " || (event.key === "ArrowDown" && event.altKey);
+}
+
 /**
  * Chave de comparação do valor de data: o mesmo dia dá a mesma chave mesmo
  * em instâncias diferentes de `Date` (o formulário copia o valor).
@@ -67,12 +133,13 @@ function disabledDays(config: DateFieldConfig): Matcher[] {
  * texto em edição (`draft`) e o motivo de ele não virar valor. Texto completo
  * de uma data aceita vai ao formulário como a data; vazio, como `undefined`;
  * qualquer outro texto, como um `Date` inválido,
- * que o schema recusa. O motivo aparece ao sair (`leave`).
+ * que o schema recusa (com o texto digitado ao lado, para o `iso` gravá-lo).
+ * O motivo aparece ao sair (`leave`).
  */
 function useDateTyping(
   config: DateFieldConfig,
   current: unknown,
-  onChange: (value: Date | undefined) => void,
+  onChange: (value: Date | undefined, text?: string) => void,
 ) {
   const { messages, locale } = useKit();
   const inputFormat = useMemo(() => dateInputFormat(locale), [locale]);
@@ -138,14 +205,17 @@ function useDateTyping(
     // o `z.date()` do schema (opcional ou não) o recusa e o envio para, em vez
     // de sair sem a data (ou apagar a que estava salva).
     const next = masked === "" ? undefined : (accepted ?? new Date(Number.NaN));
+    // No `iso`, o valor inválido é o próprio texto: cada texto novo é um valor novo.
+    const textValue = config.valueFormat === "iso" && next instanceof Date && Number.isNaN(+next);
     const same =
-      next === current ||
-      (next instanceof Date &&
-        current instanceof Date &&
-        Object.is(next.getTime(), current.getTime()));
+      !textValue &&
+      (next === current ||
+        (next instanceof Date &&
+          current instanceof Date &&
+          Object.is(next.getTime(), current.getTime())));
     if (same) return;
     setEmittedKey(valueKey(next));
-    onChange(next);
+    onChange(next, masked);
   };
 
   const leave = () => {
@@ -239,6 +309,11 @@ function FieldCalendar({
  * `Date` inválido, que o `z.date()` do schema recusa (o envio para). Ao sair
  * do campo, o texto que não serve fica à vista com o erro do motivo.
  *
+ * Com `valueFormat: "iso"` o valor é o texto `"yyyy-MM-dd"` (do dia local, sem
+ * passar por UTC) e o texto digitado que não vira data vai ao valor como o
+ * próprio texto, que o `z.iso.date()` do schema recusa. No intervalo, Enter,
+ * espaço e Alt+↓ no campo abrem o calendário.
+ *
  * Partes: as da chave `Field` (`control` é o input do texto) e as próprias
  * (`dateFieldParts`, chave `DateField`): `popup` (o popover) e `calendar` (o
  * calendário dentro dele).
@@ -248,8 +323,8 @@ function FieldCalendar({
 export function DateFieldRenderer({
   config,
   id,
-  value,
-  onChange,
+  value: storedValue,
+  onChange: storeValue,
   onBlur,
   inputRef,
   error,
@@ -259,6 +334,11 @@ export function DateFieldRenderer({
   className,
 }: FieldRendererProps<DateFieldConfig>) {
   const { messages, locale, icons } = useKit();
+  // Por dentro o campo só fala `Date`; o `iso` traduz na entrada e na saída.
+  const iso = config.valueFormat === "iso";
+  const value = iso ? readIsoValue(storedValue, config.name, config.range) : storedValue;
+  const onChange = (next: Date | DateRangeValue | undefined, text?: string) =>
+    storeValue(iso ? writeIsoValue(next, text) : next);
   const typing = useDateTyping(config, value, onChange);
   const classNames = useFieldClassNames(config.classNames);
   const clearable = useFieldClearable(config.clearable);
@@ -366,6 +446,13 @@ export function DateFieldRenderer({
               // Enter envia o formulário sem sair do campo: o texto se julga antes,
               // para o erro ser o do motivo (fora do limite, data que não existe).
               onKeyDown={(event) => {
+                // O intervalo não se digita: Enter, espaço e Alt+↓ abrem o
+                // calendário (Enter não envia o formulário).
+                if (config.range && !readonly && !disabled && opensCalendar(event)) {
+                  event.preventDefault();
+                  setOpen(true);
+                  return;
+                }
                 if (event.key === "Enter") typing.leave();
               }}
               onBlur={onBlur}
@@ -407,11 +494,20 @@ export function DateFieldRenderer({
 /**
  * Props do `DateField`: a config do tipo `date` mais o contrato de valor. O
  * valor é um `Date` (ou `null` sem data) e, com `range`, um
- * `{ from, to }` (ou `null`).
+ * `{ from, to }` (ou `null`). Com `valueFormat="iso"`, o texto `"yyyy-MM-dd"`
+ * (e `{ from, to }` em texto com `range`).
  */
 export type DateFieldProps =
-  | (ConventionalProps<DateFieldConfig, Date | null> & { range?: false })
-  | (ConventionalProps<DateFieldConfig, DateRangeValue | null> & { range: true });
+  | (ConventionalProps<DateFieldConfig, Date | null> & { range?: false; valueFormat?: "date" })
+  | (ConventionalProps<DateFieldConfig, DateRangeValue | null> & {
+      range: true;
+      valueFormat?: "date";
+    })
+  | (ConventionalProps<DateFieldConfig, string | null> & { range?: false; valueFormat: "iso" })
+  | (ConventionalProps<DateFieldConfig, IsoDateRangeValue | null> & {
+      range: true;
+      valueFormat: "iso";
+    });
 
 /**
  * Data fora do `FormBuilder`, com a mesma máscara do `locale` do
@@ -427,9 +523,15 @@ export type DateFieldProps =
 export function DateField(props: DateFieldProps): ReactElement {
   return (
     <DateFieldRenderer
-      {...useConventionalField<DateFieldConfig, Date | DateRangeValue | null>(
+      {...useConventionalField<
+        DateFieldConfig,
+        Date | DateRangeValue | string | IsoDateRangeValue | null
+      >(
         "date",
-        props as ConventionalProps<DateFieldConfig, Date | DateRangeValue | null>,
+        props as ConventionalProps<
+          DateFieldConfig,
+          Date | DateRangeValue | string | IsoDateRangeValue | null
+        >,
         null,
       )}
     />

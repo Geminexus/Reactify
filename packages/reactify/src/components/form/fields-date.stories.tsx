@@ -170,6 +170,55 @@ export const DataComFeriados = meta.story({
   },
 });
 
+const invoiceSchema = z.object({
+  dueDate: z.iso.date("Informe o vencimento no formato dd/mm/aaaa."),
+  billingPeriod: z.object({ from: z.iso.date(), to: z.iso.date() }),
+});
+
+export const EdicaoComDataIso = meta.story({
+  name: "Edição com data em texto ISO",
+  render: () => (
+    <FormBuilder
+      schema={invoiceSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "date",
+              name: "dueDate",
+              label: "Vencimento da fatura",
+              valueFormat: "iso",
+              colSpan: 6,
+            },
+            {
+              type: "date",
+              name: "billingPeriod",
+              label: "Período de cobrança",
+              range: true,
+              valueFormat: "iso",
+              colSpan: 6,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{
+        dueDate: "2026-12-10",
+        billingPeriod: { from: "2026-11-01", to: "2026-11-30" },
+      }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Salvar fatura"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`valueFormat: "iso"`: o valor é o texto "yyyy-MM-dd" (e `{ from, to }` em texto com `range`), como a API devolve e o `z.iso.date()` valida; o campo mostra no formato do `locale`. O texto vale para o dia local, sem passar por UTC. Texto digitado que não vira data segue como o próprio texto, e o schema o recusa. No intervalo, Enter, espaço e Alt+↓ abrem o calendário.',
+      },
+    },
+  },
+});
+
 export const DataEmOutroLocale = meta.story({
   name: "Data em outro locale",
   render: () => (

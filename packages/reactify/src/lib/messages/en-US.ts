@@ -111,6 +111,8 @@ export const enUSMessages: KitMessages = {
     multiple ? "Drop files here or click to choose" : "Drop a file here or click to choose",
   fileDropActive: "Drop to add",
   fileList: "Files",
+  fileChoose: (multiple) => (multiple ? "Choose files" : "Choose file"),
+  fileNone: "No file",
   removeFile: (name) => `Remove ${name}`,
   fileTooLarge: (max) => `Larger than the ${max} limit.`,
   fileTypeNotAccepted: (accept) => `Type not accepted. Use ${accept}.`,

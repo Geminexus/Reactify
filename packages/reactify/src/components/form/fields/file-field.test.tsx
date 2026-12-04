@@ -401,3 +401,105 @@ describe("campo de arquivo convencional: estado do envio", () => {
     expect(onUploadStateChange).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("campo de arquivo: arquivo já enviado", () => {
+  const sent = {
+    name: "nota-fiscal-1032.pdf",
+    url: "https://arquivos.example.com/faturas/nota-fiscal-1032.pdf",
+    size: 120_000,
+  };
+  const itemsSchema = z.object({
+    files: z.array(
+      z.union([
+        z.instanceof(File),
+        z.object({ name: z.string(), url: z.string(), size: z.number() }),
+      ]),
+    ),
+  });
+  type Items = z.infer<typeof itemsSchema>;
+
+  function renderItems(field: Partial<Extract<FieldConfig<Items>, { type: "file" }>>) {
+    const onSubmit = vi.fn(async (_values: Items) => {});
+    render(
+      <FormBuilder
+        schema={itemsSchema}
+        sections={[{ fields: [{ type: "file", name: "files", label: "Anexos", ...field }] }]}
+        defaultValues={{ files: [sent] }}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />,
+    );
+    return { onSubmit };
+  }
+
+  it("arquivo existente aparece com link e sai ao remover", async () => {
+    const { onSubmit } = renderItems({});
+
+    const link = screen.getByRole("link", { name: "nota-fiscal-1032.pdf" });
+    expect(link).toHaveAttribute("href", sent.url);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    await userEvent.click(screen.getByRole("button", { name: "Remover nota-fiscal-1032.pdf" }));
+    expect(screen.queryByRole("link", { name: "nota-fiscal-1032.pdf" })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [] });
+  });
+
+  it("existente conta no maxFiles", async () => {
+    const [a, b] = [pdf("a.pdf"), pdf("b.pdf")];
+    const { onSubmit } = renderItems({ multiple: true, maxFiles: 2 });
+
+    drop([a, b]);
+
+    expect(within(item("b.pdf")).getByText("Envie no máximo 2 arquivos.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [sent, a] });
+  });
+
+  it("existente não passa por accept, maxSize nem upload, e não bloqueia o envio", async () => {
+    const upload = vi.fn(async () => {});
+    const { onSubmit } = renderItems({ accept: ".png", maxSize: 10, upload });
+
+    expect(screen.getByRole("link", { name: "nota-fiscal-1032.pdf" })).toBeInTheDocument();
+    expect(screen.queryByText(/Tipo não aceito|Maior que o limite/)).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(upload).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledWith({ files: [sent] });
+  });
+
+  it("sem multiple, o arquivo novo substitui o existente", async () => {
+    const novo = pdf("nota-fiscal-1033.pdf");
+    const { onSubmit } = renderItems({});
+
+    drop([novo]);
+
+    // O existente sai com a animação de saída da lista.
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: "nota-fiscal-1032.pdf" })).toBeNull(),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ files: [novo] });
+  });
+});
+
+describe("campo de arquivo: layout input", () => {
+  it("mostra o botão Escolher arquivo e os nomes na moldura", async () => {
+    const onChange = vi.fn();
+    render(<FileField label="Anexos" layout="input" onChange={onChange} />);
+
+    const choose = screen.getByRole("button", { name: /Escolher arquivo/ });
+    expect(choose).toBeInTheDocument();
+    expect(screen.queryByText("Solte o arquivo aqui ou clique para escolher")).toBeNull();
+
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("Sem input de arquivo.");
+    const file = pdf("contrato.pdf");
+    await userEvent.upload(input, file);
+
+    expect(onChange).toHaveBeenCalledWith([file]);
+    expect(document.querySelector("[data-slot=field-box]")).toHaveTextContent("contrato.pdf");
+  });
+});

@@ -340,12 +340,39 @@ export interface DateHoliday {
  * (date-fns), não com `JSON.stringify`/`toISOString`, que convertem a
  * meia-noite local para UTC e podem mudar o dia. Valor que volta da API, da
  * URL ou de search params é texto: leia-o para `Date` antes de chegar ao
- * campo, que falha com qualquer outro tipo.
+ * campo, que falha com qualquer outro tipo, ou use `valueFormat: "iso"`, em
+ * que o valor já é o texto `yyyy-MM-dd`.
  */
 export interface DateRangeValue {
   from: Date;
   to: Date;
 }
+
+/**
+ * Valor do campo de data com `valueFormat: "iso"` e `range`: as duas pontas
+ * em texto `yyyy-MM-dd`.
+ */
+export interface IsoDateRangeValue {
+  from: string;
+  to: string;
+}
+
+/**
+ * Arquivo que já está no servidor (edição de um registro com anexo): o campo
+ * de arquivo o lista com link e botão de remover. Não passa por `upload`,
+ * `accept` nem `maxSize`; conta no `maxFiles`.
+ */
+export interface ExistingFile {
+  /** Nome mostrado e usado no nome acessível do link e do botão de remover. */
+  name: string;
+  /** Endereço do arquivo; o link abre em nova aba. */
+  url: string;
+  /** Tamanho em bytes, para mostrar no `locale`; opcional. */
+  size?: number;
+}
+
+/** Um item do valor do campo de arquivo: um `File` escolhido agora ou um `ExistingFile`. */
+export type FileFieldItem = File | ExistingFile;
 
 /** Estado da opção que o `renderItem` do autocomplete recebe. */
 export interface AutocompleteItemState {
@@ -598,6 +625,15 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * acessível do dia. Não bloqueia (para isso, `isDateDisabled`).
          */
         holidays?: readonly DateHoliday[];
+        /**
+         * Como o valor viaja: `"date"` (padrão) é um `Date` (ou `DateRangeValue`
+         * com `range`); `"iso"` é o texto `"yyyy-MM-dd"` (ou `{ from, to }` em
+         * texto com `range`), o que a API e o `z.iso.date()` esperam. O texto
+         * lido e gravado vale para o dia local, sem passar por UTC. Texto
+         * digitado que não vira data vai ao valor como o próprio texto, e o
+         * `z.iso.date()` do schema o recusa.
+         */
+        valueFormat?: "date" | "iso";
       })
   | (FieldBase<V> &
       FieldBoxStyle & {
@@ -617,11 +653,20 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
   | (FieldBase<V, FileFieldPart> & {
       /**
        * Arquivos: área de soltar que também abre o seletor (clique, Enter ou
-       * espaço). O valor é `File[]` (vazio, `[]`); o kit não sobe nada sozinho.
-       * Arquivo fora de `accept`, acima de `maxSize` ou além de `maxFiles` fica
-       * na lista com o próprio erro e fora do valor; os demais entram.
+       * espaço). O valor é `FileFieldItem[]` (vazio, `[]`): os `File` escolhidos
+       * e, na edição, os `ExistingFile` que já estão no servidor; o kit não sobe
+       * nada sozinho. Arquivo fora de `accept`, acima de `maxSize` ou além de
+       * `maxFiles` fica na lista com o próprio erro e fora do valor; os demais
+       * entram.
        */
       type: "file";
+      /**
+       * A forma do campo: `"dropzone"` (padrão) é a área de soltar; `"input"` é
+       * uma moldura de campo com os nomes dos arquivos e o botão "Escolher
+       * arquivo", para formulário denso. A lista com remover, progresso e erro
+       * segue sob a moldura nos dois.
+       */
+      layout?: "dropzone" | "input";
       /** Vários arquivos. Sem ele, cada escolha substitui a anterior. */
       multiple?: boolean;
       /** Tipos aceitos, como no `<input type="file">`: `"image/*,.pdf"`. */
