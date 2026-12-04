@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
 
+import type { NavConfig } from "../nav/nav";
+
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
  * `inset` (regiões viram painéis com borda e raio sobre um fundo neutro).
@@ -51,6 +53,13 @@ export interface AppShellState {
    */
   endOpen: boolean;
   setEndOpen: (open: boolean) => void;
+  /** A `nav` do `AppShell`, que a `Drawer` e a `BottomNav` sem `nav` própria usam. */
+  nav: NavConfig | undefined;
+  /**
+   * O item ativo já resolvido: o `activeId` do `AppShell` ou, sem ele, o item
+   * da `nav` cujo `href` casa o `currentPath` do `KitProvider`.
+   */
+  activeId: string | undefined;
 }
 
 export const AppShellContext = createContext<AppShellState | null>(null);

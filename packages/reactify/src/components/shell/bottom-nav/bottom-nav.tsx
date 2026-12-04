@@ -7,7 +7,9 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { renderNavLink } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
 import { KitIcon } from "../../../lib/kit-icon";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
+import { useNavActive } from "../nav/use-nav-active";
 import { cn } from "../../../lib/utils";
 
 /** As partes da BottomNav, para `classNames`: `item` (cada link) e `more` (o botão Mais). */
@@ -21,9 +23,16 @@ export type BottomNavPart = (typeof bottomNavParts)[number];
 export const BOTTOM_NAV_INSET = "calc(var(--spacing) * 20 + env(safe-area-inset-bottom))";
 
 export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children"> {
-  /** A mesma config da Drawer: entram os links com `mobile: true`. */
-  nav: NavConfig;
-  /** `id` do item da página aberta. */
+  /**
+   * A mesma config da Drawer: entram os links com `mobile: true`. Sem ela, a
+   * `nav` do `AppShell`; sem nenhuma das duas, a barra não desenha nada (e
+   * avisa no console, em desenvolvimento).
+   */
+  nav?: NavConfig;
+  /**
+   * `id` do item da página aberta. Sem ele, o do `AppShell` (quando a `nav`
+   * vem dele) ou o item cujo `href` casa o `currentPath` do `KitProvider`.
+   */
   activeId?: string;
   /** Nome acessível do `<nav>`. Padrão: a mensagem `mainNavigation` do kit. */
   label?: string;
@@ -45,12 +54,23 @@ const itemClass = cn(
  * `BottomNav`).
  */
 export function BottomNav(allProps: BottomNavProps) {
-  const { nav, activeId, label, className, classNames, ...rest } = useKitDefaults(
-    "BottomNav",
-    allProps,
-  );
+  const {
+    nav: ownNav,
+    activeId: ownActiveId,
+    label,
+    className,
+    classNames,
+    ...rest
+  } = useKitDefaults("BottomNav", allProps);
   const { messages, linkRenderer: renderLink } = useKit();
   const shell = useAppShell();
+  const { nav, activeId } = useNavActive(ownNav, ownActiveId);
+  if (nav === undefined) {
+    warnOnce(
+      "BottomNav: sem `nav`. Passe a `nav` na BottomNav ou no AppShell; nada foi desenhado.",
+    );
+    return null;
+  }
   const items = nav.flatMap((section) => section.items);
   // Só link `mobile` entra na barra; grupo e ação ficam na drawer (o "Mais").
   const links = items.filter((item): item is NavLink => isNavLink(item) && item.mobile === true);
@@ -69,7 +89,7 @@ export function BottomNav(allProps: BottomNavProps) {
       )}
     >
       {links.map((link) => {
-        const active = link.id === activeId;
+        const active = link.id === activeId && !link.disabled;
         const element = renderNavLink(
           renderLink,
           link,

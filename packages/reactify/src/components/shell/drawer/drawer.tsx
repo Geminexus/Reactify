@@ -15,6 +15,7 @@ import {
 import { useAppShell } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
 import { NavList, navListParts, type NavListPart } from "../nav/nav-list";
+import { useNavActive } from "../nav/use-nav-active";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
 import { useMediaQuery } from "../../../hooks/use-media-query";
 import { breakpointQuery, responsiveEntries, type Responsive } from "../../../lib/breakpoints";
@@ -95,9 +96,15 @@ export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
   header?: ReactNode | ((state: DrawerRenderState) => ReactNode);
   /** Rodapé (o usuário). Função: como no `header`. */
   footer?: ReactNode | ((state: DrawerRenderState) => ReactNode);
-  /** A navegação por config; no lugar dela, o `children`. */
+  /**
+   * A navegação por config; no lugar dela, o `children`. A `start` dentro do
+   * `AppShell` sem `children` usa a `nav` dele quando não passa a própria.
+   */
   nav?: NavConfig;
-  /** `id` do item da página aberta. */
+  /**
+   * `id` do item da página aberta. Sem ele, o do `AppShell` (quando a `nav`
+   * vem dele) ou o item cujo `href` casa o `currentPath` do `KitProvider`.
+   */
   activeId?: string;
   /** Como o grupo da `nav` abre os filhos. Padrão: `accordion`. */
   submenu?: "flyout" | "accordion";
@@ -169,8 +176,8 @@ export function Drawer(allProps: DrawerProps) {
     onOpenChange,
     header,
     footer,
-    nav,
-    activeId,
+    nav: ownNav,
+    activeId: ownActiveId,
     submenu = "accordion",
     label,
     className,
@@ -180,6 +187,11 @@ export function Drawer(allProps: DrawerProps) {
   } = useKitDefaults("Drawer", allProps);
   const { messages } = useKit();
   const shell = useAppShell();
+  // A `nav` do AppShell só serve à drawer `start` sem `children`: a `end` e a
+  // de conteúdo livre não são a navegação do app.
+  const { nav, activeId } = useNavActive(ownNav, ownActiveId, {
+    useShellNav: location === "start" && !hasContent(children),
+  });
   const ownMode = useResolvedMode(responsiveMode);
   const [openState, setOpenState] = useState(defaultOpen);
   // Dentro do shell, a temporária abre pelo estado dele, que é a fonte única:

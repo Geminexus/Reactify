@@ -66,7 +66,7 @@ async function openAndCloseUserMenu(canvasElement: HTMLElement) {
 interface DemoProps {
   nav: NavConfig;
   layout?: AppShellProps["layout"];
-  /** Props da drawer `start`; a `nav` e o `activeId` vêm do roteador. */
+  /** Props da drawer `start`; a `nav` vem da casca e o item ativo, do `currentPath` do roteador. */
   drawer?: Omit<DrawerProps, "nav" | "activeId">;
   appBar?: (route: RouteState) => ReactNode;
   mobileNav?: boolean;
@@ -83,14 +83,11 @@ function ShellDemo({ nav, layout, drawer, appBar, mobileNav, end, initial, child
         <AppShell
           data-testid="casca"
           layout={layout}
+          nav={nav}
           appBar={appBar?.(route)}
-          start={<Drawer {...drawer} nav={nav} activeId={route.activeId} />}
+          start={<Drawer {...drawer} />}
           end={end}
-          mobileNav={
-            mobileNav ? (
-              <BottomNav nav={nav} activeId={route.activeId} label="Atalhos" />
-            ) : undefined
-          }
+          mobileNav={mobileNav ? <BottomNav label="Atalhos" /> : undefined}
         >
           {children ? children(route) : <RoutePage label={route.label} />}
         </AppShell>

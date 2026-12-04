@@ -37,6 +37,8 @@ function MobileShell({ children }: { children: React.ReactNode }) {
         hasEnd: false,
         endOpen: false,
         setEndOpen: () => {},
+        nav: undefined,
+        activeId: undefined,
       }}
     >
       {children}

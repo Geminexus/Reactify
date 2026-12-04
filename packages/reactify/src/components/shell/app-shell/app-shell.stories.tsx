@@ -14,8 +14,9 @@ import { AppShell, type AppShellProps } from "./app-shell";
 import { AppBar } from "../app-bar/app-bar";
 import { BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer } from "../drawer/drawer";
-import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
+import { findActiveNavId, isNavLink, type NavConfig, type NavLink } from "../nav/nav";
 import { Page, type PageProps } from "../page/page";
+import { Routed } from "./app-shell-layouts.fixtures";
 import { Button } from "../../actions/button/button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import preview from "../../../../../../apps/docs/.storybook/preview";
@@ -128,10 +129,10 @@ type DemoProps = Pick<
   page?: Partial<PageProps>;
 };
 
-/** Na vitrine, o link troca o item ativo em vez de navegar (sem router). */
+/** Na vitrine, o link troca o caminho aberto em vez de navegar (sem router). */
 function ShellDemo({ page, ...props }: DemoProps) {
-  const [activeId, setActiveId] = useState("orders");
-  const active = links.find((item) => item.id === activeId);
+  const [path, setPath] = useState("/pedidos");
+  const active = links.find((item) => item.id === findActiveNavId(nav, path));
   const renderLink = (href: string, children: ReactNode, linkProps: LinkRenderProps) => (
     <a
       href={href}
@@ -140,17 +141,17 @@ function ShellDemo({ page, ...props }: DemoProps) {
         // O `onClick` da peça (fechar a gaveta) roda antes.
         linkProps.onClick?.(event);
         event.preventDefault();
-        const item = links.find((candidate) => candidate.href === href);
-        if (item) setActiveId(item.id);
+        setPath(href);
       }}
     >
       {children}
     </a>
   );
   return (
-    <KitProvider linkRenderer={renderLink}>
+    <KitProvider linkRenderer={renderLink} currentPath={path}>
       <AppShell
         {...props}
+        nav={nav}
         data-testid="casca"
         appBar={
           <AppBar
@@ -165,8 +166,8 @@ function ShellDemo({ page, ...props }: DemoProps) {
             }
           />
         }
-        start={<Drawer nav={nav} activeId={activeId} />}
-        mobileNav={<BottomNav nav={nav} activeId={activeId} label="Atalhos" />}
+        start={<Drawer />}
+        mobileNav={<BottomNav label="Atalhos" />}
         footer={<StatusBar inset={props.variant === "inset"} />}
       >
         <Page
@@ -549,5 +550,72 @@ export const SoTexto = meta.story({
     await userEvent.tab();
     await expect(canvas.getByRole("main")).toHaveFocus();
     await expectOnlyMainScrolls(canvasElement);
+  },
+});
+
+const routeNav: NavConfig = [
+  {
+    id: "main",
+    items: [
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "/pedidos" },
+      {
+        id: "catalog",
+        label: "Cadastros",
+        icon: <BoxesIcon />,
+        children: [
+          { id: "products", label: "Produtos", href: "/produtos" },
+          { id: "stock", label: "Estoque", href: "/estoque" },
+        ],
+      },
+      {
+        id: "invoices",
+        label: "Faturas",
+        icon: <FileTextIcon />,
+        href: "/faturas",
+        disabled: "Disponível no plano Pro",
+      },
+      { id: "deliveries", label: "Entregas", icon: <TruckIcon />, href: "/entregas" },
+    ],
+  },
+];
+
+export const RotaAtiva = meta.story({
+  name: "Rota ativa",
+  globals: desktop,
+  render: (args) => (
+    <Routed nav={routeNav} initial="stock">
+      {(route) => (
+        <AppShell {...args} nav={routeNav} data-testid="casca" start={<Drawer />}>
+          <Page title={route.label} description="O item ativo vem do caminho aberto.">
+            <p className="text-ui text-muted-foreground">Conteúdo de {route.label}.</p>
+          </Page>
+        </AppShell>
+      )}
+    </Routed>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A `nav` mora no `AppShell` e a `Drawer` a lê dele. O item ativo sai do `currentPath` do `KitProvider`: o filho `Estoque` marca o grupo `Cadastros`, e `Faturas`, desabilitada com motivo, nunca fica ativa.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Estoque" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const invoices = canvas.getByRole("link", { name: "Faturas" });
+    await expect(invoices).toHaveAttribute("aria-disabled", "true");
+    await expect(invoices).toHaveAccessibleDescription("Disponível no plano Pro");
+    await expect(invoices).not.toHaveAttribute("aria-current");
+    await userEvent.click(canvas.getByRole("link", { name: "Entregas" }));
+    await expect(canvas.getByRole("link", { name: "Entregas" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: "Estoque" })).not.toHaveAttribute("aria-current");
   },
 });
