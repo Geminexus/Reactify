@@ -199,6 +199,27 @@ describe("fronteira do pacote (dist)", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("todo componente da tabela do guia do consumidor sai da raiz", () => {
+    // O guia promete: "Todos saem da raiz". A coluna Subcaminho da tabela é a
+    // fonte; o `src/index.ts`, o que a raiz entrega.
+    const guide = readFileSync(path.join(packageDir, "AGENTS.md"), "utf8");
+    const listed = [
+      ...new Set(
+        [...guide.matchAll(/^\|[^|\n]+\|[^|\n]+\|\s*`([a-z0-9/-]+)`\s*\|$/gm)].map(
+          ([, subpath]) => subpath,
+        ),
+      ),
+    ];
+    const barrel = readFileSync(path.join(packageDir, "src/index.ts"), "utf8");
+    const missing = listed.filter(
+      (subpath) => !barrel.includes(`export * from "./components/${subpath}";`),
+    );
+
+    // Prova de que a tabela foi lida: ela tem dezenas de linhas.
+    expect(listed.length).toBeGreaterThan(40);
+    expect(missing).toEqual([]);
+  });
+
   it("o KitProvider não puxa o Zod: página que não valida não paga por ele", () => {
     const { seen, offenders } = walkStaticImports("lib/kit-provider.js", /^zod(\/|$)/);
 
