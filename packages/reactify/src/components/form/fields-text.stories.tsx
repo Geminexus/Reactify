@@ -95,6 +95,53 @@ export const NumeroComPasso = meta.story({
   },
 });
 
+const narrowSchema = z.object({
+  quantity: z.number().optional(),
+  stock: z.number().optional(),
+});
+
+export const NumeroEstreito = meta.story({
+  name: "Número em coluna estreita",
+  render: () => (
+    <div className="w-[180px]">
+      <FormBuilder
+        schema={narrowSchema}
+        sections={[
+          {
+            fields: [
+              { type: "number", name: "quantity", label: "Quantidade" },
+              { type: "number", name: "stock", label: "Estoque", suffix: "un" },
+            ],
+          },
+        ]}
+        defaultValues={{ quantity: 1, stock: 40 }}
+        onSubmit={fn(async () => {})}
+        submitLabel="Salvar"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const label of ["Quantidade", "Estoque"]) {
+      const boxEl = canvas
+        .getByRole("textbox", { name: label })
+        .closest("[data-slot=field-box]") as HTMLElement;
+      const increase = within(boxEl).getByRole("button", { name: "Aumentar" });
+      const box = boxEl.getBoundingClientRect();
+      const button = increase.getBoundingClientRect();
+      await expect(button.width).toBeGreaterThan(0);
+      await expect(button.right).toBeLessThanOrEqual(box.right + 0.5);
+    }
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "Numa coluna de 180px, os passos − e + continuam dentro da moldura.",
+      },
+    },
+  },
+});
+
 const maskSchema = z.object({
   cpf: z.string().optional(),
   cnpj: z.string().optional(),
