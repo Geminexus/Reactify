@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
@@ -10,6 +10,11 @@ import { KitDefaults } from "../../lib/kit-defaults";
 import { KitProvider } from "../../lib/kit-provider";
 import { enUSMessages } from "../../lib/messages/en-US";
 import { rules } from "../../lib/rules";
+
+// Os testes que silenciam o `console.error` não o deixam silenciado para os seguintes.
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const schema = z.object({
   name: z.string().min(1),
