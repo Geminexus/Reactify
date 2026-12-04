@@ -473,3 +473,87 @@ describe("campo autocomplete com multiple", () => {
     });
   });
 });
+
+describe("campo autocomplete: limpar, chips, filtro e busca mínima", () => {
+  const channels: FieldOption[] = [
+    { value: "c1", label: "Padaria Estrela", description: "CNPJ 11.222.333/0001-44" },
+    { value: "c2", label: "Mercado Sol", description: "CNPJ 55.666.777/0001-88" },
+    { value: "c3", label: "Café Aurora" },
+    { value: "c4", label: "Empório Lua" },
+    { value: "c5", label: "Mercearia Norte" },
+  ];
+
+  function setupField(field: Record<string, unknown>, defaultValues: Record<string, unknown>) {
+    render(
+      <FormBuilder
+        schema={z.object({ customers: z.any() })}
+        sections={[
+          {
+            fields: [
+              {
+                type: "autocomplete",
+                name: "customers",
+                label: "Clientes",
+                ...field,
+              } as never,
+            ],
+          },
+        ]}
+        defaultValues={defaultValues}
+        onSubmit={async () => {}}
+      />,
+    );
+    return screen.getByRole("combobox", { name: "Clientes" });
+  }
+
+  it("com valor e clearable, Limpar e abrir lista convivem", () => {
+    setupField({ options: channels, clearable: true }, { customers: "c1" });
+
+    expect(screen.getByRole("button", { name: "Limpar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir opções" })).toBeInTheDocument();
+  });
+
+  it("maxChips mostra os primeiros e o +N", async () => {
+    setupField(
+      { options: channels, multiple: true, maxChips: 2 },
+      { customers: ["c1", "c2", "c3", "c4", "c5"] },
+    );
+
+    expect(screen.getAllByRole("button", { name: /^Remover / })).toHaveLength(2);
+    const more = screen.getByRole("button", { name: "Mostrar mais 3 escolhas" });
+    expect(more).toHaveTextContent("+3");
+
+    await userEvent.click(more);
+    expect(
+      await screen.findByRole("option", { name: /Café Aurora/, selected: true }),
+    ).toBeVisible();
+  });
+
+  it("filter próprio acha pela descrição", async () => {
+    const input = setupField(
+      {
+        options: channels,
+        filter: (option: FieldOption, query: string) =>
+          option.label.includes(query) || !!option.description?.includes(query),
+      },
+      {},
+    );
+
+    await userEvent.type(input, "11.222");
+
+    expect(await screen.findByRole("option", { name: /Padaria Estrela/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Mercado Sol/ })).not.toBeInTheDocument();
+  });
+
+  it("minQueryLength não busca ao abrir com texto curto", async () => {
+    const loadOptions = vi.fn(async () => channels);
+    const input = setupField({ loadOptions, minQueryLength: 2 }, {});
+
+    await userEvent.click(input);
+    expect(await screen.findByText("Nada encontrado.")).toBeInTheDocument();
+    expect(loadOptions).not.toHaveBeenCalled();
+
+    await userEvent.type(input, "ma");
+    await waitFor(() => expect(loadOptions).toHaveBeenCalledWith("ma"));
+  });
+});

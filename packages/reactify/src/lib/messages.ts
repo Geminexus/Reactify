@@ -103,6 +103,8 @@ export interface KitMessages {
   nothingFound: string;
   createOption: (text: string) => string;
   removeOption: (label: string) => string;
+  /** Botão "+N" do autocomplete com `maxChips`: abre a lista com as escolhas que não cabem. */
+  moreChosen: (count: string) => string;
   clearInput: string;
   /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
   optionalMark: string;
@@ -369,6 +371,7 @@ export const defaultMessages: KitMessages = {
   nothingFound: "Nada encontrado.",
   createOption: (text) => `Criar “${text}”`,
   removeOption: (label) => `Remover ${label}`,
+  moreChosen: (count) => `Mostrar mais ${count} escolhas`,
   clearInput: "Limpar",
   optionalMark: "opcional",
   characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),
