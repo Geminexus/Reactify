@@ -173,12 +173,14 @@ const fillPanelClass = {
 
 // O lado preso rola por dentro quando é mais alto que a vista, com folga
 // embaixo. A vista é o `main` do `AppShell` (`--shell-main-height`) ou, fora
-// dele, a tela.
+// dele, a tela. Com o documento rolando (`scroll="document"` no celular), o
+// topo soma a app bar presa (`--shell-sticky-top`, `0px` quando o `main` rola);
+// a vista já a desconta.
 const stickyClass = {
-  sm: "sm:sticky sm:top-(--split-sticky-offset) sm:self-start sm:overflow-y-auto sm:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
-  md: "md:sticky md:top-(--split-sticky-offset) md:self-start md:overflow-y-auto md:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
-  lg: "lg:sticky lg:top-(--split-sticky-offset) lg:self-start lg:overflow-y-auto lg:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
-  xl: "xl:sticky xl:top-(--split-sticky-offset) xl:self-start xl:overflow-y-auto xl:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  sm: "sm:sticky sm:top-[calc(var(--shell-sticky-top,0px)+var(--split-sticky-offset))] sm:self-start sm:overflow-y-auto sm:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  md: "md:sticky md:top-[calc(var(--shell-sticky-top,0px)+var(--split-sticky-offset))] md:self-start md:overflow-y-auto md:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  lg: "lg:sticky lg:top-[calc(var(--shell-sticky-top,0px)+var(--split-sticky-offset))] lg:self-start lg:overflow-y-auto lg:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
+  xl: "xl:sticky xl:top-[calc(var(--shell-sticky-top,0px)+var(--split-sticky-offset))] xl:self-start xl:overflow-y-auto xl:max-h-[calc(var(--shell-main-height,100dvh)-var(--split-sticky-offset)-var(--spacing)*4)]",
 } as const;
 
 // Sem campo nem link dentro, o Tab não teria onde parar no painel que rola: só

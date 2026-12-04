@@ -183,6 +183,27 @@ describe("AppShell", () => {
     expect(screen.queryByRole("button", { name: "Abrir menu" })).toBeNull();
   });
 
+  it('scroll="document" no celular: a raiz não prende a altura e o main deixa de ser o scroller', () => {
+    stubMatchMedia(phone);
+    render(<Shell scroll="document" />, { wrapper: RouterLinks });
+
+    const root = screen.getByTestId("casca");
+    expect(root).not.toHaveClass("overflow-hidden");
+    expect(root).not.toHaveClass("h-dvh");
+    expect(root).toHaveClass("min-h-dvh");
+    expect(screen.getByRole("main")).not.toHaveClass("overflow-auto");
+    // A folga da BottomNav segue na raiz.
+    expect(root.style.getPropertyValue("--shell-bottom-inset")).toBe(BOTTOM_NAV_INSET);
+  });
+
+  it('scroll="document" no desktop não muda nada: só o main rola', () => {
+    stubMatchMedia(desktop);
+    render(<Shell scroll="document" />, { wrapper: RouterLinks });
+
+    expect(screen.getByTestId("casca")).toHaveClass("h-dvh", "overflow-hidden");
+    expect(screen.getByRole("main")).toHaveClass("overflow-auto");
+  });
+
   it("classNames.main chega no main e o data-testid na raiz", () => {
     stubMatchMedia(desktop);
     render(<Shell classNames={{ main: "custom-main" }} />, { wrapper: RouterLinks });

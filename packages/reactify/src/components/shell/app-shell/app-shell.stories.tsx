@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   BarChart3Icon,
   BoxesIcon,
@@ -15,7 +15,7 @@ import { AppBar } from "../app-bar/app-bar";
 import { BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer } from "../drawer/drawer";
 import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
-import { Page } from "../page/page";
+import { Page, type PageProps } from "../page/page";
 import { Button } from "../../actions/button/button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import preview from "../../../../../../apps/docs/.storybook/preview";
@@ -122,11 +122,14 @@ function appBarOf(canvasElement: HTMLElement): HTMLElement {
 
 type DemoProps = Pick<
   AppShellProps,
-  "variant" | "layout" | "mobileBreakpoint" | "className" | "classNames"
->;
+  "variant" | "layout" | "mobileBreakpoint" | "scroll" | "className" | "classNames"
+> & {
+  /** Props extras da `Page` de exemplo (cabeçalho preso, `saveBar`). */
+  page?: Partial<PageProps>;
+};
 
 /** Na vitrine, o link troca o item ativo em vez de navegar (sem router). */
-function ShellDemo(props: DemoProps) {
+function ShellDemo({ page, ...props }: DemoProps) {
   const [activeId, setActiveId] = useState("orders");
   const active = links.find((item) => item.id === activeId);
   const renderLink = (href: string, children: ReactNode, linkProps: LinkRenderProps) => (
@@ -166,7 +169,12 @@ function ShellDemo(props: DemoProps) {
         mobileNav={<BottomNav nav={nav} activeId={activeId} label="Atalhos" />}
         footer={<StatusBar inset={props.variant === "inset"} />}
       >
-        <Page title={active?.label ?? ""} icon={active?.icon} description="Últimos 30 registros.">
+        <Page
+          title={active?.label ?? ""}
+          icon={active?.icon}
+          description="Últimos 30 registros."
+          {...page}
+        >
           <OrderLines />
         </Page>
       </AppShell>
@@ -215,6 +223,13 @@ const meta = preview.meta({
       description: "Abaixo deste corte, a tela é de celular.",
       table: { defaultValue: { summary: "md" } },
     },
+    scroll: {
+      control: "inline-radio",
+      options: ["main", "document"],
+      description:
+        "Quem rola no celular: `main` (só o conteúdo, a raiz fica na altura da tela) ou `document` (a página inteira, para a barra de endereço recolher; a app bar fica presa no topo). No desktop só o `main` rola.",
+      table: { defaultValue: { summary: "main" } },
+    },
     appBar: { control: false, description: "A barra do topo (`AppBar`)." },
     start: { control: false, description: "A drawer do início (`Drawer` com a `nav`)." },
     end: { control: false, description: "A drawer do fim (detalhes, filtros)." },
@@ -231,6 +246,7 @@ const meta = preview.meta({
 **Responsividade**
 - A partir do \`mobileBreakpoint\` (padrão \`md\`, 768px): a drawer \`start\` fica na tela (permanente ou rail) e a \`mobileNav\` não aparece.
 - Abaixo dele: a drawer \`start\` vira temporária e abre pelo botão de menu da \`AppBar\`; a \`mobileNav\` aparece fixa no pé, e a raiz reserva embaixo a altura dela (\`--shell-bottom-inset\`, \`0px\` sem ela): o \`main\` e o rodapé terminam acima da navegação. Voltar ao desktop fecha a drawer temporária.
+- Com \`scroll="document"\`, abaixo dele quem rola é o documento (a barra de endereço do navegador recolhe) e a app bar fica presa no topo.
 
 **Quando usar**
 - Uma vez, na raiz do app, com as peças de cada região (\`AppBar\`, \`Drawer\`, \`BottomNav\`).
@@ -389,6 +405,64 @@ export const InsetNoCelular = meta.story({
     const style = getComputedStyle(shellRoot);
     await expect(style.paddingLeft).toBe("0px");
     await expect(parseFloat(style.paddingBottom)).toBeGreaterThan(0);
+  },
+});
+
+export const CelularRolaDocumento = meta.story({
+  name: "Celular rola o documento",
+  globals: phone,
+  args: { scroll: "document" },
+  render: (args) => (
+    <ShellDemo
+      {...args}
+      page={{
+        stickyHeader: true,
+        saveBar: { dirty: true, onSave: fn(), onReset: fn() },
+      }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`scroll="document"`: abaixo do `mobileBreakpoint` quem rola é o documento, e não o `main`, para a barra de endereço do navegador recolher. A app bar fica presa no topo, o cabeçalho preso da página para logo abaixo dela, a `SaveBar` e o fim da página ficam acima da `BottomNav`. No desktop, só o `main` rola, como no padrão.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scroller = canvasElement.ownerDocument.scrollingElement;
+    if (!scroller) throw new Error("documento sem scrollingElement");
+    const main = canvas.getByRole("main");
+    const bar = appBarOf(canvasElement);
+    const nav = canvas.getByRole("navigation", { name: "Atalhos" });
+    // O `main` não rola sozinho: a página inteira passa da tela.
+    await expect(main.scrollHeight).toBeLessThanOrEqual(main.clientHeight);
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+
+    scroller.scrollTo(0, 400);
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+    // A app bar continua no topo; o cabeçalho preso da página, logo abaixo dela.
+    await expect(Math.round(rect(bar).top)).toBe(0);
+    const header = canvasElement.querySelector('[data-slot="page-header"]');
+    if (!header) throw new Error("cabeçalho da página não encontrado");
+    await waitFor(() => expect(Math.round(rect(header).top)).toBe(Math.round(rect(bar).bottom)));
+    // A `SaveBar` presa ao pé fica acima da `BottomNav`.
+    const saveBar = canvasElement.querySelector('[data-slot="save-bar"]');
+    if (!saveBar) throw new Error("SaveBar não encontrada");
+    await expect(rect(saveBar).bottom).toBeLessThanOrEqual(rect(nav).top + 0.5);
+
+    // No fim da página, o rodapé termina acima da `BottomNav`.
+    scroller.scrollTo(0, scroller.scrollHeight);
+    const footer = canvas.getByText("Estoque sincronizado há 2 minutos");
+    await waitFor(() =>
+      expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(
+        scroller.scrollHeight - 1,
+      ),
+    );
+    await expect(rect(footer).bottom).toBeLessThanOrEqual(rect(nav).top + 0.5);
+    await expect(Math.round(rect(bar).top)).toBe(0);
+    scroller.scrollTo(0, 0);
   },
 });
 
