@@ -39,20 +39,25 @@ const meta = preview.meta({
     gap: {
       control: "inline-radio",
       options: ["none", "xs", "sm", "md", "lg", "xl"],
-      description: "Espaço da escala do kit.",
+      description:
+        "Espaço da escala do kit; aceita `{ x, y }` e um valor por corte (`{ base: 'sm', md: 'lg' }`).",
       table: { defaultValue: { summary: "md" } },
     },
     align: {
       control: "inline-radio",
-      options: ["start", "center", "end", "stretch"],
-      description: "Alinhamento no eixo cruzado.",
+      options: ["start", "center", "end", "stretch", "baseline"],
+      description: "Alinhamento no eixo cruzado; aceita um valor por corte.",
       table: { defaultValue: { summary: "stretch" } },
     },
     justify: {
       control: "inline-radio",
-      options: ["start", "between", "end"],
-      description: "Distribuição no eixo principal.",
+      options: ["start", "center", "end", "between", "around", "evenly"],
+      description: "Distribuição no eixo principal; aceita um valor por corte.",
       table: { defaultValue: { summary: "start" } },
+    },
+    render: {
+      control: false,
+      description: "Troca a tag da raiz, por exemplo `render={<ul />}` para uma lista.",
     },
     children: { control: false, description: "Itens." },
   },
@@ -154,6 +159,61 @@ export const PadraoDeEspaco = meta.story({
   ),
   play: async ({ canvas }) => {
     await expect(getComputedStyle(canvas.getByTestId("pilha")).rowGap).toBe("40px");
+  },
+});
+
+export const ListaComoUl = meta.story({
+  name: "Lista como ul",
+  parameters: {
+    docs: {
+      description: {
+        story: "`render={<ul />}` desenha a pilha como lista de tarefas, com itens `li`.",
+      },
+    },
+  },
+  render: () => (
+    <Stack render={<ul />} gap="xs" aria-label="Tarefas do dia">
+      {["Separar o pedido 1042", "Emitir a fatura 3318", "Conferir o estoque de parafusos"].map(
+        (task) => (
+          <li key={task} className="text-ui text-foreground">
+            <Block>{task}</Block>
+          </li>
+        ),
+      )}
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("list", { name: "Tarefas do dia" })).toBeVisible();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+  },
+});
+
+export const Centralizado = meta.story({
+  name: "Centralizado",
+  parameters: {
+    docs: {
+      description: {
+        story: "Estado vazio centrado nos dois eixos com `align` e `justify` em `center`.",
+      },
+    },
+  },
+  render: () => (
+    <Stack
+      align="center"
+      justify="center"
+      gap="sm"
+      className="h-64 rounded-md border border-dashed border-border"
+      data-testid="vazio"
+    >
+      <span className="text-ui font-semibold text-foreground">Nenhuma entrega agendada</span>
+      <span className="text-ui text-muted-foreground">As entregas de hoje aparecem aqui.</span>
+      <Button variant="outlined">Agendar entrega</Button>
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    const style = getComputedStyle(canvas.getByTestId("vazio"));
+    await expect(style.alignItems).toBe("center");
+    await expect(style.justifyContent).toBe("center");
   },
 });
 
