@@ -70,7 +70,7 @@ function relativeLuminanceOf([lightness, chroma, hue]: [number, number, number])
 }
 
 // Só a gramática que o `tokens.css` usa nos canais: número, `l`, `c`, `h`, `y`,
-// `min(a, b)`, `calc(K * x)` e `clamp(0, (N - l|y) * K, 1)`. O resto falha explícito.
+// `min(a, b)`, `max(a, b)`, `calc(K * x)` e `clamp(0, (N - l|y) * K, 1)`. O resto falha explícito.
 function evaluateChannel(
   expression: string,
   channels: { l: number; c: number; h: number; y: number },
@@ -81,9 +81,10 @@ function evaluateChannel(
   }
   const calc = /^calc\(([\d.]+) \* (.+)\)$/.exec(expression);
   if (calc) return Number(calc[1]) * evaluateChannel(calc[2], channels);
-  const min = /^min\((.+)\)$/.exec(expression);
-  if (min) {
-    return Math.min(...splitTopLevel(min[1], /,/).map((part) => evaluateChannel(part, channels)));
+  const minMax = /^(min|max)\((.+)\)$/.exec(expression);
+  if (minMax) {
+    const values = splitTopLevel(minMax[2], /,/).map((part) => evaluateChannel(part, channels));
+    return minMax[1] === "min" ? Math.min(...values) : Math.max(...values);
   }
   const clamp = /^clamp\(0, \(([\d.]+) - (l|y)\) \* ([\d.]+), 1\)$/.exec(expression);
   if (clamp) {
@@ -208,10 +209,10 @@ describe("marca em uma variável", () => {
     ).toThrow("sqrt(l)");
   });
 
-  // Os pares com a marca crua (`brand`, `ring`) dependem da marca do app: uma
-  // marca clara como o amarelo não dá 3:1 sobre o fundo claro, e isso não se
-  // deriva. O que o kit deriva (primária, texto dela, contorno) passa sempre.
-  const RAW_BRAND_PAIRS = new Set<string>(["brand", "ring"]);
+  // O par com a marca crua (`brand`) depende da marca do app: uma marca clara
+  // como o amarelo não dá 3:1 sobre o fundo claro, e isso não se deriva. O que
+  // o kit deriva (primária, texto dela, contorno, anel de foco) passa sempre.
+  const RAW_BRAND_PAIRS = new Set<string>(["brand"]);
 
   it.each([
     "#f5c518",
