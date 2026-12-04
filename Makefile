@@ -106,16 +106,19 @@ deps\:install: tools-image .cache .pnpm-store ## Instala as dependências do wor
 	$(PNPM) install
 
 # ── code ────────────────────────────────────────────────────────────────────
-code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e da vitrine
-	$(PNPM) --filter $(PKG) run format:check
-	$(PNPM) --filter $(PKG) run lint
+# Pacote e apps (vitrine e playground): formato e lint valem para todos.
+APPS_FILTER := --filter $(PKG) --filter $(DOCS) --filter $(PLAYGROUND)
+
+code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e dos apps
+	$(PNPM) $(APPS_FILTER) run format:check
+	$(PNPM) $(APPS_FILTER) run lint
 	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck
 
-code\:lint: tools-image ## ESLint do pacote
-	$(PNPM) --filter $(PKG) run lint
+code\:lint: tools-image ## ESLint do pacote e dos apps
+	$(PNPM) $(APPS_FILTER) run lint
 
-code\:format: tools-image ## Prettier --write no pacote
-	$(PNPM) --filter $(PKG) run format
+code\:format: tools-image ## Prettier --write no pacote e nos apps
+	$(PNPM) $(APPS_FILTER) run format
 
 code\:typecheck: tools-image ## tsc --noEmit do pacote e da vitrine
 	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck

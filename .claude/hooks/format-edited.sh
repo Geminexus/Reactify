@@ -16,10 +16,10 @@ arquivo=$(jq -r '.tool_response.filePath // .tool_input.file_path // empty') || 
 
 rel=${arquivo#"$raiz"/}
 
-# O mesmo recorte do hook de pre-commit: só o pacote e as extensões que o
-# prettier dele cobre.
+# O mesmo recorte do hook de pre-commit: só o pacote, os apps e as extensões
+# que o prettier deles cobre.
 case "$rel" in
-  packages/reactify/*) ;;
+  packages/reactify/* | apps/*) ;;
   *) exit 0 ;;
 esac
 case "$rel" in

@@ -1,0 +1,13 @@
+node_modules
+dist
+storybook-static
+coverage
+.cache
+.pnpm-store
+pnpm-lock.yaml
+apps/*/storybook-static
+apps/*/dist
+apps/*/test-results
+apps/*/playwright-report
+# Capturas das revisões do impeccable (fora do git, ver .impeccable/review/.gitignore).
+.impeccable/review
