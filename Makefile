@@ -42,7 +42,7 @@ REF ?= origin/main
         code\:verify code\:lint code\:format code\:typecheck code\:build code\:lint-workflows \
         test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
         test\:playground test\:scripts \
-        gate\:full gate\:forbidden \
+        gate\:full gate\:forbidden gate\:changeset \
         docs\:up docs\:build docs\:tools docs\:skills playground\:up \
         release\:changeset release\:status release\:npm-bootstrap \
         repo\:status repo\:sync repo\:shell repo\:clean
@@ -172,13 +172,19 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 	$(RUN) $(TOOLS_IMAGE) node --test scripts/*.test.mjs
 
 # ── gate ────────────────────────────────────────────────────────────────────
-# Espelho do CI: ao mudar este alvo, mude `.github/workflows/ci.yml` (e o inverso).
-gate\:full: code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden test\:stories code\:build test\:exports test\:pack test\:types-consumer test\:playground docs\:build ## Gate completo, sem seleção: o que o CI e o pre-push cobram
+# Sem CI ligada, este é o gate: o `pre-push` o roda. O `ci.yml` (atrás de
+# `CI_ENABLED`) o espelha; ao mudar este alvo, mude o workflow (e o inverso).
+gate\:full: code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer test\:playground docs\:build ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
 	@echo "gate:full: ok"
 
 # Falha se algum arquivo versionável tiver termo proibido (lista em base64).
 gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público
 	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
+
+# Branch que muda packages/reactify sem `.changeset/*.md` novo reprova. Sem CI,
+# é o gate local que cobra o changeset.
+gate\:changeset: tools-image ## Falha se a branch muda o pacote sem changeset
+	$(RUN) $(TOOLS_IMAGE) node scripts/check-changeset.mjs
 
 # ── docs ────────────────────────────────────────────────────────────────────
 docs\:up: tools-image ## Sobe a vitrine (Storybook) em http://localhost:16106
