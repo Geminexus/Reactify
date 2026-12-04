@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { FieldConfig } from "../field-types";
 import { FormBuilder } from "../form-builder";
 import { FormDialog } from "../form-dialog";
+import { FileField } from "./file-field";
 
 const schema = z.object({ files: z.array(z.instanceof(File)) });
 type Values = z.infer<typeof schema>;
@@ -334,5 +335,38 @@ describe("campo de arquivo: casos de borda", () => {
     expect(dropZone()).toHaveAttribute("aria-busy", "true");
     drop([pdf("a.pdf")]);
     expect(item("a.pdf")).toBeInTheDocument();
+  });
+});
+
+describe("campo de arquivo convencional", () => {
+  it("FileField convencional sobe o arquivo e mostra o concluído sem FormBuilder", async () => {
+    const file = pdf("nota-fiscal.pdf");
+    let finish: () => void = () => {};
+    const upload = vi.fn(
+      (_file: File, onProgress: (ratio: number) => void) =>
+        new Promise<void>((resolve) => {
+          onProgress(0.5);
+          finish = resolve;
+        }),
+    );
+    const onChange = vi.fn();
+    render(<FileField label="Anexos" upload={upload} onChange={onChange} />);
+
+    drop([file]);
+
+    expect(onChange).toHaveBeenCalledWith([file]);
+    expect(within(item("nota-fiscal.pdf")).getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "50",
+    );
+
+    await act(async () => finish());
+
+    await waitFor(() =>
+      expect(within(item("nota-fiscal.pdf")).queryByRole("progressbar")).toBeNull(),
+    );
+    expect(
+      within(item("nota-fiscal.pdf")).queryByRole("button", { name: "Tentar de novo" }),
+    ).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { useId, type Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps, FieldType, FieldUploads } from "../field-types";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { useUploadStore } from "../use-upload-store";
 
 /**
  * Chaves da config que só fazem sentido dentro do `FormBuilder` (posição na
@@ -88,6 +89,16 @@ export const noUploads: FieldUploads = {
   },
   keepOnly: () => {},
 };
+
+/**
+ * O envio de arquivos do campo convencional fora do `FormBuilder`: o estado
+ * de cada `File` mora no próprio campo (sem formulário para guardá-lo), e
+ * `keepOnly` guarda só os arquivos que o campo mostra.
+ */
+export function useLocalUploads(): FieldUploads {
+  const { states, start, keepOnly } = useUploadStore();
+  return { states, start, keepOnly };
+}
 
 const noBlur = () => {};
 
