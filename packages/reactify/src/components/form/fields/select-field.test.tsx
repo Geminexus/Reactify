@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
@@ -121,6 +121,48 @@ describe("campo select", () => {
     expect(screen.getByRole("combobox", { name: "Situações" })).toHaveTextContent(
       "Pago, Aberto +1",
     );
+  });
+
+  it("Limpar no multiple grava a lista vazia: não reprova e a barra de salvar some", async () => {
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ etiquetas: z.array(z.string()) })}
+        fields={[
+          {
+            type: "select",
+            name: "etiquetas",
+            label: "Etiquetas",
+            multiple: true,
+            clearable: true,
+            options: ["Frágil", "Urgente", "Refrigerado"],
+          },
+        ]}
+        defaultValues={{ etiquetas: [] }}
+        onSubmit={onSubmit}
+        submitLabel="Enviar"
+        saveBar
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Etiquetas" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Frágil" }));
+    await userEvent.click(screen.getByRole("option", { name: "Urgente" }));
+    await userEvent.keyboard("{Escape}");
+    expect(
+      await screen.findByRole("region", { name: "Alterações não salvas" }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Limpar" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Alterações não salvas" }),
+      ).not.toBeInTheDocument(),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ etiquetas: [] }));
+    expect(screen.getByRole("combobox", { name: "Etiquetas" })).not.toHaveAttribute("aria-invalid");
   });
 
   it("opção desabilitada não se escolhe", async () => {
