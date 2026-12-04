@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { stubMatchMedia } from "../../../test/match-media";
+import { breakpointQuery } from "../../../lib/breakpoints";
 
 import { Drawer } from "./drawer";
 import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
@@ -342,5 +344,92 @@ describe("Drawer customização", () => {
     );
 
     expect(screen.getByRole("button", { name: "Expandir menu" })).toBeInTheDocument();
+  });
+});
+
+describe("Drawer header e footer como função", () => {
+  const header = vi.fn(({ collapsed }: { collapsed: boolean }) => (
+    <span>{collapsed ? "marca" : "Loja Centro"}</span>
+  ));
+  const footer = vi.fn(({ collapsed }: { collapsed: boolean }) => (
+    <span>{collapsed ? "avatar" : "Ana Souza"}</span>
+  ));
+
+  it("rail recolhido recebe collapsed true; expandido pelo foco, false", async () => {
+    const user = userEvent.setup();
+    render(<Drawer mode="rail" nav={nav} header={header} footer={footer} />, {
+      wrapper: RouterLinks,
+    });
+
+    expect(screen.getByText("marca")).toBeInTheDocument();
+    expect(screen.getByText("avatar")).toBeInTheDocument();
+    await user.tab();
+
+    expect(screen.getByText("Loja Centro")).toBeInTheDocument();
+    expect(screen.getByText("Ana Souza")).toBeInTheDocument();
+  });
+
+  it("a temporária recebe collapsed false", () => {
+    render(<Drawer mode="temporary" open nav={nav} header={header} footer={footer} />, {
+      wrapper: RouterLinks,
+    });
+
+    expect(screen.getByText("Loja Centro")).toBeInTheDocument();
+    expect(screen.getByText("Ana Souza")).toBeInTheDocument();
+  });
+});
+
+describe("Drawer rail com expandOnHover", () => {
+  it("expandOnHover false não expande no pointerenter, mas o foco expande", async () => {
+    const user = userEvent.setup();
+    render(<Drawer mode="rail" nav={nav} expandOnHover={false} />, { wrapper: RouterLinks });
+
+    const drawer = screen.getByRole("complementary");
+    fireEvent.pointerEnter(drawer);
+    expect(screen.queryByText("Pedidos")).not.toBeInTheDocument();
+
+    await user.tab();
+    expect(screen.getByText("Pedidos")).toBeInTheDocument();
+  });
+
+  it("expandOnHover false ainda deixa fixar pelo botão", async () => {
+    const user = userEvent.setup();
+    render(<Drawer mode="rail" nav={nav} expandOnHover={false} />, { wrapper: RouterLinks });
+
+    await user.click(screen.getByRole("button", { name: "Expandir menu" }));
+
+    expect(screen.getByRole("button", { name: "Recolher menu" })).toBeInTheDocument();
+  });
+});
+
+describe("Drawer com mode responsivo", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("resolve pelo corte ativo: xl vira permanente, abaixo vira rail", () => {
+    stubMatchMedia((query) => query === breakpointQuery("xl"));
+    const { unmount } = render(<Drawer mode={{ base: "rail", xl: "permanent" }} nav={nav} />, {
+      wrapper: RouterLinks,
+    });
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-mode", "permanent");
+    unmount();
+
+    stubMatchMedia(false);
+    render(<Drawer mode={{ base: "rail", xl: "permanent" }} nav={nav} />, {
+      wrapper: RouterLinks,
+    });
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-mode", "rail");
+  });
+
+  it("registra no shell o modo resolvido", () => {
+    stubMatchMedia(true);
+    const state = shellState({ isMobile: false });
+    render(
+      <AppShellContext.Provider value={state}>
+        <Drawer mode={{ base: "rail", xl: "permanent" }} nav={nav} />
+      </AppShellContext.Provider>,
+      { wrapper: RouterLinks },
+    );
+
+    expect(state.setStartMode).toHaveBeenCalledWith("permanent");
   });
 });
