@@ -373,8 +373,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         type: "number";
         /**
          * Botões de passo: `split` (padrão) põe − e + nas pontas; `hidden`
-         * esconde os dois (peso, preço, código), e as setas do teclado e a
-         * roda seguem valendo.
+         * esconde os dois (peso, preço, código), e as setas do teclado
+         * seguem valendo.
          */
         controls?: "split" | "hidden";
         /** Casas decimais fixas na exibição, no `locale` do `KitProvider`. */

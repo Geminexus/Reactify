@@ -96,6 +96,7 @@ export const enUSMessages: KitMessages = {
   clearInput: "Clear",
   optionalMark: "optional",
   characterCount: (count, max) => (max === undefined ? enUS(count) : `${enUS(count)}/${enUS(max)}`),
+  counterOver: (max) => `Over the limit of ${enUS(max)} characters`,
   openOptions: "Open options",
   decrease: "Decrease",
   increase: "Increase",

@@ -284,9 +284,12 @@ export function counterText(
   return messages.characterCount(text.length, counter === true ? undefined : counter);
 }
 
-/** O texto passou do limite do `counter` (só com limite numérico). */
-export function counterOver(counter: boolean | number | undefined, text: string): boolean {
-  return typeof counter === "number" && text.length > counter;
+/** O limite do `counter` quando o texto passou dele (só com limite numérico); senão `undefined`. */
+export function counterOver(
+  counter: boolean | number | undefined,
+  text: string,
+): number | undefined {
+  return typeof counter === "number" && text.length > counter ? counter : undefined;
 }
 
 /**
@@ -421,8 +424,11 @@ interface FieldFrameProps {
   hint?: ReactNode;
   /** Texto do contador de caracteres (`messages.characterCount`), ao lado da ajuda. */
   counter?: string;
-  /** O contador passou do limite: `data-over` e a cor de erro (ver `counterOver`). */
-  counterOver?: boolean;
+  /**
+   * O limite do contador, quando o texto passou dele (ver `counterOver`):
+   * `data-over`, a cor de erro e o aviso na região viva, que só fala ao cruzar.
+   */
+  counterOver?: number;
   /** Erros do campo, na ordem do schema (ver `FieldErrorText`). */
   error?: readonly string[];
   /**
@@ -469,6 +475,7 @@ export function FieldFrame({
   className,
   classNames,
 }: FieldFrameProps) {
+  const { messages } = useKit();
   const hintText = hint && (
     // A ajuda não esmaece com o campo: ela explica por que ele está
     // desabilitado e precisa seguir legível (contraste AA).
@@ -501,15 +508,19 @@ export function FieldFrame({
           {hintText}
           <p
             id={counterId(id)}
-            data-over={over || undefined}
+            data-over={over !== undefined || undefined}
             className={cn(
               "ml-auto shrink-0 text-meta tabular-nums",
-              over ? "text-destructive" : "text-muted-foreground",
+              over !== undefined ? "text-destructive" : "text-muted-foreground",
               classNames?.counter,
             )}
           >
             {counter}
           </p>
+          {/* Só o cruzamento do limite muda o texto: o leitor de tela não repete a cada tecla. */}
+          <span aria-live="polite" className="sr-only">
+            {over !== undefined ? messages.counterOver(over) : ""}
+          </span>
         </div>
       )}
       <FieldErrorText id={id} error={error} className={classNames?.error} />

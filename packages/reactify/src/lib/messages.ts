@@ -102,6 +102,8 @@ export interface KitMessages {
   /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
   optionalMark: string;
   characterCount: (count: number, max?: number) => string;
+  /** Aviso (região viva) de que o texto passou do limite do contador. */
+  counterOver: (max: number) => string;
   openOptions: string;
   decrease: string;
   increase: string;
@@ -364,6 +366,7 @@ export const defaultMessages: KitMessages = {
   clearInput: "Limpar",
   optionalMark: "opcional",
   characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),
+  counterOver: (max) => `Acima do limite de ${ptBR(max)} caracteres`,
   openOptions: "Abrir opções",
   decrease: "Diminuir",
   increase: "Aumentar",

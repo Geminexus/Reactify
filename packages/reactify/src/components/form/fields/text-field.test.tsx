@@ -126,6 +126,25 @@ describe("props comuns do campo de texto", () => {
     expect(screen.getByText("6/5")).toHaveAttribute("data-over");
   });
 
+  it("anuncia ao cruzar o limite do contador e esvazia ao voltar abaixo", async () => {
+    const user = typing();
+    render(<TextField label="Título" counter={3} />);
+    const input = screen.getByRole("textbox", { name: "Título" });
+    const live = () => document.querySelector("[aria-live=polite]");
+
+    await user.type(input, "abc");
+    expect(live()).toHaveTextContent("");
+
+    await user.type(input, "d");
+    expect(live()).toHaveTextContent("Acima do limite de 3 caracteres");
+
+    await user.type(input, "e");
+    expect(live()).toHaveTextContent("Acima do limite de 3 caracteres");
+
+    await user.type(input, "{Backspace}{Backspace}");
+    expect(live()).toHaveTextContent("");
+  });
+
   it("readonly não aceita digitação, não fica desabilitado e esconde o Limpar", async () => {
     renderText({ readonly: true, clearable: true }, "mercado");
 
