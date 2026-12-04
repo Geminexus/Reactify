@@ -249,9 +249,11 @@ const [status, setStatus] = useState<string | null>(null);
 />
 ```
 
-O vazio de cada valor: texto `""`; número, moeda, select, radio e autocomplete
-`null`; autocomplete com `multiple`, `[]`; checkbox e switch `false`; slider
-`null` (com `range`, o par `[de, até]`).
+O vazio de cada valor: texto `""`; checkbox e switch `false`; autocomplete com
+`multiple`, `[]`. Nos demais (número, moeda, select, radio, autocomplete e
+slider; com `range`, o par `[de, até]`), limpo é `undefined`, que combina com
+`.optional()` do schema; `null` também é aceito como valor vazio na entrada
+(`value`, `defaultValue`).
 
 ## Helpers
 

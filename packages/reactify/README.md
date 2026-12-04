@@ -183,7 +183,8 @@ arquivo tem erro enquanto um arquivo está enviando ou falhou.
 
 `TextField`, `NumberField`, `SelectField` e os demais campos também servem
 soltos. Controlado é ter a prop `value`; sem ela, o campo parte do
-`defaultValue`. O `onChange` recebe o valor, e o `{...field}` do `Controller`
+`defaultValue`. Limpo é `undefined` (combina com `.optional()`); `null` também
+é aceito como valor vazio. O `onChange` recebe o valor, e o `{...field}` do `Controller`
 do react-hook-form encaixa direto:
 
 ```tsx

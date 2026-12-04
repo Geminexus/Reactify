@@ -19,6 +19,10 @@ type FormOnlyKeys =
   | "disabled"
   | "readonly";
 
+// O que o `onChange` entrega: o valor sem `null`, mais `undefined` quando o
+// campo pode esvaziar (o tipo do valor aceita `null`).
+type ChangeValue<V> = null extends V ? NonNullable<V> | undefined : V;
+
 /**
  * Props de um campo convencional: a config do tipo (sem as chaves do
  * formulário) mais o contrato de valor. Controlado quando a prop `value` está
@@ -32,12 +36,16 @@ export type ConventionalProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> 
   id?: string;
   /** `name` do controle; sem ele, o `id`. */
   name?: string;
-  /** Valor controlado. A presença da prop decide o modo. */
-  value?: V;
-  /** Valor inicial do modo não controlado. */
-  defaultValue?: V;
-  /** Chamado a cada mudança, com o valor novo (nos dois modos). */
-  onChange?: (value: V) => void;
+  /** Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. */
+  value?: V | null;
+  /** Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. */
+  defaultValue?: V | null;
+  /**
+   * Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos
+   * que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,
+   * como o `FormBuilder` e o `.optional()` do schema esperam.
+   */
+  onChange?: (value: ChangeValue<V>) => void;
   onBlur?: () => void;
   /** Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". */
   error?: string | readonly string[];
@@ -122,7 +130,11 @@ export function useConventionalField<C extends FieldConfig, V>(
   const [current, setCurrent] = useControllableState<V>({
     value: controlled ? (value ?? empty) : undefined,
     defaultValue: defaultValue ?? empty,
-    onChange,
+    // O vazio guardado (`null`) sai como `undefined`: um contrato só com o
+    // `FormBuilder`.
+    onChange: onChange
+      ? (next) => onChange((next === null ? undefined : next) as ChangeValue<V>)
+      : undefined,
     name: `${componentNames[type]}.value`,
   });
 

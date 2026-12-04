@@ -75,8 +75,8 @@ function CustomerForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
-  const [limit, setLimit] = useState<number | null>(2500);
-  const [quantity, setQuantity] = useState<number | null>(1);
+  const [limit, setLimit] = useState<number | undefined>(2500);
+  const [quantity, setQuantity] = useState<number | undefined>(1);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
 
@@ -131,12 +131,12 @@ export const Cadastro = meta.story({
 });
 
 function OrderFilters() {
-  const [status, setStatus] = useState<string | null>(null);
-  const [customer, setCustomer] = useState<string | null>(null);
-  const [channel, setChannel] = useState<string | null>("web");
+  const [status, setStatus] = useState<string | undefined>(undefined);
+  const [customer, setCustomer] = useState<string | undefined>(undefined);
+  const [channel, setChannel] = useState<string | undefined>("web");
   const [urgent, setUrgent] = useState(false);
   const [withInvoice, setWithInvoice] = useState(true);
-  const [range, setRange] = useState<[number, number] | null>([200, 800]);
+  const [range, setRange] = useState<[number, number] | undefined>([200, 800]);
 
   return (
     <div className="grid w-full max-w-4xl gap-6 md:grid-cols-2">
@@ -174,6 +174,39 @@ export const Filtros = meta.story({
       description: {
         story:
           "Filtros de pedidos: escolha, busca, opção única, liga e desliga, sim ou não e faixa de valor com dois polegares (`range`).",
+      },
+    },
+  },
+});
+
+function CustomerPicker() {
+  const [customers, setCustomers] = useState<string[]>(["c1"]);
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <AutocompleteField
+        label="Clientes"
+        multiple
+        options={customerOptions}
+        value={customers}
+        onChange={setCustomers}
+      />
+      <Summary value={{ customers }} />
+    </div>
+  );
+}
+
+export const VariosClientes = meta.story({
+  name: "Autocomplete com vários",
+  render: () => <CustomerPicker />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByLabelText("Resumo do valor")).toHaveTextContent('"c1"');
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `multiple`, o valor é a lista dos `value` (`string[]`) e o `onChange` recebe a lista.",
       },
     },
   },

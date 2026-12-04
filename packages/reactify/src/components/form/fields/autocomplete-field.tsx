@@ -663,7 +663,8 @@ export type AutocompleteFieldProps =
 export function AutocompleteField(props: AutocompleteFieldProps): ReactElement {
   type Value = string | string[] | null;
   // As duas formas do valor dividem o mesmo renderizador; o cast só junta a
-  // união, e o `multiple` decide o vazio.
+  // união, e o `multiple` decide o vazio. A segurança de tipos vem da união
+  // pública (`AutocompleteFieldProps`), não deste cast interno.
   return (
     <AutocompleteFieldRenderer
       {...useConventionalField<AutocompleteFieldConfig, Value>(
