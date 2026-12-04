@@ -45,12 +45,13 @@ pacote estiver em `0.x`). Confira com `make release:status`.
 
 ## 3. Conta certa no `gh`
 
-Este PC tem duas contas no `gh` e a ativa volta sozinha para a errada. Antes de
-qualquer comando que fale com a API:
+Este PC tem duas contas no `gh`, e só a `J-Yoharu` enxerga este repo (a outra
+recebe 404). Não dependa da conta ativa: passe o token da certa em cada
+comando que fala com a API:
 
 ```bash
-gh api user -q .login    # precisa ser Jonathas-Augusto neste repo
-gh auth switch --user Jonathas-Augusto
+export GH_TOKEN=$(gh auth token --user J-Yoharu)
+gh api user -q .login    # precisa ser J-Yoharu neste repo
 ```
 
 Conta errada responde `Could not resolve to a Repository` — parece repo
