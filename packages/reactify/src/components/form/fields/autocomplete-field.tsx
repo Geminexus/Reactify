@@ -15,8 +15,12 @@ import type {
   AutocompleteItemState,
   FieldConfig,
   FieldOption,
+  FieldOptionAccessors,
+  FieldOptionValue,
+  FieldOptions,
   FieldRendererProps,
 } from "../field-types";
+import { configOptions, findOption, sameOptionValue } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import type { ClassNames } from "../../../lib/customization";
 import {
@@ -153,32 +157,35 @@ function useRemoteSearch(
  * continua valendo: o rótulo não depende da busca que está na tela.
  */
 function useOptionLabels(
-  values: readonly string[],
-  options: AutocompleteFieldConfig["options"],
+  values: readonly FieldOptionValue[],
+  options: readonly FieldOption[] | undefined,
   loadOption: AutocompleteFieldConfig["loadOption"],
 ) {
-  const [known, setKnown] = useState<ReadonlyMap<string, FieldOption>>(new Map());
+  // O `Map` compara pelo tipo (SameValueZero): o texto "42" e o número 42 são chaves diferentes.
+  const [known, setKnown] = useState<ReadonlyMap<FieldOptionValue, FieldOption>>(new Map());
   const remember = (seen: readonly FieldOption[]) =>
     setKnown((previous) => {
       const next = new Map(previous);
       for (const option of seen) next.set(option.value, option);
       return next;
     });
-  const fixed = (item: string) => options?.find((option) => option.value === item);
-  const labelOf = (item: string): FieldOption =>
-    fixed(item) ?? known.get(item) ?? { value: item, label: item };
+  const fixed = (item: FieldOptionValue) => (options ? findOption(options, item) : undefined);
+  const labelOf = (item: FieldOptionValue): FieldOption =>
+    fixed(item) ?? known.get(item) ?? { value: item, label: String(item) };
 
   const loader = useRef(loadOption);
   useEffect(() => {
     loader.current = loadOption;
   });
   // Valores já pedidos (inclusive os que voltaram `null`): um pedido por valor.
-  const asked = useRef(new Set<string>());
-  const unlabeled = values.filter((item) => !fixed(item) && !known.has(item)).join("\n");
+  const asked = useRef(new Set<FieldOptionValue>());
+  // Em JSON, para o efeito rodar só quando a lista muda e o número seguir número.
+  const unlabeled = JSON.stringify(values.filter((item) => !fixed(item) && !known.has(item)));
   useEffect(() => {
     const ask = loader.current;
-    if (!unlabeled || !ask) return;
-    for (const item of unlabeled.split("\n")) {
+    const pending = JSON.parse(unlabeled) as FieldOptionValue[];
+    if (pending.length === 0 || !ask) return;
+    for (const item of pending) {
       if (asked.current.has(item)) continue;
       asked.current.add(item);
       ask(item).then(
@@ -192,11 +199,13 @@ function useOptionLabels(
 }
 
 /** Valor do formulário como lista de `value`, nos dois modos. */
-function toValues(value: unknown, multiple: boolean): string[] {
-  if (multiple) {
-    return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
-  }
-  return typeof value === "string" && value !== "" ? [value] : [];
+function toValues(value: unknown, multiple: boolean): FieldOptionValue[] {
+  if (multiple) return Array.isArray(value) ? value.filter(isOptionValue) : [];
+  return isOptionValue(value) && value !== "" ? [value] : [];
+}
+
+function isOptionValue(value: unknown): value is FieldOptionValue {
+  return typeof value === "string" || typeof value === "number";
 }
 
 /** Texto da lista vazia: buscando, erro ou nada. */
@@ -210,8 +219,8 @@ function emptyMessage(messages: KitMessages, status: SearchStatus): string {
 type ListOption = FieldOption & { creating?: true };
 
 /** Tira a marca do item "Criar": o que vai para o valor e para a lista é só a opção. */
-function toOption({ value, label, description }: ListOption): FieldOption {
-  return description === undefined ? { value, label } : { value, label, description };
+function toOption({ creating: _creating, ...option }: ListOption): FieldOption {
+  return option;
 }
 
 /** Texto sem caixa nem acento, para filtrar as criadas na busca do servidor. */
@@ -244,7 +253,7 @@ function useCreatableItems({
   const [created, setCreated] = useState<readonly FieldOption[]>([]);
   const kept = created.filter(
     (option) =>
-      !found.some((item) => item.value === option.value) &&
+      !found.some((item) => sameOptionValue(item.value, option.value)) &&
       // Sem filtro local (`loadOptions`), só as criadas que combinam com o texto.
       (!remoteSearch || plain(option.label).includes(plain(typed))),
   );
@@ -259,7 +268,9 @@ function useCreatableItems({
   const keep = (option: FieldOption) => {
     remember([option]);
     setCreated((previous) =>
-      previous.some((item) => item.value === option.value) ? previous : [...previous, option],
+      previous.some((item) => sameOptionValue(item.value, option.value))
+        ? previous
+        : [...previous, option],
     );
   };
 
@@ -317,6 +328,7 @@ function OptionItem({
   return (
     <ComboboxPrimitive.Item
       value={option}
+      disabled={option.disabled}
       className={cn(
         "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
         className,
@@ -425,8 +437,12 @@ function OptionsPopup({
  * fica só enquanto a busca mais recente não volta; nesse tempo a lista fica
  * vazia, com "Buscando…". Erro de `loadOptions` vira o texto de erro na lista.
  *
- * O formulário guarda só o `value` (ou a lista deles, com `multiple`). O
- * rótulo sai das opções já vistas; o valor que nenhuma busca trouxe (edição)
+ * As `options` fixas aceitam `FieldOption`, textos ou objetos da API (com
+ * `optionLabel` e `optionValue`). Opção `disabled` aparece e não se escolhe;
+ * o autocomplete não agrupa (`group` vale só no `select`).
+ *
+ * O formulário guarda só o `value` (ou a lista deles, com `multiple`), com o
+ * tipo original (o número continua número). O rótulo sai das opções já vistas; o valor que nenhuma busca trouxe (edição)
  * pede o rótulo a `loadOption` e, sem ela, aparece como o próprio valor.
  *
  * Com `clearable`, o botão Limpar é o do `Combobox`: além de zerar o valor,
@@ -461,12 +477,15 @@ export function AutocompleteFieldRenderer({
   const multiple = config.multiple ?? false;
   const anchor = useComboboxAnchor();
   const values = toValues(value, multiple);
-  const { labelOf, remember } = useOptionLabels(values, config.options, config.loadOption);
+  const fixedOptions = config.options
+    ? configOptions({ ...config, options: config.options })
+    : undefined;
+  const { labelOf, remember } = useOptionLabels(values, fixedOptions, config.loadOption);
   const remote = useRemoteSearch(config.loadOptions, remember);
   const selected = values.map(labelOf);
   // Enquanto a busca nova não volta, a lista fica vazia (com "Buscando…"): a
   // resposta da busca anterior não fica à vista nem selecionável.
-  const found = config.options ?? (remote.status === "loading" ? [] : remote.found);
+  const found = fixedOptions ?? (remote.status === "loading" ? [] : remote.found);
   // Texto no input; com `multiple`, é controlado (criar uma tag o limpa).
   const [text, setText] = useState("");
   const typed = text.trim();
@@ -502,7 +521,9 @@ export function AutocompleteFieldRenderer({
     event.preventBaseUIHandler();
     const option = exact ?? { value: typed, label: typed };
     keep(option);
-    if (!values.includes(option.value)) commit(multiple ? [...selected, option] : [option]);
+    if (!values.some((item) => sameOptionValue(item, option.value))) {
+      commit(multiple ? [...selected, option] : [option]);
+    }
     // Com `multiple`, a lista segue aberta para a próxima tag; sem, a escolha acabou.
     if (multiple) setText("");
     else actions.current?.close();
@@ -586,7 +607,7 @@ export function AutocompleteFieldRenderer({
             highlighted.current = option;
           }}
           itemToStringLabel={(option: FieldOption) => option.label}
-          isItemEqualToValue={(a: FieldOption, b: FieldOption) => a.value === b.value}
+          isItemEqualToValue={(a: FieldOption, b: FieldOption) => sameOptionValue(a.value, b.value)}
           inputRef={inputRef as Ref<HTMLInputElement>}
           readOnly={readonly}
           disabled={disabled}
@@ -617,7 +638,7 @@ export function AutocompleteFieldRenderer({
                 readonly={readonly || disabled}
                 chipClassName={own?.chip}
                 onRemove={(option) => {
-                  commit(selected.filter((item) => item.value !== option.value));
+                  commit(selected.filter((item) => !sameOptionValue(item.value, option.value)));
                   localInput.current?.focus();
                 }}
               >
@@ -644,16 +665,25 @@ export function AutocompleteFieldRenderer({
 }
 
 // Vazio estável do modo `multiple`: o mesmo array a cada render.
-const noItems: string[] = [];
+const noItems: FieldOptionValue[] = [];
+
+type AutocompleteBaseProps<V, T> = Omit<
+  ConventionalProps<AutocompleteFieldConfig, V>,
+  "options" | "optionLabel" | "optionValue" | "multiple"
+> &
+  FieldOptionAccessors<T> & { options?: FieldOptions<T> };
 
 /**
- * Props do `AutocompleteField`: o valor é `string | null`, ou `string[]` com
- * `multiple: true`. União discriminada por `multiple`, para o `onChange` ter o
- * tipo certo sem cast.
+ * Props do `AutocompleteField`: o valor é o `value` da opção (texto ou
+ * número, com o tipo original) ou `null`, ou a lista deles com
+ * `multiple: true`. União discriminada por `multiple`, para o `onChange` ter
+ * o tipo certo sem cast. `T` é o item de `options` quando são objetos da API:
+ * `optionLabel` e `optionValue` conferem as chaves dele. `V` é o tipo do
+ * valor, inferido do `value`, do `defaultValue` ou do `onChange`.
  */
-export type AutocompleteFieldProps =
-  | (ConventionalProps<AutocompleteFieldConfig, string | null> & { multiple?: false })
-  | (ConventionalProps<AutocompleteFieldConfig, string[]> & { multiple: true });
+export type AutocompleteFieldProps<T = unknown, V extends FieldOptionValue = FieldOptionValue> =
+  | (AutocompleteBaseProps<V | null, T> & { multiple?: false })
+  | (AutocompleteBaseProps<V[], T> & { multiple: true });
 
 /**
  * Opção buscável de uma lista longa fora do `FormBuilder`. Com `multiple`, o
@@ -662,8 +692,10 @@ export type AutocompleteFieldProps =
  *
  * @example <AutocompleteField label="Cliente" options={[{ value: "c1", label: "Padaria Estrela" }]} />
  */
-export function AutocompleteField(props: AutocompleteFieldProps): ReactElement {
-  type Value = string | string[] | null;
+export function AutocompleteField<T = unknown, V extends FieldOptionValue = FieldOptionValue>(
+  props: AutocompleteFieldProps<T, V>,
+): ReactElement {
+  type Value = FieldOptionValue | FieldOptionValue[] | null;
   // As duas formas do valor dividem o mesmo renderizador; o cast só junta a
   // união, e o `multiple` decide o vazio. A segurança de tipos vem da união
   // pública (`AutocompleteFieldProps`), não deste cast interno.

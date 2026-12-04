@@ -1,11 +1,21 @@
-import type { ReactElement, Ref } from "react";
+import { useEffect, type ReactElement, type ReactNode, type Ref } from "react";
 
-import type { FieldConfig, FieldRendererProps } from "../field-types";
+import type {
+  FieldConfig,
+  FieldOption,
+  FieldOptionAccessors,
+  FieldOptionValue,
+  FieldOptions,
+  FieldRendererProps,
+} from "../field-types";
+import { configOptions, findOption, optionKey, warnUnknownValue } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "../../../primitives/select";
@@ -17,15 +27,71 @@ import {
   fieldControlClass,
   FieldFrame,
   useFieldClassNames,
+  useFieldClearable,
 } from "./field-frame";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useFormat } from "../../../lib/use-format";
 
 export type SelectFieldConfig = Extract<FieldConfig, { type: "select" }>;
 
+/** Quantos rótulos o gatilho do `multiple` mostra antes do "+N". */
+const VISIBLE_LABELS = 2;
+
+/** Valor guardado como lista, nos dois modos; `undefined` e `null` são vazio. */
+function storedValues(value: unknown, multiple: boolean): unknown[] {
+  if (multiple) return Array.isArray(value) ? value : [];
+  return value === undefined || value === null ? [] : [value];
+}
+
+/** Seção da lista: as opções sem grupo ou as de um grupo, na ordem da primeira aparição. */
+interface OptionSection {
+  group?: string;
+  options: FieldOption[];
+}
+
+function sectionsOf(options: readonly FieldOption[]): OptionSection[] {
+  const sections: OptionSection[] = [];
+  for (const option of options) {
+    const section = sections.find((item) => item.group === option.group);
+    if (section) section.options.push(option);
+    else sections.push({ group: option.group, options: [option] });
+  }
+  return sections;
+}
+
+function OptionItem({ option, className }: { option: FieldOption; className?: string }) {
+  return (
+    <SelectItem
+      value={optionKey(option.value)}
+      disabled={option.disabled}
+      className={cn("min-h-11 md:min-h-8", className)}
+    >
+      {option.description ? (
+        <span className="flex min-w-0 flex-col py-0.5">
+          <span>{option.label}</span>
+          <span className="text-meta text-muted-foreground">{option.description}</span>
+        </span>
+      ) : (
+        option.label
+      )}
+    </SelectItem>
+  );
+}
+
 /**
- * Escolha única numa lista curta e fixa, sobre o `Select` do Base UI.
+ * Escolha numa lista curta e fixa, sobre o `Select` do Base UI.
+ *
+ * As `options` aceitam `FieldOption`, textos ou objetos da API (com
+ * `optionLabel` e `optionValue`). O formulário guarda o `value` original (o
+ * número continua número); o Base UI recebe só a chave em texto, por dentro.
+ * Valor guardado que não está nas opções avisa em desenvolvimento e o campo
+ * fica vazio (com `loading`, espera as opções chegarem).
+ *
+ * Com `multiple`, o valor é a lista na ordem da escolha. Com `clearable`, o
+ * "Limpar" da moldura esvazia o campo (`undefined` no formulário) e devolve
+ * o foco ao gatilho.
  *
  * Partes: as da chave `Field` (`control` é o gatilho dentro da moldura) e as
  * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
@@ -48,8 +114,83 @@ export function SelectFieldRenderer({
   className,
 }: FieldRendererProps<SelectFieldConfig>) {
   const { messages } = useKit();
+  const { formatCount } = useFormat();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SelectField", { classNames: config.classNames }).classNames;
+  const clearable = useFieldClearable(config.clearable);
+  const multiple = config.multiple ?? false;
+  const options = configOptions(config);
+  const stored = storedValues(value, multiple);
+  const chosen = stored.flatMap((item) => findOption(options, item) ?? []);
+  // `""` vazio de um campo de texto não é valor estranho, salvo se for opção.
+  const unknown = stored.filter((item) => item !== "" && !findOption(options, item));
+  const unknownKey = JSON.stringify(unknown);
+
+  useEffect(() => {
+    if (config.loading) return;
+    for (const item of JSON.parse(unknownKey) as unknown[]) {
+      warnUnknownValue("SelectField", config.name, item);
+    }
+  }, [unknownKey, config.loading, config.name]);
+
+  const fromKey = (key: string): FieldOptionValue | undefined =>
+    options.find((option) => optionKey(option.value) === key)?.value;
+
+  const labels = chosen.map((option) => option.label);
+  const rest = labels.length - VISIBLE_LABELS;
+  const shown = labels.slice(0, VISIBLE_LABELS).join(", ");
+  const summary: ReactNode =
+    labels.length === 0
+      ? (config.placeholder ?? messages.selectPlaceholder)
+      : rest > 0
+        ? messages.selectedMore(shown, formatCount(rest))
+        : shown;
+
+  const keys = chosen.map((option) => optionKey(option.value));
+  const rootProps = {
+    name: config.name,
+    disabled,
+    readOnly: readonly,
+    inputRef: inputRef as Ref<HTMLInputElement>,
+  };
+
+  const trigger = (
+    <SelectTrigger
+      {...fieldControlAttrs(config.loading)}
+      id={id}
+      onBlur={onBlur}
+      aria-required={required || undefined}
+      aria-invalid={!!error || undefined}
+      aria-describedby={describedBy(id, { hint: config.hint, error })}
+      // A altura do `data-size` do primitivo vence `h-auto` na
+      // especificidade: anula na mesma variante para o gatilho preencher a
+      // moldura. Sem o `py-2` do primitivo, a altura é a da densidade.
+      className={cn(fieldControlClass, "py-0 data-[size=default]:h-auto", classNames?.control)}
+    >
+      <SelectValue>{() => summary}</SelectValue>
+    </SelectTrigger>
+  );
+
+  const content = (
+    // Com `multiple`, a lista não se alinha à escolha (são várias).
+    <SelectContent className={own?.popup} alignItemWithTrigger={!multiple}>
+      {sectionsOf(options).map((section) =>
+        section.group === undefined ? (
+          section.options.map((option) => (
+            <OptionItem key={optionKey(option.value)} option={option} className={own?.option} />
+          ))
+        ) : (
+          <SelectGroup key={`group:${section.group}`}>
+            <SelectLabel className="text-meta font-medium">{section.group}</SelectLabel>
+            {section.options.map((option) => (
+              <OptionItem key={optionKey(option.value)} option={option} className={own?.option} />
+            ))}
+          </SelectGroup>
+        ),
+      )}
+    </SelectContent>
+  );
+
   return (
     <FieldFrame
       id={id}
@@ -66,63 +207,88 @@ export function SelectFieldRenderer({
         readonly={readonly}
         disabled={disabled}
         className={classNames?.box}
+        onClear={
+          clearable && !readonly && chosen.length > 0 ? () => onChange(undefined) : undefined
+        }
       >
-        <Select
-          name={config.name}
-          disabled={disabled}
-          readOnly={readonly}
-          items={config.options}
-          value={typeof value === "string" ? value : null}
-          onValueChange={(next) => onChange(next ?? undefined)}
-          inputRef={inputRef as Ref<HTMLInputElement>}
-        >
-          <SelectTrigger
-            {...fieldControlAttrs(config.loading)}
-            id={id}
-            onBlur={onBlur}
-            aria-required={required || undefined}
-            aria-invalid={!!error || undefined}
-            aria-describedby={describedBy(id, { hint: config.hint, error })}
-            // A altura do `data-size` do primitivo vence `h-auto` na
-            // especificidade: anula na mesma variante para o gatilho preencher a
-            // moldura. Sem o `py-2` do primitivo, a altura é a da densidade.
-            className={cn(
-              fieldControlClass,
-              "py-0 data-[size=default]:h-auto",
-              classNames?.control,
-            )}
+        {multiple ? (
+          <Select
+            {...rootProps}
+            multiple
+            value={keys}
+            onValueChange={(next) =>
+              onChange(
+                next.flatMap((key) => {
+                  const picked = fromKey(key);
+                  return picked === undefined ? [] : [picked];
+                }),
+              )
+            }
           >
-            <SelectValue placeholder={config.placeholder ?? messages.selectPlaceholder} />
-          </SelectTrigger>
-          <SelectContent className={own?.popup}>
-            {config.options.map((option) => (
-              <SelectItem
-                key={option.value}
-                value={option.value}
-                className={cn("min-h-11 md:min-h-8", own?.option)}
-              >
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            {trigger}
+            {content}
+          </Select>
+        ) : (
+          <Select
+            {...rootProps}
+            value={keys[0] ?? null}
+            onValueChange={(next) => onChange(next === null ? undefined : fromKey(next))}
+          >
+            {trigger}
+            {content}
+          </Select>
+        )}
       </FieldBox>
     </FieldFrame>
   );
 }
 
-/** Props do `SelectField`: a config do tipo `select` mais o contrato de valor (string ou null). */
-export type SelectFieldProps = ConventionalProps<SelectFieldConfig, string | null>;
+/** As props de opções do campo convencional, com o tipo do item inferido. */
+type OptionProps<T> = FieldOptionAccessors<T> & { options: FieldOptions<T> };
+
+type SelectBaseProps<V, T> = Omit<
+  ConventionalProps<SelectFieldConfig, V>,
+  "options" | "optionLabel" | "optionValue" | "multiple"
+> &
+  OptionProps<T>;
 
 /**
- * Uma opção de uma lista curta fora do `FormBuilder`. O valor é o `value` da opção (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.
- *
- * @example <SelectField label="Situação" options={[{ value: "open", label: "Aberto" }, { value: "paid", label: "Pago" }]} />
+ * Props do `SelectField`: a config do tipo `select` mais o contrato de valor.
+ * Sem `multiple`, um `value` ou `null`; com `multiple: true`, a lista dos
+ * `value` (`[]` sem escolha). `T` é o item de `options` quando são objetos
+ * da API: `optionLabel` e `optionValue` conferem as chaves dele. `V` é o
+ * tipo do valor (texto ou número), inferido do `value`, do `defaultValue` ou
+ * do `onChange` (`useState<string>` dá `string`).
  */
-export function SelectField(props: SelectFieldProps): ReactElement {
+export type SelectFieldProps<T = unknown, V extends FieldOptionValue = FieldOptionValue> =
+  | (SelectBaseProps<V | null, T> & { multiple?: false })
+  | (SelectBaseProps<V[], T> & { multiple: true });
+
+// Vazio estável do modo `multiple`: o mesmo array a cada render.
+const noItems: FieldOptionValue[] = [];
+
+/**
+ * Uma opção (ou várias, com `multiple`) de uma lista curta fora do
+ * `FormBuilder`. O valor é o `value` da opção, com o tipo original (`null`
+ * sem escolha; `[]` com `multiple`); controlado com `value`, não controlado
+ * com `defaultValue`.
+ *
+ * @example <SelectField label="Situação" options={["Aberto", "Pago"]} />
+ */
+export function SelectField<T = unknown, V extends FieldOptionValue = FieldOptionValue>(
+  props: SelectFieldProps<T, V>,
+): ReactElement {
+  type Value = FieldOptionValue | FieldOptionValue[] | null;
+  // As duas formas do valor dividem o mesmo renderizador; o cast só junta a
+  // união, e o `multiple` decide o vazio. A segurança de tipos vem da união
+  // pública (`SelectFieldProps`), não deste cast interno.
   return (
     <SelectFieldRenderer
-      {...useConventionalField<SelectFieldConfig, string | null>("select", props, null)}
+      {...useConventionalField<SelectFieldConfig, Value>(
+        "select",
+        props as unknown as ConventionalProps<SelectFieldConfig, Value>,
+        props.multiple ? noItems : null,
+      )}
     />
   );
 }

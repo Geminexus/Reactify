@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { FieldOption } from "./field-types";
+import type { FieldOption, FieldOptionValue } from "./field-types";
 import type { FormSection } from "./form-sections";
 
 /*
@@ -57,7 +57,7 @@ export async function searchPeople(query: string): Promise<FieldOption[]> {
 }
 
 /** Rótulo fictício de um valor já salvo, para o autocomplete abrir a edição com o nome. */
-export async function findPerson(value: string): Promise<FieldOption | null> {
+export async function findPerson(value: FieldOptionValue): Promise<FieldOption | null> {
   await new Promise((resolve) => setTimeout(resolve, 400));
   return people.find((person) => person.value === value) ?? null;
 }

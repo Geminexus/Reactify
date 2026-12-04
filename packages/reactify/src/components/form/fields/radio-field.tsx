@@ -1,6 +1,13 @@
-import type { ReactElement, Ref } from "react";
+import { useEffect, type ReactElement, type Ref } from "react";
 
-import type { FieldConfig, FieldRendererProps } from "../field-types";
+import type {
+  FieldConfig,
+  FieldOptionAccessors,
+  FieldOptionValue,
+  FieldOptions,
+  FieldRendererProps,
+} from "../field-types";
+import { configOptions, findOption, optionKey, warnUnknownValue } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -11,6 +18,12 @@ export type RadioFieldConfig = Extract<FieldConfig, { type: "radio" }>;
 
 /**
  * Escolha única com as opções à vista (até ~5), cada uma com descrição opcional.
+ *
+ * As `options` aceitam `FieldOption`, textos ou objetos da API (com
+ * `optionLabel` e `optionValue`); o formulário guarda o `value` original (o
+ * número continua número). Opção `disabled` não se escolhe. Valor guardado
+ * que não está nas opções avisa em desenvolvimento e o grupo fica sem
+ * escolha. O radio não agrupa: `group` vale só no `select`.
  *
  * Partes: da chave `Field`, `label`, `hint` e `error`; própria
  * (`radioFieldParts`, chave `RadioField`), `option` (a linha de cada opção,
@@ -34,6 +47,14 @@ export function RadioFieldRenderer({
 }: FieldRendererProps<RadioFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("RadioField", { classNames: config.classNames }).classNames;
+  const options = configOptions(config);
+  const chosen = findOption(options, value);
+  const unknown = value !== undefined && value !== null && value !== "" && !chosen;
+
+  useEffect(() => {
+    if (unknown) warnUnknownValue("RadioField", config.name, value);
+  }, [unknown, value, config.name]);
+
   return (
     <FieldFrame
       id={id}
@@ -52,49 +73,77 @@ export function RadioFieldRenderer({
         disabled={disabled}
         readOnly={readonly}
         aria-required={required || undefined}
-        value={typeof value === "string" ? value : null}
-        onValueChange={(next) => onChange(typeof next === "string" ? next : undefined)}
+        // O Base UI recebe a chave em texto; o formulário, o `value` original.
+        value={chosen ? optionKey(chosen.value) : null}
+        onValueChange={(next) =>
+          onChange(options.find((option) => optionKey(option.value) === next)?.value)
+        }
         inputRef={inputRef as Ref<HTMLInputElement>}
         aria-labelledby={labelId(id)}
         aria-invalid={!!error || undefined}
         aria-describedby={describedBy(id, { hint: config.hint, error })}
         className={cn("gap-1", disabled && "opacity-50")}
       >
-        {config.options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1",
-              disabled && "cursor-not-allowed",
-              own?.option,
-            )}
-          >
-            <RadioGroupItem value={option.value} onBlur={onBlur} className="mt-0.5" />
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span>{option.label}</span>
-              {option.description && (
-                <span className="text-meta text-muted-foreground">{option.description}</span>
+        {options.map((option) => {
+          const off = disabled || option.disabled;
+          return (
+            <label
+              key={optionKey(option.value)}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1",
+                off && "cursor-not-allowed",
+                // O grupo desabilitado já esmaece inteiro; a opção sozinha esmaece a linha.
+                option.disabled && !disabled && "opacity-50",
+                own?.option,
               )}
-            </span>
-          </label>
-        ))}
+            >
+              <RadioGroupItem
+                value={optionKey(option.value)}
+                disabled={option.disabled}
+                onBlur={onBlur}
+                className="mt-0.5"
+              />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span>{option.label}</span>
+                {option.description && (
+                  <span className="text-meta text-muted-foreground">{option.description}</span>
+                )}
+              </span>
+            </label>
+          );
+        })}
       </RadioGroup>
     </FieldFrame>
   );
 }
 
-/** Props do `RadioField`: a config do tipo `radio` mais o contrato de valor (string ou null). */
-export type RadioFieldProps = ConventionalProps<RadioFieldConfig, string | null>;
+/**
+ * Props do `RadioField`: a config do tipo `radio` mais o contrato de valor (o
+ * `value` da opção ou `null`). `T` é o item de `options` quando são objetos
+ * da API: `optionLabel` e `optionValue` conferem as chaves dele. `V` é o
+ * tipo do valor, inferido do `value`, do `defaultValue` ou do `onChange`.
+ */
+export type RadioFieldProps<T = unknown, V extends FieldOptionValue = FieldOptionValue> = Omit<
+  ConventionalProps<RadioFieldConfig, V | null>,
+  "options" | "optionLabel" | "optionValue"
+> &
+  FieldOptionAccessors<T> & { options: FieldOptions<T> };
 
 /**
- * Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.
+ * Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção, com o tipo original (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.
  *
- * @example <RadioField label="Canal" options={[{ value: "web", label: "Loja virtual" }, { value: "store", label: "Balcão" }]} />
+ * @example <RadioField label="Canal" options={["Loja virtual", "Balcão"]} />
  */
-export function RadioField(props: RadioFieldProps): ReactElement {
+export function RadioField<T = unknown, V extends FieldOptionValue = FieldOptionValue>(
+  props: RadioFieldProps<T, V>,
+): ReactElement {
   return (
     <RadioFieldRenderer
-      {...useConventionalField<RadioFieldConfig, string | null>("radio", props, null)}
+      {...useConventionalField<RadioFieldConfig, FieldOptionValue | null>(
+        "radio",
+        props as unknown as ConventionalProps<RadioFieldConfig, FieldOptionValue | null>,
+        null,
+      )}
     />
   );
 }
