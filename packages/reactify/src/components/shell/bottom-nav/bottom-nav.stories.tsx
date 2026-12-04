@@ -40,7 +40,9 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <AppShellContext.Provider value={{ isMobile: true, open: false, setOpen, hasStart: true }}>
+      <AppShellContext.Provider
+        value={{ isMobile: true, open: false, setOpen, hasStart: true, variant: "flat" }}
+      >
         <div className="h-48">
           <Story />
         </div>

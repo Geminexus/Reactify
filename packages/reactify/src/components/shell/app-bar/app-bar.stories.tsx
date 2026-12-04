@@ -11,7 +11,9 @@ import preview from "../../../../../../apps/docs/.storybook/preview";
 function MobileShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <AppShellContext.Provider value={{ isMobile: true, open, setOpen, hasStart: true }}>
+    <AppShellContext.Provider
+      value={{ isMobile: true, open, setOpen, hasStart: true, variant: "flat" }}
+    >
       {children}
     </AppShellContext.Provider>
   );
@@ -33,6 +35,15 @@ const meta = preview.meta({
         <PlusIcon aria-hidden /> Novo pedido
       </Button>
     ),
+  },
+  argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: ["docked", "floating"],
+      description:
+        "`docked`: faixa na largura toda, com filete embaixo. `floating`: pílula com sombra. Dentro de um `AppShell` `inset`, o padrão vira um painel com borda e raio.",
+      table: { defaultValue: { summary: "docked" } },
+    },
   },
   decorators: [
     (Story) => (
@@ -95,5 +106,23 @@ export const Customizado = meta.story({
           "`className` na raiz e `classNames` no `menuButton`, na `brand` e no `title`. O botão de menu só aparece no celular, dentro de um `AppShell` com drawer `start`.",
       },
     },
+  },
+});
+
+export const Flutuante = meta.story({
+  name: "Flutuante",
+  args: { variant: "floating" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`variant="floating"`: a pílula afastada das bordas, com sombra. O padrão é `docked`, a faixa na largura toda com filete embaixo.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("banner");
+    await expect(bar).toHaveAttribute("data-variant", "floating");
+    await expect(parseFloat(getComputedStyle(bar).borderTopLeftRadius)).toBeGreaterThan(20);
   },
 });

@@ -91,6 +91,11 @@ const railPanelEdgeClass = { start: "start-0", end: "end-0" } as const;
 
 const panelClass = "flex flex-col bg-sidebar text-sidebar-foreground";
 
+// Dentro de um AppShell inset o painel vira cartão: borda e raio nos quatro
+// lados, no lugar do filete da borda.
+const insetPanelClass =
+  "flex flex-col rounded-xl border border-border bg-card text-card-foreground";
+
 /**
  * Painel lateral do shell: permanente, rail ou temporário, com `header`,
  * conteúdo (a `nav` ou o `children`) e `footer`. Dentro do `AppShell`, a
@@ -134,6 +139,7 @@ export function Drawer(allProps: DrawerProps) {
     onOpenChange?.(next);
   };
   const name = label ?? messages.mainNavigation;
+  const inset = shell?.variant === "inset";
 
   // `close` (só na temporária) entra no fim da linha do header.
   const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => (
@@ -229,6 +235,7 @@ export function Drawer(allProps: DrawerProps) {
         onPinnedChange={setOpen}
         className={className}
         toggleClassName={classNames?.railToggle}
+        inset={inset}
         body={body}
       />
     );
@@ -242,9 +249,9 @@ export function Drawer(allProps: DrawerProps) {
       data-mode="permanent"
       data-location={location}
       className={cn(
-        panelClass,
+        inset ? insetPanelClass : panelClass,
         "h-full w-(--drawer-width) shrink-0",
-        edgeClass[location],
+        !inset && edgeClass[location],
         className,
       )}
     >
@@ -279,6 +286,7 @@ interface DrawerRailProps extends Omit<ComponentProps<"aside">, "children"> {
   pinned: boolean;
   onPinnedChange: (pinned: boolean) => void;
   toggleClassName: string | undefined;
+  inset: boolean;
   body: (collapsed: boolean, toggle: ReactNode) => ReactNode;
 }
 
@@ -294,6 +302,7 @@ function DrawerRail({
   onPinnedChange,
   className,
   toggleClassName,
+  inset,
   body,
   onPointerEnter,
   onPointerLeave,
@@ -382,14 +391,14 @@ function DrawerRail({
         ref={panelRef}
         id={panelId}
         className={cn(
-          panelClass,
+          inset ? insetPanelClass : panelClass,
           "absolute inset-y-0 z-30 w-full overflow-hidden whitespace-nowrap",
           "transition-[width,box-shadow] duration-(--duration-base) ease-enter",
           "group-data-expanded/drawer:w-(--drawer-width)",
           // Por cima do conteúdo, a sombra separa o painel do que ficou embaixo.
           expanded && !pinned && "shadow-lg",
           railPanelEdgeClass[location],
-          edgeClass[location],
+          !inset && edgeClass[location],
         )}
       >
         {body(!expanded, toggle)}

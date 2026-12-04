@@ -76,9 +76,15 @@ function UserChip() {
   );
 }
 
-function StatusBar() {
+function StatusBar({ inset }: { inset: boolean }) {
   return (
-    <div className="border-t border-border bg-background px-4 py-1.5 text-meta text-muted-foreground">
+    <div
+      className={
+        inset
+          ? "px-3 py-1"
+          : "border-t border-border bg-background px-4 py-1.5 text-meta text-muted-foreground"
+      }
+    >
       Estoque sincronizado há 2 minutos
     </div>
   );
@@ -114,7 +120,10 @@ function appBarOf(canvasElement: HTMLElement): HTMLElement {
   return bar;
 }
 
-type DemoProps = Pick<AppShellProps, "layout" | "mobileBreakpoint" | "className" | "classNames">;
+type DemoProps = Pick<
+  AppShellProps,
+  "variant" | "layout" | "mobileBreakpoint" | "className" | "classNames"
+>;
 
 /** Na vitrine, o link troca o item ativo em vez de navegar (sem router). */
 function ShellDemo(props: DemoProps) {
@@ -155,7 +164,7 @@ function ShellDemo(props: DemoProps) {
         }
         start={<Drawer nav={nav} activeId={activeId} />}
         mobileNav={<BottomNav nav={nav} activeId={activeId} label="Atalhos" />}
-        footer={<StatusBar />}
+        footer={<StatusBar inset={props.variant === "inset"} />}
       >
         <Page title={active?.label ?? ""} icon={active?.icon} description="Últimos 30 registros.">
           <OrderLines />
@@ -184,8 +193,15 @@ async function expectOnlyMainScrolls(canvasElement: HTMLElement) {
 const meta = preview.meta({
   title: "Cascas/AppShell",
   component: AppShell,
-  args: { layout: "appBarFirst", mobileBreakpoint: "md" },
+  args: { variant: "flat", layout: "appBarFirst", mobileBreakpoint: "md" },
   argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: ["flat", "inset"],
+      description:
+        "`flat`: regiões coladas, separadas por filetes. `inset`: barra, drawers e `main` viram painéis com borda e raio, a 8px um do outro; abaixo do `mobileBreakpoint` vale como `flat`.",
+      table: { defaultValue: { summary: "flat" } },
+    },
     layout: {
       control: "inline-radio",
       options: ["appBarFirst", "drawerFirst"],
@@ -316,6 +332,66 @@ export const Celular = meta.story({
   },
 });
 
+export const Inset = meta.story({
+  name: "Inset",
+  globals: desktop,
+  args: { variant: "inset" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`inset`: a barra, a drawer e o `main` viram painéis com borda e raio, a 8px um do outro, sobre o fundo neutro da casca; o rodapé fica solto, sem painel. Abaixo de 768px (`md`), `inset` vale como `flat`.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shellRoot = canvas.getByTestId("casca");
+    const root = rect(shellRoot);
+    const bar = appBarOf(canvasElement);
+    const drawer = canvas.getByRole("complementary");
+    const main = canvas.getByRole("main");
+    await expect(shellRoot).toHaveAttribute("data-variant", "inset");
+    await expect(bar).toHaveAttribute("data-variant", "inset");
+    // Painéis a 8px da borda e entre si.
+    await expect(Math.round(rect(bar).left - root.left)).toBe(8);
+    await expect(Math.round(rect(bar).top - root.top)).toBe(8);
+    await expect(Math.round(rect(main).top - rect(bar).bottom)).toBe(8);
+    await expect(Math.round(rect(main).left - rect(drawer).right)).toBe(8);
+    await expect(Math.round(root.right - rect(main).right)).toBe(8);
+    // Cada painel tem raio e borda própria.
+    for (const panel of [bar, drawer, main]) {
+      const style = getComputedStyle(panel);
+      await expect(parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
+      await expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0);
+    }
+    await expectOnlyMainScrolls(canvasElement);
+  },
+});
+
+export const InsetNoCelular = meta.story({
+  name: "Inset no celular",
+  globals: phone,
+  args: { variant: "inset" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abaixo do `mobileBreakpoint`, `inset` vale como `flat`: sem painéis, sem preenchimento na raiz, e a folga da `BottomNav` segue embaixo.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shellRoot = canvas.getByTestId("casca");
+    await expect(shellRoot).toHaveAttribute("data-variant", "flat");
+    await expect(appBarOf(canvasElement)).toHaveAttribute("data-variant", "docked");
+    const style = getComputedStyle(shellRoot);
+    await expect(style.paddingLeft).toBe("0px");
+    await expect(parseFloat(style.paddingBottom)).toBeGreaterThan(0);
+  },
+});
+
 export const Customizado = meta.story({
   globals: desktop,
   args: {
@@ -365,7 +441,7 @@ export const SoTexto = meta.story({
       {...args}
       data-testid="casca"
       appBar={<AppBar brand={<Brand />} />}
-      footer={<StatusBar />}
+      footer={<StatusBar inset={false} />}
     >
       <PolicyText />
     </AppShell>
