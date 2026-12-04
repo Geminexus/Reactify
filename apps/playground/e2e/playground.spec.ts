@@ -6,7 +6,11 @@ test.beforeEach(async ({ page }) => {
 
 // Mede um estilo computado de uma sonda que usa o token do tema direto, para
 // comparar com o do componente: igualdade exata, não "qualquer valor".
-async function probe(page: Page, style: string, property: "backgroundColor" | "borderTopLeftRadius") {
+async function probe(
+  page: Page,
+  style: string,
+  property: "backgroundColor" | "borderTopLeftRadius",
+) {
   return page.evaluate(
     ([css, prop]) => {
       const el = document.createElement("div");

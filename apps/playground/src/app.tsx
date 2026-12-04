@@ -12,9 +12,7 @@ import { Badge } from "@geminexus/reactify/primitives/badge";
 const orderSchema = z.object({
   customer: z.string().min(1),
   document: rules.cpf(),
-  items: z
-    .array(z.object({ product: z.string().min(1), quantity: z.number().min(1) }))
-    .min(1),
+  items: z.array(z.object({ product: z.string().min(1), quantity: z.number().min(1) })).min(1),
 });
 
 type OrderValues = z.infer<typeof orderSchema>;
