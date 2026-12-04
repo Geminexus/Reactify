@@ -3,7 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { warnOnce } from "./dev-warning";
 
 export interface ControllableStateOptions<T> {
-  /** Valor controlado; o estado é controlado quando `!== undefined`. */
+  /**
+   * Valor controlado; o estado é controlado quando `!== undefined`. `undefined`
+   * significa não controlado: um "sem seleção" controlado usa `null`.
+   */
   value?: T;
   /** Estado inicial do modo não controlado. Mudar depois de montar não tem efeito. */
   defaultValue: T;
@@ -15,16 +18,20 @@ export interface ControllableStateOptions<T> {
 
 /**
  * Estado que aceita os dois modos: controlado (`value`) ou não controlado
- * (`defaultValue`). O `setValue` chama `onChange` sempre e só guarda estado
- * interno quando não controlado. Alternar de modo depois de montar avisa uma
- * vez em desenvolvimento e mantém o último valor visível.
+ * (`defaultValue`). O `setValue` chama `onChange` e só guarda estado interno
+ * quando não controlado; se o próximo valor é igual ao atual (`Object.is`),
+ * não faz nada. Aceita a forma funcional `(prev) => next`, resolvida contra o
+ * valor atual, de modo que duas chamadas no mesmo tick compõem. `T` que seja
+ * função não é suportado (mesma limitação do `useState`). Alternar de modo
+ * depois de montar avisa uma vez em desenvolvimento e mantém o último valor
+ * visível.
  */
 export function useControllableState<T>(
   options: ControllableStateOptions<T>,
-): [T, (next: T) => void] {
+): [T, (next: T | ((prev: T) => T)) => void] {
   const { value, defaultValue, onChange, name } = options;
   const isControlled = value !== undefined;
-  const [internal, setInternal] = useState<T>(defaultValue);
+  const [internal, setInternal] = useState<T>(() => (value !== undefined ? value : defaultValue));
 
   // Em modo controlado o interno acompanha o `value`: ao largar o controle, o
   // último valor continua visível.
@@ -46,10 +53,18 @@ export function useControllableState<T>(
   const controlledRef = useRef(isControlled);
   controlledRef.current = isControlled;
 
-  const setValue = useCallback((next: T) => {
-    if (!controlledRef.current) setInternal(next);
-    onChangeRef.current?.(next);
+  const current = isControlled ? value : internal;
+  const currentRef = useRef(current);
+  currentRef.current = current;
+
+  const setValue = useCallback((next: T | ((prev: T) => T)) => {
+    const resolved =
+      typeof next === "function" ? (next as (prev: T) => T)(currentRef.current) : next;
+    if (Object.is(resolved, currentRef.current)) return;
+    currentRef.current = resolved;
+    if (!controlledRef.current) setInternal(resolved);
+    onChangeRef.current?.(resolved);
   }, []);
 
-  return [isControlled ? value : internal, setValue];
+  return [current, setValue];
 }
