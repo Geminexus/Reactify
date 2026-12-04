@@ -11,19 +11,51 @@ import { progressToneTokens } from "../../../foundations/progress-colors";
 import { isKitTone, type KitColor } from "../../../foundations/vocabulary";
 import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
 
 export type ProgressType = "linear" | "circular";
 
+/**
+ * Tamanho: `sm`, `md` (padrão) e `lg`, ou um número em px. No anel é o
+ * diâmetro (sm 32, md 56, lg 80); na barra, a altura do trilho (sm 4, md 6,
+ * lg 10). O traço do anel cresce junto com o diâmetro.
+ */
+export type ProgressSize = "sm" | "md" | "lg" | number;
+
+// Diâmetro do anel e altura do trilho, em px, por tamanho nomeado.
+const sizePixels = {
+  sm: { ring: 32, track: 4 },
+  md: { ring: 56, track: 6 },
+  lg: { ring: 80, track: 10 },
+} as const;
+
+// Abaixo desse diâmetro a porcentagem não cabe dentro do anel.
+const RING_VALUE_MIN = 56;
+
 export interface ProgressProps {
-  /** O que está andando ("Importando pedidos"); é o nome acessível. */
-  label: string;
   /**
-   * 0 a 100. Ausente = indeterminado (não sabemos quanto falta): um traço
+   * O que está andando ("Importando pedidos"); é o nome acessível. Sem ele, o
+   * nome é `messages.loading` ("Carregando") e o rótulo fica oculto.
+   */
+  label?: string;
+  /**
+   * De 0 a `max`. Ausente = indeterminado (não sabemos quanto falta): um traço
    * percorre a barra, ou um arco gira no anel; no movimento reduzido, a barra
    * ou o anel fica cheio e esmaecido, parado.
    */
   value?: number;
+  /** Valor que fecha a tarefa (`value === max` é 100%). Padrão: 100. */
+  max?: number;
+  /**
+   * Texto do valor, mostrado e anunciado (`aria-valuetext`): `(3, 18) => "3 de
+   * 18 arquivos"`. Sem ele, o valor é a porcentagem de `value/max`.
+   */
+  formatValue?: (value: number, max: number) => string;
+  /** Tamanho: `sm`, `md` (padrão), `lg` ou um número em px. Ver `ProgressSize`. */
+  size?: ProgressSize;
   /** `linear` (padrão) é a barra; `circular`, o anel. */
   type?: ProgressType;
   /** Mostra a porcentagem: ao lado do rótulo na barra, no centro do anel. */
@@ -42,10 +74,9 @@ export interface ProgressProps {
    */
   color?: KitColor;
   /**
-   * Classes do root. No anel, o tamanho vem de `--progress-size` (padrão
-   * 56px, `--spacing(14)`): defina-a aqui (`[--progress-size:--spacing(10)]`)
-   * ou num ancestral. Abaixo de 56px, prefira `showValue={false}`: "100%" não
-   * cabe dentro do anel.
+   * Classes do root. No anel, `--progress-size` sobrescreve o diâmetro que
+   * `size` dá (`[--progress-size:--spacing(10)]`), na instância ou num
+   * ancestral. Abaixo de 56px o valor fica oculto.
    */
   className?: string;
   /**
@@ -127,35 +158,73 @@ function Ring({
  * ou sem valor conhecido. O rótulo é o nome acessível (visível, ou só para
  * leitor de tela com `hideLabel`); `aria-valuenow` acompanha o valor.
  *
- * `type` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
+ * `type`, `size` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`
  * (chave `Progress`).
  *
  * Partes (`progressParts`): `label`, `track`, `indicator` e `value`.
  * `className` é a raiz; `className` e `classNames` somam aos dos padrões.
  */
 export function Progress(allProps: ProgressProps) {
+  const { messages } = useKit();
+  const { formatNumber } = useFormat();
   const {
-    label,
+    label: labelProp,
     value,
+    max = 100,
+    formatValue,
+    size = "md",
     type = "linear",
-    showValue = true,
-    hideLabel = false,
+    showValue: showValueProp,
+    hideLabel: hideLabelProp,
     color = "progress",
     className,
     classNames,
   } = useKitDefaults("Progress", allProps);
+  const label = labelProp ?? messages.loading;
+  const hideLabel = hideLabelProp ?? labelProp === undefined;
   const current = value ?? null;
-  const valueShown = showValue && current !== null;
+  const ringPixels = typeof size === "number" ? size : sizePixels[size].ring;
+  const trackPixels = typeof size === "number" ? size : sizePixels[size].track;
+  const circular = type === "circular";
+  const ringTooSmall = circular && ringPixels < RING_VALUE_MIN;
+  if (ringTooSmall && showValueProp === true) {
+    warnOnce(
+      `Progress: o anel de ${ringPixels}px não comporta o valor; \`showValue\` foi ignorado. Use size de ${RING_VALUE_MIN}px ou mais, ou tire o \`showValue\`.`,
+    );
+  }
+  const valueShown = (showValueProp ?? true) && current !== null && !ringTooSmall;
+  // Com `formatValue` ou `max` diferente de 100, o texto sai daqui; senão, o do Base UI.
+  const text = (shown: number | null): string | null => {
+    if (shown === null) return null;
+    if (formatValue) return formatValue(shown, max);
+    return `${formatNumber("integer", Math.round((shown / max) * 100))}%`;
+  };
+  const customText = formatValue !== undefined || max !== 100;
+  const rootProps = {
+    value: current,
+    max,
+    "data-slot": "progress",
+    getAriaValueText: customText
+      ? (_: string, shown: number | null) => text(shown) ?? ""
+      : undefined,
+  };
+  const valueChildren = customText
+    ? (_: string | null, shown: number | null) => text(shown)
+    : undefined;
+  const style = {
+    ...strokeStyle(color),
+    "--progress-ring-default": `${ringPixels}px`,
+    "--progress-track-height": `${trackPixels}px`,
+  };
 
-  if (type === "circular") {
+  if (circular) {
     return (
       <ProgressRoot.Root
-        value={current}
-        data-slot="progress"
-        style={strokeStyle(color)}
+        {...rootProps}
+        style={style}
         className={cn("inline-flex items-center gap-2", className)}
       >
-        <span className="relative inline-flex size-[var(--progress-size,--spacing(14))] shrink-0 items-center justify-center">
+        <span className="relative inline-flex size-(--progress-size,var(--progress-ring-default)) shrink-0 items-center justify-center">
           <Ring value={current} classNames={classNames} />
           {valueShown && (
             <ProgressValue
@@ -163,7 +232,9 @@ export function Progress(allProps: ProgressProps) {
                 "absolute inset-0 m-0 flex items-center justify-center text-caption tracking-normal text-foreground",
                 classNames?.value,
               )}
-            />
+            >
+              {valueChildren}
+            </ProgressValue>
           )}
         </span>
         <ProgressLabel className={cn("text-ui", hideLabel && "sr-only", classNames?.label)}>
@@ -175,16 +246,17 @@ export function Progress(allProps: ProgressProps) {
 
   return (
     <ProgressRoot.Root
-      value={current}
-      data-slot="progress"
-      style={strokeStyle(color)}
+      {...rootProps}
+      style={style}
       className={cn("flex flex-wrap gap-3", className)}
     >
       <ProgressLabel className={cn("text-ui", hideLabel && "sr-only", classNames?.label)}>
         {label}
       </ProgressLabel>
-      {valueShown && <ProgressValue className={cn("text-ui", classNames?.value)} />}
-      <ProgressTrack className={classNames?.track}>
+      {valueShown && (
+        <ProgressValue className={cn("text-ui", classNames?.value)}>{valueChildren}</ProgressValue>
+      )}
+      <ProgressTrack className={cn("h-(--progress-track-height)", classNames?.track)}>
         <ProgressIndicator
           className={cn(
             "bg-(--progress-color)",

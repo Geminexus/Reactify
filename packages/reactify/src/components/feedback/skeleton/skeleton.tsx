@@ -35,6 +35,14 @@ export interface SkeletonColumn {
 type PresetBase = Omit<ComponentProps<"div">, "children"> & {
   /** Classes por parte (`skeletonParts`); ver o `classNames` do bloco simples. */
   classNames?: ClassNames<SkeletonPart>;
+  /**
+   * `false` desenha só os `children`, sem a região que anuncia "Carregando";
+   * `true` (padrão) desenha o preset no lugar deles. Com `children`, o
+   * esqueleto vira o envoltório do conteúdo: `loading={query.isPending}`.
+   */
+  loading?: boolean;
+  /** O conteúdo que o preset guarda o lugar; aparece quando `loading` é `false`. */
+  children?: ReactNode;
 };
 
 /** As partes do Skeleton que aceitam classe em `classNames`. */
@@ -93,6 +101,8 @@ export type SkeletonProps =
       rows?: number;
       /** Círculo de avatar à esquerda de cada item. Padrão: `false`. */
       avatar?: boolean;
+      /** Respiro de cada item, o do `ListItem` real. Padrão: `default`. */
+      density?: KitDensity;
     })
   | (PresetBase & {
       /** Cartão: título (com avatar, se pedido) e `lines` linhas de texto. */
@@ -101,6 +111,8 @@ export type SkeletonProps =
       lines?: number;
       /** Círculo de avatar ao lado do título. Padrão: `false`. */
       avatar?: boolean;
+      /** Respiro interno do cartão, o do `Card` real. Padrão: `default`. */
+      density?: KitDensity;
     })
   | (PresetBase & {
       /** Avatar: o círculo de 40px. */
@@ -120,24 +132,36 @@ export type SkeletonProps =
  * região; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).
  */
 export function Skeleton(props: SkeletonProps) {
-  // Só o preset `table` tem densidade; os demais ignoram o valor resolvido.
+  // Só `table`, `list` e `card` têm densidade; os demais ignoram o valor resolvido.
   const {
-    density: tableDensity = "default",
+    density = "default",
     className,
     classNames,
   } = useKitDefaults("Skeleton", {
-    density: props.preset === "table" ? props.density : undefined,
+    density:
+      props.preset === "table" || props.preset === "list" || props.preset === "card"
+        ? props.density
+        : undefined,
     className: props.className,
     classNames: props.classNames,
   });
   const block = classNames?.block;
+  // Sem carregar, só o conteúdo: nenhuma região anuncia "Carregando" à toa.
+  if (props.preset !== undefined && props.loading === false) return <>{props.children}</>;
   switch (props.preset) {
     case undefined: {
       const { preset: _preset, classNames: _classNames, ...blockProps } = props;
       return <SkeletonBlock {...blockProps} className={cn(className, block)} />;
     }
     case "text": {
-      const { preset: _preset, lines = 3, classNames: _cn, ...regionProps } = props;
+      const {
+        preset: _preset,
+        lines = 3,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
           <TextShape lines={lines} block={block} />
@@ -151,32 +175,58 @@ export function Skeleton(props: SkeletonProps) {
         columns = 4,
         density: _density,
         classNames: _cn,
+        loading: _loading,
+        children: _children,
         ...regionProps
       } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
-          <TableShape rows={rows} columns={columns} density={tableDensity} block={block} />
+          <TableShape rows={rows} columns={columns} density={density} block={block} />
         </LoadingRegion>
       );
     }
     case "list": {
-      const { preset: _preset, rows = 4, avatar = false, classNames: _cn, ...regionProps } = props;
+      const {
+        preset: _preset,
+        rows = 4,
+        avatar = false,
+        density: _density,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
-          <ListShape rows={rows} avatar={avatar} block={block} />
+          <ListShape rows={rows} avatar={avatar} density={density} block={block} />
         </LoadingRegion>
       );
     }
     case "card": {
-      const { preset: _preset, lines = 3, avatar = false, classNames: _cn, ...regionProps } = props;
+      const {
+        preset: _preset,
+        lines = 3,
+        avatar = false,
+        density: _density,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
-          <CardShape lines={lines} avatar={avatar} block={block} />
+          <CardShape lines={lines} avatar={avatar} density={density} block={block} />
         </LoadingRegion>
       );
     }
     case "avatar": {
-      const { preset: _preset, classNames: _cn, ...regionProps } = props;
+      const {
+        preset: _preset,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
           <SkeletonBlock className={cn("size-10 rounded-full", block)} />
@@ -203,11 +253,24 @@ function TextShape({ lines, block }: { lines: number; block?: string }) {
   );
 }
 
-function ListShape({ rows, avatar, block }: { rows: number; avatar: boolean; block?: string }) {
+function ListShape({
+  rows,
+  avatar,
+  density,
+  block,
+}: {
+  rows: number;
+  avatar: boolean;
+  density: KitDensity;
+  block?: string;
+}) {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="flex items-start gap-3 rounded-xl p-3">
+        <div
+          key={index}
+          className={cn("flex items-start gap-3 rounded-xl", densityClass(density, "block"))}
+        >
           {avatar && <SkeletonBlock className={cn("size-10 shrink-0 rounded-full", block)} />}
           <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
             <SkeletonBlock
@@ -225,9 +288,24 @@ function ListShape({ rows, avatar, block }: { rows: number; avatar: boolean; blo
   );
 }
 
-function CardShape({ lines, avatar, block }: { lines: number; avatar: boolean; block?: string }) {
+function CardShape({
+  lines,
+  avatar,
+  density,
+  block,
+}: {
+  lines: number;
+  avatar: boolean;
+  density: KitDensity;
+  block?: string;
+}) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+    <div
+      className={cn(
+        "flex flex-col gap-3 rounded-xl border border-border bg-card",
+        densityClass(density, "block"),
+      )}
+    >
       <div className="flex items-center gap-3">
         {avatar && <SkeletonBlock className={cn("size-10 shrink-0 rounded-full", block)} />}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -291,7 +369,7 @@ function TableShape({
       {/* No contêiner estreito a tabela vira cartões: título e duas linhas. */}
       <div className="hidden flex-col gap-2 @max-2xl:flex">
         {Array.from({ length: rows }, (_, row) => (
-          <CardShape key={row} lines={2} avatar={false} block={block} />
+          <CardShape key={row} lines={2} avatar={false} density="default" block={block} />
         ))}
       </div>
     </div>

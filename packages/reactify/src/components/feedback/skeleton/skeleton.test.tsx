@@ -86,3 +86,25 @@ describe("Skeleton classNames", () => {
     expect(region.querySelectorAll(".custom-block-defaults").length).toBeGreaterThan(0);
   });
 });
+
+describe("Skeleton envoltório", () => {
+  it("loading false mostra os filhos; true, o preset", () => {
+    const { rerender } = render(
+      <Skeleton preset="card" loading={false}>
+        <p>Pedido 1042</p>
+      </Skeleton>,
+    );
+
+    expect(screen.getByText("Pedido 1042")).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    rerender(
+      <Skeleton preset="card" loading>
+        <p>Pedido 1042</p>
+      </Skeleton>,
+    );
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.queryByText("Pedido 1042")).not.toBeInTheDocument();
+  });
+});

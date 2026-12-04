@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Skeleton, type SkeletonProps } from "./skeleton";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -7,7 +9,7 @@ import preview from "../../../../../../apps/docs/.storybook/preview";
  */
 type PresetControls = Partial<
   Pick<Extract<SkeletonProps, { preset: "table" }>, "rows" | "columns" | "density"> &
-    Pick<Extract<SkeletonProps, { preset: "card" }>, "lines" | "avatar">
+    Pick<Extract<SkeletonProps, { preset: "card" }>, "lines" | "avatar" | "loading">
 >;
 
 const meta = preview.type<{ args: PresetControls }>().meta({
@@ -40,9 +42,15 @@ const meta = preview.type<{ args: PresetControls }>().meta({
     density: {
       control: "inline-radio",
       options: ["compact", "default", "comfortable"],
-      description: "Tabela: respiro das linhas, o mesmo da `DataTable` (a altura da linha bate).",
+      description:
+        "Respiro de `table` (o da `DataTable`), `list` (o do `ListItem`) e `card` (o do `Card`): a altura bate com a real.",
     },
     avatar: { control: "boolean", description: "Círculo à esquerda (`list` e `card`)." },
+    loading: {
+      control: "boolean",
+      description:
+        "Com `children`: `false` desenha só o conteúdo, sem a região “Carregando”; `true` (padrão) desenha o preset.",
+    },
     "aria-label": {
       control: "text",
       description: "Nome do carregamento nos presets; sem ele, “Carregando”.",
@@ -231,6 +239,42 @@ export const Avatar = meta.story({
       description: {
         story:
           "O preset `avatar` anuncia o carregamento; o traço ao lado é o bloco simples, decorativo.",
+      },
+    },
+  },
+});
+
+function Wrapper() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="flex w-80 max-w-full flex-col gap-3">
+      <button
+        type="button"
+        className="self-start rounded-md border border-border px-3 py-1 text-ui"
+        onClick={() => setLoading((current) => !current)}
+      >
+        {loading ? "Mostrar o pedido" : "Voltar a carregar"}
+      </button>
+      <Skeleton preset="card" lines={2} loading={loading}>
+        <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3">
+          <h3 className="text-ui font-semibold">Pedido 1042</h3>
+          <p className="text-ui text-muted-foreground">
+            3 itens, entrega prevista para sexta-feira.
+          </p>
+        </div>
+      </Skeleton>
+    </div>
+  );
+}
+
+export const Envoltorio = meta.story({
+  name: "Envoltório",
+  render: () => <Wrapper />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O esqueleto guarda o lugar dos `children`: com `loading` ele desenha o preset; sem, só o conteúdo, sem a região “Carregando”.",
       },
     },
   },

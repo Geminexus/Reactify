@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { expect, within } from "storybook/test";
 
 import { Progress } from "./progress";
 import { Card } from "../../content/card/card";
@@ -10,10 +11,30 @@ const meta = preview.meta({
   component: Progress,
   args: { label: "Importando pedidos", value: 40, showValue: true, type: "linear" },
   argTypes: {
-    label: { control: "text", description: "O que está andando; é o nome acessível." },
+    label: {
+      control: "text",
+      description:
+        "O que está andando; é o nome acessível. Sem ele, o nome é “Carregando” e o rótulo fica oculto.",
+    },
     value: {
       control: { type: "range", min: 0, max: 100 },
-      description: "0 a 100; ausente é indeterminado.",
+      description: "De 0 a `max`; ausente é indeterminado.",
+    },
+    max: {
+      control: "number",
+      description: "Valor que fecha a tarefa.",
+      table: { defaultValue: { summary: "100" } },
+    },
+    formatValue: {
+      control: false,
+      description: 'Texto do valor, mostrado e anunciado: `(3, 18) => "3 de 18 arquivos"`.',
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description:
+        "`sm`, `md` ou `lg`, ou um número em px. No anel é o diâmetro (32, 56, 80); na barra, a altura do trilho (4, 6, 10).",
+      table: { defaultValue: { summary: "md" } },
     },
     type: {
       control: "inline-radio",
@@ -56,7 +77,9 @@ const meta = preview.meta({
 - A cor padrão é o azul de andamento (\`progress\`), nunca o vermelho da marca; \`color\` aceita outro tom ou uma cor livre.
 - A mudança de valor anima com a duração base; com movimento reduzido, troca direto. O indeterminado fica parado, cheio e esmaecido.
 - O leitor de tela ouve o rótulo e o valor (\`aria-valuenow\`); sem valor, nenhum número.
-- Não muda de layout por tamanho de tela: a barra ocupa a largura do contêiner e o anel tem 56px em qualquer tela (\`--progress-size\` muda o tamanho).`,
+- Não muda de layout por tamanho de tela: a barra ocupa a largura do contêiner e o anel tem o diâmetro de \`size\` (56px no padrão) em qualquer tela. \`--progress-size\` segue valendo como sobrescrita do diâmetro por \`className\`.
+- Sem \`label\`, o nome é “Carregando” e o rótulo fica oculto. Com \`max\` diferente de 100, o valor mostrado é a porcentagem de \`value/max\`, ou o texto de \`formatValue\`.
+- Anel abaixo de 56px não mostra o valor: a porcentagem não cabe.`,
       },
     },
   },
@@ -96,6 +119,66 @@ export const Circular = meta.story({
     docs: {
       description: {
         story: "O último esconde o rótulo: o leitor de tela ainda ouve “Enviando catálogo”.",
+      },
+    },
+  },
+});
+
+export const Tamanhos = meta.story({
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <div className="flex items-center gap-6" data-testid="rings">
+        <Progress type="circular" size="sm" label="Pequeno" value={40} />
+        <Progress type="circular" size="md" label="Médio" value={40} />
+        <Progress type="circular" size="lg" label="Grande" value={40} />
+        <Progress type="circular" size={44} label="44px" value={40} showValue={false} />
+      </div>
+      <div className="flex flex-col gap-4" data-testid="bars">
+        <Progress size="sm" label="Pequeno" value={40} />
+        <Progress size="md" label="Médio" value={40} />
+        <Progress size="lg" label="Grande" value={40} />
+        <Progress size={14} label="14px" value={40} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // A altura do trilho vem do tamanho: 4, 6 e 10px, e o número em px.
+    const tracks = within(canvasElement.querySelector<HTMLElement>("[data-testid=bars]")!)
+      .getAllByRole("progressbar")
+      .map(
+        (bar) => bar.querySelector("[data-slot=progress-track]")!.getBoundingClientRect().height,
+      );
+    expect(tracks).toEqual([4, 6, 10, 14]);
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Anel de 32, 56 e 80px e trilho de 4, 6 e 10px; um número vale em px. O traço do anel cresce junto com o diâmetro. O anel abaixo de 56px não mostra o valor.",
+      },
+    },
+  },
+});
+
+export const Maximo = meta.story({
+  name: "Máximo e texto do valor",
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <Progress
+        label="Enviando arquivos"
+        value={3}
+        max={18}
+        formatValue={(value, max) => `${value} de ${max} arquivos`}
+      />
+      <Progress label="Conferindo itens do pedido" value={9} max={18} />
+      <Progress value={65} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`formatValue` troca o texto mostrado e anunciado. Sem ele, `max` diferente de 100 mostra a porcentagem. O último não tem `label`: o nome é “Carregando” e o rótulo fica oculto.",
       },
     },
   },
@@ -170,9 +253,10 @@ export const EmContexto = meta.story({
               type="circular"
               label={`Enviando ${file.name}`}
               value={file.value}
+              size={40}
               showValue={false}
               hideLabel
-              className="shrink-0 [--progress-size:--spacing(10)]"
+              className="shrink-0"
             />
             <span className="min-w-0 text-ui break-all">{file.name}</span>
           </li>
@@ -184,7 +268,7 @@ export const EmContexto = meta.story({
     docs: {
       description: {
         story:
-          "Anel de 40px (`[--progress-size:--spacing(10)]`) sem porcentagem ao lado de cada arquivo, nome longo quebrando; o terceiro ainda não sabe o tamanho e fica indeterminado.",
+          "Anel de 40px (`size={40}`) sem porcentagem ao lado de cada arquivo, nome longo quebrando; o terceiro ainda não sabe o tamanho e fica indeterminado.",
       },
     },
   },
