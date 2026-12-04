@@ -23,6 +23,30 @@ describe("useControllableState", () => {
     act(() => result.current[1]("b"));
     expect(result.current[0]).toBe("b");
     expect(onChange).toHaveBeenCalledWith("b");
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("mesmo valor não chama onChange", () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useControllableState({ defaultValue: "a", onChange, name: "Teste.igual" }),
+    );
+    act(() => result.current[1]("a"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("forma funcional compõe duas chamadas no mesmo tick", () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useControllableState({ defaultValue: 0, onChange, name: "Teste.funcional" }),
+    );
+    act(() => {
+      result.current[1]((prev) => prev + 1);
+      result.current[1]((prev) => prev + 1);
+    });
+    expect(result.current[0]).toBe(2);
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith(2);
   });
 
   it("controlado devolve o value e só avisa pelo onChange", () => {
@@ -34,6 +58,7 @@ describe("useControllableState", () => {
     act(() => result.current[1]("b"));
     expect(result.current[0]).toBe("a");
     expect(onChange).toHaveBeenCalledWith("b");
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it("controlado para não controlado avisa uma vez e mantém o último valor", () => {
