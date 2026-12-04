@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, type ComponentProps, type ReactNode } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
@@ -46,7 +46,9 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
   /**
    * Quando o botão de menu aparece. `mobile`: só no celular, onde ele abre a
    * drawer temporária. `always`: também no desktop, onde ele alterna a
-   * navegação `start` (a permanente some, o rail fica fixo expandido).
+   * navegação `start` conforme o modo dela (a permanente some, o rail fica
+   * fixo expandido, a temporária abre). Só vale dentro de um `AppShell` com
+   * drawer `start`; fora disso, avisa no console em desenvolvimento.
    * Padrão: `mobile`.
    */
   menuButton?: "mobile" | "always";
@@ -74,10 +76,28 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
   /**
    * Conteúdo das partes. `menuButton` em função recebe `{ open, setOpen }` e
    * o botão padrão; ele existe no celular (ou em qualquer largura, com
-   * `menuButton="always"`), com drawer `start` no shell. No desktop, `open`
-   * diz se a navegação está no estado padrão do modo.
+   * `menuButton="always"`), com drawer `start` no shell. `open` é `true`
+   * quando a navegação está à vista por inteiro: a temporária aberta (no
+   * celular, ou de `mode="temporary"` no desktop), o rail fixo expandido ou
+   * a permanente à vista (não escondida). `setOpen(next)` leva a ele.
    */
   slots?: Slots<{ menuButton: AppBarMenuButtonVars }>;
+}
+
+// Avisos de uso errado do `menuButton="always"`, cada um uma vez só.
+const menuButtonWarnings = {
+  outside:
+    'AppBar: `menuButton="always"` fora de um `AppShell` não mostra botão. Ponha a AppBar no `appBar` de um `AppShell` com uma `Drawer` em `start`.',
+  noStart:
+    'AppBar: `menuButton="always"` num `AppShell` sem drawer `start` não mostra botão. Passe a navegação em `start` (uma `Drawer`) ou tire o `menuButton`.',
+} as const;
+
+const warned = new Set<string>();
+
+function warnOnce(message: string) {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.error(message);
 }
 
 const variantClass = {
@@ -118,23 +138,44 @@ export function AppBar(allProps: AppBarProps) {
   const { messages } = useKit();
   const shell = useAppShell();
   const showMenu = shell !== null && shell.hasStart && (shell.isMobile || menuButton === "always");
-  // No celular o botão abre a drawer temporária; no desktop alterna a
-  // navegação `start` entre o estado padrão do modo e o outro.
-  // No rail o estado padrão é o recolhido: "à vista" é a expansão fixa, o
-  // inverso de `desktopStartOpen`. Na permanente os dois coincidem.
-  const railMode = shell?.startMode === "rail";
+  const misusedMenuButton =
+    menuButton === "always"
+      ? shell === null
+        ? "outside"
+        : shell.hasStart
+          ? null
+          : "noStart"
+      : null;
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && misusedMenuButton) {
+      warnOnce(menuButtonWarnings[misusedMenuButton]);
+    }
+  }, [misusedMenuButton]);
+  // O botão alterna o estado da drawer `start` que vale agora, um por modo:
+  // a temporária (no celular, ou de `mode="temporary"` no desktop) abre por
+  // `open`; o rail fica fixo expandido por `railPinned`; a permanente some
+  // por `startHidden` (à vista é o "aberto").
+  const target =
+    shell === null
+      ? null
+      : shell.isMobile || shell.startMode === "temporary"
+        ? "temporary"
+        : shell.startMode === "rail"
+          ? "rail"
+          : "permanent";
   const menuOpen =
     shell === null
       ? false
-      : shell.isMobile
+      : target === "temporary"
         ? shell.open
-        : railMode
-          ? !shell.desktopStartOpen
-          : shell.desktopStartOpen;
+        : target === "rail"
+          ? shell.railPinned
+          : !shell.startHidden;
   const setMenuOpen = (next: boolean) => {
     if (shell === null) return;
-    if (shell.isMobile) shell.setOpen(next);
-    else shell.setDesktopStartOpen(railMode ? !next : next);
+    if (target === "temporary") shell.setOpen(next);
+    else if (target === "rail") shell.setRailPinned(next);
+    else shell.setStartHidden(!next);
   };
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
 
@@ -156,7 +197,7 @@ export function AppBar(allProps: AppBarProps) {
           <button
             type="button"
             aria-label={messages.openMenu}
-            aria-haspopup={shell.isMobile ? "dialog" : undefined}
+            aria-haspopup={target === "temporary" ? "dialog" : undefined}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
             className={cn(

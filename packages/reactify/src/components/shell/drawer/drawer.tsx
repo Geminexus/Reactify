@@ -64,16 +64,28 @@ export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
   expandOnHover?: boolean;
   /**
    * Na temporária, se está aberta; no rail, se a expansão está fixa (empurra
-   * o conteúdo). Na permanente, ignorado. Sem ela, estado interno. No celular,
-   * dentro do `AppShell`, o estado mora no shell: um `open` controlado é
-   * empurrado para ele quando muda, e `onOpenChange` avisa todo fechamento.
+   * o conteúdo). Na permanente, ignorado. Sem ela, estado interno.
+   *
+   * Dentro do `AppShell` o estado mora no shell, e um `open` controlado é
+   * empurrado para ele quando muda: o da temporária vai para `open` (`start`)
+   * ou `endOpen` (`end`), em qualquer largura; o do rail `start`, no desktop,
+   * vai para `railPinned`. No celular, onde toda drawer do shell vira
+   * temporária, só a de modo `temporary` empurra: o `open` do rail ou da
+   * permanente não abre a temporária do celular.
    */
   open?: boolean;
   /**
-   * Estado inicial do `open` sem controle. Padrão: `false`. No celular,
-   * dentro do `AppShell`, é ignorado: o estado mora no shell.
+   * Estado inicial do `open` sem controle. Padrão: `false`. Dentro do
+   * `AppShell`, só o rail `start` o lê, no desktop: fixa a expansão na
+   * primeira vez. A temporária do shell começa fechada.
    */
   defaultOpen?: boolean;
+  /**
+   * Avisa toda mudança de `open`: a feita pela drawer (botão, Esc, link) e,
+   * dentro do `AppShell`, a que vem do shell (o botão da `AppBar`, o
+   * `setEndOpen(true)` do app, a volta ao desktop que fecha a temporária).
+   * Um `open` controlado que muda não é avisado de volta.
+   */
   onOpenChange?: (open: boolean) => void;
   /**
    * Topo (a logo). Vai num `div`, nunca num `<header>`. Função: recebe
@@ -127,9 +139,9 @@ const insetPanelClass =
  * Painel lateral do shell: permanente, rail ou temporário, com `header`,
  * conteúdo (a `nav` ou o `children`) e `footer`. Dentro do `AppShell`, a
  * Drawer `start` no celular vira temporária e abre e fecha pelo estado do
- * shell (`useAppShell()`), ignorando `mode`, `open` e `defaultOpen`. A `end`
- * faz o mesmo (`endOpen`/`setEndOpen`), salvo com `open` controlado, que
- * ela segue. Na
+ * shell (`useAppShell()`, `open`/`setOpen`), ignorando `mode`. A `end` faz o
+ * mesmo (`endOpen`/`setEndOpen`). A de `mode="temporary"` segue o shell
+ * também no desktop. Na
  * temporária, clicar num link de dentro fecha. `mode`, `submenu`,
  * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
  * `Drawer`).
@@ -143,8 +155,9 @@ const insetPanelClass =
  * com `group-data-expanded/drawer:`.
  *
  * No desktop, a `start` também segue o botão da `AppBar` com
- * `menuButton="always"`: a permanente some e o rail fica fixo expandido
- * enquanto o botão marcar a navegação como fora do estado padrão.
+ * `menuButton="always"`, por um estado do shell para cada modo: o rail fica
+ * fixo expandido com `railPinned`, a permanente some com `startHidden` e a
+ * temporária abre com `open`. A troca de corte não leva um estado ao outro.
  */
 export function Drawer(allProps: DrawerProps) {
   const {
@@ -169,46 +182,65 @@ export function Drawer(allProps: DrawerProps) {
   const shell = useAppShell();
   const ownMode = useResolvedMode(responsiveMode);
   const [openState, setOpenState] = useState(defaultOpen);
-  // No celular, dentro do shell, as duas drawers viram temporárias e abrem
-  // pelo estado dele, que é a fonte única. Um `open` controlado é empurrado
-  // para o shell quando muda, e o `onOpenChange` dispara em todo fechamento.
-  const fromShell = shell !== null && shell.isMobile;
+  // Dentro do shell, a temporária abre pelo estado dele, que é a fonte única:
+  // no celular, onde as duas drawers viram temporárias, e no desktop, quando
+  // o modo dela é `temporary` (o botão da AppBar e o `setEndOpen` a abrem).
+  const fromShell = shell !== null && (shell.isMobile || ownMode === "temporary");
   const mode = fromShell ? "temporary" : ownMode;
   const shellOpen = (location === "start" ? shell?.open : shell?.endOpen) ?? false;
   const setShellOpen = location === "start" ? shell?.setOpen : shell?.setEndOpen;
-  const open = fromShell ? shellOpen : (ownOpen ?? openState);
-  // `true` quando o fechamento do shell passou pelo `setOpen` daqui, que já
-  // chamou o `onOpenChange`.
-  const closedBySetOpen = useRef(false);
+  // O rail `start` no desktop, dentro do shell: a expansão fixa mora no shell
+  // (`railPinned`), que o botão da AppBar também alterna.
+  const railFromShell =
+    shell !== null && location === "start" && !shell.isMobile && ownMode === "rail";
+  const railPinned = shell?.railPinned ?? false;
+  const setRailPinned = shell?.setRailPinned;
+  // `onOpenChange` avisa também a mudança que vem do shell (abrir e fechar).
+  const markShellOpen = useNotifyOutsideChange(shellOpen, onOpenChange);
+  const markRailPinned = useNotifyOutsideChange(location === "start" && railPinned, onOpenChange);
+  const open = fromShell ? shellOpen : railFromShell ? railPinned : (ownOpen ?? openState);
   const setOpen = (next: boolean) => {
     if (fromShell) {
-      if (!next && shellOpen) closedBySetOpen.current = true;
+      markShellOpen(next);
       setShellOpen?.(next);
+    } else if (railFromShell) {
+      markRailPinned(next);
+      setRailPinned?.(next);
     } else if (ownOpen === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
-  // `open` controlado no celular: o valor do app vai para o shell quando muda.
+  // `open` controlado da temporária dentro do shell: o valor do app vai para o
+  // shell quando muda. Só a de modo `temporary`: o `open` do rail é a expansão
+  // fixa, e na permanente ele não vale; nenhum dos dois abre a do celular.
+  const pushesOpen = shell !== null && ownMode === "temporary";
   useEffect(() => {
-    if (fromShell && ownOpen !== undefined) setShellOpen?.(ownOpen);
-    // Só reage a mudança do `open` do app (ou a entrada no celular).
+    if (!pushesOpen || ownOpen === undefined) return;
+    markShellOpen(ownOpen);
+    setShellOpen?.(ownOpen);
+    // Só reage a mudança do `open` do app (ou à entrada no modo).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromShell, ownOpen]);
-  // O shell fechou sem passar pelo `setOpen` daqui (voltou ao desktop): avisa.
-  const wasShellOpen = useRef(shellOpen);
-  useEffect(() => {
-    if (wasShellOpen.current && !shellOpen && !closedBySetOpen.current) onOpenChange?.(false);
-    closedBySetOpen.current = false;
-    wasShellOpen.current = shellOpen;
-    // `onOpenChange` instável não deve repetir o aviso.
+  }, [pushesOpen, ownOpen]);
+  // Rail `start` no desktop: o `open` controlado vai para `railPinned` quando
+  // muda, e o `defaultOpen` fixa a expansão na primeira vez. No layout, antes
+  // da pintura: o rail não pisca recolhido.
+  const railSeeded = useRef(false);
+  useLayoutEffect(() => {
+    if (!railFromShell) return;
+    if (ownOpen !== undefined) {
+      markRailPinned(ownOpen);
+      setRailPinned?.(ownOpen);
+    } else if (!railSeeded.current && defaultOpen) {
+      markRailPinned(true);
+      setRailPinned?.(true);
+    }
+    railSeeded.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shellOpen]);
-  // `start` no desktop, dentro do shell: o botão da AppBar (`menuButton="always"`)
-  // alterna `desktopStartOpen`. Permanente: `false` a esconde. Rail: `false` a
-  // fixa expandida.
-  const fromShellDesktop = shell !== null && location === "start" && !shell.isMobile;
-  const startCollapsedByShell = fromShellDesktop && !shell.desktopStartOpen;
-  // Informa o modo ao shell, para o botão da AppBar saber o que `desktopStartOpen`
-  // significa (permanente à vista ou rail recolhido).
+  }, [railFromShell, ownOpen]);
+  // A permanente `start` no desktop, dentro do shell, some com `startHidden`
+  // (o botão da AppBar com `menuButton="always"`).
+  const hiddenByShell =
+    shell !== null && location === "start" && !shell.isMobile && shell.startHidden;
+  // Informa o modo ao shell, para o botão da AppBar saber qual estado alterna.
   const setStartMode = shell?.setStartMode;
   useEffect(() => {
     if (!setStartMode || location !== "start") return;
@@ -331,15 +363,10 @@ export function Drawer(allProps: DrawerProps) {
         aria-label={name}
         {...rest}
         location={location}
-        // No desktop, dentro do shell, o estado do rail `start` é um só, o do
-        // shell (`open` interno fica ignorado, como no celular).
-        pinned={fromShellDesktop ? !shell.desktopStartOpen : open}
-        onPinnedChange={(next) => {
-          if (fromShellDesktop) {
-            shell.setDesktopStartOpen(!next);
-            onOpenChange?.(next);
-          } else setOpen(next);
-        }}
+        // No desktop, dentro do shell, o estado do rail `start` é o
+        // `railPinned` do shell (o `open` já o lê).
+        pinned={open}
+        onPinnedChange={setOpen}
         className={className}
         toggleClassName={classNames?.railToggle}
         inset={inset}
@@ -349,7 +376,7 @@ export function Drawer(allProps: DrawerProps) {
     );
   }
 
-  if (startCollapsedByShell) return null;
+  if (hiddenByShell) return null;
 
   return (
     <aside
@@ -384,6 +411,30 @@ function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
     if (breakpoint === "base" || active[breakpoint]) resolved = mode;
   }
   return resolved ?? "permanent";
+}
+
+/**
+ * Avisa `onOpenChange` quando o estado do shell muda por fora da drawer (o
+ * botão da AppBar, o `setEndOpen` do app, a volta ao desktop). Devolve a
+ * função que marca a mudança feita pela própria drawer (que já avisou) ou
+ * vinda do `open` do app (que não se avisa), para não repetir o aviso.
+ */
+function useNotifyOutsideChange(
+  value: boolean,
+  onOpenChange: ((open: boolean) => void) | undefined,
+): (next: boolean) => void {
+  const previous = useRef(value);
+  const own = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (previous.current !== value && own.current !== value) onOpenChange?.(value);
+    own.current = null;
+    previous.current = value;
+    // `onOpenChange` instável não deve repetir o aviso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return (next: boolean) => {
+    own.current = next;
+  };
 }
 
 function pickNavClassNames(
