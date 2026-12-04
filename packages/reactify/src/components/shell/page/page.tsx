@@ -1,4 +1,11 @@
-import type { ComponentProps, ReactNode } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { PageHeader, hasPageHeader } from "./page-header";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
@@ -117,6 +124,34 @@ export interface PageProps extends Omit<ComponentProps<"div">, "title" | "childr
   children?: ReactNode;
 }
 
+/** Variável com a altura do cabeçalho preso; o `SplitLayout` a soma ao offset padrão. */
+const HEADER_HEIGHT_VAR = "--page-header-height";
+
+/**
+ * Altura do cabeçalho preso da página (`0` sem `stickyHeader`). Mede ao montar
+ * e quando o cabeçalho muda de tamanho (título que quebra, abas, largura).
+ */
+function useStickyHeaderHeight(root: HTMLElement | null, enabled: boolean): number {
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    const header = enabled
+      ? root?.querySelector<HTMLElement>(
+          ":scope > [data-slot='container'] > [data-slot='page-header']",
+        )
+      : null;
+    if (!header) {
+      setHeight(0);
+      return;
+    }
+    const measure = () => setHeight(header.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [root, enabled]);
+  return height;
+}
+
 /**
  * Estrutura de uma página: cabeçalho (ícone, título, descrição e ações),
  * avisos, abas e conteúdo. Com `saveBar`, a `SaveBar` aparece em pílula presa
@@ -144,8 +179,20 @@ export function Page(allProps: PageProps) {
     classNames,
     slots,
     children,
+    style,
+    ref: forwardedRef,
     ...rest
   } = useKitDefaults("Page", allProps);
+  const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
+  const setRoot = useCallback(
+    (node: HTMLDivElement | null) => {
+      setRootElement(node);
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
+  const headerHeight = useStickyHeaderHeight(rootElement, stickyHeader);
   const saveBarPlacement = useSaveBarPlacement(saveBar?.placement);
   const headerProps = {
     breadcrumbs,
@@ -168,6 +215,8 @@ export function Page(allProps: PageProps) {
       data-slot="page"
       data-width={width}
       {...rest}
+      ref={setRoot}
+      style={{ ...style, [HEADER_HEIGHT_VAR]: `${headerHeight}px` } as CSSProperties}
       className={cn(
         "w-full min-w-0 px-4 py-5 md:px-8 md:py-7",
         fill && "h-full min-h-0",
