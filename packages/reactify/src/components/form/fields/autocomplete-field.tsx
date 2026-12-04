@@ -33,6 +33,7 @@ import { Chip } from "../../content/chip/chip";
 import { ListItem } from "../../data/list/list-item";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 
@@ -188,11 +189,71 @@ function toValues(value: unknown, multiple: boolean): string[] {
   return typeof value === "string" && value !== "" ? [value] : [];
 }
 
-/** Texto da lista vazia: buscando, erro, convite a criar a tag (`creatable`) ou nada. */
-function emptyMessage(messages: KitMessages, status: SearchStatus, creatable?: string): string {
+/** Texto da lista vazia: buscando, erro ou nada. */
+function emptyMessage(messages: KitMessages, status: SearchStatus): string {
   if (status === "loading") return messages.searching;
   if (status === "error") return messages.searchError;
-  return creatable === undefined ? messages.nothingFound : messages.createOption(creatable);
+  return messages.nothingFound;
+}
+
+/** Item da lista: uma opção ou o item "Criar" (`creating`), que vira opção ao ser escolhido. */
+type ListOption = FieldOption & { creating?: true };
+
+/** Tira a marca do item "Criar": o que vai para o valor e para a lista é só a opção. */
+function toOption({ value, label, description }: ListOption): FieldOption {
+  return description === undefined ? { value, label } : { value, label, description };
+}
+
+/** Texto sem caixa nem acento, para filtrar as criadas na busca do servidor. */
+function plain(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+}
+
+/**
+ * As opções criadas pelo usuário e o item "Criar". As criadas ficam na lista
+ * (marcadas ao reabrir, achadas pelo filtro) e sobrevivem às novas buscas do
+ * servidor. O item "Criar" vem por último quando há texto sem opção de rótulo
+ * igual (sem caixa nem acento) e a busca não está em curso nem com erro.
+ */
+function useCreatableItems({
+  found,
+  typed,
+  allowCreate,
+  remoteSearch,
+  blocked,
+  remember,
+}: {
+  found: readonly FieldOption[];
+  typed: string;
+  allowCreate: boolean;
+  remoteSearch: boolean;
+  blocked: boolean;
+  remember: (options: readonly FieldOption[]) => void;
+}) {
+  const { compareText } = useFormat();
+  const [created, setCreated] = useState<readonly FieldOption[]>([]);
+  const kept = created.filter(
+    (option) =>
+      !found.some((item) => item.value === option.value) &&
+      // Sem filtro local (`loadOptions`), só as criadas que combinam com o texto.
+      (!remoteSearch || plain(option.label).includes(plain(typed))),
+  );
+  const options: readonly FieldOption[] = [...found, ...kept];
+  const exact = options.find((option) => compareText(option.label, typed) === 0);
+  const canCreate = allowCreate && typed !== "" && !exact && !blocked;
+  const items: readonly ListOption[] = canCreate
+    ? [...options, { value: typed, label: typed, creating: true }]
+    : options;
+
+  /** Guarda a opção criada na lista (clique e Enter passam por aqui). */
+  const keep = (option: FieldOption) => {
+    remember([option]);
+    setCreated((previous) =>
+      previous.some((item) => item.value === option.value) ? previous : [...previous, option],
+    );
+  };
+
+  return { items, exact, keep };
 }
 
 /** Limpar (com valor e `clearable`) ou abrir a lista, na ponta da moldura. */
@@ -313,18 +374,30 @@ function OptionsPopup({
   renderItem: NonNullable<AutocompleteConfig["renderItem"]>;
   classNames?: ClassNames<AutocompleteFieldPart>;
 }) {
+  const { messages } = useKit();
   return (
     <ComboboxContent anchor={anchor} className={classNames?.popup}>
       <ComboboxEmpty className={classNames?.empty}>{emptyText}</ComboboxEmpty>
       <ComboboxList>
-        {(option: FieldOption) => (
-          <OptionItem
-            key={option.value}
-            option={option}
-            renderItem={renderItem}
-            className={classNames?.option}
-          />
-        )}
+        {(option: ListOption) =>
+          option.creating ? (
+            <OptionItem
+              key={`create:${option.value}`}
+              option={option}
+              renderItem={() => (
+                <ListItem density="compact" title={messages.createOption(option.label)} />
+              )}
+              className={classNames?.option}
+            />
+          ) : (
+            <OptionItem
+              key={option.value}
+              option={option}
+              renderItem={renderItem}
+              className={classNames?.option}
+            />
+          )
+        }
       </ComboboxList>
     </ComboboxContent>
   );
@@ -376,9 +449,19 @@ export function AutocompleteField({
   const selected = values.map(labelOf);
   // Enquanto a busca nova não volta, a lista fica vazia (com "Buscando…"): a
   // resposta da busca anterior não fica à vista nem selecionável.
-  const options = config.options ?? (remote.status === "loading" ? [] : remote.found);
-  // Texto no input; com `multiple`, é controlado (o Enter que cria uma tag o limpa).
+  const found = config.options ?? (remote.status === "loading" ? [] : remote.found);
+  // Texto no input; com `multiple`, é controlado (criar uma tag o limpa).
   const [text, setText] = useState("");
+  const typed = text.trim();
+  const blocked = remote.status === "loading" || remote.status === "error";
+  const creatable = { allowCreate: !!config.allowCreate, remoteSearch: !!config.loadOptions };
+  const { items, exact, keep } = useCreatableItems({
+    found,
+    typed,
+    blocked,
+    remember,
+    ...creatable,
+  });
   const isOpen = useRef(false);
   // Texto digitado que a próxima busca usa (o rótulo posto ao escolher não conta).
   const query = useRef("");
@@ -390,11 +473,6 @@ export function AutocompleteField({
   const commit = (next: readonly FieldOption[]) =>
     onChange(multiple ? next.map((option) => option.value) : next[0]?.value);
 
-  const typed = text.trim();
-  const exact = options.find(
-    (option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase(),
-  );
-
   // Tag nova: Enter sem opção destacada guarda o texto digitado; texto igual
   // ao rótulo de uma opção escolhe a opção.
   const onKeyDown = (event: BaseUIEvent<KeyboardEvent<HTMLInputElement>>) => {
@@ -404,7 +482,7 @@ export function AutocompleteField({
     event.preventDefault();
     event.preventBaseUIHandler();
     const option = exact ?? { value: typed, label: typed };
-    remember([option]);
+    keep(option);
     if (!values.includes(option.value)) commit(multiple ? [...selected, option] : [option]);
     // Com `multiple`, a lista segue aberta para a próxima tag; sem, a escolha acabou.
     if (multiple) setText("");
@@ -412,11 +490,7 @@ export function AutocompleteField({
   };
 
   const busy = config.loading || remote.status === "loading";
-  const emptyText = emptyMessage(
-    messages,
-    remote.status,
-    config.allowCreate && typed !== "" && !exact ? typed : undefined,
-  );
+  const emptyText = emptyMessage(messages, remote.status);
   const renderItem = config.renderItem ?? defaultRenderItem;
 
   const input = (
@@ -455,13 +529,20 @@ export function AutocompleteField({
         <Combobox<FieldOption, boolean>
           multiple={multiple}
           actionsRef={actions}
-          items={options}
+          items={items}
           // Com `loadOptions`, quem filtra é o servidor.
           filter={config.loadOptions ? null : undefined}
           value={multiple ? selected : (selected[0] ?? null)}
-          onValueChange={(next: FieldOption | FieldOption[] | null) => {
-            const list = next === null ? [] : Array.isArray(next) ? next : [next];
+          onValueChange={(next: ListOption | ListOption[] | null) => {
+            const picked = next === null ? [] : Array.isArray(next) ? next : [next];
+            const list = picked.map(toOption);
             remember(list);
+            // O item "Criar" escolhido vira opção da lista; com `multiple`, o texto se limpa.
+            const made = picked.find((option) => option.creating);
+            if (made) {
+              keep(toOption(made));
+              if (multiple) setText("");
+            }
             commit(list);
             // Depois de escolher, a próxima abertura busca do começo.
             query.current = "";

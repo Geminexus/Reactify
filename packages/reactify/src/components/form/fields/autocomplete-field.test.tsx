@@ -324,4 +324,119 @@ describe("campo autocomplete com multiple", () => {
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ ownerId: "Zé Ninguém" }));
   });
+
+  describe("allowCreate com o item Criar", () => {
+    const labels: FieldOption[] = [
+      { value: "finance", label: "Financeiro" },
+      { value: "legal", label: "Jurídico" },
+    ];
+
+    function setupCreate(multiple = true) {
+      const onSubmit = vi.fn(async () => {});
+      render(
+        <FormBuilder
+          schema={z.object({ tags: z.any() })}
+          sections={[
+            {
+              fields: [
+                {
+                  type: "autocomplete",
+                  name: "tags",
+                  label: "Etiquetas",
+                  multiple,
+                  allowCreate: true,
+                  options: labels,
+                },
+              ],
+            },
+          ]}
+          defaultValues={{ tags: multiple ? [] : "" }}
+          onSubmit={onSubmit}
+          submitLabel="Salvar"
+        />,
+      );
+      return { onSubmit, input: screen.getByRole("combobox", { name: "Etiquetas" }) };
+    }
+
+    it("mostra Criar, cria ao clicar e a criada fica na lista, marcada e filtrável", async () => {
+      const { input } = setupCreate();
+
+      await userEvent.type(input, "contratos");
+      await userEvent.click(await screen.findByRole("option", { name: "Criar “contratos”" }));
+      expect(screen.getByRole("button", { name: "Remover contratos" })).toBeInTheDocument();
+      expect(input).toHaveValue("");
+
+      // Escolher a criada fecha a lista: reabre pelo botão.
+      await userEvent.click(screen.getByRole("button", { name: "Abrir opções" }));
+      expect(
+        await screen.findByRole("option", { name: "contratos", selected: true }),
+      ).toBeInTheDocument();
+
+      await userEvent.type(input, "contr");
+      expect(
+        await screen.findByRole("option", { name: "contratos", selected: true }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "Criar “contr”" })).toBeInTheDocument();
+    });
+
+    it("fin mostra Financeiro e Criar; financeiro escolhe a opção sem oferecer Criar", async () => {
+      const { onSubmit, input } = setupCreate();
+
+      await userEvent.type(input, "fin");
+      expect(await screen.findByRole("option", { name: "Financeiro" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "Criar “fin”" })).toBeInTheDocument();
+
+      await userEvent.type(input, "anceiro");
+      expect(screen.queryByRole("option", { name: /Criar/ })).toBeNull();
+      await userEvent.keyboard("{Enter}");
+      await userEvent.keyboard("{Escape}");
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: ["finance"] }));
+    });
+
+    it("o item Criar é destacável por seta e escolhível por Enter", async () => {
+      const { onSubmit, input } = setupCreate(false);
+
+      await userEvent.type(input, "zeta");
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ tags: "zeta" }));
+    });
+
+    it("com loadOptions, o item Criar aparece e a criada sobrevive a nova busca", async () => {
+      const loadOptions = vi.fn(async (query: string) =>
+        labels.filter((option) => option.label.toLowerCase().includes(query.toLowerCase())),
+      );
+      render(
+        <FormBuilder
+          schema={z.object({ tags: z.any() })}
+          sections={[
+            {
+              fields: [
+                {
+                  type: "autocomplete",
+                  name: "tags",
+                  label: "Etiquetas",
+                  multiple: true,
+                  allowCreate: true,
+                  loadOptions,
+                },
+              ],
+            },
+          ]}
+          defaultValues={{ tags: [] }}
+          onSubmit={async () => {}}
+        />,
+      );
+      const input = screen.getByRole("combobox", { name: "Etiquetas" });
+
+      await userEvent.type(input, "novo");
+      await userEvent.click(await screen.findByRole("option", { name: "Criar “novo”" }));
+      await userEvent.type(input, "nov");
+      await waitFor(() => expect(loadOptions).toHaveBeenLastCalledWith("nov"));
+      expect(
+        await screen.findByRole("option", { name: "novo", selected: true }),
+      ).toBeInTheDocument();
+    });
+  });
 });
