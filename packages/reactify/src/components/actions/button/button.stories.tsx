@@ -476,7 +476,7 @@ export const CorLivre = meta.story({
     docs: {
       description: {
         story:
-          "No `flat` com cor livre, o texto vira preto ou branco conforme a luminosidade da cor: preto no amarelo, branco no azul.",
+          "No `flat` com cor livre, o texto vira preto ou branco conforme a luminância da cor: preto no amarelo e no laranja, branco no azul. É a mesma regra do texto da cor primária.",
       },
     },
   },
@@ -490,6 +490,12 @@ export const CorLivre = meta.story({
       </Button>
       <Button variant="flat" color="#808080">
         Cinza
+      </Button>
+      <Button variant="flat" color="#a78bfa">
+        Lavanda
+      </Button>
+      <Button variant="flat" color="#f97316">
+        Laranja
       </Button>
     </div>
   ),
@@ -508,7 +514,7 @@ export const CorLivre = meta.story({
       const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
       return 0.2126 * toLinear(r!) + 0.7152 * toLinear(g!) + 0.0722 * toLinear(b!);
     };
-    for (const name of ["Amarelo", "Azul", "Cinza"]) {
+    for (const name of ["Amarelo", "Azul", "Cinza", "Lavanda", "Laranja"]) {
       const style = getComputedStyle(await canvas.findByRole("button", { name }));
       const [a, b] = [luminance(style.color), luminance(style.backgroundColor)].sort(
         (x, y) => y - x,

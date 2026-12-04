@@ -55,36 +55,66 @@ function splitTopLevel(text: string, separator: RegExp): string[] {
   return parts.map((part) => part.trim());
 }
 
-// Só a gramática que o `tokens.css` usa nos canais: número, `l`, `c`, `h`,
-// `min(a, b)` e `clamp(0, (N - l) * K, 1)`. O resto falha explícito.
+// Luminância relativa (Y do XYZ) de uma cor OKLCH, no gamut sRGB (como o contraste mede).
+function relativeLuminanceOf([lightness, chroma, hue]: [number, number, number]): number {
+  const a = chroma * Math.cos((hue * Math.PI) / 180);
+  const b = chroma * Math.sin((hue * Math.PI) / 180);
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+  const r = clamp01(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
+  const g = clamp01(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
+  const bl = clamp01(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+}
+
+// Só a gramática que o `tokens.css` usa nos canais: número, `l`, `c`, `h`, `y`,
+// `min(a, b)`, `calc(K * x)` e `clamp(0, (N - l|y) * K, 1)`. O resto falha explícito.
 function evaluateChannel(
   expression: string,
-  channels: { l: number; c: number; h: number },
+  channels: { l: number; c: number; h: number; y: number },
 ): number {
   if (/^[\d.]+$/.test(expression)) return Number(expression);
-  if (expression === "l" || expression === "c" || expression === "h") return channels[expression];
+  if (["l", "c", "h", "y"].includes(expression)) {
+    return channels[expression as "l" | "c" | "h" | "y"];
+  }
+  const calc = /^calc\(([\d.]+) \* (.+)\)$/.exec(expression);
+  if (calc) return Number(calc[1]) * evaluateChannel(calc[2], channels);
   const min = /^min\((.+)\)$/.exec(expression);
   if (min) {
     return Math.min(...splitTopLevel(min[1], /,/).map((part) => evaluateChannel(part, channels)));
   }
-  const clamp = /^clamp\(0, \(([\d.]+) - l\) \* ([\d.]+), 1\)$/.exec(expression);
+  const clamp = /^clamp\(0, \(([\d.]+) - (l|y)\) \* ([\d.]+), 1\)$/.exec(expression);
   if (clamp) {
-    return Math.min(1, Math.max(0, (Number(clamp[1]) - channels.l) * Number(clamp[2])));
+    const channel = channels[clamp[2] as "l" | "y"];
+    return Math.min(1, Math.max(0, (Number(clamp[1]) - channel) * Number(clamp[3])));
   }
   throw new Error(`Expressão fora da gramática do teste: ${expression}`);
 }
 
 const formatNumber = (value: number) => String(Number(value.toFixed(5)));
 
-// `oklch(from var(--x) L C H)` com os canais da cor de `--x` já resolvida.
+// `oklch(from var(--x) L C H)` ou `color(from var(--x) xyz-d65 X Y Z)` com os
+// canais da cor de `--x` já resolvida. A segunda é o cinza de luminância Y
+// (o texto da primária): devolvido em OKLCH, onde o cinza tem L = Y^(1/3).
 function evaluateRelativeColor(value: string, resolve: (name: string) => string): string {
-  const match = /^oklch\(from var\(--([\w-]+)\)\s+(.+)\)$/.exec(value);
-  if (!match) throw new Error(`Cor relativa fora da gramática do teste: ${value}`);
-  const [l, c, h] = oklchParts(resolve(match[1]));
-  const channels = splitTopLevel(match[2], /\s/);
+  const match = /^(oklch|color)\(from var\(--([\w-]+)\)\s+(xyz-d65\s+)?(.+)\)$/.exec(value);
+  if (!match || (match[1] === "color") !== Boolean(match[3])) {
+    throw new Error(`Cor relativa fora da gramática do teste: ${value}`);
+  }
+  const [l, c, h] = oklchParts(resolve(match[2]));
+  const channels = splitTopLevel(match[4], /\s/);
   if (channels.length !== 3) throw new Error(`Cor relativa sem 3 canais: ${value}`);
-  const [outL, outC, outH] = channels.map((channel) => evaluateChannel(channel, { l, c, h }));
-  return `oklch(${formatNumber(outL)} ${formatNumber(outC)} ${formatNumber(outH)})`;
+  const source = { l, c, h, y: relativeLuminanceOf([l, c, h]) };
+  const [first, second, third] = channels.map((channel) => evaluateChannel(channel, source));
+  if (match[1] === "color") {
+    // Cinza: X e Z acompanham o Y no branco D65 (0,9505 e 1,089).
+    expect(first).toBeCloseTo(0.9505 * second, 4);
+    expect(third).toBeCloseTo(1.089 * second, 4);
+    return `oklch(${formatNumber(Math.cbrt(second))} 0 0)`;
+  }
+  return `oklch(${formatNumber(first)} ${formatNumber(second)} ${formatNumber(third)})`;
 }
 
 // Lê as declarações `--nome: valor;` do bloco de nível superior com o seletor
@@ -97,7 +127,11 @@ function readBlock(css: string, selector: string): Map<string, string> {
   if (!match) throw new Error(`Bloco ${selector} não encontrado em tokens.css`);
   const declarations = new Map<string, string>();
   for (const [, name, value] of match[2].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
-    declarations.set(name, value.trim());
+    // Valor em várias linhas (cor relativa longa) vira uma linha só.
+    declarations.set(
+      name,
+      value.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")").trim(),
+    );
   }
   return declarations;
 }
@@ -123,7 +157,7 @@ function resolveToken(theme: Theme, name: string, brand?: string, depth = 0): st
   if (!value) throw new Error(`--${name} não está definido no tema ${theme}`);
   const reference = /^var\(--([\w-]+)\)$/.exec(value);
   if (reference) return resolveToken(owner, reference[1], brand, depth + 1);
-  if (value.startsWith("oklch(from ")) {
+  if (/^(oklch|color)\(from /.test(value)) {
     return evaluateRelativeColor(value, (source) => resolveToken(owner, source, brand, depth + 1));
   }
   return value;
@@ -179,17 +213,27 @@ describe("marca em uma variável", () => {
   // deriva. O que o kit deriva (primária, texto dela, contorno) passa sempre.
   const RAW_BRAND_PAIRS = new Set<string>(["brand", "ring"]);
 
-  it.each(["#f5c518", "#16a34a", "#1d4ed8", "#7c3aed"])(
-    "com a marca %s, o tema derivado passa o contraste nos dois temas",
-    (brand) => {
-      const failures = (["light", "dark"] as const).flatMap((theme) =>
-        checkThemeContrast(themeValues(theme, brand), theme)
-          .filter(({ pair }) => !RAW_BRAND_PAIRS.has(pair.fg))
-          .map(({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`),
-      );
-      expect(failures).toEqual([]);
-    },
-  );
+  it.each([
+    "#f5c518",
+    "#16a34a",
+    "#1d4ed8",
+    "#7c3aed",
+    "#60a5fa",
+    "#818cf8",
+    "#a78bfa",
+    "#f472b6",
+    "#fb7185",
+    "#c084fc",
+    "#f97316",
+    "#1f9d55",
+  ])("com a marca %s, o tema derivado passa o contraste nos dois temas", (brand) => {
+    const failures = (["light", "dark"] as const).flatMap((theme) =>
+      checkThemeContrast(themeValues(theme, brand), theme)
+        .filter(({ pair }) => !RAW_BRAND_PAIRS.has(pair.fg))
+        .map(({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`),
+    );
+    expect(failures).toEqual([]);
+  });
 });
 
 describe("checkThemeContrast (tema próprio)", () => {
