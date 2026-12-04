@@ -43,6 +43,7 @@ import {
   useFieldClearable,
 } from "./field-frame";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { warnOnce } from "../../../lib/dev-warning";
 import { Button } from "../../actions/button/button";
 import { Chip } from "../../content/chip/chip";
 import { ListItem } from "../../data/list/list-item";
@@ -55,7 +56,7 @@ import type { KitMessages } from "../../../lib/messages";
 export type AutocompleteFieldConfig = Extract<FieldConfig, { type: "autocomplete" }>;
 
 /** Estado da busca no servidor; `idle` com a lista fechada ou sem `loadOptions`. */
-type SearchStatus = "idle" | "loading" | "done" | "error";
+type SearchStatus = "idle" | "loading" | "done" | "error" | "short";
 
 /** Motivos de troca do texto que vêm da digitação (os demais são o rótulo posto pelo Combobox). */
 const typedReasons = new Set(["input-change", "input-clear", "clear-press"]);
@@ -134,7 +135,7 @@ function useRemoteSearch(
     clearTimeout(timer.current);
     latest.current += 1;
     setFound([]);
-    setStatus("idle");
+    setStatus("short");
     return true;
   };
 
@@ -223,9 +224,10 @@ function isOptionValue(value: unknown): value is FieldOptionValue {
   return typeof value === "string" || typeof value === "number";
 }
 
-/** Texto da lista vazia: buscando, erro ou nada. */
-function emptyMessage(messages: KitMessages, status: SearchStatus): string {
+/** Texto da lista vazia: buscando, erro, texto curto demais ou nada. */
+function emptyMessage(messages: KitMessages, status: SearchStatus, minLength: string): string {
   if (status === "loading") return messages.searching;
+  if (status === "short") return messages.searchTooShort(minLength);
   if (status === "error") return messages.searchError;
   return messages.nothingFound;
 }
@@ -516,6 +518,7 @@ export function AutocompleteFieldRenderer({
   className,
 }: FieldRendererProps<AutocompleteFieldConfig>) {
   const { messages } = useKit();
+  const { formatCount } = useFormat();
   const classNames = useFieldClassNames(config.classNames);
   const clearable = useFieldClearable(config.clearable);
   const own = useKitDefaults("AutocompleteField", { classNames: config.classNames }).classNames;
@@ -589,7 +592,23 @@ export function AutocompleteFieldRenderer({
   };
 
   const busy = config.loading || remote.status === "loading";
-  const emptyText = emptyMessage(messages, remote.status);
+  const emptyText = emptyMessage(messages, remote.status, formatCount(config.minQueryLength ?? 0));
+  // `maxChips` só vale com `multiple` e a partir de 1; inválido = sem limite.
+  const maxChips =
+    multiple && config.maxChips !== undefined && config.maxChips >= 1 ? config.maxChips : undefined;
+  const { maxChips: askedMaxChips, name: fieldName } = config;
+  useEffect(() => {
+    if (askedMaxChips === undefined) return;
+    if (!multiple) {
+      warnOnce(
+        `AutocompleteField "${fieldName}": \`maxChips\` só vale com \`multiple\`; remova-o ou use \`multiple\`.`,
+      );
+    } else if (!(askedMaxChips >= 1)) {
+      warnOnce(
+        `AutocompleteField "${fieldName}": \`maxChips\` precisa ser 1 ou mais; sem limite, todos os chips aparecem. Remova-o para não limitar.`,
+      );
+    }
+  }, [askedMaxChips, multiple, fieldName]);
   const renderItem = config.renderItem ?? defaultRenderItem;
 
   const input = (
@@ -702,7 +721,7 @@ export function AutocompleteFieldRenderer({
             {multiple ? (
               <ChosenChips
                 selected={selected}
-                maxChips={config.maxChips}
+                maxChips={maxChips}
                 readonly={readonly || disabled}
                 chipClassName={own?.chip}
                 onRemove={(option) => {
