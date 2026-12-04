@@ -332,6 +332,156 @@ export const RadioTransicao = meta.story({
   },
 });
 
+const noticeSchema = z.object({ channels: z.array(z.string()) });
+
+export const CanaisDeAviso = meta.story({
+  name: "Canais de aviso (checkbox em grupo)",
+  render: () => (
+    <FormBuilder
+      schema={noticeSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "checkbox",
+              name: "channels",
+              label: "Avisar o cliente por",
+              hint: "O aviso sai quando o pedido muda de situação.",
+              inline: true,
+              options: [
+                { value: "email", label: "E-mail" },
+                { value: "sms", label: "SMS" },
+                { value: "whatsapp", label: "WhatsApp" },
+                { value: "push", label: "Notificação no app", disabled: true },
+              ],
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ channels: ["email"] }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "SMS" }));
+    await expect(canvas.getByRole("checkbox", { name: "SMS" })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: "E-mail" })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: "Notificação no app" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `options`, o checkbox vira um grupo e o valor é a lista dos `value` marcados. `inline` põe as opções em linha a partir de `md`; no celular seguem em coluna, com 44px de alvo.",
+      },
+    },
+  },
+});
+
+const orderTypeSchema = z.object({ invoice: z.string().optional() });
+
+export const SimOuNao = meta.story({
+  name: "Sim ou não (radio em linha)",
+  render: () => (
+    <FormBuilder
+      schema={orderTypeSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "radio",
+              name: "invoice",
+              label: "Emitir nota fiscal?",
+              inline: true,
+              options: [
+                { value: "yes", label: "Sim" },
+                { value: "no", label: "Não" },
+              ],
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ invoice: "yes" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: "Não" }));
+    await expect(canvas.getByRole("radio", { name: "Não" })).toBeChecked();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`inline` no radio: as opções ficam lado a lado a partir de `md` (768px) e em coluna abaixo disso.",
+      },
+    },
+  },
+});
+
+const customerOptions = [
+  { value: "c-01", label: "Padaria Estrela", description: "CNPJ 11.222.333/0001-44" },
+  { value: "c-02", label: "Mercado Sol", description: "CNPJ 55.666.777/0001-88" },
+  { value: "c-03", label: "Café Aurora", description: "CNPJ 12.345.678/0001-90" },
+  { value: "c-04", label: "Empório Lua", description: "CNPJ 98.765.432/0001-10" },
+  { value: "c-05", label: "Mercearia Norte", description: "CNPJ 22.333.444/0001-55" },
+  { value: "c-06", label: "Hortifruti Vale", description: "CNPJ 33.444.555/0001-66" },
+];
+
+const customersSchema = z.object({ customers: z.array(z.string()).optional() });
+
+export const ClientesComLimite = meta.story({
+  name: "Clientes com limite de chips (maxChips)",
+  render: () => (
+    <FormBuilder
+      schema={customersSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "autocomplete",
+              name: "customers",
+              label: "Clientes da campanha",
+              hint: "Busque pelo nome ou pelo CNPJ.",
+              multiple: true,
+              maxChips: 2,
+              clearable: true,
+              options: customerOptions,
+              filter: (option, query) =>
+                `${option.label} ${option.description ?? ""}`
+                  .toLowerCase()
+                  .includes(query.toLowerCase()),
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ customers: ["c-01", "c-02", "c-03", "c-04"] }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("button", { name: /^Remover / })).toHaveLength(2);
+    await expect(canvas.getByRole("button", { name: /Mostrar mais 2/ })).toHaveTextContent("+2");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`maxChips` mostra os primeiros chips e junta o resto num botão “+N”, que abre a lista. `filter` próprio acha o cliente também pelo CNPJ da descrição; `minQueryLength` faz o mesmo papel para `loadOptions`, segurando a busca até o texto ter o tamanho dado.",
+      },
+    },
+  },
+});
+
 // Slider: marcas, snap, intervalo e valor sempre à vista.
 const levelMarks = [
   { value: 0, label: "Baixa" },

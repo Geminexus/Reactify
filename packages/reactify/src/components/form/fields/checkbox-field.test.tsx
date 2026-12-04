@@ -1,0 +1,46 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { CheckboxField } from "./checkbox-field";
+
+const channels = [
+  { value: "email", label: "E-mail" },
+  { value: "sms", label: "SMS" },
+  { value: "push", label: "Push", disabled: true },
+];
+
+describe("campo checkbox", () => {
+  it("checkbox com options guarda a lista marcada", async () => {
+    const onChange = vi.fn();
+    render(<CheckboxField label="Avisos por" options={channels} onChange={onChange} />);
+
+    const group = screen.getByRole("group", { name: "Avisos por" });
+    expect(group).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "E-mail" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "SMS" }));
+    expect(onChange).toHaveBeenLastCalledWith(["email", "sms"]);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "E-mail" }));
+    expect(onChange).toHaveBeenLastCalledWith(["sms"]);
+  });
+
+  it("opção desabilitada não se marca", async () => {
+    const onChange = vi.fn();
+    render(<CheckboxField label="Avisos por" options={channels} onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Push" }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("sem options segue sim ou não", async () => {
+    const onChange = vi.fn();
+    render(<CheckboxField label="Com nota fiscal" onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Com nota fiscal" }));
+
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+});

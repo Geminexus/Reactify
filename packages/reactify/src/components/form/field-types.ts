@@ -62,10 +62,11 @@ export const radioFieldParts = ["option"] as const;
 export type RadioFieldPart = (typeof radioFieldParts)[number];
 
 /**
- * Parte própria do `checkbox` (chave `CheckboxField`): a caixa de marcar. O
- * `control` da chave `Field` não chega nele (é o controle dentro da moldura).
+ * Partes próprias do `checkbox` (chave `CheckboxField`): a caixa de marcar e,
+ * no grupo (com `options`), a linha de cada opção. O `control` da chave
+ * `Field` não chega nele (é o controle dentro da moldura).
  */
-export const checkboxFieldParts = ["control"] as const;
+export const checkboxFieldParts = ["control", "option"] as const;
 export type CheckboxFieldPart = (typeof checkboxFieldParts)[number];
 
 /**
@@ -362,8 +363,15 @@ type AutocompleteSource =
   | (OptionsConfig & {
       /** Opções fixas; o texto digitado as filtra pelo rótulo. */
       options: FieldOptions<object>;
+      /**
+       * Decide se a opção aparece para o texto digitado. Recebe a opção já
+       * normalizada, com `description`. Padrão: o rótulo contém o texto, sem
+       * caixa nem acento.
+       */
+      filter?: (option: FieldOption, query: string) => boolean;
       loadOptions?: never;
       loadOption?: never;
+      minQueryLength?: never;
     })
   | {
       options?: never;
@@ -376,6 +384,14 @@ type AutocompleteSource =
        * não chega, e o erro aparece na lista.
        */
       loadOptions: (query: string) => Promise<FieldOption[]>;
+      /**
+       * Quantas letras o texto precisa ter para `loadOptions` buscar. Abaixo
+       * disso a lista mostra o estado vazio, sem buscar. Padrão 0 (busca ao
+       * abrir).
+       */
+      minQueryLength?: number;
+      /** Quem filtra é o servidor: `filter` vale só com `options`. */
+      filter?: never;
       /**
        * Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição).
        * Sem ela, o campo mostra o próprio valor. Recebe o valor com o tipo
@@ -493,6 +509,11 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         multiple?: boolean;
         /**
+         * Com `multiple`, quantas escolhas aparecem como Chip; as demais viram
+         * um botão "+N" que abre a lista. Sem ele, todas aparecem.
+         */
+        maxChips?: number;
+        /**
          * Desenha a opção da lista (ícone, checkbox, componente próprio). O
          * padrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida.
          * O papel de opção e a escolha pelo teclado continuam do campo.
@@ -508,9 +529,22 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         allowCreate?: boolean;
       })
-  | (FieldBase<V, CheckboxFieldPart> & { type: "checkbox" })
+  | (FieldBase<V, CheckboxFieldPart> &
+      Partial<OptionsConfig> & {
+        type: "checkbox";
+        /**
+         * Em grupo (com `options`), as opções em linha a partir de `md`; no
+         * celular seguem em coluna. Sem efeito sem `options`.
+         */
+        inline?: boolean;
+      })
   | (FieldBase<V, SwitchFieldPart> & { type: "switch" })
-  | (FieldBase<V, RadioFieldPart> & OptionsConfig & { type: "radio" })
+  | (FieldBase<V, RadioFieldPart> &
+      OptionsConfig & {
+        type: "radio";
+        /** As opções em linha a partir de `md`; no celular seguem em coluna. */
+        inline?: boolean;
+      })
   | (FieldBase<V, SliderFieldPart> &
       RangeConfig & {
         type: "slider";

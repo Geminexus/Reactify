@@ -12,7 +12,14 @@ import { useConventionalField, type ConventionalProps } from "./conventional";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
+import {
+  choiceListClass,
+  choiceRowClass,
+  describedBy,
+  FieldFrame,
+  labelId,
+  useFieldClassNames,
+} from "./field-frame";
 
 export type RadioFieldConfig = Extract<FieldConfig, { type: "radio" }>;
 
@@ -23,7 +30,8 @@ export type RadioFieldConfig = Extract<FieldConfig, { type: "radio" }>;
  * `optionLabel` e `optionValue`); o formulário guarda o `value` original (o
  * número continua número). Opção `disabled` não se escolhe. Valor guardado
  * que não está nas opções avisa em desenvolvimento e o grupo fica sem
- * escolha. O radio não agrupa: `group` vale só no `select`.
+ * escolha. O radio não agrupa: `group` vale só no `select`. Com `inline`, as
+ * opções ficam em linha a partir de `md` (no celular seguem em coluna).
  *
  * Partes: da chave `Field`, `label`, `hint` e `error`; própria
  * (`radioFieldParts`, chave `RadioField`), `option` (a linha de cada opção,
@@ -87,7 +95,7 @@ export function RadioFieldRenderer({
         aria-labelledby={labelId(id)}
         aria-invalid={!!error || undefined}
         aria-describedby={describedBy(id, { hint: config.hint, error })}
-        className={cn("gap-1", disabled && "opacity-50")}
+        className={cn(choiceListClass(config.inline), disabled && "opacity-50")}
       >
         {options.map((option) => {
           const off = disabled || option.disabled;
@@ -95,7 +103,7 @@ export function RadioFieldRenderer({
             <label
               key={optionKey(option.value)}
               className={cn(
-                "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1",
+                choiceRowClass,
                 off && "cursor-not-allowed",
                 // O grupo desabilitado já esmaece inteiro; a opção sozinha esmaece a linha.
                 option.disabled && !disabled && "opacity-50",

@@ -19,6 +19,17 @@ import { cn } from "../../../lib/utils";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { Field, FieldDescription, FieldLabel, FieldTitle } from "../../../primitives/field";
 
+/**
+ * Layout das opções à vista (radio e checkbox em grupo): coluna e, com
+ * `inline`, linha que quebra a partir de `md`.
+ */
+export const choiceListClass = (inline?: boolean) =>
+  cn("gap-1", inline && "md:flex md:flex-wrap md:gap-x-6");
+
+/** A linha de cada opção à vista: 44px no celular, 32px a partir de `md`. */
+export const choiceRowClass =
+  "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1";
+
 export const hintId = (id: string) => `${id}-hint`;
 export const errorId = (id: string) => `${id}-error`;
 export const labelId = (id: string) => `${id}-label`;

@@ -93,6 +93,7 @@ const TYPING_SEARCH_DELAY_MS = 250;
 function useRemoteSearch(
   loadOptions: AutocompleteFieldConfig["loadOptions"],
   onFound: (options: readonly FieldOption[]) => void,
+  minQueryLength = 0,
 ) {
   // Por ref: config recriada a cada render do pai não muda a busca em andamento.
   const load = useRef(loadOptions);
@@ -124,9 +125,22 @@ function useRemoteSearch(
     );
   };
 
+  /**
+   * Texto curto demais para buscar: descarta a busca pendente e deixa a
+   * lista no estado vazio. Devolve `true` quando não deve buscar.
+   */
+  const tooShort = (query: string) => {
+    if (query.trim().length >= minQueryLength) return false;
+    clearTimeout(timer.current);
+    latest.current += 1;
+    setFound([]);
+    setStatus("idle");
+    return true;
+  };
+
   /** Busca já (ao abrir a lista). */
   const search = (query: string) => {
-    if (!load.current) return;
+    if (!load.current || tooShort(query)) return;
     clearTimeout(timer.current);
     setStatus("loading");
     run(query, ++latest.current);
@@ -134,7 +148,7 @@ function useRemoteSearch(
 
   /** Busca depois da pausa na digitação. */
   const searchSoon = (query: string) => {
-    if (!load.current) return;
+    if (!load.current || tooShort(query)) return;
     clearTimeout(timer.current);
     setStatus("loading");
     const ticket = ++latest.current;
@@ -282,41 +296,42 @@ function useCreatableItems({
   return { items, exact, lockedMatch, keep };
 }
 
-/** Limpar (com valor e `clearable`) ou abrir a lista, na ponta da moldura. */
+/** Limpar (com valor e `clearable`) e abrir a lista (a seta), na ponta da moldura. */
 function BoxAction({ clear, readonly }: { clear: boolean; readonly?: boolean }) {
   const { messages, icons } = useKit();
-  if (clear) {
-    return (
-      <ComboboxPrimitive.Clear
-        render={
-          <Button
-            variant="text"
-            color="neutral"
-            size="icon"
-            aria-label={messages.clearInput}
-            className={boxButtonClass}
-          />
-        }
-      >
-        {icons.clear}
-      </ComboboxPrimitive.Clear>
-    );
-  }
-  if (readonly) return null;
   return (
-    <ComboboxPrimitive.Trigger
-      render={
-        <Button
-          variant="text"
-          color="neutral"
-          size="icon"
-          aria-label={messages.openOptions}
-          className={boxButtonClass}
-        />
-      }
-    >
-      {icons.dropdown}
-    </ComboboxPrimitive.Trigger>
+    <>
+      {clear && (
+        <ComboboxPrimitive.Clear
+          render={
+            <Button
+              variant="text"
+              color="neutral"
+              size="icon"
+              aria-label={messages.clearInput}
+              className={boxButtonClass}
+            />
+          }
+        >
+          {icons.clear}
+        </ComboboxPrimitive.Clear>
+      )}
+      {!readonly && (
+        <ComboboxPrimitive.Trigger
+          render={
+            <Button
+              variant="text"
+              color="neutral"
+              size="icon"
+              aria-label={messages.openOptions}
+              className={boxButtonClass}
+            />
+          }
+        >
+          {icons.dropdown}
+        </ComboboxPrimitive.Trigger>
+      )}
+    </>
   );
 }
 
@@ -354,21 +369,27 @@ function OptionItem({
  */
 function ChosenChips({
   selected,
+  maxChips,
   readonly,
   chipClassName,
   onRemove,
   children,
 }: {
   selected: readonly FieldOption[];
+  /** Quantos chips aparecem; o resto vira o botão "+N" que abre a lista. */
+  maxChips?: number;
   readonly?: boolean;
   chipClassName?: string;
   onRemove: (option: FieldOption) => void;
   children: ReactNode;
 }) {
   const { messages } = useKit();
+  const { formatCount } = useFormat();
+  const shown = maxChips === undefined ? selected : selected.slice(0, Math.max(0, maxChips));
+  const hidden = selected.length - shown.length;
   return (
     <ComboboxPrimitive.Chips className="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1 ps-1.5">
-      {selected.map((option) => (
+      {shown.map((option) => (
         <ComboboxPrimitive.Chip
           key={option.value}
           className="inline-flex max-w-full rounded-xl focus-visible:focus-outline"
@@ -384,6 +405,21 @@ function ChosenChips({
           </Chip>
         </ComboboxPrimitive.Chip>
       ))}
+      {hidden > 0 && (
+        <ComboboxPrimitive.Trigger
+          render={
+            <Button
+              variant="tonal"
+              color="neutral"
+              size="sm"
+              aria-label={messages.moreChosen(formatCount(hidden))}
+              className="shrink-0 tabular-nums"
+            />
+          }
+        >
+          +{formatCount(hidden)}
+        </ComboboxPrimitive.Trigger>
+      )}
       {children}
     </ComboboxPrimitive.Chips>
   );
@@ -451,7 +487,11 @@ function OptionsPopup({
  * pede o rótulo a `loadOption` e, sem ela, aparece como o próprio valor.
  *
  * Com `clearable`, o botão Limpar é o do `Combobox`: além de zerar o valor,
- * ele zera o texto digitado e devolve o foco ao input.
+ * ele zera o texto digitado e devolve o foco ao input; a seta que abre a
+ * lista fica ao lado dele. Com `options`, `filter` troca o critério de busca
+ * (recebe a opção com `description`); com `loadOptions`, `minQueryLength`
+ * segura a busca até o texto ter o tamanho dado. Com `multiple`, `maxChips`
+ * limita os chips à vista e o resto vira o botão "+N", que abre a lista.
  *
  * Partes: as da chave `Field` (`control` é o input da busca) e as próprias
  * (`autocompleteFieldParts`, chave `AutocompleteField`): `popup` (a lista
@@ -480,6 +520,7 @@ export function AutocompleteFieldRenderer({
   const clearable = useFieldClearable(config.clearable);
   const own = useKitDefaults("AutocompleteField", { classNames: config.classNames }).classNames;
   const multiple = config.multiple ?? false;
+  const customFilter = config.filter;
   const anchor = useComboboxAnchor();
   const values = toValues(value, multiple);
   const { options: fixedList, optionLabel, optionValue } = config;
@@ -497,7 +538,7 @@ export function AutocompleteFieldRenderer({
     [fixedList, optionLabel, optionValue, config.name],
   );
   const { labelOf, remember } = useOptionLabels(values, fixedOptions, config.loadOption);
-  const remote = useRemoteSearch(config.loadOptions, remember);
+  const remote = useRemoteSearch(config.loadOptions, remember, config.minQueryLength);
   const selected = values.map(labelOf);
   // Enquanto a busca nova não volta, a lista fica vazia (com "Buscando…"): a
   // resposta da busca anterior não fica à vista nem selecionável.
@@ -593,8 +634,16 @@ export function AutocompleteFieldRenderer({
           multiple={multiple}
           actionsRef={actions}
           items={items}
-          // Com `loadOptions`, quem filtra é o servidor.
-          filter={config.loadOptions ? null : undefined}
+          // Com `loadOptions`, quem filtra é o servidor; o `filter` próprio recebe
+          // a opção normalizada, e o item "Criar" passa sempre.
+          filter={
+            config.loadOptions
+              ? null
+              : customFilter
+                ? (option: ListOption, query: string) =>
+                    !!option.creating || customFilter(option, query)
+                : undefined
+          }
           value={multiple ? selected : (selected[0] ?? null)}
           onValueChange={(next: ListOption | ListOption[] | null) => {
             const picked = next === null ? [] : Array.isArray(next) ? next : [next];
@@ -653,6 +702,7 @@ export function AutocompleteFieldRenderer({
             {multiple ? (
               <ChosenChips
                 selected={selected}
+                maxChips={config.maxChips}
                 readonly={readonly || disabled}
                 chipClassName={own?.chip}
                 onRemove={(option) => {
