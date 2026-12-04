@@ -32,8 +32,8 @@ type SliderProps = SliderPrimitive.Root.Props & {
 };
 
 /**
- * Quem tem `role="slider"` é o THUMB, não a `Root`. Por isso `aria-label` e
- * `aria-describedby` são desviados do resto das props e entregues ao thumb:
+ * Quem tem `role="slider"` é o THUMB, não a `Root`. Por isso `aria-label`,
+ * `aria-describedby` e `aria-readonly` são desviados do resto das props e entregues ao thumb:
  * espalhados na `Root`, o leitor de tela anuncia "slider, 12" sem dizer de quê,
  * e a proveniência do valor não chega ao controle.
  *
@@ -46,6 +46,7 @@ function Slider({
   className,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
+  "aria-readonly": ariaReadOnly,
   defaultValue,
   value,
   min = 0,
@@ -103,6 +104,13 @@ function Slider({
             key={index}
             aria-label={thumbLabels?.[index] ?? ariaLabel}
             aria-describedby={ariaDescribedBy}
+            // O Base UI não repassa `aria-readonly` ao `<input type="range">`
+            // (o `role="slider"`): a marca vai direto nele.
+            inputRef={(input) => {
+              if (!input) return;
+              if (ariaReadOnly) input.setAttribute("aria-readonly", String(ariaReadOnly));
+              else input.removeAttribute("aria-readonly");
+            }}
             className={cn(
               "group/thumb relative block size-(--slider-thumb) shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 has-[:focus-visible]:ring-4 has-[:focus-visible]:focus-outline-flush has-disabled:pointer-events-none has-disabled:opacity-50",
               classNames?.thumb,

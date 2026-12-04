@@ -115,6 +115,12 @@ interface FieldBase<V extends FieldValues, P extends string = never> {
    * função pura dos valores, como o `show` (`(values) => values.tipo === "pf"`).
    * O valor continua no formulário e vai no envio; só esconder (`show`) o tira.
    * O `disabled` do `FormBuilder` vale para todos os campos.
+   *
+   * A validação do schema continua valendo para o campo desabilitado: um
+   * campo obrigatório que fica desabilitado e vazio bloqueia o envio com um
+   * erro que a pessoa não consegue corrigir. Torne-o opcional no schema
+   * (`.optional()` ou `superRefine`) para o caso em que ele fica desabilitado;
+   * em desenvolvimento, o kit avisa no console quando isso acontece.
    */
   disabled?: boolean | ((values: V) => boolean);
   /**

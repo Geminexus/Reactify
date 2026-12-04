@@ -336,26 +336,42 @@ type RequiredMarkProps = { requiredMark?: "required" | "optional" | false };
  * são (`"optional"`). Sem `required` (ou com o padrão `false`), devolve o
  * rótulo como veio. Vai dentro do `<label>` (ou do título do grupo).
  */
-export function FieldLabelText({ label, required }: { label: ReactNode; required?: boolean }) {
+export function FieldLabelText({
+  label,
+  required,
+  dimmed,
+}: {
+  label: ReactNode;
+  required?: boolean;
+  /** Esmaece o texto: o rótulo próprio do checkbox e do switch, que o primitivo do rótulo não cobre. */
+  dimmed?: boolean;
+}) {
   const { messages } = useKit();
   const { requiredMark = false } = useKitDefaults("Field", {} as RequiredMarkProps);
-  if (required === undefined || requiredMark === false) return <>{label}</>;
-  if (requiredMark === "required") {
-    if (!required) return <>{label}</>;
-    return (
-      <span>
-        {label}{" "}
+  let mark: ReactNode = null;
+  if (required !== undefined && requiredMark === "required" && required) {
+    mark = (
+      <>
+        {" "}
         <span aria-hidden="true" className="text-destructive">
           *
         </span>
-      </span>
+      </>
+    );
+  } else if (required === false && requiredMark === "optional") {
+    // O espaço fica fora do `<span>` da marca: dentro dele, o nome acessível o descarta.
+    mark = (
+      <>
+        {" "}
+        <span className="text-muted-foreground">({messages.optionalMark})</span>
+      </>
     );
   }
-  if (required) return <>{label}</>;
-  // O espaço fica fora do `<span>` da marca: dentro dele, o nome acessível o descarta.
+  if (!mark && !dimmed) return <>{label}</>;
   return (
-    <span>
-      {label} <span className="text-muted-foreground">({messages.optionalMark})</span>
+    <span className={dimmed ? "opacity-50" : undefined}>
+      {label}
+      {mark}
     </span>
   );
 }
@@ -369,7 +385,10 @@ interface FieldFrameProps {
    * `aria-required` do controle é do campo.
    */
   required?: boolean;
-  /** Desabilitado: o `data-disabled` vai na raiz e o rótulo esmaece (a ajuda não). */
+  /**
+   * Desabilitado: o `data-disabled` vai na raiz, e o primitivo do rótulo já o
+   * esmaece (a ajuda não esmaece).
+   */
   disabled?: boolean;
   hint?: ReactNode;
   /** Texto do contador de caracteres (`messages.characterCount`), ao lado da ajuda. */
@@ -433,18 +452,12 @@ export function FieldFrame({
       className={cn("gap-2", className)}
     >
       {labelMode === "control" && (
-        <FieldLabel
-          htmlFor={id}
-          className={cn("text-ui text-foreground", disabled && "opacity-50", classNames?.label)}
-        >
+        <FieldLabel htmlFor={id} className={cn("text-ui text-foreground", classNames?.label)}>
           <FieldLabelText label={label} required={required} />
         </FieldLabel>
       )}
       {labelMode === "group" && (
-        <FieldTitle
-          id={labelId(id)}
-          className={cn("text-ui text-foreground", disabled && "opacity-50", classNames?.label)}
-        >
+        <FieldTitle id={labelId(id)} className={cn("text-ui text-foreground", classNames?.label)}>
           <FieldLabelText label={label} required={required} />
         </FieldTitle>
       )}

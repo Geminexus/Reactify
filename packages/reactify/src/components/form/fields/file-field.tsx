@@ -364,7 +364,9 @@ export function FileField({
         id={id}
         ref={inputRef as Ref<HTMLButtonElement>}
         disabled={disabled}
-        aria-readonly={readonly || undefined}
+        // `aria-readonly` não vale em botão: só leitura vira "indisponível" (o
+        // botão segue focável e o clique não abre o seletor).
+        aria-disabled={readonly || undefined}
         data-readonly={readonly || undefined}
         // O nome é o rótulo do campo com o texto visível da área.
         aria-labelledby={`${labelId(id)} ${promptId}`}

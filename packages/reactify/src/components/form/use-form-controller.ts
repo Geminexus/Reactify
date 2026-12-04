@@ -6,6 +6,7 @@ import {
   set,
   useForm,
   type DefaultValues,
+  type FieldErrors,
   type FieldValues,
   type Resolver,
   type UseFormReturn,
@@ -25,6 +26,7 @@ import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
 import { isOptionalPath } from "./schema-paths";
 import { createKitErrorMap } from "../../lib/error-map";
+import { warnOnce } from "../../lib/dev-warning";
 import { useKit } from "../../lib/kit-provider";
 
 export interface FormControllerOptions<S extends z.ZodObject> {
@@ -78,6 +80,28 @@ function isRepeatItemField(repeats: readonly RepeatConfig[], name: string, value
       repeat.fields.some((candidate) => candidate.name === field)
     );
   });
+}
+
+/**
+ * Em desenvolvimento, avisa quando o envio reprovou num campo que a pessoa não
+ * consegue editar (desabilitado ou só leitura): o erro não tem como ser
+ * corrigido, e o schema deve aceitar o campo vazio nesse caso.
+ */
+function warnDisabledFieldErrors(
+  fields: readonly FieldConfig[],
+  errors: FieldErrors<FieldValues>,
+  values: FieldValues,
+) {
+  for (const field of fields) {
+    if (!get(errors, field.name)) continue;
+    const disabled =
+      typeof field.disabled === "function" ? field.disabled(values) : field.disabled === true;
+    if (!disabled && field.readonly !== true) continue;
+    const state = disabled ? "desabilitado" : "só leitura";
+    warnOnce(
+      `O campo "${field.name}" está ${state} e reprovou na validação; torne-o opcional no schema (\`.optional()\`/\`superRefine\`) quando ele fica ${state}.`,
+    );
+  }
 }
 
 /** Campo visível para os valores atuais (`show` ausente = sempre). */
@@ -193,46 +217,52 @@ export function useFormController<S extends z.ZodObject>({
   const revealInvalid = () => flushSync(() => setInvalidAttempt((count) => count + 1));
 
   const submitting = useRef(false);
-  const handleSubmit = form.handleSubmit(async (values) => {
-    setFormErrors([]);
-    try {
-      await onSubmit(values as z.infer<S>);
-    } catch (error) {
-      if (!(error instanceof FormSubmitError)) {
-        // Falha que não é `FormSubmitError`: a mensagem genérica do kit.
-        setFormErrors([messages.formSubmitError]);
+  const handleSubmit = form.handleSubmit(
+    async (values) => {
+      setFormErrors([]);
+      try {
+        await onSubmit(values as z.infer<S>);
+      } catch (error) {
+        if (!(error instanceof FormSubmitError)) {
+          // Falha que não é `FormSubmitError`: a mensagem genérica do kit.
+          setFormErrors([messages.formSubmitError]);
+          return;
+        }
+        const current = form.getValues();
+        const visible = new Set(
+          fieldsRef.current.filter((field) => isFieldVisible(field, current)).map((f) => f.name),
+        );
+        const general = error.formError ? [error.formError] : [];
+        let first: string | undefined;
+        for (const [name, message] of Object.entries(error.fieldErrors)) {
+          if (visible.has(name) || isRepeatItemField(repeatsRef.current, name, current)) {
+            form.setError(name, { type: "server", message });
+            first ??= name;
+          } else {
+            // Campo que não existe (ou está escondido) no formulário: a mensagem
+            // não pode sumir, vai para o erro geral.
+            general.push(message);
+          }
+        }
+        // Erro sem campo e sem mensagem geral: ainda assim a pessoa vê o motivo.
+        if (first === undefined && general.length === 0) general.push(error.message);
+        setFormErrors(general);
+        if (first !== undefined) {
+          // Abre a seção recolhida antes de levar o foco ao campo.
+          revealInvalid();
+          form.setFocus(first);
+        }
         return;
       }
-      const current = form.getValues();
-      const visible = new Set(
-        fieldsRef.current.filter((field) => isFieldVisible(field, current)).map((f) => f.name),
-      );
-      const general = error.formError ? [error.formError] : [];
-      let first: string | undefined;
-      for (const [name, message] of Object.entries(error.fieldErrors)) {
-        if (visible.has(name) || isRepeatItemField(repeatsRef.current, name, current)) {
-          form.setError(name, { type: "server", message });
-          first ??= name;
-        } else {
-          // Campo que não existe (ou está escondido) no formulário: a mensagem
-          // não pode sumir, vai para o erro geral.
-          general.push(message);
-        }
-      }
-      // Erro sem campo e sem mensagem geral: ainda assim a pessoa vê o motivo.
-      if (first === undefined && general.length === 0) general.push(error.message);
-      setFormErrors(general);
-      if (first !== undefined) {
-        // Abre a seção recolhida antes de levar o foco ao campo.
-        revealInvalid();
-        form.setFocus(first);
-      }
-      return;
-    }
-    onSubmitted?.();
-    // O react-hook-form chama o `onInvalid` antes de levar o foco ao primeiro
-    // campo com erro: a seção recolhida abre a tempo.
-  }, revealInvalid);
+      onSubmitted?.();
+      // O react-hook-form chama o `onInvalid` antes de levar o foco ao primeiro
+      // campo com erro: a seção recolhida abre a tempo.
+    },
+    (errors) => {
+      warnDisabledFieldErrors(fieldsRef.current, errors, form.getValues());
+      revealInvalid();
+    },
+  );
 
   const submit = async (event?: React.BaseSyntheticEvent) => {
     event?.preventDefault();

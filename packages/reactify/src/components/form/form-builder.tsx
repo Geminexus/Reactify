@@ -166,9 +166,9 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   const dirty = controller.form.formState.isDirty;
   const saveBarProps = typeof saveBar === "object" ? saveBar : undefined;
   const saveBarPlacement = useSaveBarPlacement(saveBarProps?.placement);
-  // Só leitura não tem o que salvar: nem barra nem botão de enviar.
+  // Só leitura e desabilitado não têm o que salvar (o envio é ignorado): sem barra.
   const bar =
-    saveBar && !readonly ? (
+    saveBar && !readonly && !disabled ? (
       <SaveBar
         {...saveBarProps}
         placement={saveBarPlacement}
