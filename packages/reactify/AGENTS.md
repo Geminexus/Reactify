@@ -37,30 +37,28 @@ sistema.
 
 ## `KitProvider`
 
-Monte uma vez, na raiz, junto com o `<Toaster />`:
+Monte uma vez, na raiz. Ele já monta o `Toaster` (e o host do `confirm()`):
+não ponha um `<Toaster />` seu dentro dele.
 
 ```tsx
 import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
-import { Toaster } from "@geminexus/reactify/components/feedback/toast/toast";
 
 <KitProvider
   locale="pt-BR"
   currency="BRL"
-  linkRenderer={(href, children, props) => (
-    <Link to={href} {...props}>
-      {children}
-    </Link>
-  )}
+  linkRenderer={linkRenderer} // função estável (useCallback ou fora do componente)
+  toaster={{ position: "top-right" }}
 >
   {app}
-  <Toaster />
 </KitProvider>;
 ```
 
 Sem o provider o kit funciona (textos pt-BR, `<a href>`), mas `confirm()`
 rejeita. Props: `messages` (textos; `enUSMessages` de `lib/messages/en-US`),
-`locale`, `currency`, `linkRenderer`, `defaults` (`KitDefaults`) e `icons`
-(objeto estável). Customização, da mais ampla à mais local: tema, `defaults`,
+`locale`, `currency`, `linkRenderer`, `defaults` (`KitDefaults`), `icons` e
+`toaster` (config do `Toaster`; `false` não monta, e aí o app monta o dele).
+Objetos inline e iguais não recriam o contexto; função inline sim (passe o
+`linkRenderer` e as mensagens-função estáveis). Customização, da mais ampla à mais local: tema, `defaults`,
 props de vocabulário (`variant`, `color`, `density`, `rounded`), `className`,
 `classNames` (por parte), `slots` (conteúdo por parte) e `icons`.
 
