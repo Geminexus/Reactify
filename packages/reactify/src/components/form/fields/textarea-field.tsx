@@ -4,6 +4,7 @@ import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Textarea } from "../../../primitives/textarea";
 import {
+  counterOver,
   counterText,
   describedBy,
   FieldBox,
@@ -12,14 +13,22 @@ import {
   fieldControlClass,
   FieldFrame,
   useFieldClassNames,
+  useFieldClearable,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 export type TextareaFieldConfig = Extract<FieldConfig, { type: "textarea" }>;
 
+// Altura de `lines` linhas do controle: a linha (`1lh`) mais o padding vertical
+// do primitivo (`py-2`, 0.5rem em cima e embaixo).
+const linesHeight = (lines: number) => `calc(${lines} * 1lh + 1rem)`;
+
 /**
- * Texto longo; cresce com o conteúdo (`field-sizing`) a partir de `rows`.
+ * Texto longo; cresce com o conteúdo (`field-sizing`). `rows` é a altura
+ * mínima, em linhas (o `field-sizing` faz o navegador ignorar o atributo
+ * `rows`, então a altura sai de `min-height`), e `maxRows` a máxima, com
+ * rolagem depois dela.
  *
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`).
@@ -41,6 +50,7 @@ export function TextareaFieldRenderer({
 }: FieldRendererProps<TextareaFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
+  const clearable = useFieldClearable(config.clearable);
   const text = typeof value === "string" ? value : "";
   return (
     <FieldFrame
@@ -48,6 +58,7 @@ export function TextareaFieldRenderer({
       label={config.label}
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
+      counterOver={counterOver(config.counter, text)}
       error={error}
       required={required}
       disabled={disabled}
@@ -58,7 +69,7 @@ export function TextareaFieldRenderer({
         {...fieldBoxStyle(config)}
         readonly={readonly}
         disabled={disabled}
-        onClear={config.clearable && !readonly && text !== "" ? () => onChange("") : undefined}
+        onClear={clearable && !readonly && text !== "" ? () => onChange("") : undefined}
         className={classNames?.box}
       >
         <Textarea
@@ -76,8 +87,18 @@ export function TextareaFieldRenderer({
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { ...config, error })}
-          // 94px + o fio da moldura = os 96px de sempre.
-          className={cn(fieldControlClass, "min-h-23.5", classNames?.control)}
+          style={{
+            minHeight: config.rows === undefined ? undefined : linesHeight(config.rows),
+            maxHeight: config.maxRows === undefined ? undefined : linesHeight(config.maxRows),
+          }}
+          // Sem `rows`, 94px + o fio da moldura = os 96px de sempre. Com
+          // `maxRows`, a rolagem entra quando o texto passa da altura máxima.
+          className={cn(
+            fieldControlClass,
+            config.rows === undefined && "min-h-23.5",
+            config.maxRows !== undefined && "overflow-y-auto",
+            classNames?.control,
+          )}
         />
       </FieldBox>
     </FieldFrame>

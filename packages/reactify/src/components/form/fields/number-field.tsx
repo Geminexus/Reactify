@@ -13,6 +13,7 @@ import {
   prefixId,
   suffixId,
   useFieldClassNames,
+  useFieldClearable,
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -52,6 +53,9 @@ export function NumberFieldRenderer({
 }: FieldRendererProps<NumberFieldConfig>) {
   const { messages, locale } = useKit();
   const classNames = useFieldClassNames(config.classNames);
+  const clearable = useFieldClearable(config.clearable);
+  // Sem os botões, o número não precisa dos fios nem do centro entre eles.
+  const hidden = config.controls === "hidden";
   const number = typeof value === "number" ? value : null;
   return (
     <FieldFrame
@@ -90,18 +94,25 @@ export function NumberFieldRenderer({
           readonly={readonly}
           disabled={disabled}
           onClear={
-            config.clearable && !readonly && number !== null ? () => onChange(undefined) : undefined
+            clearable && !readonly && number !== null ? () => onChange(undefined) : undefined
           }
           className={cn("overflow-hidden", classNames?.box)}
         >
           {/* `min-w-0`: item flex com `min-width: auto` não encolhe abaixo do
               `<input size=20>`, e numa coluna estreita o "+" sai da moldura. */}
           <NumberFieldPrimitive.Group className="flex min-w-0 flex-1 items-stretch">
-            <NumberFieldPrimitive.Decrement aria-label={messages.decrease} className={stepButton}>
-              <KitIcon name="decrement" className="[&_svg]:size-4!" />
-            </NumberFieldPrimitive.Decrement>
+            {!hidden && (
+              <NumberFieldPrimitive.Decrement aria-label={messages.decrease} className={stepButton}>
+                <KitIcon name="decrement" className="[&_svg]:size-4!" />
+              </NumberFieldPrimitive.Decrement>
+            )}
             {/* Prefixo e sufixo ficam junto do número, entre os passos. */}
-            <div className="flex min-w-0 flex-1 items-stretch border-x border-input">
+            <div
+              className={cn(
+                "flex min-w-0 flex-1 items-stretch",
+                !hidden && "border-x border-input",
+              )}
+            >
               {config.prefix && (
                 <FieldAffix id={prefixId(id)} side="prefix" className={classNames?.prefix}>
                   {config.prefix}
@@ -115,7 +126,8 @@ export function NumberFieldRenderer({
                 aria-invalid={!!error || undefined}
                 aria-describedby={describedBy(id, { ...config, error })}
                 className={cn(
-                  "min-w-0 flex-1 bg-transparent px-2.5 text-center text-base tabular-nums outline-none md:text-body",
+                  "min-w-0 flex-1 bg-transparent px-2.5 text-base tabular-nums outline-none md:text-body",
+                  hidden ? "text-start" : "text-center",
                   classNames?.control,
                 )}
               />
@@ -125,9 +137,11 @@ export function NumberFieldRenderer({
                 </FieldAffix>
               )}
             </div>
-            <NumberFieldPrimitive.Increment aria-label={messages.increase} className={stepButton}>
-              <KitIcon name="increment" className="[&_svg]:size-4!" />
-            </NumberFieldPrimitive.Increment>
+            {!hidden && (
+              <NumberFieldPrimitive.Increment aria-label={messages.increase} className={stepButton}>
+                <KitIcon name="increment" className="[&_svg]:size-4!" />
+              </NumberFieldPrimitive.Increment>
+            )}
           </NumberFieldPrimitive.Group>
         </FieldBox>
       </NumberFieldPrimitive.Root>

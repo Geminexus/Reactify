@@ -61,6 +61,20 @@ export function createMask(mask: MaskPattern): Mask {
 }
 
 /**
+ * O `inputmode` que a máscara pede ao teclado do celular: `numeric` para
+ * `cpf`, `cep` e padrões só de dígitos (`#`); `tel` para `phone`. O `cnpj`
+ * aceita letras e a máscara por função não se sabe de antemão: ficam sem
+ * `inputmode` (teclado de letras).
+ */
+export function maskInputMode(mask: MaskPattern | undefined): "numeric" | "tel" | undefined {
+  if (mask === undefined || typeof mask === "function") return undefined;
+  if (mask === "phone") return "tel";
+  if (mask === "cpf" || mask === "cep") return "numeric";
+  if (isPreset(mask)) return undefined;
+  return /#/.test(mask) && !/[AX]/.test(mask) ? "numeric" : undefined;
+}
+
+/**
  * Formata `value` com o preset ou padrão. Preset desconhecido lança erro.
  *
  * @example

@@ -69,7 +69,7 @@ export function SecretFieldRenderer({
           ref={inputRef as Ref<HTMLInputElement>}
           name={config.name}
           type={revealed ? "text" : "password"}
-          autoComplete="new-password"
+          autoComplete={config.autoComplete ?? "new-password"}
           readOnly={readonly}
           disabled={disabled}
           aria-required={required || undefined}

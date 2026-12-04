@@ -2,6 +2,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { AtSignIcon } from "lucide-react";
 import { z } from "zod";
 
+import { Button } from "../actions/button/button";
 import { fieldsSchema, oneField } from "./field-stories.fixtures";
 import { FormBuilder } from "./form-builder";
 import { searchPeople } from "./product-form.fixtures";
@@ -39,6 +40,55 @@ export const Textarea = meta.story();
 export const Numero = meta.story({
   name: "Número",
   args: { ...oneField("number"), defaultValues: { number: 12 } },
+});
+
+const notesSchema = z.object({ notes: z.string().optional() });
+
+export const AreaComLinhas = meta.story({
+  name: "Área com linhas mínima e máxima",
+  render: () => (
+    <FormBuilder
+      schema={notesSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "textarea",
+              name: "notes",
+              label: "Instruções de entrega",
+              hint: "Começa com 8 linhas e cresce até 12; depois disso, rola.",
+              rows: 8,
+              maxRows: 12,
+            },
+          ],
+        },
+      ]}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = canvas.getByRole("textbox", { name: "Instruções de entrega" });
+    const style = getComputedStyle(area);
+    const line = parseFloat(style.lineHeight);
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
+    await expect(area.getBoundingClientRect().height).toBeGreaterThanOrEqual(8 * line);
+
+    await userEvent.click(area);
+    await userEvent.paste("Deixar com o porteiro.\n".repeat(30));
+    await expect(area.getBoundingClientRect().height).toBeLessThanOrEqual(12 * line + padding + 1);
+    await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`rows` é a altura mínima, em linhas; `maxRows` é a máxima, e o texto rola depois dela. Sem `rows`, a área começa com 96px.",
+      },
+    },
+  },
 });
 
 const numberSchema = z.object({
@@ -434,6 +484,186 @@ export const Contador = meta.story({
       description: {
         story:
           '`counter` mostra quantos caracteres há (`true`) ou "atual/máximo" (um número), ao lado da ajuda e ligado ao campo pela descrição acessível. Só mostra: o limite é regra do schema (`max`), e a digitação não é cortada. Vale para text e textarea.',
+      },
+    },
+  },
+});
+
+export const ContadorEstourado = meta.story({
+  name: "Contador estourado",
+  render: () => (
+    <FormBuilder
+      schema={counterSchema}
+      sections={[
+        {
+          fields: [{ type: "text", name: "title", label: "Título da campanha", counter: 20 }],
+        },
+      ]}
+      defaultValues={{ title: "Liquidação de verão com frete grátis" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const counter = canvas.getByText("36/20");
+    await expect(counter).toHaveAttribute("data-over");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Acima do limite de `counter`, o contador troca para a cor de erro e leva `data-over`. A digitação não é cortada: o limite em si é regra do schema.",
+      },
+    },
+  },
+});
+
+const weightSchema = z.object({ weight: z.number().optional(), code: z.number().optional() });
+
+export const NumeroSemPassos = meta.story({
+  name: "Número sem passos",
+  render: () => (
+    <FormBuilder
+      schema={weightSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "number",
+              name: "weight",
+              label: "Peso da embalagem",
+              suffix: "kg",
+              controls: "hidden",
+              step: 0.1,
+              precision: 1,
+              colSpan: 6,
+            },
+            {
+              type: "number",
+              name: "code",
+              label: "Código do lote",
+              controls: "hidden",
+              colSpan: 6,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ weight: 2.4, code: 20418 }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("button", { name: "Aumentar" })).toBeNull();
+    await userEvent.click(canvas.getByLabelText("Peso da embalagem"));
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(canvas.getByLabelText("Peso da embalagem")).toHaveValue("2,5");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`controls: "hidden"` tira os botões − e + (peso, preço e código não pedem passo). As setas do teclado e a roda seguem andando de `step` em `step`.',
+      },
+    },
+  },
+});
+
+const postalSchema = z.object({ postalCode: z.string().optional() });
+
+export const ComBotaoInterno = meta.story({
+  name: "Com botão interno",
+  render: () => (
+    <FormBuilder
+      schema={postalSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "text",
+              name: "postalCode",
+              label: "CEP de entrega",
+              mask: "cep",
+              clearable: true,
+              slots: {
+                appendInner: (
+                  <Button size="sm" variant="tonal" onClick={fn()}>
+                    Buscar
+                  </Button>
+                ),
+              },
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ postalCode: "01310100" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas
+      .getByRole("textbox", { name: "CEP de entrega" })
+      .closest("[data-slot=field-box]") as HTMLElement;
+    await expect(within(box).getByRole("button", { name: "Buscar" })).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`slots.prependInner` e `slots.appendInner` põem conteúdo interativo dentro da moldura (um botão de busca, um seletor de unidade). Diferente de `prependIcon` e `appendIcon`, não são decorativos: clicar neles não move o foco para o campo.",
+      },
+    },
+  },
+});
+
+const loginSchema = z.object({ email: z.string().optional(), password: z.string().optional() });
+
+export const SenhaDeLogin = meta.story({
+  name: "Senha de login",
+  render: () => (
+    <FormBuilder
+      schema={loginSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "text",
+              name: "email",
+              label: "E-mail",
+              inputType: "email",
+              autoComplete: "username",
+            },
+            {
+              type: "secret",
+              name: "password",
+              label: "Senha",
+              revealable: true,
+              autoComplete: "current-password",
+            },
+          ],
+        },
+      ]}
+      onSubmit={fn(async () => {})}
+      submitLabel="Entrar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByLabelText("E-mail")).toHaveAttribute("type", "email");
+    await expect(canvas.getByLabelText("Senha")).toHaveAttribute(
+      "autocomplete",
+      "current-password",
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`inputType` ("email", "tel", "url", "search") escolhe o teclado do celular e `autoComplete` deixa o navegador preencher. Na senha, o padrão é `new-password` (cadastro); `current-password` serve ao login e libera o gerenciador de senhas.',
       },
     },
   },

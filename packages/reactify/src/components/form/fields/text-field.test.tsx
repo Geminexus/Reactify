@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
+import { KitDefaults } from "../../../lib/kit-defaults";
+import { TextField } from "./text-field";
 
 const schema = z.object({ query: z.string() });
+
+// Sem espera entre as teclas: os testes de digitação não dependem de tempo.
+const typing = () => userEvent.setup({ delay: null });
 
 describe("campo de texto com ícone na moldura", () => {
   it("o ícone fica dentro da moldura: o rótulo segue no input e clicar no ícone foca o input", async () => {
@@ -43,6 +48,7 @@ describe("campo de texto com ícone na moldura", () => {
 
 describe("campo de texto carregando", () => {
   it("marca o controle como ocupado e segue editável", async () => {
+    const user = typing();
     render(
       <FormBuilder
         schema={schema}
@@ -60,7 +66,7 @@ describe("campo de texto carregando", () => {
     expect(input).toBeEnabled();
     expect(input).not.toHaveAttribute("readonly");
 
-    await userEvent.type(input, "mercado");
+    await user.type(input, "mercado");
     expect(input).toHaveValue("mercado");
   });
 });
@@ -100,11 +106,24 @@ describe("props comuns do campo de texto", () => {
   });
 
   it("counter com limite mostra quantos caracteres há de quantos cabem", async () => {
+    const user = typing();
     renderText({ counter: 20 });
 
-    await userEvent.type(screen.getByLabelText("Buscar cliente"), "abcde");
+    await user.type(screen.getByLabelText("Buscar cliente"), "abcde");
 
     expect(screen.getByText("5/20")).toBeInTheDocument();
+  });
+
+  it("counter acima do limite marca o contador como estourado", async () => {
+    const user = typing();
+    render(<TextField label="Título" counter={5} />);
+    const input = screen.getByRole("textbox", { name: "Título" });
+
+    await user.type(input, "abcde");
+    expect(screen.getByText("5/5")).not.toHaveAttribute("data-over");
+
+    await user.type(input, "f");
+    expect(screen.getByText("6/5")).toHaveAttribute("data-over");
   });
 
   it("readonly não aceita digitação, não fica desabilitado e esconde o Limpar", async () => {
@@ -119,6 +138,58 @@ describe("props comuns do campo de texto", () => {
     expect(input).toBeEnabled();
     expect(input).not.toHaveAttribute("aria-disabled");
     expect(screen.queryByRole("button", { name: "Limpar" })).not.toBeInTheDocument();
+  });
+
+  it("inputType email vira type=email e autoComplete passa ao input", () => {
+    render(<TextField label="E-mail" inputType="email" autoComplete="email" />);
+
+    const input = screen.getByRole("textbox", { name: "E-mail" });
+    expect(input).toHaveAttribute("type", "email");
+    expect(input).toHaveAttribute("autocomplete", "email");
+  });
+
+  it("clearable do KitDefaults mostra Limpar e a config false o esconde", () => {
+    render(
+      <KitDefaults value={{ Field: { clearable: true } }}>
+        <TextField label="Cliente" defaultValue="Mercado Bom Preço" />
+        <TextField label="Código" defaultValue="CAF-006" clearable={false} />
+      </KitDefaults>,
+    );
+
+    const clientBox = screen
+      .getByRole("textbox", { name: "Cliente" })
+      .closest<HTMLElement>("[data-slot=field-box]")!;
+    expect(screen.getAllByRole("button", { name: "Limpar" })).toHaveLength(1);
+    expect(within(clientBox).getByRole("button", { name: "Limpar" })).toBeInTheDocument();
+  });
+});
+
+describe("campo de texto com botão dentro da moldura", () => {
+  it("o botão do appendInner fica dentro da moldura e o clique nele age sem mover o foco para o input", async () => {
+    const onSearch = vi.fn();
+    render(
+      <TextField
+        label="CEP"
+        mask="cep"
+        defaultValue="01310100"
+        slots={{
+          appendInner: (
+            <button type="button" onClick={onSearch}>
+              Buscar
+            </button>
+          ),
+        }}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "CEP" });
+    await userEvent.click(screen.getByRole("button", { name: "Buscar" }));
+
+    expect(onSearch).toHaveBeenCalledOnce();
+    expect(input).not.toHaveFocus();
+    expect(input.closest("[data-slot=field-box]")).toContainElement(
+      screen.getByRole("button", { name: "Buscar" }),
+    );
   });
 });
 
@@ -138,10 +209,11 @@ function renderMasked(field: Record<string, unknown>) {
 
 describe("campo de texto com máscara", () => {
   it("CPF: mostra a máscara e guarda só os dígitos", async () => {
+    const user = typing();
     const onSubmit = renderMasked({ mask: "cpf" });
 
     const input = screen.getByLabelText("Documento");
-    await userEvent.type(input, "12345678901");
+    await user.type(input, "12345678901");
     expect(input).toHaveValue("123.456.789-01");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -149,10 +221,11 @@ describe("campo de texto com máscara", () => {
   });
 
   it("CNPJ alfanumérico: maiusculiza e guarda sem pontuação", async () => {
+    const user = typing();
     const onSubmit = renderMasked({ mask: "cnpj" });
 
     const input = screen.getByLabelText("Documento");
-    await userEvent.type(input, "12abc34501de35");
+    await user.type(input, "12abc34501de35");
     expect(input).toHaveValue("12.ABC.345/01DE-35");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -160,44 +233,62 @@ describe("campo de texto com máscara", () => {
   });
 
   it("com preserveMask, guarda o valor mascarado", async () => {
+    const user = typing();
     const onSubmit = renderMasked({ mask: "cpf", preserveMask: true });
 
-    await userEvent.type(screen.getByLabelText("Documento"), "12345678901");
+    await user.type(screen.getByLabelText("Documento"), "12345678901");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(onSubmit).toHaveBeenCalledWith({ document: "123.456.789-01" });
   });
 
   it("telefone: fixo com 10 dígitos e celular com 11", async () => {
+    const user = typing();
     renderMasked({ mask: "phone" });
 
     const input = screen.getByLabelText("Documento");
-    await userEvent.type(input, "1133334444");
+    await user.type(input, "1133334444");
     expect(input).toHaveValue("(11) 3333-4444");
 
-    await userEvent.clear(input);
-    await userEvent.type(input, "11987654321");
+    await user.clear(input);
+    await user.type(input, "11987654321");
     expect(input).toHaveValue("(11) 98765-4321");
   });
 
   it("padrão próprio: # aceita dígito, A aceita letra e o resto é fixo", async () => {
+    const user = typing();
     const onSubmit = renderMasked({ mask: "AAA-####" });
 
     const input = screen.getByLabelText("Documento");
-    await userEvent.type(input, "abc1234x5");
+    await user.type(input, "abc1234x5");
     expect(input).toHaveValue("abc-1234");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(onSubmit).toHaveBeenCalledWith({ document: "abc1234" });
   });
+
+  it("máscara cpf abre teclado numérico e phone, o de telefone", () => {
+    render(
+      <>
+        <TextField label="CPF" mask="cpf" />
+        <TextField label="Telefone" mask="phone" />
+        <TextField label="Código" mask="AAA-####" />
+      </>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "CPF" })).toHaveAttribute("inputmode", "numeric");
+    expect(screen.getByRole("textbox", { name: "Telefone" })).toHaveAttribute("inputmode", "tel");
+    expect(screen.getByRole("textbox", { name: "Código" })).not.toHaveAttribute("inputmode");
+  });
 });
 
 describe("máscara: cursor, função e valor desconhecido", () => {
   it("corrigir um dígito no meio mantém o cursor no lugar", async () => {
+    const user = typing();
     const onSubmit = renderMasked({ mask: "cpf" });
 
     const input = screen.getByLabelText<HTMLInputElement>("Documento");
-    await userEvent.type(input, "12345678901");
+    await user.type(input, "12345678901");
     // Cursor logo depois do "4" de "123.456.789-01".
     input.setSelectionRange(5, 5);
     await userEvent.keyboard("{Backspace}");
@@ -212,16 +303,17 @@ describe("máscara: cursor, função e valor desconhecido", () => {
   });
 
   it("máscara por função troca de padrão conforme o que foi digitado", async () => {
+    const user = typing();
     const onSubmit = renderMasked({
       mask: (typed: string) => (typed.replace(/\D/g, "").length > 8 ? "#####-####" : "####-####"),
     });
 
     const input = screen.getByLabelText("Documento");
-    await userEvent.type(input, "33334444");
+    await user.type(input, "33334444");
     expect(input).toHaveValue("3333-4444");
 
-    await userEvent.clear(input);
-    await userEvent.type(input, "987654321");
+    await user.clear(input);
+    await user.type(input, "987654321");
     expect(input).toHaveValue("98765-4321");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));

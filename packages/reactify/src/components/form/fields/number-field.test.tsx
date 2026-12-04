@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
+import { NumberField } from "./number-field";
 
 describe("campo de número com clearable", () => {
   it("Limpar esvazia um valor inicial e o envio sai sem ele", async () => {
@@ -113,5 +114,19 @@ describe("campo de número com step", () => {
     );
 
     expect(screen.getByLabelText("Temperatura")).toHaveValue("0,70");
+  });
+});
+
+describe("campo de número sem passos", () => {
+  it("controls hidden esconde os botões e o teclado segue andando de step em step", async () => {
+    render(<NumberField label="Peso" step={0.5} defaultValue={2} controls="hidden" />);
+
+    expect(screen.queryByRole("button", { name: "Aumentar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Diminuir" })).not.toBeInTheDocument();
+
+    const input = screen.getByLabelText("Peso");
+    await userEvent.click(input);
+    await userEvent.keyboard("{ArrowUp}");
+    expect(input).toHaveValue("2,5");
   });
 });
