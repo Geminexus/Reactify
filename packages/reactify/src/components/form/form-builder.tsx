@@ -1,6 +1,8 @@
 import {
   useEffect,
+  useContext,
   useId,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -25,7 +27,7 @@ import { Card } from "../content/card/card";
 import { Alert } from "../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
 import { errorId, FieldErrorText } from "./fields/field-frame";
-import { controlId, FieldCell } from "./form-field-cell";
+import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
 import {
   sectionEntries,
   type FormEntry,
@@ -88,6 +90,19 @@ export interface FormBuilderProps<S extends z.ZodObject> {
    * de envio do formulário (`submitLabel`) seguem como estão.
    */
   saveBar?: boolean | Pick<SaveBarProps, "placement" | "slots" | "className" | "classNames">;
+  /**
+   * Formulário todo desabilitado: os campos esmaecem e não recebem edição, o
+   * botão de enviar fica desabilitado e o envio é ignorado (também o Enter).
+   * Os valores seguem no formulário. Cada campo também aceita o próprio
+   * `disabled`, inclusive como função dos valores.
+   */
+  disabled?: boolean;
+  /**
+   * Formulário só para ler: os campos viram só leitura (valor visível,
+   * selecionável e focável, sem edição), o botão de enviar e a `saveBar` não
+   * aparecem e o envio é ignorado.
+   */
+  readonly?: boolean;
 }
 
 /**
@@ -118,6 +133,8 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     className,
     classNames,
     saveBar,
+    disabled = false,
+    readonly = false,
   } = useKitDefaults("FormBuilder", allProps);
   // Conta os envios que deram certo; zero = sem sucesso à vista. Um envio
   // novo zera a conta, e o sucesso dele reinicia o tempo.
@@ -149,16 +166,18 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   const dirty = controller.form.formState.isDirty;
   const saveBarProps = typeof saveBar === "object" ? saveBar : undefined;
   const saveBarPlacement = useSaveBarPlacement(saveBarProps?.placement);
-  const bar = saveBar ? (
-    <SaveBar
-      {...saveBarProps}
-      placement={saveBarPlacement}
-      dirty={dirty}
-      saving={submitting}
-      onSave={() => formRef.current?.requestSubmit()}
-      onReset={() => controller.form.reset()}
-    />
-  ) : null;
+  // Só leitura não tem o que salvar: nem barra nem botão de enviar.
+  const bar =
+    saveBar && !readonly ? (
+      <SaveBar
+        {...saveBarProps}
+        placement={saveBarPlacement}
+        dirty={dirty}
+        saving={submitting}
+        onSave={() => formRef.current?.requestSubmit()}
+        onReset={() => controller.form.reset()}
+      />
+    ) : null;
 
   // O sucesso fica à vista por um instante e o botão volta ao normal.
   useEffect(() => {
@@ -170,6 +189,11 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // Um envio novo apaga o sucesso anterior: se ele falhar, o "Salvo" não
   // volta nem é anunciado de novo.
   const submit = (event: FormEvent<HTMLFormElement>) => {
+    // Desabilitado ou só leitura: o envio (botão, Enter, `requestSubmit`) é ignorado.
+    if (disabled || readonly) {
+      event.preventDefault();
+      return;
+    }
     setSuccessCount(0);
     void controller.submit(event);
   };
@@ -183,14 +207,17 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       onSubmit={submit}
       className={className}
       classNames={classNames}
+      disabled={disabled}
+      readonly={readonly}
       before={saveBarPlacement === "top" ? bar : null}
     >
-      {submitLabel && (
+      {submitLabel && !readonly && (
         <div className={cn("flex justify-end", classNames?.actions)}>
           <Button
             type="submit"
             variant="flat"
             color="primary"
+            disabled={disabled}
             loading={submitting}
             success={successCount > 0}
             className={classNames?.submit}
@@ -219,6 +246,10 @@ interface FormBodyProps<S extends z.ZodObject> {
   className?: string;
   /** Aqui entram `section` e `error`; `actions` e `submit` são do `FormBuilder`. */
   classNames?: ClassNames<FormBuilderPart>;
+  /** O `disabled` do formulário, para todo campo (ver `FormBuilderProps`). */
+  disabled?: boolean;
+  /** O `readonly` do formulário, para todo campo (ver `FormBuilderProps`). */
+  readonly?: boolean;
 }
 
 /** O `<form>` em si: erro geral no topo, seções em grade de 12 colunas. Uso interno do kit. */
@@ -232,48 +263,53 @@ export function FormBody<S extends z.ZodObject>({
   children,
   className,
   classNames,
+  disabled = false,
+  readonly = false,
 }: FormBodyProps<S>) {
   const generatedId = useId();
   const formId = id ?? generatedId;
   const { formErrors, submit } = controller;
   const { messages } = useKit();
   const values = useWatch({ control: controller.form.control });
+  const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
 
   return (
-    <form
-      ref={formRef}
-      id={formId}
-      noValidate
-      onSubmit={onSubmit ?? submit}
-      className={cn("flex flex-col gap-6", className)}
-    >
-      {before}
-      {formErrors.length > 0 && (
-        <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
-          {formErrors.length === 1 ? (
-            formErrors[0]
-          ) : (
-            <ul className="ml-4 list-disc">
-              {formErrors.map((message, index) => (
-                <li key={index}>{message}</li>
-              ))}
-            </ul>
-          )}
-        </Alert>
-      )}
-      {(sections as FormSection[]).map((section, index) => (
-        <FormSectionView
-          key={section.id ?? index}
-          controller={controller}
-          section={section}
-          formId={formId}
-          values={values}
-          level={3}
-          sectionClassName={classNames?.section}
-        />
-      ))}
-      {children}
-    </form>
+    <FormStateContext.Provider value={state}>
+      <form
+        ref={formRef}
+        id={formId}
+        noValidate
+        onSubmit={onSubmit ?? submit}
+        className={cn("flex flex-col gap-6", className)}
+      >
+        {before}
+        {formErrors.length > 0 && (
+          <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
+            {formErrors.length === 1 ? (
+              formErrors[0]
+            ) : (
+              <ul className="ml-4 list-disc">
+                {formErrors.map((message, index) => (
+                  <li key={index}>{message}</li>
+                ))}
+              </ul>
+            )}
+          </Alert>
+        )}
+        {(sections as FormSection[]).map((section, index) => (
+          <FormSectionView
+            key={section.id ?? index}
+            controller={controller}
+            section={section}
+            formId={formId}
+            values={values}
+            level={3}
+            sectionClassName={classNames?.section}
+          />
+        ))}
+        {children}
+      </form>
+    </FormStateContext.Provider>
   );
 }
 
@@ -474,13 +510,15 @@ function RepeatEntry({
   formId: string;
 }) {
   const { messages, icons } = useKit();
+  const { disabled, readonly } = useContext(FormStateContext);
   const { control } = controller.form;
   const { fields: items, append, remove } = useFieldArray({ control, name: config.name });
   const { errors } = useFormState({ control, name: config.name });
   const addRef = useRef<HTMLButtonElement>(null);
   const min = config.min ?? 0;
-  const canAdd = config.max === undefined || items.length < config.max;
-  const canRemove = items.length > min;
+  // Só leitura não adiciona nem remove item; desabilitado mostra os botões apagados.
+  const canAdd = !readonly && (config.max === undefined || items.length < config.max);
+  const canRemove = !readonly && items.length > min;
   const firstField = config.fields[0]?.name;
   // Erro do array em si (o `min` do schema), não de um campo do item.
   const arrayError = get(errors, config.name) as (FieldError & { root?: FieldError }) | undefined;
@@ -513,6 +551,7 @@ function RepeatEntry({
                   variant="text"
                   color="neutral"
                   size="icon"
+                  disabled={disabled}
                   aria-label={messages.removeItem(index + 1)}
                   onClick={() => removeAt(index)}
                 >
@@ -544,6 +583,7 @@ function RepeatEntry({
           ref={addRef}
           variant="outlined"
           color="neutral"
+          disabled={disabled}
           // O erro do array (o mínimo de itens) descreve o botão que o resolve.
           aria-describedby={arrayMessage ? errorId(arrayId) : undefined}
           prependIcon={icons.add}

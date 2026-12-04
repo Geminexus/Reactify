@@ -38,6 +38,10 @@ export function CurrencyField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<CurrencyConfig>) {
   const kit = useKit();
   const { locale } = kit;
@@ -58,14 +62,18 @@ export function CurrencyField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       classNames={classNames}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
-        readonly={config.readonly}
+        readonly={readonly}
+        disabled={disabled}
         className={classNames?.box}
         onClear={
-          config.clearable && !config.readonly && amount !== undefined
+          config.clearable && !readonly && amount !== undefined
             ? () => {
                 latest.current = undefined;
                 onChange(undefined);
@@ -81,7 +89,7 @@ export function CurrencyField({
           inputMode="decimal"
           value={display}
           onFocus={() => {
-            if (config.readonly) return;
+            if (readonly) return;
             const current = latest.current;
             setDraft(current === undefined ? "" : formatMoneyInput(current, locale, currency));
           }}
@@ -95,7 +103,9 @@ export function CurrencyField({
             setDraft(null);
             onBlur();
           }}
-          readOnly={config.readonly}
+          readOnly={readonly}
+          disabled={disabled}
+          aria-required={required || undefined}
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { hint: config.hint, error })}

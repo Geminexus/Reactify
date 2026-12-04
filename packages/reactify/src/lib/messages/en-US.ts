@@ -94,6 +94,7 @@ export const enUSMessages: KitMessages = {
   createOption: (text) => `Create “${text}”`,
   removeOption: (label) => `Remove ${label}`,
   clearInput: "Clear",
+  optionalMark: "optional",
   characterCount: (count, max) => (max === undefined ? enUS(count) : `${enUS(count)}/${enUS(max)}`),
   openOptions: "Open options",
   decrease: "Decrease",

@@ -43,6 +43,10 @@ export function OtpField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<OtpConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -61,7 +65,8 @@ export function OtpField({
   // Escreve os dígitos a partir da casa `index`, sobrepondo os que já estavam.
   const write = (index: number, text: string) => {
     const digits = onlyDigits(text);
-    if (digits === "") return;
+    // Só leitura: nem a digitação nem a colagem mexem no código.
+    if (readonly || digits === "") return;
     const previous = latest.current;
     const next = (previous.slice(0, index) + digits + previous.slice(index + digits.length)).slice(
       0,
@@ -73,6 +78,7 @@ export function OtpField({
   };
 
   const erase = (index: number) => {
+    if (readonly) return;
     const previous = latest.current;
     // Casa preenchida: apaga ela mesma. Vazia: volta e apaga a anterior.
     const target = index < previous.length ? index : index - 1;
@@ -116,6 +122,9 @@ export function OtpField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       labelMode="group"
       classNames={classNames}
     >
@@ -131,6 +140,8 @@ export function OtpField({
             variant={config.variant}
             density={config.density}
             rounded={config.rounded}
+            readonly={readonly}
+            disabled={disabled}
             className={cn("w-11 md:w-9", classNames?.box, own?.cell)}
           >
             <Input
@@ -145,6 +156,9 @@ export function OtpField({
               inputMode="numeric"
               autoComplete={index === 0 ? "one-time-code" : "off"}
               aria-label={messages.otpDigit(index + 1, length)}
+              aria-required={required || undefined}
+              readOnly={readonly}
+              disabled={disabled}
               aria-invalid={!!error || undefined}
               tabIndex={index === current ? 0 : -1}
               onFocus={(event) => {

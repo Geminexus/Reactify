@@ -111,6 +111,20 @@ interface FieldBase<V extends FieldValues, P extends string = never> {
    */
   show?: (values: V) => boolean;
   /**
+   * Desabilitado: o controle esmaece e não recebe foco nem edição. Aceita uma
+   * função pura dos valores, como o `show` (`(values) => values.tipo === "pf"`).
+   * O valor continua no formulário e vai no envio; só esconder (`show`) o tira.
+   * O `disabled` do `FormBuilder` vale para todos os campos.
+   */
+  disabled?: boolean | ((values: V) => boolean);
+  /**
+   * Só leitura: não editável e não esmaecido (diferente de desabilitado). O
+   * controle segue focável e o valor pode ser selecionado; nos campos com
+   * moldura, o fio troca o cheio pelo tracejado e o botão de limpar some. O
+   * `readonly` do `FormBuilder` vale para todos os campos.
+   */
+  readonly?: boolean;
+  /**
    * Controle próprio no lugar do controle do `type`. O valor continua passando
    * pelo formulário (validação, estado de alterado, `show`); o `type` segue
    * dizendo que valor é esse. Ver `CustomFieldProps`.
@@ -144,8 +158,9 @@ export interface CustomFieldProps {
    * sem ajuda nem erro.
    */
   describedBy: string | undefined;
+  /** Já resolvido: o `disabled` do formulário ou o do campo (função dos valores). */
   disabled: boolean;
-  /** O `readonly` da config, nos campos que o aceitam. */
+  /** Já resolvido: o `readonly` do formulário ou o do campo. */
   readonly: boolean;
 }
 
@@ -183,12 +198,12 @@ export interface FieldBoxStyle {
 }
 
 /*
- * Props comuns dos campos de texto (os que têm moldura). `hint` e `label`
- * valem para todo campo (`FieldBase`); as demais, por campo:
+ * Props comuns dos campos de texto (os que têm moldura). `hint`, `label`,
+ * `disabled` e `readonly` valem para todo campo (`FieldBase`); as demais, por
+ * campo:
  *
  * | prop               | text | textarea | number | currency | autocomplete | date | secret |
  * | ------------------ | ---- | -------- | ------ | -------- | ------------ | ---- | ------ |
- * | `readonly`         | sim  | sim      | sim    | sim      | sim          | sim  | sim    |
  * | `clearable`        | sim  | sim      | sim    | sim      | sim          | sim  | —      |
  * | `counter`          | sim  | sim      | —      | —        | —            | —    | —      |
  * | `prefix`/`suffix`  | sim  | —        | sim    | —        | —            | —    | —      |
@@ -196,16 +211,6 @@ export interface FieldBoxStyle {
  *
  * O `otp` tem uma moldura por casa e aceita só `variant`, `density` e `rounded`.
  */
-
-/** Só leitura: o valor aparece inteiro, dá para focar e selecionar, mas não editar. */
-interface ReadonlyConfig {
-  /**
-   * Não editável e não esmaecido (diferente de desabilitado): o controle segue
-   * focável, o valor pode ser selecionado e a moldura troca o fio cheio pelo
-   * tracejado. Esconde o botão de limpar.
-   */
-  readonly?: boolean;
-}
 
 interface ClearableConfig {
   /**
@@ -318,19 +323,16 @@ type AutocompleteSource =
 export type FieldConfig<V extends FieldValues = FieldValues> =
   | (FieldBase<V> &
       FieldBoxStyle &
-      ReadonlyConfig &
       ClearableConfig &
       CounterConfig &
       AffixConfig &
       MaskConfig & { type: "text" })
   | (FieldBase<V> &
       FieldBoxStyle &
-      ReadonlyConfig &
       ClearableConfig &
       CounterConfig & { type: "textarea"; rows?: number })
   | (FieldBase<V> &
       FieldBoxStyle &
-      ReadonlyConfig &
       ClearableConfig &
       AffixConfig &
       RangeConfig & {
@@ -340,7 +342,6 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       })
   | (FieldBase<V> &
       FieldBoxStyle &
-      ReadonlyConfig &
       ClearableConfig & {
         type: "currency";
         /**
@@ -364,7 +365,6 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       FieldBoxStyle & { type: "select"; options: readonly FieldOption[] })
   | (FieldBase<V, AutocompleteFieldPart> &
       FieldBoxStyle &
-      ReadonlyConfig &
       ClearableConfig &
       AutocompleteSource & {
         type: "autocomplete";
@@ -416,7 +416,6 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       })
   | (FieldBase<V, DateFieldPart> &
       FieldBoxStyle &
-      ReadonlyConfig &
       ClearableConfig & {
         /** Data sem hora: um `Date` (ou `DateRangeValue` com `range`); ver `DateRangeValue`. */
         type: "date";
@@ -447,8 +446,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         holidays?: readonly DateHoliday[];
       })
   | (FieldBase<V> &
-      FieldBoxStyle &
-      ReadonlyConfig & {
+      FieldBoxStyle & {
         type: "secret";
         /**
          * Botão de mostrar e ocultar dentro da moldura: troca o texto entre
@@ -500,6 +498,18 @@ export interface FieldRendererProps<C extends FieldConfig = FieldConfig> {
   onChange: (value: unknown) => void;
   onBlur: () => void;
   inputRef: Ref<HTMLElement>;
+  /** Já resolvido: o `disabled` do formulário ou o do campo (função dos valores). */
+  disabled: boolean;
+  /** Já resolvido: o `readonly` do formulário ou o do campo. */
+  readonly: boolean;
+  /**
+   * Obrigatório pelo schema (a célula do `FormBuilder` decide). Liga o
+   * `aria-required` do controle e a marca do rótulo (`requiredMark`). Nunca o
+   * `required` nativo: a validação é do schema.
+   */
+  required: boolean;
+  /** Classes da raiz do `FieldFrame` (o campo convencional usa). */
+  className?: string;
   /**
    * Erros do campo, na ordem do schema; `undefined` sem erro (nunca lista
    * vazia). O primeiro fica à vista e os demais, no selo "+N".

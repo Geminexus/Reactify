@@ -573,6 +573,9 @@ function FilterField({
       onChange={onChange}
       onBlur={() => {}}
       inputRef={() => {}}
+      disabled={false}
+      readonly={false}
+      required={false}
       uploads={noUploads}
     />
   );

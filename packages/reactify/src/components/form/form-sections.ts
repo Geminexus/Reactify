@@ -3,8 +3,12 @@ import type { ArrayPath, FieldArray, FieldValues } from "react-hook-form";
 
 import type { FieldConfig } from "./field-types";
 
-// Campo de item repetido: sem `show` (o item inteiro entra e sai pelos botões).
-type ItemFieldConfig<C> = C extends unknown ? Omit<C, "show"> : never;
+// Campo de item repetido: sem `show` (o item inteiro entra e sai pelos
+// botões) e com `disabled` só booleano (a função dos valores do formulário não
+// tem o formato do item).
+type ItemFieldConfig<C> = C extends unknown
+  ? Omit<C, "show" | "disabled"> & { disabled?: boolean }
+  : never;
 
 /** Seção repetível do array no caminho `K` de `V`. */
 interface RepeatOf<V extends FieldValues, K extends ArrayPath<V>> {

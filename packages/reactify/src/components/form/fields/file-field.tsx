@@ -207,6 +207,8 @@ function FileItem({
   onRetry,
   onRemove,
   className,
+  disabled,
+  readonly,
 }: {
   file: File;
   error?: string;
@@ -214,6 +216,10 @@ function FileItem({
   onRetry?: () => void;
   onRemove: () => void;
   className?: string;
+  /** Desabilitado: remover e tentar de novo ficam desabilitados. */
+  disabled?: boolean;
+  /** Só leitura: a lista só mostra; remover e tentar de novo não aparecem. */
+  readonly?: boolean;
 }) {
   const { messages, locale, icons } = useKit();
   const id = useId();
@@ -256,11 +262,12 @@ function FileItem({
           </p>
         )}
         {/* Sob o erro, não ao lado: na coluna estreita o nome não se espreme. */}
-        {onRetry && (
+        {onRetry && !readonly && (
           <Button
             variant="text"
             color="neutral"
             size="sm"
+            disabled={disabled}
             // O nome é a ação; o arquivo e o erro entram na descrição.
             aria-describedby={`${nameId} ${errorId}`}
             className="self-start"
@@ -271,16 +278,19 @@ function FileItem({
           </Button>
         )}
       </div>
-      <Button
-        variant="text"
-        color="neutral"
-        size="icon"
-        aria-label={messages.removeFile(file.name)}
-        className="md:size-8"
-        onClick={onRemove}
-      >
-        {icons.close}
-      </Button>
+      {!readonly && (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          disabled={disabled}
+          aria-label={messages.removeFile(file.name)}
+          className="md:size-8"
+          onClick={onRemove}
+        >
+          {icons.close}
+        </Button>
+      )}
     </motion.li>
   );
 }
@@ -313,6 +323,10 @@ export function FileField({
   inputRef,
   error,
   uploads,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<FileConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -323,9 +337,13 @@ export function FileField({
   const [dragging, setDragging] = useState(false);
   const promptId = `${id}-prompt`;
 
+  // Sem escolha de arquivo: o seletor não abre e o que se solta é descartado.
+  const locked = disabled || readonly;
+
   const drop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     setDragging(false);
+    if (locked) return;
     list.add(Array.from(event.dataTransfer.files));
   };
 
@@ -335,6 +353,9 @@ export function FileField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       labelMode="group"
       classNames={classNames}
     >
@@ -342,17 +363,22 @@ export function FileField({
         type="button"
         id={id}
         ref={inputRef as Ref<HTMLButtonElement>}
+        disabled={disabled}
+        aria-readonly={readonly || undefined}
+        data-readonly={readonly || undefined}
         // O nome é o rótulo do campo com o texto visível da área.
         aria-labelledby={`${labelId(id)} ${promptId}`}
         aria-describedby={describedBy(id, { hint: config.hint, error })}
         aria-invalid={!!error || undefined}
         aria-busy={config.loading || undefined}
         data-dragging={dragging || undefined}
-        onClick={() => picker.current?.click()}
+        onClick={() => {
+          if (!readonly) picker.current?.click();
+        }}
         onBlur={onBlur}
         onDragEnter={(event) => {
           event.preventDefault();
-          setDragging(true);
+          if (!locked) setDragging(true);
         }}
         // Sem o `preventDefault` aqui, o navegador não deixa soltar.
         onDragOver={(event) => event.preventDefault()}
@@ -368,6 +394,9 @@ export function FileField({
           "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
           "data-dragging:border-solid data-dragging:border-ring data-dragging:bg-accent",
           config.loading && "motion-loading-border [--loading-radius:var(--radius-sm)]",
+          // Só leitura: segue legível e focável, só deixa de parecer clicável.
+          readonly && "cursor-default hover:bg-transparent",
+          disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
           own?.dropzone,
         )}
       >
@@ -383,6 +412,7 @@ export function FileField({
         name={config.name}
         accept={config.accept}
         multiple={config.multiple}
+        disabled={disabled}
         // O botão acima é o controle; este só abre o seletor do sistema.
         tabIndex={-1}
         aria-hidden
@@ -406,6 +436,8 @@ export function FileField({
                 onRetry={upload?.status === "failed" ? () => list.retry(file) : undefined}
                 onRemove={() => list.remove(file)}
                 className={own?.file}
+                disabled={disabled}
+                readonly={readonly}
               />
             );
           })}
@@ -416,6 +448,8 @@ export function FileField({
               error={entry.reason}
               onRemove={() => list.dismiss(entry.key)}
               className={own?.file}
+              disabled={disabled}
+              readonly={readonly}
             />
           ))}
         </AnimatePresence>

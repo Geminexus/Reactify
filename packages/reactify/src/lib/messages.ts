@@ -99,6 +99,8 @@ export interface KitMessages {
   createOption: (text: string) => string;
   removeOption: (label: string) => string;
   clearInput: string;
+  /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
+  optionalMark: string;
   characterCount: (count: number, max?: number) => string;
   openOptions: string;
   decrease: string;
@@ -360,6 +362,7 @@ export const defaultMessages: KitMessages = {
   createOption: (text) => `Criar “${text}”`,
   removeOption: (label) => `Remover ${label}`,
   clearInput: "Limpar",
+  optionalMark: "opcional",
   characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),
   openOptions: "Abrir opções",
   decrease: "Diminuir",

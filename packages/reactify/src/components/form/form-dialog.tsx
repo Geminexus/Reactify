@@ -131,6 +131,8 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     confirmOnClose = true,
     className,
     classNames,
+    disabled = false,
+    readonly = false,
   } = useKitDefaults("FormDialog", allProps);
   const generatedId = useId();
   const formId = id ?? generatedId;
@@ -217,6 +219,8 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
   // avança (nada vai ao `onSubmit`); na última, envia.
   const handleFormSubmit = (event: FormEvent) => {
     event.preventDefault();
+    // Desabilitado ou só leitura: não há o que enviar (avançar de etapa segue livre).
+    if (isLast && (disabled || readonly)) return;
     void (isLast ? submit() : goNext());
   };
 
@@ -228,6 +232,8 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
       canGoBack={stepIndex > 0}
       submitting={isSubmitting}
       ready={load === "ready"}
+      disabled={disabled}
+      readonly={readonly}
       onCancel={() => onOpenChange(false)}
       onBack={() => setStepIndex(stepIndex - 1)}
     />
@@ -272,6 +278,8 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
             sections={pages[stepIndex]}
             id={formId}
             onSubmit={handleFormSubmit}
+            disabled={disabled}
+            readonly={readonly}
           />
         )}
       </div>
@@ -287,6 +295,10 @@ interface FormDialogFooterProps {
   submitting: boolean;
   /** Valores iniciais prontos; antes disso, nada avança nem envia. */
   ready: boolean;
+  /** Formulário desabilitado: o envio da última etapa fica desabilitado. */
+  disabled: boolean;
+  /** Formulário só leitura: a última etapa não tem botão de envio. */
+  readonly: boolean;
   onCancel: () => void;
   onBack: () => void;
 }
@@ -299,6 +311,8 @@ function FormDialogFooter({
   canGoBack,
   submitting,
   ready,
+  disabled,
+  readonly,
   onCancel,
   onBack,
 }: FormDialogFooterProps) {
@@ -314,16 +328,18 @@ function FormDialogFooter({
         </Button>
       )}
       {isLast ? (
-        <Button
-          type="submit"
-          form={formId}
-          variant="flat"
-          color="primary"
-          loading={submitting}
-          disabled={!ready}
-        >
-          {submitLabel}
-        </Button>
+        !readonly && (
+          <Button
+            type="submit"
+            form={formId}
+            variant="flat"
+            color="primary"
+            loading={submitting}
+            disabled={!ready || disabled}
+          >
+            {submitLabel}
+          </Button>
+        )
       ) : (
         // Submit também: Enter em qualquer campo da etapa avança (o form decide).
         <Button type="submit" form={formId} variant="flat" color="primary" disabled={!ready}>

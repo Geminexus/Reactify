@@ -39,6 +39,10 @@ export function SelectField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<SelectConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -49,11 +53,21 @@ export function SelectField({
       label={config.label}
       hint={config.hint}
       error={error}
+      required={required}
+      disabled={disabled}
+      className={className}
       classNames={classNames}
     >
-      <FieldBox {...fieldBoxStyle(config)} className={classNames?.box}>
+      <FieldBox
+        {...fieldBoxStyle(config)}
+        readonly={readonly}
+        disabled={disabled}
+        className={classNames?.box}
+      >
         <Select
           name={config.name}
+          disabled={disabled}
+          readOnly={readonly}
           items={config.options}
           value={typeof value === "string" ? value : null}
           onValueChange={(next) => onChange(next ?? undefined)}
@@ -63,6 +77,7 @@ export function SelectField({
             {...fieldControlAttrs(config.loading)}
             id={id}
             onBlur={onBlur}
+            aria-required={required || undefined}
             aria-invalid={!!error || undefined}
             aria-describedby={describedBy(id, { hint: config.hint, error })}
             // A altura do `data-size` do primitivo vence `h-auto` na

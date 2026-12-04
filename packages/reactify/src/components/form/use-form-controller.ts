@@ -23,6 +23,7 @@ import {
 import { useFormUploads } from "./use-form-uploads";
 import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
+import { isOptionalPath } from "./schema-paths";
 import { createKitErrorMap } from "../../lib/error-map";
 import { useKit } from "../../lib/kit-provider";
 
@@ -54,6 +55,12 @@ export interface FormController {
    * recolhida já está aberta quando o foco procura o primeiro campo com erro.
    */
   revealInvalid: () => void;
+  /**
+   * O campo do caminho é obrigatório no schema (`isOptionalPath` dá `false`).
+   * Caminho que o schema não conhece não é obrigatório. Liga o `aria-required`
+   * e a marca do rótulo.
+   */
+  isRequired: (name: string) => boolean;
 }
 
 /** `nome.índice.campo` de um item que existe numa seção repetível. */
@@ -246,5 +253,6 @@ export function useFormController<S extends z.ZodObject>({
     uploadsOf: uploads.uploadsOf,
     invalidAttempt,
     revealInvalid,
+    isRequired: (name) => isOptionalPath(schema, name) === false,
   };
 }

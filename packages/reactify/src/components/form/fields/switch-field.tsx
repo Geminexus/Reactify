@@ -4,7 +4,7 @@ import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Switch } from "../../../primitives/switch";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import { describedBy, FieldFrame, useFieldClassNames } from "./field-frame";
+import { describedBy, FieldFrame, FieldLabelText, useFieldClassNames } from "./field-frame";
 
 type SwitchConfig = Extract<FieldConfig, { type: "switch" }>;
 
@@ -23,6 +23,10 @@ export function SwitchField({
   onBlur,
   inputRef,
   error,
+  disabled,
+  readonly,
+  required,
+  className,
 }: FieldRendererProps<SwitchConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SwitchField", { classNames: config.classNames }).classNames;
@@ -32,17 +36,23 @@ export function SwitchField({
       label={config.label}
       hint={config.hint}
       error={error}
+      disabled={disabled}
+      className={className}
       labelMode="none"
       classNames={classNames}
     >
       <label
         className={cn(
           "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground md:min-h-8",
+          disabled && "cursor-not-allowed opacity-50",
           classNames?.label,
         )}
       >
-        {config.label}
+        <FieldLabelText label={config.label} required={required} />
         <Switch
+          disabled={disabled}
+          readOnly={readonly}
+          aria-required={required || undefined}
           id={id}
           name={config.name}
           checked={value === true}
