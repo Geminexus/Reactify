@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import type { ClassNames } from "../../../lib/customization";
-import { useKit } from "../../../lib/kit-provider";
+import { LoadingRegion } from "./loading-region";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { tableHeaderCellClass } from "../../../lib/table-header";
@@ -184,20 +184,6 @@ export function Skeleton(props: SkeletonProps) {
       );
     }
   }
-}
-
-/**
- * A região anuncia uma vez; as formas dentro dela não têm nome. Um
- * `aria-label` próprio troca o nome padrão; o indefinido não o apaga. O papel
- * `status` fica por último: sem ele a região não anuncia.
- */
-function LoadingRegion({ children, ...props }: ComponentProps<"div">) {
-  const { messages } = useKit();
-  return (
-    <div {...props} aria-label={props["aria-label"] ?? messages.loading} role="status">
-      <div aria-hidden>{children}</div>
-    </div>
-  );
 }
 
 // Comprimentos que se alternam entre as linhas: o esqueleto lê como texto, não como grade.

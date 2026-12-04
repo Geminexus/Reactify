@@ -10,6 +10,7 @@ import { TableView } from "./table-view";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
+import { LoadingRegion } from "../../feedback/skeleton/loading-region";
 import type { DataState } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
@@ -416,7 +417,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
         >
           {() =>
             outOfRange ? (
-              skeleton
+              <LoadingRegion hideContent={false}>{skeleton}</LoadingRegion>
             ) : (
               <TableView
                 {...viewProps}

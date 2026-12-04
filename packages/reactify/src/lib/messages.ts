@@ -17,6 +17,8 @@ export interface KitMessages {
   loadError: string;
   noAccessTitle: string;
   noAccessDescription: string;
+  /** Título do vazio quando o `QueryState` não recebe `empty`. */
+  emptyTitle: string;
 
   // Ações comuns.
   cancel: string;
@@ -307,6 +309,7 @@ export const defaultMessages: KitMessages = {
   refreshing: "Atualizando",
   retry: "Tentar de novo",
   loadError: "Não foi possível carregar",
+  emptyTitle: "Nenhum item",
   noAccessTitle: "Sem acesso",
   noAccessDescription:
     "Você não tem permissão para ver isto. Peça acesso a quem administra o espaço.",

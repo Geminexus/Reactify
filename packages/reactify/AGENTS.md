@@ -415,6 +415,10 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
 - `useControllableState({ value, defaultValue, onChange, name })`: estado
   que aceita os dois modos (controlado por `value`, ou não controlado por
   `defaultValue`), para a peça própria que segue o mesmo contrato do kit;
+- `errorStatus(error)` e `errorDetail(error)`: o status HTTP e o detalhe do
+  servidor lidos por estrutura de um erro (`status`, `problem.status`,
+  `problem.detail`, `detail`; nunca a `message` crua), para o app tratar o
+  erro como o `QueryState`;
 - `listItemPresence`.
 
 O resto do pacote que não está nos subcaminhos acima é interno.

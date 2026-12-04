@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 import { PackageIcon, PlusIcon } from "lucide-react";
 
 import { QueryState, type EmptyConfig } from "./query-state";
-import type { DataState } from "../../../lib/data-state";
+import type { DataStateInput } from "../../../lib/data-state";
 import { Skeleton } from "../skeleton/skeleton";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -15,7 +15,7 @@ const orders: Orders = [
   "Pedido 1044 · Bruno Lima",
 ];
 
-function query(overrides: Partial<DataState<Orders>>): DataState<Orders> {
+function query(overrides: Partial<DataStateInput<Orders>>): DataStateInput<Orders> {
   return {
     status: "success",
     data: orders,
@@ -46,7 +46,7 @@ const emptyOrders: EmptyConfig = {
 };
 
 const orderSkeleton = (
-  <div role="status" aria-label="Carregando pedidos" className="flex flex-col gap-2">
+  <div className="flex flex-col gap-2">
     <Skeleton className="h-11 w-full" />
     <Skeleton className="h-11 w-full" />
     <Skeleton className="h-11 w-full" />
@@ -66,11 +66,27 @@ const meta = preview.meta({
     query: {
       control: "object",
       description:
-        "Estado da busca em valores simples (`DataState`: status, data, error, isFetching, refetch).",
+        "Estado da busca (`DataStateInput`): só `status` é obrigatório; o resultado do TanStack Query serve direto.",
     },
-    empty: { control: "object", description: "Estado vazio: ícone, título, descrição e ação." },
-    isEmpty: { control: false, description: "Diz se o dado carregado conta como vazio." },
-    skeleton: { control: false, description: "Esqueleto do conteúdo; sem ele, um bloco genérico." },
+    empty: {
+      control: "object",
+      description: "Estado vazio: ícone, título, descrição e ação. Padrão: `Nenhum item`.",
+    },
+    isEmpty: {
+      control: false,
+      description:
+        "Diz se o dado carregado conta como vazio. Padrão: lista vazia, null ou undefined.",
+    },
+    errorMessage: { control: "text", description: "Título do erro; sem ele, o texto do kit." },
+    skeleton: {
+      control: false,
+      description:
+        "Esqueleto: um nó (numa região Carregando) ou o objeto de um preset (`{ preset: 'list' }`). Sem ele, um bloco genérico.",
+    },
+    slots: {
+      control: false,
+      description: "Conteúdo de cada estado: `loading`, `empty`, `error` e `forbidden`.",
+    },
     children: { control: false, description: "Desenha o conteúdo a partir do dado." },
     classNames: {
       control: false,
@@ -198,6 +214,36 @@ export const Carregando = meta.story({
 });
 
 export const Vazio = meta.story({ args: { query: query({ data: [] }) } });
+
+export const SoComOStatus = meta.story({
+  name: "Só com o status",
+  args: {
+    query: { status: "success", data: [] },
+    empty: undefined,
+    isEmpty: undefined,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O mínimo: `status` e `data`. Lista vazia vira o vazio padrão do idioma, sem `isEmpty` nem `empty`.",
+      },
+    },
+  },
+});
+
+export const EsqueletoEmPreset = meta.story({
+  name: "Esqueleto em preset",
+  args: { query: query({ status: "pending", data: undefined }) },
+  render: (args) => <QueryState {...args} skeleton={{ preset: "list", rows: 3, avatar: true }} />,
+  parameters: {
+    docs: {
+      description: {
+        story: "`skeleton` em objeto desenha um preset do `Skeleton`, que já anuncia o carregando.",
+      },
+    },
+  },
+});
 
 export const Erro = meta.story({
   args: {

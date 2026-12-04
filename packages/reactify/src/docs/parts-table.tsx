@@ -146,7 +146,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Pagination: { where: "Pagination", parts: paginationParts, root: true, slots: true },
   Popover: { where: "Popover", parts: popoverParts, root: true, slots: false },
   Progress: { where: "Progress", parts: progressParts, root: true, slots: false },
-  QueryState: { where: "QueryState", parts: queryStateParts, root: true, slots: false },
+  QueryState: { where: "QueryState", parts: queryStateParts, root: true, slots: true },
   RadioField: { where: "campo radio", parts: radioFieldParts, root: false, slots: false },
   Row: { where: "Row", parts: null, root: true, slots: false },
   Col: { where: "Col", parts: null, root: true, slots: false },

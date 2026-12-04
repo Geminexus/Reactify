@@ -20,6 +20,7 @@ export const enUSMessages: KitMessages = {
   refreshing: "Refreshing",
   retry: "Try again",
   loadError: "Could not load",
+  emptyTitle: "No items",
   noAccessTitle: "No access",
   noAccessDescription:
     "You don't have permission to see this. Ask whoever manages this space for access.",

@@ -142,11 +142,6 @@ export function TableView<R extends RowData>({
           {messages.refreshing}
         </span>
       )}
-      {loading && (
-        <span role="status" aria-label={messages.loading} className="sr-only">
-          {messages.loading}
-        </span>
-      )}
       <div
         className={cn(
           "flex min-h-8 flex-wrap items-center justify-between gap-2",
