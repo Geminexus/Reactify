@@ -191,6 +191,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | toast, Toaster             | avisos passageiros                                       | `feedback/toast/toast`                       |
 | FormBuilder                | formulário inteiro por config e schema zod               | `form/form-builder`                          |
 | FormDialog                 | formulário dentro de um diálogo                          | `form/form-dialog`                           |
+| FormSections               | seções e grade do FormBuilder dentro do form do app      | `form/form-builder`                          |
 | FormSubmitError            | erro do envio (no `onSubmit`), no campo ou no topo       | `form/form-submit-error`                     |
 | TextField                  | texto de uma linha                                       | `form/fields/text-field`                     |
 | TextareaField              | texto longo                                              | `form/fields/textarea-field`                 |
@@ -250,6 +251,11 @@ depois preenche os campos não editados; `loadDefaults` busca os valores ao
 montar, com esqueleto e "Tentar de novo". `validateOn` (`"submit"`, `"blur"`,
 `"change"`) diz quando o campo valida. Campo com `show` deve ser `.optional()`
 no schema; refinement no objeto continua valendo.
+
+Formulário do app (o `useForm`, o `<form>` e o botão são dele): use
+`<FormSections form={form} sections={sections} />` dentro do `<form>`. A
+validação, os valores iniciais e o modo são os do `useForm` do app; o kit não
+normaliza o vazio de texto nem marca `required`, e `show` só esconde.
 
 ## Campos sem o FormBuilder
 

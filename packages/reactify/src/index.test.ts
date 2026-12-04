@@ -12,6 +12,7 @@ describe("ponto de entrada do pacote", () => {
       "Button",
       "DataTable",
       "FormBuilder",
+      "FormSections",
       "KitProvider",
       "useFormat",
       "findActiveNavId",

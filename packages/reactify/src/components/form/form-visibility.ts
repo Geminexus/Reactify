@@ -85,7 +85,7 @@ export function dependsOnValues(sections: readonly FormSection[]): boolean {
  * valores iniciais.
  */
 export function resolveSections<V extends FieldValues>(
-  component: "FormBuilder" | "FormDialog",
+  component: "FormBuilder" | "FormDialog" | "FormSections",
   sections: FormSection<V>[] | undefined,
   fields: FormEntry<V>[] | undefined,
 ): FormSection<V>[] {

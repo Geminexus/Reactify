@@ -8,7 +8,7 @@ import { rendererFor } from "./field-registry";
 import { textFieldTypes } from "./empty-text";
 import { fieldErrorMessages } from "./field-error-messages";
 import { describedBy, FieldFrame, useFieldClassNames } from "./fields/field-frame";
-import type { FormController } from "./use-form-controller";
+import type { FormGridController } from "./use-form-controller";
 import { EASING, MOTION } from "../../foundations/motion";
 import { cn } from "../../lib/utils";
 
@@ -160,7 +160,7 @@ export const FieldCell = memo(function FieldCell({
   name,
   formId,
 }: {
-  controller: FormController;
+  controller: FormGridController;
   field: FieldConfig;
   /** Caminho no formulário (no item repetido, `nome.índice.campo`). */
   name: string;
@@ -194,7 +194,7 @@ function FieldSlot({
   name,
   formId,
 }: {
-  controller: FormController;
+  controller: FormGridController;
   field: FieldConfig;
   name: string;
   formId: string;
@@ -224,8 +224,9 @@ function FieldSlot({
   const readonly = form.readonly || config.readonly === true;
   const required = controller.isRequired(name);
   // O vazio de texto (`""`) entra no formulário como `undefined`: é o que o
-  // `.optional()` aceita, e digitar e apagar volta ao valor inicial.
-  const emptyAsUndefined = textFieldTypes.has(config.type);
+  // `.optional()` aceita, e digitar e apagar volta ao valor inicial. No form do
+  // app (`FormSections`), o valor vai como o campo o emite.
+  const emptyAsUndefined = !controller.appForm && textFieldTypes.has(config.type);
   return (
     <Controller
       control={controller.form.control}
