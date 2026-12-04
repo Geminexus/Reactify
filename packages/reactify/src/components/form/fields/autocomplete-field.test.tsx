@@ -366,8 +366,8 @@ describe("campo autocomplete com multiple", () => {
       expect(screen.getByRole("button", { name: "Remover contratos" })).toBeInTheDocument();
       expect(input).toHaveValue("");
 
-      // Escolher a criada fecha a lista: reabre pelo botão.
-      await userEvent.click(screen.getByRole("button", { name: "Abrir opções" }));
+      // Com `multiple`, a lista segue aberta para a próxima tag, como no Enter.
+      expect(input).toHaveAttribute("aria-expanded", "true");
       expect(
         await screen.findByRole("option", { name: "contratos", selected: true }),
       ).toBeInTheDocument();
