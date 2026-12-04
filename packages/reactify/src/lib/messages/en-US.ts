@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { formatCount } from "../format";
 import type { KitMessages } from "../messages";
 
@@ -201,4 +203,6 @@ export const enUSMessages: KitMessages = {
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
   expandNavigation: "Expand menu",
   collapseNavigation: "Collapse menu",
+
+  zodFallback: z.locales.en().localeError,
 };

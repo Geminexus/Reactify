@@ -11,7 +11,9 @@ import {
 } from "react-day-picker";
 import { enUS, es, pt, ptBR } from "react-day-picker/locale";
 import { format, isAfter, isBefore, isSameMonth, isSameYear, startOfMonth } from "date-fns";
+import { warnOnce } from "../lib/dev-warning";
 import { KitIcon } from "../lib/kit-icon";
+import { resolveByLocale } from "../lib/locale";
 
 import { Button, buttonVariants } from "./button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
@@ -20,11 +22,11 @@ import { cn } from "../lib/utils";
 
 /**
  * Locales do `KitProvider` que o calendário conhece (nomes de mês e de dia da
- * semana, nomes acessíveis da navegação). Locale fora desta lista falha na
- * montagem do calendário, com a lista no erro: não cai calado num idioma
- * diferente do resto da tela. Para outro locale, acrescente-o aqui.
+ * semana, nomes acessíveis da navegação). Um locale da mesma língua serve
+ * (`es-MX` usa o `es`, `en-GB` o `en`). Para outra língua, o app passa
+ * `dateLocale` ao `KitProvider`.
  */
-const calendarLocales: Record<string, DayPickerLocale> = {
+const calendarLocales: Readonly<Record<string, DayPickerLocale>> = {
   "pt-BR": ptBR,
   "pt-PT": pt,
   "en-US": enUS,
@@ -32,15 +34,18 @@ const calendarLocales: Record<string, DayPickerLocale> = {
   es,
 };
 
-/** O locale do calendário para o `locale` do `KitProvider`; desconhecido falha. */
+/**
+ * O locale do calendário para o `locale` do `KitProvider`. Língua fora da
+ * lista não lança: o calendário sai em inglês e o console avisa uma vez
+ * (passe `dateLocale` ao provider para trocar).
+ */
 export function calendarLocale(locale: string): DayPickerLocale {
-  const known = calendarLocales[locale];
-  if (!known) {
-    throw new Error(
-      `O calendário não conhece o locale "${locale}". Locales aceitos: ${Object.keys(calendarLocales).join(", ")}.`,
-    );
-  }
-  return known;
+  const known = resolveByLocale(calendarLocales, locale);
+  if (known) return known;
+  warnOnce(
+    `Calendar: o locale "${locale}" não tem calendário; usando en-US. Passe \`dateLocale\` ao KitProvider. Locales aceitos: ${Object.keys(calendarLocales).join(", ")}.`,
+  );
+  return enUS;
 }
 
 /** Um feriado: o dia fica marcado e o nome aparece em tooltip e no nome acessível. */
@@ -107,8 +112,8 @@ function Calendar({
   autoFocus,
   ...props
 }: CalendarProps) {
-  const { locale: kitLocale } = useKit();
-  const locale = calendarLocale(kitLocale);
+  const { locale: kitLocale, dateLocale } = useKit();
+  const locale = dateLocale ?? calendarLocale(kitLocale);
   const [view, setView] = React.useState<CalendarView>("days");
   const [month, setMonth] = React.useState(() =>
     clampMonth(defaultMonth ?? new Date(), startMonth, endMonth),

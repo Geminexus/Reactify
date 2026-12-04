@@ -15,8 +15,15 @@ import { useKit } from "./kit-provider";
 export interface KitFormat {
   locale: string;
   currency: string;
-  /** Número no formato pedido; `currency` usa a moeda do provider. */
-  formatNumber: (format: NumberFormat, value: unknown) => string | undefined;
+  /**
+   * Número no formato pedido; `currency` usa a moeda do provider.
+   * `fractionDigits` fixa as casas de `decimal` e `percent`.
+   */
+  formatNumber: (
+    format: NumberFormat,
+    value: unknown,
+    options?: { fractionDigits?: number },
+  ) => string | undefined;
   /** Data; sem `format`, dia e hora. */
   formatDate: (value: unknown, format?: DateFormat) => string | undefined;
   formatCount: (value: number) => string;
@@ -41,7 +48,8 @@ export function useFormat(): KitFormat {
     () => ({
       locale,
       currency,
-      formatNumber: (format, value) => formatNumber(format, value, { locale, currency }),
+      formatNumber: (format, value, options) =>
+        formatNumber(format, value, { locale, currency, ...options }),
       formatDate: (value, format = "datetime") => formatDate(value, format, locale),
       formatCount: (value) => formatCount(value, locale),
       formatBytes: (bytes) => formatBytes(bytes, locale),

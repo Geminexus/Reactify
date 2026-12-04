@@ -1,3 +1,4 @@
+import type { DayPickerLocale } from "react-day-picker";
 import {
   createContext,
   useContext,
@@ -13,7 +14,8 @@ import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialo
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
-import { defaultMessages, type KitMessages } from "./messages";
+import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
+import { resolveMessages } from "./resolve-messages";
 import {
   defaultThemeStorageKey,
   ThemeProvider,
@@ -64,11 +66,14 @@ export interface KitContextValue {
    * Locale de toda formatação do kit (`useFormat`): números, moeda, datas,
    * tamanhos, a ordenação de texto da DataTable, os campos dos formulários (o
    * formato da data digitada e o idioma do calendário) e as pílulas de
-   * filtro. Não troca os textos: esses vêm de `messages` (o kit traz
-   * `enUSMessages`). O calendário conhece pt-BR, pt-PT, en-US, en e es, e
-   * outro locale faz o campo de data falhar ao montar.
+   * filtro. Os textos do kit seguem o locale quando ele tem catálogo (pt-BR e
+   * en-US) ou quando `messages` traz o locale. O calendário conhece pt-BR,
+   * pt-PT, en-US, en e es (um locale da mesma língua serve); outra língua
+   * sai em inglês com um aviso, até o app passar `dateLocale`.
    */
   locale: string;
+  /** O locale do calendário passado ao provider; sem ele, vem do `locale`. */
+  dateLocale?: DayPickerLocale;
   /**
    * Moeda (código ISO 4217) do formato `currency` dos números e o padrão do
    * campo de moeda. Código inválido falha ao formatar.
@@ -108,11 +113,15 @@ const noDefaults: KitDefaults = {};
 
 export interface KitProviderProps {
   /**
-   * Mensagens a trocar; as que faltam ficam no padrão pt-BR (ou nas do
-   * provider de fora). Para o kit inteiro em inglês, passe `enUSMessages`
-   * (`lib/messages/en-US`).
+   * Mensagens a trocar. Sem `messages`, o `locale` escolhe o catálogo que o
+   * kit traz (pt-BR e en-US; outro locale fica em pt-BR, com um aviso no
+   * console). Um objeto parcial troca textos sobre o catálogo do `locale` (ou
+   * sobre as do provider de fora, sem `locale`). Um mapa por locale
+   * (`{ "es-ES": { retry: "Reintentar" } }`) usa a entrada do `locale` (a
+   * exata ou a da mesma língua) sobre o catálogo dele; o que falta cai em
+   * pt-BR. Passe um objeto estável.
    */
-  messages?: Partial<KitMessages>;
+  messages?: Partial<KitMessages> | KitMessagesByLocale;
   /** Link do router do app; sem ele, o do provider de fora ou `<a href>` comum. */
   linkRenderer?: LinkRenderer;
   /**
@@ -120,6 +129,11 @@ export interface KitProviderProps {
    * de fora ou `"pt-BR"`.
    */
   locale?: string;
+  /**
+   * Locale do calendário (`react-day-picker/locale`), para uma língua que o
+   * kit não traz. Vence o que o `locale` escolheria. Passe um objeto estável.
+   */
+  dateLocale?: DayPickerLocale;
   /**
    * Moeda (ISO 4217) do formato `currency` e do campo de moeda. Sem ela, a do
    * provider de fora ou `"BRL"`.
@@ -221,6 +235,7 @@ export function KitProvider({
   messages,
   linkRenderer,
   locale,
+  dateLocale,
   currency,
   theme = "system",
   themeStorageKey = defaultThemeStorageKey,
@@ -236,15 +251,29 @@ export function KitProvider({
   const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(
     () => ({
-      messages: mergeDefined(base.messages, messages),
+      messages: resolveMessages(base, locale, messages),
       linkRenderer: linkRenderer ?? base.linkRenderer,
       locale: locale ?? base.locale,
+      // O calendário de fora não vale para outro locale: o de dentro recalcula.
+      dateLocale:
+        dateLocale ??
+        (locale === undefined || locale === base.locale ? base.dateLocale : undefined),
       currency: currency ?? base.currency,
       icons: mergeDefined(base.icons, icons),
       currentPath: currentPath ?? base.currentPath,
       display: { mobileBreakpoint: mobileBreakpoint ?? base.display.mobileBreakpoint },
     }),
-    [base, messages, linkRenderer, locale, currency, icons, currentPath, mobileBreakpoint],
+    [
+      base,
+      messages,
+      linkRenderer,
+      locale,
+      dateLocale,
+      currency,
+      icons,
+      currentPath,
+      mobileBreakpoint,
+    ],
   );
   // O tema é do app: só o provider da raiz guarda a escolha e escreve no
   // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e

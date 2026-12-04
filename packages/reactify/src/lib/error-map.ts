@@ -3,8 +3,6 @@ import { z } from "zod";
 import { maskPresets, type MaskPreset } from "./masks";
 import type { KitMessages } from "./messages";
 
-const ptLocale = z.locales.pt().localeError;
-
 const kitRuleMessages = {
   cpf: "invalidCpf",
   cnpj: "invalidCnpj",
@@ -30,9 +28,9 @@ function isMaskPreset(value: unknown): value is MaskPreset {
  * regras do kit (`rules.cpf()` etc.) e o `z.email()` usam as chaves
  * `invalidCpf`, `invalidCnpj`, `invalidPhone`, `invalidCep` e `invalidEmail`.
  *
- * O que não está aqui (`kitRule` desconhecida e issues não traduzidas) cai no
- * locale `pt` do Zod, mesmo com mensagens em outro idioma: o parâmetro `locale`
- * só formata números e não troca o locale do Zod no fallback.
+ * O que não está aqui (`kitRule` desconhecida e issues não traduzidas) cai em
+ * `messages.zodFallback`, o mapa do Zod no idioma das mensagens (pt e en nos
+ * catálogos do kit). O parâmetro `locale` só formata números.
  *
  * Fora do formulário:
  * ```ts
@@ -81,6 +79,6 @@ export function createKitErrorMap(messages: KitMessages, locale: string): z.core
       if (isMaskPreset(kitRule)) return messages[kitRuleMessages[kitRule]];
     }
     if (issue.code === "invalid_format" && issue.format === "email") return messages.invalidEmail;
-    return ptLocale(issue);
+    return messages.zodFallback(issue);
   };
 }

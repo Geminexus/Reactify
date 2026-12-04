@@ -41,6 +41,16 @@ describe("createKitErrorMap", () => {
     );
   });
 
+  it("o que o mapa não trata cai no Zod do idioma das mensagens", () => {
+    const regex = z.string().regex(/x/);
+    expect(regex.safeParse("a", { error: en }).error?.issues[0]?.message).toMatch(
+      /^Invalid string/,
+    );
+    expect(regex.safeParse("a", { error: pt }).error?.issues[0]?.message).not.toMatch(
+      /^Invalid string/,
+    );
+  });
+
   it("o que já traduzia continua", () => {
     const result = z.string().min(3).safeParse("ab", { error: pt });
     expect(result.error?.issues[0]?.message).toBe("Use ao menos 3 caracteres.");

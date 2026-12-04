@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { formatCount } from "./format";
 
 /**
@@ -252,7 +254,21 @@ export interface KitMessages {
   expandNavigation: string;
   /** O mesmo botão com o menu fixo aberto: solta e recolhe. */
   collapseNavigation: string;
+
+  // Validação: o que o mapa de erros do kit não trata.
+  /**
+   * Mapa de erros do Zod do idioma das mensagens: o `createKitErrorMap` cai nele
+   * nas issues que não traduz (`z.locales.pt()`, `z.locales.en()`).
+   */
+  zodFallback: z.core.$ZodErrorMap;
 }
+
+/**
+ * Mensagens por locale: a chave é o locale ("es-ES") ou só a língua ("es"),
+ * e o valor troca as mensagens daquele idioma (as que faltam vêm do catálogo
+ * embutido do locale, ou do pt-BR). Vai na prop `messages` do `KitProvider`.
+ */
+export type KitMessagesByLocale = Readonly<Record<string, Partial<KitMessages>>>;
 
 // As contagens das mensagens saem no idioma delas, não no `locale` do provider.
 const ptBR = (value: number) => formatCount(value, "pt-BR");
@@ -454,4 +470,9 @@ export const defaultMessages: KitMessages = {
     count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
   expandNavigation: "Expandir menu",
   collapseNavigation: "Recolher menu",
+
+  zodFallback: z.locales.pt().localeError,
 };
+
+/** Alias de `defaultMessages`: o catálogo pt-BR embutido, com nome de idioma. */
+export const ptBRMessages: KitMessages = defaultMessages;
