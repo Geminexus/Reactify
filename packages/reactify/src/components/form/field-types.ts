@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode, Ref } from "react";
 import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
+import type { Responsive } from "../../lib/breakpoints";
 import type { ClassNames } from "../../lib/customization";
 import type { MaskPattern } from "../../lib/masks";
 import { sliderParts } from "../../primitives/slider";
@@ -76,7 +77,12 @@ export type CheckboxFieldPart = (typeof checkboxFieldParts)[number];
 export const switchFieldParts = ["control"] as const;
 export type SwitchFieldPart = (typeof switchFieldParts)[number];
 
-/** Largura do campo na grade de 12 colunas (a partir de `md`; no celular ocupa a linha). */
+/**
+ * Largura do campo na grade de 12 colunas. No `colSpan`, o número vale a
+ * partir de `md` (abaixo, a linha inteira); o objeto dá um valor por corte
+ * (`{ base: 12, sm: 6, lg: 4 }`), e sem `base` o campo ocupa a linha abaixo
+ * do primeiro corte dado.
+ */
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 /**
@@ -148,7 +154,8 @@ interface FieldBase<V extends FieldValues, P extends string = never> {
   /** Texto de apoio sob o campo; entra na descrição acessível do controle. */
   hint?: ReactNode;
   placeholder?: string;
-  colSpan?: ColSpan;
+  /** Largura na grade (ver `ColSpan`): `6`, ou por corte, `{ base: 12, sm: 6, lg: 4 }`. */
+  colSpan?: ColSpan | Responsive<ColSpan>;
   /**
    * Função pura dos valores: `false` esconde o campo e o tira da validação.
    * Não é linguagem de regras: nada de efeito entre campos.

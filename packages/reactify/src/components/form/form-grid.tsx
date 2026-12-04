@@ -1,12 +1,13 @@
 import { useId, useState, type ReactNode } from "react";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { FieldValues } from "react-hook-form";
 
 import { Card } from "../content/card/card";
-import { FieldCell } from "./form-field-cell";
-import { sectionEntries, type FormEntry, type FormSection } from "./form-sections";
+import { colSpanClass, FieldCell, fieldPresence } from "./form-field-cell";
+import type { ContentEntry, FormEntry, FormSection } from "./form-sections";
+import { isEntryVisible, isSectionVisible, sectionNamedEntries } from "./form-visibility";
 import { RepeatEntry } from "./form-repeat";
-import { isFieldVisible, type FormController } from "./use-form-controller";
+import type { FormController } from "./use-form-controller";
 import { cn } from "../../lib/utils";
 import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
@@ -14,14 +15,20 @@ import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
 // Fio no topo que separa uma seção da anterior; a primeira fica sem fio.
 const sectionRuleClass = "border-t border-border pt-5 first:border-t-0 first:pt-0";
 
+/** Nível do título da seção: o `headingLevel` do formulário e, nas de dentro, um a mais (até 4). */
+export type SectionLevel = 2 | 3 | 4;
+
 interface SectionViewProps {
   controller: FormController;
   section: FormSection;
   formId: string;
-  /** Valores atuais, para o `show` de cada campo. */
+  /**
+   * Valores atuais, para o `show` e o conteúdo. Só acompanham a digitação
+   * quando alguma entrada depende deles (`dependsOnValues`).
+   */
   values: FieldValues;
-  /** Nível do título: `3` na seção do formulário, `4` nas de dentro. */
-  level: 3 | 4;
+  /** Nível do título (`headingLevel` do `FormBuilder`); as de dentro ganham +1, até 4. */
+  level: SectionLevel;
   /** A parte `section` do `FormBuilder`, em toda seção (inclusive as de dentro). */
   sectionClassName?: string;
 }
@@ -29,7 +36,8 @@ interface SectionViewProps {
 /**
  * Uma seção do formulário, desenhada pelo `Card` plain do kit: título e
  * descrição opcionais, os campos em grade e as seções de dentro. Recolhível,
- * o título vira o botão que a abre e fecha. Uso interno do kit.
+ * o título vira o botão que a abre e fecha. Escondida (`show` falso, ou sem
+ * nenhuma entrada visível), não desenha nada, nem título. Uso interno do kit.
  */
 export function FormSectionView({
   controller,
@@ -39,6 +47,8 @@ export function FormSectionView({
   level,
   sectionClassName,
 }: SectionViewProps) {
+  if (!isSectionVisible(section, values)) return null;
+  const className = cn(sectionRuleClass, sectionClassName, section.className);
   const content = (
     <>
       <EntryGrid controller={controller} entries={section.fields} formId={formId} values={values} />
@@ -49,19 +59,19 @@ export function FormSectionView({
           section={child}
           formId={formId}
           values={values}
-          level={4}
+          level={Math.min(level + 1, 4) as SectionLevel}
           sectionClassName={sectionClassName}
         />
       ))}
     </>
   );
-  if (section.collapsible) {
+  if (section.collapsible || section.defaultOpen !== undefined) {
     return (
       <CollapsibleFormSection
         controller={controller}
         section={section}
         level={level}
-        className={sectionClassName}
+        className={className}
       >
         {content}
       </CollapsibleFormSection>
@@ -73,7 +83,7 @@ export function FormSectionView({
       title={section.title}
       subtitle={section.description}
       headingLevel={level}
-      className={cn(sectionRuleClass, sectionClassName)}
+      className={className}
     >
       {content}
     </Card>
@@ -82,7 +92,7 @@ export function FormSectionView({
 
 /** Algum campo da seção (ou das de dentro) tem erro agora. */
 function sectionHasError(section: FormSection, controller: FormController) {
-  return sectionEntries([section]).some(
+  return sectionNamedEntries([section]).some(
     (entry) => controller.form.getFieldState(entry.name).invalid,
   );
 }
@@ -90,8 +100,9 @@ function sectionHasError(section: FormSection, controller: FormController) {
 /**
  * Seção recolhível: o título é um botão de abrir e fechar (`aria-expanded`,
  * `aria-controls`). Recolher é só visual: o painel fica montado e escondido,
- * com os campos registrados e os valores intactos. A tentativa de envio com
- * erro dentro da seção recolhida a abre, antes de o foco ir ao campo.
+ * com os campos registrados e os valores intactos. Começa aberta, ou fechada
+ * com `defaultOpen: false`. Erro dentro da seção recolhida (envio,
+ * `validate()` ou `setErrors`) a abre, antes de o foco ir ao campo.
  */
 function CollapsibleFormSection({
   controller,
@@ -102,12 +113,12 @@ function CollapsibleFormSection({
 }: {
   controller: FormController;
   section: FormSection;
-  level: 3 | 4;
+  level: SectionLevel;
   className?: string;
   children: ReactNode;
 }) {
   const panelId = useId();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(section.defaultOpen ?? true);
   // Abre na tentativa com erro (contada pelo `controller`), durante o render
   // que a conta: o foco só procura o campo depois.
   const [seenAttempt, setSeenAttempt] = useState(controller.invalidAttempt);
@@ -140,7 +151,7 @@ function CollapsibleFormSection({
       title={toggle}
       subtitle={section.description}
       headingLevel={level}
-      className={cn(sectionRuleClass, className)}
+      className={className}
     >
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleContent id={panelId} keepMounted>
@@ -151,7 +162,25 @@ function CollapsibleFormSection({
   );
 }
 
-/** Campos e seções repetíveis em grade de 12 colunas. */
+/**
+ * Conteúdo da grade (`type: "content"`): o `render` com os valores atuais,
+ * na largura do `colSpan`, entrando e saindo como o campo.
+ */
+function ContentCell({ entry, values }: { entry: ContentEntry; values: FieldValues }) {
+  return (
+    <motion.div
+      {...fieldPresence()}
+      className={cn(
+        "min-w-0 overflow-clip [overflow-clip-margin:3px]",
+        colSpanClass(entry.colSpan),
+      )}
+    >
+      <div className="pb-5">{entry.render(values)}</div>
+    </motion.div>
+  );
+}
+
+/** Campos, seções repetíveis e conteúdo em grade de 12 colunas. */
 function EntryGrid({
   controller,
   entries,
@@ -170,6 +199,10 @@ function EntryGrid({
     <div className="-mb-5 grid grid-cols-12 gap-x-4 empty:mb-0">
       <AnimatePresence initial={false}>
         {entries.map((entry) => {
+          if (!isEntryVisible(entry, values)) return null;
+          if (entry.type === "content") {
+            return <ContentCell key={`content:${entry.id}`} entry={entry} values={values} />;
+          }
           if (entry.type === "repeat") {
             return (
               <div key={entry.name} className="col-span-12 min-w-0 pb-5">
@@ -177,7 +210,6 @@ function EntryGrid({
               </div>
             );
           }
-          if (!isFieldVisible(entry, values)) return null;
           return (
             <FieldCell
               key={entry.name}

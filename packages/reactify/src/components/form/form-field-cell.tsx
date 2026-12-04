@@ -1,8 +1,9 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, memo, useContext, useMemo, useState } from "react";
 import { motion, type MotionProps } from "motion/react";
 import { Controller, useWatch } from "react-hook-form";
 
 import type { ColSpan, FieldConfig } from "./field-types";
+import { responsiveEntries, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
 import { rendererFor } from "./field-registry";
 import { textFieldTypes } from "./empty-text";
 import { fieldErrorMessages } from "./field-error-messages";
@@ -12,20 +13,94 @@ import { EASING, MOTION } from "../../foundations/motion";
 import { cn } from "../../lib/utils";
 
 // Classes completas para o Tailwind enxergar (não montar `md:col-span-${n}`).
-const colSpanClass: Record<ColSpan, string> = {
-  1: "md:col-span-1",
-  2: "md:col-span-2",
-  3: "md:col-span-3",
-  4: "md:col-span-4",
-  5: "md:col-span-5",
-  6: "md:col-span-6",
-  7: "md:col-span-7",
-  8: "md:col-span-8",
-  9: "md:col-span-9",
-  10: "md:col-span-10",
-  11: "md:col-span-11",
-  12: "md:col-span-12",
+const colSpanClasses: Record<"base" | KitBreakpoint, Record<ColSpan, string>> = {
+  base: {
+    1: "col-span-1",
+    2: "col-span-2",
+    3: "col-span-3",
+    4: "col-span-4",
+    5: "col-span-5",
+    6: "col-span-6",
+    7: "col-span-7",
+    8: "col-span-8",
+    9: "col-span-9",
+    10: "col-span-10",
+    11: "col-span-11",
+    12: "col-span-12",
+  },
+  sm: {
+    1: "sm:col-span-1",
+    2: "sm:col-span-2",
+    3: "sm:col-span-3",
+    4: "sm:col-span-4",
+    5: "sm:col-span-5",
+    6: "sm:col-span-6",
+    7: "sm:col-span-7",
+    8: "sm:col-span-8",
+    9: "sm:col-span-9",
+    10: "sm:col-span-10",
+    11: "sm:col-span-11",
+    12: "sm:col-span-12",
+  },
+  md: {
+    1: "md:col-span-1",
+    2: "md:col-span-2",
+    3: "md:col-span-3",
+    4: "md:col-span-4",
+    5: "md:col-span-5",
+    6: "md:col-span-6",
+    7: "md:col-span-7",
+    8: "md:col-span-8",
+    9: "md:col-span-9",
+    10: "md:col-span-10",
+    11: "md:col-span-11",
+    12: "md:col-span-12",
+  },
+  lg: {
+    1: "lg:col-span-1",
+    2: "lg:col-span-2",
+    3: "lg:col-span-3",
+    4: "lg:col-span-4",
+    5: "lg:col-span-5",
+    6: "lg:col-span-6",
+    7: "lg:col-span-7",
+    8: "lg:col-span-8",
+    9: "lg:col-span-9",
+    10: "lg:col-span-10",
+    11: "lg:col-span-11",
+    12: "lg:col-span-12",
+  },
+  xl: {
+    1: "xl:col-span-1",
+    2: "xl:col-span-2",
+    3: "xl:col-span-3",
+    4: "xl:col-span-4",
+    5: "xl:col-span-5",
+    6: "xl:col-span-6",
+    7: "xl:col-span-7",
+    8: "xl:col-span-8",
+    9: "xl:col-span-9",
+    10: "xl:col-span-10",
+    11: "xl:col-span-11",
+    12: "xl:col-span-12",
+  },
 };
+
+/**
+ * As classes da largura na grade. O número vale a partir de `md` (abaixo, a
+ * linha inteira); o objeto, por corte, e sem `base` a célula ocupa a linha
+ * abaixo do primeiro corte dado. Sem `colSpan`, a linha inteira.
+ */
+export function colSpanClass(colSpan: ColSpan | Responsive<ColSpan> | undefined): string {
+  if (colSpan === undefined) return colSpanClasses.base[12];
+  if (typeof colSpan === "number") return cn(colSpanClasses.base[12], colSpanClasses.md[colSpan]);
+  const entries = responsiveEntries(colSpan);
+  const hasBase = entries.some(([breakpoint]) => breakpoint === "base");
+  return cn(
+    !hasBase && colSpanClasses.base[12],
+    entries.map(([breakpoint, span]) => colSpanClasses[breakpoint][span]),
+  );
+}
 
 /**
  * O estado do formulário inteiro (`disabled` e `readonly` do `FormBuilder`),
@@ -50,7 +125,7 @@ export function controlId(formId: string, name: string) {
  * (a largura do anel de foco) deixa o anel aparecer inteiro. Os tokens são
  * lidos a cada render: no movimento reduzido viram 0 e a troca é direta.
  */
-function fieldPresence(): MotionProps {
+export function fieldPresence(): MotionProps {
   return {
     initial: { height: 0, opacity: 0 },
     animate: { height: "auto", opacity: 1 },
@@ -71,10 +146,15 @@ function fieldPresence(): MotionProps {
  * treme: só conta o erro do momento da tentativa. Nada espera o fim da
  * animação.
  *
- * A largura vem do `colSpan` a partir de `md` (768px; abaixo, a linha
- * inteira): para trocá-la pelo `className`, use o mesmo prefixo `md:`.
+ * A largura vem do `colSpan` (`colSpanClass`): o número vale a partir de
+ * `md` (768px; abaixo, a linha inteira), e para trocá-la pelo `className`
+ * use o mesmo prefixo `md:`; o objeto dá uma largura por corte.
+ *
+ * Em `memo`: digitar num campo não redesenha a célula dos outros. Todas as
+ * props são estáveis (o `controller` só muda numa tentativa com erro ou com
+ * os erros gerais; a `field` é a da config).
  */
-export function FieldCell({
+export const FieldCell = memo(function FieldCell({
   controller,
   field,
   name,
@@ -95,8 +175,8 @@ export function FieldCell({
     <motion.div
       {...fieldPresence()}
       className={cn(
-        "col-span-12 min-w-0 overflow-clip [overflow-clip-margin:3px]",
-        colSpanClass[field.colSpan ?? 12],
+        "min-w-0 overflow-clip [overflow-clip-margin:3px]",
+        colSpanClass(field.colSpan),
         shake.invalid && (attempt % 2 === 0 ? "motion-shake" : "motion-shake-again"),
         field.className,
       )}
@@ -106,7 +186,7 @@ export function FieldCell({
       </div>
     </motion.div>
   );
-}
+});
 
 function FieldSlot({
   controller,
@@ -130,10 +210,13 @@ function FieldSlot({
   // volta no valor inicial quando o campo vira `undefined` (o vazio de número,
   // data e autocomplete), e o campo limpo voltaria a mostrar o valor antigo.
   const value = useWatch({ control: controller.form.control, name });
-  // O `disabled` do campo pode ser função dos valores (como o `show`). O
-  // `FormBody` já redesenha tudo a cada mudança, então ler os valores aqui não
-  // custa outra rodada. O estado do formulário vale para todo campo.
-  const values = useWatch({ control: controller.form.control });
+  // O `disabled` do campo pode ser função dos valores (como o `show`): só
+  // então a célula assina todos os valores; sem função, digitar num vizinho
+  // não a redesenha. O estado do formulário vale para todo campo.
+  const values = useWatch({
+    control: controller.form.control,
+    disabled: typeof config.disabled !== "function",
+  });
   const form = useContext(FormStateContext);
   const fieldDisabled =
     typeof config.disabled === "function" ? config.disabled(values) : config.disabled === true;

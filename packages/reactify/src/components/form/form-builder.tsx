@@ -16,7 +16,8 @@ import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
 import { Alert } from "../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
 import { FormStateContext } from "./form-field-cell";
-import type { FormSection } from "./form-sections";
+import type { FormEntry, FormSection } from "./form-sections";
+import { dependsOnValues, resolveSections } from "./form-visibility";
 import { FormSectionView } from "./form-grid";
 import {
   useFormController,
@@ -47,9 +48,26 @@ export interface FormBuilderProps<S extends z.ZodObject> {
   schema: S;
   /**
    * Seções e campos do formulário, na ordem da tela: cada campo diz o `name`
-   * (chave do schema), o tipo e o `colSpan` na grade de 12 colunas.
+   * (chave do schema), o tipo e o `colSpan` na grade de 12 colunas. Entre os
+   * campos cabe conteúdo (`type: "content"`, como o total do pedido). Para
+   * uma seção só, sem título, use `fields`.
    */
-  sections: FormSection<z.infer<S>>[];
+  sections?: FormSection<z.infer<S>>[];
+  /**
+   * Atalho de uma seção sem título: os campos (e conteúdo) direto, sem
+   * `sections`. Com as duas, vale `sections` e o kit avisa em dev.
+   */
+  fields?: FormEntry<z.infer<S>>[];
+  /**
+   * Ações na linha do enviar, antes dele (Cancelar, Excluir). Use o `Button`
+   * do kit: ele é `type="button"` e não envia o formulário.
+   */
+  actions?: ReactNode;
+  /**
+   * Nível do título das seções: `3` (padrão) ou `2`, quando o formulário é o
+   * conteúdo principal da página. As seções de dentro ficam um nível abaixo.
+   */
+  headingLevel?: 2 | 3;
   /**
    * Valores iniciais dos campos; o que falta começa vazio. O vazio de texto
    * (`""`) vira `undefined`. Mudar depois (dado que chegou) preenche os campos
@@ -132,8 +150,13 @@ export interface FormBuilderProps<S extends z.ZodObject> {
  * mesmos campos do kit. A config não carrega regra de negócio: `show` é a
  * única lógica, uma função pura dos valores.
  *
- * Seções se aninham (`sections`) e podem ser recolhíveis; uma entrada
- * `type: "repeat"` é a seção repetível. Qualquer campo aceita `component`
+ * Seções se aninham (`sections`), podem ser recolhíveis (`defaultOpen: false`
+ * começa fechada) e condicionais (`show`); uma entrada `type: "repeat"` é a
+ * seção repetível e `type: "content"` desenha conteúdo com os valores atuais
+ * (o total do pedido). Para uma seção só, `fields` dispensa `sections`. A
+ * célula de cada campo só redesenha quando o campo dela muda; os valores do
+ * formulário inteiro só são acompanhados quando há `show` ou conteúdo.
+ * Qualquer campo aceita `component`
  * (controle próprio). Campo com vários erros mostra o primeiro e o selo
  * "+N"; o envio com erro faz os campos com erro tremerem (fora do movimento
  * reduzido) e leva o foco ao primeiro.
@@ -146,7 +169,10 @@ export interface FormBuilderProps<S extends z.ZodObject> {
 export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>) {
   const {
     schema,
-    sections,
+    sections: givenSections,
+    fields,
+    actions,
+    headingLevel = 3,
     defaultValues,
     loadDefaults,
     validateOn,
@@ -162,6 +188,12 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     disabled = false,
     readonly = false,
   } = useKitDefaults("FormBuilder", allProps);
+  // Uma lista só para tudo (controller, grade, valores iniciais): o atalho
+  // `fields` vira uma seção sem título, criada uma vez.
+  const sections = useMemo(
+    () => resolveSections("FormBuilder", givenSections, fields),
+    [givenSections, fields],
+  );
   // Conta os envios que deram certo; zero = sem sucesso à vista. Um envio
   // novo zera a conta, e o sucesso dele reinicia o tempo.
   const [successCount, setSuccessCount] = useState(0);
@@ -250,21 +282,25 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       classNames={classNames}
       disabled={disabled}
       readonly={readonly}
+      headingLevel={headingLevel}
       before={saveBarPlacement === "top" ? bar : null}
     >
-      {submitLabel && !readonly && (
-        <div className={cn("flex justify-end", classNames?.actions)}>
-          <Button
-            type="submit"
-            variant="flat"
-            color="primary"
-            disabled={disabled}
-            loading={submitting}
-            success={successCount > 0}
-            className={classNames?.submit}
-          >
-            {submitLabel}
-          </Button>
+      {((submitLabel && !readonly) || actions) && (
+        <div className={cn("flex flex-wrap justify-end gap-2", classNames?.actions)}>
+          {actions}
+          {submitLabel && !readonly && (
+            <Button
+              type="submit"
+              variant="flat"
+              color="primary"
+              disabled={disabled}
+              loading={submitting}
+              success={successCount > 0}
+              className={classNames?.submit}
+            >
+              {submitLabel}
+            </Button>
+          )}
         </div>
       )}
       {saveBarPlacement !== "top" && bar}
@@ -291,9 +327,15 @@ interface FormBodyProps<S extends z.ZodObject> {
   disabled?: boolean;
   /** O `readonly` do formulário, para todo campo (ver `FormBuilderProps`). */
   readonly?: boolean;
+  /** Nível do título das seções (ver `FormBuilderProps.headingLevel`). */
+  headingLevel?: 2 | 3;
 }
 
-/** O `<form>` em si: erro geral no topo, seções em grade de 12 colunas. Uso interno do kit. */
+/**
+ * O `<form>` em si: erro geral no topo, seções em grade de 12 colunas. Os
+ * valores de todo o formulário só são acompanhados (e o corpo só redesenha a
+ * cada tecla) quando alguma entrada tem `show` ou é conteúdo. Uso interno do kit.
+ */
 export function FormBody<S extends z.ZodObject>({
   controller,
   formElementRef,
@@ -306,12 +348,16 @@ export function FormBody<S extends z.ZodObject>({
   classNames,
   disabled = false,
   readonly = false,
+  headingLevel = 3,
 }: FormBodyProps<S>) {
   const generatedId = useId();
   const formId = id ?? generatedId;
   const { formErrors, submit } = controller;
   const { messages } = useKit();
-  const values = useWatch({ control: controller.form.control });
+  const values = useWatch({
+    control: controller.form.control,
+    disabled: !dependsOnValues(sections as FormSection[]),
+  });
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
 
   return (
@@ -347,7 +393,7 @@ export function FormBody<S extends z.ZodObject>({
               section={section}
               formId={formId}
               values={values}
-              level={3}
+              level={headingLevel}
               sectionClassName={classNames?.section}
             />
           ))}

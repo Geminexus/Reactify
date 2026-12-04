@@ -1,4 +1,12 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { flushSync } from "react-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -21,6 +29,7 @@ import {
   type FormSection,
   type RepeatConfig,
 } from "./form-sections";
+import { conditionalPaths, hiddenPaths, isHiddenPath } from "./form-visibility";
 import { useFormUploads } from "./use-form-uploads";
 import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
@@ -188,6 +197,81 @@ function isRepeatItemField(repeats: readonly RepeatConfig[], name: string, value
 }
 
 /**
+ * O resolver do formulário: o escondido por `show` (do campo, da repetível ou
+ * da seção) sai do schema antes do `zodResolver`. O envio de arquivo em
+ * andamento ou que falhou bloqueia o campo, montado ou não; o escondido não
+ * bloqueia. O erro do schema, quando há, vale mais: é o que a pessoa corrige
+ * primeiro.
+ */
+function buildResolver(
+  schema: z.ZodObject,
+  deps: {
+    latest: { readonly current: LatestOptions };
+    errorMapRef: { readonly current: ReturnType<typeof createKitErrorMap> };
+    uploads: () => ReturnType<typeof useFormUploads>;
+  },
+): Resolver<FieldValues> {
+  return async (values, context, options) => {
+    const hidden = hiddenPaths(deps.latest.current.sections, values);
+    const effective = hidden.reduce<z.ZodObject>(
+      (current, name) => omitPath(current, name),
+      schema,
+    );
+    const resolve = zodResolver(effective, {
+      error: deps.errorMapRef.current,
+    }) as unknown as Resolver<FieldValues>;
+    const result = await resolve(values, context, options);
+    const uploads = deps.uploads();
+    const blocked = uploads
+      .names()
+      .filter((name) => !isHiddenPath(hidden, name))
+      .flatMap((name) => {
+        const message = uploads.blockFor(name, values);
+        return message ? [{ name, message }] : [];
+      });
+    if (blocked.length === 0) return result;
+    const errors = { ...result.errors };
+    for (const { name, message } of blocked) {
+      if (!get(errors, name)) set(errors, name, { type: "blocked", message });
+    }
+    return { values: {}, errors };
+  };
+}
+
+/**
+ * Põe os erros do `FormSubmitError` nos campos que existem e aparecem; o de
+ * campo que não existe (ou está escondido) vai para o erro geral, porque a
+ * mensagem não pode sumir. Devolve o primeiro campo com erro e os gerais.
+ */
+function applySubmitError(
+  error: FormSubmitError,
+  context: {
+    form: UseFormReturn<FieldValues>;
+    sections: readonly FormSection[];
+    fields: readonly FieldConfig[];
+    repeats: readonly RepeatConfig[];
+  },
+) {
+  const { form, sections, fields, repeats } = context;
+  const current = form.getValues();
+  const hidden = hiddenPaths(sections, current);
+  const names = new Set(fields.map((field) => field.name));
+  const general = error.formError ? [error.formError] : [];
+  let first: string | undefined;
+  for (const [name, value] of Object.entries(error.fieldErrors)) {
+    if (errorList(value).length === 0) continue;
+    const exists = names.has(name) || isRepeatItemField(repeats, name, current);
+    if (exists && !isHiddenPath(hidden, name)) {
+      applyFieldError(form, name, value);
+      first ??= name;
+    } else {
+      general.push(...errorList(value));
+    }
+  }
+  return { first, general };
+}
+
+/**
  * Em desenvolvimento, avisa quando o envio reprovou num campo que a pessoa não
  * consegue editar (desabilitado ou só leitura): o erro não tem como ser
  * corrigido, e o schema deve aceitar o campo vazio nesse caso.
@@ -210,21 +294,21 @@ function warnDisabledFieldErrors(
 }
 
 /**
- * Na montagem, os campos com `show`: caminho que o schema não tem falha já
- * (não no envio); chave obrigatória avisa em dev, porque escondida ela não
- * chega ao `onSubmit` e o tipo deve dizer isso.
+ * Na montagem, os caminhos que um `show` esconde (do campo, da repetível ou da
+ * seção): caminho que o schema não tem falha já (não no envio); chave
+ * obrigatória avisa em dev, porque escondida ela não chega ao `onSubmit` e o
+ * tipo deve dizer isso.
  */
 function checkShowFields(
   schema: z.ZodObject,
-  fields: readonly FieldConfig[],
+  sections: readonly FormSection[],
   component: "FormBuilder" | "FormDialog",
 ) {
-  for (const field of fields) {
-    if (!field.show) continue;
-    assertOmittable(schema, field.name);
-    if (isOptionalPath(schema, field.name) !== false) continue;
+  for (const name of conditionalPaths(sections)) {
+    assertOmittable(schema, name);
+    if (isOptionalPath(schema, name) !== false) continue;
     warnOnce(
-      `${component} "${field.name}": o campo tem \`show\` e é obrigatório no schema; escondido, ele não chega ao \`onSubmit\`. Use \`.optional()\` na chave.`,
+      `${component} "${name}": o campo tem \`show\` (dele, da repetível ou da seção) e é obrigatório no schema; escondido, ele não chega ao \`onSubmit\`. Use \`.optional()\` na chave.`,
     );
   }
 }
@@ -274,11 +358,6 @@ function useBaseFromDefaults(form: UseFormReturn<FieldValues>, defaults: Record<
   });
 }
 
-/** Campo visível para os valores atuais (`show` ausente = sempre). */
-export function isFieldVisible(field: FieldConfig, values: FieldValues) {
-  return field.show ? field.show(values) : true;
-}
-
 /**
  * Coração do `FormBuilder` e do `FormDialog`: react-hook-form com
  * `zodResolver`. A tela nunca chama `useForm`; quem tem `FormDialog` monta
@@ -286,7 +365,9 @@ export function isFieldVisible(field: FieldConfig, values: FieldValues) {
  *
  * Campo com `show` falso sai da validação: o schema roda sem a chave
  * (`omitPath`, que desce em nome com ponto), então o valor escondido não
- * bloqueia o envio nem chega ao `onSubmit`. Refinement (`refine`,
+ * bloqueia o envio nem chega ao `onSubmit`. A seção com `show` falso tira
+ * todos os campos dela, e a repetível com `show` falso tira o array inteiro
+ * (`hiddenPaths`). Refinement (`refine`,
  * `superRefine`) no objeto do caminho continua valendo, sobre o valor sem a
  * chave. Campo com `show` que o schema obriga avisa em dev: escondido, ele não
  * chega ao `onSubmit`, e o tipo deve dizer isso (`.optional()`).
@@ -332,8 +413,9 @@ export function useFormController<S extends z.ZodObject>({
   component = "FormBuilder",
   validateOn = "submit",
 }: FormControllerOptions<S>): FormController {
-  const fields = sectionFields(sections as FormSection[]);
-  checkShowFields(schema, fields, component);
+  // Memorizado pela lista de seções: o `controller` fica estável entre renders.
+  const fields = useMemo(() => sectionFields(sections as FormSection[]), [sections]);
+  checkShowFields(schema, sections as FormSection[], component);
 
   // O resolver lê a config mais recente sem recriar o formulário.
   const { messages, locale } = useKit();
@@ -362,35 +444,8 @@ export function useFormController<S extends z.ZodObject>({
     latest.current = options;
   });
 
-  const resolver: Resolver<FieldValues> = async (values, context, options) => {
-    const hidden = fieldsRef.current
-      .filter((field) => !isFieldVisible(field, values))
-      .map((field) => field.name);
-    const effective = hidden.reduce<z.ZodObject>(
-      (current, name) => omitPath(current, name),
-      schema,
-    );
-    const resolve = zodResolver(effective, {
-      error: errorMapRef.current,
-    }) as unknown as Resolver<FieldValues>;
-    const result = await resolve(values, context, options);
-    // O envio de arquivo em andamento ou que falhou bloqueia o campo, montado
-    // ou não; o campo escondido por `show` não bloqueia. O erro do schema,
-    // quando há, vale mais: é o que a pessoa corrige primeiro.
-    const blocked = uploads
-      .names()
-      .filter((name) => !hidden.includes(name))
-      .flatMap((name) => {
-        const message = uploads.blockFor(name, values);
-        return message ? [{ name, message }] : [];
-      });
-    if (blocked.length === 0) return result;
-    const errors = { ...result.errors };
-    for (const { name, message } of blocked) {
-      if (!get(errors, name)) set(errors, name, { type: "blocked", message });
-    }
-    return { values: {}, errors };
-  };
+  // `uploads` nasce depois do formulário; o resolver só o lê ao validar.
+  const resolver = buildResolver(schema, { latest, errorMapRef, uploads: () => uploads });
 
   // O `defaultValues` já sem o vazio de texto; a base completa sai dele.
   const defaults = emptyTextAsUndefined(sections as FormSection[], defaultValues);
@@ -406,7 +461,8 @@ export function useFormController<S extends z.ZodObject>({
   const uploads = useFormUploads(form, messagesRef);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [invalidAttempt, setInvalidAttempt] = useState(0);
-  const revealInvalid = () => flushSync(() => setInvalidAttempt((count) => count + 1));
+  const countInvalid = useCallback(() => setInvalidAttempt((count) => count + 1), []);
+  const revealInvalid = useCallback(() => flushSync(countInvalid), [countInvalid]);
 
   const submitting = useRef(false);
   const handleSubmit = form.handleSubmit(
@@ -427,23 +483,12 @@ export function useFormController<S extends z.ZodObject>({
           ]);
           return;
         }
-        const current = form.getValues();
-        const visible = new Set(
-          fieldsRef.current.filter((field) => isFieldVisible(field, current)).map((f) => f.name),
-        );
-        const general = error.formError ? [error.formError] : [];
-        let first: string | undefined;
-        for (const [name, value] of Object.entries(error.fieldErrors)) {
-          if (errorList(value).length === 0) continue;
-          if (visible.has(name) || isRepeatItemField(repeatsRef.current, name, current)) {
-            applyFieldError(form, name, value);
-            first ??= name;
-          } else {
-            // Campo que não existe (ou está escondido) no formulário: a mensagem
-            // não pode sumir, vai para o erro geral.
-            general.push(...errorList(value));
-          }
-        }
+        const { first, general } = applySubmitError(error, {
+          form,
+          sections: latest.current.sections,
+          fields: fieldsRef.current,
+          repeats: repeatsRef.current,
+        });
         // Erro sem campo e sem mensagem geral: ainda assim a pessoa vê o
         // motivo, no idioma do kit.
         if (first === undefined && general.length === 0) general.push(messages.formSubmitError);
@@ -465,34 +510,64 @@ export function useFormController<S extends z.ZodObject>({
     },
   );
 
-  const submit = async (event?: React.BaseSyntheticEvent) => {
+  // O `submit` é estável e chama o `handleSubmit` do render mais recente.
+  const handleSubmitRef = useRef(handleSubmit);
+  useEffect(() => {
+    handleSubmitRef.current = handleSubmit;
+  });
+  const submit = useCallback(async (event?: React.BaseSyntheticEvent) => {
     event?.preventDefault();
     if (submitting.current) return;
     submitting.current = true;
     try {
-      await handleSubmit(event);
+      await handleSubmitRef.current(event);
     } finally {
       submitting.current = false;
     }
-  };
+  }, []);
 
-  const handle = useFormHandle({ form, latest, setFormErrors, revealInvalid });
+  const handle = useFormHandle({ form, latest, setFormErrors, revealInvalid, countInvalid });
   // O handle é o mesmo objeto a vida toda: o `formRef` não muda a cada render.
   useImperativeHandle(formRef as Ref<FormBuilderHandle> | undefined, () => handle, [handle]);
 
-  return {
-    form,
-    fields,
-    formErrors,
-    submit,
-    uploadsOf: uploads.uploadsOf,
-    invalidAttempt,
-    revealInvalid,
-    isRequired: (name) => isOptionalPath(schema, name) === false,
-    handle,
-    // Sem valores, a base dos campos vazios (não a base atual, como o `reset()` do handle).
-    resetTo: (values) => handle.reset((values ?? {}) as DefaultValues<FieldValues>),
-  };
+  const isRequired = useCallback(
+    (name: string) => isOptionalPath(schema, name) === false,
+    [schema],
+  );
+  // Sem valores, a base dos campos vazios (não a base atual, como o `reset()` do handle).
+  const resetTo = useCallback(
+    (values?: object) => handle.reset((values ?? {}) as DefaultValues<FieldValues>),
+    [handle],
+  );
+  const { uploadsOf } = uploads;
+  // Um objeto só enquanto nada do que ele leva muda: a célula de campo (em
+  // `memo`) não redesenha quando a pessoa digita em outro campo.
+  return useMemo(
+    () => ({
+      form,
+      fields,
+      formErrors,
+      submit,
+      uploadsOf,
+      invalidAttempt,
+      revealInvalid,
+      isRequired,
+      handle,
+      resetTo,
+    }),
+    [
+      form,
+      fields,
+      formErrors,
+      submit,
+      uploadsOf,
+      invalidAttempt,
+      revealInvalid,
+      isRequired,
+      handle,
+      resetTo,
+    ],
+  );
 }
 
 /** O que o `handle` (estável) e os avisos de fora leem na hora da chamada. */
@@ -523,11 +598,14 @@ function useFormHandle({
   latest,
   setFormErrors,
   revealInvalid,
+  countInvalid,
 }: {
   form: UseFormReturn<FieldValues>;
   latest: { readonly current: LatestOptions };
   setFormErrors: (errors: string[]) => void;
   revealInvalid: () => void;
+  /** Conta uma tentativa com erro sem desenhar na hora (sem `flushSync`). */
+  countInvalid: () => void;
 }): FormBuilderHandle {
   const live = useRef({
     dirty: false,
@@ -605,15 +683,24 @@ function useFormHandle({
     },
     getValues: () => form.getValues(),
     setErrors: (errors) => {
-      const { schema, component } = latest.current;
+      const { schema, component, sections } = latest.current;
+      const hidden = hiddenPaths(sections, form.getValues());
+      let shown = false;
       for (const [name, value] of Object.entries(errors)) {
         if (isOptionalPath(schema, name) === undefined) {
           warnOnce(
             `${component} "${name}": o campo não está no schema; o erro fica guardado, mas nenhum campo o mostra. Confira o caminho (\`itens.0.qtd\`).`,
           );
+        } else if (isHiddenPath(hidden, name)) {
+          warnOnce(
+            `${component} "${name}": o campo está escondido por \`show\`; o erro fica guardado, mas não aparece até o campo voltar.`,
+          );
         }
         applyFieldError(form, name, value);
+        shown ||= errorList(value).length > 0;
       }
+      // Como no envio: abre a seção recolhida que tem o campo com erro.
+      if (shown) countInvalid();
     },
     isDirty: () => live.current.dirty,
   }));

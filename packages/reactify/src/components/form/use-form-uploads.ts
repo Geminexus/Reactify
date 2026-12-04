@@ -83,11 +83,17 @@ export function useFormUploads(
     [current, messagesRef],
   );
 
-  /** O envio de um campo, como o renderizador recebe. */
-  const uploadsOf = (name: string): FieldUploads => {
-    names.current.add(name);
-    return { states, start, keepOnly };
-  };
+  /**
+   * O envio de um campo, como o renderizador recebe. Muda de identidade só
+   * quando o estado dos envios muda (o `controller` fica estável na digitação).
+   */
+  const uploadsOf = useCallback(
+    (name: string): FieldUploads => {
+      names.current.add(name);
+      return { states, start, keepOnly };
+    },
+    [states, start, keepOnly],
+  );
 
   return { names: () => [...names.current], blockFor, uploadsOf };
 }

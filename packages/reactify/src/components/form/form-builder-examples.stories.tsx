@@ -1,9 +1,11 @@
 import { expect, fn, userEvent, within } from "storybook/test";
 import { z } from "zod";
 
+import { Button } from "../actions/button/button";
 import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
 import { KitDefaults } from "../../lib/kit-defaults";
+import { useFormat } from "../../lib/use-format";
 import preview from "../../../../../apps/docs/.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -432,6 +434,132 @@ export const Customizado = meta.story({
       description: {
         story:
           "Classes por parte em três níveis. No `FormBuilder`, o `className` vai no `<form>` (aqui, um quadro) e as `classNames` (`section`, `error`, `actions` e `submit`, listadas em `formBuilderParts`) nas partes. Em cada campo, a config leva `className` (a célula da grade) e `classNames`: as da moldura (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`, `counter`, `error`) e as próprias do tipo (`option` do select e do radio). Um `KitDefaults` com a chave `Field` põe peso em todo rótulo e um fio em todo erro. A story envia e o servidor recusa: o erro geral aparece no topo. Abaixo de 640px (`sm`) o botão ocupa a linha; a largura das células (`colSpan`) vale a partir de 768px (`md`), e o `className` da célula a troca com o mesmo prefixo.",
+      },
+    },
+  },
+});
+
+const customerOptions = [
+  { value: "c-7", label: "Mercado Bom Preço" },
+  { value: "c-8", label: "Papelaria Central" },
+  { value: "c-9", label: "Casa & Jardim Ltda." },
+];
+
+const quickOrderSchema = z.object({
+  customer: z.string().min(1, "Escolha o cliente."),
+  product: z.string().min(1, "Escolha o produto."),
+  quantity: z.number().int().min(1, "Peça ao menos 1 unidade."),
+  unitPrice: z.number().min(0.01, "Informe o preço."),
+  shipping: z.enum(["pickup", "delivery"]),
+  zipCode: z.string().length(8, "O CEP tem 8 dígitos.").optional(),
+  street: z.string().min(1, "Informe a rua.").optional(),
+  notes: z.string().max(200, "Use até 200 caracteres.").optional(),
+});
+
+/** O total do pedido, pela moeda do provider; acompanha a digitação. */
+function OrderTotal({ quantity, unitPrice }: { quantity?: number; unitPrice?: number }) {
+  const { formatNumber } = useFormat();
+  return (
+    <div className="flex h-full flex-col justify-end rounded-md bg-muted px-4 py-3">
+      <span className="text-meta text-muted-foreground">Total do pedido</span>
+      <output className="text-title text-foreground tabular-nums">
+        {formatNumber("currency", (quantity ?? 0) * (unitPrice ?? 0))}
+      </output>
+    </div>
+  );
+}
+
+export const PedidoComTotal = meta.story({
+  name: "Pedido com total, entrega condicional e ações",
+  args: schemaArgs({
+    schema: quickOrderSchema,
+    defaultValues: { customer: "c-8", product: "p-104", quantity: 3, unitPrice: 29.9 },
+    onSubmit: fn(async () => {
+      await wait(600);
+    }),
+    submitLabel: "Registrar pedido",
+    actions: (
+      <Button variant="outlined" color="neutral" onClick={fn()}>
+        Cancelar
+      </Button>
+    ),
+    sections: [
+      {
+        title: "Pedido",
+        fields: [
+          { type: "select", name: "customer", label: "Cliente", options: customerOptions },
+          {
+            type: "select",
+            name: "product",
+            label: "Produto",
+            options: productOptions,
+            colSpan: { base: 12, lg: 6 },
+          },
+          {
+            type: "number",
+            name: "quantity",
+            label: "Quantidade",
+            min: 1,
+            colSpan: { base: 6, lg: 2 },
+          },
+          {
+            type: "currency",
+            name: "unitPrice",
+            label: "Preço unitário",
+            colSpan: { base: 6, lg: 4 },
+          },
+          {
+            type: "content",
+            id: "total",
+            render: (values) => (
+              <OrderTotal quantity={values.quantity} unitPrice={values.unitPrice} />
+            ),
+          },
+          {
+            type: "radio",
+            name: "shipping",
+            label: "Como o cliente recebe",
+            options: [
+              { value: "pickup", label: "Retira na loja", description: "Sem custo." },
+              { value: "delivery", label: "Entrega no endereço", description: "Até 3 dias úteis." },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Endereço de entrega",
+        description: "Só aparece quando o pedido vai ser entregue.",
+        show: (values) => values.shipping === "delivery",
+        fields: [
+          { type: "text", name: "zipCode", label: "CEP", mask: "cep", colSpan: 4 },
+          { type: "text", name: "street", label: "Rua e número", colSpan: 8 },
+        ],
+      },
+      {
+        title: "Observações",
+        defaultOpen: false,
+        fields: [{ type: "textarea", name: "notes", label: "Observação", rows: 3, counter: 200 }],
+      },
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/R\$\s89,70/)).toBeInTheDocument();
+    await expect(canvas.queryByRole("heading", { name: "Endereço de entrega" })).toBeNull();
+    await userEvent.click(canvas.getByRole("radio", { name: /Entrega no endereço/ }));
+    await expect(
+      await canvas.findByRole("heading", { name: "Endereço de entrega" }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Observações" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O total (`type: "content"`) acompanha quantidade e preço pelo `useFormat`, sem entrar nos valores. A seção de entrega tem `show`: some na retirada e sai da validação. Observações começa recolhida (`defaultOpen: false`), e Cancelar fica em `actions`, ao lado do enviar. Abaixo de 1024px (`lg`), produto ocupa a linha e quantidade e preço dividem a seguinte (`colSpan` por corte).',
       },
     },
   },

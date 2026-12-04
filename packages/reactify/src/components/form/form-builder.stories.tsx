@@ -46,7 +46,23 @@ const meta = preview.meta({
     sections: {
       control: "object",
       description:
-        'Seções com título, descrição, `collapsible` e `sections` aninhadas, e campos tipados (`type`, `name`, `label`, `hint`, `placeholder`, `colSpan`, `show`, `component`). Uma entrada `type: "repeat"` é a seção repetível.',
+        'Seções com título, descrição, `collapsible`, `defaultOpen`, `show` e `sections` aninhadas, e campos tipados (`type`, `name`, `label`, `hint`, `placeholder`, `colSpan`, `show`, `component`). Uma entrada `type: "repeat"` é a seção repetível; `type: "content"` desenha conteúdo com os valores atuais.',
+    },
+    fields: {
+      control: false,
+      description:
+        "Atalho de uma seção sem título: as entradas direto, sem `sections`. Com as duas, vale `sections` e o kit avisa em dev.",
+    },
+    actions: {
+      control: false,
+      description:
+        'Ações na linha do enviar, antes dele (Cancelar, Excluir). O `Button` do kit é `type="button"` e não envia.',
+    },
+    headingLevel: {
+      control: "inline-radio",
+      options: [2, 3],
+      description: "Nível do título das seções; as de dentro ficam um nível abaixo.",
+      table: { defaultValue: { summary: "3" } },
     },
     defaultValues: {
       control: "object",
