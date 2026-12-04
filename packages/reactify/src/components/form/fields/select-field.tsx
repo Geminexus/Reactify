@@ -154,12 +154,9 @@ export function SelectFieldRenderer({
 
   const keys = chosen.map((option) => optionKey(option.value));
   const rootProps = {
-    name: config.name,
     disabled,
     readOnly: readonly,
     inputRef: inputRef as Ref<HTMLInputElement>,
-    // O envio nativo do `<form>` leva o valor da opção, não a chave interna.
-    itemToStringValue: (key: string) => String(fromKey(key) ?? key),
   };
 
   const trigger = (
@@ -238,10 +235,25 @@ export function SelectFieldRenderer({
           >
             {trigger}
             {content}
+            {/* O envio nativo: um input por valor escolhido, com o valor da
+                opção. Os do Base UI teriam o valor em texto como `key`, e as
+                opções 42 e "42", juntas, repetiriam a chave. */}
+            {chosen.map((option) => (
+              <input
+                key={optionKey(option.value)}
+                type="hidden"
+                name={config.name}
+                value={String(option.value)}
+                disabled={disabled}
+              />
+            ))}
           </Select>
         ) : (
           <Select
             {...rootProps}
+            name={config.name}
+            // O envio nativo do `<form>` leva o valor da opção, não a chave interna.
+            itemToStringValue={(key: string) => String(fromKey(key) ?? key)}
             value={keys[0] ?? null}
             onValueChange={(next) => onChange(next === null ? undefined : fromKey(next))}
           >

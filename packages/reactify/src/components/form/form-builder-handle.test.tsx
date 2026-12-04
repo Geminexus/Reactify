@@ -388,6 +388,83 @@ describe("FormBuilder formRef.submit()", () => {
   });
 });
 
+const addressSchema = z.object({
+  cliente: z.string().min(1),
+  entrega: z.object({ rua: z.string().min(1) }),
+});
+
+describe("FormBuilder: base depois do envio", () => {
+  it("setValues sem alteração dentro do onSubmit fica na base depois do envio", async () => {
+    const onDirtyChange = vi.fn();
+    const { handle, submit } = setup({
+      onDirtyChange,
+      // O cadastro devolve o id, que entra na base sem contar como alteração.
+      onSubmit: async () => {
+        handle().setValues({ id: "p-101" } as unknown as Partial<Values>, { dirty: false });
+      },
+    });
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Teclado mecânico");
+    await userEvent.type(screen.getByRole("textbox", { name: "SKU" }), "TEC-001");
+
+    await submit();
+
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
+    expect(handle().isDirty()).toBe(false);
+    expect(handle().getValues()).toMatchObject({ id: "p-101", name: "Teclado mecânico" });
+  });
+
+  it("setValues sem alteração num campo, dentro do onSubmit, vence o valor enviado", async () => {
+    const onDirtyChange = vi.fn();
+    const { handle, submit } = setup({
+      onDirtyChange,
+      // O servidor completa a cidade pelo CEP e a devolve como valor salvo.
+      onSubmit: async () => {
+        handle().setValues({ city: "Campinas" }, { dirty: false });
+      },
+    });
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Teclado mecânico");
+    await userEvent.type(screen.getByRole("textbox", { name: "SKU" }), "TEC-001");
+
+    await submit();
+
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
+    expect(handle().isDirty()).toBe(false);
+    expect(screen.getByRole("textbox", { name: "Cidade" })).toHaveValue("Campinas");
+  });
+
+  it("edição num campo aninhado durante o envio segue como alteração depois dele", async () => {
+    const ref = createRef<FormBuilderHandle<z.infer<typeof addressSchema>>>();
+    let finish!: () => void;
+    const onSubmit = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(
+      <FormBuilder
+        schema={addressSchema}
+        fields={[
+          { type: "text", name: "cliente", label: "Cliente" },
+          { type: "text", name: "entrega.rua", label: "Rua" },
+        ]}
+        defaultValues={{ cliente: "Mercado Central", entrega: { rua: "Rua das Flores, 120" } }}
+        formRef={ref}
+        onSubmit={onSubmit}
+        submitLabel="Salvar entrega"
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar entrega" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    // A pessoa edita enquanto o envio corre: o servidor não recebeu esse valor.
+    await userEvent.type(screen.getByRole("textbox", { name: "Rua" }), ", fundos");
+    await act(async () => finish());
+    expect(await screen.findByRole("button", { name: "Salvo" })).toBeInTheDocument();
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      cliente: "Mercado Central",
+      entrega: { rua: "Rua das Flores, 120" },
+    });
+    expect(ref.current!.isDirty()).toBe(true);
+  });
+});
+
 // A receita do guia: a `saveBar` da `Page` salva pelo `submit()` do handle.
 const deliverySchema = z
   .object({
