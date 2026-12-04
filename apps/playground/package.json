@@ -16,7 +16,7 @@
     "@geminexus/reactify": "workspace:*",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-hook-form": "^7.71.2",
+    "react-hook-form": "^7.92.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
