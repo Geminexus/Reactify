@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import {
   Select,
   SelectContent,
@@ -107,5 +108,21 @@ export function SelectFieldRenderer({
         </Select>
       </FieldBox>
     </FieldFrame>
+  );
+}
+
+/** Props do `SelectField`: a config do tipo `select` mais o contrato de valor (string ou null). */
+export type SelectFieldProps = ConventionalProps<SelectFieldConfig, string | null>;
+
+/**
+ * Uma opção de uma lista curta fora do `FormBuilder`. O valor é o `value` da opção (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <SelectField label="Situação" options={[{ value: "open", label: "Aberto" }, { value: "paid", label: "Pago" }]} />
+ */
+export function SelectField(props: SelectFieldProps): ReactElement {
+  return (
+    <SelectFieldRenderer
+      {...useConventionalField<SelectFieldConfig, string | null>("select", props, null)}
+    />
   );
 }

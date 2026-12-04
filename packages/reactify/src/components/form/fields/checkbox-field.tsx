@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Checkbox } from "../../../primitives/checkbox";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
@@ -68,5 +69,21 @@ export function CheckboxFieldRenderer({
         <FieldLabelText label={config.label} required={required} dimmed={disabled} />
       </label>
     </FieldFrame>
+  );
+}
+
+/** Props do `CheckboxField`: a config do tipo `checkbox` mais o contrato de valor (boolean). */
+export type CheckboxFieldProps = ConventionalProps<CheckboxFieldConfig, boolean>;
+
+/**
+ * Sim ou não com caixa de seleção, fora do `FormBuilder`. O valor é `boolean`; controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <CheckboxField label="Com nota fiscal" defaultValue />
+ */
+export function CheckboxField(props: CheckboxFieldProps): ReactElement {
+  return (
+    <CheckboxFieldRenderer
+      {...useConventionalField<CheckboxFieldConfig, boolean>("checkbox", props, false)}
+    />
   );
 }

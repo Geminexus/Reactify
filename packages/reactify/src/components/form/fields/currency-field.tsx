@@ -1,6 +1,7 @@
-import { useRef, useState, type Ref } from "react";
+import { useRef, useState, type ReactElement, type Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Input } from "../../../primitives/input";
 import {
   describedBy,
@@ -115,5 +116,21 @@ export function CurrencyFieldRenderer({
         />
       </FieldBox>
     </FieldFrame>
+  );
+}
+
+/** Props do `CurrencyField`: a config do tipo `currency` mais o contrato de valor (number ou null). */
+export type CurrencyFieldProps = ConventionalProps<CurrencyFieldConfig, number | null>;
+
+/**
+ * Valor em moeda fora do `FormBuilder`, no formato do `locale` e da `currency` do `KitProvider`. O valor é o `number` (`null` quando vazio); controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <CurrencyField label="Limite de crédito" defaultValue={1500} />
+ */
+export function CurrencyField(props: CurrencyFieldProps): ReactElement {
+  return (
+    <CurrencyFieldRenderer
+      {...useConventionalField<CurrencyFieldConfig, number | null>("currency", props, null)}
+    />
   );
 }

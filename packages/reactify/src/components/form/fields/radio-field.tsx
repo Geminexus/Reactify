@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
@@ -79,5 +80,21 @@ export function RadioFieldRenderer({
         ))}
       </RadioGroup>
     </FieldFrame>
+  );
+}
+
+/** Props do `RadioField`: a config do tipo `radio` mais o contrato de valor (string ou null). */
+export type RadioFieldProps = ConventionalProps<RadioFieldConfig, string | null>;
+
+/**
+ * Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <RadioField label="Canal" options={[{ value: "web", label: "Loja virtual" }, { value: "store", label: "Balcão" }]} />
+ */
+export function RadioField(props: RadioFieldProps): ReactElement {
+  return (
+    <RadioFieldRenderer
+      {...useConventionalField<RadioFieldConfig, string | null>("radio", props, null)}
+    />
   );
 }

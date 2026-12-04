@@ -224,6 +224,35 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | SplitLayout                | conteúdo com lateral presa                               | `shell/split-layout/split-layout`            |
 | Stack                      | empilhar ou enfileirar com espaço                        | `shell/stack/stack`                          |
 
+## Campos sem o FormBuilder
+
+Os campos da tabela (`TextField`, `NumberField`, `SelectField`…) também servem
+soltos, com o mesmo desenho do campo do formulário. **Controlado é ter a prop
+`value`**; sem ela, o campo guarda o valor e parte do `defaultValue`. O
+`onChange` recebe o valor, não o evento.
+
+```tsx
+// Não controlado
+<TextField label="Nome" defaultValue="Ana" onChange={(name) => save(name)} />
+
+// Controlado
+const [status, setStatus] = useState<string | null>(null);
+<SelectField label="Situação" options={options} value={status} onChange={setStatus} />
+
+// Com react-hook-form
+<Controller
+  name="name"
+  control={control}
+  render={({ field, fieldState }) => (
+    <TextField label="Nome" {...field} error={fieldState.error?.message} />
+  )}
+/>
+```
+
+O vazio de cada valor: texto `""`; número, moeda, select, radio e autocomplete
+`null`; autocomplete com `multiple`, `[]`; checkbox e switch `false`; slider
+`null` (com `range`, o par `[de, até]`).
+
 ## Helpers
 
 `@geminexus/reactify/helpers` (e a raiz) traz:

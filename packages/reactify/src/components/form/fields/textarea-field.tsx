@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Textarea } from "../../../primitives/textarea";
 import {
   counterText,
@@ -80,5 +81,21 @@ export function TextareaFieldRenderer({
         />
       </FieldBox>
     </FieldFrame>
+  );
+}
+
+/** Props do `TextareaField`: a config do tipo `textarea` mais o contrato de valor (string). */
+export type TextareaFieldProps = ConventionalProps<TextareaFieldConfig, string>;
+
+/**
+ * Texto de várias linhas fora do `FormBuilder`, com o desenho do campo `textarea` do formulário. Controlado com `value`, não controlado com `defaultValue`; o `onChange` recebe a string.
+ *
+ * @example <TextareaField label="Observações" rows={4} defaultValue="Entregar após as 14h." />
+ */
+export function TextareaField(props: TextareaFieldProps): ReactElement {
+  return (
+    <TextareaFieldRenderer
+      {...useConventionalField<TextareaFieldConfig, string>("textarea", props, "")}
+    />
   );
 }

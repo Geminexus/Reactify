@@ -1,7 +1,8 @@
-import type { Ref } from "react";
+import type { ReactElement, Ref } from "react";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import {
   describedBy,
   FieldAffix,
@@ -131,5 +132,21 @@ export function NumberFieldRenderer({
         </FieldBox>
       </NumberFieldPrimitive.Root>
     </FieldFrame>
+  );
+}
+
+/** Props do `NumberField`: a config do tipo `number` mais o contrato de valor (number ou null). */
+export type NumberFieldProps = ConventionalProps<NumberFieldConfig, number | null>;
+
+/**
+ * Número fora do `FormBuilder`, com os botões e o teclado do campo `number`. O valor é `number` (`null` quando vazio); controlado com `value`, não controlado com `defaultValue`.
+ *
+ * @example <NumberField label="Quantidade" min={1} max={99} defaultValue={3} />
+ */
+export function NumberField(props: NumberFieldProps): ReactElement {
+  return (
+    <NumberFieldRenderer
+      {...useConventionalField<NumberFieldConfig, number | null>("number", props, null)}
+    />
   );
 }
