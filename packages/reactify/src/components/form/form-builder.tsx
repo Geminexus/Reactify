@@ -54,6 +54,13 @@ export type { FormBuilderHandle, ValidateOn };
 // As seções do `FormBuilder` sobre o `useForm` do app, no mesmo subcaminho.
 export { FormSections, type FormSectionsProps } from "./form-sections-view";
 
+/**
+ * Ações extras na linha do enviar (`FormBuilder`) ou no rodapé (`FormDialog`):
+ * um `ReactNode` ou uma função que recebe `{ submitting }`, para desabilitar a
+ * ação enquanto o envio corre.
+ */
+export type FormActions = ReactNode | ((state: { submitting: boolean }) => ReactNode);
+
 export interface FormBuilderProps<S extends z.ZodObject> {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
   schema: S;
@@ -71,9 +78,10 @@ export interface FormBuilderProps<S extends z.ZodObject> {
   fields?: FormEntry<z.infer<S>>[];
   /**
    * Ações na linha do enviar, antes dele (Cancelar, Excluir). Use o `Button`
-   * do kit: ele é `type="button"` e não envia o formulário.
+   * do kit: ele é `type="button"` e não envia o formulário. Em função, recebe
+   * `{ submitting }` para desabilitar a ação enquanto o envio corre.
    */
-  actions?: ReactNode;
+  actions?: FormActions;
   /**
    * Nível do título das seções: `3` (padrão) ou `2`, quando o formulário é o
    * conteúdo principal da página. As seções de dentro ficam um nível abaixo.
@@ -300,7 +308,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     >
       {((submitLabel && !readonly) || actions) && (
         <div className={cn("flex flex-wrap justify-end gap-2", classNames?.actions)}>
-          {actions}
+          {typeof actions === "function" ? actions({ submitting }) : actions}
           {submitLabel && !readonly && (
             <Button
               type="submit"
