@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, type Ref } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactElement, type Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { Input } from "../../../primitives/input";
@@ -15,11 +15,12 @@ import {
   suffixId,
   useFieldClassNames,
 } from "./field-frame";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
 
-type TextConfig = Extract<FieldConfig, { type: "text" }>;
+export type TextFieldConfig = Extract<FieldConfig, { type: "text" }>;
 
 /**
  * Texto de uma linha, sobre o `Input` dos primitivos. Com `mask`, o motor de
@@ -29,8 +30,10 @@ type TextConfig = Extract<FieldConfig, { type: "text" }>;
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`,
  * `counter`, `error`).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function TextField({
+export function TextFieldRenderer({
   config,
   id,
   value,
@@ -42,7 +45,7 @@ export function TextField({
   readonly,
   required,
   className,
-}: FieldRendererProps<TextConfig>) {
+}: FieldRendererProps<TextFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const text = typeof value === "string" ? value : "";
@@ -128,5 +131,22 @@ export function TextField({
         )}
       </FieldBox>
     </FieldFrame>
+  );
+}
+
+/** Props do `TextField`: a config do tipo `text` mais o contrato de valor (string). */
+export type TextFieldProps = ConventionalProps<TextFieldConfig, string>;
+
+/**
+ * Texto de uma linha fora do `FormBuilder`, com o mesmo desenho e a mesma
+ * máscara do campo `text` do formulário. Controlado com `value` (a presença
+ * da prop decide), não controlado com `defaultValue`; o `onChange` recebe a
+ * string. Serve direto no `Controller` do react-hook-form (`{...field}`).
+ *
+ * @example <TextField label="Nome" defaultValue="Ana" />
+ */
+export function TextField(props: TextFieldProps): ReactElement {
+  return (
+    <TextFieldRenderer {...useConventionalField<TextFieldConfig, string>("text", props, "")} />
   );
 }

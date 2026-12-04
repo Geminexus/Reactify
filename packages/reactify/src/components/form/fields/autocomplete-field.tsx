@@ -37,7 +37,7 @@ import { useFormat } from "../../../lib/use-format";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 
-type AutocompleteConfig = Extract<FieldConfig, { type: "autocomplete" }>;
+export type AutocompleteFieldConfig = Extract<FieldConfig, { type: "autocomplete" }>;
 
 /** Estado da busca no servidor; `idle` com a lista fechada ou sem `loadOptions`. */
 type SearchStatus = "idle" | "loading" | "done" | "error";
@@ -76,7 +76,7 @@ const TYPING_SEARCH_DELAY_MS = 250;
  * pendente e tira o `loading`.
  */
 function useRemoteSearch(
-  loadOptions: AutocompleteConfig["loadOptions"],
+  loadOptions: AutocompleteFieldConfig["loadOptions"],
   onFound: (options: readonly FieldOption[]) => void,
 ) {
   // Por ref: config recriada a cada render do pai não muda a busca em andamento.
@@ -144,8 +144,8 @@ function useRemoteSearch(
  */
 function useOptionLabels(
   values: readonly string[],
-  options: AutocompleteConfig["options"],
-  loadOption: AutocompleteConfig["loadOption"],
+  options: AutocompleteFieldConfig["options"],
+  loadOption: AutocompleteFieldConfig["loadOption"],
 ) {
   const [known, setKnown] = useState<ReadonlyMap<string, FieldOption>>(new Map());
   const remember = (seen: readonly FieldOption[]) =>
@@ -301,7 +301,7 @@ function OptionItem({
   className,
 }: {
   option: FieldOption;
-  renderItem: NonNullable<AutocompleteConfig["renderItem"]>;
+  renderItem: NonNullable<AutocompleteFieldConfig["renderItem"]>;
   className?: string;
 }) {
   return (
@@ -371,7 +371,7 @@ function OptionsPopup({
 }: {
   anchor: ReturnType<typeof useComboboxAnchor>;
   emptyText: string;
-  renderItem: NonNullable<AutocompleteConfig["renderItem"]>;
+  renderItem: NonNullable<AutocompleteFieldConfig["renderItem"]>;
   classNames?: ClassNames<AutocompleteFieldPart>;
 }) {
   const { messages } = useKit();
@@ -428,8 +428,10 @@ function OptionsPopup({
  * escolha do `multiple`) e `empty` (o texto da lista vazia, da busca e do
  * erro). A opção tem 44px de altura mínima abaixo de 768px (`md`) e 32px a
  * partir dele: para trocar a de cima, use `md:`.
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function AutocompleteField({
+export function AutocompleteFieldRenderer({
   config,
   id,
   value,
@@ -441,7 +443,7 @@ export function AutocompleteField({
   readonly,
   required,
   className,
-}: FieldRendererProps<AutocompleteConfig>) {
+}: FieldRendererProps<AutocompleteFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("AutocompleteField", { classNames: config.classNames }).classNames;

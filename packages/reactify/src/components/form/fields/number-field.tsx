@@ -17,7 +17,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
 
-type NumberConfig = Extract<FieldConfig, { type: "number" }>;
+export type NumberFieldConfig = Extract<FieldConfig, { type: "number" }>;
 
 // Os passos têm a altura da moldura (acompanham a densidade) e encostam no
 // fio. Hover em `muted`; no `filled`, cujo fundo já é `muted`, em `accent`.
@@ -33,8 +33,10 @@ const stepButton =
  *
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`); o `control` é o input do número, entre os passos.
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function NumberField({
+export function NumberFieldRenderer({
   config,
   id,
   value,
@@ -46,7 +48,7 @@ export function NumberField({
   readonly,
   required,
   className,
-}: FieldRendererProps<NumberConfig>) {
+}: FieldRendererProps<NumberFieldConfig>) {
   const { messages, locale } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const number = typeof value === "number" ? value : null;

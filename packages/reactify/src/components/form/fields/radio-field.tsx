@@ -6,7 +6,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
-type RadioConfig = Extract<FieldConfig, { type: "radio" }>;
+export type RadioFieldConfig = Extract<FieldConfig, { type: "radio" }>;
 
 /**
  * Escolha única com as opções à vista (até ~5), cada uma com descrição opcional.
@@ -15,8 +15,10 @@ type RadioConfig = Extract<FieldConfig, { type: "radio" }>;
  * (`radioFieldParts`, chave `RadioField`), `option` (a linha de cada opção,
  * com o botão e o texto). A linha tem 44px de altura mínima abaixo de 768px
  * (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function RadioField({
+export function RadioFieldRenderer({
   config,
   id,
   value,
@@ -28,7 +30,7 @@ export function RadioField({
   readonly,
   required,
   className,
-}: FieldRendererProps<RadioConfig>) {
+}: FieldRendererProps<RadioFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("RadioField", { classNames: config.classNames }).classNames;
   return (

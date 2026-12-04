@@ -6,8 +6,9 @@ import { Button } from "../actions/button/button";
 import { Card, type CardProps } from "../content/card/card";
 import { useInsideCard } from "../content/card/card-context";
 import { Chip } from "../content/chip/chip";
-import type { DateRangeValue, FieldConfig, FieldUploads } from "../form/field-types";
+import type { DateRangeValue, FieldConfig } from "../form/field-types";
 import { rendererFor } from "../form/field-registry";
+import { noUploads } from "../form/fields/conventional";
 import { formatDate } from "../../lib/format";
 import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
@@ -543,15 +544,6 @@ function FiltersFrame({
     </Card>
   );
 }
-
-// Filtro aplica na hora e não tem campo de arquivo: nada sobe, nada bloqueia.
-const noUploads: FieldUploads = {
-  states: new Map(),
-  start: () => {
-    throw new Error("Filtro de tabela não envia arquivos.");
-  },
-  keepOnly: () => {},
-};
 
 function FilterField({
   field,

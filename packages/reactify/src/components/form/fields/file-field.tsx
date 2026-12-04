@@ -20,7 +20,7 @@ import { Progress } from "../../feedback/progress/progress";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
-type FileConfig = Extract<FieldConfig, { type: "file" }>;
+export type FileFieldConfig = Extract<FieldConfig, { type: "file" }>;
 
 // O valor que chega do formulário passa por aqui: só uma lista de `File` é
 // valor do campo (vazio, `undefined` ou `[]`).
@@ -86,7 +86,7 @@ interface Rejected {
  * substitui o atual.
  */
 function sortIncoming(
-  config: FileConfig,
+  config: FileFieldConfig,
   current: readonly File[],
   incoming: readonly File[],
   messages: KitMessages,
@@ -121,7 +121,7 @@ function sortIncoming(
  * formulário (`uploads`), para sobreviver ao campo desmontar.
  */
 function useFileList(
-  config: FileConfig,
+  config: FileFieldConfig,
   files: File[],
   onChange: (value: File[]) => void,
   uploads: FieldUploads,
@@ -313,8 +313,10 @@ function FileItem({
  * Partes: da chave `Field`, `label`, `hint` e `error`; próprias
  * (`fileFieldParts`, chave `FileField`), `dropzone` (a área de soltar) e
  * `file` (cada arquivo da lista, aceito ou recusado).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function FileField({
+export function FileFieldRenderer({
   config,
   id,
   value,
@@ -327,7 +329,7 @@ export function FileField({
   readonly,
   required,
   className,
-}: FieldRendererProps<FileConfig>) {
+}: FieldRendererProps<FileFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("FileField", { classNames: config.classNames }).classNames;

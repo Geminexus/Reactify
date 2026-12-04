@@ -21,7 +21,7 @@ import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
-type SelectConfig = Extract<FieldConfig, { type: "select" }>;
+export type SelectFieldConfig = Extract<FieldConfig, { type: "select" }>;
 
 /**
  * Escolha única numa lista curta e fixa, sobre o `Select` do Base UI.
@@ -30,8 +30,10 @@ type SelectConfig = Extract<FieldConfig, { type: "select" }>;
  * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
  * aberta) e `option` (cada opção). A opção tem 44px de altura mínima abaixo
  * de 768px (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function SelectField({
+export function SelectFieldRenderer({
   config,
   id,
   value,
@@ -43,7 +45,7 @@ export function SelectField({
   readonly,
   required,
   className,
-}: FieldRendererProps<SelectConfig>) {
+}: FieldRendererProps<SelectFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SelectField", { classNames: config.classNames }).classNames;

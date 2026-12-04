@@ -1,18 +1,18 @@
 import type { FieldConfig, FieldRenderer, FieldType } from "./field-types";
-import { AutocompleteField } from "./fields/autocomplete-field";
-import { CheckboxField } from "./fields/checkbox-field";
-import { CurrencyField } from "./fields/currency-field";
-import { DateField } from "./fields/date-field";
-import { FileField } from "./fields/file-field";
-import { NumberField } from "./fields/number-field";
-import { OtpField } from "./fields/otp-field";
-import { RadioField } from "./fields/radio-field";
-import { SecretField } from "./fields/secret-field";
-import { SelectField } from "./fields/select-field";
-import { SliderField } from "./fields/slider-field";
-import { SwitchField } from "./fields/switch-field";
-import { TextField } from "./fields/text-field";
-import { TextareaField } from "./fields/textarea-field";
+import { AutocompleteFieldRenderer } from "./fields/autocomplete-field";
+import { CheckboxFieldRenderer } from "./fields/checkbox-field";
+import { CurrencyFieldRenderer } from "./fields/currency-field";
+import { DateFieldRenderer } from "./fields/date-field";
+import { FileFieldRenderer } from "./fields/file-field";
+import { NumberFieldRenderer } from "./fields/number-field";
+import { OtpFieldRenderer } from "./fields/otp-field";
+import { RadioFieldRenderer } from "./fields/radio-field";
+import { SecretFieldRenderer } from "./fields/secret-field";
+import { SelectFieldRenderer } from "./fields/select-field";
+import { SliderFieldRenderer } from "./fields/slider-field";
+import { SwitchFieldRenderer } from "./fields/switch-field";
+import { TextFieldRenderer } from "./fields/text-field";
+import { TextareaFieldRenderer } from "./fields/textarea-field";
 
 /** Um renderizador por tipo, cada um recebendo a config do seu próprio tipo. */
 type FieldRegistry = { [T in FieldType]: FieldRenderer<Extract<FieldConfig, { type: T }>> };
@@ -22,20 +22,20 @@ type FieldRegistry = { [T in FieldType]: FieldRenderer<Extract<FieldConfig, { ty
  * aqui reprova no `tsc` (o `satisfies` exige todas as chaves).
  */
 export const fieldRegistry = {
-  text: TextField,
-  textarea: TextareaField,
-  number: NumberField,
-  currency: CurrencyField,
-  otp: OtpField,
-  select: SelectField,
-  autocomplete: AutocompleteField,
-  checkbox: CheckboxField,
-  switch: SwitchField,
-  radio: RadioField,
-  slider: SliderField,
-  date: DateField,
-  secret: SecretField,
-  file: FileField,
+  text: TextFieldRenderer,
+  textarea: TextareaFieldRenderer,
+  number: NumberFieldRenderer,
+  currency: CurrencyFieldRenderer,
+  otp: OtpFieldRenderer,
+  select: SelectFieldRenderer,
+  autocomplete: AutocompleteFieldRenderer,
+  checkbox: CheckboxFieldRenderer,
+  switch: SwitchFieldRenderer,
+  radio: RadioFieldRenderer,
+  slider: SliderFieldRenderer,
+  date: DateFieldRenderer,
+  secret: SecretFieldRenderer,
+  file: FileFieldRenderer,
 } satisfies FieldRegistry;
 
 /** Renderizador da config, com o tipo estreitado pela chave. */

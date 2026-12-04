@@ -6,7 +6,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { describedBy, FieldFrame, FieldLabelText, useFieldClassNames } from "./field-frame";
 
-type CheckboxConfig = Extract<FieldConfig, { type: "checkbox" }>;
+export type CheckboxFieldConfig = Extract<FieldConfig, { type: "checkbox" }>;
 
 /**
  * Sim ou não que vale ao salvar. O rótulo envolve a caixa: a linha toda (44px) é o alvo.
@@ -14,8 +14,10 @@ type CheckboxConfig = Extract<FieldConfig, { type: "checkbox" }>;
  * Partes: da chave `Field`, `label` (a linha que envolve a caixa e o texto),
  * `hint` e `error`; própria (`checkboxFieldParts`, chave `CheckboxField`),
  * `control` (a caixa de marcar).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function CheckboxField({
+export function CheckboxFieldRenderer({
   config,
   id,
   value,
@@ -27,7 +29,7 @@ export function CheckboxField({
   readonly,
   required,
   className,
-}: FieldRendererProps<CheckboxConfig>) {
+}: FieldRendererProps<CheckboxFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("CheckboxField", { classNames: config.classNames }).classNames;
   return (

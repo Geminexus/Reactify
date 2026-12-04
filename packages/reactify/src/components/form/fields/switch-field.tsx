@@ -6,7 +6,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { describedBy, FieldFrame, FieldLabelText, useFieldClassNames } from "./field-frame";
 
-type SwitchConfig = Extract<FieldConfig, { type: "switch" }>;
+export type SwitchFieldConfig = Extract<FieldConfig, { type: "switch" }>;
 
 /**
  * Liga ou desliga um comportamento. O rótulo vem antes e a linha toda (44px) é o alvo.
@@ -14,8 +14,10 @@ type SwitchConfig = Extract<FieldConfig, { type: "switch" }>;
  * Partes: da chave `Field`, `label` (a linha com o texto e o interruptor),
  * `hint` e `error`; própria (`switchFieldParts`, chave `SwitchField`),
  * `control` (o interruptor).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function SwitchField({
+export function SwitchFieldRenderer({
   config,
   id,
   value,
@@ -27,7 +29,7 @@ export function SwitchField({
   readonly,
   required,
   className,
-}: FieldRendererProps<SwitchConfig>) {
+}: FieldRendererProps<SwitchFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SwitchField", { classNames: config.classNames }).classNames;
   return (

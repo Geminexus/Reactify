@@ -24,7 +24,7 @@ import {
 } from "./field-frame";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 
-type DateConfig = Extract<FieldConfig, { type: "date" }>;
+export type DateFieldConfig = Extract<FieldConfig, { type: "date" }>;
 
 // O valor que chega do formulário passa por aqui antes de virar data: `Date`
 // inválido ou texto ("2026-03-15") não são valor do campo.
@@ -52,7 +52,7 @@ function valueKey(value: unknown): string {
 }
 
 /** Os dias que não se escolhem: antes de `min`, depois de `max` e os de `isDateDisabled`. */
-function disabledDays(config: DateConfig): Matcher[] {
+function disabledDays(config: DateFieldConfig): Matcher[] {
   const disabled: Matcher[] = [];
   if (config.min) disabled.push({ before: config.min });
   if (config.max) disabled.push({ after: config.max });
@@ -68,7 +68,7 @@ function disabledDays(config: DateConfig): Matcher[] {
  * que o schema recusa. O motivo aparece ao sair (`leave`).
  */
 function useDateTyping(
-  config: DateConfig,
+  config: DateFieldConfig,
   current: unknown,
   onChange: (value: Date | undefined) => void,
 ) {
@@ -175,7 +175,7 @@ function FieldCalendar({
   onPick,
   className,
 }: {
-  config: DateConfig;
+  config: DateFieldConfig;
   single: Date | undefined;
   range: DateRangeValue | undefined;
   onPick: (value: Date | DateRangeValue) => void;
@@ -240,8 +240,10 @@ function FieldCalendar({
  * Partes: as da chave `Field` (`control` é o input do texto) e as próprias
  * (`dateFieldParts`, chave `DateField`): `popup` (o popover) e `calendar` (o
  * calendário dentro dele).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function DateField({
+export function DateFieldRenderer({
   config,
   id,
   value,
@@ -253,7 +255,7 @@ export function DateField({
   readonly,
   required,
   className,
-}: FieldRendererProps<DateConfig>) {
+}: FieldRendererProps<DateFieldConfig>) {
   const { messages, locale, icons } = useKit();
   const typing = useDateTyping(config, value, onChange);
   const classNames = useFieldClassNames(config.classNames);

@@ -15,7 +15,7 @@ import {
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
-type SecretConfig = Extract<FieldConfig, { type: "secret" }>;
+export type SecretFieldConfig = Extract<FieldConfig, { type: "secret" }>;
 
 /**
  * Segredo só de escrita (chave de API, senha): um campo de senha, com
@@ -24,8 +24,10 @@ type SecretConfig = Extract<FieldConfig, { type: "secret" }>;
  *
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function SecretField({
+export function SecretFieldRenderer({
   config,
   id,
   value,
@@ -37,7 +39,7 @@ export function SecretField({
   readonly,
   required,
   className,
-}: FieldRendererProps<SecretConfig>) {
+}: FieldRendererProps<SecretFieldConfig>) {
   const { messages, icons } = useKit();
   // Só a exibição: o valor é o mesmo à vista ou oculto.
   const [revealed, setRevealed] = useState(false);

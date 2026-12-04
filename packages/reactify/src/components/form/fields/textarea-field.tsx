@@ -15,15 +15,17 @@ import {
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
-type TextareaConfig = Extract<FieldConfig, { type: "textarea" }>;
+export type TextareaFieldConfig = Extract<FieldConfig, { type: "textarea" }>;
 
 /**
  * Texto longo; cresce com o conteúdo (`field-sizing`) a partir de `rows`.
  *
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function TextareaField({
+export function TextareaFieldRenderer({
   config,
   id,
   value,
@@ -35,7 +37,7 @@ export function TextareaField({
   readonly,
   required,
   className,
-}: FieldRendererProps<TextareaConfig>) {
+}: FieldRendererProps<TextareaFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const text = typeof value === "string" ? value : "";

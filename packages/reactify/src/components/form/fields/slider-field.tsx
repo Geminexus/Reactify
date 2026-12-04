@@ -7,7 +7,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 
-type SliderConfig = Extract<FieldConfig, { type: "slider" }>;
+export type SliderFieldConfig = Extract<FieldConfig, { type: "slider" }>;
 
 function isPair(value: unknown): value is [number, number] {
   return (
@@ -58,8 +58,10 @@ function snapToMarks(
  * Partes: da chave `Field`, `label`, `hint` e `error`; próprias
  * (`sliderFieldParts`, chave `SliderField`), `track` (a régua),
  * `indicator` (o trecho preenchido) e `thumb` (cada polegar).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function SliderField({
+export function SliderFieldRenderer({
   config,
   id,
   value,
@@ -70,7 +72,7 @@ export function SliderField({
   readonly,
   required,
   className,
-}: FieldRendererProps<SliderConfig>) {
+}: FieldRendererProps<SliderFieldConfig>) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
   const classNames = useFieldClassNames(config.classNames);

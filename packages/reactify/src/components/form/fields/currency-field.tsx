@@ -15,7 +15,7 @@ import { formatMoney, formatMoneyInput, parseMoney } from "../../../lib/format";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
-type CurrencyConfig = Extract<FieldConfig, { type: "currency" }>;
+export type CurrencyFieldConfig = Extract<FieldConfig, { type: "currency" }>;
 
 /**
  * Dinheiro no `locale` do `KitProvider` e na `currency` do campo (padrão
@@ -29,8 +29,10 @@ type CurrencyConfig = Extract<FieldConfig, { type: "currency" }>;
  *
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`).
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  */
-export function CurrencyField({
+export function CurrencyFieldRenderer({
   config,
   id,
   value,
@@ -42,7 +44,7 @@ export function CurrencyField({
   readonly,
   required,
   className,
-}: FieldRendererProps<CurrencyConfig>) {
+}: FieldRendererProps<CurrencyFieldConfig>) {
   const kit = useKit();
   const { locale } = kit;
   const currency = config.currency ?? kit.currency;
