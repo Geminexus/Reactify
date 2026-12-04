@@ -58,7 +58,11 @@ export interface PageProps extends Omit<ComponentProps<"div">, "title" | "childr
   breadcrumbsPlacement?: "top" | "bottom";
   /** Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. */
   header?: "plain" | "surface";
-  /** Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado. */
+  /**
+   * Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado.
+   * O limite vale para o conteúdo; as calhas da Page (`px-4 md:px-8`) ficam
+   * fora dele: a Page inteira fica até 64px mais larga que o limite no desktop.
+   */
   width?: ContainerWidth;
   /**
    * Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).

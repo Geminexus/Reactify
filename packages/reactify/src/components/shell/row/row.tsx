@@ -24,7 +24,7 @@ export type ContainerWidth = "full" | "contained" | "narrow";
 
 // Classes por largura; as limitadas se centram (o Tailwind só gera o que está inteiro no fonte).
 const containerWidthClass = {
-  full: "",
+  full: "w-full",
   contained: "mx-auto w-full max-w-6xl",
   narrow: "mx-auto w-full max-w-3xl",
 } as const;
