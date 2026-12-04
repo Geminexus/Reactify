@@ -149,3 +149,20 @@ nunca use o pacote `cn`), `rules`, `applyMask`, `unmask`, `maskPresets`,
 ligado ao `locale` do provider), `kitBreakpoints`, `breakpointQuery`,
 `useMediaQuery` e `listItemPresence`. O resto do pacote que não está nos
 subcaminhos acima é interno.
+
+## `useAppShell()`
+
+`@geminexus/reactify/components/shell/app-shell/app-shell-context` exporta
+`useAppShell()`: o estado que o `AppShell` compartilha com o que está dentro
+dele, ou `null` fora de um `AppShell`. Devolve `isMobile` (abaixo do
+`mobileBreakpoint`), `open` e `setOpen` (a drawer `start` temporária do
+celular), `hasStart`, `variant` (`flat` ou `inset`, já resolvido: `inset`
+vira `flat` no celular), `desktopStartOpen` e `setDesktopStartOpen` (no
+desktop, a navegação `start` no estado padrão do modo: a permanente à vista
+ou o rail recolhido; `false` esconde a permanente e fixa o rail expandido).
+
+Use para uma peça própria que muda com a casca: um botão que abre a
+navegação (`setOpen(true)` no celular, `setDesktopStartOpen` no desktop) ou um
+bloco que some no celular. A `AppBar` e a `Drawer` já o usam: com
+`menuButton="always"` na `AppBar`, o botão de menu aparece em qualquer
+largura. Trate o `null`: fora do `AppShell` não há estado.

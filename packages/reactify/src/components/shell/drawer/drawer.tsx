@@ -108,6 +108,10 @@ const insetPanelClass =
  * Larguras pelos tokens `--drawer-width` (16rem) e `--drawer-rail-width`
  * (3.5rem); o rail expande por cima do conteúdo, em `--duration-base`, e
  * troca direto com movimento reduzido.
+ *
+ * No desktop, a `start` também segue o botão da `AppBar` com
+ * `menuButton="always"`: a permanente some e o rail fica fixo expandido
+ * enquanto o botão marcar a navegação como fora do estado padrão.
  */
 export function Drawer(allProps: DrawerProps) {
   const {
@@ -138,6 +142,11 @@ export function Drawer(allProps: DrawerProps) {
     if (ownOpen === undefined) setOpenState(next);
     onOpenChange?.(next);
   };
+  // `start` no desktop, dentro do shell: o botão da AppBar (`menuButton="always"`)
+  // alterna `desktopStartOpen`. Permanente: `false` a esconde. Rail: `false` a
+  // fixa expandida.
+  const fromShellDesktop = shell !== null && location === "start" && !shell.isMobile;
+  const startCollapsedByShell = fromShellDesktop && !shell.desktopStartOpen;
   const name = label ?? messages.mainNavigation;
   const inset = shell?.variant === "inset";
 
@@ -231,8 +240,12 @@ export function Drawer(allProps: DrawerProps) {
         aria-label={name}
         {...rest}
         location={location}
-        pinned={open}
-        onPinnedChange={setOpen}
+        pinned={open || startCollapsedByShell}
+        onPinnedChange={(next) => {
+          // Desafixar um rail que o shell fixou devolve o estado padrão.
+          if (startCollapsedByShell && !next) shell?.setDesktopStartOpen(true);
+          setOpen(next);
+        }}
         className={className}
         toggleClassName={classNames?.railToggle}
         inset={inset}
@@ -240,6 +253,8 @@ export function Drawer(allProps: DrawerProps) {
       />
     );
   }
+
+  if (startCollapsedByShell) return null;
 
   return (
     <aside

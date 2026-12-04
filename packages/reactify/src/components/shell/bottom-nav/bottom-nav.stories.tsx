@@ -41,7 +41,15 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <AppShellContext.Provider
-        value={{ isMobile: true, open: false, setOpen, hasStart: true, variant: "flat" }}
+        value={{
+          isMobile: true,
+          open: false,
+          setOpen,
+          hasStart: true,
+          variant: "flat",
+          desktopStartOpen: true,
+          setDesktopStartOpen: () => {},
+        }}
       >
         <div className="h-48">
           <Story />

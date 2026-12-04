@@ -9,9 +9,10 @@ import { cn } from "../../../lib/utils";
 
 /**
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
- * drawer no celular), `brand`, `title` e `actions`.
+ * drawer), `brand`, `title`, `content` (a área do `children`, entre o título
+ * e as ações) e `actions`.
  */
-export const appBarParts = ["menuButton", "brand", "title", "actions"] as const;
+export const appBarParts = ["menuButton", "brand", "title", "content", "actions"] as const;
 export type AppBarPart = (typeof appBarParts)[number];
 
 /** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
@@ -35,17 +36,31 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
   /** Logo ou nome do app, à esquerda. */
   brand?: ReactNode;
   /**
-   * Título da página aberta. É texto (`<p data-slot="app-bar-title">`), não
+   * Quando o botão de menu aparece. `mobile`: só no celular, onde ele abre a
+   * drawer temporária. `always`: também no desktop, onde ele alterna a
+   * navegação `start` (a permanente some, o rail fica fixo expandido).
+   * Padrão: `mobile`.
+   */
+  menuButton?: "mobile" | "always";
+  /**
+   * Título da página aberta. É um `<div data-slot="app-bar-title">`, não
    * heading: o `h1` da tela é o da `Page`.
    */
   title?: ReactNode;
+  /**
+   * Conteúdo do meio, entre o título e as ações (um campo de busca, filtros).
+   * Ocupa o espaço que sobra.
+   */
+  children?: ReactNode;
   /** Ações à direita (busca, usuário, novo pedido). */
   actions?: ReactNode;
   /** Classes por parte (`appBarParts`); somam às do kit. */
   classNames?: ClassNames<AppBarPart>;
   /**
    * Conteúdo das partes. `menuButton` em função recebe `{ open, setOpen }` e
-   * o botão padrão; ele só existe no celular, com drawer `start` no shell.
+   * o botão padrão; ele existe no celular (ou em qualquer largura, com
+   * `menuButton="always"`), com drawer `start` no shell. No desktop, `open`
+   * diz se a navegação está no estado padrão do modo.
    */
   slots?: Slots<{ menuButton: AppBarMenuButtonVars }>;
 }
@@ -57,8 +72,9 @@ const variantClass = {
 } as const;
 
 /**
- * Barra do topo: botão de menu (só no celular, dentro
- * de um `AppShell` com drawer `start`), marca, título e ações. A raiz é um
+ * Barra do topo: botão de menu (no celular, ou em qualquer largura com
+ * `menuButton="always"`, dentro de um `AppShell` com drawer `start`), marca,
+ * título, `children` (o meio, como uma busca) e ações. A raiz é um
  * `<header>` (região `banner` quando é filha direta do `body`). Com o botão
  * de menu à vista, abaixo de `sm` (640px) a marca sai e o título fica com o
  * espaço; um `classNames.brand` que mude a exibição usa o mesmo prefixo
@@ -71,13 +87,29 @@ const variantClass = {
  * `KitDefaults` (chave `AppBar`).
  */
 export function AppBar(allProps: AppBarProps) {
-  const { variant, brand, title, actions, className, classNames, slots, ...rest } = useKitDefaults(
-    "AppBar",
-    allProps,
-  );
+  const {
+    variant,
+    menuButton = "mobile",
+    brand,
+    title,
+    actions,
+    className,
+    classNames,
+    slots,
+    children,
+    ...rest
+  } = useKitDefaults("AppBar", allProps);
   const { messages } = useKit();
   const shell = useAppShell();
-  const showMenu = shell !== null && shell.isMobile && shell.hasStart;
+  const showMenu = shell !== null && shell.hasStart && (shell.isMobile || menuButton === "always");
+  // No celular o botão abre a drawer temporária; no desktop alterna a
+  // navegação `start` entre o estado padrão do modo e o outro.
+  const menuOpen = shell === null ? false : shell.isMobile ? shell.open : shell.desktopStartOpen;
+  const setMenuOpen = (next: boolean) => {
+    if (shell === null) return;
+    if (shell.isMobile) shell.setOpen(next);
+    else shell.setDesktopStartOpen(next);
+  };
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
 
   return (
@@ -94,13 +126,13 @@ export function AppBar(allProps: AppBarProps) {
       )}
     >
       {showMenu &&
-        renderSlot(slots?.menuButton, { open: shell.open, setOpen: shell.setOpen }, () => (
+        renderSlot(slots?.menuButton, { open: menuOpen, setOpen: setMenuOpen }, () => (
           <button
             type="button"
             aria-label={messages.openMenu}
-            aria-haspopup="dialog"
-            aria-expanded={shell.open}
-            onClick={() => shell.setOpen(true)}
+            aria-haspopup={shell.isMobile ? "dialog" : undefined}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
             className={cn(
               "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
               "transition-colors duration-(--duration-fast) ease-enter hover:bg-muted focus-visible:focus-outline",
@@ -124,18 +156,31 @@ export function AppBar(allProps: AppBarProps) {
         </div>
       )}
       {hasContent(title) && (
-        <p
+        <div
           data-slot="app-bar-title"
-          className={cn("min-w-0 flex-1 truncate text-ui font-semibold", classNames?.title)}
+          className={cn(
+            "min-w-0 truncate text-ui font-semibold",
+            // Com conteúdo no meio, o título fica do tamanho do texto.
+            !hasContent(children) && "flex-1",
+            classNames?.title,
+          )}
         >
           {title}
-        </p>
+        </div>
+      )}
+      {hasContent(children) && (
+        <div
+          data-slot="app-bar-content"
+          className={cn("flex min-w-0 flex-1 items-center", classNames?.content)}
+        >
+          {children}
+        </div>
       )}
       {hasContent(actions) && (
         <div
           className={cn(
             "flex shrink-0 items-center gap-2",
-            !hasContent(title) && "ms-auto",
+            !hasContent(title) && !hasContent(children) && "ms-auto",
             classNames?.actions,
           )}
         >

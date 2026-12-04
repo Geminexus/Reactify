@@ -18,6 +18,13 @@ export interface AppShellState {
   setOpen: (open: boolean) => void;
   hasStart: boolean;
   variant: AppShellVariant;
+  /**
+   * No desktop, se a navegação `start` está no estado padrão do modo: a
+   * permanente à vista (`false` a esconde) e o rail recolhido (`false` o fixa
+   * expandido). Padrão: `true`. No celular não vale: ali manda `open`.
+   */
+  desktopStartOpen: boolean;
+  setDesktopStartOpen: (open: boolean) => void;
 }
 
 export const AppShellContext = createContext<AppShellState | null>(null);

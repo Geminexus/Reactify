@@ -3,8 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppBar } from "./app-bar";
+import { Drawer } from "../drawer/drawer";
 import { AppShell } from "../app-shell/app-shell";
 import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
+import type { NavConfig } from "../nav/nav";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { stubMatchMedia } from "../../../test/match-media";
 
@@ -15,6 +17,8 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     setOpen: vi.fn(),
     hasStart: true,
     variant: "flat",
+    desktopStartOpen: true,
+    setDesktopStartOpen: vi.fn(),
     ...overrides,
   };
 }
@@ -147,5 +151,80 @@ describe("AppBar", () => {
       </KitDefaults>,
     );
     expect(screen.getByTestId("bar")).toHaveClass("custom-default");
+  });
+});
+
+const salesNav: NavConfig = [
+  {
+    id: "sales",
+    label: "Vendas",
+    items: [{ id: "orders", label: "Pedidos", icon: <span />, href: "/pedidos" }],
+  },
+];
+
+describe("AppBar: conteúdo, título e menu", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("children aparece entre o título e as ações", () => {
+    render(
+      <AppBar title="Pedidos" actions={<button>Novo pedido</button>}>
+        <input aria-label="Buscar pedidos" />
+      </AppBar>,
+    );
+    const title = screen.getByText("Pedidos");
+    const search = screen.getByRole("textbox", { name: "Buscar pedidos" });
+    const action = screen.getByRole("button", { name: "Novo pedido" });
+    expect(title.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("o título é um div: aceita um bloco dentro sem aviso de aninhamento", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<AppBar title={<div>Pedidos</div>} />);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("menuButton=always no desktop mostra o botão e ele esconde a drawer permanente", async () => {
+    stubMatchMedia(true);
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" menuButton="always" />}
+        start={<Drawer nav={salesNav} />}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Abrir menu" });
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
+  });
+
+  it("no desktop, sem menuButton=always, não há botão", () => {
+    stubMatchMedia(true);
+    render(<AppShell appBar={<AppBar title="Pedidos" />} start={<Drawer nav={salesNav} />} />);
+    expect(screen.queryByRole("button", { name: "Abrir menu" })).not.toBeInTheDocument();
+  });
+
+  it("com rail, o botão alterna o data-expanded da drawer", async () => {
+    stubMatchMedia(true);
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" menuButton="always" />}
+        start={<Drawer mode="rail" nav={salesNav} />}
+      />,
+    );
+    const drawer = screen.getByRole("complementary");
+    expect(drawer).not.toHaveAttribute("data-expanded");
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-expanded");
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(screen.getByRole("complementary")).not.toHaveAttribute("data-expanded");
   });
 });

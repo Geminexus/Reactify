@@ -1,9 +1,19 @@
 import { useState } from "react";
-import { PlusIcon, StoreIcon } from "lucide-react";
+import {
+  FileTextIcon,
+  PlusIcon,
+  SearchIcon,
+  ShoppingCartIcon,
+  StoreIcon,
+  UsersIcon,
+} from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 
 import { AppBar } from "./app-bar";
+import { AppShell } from "../app-shell/app-shell";
 import { AppShellContext } from "../app-shell/app-shell-context";
+import { Drawer } from "../drawer/drawer";
+import type { NavConfig } from "../nav/nav";
 import { Button } from "../../actions/button/button";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -12,7 +22,15 @@ function MobileShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <AppShellContext.Provider
-      value={{ isMobile: true, open, setOpen, hasStart: true, variant: "flat" }}
+      value={{
+        isMobile: true,
+        open,
+        setOpen,
+        hasStart: true,
+        variant: "flat",
+        desktopStartOpen: true,
+        setDesktopStartOpen: () => {},
+      }}
     >
       {children}
     </AppShellContext.Provider>
@@ -43,6 +61,13 @@ const meta = preview.meta({
       description:
         "`docked`: faixa na largura toda, com filete embaixo. `floating`: pílula com sombra. Dentro de um `AppShell` `inset`, o padrão vira um painel com borda e raio.",
       table: { defaultValue: { summary: "docked" } },
+    },
+    menuButton: {
+      control: "inline-radio",
+      options: ["mobile", "always"],
+      description:
+        "Quando o botão de menu aparece. `mobile`: só no celular. `always`: também no desktop, onde alterna a navegação `start`.",
+      table: { defaultValue: { summary: "mobile" } },
     },
   },
   decorators: [
@@ -124,5 +149,93 @@ export const Flutuante = meta.story({
     const bar = within(canvasElement).getByRole("banner");
     await expect(bar).toHaveAttribute("data-variant", "floating");
     await expect(parseFloat(getComputedStyle(bar).borderTopLeftRadius)).toBeGreaterThan(20);
+  },
+});
+
+/** Campo de busca simples para o meio da barra. */
+function SearchBox() {
+  return (
+    <label className="relative flex w-full max-w-md items-center">
+      <SearchIcon
+        aria-hidden
+        className="pointer-events-none absolute start-3 size-4 text-muted-foreground"
+      />
+      <input
+        type="search"
+        aria-label="Buscar pedidos"
+        placeholder="Buscar pedidos, clientes ou faturas"
+        className="h-9 w-full rounded-full border border-input bg-background ps-9 pe-3 text-ui placeholder:text-muted-foreground focus-visible:focus-outline"
+      />
+    </label>
+  );
+}
+
+export const ComBusca = meta.story({
+  name: "Com busca no meio",
+  args: { children: <SearchBox /> },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O meio fica entre o título e as ações.
+    const title = canvas.getByText("Pedidos");
+    const action = canvas.getByRole("button", { name: /Novo pedido/ });
+    const field = canvas.getByRole("searchbox", { name: "Buscar pedidos" });
+    await expect(field.getBoundingClientRect().left).toBeGreaterThan(
+      title.getBoundingClientRect().right,
+    );
+    await expect(field.getBoundingClientRect().right).toBeLessThan(
+      action.getBoundingClientRect().left,
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`children` fica entre o título e as ações e ocupa o espaço que sobra: serve para uma busca ou filtros.",
+      },
+    },
+  },
+});
+
+const sideNav: NavConfig = [
+  {
+    id: "sales",
+    label: "Vendas",
+    items: [
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "#pedidos" },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes" },
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "#faturas" },
+    ],
+  },
+];
+
+export const MenuSempre = meta.story({
+  name: "Menu em qualquer largura",
+  render: (args) => (
+    <AppShell
+      className="h-96"
+      appBar={<AppBar {...args} menuButton="always" />}
+      start={<Drawer nav={sideNav} activeId="orders" />}
+    >
+      <p className="p-4 text-ui text-muted-foreground">
+        O botão da barra mostra e esconde a navegação.
+      </p>
+    </AppShell>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Abrir menu" });
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByRole("complementary")).toBeVisible();
+    await userEvent.click(button);
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`menuButton="always"`: no desktop o botão alterna a navegação `start`. Na drawer permanente, ela some; no rail, ele fica fixo expandido.',
+      },
+    },
   },
 });
