@@ -333,6 +333,42 @@ export const SliderMarcas = meta.story({
   },
 });
 
+export const DescontoEmPorcentagem = meta.story({
+  name: "Slider com valor em porcentagem",
+  render: () => (
+    <FormBuilder
+      schema={z.object({ discount: z.number().min(0).max(100) })}
+      sections={[
+        {
+          fields: [
+            {
+              type: "slider",
+              name: "discount",
+              label: "Desconto do pedido",
+              showValue: "always",
+              formatValue: (value) => `${value}%`,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ discount: 30 }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Aplicar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("30%")).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`formatValue` troca o texto do balão (aqui, `30%`); sem ele, vale o número formatado pelo `locale`.",
+      },
+    },
+  },
+});
+
 const orderOptionsSchema = z.object({
   category: z.string().min(1),
   channels: z.array(z.string()).min(1),

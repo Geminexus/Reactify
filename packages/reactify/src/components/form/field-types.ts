@@ -400,6 +400,25 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * inteira ("123456"); colar o código preenche todas as casas.
          */
         length: number;
+        /**
+         * O que as casas aceitam: `numeric` (padrão) só dígitos; `alphanumeric`
+         * dígitos e letras, que viram maiúsculas.
+         */
+        pattern?: "numeric" | "alphanumeric";
+        /** Esconde os caracteres (casas `type="password"`). Padrão `false`. */
+        masked?: boolean;
+        /** Verificando o código: traço na borda de cada casa e `aria-busy` no grupo. */
+        loading?: boolean;
+        /**
+         * Chamado com o código inteiro quando ele fica completo. Uma vez por
+         * código: apagar uma casa e digitar de novo chama outra vez.
+         */
+        onComplete?: (code: string) => void;
+        /**
+         * Envia o formulário que contém o campo (`requestSubmit`) quando o
+         * código fica completo. Sem efeito fora de um `form`.
+         */
+        submitOnComplete?: boolean;
       })
   | (FieldBase<V, SelectFieldPart> &
       FieldBoxStyle & { type: "select"; options: readonly FieldOption[] })
@@ -453,6 +472,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * passar o mouse e focar pelo teclado; `always` fica sempre à vista.
          */
         showValue?: "always" | "drag";
+        /** Texto do balão do valor (`30%`, `R$ 30`). Padrão: `formatCount`, do `locale`. */
+        formatValue?: (value: number) => string;
       })
   | (FieldBase<V, DateFieldPart> &
       FieldBoxStyle &

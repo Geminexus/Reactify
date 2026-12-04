@@ -149,7 +149,7 @@ export function SliderFieldRenderer({
           step={config.step ?? 1}
           marks={config.marks}
           showValue={config.showValue ?? "drag"}
-          formatValue={unset ? () => "—" : formatCount}
+          formatValue={unset ? () => "—" : (config.formatValue ?? formatCount)}
           thumbLabels={range ? [messages.rangeMin, messages.rangeMax] : undefined}
           onValueChange={(next, details) => handleChange(next, details.reason)}
           onValueCommitted={() => {

@@ -24,7 +24,11 @@ import { cn } from "../../../lib/utils";
 
 export type OtpFieldConfig = Extract<FieldConfig, { type: "otp" }>;
 
-const onlyDigits = (text: string) => text.replace(/\D/g, "");
+// Só o que o `pattern` aceita; no alfanumérico, as letras viram maiúsculas.
+const sanitize = (text: string, pattern: "numeric" | "alphanumeric") =>
+  pattern === "alphanumeric"
+    ? text.replace(/[^a-zA-Z0-9]/g, "").toUpperCase()
+    : text.replace(/\D/g, "");
 
 /**
  * Código de N dígitos, uma casa por dígito. O valor é a string inteira e
@@ -61,6 +65,7 @@ export function OtpFieldRenderer({
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("OtpField", { classNames: config.classNames }).classNames;
   const { length } = config;
+  const pattern = config.pattern ?? "numeric";
   const code = typeof value === "string" ? value.slice(0, length) : "";
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   // O código mais novo, já antes de o formulário redesenhar: o foco que segue
@@ -71,9 +76,15 @@ export function OtpFieldRenderer({
 
   const focusBox = (index: number) => boxes.current[Math.min(index, length - 1)]?.focus();
 
+  // Código completo e novo: avisa quem usa e, se pedido, envia o formulário.
+  const complete = (next: string) => {
+    config.onComplete?.(next);
+    if (config.submitOnComplete) boxes.current[0]?.form?.requestSubmit();
+  };
+
   // Escreve os dígitos a partir da casa `index`, sobrepondo os que já estavam.
   const write = (index: number, text: string) => {
-    const digits = onlyDigits(text);
+    const digits = sanitize(text, pattern);
     // Só leitura: nem a digitação nem a colagem mexem no código.
     if (readonly || digits === "") return;
     const previous = latest.current;
@@ -83,6 +94,7 @@ export function OtpFieldRenderer({
     );
     latest.current = next;
     onChange(next);
+    if (next.length === length && next !== previous) complete(next);
     focusBox(index + digits.length);
   };
 
@@ -141,6 +153,7 @@ export function OtpFieldRenderer({
         role="group"
         aria-labelledby={labelId(id)}
         aria-describedby={describedBy(id, { hint: config.hint, error })}
+        aria-busy={config.loading || undefined}
         className="flex flex-wrap gap-2"
       >
         {Array.from({ length }, (_, index) => (
@@ -151,6 +164,7 @@ export function OtpFieldRenderer({
             rounded={config.rounded}
             readonly={readonly}
             disabled={disabled}
+            loading={config.loading}
             className={cn("w-11 md:w-9", classNames?.box, own?.cell)}
           >
             <Input
@@ -162,9 +176,11 @@ export function OtpFieldRenderer({
               }}
               name={index === 0 ? config.name : undefined}
               value={code[index] ?? ""}
-              inputMode="numeric"
+              type={config.masked ? "password" : "text"}
+              inputMode={pattern === "numeric" ? "numeric" : "text"}
               autoComplete={index === 0 ? "one-time-code" : "off"}
               aria-label={messages.otpDigit(index + 1, length)}
+              aria-describedby={describedBy(id, { hint: config.hint, error })}
               aria-required={required || undefined}
               readOnly={readonly}
               disabled={disabled}
