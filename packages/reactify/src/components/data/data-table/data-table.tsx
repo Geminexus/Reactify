@@ -21,7 +21,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 import type { CollectionState, QueryContext } from "../../../lib/collection";
-import { useCollection } from "../../../lib/use-collection";
+import { useCollectionCore } from "../../../lib/use-collection";
 
 /**
  * Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. É o
@@ -374,15 +374,20 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   // Uma camada de estado só: o motor guarda (ou recebe) o estado e devolve a
   // página. No cliente, ele ordena, filtra e pagina; no servidor, só guarda.
   // Sem `state`, a tabela começa na página 1, com a primeira opção de tamanho.
-  const collection = useCollection(items, {
-    fields: columns,
-    state: props.state,
-    defaultState: { pageSize: pageSizeOptions[0], ...props.defaultState },
-    onStateChange: props.onStateChange,
-    manual: !isClient,
-    total,
-    name: "DataTable.state",
-  });
+  // Na tabela, a coluna é o contrato: filtro sem coluna é ignorado (com aviso).
+  const collection = useCollectionCore(
+    items,
+    {
+      fields: columns,
+      state: props.state,
+      defaultState: { pageSize: pageSizeOptions[0], ...props.defaultState },
+      onStateChange: props.onStateChange,
+      manual: !isClient,
+      total,
+      name: "DataTable.state",
+    },
+    { unknownFilters: "ignore" },
+  );
   const { state } = collection;
   const context = useMemo<QueryContext<R>>(() => ({ fields: columns, locale }), [columns, locale]);
   const model = useDataTableModel({

@@ -18,6 +18,7 @@ import { useRowSelection, type RowSelection } from "./use-row-selection";
 import {
   filterItems,
   filtersSignature,
+  knownFilters,
   sameCollectionState,
   searchItems,
   type QueryContext,
@@ -99,7 +100,14 @@ export function useDataTableModel<R extends RowData>({
    * seleção com o que ainda vai valer.
    */
   const filteredIdsFor = (next: TableState): ReadonlySet<string> =>
-    new Set(searchItems(filterItems(items, next.filters, context), next.search, context).map(idOf));
+    new Set(
+      searchItems(
+        // O mesmo corte do motor: filtro sem coluna não filtra.
+        filterItems(items, knownFilters(next.filters, context.fields), context),
+        next.search,
+        context,
+      ).map(idOf),
+    );
   // A assinatura dos filtros da última escrita na seleção. No servidor, se os
   // filtros mudaram por fora (URL, voltar), a seleção é de outra lista.
   const filtersKey = filtersSignature(state.filters);
@@ -138,7 +146,7 @@ export function useDataTableModel<R extends RowData>({
     const unknown = Object.keys(state.filters).filter((key) => !columnIds.has(key));
     if (unknown.length > 0) {
       console.warn(
-        `DataTable (modo cliente): filtro sem coluna de mesmo id filtra pela propriedade de mesmo nome do item: ${unknown.join(", ")}. Dê ao campo de filtro o id de uma coluna.`,
+        `DataTable (modo cliente): filtro sem coluna de mesmo id é ignorado: ${unknown.join(", ")}.`,
       );
     }
   }, [isClient, state.filters, columnIds]);

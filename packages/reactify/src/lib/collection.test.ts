@@ -203,4 +203,19 @@ describe("paginateItems", () => {
     expect(paginateItems(items, 9, 10)).toEqual({ items: [21, 22, 23], page: 3, pageCount: 3 });
     expect(paginateItems([], 3, 10)).toEqual({ items: [], page: 3, pageCount: 0 });
   });
+
+  it("página ou tamanho que não é número vira o padrão", () => {
+    const items = Array.from({ length: 23 }, (_, index) => index + 1);
+
+    expect(paginateItems(items, Number.NaN, 10)).toEqual({
+      items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      page: 1,
+      pageCount: 3,
+    });
+    expect(paginateItems(items, 3, Number.NaN)).toEqual({
+      items: [21, 22, 23],
+      page: 3,
+      pageCount: 3,
+    });
+  });
 });

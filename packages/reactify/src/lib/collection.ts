@@ -104,6 +104,20 @@ export function filtersSignature(filters: Record<string, unknown>): string {
   return JSON.stringify(keys.map((key) => [key, filters[key]]));
 }
 
+/**
+ * Só os filtros cuja chave é o `id` de um campo (a mesma lista, se todos
+ * são). A `DataTable` ignora o filtro sem coluna. Uso interno.
+ */
+export function knownFilters<R>(
+  filters: Record<string, unknown>,
+  fields: readonly DataField<R>[] | undefined,
+): Record<string, unknown> {
+  const ids = new Set(fields?.map((field) => field.id));
+  const keys = Object.keys(filters);
+  if (keys.every((key) => ids.has(key))) return filters;
+  return Object.fromEntries(keys.filter((key) => ids.has(key)).map((key) => [key, filters[key]]));
+}
+
 /** Dois estados iguais campo a campo (os filtros pela assinatura). Uso interno. */
 export function sameCollectionState(a: CollectionState, b: CollectionState): boolean {
   return (
@@ -390,9 +404,13 @@ export function sortItems<R>(
   return order.map((index) => items[index]);
 }
 
+/** O tamanho de página padrão do motor (o `KitDefaults.Collection` o troca no hook). */
+export const DEFAULT_PAGE_SIZE = 10;
+
 /**
  * A página `page` (a partir de 1) com `pageSize` itens. Página além do fim
  * volta à última; sem itens, a página fica como veio e `pageCount` é 0.
+ * Página que não é número vira 1, e tamanho que não é número vira 10.
  *
  * @example
  * paginateItems(items, 9, 10); // 23 itens: { items: [21º–23º], page: 3, pageCount: 3 }
@@ -402,9 +420,11 @@ export function paginateItems<R>(
   page: number,
   pageSize: number,
 ): { items: R[]; page: number; pageCount: number } {
-  const size = Math.max(1, Math.floor(pageSize));
+  // Valor que não é número (`?page=abc` lido por `Number`) vira o padrão.
+  const size = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : DEFAULT_PAGE_SIZE;
+  const asked = Number.isFinite(page) ? page : 1;
   const pageCount = Math.ceil(items.length / size);
-  const current = pageCount === 0 ? page : Math.min(Math.max(1, page), pageCount);
+  const current = pageCount === 0 ? asked : Math.min(Math.max(1, asked), pageCount);
   const start = (Math.max(1, current) - 1) * size;
   return { items: items.slice(start, start + size), page: current, pageCount };
 }

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo } from "react";
 
 import {
+  DEFAULT_PAGE_SIZE,
   filterItems,
   filtersSignature,
+  knownFilters,
   paginateItems,
   sameCollectionState,
   searchItems,
@@ -17,9 +19,6 @@ import { useKitDefaults } from "./kit-defaults";
 import { useKit } from "./kit-provider";
 import { useControllableState } from "./use-controllable-state";
 import { useShallowStable } from "./use-shallow-stable";
-
-/** O tamanho de página sem `pageSize` nem `KitDefaults.Collection`. */
-const DEFAULT_PAGE_SIZE = 10;
 
 export interface UseCollectionOptions<R> extends CollectionOptions<R> {
   /** Estado controlado pelo app (o que ele liga à URL). Pede `onStateChange`. */
@@ -74,6 +73,24 @@ export function useCollection<R>(
   items: readonly R[],
   options: UseCollectionOptions<R> = {},
 ): CollectionResult<R> {
+  return useCollectionCore(items, options);
+}
+
+/** Ajustes internos do kit sobre o `useCollection` (fora da API pública). */
+export interface CollectionCoreOptions {
+  /**
+   * `"ignore"`: filtro cuja chave não é o `id` de um campo não filtra (na
+   * `DataTable`, a coluna é o contrato). Padrão: lê `item[chave]`.
+   */
+  unknownFilters?: "ignore";
+}
+
+/** O corpo do `useCollection`, com os ajustes internos. Uso interno do kit. */
+export function useCollectionCore<R>(
+  items: readonly R[],
+  options: UseCollectionOptions<R>,
+  core: CollectionCoreOptions = {},
+): CollectionResult<R> {
   const { manual = false, name = "useCollection.state", onStateChange } = options;
   const { locale } = useKit();
   const { pageSize = DEFAULT_PAGE_SIZE } = useKitDefaults("Collection", {
@@ -94,6 +111,22 @@ export function useCollection<R>(
       `${name}: \`state\` sem \`onStateChange\` congela a página, a ordem e os filtros. Passe \`onStateChange\` para guardar o estado novo, ou troque \`state\` por \`defaultState\` para o estado ficar aqui dentro.`,
     );
   }, [controlledAlone, name]);
+
+  // Página ou tamanho que não é número (URL velha, `Number("abc")`) esvaziaria
+  // a lista em silêncio: o motor usa o padrão, e o dev fica sabendo.
+  const invalidKeys = (["page", "pageSize"] as const).filter((key) => !Number.isFinite(state[key]));
+  const invalid = invalidKeys.join(",");
+  useEffect(() => {
+    if (!invalid) return;
+    warnOnce(
+      `${name}: ${invalid
+        .split(",")
+        .map((key) => `\`${key}\``)
+        .join(
+          " e ",
+        )} não é um número finito; vale o padrão (página 1, ${DEFAULT_PAGE_SIZE} por página). Converta e valide o valor lido da URL antes de passá-lo.`,
+    );
+  }, [invalid, name]);
 
   // O mesmo conteúdo num objeto novo não é troca: devolver o anterior faz o
   // `useControllableState` ignorar (e não avisar o `onStateChange`).
@@ -131,8 +164,11 @@ export function useCollection<R>(
 
   // Ordenar, depois filtrar e buscar a lista já ordenada, depois paginar: cada
   // etapa só refaz quando o que ela lê muda. Os filtros entram pelo conteúdo
-  // (o mesmo conteúdo num objeto novo não refaz).
-  const filters = useShallowStable(state.filters);
+  // (o mesmo conteúdo num objeto novo não refaz). Com `unknownFilters:
+  // "ignore"`, só as chaves dos campos filtram.
+  const filters = useShallowStable(
+    core.unknownFilters === "ignore" ? knownFilters(state.filters, fields) : state.filters,
+  );
   const sortId = state.sort?.id;
   const sortDesc = state.sort?.desc;
   const sorted = useMemo(
@@ -154,7 +190,10 @@ export function useCollection<R>(
         ? {
             items: [...items],
             page: state.page,
-            pageCount: Math.ceil(total / Math.max(1, state.pageSize)),
+            pageCount: Math.ceil(
+              total /
+                (Number.isFinite(state.pageSize) ? Math.max(1, state.pageSize) : DEFAULT_PAGE_SIZE),
+            ),
           }
         : paginateItems(filtered, state.page, state.pageSize),
     [manual, items, filtered, total, state.page, state.pageSize],

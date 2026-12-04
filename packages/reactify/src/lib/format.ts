@@ -184,13 +184,14 @@ export function toLocalDate(value: unknown): Date | undefined {
   }
   if (typeof value !== "string") return undefined;
   const dateOnly = DATE_ONLY.exec(value);
-  if (dateOnly) {
-    const [year, month, day] = [Number(dateOnly[1]), Number(dateOnly[2]), Number(dateOnly[3])];
-    const date = new Date(year, month - 1, day);
-    // O `Date` rola "31 de fevereiro" para março: o dia que não existe é inválido.
-    return date.getMonth() === month - 1 && date.getDate() === day ? date : undefined;
-  }
-  if (!DATE_TIME.test(value)) return undefined;
+  const isDateTime = !dateOnly && DATE_TIME.test(value);
+  if (!dateOnly && !isDateTime) return undefined;
+  // O `Date` rola "31 de fevereiro" para março, com ou sem hora: o dia que
+  // não existe no calendário é inválido (o fuso não muda isso).
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const calendar = new Date(year, month - 1, day);
+  if (calendar.getMonth() !== month - 1 || calendar.getDate() !== day) return undefined;
+  if (dateOnly) return calendar;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
