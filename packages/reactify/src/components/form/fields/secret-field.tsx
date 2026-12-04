@@ -21,7 +21,8 @@ export type SecretFieldConfig = Extract<FieldConfig, { type: "secret" }>;
 /**
  * Segredo só de escrita (chave de API, senha): um campo de senha, com
  * `revealable` opcional para um botão dentro da moldura que mostra e oculta o
- * que foi digitado. Vazio vira `undefined`.
+ * que foi digitado. Vazio é `""`, como nos outros campos de texto; o
+ * `FormBuilder` o guarda como `undefined`.
  *
  * Sem partes próprias: as `classNames` da config usam a chave `Field`
  * (`fieldParts`).
@@ -74,7 +75,7 @@ export function SecretFieldRenderer({
           disabled={disabled}
           aria-required={required || undefined}
           value={typeof value === "string" ? value : ""}
-          onChange={(event) => onChange(event.target.value === "" ? undefined : event.target.value)}
+          onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
           placeholder={config.placeholder}
           aria-invalid={!!error || undefined}

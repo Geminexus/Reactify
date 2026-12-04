@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useContext,
   useId,
   useMemo,
   useRef,
@@ -9,17 +8,8 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { flushSync } from "react-dom";
 import { AnimatePresence } from "motion/react";
-import {
-  FormProvider,
-  get,
-  useFieldArray,
-  useFormState,
-  useWatch,
-  type FieldError,
-  type FieldValues,
-} from "react-hook-form";
+import { FormProvider, useWatch, type FieldValues } from "react-hook-form";
 import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
@@ -27,20 +17,17 @@ import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import { Alert } from "../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
-import { errorId, FieldErrorText } from "./fields/field-frame";
-import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
-import {
-  sectionEntries,
-  type FormEntry,
-  type FormSection,
-  type RepeatConfig,
-} from "./form-sections";
+import { FieldCell, FormStateContext } from "./form-field-cell";
+import { sectionEntries, type FormEntry, type FormSection } from "./form-sections";
+import { RepeatEntry } from "./form-repeat";
 import {
   isFieldVisible,
   useFormController,
   type FormBuilderHandle,
   type FormController,
+  type ValidateOn,
 } from "./use-form-controller";
+import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import type { ClassNames } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
@@ -61,7 +48,7 @@ const sectionRuleClass = "border-t border-border pt-5 first:border-t-0 first:pt-
 export const formBuilderParts = ["section", "error", "actions", "submit"] as const;
 export type FormBuilderPart = (typeof formBuilderParts)[number];
 
-export type { FormBuilderHandle };
+export type { FormBuilderHandle, ValidateOn };
 
 export interface FormBuilderProps<S extends z.ZodObject> {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
@@ -71,8 +58,25 @@ export interface FormBuilderProps<S extends z.ZodObject> {
    * (chave do schema), o tipo e o `colSpan` na grade de 12 colunas.
    */
   sections: FormSection<z.infer<S>>[];
-  /** Valores iniciais dos campos; o que falta começa vazio. */
+  /**
+   * Valores iniciais dos campos; o que falta começa vazio. O vazio de texto
+   * (`""`) vira `undefined`. Mudar depois (dado que chegou) preenche os campos
+   * que a pessoa não editou; objeto novo com o mesmo conteúdo não reinicia.
+   */
   defaultValues?: DefaultValues<z.infer<S>>;
+  /**
+   * Valores iniciais buscados ao montar (no `FormDialog`, ao abrir), por cima
+   * do `defaultValues`. Enquanto carrega, mostra o esqueleto; a falha mostra o
+   * erro com "Tentar de novo". O que chega não conta como alteração.
+   */
+  loadDefaults?: () => Promise<DefaultValues<z.infer<S>>>;
+  /**
+   * Quando o campo valida: `"submit"` (padrão) no envio, e depois a cada
+   * mudança; `"blur"` ao sair do campo; `"change"` a cada mudança. Campo com
+   * erro sempre revalida quando o valor muda. Aceita padrão pelo
+   * `KitDefaults` (chave `FormBuilder`).
+   */
+  validateOn?: ValidateOn;
   /**
    * Envia os valores já validados (síncrono ou `async`). Para mostrar erro do
    * servidor no campo, lance `FormSubmitError`; o que não tem campo vai para
@@ -152,6 +156,8 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     schema,
     sections,
     defaultValues,
+    loadDefaults,
+    validateOn,
     onSubmit,
     onSubmitError,
     formRef,
@@ -192,6 +198,14 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     onSubmitError,
     onDirtyChange,
     formRef,
+    validateOn,
+  });
+  // Uma carga só, na montagem; sem `loadDefaults`, nada a carregar.
+  const load = useDefaultsLoader({
+    session: loadDefaults ? 1 : 0,
+    controller,
+    defaultValues,
+    loadDefaults,
   });
   const submitting = controller.form.formState.isSubmitting;
   const dirty = controller.form.formState.isDirty;
@@ -231,6 +245,8 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     void controller.submit(event);
   };
 
+  if (load.state === "loading") return <LoadingFields />;
+  if (load.state === "error") return <LoadError onRetry={load.retry} />;
   return (
     <FormBody
       controller={controller}
@@ -525,137 +541,6 @@ function EntryGrid({
           );
         })}
       </AnimatePresence>
-    </div>
-  );
-}
-
-/**
- * Seção repetível sobre o `useFieldArray`: cada item é um `Card` com título,
- * ações e o remover; os campos ficam em `nome.índice.campo`. O adicionar
- * some no `max` e o remover, no `min`. Adicionar leva o foco ao primeiro
- * campo do item novo (pelo próprio `useFieldArray`); remover o leva ao
- * primeiro campo do item anterior (ou do novo primeiro) e, sem item, ao
- * adicionar.
- */
-function RepeatEntry({
-  controller,
-  config,
-  formId,
-}: {
-  controller: FormController;
-  config: RepeatConfig;
-  formId: string;
-}) {
-  const { messages, icons } = useKit();
-  const { disabled, readonly } = useContext(FormStateContext);
-  const { control } = controller.form;
-  const { fields: items, append, remove } = useFieldArray({ control, name: config.name });
-  const { errors } = useFormState({ control, name: config.name });
-  const addRef = useRef<HTMLButtonElement>(null);
-  const min = config.min ?? 0;
-  // Só leitura não adiciona nem remove item; desabilitado mostra os botões apagados.
-  const canAdd = !readonly && (config.max === undefined || items.length < config.max);
-  const canRemove = !readonly && items.length > min;
-  const firstField = config.fields[0]?.name;
-  // Erro do array em si (o `min` do schema), não de um campo do item.
-  const arrayError = get(errors, config.name) as (FieldError & { root?: FieldError }) | undefined;
-  const arrayMessage = arrayError?.message ?? arrayError?.root?.message;
-  const arrayId = controlId(formId, config.name);
-
-  const removeAt = (index: number) => {
-    // Desenha já sem o item, para o foco achar o campo que fica.
-    flushSync(() => remove(index));
-    const remaining = items.length - 1;
-    if (remaining === 0 || firstField === undefined) {
-      addRef.current?.focus();
-      return;
-    }
-    const target = Math.max(index - 1, 0);
-    document.getElementById(controlId(formId, `${config.name}.${target}.${firstField}`))?.focus();
-  };
-
-  return (
-    <div className="flex flex-col gap-3">
-      {items.map((item, index) => (
-        <RepeatItem
-          key={item.id}
-          title={config.renderItemTitle?.(index) ?? messages.repeatItemTitle(index + 1)}
-          actions={
-            <>
-              {config.renderItemActions?.(index)}
-              {canRemove && (
-                <Button
-                  variant="text"
-                  color="neutral"
-                  size="icon"
-                  disabled={disabled}
-                  aria-label={messages.removeItem(index + 1)}
-                  onClick={() => removeAt(index)}
-                >
-                  {icons.delete}
-                </Button>
-              )}
-            </>
-          }
-        >
-          <div className="-mb-5 grid grid-cols-12 gap-x-4">
-            {/* O item entra inteiro, sem a altura de cada campo crescer de 0. */}
-            <AnimatePresence initial={false}>
-              {config.fields.map((field) => (
-                <FieldCell
-                  key={field.name}
-                  controller={controller}
-                  field={field}
-                  name={`${config.name}.${index}.${field.name}`}
-                  formId={formId}
-                />
-              ))}
-            </AnimatePresence>
-          </div>
-        </RepeatItem>
-      ))}
-      {arrayMessage && <FieldErrorText id={arrayId} error={[arrayMessage]} />}
-      {canAdd && (
-        <Button
-          ref={addRef}
-          variant="outlined"
-          color="neutral"
-          disabled={disabled}
-          // O erro do array (o mínimo de itens) descreve o botão que o resolve.
-          aria-describedby={arrayMessage ? errorId(arrayId) : undefined}
-          prependIcon={icons.add}
-          className="self-start"
-          onClick={() => append({})}
-        >
-          {config.addLabel ?? messages.addItem}
-        </Button>
-      )}
-    </div>
-  );
-}
-
-/** Um item da seção repetível: grupo nomeado pelo título, num `Card` compacto. */
-function RepeatItem({
-  title,
-  actions,
-  children,
-}: {
-  title: ReactNode;
-  actions: ReactNode;
-  children: ReactNode;
-}) {
-  const titleId = useId();
-  return (
-    <div role="group" aria-labelledby={titleId}>
-      <Card density="compact">
-        <div className="flex min-h-11 items-center justify-between gap-3 sm:min-h-9">
-          <p id={titleId} className="min-w-0 text-ui font-medium text-foreground">
-            {title}
-          </p>
-          <div className="flex shrink-0 items-center gap-1">{actions}</div>
-        </div>
-        {children}
-      </Card>
     </div>
   );
 }

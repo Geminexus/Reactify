@@ -25,8 +25,9 @@ import { useFormUploads } from "./use-form-uploads";
 import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
 import { isOptionalPath } from "./schema-paths";
+import { emptyTextAsUndefined } from "./empty-text";
 import { createKitErrorMap } from "../../lib/error-map";
-import { formBase, leafEntries, mergeDeep } from "../../lib/form-base";
+import { deepEqual, formBase, leafEntries, mergeDeep } from "../../lib/form-base";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKit } from "../../lib/kit-provider";
 
@@ -46,6 +47,27 @@ export interface FormControllerOptions<S extends z.ZodObject> {
   formRef?: Ref<FormBuilderHandle<z.infer<S>>>;
   /** Quem usa o controller, para os avisos de dev (`FormBuilder "<name>": ...`). */
   component?: "FormBuilder" | "FormDialog";
+  /** Ver `FormBuilderProps.validateOn`. Padrão `"submit"`. */
+  validateOn?: ValidateOn;
+}
+
+/** Quando o campo valida: no envio, ao sair do campo ou a cada mudança. */
+export type ValidateOn = "submit" | "blur" | "change";
+
+// O `validateOn` nos modos do react-hook-form (antes e depois do primeiro envio).
+const validationModes = {
+  submit: { mode: "onSubmit", reValidateMode: "onChange" },
+  blur: { mode: "onBlur", reValidateMode: "onBlur" },
+  change: { mode: "onChange", reValidateMode: "onChange" },
+} as const;
+
+/**
+ * A base do formulário a partir de valores parciais: o vazio de texto como
+ * `undefined` (`emptyTextAsUndefined`), os itens das seções repetíveis e a
+ * chave de todo campo (`formBase`).
+ */
+export function initialValues(sections: readonly FormSection[], values: object | undefined) {
+  return formBase(sections, emptyTextAsUndefined(sections, values));
 }
 
 /**
@@ -98,6 +120,12 @@ export interface FormController {
   isRequired: (name: string) => boolean;
   /** O acesso de fora (`formRef`); o mesmo objeto a vida toda. */
   handle: FormBuilderHandle;
+  /**
+   * Nova base a partir de valores parciais (`initialValues`: vazio de texto
+   * como `undefined`, itens das repetíveis, chave de todo campo); sem
+   * argumento, a base dos campos vazios.
+   */
+  resetTo: (values?: object) => void;
 }
 
 /**
@@ -181,6 +209,42 @@ function warnDisabledFieldErrors(
   }
 }
 
+/**
+ * Na montagem, os campos com `show`: caminho que o schema não tem falha já
+ * (não no envio); chave obrigatória avisa em dev, porque escondida ela não
+ * chega ao `onSubmit` e o tipo deve dizer isso.
+ */
+function checkShowFields(
+  schema: z.ZodObject,
+  fields: readonly FieldConfig[],
+  component: "FormBuilder" | "FormDialog",
+) {
+  for (const field of fields) {
+    if (!field.show) continue;
+    assertOmittable(schema, field.name);
+    if (isOptionalPath(schema, field.name) !== false) continue;
+    warnOnce(
+      `${component} "${field.name}": o campo tem \`show\` e é obrigatório no schema; escondido, ele não chega ao \`onSubmit\`. Use \`.optional()\` na chave.`,
+    );
+  }
+}
+
+/**
+ * `defaultValues` que muda depois (dado que chega) vira a nova base, e o que
+ * a pessoa editou fica (`keepDirtyValues`). Igualdade profunda decide: objeto
+ * inline recriado a cada render não reinicia nada. Não é o `values` do
+ * react-hook-form: o `resetOptions` dele valeria para todo `reset`
+ * (Descartar, `formRef.reset`), que deve trocar tudo.
+ */
+function useBaseFromDefaults(form: UseFormReturn<FieldValues>, base: Record<string, unknown>) {
+  const applied = useRef(base);
+  useEffect(() => {
+    if (deepEqual(applied.current, base)) return;
+    applied.current = base;
+    form.reset(base, { keepDirtyValues: true });
+  });
+}
+
 /** Campo visível para os valores atuais (`show` ausente = sempre). */
 export function isFieldVisible(field: FieldConfig, values: FieldValues) {
   return field.show ? field.show(values) : true;
@@ -193,8 +257,15 @@ export function isFieldVisible(field: FieldConfig, values: FieldValues) {
  *
  * Campo com `show` falso sai da validação: o schema roda sem a chave
  * (`omitPath`, que desce em nome com ponto), então o valor escondido não
- * bloqueia o envio nem chega ao `onSubmit`. `show` num schema com
- * refine/superRefine no objeto do caminho falha na montagem.
+ * bloqueia o envio nem chega ao `onSubmit`. Refinement (`refine`,
+ * `superRefine`) no objeto do caminho continua valendo, sobre o valor sem a
+ * chave. Campo com `show` que o schema obriga avisa em dev: escondido, ele não
+ * chega ao `onSubmit`, e o tipo deve dizer isso (`.optional()`).
+ *
+ * O vazio de texto (`text`, `textarea`, `secret`, `otp`) é `undefined` no
+ * formulário: na digitação (a célula troca o `""`), nos valores iniciais e em
+ * todo reset. `defaultValues` que muda (igualdade profunda) vira a nova base
+ * sem apagar o que a pessoa já editou (`keepDirtyValues`).
  *
  * O envio dos arquivos de cada campo (`uploadsOf`, `useFormUploads`) mora
  * aqui, não no campo: o bloqueio que ele causa (arquivo do valor enviando ou
@@ -230,10 +301,10 @@ export function useFormController<S extends z.ZodObject>({
   onSubmitError,
   formRef,
   component = "FormBuilder",
+  validateOn = "submit",
 }: FormControllerOptions<S>): FormController {
   const fields = sectionFields(sections as FormSection[]);
-  // Falha na montagem, não no envio: schema que não aceita `omit` no caminho.
-  for (const field of fields) if (field.show) assertOmittable(schema, field.name);
+  checkShowFields(schema, fields, component);
 
   // O resolver lê a config mais recente sem recriar o formulário.
   const { messages, locale } = useKit();
@@ -252,6 +323,7 @@ export function useFormController<S extends z.ZodObject>({
     schema,
     sections: sections as FormSection[],
     component,
+    validateOn,
     onDirtyChange,
     onSubmitError,
   };
@@ -291,13 +363,16 @@ export function useFormController<S extends z.ZodObject>({
     return { values: {}, errors };
   };
 
+  const base = initialValues(sections as FormSection[], defaultValues);
   const form = useForm<FieldValues>({
     resolver,
-    defaultValues: formBase(sections as FormSection[], defaultValues) as DefaultValues<FieldValues>,
+    defaultValues: base as DefaultValues<FieldValues>,
+    ...validationModes[validateOn],
     // Todos os erros de cada campo (não só o primeiro): o campo mostra o
     // primeiro e os demais no selo "+N".
     criteriaMode: "all",
   });
+  useBaseFromDefaults(form, base);
   const uploads = useFormUploads(form, messagesRef);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [invalidAttempt, setInvalidAttempt] = useState(0);
@@ -385,6 +460,8 @@ export function useFormController<S extends z.ZodObject>({
     revealInvalid,
     isRequired: (name) => isOptionalPath(schema, name) === false,
     handle,
+    // Sem valores, a base dos campos vazios (não a base atual, como o `reset()` do handle).
+    resetTo: (values) => handle.reset((values ?? {}) as DefaultValues<FieldValues>),
   };
 }
 
@@ -393,6 +470,7 @@ interface LatestOptions {
   schema: z.ZodObject;
   sections: FormSection[];
   component: "FormBuilder" | "FormDialog";
+  validateOn: ValidateOn;
   onDirtyChange?: (dirty: boolean) => void;
   onSubmitError?: (error: unknown) => string | void;
 }
@@ -440,8 +518,15 @@ function useFormHandle({
       },
     });
     // Só avisos com valor novo (digitação ou `setValue`), não os da validação.
-    const watcher = form.watch((_values, { name }) => {
-      if (name && form.getFieldState(name).invalid) void form.trigger(name);
+    const watcher = form.watch((_values, { name, type }) => {
+      if (!name || !form.getFieldState(name).invalid) return;
+      // A digitação que o próprio react-hook-form já revalida (`validateOn`
+      // "change", ou "submit" depois do primeiro envio) não ganha outra rodada.
+      const { validateOn } = latest.current;
+      const revalidatedByMode =
+        validateOn === "change" || (validateOn === "submit" && live.current.submitted);
+      if (type === "change" && revalidatedByMode) return;
+      void form.trigger(name);
     });
     return () => {
       unsubscribe();
@@ -453,7 +538,7 @@ function useFormHandle({
     reset: (values) => {
       setFormErrors([]);
       if (values === undefined) form.reset();
-      else form.reset(formBase(latest.current.sections, values));
+      else form.reset(initialValues(latest.current.sections, values));
     },
     validate: async () => {
       const valid = await form.trigger();
@@ -465,10 +550,12 @@ function useFormHandle({
       form.clearErrors();
       setFormErrors([]);
     },
-    setValues: (values, options) => {
+    setValues: (given, options) => {
       const dirty = options?.dirty !== false;
+      // O vazio de texto entra como `undefined`, como na digitação.
+      const values = emptyTextAsUndefined(latest.current.sections, given);
       // Campo a campo: `setValue` num objeto inteiro trocaria os vizinhos não citados.
-      for (const [name, value] of leafEntries(values as Record<string, unknown>)) {
+      for (const [name, value] of leafEntries(values)) {
         form.setValue(name, value, {
           shouldDirty: dirty,
           // Depois do primeiro envio, o campo revalida ao mudar (como ao digitar).
@@ -478,7 +565,7 @@ function useFormHandle({
       if (dirty) return;
       // Sem contar como alteração: o escrito entra na base, e o resto da base fica.
       const base = formBase(latest.current.sections, live.current.base);
-      form.reset(mergeDeep(base, values as Record<string, unknown>), {
+      form.reset(mergeDeep(base, values), {
         keepValues: true,
         keepErrors: true,
         keepTouched: true,

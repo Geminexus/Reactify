@@ -4,6 +4,7 @@ import { Controller, useWatch } from "react-hook-form";
 
 import type { ColSpan, FieldConfig } from "./field-types";
 import { rendererFor } from "./field-registry";
+import { textFieldTypes } from "./empty-text";
 import { fieldErrorMessages } from "./field-error-messages";
 import { describedBy, FieldFrame, useFieldClassNames } from "./fields/field-frame";
 import type { FormController } from "./use-form-controller";
@@ -139,12 +140,18 @@ function FieldSlot({
   const disabled = form.disabled || fieldDisabled;
   const readonly = form.readonly || config.readonly === true;
   const required = controller.isRequired(name);
+  // O vazio de texto (`""`) entra no formulário como `undefined`: é o que o
+  // `.optional()` aceita, e digitar e apagar volta ao valor inicial.
+  const emptyAsUndefined = textFieldTypes.has(config.type);
   return (
     <Controller
       control={controller.form.control}
       name={name}
       render={({ field: control, fieldState }) => {
         const error = fieldErrorMessages(fieldState.error);
+        const onChange = emptyAsUndefined
+          ? (next: unknown) => control.onChange(next === "" ? undefined : next)
+          : control.onChange;
         if (config.component) {
           const Custom = config.component;
           const custom = (
@@ -152,7 +159,7 @@ function FieldSlot({
               id={id}
               name={name}
               value={value}
-              onChange={control.onChange}
+              onChange={onChange}
               onBlur={control.onBlur}
               error={error}
               describedBy={
@@ -192,7 +199,7 @@ function FieldSlot({
             config={config}
             id={id}
             value={value}
-            onChange={control.onChange}
+            onChange={onChange}
             onBlur={control.onBlur}
             inputRef={control.ref}
             error={error}

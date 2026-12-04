@@ -1,14 +1,12 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { get, type DefaultValues, type FieldValues } from "react-hook-form";
+import { useId, useState, type FormEvent } from "react";
+import { get, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button } from "../actions/button/button";
-import { Alert } from "../feedback/alert/alert";
-import { Skeleton } from "../feedback/skeleton/skeleton";
 import { sectionEntries, type FormSection } from "./form-sections";
 import { FormBody, type FormBuilderProps } from "./form-builder";
+import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import { isFieldVisible, useFormController } from "./use-form-controller";
-import { formBase } from "../../lib/form-base";
 import { Stepper } from "../navigation/stepper/stepper";
 import { Dialog, type DialogPart } from "../overlay/dialog/dialog";
 import type { ClassNames } from "../../lib/customization";
@@ -42,8 +40,6 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   description?: string;
   /** Verbo do envio ("Cadastrar produto"); o diálogo fecha quando o `onSubmit` resolve. */
   submitLabel: string;
-  /** Valores iniciais buscados ao abrir (edição); enquanto carrega, mostra o esqueleto. */
-  loadDefaults?: () => Promise<DefaultValues<z.infer<S>>>;
   /**
    * Wizard: cada etapa agrupa seções. "Próximo" (ou Enter num campo) valida só
    * os campos visíveis da etapa e avança; o `onSubmit` só roda na última.
@@ -56,8 +52,6 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
    */
   confirmOnClose?: boolean;
 }
-
-type LoadState = "loading" | "ready" | "error";
 
 /** Seções de cada etapa; id desconhecido falha explícito. */
 function resolveSteps<V extends z.ZodObject>(
@@ -137,6 +131,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     classNames,
     disabled = false,
     readonly = false,
+    validateOn,
   } = useKitDefaults("FormDialog", allProps);
   const generatedId = useId();
   const formId = id ?? generatedId;
@@ -150,6 +145,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     onDirtyChange,
     formRef,
     component: "FormDialog",
+    validateOn,
   });
   const { form } = controller;
   // Ler `isDirty` no render assina o formulário a ele (o proxy do
@@ -158,47 +154,24 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
 
   const pages = resolveSteps<S>(sections, steps);
   const [stepIndex, setStepIndex] = useState(0);
-  const [load, setLoad] = useState<LoadState>("ready");
   const [session, setSession] = useState(0);
   const [wasOpen, setWasOpen] = useState(false);
 
-  // Ao abrir, começa uma sessão nova: primeira etapa e, se houver, a carga.
+  // Ao abrir, começa uma sessão nova: primeira etapa, a base do
+  // `defaultValues` e, se houver, a carga.
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
       setSession((current) => current + 1);
       setStepIndex(0);
-      setLoad(loadDefaults ? "loading" : "ready");
     }
   }
-
-  // A carga lê a config mais recente sem reabrir a sessão a cada render.
-  const latest = useRef({ defaultValues, loadDefaults, sections });
-  useEffect(() => {
-    latest.current = { defaultValues, loadDefaults, sections };
+  const { state: load, retry } = useDefaultsLoader({
+    session,
+    controller,
+    defaultValues,
+    loadDefaults,
   });
-
-  useEffect(() => {
-    if (session === 0) return;
-    const { defaultValues: initial, loadDefaults: loader } = latest.current;
-    // Os itens vazios das seções repetíveis entram como valor inicial.
-    const config = latest.current.sections as FormSection[];
-    form.reset(formBase(config, initial));
-    if (!loader) return;
-    let current = true;
-    loader().then(
-      (loaded) => {
-        if (!current) return;
-        // `reset` com o carregado: valor que veio do servidor não conta como alteração.
-        form.reset(formBase(config, { ...initial, ...loaded }));
-        setLoad("ready");
-      },
-      () => current && setLoad("error"),
-    );
-    return () => {
-      current = false;
-    };
-  }, [session, form]);
 
   const isLast = stepIndex === pages.length - 1;
 
@@ -272,14 +245,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
           />
         )}
         {load === "loading" && <LoadingFields />}
-        {load === "error" && (
-          <LoadError
-            onRetry={() => {
-              setLoad("loading");
-              setSession((current) => current + 1);
-            }}
-          />
-        )}
+        {load === "error" && <LoadError onRetry={retry} />}
         {load === "ready" && (
           <FormBody
             controller={controller}
@@ -355,34 +321,5 @@ function FormDialogFooter({
         </Button>
       )}
     </>
-  );
-}
-
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  const { messages } = useKit();
-  return (
-    <Alert tone="danger" title={messages.formLoadErrorTitle}>
-      <div className="flex flex-col items-start gap-2">
-        <span>{messages.formLoadErrorDescription}</span>
-        <Button variant="outlined" color="neutral" onClick={onRetry}>
-          {messages.retry}
-        </Button>
-      </div>
-    </Alert>
-  );
-}
-
-/** Esqueleto no formato de rótulo + campo; o `role="status"` anuncia a carga. */
-function LoadingFields() {
-  const { messages } = useKit();
-  return (
-    <div role="status" aria-label={messages.loadingData} className="flex flex-col gap-5">
-      {[0, 1, 2].map((row) => (
-        <div key={row} className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-11 w-full md:h-9" />
-        </div>
-      ))}
-    </div>
   );
 }
