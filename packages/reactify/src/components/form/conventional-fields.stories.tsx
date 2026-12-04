@@ -4,6 +4,9 @@ import { expect, userEvent, within } from "storybook/test";
 import { AutocompleteField } from "./fields/autocomplete-field";
 import { CheckboxField } from "./fields/checkbox-field";
 import { CurrencyField } from "./fields/currency-field";
+import { DateField } from "./fields/date-field";
+import { FileField } from "./fields/file-field";
+import type { DateRangeValue } from "./field-types";
 import { NumberField } from "./fields/number-field";
 import { OtpField } from "./fields/otp-field";
 import { RadioField } from "./fields/radio-field";
@@ -23,7 +26,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          "Os campos do formulário como componentes soltos, para usar sem o `FormBuilder`: `TextField`, `TextareaField`, `NumberField`, `CurrencyField`, `OtpField`, `SecretField`, `SelectField`, `AutocompleteField`, `RadioField`, `CheckboxField`, `SwitchField` e `SliderField`. O desenho é o mesmo do campo do formulário.",
+          "Os campos do formulário como componentes soltos, para usar sem o `FormBuilder`: `TextField`, `TextareaField`, `NumberField`, `CurrencyField`, `OtpField`, `SecretField`, `SelectField`, `AutocompleteField`, `RadioField`, `CheckboxField`, `SwitchField`, `SliderField`, `DateField` e `FileField`. O desenho é o mesmo do campo do formulário.",
           "",
           "**Quando usar**",
           "",
@@ -207,6 +210,83 @@ export const VariosClientes = meta.story({
       description: {
         story:
           "Com `multiple`, o valor é a lista dos `value` (`string[]`) e o `onChange` recebe a lista.",
+      },
+    },
+  },
+});
+
+// Envio simulado: avança o progresso em passos e termina sem rede.
+function sendInvoice(_file: File, onProgress: (ratio: number) => void) {
+  return new Promise<void>((resolve) => {
+    let ratio = 0;
+    const timer = setInterval(() => {
+      ratio += 0.25;
+      onProgress(Math.min(ratio, 1));
+      if (ratio >= 1) {
+        clearInterval(timer);
+        resolve();
+      }
+    }, 300);
+  });
+}
+
+function DeliverySchedule() {
+  const [delivery, setDelivery] = useState<Date | undefined>(undefined);
+  const [pickup, setPickup] = useState<DateRangeValue | undefined>(undefined);
+  const [invoices, setInvoices] = useState<File[]>([]);
+  const today = new Date();
+
+  return (
+    <div className="grid w-full max-w-4xl gap-6 md:grid-cols-2">
+      <div className="flex flex-col gap-4">
+        <DateField label="Entrega" min={today} clearable value={delivery} onChange={setDelivery} />
+        <DateField
+          label="Janela de coleta"
+          hint="Escolha o primeiro e o último dia no calendário."
+          range
+          min={today}
+          clearable
+          value={pickup}
+          onChange={setPickup}
+        />
+        <FileField
+          label="Nota fiscal"
+          hint="PDF de até 2 MB."
+          accept=".pdf"
+          maxSize={2_000_000}
+          multiple
+          upload={sendInvoice}
+          value={invoices}
+          onChange={setInvoices}
+        />
+      </div>
+      <Summary
+        value={{
+          delivery: delivery?.toLocaleDateString("pt-BR"),
+          pickup: pickup && [
+            pickup.from.toLocaleDateString("pt-BR"),
+            pickup.to.toLocaleDateString("pt-BR"),
+          ],
+          invoices: invoices.map((file) => file.name),
+        }}
+      />
+    </div>
+  );
+}
+
+export const AgendamentoEAnexo = meta.story({
+  name: "Agendamento e anexo",
+  render: () => <DeliverySchedule />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Entrega" }), "15032099");
+    await expect(canvas.getByLabelText("Resumo do valor")).toHaveTextContent("15/03/2099");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Agendamento de entrega (data e intervalo no calendário) e anexo da nota fiscal com envio simulado: a barra avança e o arquivo fica concluído.",
       },
     },
   },

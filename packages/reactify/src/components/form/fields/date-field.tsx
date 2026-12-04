@@ -1,9 +1,10 @@
-import { useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactElement, type Ref } from "react";
 import { eachDayOfInterval, isAfter, isBefore, startOfDay } from "date-fns";
 import type { Matcher } from "react-day-picker";
 import { z } from "zod";
 
 import type { DateRangeValue, FieldConfig, FieldRendererProps } from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Button } from "../../actions/button/button";
 import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/format";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -398,5 +399,37 @@ export function DateFieldRenderer({
         </PopoverContent>
       </Popover>
     </FieldFrame>
+  );
+}
+
+/**
+ * Props do `DateField`: a config do tipo `date` mais o contrato de valor. O
+ * valor é um `Date` (ou `null` sem data) e, com `range`, um
+ * `{ from, to }` (ou `null`).
+ */
+export type DateFieldProps =
+  | (ConventionalProps<DateFieldConfig, Date | null> & { range?: false })
+  | (ConventionalProps<DateFieldConfig, DateRangeValue | null> & { range: true });
+
+/**
+ * Data fora do `FormBuilder`, com a mesma máscara do `locale` do
+ * `KitProvider` e o mesmo calendário do campo `date` do formulário. Controlado
+ * com `value`, não controlado com `defaultValue`; o `onChange` recebe o
+ * `Date` (ou `{ from, to }` com `range`) e `undefined` ao limpar. Texto
+ * digitado que não é uma data aceita chega como `Date` inválido, que o
+ * `z.date()` do schema recusa. Serve direto no `Controller` do react-hook-form
+ * (`{...field}`).
+ *
+ * @example <DateField label="Entrega" min={new Date()} />
+ */
+export function DateField(props: DateFieldProps): ReactElement {
+  return (
+    <DateFieldRenderer
+      {...useConventionalField<DateFieldConfig, Date | DateRangeValue | null>(
+        "date",
+        props as ConventionalProps<DateFieldConfig, Date | DateRangeValue | null>,
+        null,
+      )}
+    />
   );
 }

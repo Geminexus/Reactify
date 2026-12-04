@@ -1,10 +1,9 @@
-import { useCallback, useRef, useState, type RefObject } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 import { get, type FieldValues, type UseFormReturn } from "react-hook-form";
 
-import type { FieldUploads, FileUpload, FileUploadState } from "./field-types";
+import type { FieldUploads } from "./field-types";
 import type { KitMessages } from "../../lib/messages";
-
-type UploadStates = ReadonlyMap<File, FileUploadState>;
+import { useUploadStore, type UploadStates } from "./use-upload-store";
 
 /**
  * O motivo de o campo não poder enviar, pelos arquivos do valor: envio em
@@ -49,105 +48,45 @@ export function useFormUploads(
   form: UseFormReturn<FieldValues>,
   messagesRef: RefObject<KitMessages>,
 ) {
-  const store = useRef<UploadStates>(new Map());
   // Os caminhos de campo que já pediram o envio (`uploadsOf`): onde procurar
   // arquivo no valor, para bloquear e para descartar estado órfão.
   const names = useRef(new Set<string>());
-  // O estado mora no `ref` (o resolver lê na hora); a versão só redesenha.
-  const [, setVersion] = useState(0);
 
-  const update = useCallback(
-    (change: (states: Map<File, FileUploadState>) => boolean) => {
-      const states = new Map(store.current);
-      if (!change(states)) return;
+  // Os arquivos que estão no valor de algum campo de envio.
+  const retained = useCallback(() => {
+    const values = form.getValues();
+    return [...names.current].flatMap((name) => filesIn(get(values, name)));
+  }, [form]);
+
+  // O bloqueio mudou para algum campo: depois de um envio do formulário,
+  // revalida os afetados.
+  const onChange = useCallback(
+    (previous: UploadStates, next: UploadStates) => {
       const values = form.getValues();
       const messages = messagesRef.current;
       const affected = [...names.current].filter(
         (name) =>
-          uploadBlock(store.current, get(values, name), messages) !==
-          uploadBlock(states, get(values, name), messages),
+          uploadBlock(previous, get(values, name), messages) !==
+          uploadBlock(next, get(values, name), messages),
       );
-      store.current = states;
-      setVersion((version) => version + 1);
       if (affected.length > 0 && form.formState.isSubmitted) void form.trigger(affected);
     },
     [form, messagesRef],
   );
 
-  const start = useCallback(
-    (file: File, upload: FileUpload) => {
-      update((states) => {
-        states.set(file, { status: "uploading", ratio: 0 });
-        return true;
-      });
-      // Só o envio em andamento recebe progresso; o resultado vale para o
-      // arquivo que ainda está no mapa (o descartado sai e não volta).
-      const progress = (ratio: number) => {
-        if (!Number.isFinite(ratio)) {
-          throw new Error(
-            `O upload de "${file.name}" informou um progresso que não é número: ${ratio}.`,
-          );
-        }
-        update((states) => {
-          if (states.get(file)?.status !== "uploading") return false;
-          states.set(file, { status: "uploading", ratio: Math.min(1, Math.max(0, ratio)) });
-          return true;
-        });
-      };
-      const finish = (state: FileUploadState) =>
-        update((states) => {
-          if (states.get(file)?.status !== "uploading") return false;
-          states.set(file, state);
-          return true;
-        });
-      // `upload` que lança antes de devolver a promessa também é falha.
-      let sending: Promise<void>;
-      try {
-        sending = upload(file, progress);
-      } catch (error) {
-        sending = Promise.reject(error);
-      }
-      sending.then(
-        () => finish({ status: "done" }),
-        () => finish({ status: "failed" }),
-      );
-    },
-    [update],
-  );
-
-  // Descarta o estado dos arquivos que não estão no valor de nenhum campo.
-  // `files` é a lista que o campo acabou de ver (o valor dele agora).
-  const keepOnly = useCallback(
-    (files: readonly File[]) =>
-      update((states) => {
-        const values = form.getValues();
-        const kept = new Set<File>(files);
-        for (const name of names.current) {
-          for (const file of filesIn(get(values, name))) kept.add(file);
-        }
-        let changed = false;
-        for (const file of states.keys()) {
-          if (!kept.has(file)) {
-            states.delete(file);
-            changed = true;
-          }
-        }
-        return changed;
-      }),
-    [form, update],
-  );
+  const { states, current, start, keepOnly } = useUploadStore({ retained, onChange });
 
   /** O bloqueio do campo para os valores dados (o resolver passa os dele). */
   const blockFor = useCallback(
     (name: string, values: FieldValues) =>
-      uploadBlock(store.current, get(values, name), messagesRef.current),
-    [messagesRef],
+      uploadBlock(current(), get(values, name), messagesRef.current),
+    [current, messagesRef],
   );
 
   /** O envio de um campo, como o renderizador recebe. */
   const uploadsOf = (name: string): FieldUploads => {
     names.current.add(name);
-    return { states: store.current, start, keepOnly };
+    return { states, start, keepOnly };
   };
 
   return { names: () => [...names.current], blockFor, uploadsOf };

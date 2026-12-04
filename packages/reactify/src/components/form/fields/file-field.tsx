@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type DragEvent, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type DragEvent,
+  type ReactElement,
+  type Ref,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { z } from "zod";
 
@@ -8,6 +16,7 @@ import type {
   FieldUploads,
   FileUploadState,
 } from "../field-types";
+import { useConventionalField, useLocalUploads, type ConventionalProps } from "./conventional";
 import { Button } from "../../actions/button/button";
 import { formatBytes } from "../../../lib/format";
 import { LoadingBorder } from "../../../lib/loading-border";
@@ -459,5 +468,29 @@ export function FileFieldRenderer({
         </AnimatePresence>
       </ul>
     </FieldFrame>
+  );
+}
+
+/** Props do `FileField`: a config do tipo `file` mais o contrato de valor (lista de `File`, vazia `[]`). */
+export type FileFieldProps = ConventionalProps<FileFieldConfig, File[]>;
+
+/**
+ * Arquivos fora do `FormBuilder`, com a mesma área de soltar, as mesmas
+ * recusas (`accept`, `maxSize`, `maxFiles`) e o mesmo envio (`upload`, com
+ * progresso e "Tentar de novo") do campo `file` do formulário. O estado do
+ * envio fica no próprio campo: sem formulário, nada bloqueia o envio de quem
+ * usa. Controlado com `value`, não controlado com `defaultValue`; o
+ * `onChange` recebe a lista de `File` (`[]` ao esvaziar). Serve direto no
+ * `Controller` do react-hook-form (`{...field}`).
+ *
+ * @example <FileField label="Nota fiscal" accept=".pdf" maxSize={2_000_000} />
+ */
+export function FileField(props: FileFieldProps): ReactElement {
+  const uploads = useLocalUploads();
+  return (
+    <FileFieldRenderer
+      {...useConventionalField<FileFieldConfig, File[]>("file", props, [])}
+      uploads={uploads}
+    />
   );
 }
