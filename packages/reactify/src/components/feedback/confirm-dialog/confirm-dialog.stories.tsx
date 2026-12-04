@@ -146,13 +146,13 @@ const invoiceOptions: ConfirmOptions = {
   },
 };
 
-/** Falha na primeira tentativa, sucesso na segunda: o erro do servidor aparece na caixa. */
+/** Falha nas tentativas ímpares e passa nas pares: reabrir a caixa mostra o erro de novo. */
 function deleteInvoiceWithWait() {
   let attempts = 0;
   return async () => {
     attempts += 1;
     await new Promise((resolve) => setTimeout(resolve, 1200));
-    if (attempts === 1)
+    if (attempts % 2 === 1)
       throw { problem: { detail: "A fatura FAT-2026-0318 já tem pagamento conciliado." } };
   };
 }
@@ -179,6 +179,23 @@ export const ExcluirComEspera = meta.story({
       }}
     />
   ),
+  // Integração no navegador: erro na primeira tentativa, sucesso na segunda.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Excluir fatura" }));
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Excluir a fatura FAT-2026-0318?",
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Excluir fatura" }));
+    const alert = await within(dialog).findByRole("alert", {}, { timeout: 4000 });
+    expect(alert).toHaveTextContent("Não foi possível concluir");
+    expect(alert).toHaveTextContent("já tem pagamento conciliado");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Excluir fatura" }));
+    expect(
+      await canvas.findByText("Resposta: confirmou", {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
+  },
 });
 
 export const Customizada = meta.story({
