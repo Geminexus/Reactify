@@ -159,7 +159,7 @@ dele, ou `null` fora de um `AppShell`. Devolve `isMobile` (abaixo do
 celular), `hasStart`, `variant` (`flat` ou `inset`, já resolvido: `inset`
 vira `flat` no celular), `desktopStartOpen` e `setDesktopStartOpen` (no
 desktop, a navegação `start` no estado padrão do modo: a permanente à vista
-ou o rail recolhido; `false` esconde a permanente e fixa o rail expandido).
+ou o rail recolhido; `false` esconde a permanente e fixa o rail expandido), mais `startMode` (o modo da `Drawer` `start`, que ela registra).
 
 Use para uma peça própria que muda com a casca: um botão que abre a
 navegação (`setOpen(true)` no celular, `setDesktopStartOpen` no desktop) ou um

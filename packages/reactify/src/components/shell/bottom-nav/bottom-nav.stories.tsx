@@ -49,6 +49,8 @@ const meta = preview.meta({
           variant: "flat",
           desktopStartOpen: true,
           setDesktopStartOpen: () => {},
+          startMode: null,
+          setStartMode: () => {},
         }}
       >
         <div className="h-48">

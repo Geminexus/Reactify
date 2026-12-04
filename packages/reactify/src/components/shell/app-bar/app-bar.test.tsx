@@ -19,6 +19,8 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     variant: "flat",
     desktopStartOpen: true,
     setDesktopStartOpen: vi.fn(),
+    startMode: null,
+    setStartMode: vi.fn(),
     ...overrides,
   };
 }
@@ -226,5 +228,57 @@ describe("AppBar: conteúdo, título e menu", () => {
     expect(screen.getByRole("complementary")).toHaveAttribute("data-expanded");
     await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
     expect(screen.getByRole("complementary")).not.toHaveAttribute("data-expanded");
+  });
+});
+
+describe("AppBar: aria-expanded e o estado único do rail", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const railNav: NavConfig = [
+    {
+      id: "sales",
+      label: "Vendas",
+      items: [{ id: "orders", label: "Pedidos", icon: <span />, href: "/pedidos" }],
+    },
+  ];
+
+  function railShell() {
+    stubMatchMedia(true);
+    render(
+      <AppShell
+        appBar={<AppBar title="Pedidos" menuButton="always" />}
+        start={<Drawer mode="rail" nav={railNav} />}
+      />,
+    );
+  }
+
+  it("com rail, aria-expanded segue a expansão fixa, antes e depois do clique", async () => {
+    railShell();
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-expanded");
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("fixar pelo toggle do rail e depois clicar no menu recolhe o rail", async () => {
+    railShell();
+    await userEvent.click(screen.getByRole("button", { name: "Expandir menu" }));
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(screen.getByRole("complementary")).not.toHaveAttribute("data-pinned");
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 });

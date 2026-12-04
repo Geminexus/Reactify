@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -147,6 +148,14 @@ export function Drawer(allProps: DrawerProps) {
   // fixa expandida.
   const fromShellDesktop = shell !== null && location === "start" && !shell.isMobile;
   const startCollapsedByShell = fromShellDesktop && !shell.desktopStartOpen;
+  // Informa o modo ao shell, para o botão da AppBar saber o que `desktopStartOpen`
+  // significa (permanente à vista ou rail recolhido).
+  const setStartMode = shell?.setStartMode;
+  useEffect(() => {
+    if (!setStartMode || location !== "start") return;
+    setStartMode(ownMode);
+    return () => setStartMode(null);
+  }, [setStartMode, location, ownMode]);
   const name = label ?? messages.mainNavigation;
   const inset = shell?.variant === "inset";
 
@@ -240,11 +249,14 @@ export function Drawer(allProps: DrawerProps) {
         aria-label={name}
         {...rest}
         location={location}
-        pinned={open || startCollapsedByShell}
+        // No desktop, dentro do shell, o estado do rail `start` é um só, o do
+        // shell (`open` interno fica ignorado, como no celular).
+        pinned={fromShellDesktop ? !shell.desktopStartOpen : open}
         onPinnedChange={(next) => {
-          // Desafixar um rail que o shell fixou devolve o estado padrão.
-          if (startCollapsedByShell && !next) shell?.setDesktopStartOpen(true);
-          setOpen(next);
+          if (fromShellDesktop) {
+            shell.setDesktopStartOpen(!next);
+            onOpenChange?.(next);
+          } else setOpen(next);
         }}
         className={className}
         toggleClassName={classNames?.railToggle}

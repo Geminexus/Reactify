@@ -104,11 +104,21 @@ export function AppBar(allProps: AppBarProps) {
   const showMenu = shell !== null && shell.hasStart && (shell.isMobile || menuButton === "always");
   // No celular o botão abre a drawer temporária; no desktop alterna a
   // navegação `start` entre o estado padrão do modo e o outro.
-  const menuOpen = shell === null ? false : shell.isMobile ? shell.open : shell.desktopStartOpen;
+  // No rail o estado padrão é o recolhido: "à vista" é a expansão fixa, o
+  // inverso de `desktopStartOpen`. Na permanente os dois coincidem.
+  const railMode = shell?.startMode === "rail";
+  const menuOpen =
+    shell === null
+      ? false
+      : shell.isMobile
+        ? shell.open
+        : railMode
+          ? !shell.desktopStartOpen
+          : shell.desktopStartOpen;
   const setMenuOpen = (next: boolean) => {
     if (shell === null) return;
     if (shell.isMobile) shell.setOpen(next);
-    else shell.setDesktopStartOpen(next);
+    else shell.setDesktopStartOpen(railMode ? !next : next);
   };
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
 
