@@ -17,7 +17,7 @@ import type { FormSection } from "./form-sections";
 import { hiddenPaths, isHiddenPath, resolveSections, sectionNamedEntries } from "./form-visibility";
 import { FormBody, type FormBuilderPart, type FormBuilderProps } from "./form-builder";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
-import { useFormController } from "./use-form-controller";
+import { useFormController, type FormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
 import {
   Dialog,
@@ -77,9 +77,10 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   mobile?: DialogProps["mobile"];
   /**
    * Ações extras no rodapé, antes do Cancelar (um "Excluir" destrutivo, por
-   * exemplo). Não enviam o formulário.
+   * exemplo). Não enviam o formulário. Em função, recebe `{ submitting }`
+   * para desabilitar a ação enquanto o envio corre, como o Cancelar.
    */
-  actions?: ReactNode;
+  actions?: ReactNode | ((state: { submitting: boolean }) => ReactNode);
   /** Verbo do envio ("Cadastrar produto"); o diálogo fecha quando o `onSubmit` resolve. */
   submitLabel: string;
   /**
@@ -200,28 +201,17 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     readonly = false,
     validateOn: givenValidateOn,
   } = useKitDefaults("FormDialog", allProps);
-  // O formulário de dentro lê a chave `FormBuilder` como o `FormBuilder`: a
-  // chave `FormDialog` vence no `validateOn`, e as classes dos dois somam.
-  const { validateOn, classNames: formParts } = useKitDefaults("FormBuilder", {
-    validateOn: givenValidateOn,
-    classNames: formClassNames,
+  const { validateOn, classNames: formParts } = useInnerFormDefaults(
+    givenValidateOn,
+    formClassNames,
+  );
+  const [open, setOpen] = useDialogOpen({
+    open: givenOpen,
+    defaultOpen,
+    onOpenChange,
+    hasTrigger: Boolean(trigger),
   });
-  if (givenOpen === undefined && defaultOpen === undefined && !trigger) {
-    warnOnce(
-      "FormDialog: sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
-    );
-  }
-  const [open, setOpen] = useControllableState({
-    value: givenOpen,
-    defaultValue: defaultOpen ?? false,
-    onChange: onOpenChange,
-    name: "FormDialog.open",
-  });
-  if (steps && !givenSections) {
-    throw new Error(
-      "FormDialog: `steps` cita as seções por `id` e pede `sections`; o atalho `fields` não tem seção para citar.",
-    );
-  }
+  assertStepSections(steps, givenSections);
   // O atalho `fields` vira uma seção sem título, criada uma vez.
   const sections = useMemo(
     () => resolveSections("FormDialog", givenSections, fields),
@@ -269,27 +259,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
 
   const isLast = stepIndex === pages.length - 1;
 
-  const goNext = async () => {
-    const { names, paths } = stepTargets(pages[stepIndex] as FormSection[], form.getValues());
-    if (await form.trigger(names)) return setStepIndex(stepIndex + 1);
-    // Como no envio: treme e abre a seção recolhida com erro; só então o
-    // foco vai ao primeiro campo com erro, na ordem da tela.
-    controller.revealInvalid();
-    const first = paths.find((path) => form.getFieldState(path).invalid);
-    if (first) form.setFocus(first);
-  };
-
-  const submit = async () => {
-    await controller.submit();
-    if (pages.length === 1) return;
-    // Erro do servidor em campo de outra etapa: leva a pessoa até ele.
-    const withError = pages.findIndex((page) =>
-      sectionNamedEntries(page as FormSection[]).some(
-        (entry) => form.getFieldState(entry.name).invalid,
-      ),
-    );
-    if (withError !== -1 && withError !== stepIndex) setStepIndex(withError);
-  };
+  const { goNext, submit } = stepActions({ pages, stepIndex, setStepIndex, controller });
 
   // "Próximo" e o envio são os dois `type="submit"` do form: clicar neles ou
   // dar Enter num campo cai aqui. Na etapa intermediária, valida a etapa e
@@ -319,13 +289,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
 
   return (
     <>
-      {trigger &&
-        cloneElement(trigger, {
-          onClick: (event: MouseEvent) => {
-            trigger.props.onClick?.(event);
-            setOpen(true);
-          },
-        })}
+      {trigger && withOpenOnClick(trigger, () => setOpen(true))}
       <Dialog
         open={open}
         onOpenChange={setOpen}
@@ -371,6 +335,103 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
   );
 }
 
+/** `steps` cita seções por `id`: sem `sections` (só o atalho `fields`), falha explícito. */
+function assertStepSections(steps: unknown, sections: unknown) {
+  if (steps && !sections) {
+    throw new Error(
+      "FormDialog: `steps` cita as seções por `id` e pede `sections`; o atalho `fields` não tem seção para citar.",
+    );
+  }
+}
+
+/** Avançar de etapa (validando a atual) e enviar, com o foco no primeiro erro. */
+function stepActions({
+  pages: givenPages,
+  stepIndex,
+  setStepIndex,
+  controller,
+}: {
+  pages: readonly (readonly unknown[])[];
+  stepIndex: number;
+  setStepIndex: (index: number) => void;
+  controller: FormController;
+}) {
+  const { form } = controller;
+  const pages = givenPages as FormSection[][];
+  const goNext = async () => {
+    const { names, paths } = stepTargets(pages[stepIndex] as FormSection[], form.getValues());
+    if (await form.trigger(names)) return setStepIndex(stepIndex + 1);
+    // Como no envio: treme e abre a seção recolhida com erro; só então o
+    // foco vai ao primeiro campo com erro, na ordem da tela.
+    controller.revealInvalid();
+    const first = paths.find((path) => form.getFieldState(path).invalid);
+    if (first) form.setFocus(first);
+  };
+
+  const submit = async () => {
+    await controller.submit();
+    if (pages.length === 1) return;
+    // Erro do servidor em campo de outra etapa: leva a pessoa até ele.
+    const withError = pages.findIndex((page) =>
+      sectionNamedEntries(page).some((entry) => form.getFieldState(entry.name).invalid),
+    );
+    if (withError !== -1 && withError !== stepIndex) setStepIndex(withError);
+  };
+  return { goNext, submit };
+}
+
+/**
+ * Estado aberto do diálogo (controlado ou não) e o aviso de dev quando nada
+ * pode abri-lo.
+ */
+function useDialogOpen({
+  open,
+  defaultOpen,
+  onOpenChange,
+  hasTrigger,
+}: {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hasTrigger: boolean;
+}) {
+  if (open === undefined && defaultOpen === undefined && !hasTrigger) {
+    warnOnce(
+      "FormDialog: sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
+    );
+  }
+  return useControllableState({
+    value: open,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "FormDialog.open",
+  });
+}
+
+/**
+ * O gatilho com o `onClick` composto: o do app roda antes e, se ele chamou
+ * `preventDefault`, o diálogo não abre.
+ */
+function withOpenOnClick(trigger: ReactElement<{ onClick?: MouseEventHandler }>, open: () => void) {
+  return cloneElement(trigger, {
+    onClick: (event: MouseEvent) => {
+      trigger.props.onClick?.(event);
+      if (!event.defaultPrevented) open();
+    },
+  });
+}
+
+/**
+ * O formulário de dentro lê a chave `FormBuilder` como o `FormBuilder`: a
+ * chave `FormDialog` vence no `validateOn`, e as classes dos dois somam.
+ */
+function useInnerFormDefaults(
+  validateOn: FormDialogProps<z.ZodObject>["validateOn"],
+  formClassNames: ClassNames<FormBuilderPart> | undefined,
+) {
+  return useKitDefaults("FormBuilder", { validateOn, classNames: formClassNames });
+}
+
 interface FormDialogFooterProps {
   formId: string;
   submitLabel: string;
@@ -384,7 +445,7 @@ interface FormDialogFooterProps {
   /** Formulário só leitura: a última etapa não tem botão de envio. */
   readonly: boolean;
   /** Ações extras do app, antes do Cancelar. */
-  actions?: ReactNode;
+  actions?: FormDialogProps<z.ZodObject>["actions"];
   onCancel: () => void;
   onBack: () => void;
 }
@@ -406,7 +467,7 @@ function FormDialogFooter({
   const { messages } = useKit();
   return (
     <>
-      {actions}
+      {typeof actions === "function" ? actions({ submitting }) : actions}
       <Button variant="outlined" color="neutral" disabled={submitting} onClick={onCancel}>
         {messages.cancel}
       </Button>
