@@ -153,8 +153,12 @@ export interface KitMessages {
   moreErrorsTitle: string;
   /** Botão de adicionar item da seção repetível (sem `addLabel`). */
   addItem: string;
-  /** Nome acessível do remover de um item; recebe a posição (de 1). */
-  removeItem: (position: number) => string;
+  /** Nome acessível do remover de um item; recebe o título do item ("Contato 1"). */
+  removeItem: (title: string) => string;
+  /** Nome acessível de subir o item na lista; recebe o título do item. */
+  moveItemUp: (title: string) => string;
+  /** Nome acessível de descer o item na lista; recebe o título do item. */
+  moveItemDown: (title: string) => string;
   /** Título padrão de um item da seção repetível; recebe a posição (de 1). */
   repeatItemTitle: (position: number) => string;
 
@@ -410,7 +414,9 @@ export const defaultMessages: KitMessages = {
   moreErrors: (count) => (count === 1 ? "Mais 1 erro" : `Mais ${ptBR(count)} erros`),
   moreErrorsTitle: "Outros erros",
   addItem: "Adicionar",
-  removeItem: (position) => `Remover item ${ptBR(position)}`,
+  removeItem: (title) => `Remover ${title}`,
+  moveItemUp: (title) => `Mover ${title} para cima`,
+  moveItemDown: (title) => `Mover ${title} para baixo`,
   repeatItemTitle: (position) => `Item ${ptBR(position)}`,
 
   filters: "Filtros",

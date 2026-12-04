@@ -36,6 +36,7 @@ const sections: FormSection<OrderValues>[] = [
         name: "items",
         min: 1,
         addLabel: "Adicionar item",
+        newItem: { quantity: 1 },
         fields: [
           { type: "text", name: "product", label: "Produto", colSpan: 8 },
           { type: "number", name: "quantity", label: "Quantidade", min: 1, colSpan: 4 },
@@ -69,7 +70,6 @@ export function App() {
           <FormBuilder
             schema={orderSchema}
             sections={sections}
-            defaultValues={{ items: [{ product: "", quantity: 1 }] }}
             onSubmit={createOrder}
             submitLabel="Criar pedido"
           />

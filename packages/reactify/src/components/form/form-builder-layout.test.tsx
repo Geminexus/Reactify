@@ -1,10 +1,12 @@
+import { createRef, type ReactNode, type Ref } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
-import { FormBuilder } from "./form-builder";
+import { FormBuilder, type FormBuilderHandle } from "./form-builder";
 import type { CustomFieldProps } from "./field-types";
+import type { RepeatItemActions, RepeatItemContext } from "./form-sections";
 
 // Controle próprio de quem usa o kit: lê `value` e escreve por `onChange`.
 function ColorPicker({ id, value, onChange, onBlur, describedBy }: CustomFieldProps) {
@@ -181,7 +183,7 @@ describe("FormBuilder: seção repetível", () => {
   it("remover um item tira o valor dele e leva o foco ao item anterior", async () => {
     const onSubmit = setup(0, { itens: [{ campo: "a" }, { campo: "b" }] });
 
-    await userEvent.click(screen.getByRole("button", { name: "Remover item 2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remover Item 2" }));
 
     const fields = screen.getAllByRole("textbox", { name: "Campo" });
     expect(fields).toHaveLength(1);
@@ -222,7 +224,7 @@ describe("FormBuilder: arquivo na seção repetível", () => {
     fireEvent.drop(zones[1], { dataTransfer: { files: [file], types: ["Files"] } });
     expect(await screen.findByRole("progressbar")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Remover item 1" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remover Item 1" }));
     // O item que subiu para o índice 0 segue mostrando o envio dele.
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -319,5 +321,214 @@ describe("FormBuilder: seções", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     await waitFor(() => expect(email).toHaveFocus());
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("FormBuilder: seção repetível, item padrão e ações", () => {
+  const contactSchema = z.object({
+    contatos: z.array(z.object({ nome: z.string().optional(), quantidade: z.number().optional() })),
+  });
+  type ContactValues = z.infer<typeof contactSchema>;
+  type Contact = ContactValues["contatos"][number];
+
+  function setupContacts({
+    newItem,
+    sortable,
+    defaultValues,
+    renderItemActions,
+    renderItemTitle,
+    formRef,
+    onSubmit = vi.fn(async () => {}),
+  }: {
+    newItem?: Partial<Contact> | (() => Partial<Contact>);
+    sortable?: boolean;
+    defaultValues?: ContactValues;
+    renderItemActions?: (ctx: RepeatItemActions<Contact>) => ReactNode;
+    renderItemTitle?: (ctx: RepeatItemContext<Contact>) => ReactNode;
+    formRef?: Ref<FormBuilderHandle<ContactValues>>;
+    onSubmit?: (values: ContactValues) => Promise<void>;
+  } = {}) {
+    const view = (values?: ContactValues) => (
+      <FormBuilder
+        schema={contactSchema}
+        formRef={formRef}
+        sections={[
+          {
+            fields: [
+              {
+                type: "repeat",
+                name: "contatos",
+                addLabel: "Adicionar contato",
+                newItem,
+                sortable,
+                renderItemTitle: renderItemTitle ?? ((ctx) => `Contato ${ctx.index + 1}`),
+                renderItemActions,
+                fields: [
+                  { type: "text", name: "nome", label: "Nome" },
+                  { type: "number", name: "quantidade", label: "Quantidade" },
+                ],
+              },
+            ],
+          },
+        ]}
+        defaultValues={values}
+        onSubmit={onSubmit}
+        submitLabel="Salvar"
+      />
+    );
+    const utils = render(view(defaultValues));
+    return { ...utils, onSubmit, view };
+  }
+
+  it("newItem dá os valores do item novo", async () => {
+    const newItem = vi.fn(() => ({ quantidade: 1 }));
+    const { onSubmit } = setupContacts({ newItem, defaultValues: { contatos: [{ nome: "Ana" }] } });
+    expect(newItem).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar contato" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar contato" }));
+
+    expect(newItem).toHaveBeenCalledTimes(2);
+    const quantities = screen.getAllByRole("textbox", { name: "Quantidade" });
+    expect(quantities).toHaveLength(3);
+    expect(quantities[1]).toHaveValue("1");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        contatos: [{ nome: "Ana" }, { quantidade: 1 }, { quantidade: 1 }],
+      }),
+    );
+  });
+
+  it("newItem objeto não divide a referência entre itens, e initialCount o usa", () => {
+    const newItem = { quantidade: 2 };
+    const handle = createRef<FormBuilderHandle<ContactValues>>();
+    render(
+      <FormBuilder
+        schema={contactSchema}
+        formRef={handle}
+        sections={[
+          {
+            fields: [
+              {
+                type: "repeat",
+                name: "contatos",
+                initialCount: 2,
+                newItem,
+                fields: [{ type: "number", name: "quantidade", label: "Quantidade" }],
+              },
+            ],
+          },
+        ]}
+        onSubmit={async () => {}}
+      />,
+    );
+    const { contatos } = handle.current!.getValues();
+    expect(contatos).toEqual([{ quantidade: 2 }, { quantidade: 2 }]);
+    expect(contatos[0]).not.toBe(contatos[1]);
+    expect(contatos[0]).not.toBe(newItem);
+  });
+
+  it("adicionar e remover um item volta o formulário a não alterado", async () => {
+    const handle = createRef<FormBuilderHandle<ContactValues>>();
+    setupContacts({
+      formRef: handle,
+      newItem: () => ({ nome: "" }),
+      defaultValues: { contatos: [{ nome: "Ana" }] },
+    });
+    expect(handle.current!.isDirty()).toBe(false);
+
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar contato" }));
+    expect(handle.current!.isDirty()).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Remover Contato 2" }));
+
+    expect(handle.current!.isDirty()).toBe(false);
+  });
+
+  it("trocar o array do defaultValues não conta como alteração", async () => {
+    const handle = createRef<FormBuilderHandle<ContactValues>>();
+    const { rerender, view } = setupContacts({
+      formRef: handle,
+      defaultValues: { contatos: [{ nome: "Ana" }] },
+    });
+
+    rerender(view({ contatos: [{ nome: "Ana" }, { nome: "Bia" }] }));
+
+    await waitFor(() => expect(screen.getAllByRole("textbox", { name: "Nome" })).toHaveLength(2));
+    expect(handle.current!.isDirty()).toBe(false);
+  });
+
+  it("duplicar copia o item logo depois dele", async () => {
+    const { onSubmit } = setupContacts({
+      defaultValues: { contatos: [{ nome: "Ana" }, { nome: "Bia" }] },
+      renderItemActions: ({ duplicate }) => (
+        <button type="button" onClick={duplicate}>
+          Duplicar
+        </button>
+      ),
+    });
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Duplicar" })[0]);
+
+    const fields = screen.getAllByRole("textbox", { name: "Nome" });
+    expect(fields.map((field) => (field as HTMLInputElement).value)).toEqual(["Ana", "Ana", "Bia"]);
+    expect(fields[1]).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        contatos: [{ nome: "Ana" }, { nome: "Ana" }, { nome: "Bia" }],
+      }),
+    );
+  });
+
+  it("sortable sobe o item e o foco vai junto", async () => {
+    const { onSubmit } = setupContacts({
+      sortable: true,
+      defaultValues: { contatos: [{ nome: "Ana" }, { nome: "Bia" }] },
+    });
+    expect(screen.queryByRole("button", { name: "Mover Contato 1 para cima" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mover Contato 2 para baixo" })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Mover Contato 2 para cima" }));
+
+    const fields = screen.getAllByRole("textbox", { name: "Nome" });
+    expect(fields.map((field) => (field as HTMLInputElement).value)).toEqual(["Bia", "Ana"]);
+    // O foco segue o item que subiu (agora o primeiro).
+    const group = fields[0].closest('[role="group"]') as HTMLElement;
+    expect(group).toContainElement(document.activeElement as HTMLElement);
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ contatos: [{ nome: "Bia" }, { nome: "Ana" }] }),
+    );
+  });
+
+  it("remover usa o título do item no nome", () => {
+    setupContacts({ defaultValues: { contatos: [{ nome: "Ana" }, { nome: "Bia" }] } });
+    expect(screen.getByRole("button", { name: "Remover Contato 1" })).toBeInTheDocument();
+  });
+
+  it("sem renderItemTitle de texto, o nome usa o título padrão", () => {
+    setupContacts({
+      renderItemTitle: () => <strong>Ana</strong>,
+      defaultValues: { contatos: [{ nome: "Ana" }] },
+    });
+    expect(screen.getByRole("button", { name: "Remover Item 1" })).toBeInTheDocument();
+  });
+
+  it("renderItemActions recebe o item", async () => {
+    const copy = vi.fn();
+    setupContacts({
+      defaultValues: { contatos: [{ nome: "Ana" }] },
+      renderItemActions: ({ item }) => (
+        <button type="button" onClick={() => copy(item.nome)}>
+          Copiar nome
+        </button>
+      ),
+    });
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "x");
+    await userEvent.click(screen.getByRole("button", { name: "Copiar nome" }));
+
+    expect(copy).toHaveBeenCalledWith("Anax");
   });
 });

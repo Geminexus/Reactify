@@ -76,7 +76,9 @@ const validationModes = {
  * chave de todo campo (`formBase`).
  */
 export function initialValues(sections: readonly FormSection[], values: object | undefined) {
-  return formBase(sections, emptyTextAsUndefined(sections, values));
+  // A base primeiro (cria os itens do `newItem`) e o vazio de texto depois:
+  // o item novo também sai com `undefined`, como o que a pessoa digita.
+  return emptyTextAsUndefined(sections, formBase(sections, values));
 }
 
 /**
@@ -333,17 +335,24 @@ function changedLeaves(before: Record<string, unknown>, after: Record<string, un
  * react-hook-form: o `resetOptions` dele valeria para todo `reset`
  * (Descartar, `formRef.reset`), que deve trocar tudo.
  */
-function useBaseFromDefaults(form: UseFormReturn<FieldValues>, defaults: Record<string, unknown>) {
+function useBaseFromDefaults(
+  form: UseFormReturn<FieldValues>,
+  sections: readonly FormSection[],
+  defaults: Record<string, unknown>,
+) {
   const applied = useRef(defaults);
   useEffect(() => {
     const changed = changedLeaves(applied.current, defaults);
     applied.current = defaults;
     if (changed.length === 0) return;
+    // O que entra na base passa pela mesma normalização da abertura (itens
+    // das repetíveis com a chave de cada campo): trocar o array não conta como alteração.
+    const normalized = initialValues(sections, defaults);
     const base = changed.reduce(
       (current, path) => {
         const patch = path
           .split(".")
-          .reduceRight<unknown>((inner, key) => ({ [key]: inner }), get(defaults, path));
+          .reduceRight<unknown>((inner, key) => ({ [key]: inner }), get(normalized, path));
         return mergeDeep(current, patch as Record<string, unknown>);
       },
       form.control._defaultValues as Record<string, unknown>,
@@ -449,15 +458,17 @@ export function useFormController<S extends z.ZodObject>({
 
   // O `defaultValues` já sem o vazio de texto; a base completa sai dele.
   const defaults = emptyTextAsUndefined(sections as FormSection[], defaultValues);
+  // Calculada uma vez: o `newItem` em função não roda a cada render.
+  const [initial] = useState(() => initialValues(sections as FormSection[], defaultValues));
   const form = useForm<FieldValues>({
     resolver,
-    defaultValues: formBase(sections as FormSection[], defaults) as DefaultValues<FieldValues>,
+    defaultValues: initial as DefaultValues<FieldValues>,
     ...validationModes[validateOn],
     // Todos os erros de cada campo (não só o primeiro): o campo mostra o
     // primeiro e os demais no selo "+N".
     criteriaMode: "all",
   });
-  useBaseFromDefaults(form, defaults);
+  useBaseFromDefaults(form, sections as FormSection[], defaults);
   const uploads = useFormUploads(form, messagesRef);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [invalidAttempt, setInvalidAttempt] = useState(0);

@@ -1,5 +1,11 @@
 import type { FieldType } from "./field-types";
-import { sectionFields, sectionRepeats, type FormSection } from "./form-sections";
+import {
+  buildRepeatItem,
+  sectionFields,
+  sectionRepeats,
+  type FormSection,
+  type RepeatConfig,
+} from "./form-sections";
 
 /**
  * Os tipos cujo vazio é `""`: o renderizador emite a string vazia (o campo
@@ -65,4 +71,16 @@ export function emptyTextAsUndefined(
     }
   }
   return current as Record<string, unknown>;
+}
+
+/**
+ * Um item novo da seção repetível (`buildRepeatItem`) com o vazio de texto
+ * como `undefined`, pronto para entrar nos valores (adicionar, duplicar).
+ */
+export function newRepeatItem(repeat: RepeatConfig): Record<string, unknown> {
+  let item: unknown = buildRepeatItem(repeat);
+  for (const field of repeat.fields as readonly { name: string; type: FieldType }[]) {
+    if (textFieldTypes.has(field.type)) item = clearAt(item, field.name.split("."));
+  }
+  return item as Record<string, unknown>;
 }

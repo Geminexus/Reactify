@@ -1,15 +1,25 @@
 import { useContext, useId, useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence } from "motion/react";
-import { get, useFieldArray, useFormState, type FieldError } from "react-hook-form";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { get, useFieldArray, useFormState, useWatch, type FieldError } from "react-hook-form";
 
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
 import { errorId, FieldErrorText } from "./fields/field-frame";
+import { newRepeatItem } from "./empty-text";
 import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
-import type { RepeatConfig } from "./form-sections";
+import { cloneValue, type RepeatConfig } from "./form-sections";
 import type { FormController } from "./use-form-controller";
+import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
+
+/** As classes das partes da seção repetível (`repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`). */
+export interface RepeatClassNames {
+  item?: string;
+  title?: string;
+  add?: string;
+}
 
 /**
  * Seção repetível sobre o `useFieldArray`: cada item é um `Card` com título,
@@ -17,22 +27,38 @@ import { useKit } from "../../lib/kit-provider";
  * some no `max` e o remover, no `min`. Adicionar leva o foco ao primeiro
  * campo do item novo (pelo próprio `useFieldArray`); remover o leva ao
  * primeiro campo do item anterior (ou do novo primeiro) e, sem item, ao
- * adicionar.
+ * adicionar. Duplicar e mover (`sortable`, ou pelas ações do item) mantêm o
+ * foco no item: o `key` é o id do `useFieldArray`, então o item e o foco
+ * acompanham a troca de posição.
  */
 export function RepeatEntry({
   controller,
   config,
   formId,
+  classNames,
 }: {
   controller: FormController;
   config: RepeatConfig;
   formId: string;
+  classNames?: RepeatClassNames;
 }) {
   const { messages, icons } = useKit();
   const { disabled, readonly } = useContext(FormStateContext);
   const { control } = controller.form;
-  const { fields: items, append, remove } = useFieldArray({ control, name: config.name });
+  const {
+    fields: items,
+    append,
+    remove,
+    insert,
+    move,
+  } = useFieldArray({ control, name: config.name });
   const { errors } = useFormState({ control, name: config.name });
+  // O item (para o título e as ações) só acompanha a digitação se alguém o usa.
+  const watched = useWatch({
+    control,
+    name: config.name,
+    disabled: !config.renderItemTitle && !config.renderItemActions,
+  }) as unknown[] | undefined;
   const addRef = useRef<HTMLButtonElement>(null);
   const min = config.min ?? 0;
   // Só leitura não adiciona nem remove item; desabilitado mostra os botões apagados.
@@ -44,58 +70,111 @@ export function RepeatEntry({
   const arrayMessage = arrayError?.message ?? arrayError?.root?.message;
   const arrayId = controlId(formId, config.name);
 
+  const focusFirstField = (index: number) => {
+    if (firstField === undefined) return;
+    document.getElementById(controlId(formId, `${config.name}.${index}.${firstField}`))?.focus();
+  };
+
   const removeAt = (index: number) => {
+    if (!canRemove) return;
     // Desenha já sem o item, para o foco achar o campo que fica.
     flushSync(() => remove(index));
-    const remaining = items.length - 1;
-    if (remaining === 0 || firstField === undefined) {
+    if (items.length === 1 || firstField === undefined) {
       addRef.current?.focus();
       return;
     }
-    const target = Math.max(index - 1, 0);
-    document.getElementById(controlId(formId, `${config.name}.${target}.${firstField}`))?.focus();
+    focusFirstField(Math.max(index - 1, 0));
+  };
+
+  const duplicateAt = (index: number) => {
+    if (!canAdd) return;
+    const copy = cloneValue(controller.form.getValues(`${config.name}.${index}`) as unknown);
+    flushSync(() => insert(index + 1, copy as Record<string, unknown>, { shouldFocus: false }));
+    focusFirstField(index + 1);
+  };
+
+  const moveItem = (from: number, to: number) => {
+    const target = Math.min(Math.max(to, 0), items.length - 1);
+    if (readonly || target === from) return;
+    const active = document.activeElement;
+    flushSync(() => move(from, target));
+    // O item muda de lugar no DOM e pode largar o foco: volta ao controle que o
+    // tinha; se ele sumiu (o primeiro item não tem "subir"), vai ao primeiro campo.
+    if (active instanceof HTMLElement && active !== document.body && active.isConnected) {
+      if (document.activeElement !== active) active.focus();
+    } else {
+      focusFirstField(target);
+    }
   };
 
   return (
     <div className="flex flex-col gap-3">
-      {items.map((item, index) => (
-        <RepeatItem
-          key={item.id}
-          title={config.renderItemTitle?.(index) ?? messages.repeatItemTitle(index + 1)}
-          actions={
-            <>
-              {config.renderItemActions?.(index)}
-              {canRemove && (
-                <Button
-                  variant="text"
-                  color="neutral"
-                  size="icon"
-                  disabled={disabled}
-                  aria-label={messages.removeItem(index + 1)}
-                  onClick={() => removeAt(index)}
-                >
-                  {icons.delete}
-                </Button>
-              )}
-            </>
-          }
-        >
-          <div className="-mb-5 grid grid-cols-12 gap-x-4">
-            {/* O item entra inteiro, sem a altura de cada campo crescer de 0. */}
-            <AnimatePresence initial={false}>
-              {config.fields.map((field) => (
-                <FieldCell
-                  key={field.name}
-                  controller={controller}
-                  field={field}
-                  name={`${config.name}.${index}.${field.name}`}
-                  formId={formId}
-                />
-              ))}
-            </AnimatePresence>
-          </div>
-        </RepeatItem>
-      ))}
+      {items.map((entry, index) => {
+        const item = (watched?.[index] ?? {}) as Record<string, unknown>;
+        const rendered = config.renderItemTitle?.({ index, item });
+        const defaultTitle = messages.repeatItemTitle(index + 1);
+        // O nome dos botões é o título em texto; título de elemento cai no padrão.
+        const titleText =
+          typeof rendered === "string" || typeof rendered === "number"
+            ? String(rendered)
+            : defaultTitle;
+        return (
+          <RepeatItem
+            key={entry.id}
+            title={rendered ?? defaultTitle}
+            className={classNames?.item}
+            titleClassName={classNames?.title}
+            actions={
+              <>
+                {config.renderItemActions?.({
+                  index,
+                  item,
+                  duplicate: () => duplicateAt(index),
+                  move: (to) => moveItem(index, to),
+                  remove: () => removeAt(index),
+                })}
+                {config.sortable && !readonly && (
+                  <MoveButtons
+                    title={titleText}
+                    disabled={disabled}
+                    canUp={index > 0}
+                    canDown={index < items.length - 1}
+                    onMove={(to) => moveItem(index, to)}
+                    index={index}
+                  />
+                )}
+                {canRemove && (
+                  <Button
+                    variant="text"
+                    color="neutral"
+                    size="icon"
+                    disabled={disabled}
+                    aria-label={messages.removeItem(titleText)}
+                    onClick={() => removeAt(index)}
+                  >
+                    {icons.delete}
+                  </Button>
+                )}
+              </>
+            }
+          >
+            <div className="-mb-5 grid grid-cols-12 gap-x-4">
+              {/* O item entra inteiro, sem a altura de cada campo crescer de 0. */}
+              <AnimatePresence initial={false}>
+                {config.fields.map((field) => (
+                  <FieldCell
+                    key={field.name}
+                    controller={controller}
+                    field={field}
+                    name={`${config.name}.${index}.${field.name}`}
+                    formId={formId}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          </RepeatItem>
+        );
+      })}
       {arrayMessage && <FieldErrorText id={arrayId} error={[arrayMessage]} />}
       {canAdd && (
         <Button
@@ -106,8 +185,8 @@ export function RepeatEntry({
           // O erro do array (o mínimo de itens) descreve o botão que o resolve.
           aria-describedby={arrayMessage ? errorId(arrayId) : undefined}
           prependIcon={icons.add}
-          className="self-start"
-          onClick={() => append({})}
+          className={cn("self-start", classNames?.add)}
+          onClick={() => append(newRepeatItem(config))}
         >
           {config.addLabel ?? messages.addItem}
         </Button>
@@ -116,22 +195,76 @@ export function RepeatEntry({
   );
 }
 
+/** Subir e descer o item (`sortable`); o primeiro não sobe e o último não desce. */
+function MoveButtons({
+  title,
+  disabled,
+  canUp,
+  canDown,
+  index,
+  onMove,
+}: {
+  title: string;
+  disabled: boolean;
+  canUp: boolean;
+  canDown: boolean;
+  index: number;
+  onMove: (to: number) => void;
+}) {
+  const { messages } = useKit();
+  return (
+    <>
+      {canUp && (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          disabled={disabled}
+          aria-label={messages.moveItemUp(title)}
+          onClick={() => onMove(index - 1)}
+        >
+          <ArrowUpIcon aria-hidden />
+        </Button>
+      )}
+      {canDown && (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          disabled={disabled}
+          aria-label={messages.moveItemDown(title)}
+          onClick={() => onMove(index + 1)}
+        >
+          <ArrowDownIcon aria-hidden />
+        </Button>
+      )}
+    </>
+  );
+}
+
 /** Um item da seção repetível: grupo nomeado pelo título, num `Card` compacto. */
 function RepeatItem({
   title,
   actions,
   children,
+  className,
+  titleClassName,
 }: {
   title: ReactNode;
   actions: ReactNode;
   children: ReactNode;
+  className?: string;
+  titleClassName?: string;
 }) {
   const titleId = useId();
   return (
     <div role="group" aria-labelledby={titleId}>
-      <Card density="compact">
+      <Card density="compact" className={className}>
         <div className="flex min-h-11 items-center justify-between gap-3 sm:min-h-9">
-          <p id={titleId} className="min-w-0 text-ui font-medium text-foreground">
+          <p
+            id={titleId}
+            className={cn("min-w-0 text-ui font-medium text-foreground", titleClassName)}
+          >
             {title}
           </p>
           <div className="flex shrink-0 items-center gap-1">{actions}</div>
