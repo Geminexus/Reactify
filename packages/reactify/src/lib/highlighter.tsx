@@ -1,11 +1,5 @@
 import * as React from "react";
-import {
-  createHighlighterCore,
-  type GrammarState,
-  type HighlighterCore,
-  type ThemeRegistration,
-} from "shiki/core";
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import type { GrammarState, HighlighterCore, ThemeRegistration } from "shiki/core";
 
 // Acrescente as linguagens de que precisar. Cada uma carrega no primeiro uso.
 const languages = {
@@ -71,12 +65,29 @@ export const defaultCodeTheme: CodeTheme = {
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
-function getHighlighter() {
-  highlighter ??= createHighlighterCore({
+// O núcleo do shiki e o motor de regex entram por `import()` no primeiro
+// realce: quem importa o kit pela raiz não leva o shiki sem mostrar código.
+async function createHighlighter() {
+  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
+    import("shiki/core"),
+    import("shiki/engine/javascript"),
+  ]);
+
+  return createHighlighterCore({
     themes: [],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   });
+}
+
+function getHighlighter() {
+  if (!highlighter) {
+    highlighter = createHighlighter();
+    // Falhou (rede, chunk ausente): o próximo uso tenta de novo.
+    highlighter.catch(() => {
+      highlighter = undefined;
+    });
+  }
 
   return highlighter;
 }

@@ -1,13 +1,7 @@
-import { useMemo, type CSSProperties, type ReactNode } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { lazy, Suspense, useMemo, type CSSProperties, type ReactNode } from "react";
 
 import { closePartialMarkdown } from "./close-partial-markdown";
-import {
-  markdownComponents,
-  MarkdownCustomizationContext,
-  type MarkdownCustomization,
-} from "./markdown-elements";
+import type { MarkdownCustomization } from "./markdown-elements";
 import type { ClassNames, Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -124,7 +118,9 @@ export interface MarkdownProps {
 
 const noOrigins: ReadonlyArray<string> = [];
 
-const remarkPlugins = [remarkGfm];
+// O `react-markdown` e o GFM carregam no primeiro `Markdown` da tela: quem
+// importa o kit pela raiz não leva o renderizador sem usá-lo.
+const MarkdownRenderer = lazy(() => import("./markdown-renderer"));
 
 /**
  * Markdown (mensagem de conversa, descrição de produto, arquivo .md). É o
@@ -175,11 +171,11 @@ export function Markdown(props: MarkdownProps) {
         className,
       )}
     >
-      <MarkdownCustomizationContext.Provider value={customization}>
-        <ReactMarkdown remarkPlugins={remarkPlugins} components={markdownComponents}>
-          {source}
-        </ReactMarkdown>
-      </MarkdownCustomizationContext.Provider>
+      {/* Enquanto o renderizador carrega, o fonte aparece como veio, na mesma
+          raiz: a primeira pintura já tem o texto, não uma caixa vazia. */}
+      <Suspense fallback={<div className="whitespace-pre-wrap">{children}</div>}>
+        <MarkdownRenderer source={source} customization={customization} />
+      </Suspense>
     </div>
   );
 }

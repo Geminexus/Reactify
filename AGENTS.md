@@ -198,9 +198,17 @@ a API de hoje.
 O que o consumidor pode importar é o `exports` do `packages/reactify/package.json`,
 sempre apontando para o `dist`:
 
-- `.` (vazio de propósito), `./components/*`, `./primitives/*`,
-  `./foundations/*` (e `./foundations/*.css`), `./styles/*.css`,
-  `./storybook/*`;
+- `.` (`src/index.ts`): `export *` dos componentes da tabela do guia do
+  consumidor, de `helpers`, dos `lib/…` de setup e os tipos do vocabulário;
+  nunca primitivos, `storybook/*` nem CSS. Componente novo entra lá. Nome
+  repetido entre dois `export *` é o TS2308 (o `make code:typecheck`
+  reprova): resolva com reexport nomeado e uma linha de comentário, sem
+  renomear a API. Peça pesada (`react-markdown`, `shiki`) carrega por
+  `import()`: o `exports.test.ts` reprova import estático dela a partir da
+  raiz;
+- `./primitives` (`src/primitives/index.ts`, `export *` de cada primitivo),
+  `./components/*`, `./primitives/*`, `./foundations/*` (e
+  `./foundations/*.css`), `./styles/*.css`, `./storybook/*`;
 - `./helpers`: único ponto dos utilitários públicos (`src/helpers.ts`, só
   reexport nomeado). Helper novo público entra lá e no `helpers.test.ts`; o que
   não está lá é interno;
@@ -236,7 +244,7 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    comportamento por role e nome acessível. A story também roda como teste,
    mas não substitui o unitário.
 6. Rode `make code:verify`, `make test:unit`, `make test:stories` e `make docs:build`; e atualize a
-   tabela do guia do consumidor.
+   tabela do guia do consumidor e o `export *` da raiz (`src/index.ts`).
 
 ### Padrão de story
 
