@@ -72,15 +72,55 @@ describe("Row e Col", () => {
 
   it("atalho vence cols por corte no mesmo corte e avisa", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <Row>
+          <Col cols={{ base: 12, md: 3 }} md={6} data-testid="a" />
+          <Col cols={12} md={6} data-testid="b" />
+        </Row>,
+      );
+      expect(screen.getByTestId("a").className).toBe(screen.getByTestId("b").className);
+      expect(error).toHaveBeenCalledWith(
+        "Col: `md` aparece em `cols` e como atalho; o atalho `md` vence.",
+      );
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("avisa uma vez só por mensagem, mesmo com várias renderizações", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { rerender } = render(<Col cols={{ lg: 3 }} lg={6} />);
+      rerender(<Col cols={{ lg: 3 }} lg={6} />);
+      rerender(<Col cols={{ lg: 3 }} lg={6} />);
+      const warnings = error.mock.calls.filter(([message]) => String(message).includes("`lg`"));
+      expect(warnings).toHaveLength(1);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("gap sem base parte do md e liga só o base e os cortes dados", () => {
+    render(<Row gap={{ md: "lg" }} data-testid="r" />);
+    const root = screen.getByTestId("r");
+    expect(root.style.getPropertyValue("--rgx-base")).toBe("calc(var(--spacing) * 4)");
+    expect(root.style.getPropertyValue("--rgx-md")).toBe("calc(var(--spacing) * 6)");
+    expect(root.style.getPropertyValue("--rgx-sm")).toBe("");
+    expect(root.className).toContain("[--row-gap-x:var(--rgx-base)]");
+    expect(root.className).toContain("md:[--row-gap-x:var(--rgx-md)]");
+    expect(root.className).not.toContain("sm:[--row-gap-x");
+    expect(root.className).not.toContain("lg:[--row-gap-x");
+  });
+
+  it("render troca a tag da Row e da Col", () => {
     render(
-      <Row>
-        <Col cols={{ base: 12, md: 3 }} md={6} data-testid="a" />
-        <Col cols={12} md={6} data-testid="b" />
+      <Row render={<ul />}>
+        <Col render={<li />}>Pedido 1042</Col>
       </Row>,
     );
-    expect(screen.getByTestId("a").className).toBe(screen.getByTestId("b").className);
-    expect(error).toHaveBeenCalled();
-    error.mockRestore();
+    expect(screen.getByRole("list")).toBeInTheDocument();
+    expect(screen.getByRole("listitem")).toHaveTextContent("Pedido 1042");
   });
 
   it("alignSelf da Col aceita valor por corte", () => {
