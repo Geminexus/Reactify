@@ -1,3 +1,5 @@
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, CSSProperties } from "react";
 
 import { responsiveEntries, type KitBreakpoint, type Responsive } from "../../../lib/breakpoints";
@@ -16,6 +18,50 @@ export type ColOffset = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 /** Ordem visual da `Col`: um número, `first` (antes de todas) ou `last` (depois de todas). */
 export type ColOrder = number | "first" | "last";
+
+/** Largura máxima do `Container`: toda, até `max-w-6xl` ou até `max-w-3xl`. */
+export type ContainerWidth = "full" | "contained" | "narrow";
+
+// Classes por largura; as limitadas se centram (o Tailwind só gera o que está inteiro no fonte).
+const containerWidthClass = {
+  full: "",
+  contained: "mx-auto w-full max-w-6xl",
+  narrow: "mx-auto w-full max-w-3xl",
+} as const;
+
+export interface ContainerProps extends useRender.ComponentProps<"div"> {
+  /** Largura máxima: toda, até `max-w-6xl` ou até `max-w-3xl`. Padrão: `contained`. */
+  width?: ContainerWidth;
+  /** Calhas laterais `px-4 md:px-8`. Padrão: `true`. */
+  gutters?: boolean;
+}
+
+/**
+ * Contêiner de largura: limita e centra o conteúdo (`contained` até 1152px,
+ * `narrow` até 768px) e, por padrão, dá as calhas laterais do kit. `width`,
+ * `gutters` e `className` aceitam padrão pelo `KitDefaults` (chave
+ * `Container`); o `className` soma ao do padrão. `render` troca a tag.
+ */
+export function Container(allProps: ContainerProps) {
+  const {
+    width = "contained",
+    gutters = true,
+    className,
+    render,
+    ...rest
+  } = useKitDefaults("Container", allProps);
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        className: cn("min-w-0", containerWidthClass[width], gutters && "px-4 md:px-8", className),
+      },
+      rest,
+    ),
+    render,
+    state: { slot: "container", width },
+  });
+}
 
 const alignClass = {
   start: "items-start",

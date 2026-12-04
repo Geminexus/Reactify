@@ -52,7 +52,7 @@ import type { AppShellProps } from "../components/shell/app-shell/app-shell";
 import type { BottomNavProps } from "../components/shell/bottom-nav/bottom-nav";
 import type { DrawerProps } from "../components/shell/drawer/drawer";
 import type { PageProps } from "../components/shell/page/page";
-import type { ColProps, RowProps } from "../components/shell/row/row";
+import type { ColProps, ContainerProps, RowProps } from "../components/shell/row/row";
 import type { SplitLayoutProps } from "../components/shell/split-layout/split-layout";
 import type { StackProps } from "../components/shell/stack/stack";
 
@@ -121,6 +121,7 @@ export interface KitComponentDefaults {
    * padrões ficam nesse provider.
    */
   Confirmation: Pick<ConfirmationProps, "className" | "classNames" | "slots">;
+  Container: Pick<ContainerProps, "width" | "gutters" | "className">;
   DataTable: Pick<DataTableProps<never>, "density" | "className" | "classNames" | "slots">;
   DateField: { classNames?: ClassNames<DateFieldPart> };
   Dialog: Pick<DialogProps, "className" | "classNames">;
@@ -242,6 +243,7 @@ const valueKeys: ValueKeys = {
   CodeBlock: { theme: false },
   CommandPalette: {},
   Confirmation: {},
+  Container: { width: false, gutters: false },
   DataTable: { density: true },
   DateField: {},
   Dialog: {},

@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { Col, Row } from "./row";
+import { Col, Container, Row } from "./row";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 function Block({ children, ...rest }: { children: ReactNode; "data-testid"?: string }) {
@@ -362,4 +362,74 @@ export const Customizado = meta.story({
       </Col>
     </Row>
   ),
+});
+
+const desktop = { viewport: { value: "desktop", isRotated: false } } as const;
+
+const orders = [
+  ["#4821", "Camila Duarte", "Enviado"],
+  ["#4822", "Rafael Moreira", "Em separação"],
+  ["#4823", "Beatriz Nogueira", "Aguardando pagamento"],
+];
+
+// Cabeçalho de página e lista curta de pedidos, o conteúdo de cada largura.
+function ContainerSample({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col gap-3 py-4">
+      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
+        <h3 className="text-lg font-semibold text-foreground">Pedidos</h3>
+        <span className="text-ui text-muted-foreground">{label}</span>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {orders.map(([id, customer, status]) => (
+          <li
+            key={id}
+            className="flex items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-ui text-foreground"
+          >
+            <span className="tabular-nums">{id}</span>
+            <span className="min-w-0 truncate">{customer}</span>
+            <span className="text-muted-foreground">{status}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export const ContainerLarguras = meta.story({
+  name: "Container",
+  globals: desktop,
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story:
+          "O `Container` limita e centra o conteúdo: `full` ocupa tudo, `contained` vai até 1152px (`max-w-6xl`) e `narrow` até 768px (`max-w-3xl`). Com `gutters={false}`, as calhas laterais saem.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-6 bg-muted/30 py-4">
+      {(["full", "contained", "narrow"] as const).map((containerWidth) => (
+        <Container
+          key={containerWidth}
+          width={containerWidth}
+          data-testid={containerWidth}
+          className="bg-background"
+        >
+          <ContainerSample label={`width="${containerWidth}"`} />
+        </Container>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Largura de conteúdo: sem as calhas (`px-8` no desktop).
+    const content = (element: HTMLElement) => {
+      const style = getComputedStyle(element);
+      return width(element) - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    };
+    await expect(content(canvas.getByTestId("contained"))).toBeLessThanOrEqual(1152);
+    await expect(content(canvas.getByTestId("narrow"))).toBeLessThanOrEqual(768);
+    await expect(content(canvas.getByTestId("full"))).toBeGreaterThan(1152);
+  },
 });

@@ -5,6 +5,7 @@ import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Alert, type AlertProps } from "../../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../../feedback/save-bar/save-bar";
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
+import { Container, type ContainerWidth } from "../row/row";
 import { cn } from "../../../lib/utils";
 import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -39,13 +40,6 @@ export const pageParts = [
 ] as const;
 export type PagePart = (typeof pageParts)[number];
 
-// Largura da página por valor de `width`; centrada quando limitada.
-const widthClasses = {
-  full: "",
-  contained: "max-w-6xl mx-auto",
-  narrow: "max-w-3xl mx-auto",
-} as const;
-
 export interface PageProps extends Omit<ComponentProps<"div">, "title" | "children"> {
   /**
    * Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com
@@ -65,7 +59,7 @@ export interface PageProps extends Omit<ComponentProps<"div">, "title" | "childr
   /** Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. */
   header?: "plain" | "surface";
   /** Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado. */
-  width?: "full" | "contained" | "narrow";
+  width?: ContainerWidth;
   /**
    * Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).
    * No `header="plain"`, o fundo preso sangra até as calhas (os mesmos
@@ -171,46 +165,51 @@ export function Page(allProps: PageProps) {
       data-width={width}
       {...rest}
       className={cn(
-        "flex w-full min-w-0 flex-col gap-5 px-4 py-5 md:px-8 md:py-7",
-        widthClasses[width],
+        "w-full min-w-0 px-4 py-5 md:px-8 md:py-7",
         fill && "h-full min-h-0",
         className,
       )}
     >
-      {saveBar && saveBarPlacement === "top" && (
-        // Com o cabeçalho preso, os dois grudam no topo: a barra fica por cima.
-        <SaveBar
-          {...saveBar}
-          placement={saveBarPlacement}
-          className={cn(stickyHeader && "z-20", saveBar.className)}
-        />
-      )}
-      {breadcrumbsPlacement === "top" && hasContent(breadcrumbs) && (
-        <div className={classNames?.breadcrumbs}>{breadcrumbs}</div>
-      )}
-      {hasPageHeader(headerProps) && <PageHeader {...headerProps} />}
+      <Container
+        width={width}
+        gutters={false}
+        className={cn("flex flex-col gap-5", fill && "h-full min-h-0")}
+      >
+        {saveBar && saveBarPlacement === "top" && (
+          // Com o cabeçalho preso, os dois grudam no topo: a barra fica por cima.
+          <SaveBar
+            {...saveBar}
+            placement={saveBarPlacement}
+            className={cn(stickyHeader && "z-20", saveBar.className)}
+          />
+        )}
+        {breadcrumbsPlacement === "top" && hasContent(breadcrumbs) && (
+          <div className={classNames?.breadcrumbs}>{breadcrumbs}</div>
+        )}
+        {hasPageHeader(headerProps) && <PageHeader {...headerProps} />}
 
-      {alerts && alerts.length > 0 && (
-        <div className={cn("flex flex-col gap-2", classNames?.alerts)}>
-          {alerts.map(({ id, ...alert }) => (
-            <Alert key={id} {...alert} />
-          ))}
+        {alerts && alerts.length > 0 && (
+          <div className={cn("flex flex-col gap-2", classNames?.alerts)}>
+            {alerts.map(({ id, ...alert }) => (
+              <Alert key={id} {...alert} />
+            ))}
+          </div>
+        )}
+
+        {tabs && (
+          <div className={classNames?.tabs}>
+            <Tabs {...tabs} />
+          </div>
+        )}
+
+        <div className={cn("min-w-0", fill && "flex min-h-0 flex-1 flex-col", classNames?.content)}>
+          {children}
         </div>
-      )}
 
-      {tabs && (
-        <div className={classNames?.tabs}>
-          <Tabs {...tabs} />
-        </div>
-      )}
-
-      <div className={cn("min-w-0", fill && "flex min-h-0 flex-1 flex-col", classNames?.content)}>
-        {children}
-      </div>
-
-      {saveBar && saveBarPlacement !== "top" && (
-        <SaveBar {...saveBar} placement={saveBarPlacement} />
-      )}
+        {saveBar && saveBarPlacement !== "top" && (
+          <SaveBar {...saveBar} placement={saveBarPlacement} />
+        )}
+      </Container>
     </div>
   );
 }
