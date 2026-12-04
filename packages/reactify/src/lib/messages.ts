@@ -1,6 +1,7 @@
-import { z } from "zod";
+import type { $ZodErrorMap } from "zod/v4/core";
 
 import { formatCount } from "./format";
+import { builtInZodFallback } from "./zod-fallback";
 
 /**
  * Todo texto que o kit mostra por conta própria (rótulos, avisos, nomes
@@ -258,9 +259,11 @@ export interface KitMessages {
   // Validação: o que o mapa de erros do kit não trata.
   /**
    * Mapa de erros do Zod do idioma das mensagens: o `createKitErrorMap` cai nele
-   * nas issues que não traduz (`z.locales.pt()`, `z.locales.en()`).
+   * nas issues que não traduz. Nos catálogos embutidos, delega ao
+   * `z.locales.pt()` ou ao `z.locales.en()`, carregados junto com o
+   * `createKitErrorMap` (sem ele, devolve `undefined` e vale o padrão do Zod).
    */
-  zodFallback: z.core.$ZodErrorMap;
+  zodFallback: $ZodErrorMap;
 }
 
 /**
@@ -471,7 +474,9 @@ export const defaultMessages: KitMessages = {
   expandNavigation: "Expandir menu",
   collapseNavigation: "Recolher menu",
 
-  zodFallback: z.locales.pt().localeError,
+  // O mapa do Zod em português só carrega com o `createKitErrorMap`: página
+  // que não valida não paga pelos locales do Zod.
+  zodFallback: builtInZodFallback("pt"),
 };
 
 /** Alias de `defaultMessages`: o catálogo pt-BR embutido, com nome de idioma. */

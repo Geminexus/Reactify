@@ -2,6 +2,11 @@ import { z } from "zod";
 
 import { maskPresets, type MaskPreset } from "./masks";
 import type { KitMessages } from "./messages";
+import { registerZodFallbacks } from "./zod-fallback";
+
+// Os mapas do Zod dos catálogos embutidos moram aqui, no módulo de quem valida,
+// e não nos catálogos: o `KitProvider` sozinho não os carrega.
+registerZodFallbacks({ pt: z.locales.pt().localeError, en: z.locales.en().localeError });
 
 const kitRuleMessages = {
   cpf: "invalidCpf",
