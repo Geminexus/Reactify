@@ -6,11 +6,9 @@ import {
   productSchema,
   productSections,
   savedProduct,
-  type ProductFormValues,
 } from "./product-form.fixtures";
 import { Button } from "../actions/button/button";
 import type { CustomFieldProps } from "./field-types";
-import type { FormSection } from "./form-sections";
 import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
 import preview from "../../../../../apps/docs/.storybook/preview";
@@ -102,18 +100,12 @@ export const Edicao = meta.story({
   args: {
     defaultValues: savedProduct,
     submitLabel: "Salvar produto",
-    sections: productSections.map((section) => ({
-      ...section,
-      fields: section.fields.map((field) =>
-        field.type === "secret" ? { ...field, configured: true } : field,
-      ),
-    })) as FormSection<ProductFormValues>[],
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Produto já salvo: o segredo mostra só "Definido" e o botão Substituir; o valor nunca vem para a tela.',
+          "Produto já salvo: o formulário abre com os valores guardados. O token do fornecedor é só de escrita: vem vazio e só muda se alguém digitar.",
       },
     },
   },

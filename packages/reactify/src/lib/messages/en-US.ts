@@ -99,9 +99,6 @@ export const enUSMessages: KitMessages = {
   otpDigit: (position, length) => `Digit ${position} of ${length}`,
   rangeMin: "Minimum",
   rangeMax: "Maximum",
-  secretSet: "Set",
-  secretReplace: "Replace",
-  secretKeep: "Keep current",
   secretReveal: "Show value",
   fileDropPrompt: (multiple) =>
     multiple ? "Drop files here or click to choose" : "Drop a file here or click to choose",

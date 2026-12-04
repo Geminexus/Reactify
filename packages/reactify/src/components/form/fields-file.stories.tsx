@@ -34,22 +34,6 @@ const meta = preview.meta({
 
 export const Segredo = meta.story();
 
-export const SegredoDefinido = meta.story({
-  name: "Segredo definido",
-  args: {
-    sections: [
-      { fields: [{ type: "secret", name: "secret", label: "Chave de API", configured: true }] },
-    ],
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Já existe um valor no servidor: o campo mostra "Definido" e o botão Substituir.',
-      },
-    },
-  },
-});
-
 export const SegredoRevelavel = meta.story({
   name: "Segredo com mostrar",
   args: {
@@ -64,7 +48,7 @@ export const SegredoRevelavel = meta.story({
     docs: {
       description: {
         story:
-          '`revealable`: o botão "Mostrar valor" dentro da moldura deixa o texto à vista; o nome é fixo e o `aria-pressed` diz se está à vista. Só muda a exibição; o valor é o mesmo. Com valor inicial e sem `configured`, o campo é uma senha comum (sem "Manter o atual").',
+          '`revealable`: o botão "Mostrar valor" dentro da moldura deixa o texto à vista; o nome é fixo e o `aria-pressed` diz se está à vista. Só muda a exibição; o valor é o mesmo.',
       },
     },
   },

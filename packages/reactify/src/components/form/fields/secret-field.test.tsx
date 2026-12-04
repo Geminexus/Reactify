@@ -37,20 +37,3 @@ describe("segredo revealable", () => {
     expect(onSubmit).toHaveBeenCalledWith({ apiKey: "sk-123" });
   });
 });
-
-describe("segredo com valor inicial", () => {
-  it('sem configured, não oferece "Manter o atual" (não há valor guardado a manter)', () => {
-    render(
-      <FormBuilder
-        schema={z.object({ password: z.string() })}
-        sections={[{ fields: [{ type: "secret", name: "password", label: "Senha" }] }]}
-        defaultValues={{ password: "s3nh4" }}
-        onSubmit={vi.fn(async () => {})}
-        submitLabel="Salvar"
-      />,
-    );
-
-    expect(screen.getByLabelText("Senha")).toHaveValue("s3nh4");
-    expect(screen.queryByRole("button", { name: "Manter o atual" })).toBeNull();
-  });
-});

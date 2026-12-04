@@ -437,7 +437,6 @@ export const SoLeitura = meta.story({
               type: "secret",
               name: "secret",
               label: "Chave de API",
-              configured: true,
               readonly: true,
             },
             {
