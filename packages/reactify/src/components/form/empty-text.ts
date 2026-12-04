@@ -2,14 +2,12 @@ import type { FieldType } from "./field-types";
 import { get, set } from "react-hook-form";
 
 import {
-  buildRepeatItem,
-  cloneValue,
   sectionFields,
   sectionRepeats,
-  withItemKeys,
   type FormSection,
   type RepeatConfig,
 } from "./form-sections";
+import { buildRepeatItem, cloneValue, withItemKeys } from "./repeat-values";
 
 /**
  * Os tipos cujo vazio é `""`: o renderizador emite a string vazia (o campo
