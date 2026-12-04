@@ -11,7 +11,7 @@ import { Page } from "./page/page";
 import { Col, Row } from "./row/row";
 import { SplitLayout } from "./split-layout/split-layout";
 import { Card } from "../content/card/card";
-import { DataTable, type DataTableProps, type TableState } from "../data/data-table/data-table";
+import { DataTable } from "../data/data-table/data-table";
 import type { ColumnConfig } from "../data/data-table/columns";
 import { Metric } from "../data/metric/metric";
 import { FormBuilder } from "../form/form-builder";
@@ -69,27 +69,8 @@ const orderColumns: ColumnConfig<OrderRow>[] = [
   { id: "total", header: "Total", type: "number", format: "currency", priority: 2 },
 ];
 
-const loaded: DataTableProps<unknown>["query"] = {
-  status: "success",
-  error: null,
-  isFetching: false,
-  refetch: fn(),
-};
-
 function OrdersTable() {
-  const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, filters: {} });
-  return (
-    <DataTable<OrderRow>
-      mode="client"
-      rows={orders}
-      columns={orderColumns}
-      getRowId={(row) => row.id}
-      query={loaded}
-      state={state}
-      onStateChange={setState}
-      empty={{ title: "Nenhum pedido" }}
-    />
-  );
+  return <DataTable items={orders} columns={orderColumns} empty={{ title: "Nenhum pedido" }} />;
 }
 
 function OrdersDashboard() {

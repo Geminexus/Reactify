@@ -2,7 +2,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { MapPinIcon, PackageIcon, ReceiptIcon, TagIcon, TruckIcon, UsersIcon } from "lucide-react";
 
-import { DataTable, type DataTableProps } from "./data-table";
+import { DataTable } from "./data-table";
 import { OrdersTable, orders, type OrderRow } from "../../../docs/orders-table.fixture";
 import { Button } from "../../actions/button/button";
 import { Card } from "../../content/card/card";
@@ -98,7 +98,7 @@ const meta = preview.meta({
       subtitle: "Recursos opcionais da DataTable, cada um ligado por uma prop.",
       description: {
         component:
-          "Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: o cabeçalho some (o fixo também), o botão Detalhes desce para o pé do cartão e o conteúdo expandido continua o cartão; o cartão inteiro é clicável quando há `onRowClick`.",
+          "Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: o cabeçalho some (o fixo também), o botão Detalhes desce para o pé do cartão e o conteúdo expandido continua o cartão; o cartão inteiro é clicável quando há `onItemClick`.",
       },
     },
   },
@@ -109,7 +109,7 @@ export const FiltrosEmCartao = meta.story({
   name: "Filtros em cartão",
   render: () => (
     <div className="p-2">
-      <OrdersTable filters={orderFilters} />
+      <OrdersTable filterFields={orderFilters} />
     </div>
   ),
   parameters: {
@@ -201,7 +201,7 @@ export const LinhaExpansivelCelular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
 });
 
-const onRowClick = fn();
+const onItemClick = fn();
 
 /** Tabela com clique na linha: o último pedido aberto aparece acima. */
 function ClickableOrders() {
@@ -215,8 +215,8 @@ function ClickableOrders() {
       </p>
       <OrdersTable
         selectable
-        onRowClick={(row) => {
-          onRowClick(row);
+        onItemClick={(row) => {
+          onItemClick(row);
           setOpened(row);
         }}
       />
@@ -238,7 +238,7 @@ export const CliqueNaLinha = meta.story({
     firstRow.focus();
 
     await userEvent.keyboard("{Enter}");
-    await expect(onRowClick).toHaveBeenCalled();
+    await expect(onItemClick).toHaveBeenCalled();
     await expect(canvas.getByRole("status", { name: "Último pedido aberto" })).toHaveTextContent(
       /Abrindo o pedido PED-01204/,
     );
@@ -247,7 +247,7 @@ export const CliqueNaLinha = meta.story({
     docs: {
       description: {
         story:
-          "`onRowClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, Tab chega na linha e Enter abre. Com linha marcada, o clique marca em vez de abrir (ver Dados/DataTable/Seleção).",
+          "`onItemClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, Tab chega na linha e Enter abre. Com linha marcada, o clique marca em vez de abrir (ver Dados/DataTable/Seleção).",
       },
     },
   },
@@ -265,25 +265,19 @@ export const TudoJunto = meta.story({
     <div className="p-2">
       <Card title="Pedidos">
         <OrdersTable
-          rows={orders.slice(0, 40)}
+          items={orders.slice(0, 40)}
           pageSize={25}
-          filters={orderFilters}
+          filterFields={orderFilters}
           stickyHeader
           columnVisibility
           renderExpanded={(row) => <OrderDetails row={row} />}
-          onRowClick={fn()}
+          onItemClick={fn()}
           className="[--data-table-max-height:28rem]"
         />
       </Card>
     </div>
   ),
 });
-const pending: DataTableProps<OrderRow>["query"] = {
-  status: "pending",
-  error: null,
-  isFetching: false,
-  refetch: fn(),
-};
 
 /** Alterna a primeira carga e o dado, com larguras declaradas: as colunas não mudam. */
 function DeclaredWidths() {
@@ -295,7 +289,7 @@ function DeclaredWidths() {
           {loading ? "Mostrar os pedidos" : "Voltar à primeira carga"}
         </Button>
       </div>
-      <OrdersTable widths query={loading ? pending : undefined} />
+      <OrdersTable widths loading={loading} items={loading ? [] : undefined} />
     </div>
   );
 }
@@ -364,7 +358,7 @@ export const Customizado = meta.story({
     <div className="p-2">
       <OrdersTable
         selectable
-        filters={orderFilters}
+        filterFields={orderFilters}
         renderExpanded={(row) => <OrderDetails row={row} />}
         className="rounded-xl border border-border p-3"
         classNames={{
@@ -400,7 +394,7 @@ export const RodapeAlinhado = meta.story({
   name: "Rodapé alinhado",
   render: () => (
     <div className="p-2">
-      <OrdersTable rows={orders.slice(0, 40)} />
+      <OrdersTable items={orders.slice(0, 40)} />
     </div>
   ),
   globals: { viewport: { value: "desktop", isRotated: false } },
@@ -433,8 +427,8 @@ export const TopoComSlot = meta.story({
   render: () => (
     <div className="p-2">
       <OrdersTable
-        rows={orders.slice(0, 40)}
-        filters={orderFilters}
+        items={orders.slice(0, 40)}
+        filterFields={orderFilters}
         slots={{
           summary: ({ total, filters }) =>
             filters === 0

@@ -46,9 +46,9 @@ function Harness({ onChange, state: start = initialState, ...props }: HarnessPro
   // O teste escolhe o modo e o `total` por props; o cast junta os padrões à união.
   const tableProps = {
     mode: "client",
-    rows: products,
+    items: products,
     columns,
-    getRowId: (row: ProductRow) => row.id,
+    getItemId: (row: ProductRow) => row.id,
     query: successQuery,
     empty: { title: "Nenhum produto ainda" },
     ...props,
@@ -68,6 +68,144 @@ function firstColumn(): string[] {
     .getAllByRole("row")
     .map((row) => within(row).getAllByRole("cell")[0].textContent ?? "");
 }
+
+interface OrderItem {
+  id: number;
+  customer: string;
+}
+
+// 23 pedidos: com 10 por página, três páginas (a última com 3).
+const orderItems: OrderItem[] = Array.from({ length: 23 }, (_, index) => ({
+  id: index + 1,
+  customer: `Cliente ${String(index + 1).padStart(2, "0")}`,
+}));
+
+const orderItemColumns: ColumnConfig<OrderItem>[] = [
+  { id: "customer", header: "Cliente", type: "text", priority: 1, sortable: true },
+];
+
+describe("DataTable: contrato local", () => {
+  it("só com items e columns pagina e mostra o vazio padrão", async () => {
+    const error = vi.spyOn(console, "error");
+    const { unmount } = render(<DataTable items={orderItems} columns={orderItemColumns} />);
+
+    expect(screen.getByText("1–10 de 23")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+    expect(screen.getByText("11–20 de 23")).toBeInTheDocument();
+    expect(firstColumn()[0]).toBe("Cliente 11");
+    unmount();
+
+    render(<DataTable items={[]} columns={orderItemColumns} />);
+    expect(screen.getByText("Nenhum item")).toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+
+    interface Sku {
+      sku: string;
+    }
+    // @ts-expect-error getItemId é obrigatório quando o item não tem id
+    void (<DataTable<Sku> items={[]} columns={[]} />);
+  });
+
+  it("defaultState começa ordenado e com 25 por página e avisa a troca", async () => {
+    const many = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      customer: `Cliente ${String(index + 1).padStart(2, "0")}`,
+    }));
+    const onStateChange = vi.fn();
+    render(
+      <DataTable
+        items={many}
+        columns={orderItemColumns}
+        defaultState={{ sort: { id: "customer", desc: true }, pageSize: 25 }}
+        onStateChange={onStateChange}
+      />,
+    );
+
+    expect(firstColumn()).toHaveLength(25);
+    expect(firstColumn()[0]).toBe("Cliente 30");
+    await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+
+    expect(firstColumn()).toEqual([
+      "Cliente 05",
+      "Cliente 04",
+      "Cliente 03",
+      "Cliente 02",
+      "Cliente 01",
+    ]);
+    expect(onStateChange).toHaveBeenLastCalledWith({
+      page: 2,
+      pageSize: 25,
+      sort: { id: "customer", desc: true },
+      filters: {},
+    });
+  });
+
+  it("state controlado que não aceita a troca mantém a página", async () => {
+    const onStateChange = vi.fn();
+    render(
+      <DataTable
+        items={orderItems}
+        columns={orderItemColumns}
+        state={{ page: 1, pageSize: 10, filters: {} }}
+        onStateChange={onStateChange}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+
+    expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+    expect(screen.getByText("1–10 de 23")).toBeInTheDocument();
+    expect(firstColumn()[0]).toBe("Cliente 01");
+  });
+
+  it("loading sem itens mostra o esqueleto; com itens, a barra", () => {
+    const { rerender } = render(<DataTable items={[]} columns={orderItemColumns} loading />);
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.queryByText("Nenhum item")).not.toBeInTheDocument();
+
+    rerender(<DataTable items={orderItems} columns={orderItemColumns} loading />);
+
+    expect(screen.getByRole("cell", { name: "Cliente 01" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Atualizando" })).toBeInTheDocument();
+  });
+
+  it("errorMessage e os padrões do KitDefaults chegam à tabela", () => {
+    const defaults = {
+      DataTable: {
+        pageSizeOptions: [5, 20],
+        empty: { title: "Sem pedidos" },
+        errorMessage: "Não deu para carregar os pedidos",
+      },
+    };
+    const { unmount } = render(
+      <KitDefaults value={defaults}>
+        <DataTable items={orderItems} columns={orderItemColumns} />
+        <DataTable items={[]} columns={orderItemColumns} />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("1–5 de 23")).toBeInTheDocument();
+    expect(screen.getByText("Sem pedidos")).toBeInTheDocument();
+    unmount();
+
+    render(
+      <KitDefaults value={defaults}>
+        <DataTable items={[]} columns={orderItemColumns} query={{ status: "error" }} />
+        <DataTable
+          items={[]}
+          columns={orderItemColumns}
+          query={{ status: "error" }}
+          errorMessage="Os pedidos não carregaram"
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Não deu para carregar os pedidos")).toBeInTheDocument();
+    expect(screen.getByText("Os pedidos não carregaram")).toBeInTheDocument();
+  });
+});
 
 describe("DataTable no modo cliente", () => {
   // Número começa do maior (padrão do TanStack Table para colunas numéricas);
@@ -112,7 +250,7 @@ describe("DataTable no modo cliente", () => {
       <Harness
         state={{ page: 2, pageSize: 2, filters: {} }}
         pageSizeOptions={[2, 10]}
-        filters={nameFilter}
+        filterFields={nameFilter}
         onChange={onChange}
       />,
     );
@@ -187,7 +325,7 @@ describe("DataTable: seleção", () => {
       const [rows, setRows] = useState(products);
       return (
         <Harness
-          rows={rows}
+          items={rows}
           selection={{
             bulkActions: (ids) => [
               {
@@ -216,10 +354,19 @@ describe("DataTable: seleção", () => {
 
 describe("DataTable: estados", () => {
   it("sem linhas e sem filtro mostra o vazio", () => {
-    render(<Harness rows={[]} emptyFiltered={{ title: "Nada com esses filtros" }} />);
+    render(<Harness items={[]} emptyFiltered={{ title: "Nada com esses filtros" }} />);
 
     expect(screen.getByText("Nenhum produto ainda")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument();
+  });
+
+  it("sem itens a mostrar (vazio ou erro), o cartão não oferece ordenar", () => {
+    const { unmount } = render(<DataTable items={[]} columns={orderItemColumns} />);
+    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).not.toBeInTheDocument();
+    unmount();
+
+    render(<DataTable items={[]} columns={orderItemColumns} query={{ status: "error" }} />);
+    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).not.toBeInTheDocument();
   });
 
   it("vazio por filtro oferece limpar os filtros", async () => {
@@ -270,9 +417,9 @@ function OrdersHarness({
   return (
     <DataTable<OrderRow>
       mode="client"
-      rows={orders}
+      items={orders}
       columns={orderColumns}
-      getRowId={(row) => row.id}
+      getItemId={(row) => row.id}
       query={successQuery}
       empty={{ title: "Nenhum pedido ainda" }}
       slots={slots}
@@ -394,11 +541,11 @@ describe("DataTable: carregamento", () => {
     render(
       <DataTable<InvoiceRow>
         mode="client"
-        rows={rows}
+        items={rows}
         columns={invoiceColumns}
         state={initialState}
         onStateChange={() => {}}
-        getRowId={(row) => row.id}
+        getItemId={(row) => row.id}
         query={query}
         empty={{ title: "Nenhuma fatura ainda" }}
       />,
@@ -479,7 +626,7 @@ describe("DataTable: classNames", () => {
   it("os filtros dentro da tabela seguem a chave TableFilters", () => {
     render(
       <KitDefaults value={{ TableFilters: { classNames: { field: "custom-filter-field" } } }}>
-        <Harness filters={nameFilter} />
+        <Harness filterFields={nameFilter} />
       </KitDefaults>,
     );
 

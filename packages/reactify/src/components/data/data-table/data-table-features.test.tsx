@@ -31,9 +31,9 @@ function Products(props: Partial<DataTableProps<ProductRow>>) {
   const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, filters: {} });
   const tableProps = {
     mode: "client",
-    rows: products,
+    items: products,
     columns,
-    getRowId: (row: ProductRow) => row.id,
+    getItemId: (row: ProductRow) => row.id,
     query: success,
     empty: { title: "Nenhum produto ainda" },
     ...props,
@@ -145,37 +145,37 @@ describe("DataTable: linha expansível", () => {
 });
 
 describe("DataTable: clique na linha", () => {
-  it("clicar numa célula chama onRowClick com a linha", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} />);
+  it("clicar numa célula chama onItemClick com a linha", async () => {
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} />);
 
     await userEvent.click(within(bodyRow("Mochila de lona")).getByText("Mochila de lona"));
 
-    expect(onRowClick).toHaveBeenCalledTimes(1);
-    expect(onRowClick).toHaveBeenCalledWith(products[2]);
+    expect(onItemClick).toHaveBeenCalledTimes(1);
+    expect(onItemClick).toHaveBeenCalledWith(products[2]);
   });
 
-  it("clicar no checkbox da linha marca sem chamar onRowClick", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} selection={{ bulkActions: () => [] }} />);
+  it("clicar no checkbox da linha marca sem chamar onItemClick", async () => {
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} selection={{ bulkActions: () => [] }} />);
 
     await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Garrafa térmica" }));
 
     expect(screen.getByRole("checkbox", { name: "Selecionar Garrafa térmica" })).toBeChecked();
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
   });
 
-  it("o botão de expandir não chama onRowClick", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} renderExpanded={(row) => row.name} />);
+  it("o botão de expandir não chama onItemClick", async () => {
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} renderExpanded={(row) => row.name} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Detalhes de Caneca de cerâmica" }));
 
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
   });
 
-  it("escolher um item do menu de ações da linha não chama onRowClick", async () => {
-    const onRowClick = vi.fn();
+  it("escolher um item do menu de ações da linha não chama onItemClick", async () => {
+    const onItemClick = vi.fn();
     const onArchive = vi.fn();
     const withActions: ColumnConfig<ProductRow>[] = [
       ...columns,
@@ -186,17 +186,17 @@ describe("DataTable: clique na linha", () => {
         actions: () => [{ id: "archive", label: "Arquivar", onSelect: onArchive }],
       },
     ];
-    render(<Products columns={withActions} onRowClick={onRowClick} />);
+    render(<Products columns={withActions} onItemClick={onItemClick} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Ações de Garrafa térmica" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Arquivar" }));
 
     expect(onArchive).toHaveBeenCalledTimes(1);
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
   });
 
-  it("um link dentro da célula não chama onRowClick", async () => {
-    const onRowClick = vi.fn();
+  it("um link dentro da célula não chama onItemClick", async () => {
+    const onItemClick = vi.fn();
     const withLink: ColumnConfig<ProductRow>[] = [
       ...columns,
       {
@@ -207,29 +207,29 @@ describe("DataTable: clique na linha", () => {
         cell: (row) => <a href={`#${row.id}`}>Ver {row.name}</a>,
       },
     ];
-    render(<Products columns={withLink} onRowClick={onRowClick} />);
+    render(<Products columns={withLink} onItemClick={onItemClick} />);
 
     await userEvent.click(screen.getByRole("link", { name: "Ver Mochila de lona" }));
 
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
   });
 
   it("a linha clicável diz ao leitor de tela que Enter abre", () => {
-    render(<Products onRowClick={vi.fn()} />);
+    render(<Products onItemClick={vi.fn()} />);
 
     expect(bodyRow("Caneca de cerâmica")).toHaveAccessibleDescription(
       "Pressione Enter para abrir.",
     );
   });
 
-  it("Enter na linha focada chama onRowClick", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} />);
+  it("Enter na linha focada chama onItemClick", async () => {
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} />);
     bodyRow("Caneca de cerâmica").focus();
 
     await userEvent.keyboard("{Enter}");
 
-    expect(onRowClick).toHaveBeenCalledWith(products[0]);
+    expect(onItemClick).toHaveBeenCalledWith(products[0]);
   });
 });
 
@@ -241,57 +241,57 @@ describe("DataTable: seleção pela linha", () => {
       .filter((row) => row.getAttribute("aria-selected") === "true");
   const clickCell = (name: string) => userEvent.click(within(bodyRow(name)).getByText(name));
 
-  it("sem linha marcada, clicar na célula chama onRowClick e não marca", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} selection={multiple} />);
+  it("sem linha marcada, clicar na célula chama onItemClick e não marca", async () => {
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} selection={multiple} />);
 
     await clickCell("Garrafa térmica");
 
-    expect(onRowClick).toHaveBeenCalledWith(products[1]);
+    expect(onItemClick).toHaveBeenCalledWith(products[1]);
     expect(selectedRows()).toEqual([]);
   });
 
-  it("com uma linha marcada, clicar noutra marca sem chamar onRowClick, e de novo desmarca", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} selection={multiple} />);
+  it("com uma linha marcada, clicar noutra marca sem chamar onItemClick, e de novo desmarca", async () => {
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} selection={multiple} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Caneca de cerâmica" }));
 
     await clickCell("Garrafa térmica");
     expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
 
     await clickCell("Garrafa térmica");
     expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "false");
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
   });
 
   it("com selectOnRowClick false, o clique continua abrindo a linha", async () => {
-    const onRowClick = vi.fn();
+    const onItemClick = vi.fn();
     render(
-      <Products onRowClick={onRowClick} selection={{ ...multiple, selectOnRowClick: false }} />,
+      <Products onItemClick={onItemClick} selection={{ ...multiple, selectOnRowClick: false }} />,
     );
     await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Caneca de cerâmica" }));
 
     await clickCell("Garrafa térmica");
 
-    expect(onRowClick).toHaveBeenCalledWith(products[1]);
+    expect(onItemClick).toHaveBeenCalledWith(products[1]);
     expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "false");
   });
 
   it("Espaço na linha focada marca, e Enter abre", async () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} selection={multiple} />);
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} selection={multiple} />);
     bodyRow("Garrafa térmica").focus();
 
     await userEvent.keyboard(" ");
     expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
-    expect(onRowClick).not.toHaveBeenCalled();
+    expect(onItemClick).not.toHaveBeenCalled();
 
     await userEvent.keyboard("{Enter}");
-    expect(onRowClick).toHaveBeenCalledWith(products[1]);
+    expect(onItemClick).toHaveBeenCalledWith(products[1]);
   });
 
-  it("sem onRowClick, clicar na célula marca, na múltipla e na única", async () => {
+  it("sem onItemClick, clicar na célula marca, na múltipla e na única", async () => {
     const { unmount } = render(<Products selection={multiple} />);
     await clickCell("Garrafa térmica");
     expect(bodyRow("Garrafa térmica")).toHaveAttribute("aria-selected", "true");
@@ -302,7 +302,7 @@ describe("DataTable: seleção pela linha", () => {
     expect(screen.getByRole("radio", { name: "Selecionar Mochila de lona" })).toBeChecked();
   });
 
-  it("sem onRowClick e com selectOnRowClick false, o clique na célula não marca", async () => {
+  it("sem onItemClick e com selectOnRowClick false, o clique na célula não marca", async () => {
     render(<Products selection={{ ...multiple, selectOnRowClick: false }} />);
 
     await clickCell("Garrafa térmica");
@@ -311,14 +311,14 @@ describe("DataTable: seleção pela linha", () => {
   });
 
   it("segurar o Enter não abre a linha de novo a cada repetição da tecla", () => {
-    const onRowClick = vi.fn();
-    render(<Products onRowClick={onRowClick} />);
+    const onItemClick = vi.fn();
+    render(<Products onItemClick={onItemClick} />);
     const row = bodyRow("Garrafa térmica");
 
     fireEvent.keyDown(row, { key: "Enter" });
     fireEvent.keyDown(row, { key: "Enter", repeat: true });
 
-    expect(onRowClick).toHaveBeenCalledTimes(1);
+    expect(onItemClick).toHaveBeenCalledTimes(1);
   });
 
   it("segurar o Espaço não alterna de novo a cada repetição da tecla", () => {
@@ -362,7 +362,7 @@ describe("DataTable: seleção pela linha", () => {
   });
 
   it("a linha com seleção diz ao leitor de tela que Espaço seleciona", () => {
-    render(<Products onRowClick={vi.fn()} selection={multiple} />);
+    render(<Products onItemClick={vi.fn()} selection={multiple} />);
 
     expect(bodyRow("Caneca de cerâmica")).toHaveAccessibleDescription(
       "Pressione Enter para abrir. Espaço seleciona.",

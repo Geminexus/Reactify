@@ -31,11 +31,11 @@ const interactiveSelector = [
 ].join(", ");
 
 /**
- * Props do `<tr>` que abre (`onOpen`, o `onRowClick`) ou marca (`onToggle`,
+ * Props do `<tr>` que abre (`onOpen`, o `onItemClick`) ou marca (`onToggle`,
  * com seleção). O clique vale em qualquer ponto da linha (ou do cartão, no
  * celular) que não seja um controle; o evento que chega de um portal (o menu
  * de ações) também não conta, nem o clique que termina uma seleção de texto.
- * Com `selecting` (há linha marcada ou não há `onRowClick`, e
+ * Com `selecting` (há linha marcada ou não há `onItemClick`, e
  * `selectOnRowClick` não é `false`), o clique marca ou desmarca; senão, abre
  * (sem `onOpen`, o clique não faz nada).
  *
@@ -85,7 +85,7 @@ export function rowInteractionProps({
 
 /**
  * A pista das linhas focáveis, uma vez por tabela: "Enter abre" (com
- * `onRowClick`) e "Espaço seleciona." (com seleção). Cada linha a aponta por
+ * `onItemClick`) e "Espaço seleciona." (com seleção). Cada linha a aponta por
  * `aria-describedby`. Fica `hidden` (fora da leitura corrida); a descrição lê
  * o texto mesmo assim.
  */

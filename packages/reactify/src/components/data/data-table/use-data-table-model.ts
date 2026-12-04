@@ -135,6 +135,18 @@ function filtersSignature(filters: Record<string, unknown>): string {
   return JSON.stringify(keys.map((key) => [key, filters[key]]));
 }
 
+/** Dois estados iguais campo a campo (os filtros pela assinatura). */
+function sameState(a: TableState, b: TableState): boolean {
+  return (
+    a.page === b.page &&
+    a.pageSize === b.pageSize &&
+    a.sort?.id === b.sort?.id &&
+    a.sort?.desc === b.sort?.desc &&
+    a.search === b.search &&
+    filtersSignature(a.filters) === filtersSignature(b.filters)
+  );
+}
+
 /**
  * O modelo do TanStack Table a partir do `TableState`: no modo cliente ordena,
  * filtra e pagina em memória; no server só reflete a página e o total.
@@ -148,22 +160,24 @@ function filtersSignature(filters: Record<string, unknown>): string {
  */
 export function useDataTableModel<R extends RowData>({
   mode,
-  rows,
+  items,
   columns,
   state,
-  onStateChange,
+  setState,
   total,
-  getRowId,
+  getItemId,
   selection: selectionConfig,
   loaded,
 }: {
   mode: "client" | "server";
-  rows: R[];
-  columns: ColumnConfig<R>[];
+  items: readonly R[];
+  columns: readonly ColumnConfig<R>[];
   state: TableState;
-  onStateChange: (state: TableState) => void;
+  /** Toda escrita no estado (controlado ou não) passa por aqui. */
+  setState: (state: TableState) => void;
   total?: number;
-  getRowId: (row: R) => string;
+  /** O `index` é a posição em `items` (o id padrão cai nela quando falta `id`). */
+  getItemId: (item: R, index: number) => string;
   selection: DataTableSelection | undefined;
   /** Dado carregado: só então a página fora do intervalo é corrigida. */
   loaded: boolean;
@@ -181,27 +195,26 @@ export function useDataTableModel<R extends RowData>({
   const columnIds = useMemo(() => new Set(columns.map((column) => column.id)), [columns]);
 
   /**
-   * Modo cliente: os ids de `rows` que passam em todos os `filters`, sem
+   * Modo cliente: os ids de `items` que passam em todos os `filters`, sem
    * paginar (a mesma regra do filtro do TanStack). Calculado na hora, serve
    * para podar a seleção com os filtros que ainda vão valer.
    */
   const filteredIdsFor = (filters: Record<string, unknown>): ReadonlySet<string> => {
     const active = new Map(activeFilters(filters, columnIds));
     const filtered = columns.filter((column) => active.has(column.id));
-    return new Set(
-      rows
-        .filter((row) =>
-          filtered.every((column) =>
-            matchesFilter(
-              cellValue(column, row),
-              active.get(column.id),
-              column.type === "text",
-              locale,
-            ),
-          ),
-        )
-        .map(getRowId),
-    );
+    const ids = new Set<string>();
+    items.forEach((item, index) => {
+      const passes = filtered.every((column) =>
+        matchesFilter(
+          cellValue(column, item),
+          active.get(column.id),
+          column.type === "text",
+          locale,
+        ),
+      );
+      if (passes) ids.add(getItemId(item, index));
+    });
+    return ids;
   };
   // A assinatura dos filtros da última escrita na seleção. No servidor, se os
   // filtros mudaram por fora (URL, voltar), a seleção é de outra lista.
@@ -245,13 +258,15 @@ export function useDataTableModel<R extends RowData>({
   // Texto fora do painel entra com debounce: cada valor que assenta poda (digitar
   // e apagar não devolve o que saiu).
   const changeState = (next: TableState) => {
+    // O mesmo estado num objeto novo não é troca: nada a avisar.
+    if (sameState(state, next)) return;
     const nextKey = filtersSignature(next.filters);
     if (selection.mode && filtersKey !== nextKey) {
       const kept = isClient ? filteredIdsFor(next.filters) : new Set<string>();
       selection.replace(selection.selectedIds.filter((id) => kept.has(id)));
       setSelectionFiltersKey(nextKey);
     }
-    onStateChange(next);
+    setState(next);
   };
 
   const sorting = useMemo<SortingState>(
@@ -266,12 +281,13 @@ export function useDataTableModel<R extends RowData>({
   const table = useTable({
     features,
     columns: columnDefs,
-    data: rows,
-    getRowId,
+    // O TanStack só lê a lista; o tipo dele pede um array mutável.
+    data: items as R[],
+    getRowId: (item, index) => getItemId(item, index),
     manualFiltering: !isClient,
     manualSorting: !isClient,
     manualPagination: !isClient,
-    rowCount: isClient ? undefined : (total ?? rows.length),
+    rowCount: isClient ? undefined : (total ?? items.length),
     autoResetPageIndex: false,
     // O clique alterna entre as duas direções e nunca tira a ordem: sem isso, a
     // coluna com ordem padrão decrescente "perdia" a ordem e o adaptador da URL
@@ -303,8 +319,8 @@ export function useDataTableModel<R extends RowData>({
 
   // Página fora do intervalo (URL antiga, lista que encolheu) volta à última válida.
   useEffect(() => {
-    if (outOfRange) onStateChange({ ...state, page: pageCount });
-  }, [outOfRange, pageCount, state, onStateChange]);
+    if (outOfRange) setState({ ...state, page: pageCount });
+  }, [outOfRange, pageCount, state, setState]);
 
   return {
     table,

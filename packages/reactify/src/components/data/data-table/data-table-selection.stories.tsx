@@ -27,7 +27,7 @@ const meta = preview.meta({
       subtitle: "Marcar linhas pela caixa, pelo radio, pelo clique na linha e pelo Espaço.",
       description: {
         component:
-          "Com alguma linha marcada, clicar na linha marca ou desmarca e o `onRowClick` não dispara; sem nenhuma marcada, o clique abre. Na linha focada, Espaço marca e Enter abre. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão, e o fio da linha marcada vira a borda esquerda do cartão.",
+          "Com alguma linha marcada, clicar na linha marca ou desmarca e o `onItemClick` não dispara; sem nenhuma marcada, o clique abre. Na linha focada, Espaço marca e Enter abre. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão, e o fio da linha marcada vira a borda esquerda do cartão.",
       },
     },
   },
@@ -57,7 +57,7 @@ export const SelecaoMultipla = meta.story({
   name: "Seleção múltipla",
   render: () => (
     <div className="p-2">
-      <OrdersTable onRowClick={openOrder} selection={{ bulkActions: orderBulkActions }} />
+      <OrdersTable onItemClick={openOrder} selection={{ bulkActions: orderBulkActions }} />
     </div>
   ),
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -119,7 +119,7 @@ export const SelecaoUnica = meta.story({
   name: "Seleção única",
   render: () => (
     <div className="p-2">
-      <OrdersTable onRowClick={openOrder} selection={{ mode: "single" }} />
+      <OrdersTable onItemClick={openOrder} selection={{ mode: "single" }} />
     </div>
   ),
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -177,7 +177,7 @@ export const SelecaoMultiplaCelular = meta.story({
   name: "Seleção múltipla no celular",
   render: () => (
     <div className="p-2">
-      <OrdersTable onRowClick={openOrder} selection={{ bulkActions: orderBulkActions }} />
+      <OrdersTable onItemClick={openOrder} selection={{ bulkActions: orderBulkActions }} />
     </div>
   ),
   globals: { viewport: { value: "celular", isRotated: false } },
@@ -247,7 +247,6 @@ export const Customizado = meta.story({
 /** Cliente escolhido na página de pedido: tabela de seleção única e o "Continuar". */
 function CustomerPicker({ onContinue }: { onContinue: (id: string) => void }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const [state, setState] = useState({ page: 1, pageSize: 10, filters: {} });
   return (
     <div className="p-2">
       <Card
@@ -265,14 +264,9 @@ function CustomerPicker({ onContinue }: { onContinue: (id: string) => void }) {
         }
       >
         <DataTable
-          mode="client"
-          rows={customers}
+          items={customers}
           columns={customerColumns}
-          getRowId={(row) => row.id}
-          query={{ status: "success", error: null, isFetching: false, refetch: fn() }}
           empty={{ title: "Nenhum cliente ainda" }}
-          state={state}
-          onStateChange={setState}
           selection={{ mode: "single", selected, onSelectedChange: setSelected }}
         />
       </Card>
@@ -294,7 +288,7 @@ export const EscolherUmCliente = meta.story({
     await userEvent.click(radio("Ana Souza"));
     await expect(next).toBeEnabled();
 
-    // Sem `onRowClick`, clicar na célula escolhe: trocar de cliente move a escolha.
+    // Sem `onItemClick`, clicar na célula escolhe: trocar de cliente move a escolha.
     await userEvent.click(canvas.getAllByText("Carla Dias")[0]);
     await expect(radio("Ana Souza")).not.toBeChecked();
     await expect(radio("Carla Dias")).toBeChecked();

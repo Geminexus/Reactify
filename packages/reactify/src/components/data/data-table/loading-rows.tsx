@@ -57,7 +57,7 @@ export function LoadingRows<R>({
 }: {
   count: number;
   /** Colunas visíveis. */
-  columns: ColumnConfig<R>[];
+  columns: readonly ColumnConfig<R>[];
   density: KitDensity;
   selectable: boolean;
   expandable: boolean;

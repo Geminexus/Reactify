@@ -9,7 +9,9 @@ import {
 } from "../../../primitives/dropdown-menu";
 
 /** Colunas que o menu pode esconder: as de dados (a de ações e a seleção ficam sempre). */
-export function hideableColumns<R>(columns: ColumnConfig<R>[]): ColumnConfig<R>[] {
+export function hideableColumns<R>(
+  columns: readonly ColumnConfig<R>[],
+): readonly ColumnConfig<R>[] {
   return columns.filter((column) => column.type !== "actions");
 }
 
@@ -23,7 +25,7 @@ export function ColumnMenu<R>({
   hidden,
   onHiddenChange,
 }: {
-  columns: ColumnConfig<R>[];
+  columns: readonly ColumnConfig<R>[];
   hidden: ReadonlySet<string>;
   onHiddenChange: (hidden: ReadonlySet<string>) => void;
 }) {

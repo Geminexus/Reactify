@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
-import { KitDefaults, useKitDefaults } from "./kit-defaults";
+import { KitDefaults, useKitDefaults, type KitComponentDefaults } from "./kit-defaults";
 import { KitProvider } from "./kit-provider";
 import { Button, type ButtonProps } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
@@ -154,6 +154,18 @@ describe("useKitDefaults", () => {
       mobile: "dialog",
       fullscreen: "mobile",
     });
+  });
+
+  it("DataTable.pageSizeOptions e empty chegam pelos padrões, com a densidade", () => {
+    const padroes: KitComponentDefaults["DataTable"] = {
+      density: "compact",
+      pageSizeOptions: [20, 50],
+      empty: { title: "Sem pedidos" },
+    };
+    const wrapper = tree({ DataTable: padroes });
+    expect(renderHook(() => useKitDefaults("DataTable", {}), { wrapper }).result.current).toEqual(
+      padroes,
+    );
   });
 
   it("preenche só as props de vocabulário do componente", () => {
