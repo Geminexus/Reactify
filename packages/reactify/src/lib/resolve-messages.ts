@@ -14,13 +14,36 @@ const builtInMessages: Readonly<Record<string, KitMessages>> = {
   "en-US": enUSMessages,
 };
 
-/** Mapa por locale ou objeto parcial: nenhuma chave do mapa é chave de `KitMessages`. */
+/** Chave com cara de locale: a língua em 2 ou 3 letras, com ou sem região ("es", "es-ES"). */
+const LOCALE_KEY = /^[a-z]{2,3}(-|$)/;
+
+/**
+ * Mapa por locale ou objeto parcial: nenhuma chave do mapa é chave de
+ * `KitMessages`. A forma ambígua avisa em desenvolvimento: um "mapa" sem
+ * nenhuma chave de locale (erro de digitação numa mensagem) ou um objeto
+ * parcial com chaves de locale no meio (que seriam ignoradas).
+ */
 function isMessagesByLocale(
   messages: Partial<KitMessages> | KitMessagesByLocale,
 ): messages is KitMessagesByLocale {
   const keys = Object.keys(messages);
-  return keys.length > 0 && keys.every((key) => !Object.hasOwn(defaultMessages, key));
+  const unknown = keys.filter((key) => !Object.hasOwn(defaultMessages, key));
+  const byLocale = keys.length > 0 && unknown.length === keys.length;
+  if (byLocale && !keys.some((key) => LOCALE_KEY.test(key))) {
+    warnOnce(
+      `KitProvider.messages: nenhuma chave (${quoted(keys)}) é mensagem do kit nem locale. Use as chaves de \`KitMessages\` num objeto parcial ({ retry: "…" }) ou locales num mapa ({ "es-ES": { retry: "…" } }).`,
+    );
+  }
+  const localeKeys = unknown.filter((key) => LOCALE_KEY.test(key));
+  if (!byLocale && localeKeys.length > 0) {
+    warnOnce(
+      `KitProvider.messages: ${quoted(localeKeys)} parece locale, mas o objeto tem mensagens do kit e vale como troca parcial: o locale é ignorado. Passe só mensagens ou só locales ({ "es-ES": { … } }).`,
+    );
+  }
+  return byLocale;
 }
+
+const quoted = (keys: string[]) => keys.map((key) => `"${key}"`).join(", ");
 
 function builtInFor(locale: string): KitMessages {
   const found = resolveByLocale(builtInMessages, locale);

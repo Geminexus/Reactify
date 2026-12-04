@@ -7,6 +7,7 @@ import { Calendar } from "../primitives/calendar";
 import { KitProvider, useKit, type LinkRenderer, type LinkRenderProps } from "./kit-provider";
 import { useFormat } from "./use-format";
 import type { DataState } from "./data-state";
+import type { KitMessages } from "./messages";
 import { QueryState } from "../components/feedback/query-state/query-state";
 import { ActionBar } from "../components/actions/action-bar/action-bar";
 
@@ -161,6 +162,35 @@ describe("KitProvider: o locale escolhe os textos", () => {
     expect(screen.getByLabelText("es")).toHaveTextContent("Reintentar | Cancelar");
     expect(screen.getByLabelText("en")).toHaveTextContent("Reload | Cancel");
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("messages sem chave de mensagem nem de locale avisa como corrigir", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Chave com erro de digitação: o objeto vira um mapa por locale sem locale.
+    const typo = { retyr: "Recarregar" } as unknown as Partial<KitMessages>;
+    render(
+      <KitProvider messages={typo}>
+        <MessagesProbe />
+      </KitProvider>,
+    );
+    expect(screen.getByText("Tentar de novo | Cancelar")).toBeInTheDocument();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(String(spy.mock.calls[0]?.[0])).toContain("retyr");
+  });
+
+  it("messages com mensagem e locale misturados avisa que o locale é ignorado", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const mixed = {
+      cancel: "Desistir",
+      "en-US": { retry: "Reload" },
+    } as unknown as Partial<KitMessages>;
+    render(
+      <KitProvider locale="en-US" messages={mixed}>
+        <MessagesProbe />
+      </KitProvider>,
+    );
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(String(spy.mock.calls[0]?.[0])).toContain('"en-US"');
   });
 
   it("dateLocale do provider vence o locale no calendário", () => {

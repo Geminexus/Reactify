@@ -147,8 +147,10 @@ export interface KitProviderProps {
    * console). Um objeto parcial troca textos sobre o catálogo do `locale` (ou
    * sobre as do provider de fora, sem `locale`). Um mapa por locale
    * (`{ "es-ES": { retry: "Reintentar" } }`) usa a entrada do `locale` (a
-   * exata ou a da mesma língua) sobre o catálogo dele; o que falta cai em
-   * pt-BR.
+   * exata ou a da mesma língua) sobre o catálogo embutido do locale (o en-US
+   * para `en-*`); sem catálogo, o que falta cai em pt-BR. Mapa e objeto
+   * parcial não se misturam: em desenvolvimento, um objeto com chaves de
+   * mensagem e de locale juntas avisa.
    *
    * Num provider aninhado: sem `locale` novo, herda as mensagens de fora (o
    * objeto parcial entra por cima). Com `locale` novo, vale o catálogo do novo
@@ -264,8 +266,8 @@ export interface KitProviderProps {
  *
  * O tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e
  * troca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha
- * no `<head>` um script que aplique a classe antes do React (receita na
- * página Fundamentos/Tema da vitrine).
+ * `themeScript()` (de `lib/theme`, com a mesma `storageKey` do provider) num
+ * `<script>` do `<head>`: ele aplica a classe antes do React.
  *
  * Aninha: um `KitProvider` dentro de outro herda dele cada campo que não
  * passa (mensagens e ícones chave a chave) e vale só na própria subárvore,
