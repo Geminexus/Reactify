@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# pre-push: o mesmo gate do CI, antes de o código sair.
+# pre-push: o gate completo (`make gate:full`), antes de o código sair. Sem CI
+# ligada, é ele que vale.
 # Ativar uma vez por clone: `make setup:hooks`. Escape: `git push --no-verify`.
 set -euo pipefail
 

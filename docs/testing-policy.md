@@ -65,9 +65,11 @@ Poucos testes, úteis e rápidos: a esteira não pode atrasar o desenvolvimento.
   ficam atrás de `CI_ENABLED`): o gate local é o que vale, changeset incluído
   (`make gate:changeset`).
 - **Orçamento:** o `make gate:full` fica em até 1,2× a linha de base medida no
-  início do programa da vitrine (2m47s), e o `make test:changed` não fica mais
-  lento. Estourou: uma tarefa de corte entra antes do merge. `make
-  test-durations` lista os 15 arquivos de unitário mais lentos.
+  início do programa da vitrine (2m47s, medida com a máquina carregada; com
+  carga normal e as stories só no claro, a referência prática é 2m12s), e o
+  `make test:changed` não fica mais lento. Estourou: uma tarefa de corte entra
+  antes do merge. `make test-durations` lista os 15 arquivos de unitário mais
+  lentos.
 - Máquina com carga: teste instável roda de novo uma vez; nunca aumente
   timeout nem retries.
 

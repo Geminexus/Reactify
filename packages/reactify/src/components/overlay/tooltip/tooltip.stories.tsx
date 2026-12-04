@@ -204,7 +204,8 @@ export const Customizado = meta.story({
     </div>
   ),
   // Abre os dois balões (um pelo mouse, outro pelo foco) para a vitrine
-  // mostrar as cores e o axe medir o contraste delas nos dois temas.
+  // mostrar as cores e o axe medir o contraste delas no tema claro (o escuro
+  // fica no `contrast.test.ts` dos tokens).
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);

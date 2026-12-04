@@ -455,6 +455,7 @@ export const SoLeitura = meta.story({
         number: 12,
         autocomplete: "u-03",
         date: new Date(2026, 10, 20),
+        secret: "sk-live-8f3a2c91",
         filled: "PED-2026-10482",
       }}
       onSubmit={fn(async () => {})}

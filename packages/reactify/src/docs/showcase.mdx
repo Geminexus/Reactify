@@ -79,12 +79,12 @@ vai morar (um `Chip` dentro de um cartão, um campo sobre `muted`). A grade de
   acessibilidade reprova (`a11y: { test: "error" }` no preview). A exceção é por
   story e por regra, com um comentário que diz o motivo: componente inativo,
   cor livre do consumidor ou a mesma peça repetida para comparar.
-- **Pelo terminal**: `make test:stories` roda todas as stories duas vezes,
-  no tema claro e no escuro, porque o contraste AA vale nos dois. O navegador
+- **Pelo terminal**: `make test:stories` roda todas as stories no tema claro;
+  o contraste AA do escuro fica no `contrast.test.ts` dos tokens. O navegador
   abre com movimento reduzido, então o axe mede o estado final, sem pegar um
-  fade no meio. A config fica em `apps/docs/vitest.config.ts` (projetos
-  `stories-claro` e `stories-escuro`; o `unit` é o `make test:unit`, no
-  `vitest.config.ts` do pacote). O alvo entra no `make gate:full`.
+  fade no meio. A config fica em `apps/docs/vitest.config.ts` (projeto
+  `stories-claro`; o `unit` é o `make test:unit`, no `vitest.config.ts` do
+  pacote). O alvo entra no `make gate:full`.
 - **Pela vitrine**: com `make docs:up` de pé, o botão **Run tests**, embaixo da
   lateral, roda as mesmas stories no tema claro. O resultado aparece na
   lateral, uma marca por story. O painel **Interactions** mostra cada passo do
@@ -181,7 +181,7 @@ hoje. **Descartado** ficou de fora, com o motivo.
 | Actions (`fn()`)                                                    | Adotado    | Os callbacks aparecem no painel.                                                      |
 | Painel de acessibilidade (a11y)                                     | Adotado    | axe na story aberta.                                                                  |
 | Interactions e funções `play`                                       | Adotado    | `play` nas peças interativas: foco, teclado, abrir e fechar no navegador.             |
-| Testes de story (`addon-vitest`)                                    | Adotado    | Vitest 4 no Chromium, a11y como erro, nos dois temas; `make test:stories`.            |
+| Testes de story (`addon-vitest`)                                    | Adotado    | Vitest 4 no Chromium, a11y como erro, no tema claro; `make test:stories`.             |
 | Cobertura no painel Testes                                          | Descartado | Pediria mais um pacote no kit, que não tem meta de cobertura.                         |
 | Testes visuais (`addon-visual-tests`)                               | Descartado | Dependem de serviço externo; o visual se prova por captura na revisão.                |
 | Portable stories (`composeStories`)                                 | Descartado | O addon-vitest já roda cada story; o teste unitário testa o componente direto.        |

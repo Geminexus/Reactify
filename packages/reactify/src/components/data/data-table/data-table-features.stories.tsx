@@ -158,8 +158,8 @@ export const Colunas = meta.story({
   },
 });
 
-// Fixa o par da barra (idioma e densidade) que a matriz de temas da suíte não
-// varia: assim o a11y das stories como testes passa por ele nos dois temas.
+// Fixa o par da barra (idioma e densidade) que a suíte não varia: assim o
+// a11y das stories como testes passa por ele.
 export const EmInglesCompacta = meta.story({
   name: "Em inglês e compacta",
   globals: { locale: "en-US", density: "compact" },

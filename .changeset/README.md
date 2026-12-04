@@ -6,7 +6,9 @@ que mudou, em pt-BR.
 
 - Crie com `make release:changeset` e commite o `.md` gerado.
 - Veja o que está pendente com `make release:status`.
-- O CI (`changeset-check`) reprova o PR que mexe no pacote sem changeset novo.
+- O `make gate:changeset` (parte do `make gate:full`, no `pre-push`) reprova a
+  branch que mexe no pacote sem changeset novo. O `changeset-check.yml` faz o
+  mesmo no PR quando a CI está ligada (`CI_ENABLED`).
 - No merge na `main`, o release abre o PR "Version Packages"; mergeá-lo publica.
 
 `apps/docs` e `apps/playground` não são publicados e ficam fora (`ignore`).
