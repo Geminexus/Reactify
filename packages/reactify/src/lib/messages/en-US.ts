@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { formatCount } from "../format";
 import type { KitMessages } from "../messages";
+import { builtInZodFallback } from "../zod-fallback";
 
 // As contagens das mensagens saem no idioma delas, não no `locale` do provider.
 const enUS = (value: number) => formatCount(value, "en-US");
@@ -205,5 +204,6 @@ export const enUSMessages: KitMessages = {
   expandNavigation: "Expand menu",
   collapseNavigation: "Collapse menu",
 
-  zodFallback: z.locales.en().localeError,
+  // Como no pt-BR: o mapa do Zod em inglês só carrega com o `createKitErrorMap`.
+  zodFallback: builtInZodFallback("en"),
 };

@@ -85,6 +85,34 @@ function relativeToDist(files: PublicFile[]) {
   return files.map((entry) => path.relative(distDir, entry.file)).sort();
 }
 
+/**
+ * Percorre o grafo de imports estáticos de um módulo do `dist` e devolve os
+ * arquivos alcançados e os pacotes de fora que casam `heavy` (com quem os
+ * importa). Só import e export estáticos: o `import(...)` carrega sob demanda e
+ * fica de fora; `import type` não chega ao `dist`.
+ */
+function walkStaticImports(entry: string, heavy: RegExp) {
+  const staticImport = /(?:^|[\s;])(?:import|export)\s*(?:[^"'();]*?\sfrom\s*)?["']([^"']+)["']/g;
+  const seen = new Set<string>();
+  const offenders: string[] = [];
+  const pending = [path.join(distDir, entry)];
+
+  while (pending.length > 0) {
+    const file = pending.pop() as string;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = readFileSync(file, "utf8");
+    for (const [, specifier] of source.matchAll(staticImport)) {
+      if (specifier.startsWith(".")) {
+        if (specifier.endsWith(".js")) pending.push(path.resolve(path.dirname(file), specifier));
+      } else if (heavy.test(specifier)) {
+        offenders.push(`${path.relative(distDir, file)} → ${specifier}`);
+      }
+    }
+  }
+  return { seen, offenders };
+}
+
 describe("fronteira do pacote (dist)", () => {
   it("cada entrada JS do exports põe `types` antes de `default`", () => {
     const orders = entries.flatMap(([, target]) =>
@@ -160,30 +188,23 @@ describe("fronteira do pacote (dist)", () => {
   });
 
   it("a raiz não puxa o renderizador de Markdown nem o realce de código", () => {
-    const heavy = /^(react-markdown|remark-gfm|shiki)(\/|$)/;
-    // Só import e export estáticos: o `import(...)` carrega sob demanda e fica de fora.
-    const staticImport = /(?:^|[\s;])(?:import|export)\s*(?:[^"'();]*?\sfrom\s*)?["']([^"']+)["']/g;
-    const seen = new Set<string>();
-    const offenders: string[] = [];
-    const pending = [path.join(distDir, "index.js")];
-
-    while (pending.length > 0) {
-      const file = pending.pop() as string;
-      if (seen.has(file)) continue;
-      seen.add(file);
-      const source = readFileSync(file, "utf8");
-      for (const [, specifier] of source.matchAll(staticImport)) {
-        if (specifier.startsWith(".")) {
-          if (specifier.endsWith(".js")) pending.push(path.resolve(path.dirname(file), specifier));
-        } else if (heavy.test(specifier)) {
-          offenders.push(`${path.relative(distDir, file)} → ${specifier}`);
-        }
-      }
-    }
+    const { seen, offenders } = walkStaticImports(
+      "index.js",
+      /^(react-markdown|remark-gfm|shiki)(\/|$)/,
+    );
 
     // Prova de que o percurso andou: a raiz alcança o Button e o Markdown.
     expect(seen).toContain(path.join(distDir, "components/actions/button/button.js"));
     expect(seen).toContain(path.join(distDir, "components/content/markdown/markdown.js"));
+    expect(offenders).toEqual([]);
+  });
+
+  it("o KitProvider não puxa o Zod: página que não valida não paga por ele", () => {
+    const { seen, offenders } = walkStaticImports("lib/kit-provider.js", /^zod(\/|$)/);
+
+    // Prova de que o percurso andou: o provider alcança os dois catálogos.
+    expect(seen).toContain(path.join(distDir, "lib/messages.js"));
+    expect(seen).toContain(path.join(distDir, "lib/messages/en-US.js"));
     expect(offenders).toEqual([]);
   });
 
