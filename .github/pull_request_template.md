@@ -13,8 +13,8 @@ Closes #
 <!-- Cole a saída relevante. Se algo FALHOU, destaque aqui em vez de omitir:
      PR verde enganoso é pior que PR vermelho honesto. -->
 
-- [ ] `make gate:full`
-- [ ] Changeset em `.changeset/`, se mudou `packages/reactify`
+- [ ] `make gate:full` rodado localmente (sem CI)
+- [ ] Changeset em `.changeset/`, se mudou `packages/reactify` (o `make gate:changeset` cobra)
 - [ ] Link da revisão de UI (`/ui-review`), se a mudança é visível
 
 ## Critérios de aceite
