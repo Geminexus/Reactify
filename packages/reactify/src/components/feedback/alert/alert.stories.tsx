@@ -44,9 +44,45 @@ const meta = preview.meta({
       description:
         "Classes por parte, somadas às do kit: `icon`, `title`, `content`, `actions` e `close` (`alertParts`). A raiz fica no `className`.",
     },
+    density: {
+      control: "inline-radio",
+      options: ["compact", "default", "comfortable"],
+      description: "Respiro e vão do aviso.",
+      table: { defaultValue: { summary: "default" } },
+    },
+    rounded: {
+      control: "select",
+      options: ["none", "xs", "sm", "md", "lg", "xl", "full"],
+      description: "Raio dos cantos.",
+      table: { defaultValue: { summary: "xl" } },
+    },
+    border: {
+      control: "inline-radio",
+      options: [undefined, "start"],
+      description: "`start`: faixa de 4px na cor sólida do tom, na borda inicial.",
+    },
+    closable: {
+      control: "boolean",
+      description: "Mostra o X e aceita arrastar para o lado para fechar.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    open: {
+      control: false,
+      description: "Aviso visível (controlado). Sem ele, o aviso gerencia o próprio estado.",
+    },
+    defaultOpen: {
+      control: "boolean",
+      description: "Estado inicial do modo não controlado.",
+      table: { defaultValue: { summary: "true" } },
+    },
+    onOpenChange: { action: "onOpenChange", description: "Pedido de fechar (`false`)." },
+    onExited: {
+      action: "onExited",
+      description: "Uma vez, ao fim da saída: onde o app tira o aviso da lista.",
+    },
     dismissLabel: {
       control: "text",
-      description: "Nome acessível do X (só com `onDismiss`).",
+      description: "Nome acessível do X (só com `closable`).",
       table: { defaultValue: { summary: "Dispensar aviso" } },
     },
   },
@@ -58,7 +94,7 @@ const meta = preview.meta({
 **Quando usar**
 - Para algo que a pessoa precisa saber e que continua valendo enquanto ela está na tela.
 - \`danger\` e \`warning\` são anunciados na hora pelo leitor de tela.
-- Com \`onDismiss\`, a pessoa dispensa o aviso no X ou arrastando para o lado (além de 80px).
+- Com \`closable\`, a pessoa dispensa o aviso no X ou arrastando para o lado (além de 80px); o aviso some sozinho, sem estado no app. \`onExited\` avisa o fim da saída, para tirar o aviso da lista.
 
 **Customização**
 - \`variant\`: \`tonal\` (padrão), \`outlined\` ou \`flat\`; \`color\` troca a cor do tom por outro tom do kit ou por uma cor livre.
@@ -294,7 +330,8 @@ function DismissibleDemo() {
             key={alert.id}
             tone={alert.tone}
             title={alert.title}
-            onDismiss={() => setVisible((ids) => ids.filter((id) => id !== alert.id))}
+            closable
+            onExited={() => setVisible((ids) => ids.filter((id) => id !== alert.id))}
           >
             {alert.detail}
           </Alert>
@@ -307,6 +344,51 @@ function DismissibleDemo() {
     </div>
   );
 }
+
+/** `actions` em função recebe `close`: a ação fecha o aviso sem estado no app. */
+export const FechaPelaAcao = meta.story({
+  name: "Fecha pela ação",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-3">
+      <Alert
+        tone="info"
+        title="Pedido em separação"
+        actions={({ close }) => (
+          <Button size="sm" variant="outlined" color="currentColor" onClick={close}>
+            Entendi
+          </Button>
+        )}
+      >
+        O pedido #4821 sai do estoque amanhã às 9h.
+      </Alert>
+    </div>
+  ),
+});
+
+/** `density` compacta e a faixa lateral `border="start"` na cor sólida do tom. */
+export const DensidadeEFaixa = meta.story({
+  name: "Densidade e faixa lateral",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-3">
+      {toneExamples.map((example) => (
+        <Alert
+          key={example.tone}
+          tone={example.tone}
+          density="compact"
+          border="start"
+          title={example.title}
+        >
+          {example.detail}
+        </Alert>
+      ))}
+      <Alert tone="info" density="comfortable" rounded="lg" title="Confortável">
+        Mais respiro, com o raio menor.
+      </Alert>
+    </div>
+  ),
+});
 
 /** Arraste para o lado (além de 80px) ou feche no X; os vizinhos sobem sem salto. */
 export const Dispensavel = meta.story({
@@ -330,7 +412,10 @@ export const Customizado = meta.story({
     title: "Estoque baixo",
     children: "Restam 3 unidades da cadeira ergonômica.",
     actions: <Button size="sm">Repor estoque</Button>,
-    onDismiss: () => {},
+    closable: true,
+    density: "compact",
+    rounded: "md",
+    border: "start",
     className: "shadow-sm",
     classNames: {
       title: "tracking-wide uppercase",

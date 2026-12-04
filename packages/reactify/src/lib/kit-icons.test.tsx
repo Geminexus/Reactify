@@ -70,7 +70,7 @@ describe("ícones do kit", () => {
   it("trocar um ícone mantém os outros no padrão", () => {
     render(
       <KitProvider icons={{ success: <span data-testid="custom-success" /> }}>
-        <Alert tone="success" title="Fatura paga" onDismiss={() => {}} />
+        <Alert tone="success" title="Fatura paga" closable />
       </KitProvider>,
     );
 

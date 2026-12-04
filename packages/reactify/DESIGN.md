@@ -517,7 +517,7 @@ Aviso fixo na página: quadro (`xl`) com fio de 1px, 16px por 12px de padding, t
 - **Tons:** `info` (via rosa), `success` (verde), `warning` (amarela) e `danger` (salmão), cada um com o próprio ícone (`icons` do kit). `color` troca a cor por outro tom do kit ou uma cor livre; o ícone e o anúncio continuam os do `tone`. `icon={false}` tira o ícone, e o título passa a carregar o sentido sozinho.
 - **Variantes:** `tonal` (padrão) é o fundo suave do tom com o fio de estrutura (`border`); `outlined` não tem fundo, com contorno e texto no tom; `flat` é o fundo sólido do tom, com o fio transparente. O fio tem a mesma largura em todas, e a peça não muda de tamanho. Sem tinta de hover: o aviso não é clicável.
 - **Anúncio:** `danger` e `warning` são `role="alert"` (anunciados na hora); os outros, `role="status"`.
-- **Dispensável** (`onDismiss`): o X é o Button do kit `text` só de ícone, encaixado no respiro por margem negativa (alvo de 44px no celular sem crescer o aviso). Arrastar para o lado além de 80px dispensa; abaixo disso volta ao lugar. Ao sair, desliza para o lado do arrasto e some na duração rápida, depois a altura (e o vão do contêiner) recolhe; o foco vai ao próximo focável da página.
+- **Dispensável** (`closable`, com `onExited` ao fim da saída): o X é o Button do kit `text` só de ícone, encaixado no respiro por margem negativa (alvo de 44px no celular sem crescer o aviso). Arrastar para o lado além de 80px dispensa; abaixo disso volta ao lugar. Ao sair, desliza para o lado do arrasto e some na duração rápida, depois a altura (e o vão do contêiner) recolhe; o foco vai ao próximo focável da página.
 
 ### Notificação (Toast)
 
