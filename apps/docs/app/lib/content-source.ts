@@ -3,6 +3,7 @@ import path from "node:path";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 
+import { typeSlug } from "../api/type-path.ts";
 import { EXAMPLE_FILE, exampleIds } from "./example-ids.ts";
 import { defaultLocale, pathFor } from "./locale.ts";
 import type { ContentEntry } from "./nav.ts";
@@ -311,7 +312,7 @@ export function markdownRoutes(
     ...active.flatMap((locale) =>
       typeNames.map((name) => ({
         id: `md:type:${locale}:${name}`,
-        path: `${pathFor(`api/tipos/${name}`, locale)}.md`,
+        path: `${pathFor(typeSlug(name), locale)}.md`,
       })),
     ),
   ];

@@ -77,6 +77,28 @@ export function loadPrimitiveFamily(locale: string, slug: string): Promise<Primi
   return pending;
 }
 
+let familySlugs: Promise<Record<string, string>> | undefined;
+
+/**
+ * A família de cada primitivo com seção numa página (`Input` → `entradas`),
+ * das páginas do pt-BR (o slug é o mesmo em todo idioma). Para ligar um
+ * primitivo à página onde ele aparece, que é a da família (V13b).
+ */
+export function primitiveFamilySlugs(): Promise<Record<string, string>> {
+  familySlugs ??= Promise.all(
+    Object.keys(familyModules)
+      .filter((key) => key.startsWith(`../../content/${defaultLocale}/`))
+      .map((key) => familyModules[key]().then((module) => module.default)),
+  ).then((families) =>
+    Object.fromEntries(
+      families.flatMap((family) =>
+        family.sections.flatMap((section) => section.api.map((name) => [name, family.slug])),
+      ),
+    ),
+  );
+  return familySlugs;
+}
+
 const examples = new Map<string, Promise<{ default: ComponentType }>>();
 
 /** O módulo de um exemplo do doc, em cache e marcado como o do doc. */

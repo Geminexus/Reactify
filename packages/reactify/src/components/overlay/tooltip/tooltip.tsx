@@ -1,4 +1,4 @@
-import { useContext, type ReactElement, type ReactNode } from "react";
+import { useContext, useRef, type PointerEvent, type ReactElement, type ReactNode } from "react";
 
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -89,6 +89,12 @@ export function Tooltip(allProps: TooltipProps) {
     classNames,
   } = useKitDefaults("Tooltip", allProps);
   const grouped = useContext(TooltipGroupContext) !== null;
+  // O tipo do último ponteiro no elemento: no toque não há hover, e o fechar
+  // por hover que o navegador emula logo depois do toque não conta.
+  const pointer = useRef<string | undefined>(undefined);
+  const notePointer = (event: PointerEvent) => {
+    pointer.current = event.pointerType;
+  };
   const [open, setOpen] = useControllableState({
     value: givenOpen,
     defaultValue: defaultOpen ?? false,
@@ -99,8 +105,21 @@ export function Tooltip(allProps: TooltipProps) {
     ? withOpenOnClick(children as TriggerElement, () => setOpen(true))
     : children;
   const tooltip = (
-    <TooltipRoot disabled={disabled} open={open} onOpenChange={(next) => setOpen(next)}>
-      <TooltipTrigger render={trigger} delay={delay} closeOnClick={!openOnClick} />
+    <TooltipRoot
+      disabled={disabled}
+      open={open}
+      onOpenChange={(next, details) => {
+        if (!next && details.reason === "trigger-hover" && pointer.current === "touch") return;
+        setOpen(next);
+      }}
+    >
+      <TooltipTrigger
+        render={trigger}
+        delay={delay}
+        closeOnClick={!openOnClick}
+        onPointerEnter={notePointer}
+        onPointerDown={notePointer}
+      />
       <TooltipContent side={side} align={align} className={className} classNames={classNames}>
         {content}
       </TooltipContent>

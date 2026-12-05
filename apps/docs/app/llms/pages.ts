@@ -10,8 +10,9 @@ import {
   type ApiDoc,
 } from "../api/api-doc";
 import { firstSentence } from "../api/first-sentence";
+import { typeSlug } from "../api/type-path";
 import { siteCatalog } from "../catalog/site-catalog";
-import { loadComponentDoc, loadPrimitiveFamily } from "../doc/docs";
+import { loadComponentDoc, loadPrimitiveFamily, primitiveFamilySlugs } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
@@ -130,7 +131,9 @@ async function buildSite(locale: Locale): Promise<LlmsSite> {
       };
     }),
   );
-  // A página de cada tipo do kit; a do tipo interno fica fora das listas.
+  // A página de cada tipo do kit; a do tipo interno fica fora das listas. O
+  // primitivo que usa o tipo liga à página da família dele.
+  const families = await primitiveFamilySlugs();
   const types = await Promise.all(
     typeDocNames()
       .sort((a, b) => compareText(a, b, locale))
@@ -138,12 +141,12 @@ async function buildSite(locale: Locale): Promise<LlmsSite> {
         const doc = await loadTypeDoc(name);
         if (!doc) throw new Error(`llms: sem tipo gerado para "${name}" (scripts/build-api.mjs).`);
         return {
-          path: pathFor(`api/tipos/${name}`, locale),
+          path: pathFor(typeSlug(name), locale),
           title: name,
           description: firstSentence(doc.description),
           section: "types",
           internal: doc.internal === true,
-          markdown: typePageMarkdown(doc, context),
+          markdown: typePageMarkdown(doc, context, families),
         };
       }),
   );

@@ -152,6 +152,8 @@ export interface LlmsMessages {
   types: string;
   /** A linha dos tipos do kit que a API cita, com os links já montados. */
   typesCited: (links: string) => string;
+  /** Onde fica o JSON de cada tipo do kit (o molde, com `<Nome>`). */
+  typesJson: (pattern: string) => string;
 }
 
 /** A página inicial: instalação, os dois jeitos de montar, categorias e agentes. */
@@ -297,6 +299,8 @@ export const ptBR: SiteMessages = {
     apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
     types: "Tipos",
     typesCited: (links) => `Tipos do kit citados: ${links}.`,
+    typesJson: (pattern) =>
+      `Cada tipo do kit citado na API (\`types\` do JSON da peça) tem a definição em JSON em \`${pattern}\`; a prop que cita um tipo do kit traz também \`resolvedType\`, com os valores.`,
   },
   toggleTheme: "Alternar tema claro e escuro",
   onThisPage: "Nesta página",

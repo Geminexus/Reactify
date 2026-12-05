@@ -9,6 +9,7 @@ import {
   readExampleIds,
   readTypeNames,
 } from "./app/lib/content-source.ts";
+import { typeSlug } from "./app/api/type-path.ts";
 import { defaultLocale, locales } from "./app/lib/locale.ts";
 import { relocateBuild, removeResourceData, writeNotFoundPage } from "./app/lib/relocate-build.ts";
 
@@ -28,7 +29,7 @@ function apiPaths(): string[] {
     const prefix = locale === defaultLocale ? "" : `/${locale}`;
     return [
       ...components.map((name) => `${prefix}/api/${name}`),
-      ...types.map((name) => `${prefix}/api/tipos/${name}`),
+      ...types.map((id) => `${prefix}/${typeSlug(id)}`),
     ];
   });
 }
