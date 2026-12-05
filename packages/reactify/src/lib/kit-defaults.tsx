@@ -159,7 +159,10 @@ export interface KitComponentDefaults {
     | "slots"
   >;
   DateField: { classNames?: ClassNames<DateFieldPart> };
-  Dialog: Pick<DialogProps, "size" | "mobile" | "fullscreen" | "className" | "classNames">;
+  Dialog: Pick<
+    DialogProps,
+    "size" | "mobile" | "fullscreen" | "closable" | "className" | "classNames"
+  >;
   Drawer: Pick<DrawerProps, "mode" | "expandOnHover" | "submenu" | "className" | "classNames">;
   Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     /**
@@ -339,7 +342,7 @@ const valueKeys: ValueKeys = {
     errorMessage: false,
   },
   DateField: {},
-  Dialog: { size: false, mobile: false, fullscreen: false },
+  Dialog: { size: false, mobile: false, fullscreen: false, closable: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },
   Field: {
     variant: ["outlined"],

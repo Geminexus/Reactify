@@ -11,7 +11,7 @@ import { Button } from "../components/actions/button/button";
  * `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogClose`); o X é o
  * ícone `close` dos `icons` do kit. Prefira o `Dialog` de
  * `components/overlay/dialog` (vira bottom sheet no celular, pede
- * confirmação com alteração não salva, `persistent`, `busy`); use o
+ * confirmação com alteração não salva, `persistent`, `loading`); use o
  * primitivo quando nada disso servir.
  */
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {

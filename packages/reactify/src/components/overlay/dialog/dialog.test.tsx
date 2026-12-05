@@ -8,9 +8,10 @@ import { KitProvider } from "../../../lib/kit-provider";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { matchesWidth } from "../../../test/match-media";
 import { Button } from "../../actions/button/button";
+import { Confirmation } from "./confirmation";
 import { Dialog, type DialogProps } from "./dialog";
 
-type HarnessProps = Partial<Omit<DialogProps, "open" | "onOpenChange" | "title">> & {
+type HarnessProps = Partial<Omit<DialogProps, "open" | "onOpenChange" | "title" | "children">> & {
   onOpenChange?: (open: boolean) => void;
 };
 
@@ -94,6 +95,7 @@ describe.each([
   it("Continuar editando mantém aberto, com o valor, e o foco volta ao diálogo", async () => {
     render(<Harness confirmOnClose />);
     const input = await screen.findByRole("textbox", { name: "Nome" });
+    // Digitar põe o foco no campo: é para ele que o foco volta.
     await userEvent.type(input, "Caneca");
 
     await userEvent.keyboard("{Escape}");
@@ -191,7 +193,9 @@ describe.each([
 
   it("depois de editar, Esc pede confirmação", async () => {
     render(<StatefulHarness />);
-    await userEvent.type(await screen.findByRole("textbox", { name: "Nome do projeto" }), " nova");
+    fireEvent.change(await screen.findByRole("textbox", { name: "Nome do projeto" }), {
+      target: { value: "Reforma da loja nova" },
+    });
 
     await userEvent.keyboard("{Escape}");
 
@@ -201,7 +205,9 @@ describe.each([
 
   it("depois de editar, o X pede confirmação", async () => {
     render(<StatefulHarness />);
-    await userEvent.type(await screen.findByRole("textbox", { name: "Nome do projeto" }), " nova");
+    fireEvent.change(await screen.findByRole("textbox", { name: "Nome do projeto" }), {
+      target: { value: "Reforma da loja nova" },
+    });
 
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
 
@@ -224,7 +230,9 @@ describe("Dialog com confirmOnClose lendo estado do app: clique fora (desktop)",
   it("depois de editar, clique no fundo pede confirmação", async () => {
     setViewport(DESKTOP);
     render(<StatefulHarness />);
-    await userEvent.type(await screen.findByRole("textbox", { name: "Nome do projeto" }), " nova");
+    fireEvent.change(await screen.findByRole("textbox", { name: "Nome do projeto" }), {
+      target: { value: "Reforma da loja nova" },
+    });
 
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]')!);
 
@@ -236,12 +244,12 @@ describe("Dialog com confirmOnClose lendo estado do app: clique fora (desktop)",
 describe.each([
   ["desktop", DESKTOP],
   ["celular (sheet)", PHONE],
-])("Dialog busy no %s", (_name, width) => {
+])("Dialog loading no %s", (_name, width) => {
   beforeEach(() => setViewport(width));
 
   it("o X fica desabilitado e Esc não fecha nem pergunta", async () => {
     const onOpenChange = vi.fn();
-    render(<Harness busy confirmOnClose onOpenChange={onOpenChange} />);
+    render(<Harness loading confirmOnClose onOpenChange={onOpenChange} />);
     await screen.findByRole("dialog", { name: "Editar produto" });
 
     expect(screen.getByRole("button", { name: "Fechar" })).toBeDisabled();
@@ -286,7 +294,7 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
       setViewport(from);
       render(<Harness />);
       const input = await screen.findByRole("textbox", { name: "Nome" });
-      await userEvent.type(input, "Caneca");
+      fireEvent.change(input, { target: { value: "Caneca" } });
 
       resizeTo(to);
 
@@ -450,9 +458,9 @@ describe("Dialog sheet no celular", () => {
     expect(screen.getByText("estado: aberto")).toBeInTheDocument();
   });
 
-  it("busy: arrastar para baixo não fecha nem pergunta", async () => {
+  it("loading: arrastar para baixo não fecha nem pergunta", async () => {
     const onOpenChange = vi.fn();
-    render(<Harness busy confirmOnClose onOpenChange={onOpenChange} />);
+    render(<Harness loading confirmOnClose onOpenChange={onOpenChange} />);
     const handle = await screen.findByRole("button", { name: "Tela inteira" });
 
     dragHandle(handle, 120);
@@ -602,5 +610,153 @@ describe("Dialog: confirmação Descartar customizada", () => {
       within(confirmation).getByRole("button", { name: "Descartar (discard, destrutivo)" }),
     );
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+  });
+});
+
+describe("Dialog não controlado (desktop)", () => {
+  beforeEach(() => setViewport(DESKTOP));
+
+  it("abre pelo trigger sem estado no app", async () => {
+    render(
+      <Dialog trigger={<Button>Novo cliente</Button>} title="Cadastro de cliente">
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Novo cliente" }));
+
+    expect(await screen.findByRole("dialog", { name: "Cadastro de cliente" })).toBeInTheDocument();
+  });
+
+  it("close() das actions fecha sem perguntar Descartar", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog
+        defaultOpen
+        onOpenChange={onOpenChange}
+        title="Novo cliente"
+        confirmOnClose
+        actions={({ close }) => <Button onClick={close}>Cancelar</Button>}
+      >
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+    await screen.findByRole("dialog", { name: "Novo cliente" });
+
+    // O X continua perguntando.
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    const confirmation = await screen.findByRole("alertdialog", DISCARD);
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Continuar editando" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog", DISCARD)).toBeNull());
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByRole("alertdialog", DISCARD)).toBeNull();
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("onSubmit: Enter no campo envia uma vez e não navega", async () => {
+    const prevented: boolean[] = [];
+    render(
+      <Dialog
+        defaultOpen
+        title="Novo cliente"
+        onSubmit={(event) => prevented.push(event.nativeEvent.defaultPrevented)}
+        actions={<Button type="submit">Salvar cliente</Button>}
+      >
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "{Enter}");
+
+    expect(prevented).toEqual([true]);
+  });
+
+  it("closable false tira o X", async () => {
+    render(
+      <Dialog
+        defaultOpen
+        closable={false}
+        title="Termos de uso"
+        actions={<Button>Aceitar</Button>}
+      />,
+    );
+    await screen.findByRole("dialog", { name: "Termos de uso" });
+
+    expect(screen.queryByRole("button", { name: "Fechar" })).toBeNull();
+  });
+
+  it("onOpenChangeComplete chama depois da saída", async () => {
+    const calls: string[] = [];
+    render(
+      <Dialog
+        defaultOpen
+        title="Novo cliente"
+        onOpenChange={(open) => calls.push(`change ${open}`)}
+        onOpenChangeComplete={(open) => calls.push(`complete ${open}`)}
+      />,
+    );
+    await screen.findByRole("dialog", { name: "Novo cliente" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+
+    await waitFor(() => expect(calls).toContain("complete false"));
+    expect(calls.indexOf("change false")).toBeLessThan(calls.indexOf("complete false"));
+  });
+
+  it("sem open, defaultOpen nem trigger avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Dialog title="Novo cliente" />);
+
+    expect(error).toHaveBeenCalledWith(
+      "Dialog: sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
+    );
+  });
+});
+
+describe("Confirmation com onConfirm assíncrono (desktop)", () => {
+  beforeEach(() => setViewport(DESKTOP));
+
+  function renderConfirmation(onConfirm: () => Promise<unknown>) {
+    render(
+      <Confirmation
+        trigger={<Button>Excluir</Button>}
+        title="Excluir a fatura?"
+        confirmLabel="Excluir fatura"
+        destructive
+        onConfirm={onConfirm}
+      />,
+    );
+  }
+
+  it("Confirmation não controlada fecha quando onConfirm resolve", async () => {
+    let finish!: () => void;
+    renderConfirmation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-busy", "true");
+    await act(async () => finish());
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("Confirmation mostra o erro quando onConfirm rejeita e segue aberta", async () => {
+    renderConfirmation(() => Promise.reject({ problem: { detail: "Fatura já paga" } }));
+    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Não foi possível concluir");
+    expect(alert).toHaveTextContent("Fatura já paga");
+    expect(screen.getByRole("alertdialog", { name: "Excluir a fatura?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Excluir fatura" })).toBeEnabled();
   });
 });
