@@ -96,6 +96,26 @@ describe("campo autocomplete", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ ownerId: "u-03" }));
   });
 
+  it("a lista aberta tem o rótulo do campo como nome, também com opção indisponível", async () => {
+    // O `aria-controls` do input só isenta a lista de nome enquanto ela está
+    // aberta; no fechamento animado ela segue montada sem ele, e precisa do
+    // próprio nome desde o primeiro quadro.
+    render(
+      <AutocompleteField
+        label="Produto"
+        options={[
+          { value: 1, label: "Caneca esmaltada 350 ml" },
+          { value: 2, label: "Jogo de facas inox", description: "Sem estoque", disabled: true },
+        ]}
+      />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox", { name: "Produto" }), "facas");
+    await screen.findByRole("option", { name: /Jogo de facas inox/ });
+
+    expect(screen.getByRole("listbox", { name: "Produto" })).toBeInTheDocument();
+  });
+
   it("valor inicial fora da primeira busca pede o rótulo a loadOption", async () => {
     const loadOption = vi.fn(async (value: string) =>
       value === "u-09" ? { value: "u-09", label: "Diego Albuquerque" } : null,
