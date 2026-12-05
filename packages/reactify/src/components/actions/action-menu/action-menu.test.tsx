@@ -177,7 +177,26 @@ describe("ActionMenu", () => {
     expect(screen.getByRole("button", { name: "Exportar pedidos" })).toBeInTheDocument();
   });
 
+  // O `warnOnce` avisa uma vez por mensagem no arquivo inteiro: o teste que
+  // prova o aviso do `label` ignorado vem antes dos outros que o provocam.
+  it("num trigger com texto visível, o nome é o texto e o label avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ActionMenu
+        label="Ações dos pedidos"
+        trigger={<button type="button">Exportar ▾</button>}
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Exportar ▾" })).toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("o `label` fica de fora"));
+    error.mockRestore();
+  });
+
   it("aria-label do próprio trigger vence o label", () => {
+    // O `label` ignorado avisa (provado acima); aqui o aviso só fica mudo.
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <ActionMenu
         label="Ações"
@@ -191,6 +210,74 @@ describe("ActionMenu", () => {
     );
 
     expect(screen.getByRole("button", { name: "Exportar pedidos" })).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  // O aviso de ativador sem nome também sai uma vez só: os testes que provam a
+  // ausência dele vêm antes do que o provoca.
+  it("trigger nomeado por img alt ou por title não avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const actions = [{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }];
+    render(
+      <>
+        <ActionMenu
+          actions={actions}
+          trigger={
+            <button type="button">
+              <img alt="Conta de Ana Ribeiro" src="data:," />
+            </button>
+          }
+        />
+        <ActionMenu
+          actions={actions}
+          trigger={
+            <button type="button" title="Exportar pedidos">
+              <svg aria-hidden />
+            </button>
+          }
+        />
+      </>,
+    );
+
+    expect(error).not.toHaveBeenCalledWith(expect.stringContaining("não tem nome acessível"));
+    error.mockRestore();
+  });
+
+  it("label vence o aria-label do ActionMenu, com e sem trigger", () => {
+    const actions = [{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }];
+    render(
+      <>
+        <ActionMenu actions={actions} label="Ações do pedido" aria-label="Outro nome" />
+        <ActionMenu
+          actions={actions}
+          label="Exportar pedidos"
+          aria-label="Outro nome"
+          trigger={
+            <button type="button">
+              <svg aria-hidden />
+            </button>
+          }
+        />
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Ações do pedido" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Exportar pedidos" })).toBeInTheDocument();
+  });
+
+  it("o ref do app chega ao trigger e liga uma vez só", () => {
+    const ref = vi.fn();
+    const props = {
+      ref,
+      actions: [{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }],
+    };
+    const { rerender } = render(
+      <ActionMenu {...props} trigger={<button type="button">Exportar ▾</button>} />,
+    );
+    rerender(<ActionMenu {...props} trigger={<button type="button">Exportar ▾</button>} />);
+
+    expect(ref).toHaveBeenCalledTimes(1);
+    expect(ref).toHaveBeenCalledWith(screen.getByRole("button", { name: "Exportar ▾" }));
   });
 
   it("trigger sem nome acessível avisa em dev", () => {

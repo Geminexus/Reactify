@@ -1,11 +1,12 @@
 import {
   cloneElement,
+  useCallback,
   useEffect,
   useRef,
+  useState,
   type ComponentProps,
   type ReactElement,
   type Ref,
-  type RefCallback,
 } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 
@@ -67,24 +68,28 @@ export interface ActionMenuProps
    */
   actions: ReadonlyArray<ActionConfig>;
   /**
-   * Nome acessível do ativador. No botão de reticências, sem ele, vale o
-   * `moreActions` das mensagens. Com `trigger`, vira o `aria-label` do
-   * elemento, sem passar por cima de um `aria-label` que ele já tenha: use-o
-   * no `trigger` só de ícone.
+   * Nome acessível do ativador; vence o `aria-label` passado ao `ActionMenu`.
+   * No botão de reticências, sem ele, vale o `moreActions` das mensagens. Com
+   * `trigger`, vira o `aria-label` só quando o elemento não tem nome próprio
+   * (texto visível, `alt`, `title`, `aria-label` ou `aria-labelledby`): use-o
+   * no `trigger` só de ícone. Num `trigger` com nome, o `label` fica de fora
+   * e avisa em dev.
    */
   label?: string;
   /** Raio do botão de reticências no lugar do raio do papel do botão (dentro de um quadro, o raio aninhado). */
   rounded?: KitRounded;
 }
 
-/** Liga vários refs ao mesmo elemento. */
-function composeRefs<T>(...refs: Array<Ref<T> | undefined>): RefCallback<T> {
-  return (node) => {
-    for (const ref of refs) {
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    }
-  };
+/**
+ * Se o elemento tem nome sem precisar de `aria-label`: `aria-labelledby`,
+ * `title`, texto ou o `alt` de uma imagem dentro dele.
+ */
+function elementHasOwnName(element: HTMLElement): boolean {
+  if (element.getAttribute("aria-labelledby") || element.getAttribute("title")) return true;
+  if (element.textContent?.trim()) return true;
+  return Array.from(element.querySelectorAll("img[alt]")).some((image) =>
+    image.getAttribute("alt")?.trim(),
+  );
 }
 
 /**
@@ -99,49 +104,75 @@ function composeRefs<T>(...refs: Array<Ref<T> | undefined>): RefCallback<T> {
  * `ActionMenu`, ou a `global`); `className` e `classNames` também.
  */
 export function ActionMenu(allProps: ActionMenuProps) {
-  const { actions, trigger, label, rounded, className, classNames, ref, ...nativeProps } =
-    useKitDefaults("ActionMenu", allProps);
+  const {
+    actions,
+    trigger,
+    label,
+    rounded,
+    className,
+    classNames,
+    ref,
+    "aria-label": ariaLabel,
+    ...nativeProps
+  } = useKitDefaults("ActionMenu", allProps);
   const { messages, icons } = useKit();
-  const triggerRef = useRef<HTMLElement | null>(null);
+  // O nome que o app dá ao ativador: o `label` vence o `aria-label`, nos dois
+  // ramos.
+  const appName = label ?? ariaLabel;
+  const { ref: ownRef, ...ownProps } = (trigger?.props ?? {}) as ComponentProps<"button">;
+  const ownAriaLabel = ownProps["aria-label"];
 
-  // O ativador livre precisa de nome: sem `aria-label`, `aria-labelledby` nem
-  // texto, o leitor de tela anuncia só "botão, menu".
+  // Se o `trigger` já tem nome próprio (texto visível, `alt`, `title`,
+  // `aria-labelledby`), lido no DOM depois de montar. Até lá, `undefined`.
+  const [hasOwnName, setHasOwnName] = useState<boolean | undefined>(undefined);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const composedRef = useCallback(
+    (node: HTMLElement | null) => {
+      triggerRef.current = node;
+      for (const target of [ref, ownRef] as Array<Ref<HTMLElement> | undefined>) {
+        if (typeof target === "function") target(node);
+        else if (target) target.current = node;
+      }
+    },
+    [ref, ownRef],
+  );
+
   useEffect(() => {
     const element = triggerRef.current;
     if (!trigger || !element) return;
-    const named =
-      element.getAttribute("aria-label") ||
-      element.getAttribute("aria-labelledby") ||
-      element.textContent?.trim();
-    if (!named) {
+    const named = Boolean(ownAriaLabel) || elementHasOwnName(element);
+    setHasOwnName(named);
+    if (named && appName) {
+      // O nome visível vale como nome acessível (WCAG 2.5.3): o `label` não
+      // passa por cima dele.
+      warnOnce(
+        "ActionMenu: o `trigger` já tem nome (texto, `alt`, `title` ou `aria-label`); o `label` fica de fora. Tire o `label`, ou use um `trigger` só de ícone.",
+      );
+    }
+    if (!named && !appName) {
+      // Sem nome, o leitor de tela anuncia só "botão, menu".
       warnOnce(
         "ActionMenu: o `trigger` não tem nome acessível. Passe `label`, um `aria-label` no elemento ou um texto visível.",
       );
     }
-  });
+    // O `trigger` é um elemento novo a cada render do app: a leitura refaz
+    // sempre que o conteúdo dele pode ter mudado.
+  }, [trigger, ownAriaLabel, appName]);
 
   if (visibleActions(actions).length === 0) return null;
 
   let activator: ReactElement;
   if (trigger) {
     // `mergeProps` encadeia os handlers e soma as classes; nos demais valores,
-    // vence o próprio elemento (o `label` não passa por cima do `aria-label`
-    // dele).
-    const { ref: ownRef, ...ownProps } = trigger.props as ComponentProps<"button">;
+    // vence o próprio elemento. O nome do app só entra quando o elemento não
+    // tem nome próprio.
     const merged = mergeProps<"button">(
-      label ? { "aria-label": label } : {},
       nativeProps as ComponentProps<"button">,
       className ? { className } : {},
       ownProps,
+      hasOwnName === false && !ownAriaLabel && appName ? { "aria-label": appName } : {},
     );
-    activator = cloneElement(trigger, {
-      ...merged,
-      ref: composeRefs<HTMLElement>(
-        triggerRef,
-        ref as Ref<HTMLElement> | undefined,
-        ownRef as Ref<HTMLElement> | undefined,
-      ),
-    } as ComponentProps<"button">);
+    activator = cloneElement(trigger, { ...merged, ref: composedRef } as ComponentProps<"button">);
   } else {
     activator = (
       <Button
@@ -152,7 +183,7 @@ export function ActionMenu(allProps: ActionMenuProps) {
         size="icon"
         rounded={rounded}
         className={className}
-        aria-label={label ?? nativeProps["aria-label"] ?? messages.moreActions}
+        aria-label={appName ?? messages.moreActions}
       >
         {icons.more}
       </Button>

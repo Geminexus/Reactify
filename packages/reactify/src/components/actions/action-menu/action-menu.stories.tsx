@@ -40,8 +40,9 @@ const meta = preview.meta({
   title: "Ações/ActionMenu",
   component: ActionMenu,
   args: {
+    // Sem `label`: as reticências usam o `moreActions` das mensagens ("Mais
+    // ações"), e o `trigger` com texto usa o próprio texto.
     actions: customerActions,
-    label: "Mais ações",
   },
   argTypes: {
     actions: {
@@ -52,7 +53,8 @@ const meta = preview.meta({
     label: {
       control: "text",
       description:
-        "Nome acessível do ativador: o do botão de reticências, ou o `aria-label` do `trigger` (sem passar por cima do que ele já tenha).",
+        "Nome acessível do ativador: o do botão de reticências, ou o `aria-label` de um `trigger` sem nome próprio (só ícone). Num `trigger` com texto, o texto é o nome.",
+      table: { defaultValue: { summary: "messages.moreActions" } },
     },
     trigger: {
       control: false,
@@ -273,8 +275,6 @@ export const Exportar = meta.story({
     </div>
   ),
   args: {
-    // O nome vem do texto do botão: com `label`, ele viraria o `aria-label`.
-    label: undefined,
     actions: [
       { id: "xlsx", label: "Planilha (.xlsx)", icon: <SheetIcon />, onSelect: fn() },
       { id: "csv", label: "CSV", icon: <FileTextIcon />, onSelect: fn() },
@@ -323,7 +323,6 @@ export const NoAvatar = meta.story({
     </div>
   ),
   args: {
-    label: undefined,
     actions: [
       { id: "profile", label: "Meu perfil", icon: <UserIcon />, onSelect: fn() },
       { id: "settings", label: "Preferências", icon: <SettingsIcon />, onSelect: fn() },
