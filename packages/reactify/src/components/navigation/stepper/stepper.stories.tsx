@@ -92,31 +92,32 @@ const meta = preview.meta({
       control: false,
       description: "Concluir na última etapa; em `Promise`, o botão carrega até assentar.",
     },
+    // Só valem no assistente (com `panel`), que o Playground não tem: sem
+    // controle, para o painel não mostrar um ajuste que não faz nada.
     actions: {
-      control: "boolean",
-      description: "Linha de ações do assistente; `false` deixa o painel em função conduzir.",
+      control: false,
+      description: "Só no assistente. Linha de ações; `false` deixa o painel em função conduzir.",
       table: { defaultValue: { summary: "true" } },
     },
     backLabel: {
-      control: "text",
-      description: "Rótulo do Voltar.",
+      control: false,
+      description: "Só no assistente. Rótulo do Voltar.",
       table: { defaultValue: { summary: "Voltar" } },
     },
     nextLabel: {
-      control: "text",
-      description: "Rótulo do Continuar.",
+      control: false,
+      description: "Só no assistente. Rótulo do Continuar.",
       table: { defaultValue: { summary: "Continuar" } },
     },
     finishLabel: {
-      control: "text",
-      description: "Rótulo do Concluir, na última etapa.",
+      control: false,
+      description: "Só no assistente. Rótulo do Concluir, na última etapa.",
       table: { defaultValue: { summary: "Concluir" } },
     },
     keepMounted: {
-      control: "inline-radio",
-      options: ["visited", true, false],
+      control: false,
       description:
-        "Painéis que ficam montados (escondidos) ao trocar de etapa: `visited` os já abertos, `true` todos, `false` só o atual.",
+        "Só no assistente. Painéis que ficam montados (escondidos) ao trocar de etapa: `visited` os já abertos, `true` todos, `false` só o atual.",
       table: { defaultValue: { summary: "visited" } },
     },
     slots: {
