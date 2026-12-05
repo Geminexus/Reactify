@@ -5,6 +5,8 @@ import type { ClassNames } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
   surfaceProps,
@@ -32,8 +34,12 @@ interface ChipBaseProps
   extends Omit<ComponentProps<"span">, "children" | "color" | "onClick" | "ref">, KitCommonProps {
   /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */
   color?: KitColor;
-  /** Altura e espaçamento. */
-  density?: KitDensity;
+  /**
+   * Altura e espaçamento. Aceita valor por breakpoint (`{ base: "compact", md:
+   * "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular
+   * volta ao padrão.
+   */
+  density?: Responsive<KitDensity>;
   /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */
   prependIcon?: ReactNode;
   /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */
@@ -118,18 +124,129 @@ export type ChipPart = (typeof chipParts)[number];
 // cantos de cartão quando o rótulo quebra: a troca de forma sai só do CSS, sem
 // medir linhas em JS. `comfortable` é o teto: 20px de linha, 10px de padding
 // e os 2px do fio (o `border` transparente que segura o `outlined`).
-const densityClasses: Record<KitDensity, string> = {
-  compact: "gap-1 px-2 py-0.5",
-  default: "gap-1.5 px-2.5 py-1",
-  comfortable: "gap-1.5 px-3 py-[calc(--spacing(1.5)-1px)]",
+// Cada breakpoint repete a densidade com a variante dele (`md:`, `@kit-md:`):
+// texto inteiro no fonte, para o Tailwind gerar. Os degraus são do Chip, não
+// uma escala do `densityClass`.
+const chipDensityTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      compact: "gap-1 px-2 py-0.5",
+      default: "gap-1.5 px-2.5 py-1",
+      comfortable: "gap-1.5 px-3 py-[calc(--spacing(1.5)-1px)]",
+    },
+    sm: {
+      compact: "sm:gap-1 sm:px-2 sm:py-0.5",
+      default: "sm:gap-1.5 sm:px-2.5 sm:py-1",
+      comfortable: "sm:gap-1.5 sm:px-3 sm:py-[calc(--spacing(1.5)-1px)]",
+    },
+    md: {
+      compact: "md:gap-1 md:px-2 md:py-0.5",
+      default: "md:gap-1.5 md:px-2.5 md:py-1",
+      comfortable: "md:gap-1.5 md:px-3 md:py-[calc(--spacing(1.5)-1px)]",
+    },
+    lg: {
+      compact: "lg:gap-1 lg:px-2 lg:py-0.5",
+      default: "lg:gap-1.5 lg:px-2.5 lg:py-1",
+      comfortable: "lg:gap-1.5 lg:px-3 lg:py-[calc(--spacing(1.5)-1px)]",
+    },
+    xl: {
+      compact: "xl:gap-1 xl:px-2 xl:py-0.5",
+      default: "xl:gap-1.5 xl:px-2.5 xl:py-1",
+      comfortable: "xl:gap-1.5 xl:px-3 xl:py-[calc(--spacing(1.5)-1px)]",
+    },
+  },
+  container: {
+    base: {
+      compact: "gap-1 px-2 py-0.5",
+      default: "gap-1.5 px-2.5 py-1",
+      comfortable: "gap-1.5 px-3 py-[calc(--spacing(1.5)-1px)]",
+    },
+    sm: {
+      compact: "@kit-sm:gap-1 @kit-sm:px-2 @kit-sm:py-0.5",
+      default: "@kit-sm:gap-1.5 @kit-sm:px-2.5 @kit-sm:py-1",
+      comfortable: "@kit-sm:gap-1.5 @kit-sm:px-3 @kit-sm:py-[calc(--spacing(1.5)-1px)]",
+    },
+    md: {
+      compact: "@kit-md:gap-1 @kit-md:px-2 @kit-md:py-0.5",
+      default: "@kit-md:gap-1.5 @kit-md:px-2.5 @kit-md:py-1",
+      comfortable: "@kit-md:gap-1.5 @kit-md:px-3 @kit-md:py-[calc(--spacing(1.5)-1px)]",
+    },
+    lg: {
+      compact: "@kit-lg:gap-1 @kit-lg:px-2 @kit-lg:py-0.5",
+      default: "@kit-lg:gap-1.5 @kit-lg:px-2.5 @kit-lg:py-1",
+      comfortable: "@kit-lg:gap-1.5 @kit-lg:px-3 @kit-lg:py-[calc(--spacing(1.5)-1px)]",
+    },
+    xl: {
+      compact: "@kit-xl:gap-1 @kit-xl:px-2 @kit-xl:py-0.5",
+      default: "@kit-xl:gap-1.5 @kit-xl:px-2.5 @kit-xl:py-1",
+      comfortable: "@kit-xl:gap-1.5 @kit-xl:px-3 @kit-xl:py-[calc(--spacing(1.5)-1px)]",
+    },
+  },
 };
 
 // Com o fechar, o lado final encolhe: o círculo do botão já dá o respiro.
-const closableEnd: Record<KitDensity, string> = {
-  compact: "pe-0.5",
-  default: "pe-1",
-  comfortable: "pe-1.5",
+const chipClosableTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      compact: "pe-0.5",
+      default: "pe-1",
+      comfortable: "pe-1.5",
+    },
+    sm: {
+      compact: "sm:pe-0.5",
+      default: "sm:pe-1",
+      comfortable: "sm:pe-1.5",
+    },
+    md: {
+      compact: "md:pe-0.5",
+      default: "md:pe-1",
+      comfortable: "md:pe-1.5",
+    },
+    lg: {
+      compact: "lg:pe-0.5",
+      default: "lg:pe-1",
+      comfortable: "lg:pe-1.5",
+    },
+    xl: {
+      compact: "xl:pe-0.5",
+      default: "xl:pe-1",
+      comfortable: "xl:pe-1.5",
+    },
+  },
+  container: {
+    base: {
+      compact: "pe-0.5",
+      default: "pe-1",
+      comfortable: "pe-1.5",
+    },
+    sm: {
+      compact: "@kit-sm:pe-0.5",
+      default: "@kit-sm:pe-1",
+      comfortable: "@kit-sm:pe-1.5",
+    },
+    md: {
+      compact: "@kit-md:pe-0.5",
+      default: "@kit-md:pe-1",
+      comfortable: "@kit-md:pe-1.5",
+    },
+    lg: {
+      compact: "@kit-lg:pe-0.5",
+      default: "@kit-lg:pe-1",
+      comfortable: "@kit-lg:pe-1.5",
+    },
+    xl: {
+      compact: "@kit-xl:pe-0.5",
+      default: "@kit-xl:pe-1",
+      comfortable: "@kit-xl:pe-1.5",
+    },
+  },
 };
+
+/**
+ * As props do Chip que aceitam valor por breakpoint. `variant` e `color`
+ * recebendo objeto geram `console.error` em dev e ficam no padrão.
+ */
+export const chipResponsiveProps = ["density"] as const;
 
 /**
  * Rótulo curto num tom: atributo, filtro aplicado, etiqueta, estado. Por
@@ -156,12 +273,13 @@ const closableEnd: Record<KitDensity, string> = {
 export function Chip(allProps: ChipProps) {
   // Os padrões nunca trazem `plain` (o tipo da chave `Chip` o exclui): só a
   // instância clicável o usa, então ele passa por fora de `useKitDefaults`.
-  const defaults = useKitDefaults("Chip", {
-    ...allProps,
-    variant: allProps.variant === "plain" ? undefined : allProps.variant,
-  });
+  const defaults = useKitDefaults(
+    "Chip",
+    { ...allProps, variant: allProps.variant === "plain" ? undefined : allProps.variant },
+    { density: "default" },
+  );
   const {
-    color = "neutral",
+    color: colorProp,
     density = "default",
     prependIcon,
     appendIcon,
@@ -179,7 +297,22 @@ export function Chip(allProps: ChipProps) {
     variant: _variant,
     ...rest
   } = defaults;
-  const variant: ChipVariant = allProps.variant ?? defaults.variant ?? "tonal";
+  const accepted = chipResponsiveProps;
+  const variant: ChipVariant =
+    withoutBreakpoints(allProps.variant ?? defaults.variant, "Chip.variant", accepted) ?? "tonal";
+  const color = withoutBreakpoints(colorProp, "Chip.color", accepted) ?? "neutral";
+  const densityClassName = useResponsiveClasses(
+    density,
+    chipDensityTables,
+    "default",
+    "Chip.density",
+  );
+  const closableClassName = useResponsiveClasses(
+    closable ? density : undefined,
+    chipClosableTables,
+    "default",
+    "Chip.density",
+  );
   const { messages, linkRenderer: renderLink } = useKit();
   const clickable = onClick !== undefined || href !== undefined;
   const stamp = variant === "stamp";
@@ -188,8 +321,8 @@ export function Chip(allProps: ChipProps) {
   });
   const rootClass = cn(
     "inline-flex max-w-full items-start rounded-xl border border-transparent text-ui",
-    densityClasses[density],
-    closable && closableEnd[density],
+    densityClassName,
+    closableClassName,
     surface.className,
     stamp && "border-current/60 text-caption uppercase",
     clickable && "cursor-pointer focus-visible:focus-outline",

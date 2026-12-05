@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 
 import { ButtonToggle, type ButtonToggleProps } from "./button-toggle";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { buttonSizeTables } from "../button/button-parts";
+import { densityTables } from "../../../lib/density-tables";
+import type { KitBreakpointName } from "../../../lib/breakpoints";
 import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 
 describe("ButtonToggle", () => {
@@ -221,5 +224,17 @@ describe("ButtonToggle por breakpoint", () => {
       expect.stringMatching(new RegExp(`^ButtonToggle\\.${prop}: não aceita valor por breakpoint`)),
     ]);
     error.mockRestore();
+  });
+
+  it("a escala `control` da densidade repete a altura dos tamanhos do Button", () => {
+    const sizeOf = { compact: "sm", default: "md", comfortable: "lg" } as const;
+    for (const scope of ["screen", "container"] as const) {
+      for (const [breakpoint, row] of Object.entries(buttonSizeTables[scope])) {
+        const control = densityTables.control[scope][breakpoint as KitBreakpointName];
+        for (const density of ["compact", "default", "comfortable"] as const) {
+          expect(control[density]).toBe(row[sizeOf[density]]);
+        }
+      }
+    }
   });
 });

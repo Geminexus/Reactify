@@ -2,19 +2,9 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
-import {
-  buttonSizeTables,
-  ReasonItem,
-  reasonItemClass,
-  reasonItemProps,
-  type ButtonSizeName,
-} from "../button/button-parts";
+import { ReasonItem, reasonItemClass, reasonItemProps } from "../button/button-parts";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
-import {
-  useResponsiveClasses,
-  type ResponsiveTable,
-  type ResponsiveTables,
-} from "../../../lib/responsive-classes";
+import { useDensityClass } from "../../../lib/use-density-class";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
@@ -106,26 +96,6 @@ export interface ButtonToggleProps
 export const buttonToggleResponsiveProps = ["density", "iconOnly"] as const;
 
 const sizeByDensity = { compact: "sm", default: "md", comfortable: "lg" } as const;
-
-// A altura de cada densidade por breakpoint: a tabela de tamanhos do Button,
-// lida pela densidade (`compact` é o `sm`). Local até a tabela comum do
-// `densityClass` cobrir o breakpoint.
-const densityTables: ResponsiveTables<KitDensity> = {
-  screen: byDensity(buttonSizeTables.screen),
-  container: byDensity(buttonSizeTables.container),
-};
-
-function byDensity(table: ResponsiveTable<ButtonSizeName>): ResponsiveTable<KitDensity> {
-  const entries = Object.entries(table).map(([breakpoint, sizes]) => [
-    breakpoint,
-    {
-      compact: sizes[sizeByDensity.compact],
-      default: sizes[sizeByDensity.default],
-      comfortable: sizes[sizeByDensity.comfortable],
-    },
-  ]);
-  return Object.fromEntries(entries) as ResponsiveTable<KitDensity>;
-}
 
 // O grupo: o fio em volta (os itens dividem o fio entre si), o trilho tonal
 // com o marcado em relevo, ou só os botões lado a lado.
@@ -276,12 +246,10 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
   const color = withoutBreakpoints(colorProp, "ButtonToggle.color", accepted) ?? "primary";
   const disabled = withoutBreakpoints(disabledProp, "ButtonToggle.disabled", accepted) ?? false;
   const byBreakpoint = typeof density === "object";
-  const densityClassName = useResponsiveClasses(
-    byBreakpoint ? density : undefined,
-    densityTables,
-    "default",
-    "ButtonToggle.density",
-  );
+  // Por breakpoint, a altura de controle da tabela comum da densidade; o valor
+  // simples fica no `size` do botão.
+  const responsiveDensity = useDensityClass(density, "control", "ButtonToggle.density", "default");
+  const densityClassName = byBreakpoint ? responsiveDensity : "";
   const fixedDensity: KitDensity = byBreakpoint ? "default" : density;
   // Só o objeto assina a tela (valor simples não renderiza de novo no breakpoint).
   const iconOnly =

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  densityClass,
   isKitTone,
   roundedClass,
   roundedTopClass,
@@ -53,5 +54,35 @@ describe("vocabulário comum de props", () => {
 
     const invalid = surfaceProps("outlined", "not-a-color" as KitColor);
     expect(invalid.style).toEqual({ "--kit-color": "not-a-color" });
+  });
+});
+
+describe("densityClass por breakpoint", () => {
+  it("valor simples dá a classe da densidade; sem valor, a da subárvore", () => {
+    expect(densityClass("compact", "row")).toBe("py-(--density-compact-row-padding-y)");
+    expect(densityClass(undefined, "block")).toBe("p-(--density-block-padding)");
+  });
+
+  it("objeto vira uma classe por breakpoint, da tela ou do contêiner", () => {
+    const value = { base: "compact", md: "comfortable" } as const;
+    expect(densityClass(value, "row")).toBe(
+      "py-(--density-compact-row-padding-y) md:py-(--density-comfortable-row-padding-y)",
+    );
+    expect(densityClass(value, "row", { scope: "container" })).toBe(
+      "py-(--density-compact-row-padding-y) @kit-md:py-(--density-comfortable-row-padding-y)",
+    );
+  });
+
+  it("`mobile` vale abaixo do breakpoint de celular e, acima, a densidade da subárvore", () => {
+    expect(densityClass({ mobile: "compact" }, "field")).toBe(
+      "min-h-(--density-compact-field-height) md:min-h-(--density-field-height)",
+    );
+    expect(densityClass({ mobile: "compact" }, "block", { mobileBreakpoint: "lg" })).toBe(
+      "p-(--density-compact-block-padding) lg:p-(--density-block-padding)",
+    );
+    // Com o padrão da peça dado, ele vale acima do breakpoint de celular.
+    expect(densityClass({ mobile: "compact" }, "row", { fallback: "comfortable" })).toBe(
+      "py-(--density-compact-row-padding-y) md:py-(--density-comfortable-row-padding-y)",
+    );
   });
 });

@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 
+import { responsiveEntries, type KitBreakpoint, type Responsive } from "../lib/breakpoints";
 import { warnOnce } from "../lib/dev-warning";
+import { densityTables } from "../lib/density-tables";
+import type { ResponsiveScope } from "../lib/responsive-scope";
 
 /**
  * Vocabulário comum de props do kit (spec D2): `variant` diz o estilo, nunca o
@@ -87,6 +90,9 @@ export type KitColor = KitTone | KitCssColor;
  * `DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`
  * `preset="table"`) têm degraus próprios e seguem só a prop e os padrões do
  * React; sem eles, ficam no padrão do componente.
+ *
+ * Nas peças, `density` aceita valor por breakpoint (`{ base: "compact", md:
+ * "default" }`, `{ mobile: "compact" }`), resolvido por CSS (`densityClass`).
  */
 export type KitDensity = "default" | "comfortable" | "compact";
 
@@ -95,9 +101,10 @@ export type KitRounded = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full";
 
 /**
  * Escala a que a densidade se aplica: campo de formulário, linha de lista ou
- * tabela, bloco. O Button não usa densidade: a altura dele vem de `size`.
+ * tabela, bloco, ou a altura de controle (a dos tamanhos do Button, para o
+ * botão de alternar). O Button não usa densidade: a altura dele vem de `size`.
  */
-export type KitDensityScale = "field" | "row" | "block";
+export type KitDensityScale = "field" | "row" | "block" | "control";
 
 const toneSet: ReadonlySet<string> = new Set(kitTones);
 
@@ -336,49 +343,75 @@ function joinSurface({ base, hover }: SurfaceClasses, interactive: boolean): str
   return interactive && hover ? `${base} ${hover}` : base;
 }
 
-// Os valores vivem em `density.css`: campo como a moldura dos campos de
-// formulário (44px no celular, altura de mesa a partir de `md`, como diz o
-// DESIGN.md), linha como a célula da DataTable, bloco como o espaçamento do
-// cartão. O campo usa altura mínima: o de várias linhas (textarea, chips)
-// cresce com o conteúdo.
-//
-// Sem densidade pedida, a classe lê a variável da subárvore (`data-density` num
-// ancestral, ou `default` no `:root`). Com densidade pedida, lê a variável
-// daquela densidade: vence o ancestral e não muda o que está dentro da peça.
-const inheritedDensityClasses: Record<KitDensityScale, string> = {
-  field: "min-h-(--density-field-height)",
-  row: "py-(--density-row-padding-y)",
-  block: "p-(--density-block-padding)",
-};
+/**
+ * Uma densidade num breakpoint, ou `inherit`: a da subárvore (`data-density`
+ * num ancestral), que é o `undefined` do `densityClass` dentro de um objeto.
+ */
+export type DensityStep = KitDensity | "inherit";
 
-const densityClasses: Record<KitDensityScale, Record<KitDensity, string>> = {
-  field: {
-    default: "min-h-(--density-default-field-height)",
-    comfortable: "min-h-(--density-comfortable-field-height)",
-    compact: "min-h-(--density-compact-field-height)",
-  },
-  row: {
-    default: "py-(--density-default-row-padding-y)",
-    comfortable: "py-(--density-comfortable-row-padding-y)",
-    compact: "py-(--density-compact-row-padding-y)",
-  },
-  block: {
-    default: "p-(--density-default-block-padding)",
-    comfortable: "p-(--density-comfortable-block-padding)",
-    compact: "p-(--density-compact-block-padding)",
-  },
-};
+/**
+ * O padrão das peças que seguem a densidade da subárvore (`Card`, `ListItem`),
+ * para o `pieceDefaults` do `useKitDefaults`: no `{ mobile: v }` da instância,
+ * é o que vale acima do breakpoint de celular quando o `KitDefaults` não tem
+ * valor ali. Só o `densityClass` (e as tabelas que têm `inherit`) o entende.
+ *
+ * @internal
+ */
+export const SUBTREE_DENSITY = "inherit" as DensityStep as KitDensity;
+
+/** Opções do `densityClass` por breakpoint. */
+export interface DensityClassOptions {
+  /** De onde vêm os breakpoints (padrão `screen`); `container` usa `@kit-md:`. */
+  scope?: ResponsiveScope;
+  /** O breakpoint de celular do atalho `mobile` (padrão `md`). */
+  mobileBreakpoint?: KitBreakpoint;
+  /**
+   * O que vale acima do breakpoint de celular com `{ mobile: v }`: o padrão da
+   * peça. Padrão: a densidade da subárvore (`inherit`); na escala `control`,
+   * `default`.
+   */
+  fallback?: DensityStep;
+  /** A origem do valor nos avisos de dev (`"Card.density"`). */
+  label?: string;
+}
 
 /**
  * Classes de altura e espaçamento da densidade na escala pedida.
  *
  * `undefined` segue a densidade da subárvore (`data-density` num ancestral;
  * `default` sem nenhum): é o que a peça usa quando nem a prop `density` nem um
- * padrão do React (`KitDefaults`) a definem.
+ * padrão do React (`KitDefaults`) a definem. A escala `control` não lê a
+ * subárvore: sem densidade, vale a `default`.
+ *
+ * Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido
+ * por CSS: uma classe por breakpoint, lida de tabelas estáticas (`md:` na tela,
+ * `@kit-md:` com `scope: "container"`). `{ mobile: v }` vale `v` abaixo do
+ * breakpoint de celular e, acima, o `fallback`. Nas peças, as opções vêm do
+ * escopo e do provider em vigor.
+ *
+ * @example
+ * densityClass({ base: "compact", md: "default" }, "row");
+ * // "py-(--density-compact-row-padding-y) md:py-(--density-default-row-padding-y)"
  */
-export function densityClass(density: KitDensity | undefined, scale: KitDensityScale): string {
-  if (density === undefined) return inheritedDensityClasses[scale];
-  return densityClasses[scale][density];
+export function densityClass(
+  density: Responsive<KitDensity> | undefined,
+  scale: KitDensityScale,
+  options: DensityClassOptions = {},
+): string {
+  const { fallback = scale === "control" ? "default" : "inherit", scope = "screen" } = options;
+  const table = densityTables[scale][scope];
+  if (density === undefined) return table.base[fallback] ?? "";
+  // O mesmo laço do `responsiveClasses`, sem trazer o módulo dele (que lê o
+  // provider) para as fundações.
+  const entries = responsiveEntries<DensityStep>(density, {
+    mobileBreakpoint: options.mobileBreakpoint,
+    fallback,
+    label: options.label,
+  });
+  return entries
+    .map(([breakpoint, step]) => table[breakpoint][step])
+    .filter(Boolean)
+    .join(" ");
 }
 
 const roundedClasses: Record<KitRounded, string> = {

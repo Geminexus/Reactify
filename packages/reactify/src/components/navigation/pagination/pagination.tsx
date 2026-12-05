@@ -8,6 +8,8 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { warnOnce } from "../../../lib/dev-warning";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -40,8 +42,10 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
   /**
    * Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`
    * 36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.
+   * Aceita valor por breakpoint (`{ base: "compact", lg: "default" }`),
+   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
    */
-  density?: KitDensity;
+  density?: Responsive<KitDensity>;
   /** Raio dos botões, no lugar do raio padrão do botão. */
   rounded?: KitRounded;
   /**
@@ -135,12 +139,71 @@ export function pageWindow(
 }
 
 // Altura do botão de ícone por densidade, só a partir de `sm`: abaixo, o
-// `size-11` do botão mantém o alvo de toque de 44px.
-const densityButtonClasses: Record<KitDensity, string> = {
-  default: "",
-  comfortable: "sm:size-10",
-  compact: "sm:size-8",
+// `size-11` do botão mantém o alvo de toque de 44px (a base segue a tela, no
+// contêiner também: o alvo é do dedo). Na base, o `default` é o tamanho do
+// próprio botão; nos breakpoints, cada densidade escreve a altura de mesa.
+const paginationDensityTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      default: "",
+      comfortable: "sm:size-10",
+      compact: "sm:size-8",
+    },
+    sm: {
+      default: "sm:size-9",
+      comfortable: "sm:size-10",
+      compact: "sm:size-8",
+    },
+    md: {
+      default: "md:size-9",
+      comfortable: "md:size-10",
+      compact: "md:size-8",
+    },
+    lg: {
+      default: "lg:size-9",
+      comfortable: "lg:size-10",
+      compact: "lg:size-8",
+    },
+    xl: {
+      default: "xl:size-9",
+      comfortable: "xl:size-10",
+      compact: "xl:size-8",
+    },
+  },
+  container: {
+    base: {
+      default: "",
+      comfortable: "sm:size-10",
+      compact: "sm:size-8",
+    },
+    sm: {
+      default: "@kit-sm:size-9",
+      comfortable: "@kit-sm:size-10",
+      compact: "@kit-sm:size-8",
+    },
+    md: {
+      default: "@kit-md:size-9",
+      comfortable: "@kit-md:size-10",
+      compact: "@kit-md:size-8",
+    },
+    lg: {
+      default: "@kit-lg:size-9",
+      comfortable: "@kit-lg:size-10",
+      compact: "@kit-lg:size-8",
+    },
+    xl: {
+      default: "@kit-xl:size-9",
+      comfortable: "@kit-xl:size-10",
+      compact: "@kit-xl:size-8",
+    },
+  },
 };
+
+/**
+ * As props da Pagination que aceitam valor por breakpoint. `layout`
+ * recebendo objeto gera `console.error` em dev e fica no padrão.
+ */
+export const paginationResponsiveProps = ["density"] as const;
 
 interface StepButtonProps {
   label: string;
@@ -193,7 +256,7 @@ export function Pagination(allProps: PaginationProps) {
     disabled = false,
     density = "default",
     rounded,
-    layout = "numbers",
+    layout: layoutProp,
     showEdges = false,
     siblings,
     boundaries,
@@ -201,7 +264,15 @@ export function Pagination(allProps: PaginationProps) {
     classNames,
     slots,
     ...rest
-  } = useKitDefaults("Pagination", allProps);
+  } = useKitDefaults("Pagination", allProps, { density: "default" });
+  const layout =
+    withoutBreakpoints(layoutProp, "Pagination.layout", paginationResponsiveProps) ?? "numbers";
+  const sizeClass = useResponsiveClasses(
+    density,
+    paginationDensityTables,
+    "default",
+    "Pagination.density",
+  );
   const { messages, icons } = useKit();
   const [storedPage, setPage] = useControllableState({
     value: pageProp,
@@ -222,7 +293,6 @@ export function Pagination(allProps: PaginationProps) {
     }
   }, [frozen]);
   if (pageCount <= 1) return null;
-  const sizeClass = densityButtonClasses[density];
   const step = (className: string | undefined) => cn(sizeClass, className);
   const isFirst = page <= 1;
   const isLast = page >= pageCount;

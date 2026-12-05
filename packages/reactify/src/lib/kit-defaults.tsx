@@ -80,10 +80,15 @@ import type { StackProps } from "../components/shell/stack/stack";
  * o papel (D2), e um papel único para o app inteiro pintaria avisos,
  * progresso e estados com a mesma cor. Cor padrão vai por componente
  * (`Button: { color: "primary" }`).
+ *
+ * `density` aceita valor por breakpoint (`{ base: "compact", md: "default" }`):
+ * vale nas peças cuja `density` aceita breakpoint. Os campos de formulário
+ * (chave `Field`) e o `Skeleton` só recebem o valor simples; o objeto avisa em
+ * dev e os deixa no próprio padrão.
  */
 export interface VocabularyDefaults {
   variant: KitVariant;
-  density: KitDensity;
+  density: Responsive<KitDensity>;
   rounded: KitRounded;
 }
 
@@ -406,7 +411,9 @@ type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyDefaults
 // valores aceitos quando só um subconjunto cabe (o Card não tem `text`, o campo
 // só tem `outlined`; `false` deixa a peça fora da global); `false` quando nenhum
 // valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
-// subconjunto do vocabulário comum e do tipo da prop.
+// subconjunto do vocabulário comum e do tipo da prop. `"plain"` é para a prop
+// que aceita todo valor simples comum, mas não o objeto por breakpoint (a
+// `density` dos campos): o objeto da global avisa e deixa a peça no padrão.
 type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefaults
   ? VocabularyDefaults[K] extends NonNullable<
       KitComponentDefaults[C][K & keyof KitComponentDefaults[C]]
@@ -414,7 +421,7 @@ type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefau
     ? true
     : [GlobalSubset<C, K>] extends [never]
       ? false
-      : false | readonly GlobalSubset<C, K>[]
+      : false | "plain" | readonly GlobalSubset<C, K>[]
   : false;
 
 // O contrato em tempo de execução: cada prop de valor (vocabulário e
@@ -429,7 +436,7 @@ type ValueKeys = {
 };
 
 // A regra da `global` para uma prop, como o laço a lê.
-type GlobalAccess = boolean | readonly unknown[];
+type GlobalAccess = boolean | "plain" | readonly unknown[];
 
 const valueKeys: ValueKeys = {
   ActionBar: { variant: false, overflowBelow: false },
@@ -476,7 +483,7 @@ const valueKeys: ValueKeys = {
   Drawer: { mode: false, expandOnHover: false, submenu: false },
   Field: {
     variant: ["outlined"],
-    density: true,
+    density: "plain",
     rounded: true,
     requiredMark: false,
     clearable: false,
@@ -512,7 +519,7 @@ const valueKeys: ValueKeys = {
   Col: {},
   SaveBar: { placement: false },
   SelectField: {},
-  Skeleton: { density: true },
+  Skeleton: { density: "plain" },
   SliderField: {},
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
   Stack: { gap: false },
@@ -698,6 +705,14 @@ function defaultFor(
     if (access === true) return shared;
     // O primeiro nível que traz a global decide: fora do subconjunto da peça,
     // ela fica no próprio padrão, sem herdar de um nível de fora.
+    if (access === "plain") {
+      if (!isByBreakpoint(shared)) return shared;
+      warnOnce(
+        `${component}.${key}: o global traz valor por breakpoint, que a peça não aceita; ` +
+          "usando o padrão da peça.",
+      );
+      return undefined;
+    }
     if (isByBreakpoint(shared)) {
       // Objeto por breakpoint: vale inteiro, como veio, quando todo valor dele
       // (inclusive o do `mobile`) está no subconjunto; quem resolve o

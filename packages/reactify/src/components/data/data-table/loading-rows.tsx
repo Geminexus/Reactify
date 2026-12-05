@@ -1,16 +1,14 @@
 import type { ColumnConfig } from "./columns";
 import { columnAlign } from "./column-rules";
 import {
-  actionsCellDensityClass,
   cardActionsCellClass,
   cardDataCellClass,
   cardMenuColumn,
   cardRowClass,
   cardSelectCellClass,
-  cellDensityClass,
+  type CellDensity,
 } from "./row-card";
 import { expandCellClass } from "./row-expansion";
-import type { KitDensity } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 
@@ -67,7 +65,7 @@ export function LoadingRows<R>({
   count: number;
   /** Colunas visíveis. */
   columns: readonly ColumnConfig<R>[];
-  density: KitDensity;
+  density: CellDensity;
   selectable: boolean;
   expandable: boolean;
 }) {
@@ -83,18 +81,12 @@ export function LoadingRows<R>({
           )}
         >
           {selectable && (
-            <td
-              className={cn(
-                "w-10 px-3 align-middle",
-                cellDensityClass[density],
-                cardSelectCellClass,
-              )}
-            >
+            <td className={cn("w-10 px-3 align-middle", density.cell, cardSelectCellClass)}>
               <SkeletonBlock className="size-4 rounded-xs" />
             </td>
           )}
           {expandable && (
-            <td className={cn(expandCellClass, cellDensityClass[density])}>
+            <td className={cn(expandCellClass, density.cell)}>
               {/* O botão: 32px na tabela; no cartão, o "Detalhes" de 44px. */}
               <div className="flex h-8 items-center justify-center @max-2xl:h-11 @max-2xl:justify-start">
                 <SkeletonBlock className="size-4 shrink-0 @max-2xl:w-20" />
@@ -105,7 +97,7 @@ export function LoadingRows<R>({
             column.type === "actions" ? (
               <td
                 key={column.id}
-                className={cn("w-12 px-3", actionsCellDensityClass[density], cardActionsCellClass)}
+                className={cn("w-12 px-3", density.actions, cardActionsCellClass)}
               >
                 {/* O botão do menu: 36px na tabela; no cartão, o ícone no canto de 44px. */}
                 <div className="flex size-9 items-center justify-center @max-2xl:size-11">
@@ -117,7 +109,7 @@ export function LoadingRows<R>({
                 key={column.id}
                 className={cn(
                   "px-3 align-middle",
-                  cellDensityClass[density],
+                  density.cell,
                   cardDataCellClass(column, column === menuColumn),
                 )}
               >

@@ -191,6 +191,23 @@ describe("useKitDefaults", () => {
     warn.mockRestore();
   });
 
+  it("a densidade por breakpoint da global não chega à peça que só aceita valor simples", () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const wrapper = tree(
+      { global: { density: "comfortable" } },
+      { global: { density: { base: "compact", md: "default" } } },
+    );
+    // O campo fica no próprio padrão, sem herdar o `comfortable` de fora.
+    expect(renderHook(() => useKitDefaults("Field", {}), { wrapper }).result.current).toEqual({});
+    expect(renderHook(() => useKitDefaults("Card", {}), { wrapper }).result.current).toEqual({
+      density: { base: "compact", md: "default" },
+    });
+    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+      "Field.density: o global traz valor por breakpoint, que a peça não aceita; usando o padrão da peça.",
+    ]);
+    warn.mockRestore();
+  });
+
   it("objeto na global com chave desconhecida aparece no aviso como JSON", () => {
     const warn = vi.spyOn(console, "error").mockImplementation(() => {});
     const wrapper = tree(responsiveGlobal({ variant: { tablet: "tonal" } }));
@@ -251,6 +268,29 @@ describe("padrões nos componentes", () => {
     expect(screen.getByRole("button", { name: "Emitir fatura" })).toHaveAttribute(
       "data-variant",
       "flat",
+    );
+  });
+
+  it("density: global por breakpoint e `{ mobile }` na instância compõem no celular e acima", () => {
+    render(
+      <KitProvider defaults={{ global: { density: { base: "compact", lg: "default" } } }}>
+        <Chip density={{ mobile: "comfortable" }}>Pago</Chip>
+        <KitDefaults value={{ global: { density: { lg: "compact" } } }}>
+          <Card title="Pedido 1042" density={{ mobile: "comfortable" }} />
+        </KitDefaults>
+      </KitProvider>,
+    );
+    // Chip: o `mobile` no celular; do `md` para cima, a global (compact até
+    // o `lg`, default dali).
+    const chip = screen.getByText("Pago").closest("[data-slot=chip]");
+    expect(chip).toHaveClass("px-3", "md:px-2", "lg:px-2.5");
+    // Card: a global não tem valor no `md`; ali vale o padrão da peça (a
+    // densidade da subárvore), e o `lg` da global segue valendo.
+    const card = screen.getByText("Pedido 1042").closest("[data-slot=card]");
+    expect(card).toHaveClass(
+      "p-(--density-comfortable-block-padding)",
+      "md:p-(--density-block-padding)",
+      "lg:p-(--density-compact-block-padding)",
     );
   });
 

@@ -17,6 +17,7 @@ import { useKit } from "../../lib/kit-provider";
 import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
+import { SUBTREE_DENSITY } from "../../foundations/vocabulary";
 import type { ClassNames } from "../../lib/customization";
 import {
   containerBreakpointPx,
@@ -68,7 +69,10 @@ export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps
    * `tonal`). Dentro de um `Card` não há cartão próprio: ignorada.
    */
   variant?: CardProps["variant"];
-  /** Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado. */
+  /**
+   * Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado.
+   * Aceita valor por breakpoint, como o do `Card` (resolvido por CSS).
+   */
   density?: CardProps["density"];
   /**
    * Quando os campos vão para um painel (o botão "Filtros" abre um Dialog,
@@ -264,6 +268,9 @@ const columnClass = {
 
 const defaultFieldColumns: Responsive<1 | 2 | 3 | 4> = { base: 1, sm: 2, md: 4 };
 
+/** As props do TableFilters que aceitam valor por breakpoint. */
+export const tableFiltersResponsiveProps = ["density", "fieldColumns"] as const;
+
 /** Largura mínima padrão do contêiner, em px, para os campos ficarem na grade. */
 const DEFAULT_COLLAPSE_PX = 480;
 
@@ -348,10 +355,11 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   } = useKitDefaults("TableFilters", allProps);
   // A superfície efetiva do cartão decide a pílula abaixo: resolvida aqui, e
   // não só no `Card`, para a pílula saber quando o quadro é tonal.
-  const { variant, density } = useKitDefaults("Card", {
-    variant: ownVariant,
-    density: ownDensity,
-  });
+  const { variant, density } = useKitDefaults(
+    "Card",
+    { variant: ownVariant, density: ownDensity },
+    { density: SUBTREE_DENSITY },
+  );
   const baseId = useId();
   const insideCard = useInsideCard();
   // Ref por estado: a medida do contêiner assina quando o elemento existe.

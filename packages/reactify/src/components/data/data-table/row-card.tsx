@@ -6,6 +6,8 @@ import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from 
 import { RowRadio } from "./row-radio";
 import { rowIdAttribute, type useRowFocus } from "./use-row-focus";
 import type { KitDensity } from "../../../foundations/vocabulary";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import type { DataTablePart } from "./data-table";
@@ -148,18 +150,149 @@ export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectPr
  * a escala `row` do vocabulário: lá o `compact` é `py-1`, e aqui o `compact` é
  * a linha de antes da densidade existir (`py-2`). A célula de ações tem um
  * degrau a menos, porque o botão de 36px já dá altura à linha. No cartão
- * (abaixo de `@2xl`), as células zeram o recuo e a densidade não pesa.
+ * (abaixo de `@2xl`), as células zeram o recuo e a densidade não pesa. Cada
+ * breakpoint repete o degrau com a variante dele (`md:`, `@kit-md:`): texto
+ * inteiro no fonte, para o Tailwind gerar.
  */
-export const cellDensityClass: Record<KitDensity, string> = {
-  compact: "py-2",
-  default: "py-3",
-  comfortable: "py-4",
+const cellDensityTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      compact: "py-2",
+      default: "py-3",
+      comfortable: "py-4",
+    },
+    sm: {
+      compact: "sm:py-2",
+      default: "sm:py-3",
+      comfortable: "sm:py-4",
+    },
+    md: {
+      compact: "md:py-2",
+      default: "md:py-3",
+      comfortable: "md:py-4",
+    },
+    lg: {
+      compact: "lg:py-2",
+      default: "lg:py-3",
+      comfortable: "lg:py-4",
+    },
+    xl: {
+      compact: "xl:py-2",
+      default: "xl:py-3",
+      comfortable: "xl:py-4",
+    },
+  },
+  container: {
+    base: {
+      compact: "py-2",
+      default: "py-3",
+      comfortable: "py-4",
+    },
+    // O `sm` do contêiner (640px) começa antes do cartão acabar (`@2xl`,
+    // 672px): sem o `@2xl:`, o recuo dele venceria o `@max-2xl:p-0` do
+    // cartão, que sai antes no CSS.
+    sm: {
+      compact: "@kit-sm:@2xl:py-2",
+      default: "@kit-sm:@2xl:py-3",
+      comfortable: "@kit-sm:@2xl:py-4",
+    },
+    md: {
+      compact: "@kit-md:py-2",
+      default: "@kit-md:py-3",
+      comfortable: "@kit-md:py-4",
+    },
+    lg: {
+      compact: "@kit-lg:py-2",
+      default: "@kit-lg:py-3",
+      comfortable: "@kit-lg:py-4",
+    },
+    xl: {
+      compact: "@kit-xl:py-2",
+      default: "@kit-xl:py-3",
+      comfortable: "@kit-xl:py-4",
+    },
+  },
 };
-export const actionsCellDensityClass: Record<KitDensity, string> = {
-  compact: "py-1",
-  default: "py-2",
-  comfortable: "py-3",
+
+const actionsCellDensityTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      compact: "py-1",
+      default: "py-2",
+      comfortable: "py-3",
+    },
+    sm: {
+      compact: "sm:py-1",
+      default: "sm:py-2",
+      comfortable: "sm:py-3",
+    },
+    md: {
+      compact: "md:py-1",
+      default: "md:py-2",
+      comfortable: "md:py-3",
+    },
+    lg: {
+      compact: "lg:py-1",
+      default: "lg:py-2",
+      comfortable: "lg:py-3",
+    },
+    xl: {
+      compact: "xl:py-1",
+      default: "xl:py-2",
+      comfortable: "xl:py-3",
+    },
+  },
+  container: {
+    base: {
+      compact: "py-1",
+      default: "py-2",
+      comfortable: "py-3",
+    },
+    sm: {
+      compact: "@kit-sm:@2xl:py-1",
+      default: "@kit-sm:@2xl:py-2",
+      comfortable: "@kit-sm:@2xl:py-3",
+    },
+    md: {
+      compact: "@kit-md:py-1",
+      default: "@kit-md:py-2",
+      comfortable: "@kit-md:py-3",
+    },
+    lg: {
+      compact: "@kit-lg:py-1",
+      default: "@kit-lg:py-2",
+      comfortable: "@kit-lg:py-3",
+    },
+    xl: {
+      compact: "@kit-xl:py-1",
+      default: "@kit-xl:py-2",
+      comfortable: "@kit-xl:py-3",
+    },
+  },
 };
+
+/** As classes de densidade das células, já resolvidas por breakpoint pela `DataTable`. */
+export interface CellDensity {
+  /** A célula de dados (e a de expandir e a de seleção). */
+  cell: string;
+  /** A célula de ações, um degrau abaixo. */
+  actions: string;
+}
+
+/**
+ * As classes de densidade das células para a `density` da tabela (valor
+ * simples ou por breakpoint), pelo escopo e o breakpoint de celular em vigor.
+ */
+export function useCellDensity(density: Responsive<KitDensity>): CellDensity {
+  const cell = useResponsiveClasses(density, cellDensityTables, "default", "DataTable.density");
+  const actions = useResponsiveClasses(
+    density,
+    actionsCellDensityTables,
+    "default",
+    "DataTable.density",
+  );
+  return { cell, actions };
+}
 
 /**
  * A linha marcada. Múltipla (1A): o fundo do `tonal` da primária (o par do
@@ -267,7 +400,7 @@ export function TotalsRow<R>({
   columns: readonly ColumnConfig<R>[];
   /** O que o `footer` recebe: os filtrados (cliente) ou a página (servidor). */
   items: readonly R[];
-  density: KitDensity;
+  density: CellDensity;
   selectable: boolean;
   expandable: boolean;
   /** A parte `totals` da `DataTable`. */
@@ -299,7 +432,7 @@ export function TotalsRow<R>({
               className={cn(
                 // O `<th>` do rótulo centraliza por padrão: o início vem explícito.
                 "px-3 text-start align-middle font-semibold",
-                cellDensityClass[density],
+                density.cell,
                 alignClass[columnAlign(column)],
                 "@max-2xl:col-start-2 @max-2xl:flex @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:justify-between @max-2xl:gap-x-3 @max-2xl:p-0 @max-2xl:text-start",
                 !footer && !isTitle && "@max-2xl:hidden",
@@ -363,7 +496,7 @@ export function RowCard<R>({
   row: R;
   columns: readonly ColumnConfig<R>[];
   label: string;
-  density: KitDensity;
+  density: CellDensity;
   /** Modo da seleção; `undefined` quando a tabela não tem seleção. */
   selectionMode?: "single" | "multiple";
   selected: boolean;
@@ -444,7 +577,7 @@ export function RowCard<R>({
             selected={selected}
             locked={locked}
             onToggle={onToggleSelected}
-            className={cn(cellDensityClass[density], classNames?.cell)}
+            className={cn(density.cell, classNames?.cell)}
           />
         )}
         {renderExpanded && (
@@ -453,7 +586,7 @@ export function RowCard<R>({
             expanded={isExpanded}
             panelId={panelId}
             onToggle={() => onExpandedChange(!isExpanded)}
-            className={cn(cellDensityClass[density], classNames?.cell)}
+            className={cn(density.cell, classNames?.cell)}
           />
         )}
         {columns.map((column) => (
@@ -476,8 +609,8 @@ export function RowCard<R>({
                   ? "[&_[data-slot=truncated-text]]:max-w-full"
                   : "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none"),
               column.type === "actions"
-                ? cn("w-12", actionsCellDensityClass[density], cardActionsCellClass)
-                : cn(cellDensityClass[density], cardDataCellClass(column, column === menuColumn)),
+                ? cn("w-12", density.actions, cardActionsCellClass)
+                : cn(density.cell, cardDataCellClass(column, column === menuColumn)),
               classNames?.cell,
             )}
           >

@@ -14,6 +14,7 @@ import {
   cardHeadClass,
   cardTableClass,
   hasTotals,
+  type CellDensity,
 } from "./row-card";
 import {
   CardPageCheckbox,
@@ -26,7 +27,6 @@ import {
 } from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
-import type { KitDensity } from "../../../foundations/vocabulary";
 import { Progress } from "../../feedback/progress/progress";
 import { useKit } from "../../../lib/kit-provider";
 import { tableHeaderBottomClass } from "../../../lib/table-header";
@@ -144,7 +144,7 @@ export interface TableViewProps<R extends RowData> {
   /** O resumo do topo (o slot `summary` da `DataTable`). */
   summary: ReactNode;
   refreshing: boolean;
-  density: KitDensity;
+  density: CellDensity;
   /** A seleção (`mode` nulo: sem coluna de seleção). */
   selection: RowSelection;
   /** `selection.selectOnRowClick` (padrão `true`). */

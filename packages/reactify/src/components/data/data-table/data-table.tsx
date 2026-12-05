@@ -7,7 +7,8 @@ import type { ColumnConfig } from "./columns";
 import { isColumnSortable } from "./column-rules";
 import { useDataTableModel } from "./use-data-table-model";
 import { useTableSource } from "./use-table-source";
-import { CardSortSelect } from "./row-card";
+import { CardSortSelect, useCellDensity } from "./row-card";
+import type { Responsive } from "../../../lib/breakpoints";
 import { TableView, nameColumnOf } from "./table-view";
 import { warnOnce } from "../../../lib/dev-warning";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
@@ -247,8 +248,10 @@ interface DataTableBaseProps<R> extends KitCommonProps {
   /**
    * Respiro vertical das linhas na tabela larga. `compact` é o mais justo;
    * `default`, o padrão, tem mais ar. No cartão do celular não muda nada.
+   * Aceita valor por breakpoint (`{ base: "compact", xl: "default" }`),
+   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
    */
-  density?: KitDensity;
+  density?: Responsive<KitDensity>;
   /**
    * Opções do seletor de itens por página. O `state.pageSize` precisa ser uma
    * delas: fora da lista, a tabela lança erro (o seletor ficaria sem valor).
@@ -349,6 +352,9 @@ interface DataTableBaseProps<R> extends KitCommonProps {
 export type { TableTextVars };
 
 /** As partes da DataTable que aceitam classe em `classNames`. */
+/** As props da DataTable que aceitam valor por breakpoint. */
+export const dataTableResponsiveProps = ["density"] as const;
+
 export const dataTableParts = [
   "summary",
   "bulkBar",
@@ -470,7 +476,7 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * <DataTable items={orders} columns={orderColumns} />
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
-  const props = useKitDefaults("DataTable", allProps);
+  const props = useKitDefaults("DataTable", allProps, { density: "default" });
   const {
     mode = "client",
     items,
@@ -493,6 +499,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     classNames,
     slots,
   } = props;
+  const cellDensity = useCellDensity(density);
   // Os dois abrem a linha: o link vence, para o destino continuar real.
   if (itemHref && props.onItemClick) {
     warnOnce(
@@ -622,7 +629,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     table,
     columns,
     summary,
-    density,
+    density: cellDensity,
     selection: model.selection,
     selectOnRowClick: selection?.selectOnRowClick ?? true,
     stickyHeader,
