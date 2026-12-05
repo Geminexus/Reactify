@@ -28,10 +28,11 @@ interface ActionBase {
   loading?: boolean;
   /**
    * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,
-   * descrição e o verbo do botão. O tom destrutivo vem do `destructive` da
-   * ação. Cancelar não roda nada. Só em ação sem `href`.
+   * descrição e o verbo do botão (`confirmLabel`, que sem valor é o `label`
+   * da ação). O tom destrutivo vem do `destructive` da ação. Cancelar não
+   * roda nada. Só em ação sem `href`.
    */
-  confirm?: Omit<ConfirmOptions, "destructive">;
+  confirm?: Omit<ConfirmOptions, "destructive" | "confirmLabel"> & { confirmLabel?: string };
 }
 
 /**

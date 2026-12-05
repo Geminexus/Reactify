@@ -78,6 +78,32 @@ describe("ActionMenu", () => {
     await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
+  it("sem confirmLabel, o botão de confirmar se chama como a ação", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(
+      <KitProvider>
+        <ActionMenu
+          actions={[
+            {
+              id: "delete",
+              label: "Excluir pedido",
+              destructive: true,
+              confirm: { title: "Excluir o pedido #1042?" },
+              onSelect: onDelete,
+            },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir pedido" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir o pedido #1042?" });
+    await user.click(within(dialog).getByRole("button", { name: "Excluir pedido" }));
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+  });
+
   it("ação em andamento fica ocupada e desabilitada", async () => {
     const user = userEvent.setup();
     render(
@@ -319,6 +345,28 @@ describe("ActionMenu", () => {
     expect(screen.getByRole("button", { name: "Exportar ▾" })).toHaveFocus();
     expect(onTriggerFocus).toHaveBeenCalledTimes(1);
     expect(onMenuFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it("com trigger, variant, color e disabled não vão ao elemento e avisam", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ActionMenu
+        variant="flat"
+        color="primary"
+        disabled="Sem pedidos para exportar"
+        trigger={<button type="button">Exportar ▾</button>}
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Exportar ▾" });
+    expect(trigger).not.toHaveAttribute("variant");
+    expect(trigger).not.toHaveAttribute("color");
+    expect(trigger).not.toHaveAttribute("disabled");
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("ActionMenu: `variant`, `color` e `disabled`"),
+    );
+    error.mockRestore();
   });
 
   it("props de botão-link não cabem no ActionMenu", () => {
