@@ -16,7 +16,7 @@ import type { KitBreakpoint } from "../../../lib/breakpoints";
 import { observeResize, useElementMeasure } from "../../../lib/resize-store";
 import { useBreakpoint } from "../../../lib/use-display";
 import { hasContent, type ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { normalizePath } from "../../../lib/active-path";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -51,7 +51,7 @@ export type AppShellLayout = "appBarFirst" | "drawerFirst";
  */
 export type AppShellScroll = "main" | "document";
 
-export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
+export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, KitCommonProps {
   /** A barra do topo (a `AppBar`). */
   appBar?: ReactNode;
   /**

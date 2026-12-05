@@ -11,7 +11,7 @@ import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail, errorStatus } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -58,7 +58,7 @@ export type QueryStateSlots = Slots<{
   forbidden: { error: unknown };
 }>;
 
-export interface QueryStateProps<T> {
+export interface QueryStateProps<T> extends KitCommonProps {
   /**
    * Estado da busca (`DataStateInput`): o resultado do TanStack Query serve
    * direto. Só `status` é obrigatório; sem `refetch`, o erro não oferece

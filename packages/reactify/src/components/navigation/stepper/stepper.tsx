@@ -10,7 +10,7 @@ import {
 import { cn } from "../../../lib/utils";
 import type { ClassNames, Slots } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { observeResize, resizeBatch } from "../../../lib/resize-store";
@@ -89,10 +89,8 @@ export interface StepSlotVars {
 /** Slots: `indicator` (o conteúdo da bolinha) e `content` (o bloco de texto inteiro da etapa). */
 export type StepperSlots = Slots<{ indicator: StepSlotVars; content: StepSlotVars }>;
 
-export interface StepperProps extends Omit<
-  ComponentProps<"div">,
-  "children" | "className" | "defaultValue"
-> {
+export interface StepperProps
+  extends Omit<ComponentProps<"div">, "children" | "className" | "defaultValue">, KitCommonProps {
   /** As etapas, na ordem: `id`, título, descrição, ícone, estado, conteúdo e painel opcionais. */
   steps: ReadonlyArray<StepConfig>;
   /**

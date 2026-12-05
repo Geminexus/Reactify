@@ -3,7 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type { CSSProperties, ReactNode } from "react";
 
 import { responsiveEntries, type Responsive } from "../../../lib/breakpoints";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import type { SpaceToken } from "../../../lib/space";
 import { cn } from "../../../lib/utils";
 import {
@@ -49,7 +49,8 @@ const gapClass = {
   xl: "xl:gap-x-(--sgx-xl) xl:gap-y-(--sgy-xl)",
 } as const;
 
-export interface StackProps extends Omit<useRender.ComponentProps<"div">, "children" | "align"> {
+export interface StackProps
+  extends Omit<useRender.ComponentProps<"div">, "children" | "align">, KitCommonProps {
   /**
    * `vertical` (padrão): pilha. `horizontal`: fileira. Aceita um valor por
    * breakpoint, `{ base: "vertical", md: "horizontal" }`: pilha no celular, fileira

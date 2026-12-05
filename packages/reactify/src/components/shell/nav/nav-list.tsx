@@ -17,7 +17,7 @@ import {
 } from "../../../primitives/dropdown-menu";
 import type { ClassNames } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -45,7 +45,7 @@ import { useNavActive } from "./use-nav-active";
 export const navListParts = ["nav", "sectionLabel", "item", "submenu"] as const;
 export type NavListPart = (typeof navListParts)[number];
 
-export interface NavListProps {
+export interface NavListProps extends KitCommonProps {
   /** As seções e os itens (`NavConfig`). */
   nav: NavConfig;
   /**
@@ -67,6 +67,8 @@ export interface NavListProps {
   collapsed?: boolean;
   /** Nome acessível do `<nav>`. Sem ele, o `mainNavigation` das mensagens. */
   label?: string;
+  /** Classes extras da raiz (o `<nav>`); somam às do kit e às da parte `nav`. */
+  className?: string;
   /** Classes por parte (`navListParts`); somam às do kit. */
   classNames?: ClassNames<NavListPart>;
 }
@@ -96,6 +98,7 @@ export function NavList(allProps: NavListProps) {
     submenu = "accordion",
     collapsed = false,
     label,
+    className,
     classNames,
   } = useKitDefaults("NavList", allProps);
   const { messages } = useKit();
@@ -104,7 +107,7 @@ export function NavList(allProps: NavListProps) {
   return (
     <nav
       aria-label={label ?? messages.mainNavigation}
-      className={cn("flex flex-col", classNames?.nav)}
+      className={cn("flex flex-col", classNames?.nav, className)}
     >
       {nav.map((section) => (
         <div key={section.id} className="flex flex-col gap-0.5 py-2 first:pt-0">

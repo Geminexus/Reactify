@@ -18,7 +18,7 @@ import {
 } from "../../../primitives/dropdown-menu";
 import { useKit } from "../../../lib/kit-provider";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
@@ -50,7 +50,8 @@ export type ActionMenuPart = (typeof actionMenuParts)[number];
 export interface ActionMenuProps
   extends
     Omit<ComponentProps<"button">, "children" | "onClick" | "className" | "color" | "disabled">,
-    Pick<ButtonProps, "variant" | "color" | "disabled"> {
+    Pick<ButtonProps, "variant" | "color" | "disabled">,
+    KitCommonProps {
   /**
    * Elemento que abre o menu no lugar do botão de reticências ("Exportar ▾"):
    * vira o ativador, com o papel e o estado de menu. Deve renderizar um

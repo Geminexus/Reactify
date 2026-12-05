@@ -24,7 +24,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useControllableState } from "../../../lib/use-controllable-state";
 
 export type AlertTone = "info" | "success" | "warning" | "danger";
@@ -212,7 +212,7 @@ function useExitOnClose({
 export const alertParts = ["icon", "title", "content", "actions", "close"] as const;
 export type AlertPart = (typeof alertParts)[number];
 
-export interface AlertProps {
+export interface AlertProps extends KitCommonProps {
   /**
    * Tom do aviso: escolhe o ícone padrão, a cor e o anúncio (`danger` e
    * `warning` são anunciados na hora). Padrão: `info`.

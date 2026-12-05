@@ -16,7 +16,7 @@ import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
 import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
-import { useKitDefaults } from "../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 import type { ClassNames } from "../../lib/customization";
 import {
   containerBreakpointPx,
@@ -46,7 +46,7 @@ export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig
   inline?: boolean;
 };
 
-export interface TableFiltersProps<V extends FieldValues> {
+export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
   fields: readonly FilterFieldConfig<V>[];
   /**

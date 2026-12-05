@@ -3,8 +3,14 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
-import { KitDefaults, useKitDefaults } from "../../../lib/kit-defaults";
+import {
+  KitDefaults,
+  useKitDefaults,
+  type ContainerScopeProps,
+  type KitCommonProps,
+} from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { ResponsiveScopeProvider, useFittingScopeElement } from "../../../lib/responsive-scope";
 import { Progress } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
@@ -35,7 +41,11 @@ export const cardParts = [
 ] as const;
 export type CardPart = (typeof cardParts)[number];
 
-export interface CardProps extends Omit<ComponentProps<"div">, "title" | "className" | "children"> {
+export interface CardProps
+  extends
+    Omit<ComponentProps<"div">, "title" | "className" | "children">,
+    KitCommonProps,
+    ContainerScopeProps {
   /**
    * Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,
    * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.
@@ -241,6 +251,12 @@ function CardHeader({
  * (os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está
  * num, e vira faixa separada por fio.
  *
+ * O cartão é contêiner de breakpoint: o `hide` e os valores por breakpoint do
+ * conteúdo seguem a largura dele (`breakpointsOf="screen"` volta à tela). O
+ * cartão que tem a largura do conteúdo (item de `flex` sem largura, pai
+ * centralizado) não vira contêiner, para não encolher: ali o conteúdo segue a
+ * tela. No servidor, até medir, também a tela.
+ *
  * `variant`, `density` e `defaults` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Card`; a `global` alcança a densidade e as variantes
  * `outlined`, `flat`, `tonal` e `plain`). Na mesma chave, `className` e
@@ -266,10 +282,15 @@ export function Card(allProps: CardProps) {
     className,
     classNames,
     defaults,
+    breakpointsOf,
     ...rest
   } = useKitDefaults("Card", allProps);
   const { linkRenderer: renderLink } = useKit();
   const headingId = useId();
+  // A raiz é o contêiner do escopo, com o `ref` de quem usa no mesmo nó; o
+  // cartão com a largura do conteúdo (item de flex sem largura) não encolhe:
+  // fica fora do contêiner e o conteúdo segue a tela.
+  const [element, setElement, contained] = useFittingScopeElement(rest.ref, breakpointsOf);
   if (href !== undefined && title == null) {
     warnOnce(
       "Card: `href` sem `title` não desenha o link (ele fica no título e é nomeado por ele). Passe o `title`.",
@@ -323,12 +344,15 @@ export function Card(allProps: CardProps) {
   return (
     <Root
       {...rest}
+      ref={setElement}
       data-slot="card"
       data-variant={variant}
       aria-labelledby={headingLevel && title != null ? headingId : rest["aria-labelledby"]}
       aria-busy={loading || rest["aria-busy"] || undefined}
       className={cn(
         "flex min-w-0 flex-col gap-4",
+        // O cartão é o contêiner dos breakpoints do conteúdo (`@kit-md:`).
+        contained && "@container",
         framed && "rounded-xl border border-transparent",
         framed && densityClass(density, "block"),
         framed && density !== undefined && densityBlockVar[density],
@@ -341,56 +365,62 @@ export function Card(allProps: CardProps) {
         className,
       )}
     >
-      {media != null && (
-        <div
-          className={cn(
-            "overflow-hidden *:block *:w-full",
-            framed
-              ? cn(
-                  "-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)]",
-                  innerTopRadius,
-                )
-              : "rounded-xl",
-            classNames?.media,
-          )}
-        >
-          {media}
-        </div>
-      )}
-      {hasHeader && (
-        <CardHeader
-          texts={texts}
-          prependIcon={prependIcon}
-          headerActions={headerActions}
-          raised={linked}
-          classNames={classNames}
-        />
-      )}
-      {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
-      {framed ? <InsideCardContext.Provider value>{content}</InsideCardContext.Provider> : content}
-      {actions != null && (
-        <div
-          className={cn(
-            "flex flex-wrap items-center justify-end gap-2",
-            linked && "relative z-1",
-            classNames?.actions,
-          )}
-        >
-          {actions}
-        </div>
-      )}
-      {loading && (
-        // A camada recorta a barra na curva do quadro e não toma o clique.
-        <div
-          className={cn(
-            "pointer-events-none absolute inset-0 overflow-hidden",
-            framed && innerRadius,
-            classNames?.loader,
-          )}
-        >
-          <Progress size="sm" className="gap-0" classNames={{ track: "rounded-none" }} />
-        </div>
-      )}
+      <ResponsiveScopeProvider scope={contained ? "container" : "screen"} container={element}>
+        {media != null && (
+          <div
+            className={cn(
+              "overflow-hidden *:block *:w-full",
+              framed
+                ? cn(
+                    "-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)]",
+                    innerTopRadius,
+                  )
+                : "rounded-xl",
+              classNames?.media,
+            )}
+          >
+            {media}
+          </div>
+        )}
+        {hasHeader && (
+          <CardHeader
+            texts={texts}
+            prependIcon={prependIcon}
+            headerActions={headerActions}
+            raised={linked}
+            classNames={classNames}
+          />
+        )}
+        {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
+        {framed ? (
+          <InsideCardContext.Provider value>{content}</InsideCardContext.Provider>
+        ) : (
+          content
+        )}
+        {actions != null && (
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-end gap-2",
+              linked && "relative z-1",
+              classNames?.actions,
+            )}
+          >
+            {actions}
+          </div>
+        )}
+        {loading && (
+          // A camada recorta a barra na curva do quadro e não toma o clique.
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-0 overflow-hidden",
+              framed && innerRadius,
+              classNames?.loader,
+            )}
+          >
+            <Progress size="sm" className="gap-0" classNames={{ track: "rounded-none" }} />
+          </div>
+        )}
+      </ResponsiveScopeProvider>
     </Root>
   );
 }

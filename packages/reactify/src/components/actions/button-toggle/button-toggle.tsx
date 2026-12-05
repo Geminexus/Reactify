@@ -7,7 +7,7 @@ import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
@@ -43,10 +43,8 @@ export type ButtonTogglePart = (typeof buttonToggleParts)[number];
 /** Estilo do grupo: fio em volta, trilho tonal ou só os botões. */
 export type ButtonToggleVariant = "outlined" | "tonal" | "text";
 
-export interface ButtonToggleProps extends Omit<
-  ComponentProps<"div">,
-  "defaultValue" | "onChange" | "color"
-> {
+export interface ButtonToggleProps
+  extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
   /** Os itens, na ordem em que aparecem. */
   items: ReadonlyArray<ButtonToggleItem>;
   /** Valores marcados (controlado). */

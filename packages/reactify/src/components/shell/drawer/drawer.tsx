@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -9,7 +10,6 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
-  type Ref,
 } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
@@ -20,9 +20,15 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { hasContent, type ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import {
+  useHideFromDefaults,
+  useKitDefaults,
+  type ContainerScopeProps,
+  type KitCommonProps,
+} from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
 
 /**
@@ -49,7 +55,8 @@ export interface DrawerRenderState {
   collapsed: boolean;
 }
 
-export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
+export interface DrawerProps
+  extends Omit<ComponentProps<"aside">, "children">, KitCommonProps, ContainerScopeProps {
   /** Lado da tela. Padrão: `start`. Dentro do `AppShell`, as duas seguem o shell no celular. */
   location?: DrawerLocation;
   /**
@@ -168,6 +175,11 @@ const insetPanelClass =
  * `menuButton="always"`, por um estado do shell para cada modo: o rail fica
  * fixo expandido com `railPinned`, a permanente some com `startHidden` e a
  * temporária abre com `open`. A troca de breakpoint não leva um estado ao outro.
+ *
+ * O painel é contêiner de breakpoint: o `hide` e os valores por breakpoint do
+ * conteúdo seguem a largura dele (`breakpointsOf="screen"` volta à tela). O
+ * `hide` da própria Drawer vale na permanente e no rail; a temporária aberta
+ * nunca se esconde.
  */
 export function Drawer(allProps: DrawerProps) {
   const {
@@ -185,9 +197,13 @@ export function Drawer(allProps: DrawerProps) {
     label,
     className,
     classNames,
+    breakpointsOf,
     children,
     ...rest
-  } = useKitDefaults("Drawer", allProps);
+    // O `hide` sai daqui: vale na permanente e no rail, nunca no painel aberto
+    // da temporária (o fundo e o foco preso ficariam sem ele).
+  } = useKitDefaults("Drawer", { ...allProps, hide: false });
+  const hidden = useHideFromDefaults("Drawer", allProps.hide);
   const { messages } = useKit();
   const shell = useAppShell();
   // A `nav` do AppShell só serve à drawer `start` sem `children`: a `end` e a
@@ -264,6 +280,11 @@ export function Drawer(allProps: DrawerProps) {
   }, [setStartMode, location, ownMode]);
   const name = label ?? messages.mainNavigation;
   const inset = shell?.variant === "inset";
+  // O painel é o contêiner dos breakpoints do conteúdo: o `aside` da
+  // permanente, o painel da temporária (os dois com o `ref` de quem usa) e o
+  // painel que expande do rail (o `ref` fica na raiz dele).
+  const [panel, setPanel] = useScopeElement<HTMLElement>(mode === "rail" ? undefined : rest.ref);
+  const panelContainer = breakpointsOf !== "screen" && "@container";
 
   // `close` (só na temporária) entra no fim da linha do header.
   const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => {
@@ -271,7 +292,7 @@ export function Drawer(allProps: DrawerProps) {
     const headerNode = typeof header === "function" ? header(state) : header;
     const footerNode = typeof footer === "function" ? footer(state) : footer;
     return (
-      <>
+      <ResponsiveScopeProvider scope="container" breakpointsOf={breakpointsOf} container={panel}>
         {(hasContent(headerNode) || close) && (
           // `px-5`: o header e o footer alinham com os ícones da lista (o `p-2`
           // do conteúdo mais o `px-3` do item). Recolhido, centraliza como o
@@ -318,12 +339,12 @@ export function Drawer(allProps: DrawerProps) {
             {footerNode}
           </div>
         )}
-      </>
+      </ResponsiveScopeProvider>
     );
   };
 
   if (mode === "temporary") {
-    const { onClick, ref, ...popupProps } = rest;
+    const { onClick, ref: _ref, ...popupProps } = rest;
     // Delegação: o clique num link de dentro (da `nav` ou do `children`,
     // inclusive num submenu em portal) fecha o painel, salvo Ctrl/⌘/Shift
     // (nova aba ou janela). O `defaultPrevented` não conta: o `Link` do
@@ -343,14 +364,14 @@ export function Drawer(allProps: DrawerProps) {
           {...popupProps}
           // A raiz da temporária é o `div` do painel, um `HTMLElement` como o
           // `aside`: a ref de `HTMLElement` recebe o `div` sem perda.
-          ref={ref as Ref<HTMLDivElement> | undefined}
+          ref={setPanel}
           data-slot="drawer"
           data-mode="temporary"
           data-location={location}
           side={location === "start" ? "left" : "right"}
           onClick={closeOnLink}
           showCloseButton={false}
-          className={cn("gap-0", panelClass, className)}
+          className={cn("gap-0", panelClass, panelContainer, className)}
         >
           <SheetTitle className="sr-only">{name}</SheetTitle>
           {body(
@@ -382,8 +403,10 @@ export function Drawer(allProps: DrawerProps) {
         // `railPinned` do shell (o `open` já o lê).
         pinned={open}
         onPinnedChange={setOpen}
-        className={className}
+        className={cn(className, hidden)}
         toggleClassName={classNames?.railToggle}
+        panelClassName={panelContainer || undefined}
+        onPanel={setPanel}
         inset={inset}
         expandOnHover={expandOnHover}
         body={body}
@@ -397,6 +420,7 @@ export function Drawer(allProps: DrawerProps) {
     <aside
       aria-label={name}
       {...rest}
+      ref={setPanel}
       data-slot="drawer"
       data-mode="permanent"
       data-location={location}
@@ -404,7 +428,9 @@ export function Drawer(allProps: DrawerProps) {
         inset ? insetPanelClass : panelClass,
         "h-full w-(--drawer-width) shrink-0",
         !inset && edgeClass[location],
+        panelContainer,
         className,
+        hidden,
       )}
     >
       {body(false)}
@@ -468,6 +494,10 @@ interface DrawerRailProps extends Omit<ComponentProps<"aside">, "children"> {
   pinned: boolean;
   onPinnedChange: (pinned: boolean) => void;
   toggleClassName: string | undefined;
+  /** Classes do painel que expande (o `@container` do escopo). */
+  panelClassName: string | undefined;
+  /** Recebe o painel que expande, o contêiner dos breakpoints do conteúdo. */
+  onPanel: (node: HTMLElement | null) => void;
   inset: boolean;
   expandOnHover: boolean;
   body: (collapsed: boolean, toggle: ReactNode) => ReactNode;
@@ -485,6 +515,8 @@ function DrawerRail({
   onPinnedChange,
   className,
   toggleClassName,
+  panelClassName,
+  onPanel,
   inset,
   expandOnHover,
   body,
@@ -498,7 +530,14 @@ function DrawerRail({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const expanded = pinned || (expandOnHover && hovered) || focused;
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const setPanelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      panelRef.current = node;
+      onPanel(node);
+    },
+    [onPanel],
+  );
   const panelId = useId();
   // Chave (`data-nav-id`) do botão de grupo que recebeu o foco com o rail
   // recolhido. O grupo do acordeão é flyout recolhido: ao expandir, o botão é
@@ -572,7 +611,7 @@ function DrawerRail({
       )}
     >
       <div
-        ref={panelRef}
+        ref={setPanelRef}
         id={panelId}
         className={cn(
           inset ? insetPanelClass : panelClass,
@@ -583,6 +622,7 @@ function DrawerRail({
           expanded && !pinned && "shadow-lg",
           railPanelEdgeClass[location],
           !inset && edgeClass[location],
+          panelClassName,
         )}
       >
         {body(!expanded, toggle)}

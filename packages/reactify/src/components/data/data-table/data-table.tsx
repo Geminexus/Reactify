@@ -19,7 +19,7 @@ import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } from "./table-texts";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter, StickyBottom } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 import type { CollectionState, QueryContext } from "../../../lib/collection";
@@ -183,7 +183,7 @@ export type DataTableSearch =
 // o texto vai a `state.search`, fora de `filters`.
 const SEARCH_KEY = "__search";
 
-interface DataTableBaseProps<R> {
+interface DataTableBaseProps<R> extends KitCommonProps {
   /** Itens: a lista inteira no modo `client`, só a página no modo `server`. */
   items: readonly R[];
   /**

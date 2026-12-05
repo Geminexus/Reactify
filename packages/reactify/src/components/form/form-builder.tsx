@@ -29,7 +29,7 @@ import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import type { ClassNames } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
-import { useKitDefaults } from "../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 
 /**
  * Partes do `FormBuilder`: `section` (cada seção, inclusive as de dentro e as
@@ -61,7 +61,7 @@ export { FormSections, type FormSectionsProps } from "./form-sections-view";
  */
 export type FormActions = ReactNode | ((state: { submitting: boolean }) => ReactNode);
 
-export interface FormBuilderProps<S extends z.ZodObject> {
+export interface FormBuilderProps<S extends z.ZodObject> extends KitCommonProps {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
   schema: S;
   /**

@@ -1,4 +1,11 @@
-import { useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { tabbable } from "tabbable";
@@ -24,21 +31,16 @@ import {
 } from "../../../primitives/drawer";
 import { matchesMobile } from "../../../hooks/use-mobile";
 import { hasContent, type ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type ContainerScopeProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
 import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
 // Import circular (dialog → confirmation → dialog): seguro porque
 // `Confirmation` só é lida no render; nunca no topo do módulo.
 import { Confirmation } from "./confirmation";
-import {
-  assignRef,
-  DialogForm,
-  useRefusal,
-  warnInvalidUse,
-  withRefusalProps,
-} from "./dialog-internals";
+import { DialogForm, useRefusal, warnInvalidUse, withRefusalProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
 
 export type DialogSize = "sm" | "md" | "lg";
@@ -55,10 +57,10 @@ export interface DialogControls {
 /** Conteúdo do diálogo: um nó, ou uma função que recebe os `DialogControls`. */
 type DialogContent = ReactNode | ((controls: DialogControls) => ReactNode);
 
-export interface DialogProps extends Omit<
-  ComponentProps<"div">,
-  "title" | "children" | "className" | "role" | "onSubmit"
-> {
+export interface DialogProps
+  extends
+    Omit<ComponentProps<"div">, "title" | "children" | "className" | "role" | "onSubmit">,
+    ContainerScopeProps {
   /** Diálogo aberto (controlado). Sem ele, o diálogo guarda o próprio estado. */
   open?: boolean;
   /** Começa aberto (não controlado). Padrão `false`. */
@@ -286,6 +288,11 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * `fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com
  * `"mobile"`; em tela cheia não há sheet.
  *
+ * A caixa (ou o sheet) é contêiner de breakpoint: o `hide` e os valores por
+ * breakpoint do corpo e do rodapé seguem a largura dela
+ * (`breakpointsOf="screen"` volta à tela). O Dialog não tem `hide`: ele é
+ * aberto e fechado, não escondido.
+ *
  * O modo é decidido uma vez, ao abrir (lido do store de breakpoints da tela na
  * hora, sem quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar
  * com o diálogo aberto não troca a forma, então o que a pessoa digitou não se
@@ -334,9 +341,18 @@ export function Dialog(allProps: DialogProps) {
     role = "dialog",
     className,
     classNames,
+    breakpointsOf,
     ref,
     ...popupRest
   } = useKitDefaults("Dialog", allProps);
+  // A caixa (ou o sheet) é o contêiner dos breakpoints do conteúdo.
+  const [popup, setPopup] = useScopeElement(ref);
+  const popupContainer = breakpointsOf !== "screen" && "@container";
+  const scoped = (content: ReactNode) => (
+    <ResponsiveScopeProvider scope="container" breakpointsOf={breakpointsOf} container={popup}>
+      {content}
+    </ResponsiveScopeProvider>
+  );
   warnInvalidUse({ open: givenOpen, defaultOpen, trigger, closable, persistent, actions });
   const [open, setOpen] = useControllableState({
     value: givenOpen,
@@ -351,7 +367,14 @@ export function Dialog(allProps: DialogProps) {
   const refusal = useRefusal();
   const [confirming, setConfirming] = useState(false);
   const rootActions = useRef<DrawerPrimitive.Root.Actions | null>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const setSheet = useCallback(
+    (node: HTMLDivElement | null) => {
+      sheetRef.current = node;
+      setPopup(node);
+    },
+    [setPopup],
+  );
 
   // Ajuste de estado durante o render: o modo só é relido na abertura, e o
   // sheet sempre abre na altura do conteúdo. Ao fechar, tudo permanece, então
@@ -435,12 +458,9 @@ export function Dialog(allProps: DialogProps) {
             role={role}
             data-maximized={maximized ? "" : undefined}
             {...popupProps}
-            ref={(node: HTMLDivElement | null) => {
-              sheetRef.current = node;
-              assignRef(ref, node);
-            }}
+            ref={setSheet}
             initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
-            className={cn(sheetClass, refusal.className, className)}
+            className={cn(sheetClass, popupContainer, refusal.className, className)}
             classNames={{ backdrop: classNames?.backdrop }}
           >
             {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
@@ -460,23 +480,25 @@ export function Dialog(allProps: DialogProps) {
               loading={loading}
               classNames={classNames}
             />
-            {withForm(
-              <>
-                <div
-                  data-slot="dialog-body"
-                  className={cn(
-                    "min-h-0 flex-1 overflow-y-auto px-4 py-2",
-                    // Sem rodapé, o corpo é que sobe da barra de gestos.
-                    !footer && "pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
-                    classNames?.body,
+            {scoped(
+              withForm(
+                <>
+                  <div
+                    data-slot="dialog-body"
+                    className={cn(
+                      "min-h-0 flex-1 overflow-y-auto px-4 py-2",
+                      // Sem rodapé, o corpo é que sobe da barra de gestos.
+                      !footer && "pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
+                      classNames?.body,
+                    )}
+                  >
+                    {body}
+                  </div>
+                  {footer && (
+                    <DrawerFooter className={cn("pt-2", classNames?.footer)}>{footer}</DrawerFooter>
                   )}
-                >
-                  {body}
-                </div>
-                {footer && (
-                  <DrawerFooter className={cn("pt-2", classNames?.footer)}>{footer}</DrawerFooter>
-                )}
-              </>,
+                </>,
+              ),
             )}
             {discardConfirmation}
           </DrawerContent>
@@ -503,10 +525,11 @@ export function Dialog(allProps: DialogProps) {
           showCloseButton={false}
           data-fullscreen={isFullscreen ? "" : undefined}
           {...popupProps}
-          ref={ref}
+          ref={setPopup}
           className={cn(
             "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
             surfaceClass,
+            popupContainer,
             isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
             refusal.className,
             className,
@@ -524,22 +547,24 @@ export function Dialog(allProps: DialogProps) {
               </DialogDescription>
             )}
           </DialogHeader>
-          {withForm(
-            <>
-              <div
-                data-slot="dialog-body"
-                className={cn("min-h-0 overflow-y-auto px-6 py-1", classNames?.body)}
-              >
-                {body}
-              </div>
-              {footer && (
-                // Quebra a linha quando os rótulos não cabem (rótulo longo ou
-                // alongado por slot), em vez de vazar da caixa.
-                <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
-                  {footer}
-                </DialogFooter>
-              )}
-            </>,
+          {scoped(
+            withForm(
+              <>
+                <div
+                  data-slot="dialog-body"
+                  className={cn("min-h-0 overflow-y-auto px-6 py-1", classNames?.body)}
+                >
+                  {body}
+                </div>
+                {footer && (
+                  // Quebra a linha quando os rótulos não cabem (rótulo longo ou
+                  // alongado por slot), em vez de vazar da caixa.
+                  <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
+                    {footer}
+                  </DialogFooter>
+                )}
+              </>,
+            ),
           )}
           {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
           {closable && <CloseButton disabled={loading} className={classNames?.close} />}

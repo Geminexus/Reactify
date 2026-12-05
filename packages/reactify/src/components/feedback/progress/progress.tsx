@@ -12,7 +12,7 @@ import { isKitTone, type KitColor } from "../../../foundations/vocabulary";
 import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 
@@ -35,7 +35,7 @@ const sizePixels = {
 // Abaixo desse diâmetro a porcentagem não cabe dentro do anel.
 const RING_VALUE_MIN = 56;
 
-export interface ProgressProps {
+export interface ProgressProps extends KitCommonProps {
   /**
    * O que está andando ("Importando pedidos"); é o nome acessível. Sem ele, o
    * nome é `messages.loading` ("Carregando") e o rótulo fica oculto.

@@ -4,7 +4,7 @@ import { Button } from "../../actions/button/button";
 import type { KitDensity, KitRounded } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -18,7 +18,7 @@ import {
 /** O desenho da paginação: ver `PaginationProps.layout`. */
 export type PaginationLayout = "numbers" | "arrows" | "edges" | "compact";
 
-export interface PaginationProps extends Omit<ComponentProps<"nav">, "children"> {
+export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">, KitCommonProps {
   /**
    * Página atual, a partir de 1 (controlado: quem passa `page` a troca no
    * `onPageChange`). Sem ela, a paginação guarda a página sozinha. Acima de

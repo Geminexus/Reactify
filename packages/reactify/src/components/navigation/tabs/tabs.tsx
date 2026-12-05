@@ -11,7 +11,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useContainerDisplay } from "../../../lib/use-container-display";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { useVisited } from "../../../hooks/use-visited";
@@ -40,7 +40,7 @@ export interface TabConfig {
   exact?: boolean;
 }
 
-export interface TabsProps {
+export interface TabsProps extends KitCommonProps {
   /** As abas, na ordem: `value`, rótulo, ícone e contagem opcionais, e o conteúdo do painel. */
   tabs: ReadonlyArray<TabConfig>;
   /**

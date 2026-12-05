@@ -3,7 +3,7 @@ import { Fragment, type ComponentProps } from "react";
 import { useAppShell } from "../app-shell/app-shell-context";
 import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { renderNavLink } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -22,7 +22,7 @@ export type BottomNavPart = (typeof bottomNavParts)[number];
  */
 export const BOTTOM_NAV_INSET = "calc(var(--spacing) * 20 + env(safe-area-inset-bottom))";
 
-export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children"> {
+export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">, KitCommonProps {
   /**
    * A mesma config da Drawer: entram os links com `mobile: true`. Sem ela, a
    * `nav` do `AppShell`; sem nenhuma das duas, a barra não desenha nada (e

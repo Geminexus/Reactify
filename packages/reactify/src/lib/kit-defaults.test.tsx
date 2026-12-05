@@ -6,7 +6,7 @@ import { z } from "zod";
 import {
   KitDefaults,
   useKitDefaults,
-  type HideDefault,
+  type KitCommonProps,
   type KitComponentDefaults,
 } from "./kit-defaults";
 import { KitProvider } from "./kit-provider";
@@ -465,8 +465,8 @@ describe("customização nos padrões", () => {
 });
 
 describe("hide nos padrões", () => {
-  // As props do Button com `hide` (a prop entra no tipo das peças depois; o hook já a resolve).
-  type ButtonWithHide = Partial<KitComponentDefaults["Button"]> & HideDefault;
+  // As props de padrão do Button com o `hide` das props comuns.
+  type ButtonWithHide = Partial<KitComponentDefaults["Button"]> & KitCommonProps;
 
   function resolveHide(props: ButtonWithHide, wrapper?: ReturnType<typeof tree>) {
     return renderHook(() => useKitDefaults("Button", props), { wrapper }).result.current;
@@ -539,7 +539,12 @@ describe("contrato dos padrões", () => {
       { Tabs: { variant: "tonal" } },
       // @ts-expect-error a cor não é padrão global
       { global: { color: "primary" } },
+      // @ts-expect-error o diálogo (portal) não aceita `hide`
+      { Dialog: { hide: "mobile" } },
+      // @ts-expect-error o `hide` não é padrão global
+      { global: { hide: true } },
+      { Button: { hide: "mobile" }, Card: { hide: { base: true, lg: false } } },
     ];
-    expect(contract).toHaveLength(4);
+    expect(contract).toHaveLength(7);
   });
 });

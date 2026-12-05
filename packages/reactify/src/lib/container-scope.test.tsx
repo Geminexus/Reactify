@@ -1,0 +1,102 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { Button } from "../components/actions/button/button";
+import { Card } from "../components/content/card/card";
+import { Dialog } from "../components/overlay/dialog/dialog";
+import { Drawer } from "../components/shell/drawer/drawer";
+import { SplitLayout } from "../components/shell/split-layout/split-layout";
+
+// As peças que fornecem o escopo de contêiner (cartão, painéis, drawer e
+// diálogo): o `hide` de dentro resolve pelo contêiner (`@kit-`), o
+// `breakpointsOf="screen"` volta à tela e o `hide` da própria peça segue o pai.
+
+function exportButton() {
+  return screen.getByRole("button", { name: "Exportar pedidos" });
+}
+
+describe("escopo de contêiner nas peças", () => {
+  it("dentro do Card, o `hide` da peça resolve pelo contêiner", () => {
+    render(
+      <Card title="Pedidos">
+        <Button hide="md">Exportar pedidos</Button>
+      </Card>,
+    );
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
+    expect(exportButton()).not.toHaveClass("md:hidden");
+  });
+
+  it('`breakpointsOf="screen"` no Card faz o conteúdo seguir a tela', () => {
+    render(
+      <Card title="Pedidos" breakpointsOf="screen">
+        <Button hide="md">Exportar pedidos</Button>
+      </Card>,
+    );
+    expect(exportButton()).toHaveClass("md:hidden");
+  });
+
+  it("o `hide` do próprio Card segue o escopo do pai, não o que ele cria", () => {
+    render(
+      <>
+        <Card title="Faturas" headingLevel={2} hide="md" />
+        <Card title="Clientes">
+          <Card title="Entregas" headingLevel={3} hide="md" />
+        </Card>
+      </>,
+    );
+    expect(screen.getByRole("region", { name: "Faturas" })).toHaveClass("md:hidden");
+    expect(screen.getByRole("region", { name: "Entregas" })).toHaveClass("@kit-md:hidden");
+  });
+
+  it("cada painel do SplitLayout é um contêiner, com o escape para a tela", () => {
+    const { rerender } = render(
+      <SplitLayout asideLabel="Resumo" aside={<Button hide="mobile">Exportar pedidos</Button>}>
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    expect(exportButton()).toHaveClass("@max-kit-md:hidden");
+    rerender(
+      <SplitLayout
+        asideLabel="Resumo"
+        breakpointsOf="screen"
+        aside={<Button hide="mobile">Exportar pedidos</Button>}
+      >
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    expect(exportButton()).toHaveClass("max-md:hidden");
+  });
+
+  it("a Drawer permanente é um contêiner; o `hide` dela segue o pai", () => {
+    render(
+      <Drawer label="Filtros de pedidos" hide="mobile">
+        <Button hide="md">Exportar pedidos</Button>
+      </Drawer>,
+    );
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
+    expect(screen.getByRole("complementary", { name: "Filtros de pedidos" })).toHaveClass(
+      "max-md:hidden",
+    );
+  });
+
+  it("a Drawer temporária não esconde o painel aberto (o fundo ficaria sem ele)", () => {
+    render(
+      <Drawer label="Filtros de pedidos" mode="temporary" defaultOpen hide="mobile">
+        <Button hide="md">Exportar pedidos</Button>
+      </Drawer>,
+    );
+    expect(screen.getByRole("dialog", { name: "Filtros de pedidos" })).not.toHaveClass(
+      "max-md:hidden",
+    );
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
+  });
+
+  it("dentro do Dialog, o conteúdo resolve pelo contêiner", () => {
+    render(
+      <Dialog title="Exportar" defaultOpen>
+        <Button hide="md">Exportar pedidos</Button>
+      </Dialog>,
+    );
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
+  });
+});
