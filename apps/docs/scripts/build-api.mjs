@@ -446,13 +446,19 @@ function resolvedTypeOf(checker, propsType, name, order) {
   return cleanType([...sorted, ...(hasNull ? ["null"] : [])].join(" | "));
 }
 
-// O tipo cita um parâmetro de tipo: direto, num argumento (`V[]`), em
-// `keyof T`, num acesso indexado ou na assinatura de uma função (`(item: T) => …`).
+// O tipo cita um parâmetro de tipo: direto, num argumento (`V[]`, ou o
+// argumento de um alias, como `output<S>` do zod), em `keyof T`, num acesso
+// indexado, num tipo condicional (as partes dele) ou na assinatura de uma
+// função (`(item: T) => …`).
 function mentionsTypeParameter(checker, type, seen) {
   if (!type || seen.has(type)) return false;
   seen.add(type);
   const visit = (inner) => mentionsTypeParameter(checker, inner, seen);
   if (type.flags & ts.TypeFlags.TypeParameter) return true;
+  if (type.aliasTypeArguments?.some(visit)) return true;
+  if (type.flags & ts.TypeFlags.Conditional) {
+    return [type.checkType, type.extendsType].some(visit);
+  }
   if (type.isUnionOrIntersection()) return type.types.some(visit);
   if (type.flags & ts.TypeFlags.Index) return visit(type.type);
   if (type.flags & ts.TypeFlags.IndexedAccess)

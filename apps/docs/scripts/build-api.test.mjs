@@ -9,7 +9,7 @@ import { extractApi, highlightApi, normalizeDefault, themes, writeApi } from "./
 const fixtureDir = path.join(import.meta.dirname, "../.cache/build-api-fixture");
 
 const widget = `
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import type { Span } from "./form";
 import type { Span as ExtraSpan } from "./extra/form";
 
@@ -28,10 +28,19 @@ const sizesFirst = ["sm", "md"] as const;
 /** Tamanho, na ordem do autor. */
 export type WidgetSize = "lg" | "sm" | "md";
 
+/** A saída de um esquema (condicional, como o \`output<S>\` do zod). */
+export type Output<S> = S extends { out: infer O } ? O : never;
+
+/** O acesso de fora (como o \`FormBuilderHandle\`). */
+export interface WidgetHandle<T> {
+  values(): T;
+}
+
 /** Escolha com parâmetro de tipo. */
 export function Chooser<V extends string>(props: {
   value?: WidgetSize | V | null;
   pick?: ((item: V) => WidgetSize) | keyof V;
+  handle?: Ref<WidgetHandle<Output<V>>>;
 }) {
   return <span>{String(props.value)}{sizesFirst[0]}</span>;
 }
@@ -418,6 +427,8 @@ describe("tipos realçados e clicáveis", () => {
     expect(propOf("Chooser", "value")).not.toHaveProperty("resolvedType");
     // Também na assinatura de função e no `keyof`.
     expect(propOf("Chooser", "pick")).not.toHaveProperty("resolvedType");
+    // E dentro de um tipo condicional (`Output<V>`, como o `output<S>` do zod).
+    expect(propOf("Chooser", "handle")).not.toHaveProperty("resolvedType");
   });
 
   it("guarda ao lado o tipo resolvido, com a união expandida, quando ele difere", () => {
