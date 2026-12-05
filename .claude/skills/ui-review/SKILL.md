@@ -12,7 +12,7 @@ Rode `make storybook:skills ARGS="ui-review"` num comando próprio, sem `head` n
 Adapte a saída a este repositório:
 
 - Ela escreve os comandos como `npx storybook tools <args>`. Rode cada um como `make storybook:tools ARGS="<args>"`. Ponha o JSON de `--input` entre aspas simples dentro das aspas duplas do `ARGS`, com as aspas duplas dele escapadas: `make storybook:tools ARGS="review create --input '{\"title\": \"...\", \"description\": \"...\", \"collections\": [...], \"changedFiles\": [...]}'"`. `title`, `description`, `collections` e `changedFiles` são obrigatórios. Não use `'`, `$` nem crase em nenhum valor (nada de trecho de código em Markdown): o shell do host os interpreta dentro das aspas do `ARGS`.
-- Caminho absoluto vai como o container o vê: `/repo/packages/reactify/...` (por exemplo, em `stories find-by-component --componentPaths`).
+- Caminho absoluto vai como o container o vê: `/repo/packages/reactify/src/...` para componente (por exemplo, em `stories find-by-component --componentPaths`) e `/repo/apps/storybook/stories/...` para story.
 - Quando ela mandar subir o servidor de desenvolvimento, rode `make storybook:up` em segundo plano (serve http://localhost:16106) e deixe-o rodando, a menos que já esteja de pé (`curl -sf http://localhost:16106` responde): um segundo falha ao abrir a porta.
 - Se o `review create` apontar para um Storybook que não está de pé, apague `.cache/storybook-state` e suba `make storybook:up` de novo.
 
