@@ -2,11 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { Chip, type ChipVariant } from "./chip";
-import {
-  ButtonSiblings,
-  reasonItemClass,
-  useReasonItemProps,
-} from "../../actions/button/button-parts";
+import { ReasonItem, reasonItemClass, reasonItemProps } from "../../actions/button/button-parts";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -98,7 +94,7 @@ function ChipGroupChip({
 }: ChipGroupChipProps) {
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
-  const reasonProps = useReasonItemProps(reason, reasonId);
+  const reasonProps = reasonItemProps(reason, reasonId);
   const toggle = (
     <TogglePrimitive
       value={item.value}
@@ -111,6 +107,8 @@ function ChipGroupChip({
         const { onClick, children: _children, color: _color, ...toggleProps } = props;
         return (
           <Chip
+            // O Base UI tipa as props como as de um elemento HTML qualquer;
+            // elas vão para o `<button>` do chip clicável.
             {...(toggleProps as ComponentProps<"button">)}
             onClick={onClick ?? noop}
             disabled={state.disabled}
@@ -122,7 +120,7 @@ function ChipGroupChip({
             className={cn(
               touchTargetClass,
               // Com motivo, o chip só parece desabilitado: segue focável.
-              reason !== undefined && reasonItemClass,
+              reason !== undefined && reasonItemClass(state.pressed),
               className,
             )}
           >
@@ -134,7 +132,9 @@ function ChipGroupChip({
   );
   if (reason === undefined) return toggle;
   return (
-    <ButtonSiblings button={toggle} reason={reason} reasonId={reasonId} announcement={undefined} />
+    <ReasonItem reason={reason} reasonId={reasonId}>
+      {toggle}
+    </ReasonItem>
   );
 }
 

@@ -227,6 +227,11 @@ export interface KitMessages {
 
   // Conteúdo.
   chipClose: string;
+  /**
+   * Descrição do item com motivo num grupo (`ButtonToggle`, `ChipGroup`): diz
+   * que o item está indisponível e por quê.
+   */
+  unavailableReason: (reason: string) => string;
   externalImage: string;
   copyCode: string;
   codeCopied: string;
@@ -488,6 +493,7 @@ export const defaultMessages: KitMessages = {
   metricLoading: (label) => `Carregando ${label}`,
 
   chipClose: "Remover",
+  unavailableReason: (reason) => `Indisponível: ${reason}`,
   externalImage: "Imagem externa",
   copyCode: "Copiar código",
   codeCopied: "Código copiado",

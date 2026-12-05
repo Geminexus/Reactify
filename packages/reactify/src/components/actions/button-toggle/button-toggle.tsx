@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
-import { ButtonSiblings, reasonItemClass, useReasonItemProps } from "../button/button-parts";
+import { ReasonItem, reasonItemClass, reasonItemProps } from "../button/button-parts";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
@@ -135,7 +135,7 @@ function ButtonToggleButton({
 }: ButtonToggleButtonProps) {
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
-  const reasonProps = useReasonItemProps(reason, reasonId);
+  const reasonProps = reasonItemProps(reason, reasonId);
   const look = buttonStyle({
     variant: pressed && variant !== "tonal" ? "tonal" : "text",
     color: pressed ? color : "neutral",
@@ -159,7 +159,7 @@ function ButtonToggleButton({
         itemClasses[variant],
         variant === "tonal" && tonalItemRadius[rounded ?? "md"],
         iconOnly && "aspect-square px-0",
-        reason !== undefined && reasonItemClass,
+        reason !== undefined && reasonItemClass(pressed),
         pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
         classNames?.item,
       )}
@@ -171,12 +171,9 @@ function ButtonToggleButton({
   );
   if (reason !== undefined) {
     return (
-      <ButtonSiblings
-        button={toggle}
-        reason={reason}
-        reasonId={reasonId}
-        announcement={undefined}
-      />
+      <ReasonItem reason={reason} reasonId={reasonId}>
+        {toggle}
+      </ReasonItem>
     );
   }
   return iconOnly ? <Tooltip content={item.label}>{toggle}</Tooltip> : toggle;

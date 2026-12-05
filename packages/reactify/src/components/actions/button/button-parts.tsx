@@ -98,32 +98,56 @@ export function ReasonTooltip({ reason, children }: { reason: string; children: 
 
 /**
  * Props do item com motivo num grupo com setas (`ButtonToggle`, `ChipGroup`):
- * a descrição, a cara de desabilitado (`data-disabled`) e o `aria-disabled`
- * só enquanto o item tem o foco. O composite do Base UI pula o item
- * `aria-disabled` nas setas, e o item com motivo precisa seguir alcançável
- * para o tooltip abrir no teclado. Quem usa recusa a mudança (o
- * `onPressedChange` cancela) e desenha o item com `reasonItemClass`. Sem
- * motivo, devolve nada.
+ * a descrição ("Indisponível: <motivo>", da `ReasonItem`) e o
+ * `data-disabled`, que tira o hover. Sem `aria-disabled`, de propósito: no
+ * Base UI 1.9.0, o composite do `ToggleGroup` pula nas setas (e nas pontas,
+ * `Home`/`End` e a volta) o item `aria-disabled`, porque o grupo não repassa
+ * `disabledIndices`; o item com motivo precisa seguir alcançável para o
+ * tooltip abrir no teclado. O estado vai na descrição, sempre presente, e
+ * quem usa recusa a mudança no `onPressedChange`. Sem motivo, devolve nada.
  */
-export function useReasonItemProps(reason: string | undefined, reasonId: string) {
-  const [focused, setFocused] = useState(false);
+export function reasonItemProps(reason: string | undefined, reasonId: string) {
   if (reason === undefined) return {};
-  return {
-    "aria-disabled": focused || undefined,
-    "aria-describedby": reasonId,
-    "data-disabled": "",
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
-  };
+  return { "aria-describedby": reasonId, "data-disabled": "" };
 }
 
 /**
- * A cara do item com motivo num grupo: sem o `opacity-55` do desabilitado
- * (sem `aria-disabled` fora do foco, o texto esmaecido reprovaria o AA), o
- * rótulo vai para o `muted-foreground`, que passa AA.
+ * A cara do item com motivo num grupo: borda tracejada (o sinal que não é
+ * cor, em toda variante) e, solto, o rótulo em `muted-foreground`, que passa
+ * AA (sem `aria-disabled`, o `opacity-55` do desabilitado reprovaria). O
+ * marcado mantém o tom dele.
  */
-export const reasonItemClass =
-  "cursor-not-allowed text-muted-foreground data-disabled:not-aria-busy:opacity-100";
+export function reasonItemClass(pressed: boolean): string {
+  return cn(
+    "cursor-not-allowed border-dashed border-input data-disabled:not-aria-busy:opacity-100",
+    !pressed && "text-muted-foreground",
+  );
+}
+
+/**
+ * O item com motivo de um grupo: o tooltip do motivo (mouse, foco e toque) e
+ * a descrição `sr-only` "Indisponível: <motivo>" (`unavailableReason` das
+ * mensagens), ao lado do item.
+ */
+export function ReasonItem({
+  reason,
+  reasonId,
+  children,
+}: {
+  reason: string;
+  reasonId: string;
+  children: ButtonElement;
+}) {
+  const { messages } = useKit();
+  return (
+    <>
+      <ReasonTooltip reason={reason}>{children}</ReasonTooltip>
+      <span id={reasonId} className="sr-only">
+        {messages.unavailableReason(reason)}
+      </span>
+    </>
+  );
+}
 
 /**
  * O botão com o que fica ao lado dele: o tooltip e a descrição do motivo do

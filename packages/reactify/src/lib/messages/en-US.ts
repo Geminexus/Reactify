@@ -174,6 +174,7 @@ export const enUSMessages: KitMessages = {
   metricLoading: (label) => `Loading ${label}`,
 
   chipClose: "Remove",
+  unavailableReason: (reason) => `Unavailable: ${reason}`,
   externalImage: "External image",
   copyCode: "Copy code",
   codeCopied: "Code copied",
