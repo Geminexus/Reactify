@@ -54,7 +54,8 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"
    * `separator` (o separador entre níveis), `icon` (a casa do ícone do nível)
    * e `ellipsis` (o botão `…` da trilha recolhida). O `list` troca o
    * espaçamento a partir de `sm` (640px): para vencer, use a mesma variante
-   * (`sm:gap-4`).
+   * (`sm:gap-4`). O nível do meio sem `href` não é link nem página atual: não
+   * recebe `link` nem `current`, só o `item` do `li` dele.
    */
   classNames?: ClassNames<BreadcrumbsPart>;
   /**
@@ -147,7 +148,8 @@ interface LevelProps {
 // Sem o recuo negativo do `TruncatedText` (margem -0,125em com o mesmo
 // padding): dentro do `li` em `inline-flex`, o Chromium mede o nível mais
 // estreito que o texto, e um rótulo curto ("Caixa 0458") cortava sozinho na
-// linha. Os rótulos da trilha não começam por letra com cauda à esquerda.
+// linha. É uma troca consciente: sem o recuo, o anel de foco perde 0,125em
+// à esquerda e a cauda de uma letra inicial como "j" pode cortar.
 const levelClass = "ms-0 ps-0 rounded-sm focus-visible:focus-outline";
 
 /** Um nível da trilha: ícone e o rótulo, como link ou como página atual. */
@@ -176,11 +178,12 @@ function Level({ item, isLast, classNames }: LevelProps) {
   }
   if (!item.href) {
     // Nível do meio sem link (uma seção sem página própria): texto simples, sem
-    // `aria-current` nem papel; só a última posição é a página atual.
+    // `aria-current` nem papel; só a última posição é a página atual. Tom
+    // apagado e sem hover nem cursor de link, para não parecer clicável.
     return (
       <TruncatedText
         text={item.label}
-        className={cn(levelClass, "max-w-48")}
+        className={cn(levelClass, "max-w-48 text-muted-foreground")}
         render={
           <span>
             {icon}
