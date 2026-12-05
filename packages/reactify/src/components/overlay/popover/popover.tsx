@@ -1,7 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
 
-import type { ClassNames } from "../../../lib/customization";
+import { hasContent, type ClassNames } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
 import {
   Popover as PopoverRoot,
@@ -11,25 +13,53 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "../../../primitives/popover";
+import { defaultTooltipDelay } from "../tooltip/tooltip-group";
+
+/** O que o conteúdo em função recebe para agir no popover. */
+export interface PopoverControls {
+  /** Fecha o popover (o Aplicar de um filtro, a escolha de uma cor). */
+  close: () => void;
+}
 
 export interface PopoverProps {
   /** O botão que abre o popover. */
   trigger: ReactElement;
-  /** Nome acessível do painel; também aparece como título. */
-  title: string;
+  /** Título e nome acessível do painel. Sem título, não há cabeçalho: passe `label`. */
+  title?: ReactNode;
+  /**
+   * Nome acessível do painel quando não há `title` (uma paleta de cores, um
+   * seletor). Sem `title` nem `label`, avisa em desenvolvimento.
+   */
+  label?: string;
   /** Frase de apoio sob o título. */
-  description?: string;
-  /** Conteúdo do painel, abaixo do título. */
-  children?: ReactNode;
+  description?: ReactNode;
+  /**
+   * Conteúdo do painel, abaixo do cabeçalho. Em função, recebe `{ close }`:
+   * `{({ close }) => <Button onClick={close}>Aplicar</Button>}`.
+   */
+  children?: ReactNode | ((controls: PopoverControls) => ReactNode);
   /** Lado do botão em que o painel abre (troca sozinho sem espaço). Padrão: `bottom`. */
   side?: "top" | "right" | "bottom" | "left";
   /** Alinhamento do painel no lado escolhido. Padrão: `start`. */
   align?: "start" | "center" | "end";
+  /** Distância, em px, entre o botão e o painel. Padrão: a do primitivo (4). */
+  offset?: number;
   /** Controlado. Sem `open`, o popover guarda o próprio estado. */
   open?: boolean;
-  /** Recebe o pedido de abrir ou fechar (clique, Esc, clique fora). */
+  /** Estado inicial sem `open`. Padrão: `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (botão, Esc, clique fora, `close()`). */
   onOpenChange?: (open: boolean) => void;
-  /** Classes extras no painel (o popup); vencem as do kit no merge. */
+  /**
+   * Abre também ao passar o mouse no botão, com o atraso do `Tooltip` (a
+   * chave `Tooltip.delay` dos padrões, ou 300 ms). O clique continua
+   * abrindo, e no toque só ele vale. Padrão: `false`.
+   */
+  openOnHover?: boolean;
+  /**
+   * Classes extras no painel (o popup); vencem as do kit no merge. A largura
+   * vai aqui: `w-96` troca o `w-72` padrão.
+   */
   className?: string;
   /**
    * Classes por parte (`popoverParts`): `header`, `title` e `description`.
@@ -43,43 +73,74 @@ export const popoverParts = ["header", "title", "description"] as const;
 export type PopoverPart = (typeof popoverParts)[number];
 
 /**
- * Painel flutuante ancorado a um botão, com título e descrição opcional.
+ * Painel flutuante ancorado a um botão, com título opcional. Guarda o próprio
+ * estado: o `trigger` abre, e o conteúdo em função fecha (`{ close }`).
  *
  * Partes (`popoverParts`): `header` (o cabeçalho), `title` e `description`.
- * O painel segue no `className`. Na chave `Popover` do
- * `KitProvider.defaults` e do `KitDefaults`, `className` e `classNames`
- * somam às da instância.
+ * O painel, e a largura dele, seguem no `className` (`w-96` troca o `w-72`
+ * do kit). Na chave `Popover` do `KitProvider.defaults` e do `KitDefaults`,
+ * `offset` vale como padrão e `className` e `classNames` somam às da
+ * instância.
+ *
+ * @example
+ * <Popover trigger={<Button>Filtrar</Button>} title="Filtrar pedidos">…</Popover>
  */
 export function Popover(allProps: PopoverProps) {
   const {
     trigger,
     title,
+    label,
     description,
     children,
     side = "bottom",
     align = "start",
-    open,
+    offset,
+    open: givenOpen,
+    defaultOpen,
     onOpenChange,
+    openOnHover = false,
     className,
     classNames,
   } = useKitDefaults("Popover", allProps);
+  const { delay = defaultTooltipDelay } = useKitDefaults("Tooltip", {} as { delay?: number });
+  const [open, setOpen] = useControllableState({
+    value: givenOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "Popover.open",
+  });
+  const hasTitle = hasContent(title);
+  if (!hasTitle && !label) {
+    warnOnce(
+      "Popover: sem `title` nem `label`, o painel fica sem nome acessível. Passe `label` (o nome lido pelo leitor de tela) quando não houver título.",
+    );
+  }
+  const controls: PopoverControls = { close: () => setOpen(false) };
+  const body = typeof children === "function" ? children(controls) : children;
+  const hasDescription = hasContent(description);
   return (
-    <PopoverRoot open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={trigger} />
+    <PopoverRoot open={open} onOpenChange={(next) => setOpen(next)}>
+      <PopoverTrigger render={trigger} openOnHover={openOnHover} delay={delay} />
       <PopoverContent
         side={side}
         align={align}
+        sideOffset={offset}
+        aria-label={hasTitle ? undefined : label}
         className={cn("max-w-[calc(100vw-2rem)]", className)}
       >
-        <PopoverHeader className={classNames?.header}>
-          <PopoverTitle className={cn("text-ui", classNames?.title)}>{title}</PopoverTitle>
-          {description && (
-            <PopoverDescription className={cn("text-meta", classNames?.description)}>
-              {description}
-            </PopoverDescription>
-          )}
-        </PopoverHeader>
-        {children}
+        {(hasTitle || hasDescription) && (
+          <PopoverHeader className={classNames?.header}>
+            {hasTitle && (
+              <PopoverTitle className={cn("text-ui", classNames?.title)}>{title}</PopoverTitle>
+            )}
+            {hasDescription && (
+              <PopoverDescription className={cn("text-meta", classNames?.description)}>
+                {description}
+              </PopoverDescription>
+            )}
+          </PopoverHeader>
+        )}
+        {body}
       </PopoverContent>
     </PopoverRoot>
   );

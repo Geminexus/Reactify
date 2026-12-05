@@ -13,6 +13,7 @@ import {
 // Import circular (kit-provider → confirm-dialog → confirmation → kit-provider): seguro
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
+import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
@@ -277,7 +278,9 @@ export interface KitProviderProps {
  * Monta também o host do `confirm()`, só no provider da raiz (como o tema): o
  * `confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`
  * rejeita. O `Toaster` também é montado aqui, só na raiz (configure por
- * `toaster`; `false` não monta). Os objetos (`messages`, `icons`, `defaults`,
+ * `toaster`; `false` não monta). E monta o provider das dicas: os `Tooltip`
+ * de dentro formam um grupo (depois de uma dica abrir, a vizinha abre sem
+ * atraso). Os objetos (`messages`, `icons`, `defaults`,
  * `display`, `toaster`) podem ir inline, desde que não tragam função inline
  * (mensagem-função, callback): essas, e o `linkRenderer`, passe estáveis.
  */
@@ -357,7 +360,10 @@ export function KitProvider({
       {isRoot && <ConfirmHost />}
       {/* Um `<Toaster />` do app dentro do provider se cala e avisa. */}
       <ToasterMountedContext.Provider value={mountsToaster || inheritedToaster}>
-        {children}
+        {/* O provider das dicas: as do app formam um grupo (a vizinha abre
+            sem atraso), com o `delay` da chave `Tooltip` dos padrões. O
+            aninhado reusa o de fora. */}
+        <TooltipGroup>{children}</TooltipGroup>
       </ToasterMountedContext.Provider>
     </KitDefaults>
   );

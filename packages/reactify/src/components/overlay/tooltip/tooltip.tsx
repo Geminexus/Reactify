@@ -1,7 +1,9 @@
-import type { ReactElement, ReactNode } from "react";
+import { useContext, type ReactElement, type ReactNode } from "react";
 
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
+import { useControllableState } from "../../../lib/use-controllable-state";
 import {
   Tooltip as TooltipRoot,
   TooltipContent,
@@ -9,6 +11,8 @@ import {
   TooltipTrigger,
   tooltipContentParts,
 } from "../../../primitives/tooltip";
+
+import { defaultTooltipDelay, TooltipGroupContext } from "./tooltip-group";
 
 /** As partes do Tooltip que aceitam classe em `classNames`: as do `TooltipContent`. */
 export const tooltipParts = tooltipContentParts;
@@ -21,11 +25,14 @@ export interface TooltipProps {
   children: ReactElement;
   /** Lado do elemento em que o tooltip abre (troca sozinho sem espaço). Padrão: `top`. */
   side?: "top" | "right" | "bottom" | "left";
+  /** Alinhamento do balão no lado escolhido. Padrão: `center`. */
+  align?: "start" | "center" | "end";
   /**
    * Atraso, em ms, entre o mouse chegar ao elemento e a dica abrir. Padrão:
    * 300. É comportamento, não animação: as durações de animação seguem só os
-   * tokens. Não vale para o `TruncatedText` (constante própria) nem para as
-   * dicas de motivo do `ActionBar` (primitivo).
+   * tokens. Dentro do `KitProvider`, as dicas formam um grupo: depois de uma
+   * abrir, a vizinha abre na hora. Não vale para o `TruncatedText`
+   * (constante própria).
    */
   delay?: number;
   /**
@@ -33,6 +40,17 @@ export interface TooltipProps {
    * item do rail recolhido e expandido) mantém o elemento, e o foco, no lugar.
    */
   disabled?: boolean;
+  /** Controlado. Sem `open`, a dica guarda o próprio estado. */
+  open?: boolean;
+  /** Estado inicial sem `open`. Padrão: `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (mouse, foco, clique com `openOnClick`, Esc, clique fora). */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Abre também no clique e no toque, onde não há hover. O `onClick` do
+   * elemento continua valendo. Padrão: `false` (o clique fecha a dica).
+   */
+  openOnClick?: boolean;
   /**
    * Classes extras no balão; vencem as do kit no merge. Cor e estilo vão
    * aqui, com tokens: `bg-primary text-primary-foreground`.
@@ -46,29 +64,47 @@ export interface TooltipProps {
 }
 
 /**
- * Dica ao passar o mouse ou focar. Traz o provider, então funciona solto.
- * Na chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay`
- * vale como padrão (a instância vence) e `className` e `classNames` somam
- * às da instância.
+ * Dica ao passar o mouse ou focar. Funciona solta (traz o provider) e,
+ * dentro do `KitProvider`, usa o provider dele, que agrupa as dicas.
+ * Na chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay` e
+ * `align` valem como padrão (a instância vence) e `className` e `classNames`
+ * somam às da instância.
+ *
+ * @example
+ * <Tooltip content="Baixar a nota fiscal"><Button aria-label="Baixar" /></Tooltip>
  */
 export function Tooltip(allProps: TooltipProps) {
   const {
     content,
     children,
     side = "top",
-    delay = 300,
+    align = "center",
+    delay = defaultTooltipDelay,
     disabled = false,
+    open: givenOpen,
+    defaultOpen,
+    onOpenChange,
+    openOnClick = false,
     className,
     classNames,
   } = useKitDefaults("Tooltip", allProps);
-  return (
-    <TooltipProvider delay={delay}>
-      <TooltipRoot disabled={disabled}>
-        <TooltipTrigger render={children} />
-        <TooltipContent side={side} className={className} classNames={classNames}>
-          {content}
-        </TooltipContent>
-      </TooltipRoot>
-    </TooltipProvider>
+  const grouped = useContext(TooltipGroupContext);
+  const [open, setOpen] = useControllableState({
+    value: givenOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "Tooltip.open",
+  });
+  const trigger = openOnClick
+    ? withOpenOnClick(children as TriggerElement, () => setOpen(true))
+    : children;
+  const tooltip = (
+    <TooltipRoot disabled={disabled} open={open} onOpenChange={(next) => setOpen(next)}>
+      <TooltipTrigger render={trigger} delay={delay} closeOnClick={!openOnClick} />
+      <TooltipContent side={side} align={align} className={className} classNames={classNames}>
+        {content}
+      </TooltipContent>
+    </TooltipRoot>
   );
+  return grouped ? tooltip : <TooltipProvider delay={delay}>{tooltip}</TooltipProvider>;
 }

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 import { Tooltip } from "./tooltip";
 
 const CONTENT = "Baixar a nota fiscal";
@@ -118,5 +119,65 @@ describe("Tooltip com className e classNames", () => {
     const balloon = screen.getByText(CONTENT).closest("[data-slot=tooltip-content]");
     expect(balloon).toHaveClass("custom-balloon", "custom-balloon-defaults");
     expect(balloon?.querySelector("[data-slot=tooltip-arrow]")).toHaveClass("custom-arrow");
+  });
+});
+
+describe("Tooltip em grupo e com estado", () => {
+  it("dentro do KitProvider não cria provider próprio", async () => {
+    render(
+      <KitProvider toaster={false}>
+        <Tooltip content="Baixar a nota fiscal">
+          <button type="button">Baixar</button>
+        </Tooltip>
+        <Tooltip content="Imprimir a etiqueta">
+          <button type="button">Imprimir</button>
+        </Tooltip>
+      </KitProvider>,
+    );
+    hover("Baixar");
+    await advance(350);
+    expect(screen.getByText("Baixar a nota fiscal")).toBeInTheDocument();
+
+    // O grupo está ativo: a dica vizinha abre sem esperar o atraso.
+    unhover("Baixar");
+    hover("Imprimir");
+    await advance(50);
+    expect(screen.getByText("Imprimir a etiqueta")).toBeInTheDocument();
+  });
+
+  it("openOnClick abre no clique", async () => {
+    render(
+      <Tooltip content={CONTENT} openOnClick>
+        <button type="button">Baixar</button>
+      </Tooltip>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Baixar" }));
+    await advance(10);
+    expect(screen.getByText(CONTENT)).toBeInTheDocument();
+  });
+
+  it("controlado segue o open", async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Tooltip content={CONTENT} open onOpenChange={onOpenChange}>
+        <button type="button">Baixar</button>
+      </Tooltip>,
+    );
+    await advance(10);
+    expect(screen.getByText(CONTENT)).toBeInTheDocument();
+
+    // Esc pede para fechar, mas quem decide é o app.
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await advance(10);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.getByText(CONTENT)).toBeInTheDocument();
+
+    rerender(
+      <Tooltip content={CONTENT} open={false} onOpenChange={onOpenChange}>
+        <button type="button">Baixar</button>
+      </Tooltip>,
+    );
+    await advance(500);
+    expect(screen.queryByText(CONTENT)).not.toBeInTheDocument();
   });
 });

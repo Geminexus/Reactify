@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
+import { Button } from "../../actions/button/button";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Popover } from "./popover";
 
@@ -24,5 +26,51 @@ describe("Popover com className e classNames", () => {
     expect(popup).toHaveClass("custom-popup");
     expect(within(popup).getByText("Filtros")).toHaveClass("custom-title", "custom-title-defaults");
     expect(within(popup).getByText("Refine a lista de pedidos.")).toHaveClass("custom-description");
+  });
+});
+
+describe("Popover não controlado", () => {
+  it("children em função fecha o popover não controlado", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Popover
+        trigger={<Button>Filtrar</Button>}
+        title="Filtrar pedidos"
+        onOpenChange={onOpenChange}
+      >
+        {({ close }) => <Button onClick={close}>Aplicar</Button>}
+      </Popover>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+    const popup = await screen.findByRole("dialog", { name: "Filtrar pedidos" });
+    await userEvent.click(within(popup).getByRole("button", { name: "Aplicar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("sem título usa o label como nome do diálogo", async () => {
+    render(
+      <Popover defaultOpen trigger={<Button>Cor da etiqueta</Button>} label="Escolher a cor">
+        <p>Paleta</p>
+      </Popover>,
+    );
+
+    const popup = await screen.findByRole("dialog", { name: "Escolher a cor" });
+    expect(within(popup).queryByRole("heading")).toBeNull();
+  });
+
+  it("sem título nem label avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Popover trigger={<Button>Cor da etiqueta</Button>}>
+        <p>Paleta</p>
+      </Popover>,
+    );
+
+    expect(error).toHaveBeenCalledWith(
+      "Popover: sem `title` nem `label`, o painel fica sem nome acessível. Passe `label` (o nome lido pelo leitor de tela) quando não houver título.",
+    );
   });
 });
