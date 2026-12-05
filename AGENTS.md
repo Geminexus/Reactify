@@ -308,8 +308,8 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    `/primitives/<x>`, `/foundations/<...>`, `/lib/<setup>` e `/helpers` (a
    bancada os resolve no fonte, pelo `kitAlias` de `.storybook/kit-alias.ts`).
    Interno sem caminho público não entra na story: use o equivalente público
-   ou teste-o no unitário do pacote (o lint da bancada barra o import). Arg que não é prop entra por
-   `preview.type<{ args: { ... } }>().meta({ ... })`.
+   ou teste-o no unitário do pacote (o lint da bancada barra o import). Arg
+   que não é prop entra por `preview.type<{ args: { ... } }>().meta({ ... })`.
 2. `title: "<Seção>/<Componente>"` e `component: X`.
 3. `args` completos, com valores realistas, e `argTypes` para toda prop:
    `control` (`inline-radio` para união fechada, `object` para config, `false`
