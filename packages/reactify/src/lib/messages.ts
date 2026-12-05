@@ -189,6 +189,8 @@ export interface KitMessages {
   bulkActions: string;
   clearSelection: string;
   selectAllOnPage: string;
+  /** "Selecionar os N" da `DataTable` (`strategy: "filtered"`); `count` já formatado. */
+  selectAllFiltered: (count: string) => string;
   selectRow: (label: string) => string;
   sortBy: string;
   noSort: string;
@@ -445,6 +447,7 @@ export const defaultMessages: KitMessages = {
   bulkActions: "Ações em lote",
   clearSelection: "Limpar seleção",
   selectAllOnPage: "Selecionar todas desta página",
+  selectAllFiltered: (count) => `Selecionar os ${count}`,
   selectRow: (label) => `Selecionar ${label}`,
   sortBy: "Ordenar por",
   noSort: "Sem ordenação",

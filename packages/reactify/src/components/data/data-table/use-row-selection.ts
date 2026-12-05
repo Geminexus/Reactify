@@ -17,7 +17,10 @@ export interface RowSelection {
   isSelected: (id: string) => boolean;
   /** `single`: marca só esta, ou desmarca se já era ela; `multiple`: alterna. */
   toggle: (id: string) => void;
-  /** Cabeçalho do `multiple`: soma ou tira as linhas da página, sem mexer nas outras. */
+  /**
+   * Cabeçalho do `multiple`: soma ou tira as linhas dadas (as da página que se
+   * marcam), sem mexer nas outras. Serve também ao "Selecionar os N".
+   */
   setPage: (pageIds: string[], checked: boolean) => void;
   /** Troca o conjunto inteiro (poda dos filtros e "Limpar"). */
   replace: (ids: string[]) => void;
@@ -33,14 +36,14 @@ export function useRowSelection({
   selection,
   visibleIds,
 }: {
-  selection: DataTableSelection | undefined;
+  selection: DataTableSelection<never> | undefined;
   /** Ids que passam nos filtros (modo cliente, sem paginar); `null` no servidor. */
   visibleIds: ReadonlySet<string> | null;
 }): RowSelection {
   const onSelectedChange = selection?.onSelectedChange;
   const [stored, setStored] = useControllableState<readonly string[]>({
     value: selection?.selected,
-    defaultValue: [],
+    defaultValue: selection?.defaultSelected ?? [],
     // O `replace` só escreve arrays novos (`string[]`).
     onChange: onSelectedChange && ((ids) => onSelectedChange(ids as string[])),
     name: "DataTable.selection.selected",

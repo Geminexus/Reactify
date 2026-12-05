@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { ArchiveIcon, TruckIcon } from "lucide-react";
+import { ArchiveIcon, SendIcon, TruckIcon } from "lucide-react";
 import { expect, fn, waitFor, within } from "storybook/test";
 
 import { DataTable } from "./data-table";
 import {
+  InvoicesTable,
   PanelFiltersTable,
+  type InvoiceRow,
   ServerOrdersTable,
   customerColumns,
   customers,
@@ -382,6 +384,191 @@ export const ServidorFiltroLimpaASelecao = meta.story({
       description: {
         story:
           "No modo `server` a tabela não sabe quais linhas das outras páginas passam no filtro. Por isso a seleção sobrevive às páginas, mas se esvazia quando o filtro muda (e `onSelectedChange` recebe `[]`). No modo `client` ela só poda o que não casa. Abaixo de 672px de contêiner (`@2xl`) a tabela vira cartões; a regra é a mesma.",
+      },
+    },
+  },
+});
+
+/** A faixa de lote e o rodapé da tabela. */
+function bottomParts(canvasElement: HTMLElement) {
+  const bar = within(canvasElement).getByRole("region", { name: "Ações em lote" });
+  const footer = canvasElement.querySelector<HTMLElement>('[data-slot="data-table-footer"]');
+  if (!footer) throw new Error("Rodapé da tabela não encontrado");
+  return { bar, footer };
+}
+
+/** Marca a fatura do meio da lista, com ela no centro da tela. */
+async function checkMiddleInvoice(
+  canvasElement: HTMLElement,
+  click: (element: Element) => Promise<void>,
+) {
+  const middle = bodyRows(canvasElement)[24];
+  middle.scrollIntoView({ block: "center" });
+  await click(within(middle).getByRole("checkbox"));
+  await expect(middle).toHaveAttribute("aria-selected", "true");
+}
+
+export const FaixaPresa = meta.story({
+  name: "Faixa de lote presa",
+  render: () => (
+    <div className="p-2">
+      <InvoicesTable />
+    </div>
+  ),
+  globals: { viewport: { value: "xl", isRotated: false } },
+  play: async ({ canvasElement, userEvent }) => {
+    await checkMiddleInvoice(canvasElement, (element) => userEvent.click(element));
+
+    // Com a tabela rolada até o meio, a faixa fica na tela, 12px acima do rodapé preso.
+    await waitFor(() => {
+      const { bar, footer } = bottomParts(canvasElement);
+      const barBox = bar.getBoundingClientRect();
+      const footerBox = footer.getBoundingClientRect();
+      expect(barBox.top).toBeGreaterThanOrEqual(0);
+      expect(footerBox.bottom).toBeLessThanOrEqual(window.innerHeight + 1);
+      expect(Math.round(footerBox.top - barBox.bottom)).toBe(12);
+    });
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "60 faturas numa página só: com a tabela rolada, a faixa de lote fica presa à base da tela, 12px acima do rodapé fixo, e as linhas aparecem no vão. No fim da tabela ela volta ao fluxo, entre as linhas e o rodapé.",
+      },
+    },
+  },
+});
+
+export const FaixaPresaNoCelular = meta.story({
+  name: "Faixa de lote presa no celular",
+  render: () => (
+    <div className="p-2">
+      <InvoicesTable />
+    </div>
+  ),
+  globals: { viewport: { value: "celular", isRotated: false } },
+  play: async ({ canvasElement, userEvent }) => {
+    await checkMiddleInvoice(canvasElement, (element) => userEvent.click(element));
+
+    // No cartão o rodapé não prende: a faixa prende sozinha, 12px acima da base.
+    await waitFor(() => {
+      const barBox = bottomParts(canvasElement).bar.getBoundingClientRect();
+      expect(barBox.top).toBeGreaterThanOrEqual(0);
+      expect(Math.round(window.innerHeight - barBox.bottom)).toBe(12);
+    });
+    // Alvo de toque de 44px no "Limpar seleção".
+    const clear = within(bottomParts(canvasElement).bar).getByRole("button", {
+      name: "Limpar seleção",
+    });
+    await expect(clear.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    // Sem espaço ao lado, a ação desce para a linha de baixo: nada se encavala.
+    const send = within(bottomParts(canvasElement).bar).getByRole("button", {
+      name: "Enviar cobrança",
+    });
+    await expect(send.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      clear.getBoundingClientRect().bottom,
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abaixo de 672px de contêiner (`@2xl`) o rodapé fica no fluxo (no celular ele disputaria a base com a `mobileNav`), e a faixa prende sozinha, 12px acima da base da tela. “Limpar seleção” ganha alvo de 44px.",
+      },
+    },
+  },
+});
+
+/** Destaca a vencida na tabela e no cartão (`@max-2xl:` vence o fundo do cartão). */
+const overdueRow = (invoice: InvoiceRow) =>
+  invoice.status === "overdue" ? "bg-state-danger/50 @max-2xl:bg-state-danger/50" : undefined;
+
+export const FaturaVencida = meta.story({
+  name: "Fatura vencida e paga travada",
+  render: () => (
+    <div className="p-2">
+      <InvoicesTable
+        pageSize={10}
+        rowClassName={overdueRow}
+        selection={{
+          isSelectable: (invoice) => invoice.status !== "paid",
+          bulkActions: () => [
+            { id: "remind", label: "Enviar cobrança", icon: <SendIcon />, onSelect: fn() },
+          ],
+        }}
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const [open, paid, , overdue] = bodyRows(canvasElement);
+
+    // A vencida ganha o fundo do `rowClassName`; a paga tem a caixa desabilitada.
+    await expect(getComputedStyle(overdue).backgroundColor).not.toBe(
+      getComputedStyle(open).backgroundColor,
+    );
+    await expect(within(paid).getByRole("checkbox")).toHaveAttribute("aria-disabled", "true");
+
+    // Marcar a página deixa as pagas de fora: 6 das 10.
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await expect(paid).toHaveAttribute("aria-selected", "false");
+    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+      "6 selecionadas",
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`rowClassName` destaca a fatura vencida, e `isSelectable` trava a paga: a caixa fica desabilitada, o clique na linha não a marca, e “Selecionar todas desta página” a deixa de fora.",
+      },
+    },
+  },
+});
+
+const invoiceStatusFilter = [
+  {
+    type: "select" as const,
+    name: "status",
+    label: "Situação",
+    options: [
+      { value: "open", label: "Em aberto" },
+      { value: "paid", label: "Paga" },
+      { value: "overdue", label: "Vencida" },
+    ],
+  },
+];
+
+export const SelecionarOsFiltrados = meta.story({
+  name: "Selecionar os filtrados",
+  render: () => (
+    <div className="p-2">
+      <InvoicesTable
+        pageSize={10}
+        filterFields={invoiceStatusFilter}
+        defaultState={{ filters: { status: "open" } }}
+        selection={{
+          strategy: "filtered",
+          bulkActions: () => [
+            { id: "remind", label: "Enviar cobrança", icon: <SendIcon />, onSelect: fn() },
+          ],
+        }}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    // Página inteira marcada e mais faturas em aberto do que a página: o resumo oferece todas.
+    await userEvent.click(await canvas.findByRole("button", { name: "Selecionar os 24" }));
+    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+      "24 selecionadas",
+    );
+    await expect(canvas.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `strategy: "filtered"`, marcar a página inteira faz o resumo oferecer “Selecionar os N”: marca todas as faturas que passam nos filtros, de todas as páginas (só as que se marcam). Só no modo `client`; no `server` a tabela fica na página.',
       },
     },
   },

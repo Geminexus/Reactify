@@ -145,6 +145,7 @@ export const enUSMessages: KitMessages = {
   bulkActions: "Bulk actions",
   clearSelection: "Clear selection",
   selectAllOnPage: "Select all on this page",
+  selectAllFiltered: (count) => `Select all ${count}`,
   selectRow: (label) => `Select ${label}`,
   sortBy: "Sort by",
   noSort: "No sorting",

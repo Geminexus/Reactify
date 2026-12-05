@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { fn } from "storybook/test";
+import { CircleCheckIcon, HourglassIcon, OctagonXIcon, SendIcon } from "lucide-react";
 
-import { DataTable, type TableState } from "./data-table";
+import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { orders, type OrderRow } from "../../../docs/orders-table.fixture";
 import type { DataTableFilterField } from "./data-table";
@@ -102,6 +103,86 @@ const serverColumns: ColumnConfig<OrderRow>[] = [
 const serverFilters: DataTableFilterField<OrderRow>[] = [
   { type: "text", name: "customer", label: "Cliente", placeholder: "Nome do cliente" },
 ];
+
+export interface InvoiceRow {
+  id: string;
+  number: string;
+  customer: string;
+  dueDate: string;
+  amount: number;
+  status: "paid" | "open" | "overdue";
+}
+
+const invoiceCustomers = [
+  "Mercado Bom Preço",
+  "Ana Souza",
+  "Oficina Duas Rodas",
+  "Bruno Lima",
+  "Papelaria Central",
+  "Carla Dias",
+  "Distribuidora Litoral Sul",
+];
+const invoiceStatuses: InvoiceRow["status"][] = ["open", "paid", "open", "overdue", "paid"];
+
+/** 60 faturas de outubro a dezembro: em aberto, pagas e vencidas. */
+export const invoices: InvoiceRow[] = Array.from({ length: 60 }, (_, index) => ({
+  id: `invoice_${index + 1}`,
+  number: `FAT-${String(3_410 + index).padStart(6, "0")}`,
+  customer: invoiceCustomers[index % invoiceCustomers.length],
+  dueDate: `2026-${["10", "11", "12"][index % 3]}-${String((index % 27) + 1).padStart(2, "0")}T12:00:00`,
+  amount: [1_280, 349.9, 4_715.5, 89, 12_400, 610.25][index % 6],
+  status: invoiceStatuses[index % invoiceStatuses.length],
+}));
+
+export const invoiceColumns: ColumnConfig<InvoiceRow>[] = [
+  { id: "number", header: "Fatura", type: "text", priority: 2 },
+  { id: "customer", header: "Cliente", type: "text", priority: 1 },
+  { id: "dueDate", header: "Vencimento", type: "date", format: "date", priority: 2 },
+  { id: "amount", header: "Valor", type: "number", format: "currency", priority: 2 },
+  {
+    id: "status",
+    header: "Situação",
+    type: "status",
+    priority: 2,
+    statuses: {
+      open: { label: "Em aberto", color: "warning", icon: <HourglassIcon /> },
+      paid: { label: "Paga", color: "success", icon: <CircleCheckIcon /> },
+      overdue: { label: "Vencida", color: "danger", icon: <OctagonXIcon /> },
+    },
+  },
+];
+
+/** Faturas com seleção múltipla e "Enviar cobrança"; a story completa o resto. */
+export function InvoicesTable({
+  pageSize = 50,
+  defaultState,
+  ...props
+}: Partial<
+  Pick<
+    DataTableProps<InvoiceRow>,
+    "selection" | "rowClassName" | "className" | "filterFields" | "defaultState"
+  >
+> & {
+  pageSize?: number;
+}) {
+  return (
+    <DataTable
+      items={invoices}
+      columns={invoiceColumns}
+      empty={{ title: "Nenhuma fatura ainda" }}
+      emptyFiltered={{ title: "Nenhuma fatura com esses filtros" }}
+      defaultState={{ pageSize, ...defaultState }}
+      {...props}
+      selection={
+        props.selection ?? {
+          bulkActions: () => [
+            { id: "remind", label: "Enviar cobrança", icon: <SendIcon />, onSelect: fn() },
+          ],
+        }
+      }
+    />
+  );
+}
 
 /**
  * Pedidos no modo `server`: este componente faz o papel do backend, filtrando

@@ -4,10 +4,17 @@ import type { RowData } from "@tanstack/react-table";
 import { cellValue, type ColumnConfig } from "./columns";
 import { ColumnMenu } from "./column-menu";
 import { RowClickHint } from "./row-expansion";
-import type { DataTableModel } from "./use-data-table-model";
+import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
 import type { RowSelection } from "./use-row-selection";
 import { RowCard, cardBodyClass, cardHeadClass, cardTableClass } from "./row-card";
-import { ExpandHeader, HeaderCell, SelectAllHeader, SelectionHeader } from "./table-parts";
+import {
+  ExpandHeader,
+  HeaderCell,
+  SelectAllHeader,
+  SelectFilteredButton,
+  SelectionHeader,
+  StickyBottom,
+} from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 import type { KitDensity } from "../../../foundations/vocabulary";
@@ -57,6 +64,14 @@ function rowLabel<R>(columns: readonly ColumnConfig<R>[], id: string, item: R): 
   return value === undefined || value === null || value === "" ? id : String(value);
 }
 
+/** Layout fixo só com largura declarada em toda coluna de dados (ver `width`). */
+function isFixedLayout<R>(columns: readonly ColumnConfig<R>[]): boolean {
+  return (
+    columns.some((column) => column.width !== undefined) &&
+    columns.every((column) => column.type === "actions" || column.width !== undefined)
+  );
+}
+
 export interface TableViewProps<R extends RowData> {
   table: DataTableModel<R>["table"];
   /** Todas as colunas: o nome da linha sai delas mesmo com a coluna escondida. */
@@ -76,6 +91,12 @@ export interface TableViewProps<R extends RowData> {
   /** Ids das colunas escondidas pelo menu. */
   hidden: ReadonlySet<string>;
   onHiddenChange: (hidden: ReadonlySet<string>) => void;
+  /** `rowClassName` da `DataTable`: classe por linha, a partir do item. */
+  rowClassName?: (item: R) => string | undefined;
+  /** O "Selecionar os N" do resumo; `null` ou ausente quando não cabe. */
+  selectFiltered?: SelectFiltered | null;
+  /** A faixa de lote (com linhas marcadas), presa embaixo, acima do rodapé. */
+  bulkBar?: ReactNode;
   /** Rodapé (total, por página, paginação); a primeira carga não tem. */
   footer?: ReactNode;
   /**
@@ -100,6 +121,9 @@ export function TableView<R extends RowData>({
   columnVisibility,
   renderExpanded,
   onItemClick,
+  rowClassName,
+  selectFiltered,
+  bulkBar,
   hidden,
   onHiddenChange,
   footer,
@@ -118,10 +142,7 @@ export function TableView<R extends RowData>({
   // linha marca ou desmarca; `selectOnRowClick={false}` deixa o clique só abrir.
   const selecting =
     selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !onItemClick);
-  // Layout fixo só com largura declarada em toda coluna de dados (ver `width`).
-  const fixedLayout =
-    visibleColumns.some((column) => column.width !== undefined) &&
-    visibleColumns.every((column) => column.type === "actions" || column.width !== undefined);
+  const fixedLayout = isFixedLayout(visibleColumns);
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
@@ -150,7 +171,10 @@ export function TableView<R extends RowData>({
         {loading ? (
           <SkeletonBlock aria-hidden className="h-4 w-24" />
         ) : (
-          <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
+          <div className="flex flex-wrap items-center gap-x-1">
+            <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
+            {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
+          </div>
         )}
         {columnVisibility && (
           <ColumnMenu columns={columns} hidden={hidden} onHiddenChange={onHiddenChange} />
@@ -218,7 +242,9 @@ export function TableView<R extends RowData>({
                     density={density}
                     selectionMode={selection.mode ?? undefined}
                     selected={row.getIsSelected()}
+                    locked={!!selection.mode && !row.getCanSelect()}
                     onToggleSelected={() => selection.toggle(row.id)}
+                    rowClassName={rowClassName?.(row.original)}
                     selecting={selecting}
                     renderExpanded={renderExpanded}
                     expanded={expanded.has(row.id)}
@@ -234,7 +260,7 @@ export function TableView<R extends RowData>({
           </table>
         </div>
       </div>
-      {footer}
+      <StickyBottom bulkBar={bulkBar} footer={footer} />
     </div>
   );
 }
@@ -256,16 +282,22 @@ function TableHead<R extends RowData>({
   /** A parte `headerCell`, em toda célula do cabeçalho. */
   cellClassName?: string;
 }) {
+  const allPageSelected = table.getIsAllPageRowsSelected();
   return (
     <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>
       <tr className="border-b border-border">
         {selection.mode === "multiple" && (
           <SelectAllHeader
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={table.getIsSomePageRowsSelected()}
+            checked={allPageSelected}
+            // O TanStack conta "alguma" com todas marcadas: o misto é só o meio-termo.
+            indeterminate={!allPageSelected && table.getIsSomePageRowsSelected()}
             onCheckedChange={(checked) =>
               selection.setPage(
-                table.getRowModel().rows.map((row) => row.id),
+                // A linha travada (`isSelectable`) fica como está.
+                table
+                  .getRowModel()
+                  .rows.filter((row) => row.getCanSelect())
+                  .map((row) => row.id),
                 checked,
               )
             }

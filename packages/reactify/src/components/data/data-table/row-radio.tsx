@@ -18,11 +18,14 @@ export function RowRadio({
   checked,
   label,
   onToggle,
+  disabled,
 }: {
   checked: boolean;
   /** Nome da linha, para o nome acessível. */
   label: string;
   onToggle: () => void;
+  /** Linha travada (`isSelectable`). */
+  disabled?: boolean;
 }) {
   const { messages } = useKit();
   return (
@@ -32,6 +35,7 @@ export function RowRadio({
       aria-checked={checked}
       aria-label={messages.selectRow(label)}
       data-checked={checked ? "" : undefined}
+      disabled={disabled}
       // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
       className={cn(radioItemClassName, "@max-2xl:after:-inset-3.5")}
       onClick={onToggle}
