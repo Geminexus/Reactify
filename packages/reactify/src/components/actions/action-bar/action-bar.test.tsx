@@ -265,11 +265,9 @@ describe("ActionBar customização", () => {
 
     expect(screen.getByRole("button", { name: "Editar" })).toHaveClass("custom-a");
     expect(screen.getByRole("button", { name: "Enviar fatura" })).toHaveClass("custom-primary");
-    expect(screen.getByText("2 faturas").parentElement).toHaveClass("custom-start");
-    expect(screen.getByText("2 faturas").parentElement?.parentElement).toHaveClass(
-      "custom-defaults",
-      "custom-bar",
-    );
+    const start = screen.getByText("2 faturas").closest('[data-slot="action-bar-start"]');
+    expect(start).toHaveClass("custom-start");
+    expect(start?.parentElement).toHaveClass("custom-defaults", "custom-bar");
   });
 });
 

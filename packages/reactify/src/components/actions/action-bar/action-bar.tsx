@@ -56,9 +56,9 @@ export interface ActionBarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Largura natural do início: a que ele ocupa mais o que o corte do texto
- * esconde. Não depende de a barra estar recolhida (o início não cresce), então
- * o recolher não oscila.
+ * Largura natural do início, medida no invólucro do tamanho do conteúdo: a
+ * que ele ocupa mais o que o corte do texto esconde. Não depende de a barra
+ * estar recolhida nem da largura das ações, então o recolher não oscila.
  */
 function startWidth(start: Element): number {
   let width = start.scrollWidth;
@@ -146,6 +146,9 @@ export function ActionBar(allProps: ActionBarProps) {
         // Sem início, a raiz é que alinha as ações (o `className` do app,
         // como `justify-start`, continua valendo).
         !hasStart && ["justify-end", wrap],
+        // Com início, as ações que não cabem ao lado dele descem juntas para a
+        // linha de baixo (alinhadas ao fim pelo `ms-auto`).
+        hasStart && "flex-wrap",
         // O `--surface` repete o fundo para peças fixas de dentro cobrirem o
         // que rola sem destoar, como no `Card`.
         variant === "bar" &&
@@ -155,17 +158,23 @@ export function ActionBar(allProps: ActionBarProps) {
     >
       {hasStart && (
         <div
-          ref={setStart}
           data-slot="action-bar-start"
-          // Não cresce (a largura natural é a medida do recolher) e, com peso
-          // de encolher bem maior, corta antes de as ações quebrarem linha.
+          // Base mínima de 8rem: se ela, o vão e as ações não cabem, o grupo
+          // das ações desce de linha e o início nunca vai a 0. Cabendo, cresce
+          // até o espaço livre e o texto longo corta, sem quebrar linha.
           className={cn(
-            "flex min-w-0 grow-0 shrink-[999] basis-auto items-center gap-2 text-ui tabular-nums",
+            // A altura de um botão (44px no celular, 36px a partir de 640px):
+            // sozinho na linha, o texto não encosta no fio da barra.
+            "flex min-h-11 min-w-0 flex-[1_999_min(8rem,100%)] items-center text-ui tabular-nums sm:min-h-9",
             variant === "bar" && "ps-2",
             classNames?.start,
           )}
         >
-          {text !== null ? <TruncatedText text={String(text)} /> : children}
+          {/* Do tamanho do conteúdo: é ele que se mede, então a medida do
+              recolher não depende da largura das ações e não oscila. */}
+          <div ref={setStart} className="flex w-fit max-w-full min-w-0 items-center gap-2">
+            {text !== null ? <TruncatedText text={String(text)} /> : children}
+          </div>
         </div>
       )}
       {hasActions && (
@@ -176,8 +185,9 @@ export function ActionBar(allProps: ActionBarProps) {
             hasStart
               ? cn(
                   // O grupo não encolhe (os botões passariam por cima do início,
-                  // ou quebrariam linha por arredondamento): quem corta é o
-                  // início. Maior que a barra, quebra linha dentro dela.
+                  // ou quebrariam linha por arredondamento): sem lugar ao lado
+                  // da base do início, desce de linha. Maior que a barra,
+                  // quebra linha dentro dela.
                   "ms-auto flex max-w-full shrink-0 items-center justify-end gap-2",
                   wrap,
                   // Recolhido no celular, o grupo cresce e a primária ocupa o que sobra.
