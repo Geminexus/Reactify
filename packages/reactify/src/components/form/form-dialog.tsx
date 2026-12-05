@@ -315,6 +315,9 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
               layout="compact"
               steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
               value={String(stepIndex)}
+              // As etapas avançam pela validação do diálogo: o `clickable`
+              // dos padrões não vale aqui.
+              clickable={false}
             />
           )}
           {load === "loading" && <LoadingFields />}

@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -326,10 +327,24 @@ const wizard: StepConfig[] = [
   { id: "payment", title: "Pagamento", panel: <p>Cartão ou Pix</p> },
 ];
 
+const notesWizard: StepConfig[] = [
+  {
+    id: "notes",
+    title: "Observações",
+    panel: (
+      <label>
+        Observação
+        <input type="text" />
+      </label>
+    ),
+  },
+  { id: "review", title: "Revisão", panel: <p>Revise o pedido</p> },
+];
+
 describe("Stepper assistente", () => {
   it("Continuar avança e Voltar volta sem estado no app", async () => {
     const user = userEvent.setup();
-    render(<Stepper steps={wizard} />);
+    render(<Stepper steps={wizard} onFinish={vi.fn()} />);
 
     // Na montagem, o foco fica onde está e não há Voltar na primeira etapa.
     expect(screen.getByRole("region", { name: "Carrinho" })).toHaveTextContent("Itens do carrinho");
@@ -348,7 +363,9 @@ describe("Stepper assistente", () => {
 
   it("controlado, Continuar pede a próxima etapa por onValueChange", async () => {
     const onValueChange = vi.fn();
-    render(<Stepper steps={wizard} value="cart" onValueChange={onValueChange} />);
+    render(
+      <Stepper steps={wizard} value="cart" onValueChange={onValueChange} onFinish={vi.fn()} />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect(onValueChange).toHaveBeenCalledWith("shipping");
@@ -365,7 +382,7 @@ describe("Stepper assistente", () => {
           answer = resolve;
         }),
     );
-    render(<Stepper steps={wizard} canAdvance={canAdvance} />);
+    render(<Stepper steps={wizard} canAdvance={canAdvance} onFinish={vi.fn()} />);
 
     const next = screen.getByRole("button", { name: "Continuar" });
     await user.click(next);
@@ -485,7 +502,7 @@ describe("Stepper assistente", () => {
     render(<Stepper steps={steps} value="cart" />);
     expect(error).not.toHaveBeenCalled();
 
-    render(<Stepper steps={wizard} value="cart" />);
+    render(<Stepper steps={wizard} value="cart" onFinish={vi.fn()} />);
     expect(error).toHaveBeenCalledWith(expect.stringContaining("`value` sem `onValueChange`"));
   });
 
@@ -505,12 +522,112 @@ describe("Stepper assistente", () => {
           },
           { id: "gift", title: "Embrulho", disabled: true },
         ]}
+        onFinish={vi.fn()}
       />,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Embrulhar" }));
     expect(error).toHaveBeenCalledWith(expect.stringContaining('"gift"'));
     expect(screen.getByRole("region", { name: "Carrinho" })).toBeInTheDocument();
+  });
+
+  it("o painel já visitado fica montado: o digitado volta com o Voltar", async () => {
+    const user = userEvent.setup();
+    render(<Stepper steps={notesWizard} onFinish={vi.fn()} />);
+
+    await user.type(screen.getByRole("textbox", { name: "Observação" }), "Deixar na portaria");
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    // O painel escondido sai da árvore acessível: só a etapa atual é região.
+    expect(screen.getAllByRole("region")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+
+    expect(screen.getByRole("textbox", { name: "Observação" })).toHaveValue("Deixar na portaria");
+  });
+
+  it("keepMounted false monta só o painel da etapa atual", async () => {
+    const user = userEvent.setup();
+    render(<Stepper steps={notesWizard} keepMounted={false} onFinish={vi.fn()} />);
+
+    await user.type(screen.getByRole("textbox", { name: "Observação" }), "Deixar na portaria");
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+
+    expect(screen.getByRole("textbox", { name: "Observação" })).toHaveValue("");
+  });
+
+  it("a resposta do canAdvance que chega depois de trocar pelo cabeçalho não age", async () => {
+    const user = userEvent.setup();
+    let answer!: (ok: boolean) => void;
+    const canAdvance = () =>
+      new Promise<boolean>((resolve) => {
+        answer = resolve;
+      });
+    render(
+      <Stepper
+        steps={wizard}
+        canAdvance={canAdvance}
+        clickable
+        defaultValue="shipping"
+        onFinish={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await user.click(screen.getByRole("button", { name: /Carrinho/ }));
+    await act(async () => answer(true));
+
+    expect(screen.getByRole("region", { name: "Carrinho" })).toBeInTheDocument();
+  });
+
+  it("o clique no cabeçalho troca a etapa sem levar o foco ao painel", async () => {
+    const user = userEvent.setup();
+    render(<Stepper steps={wizard} clickable onFinish={vi.fn()} />);
+
+    const shipping = screen.getByRole("button", { name: /Entrega/ });
+    await user.click(shipping);
+    expect(screen.getByRole("region", { name: "Entrega" })).toBeInTheDocument();
+    expect(shipping).toHaveFocus();
+  });
+
+  it("controlado, a troca recusada não deixa o foco armado para o clique seguinte", async () => {
+    const user = userEvent.setup();
+    function RefusesFirst() {
+      const [value, setValue] = useState("cart");
+      const refused = useRef(false);
+      return (
+        <Stepper
+          steps={wizard}
+          value={value}
+          clickable
+          onFinish={vi.fn()}
+          onValueChange={(id) => {
+            // Recusa o primeiro pedido (o Continuar); aceita os seguintes.
+            if (!refused.current) refused.current = true;
+            else setValue(id);
+          }}
+        />
+      );
+    }
+    render(<RefusesFirst />);
+
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    const shipping = screen.getByRole("button", { name: /Entrega/ });
+    await user.click(shipping);
+
+    expect(screen.getByRole("region", { name: "Entrega" })).toBeInTheDocument();
+    expect(shipping).toHaveFocus();
+  });
+
+  it("assistente com a linha de ações e sem onFinish avisa na montagem", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Stepper steps={wizard} />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("sem `onFinish`"));
+  });
+
+  it("props do assistente sem panel em etapa nenhuma avisam", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Stepper steps={steps} canAdvance={() => true} nextLabel="Seguir" />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("sem `panel`"));
   });
 });
 

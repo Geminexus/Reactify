@@ -265,6 +265,18 @@ describe("FormDialog em etapas", () => {
     await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
   });
 
+  it("o clickable global do Stepper não torna as etapas do diálogo clicáveis", async () => {
+    render(
+      <KitDefaults value={{ Stepper: { clickable: true } }}>
+        <Harness steps={steps} onSubmit={vi.fn(async () => {})} />
+      </KitDefaults>,
+    );
+
+    await screen.findByRole("button", { name: "Próximo" });
+    // O diálogo conduz as etapas pela validação: pular por clique não vale.
+    expect(screen.queryByRole("button", { name: /Detalhes/ })).not.toBeInTheDocument();
+  });
+
   it("submit do form (Enter num campo) na etapa intermediária valida e avança, sem enviar", async () => {
     const onSubmit = vi.fn(async () => {});
     render(<Harness steps={steps} onSubmit={onSubmit} />);
