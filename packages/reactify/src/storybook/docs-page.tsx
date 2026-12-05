@@ -9,13 +9,17 @@ import {
 } from "@storybook/addon-docs/blocks";
 
 /**
- * Página de docs padrão do kit, na ordem da primeira dobra: título, a linha de
- * propósito, o quadro do exemplo e só então "Quando usar / Quando não usar",
- * controles e os demais exemplos.
+ * Página de docs para o Storybook de quem consome o kit, na ordem da primeira
+ * dobra: título, a linha de propósito, o quadro do exemplo e só então
+ * "Quando usar / Quando não usar", controles e os demais exemplos.
  *
  * A linha de propósito é o primeiro parágrafo de `description.component` (ou
  * `docs.subtitle`, quando a story o define); o resto da descrição vem abaixo do
- * exemplo. Quem precisa de outra ordem define `docs.page` (ver o Button).
+ * exemplo. Story que precisa de outra ordem define o próprio `docs.page`.
+ *
+ * @example
+ * // .storybook/preview.tsx do app
+ * parameters: { docs: { page: KitDocsPage } }
  */
 export function KitDocsPage() {
   const resolved = useOf("meta", ["meta"]);
