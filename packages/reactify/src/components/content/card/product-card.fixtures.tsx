@@ -9,14 +9,6 @@ import { Card, type CardProps } from "./card";
  */
 export const productImage = (file: string) => `products/${file}.svg`;
 
-/**
- * Mídia de ponta a ponta no topo do cartão: a margem negativa igual ao
- * padding da densidade leva a imagem até a borda, e o topo repete o raio do
- * quadro.
- */
-export const edgeMediaClass =
-  "-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)] aspect-video w-[calc(100%+2*var(--density-block-padding))] max-w-none rounded-t-xl object-cover";
-
 export const products = [
   {
     name: "Caneca de cerâmica 350 ml",
@@ -67,44 +59,64 @@ export type Product = (typeof products)[number];
 const stockLabel = (stock: number) =>
   stock === 0 ? "Sem estoque" : `${stock.toLocaleString("pt-BR")} em estoque`;
 
+/** Endereço de exemplo da página do produto (âncora, para a vitrine não sair da story). */
+export const productHref = (product: Product) => `#produto-${product.image}`;
+
 /**
- * Cartão de produto com a imagem de ponta a ponta no topo. O nome é um
- * heading de nível 2 (abaixo do `h1` da página).
+ * Cartão de produto com a imagem de ponta a ponta no topo (`media`). O nome é
+ * um heading de nível 2 (abaixo do `h1` da página); com `href`, ele vira o
+ * link do cartão inteiro. O preço divide o rodapé com a ação, que desce até a
+ * base do cartão para alinhar na grade.
  */
 export function ProductCard({
   product,
   ...props
-}: { product: Product } & Pick<CardProps, "variant" | "density">) {
+}: { product: Product } & Pick<CardProps, "variant" | "density" | "href" | "loading">) {
   const soldOut = product.stock === 0;
-  const Heading = "h2";
   return (
     <Card
       {...props}
-      actions={
-        <Button variant={soldOut ? "outlined" : "flat"} color={soldOut ? "neutral" : "primary"}>
-          {soldOut ? "Avise-me" : "Adicionar"}
-        </Button>
+      headingLevel={2}
+      media={
+        <img
+          src={productImage(product.image)}
+          alt={product.alt}
+          className="aspect-video object-cover"
+        />
       }
-    >
-      <img src={productImage(product.image)} alt={product.alt} className={edgeMediaClass} />
-      <div className="flex flex-1 flex-col gap-1">
-        <Heading className="text-title text-balance">{product.name}</Heading>
-        <p className="text-meta text-muted-foreground">{stockLabel(product.stock)}</p>
-        <span className="mt-auto pt-2 text-title">{product.price}</span>
-      </div>
-    </Card>
+      title={product.name}
+      subtitle={stockLabel(product.stock)}
+      classNames={{ actions: "mt-auto" }}
+      actions={
+        <>
+          <span className="mr-auto text-title tabular-nums">{product.price}</span>
+          <Button variant={soldOut ? "outlined" : "flat"} color={soldOut ? "neutral" : "primary"}>
+            {soldOut ? "Avise-me" : "Adicionar"}
+          </Button>
+        </>
+      }
+    />
   );
 }
 
 /**
  * Grade de produtos: uma coluna abaixo de 640px, duas a partir de 640px
- * (`sm`) e três a partir de 1024px (`lg`).
+ * (`sm`) e três a partir de 1024px (`lg`). Com `linked`, cada cartão leva à
+ * página do produto.
  */
-export function ProductGrid(props: Pick<CardProps, "variant" | "density">) {
+export function ProductGrid({
+  linked = false,
+  ...props
+}: Pick<CardProps, "variant" | "density"> & { linked?: boolean }) {
   return (
     <div className="grid w-full max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((product) => (
-        <ProductCard key={product.name} product={product} {...props} />
+        <ProductCard
+          key={product.name}
+          product={product}
+          href={linked ? productHref(product) : undefined}
+          {...props}
+        />
       ))}
     </div>
   );

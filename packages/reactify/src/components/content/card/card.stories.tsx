@@ -1,10 +1,16 @@
-import { ImageOffIcon, PackageOpenIcon } from "lucide-react";
+import { ImageOffIcon, PackageOpenIcon, ReceiptTextIcon, TruckIcon } from "lucide-react";
 import { expect } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { cn } from "../../../lib/utils";
 import { Card, type CardVariant } from "./card";
-import { ProductCard, ProductGrid, productImage, products } from "./product-card.fixtures";
+import {
+  ProductCard,
+  ProductGrid,
+  productHref,
+  productImage,
+  products,
+} from "./product-card.fixtures";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const variants: CardVariant[] = ["outlined", "flat", "tonal", "plain"];
@@ -42,6 +48,7 @@ const meta = preview.meta({
   args: {
     variant: "outlined",
     density: "default",
+    loading: false,
     title: "Estoque de canecas",
     subtitle: "Atualizado há 2 horas",
     children: summary,
@@ -72,11 +79,30 @@ const meta = preview.meta({
         "Nível do heading do título. Com ele, a raiz vira `<section>` (region nomeada pelo título).",
     },
     headerActions: { control: false, description: "Ações alinhadas ao título, no cabeçalho." },
+    media: {
+      control: false,
+      description:
+        "Mídia de ponta a ponta acima do cabeçalho; o kit leva até a borda em qualquer densidade e repete o raio do quadro no topo.",
+    },
+    href: {
+      control: "text",
+      description:
+        "Destino do cartão inteiro: o link fica no título e se estica sobre o cartão. As ações ficam acima dele. Exige `title`.",
+    },
+    loading: {
+      control: "boolean",
+      description: "Barra indeterminada no topo e `aria-busy` na raiz.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    prependIcon: {
+      control: false,
+      description: "Ícone à frente do título, numa caixa tonal (`ReactNode`).",
+    },
     className: { control: false, description: "Classes da raiz (sombra, margem, fio)." },
     classNames: {
       control: "object",
       description:
-        "Classes por parte: `header`, `title`, `subtitle`, `headerActions` e `actions` (`cardParts`).",
+        "Classes por parte: `media`, `header`, `prependIcon`, `title`, `subtitle`, `headerActions`, `actions` e `loader` (`cardParts`).",
     },
   },
   parameters: {
@@ -90,6 +116,8 @@ const meta = preview.meta({
 **Quando usar**
 - Resumo de um recurso, grupo de campos, bloco de detalhe ao lado do conteúdo.
 - Vitrine de itens com imagem (produtos, imóveis, cursos), em grade.
+
+- Cartão que leva a outra página (\`href\`), com ações próprias que não navegam.
 
 **Quando não usar**
 - Para dividir uma página em blocos sem quadro: use \`variant="plain"\` com \`headingLevel\`; o separador por fio é do contexto (\`className\`).
@@ -255,11 +283,11 @@ export const GradeDeProdutos = meta.story({
     docs: {
       description: {
         story:
-          "Muitos cartões em grade, cada um com a imagem de ponta a ponta no topo: uma coluna abaixo de 640px, duas a partir de 640px (`sm`) e três a partir de 1024px (`lg`). As ações ficam no rodapé, alinhadas entre os cartões porque cada um estica até a altura da linha.",
+          "Muitos cartões em grade, cada um com a imagem de ponta a ponta no topo (`media`) e levando à página do produto (`href`): uma coluna abaixo de 640px, duas a partir de 640px (`sm`) e três a partir de 1024px (`lg`). O rodapé desce até a base (`classNames.actions`), e preço e ação ficam alinhados entre os cartões.",
       },
     },
   },
-  render: (args) => <ProductGrid variant={args.variant} density={args.density} />,
+  render: (args) => <ProductGrid variant={args.variant} density={args.density} linked />,
 });
 
 export const MidiaNoTopo = meta.story({
@@ -268,7 +296,7 @@ export const MidiaNoTopo = meta.story({
     docs: {
       description: {
         story:
-          "A imagem vai de ponta a ponta no topo do cartão: margem negativa igual ao padding da densidade (`-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)]`) e o raio do quadro no topo (`rounded-t-xl`). O título vem depois, como heading do conteúdo, porque a área de título do cartão fica acima do conteúdo.",
+          "A `media` vai de ponta a ponta acima do cabeçalho: o kit põe a margem negativa da densidade e o raio do quadro no topo, sem `calc()` no app. A proporção fica com a imagem (`aspect-video object-cover`).",
       },
     },
   },
@@ -307,6 +335,106 @@ export const MidiaCompacta = meta.story({
     await expect(Math.round(frame.right - media.right)).toBe(border);
     await expect(Math.round(media.top - frame.top)).toBe(border);
   },
+});
+
+export const Clicavel = meta.story({
+  name: "Clicável",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `href`, o título vira o link e se estica sobre o cartão: o clique em qualquer ponto abre o produto, e o foco desenha o anel no cartão inteiro. O botão do rodapé fica acima do link e não navega.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="w-full max-w-80">
+      <ProductCard
+        product={products[1]}
+        variant={args.variant}
+        density={args.density}
+        href={productHref(products[1])}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole("link", { name: products[1].name });
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    // O anel de foco fica no cartão inteiro, não só no título.
+    const card = link.closest<HTMLElement>("[data-slot=card]");
+    await expect(card && getComputedStyle(card).outlineStyle).toBe("solid");
+    // O botão segue clicável por cima do link esticado.
+    const add = canvas.getByRole("button", { name: "Adicionar" });
+    const box = add.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    await expect(add.contains(hit)).toBe(true);
+  },
+});
+
+export const Carregando = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `loading`, uma barra indeterminada corre no topo e a raiz ganha `aria-busy`; o número anterior segue à mostra até o novo chegar.",
+      },
+    },
+  },
+  args: {
+    loading: true,
+    title: "Entregas de hoje",
+    subtitle: "Atualizado às 14:20",
+    prependIcon: <TruckIcon aria-hidden />,
+    children: (
+      <div className="flex flex-col gap-1">
+        <span className="text-display tabular-nums">42</span>
+        <span className="text-meta text-muted-foreground">12 em rota, 3 com atraso</span>
+      </div>
+    ),
+    actions: undefined,
+  },
+  render: (args) => (
+    <div className="w-80 max-w-full">
+      <Card {...args} />
+    </div>
+  ),
+});
+
+export const ComIcone = meta.story({
+  name: "Com ícone",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O `prependIcon` fica à frente do título, numa caixa tonal; com `headerActions`, as ações seguem à direita a partir de 640px (`sm`).",
+      },
+    },
+  },
+  args: {
+    title: "Faturas a vencer",
+    subtitle: "Próximos 7 dias",
+    prependIcon: <ReceiptTextIcon aria-hidden />,
+    headerActions: (
+      <Button variant="text" size="sm">
+        Ver todas
+      </Button>
+    ),
+    children: (
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-meta">
+        <dt className="text-muted-foreground">Faturas</dt>
+        <dd className="tabular-nums">18</dd>
+        <dt className="text-muted-foreground">Total</dt>
+        <dd className="tabular-nums">R$ 24.310,90</dd>
+      </dl>
+    ),
+    actions: undefined,
+  },
+  render: (args) => (
+    <div className="w-full max-w-96">
+      <Card {...args} />
+    </div>
+  ),
 });
 
 export const SemImagem = meta.story({
