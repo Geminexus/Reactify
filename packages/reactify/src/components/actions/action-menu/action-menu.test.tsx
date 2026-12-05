@@ -161,6 +161,90 @@ describe("ActionMenu", () => {
     expect(free).toHaveAttribute("data-row", "PED-1042");
   });
 
+  it("label vira o nome de um trigger só de ícone", () => {
+    render(
+      <ActionMenu
+        label="Exportar pedidos"
+        trigger={
+          <button type="button">
+            <svg aria-hidden />
+          </button>
+        }
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Exportar pedidos" })).toBeInTheDocument();
+  });
+
+  it("aria-label do próprio trigger vence o label", () => {
+    render(
+      <ActionMenu
+        label="Ações"
+        trigger={
+          <button type="button" aria-label="Exportar pedidos">
+            <svg aria-hidden />
+          </button>
+        }
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Exportar pedidos" })).toBeInTheDocument();
+  });
+
+  it("trigger sem nome acessível avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ActionMenu
+        trigger={
+          <button type="button">
+            <svg aria-hidden />
+          </button>
+        }
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("ActionMenu: o `trigger` não tem nome acessível"),
+    );
+    error.mockRestore();
+  });
+
+  it("handlers do trigger e do ActionMenu rodam os dois", async () => {
+    const user = userEvent.setup();
+    const onTriggerFocus = vi.fn();
+    const onMenuFocus = vi.fn();
+    render(
+      <ActionMenu
+        onFocus={onMenuFocus}
+        trigger={
+          <button type="button" onFocus={onTriggerFocus}>
+            Exportar ▾
+          </button>
+        }
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Exportar ▾" })).toHaveFocus();
+    expect(onTriggerFocus).toHaveBeenCalledTimes(1);
+    expect(onMenuFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it("props de botão-link não cabem no ActionMenu", () => {
+    const menu = (
+      <ActionMenu
+        // @ts-expect-error o ativador abre o menu: não navega.
+        href="/pedidos"
+        actions={[{ id: "csv", label: "Exportar CSV", onSelect: vi.fn() }]}
+      />
+    );
+    expect(menu).toBeDefined();
+  });
+
   it("sem ação visível não desenha o menu", () => {
     render(
       <ActionMenu

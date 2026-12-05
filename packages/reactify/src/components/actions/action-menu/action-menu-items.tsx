@@ -10,7 +10,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { actionIcon, disabledReason, visibleActions, type ActionConfig } from "./action-menu";
+import { actionIcon, disabledReason, visibleActions, type ActionConfig } from "./action-config";
 import { runAction } from "./run-action";
 
 /** As partes dos itens que os dois menus (`ActionMenu`, `ContextMenu`) repassam. */

@@ -24,11 +24,29 @@ function ContextMenuTrigger({ ...props }: ContextMenuPrimitive.Trigger.Props) {
   return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />;
 }
 
-/** A caixa do menu, posicionada pelo Base UI no ponto do clique. */
-function ContextMenuContent({ className, ...props }: ContextMenuPrimitive.Popup.Props) {
+/**
+ * A caixa do menu, posicionada pelo Base UI no ponto do clique. `side`,
+ * `sideOffset`, `align` e `alignOffset` ajustam a posição; sem eles, valem os
+ * padrões do Base UI para o menu de contexto.
+ */
+function ContextMenuContent({
+  align,
+  alignOffset,
+  side,
+  sideOffset,
+  className,
+  ...props
+}: ContextMenuPrimitive.Popup.Props &
+  Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
     <ContextMenuPrimitive.Portal>
-      <ContextMenuPrimitive.Positioner className="isolate z-50 outline-none">
+      <ContextMenuPrimitive.Positioner
+        className="isolate z-50 outline-none"
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+      >
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
           className={cn(

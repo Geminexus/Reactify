@@ -1,6 +1,6 @@
 import { confirm } from "../../feedback/confirm-dialog/confirm-dialog";
 import { warnOnce } from "../../../lib/dev-warning";
-import type { ActionConfig } from "./action-menu";
+import type { ActionConfig } from "./action-config";
 
 type RunnableAction = Pick<ActionConfig, "onSelect" | "confirm" | "destructive" | "href">;
 
