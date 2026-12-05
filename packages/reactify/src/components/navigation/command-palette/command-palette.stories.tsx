@@ -194,6 +194,7 @@ export const PorBotao = meta.story({
     await waitFor(() => expect(body.getByRole("combobox")).toHaveFocus());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body.queryByRole("combobox")).not.toBeInTheDocument());
+    await waitFor(() => expect(button).toHaveFocus());
   },
 });
 

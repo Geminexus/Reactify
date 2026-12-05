@@ -86,6 +86,19 @@ describe("searchItems", () => {
     expect(startsWith).toHaveBeenCalledWith("Livraria Central", "Livraria");
     expect(searchItems(orders, "", context)).toBe(orders);
   });
+
+  it("casa por palavras, fora de ordem e em qualquer campo", () => {
+    const tasks = [
+      { id: "t1", title: "Excluir pedido", note: "Só rascunhos" },
+      { id: "t2", title: "Enviar pedido", note: "Transportadora parceira" },
+    ];
+    const local = { locale: "pt-BR" };
+    expect(ids(searchItems(tasks, "excl ped", local))).toEqual(["t1"]);
+    expect(ids(searchItems(tasks, "pedido excluir", local))).toEqual(["t1"]);
+    // Uma palavra no título e outra na observação.
+    expect(ids(searchItems(tasks, "enviar parceira", local))).toEqual(["t2"]);
+    expect(ids(searchItems(tasks, "enviar rascunhos", local))).toEqual([]);
+  });
 });
 
 describe("sortItems", () => {

@@ -20,7 +20,7 @@ import {
 import { DialogClose } from "../../../primitives/dialog";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { cn } from "../../../lib/utils";
-import { fold } from "../../../lib/collection";
+import { searchItems } from "../../../lib/collection";
 import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -32,6 +32,10 @@ import { useControllableState } from "../../../lib/use-controllable-state";
  * Um comando: a ação de sempre (`ActionConfig`) e, opcionais, o atalho que o
  * app já liga a ela, sinônimos para a busca e uma segunda linha. A paleta só
  * mostra o atalho; quem o escuta é o app.
+ *
+ * Com `href` (da `ActionConfig`), escolher o comando segue o link pelo
+ * `linkRenderer` na mesma aba. Abrir em nova aba (Ctrl/⌘+clique, botão do
+ * meio) não é suportado: o clique chega ao item da lista, não ao link.
  */
 export type CommandItemConfig = ActionConfig & {
   /** Teclas do atalho, na ordem em que se apertam (`["Ctrl", "Shift", "N"]`). */
@@ -81,7 +85,8 @@ export interface CommandPaletteProps {
   defaultSearch?: string;
   /**
    * A cada tecla na busca. Com `filter={false}`, é aqui que o app busca no
-   * servidor e devolve os `groups` já filtrados.
+   * servidor e devolve os `groups` já filtrados. Com a busca não controlada,
+   * fechar a paleta limpa o texto e chama `onSearchChange("")`.
    */
   onSearchChange?: (search: string) => void;
   /**
@@ -196,21 +201,9 @@ export function CommandPalette(allProps: CommandPaletteProps) {
   const searchControlled = givenSearch !== undefined;
   useToggleShortcut(shortcut, () => setOpen((current) => !current));
 
-  const matches = matcher(filter, search, locale);
-  const visibleGroups = groups.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => item.show !== false),
-  }));
-  const byId = new Map(
-    visibleGroups.flatMap((group) => group.items.map((item) => [item.id, item])),
-  );
-  const recentItems = [...new Set(recent)].flatMap((id) => byId.get(id) ?? []);
-  const recentIds = new Set(recentItems.map((item) => item.id));
-  const shownRecent = recentItems.filter(matches);
-  const shownGroups = visibleGroups.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => !recentIds.has(item.id) && matches(item)),
-  }));
+  const select = (items: ReadonlyArray<CommandItemConfig>) =>
+    filterCommands(items, filter, search, locale);
+  const { shownRecent, shownGroups } = arrangeCommands(groups, recent, select);
   const done = () => closeOnSelect && setOpen(false);
 
   return (
@@ -337,26 +330,56 @@ function useToggleShortcut(enabled: boolean, toggle: () => void) {
 }
 
 /**
- * O filtro da busca. O padrão casa quando cada palavra digitada aparece no
- * rótulo, nas `keywords` ou na `description` em texto, sem caixa nem acento.
- * Com a busca vazia (ou só espaços), tudo passa.
+ * Os recentes e os grupos que aparecem: sem as ações ocultas, com os recentes
+ * fora do grupo de origem (id que não existe é ignorado) e cada lista passada
+ * pelo `select` (o filtro da busca).
  */
-function matcher(
+function arrangeCommands(
+  groups: ReadonlyArray<CommandGroupConfig>,
+  recent: ReadonlyArray<string>,
+  select: (items: ReadonlyArray<CommandItemConfig>) => ReadonlyArray<CommandItemConfig>,
+) {
+  const visibleGroups = groups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.show !== false),
+  }));
+  const byId = new Map(
+    visibleGroups.flatMap((group) => group.items.map((item) => [item.id, item])),
+  );
+  const recentItems = [...new Set(recent)].flatMap((id) => byId.get(id) ?? []);
+  const recentIds = new Set(recentItems.map((item) => item.id));
+  return {
+    shownRecent: select(recentItems),
+    shownGroups: visibleGroups.map((group) => ({
+      ...group,
+      items: select(group.items.filter((item) => !recentIds.has(item.id))),
+    })),
+  };
+}
+
+const commandSearchKeys = ["label", "keywords", "description"];
+
+/**
+ * Os comandos que passam na busca. O padrão é a busca do motor de dados
+ * (`searchItems`) no rótulo, nas `keywords` e na `description` em texto: cada
+ * palavra em algum deles, sem caixa nem acento. Quem casa no rótulo vem antes
+ * de quem casa só nos sinônimos ou na descrição, na ordem dada. Com `false` ou
+ * com função, a ordem é a dada. Com a busca vazia (ou só espaços), tudo passa.
+ */
+function filterCommands(
+  items: ReadonlyArray<CommandItemConfig>,
   filter: NonNullable<CommandPaletteProps["filter"]>,
   search: string,
   locale: string,
-): (item: CommandItemConfig) => boolean {
-  if (filter === false || search.trim() === "") return () => true;
-  if (typeof filter === "function") return (item) => filter(item, search);
-  const terms = fold(search, locale).split(/\s+/).filter(Boolean);
-  return (item) => {
-    const description =
-      typeof item.description === "string" || typeof item.description === "number"
-        ? String(item.description)
-        : "";
-    const text = fold([item.label, ...(item.keywords ?? []), description].join(" "), locale);
-    return terms.every((term) => text.includes(term));
-  };
+): ReadonlyArray<CommandItemConfig> {
+  if (filter === false || search.trim() === "") return items;
+  if (typeof filter === "function") return items.filter((item) => filter(item, search));
+  const found = searchItems(items, search, { locale, search: { keys: commandSearchKeys } });
+  const byLabel = new Set(searchItems(found, search, { locale, search: { keys: ["label"] } }));
+  return [
+    ...found.filter((item) => byLabel.has(item)),
+    ...found.filter((item) => !byLabel.has(item)),
+  ];
 }
 
 /** Nomes de tecla do `aria-keyshortcuts`; as demais teclas seguem como vieram. */
