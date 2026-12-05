@@ -39,7 +39,8 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
   de `node_modules` no seu CSS), e traz as variantes `data-*` e as animações de
   que os primitivos dependem, os tokens (cor, tipografia, raio, sombra,
   movimento) e os utilitários de movimento.
-- A marca é uma variável: `:root { --brand: <cor>; }` no seu CSS. O kit deriva
+- O tema padrão é azul (`#087cf0`) com acento teal, sobre neutros frios, em
+  Inter. A marca é uma variável: `:root { --brand: <cor>; }` no seu CSS. O kit deriva
   dela a primária, o contorno e o anel de foco, nos dois temas. O acento
   teal (`--brand-accent`) é só para marca pequena decorativa e se troca do
   mesmo jeito.

@@ -13,7 +13,8 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | Caminho                                   | O que é                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`                                                                                          |
-| `apps/storybook/`                         | A bancada (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                             |
+| `apps/docs/`                              | O site de docs (React Router com pré-renderização): `content/<idioma>/` (páginas), `examples/` (exemplos vivos), `app/` (casca, i18n, catálogo, API), `scripts/` (geração da API) e `e2e/` (jornadas)         |
+| `apps/storybook/`                         | A bancada de estados (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                  |
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
 | `.claude/skills/`                         | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
 | `.claude/agents/`                         | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins)                                                                                                                                          |
@@ -43,7 +44,7 @@ binário autocontido).
 Nunca rode `make` de dentro de um pacote.
 
 Os alvos seguem o formato `escopo:ação` (`setup`, `deps`, `code`, `test`,
-`gate`, `storybook`, `playground`, `release`, `repo`); `make help` lista por
+`gate`, `storybook`, `docs`, `playground`, `release`, `repo`); `make help` lista por
 escopo. Alvo sem `##` (como `fmt-file`, `fmt-check-staged`,
 `check-forbidden-msg` e `tools-image`) é interno: hooks e outros alvos o
 chamam. A imagem de ferramentas se constrói sozinha quando falta;
@@ -58,6 +59,9 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | Subir a bancada (Storybook) em http://localhost:16106                       | `make storybook:up`                                                                 |
 | Gerar a bancada estática                                                    | `make storybook:build`                                                              |
 | Stories como testes (tema claro, a11y; o escuro fica no `contrast.test.ts`) | `make test:stories`                                                                 |
+| Subir o site de docs em http://localhost:16108                              | `make docs:up`                                                                      |
+| Gerar o site estático (`DOCS_BASE=/Reactify/` para o Pages)                 | `make docs:build`                                                                   |
+| Build do site para o e2e e as 5 jornadas críticas                           | `make test:docs`                                                                    |
 | Build do pacote em `packages/reactify/dist`                                 | `make code:build`                                                                   |
 | Fronteira: subcaminhos, tarball e consumidor de tipos                       | `make test:exports`, `make test:pack`, `make test:types-consumer`                   |
 | Playground em http://localhost:16107                                        | `make playground:up`                                                                |
@@ -77,8 +81,13 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | Testes dos scripts da raiz                                                  | `make test:scripts`                                                                 |
 | Primeira publicação no npm (dono, uma vez)                                  | `NPM_TOKEN=<token> make release:npm-bootstrap`                                      |
 
-Portas: bancada **16106**, playground **16107**. Conflito de porta é erro:
-não mude uma em um arquivo só.
+Portas: bancada **16106**, playground **16107**, site **16108**. Conflito de
+porta é erro: não mude uma em um arquivo só.
+
+O `make gate:full` roda o `make test:docs` em paralelo aos outros passos (ele
+lê o fonte do kit, não o `dist`), com o log em `.cache/gate-docs.log`, e
+reprova se um dos dois lados falhar. O `docs:build` não entra: o build do
+`test:docs` já pré-renderiza toda rota dele, na base do Pages.
 
 Scripts da raiz (`scripts/`):
 
@@ -173,7 +182,7 @@ Scripts da raiz (`scripts/`):
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
   trazido pelo `shadcn add` chega com `from "cn"`: troque o import antes de
   commitar.
-- **Exemplos** (stories, dados de teste, TSDoc) usam domínio genérico:
+- **Exemplos** (stories, exemplos do site, dados de teste, TSDoc) usam domínio genérico:
   pedidos, clientes, produtos, faturas, tarefas, entregas, estoque. Peça nova
   ou tocada ganha exemplos variados (com mídia, texto longo, vazio, muitos
   itens, ações); a que muda por largura de tela diz em qual corte e o que muda.
@@ -181,7 +190,7 @@ Scripts da raiz (`scripts/`):
   pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`, sem
   exceção. A regra está no `eslint.config.js` do pacote. Se o kit precisa de
   algo do app, o app passa por props: o kit não busca.
-- Idioma: pt-BR em README, AGENTS, TSDoc, stories e commits; código (nomes de
+- Idioma: pt-BR em README, AGENTS, TSDoc, stories, site e commits; código (nomes de
   arquivo, identificadores) em inglês.
 
 ## Regras de API (toda peça nova ou mudada)
@@ -298,8 +307,14 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 5. Componente com lógica ganha `<nome>.test.tsx` ao lado, que testa
    comportamento por role e nome acessível. A story também roda como teste,
    mas não substitui o unitário.
-6. Rode `make code:verify`, `make test:unit`, `make test:stories` e `make storybook:build`; e atualize a
-   tabela do guia do consumidor e o `export *` da raiz (`src/index.ts`).
+6. Dê ao componente a categoria do site em `componentCategories`
+   (`apps/docs/app/catalog/categories.ts`): peça pública sem categoria
+   reprova o build do site. A página com guia e exemplos segue o
+   [Site de docs](#site-de-docs); sem ela, a peça aparece em "Todos os
+   componentes" só com a API.
+7. Rode `make code:verify`, `make test:unit`, `make test:stories`,
+   `make storybook:build` e `make docs:build`; e atualize a tabela do guia do
+   consumidor e o `export *` da raiz (`src/index.ts`).
 
 ### Padrão de story
 
@@ -339,6 +354,51 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    `argTypes`, ou entram com `control: false`.
 10. O ID no Storybook vira ASCII na URL do iframe
     (`ações-button--só-ícone` vira `a%C3%A7%C3%B5es-button--so-icone`).
+
+## Site de docs
+
+O site (`apps/docs`) é a documentação pública: React Router com
+pré-renderização (um HTML por rota), busca pelo Pagefind e publicação no
+Pages pelo `pages.yml`. A bancada (`apps/storybook`) fica para os estados e
+os testes das stories; o site é onde mora o guia.
+
+- **Conteúdo** em `content/<idioma>/<seção>/`. Texto corrido é MDX, com
+  frontmatter `title`, `description`, `section` e `order`. Página de
+  componente é `componentes/<slug>.doc.tsx`, com `defineComponentDoc`; família
+  de primitivos é `primitivos/<slug>.doc.ts`, com `definePrimitiveFamily`. O
+  menu lê `name`, `slug`, `category` e `summary` do código sem rodá-lo: os
+  quatro são texto literal.
+- **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
+  de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e
+  os monta com `exampleRef()`. O kit entra só por `@geminexus/reactify` (ou
+  `/primitives`), como no app de quem copia o código. Os outros arquivos da
+  pasta são dados e peças do exemplo.
+- **Textos da interface** em `app/i18n/<idioma>.ts`; nada fixo no componente
+  do site.
+- **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça
+  pública nova sem categoria reprova o build, e a categoria da página tem de
+  ser a mesma do mapa.
+- **API** gerada por `scripts/build-api.mjs` (antes do `dev` e do `build`), dos
+  tipos e do TSDoc do pacote: `generated/api/` para o site e `public/api/`
+  para agentes, ambos fora do git. `@internal` no TSDoc de uma peça exportada
+  a tira da lista "Todos os componentes" e das listas para agentes.
+- **Textos para agentes**: `llms.txt`, `llms-full.txt` e
+  `llms-components.txt` na raiz, o `.md` de cada página, `/api/<Nome>.json`
+  (e `/api/<Nome>.md`) por peça e `/api/types/<chave>.json` por tipo citado na
+  API.
+
+Para dar página a um componente:
+
+1. Confira a categoria dele em `componentCategories`.
+2. Escreva os exemplos em `examples/<slug>/`, com dados plausíveis do domínio
+   genérico.
+3. Crie `content/pt-BR/componentes/<slug>.doc.tsx` com `defineComponentDoc`
+   (modelo: `button.doc.tsx`): `name`, `slug`, `category`, `summary`, o
+   playground (`usage`), as peças da `api`, a anatomia e o guia com os
+   exemplos.
+4. Veja em `make docs:up` (claro e escuro, 390, 820 e 1440) e rode
+   `make code:verify` e `make docs:build`; mexeu numa jornada, também
+   `make test:docs`.
 
 ## Storybook e skills
 

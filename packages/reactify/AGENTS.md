@@ -42,7 +42,8 @@ sem os dois `@import` delas, o texto usa a fonte do sistema.
 
 ### Marca e tema escuro
 
-A marca é uma variável: `:root { --brand: <cor>; }`. O kit deriva dela
+O tema padrão é azul (`--brand: #087cf0`) com acento teal, sobre neutros
+frios, em Inter. A marca é uma variável: `:root { --brand: <cor>; }`. O kit deriva dela
 primária, contorno e foco nos dois temas; um `ThemeScope` dentro do app segue
 a mesma marca. Para trocá-la numa subárvore, ponha `--brand` no mesmo
 elemento da classe do tema (`.light`, `.dark` ou o `ThemeScope`). A derivação
@@ -912,7 +913,7 @@ dispara `change` e responde a `(min-width: …)` como o navegador.
 
 ## Tons, formas e padrões
 
-- Tons (`color`): `info` é rosa e `progress` é azul (andamento); `danger` é o
+- Tons (`color`): `info` é rosa e `progress` é índigo (andamento); `danger` é o
   estado de erro e `destructive`, a ação que apaga.
 - A forma tem nome próprio, `variant` é só estilo: `Progress` usa `type`
   (`linear`, `circular`); `Pagination`, `Stepper` e `List` usam `layout`; a
