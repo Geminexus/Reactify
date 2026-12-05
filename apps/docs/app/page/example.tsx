@@ -240,6 +240,8 @@ export function Example({
         role="toolbar"
         aria-label={text.toolbar(title)}
         aria-orientation="horizontal"
+        // Os rótulos dos botões não são conteúdo: fora do índice da busca.
+        data-pagefind-ignore="all"
         {...toolbar}
         className="flex items-center gap-1 border-t border-border px-2 py-1 text-muted-foreground"
       >

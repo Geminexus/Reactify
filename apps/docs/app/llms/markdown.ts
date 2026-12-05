@@ -1,0 +1,397 @@
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
+import remarkStringify from "remark-stringify";
+import { unified } from "unified";
+import { parse as parseYaml } from "yaml";
+
+import type { ApiDoc } from "../api/api-doc";
+import type { ComponentDoc, DocSection } from "../doc/define";
+import type { SiteMessages } from "../i18n/pt-BR";
+import { sectionIds, type SectionId } from "../lib/sections";
+
+// A doc em Markdown para agentes de IA: o `.md` de cada página, o
+// `llms.txt` (o índice) e os arquivos que juntam as páginas. Funções puras:
+// as rotas de recurso (`app/routes/llms.ts`) carregam os dados e as chamam.
+
+/** O que toda conversão precisa: os textos do idioma e a base do site (`/`, `/Reactify/`). */
+export interface MarkdownContext {
+  messages: SiteMessages;
+  base: string;
+}
+
+/** Uma página em Markdown, como entra no `llms.txt` e nos arquivos juntos. */
+export interface LlmsPage {
+  /** O endereço da página, sem a base e sem o `.md` (`/componentes/chip`). */
+  path: string;
+  title: string;
+  /** Uma frase, Markdown em linha. */
+  description: string;
+  /** A seção do menu; as páginas de API ficam em `api`. */
+  section: SectionId | "api";
+  markdown: string;
+}
+
+/**
+ * O endereço do `.md` de uma página do site, com a base: `/estilos/cor#x`
+ * vira `/Reactify/estilos/cor.md#x`. Endereço de fora, âncora solta e
+ * arquivo com extensão (`/api/Button.json`) só ganham a base quando são do site.
+ */
+export function markdownHref(href: string, base: string): string {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const hashAt = href.search(/[?#]/);
+  const pathname = (hashAt === -1 ? href : href.slice(0, hashAt)).replace(/\/+$/, "");
+  const rest = hashAt === -1 ? "" : href.slice(hashAt);
+  const last = pathname.split("/").pop() ?? "";
+  if (pathname === "") return `${base}${rest}`;
+  const file = last.includes(".") ? pathname : `${pathname}.md`;
+  return `${base}${file.slice(1)}${rest}`;
+}
+
+// Os links do site num texto Markdown (`[Cor](/estilos/cor)`) apontam para o `.md`.
+function rewriteLinks(text: string, base: string): string {
+  return text.replace(/\]\((\/(?!\/)[^)\s]*)\)/g, (_, href: string) => {
+    return `](${markdownHref(href, base)})`;
+  });
+}
+
+// ── tabelas ────────────────────────────────────────────────────────────────
+
+// Uma célula de tabela numa linha só, com a barra escapada (a do GFM).
+function cell(text: string): string {
+  return text
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/\|/g, "\\|")
+    .trim();
+}
+
+// Código em linha numa célula; com crase no valor, a cerca fica dupla.
+function codeCell(value: string): string {
+  const text = cell(value);
+  return text.includes("`") ? `\`\` ${text} \`\`` : `\`${text}\``;
+}
+
+function table(header: string[], rows: string[][]): string {
+  return [
+    `| ${header.join(" | ")} |`,
+    `| ${header.map(() => "---").join(" | ")} |`,
+    ...rows.map((row) => `| ${row.join(" | ")} |`),
+  ].join("\n");
+}
+
+const heading = (depth: number, text: string) => `${"#".repeat(depth)} ${text}`;
+
+/**
+ * A API de uma peça em Markdown: Props e Eventos em tabela, Slots e Partes
+ * em lista, com os títulos no nível `depth` (2 na página de API, 3 dentro da
+ * página do componente). A mesma informação da `ApiTable`, do mesmo `ApiDoc`.
+ */
+export function apiMarkdown(doc: ApiDoc, { messages }: MarkdownContext, depth = 2): string {
+  const text = messages.api;
+  const columns = text.columns;
+  const blocks: string[] = [];
+
+  blocks.push(heading(depth, text.tabs.props));
+  if (doc.props.length === 0) blocks.push(text.empty.props);
+  else {
+    blocks.push(
+      table(
+        [columns.name, columns.type, columns.default, columns.description],
+        doc.props.map((prop) => [
+          prop.required ? `${codeCell(prop.name)} (${text.required})` : codeCell(prop.name),
+          codeCell(prop.type),
+          prop.default === undefined ? "—" : codeCell(prop.default),
+          cell(prop.description),
+        ]),
+      ),
+    );
+  }
+  if (doc.inherits.length > 0) blocks.push(text.inherits(doc.inherits));
+
+  blocks.push(heading(depth, text.tabs.events));
+  blocks.push(
+    doc.events.length === 0
+      ? text.empty.events
+      : table(
+          [columns.name, columns.type, columns.description],
+          doc.events.map((event) => [
+            codeCell(event.name),
+            codeCell(event.type),
+            cell(event.description),
+          ]),
+        ),
+  );
+
+  blocks.push(heading(depth, text.tabs.slots));
+  blocks.push(
+    doc.slots.length === 0
+      ? text.empty.slots
+      : doc.slots.map((name) => `- \`slots.${name}\``).join("\n"),
+  );
+
+  blocks.push(heading(depth, text.tabs.parts));
+  blocks.push(
+    doc.parts.length === 0
+      ? text.empty.parts
+      : doc.parts.map((name) => `- \`classNames.${name}\``).join("\n"),
+  );
+  return blocks.join("\n\n");
+}
+
+// ── página de componente ───────────────────────────────────────────────────
+
+// Bloco de código; com `name`, a linguagem sai da extensão e o nome do
+// arquivo vai na cerca. Crase tripla no fonte alonga a cerca.
+function codeBlock(source: string, name?: string): string {
+  const language = (name && /\.([a-z]+)$/.exec(name)?.[1]) ?? "tsx";
+  const longest = Math.max(2, ...(source.match(/`{3,}/g) ?? []).map((run) => run.length));
+  const fence = "`".repeat(longest + 1);
+  const info = name ? `${language} title="${name}"` : language;
+  return `${fence}${info}\n${source.trimEnd()}\n${fence}`;
+}
+
+const importBlock = (name: string, from: string) => codeBlock(`import { ${name} } from "${from}";`);
+
+function guideSection(section: DocSection, base: string): string {
+  return [
+    heading(4, section.title),
+    rewriteLinks(section.text, base),
+    ...section.example.files.map((file) => codeBlock(file.source, file.name)),
+  ].join("\n\n");
+}
+
+/**
+ * A página de um componente em Markdown, na ordem da página: título, resumo,
+ * import, API (a tabela de cada `ApiDoc`), Anatomia, Guia (cada seção com o
+ * texto e o fonte de cada arquivo do exemplo), Acessibilidade e "quando usar".
+ * O playground de Uso fica de fora: é interação, e os exemplos do Guia já
+ * trazem código completo.
+ */
+export function componentDocMarkdown(
+  doc: ComponentDoc,
+  apis: readonly ApiDoc[],
+  context: MarkdownContext,
+): string {
+  const { messages, base } = context;
+  const titles = messages.componentDoc.sections;
+  const main = apis.find((api) => api.name === doc.name);
+  const blocks: string[] = [
+    heading(1, doc.name),
+    rewriteLinks(doc.summary, base),
+    importBlock(doc.name, main?.import ?? "@geminexus/reactify"),
+  ];
+
+  blocks.push(heading(2, titles.api));
+  for (const api of apis) {
+    // Com mais de uma peça, cada uma ganha o próprio título.
+    if (apis.length > 1) blocks.push(heading(3, api.name));
+    blocks.push(apiMarkdown(api, context, apis.length > 1 ? 4 : 3));
+  }
+
+  if (doc.anatomy) {
+    const labels = doc.anatomy.labels ?? {};
+    blocks.push(heading(2, titles.anatomy));
+    blocks.push(
+      [
+        `- \`className\`: ${messages.componentDoc.anatomy.root}`,
+        ...doc.anatomy.parts.map((part) =>
+          labels[part] ? `- \`classNames.${part}\`: ${labels[part]}` : `- \`classNames.${part}\``,
+        ),
+      ].join("\n"),
+    );
+  }
+
+  blocks.push(heading(2, titles.guide));
+  for (const key of ["props", "events", "slots", "examples"] as const) {
+    const sections = doc.guide[key] ?? [];
+    if (sections.length === 0) continue;
+    blocks.push(heading(3, titles[key]));
+    for (const section of sections) blocks.push(guideSection(section, base));
+  }
+
+  blocks.push(heading(2, titles.a11y));
+  const keys = doc.a11y.keys ?? [];
+  if (keys.length > 0) {
+    const text = messages.componentDoc.a11y;
+    blocks.push(
+      table(
+        [text.keys, text.action],
+        keys.map((row) => [
+          row.keys.map((key) => codeCell(key)).join(" "),
+          cell(rewriteLinks(row.action, base)),
+        ]),
+      ),
+    );
+  }
+  if (doc.a11y.notes.length > 0) {
+    blocks.push(doc.a11y.notes.map((note) => `- ${rewriteLinks(note, base)}`).join("\n"));
+  }
+
+  if (doc.whenToUse) {
+    blocks.push(heading(2, messages.componentDoc.whenToUse));
+    blocks.push(rewriteLinks(doc.whenToUse, base));
+  }
+  return `${blocks.join("\n\n")}\n`;
+}
+
+/** A página de API de uma peça em Markdown: título, TSDoc, import, a API e o link do JSON. */
+export function apiPageMarkdown(doc: ApiDoc, context: MarkdownContext): string {
+  const json = `${context.base}api/${doc.name}.json`;
+  return [
+    heading(1, doc.name),
+    doc.description.trim(),
+    importBlock(doc.name, doc.import),
+    apiMarkdown(doc, context, 2),
+    context.messages.llms.apiJson(json),
+  ]
+    .filter((block) => block !== "")
+    .join("\n\n")
+    .concat("\n");
+}
+
+// ── página MDX ──────────────────────────────────────────────────────────────
+
+// Os nós do mdast que a conversão olha; o resto passa como veio.
+interface MdNode {
+  type: string;
+  value?: string;
+  url?: string;
+  name?: string | null;
+  attributes?: { type: string; name?: string; value?: unknown }[];
+  children?: MdNode[];
+}
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkMdx)
+  .use(remarkFrontmatter)
+  .use(remarkGfm)
+  .use(remarkStringify, { bullet: "-", fences: true, rule: "-" });
+
+const dropped = new Set(["yaml", "mdxjsEsm", "mdxFlowExpression", "mdxTextExpression"]);
+const jsx = new Set(["mdxJsxFlowElement", "mdxJsxTextElement"]);
+
+function attribute(node: MdNode, name: string): string | undefined {
+  const found = node.attributes?.find(
+    (item) => item.type === "mdxJsxAttribute" && item.name === name,
+  );
+  return typeof found?.value === "string" ? found.value : undefined;
+}
+
+// O `<ApiTable name="…">` de um nó, ou `undefined`.
+function apiTableName(node: MdNode): string | undefined {
+  return jsx.has(node.type) && node.name === "ApiTable" ? attribute(node, "name") : undefined;
+}
+
+function collectApiTables(node: MdNode, names: Set<string>): Set<string> {
+  const name = apiTableName(node);
+  if (name) names.add(name);
+  for (const child of node.children ?? []) collectApiTables(child, names);
+  return names;
+}
+
+// Tira o que é MDX: import/export, expressões e JSX. O elemento JSX dá lugar
+// ao conteúdo dele (o texto de um aviso fica); o `<ApiTable>` vira a tabela.
+function stripMdx(node: MdNode, tables: Map<string, string>, base: string): MdNode[] {
+  if (dropped.has(node.type)) return [];
+  const table = apiTableName(node);
+  if (table !== undefined) return [{ type: "html", value: tables.get(table) ?? "" }];
+  if ((node.type === "link" || node.type === "definition") && node.url) {
+    node.url = markdownHref(node.url, base);
+  }
+  const children = node.children?.flatMap((child) => stripMdx(child, tables, base));
+  if (jsx.has(node.type)) return children ?? [];
+  if (children) node.children = children;
+  return [node];
+}
+
+/**
+ * Uma página `.mdx` em Markdown: o título e a frase do frontmatter no topo,
+ * o texto corrido como está, sem o JSX (o conteúdo de um bloco fica), sem
+ * import/export e sem expressões; `<ApiTable name="X">` vira a tabela do
+ * `ApiDoc` de X. Os links do site apontam para o `.md`.
+ */
+export async function mdxMarkdown(
+  source: string,
+  context: MarkdownContext & {
+    loadApi: (name: string) => ApiDoc | undefined | Promise<ApiDoc | undefined>;
+  },
+): Promise<string> {
+  const tree = processor.parse(source) as MdNode;
+  const front = tree.children?.find((node) => node.type === "yaml");
+  const fields = (front?.value ? parseYaml(front.value) : {}) as {
+    title?: string;
+    description?: string;
+  };
+  const tables = new Map<string, string>();
+  for (const name of collectApiTables(tree, new Set())) {
+    const doc = await context.loadApi(name);
+    if (!doc) {
+      throw new Error(
+        `<ApiTable name="${name}">: sem ApiDoc gerado para "${name}". Use o nome exportado pelo kit (/api/<Nome>).`,
+      );
+    }
+    tables.set(name, apiMarkdown(doc, context, 3));
+  }
+  const [clean] = stripMdx(tree, tables, context.base);
+  const body = processor.stringify(clean as never).trim();
+  const header = [
+    fields.title ? heading(1, fields.title) : "",
+    fields.description ? rewriteLinks(fields.description, context.base) : "",
+  ].filter(Boolean);
+  return `${[...header, body].filter(Boolean).join("\n\n")}\n`;
+}
+
+// ── llms.txt e os arquivos juntos ──────────────────────────────────────────
+
+const sectionOrder: readonly LlmsPage["section"][] = [...sectionIds, "api"];
+
+/**
+ * O `llms.txt`: o nome do site, a frase, o parágrafo dos arquivos e, por
+ * seção na ordem do menu (a API por último), um link `.md` por página com a
+ * frase dela. As páginas entram na ordem dada.
+ */
+export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext): string {
+  const { messages, base } = context;
+  const blocks = [
+    heading(1, messages.siteName),
+    `> ${messages.llms.summary}`,
+    messages.llms.intro({
+      full: `${base}llms-full.txt`,
+      components: `${base}llms-components.txt`,
+    }),
+  ];
+  for (const section of sectionOrder) {
+    const inSection = pages.filter((page) => page.section === section);
+    if (inSection.length === 0) continue;
+    blocks.push(heading(2, section === "api" ? messages.llms.api : messages.sections[section]));
+    blocks.push(
+      inSection
+        .map((page) => {
+          const description = cell(rewriteLinks(page.description, base));
+          const link = `[${page.title}](${markdownHref(page.path, base)})`;
+          return description ? `- ${link}: ${description}` : `- ${link}`;
+        })
+        .join("\n"),
+    );
+  }
+  return `${blocks.join("\n\n")}\n`;
+}
+
+// Os `.md` um depois do outro, separados por uma linha horizontal.
+function joinPages(pages: readonly LlmsPage[]): string {
+  return `${pages.map((page) => page.markdown.trim()).join("\n\n---\n\n")}\n`;
+}
+
+/** O `llms-full.txt`: todos os `.md`, na ordem dada. */
+export function llmsFull(pages: readonly LlmsPage[]): string {
+  return joinPages(pages);
+}
+
+/** O `llms-components.txt`: só os componentes (as páginas de Componentes e as de API). */
+export function llmsComponents(pages: readonly LlmsPage[]): string {
+  return joinPages(
+    pages.filter((page) => page.section === "componentes" || page.section === "api"),
+  );
+}

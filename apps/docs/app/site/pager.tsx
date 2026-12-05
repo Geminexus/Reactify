@@ -12,7 +12,12 @@ export function Pager({ prev, next }: { prev?: NavLink; next?: NavLink }) {
   const { messages } = useSiteLocale();
   if (!prev && !next) return null;
   return (
-    <nav aria-label={messages.pager} className="mt-12 flex flex-col gap-3 sm:flex-row sm:gap-4">
+    <nav
+      aria-label={messages.pager}
+      // Fora do índice da busca: o título da vizinha não é conteúdo desta página.
+      data-pagefind-ignore="all"
+      className="mt-12 flex flex-col gap-3 sm:flex-row sm:gap-4"
+    >
       {prev ? (
         <Link to={prev.href} rel="prev" className={cardClass}>
           <ChevronLeftIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />

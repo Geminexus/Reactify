@@ -233,6 +233,33 @@ export function pageRoutes(pages: SourcePage[], active: readonly string[]): Page
   return routes;
 }
 
+/** Os componentes com `ApiDoc` gerado (`generated/api/index.json`); vazio antes da 1ª geração. */
+export function readApiNames(generatedDir: string): string[] {
+  const index = path.join(generatedDir, "index.json");
+  if (!existsSync(index)) return [];
+  return (JSON.parse(readFileSync(index, "utf8")) as { components: string[] }).components;
+}
+
+/**
+ * As rotas dos textos para agentes (rotas de recurso, pré-renderizadas como
+ * arquivo): `llms.txt`, `llms-full.txt` e `llms-components.txt` na raiz, o
+ * `.md` de cada página (o endereço dela com `.md`, nos mesmos idiomas das
+ * páginas) e o de cada página de API (`/api/<Nome>.md`).
+ */
+export function markdownRoutes(
+  pages: SourcePage[],
+  active: readonly string[],
+  apiNames: readonly string[],
+): { id: string; path: string }[] {
+  return [
+    { id: "llms", path: "/llms.txt" },
+    { id: "llms-full", path: "/llms-full.txt" },
+    { id: "llms-components", path: "/llms-components.txt" },
+    ...pageRoutes(pages, active).map((page) => ({ id: `md:${page.id}`, path: `${page.path}.md` })),
+    ...apiNames.map((name) => ({ id: `md:api:${name}`, path: `/api/${name}.md` })),
+  ];
+}
+
 /**
  * As rotas do início nos idiomas ativos além do pt-BR (`/en`); o do pt-BR é
  * o `index`. Sem elas, a marca e o "voltar ao início" de outro idioma dariam 404.

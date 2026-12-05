@@ -52,7 +52,7 @@ export function TocCollapsible({ items }: { items: TocItem[] }) {
   const { messages } = useSiteLocale();
   if (items.length === 0) return null;
   return (
-    <Collapsible className="rounded-lg border border-border lg:hidden">
+    <Collapsible data-pagefind-ignore="all" className="rounded-lg border border-border lg:hidden">
       <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between rounded-lg px-3.5 text-ui font-semibold focus-visible:focus-outline">
         {messages.onThisPage}
         <ChevronDownIcon

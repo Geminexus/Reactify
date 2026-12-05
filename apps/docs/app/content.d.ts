@@ -4,3 +4,8 @@ declare module "virtual:docs-content" {
 
   export const entries: ContentEntry[];
 }
+
+// O texto de cada página `.mdx`, pelo caminho em `content/` (`pt-BR/estilos/cor.mdx`).
+declare module "virtual:docs-mdx-sources" {
+  export const sources: Record<string, string>;
+}

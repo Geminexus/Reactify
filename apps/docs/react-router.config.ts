@@ -1,19 +1,24 @@
-import fs from "node:fs";
 import path from "node:path";
 import type { Config } from "@react-router/dev/config";
 
-import { pageRoutes, readContent, readExampleIds } from "./app/lib/content-source.ts";
+import {
+  markdownRoutes,
+  pageRoutes,
+  readApiNames,
+  readContent,
+  readExampleIds,
+} from "./app/lib/content-source.ts";
 import { defaultLocale, locales } from "./app/lib/locale.ts";
-import { relocateBuild } from "./app/lib/relocate-build.ts";
+import { relocateBuild, removeResourceData } from "./app/lib/relocate-build.ts";
 
 /**
  * As páginas de API (`/api/<Nome>`, e `/<idioma>/api/<Nome>`), uma por
  * componente do índice que o `scripts/build-api.mjs` grava antes do build.
  */
+const apiNames = () => readApiNames(path.join(import.meta.dirname, "generated/api"));
+
 function apiPaths(): string[] {
-  const index = path.join(import.meta.dirname, "generated/api/index.json");
-  if (!fs.existsSync(index)) return [];
-  const { components } = JSON.parse(fs.readFileSync(index, "utf8")) as { components: string[] };
+  const components = apiNames();
   return locales.flatMap((locale) => {
     const prefix = locale === defaultLocale ? "" : `/${locale}`;
     return components.map((name) => `${prefix}/api/${name}`);
@@ -37,6 +42,15 @@ function componentPaths(): string[] {
 }
 
 /**
+ * Os textos para agentes: `llms.txt`, `llms-full.txt`, `llms-components.txt`
+ * e o `.md` de cada página e de cada API (as mesmas rotas de `app/routes.ts`).
+ */
+function markdownPaths(): string[] {
+  const content = readContent(path.join(import.meta.dirname, "content"));
+  return markdownRoutes(content, locales, apiNames()).map((item) => item.path);
+}
+
+/**
  * Prefixo do site publicado (`DOCS_BASE=/Reactify/` no Pages); padrão `/`.
  * Sempre com barra no fim, como o `base` do Vite pede.
  */
@@ -50,11 +64,15 @@ export default {
   // As rotas vêm do conteúdo (`app/routes.ts`): pré-renderiza todas, mais a
   // API de cada componente (rota com parâmetro, fora do `getStaticPaths`).
   async prerender({ getStaticPaths }) {
-    return [...getStaticPaths(), ...apiPaths(), ...componentPaths()];
+    return [...getStaticPaths(), ...apiPaths(), ...componentPaths(), ...markdownPaths()];
   },
   // Com base, as páginas saem em `build/client/<base>/`: sobem para a raiz,
   // ao lado dos assets, e `build/client` fica pronto para publicar na base.
+  // Os textos para agentes são rotas de recurso: o `.data` que o React Router
+  // grava ao lado de cada um não serve a ninguém e sai.
   buildEnd({ reactRouterConfig }) {
-    relocateBuild(path.join(reactRouterConfig.buildDirectory, "client"), docsBase);
+    const client = path.join(reactRouterConfig.buildDirectory, "client");
+    relocateBuild(client, docsBase);
+    removeResourceData(client, markdownPaths());
   },
 } satisfies Config;

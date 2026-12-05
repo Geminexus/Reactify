@@ -5,7 +5,7 @@ import { useSiteLocale } from "../i18n";
 import type { NavSection } from "../lib/nav";
 import { Brand } from "./brand";
 import { LocaleSwitcher } from "./locale-switcher";
-import { SearchButton } from "./search-button";
+import { Search } from "./search";
 import { ThemeToggle } from "./theme-toggle";
 
 export interface SiteAppBarProps {
@@ -55,7 +55,7 @@ export function SiteAppBar({ sections }: SiteAppBarProps) {
           sections ? "flex flex-1 justify-end" : "flex flex-1 justify-end md:justify-start"
         }
       >
-        <SearchButton />
+        <Search />
       </div>
     </AppBar>
   );
