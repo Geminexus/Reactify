@@ -1,0 +1,13 @@
+/* Tema do site: o mesmo que o app consumidor monta (Tailwind, fontes e o tema
+   do kit), com o `@source` no código do pacote e no do site. */
+@import "tailwindcss" source(none);
+@source "../../../packages/reactify/src";
+@source "./";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "../../../packages/reactify/src/styles/theme.css";
+
+/* Seleção de texto na cor da marca, nos dois temas. */
+::selection {
+  background-color: color-mix(in oklch, var(--brand) 28%, transparent);
+}

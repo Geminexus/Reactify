@@ -18,6 +18,8 @@ STORYBOOK := @geminexus/reactify-storybook
 STORYBOOK_PORT := 16106
 PLAYGROUND := @geminexus/reactify-playground
 PLAYGROUND_PORT := 16107
+DOCS := @geminexus/reactify-docs
+DOCS_PORT := 16108
 
 UID := $(shell id -u)
 GID := $(shell id -g)
@@ -44,6 +46,7 @@ REF ?= origin/main
         test\:playground test\:scripts \
         gate\:full gate\:forbidden gate\:changeset \
         storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
+        docs\:up docs\:build \
         release\:changeset release\:status release\:npm-bootstrap \
         repo\:status repo\:sync repo\:shell repo\:clean
 
@@ -106,13 +109,14 @@ deps\:install: tools-image .cache .pnpm-store ## Instala as dependências do wor
 	$(PNPM) install
 
 # ── code ────────────────────────────────────────────────────────────────────
-# Pacote e apps (bancada e playground): formato e lint valem para todos.
-APPS_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(PLAYGROUND)
+# Pacote e apps (bancada, playground e site): formato e lint valem para todos.
+APPS_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(PLAYGROUND) --filter $(DOCS)
+TYPECHECK_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(DOCS)
 
 code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e dos apps
 	$(PNPM) $(APPS_FILTER) run format:check
 	$(PNPM) $(APPS_FILTER) run lint
-	$(PNPM) --filter $(PKG) --filter $(STORYBOOK) run typecheck
+	$(PNPM) $(TYPECHECK_FILTER) run typecheck
 
 code\:lint: tools-image ## ESLint do pacote e dos apps
 	$(PNPM) $(APPS_FILTER) run lint
@@ -120,8 +124,8 @@ code\:lint: tools-image ## ESLint do pacote e dos apps
 code\:format: tools-image ## Prettier --write no pacote e nos apps
 	$(PNPM) $(APPS_FILTER) run format
 
-code\:typecheck: tools-image ## tsc --noEmit do pacote e da bancada
-	$(PNPM) --filter $(PKG) --filter $(STORYBOOK) run typecheck
+code\:typecheck: tools-image ## tsc --noEmit do pacote, da bancada e do site
+	$(PNPM) $(TYPECHECK_FILTER) run typecheck
 
 code\:build: tools-image ## Builda o pacote em packages/reactify/dist (JS ESM, .d.ts e CSS)
 	$(PNPM) --filter $(PKG) run build
@@ -133,8 +137,9 @@ code\:lint-workflows: ## actionlint nos workflows do GitHub
 	docker run --rm -v $(CURDIR):/repo -w /repo rhysd/actionlint:$(ACTIONLINT_VERSION) -color
 
 # ── test ────────────────────────────────────────────────────────────────────
-test\:unit: tools-image ## Testes unitários (vitest, projeto unit)
+test\:unit: tools-image ## Testes unitários (vitest: projeto unit do pacote e os do site)
 	$(PNPM) --filter $(PKG) run test
+	$(PNPM) --filter $(DOCS) run test
 
 test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
 	$(PNPM) --filter $(PKG) run test:changed $(REF)
@@ -209,6 +214,16 @@ playground\:up: tools-image ## Sobe o playground (dev server) em http://localhos
 	$(RUN) -p $(PLAYGROUND_PORT):$(PLAYGROUND_PORT) $(TOOLS_IMAGE) \
 	  pnpm --filter $(PLAYGROUND) run dev
 
+# ── docs ────────────────────────────────────────────────────────────────────
+# O site de docs (apps/docs): React Router com pré-renderização estática.
+# `DOCS_BASE=/reactify/ make docs:build` gera o site para um subcaminho (Pages).
+docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16108
+	$(RUN) -p $(DOCS_PORT):$(DOCS_PORT) $(TOOLS_IMAGE) \
+	  pnpm --filter $(DOCS) run dev
+
+docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
+	$(RUN) -e DOCS_BASE $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
+
 # ── release ─────────────────────────────────────────────────────────────────
 # Interativo (precisa de TTY): cria o .changeset/*.md da mudança.
 release\:changeset: tools-image ## Cria um changeset (interativo)
@@ -242,4 +257,5 @@ repo\:shell: tools-image ## Shell interativo na imagem de ferramentas
 repo\:clean: ## Remove node_modules, builds e artefatos de teste
 	rm -rf node_modules packages/*/node_modules apps/*/node_modules \
 	       packages/reactify/dist apps/storybook/storybook-static apps/playground/dist \
+	       apps/docs/build apps/docs/.react-router \
 	       test-results playwright-report apps/*/test-results apps/*/playwright-report

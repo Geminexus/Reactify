@@ -1,0 +1,87 @@
+import type { ComponentGroupId, SectionId } from "../lib/sections";
+
+/** Os textos da interface do site. Cada idioma traz o dicionário inteiro. */
+export interface SiteMessages {
+  /** Nome do idioma, no próprio idioma (seletor de idioma e rodapé). */
+  languageName: string;
+  /** Nome do seletor de idioma. */
+  language: string;
+  home: string;
+  /** Rótulo do link da marca, para a página inicial. */
+  brandHome: string;
+  /** Navegação por seção da barra do topo (na página inicial). */
+  sectionsNav: string;
+  docNavigation: string;
+  search: string;
+  searchShortcut: string;
+  /** Motivo do botão de busca desabilitado, até a busca existir. */
+  searchUnavailable: string;
+  toggleTheme: string;
+  onThisPage: string;
+  pager: string;
+  previous: string;
+  next: string;
+  fallbackTitle: string;
+  fallbackBody: string;
+  license: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  errorTitle: string;
+  errorBody: string;
+  backHome: string;
+  heroTitle: string;
+  heroBody: string;
+  getStarted: string;
+  seeComponents: string;
+  sections: Record<SectionId, string>;
+  groups: Record<ComponentGroupId, string>;
+}
+
+export const ptBR: SiteMessages = {
+  languageName: "Português (Brasil)",
+  language: "Idioma",
+  home: "Início",
+  brandHome: "Reactify, página inicial",
+  sectionsNav: "Seções",
+  docNavigation: "Navegação da doc",
+  search: "Buscar na doc",
+  searchShortcut: "Ctrl K",
+  searchUnavailable: "A busca chega na próxima versão do site.",
+  toggleTheme: "Alternar tema claro e escuro",
+  onThisPage: "Nesta página",
+  pager: "Página anterior e próxima",
+  previous: "Anterior",
+  next: "Próxima",
+  fallbackTitle: "Esta página ainda não foi traduzida",
+  fallbackBody: "Você está lendo a versão em português.",
+  license: "Licença MIT",
+  notFoundTitle: "Página não encontrada",
+  notFoundBody: "O endereço não existe ou mudou de lugar.",
+  errorTitle: "Algo deu errado",
+  errorBody: "A página não abriu. Recarregue ou volte ao início.",
+  backHome: "Voltar ao início",
+  heroTitle: "Componentes React que se encaixam no seu sistema.",
+  heroBody:
+    "Casca, formulário, dados e feedback prontos para usar. Monte por configuração ou peça por peça, e ajuste em camadas: tokens, padrões, props e partes, sem fork.",
+  getStarted: "Começar",
+  seeComponents: "Ver componentes",
+  sections: {
+    comecar: "Começar",
+    conceitos: "Conceitos",
+    recursos: "Recursos",
+    estilos: "Estilos",
+    componentes: "Componentes",
+    primitivos: "Primitivos",
+  },
+  groups: {
+    casca: "Casca",
+    contencao: "Contenção",
+    navegacao: "Navegação",
+    formulario: "Formulário",
+    dados: "Dados e exibição",
+    selecao: "Seleção",
+    feedback: "Feedback",
+    imagens: "Imagens e ícones",
+    provedores: "Provedores",
+  },
+};

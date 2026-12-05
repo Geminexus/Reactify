@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+
+import { entryFromMdx, pageRoutes, type SourcePage } from "./content-source";
+
+const mdx = (frontmatter: string) => `---\n${frontmatter}\n---\n\nTexto.\n`;
+
+describe("entryFromMdx", () => {
+  it("tira o idioma e o slug do caminho e os campos do frontmatter", () => {
+    const source = mdx(
+      "title: Button\ndescription: Dispara uma ação.\nsection: componentes\ngroup: contencao\norder: 2\ncomponent: Button",
+    );
+    expect(entryFromMdx("pt-BR/componentes/button.mdx", source)).toEqual({
+      locale: "pt-BR",
+      slug: "componentes/button",
+      title: "Button",
+      description: "Dispara uma ação.",
+      section: "componentes",
+      group: "contencao",
+      order: 2,
+      component: "Button",
+    });
+  });
+
+  it("usa `order` 0 quando o frontmatter não diz", () => {
+    const source = mdx("title: Cor\ndescription: Os papéis de cor.\nsection: estilos");
+    expect(entryFromMdx("pt-BR/estilos/cor.mdx", source).order).toBe(0);
+  });
+
+  it("recusa seção fora da lista, dizendo o arquivo e as opções", () => {
+    const source = mdx("title: Cor\ndescription: x\nsection: fundamentos");
+    expect(() => entryFromMdx("pt-BR/estilos/cor.mdx", source)).toThrow(
+      /pt-BR\/estilos\/cor\.mdx.*section.*comecar/s,
+    );
+  });
+
+  it("recusa página de Componentes sem categoria", () => {
+    const source = mdx("title: Button\ndescription: x\nsection: componentes");
+    expect(() => entryFromMdx("pt-BR/componentes/button.mdx", source)).toThrow(/group/);
+  });
+
+  it("recusa arquivo sem frontmatter ou sem título", () => {
+    expect(() => entryFromMdx("pt-BR/comecar/x.mdx", "# Só texto\n")).toThrow(/frontmatter/);
+    expect(() => entryFromMdx("pt-BR/comecar/x.mdx", mdx("section: comecar"))).toThrow(/title/);
+  });
+});
+
+describe("pageRoutes", () => {
+  const page = (locale: string, slug: string): SourcePage => ({
+    file: `${locale}/${slug}.mdx`,
+    entry: { locale, slug, title: slug, description: "", section: "comecar", order: 0 },
+  });
+
+  it("dá uma rota por página, no endereço do idioma", () => {
+    expect(pageRoutes([page("pt-BR", "comecar/instalacao")], ["pt-BR"])).toEqual([
+      {
+        id: "pt-BR:comecar/instalacao",
+        path: "/comecar/instalacao",
+        file: "pt-BR/comecar/instalacao.mdx",
+      },
+    ]);
+  });
+
+  it("serve a página do pt-BR no prefixo de outro idioma ativo que não a traduziu", () => {
+    const pages = [
+      page("pt-BR", "comecar/instalacao"),
+      page("pt-BR", "comecar/temas"),
+      page("en", "comecar/temas"),
+    ];
+    expect(pageRoutes(pages, ["pt-BR", "en"]).map((route) => [route.path, route.file])).toEqual([
+      ["/comecar/instalacao", "pt-BR/comecar/instalacao.mdx"],
+      ["/comecar/temas", "pt-BR/comecar/temas.mdx"],
+      ["/en/comecar/temas", "en/comecar/temas.mdx"],
+      ["/en/comecar/instalacao", "pt-BR/comecar/instalacao.mdx"],
+    ]);
+  });
+
+  it("ignora o conteúdo de um idioma que não está ativo", () => {
+    const pages = [page("pt-BR", "comecar/temas"), page("en", "comecar/temas")];
+    expect(pageRoutes(pages, ["pt-BR"]).map((route) => route.path)).toEqual(["/comecar/temas"]);
+  });
+});
