@@ -1,6 +1,7 @@
 import { apis } from "virtual:api-catalog";
 
 import { defaultLocale, pathFor } from "../lib/locale";
+import type { ContentEntry } from "../lib/nav";
 import { contentEntries } from "../site/content";
 import { buildCatalog, type CatalogGroup } from "./catalog";
 import { componentCategories } from "./categories";
@@ -11,23 +12,23 @@ import { componentCategories } from "./categories";
  * tradução) ou a de API.
  */
 export function siteCatalog(locale: string): CatalogGroup[] {
-  const pages = new Map<string, string>();
+  const pages = new Map<string, ContentEntry>();
   // O pt-BR primeiro: a página do idioma, quando existe, vence.
   for (const entry of contentEntries) {
-    if (!entry.component) continue;
-    if (entry.locale === defaultLocale && !pages.has(entry.component)) {
-      pages.set(entry.component, pathFor(entry.slug, locale));
-    }
+    if (entry.component && entry.locale === defaultLocale) pages.set(entry.component, entry);
   }
   for (const entry of contentEntries) {
-    if (entry.component && entry.locale === locale) {
-      pages.set(entry.component, pathFor(entry.slug, locale));
-    }
+    if (entry.component && entry.locale === locale) pages.set(entry.component, entry);
   }
   return buildCatalog({
     apis,
     categories: componentCategories,
-    pages: [...pages].map(([component, href]) => ({ component, href })),
+    pages: [...pages].map(([component, entry]) => ({
+      component,
+      href: pathFor(entry.slug, locale),
+      group: entry.group,
+      description: entry.description,
+    })),
     locale,
   });
 }

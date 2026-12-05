@@ -29,6 +29,9 @@ interface ApiRow {
 
 const sections: readonly ApiSection[] = ["props", "events", "slots", "parts"];
 
+/** Até quantas props a API só de props sai sem abas nem filtro. */
+const COMPACT_ROWS = 5;
+
 function rowsOf(doc: ApiDoc): Record<ApiSection, ApiRow[]> {
   return {
     // O JSON traz o tipo numa linha; a união longa quebra só aqui, na tabela.
@@ -202,6 +205,32 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
 
   const needle = query.trim().toLowerCase();
   const all = rowsOf(doc);
+  const inheritsNote =
+    doc.inherits.length > 0 ? (
+      <p className="m-0 pt-3 text-ui text-muted-foreground">
+        {messages.api.inherits(doc.inherits)}
+      </p>
+    ) : null;
+
+  // Pouca coisa (só props, até `COMPACT_ROWS`): a tabela sozinha, sem abas
+  // de zero nem filtro, que pesariam mais que o conteúdo.
+  const compact =
+    all.events.length === 0 &&
+    all.slots.length === 0 &&
+    all.parts.length === 0 &&
+    all.props.length <= COMPACT_ROWS;
+  if (compact) {
+    return (
+      <div data-api-table="" className="@container flex flex-col">
+        {all.props.length > 0 ? (
+          <SectionView section="props" rows={all.props} />
+        ) : (
+          <p className="m-0 text-ui text-muted-foreground">{messages.api.empty.props}</p>
+        )}
+        {inheritsNote}
+      </div>
+    );
+  }
   const tabs: TabConfig[] = sections.map((id) => {
     const rows = all[id].filter((row) => row.name.toLowerCase().includes(needle));
     const body =
@@ -214,12 +243,7 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
       );
     // As props repassadas (do elemento, do Base UI) não entram na lista: a aba
     // diz de onde vêm, para "sem props" não ser lido ao pé da letra.
-    const inherits =
-      id === "props" && doc.inherits.length > 0 ? (
-        <p className="m-0 pt-3 text-ui text-muted-foreground">
-          {messages.api.inherits(doc.inherits)}
-        </p>
-      ) : null;
+    const inherits = id === "props" ? inheritsNote : null;
     return {
       value: id,
       label: messages.api.tabs[id],
@@ -236,8 +260,10 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
   return (
     // `data-api-table`: o `pagefind.yml` tira as abas e o cabeçalho do índice.
     <div data-api-table="" className="@container relative flex flex-col gap-3">
+      {/* O nome da peça no rótulo: com duas tabelas na página, o leitor de
+          tela distingue um filtro do outro. */}
       <TextField
-        label={messages.api.filter}
+        label={messages.api.filterOf(doc.name)}
         placeholder={messages.api.filter}
         value={query}
         onChange={(value) => setQuery(value ?? "")}
@@ -247,7 +273,7 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
         classNames={{ label: "sr-only" }}
       />
       <Tabs
-        label={messages.api.sections}
+        label={messages.api.sectionsOf(doc.name)}
         tabs={tabs}
         value={section}
         onValueChange={(value) => setSection(value as ApiSection)}

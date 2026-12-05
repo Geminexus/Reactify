@@ -62,31 +62,47 @@ function useThemeTokens(names: readonly string[]): Record<string, string> {
   return values;
 }
 
-/** Um papel de cor: o nome, o token, onde se usa e o token do texto da amostra. */
+/**
+ * Preto ou branco sobre a cor, o que contrastar mais: a mesma conta do
+ * `--primary-foreground` do kit (pela luminância Y, corte em 0,179). Serve ao
+ * papel sem um token de texto que valha nos dois temas (o teal da marca).
+ */
+const autoInk = (color: string) =>
+  `color(from ${color} xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1)) clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1)))`;
+
+/**
+ * Um papel de cor: o nome, o token, onde se usa e o token do texto da
+ * amostra (sem ele, preto ou branco conforme o fundo).
+ */
 export interface ColorRole {
   name: string;
   token: string;
   use: string;
   /** O token da cor do "Aa" sobre a amostra. */
-  ink: string;
+  ink?: string;
 }
 
 /** Os papéis principais, cada um com a amostra pintada pelo próprio token. */
 export function ColorRoles({ roles }: { roles: readonly ColorRole[] }) {
   return (
-    <ul className="m-0 my-4 grid list-none grid-cols-1 gap-3 p-0 min-[30rem]:grid-cols-2 xl:grid-cols-3">
+    <ul className="m-0 my-4 grid list-none grid-cols-2 gap-3 p-0 xl:grid-cols-3">
       {roles.map((role) => (
         <li key={role.token} className="overflow-hidden rounded-lg border border-border bg-card">
           <div
             aria-hidden
-            className="flex h-20 items-end border-b border-border px-3 py-2 text-heading font-bold"
-            style={{ background: `var(--${role.token})`, color: `var(--${role.ink})` }}
+            className="flex h-14 items-end border-b border-border px-3 py-1.5 text-heading font-bold md:h-20 md:py-2"
+            style={{
+              background: `var(--${role.token})`,
+              color: role.ink ? `var(--${role.ink})` : autoInk(`var(--${role.token})`),
+            }}
           >
             Aa
           </div>
           <div className="flex flex-col gap-0.5 px-3 py-2.5">
             <span className="text-ui font-semibold text-foreground">{role.name}</span>
-            <code className="font-mono text-meta text-muted-foreground">--{role.token}</code>
+            <code className="font-mono text-meta [overflow-wrap:anywhere] text-muted-foreground">
+              --{role.token}
+            </code>
             <span className="text-meta text-muted-foreground">{role.use}</span>
           </div>
         </li>

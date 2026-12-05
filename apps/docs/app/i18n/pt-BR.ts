@@ -64,10 +64,15 @@ export interface SiteMessages {
     pageTitle: (name: string) => string;
     /** Frase da página (`<meta name="description">`). */
     pageDescription: (name: string) => string;
-    /** Nome da lista de abas. */
-    sections: string;
+    /** Título da API de uma exportação dentro de outra página (a família de primitivos). */
+    heading: (name: string) => string;
+    /** Nome da lista de abas, com a peça (duas tabelas na página não repetem o nome). */
+    sectionsOf: (name: string) => string;
     tabs: Record<ApiSection, string>;
+    /** O texto de dentro do filtro. */
     filter: string;
+    /** O rótulo do filtro, com a peça. */
+    filterOf: (name: string) => string;
     columns: { name: string; type: string; default: string; description: string; usage: string };
     required: string;
     /** Seção sem nenhum item. */
@@ -131,6 +136,9 @@ export interface HomeMessages {
   /** Nome do comando de instalação, para o leitor de tela. */
   install: string;
   copyInstall: string;
+  /** Abaixo do comando: o que falta além do pacote, com o link para a Instalação. */
+  installRest: string;
+  installGuide: string;
   modes: {
     title: string;
     body: string;
@@ -286,6 +294,8 @@ export const ptBR: SiteMessages = {
   homePage: {
     install: "Comando de instalação",
     copyInstall: "Copiar o comando",
+    installRest: "Depois, as fontes, o tema e o provider:",
+    installGuide: "veja a Instalação",
     modes: {
       title: "Schema-driven ou convencional",
       body: "A mesma tela dos dois jeitos. O FormBuilder e os campos soltos usam o mesmo renderizador: o visual e a validação são iguais.",
@@ -352,9 +362,11 @@ export const ptBR: SiteMessages = {
     crumb: "API",
     pageTitle: (name) => `API do ${name}`,
     pageDescription: (name) => `API do ${name}: props, eventos, slots e partes, gerada dos tipos.`,
-    sections: "Seções da API",
+    heading: (name) => `API do ${name}`,
+    sectionsOf: (name) => `Seções da API do ${name}`,
     tabs: { props: "Props", events: "Eventos", slots: "Slots", parts: "Partes" },
     filter: "Filtrar por nome",
+    filterOf: (name) => `Filtrar a API do ${name} por nome`,
     columns: {
       name: "Nome",
       type: "Tipo",

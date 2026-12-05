@@ -1,8 +1,9 @@
 export interface Fatura {
   numero: string;
   cliente: string;
-  valor: string;
-  vencimento: string;
+  /** Em reais; a tela formata com o `useFormat` do kit. */
+  valor: number;
+  vencimento: Date;
   paga: boolean;
 }
 
@@ -10,22 +11,22 @@ export const faturas: Fatura[] = [
   {
     numero: "2026-0410",
     cliente: "Mercado Bom Preço",
-    valor: "R$ 1.284,90",
-    vencimento: "08/12",
+    valor: 1284.9,
+    vencimento: new Date(2026, 11, 8),
     paga: true,
   },
   {
     numero: "2026-0411",
     cliente: "Padaria Estrela",
-    valor: "R$ 312,00",
-    vencimento: "10/12",
+    valor: 312,
+    vencimento: new Date(2026, 11, 10),
     paga: false,
   },
   {
     numero: "2026-0412",
     cliente: "Farmácia Vida Nova e Drogaria Popular do Centro",
-    valor: "R$ 2.075,40",
-    vencimento: "12/12",
+    valor: 2075.4,
+    vencimento: new Date(2026, 11, 12),
     paga: false,
   },
 ];

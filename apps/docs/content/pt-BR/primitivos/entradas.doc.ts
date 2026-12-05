@@ -14,7 +14,7 @@ export default definePrimitiveFamily({
   name: "Entradas",
   slug: "entradas",
   summary:
-    "Os controles crus de entrada, sobre o Base UI, para montar um campo fora do padrão. No formulário do dia a dia, use os [campos do kit](/componentes), que já trazem rótulo, erro e validação.",
+    "Os controles crus de entrada, sobre o Base UI, para montar um campo fora do padrão. No formulário do dia a dia, use os [campos do kit](/componentes#formulario), que já trazem rótulo, erro e validação.",
   sections: [
     {
       title: "Field",

@@ -24,7 +24,7 @@ const NAMES_PER_CATEGORY = 5;
 function SectionHeading({ id, title, body }: { id: string; title: string; body?: string }) {
   return (
     <>
-      <h2 id={id} className="text-heading text-balance text-foreground">
+      <h2 id={id} className="text-section text-balance text-foreground">
         {title}
       </h2>
       {body && <p className="mt-2 max-w-[62ch] text-body text-muted-foreground">{body}</p>}
@@ -32,12 +32,12 @@ function SectionHeading({ id, title, body }: { id: string; title: string; body?:
   );
 }
 
+// O painel do resultado com a mesma moldura do `CodeBlock` ao lado (fio,
+// raio, fundo e o título no mesmo lugar): os três leem como um conjunto.
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-      <h3 className="border-b border-border px-4 py-2.5 text-ui font-semibold text-foreground">
-        {title}
-      </h3>
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-input dark:bg-input/30">
+      <h3 className="m-0 px-4 pt-4 text-sm font-medium text-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -50,9 +50,10 @@ function InstallCommand() {
     <div
       role="group"
       aria-label={messages.homePage.install}
-      className="flex h-11 w-full max-w-sm items-center gap-3 rounded-lg border border-border bg-card ps-4 pe-1 text-start"
+      className="flex min-h-11 w-full max-w-sm items-center gap-3 rounded-lg border border-border bg-card py-1 ps-4 pe-1 text-start"
     >
-      <code className="min-w-0 flex-1 overflow-x-auto font-mono text-ui whitespace-nowrap text-foreground">
+      {/* Quebra em vez de rolar: faixa rolável sem foco o teclado não alcança. */}
+      <code className="min-w-0 flex-1 font-mono text-ui [overflow-wrap:anywhere] text-foreground">
         <span aria-hidden className="text-muted-foreground select-none">
           ${" "}
         </span>
@@ -109,7 +110,6 @@ export default function Home() {
   const firstOf = (id: string) =>
     nav.find((section) => section.id === id)?.groups[0]?.links[0]?.href;
   const start = firstOf("comecar");
-  const components = firstOf("componentes");
   const allComponents = pathFor("componentes", locale);
   const text = messages.homePage;
 
@@ -127,7 +127,7 @@ export default function Home() {
             className="size-28 md:size-44"
           />
           {/* O título da home é maior que o `text-display` das páginas: é a vitrine. */}
-          <h1 className="mt-8 max-w-[18ch] text-display text-[2.25rem] leading-[1.1] tracking-[-0.03em] text-balance text-foreground md:mt-9 md:text-[3.25rem] md:leading-[1.06] md:tracking-[-0.035em]">
+          <h1 className="mt-8 max-w-[18ch] text-hero-compact text-balance text-foreground md:mt-9 md:text-hero">
             {messages.heroTitle}
           </h1>
           <p className="mt-4 max-w-[58ch] text-body text-pretty text-muted-foreground md:mt-5">
@@ -145,14 +145,24 @@ export default function Home() {
                 {messages.getStarted}
               </Button>
             )}
-            {components && (
-              <Button href={allComponents} size="lg" variant="outlined" color="neutral">
-                {messages.seeComponents}
-              </Button>
-            )}
+            {/* "Todos os componentes" sempre existe (a lista sai do ApiDoc). */}
+            <Button href={allComponents} size="lg" variant="outlined" color="neutral">
+              {messages.seeComponents}
+            </Button>
           </div>
-          <div className="mt-6 flex w-full justify-center">
+          <div className="mt-6 flex w-full flex-col items-center gap-2">
             <InstallCommand />
+            {start && (
+              <p className="m-0 text-meta text-muted-foreground">
+                {text.installRest}{" "}
+                <Link
+                  to={start}
+                  className="rounded-xs font-medium text-primary-outline underline decoration-primary-outline/40 underline-offset-3 hover:decoration-primary-outline focus-visible:focus-outline"
+                >
+                  {text.installGuide}
+                </Link>
+              </p>
+            )}
           </div>
         </section>
 
@@ -172,7 +182,7 @@ export default function Home() {
               className="min-w-0"
             />
             <Panel title={text.modes.result}>
-              <div className="p-4 md:p-5">
+              <div className="p-4">
                 <OrderSample />
               </div>
             </Panel>
