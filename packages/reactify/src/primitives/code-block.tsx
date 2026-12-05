@@ -146,6 +146,12 @@ function CodeBlockContent({
   lineNumbers?: boolean;
   startLine?: number;
 }) {
+  const { messages } = useKit();
+  // O bloco rola e entra no Tab: o leitor de tela precisa dizer o que é o
+  // foco. Grupo com nome, e não `region`: região é marco da página, e uma
+  // resposta com dois blocos de JSON teria dois marcos com o mesmo nome. Sem
+  // `aria-label` nem `aria-labelledby` de quem monta, o nome é "Código".
+  const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
   return (
     <pre
       data-slot="code-block-content"
@@ -153,6 +159,8 @@ function CodeBlockContent({
       data-numbered={lineNumbers || undefined}
       dir="ltr"
       tabIndex={0}
+      role="group"
+      aria-label={named ? undefined : messages.codeBlock(undefined)}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
         "min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto px-4 py-4 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-3 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",

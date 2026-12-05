@@ -1,6 +1,8 @@
-import { expect, waitFor } from "storybook/test";
+import { DownloadIcon } from "lucide-react";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { CodeBlock } from "./code-block";
+import { Button } from "../../actions/button/button";
 import { defaultCodeTheme, type CodeTheme } from "../../../lib/highlighter";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -72,7 +74,12 @@ const meta = preview.meta({
     },
     title: {
       control: "text",
-      description: "Nome do arquivo; sem ele, o cabeçalho mostra a linguagem.",
+      description:
+        "Nome do arquivo (texto ou nó com ícone); também nomeia o código no leitor de tela. Sem ele, o cabeçalho mostra a linguagem.",
+    },
+    actions: {
+      control: false,
+      description: "Ações do bloco (baixar, abrir no editor), antes do botão de copiar.",
     },
     wrap: {
       control: "boolean",
@@ -199,6 +206,44 @@ export const Tema = meta.story({
       },
       { timeout: 10000 },
     );
+  },
+});
+
+export const ComAcoes = meta.story({
+  name: "Com ações",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`actions` entra antes do botão de copiar: aqui, baixar a fatura. Use botões só de ícone com `aria-label`, no tamanho do copiar. Com título, o código se chama pelo título no leitor de tela.",
+      },
+    },
+  },
+  args: { title: "fatura-FT-2026-1187.json", language: "json", code: invoiceSample },
+  render: (args) => (
+    <CodeBlock
+      {...args}
+      actions={
+        <Button
+          variant="text"
+          size="icon"
+          aria-label="Baixar fatura-FT-2026-1187.json"
+          onClick={fn()}
+          className="size-6 pointer-coarse:size-11"
+        >
+          <DownloadIcon aria-hidden className="size-3" />
+        </Button>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("group", { name: "fatura-FT-2026-1187.json" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: "Baixar fatura-FT-2026-1187.json" }),
+    ).toBeInTheDocument();
   },
 });
 

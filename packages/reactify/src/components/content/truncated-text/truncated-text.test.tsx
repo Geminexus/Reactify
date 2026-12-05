@@ -46,6 +46,36 @@ describe("TruncatedText", () => {
     expect(screen.getByText("Caneca")).toHaveClass("custom-defaults", "custom-instance");
   });
 
+  it("lines 2 abre o tooltip quando corta na altura", async () => {
+    // Em duas linhas a largura cabe; o que sobra é a altura.
+    stubWidths(240, 240);
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(96);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(48);
+    const description =
+      "Caneca de porcelana esmaltada, 350 ml, com alça larga e acabamento fosco por fora";
+    render(<TruncatedText text={description} lines={2} />);
+
+    await userEvent.hover(screen.getByText(description));
+
+    expect(await screen.findByText(description, { selector: "div" })).toBeInTheDocument();
+  });
+
+  it("children desenha o nó e o tooltip mostra o text", async () => {
+    stubWidths(400, 120);
+    render(
+      <TruncatedText text="Caneca esmaltada azul, 350 ml">
+        <mark>Caneca</mark> esmaltada azul, 350 ml
+      </TruncatedText>,
+    );
+
+    const term = screen.getByText("Caneca", { selector: "mark" });
+    await userEvent.hover(term);
+
+    expect(
+      await screen.findByText("Caneca esmaltada azul, 350 ml", { selector: "div" }),
+    ).toBeInTheDocument();
+  });
+
   it("classNames.tooltip chega no balão do tooltip, e o padrão soma nele", async () => {
     stubWidths(400, 120);
     render(

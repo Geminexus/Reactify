@@ -1,7 +1,16 @@
-import { createContext, useContext, useState, type ReactElement, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useElementMeasure } from "../../../lib/resize-store";
 import {
@@ -42,9 +51,22 @@ export function useIsClipped(element: HTMLElement | null, content: unknown): boo
 const measureClipped = (element: Element) =>
   element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
 
-export interface TruncatedTextProps {
-  /** O texto inteiro; cortado, aparece completo no tooltip. */
+export interface TruncatedTextProps extends Omit<ComponentProps<"span">, "children"> {
+  /**
+   * O texto inteiro: é o que aparece no tooltip e, sem `children`, o que se
+   * desenha e se mede.
+   */
   text: string;
+  /**
+   * Conteúdo desenhado no lugar do texto (o termo da busca em destaque, um
+   * trecho em negrito). Precisa dizer o mesmo que `text`, que segue no tooltip.
+   */
+  children?: ReactNode;
+  /**
+   * Quantas linhas mostrar antes de cortar com reticências. Padrão `1`; com
+   * mais, o texto quebra e o corte é na altura (descrição num cartão).
+   */
+  lines?: number;
   /** Classes extras no elemento que trunca (largura máxima, tipografia). */
   className?: string;
   /**
@@ -61,39 +83,75 @@ export const truncatedTextParts = ["tooltip"] as const;
 export type TruncatedTextPart = (typeof truncatedTextParts)[number];
 
 /**
- * Texto de uma linha que trunca quando não cabe. Cortado, o tooltip com o
- * texto inteiro abre no mouse e no foco (o `<span>` vira parada de Tab só
- * quando cortado); inteiro, nada muda. O texto completo fica sempre no DOM
- * para o leitor de tela. Funciona solto ou dentro de um `TruncatedTextGroup`.
+ * Texto que trunca quando não cabe: em uma linha (padrão) ou em `lines`
+ * linhas. Cortado, o tooltip com o texto inteiro abre no mouse e no foco (o
+ * `<span>` vira parada de Tab só quando cortado); inteiro, nada muda. O texto
+ * completo fica sempre no DOM para o leitor de tela. Funciona solto ou dentro
+ * de um `TruncatedTextGroup`. As props nativas do `<span>` seguem para ele.
  *
  * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `TruncatedText`) e somam às da instância. A parte
  * `tooltip` (`truncatedTextParts`) é o balão; o texto fica no `className`.
+ *
+ * @example
+ * <TruncatedText text={produto.descricao} lines={2} />
  */
 export function TruncatedText(allProps: TruncatedTextProps) {
-  const { text, className, classNames, render } = useKitDefaults("TruncatedText", allProps);
+  const {
+    text,
+    children,
+    lines: linesProp = 1,
+    className,
+    classNames,
+    render,
+    ref,
+    style,
+    ...rest
+  } = useKitDefaults("TruncatedText", allProps);
   const grouped = useContext(GroupContext);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const clipped = useIsClipped(element, text);
   const [open, setOpen] = useState(false);
+  const lines = Number.isInteger(linesProp) && linesProp >= 1 ? linesProp : 1;
+  if (lines !== linesProp) {
+    warnOnce(
+      `TruncatedText: \`lines\` deve ser um inteiro a partir de 1 (recebeu ${String(linesProp)}). Usando 1.`,
+    );
+  }
+  // O ref de quem usa e o da medida, no mesmo elemento.
+  const setRef = useCallback(
+    (node: HTMLSpanElement | null) => {
+      setElement(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
   const tooltip = (
     <Tooltip open={open && clipped} onOpenChange={setOpen}>
       <TooltipTrigger
-        ref={setElement}
+        {...rest}
+        ref={setRef}
         data-slot="truncated-text"
         render={render ?? <span />}
         // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
         tabIndex={clipped ? 0 : undefined}
+        style={lines > 1 ? { ...style, WebkitLineClamp: lines } : style}
         className={cn(
           // O recuo inicial com margem negativa deixa espaço para a cauda de
           // "j" e afins, que passa da borda à esquerda e o `overflow` cortaria;
           // o texto fica no mesmo lugar.
-          "-ms-[0.125em] block min-w-0 truncate rounded-sm ps-[0.125em] focus-visible:focus-outline",
+          "-ms-[0.125em] min-w-0 rounded-sm ps-[0.125em] focus-visible:focus-outline",
+          // Em mais de uma linha, o texto quebra e o corte é na altura (o
+          // número de linhas vem no `style`).
+          lines > 1
+            ? "[display:-webkit-box] overflow-hidden break-words [-webkit-box-orient:vertical]"
+            : "block truncate",
           className,
         )}
       >
-        {text}
+        {children ?? text}
       </TooltipTrigger>
       <TooltipContent className={cn("text-meta break-words", classNames?.tooltip)}>
         {text}

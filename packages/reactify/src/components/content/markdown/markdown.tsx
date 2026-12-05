@@ -26,12 +26,16 @@ export const markdownParts = [
   "h2",
   "h3",
   "h4",
+  "h5",
+  "h6",
   "p",
   "ul",
   "ol",
   "li",
   "a",
   "strong",
+  "em",
+  "del",
   "blockquote",
   "hr",
   "code",
@@ -58,6 +62,8 @@ export interface MarkdownSlotVars {
   h2: ChildrenVars;
   h3: ChildrenVars;
   h4: ChildrenVars;
+  h5: ChildrenVars;
+  h6: ChildrenVars;
   /**
    * `task`: o parágrafo é a cabeça de um item de tarefa em lista solta e
    * contém a caixa. Nesse caso chame `renderDefault()`: é ele que vira o
@@ -74,6 +80,10 @@ export interface MarkdownSlotVars {
   li: ChildrenVars & { task: boolean };
   a: { href?: string; children: ReactNode };
   strong: ChildrenVars;
+  /** Ênfase (`*texto*`). */
+  em: ChildrenVars;
+  /** Riscado do GFM (`~~texto~~`). */
+  del: ChildrenVars;
   blockquote: ChildrenVars;
   hr: Record<string, never>;
   code: ChildrenVars;
@@ -123,7 +133,17 @@ export interface MarkdownProps {
    * além da própria origem da tela. Imagem de outra origem vira link.
    */
   allowedImageOrigins?: ReadonlyArray<string>;
+  /**
+   * Onde abre o link externo (com esquema, como `https://`): `"new-tab"`
+   * (padrão) abre em nova aba com `rel="noreferrer noopener"`; `"same-tab"`
+   * abre na mesma. O link relativo (`/pedidos/42`) abre sempre na mesma aba,
+   * pelo `linkRenderer` do `KitProvider`.
+   */
+  externalLinks?: MarkdownExternalLinks;
 }
+
+/** Onde abre o link externo do `Markdown`. */
+export type MarkdownExternalLinks = "new-tab" | "same-tab";
 
 const noOrigins: ReadonlyArray<string> = [];
 
@@ -183,12 +203,17 @@ class MarkdownLoadBoundary extends Component<LoadBoundaryProps, { error: unknown
  * HTML cru no texto não é executado: sai como texto (sem `rehype-raw`), e
  * links `javascript:` são descartados pela regra de URL do `react-markdown`.
  * Imagem só carrega da mesma origem ou de `allowedImageOrigins`; a de fora vira
- * link.
- * Links abrem em nova aba com `rel="noreferrer noopener"`.
+ * link. A origem da tela é lida depois da montagem: o primeiro render é igual
+ * no servidor e no cliente.
+ * Os links passam pelo `linkRenderer` do `KitProvider` (o router do app); o
+ * externo abre em nova aba com `rel="noreferrer noopener"` (ver `externalLinks`).
  *
- * `className`, `classNames` e `slots` também vêm dos padrões (`Markdown` em
- * `KitDefaults`): as classes somam, e cada slot do nível mais específico
- * substitui os de fora.
+ * `className`, `classNames`, `slots` e `externalLinks` também vêm dos padrões
+ * (`Markdown` em `KitDefaults`): as classes somam, e cada slot do nível mais
+ * específico substitui os de fora.
+ *
+ * @example
+ * <Markdown>{produto.descricao}</Markdown>
  */
 export function Markdown(props: MarkdownProps) {
   const {
@@ -198,9 +223,10 @@ export function Markdown(props: MarkdownProps) {
     classNames,
     slots,
     allowedImageOrigins = noOrigins,
+    externalLinks = "new-tab",
   } = useKitDefaults("Markdown", props);
   const allowedKey = allowedImageOrigins.join(" ");
-  const { messages } = useKit();
+  const { messages, linkRenderer } = useKit();
   const externalLabel = messages.externalImage;
   const customization = useMemo<MarkdownCustomization>(
     () => ({
@@ -208,8 +234,10 @@ export function Markdown(props: MarkdownProps) {
       slots,
       allowedOrigins: allowedKey ? allowedKey.split(" ") : [],
       externalLabel,
+      externalLinks,
+      linkRenderer,
     }),
-    [classNames, slots, allowedKey, externalLabel],
+    [classNames, slots, allowedKey, externalLabel, externalLinks, linkRenderer],
   );
   const source = useMemo(
     () => (streaming ? closePartialMarkdown(children) : children),

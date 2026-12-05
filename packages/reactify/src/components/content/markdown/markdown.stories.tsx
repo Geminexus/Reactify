@@ -4,7 +4,21 @@ import { expect, userEvent, within } from "storybook/test";
 import { Markdown } from "./markdown";
 import { Button } from "../../actions/button/button";
 import { Card } from "../card/card";
+import { KitProvider, type LinkRenderer } from "../../../lib/kit-provider";
 import preview from "../../../../../../apps/docs/.storybook/preview";
+
+// O "router" da story: o link interno não sai da vitrine; o externo abre a aba.
+const storyLink: LinkRenderer = (href, children, props) => (
+  <a
+    href={href}
+    onClick={(event) => {
+      if (props.target !== "_blank") event.preventDefault();
+    }}
+    {...props}
+  >
+    {children}
+  </a>
+);
 
 const report = `## Resumo da conciliação
 
@@ -87,7 +101,19 @@ const meta = preview.meta({
     classNames: {
       control: "object",
       description:
-        "Classes por elemento (`markdownParts`: `h1`…`h4`, `p`, `ul`, `ol`, `li`, `a`, `strong`, `blockquote`, `hr`, `code`, `codeBlock`, `table`, `thead`, `tr`, `th`, `td`, `img`, `taskCheckbox`), somadas às do kit.",
+        "Classes por elemento (`markdownParts`: `h1`…`h6`, `p`, `ul`, `ol`, `li`, `a`, `strong`, `em`, `del`, `blockquote`, `hr`, `code`, `codeBlock`, `table`, `thead`, `tr`, `th`, `td`, `img`, `taskCheckbox`), somadas às do kit.",
+    },
+    externalLinks: {
+      control: "inline-radio",
+      options: ["new-tab", "same-tab"],
+      description:
+        'Onde abre o link externo (`https://…`): em nova aba, com `rel="noreferrer noopener"`, ou na mesma. O relativo vai sempre pelo `linkRenderer`, na mesma aba.',
+      table: { defaultValue: { summary: '"new-tab"' } },
+    },
+    allowedImageOrigins: {
+      control: "object",
+      description:
+        "Origens de onde imagens podem carregar, além da própria tela; imagem de outra origem vira link.",
     },
     slots: {
       control: false,
@@ -184,6 +210,66 @@ export const ConteudoNaoConfiavel = meta.story({
     },
   },
   args: { children: '<img src="x" onerror="alert(1)">\n\n[abrir](javascript:alert(1))' },
+});
+
+export const LinksInternos = meta.story({
+  name: "Links internos",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O link relativo (`/pedidos/42`) vai pelo `linkRenderer` do `KitProvider`, na mesma aba, como o resto da navegação do app (aqui um `<a>` de teste que não sai da story); o do site da transportadora abre em nova aba.",
+      },
+    },
+  },
+  args: {
+    children: `O [pedido 42](/pedidos/42) saiu do centro de distribuição na terça e segue com a fatura [FT-2026-1187](/faturas/FT-2026-1187).
+
+Acompanhe a entrega no [site da transportadora](https://example.com/rastreio/BR8812345) com o código **BR8812345**. Se o endereço mudou, atualize em [Clientes › Mercado Central](/clientes/mercado-central) antes das 16h.`,
+  },
+  render: (args) => (
+    <KitProvider linkRenderer={storyLink}>
+      <div className="max-w-xl">
+        <Markdown {...args} />
+      </div>
+    </KitProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const order = await canvas.findByRole("link", { name: "pedido 42" });
+    await expect(order).not.toHaveAttribute("target");
+    await expect(canvas.getByRole("link", { name: "site da transportadora" })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
+  },
+});
+
+export const TitulosMenores = meta.story({
+  name: "Títulos menores",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Os seis níveis de título, com ênfase e riscado no texto: `h5` desce ao tamanho do texto de apoio, e `h6` se separa dele pela cor.",
+      },
+    },
+  },
+  args: {
+    children: `# Manual de estoque
+## Recebimento
+### Conferência da nota
+#### Itens com divergência
+##### Avaria no transporte
+Registre a foto da embalagem *antes* de abrir o volume.
+###### Observação
+O prazo antigo de ~~48 horas~~ passou a **24 horas** a partir de dezembro.`,
+  },
+  render: (args) => (
+    <div className="max-w-xl">
+      <Markdown {...args} />
+    </div>
+  ),
 });
 
 export const Celular = meta.story({
