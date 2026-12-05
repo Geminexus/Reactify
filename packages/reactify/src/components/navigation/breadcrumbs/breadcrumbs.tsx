@@ -144,6 +144,12 @@ interface LevelProps {
   classNames?: ClassNames<BreadcrumbsPart>;
 }
 
+// Sem o recuo negativo do `TruncatedText` (margem -0,125em com o mesmo
+// padding): dentro do `li` em `inline-flex`, o Chromium mede o nível mais
+// estreito que o texto, e um rótulo curto ("Caixa 0458") cortava sozinho na
+// linha. Os rótulos da trilha não começam por letra com cauda à esquerda.
+const levelClass = "ms-0 ps-0 rounded-sm focus-visible:focus-outline";
+
 /** Um nível da trilha: ícone e o rótulo, como link ou como página atual. */
 function Level({ item, isLast, classNames }: LevelProps) {
   const { linkRenderer: renderLink } = useKit();
@@ -158,7 +164,7 @@ function Level({ item, isLast, classNames }: LevelProps) {
     return (
       <TruncatedText
         text={item.label}
-        className={cn("max-w-full rounded-sm focus-visible:focus-outline", classNames?.current)}
+        className={cn(levelClass, "max-w-full", classNames?.current)}
         render={
           <BreadcrumbPage>
             {icon}
@@ -174,7 +180,7 @@ function Level({ item, isLast, classNames }: LevelProps) {
     return (
       <TruncatedText
         text={item.label}
-        className="max-w-48 rounded-sm focus-visible:focus-outline"
+        className={cn(levelClass, "max-w-48")}
         render={
           <span>
             {icon}
@@ -190,7 +196,8 @@ function Level({ item, isLast, classNames }: LevelProps) {
     <TruncatedText
       text={item.label}
       className={cn(
-        "max-w-48 rounded-sm transition-colors hover:text-foreground focus-visible:focus-outline",
+        levelClass,
+        "max-w-48 transition-colors hover:text-foreground",
         classNames?.link,
       )}
       render={renderLink(
