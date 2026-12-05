@@ -9,6 +9,7 @@ import {
   readApiNames,
   readContent,
   readExampleIds,
+  readTypeNames,
 } from "./lib/content-source";
 import { defaultLocale, locales } from "./lib/locale";
 
@@ -45,8 +46,10 @@ const perLocale = (pattern: string, file: string, id: string) =>
 
 // Os textos para agentes (`llms.txt` e o `.md` de cada página e de cada API):
 // rotas de recurso, fora da casca, que o build grava como arquivo.
-const apiNames = readApiNames(fileURLToPath(new URL("../generated/api", import.meta.url)));
-const markdown = markdownRoutes(content, locales, apiNames);
+const generatedApi = fileURLToPath(new URL("../generated/api", import.meta.url));
+const apiNames = readApiNames(generatedApi);
+const typeNames = readTypeNames(generatedApi);
+const markdown = markdownRoutes(content, locales, apiNames, typeNames);
 
 export default [
   index("routes/home.tsx"),
@@ -57,6 +60,10 @@ export default [
     ...pages.map((page) =>
       route(page.path, path.posix.join("../content", page.file), { id: page.id }),
     ),
+    // A página de cada tipo do kit (`/api/tipos/<Nome>`), aberta pelos links da tabela.
+    ...(typeNames.length > 0
+      ? perLocale("api/tipos/:name", "routes/api-type.tsx", "api-type")
+      : []),
     ...perLocale("api/:name", "routes/api.tsx", "api"),
     ...(hasDocs ? perLocale("componentes/:slug", "routes/component.tsx", "component") : []),
     ...(hasFamilies

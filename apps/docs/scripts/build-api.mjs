@@ -9,6 +9,14 @@
 // e a descrição de prop com overload, do checker do TypeScript. O tipo sai
 // numa linha (`cleanType`, de `app/api/type-format.ts`, que o Node carrega sem
 // build); a quebra da união longa é da tabela do site.
+//
+// O tipo da prop é o que o autor escreveu (`KitVariant`, `ClassNames<ButtonPart>`)
+// quando todo nome nele é público; senão, o que o TS resolve. Cada tipo
+// exportado pelo kit citado na API entra no dicionário (`types/<Nome>.json`,
+// servido em `/api/types/<Nome>.json`), com a definição. Os trechos de código
+// (tipo, padrão, uso) saem realçados pelo shiki, com o tema dos blocos de
+// código do site, em tokens com a cor clara e a escura; o nome de um tipo do
+// dicionário ganha `ref`, que o site transforma em link.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import docgen from "react-docgen-typescript";
 import ts from "typescript";
 
-import { cleanType, splitTopLevel } from "../app/api/type-format.ts";
+import { breakUnion, cleanType, splitTopLevel } from "../app/api/type-format.ts";
 
 const compilerOptions = {
   jsx: ts.JsxEmit.ReactJSX,
@@ -177,6 +185,26 @@ function keysOf(checker, propsType, name) {
     .map((item) => item.name);
 }
 
+// O tipo de cada slot (a função que troca a parte), pelo nome, na ordem das
+// chaves de `slots`.
+function slotTypesOf(checker, propsType) {
+  const names = keysOf(checker, propsType, "slots");
+  if (names.length === 0) return {};
+  const slots = checker.getNonNullableType(checker.getTypeOfSymbol(propsType.getProperty("slots")));
+  return Object.fromEntries(
+    names.map((name) => [
+      name,
+      cleanType(
+        checker.typeToString(
+          checker.getNonNullableType(checker.getTypeOfSymbol(slots.getProperty(name))),
+          undefined,
+          ts.TypeFormatFlags.NoTruncation,
+        ),
+      ),
+    ]),
+  );
+}
+
 // Os pacotes de onde vêm as props repassadas (as que não são do kit).
 function inheritsOf(propsType) {
   const packages = new Set();
@@ -214,6 +242,261 @@ function isInternal(checker, symbol) {
   return own.getJsDocTags(checker).some((tag) => tag.name === "internal");
 }
 
+// ── tipos públicos ─────────────────────────────────────────────────────────
+
+// Os tipos (alias e interface) que os índices exportam e que o kit declara,
+// pelo nome, com o import do primeiro índice que os exporta (a raiz vence).
+function publicTypesOf(checker, program, entries) {
+  const result = new Map();
+  for (const entry of entries) {
+    for (const [name, target] of exportsOf(checker, program, entry.index)) {
+      if (result.has(name)) continue;
+      if (!(target.symbol.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface))) continue;
+      if (packageOf(target.file) !== undefined) continue;
+      result.set(name, { symbol: target.symbol, import: entry.import });
+    }
+  }
+  return result;
+}
+
+const printer = ts.createPrinter({ removeComments: true });
+// O nó que o checker monta (`typeToTypeNode`) não tem arquivo.
+const noSource = ts.createSourceFile("print.ts", "", ts.ScriptTarget.Latest);
+const sourceOf = (node) => (node.pos >= 0 ? node.getSourceFile() : noSource);
+
+// O texto de um nó numa linha, como o printer do TS escreve.
+function oneLine(node) {
+  return printer
+    .printNode(ts.EmitHint.Unspecified, node, sourceOf(node))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// O nó de tipo só cita nomes que o leitor consegue abrir: os do `node_modules`
+// e os tipos públicos do kit. Parâmetro de tipo (`T`), tipo interno do kit e
+// `typeof` de um valor não contam: aí vale o tipo que o TS resolve.
+function citesOnlyPublic(checker, node, publicTypes) {
+  let ok = true;
+  const visit = (child) => {
+    if (!ok) return;
+    // `DialogProps["mobile"]` não diz nada sem abrir outra peça: vale o resolvido.
+    if (ts.isTypeQueryNode(child) || ts.isIndexedAccessTypeNode(child)) {
+      ok = false;
+      return;
+    }
+    if (ts.isTypeReferenceNode(child)) {
+      const symbol = checker.getSymbolAtLocation(child.typeName);
+      const own = symbol?.declarations?.[0];
+      if (!symbol || symbol.flags & ts.SymbolFlags.TypeParameter) ok = false;
+      else if (own && packageOf(own.getSourceFile().fileName) === undefined) {
+        ok = publicTypes.has(symbol.name);
+      }
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return ok;
+}
+
+// O tipo de uma prop como o autor o escreveu, ou `undefined` quando ele cita
+// algo que o leitor não abre. No overload de props, o `never` do membro que
+// proíbe a prop não conta; se sobram escritas diferentes (`range: true` e
+// `range?: false`), vale o tipo que o TS resolve (`boolean`).
+function declaredTypeOf(checker, propsType, name, publicTypes) {
+  const own = (propsType?.getProperty(name)?.declarations ?? []).filter((item) =>
+    isOwnDeclaration(item.getSourceFile().fileName),
+  );
+  // Assinatura de método (`loadOption?(value): …`): o `type` dela é o retorno.
+  if (own.some((item) => !ts.isPropertySignature(item) && !ts.isPropertyDeclaration(item))) {
+    return undefined;
+  }
+  const nodes = own
+    .filter((item) => item.type)
+    .map((item) => item.type)
+    .filter((node) => node.kind !== ts.SyntaxKind.NeverKeyword);
+  if (nodes.length === 0) return undefined;
+  if (!nodes.every((node) => citesOnlyPublic(checker, node, publicTypes))) return undefined;
+  // A função vai entre parênteses: o `|` do retorno (`() => string | void`)
+  // não é do primeiro nível; o `cleanType` tira os parênteses que sobram.
+  const texts = new Set(
+    nodes.map((node) =>
+      ts.isFunctionTypeNode(node) || ts.isConstructorTypeNode(node)
+        ? `(${oneLine(node)})`
+        : oneLine(node),
+    ),
+  );
+  return texts.size === 1 ? cleanType([...texts][0]) : undefined;
+}
+
+// Os nomes do dicionário citados num trecho de código, fora das strings.
+function refsIn(code, names) {
+  const bare = code.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, '""');
+  return [...new Set(bare.match(/[A-Za-z_$][\w$]*/g) ?? [])].filter((word) => names.has(word));
+}
+
+/** Largura a partir da qual a união da definição vai um membro por linha. */
+const definitionWidth = 72;
+
+// A definição de um tipo público, como texto de várias linhas. A do alias
+// opaco (`typeof`, acesso indexado, `keyof`) sai expandida pelo checker:
+// `type KitVariant = "flat" | …`, não `(typeof kitVariants)[number]`.
+function definitionOf(checker, symbol) {
+  const declaration = symbol.declarations[0];
+  if (ts.isTypeAliasDeclaration(declaration)) {
+    const params = declaration.typeParameters
+      ? `<${declaration.typeParameters.map(oneLine).join(", ")}>`
+      : "";
+    let opaque = false;
+    const visit = (child) => {
+      if (
+        ts.isTypeQueryNode(child) ||
+        ts.isIndexedAccessTypeNode(child) ||
+        (ts.isTypeOperatorNode(child) && child.operator === ts.SyntaxKind.KeyOfKeyword)
+      ) {
+        opaque = true;
+      }
+      if (!opaque) ts.forEachChild(child, visit);
+    };
+    visit(declaration.type);
+    const body = opaque
+      ? checker.typeToTypeNode(
+          checker.getDeclaredTypeOfSymbol(symbol),
+          declaration,
+          ts.NodeBuilderFlags.NoTruncation |
+            ts.NodeBuilderFlags.InTypeAlias |
+            ts.NodeBuilderFlags.MultilineObjectLiterals,
+        )
+      : declaration.type;
+    const head = `type ${symbol.name}${params} =`;
+    if (ts.isUnionTypeNode(body)) {
+      const members = body.types.map(oneLine);
+      const line = `${head} ${members.join(" | ")};`;
+      if (line.length <= definitionWidth) return line;
+      return `${head}\n${members.map((member) => `  | ${member}`).join("\n")};`;
+    }
+    return `${head} ${print(body)};`;
+  }
+  return print(declaration).replace(/^(export |declare )+/, "");
+}
+
+// O nó em várias linhas, com recuo de 2 espaços (o printer usa 4).
+function print(node) {
+  return printer
+    .printNode(ts.EmitHint.Unspecified, node, sourceOf(node))
+    .replace(/^((?: {4})+)/gm, (indent) => " ".repeat(indent.length / 2));
+}
+
+// A descrição do TSDoc de um símbolo (sem as tags).
+function descriptionOf(checker, symbol) {
+  return ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
+}
+
+/**
+ * O dicionário dos tipos públicos citados na API: os citados pelas peças e,
+ * de um em um, os citados pela definição de outro tipo. Cada um com a
+ * definição, o TSDoc, o import, as peças que o citam (e em quais props) e os
+ * tipos que o citam.
+ */
+function collectTypes(checker, publicTypes, docs) {
+  const known = new Map(publicTypes);
+  const names = new Set(known.keys());
+  const usedIn = new Map();
+  const usedByTypes = new Map();
+  const queue = [];
+  const reach = (name) => {
+    if (usedIn.has(name)) return;
+    usedIn.set(name, []);
+    usedByTypes.set(name, []);
+    queue.push(name);
+  };
+  for (const { path: docPath, doc } of docs) {
+    const members = new Map();
+    for (const [member, code] of snippetsOf(doc)) {
+      for (const name of refsIn(code, names)) {
+        reach(name);
+        members.set(name, [...(members.get(name) ?? []), member]);
+      }
+    }
+    doc.types = [...members.keys()].sort();
+    for (const [name, list] of members) {
+      usedIn.get(name).push({ path: docPath, members: [...new Set(list)] });
+    }
+  }
+  const result = [];
+  while (queue.length > 0) {
+    const name = queue.shift();
+    const { symbol, import: from } = known.get(name);
+    const definition = definitionOf(checker, symbol);
+    // O tipo do kit que a definição cita sem que o índice o exporte (a
+    // `ActionBase` do `ActionConfig`) entra também, sem import: sem ele, o
+    // leitor não sabe o que o tipo público tem.
+    const internal = internalCited(checker, symbol);
+    const cited = refsIn(definition, new Set(internal.keys()));
+    for (const [other, target] of internal) {
+      if (!cited.includes(other) || known.has(other)) continue;
+      known.set(other, { symbol: target, import: undefined });
+      names.add(other);
+    }
+    for (const other of refsIn(definition, names)) {
+      if (other === name) continue;
+      reach(other);
+      usedByTypes.get(other).push(name);
+    }
+    result.push({
+      name,
+      kind: symbol.flags & ts.SymbolFlags.Interface ? "interface" : "type",
+      ...(from === undefined ? { internal: true } : { import: from }),
+      description: descriptionOf(checker, symbol),
+      definition,
+      usedIn: usedIn.get(name),
+      usedByTypes: usedByTypes.get(name),
+    });
+  }
+  for (const item of result) item.usedByTypes.sort();
+  return result.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Os tipos do kit (alias e interface, fora dos públicos) que a declaração
+// de um tipo cita, pelo nome.
+function internalCited(checker, symbol) {
+  const found = new Map();
+  const visit = (node) => {
+    const reference = ts.isTypeReferenceNode(node)
+      ? node.typeName
+      : ts.isExpressionWithTypeArguments(node)
+        ? node.expression
+        : undefined;
+    if (reference) {
+      let target = checker.getSymbolAtLocation(reference);
+      if (target && target.flags & ts.SymbolFlags.Alias) target = checker.getAliasedSymbol(target);
+      const declaration = target?.declarations?.[0];
+      if (
+        declaration &&
+        target.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface) &&
+        packageOf(declaration.getSourceFile().fileName) === undefined
+      ) {
+        found.set(target.name, target);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  for (const declaration of symbol.declarations ?? []) visit(declaration);
+  return found;
+}
+
+// Os trechos de código de uma peça, com a prop (ou o slot) de onde vêm: o
+// tipo e o padrão das props, o tipo dos eventos e dos slots.
+function snippetsOf(doc) {
+  return [
+    ...doc.props.flatMap((prop) => [
+      [prop.name, prop.type],
+      ...(prop.default === undefined ? [] : [[prop.name, prop.default]]),
+    ]),
+    ...doc.events.map((event) => [event.name, event.type]),
+    ...Object.entries(doc.slotTypes ?? {}).map(([name, type]) => [`slots.${name}`, type]),
+  ];
+}
+
 /**
  * Lê os componentes exportados por cada índice de `entries` e devolve um
  * `ApiDoc` por peça, com o caminho do JSON (`Button`, `primitives/Button`).
@@ -246,6 +529,7 @@ export function extractApi({ files, entries }) {
     },
   });
   const components = parser.parseWithProgramProvider(files, () => program);
+  const publicTypes = publicTypesOf(checker, program, entries);
 
   const result = [];
   for (const entry of entries) {
@@ -262,7 +546,9 @@ export function extractApi({ files, entries }) {
       const props = [];
       const events = [];
       for (const prop of Object.values(component.props)) {
-        const type = cleanType(prop.type.raw ?? prop.type.name);
+        const type =
+          declaredTypeOf(checker, propsType, prop.name, publicTypes) ??
+          cleanType(prop.type.raw ?? prop.type.name);
         const description = firstDescription(propsType, prop.name) ?? prop.description;
         if (/^on[A-Z]/.test(prop.name)) {
           events.push({ name: prop.name, type, description });
@@ -293,13 +579,15 @@ export function extractApi({ files, entries }) {
       // As partes são as chaves do tipo de `classNames` (vale também para a
       // peça que reusa a lista de outra); `<nome>Parts` só dá a ordem.
       const partsList = exported.get(`${name[0].toLowerCase()}${name.slice(1)}Parts`);
+      const slotTypes = slotTypesOf(checker, propsType);
       const doc = {
         name,
         description: component.description,
         import: entry.import,
         props,
         events,
-        slots: keysOf(checker, propsType, "slots"),
+        slots: Object.keys(slotTypes),
+        ...(Object.keys(slotTypes).length > 0 ? { slotTypes } : {}),
         parts: ordered(
           keysOf(checker, propsType, "classNames"),
           partsList ? literalsOf(checker, partsList.symbol) : [],
@@ -312,7 +600,114 @@ export function extractApi({ files, entries }) {
       result.push({ path: entry.dir ? `${entry.dir}/${name}` : name, doc });
     }
   }
-  return result.sort((a, b) => a.path.localeCompare(b.path));
+  const docs = result.sort((a, b) => a.path.localeCompare(b.path));
+  return { docs, types: collectTypes(checker, publicTypes, docs) };
+}
+
+// ── realce ─────────────────────────────────────────────────────────────────
+
+// O tema dos blocos de código do site: o `defaultCodeTheme` do kit
+// (`lib/highlighter.tsx`, que o Node não carrega por ser `.tsx`), AA sobre as
+// superfícies do kit nos dois modos.
+const themes = { light: "github-light-high-contrast", dark: "github-dark-default" };
+
+// O que vem antes do trecho para o shiki o ler no contexto certo; sai dos tokens.
+const contexts = { type: "type __ = ", value: "const __ = ", whole: "" };
+
+async function createTokenizer() {
+  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
+    import("shiki/core"),
+    import("shiki/engine/javascript"),
+  ]);
+  const shiki = await createHighlighterCore({
+    themes: [import(`shiki/themes/${themes.light}.mjs`), import(`shiki/themes/${themes.dark}.mjs`)],
+    langs: [import("shiki/langs/typescript.mjs")],
+    engine: createJavaScriptRegexEngine({ forgiving: true }),
+  });
+  const cache = new Map();
+  /**
+   * As linhas de tokens de um trecho (`{ text, light?, dark?, ref? }`): o
+   * nome de um tipo de `names` fora das strings vira token próprio com `ref`.
+   */
+  return function tokenize(code, context, names) {
+    const key = `${context}\u0000${code}`;
+    const cached = cache.get(key);
+    if (cached) return cached;
+    const prefix = contexts[context];
+    const lines = shiki
+      .codeToTokens(`${prefix}${code}`, {
+        lang: "typescript",
+        themes,
+        defaultColor: false,
+      })
+      .tokens.map((line, at) => {
+        let skip = at === 0 ? prefix.length : 0;
+        const tokens = [];
+        for (const token of line) {
+          let text = token.content;
+          if (skip > 0) {
+            const cut = Math.min(skip, text.length);
+            text = text.slice(cut);
+            skip -= cut;
+          }
+          if (text === "") continue;
+          const style = token.htmlStyle ?? {};
+          const color =
+            text.trim() === ""
+              ? {}
+              : { light: style["--shiki-light"], dark: style["--shiki-dark"] };
+          if (/^["'`]/.test(text) || !/[A-Za-z_$]/.test(text)) {
+            tokens.push({ text, ...color });
+            continue;
+          }
+          // O nome de um tipo do dicionário sai do token (que pode trazer
+          // pontuação colada) como token próprio, com a mesma cor.
+          for (const piece of text.split(/([A-Za-z_$][\w$]*)/)) {
+            if (piece === "") continue;
+            tokens.push({ text: piece, ...color, ...(names.has(piece) ? { ref: piece } : {}) });
+          }
+        }
+        return tokens;
+      });
+    cache.set(key, lines);
+    return lines;
+  };
+}
+
+/**
+ * Realça a API: cada peça ganha `highlight` (os tokens de cada trecho de
+ * código, pelo texto: tipo das props, dos eventos e dos slots, padrão, uso
+ * de `slots.x` e de `classNames.x`) e cada tipo do dicionário, `lines` (os
+ * tokens da definição). A união longa de um tipo já vem quebrada em linhas.
+ */
+export async function highlightApi({ docs, types }) {
+  const tokenize = await createTokenizer();
+  const names = new Set(types.map((item) => item.name));
+  for (const { doc } of docs) {
+    const highlight = {};
+    const add = (code, context) => {
+      if (highlight[code]) return;
+      highlight[code] = tokenize(context === "type" ? breakUnion(code) : code, context, names);
+    };
+    for (const prop of doc.props) {
+      add(prop.type, "type");
+      if (prop.default !== undefined) add(prop.default, "value");
+    }
+    for (const event of doc.events) add(event.type, "type");
+    for (const [name, type] of Object.entries(doc.slotTypes ?? {})) {
+      add(type, "type");
+      add(`slots.${name}`, "value");
+    }
+    for (const name of doc.parts) add(`classNames.${name}`, "value");
+    doc.highlight = highlight;
+  }
+  // Na definição, o nome do próprio tipo não vira link para a página em que já está.
+  for (const item of types) {
+    const others = new Set(names);
+    others.delete(item.name);
+    item.lines = tokenize(item.definition, "whole", others);
+  }
+  return { docs, types };
 }
 
 // Os `.tsx` de uma pasta, fora stories, testes, exemplos e fixtures.
@@ -324,29 +719,74 @@ function sourceFiles(dir) {
     .filter((file) => !/\.(stories|test|fixture|fixtures)\.|-examples\./.test(path.basename(file)));
 }
 
+// O JSON com recuo, mas cada trecho realçado numa linha só (`highlight` de
+// uma peça, `lines` de um tipo): os tokens, um objeto por linha, triplicariam
+// o arquivo sem ajudar quem o lê.
+export function serialize(content) {
+  const compact = new Map();
+  const text = JSON.stringify(
+    content,
+    (key, value) => {
+      if (key !== "highlight" && key !== "lines") return value;
+      const marker = `\u0000${compact.size}`;
+      compact.set(marker, value);
+      return marker;
+    },
+    2,
+  );
+  return `${text.replace(/^( *)("\w+"): "\\u0000(\d+)"/gm, (_, indent, key, at) => {
+    const value = compact.get(`\u0000${at}`);
+    if (Array.isArray(value)) return `${indent}${key}: ${JSON.stringify(value)}`;
+    const entries = Object.entries(value).map(
+      ([code, lines]) => `${indent}  ${JSON.stringify(code)}: ${JSON.stringify(lines)}`,
+    );
+    if (entries.length === 0) return `${indent}${key}: {}`;
+    return `${indent}${key}: {\n${entries.join(",\n")}\n${indent}}`;
+  })}\n`;
+}
+
+// Apaga as pastas de troca (`api.new-<pid>`, `api.old-<pid>`) que uma
+// execução interrompida antes do `rename` deixou ao lado da pasta de saída.
+function removeLeftovers(outDir) {
+  const parent = path.dirname(outDir);
+  if (!fs.existsSync(parent)) return;
+  const pattern = new RegExp(`^${path.basename(outDir)}\\.(new|old)-\\d+$`);
+  for (const name of fs.readdirSync(parent)) {
+    if (pattern.test(name)) fs.rmSync(path.join(parent, name), { recursive: true, force: true });
+  }
+}
+
 /**
- * Grava cada `ApiDoc` e o índice (`index.json`) em cada pasta de saída, do
- * zero. Monta a pasta nova ao lado e troca por `rename`: quem lê a pasta ao
- * mesmo tempo (o typecheck, o `docs:up`, o build do e2e no gate em paralelo)
- * vê a versão velha ou a nova inteira, nunca uma pasta pela metade.
+ * Grava cada `ApiDoc`, cada tipo do dicionário (`types/<Nome>.json`) e o
+ * índice (`index.json`) em cada pasta de saída, do zero. Monta a pasta nova
+ * ao lado e troca por `rename`: quem lê a pasta ao mesmo tempo (o typecheck,
+ * o `docs:up`, o build do e2e no gate em paralelo) vê a versão velha ou a
+ * nova inteira, nunca uma pasta pela metade. A pasta de troca que um `kill`
+ * deixou some na execução seguinte (e o `.gitignore` a ignora).
  */
-export function writeApi(docs, outDirs) {
+export function writeApi({ docs, types }, outDirs) {
   const index = {
     version: apiVersion,
     components: docs.filter((item) => !item.path.includes("/")).map((item) => item.path),
     primitives: docs
       .filter((item) => item.path.startsWith("primitives/"))
       .map((item) => item.doc.name),
+    types: types.map((item) => item.name),
   };
+  const files = [
+    ...docs.map((item) => [`${item.path}.json`, item.doc]),
+    ...types.map((item) => [`types/${item.name}.json`, item]),
+  ];
   for (const outDir of outDirs) {
+    removeLeftovers(outDir);
     const fresh = `${outDir}.new-${process.pid}`;
     const stale = `${outDir}.old-${process.pid}`;
-    fs.rmSync(fresh, { recursive: true, force: true });
-    for (const item of docs) {
-      const file = path.join(fresh, `${item.path}.json`);
+    for (const [name, content] of files) {
+      const file = path.join(fresh, name);
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, `${JSON.stringify(item.doc, null, 2)}\n`);
+      fs.writeFileSync(file, serialize(content));
     }
+    fs.mkdirSync(fresh, { recursive: true });
     fs.writeFileSync(path.join(fresh, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
     if (fs.existsSync(outDir)) fs.renameSync(outDir, stale);
     fs.renameSync(fresh, outDir);
@@ -354,11 +794,11 @@ export function writeApi(docs, outDirs) {
   }
 }
 
-function main() {
+async function main() {
   const started = performance.now();
   const appDir = path.resolve(import.meta.dirname, "..");
   const srcDir = path.resolve(appDir, "../../packages/reactify/src");
-  const docs = extractApi({
+  const extracted = extractApi({
     files: [
       ...sourceFiles(path.join(srcDir, "components")),
       ...sourceFiles(path.join(srcDir, "primitives")),
@@ -372,9 +812,12 @@ function main() {
       },
     ],
   });
-  writeApi(docs, [path.join(appDir, "generated/api"), path.join(appDir, "public/api")]);
+  const api = await highlightApi(extracted);
+  writeApi(api, [path.join(appDir, "generated/api"), path.join(appDir, "public/api")]);
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
-  console.log(`build-api: ${docs.length} peças em ${seconds}s`);
+  console.log(`build-api: ${api.docs.length} peças e ${api.types.length} tipos em ${seconds}s`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

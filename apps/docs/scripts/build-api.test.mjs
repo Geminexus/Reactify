@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { extractApi, normalizeDefault, writeApi } from "./build-api.mjs";
+import { extractApi, highlightApi, normalizeDefault, writeApi } from "./build-api.mjs";
 
 // Um pacote mínimo em `.cache` (fora do git): dentro do app, o TypeScript acha
 // os tipos do React e do `class-variance-authority` subindo até o `node_modules`.
@@ -11,10 +11,28 @@ const fixtureDir = path.join(import.meta.dirname, "../.cache/build-api-fixture")
 const widget = `
 import type { ComponentProps, ReactNode } from "react";
 
-type ClassNames<P extends string> = Partial<Record<P, string>>;
+/** Classes por parte. */
+export type ClassNames<P extends string> = Partial<Record<P, string>>;
 
 export const widgetParts = ["root", "header", "footer"] as const;
 export type WidgetPart = (typeof widgetParts)[number];
+
+const kitVariants = ["flat", "tonal"] as const;
+/** Estilo da superfície. */
+export type KitVariant = (typeof kitVariants)[number];
+
+/** Tom de uma ação: citado só pela \`WidgetAction\`. */
+export type WidgetTone = "calm" | "loud";
+
+/** Uma ação do cartão. */
+interface WidgetBase {
+  id: string;
+}
+
+export interface WidgetAction extends WidgetBase {
+  label: string;
+  tone?: WidgetTone;
+}
 
 interface WidgetSlotProps {
   header: { title: string };
@@ -46,6 +64,14 @@ export interface WidgetProps extends ComponentProps<"div"> {
   slots?: { [K in keyof WidgetSlotProps]?: (props: WidgetSlotProps[K]) => ReactNode };
   /** Classes por parte. */
   classNames?: ClassNames<WidgetPart>;
+  /** Estilo da caixa. */
+  surface?: KitVariant;
+  /** Rótulo por parte. */
+  labels?: Partial<Record<WidgetPart, string>>;
+  /** Ação do rodapé. */
+  action?: WidgetAction;
+  /** Conteúdo extra. */
+  extra?: ReactNode;
 }
 
 /** Caixa de exemplo. */
@@ -103,8 +129,9 @@ export function Hidden({ label }: { label: string }) {
 `;
 
 let docs;
+let types;
 
-beforeAll(() => {
+beforeAll(async () => {
   fs.rmSync(fixtureDir, { recursive: true, force: true });
   fs.mkdirSync(fixtureDir, { recursive: true });
   fs.writeFileSync(path.join(fixtureDir, "widget.tsx"), widget);
@@ -114,10 +141,12 @@ beforeAll(() => {
     path.join(fixtureDir, "index.ts"),
     'export * from "./widget";\nexport * from "./box";\n',
   );
-  docs = extractApi({
-    files: ["widget.tsx", "box.tsx", "hidden.tsx"].map((file) => path.join(fixtureDir, file)),
-    entries: [{ index: path.join(fixtureDir, "index.ts"), import: "@exemplo/kit", dir: "" }],
-  });
+  ({ docs, types } = await highlightApi(
+    extractApi({
+      files: ["widget.tsx", "box.tsx", "hidden.tsx"].map((file) => path.join(fixtureDir, file)),
+      entries: [{ index: path.join(fixtureDir, "index.ts"), import: "@exemplo/kit", dir: "" }],
+    }),
+  ));
 });
 
 afterAll(() => {
@@ -226,6 +255,68 @@ describe("extractApi", () => {
   });
 });
 
+// Os tokens de um trecho realçado, numa lista só (as linhas juntas).
+function tokensOf(component, code) {
+  const lines = docOf(component).highlight?.[code];
+  if (!lines) throw new Error(`${component}: sem realce para ${code}`);
+  return lines.flat();
+}
+
+const refsOf = (tokens) => tokens.filter((token) => token.ref).map((token) => token.ref);
+
+function typeOf(name) {
+  const found = types.find((item) => item.name === name);
+  if (!found) throw new Error(`${name} não entrou no dicionário de tipos`);
+  return found;
+}
+
+describe("tipos realçados e clicáveis", () => {
+  it("o tipo do kit numa prop vira token com ref, com as cores dos dois temas", () => {
+    expect(propOf("Widget", "surface").type).toBe("KitVariant");
+    const tokens = tokensOf("Widget", "KitVariant");
+    expect(tokens.map((token) => token.text).join("")).toBe("KitVariant");
+    expect(tokens.find((token) => token.ref === "KitVariant")).toMatchObject({
+      light: expect.stringMatching(/^#/),
+      dark: expect.stringMatching(/^#/),
+    });
+  });
+
+  it("o dicionário tem o tipo citado, com a união expandida", () => {
+    const kitVariant = typeOf("KitVariant");
+    expect(kitVariant).toMatchObject({
+      import: "@exemplo/kit",
+      description: "Estilo da superfície.",
+    });
+    expect(kitVariant.definition).toBe('type KitVariant = "flat" | "tonal";');
+    expect(kitVariant.usedIn).toEqual([{ path: "Widget", members: ["surface"] }]);
+  });
+
+  it("no tipo composto, só o tipo do kit ganha ref (Partial, Record e string não)", () => {
+    const type = "Partial<Record<WidgetPart, string>>";
+    expect(propOf("Widget", "labels").type).toBe(type);
+    expect(refsOf(tokensOf("Widget", type))).toEqual(["WidgetPart"]);
+    expect(refsOf(tokensOf("Widget", "ClassNames<WidgetPart>"))).toEqual([
+      "ClassNames",
+      "WidgetPart",
+    ]);
+  });
+
+  it("tipo de fora do kit não ganha ref, nem tipo do kit que o índice não exporta", () => {
+    expect(refsOf(tokensOf("Widget", "ReactNode"))).toEqual([]);
+    expect(types.map((item) => item.name)).not.toContain("WidgetSlotProps");
+  });
+
+  it("o tipo citado só por outro tipo também entra, com quem o cita", () => {
+    expect(typeOf("WidgetTone")).toMatchObject({ usedIn: [], usedByTypes: ["WidgetAction"] });
+    expect(refsOf(typeOf("WidgetAction").lines.flat())).toEqual(["WidgetBase", "WidgetTone"]);
+  });
+
+  it("o tipo interno que um tipo público cita entra marcado, sem import", () => {
+    expect(typeOf("WidgetBase")).toMatchObject({ internal: true, usedByTypes: ["WidgetAction"] });
+    expect(typeOf("WidgetBase")).not.toHaveProperty("import");
+  });
+});
+
 describe("writeApi", () => {
   const outDir = path.join(fixtureDir, "out/api");
 
@@ -233,8 +324,20 @@ describe("writeApi", () => {
     fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "Antigo.json"), "{}\n");
-    writeApi([{ path: "Widget", doc: { name: "Widget" } }], [outDir]);
-    expect(fs.readdirSync(outDir).sort()).toEqual(["Widget.json", "index.json"]);
+    writeApi(
+      { docs: [{ path: "Widget", doc: { name: "Widget" } }], types: [{ name: "KitVariant" }] },
+      [outDir],
+    );
+    expect(fs.readdirSync(outDir).sort()).toEqual(["Widget.json", "index.json", "types"]);
+    expect(fs.readdirSync(path.join(outDir, "types"))).toEqual(["KitVariant.json"]);
+    expect(fs.readdirSync(path.dirname(outDir))).toEqual(["api"]);
+  });
+
+  it("apaga a pasta de troca que uma execução interrompida deixou", () => {
+    fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
+    fs.mkdirSync(`${outDir}.new-123`, { recursive: true });
+    fs.mkdirSync(`${outDir}.old-456`, { recursive: true });
+    writeApi({ docs: [], types: [] }, [outDir]);
     expect(fs.readdirSync(path.dirname(outDir))).toEqual(["api"]);
   });
 });

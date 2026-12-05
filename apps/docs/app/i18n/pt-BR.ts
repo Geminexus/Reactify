@@ -81,6 +81,25 @@ export interface SiteMessages {
     noMatch: string;
     /** De onde vêm as props repassadas (`inherits`: `react`, `@base-ui/react`). */
     inherits: (packages: readonly string[]) => string;
+    /** Os tipos do kit: a prévia na tabela e a página de cada um (`/api/tipos/<Nome>`). */
+    types: {
+      /** A prévia esperando o JSON do tipo. */
+      loading: string;
+      /** O item da trilha antes do nome do tipo. */
+      crumb: string;
+      pageTitle: (name: string) => string;
+      pageDescription: (name: string) => string;
+      /** O título do bloco da definição. */
+      definition: string;
+      /** As peças que citam o tipo. */
+      usedIn: string;
+      /** Os tipos cuja definição cita este. */
+      usedByTypes: string;
+      /** O tipo que o kit não exporta (entra porque um tipo público o cita). */
+      internal: string;
+      /** Primitivo: não tem página de API própria (fica na família). */
+      primitive: (name: string) => string;
+    };
   };
   componentDoc: ComponentDocMessages;
 }
@@ -129,6 +148,10 @@ export interface LlmsMessages {
   api: string;
   /** O link do JSON na página de API em Markdown. */
   apiJson: (href: string) => string;
+  /** A seção das páginas de tipo no `llms.txt`. */
+  types: string;
+  /** A linha dos tipos do kit que a API cita, com os links já montados. */
+  typesCited: (links: string) => string;
 }
 
 /** A página inicial: instalação, os dois jeitos de montar, categorias e agentes. */
@@ -272,6 +295,8 @@ export const ptBR: SiteMessages = {
       `Cada página tem a versão em Markdown no mesmo endereço, sem a barra final e com \`.md\` no fim (\`${example}\`). A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
     api: "API",
     apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
+    types: "Tipos",
+    typesCited: (links) => `Tipos do kit citados: ${links}.`,
   },
   toggleTheme: "Alternar tema claro e escuro",
   onThisPage: "Nesta página",
@@ -386,6 +411,18 @@ export const ptBR: SiteMessages = {
       `Repassa também ${packages
         .map((name) => (name === "react" ? "as props nativas do elemento" : `as props do ${name}`))
         .join(" e ")}.`,
+    types: {
+      loading: "Carregando o tipo…",
+      crumb: "Tipos",
+      pageTitle: (name) => `Tipo ${name}`,
+      pageDescription: (name) => `O tipo ${name} do kit: a definição, o que diz e onde é usado.`,
+      definition: "Definição",
+      usedIn: "Usado em",
+      usedByTypes: "Citado pelos tipos",
+      internal:
+        "Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feito dele.",
+      primitive: (name) => `${name} (primitivo)`,
+    },
   },
   componentDoc: {
     sections: {

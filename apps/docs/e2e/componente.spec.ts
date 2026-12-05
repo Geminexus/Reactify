@@ -48,6 +48,17 @@ test("playground reage, código copiado importa do pacote, Celular e API", async
     .click();
   await expect(page).toHaveURL(/\/Reactify\/api\/Button\/?$/);
   await expect(page.getByRole("cell", { name: "variant", exact: true })).toBeVisible();
+
+  // O tipo do kit na tabela é um link: o mouse mostra a definição numa
+  // prévia, e o link abre a página do tipo, com a definição inteira.
+  const kitVariant = page.getByRole("table").getByRole("link", { name: "KitVariant" });
+  await kitVariant.hover();
+  await expect(page.locator('[data-slot="tooltip-content"]')).toContainText('"tonal"');
+  await kitVariant.click();
+  await expect(page).toHaveURL(/\/Reactify\/api\/tipos\/KitVariant\/?$/);
+  await expect(page.getByRole("group", { name: "Definição" })).toContainText(
+    'type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";',
+  );
 });
 
 // As larguras somem abaixo de `md`: a barra do exemplo segue com uma parada

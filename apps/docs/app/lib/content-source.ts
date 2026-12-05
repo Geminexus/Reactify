@@ -275,17 +275,26 @@ export function readApiNames(generatedDir: string): string[] {
   return (JSON.parse(readFileSync(index, "utf8")) as { components: string[] }).components;
 }
 
+/** Os tipos do dicionário (`generated/api/index.json`, `types`); vazio antes da 1ª geração. */
+export function readTypeNames(generatedDir: string): string[] {
+  const index = path.join(generatedDir, "index.json");
+  if (!existsSync(index)) return [];
+  return (JSON.parse(readFileSync(index, "utf8")) as { types?: string[] }).types ?? [];
+}
+
 /**
  * As rotas dos textos para agentes (rotas de recurso, pré-renderizadas como
  * arquivo): `llms.txt`, `llms-full.txt` e `llms-components.txt` na raiz, o
  * `.md` de cada página (o endereço dela com `.md`, nos mesmos idiomas das
- * páginas) e o de cada página de API (`/api/<Nome>.md`, em cada idioma ativo,
- * como a página HTML). Os `llms*.txt` são só do pt-BR.
+ * páginas), o de cada página de API (`/api/<Nome>.md`, em cada idioma ativo,
+ * como a página HTML) e o de cada tipo (`/api/tipos/<Nome>.md`). Os
+ * `llms*.txt` são só do pt-BR.
  */
 export function markdownRoutes(
   pages: SourcePage[],
   active: readonly string[],
   apiNames: readonly string[],
+  typeNames: readonly string[] = [],
 ): { id: string; path: string }[] {
   return [
     { id: "llms", path: "/llms.txt" },
@@ -297,6 +306,12 @@ export function markdownRoutes(
       apiNames.map((name) => ({
         id: `md:api:${locale}:${name}`,
         path: `${pathFor(`api/${name}`, locale)}.md`,
+      })),
+    ),
+    ...active.flatMap((locale) =>
+      typeNames.map((name) => ({
+        id: `md:type:${locale}:${name}`,
+        path: `${pathFor(`api/tipos/${name}`, locale)}.md`,
       })),
     ),
   ];

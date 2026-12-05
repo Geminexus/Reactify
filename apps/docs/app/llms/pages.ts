@@ -1,7 +1,15 @@
 import { compareText } from "@geminexus/reactify/helpers";
 import { sources } from "virtual:docs-mdx-sources";
 
-import { apiDocNames, apiSummary, loadApiDoc, type ApiDoc } from "../api/api-doc";
+import {
+  apiDocNames,
+  apiSummary,
+  loadApiDoc,
+  loadTypeDoc,
+  typeDocNames,
+  type ApiDoc,
+} from "../api/api-doc";
+import { firstSentence } from "../api/first-sentence";
 import { siteCatalog } from "../catalog/site-catalog";
 import { loadComponentDoc, loadPrimitiveFamily } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
@@ -17,6 +25,7 @@ import {
   llmsIndex,
   mdxMarkdown,
   primitiveFamilyMarkdown,
+  typePageMarkdown,
   type LlmsPage,
   type MarkdownContext,
 } from "./markdown";
@@ -30,6 +39,8 @@ interface LlmsSite {
   pages: LlmsPage[];
   /** A página de API de cada componente, em ordem alfabética. */
   apis: LlmsPage[];
+  /** A página de cada tipo do kit citado na API, em ordem alfabética. */
+  types: LlmsPage[];
   /** As peças que já têm a API dentro de uma página de componente. */
   covered: ReadonlySet<string>;
 }
@@ -119,7 +130,24 @@ async function buildSite(locale: Locale): Promise<LlmsSite> {
       };
     }),
   );
-  return { pages, apis, covered };
+  // A página de cada tipo do kit; a do tipo interno fica fora das listas.
+  const types = await Promise.all(
+    typeDocNames()
+      .sort((a, b) => compareText(a, b, locale))
+      .map(async (name): Promise<LlmsPage> => {
+        const doc = await loadTypeDoc(name);
+        if (!doc) throw new Error(`llms: sem tipo gerado para "${name}" (scripts/build-api.mjs).`);
+        return {
+          path: pathFor(`api/tipos/${name}`, locale),
+          title: name,
+          description: firstSentence(doc.description),
+          section: "types",
+          internal: doc.internal === true,
+          markdown: typePageMarkdown(doc, context),
+        };
+      }),
+  );
+  return { pages, apis, types, covered };
 }
 
 const cache = new Map<Locale, Promise<LlmsSite>>();
@@ -158,13 +186,17 @@ export async function llmsFile(pathname: string): Promise<LlmsFile | undefined> 
   const joined = texts[pathname];
   if (joined) {
     const site = await llmsSite(defaultLocale);
-    const pages = [...site.pages, ...site.apis.filter((api) => !site.covered.has(api.title))];
+    const pages = [
+      ...site.pages,
+      ...site.apis.filter((api) => !site.covered.has(api.title)),
+      ...site.types,
+    ];
     const context = { messages: siteMessages(defaultLocale), base: siteBase() };
     return { text: joined(pages, context), type: "text/plain" };
   }
   if (!pathname.endsWith(".md")) return undefined;
   const path = pathname.slice(0, -".md".length);
   const site = await llmsSite(uiLocaleOf(path));
-  const page = [...site.pages, ...site.apis].find((item) => item.path === path);
+  const page = [...site.pages, ...site.apis, ...site.types].find((item) => item.path === path);
   return page && { text: page.markdown, type: "text/markdown" };
 }

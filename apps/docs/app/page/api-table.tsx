@@ -11,7 +11,9 @@ import {
 import { SearchIcon } from "lucide-react";
 import { Fragment, use, useState, type ReactNode } from "react";
 
-import { loadApiDoc, type ApiDoc } from "../api/api-doc";
+import { loadApiDoc, type ApiDoc, type CodeLines } from "../api/api-doc";
+import { docBlocks } from "../api/doc-blocks";
+import { TypeExpression } from "../api/type-expression";
 import { breakUnion } from "../api/type-format";
 import { useSiteLocale } from "../i18n";
 import type { ApiSection } from "../i18n/pt-BR";
@@ -34,32 +36,66 @@ const COMPACT_ROWS = 5;
 
 function rowsOf(doc: ApiDoc): Record<ApiSection, ApiRow[]> {
   return {
-    // O JSON traz o tipo numa linha; a união longa quebra só aqui, na tabela.
-    props: doc.props.map((prop) => ({ ...prop, type: breakUnion(prop.type) })),
-    events: doc.events.map((event) => ({ ...event, type: breakUnion(event.type) })),
-    slots: doc.slots.map((name) => ({ name, usage: `slots.${name}` })),
+    props: doc.props,
+    events: doc.events,
+    slots: doc.slots.map((name) => ({
+      name,
+      usage: `slots.${name}`,
+      type: doc.slotTypes?.[name],
+    })),
     parts: doc.parts.map((name) => ({ name, usage: `classNames.${name}` })),
   };
 }
 
-// O TSDoc em texto: parágrafos (linha em branco) e `código` em linha.
-function DocText({ text }: { text: string }) {
-  return text.split(/\n\s*\n/).map((paragraph, index) => (
-    <p key={index} className="m-0 [&+p]:mt-2">
-      {paragraph
-        .replace(/\s*\n\s*/g, " ")
-        .split("`")
-        .map((piece, at) =>
-          at % 2 === 1 ? (
-            <code key={at} className="font-mono text-[0.9em] text-foreground">
-              {piece}
-            </code>
-          ) : (
-            <Fragment key={at}>{piece}</Fragment>
-          ),
-        )}
-    </p>
-  ));
+/** Os trechos realçados da peça (`ApiDoc.highlight`), pelo texto. */
+type Highlight = Readonly<Record<string, CodeLines>>;
+
+// Um trecho de código da tabela: realçado, com os tipos do kit clicáveis. Sem
+// realce (JSON antigo), o texto puro; a união longa quebra em linhas.
+function CodeCell({
+  column,
+  value,
+  highlight,
+}: {
+  column: keyof ApiRow;
+  value: string;
+  highlight: Highlight;
+}) {
+  return (
+    <TypeExpression code={column === "type" ? breakUnion(value) : value} lines={highlight[value]} />
+  );
+}
+
+// Uma linha do TSDoc com o `código` em linha.
+function Inline({ text }: { text: string }) {
+  return text.split("`").map((piece, at) =>
+    at % 2 === 1 ? (
+      <code key={at} className="font-mono text-[0.9em] text-foreground">
+        {piece}
+      </code>
+    ) : (
+      <Fragment key={at}>{piece}</Fragment>
+    ),
+  );
+}
+
+/** O TSDoc em texto: parágrafos (linha em branco), listas (`- `) e `código` em linha. */
+export function DocText({ text }: { text: string }) {
+  return docBlocks(text).map((block, index) =>
+    block.kind === "paragraph" ? (
+      <p key={index} className="m-0 [&+*]:mt-2">
+        <Inline text={block.text} />
+      </p>
+    ) : (
+      <ul key={index} className="m-0 flex list-disc flex-col gap-1 ps-5 [&+*]:mt-2">
+        {block.items.map((item, at) => (
+          <li key={at}>
+            <Inline text={item} />
+          </li>
+        ))}
+      </ul>
+    ),
+  );
 }
 
 function NameCell({ row }: { row: ApiRow }) {
@@ -77,31 +113,46 @@ function NameCell({ row }: { row: ApiRow }) {
   );
 }
 
-const typeClass = "font-mono text-meta whitespace-pre-wrap break-words text-foreground";
-
-// Colunas de cada seção: props tem tipo e padrão; eventos, tipo; slots e
-// partes, o uso.
+// Colunas de cada seção: props tem tipo e padrão; eventos, tipo; slots, o
+// uso e o tipo; partes, o uso.
 function columnsOf(section: ApiSection): (keyof ApiRow)[] {
   if (section === "props") return ["name", "type", "default", "description"];
   if (section === "events") return ["name", "type", "description"];
+  if (section === "slots") return ["name", "usage", "type"];
   return ["name", "usage"];
 }
 
-function Cell({ row, column }: { row: ApiRow; column: keyof ApiRow }): ReactNode {
+function Cell({
+  row,
+  column,
+  highlight,
+}: {
+  row: ApiRow;
+  column: keyof ApiRow;
+  highlight: Highlight;
+}): ReactNode {
   if (column === "name") return <NameCell row={row} />;
   if (column === "description") {
     return row.description ? <DocText text={row.description} /> : null;
   }
   const value = row[column];
   if (typeof value !== "string") return <span aria-hidden>—</span>;
-  return <code className={typeClass}>{value}</code>;
+  return <CodeCell column={column} value={value} highlight={highlight} />;
 }
 
 /**
  * A seção como tabela no contêiner largo e como lista de blocos no estreito
  * (390): a descrição longa não espreme as colunas de tipo.
  */
-function SectionView({ section, rows }: { section: ApiSection; rows: ApiRow[] }) {
+function SectionView({
+  section,
+  rows,
+  highlight,
+}: {
+  section: ApiSection;
+  rows: ApiRow[];
+  highlight: Highlight;
+}) {
   const { messages } = useSiteLocale();
   const columns = columnsOf(section);
   const heading = (column: keyof ApiRow) =>
@@ -143,7 +194,7 @@ function SectionView({ section, rows }: { section: ApiSection; rows: ApiRow[] })
                         : "py-3 align-top whitespace-normal"
                     }
                   >
-                    <Cell row={row} column={column} />
+                    <Cell row={row} column={column} highlight={highlight} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -163,7 +214,7 @@ function SectionView({ section, rows }: { section: ApiSection; rows: ApiRow[] })
                     <span className="shrink-0 text-meta text-muted-foreground">
                       {heading(column)}
                     </span>
-                    <code className={typeClass}>{row[column]}</code>
+                    <CodeCell column={column} value={row[column] as string} highlight={highlight} />
                   </div>
                 ) : null,
               )}
@@ -205,6 +256,7 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
 
   const needle = query.trim().toLowerCase();
   const all = rowsOf(doc);
+  const highlight: Highlight = doc.highlight ?? {};
   const inheritsNote =
     doc.inherits.length > 0 ? (
       <p className="m-0 pt-3 text-ui text-muted-foreground">
@@ -223,7 +275,7 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
     return (
       <div data-api-table="" className="@container flex flex-col">
         {all.props.length > 0 ? (
-          <SectionView section="props" rows={all.props} />
+          <SectionView section="props" rows={all.props} highlight={highlight} />
         ) : (
           <p className="m-0 text-ui text-muted-foreground">{messages.api.empty.props}</p>
         )}
@@ -235,7 +287,7 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
     const rows = all[id].filter((row) => row.name.toLowerCase().includes(needle));
     const body =
       rows.length > 0 ? (
-        <SectionView section={id} rows={rows} />
+        <SectionView section={id} rows={rows} highlight={highlight} />
       ) : (
         <p className="m-0 py-8 text-ui text-muted-foreground">
           {all[id].length === 0 ? messages.api.empty[id] : messages.api.noMatch}
