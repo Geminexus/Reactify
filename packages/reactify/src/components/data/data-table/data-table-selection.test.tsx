@@ -350,6 +350,35 @@ describe("DataTable: seleção persistente no modo servidor", () => {
     expect(onSelectedChange).toHaveBeenLastCalledWith([]);
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
   });
+
+  it("a faixa de lote fica enquanto a página nova carrega ou falha", async () => {
+    // A página chega do backend: na troca, a query volta a carregar sem itens.
+    const serverTable = (page: number, query: { status: "pending" | "error" | "success" }) => (
+      <DataTable<OrderRow>
+        {...baseProps()}
+        mode="server"
+        total={25}
+        items={query.status === "success" ? orders.slice((page - 1) * 10, page * 10) : []}
+        query={{ ...query, error: query.status === "error" ? new Error("falhou") : null }}
+        state={{ ...firstPage, page }}
+        onStateChange={() => {}}
+        selection={archiveSelection(vi.fn())}
+      />
+    );
+    const { rerender } = render(serverTable(1, { status: "success" }));
+    await check("p01");
+    await check("p02");
+
+    rerender(serverTable(2, { status: "pending" }));
+    expect(screen.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+      "2 selecionadas",
+    );
+
+    rerender(serverTable(2, { status: "error" }));
+    expect(screen.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+      "2 selecionadas",
+    );
+  });
 });
 
 describe("DataTable: seleção única", () => {

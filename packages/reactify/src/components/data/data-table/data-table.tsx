@@ -20,7 +20,7 @@ import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } from "./table-texts";
 import { useKitDefaults } from "../../../lib/kit-defaults";
-import { BulkBar, PageFooter } from "./table-parts";
+import { BulkBar, PageFooter, StickyBottom } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 import type { CollectionState, QueryContext } from "../../../lib/collection";
 import { useCollectionCore } from "../../../lib/use-collection";
@@ -633,11 +633,27 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     onHiddenChange: setHiddenColumns,
     classNames,
   };
+  // A faixa de lote é o sinal da seleção que persiste entre páginas: fica com a
+  // tabela, com o esqueleto (no servidor, a página nova carregando) e com o
+  // erro ou o vazio, desenhada fora do `QueryState`.
+  const bulkBar = selection?.bulkActions && selectedIds.length > 0 && (
+    <BulkBar
+      count={selectedIds.length}
+      actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
+      onClear={() => clearSelection()}
+      className={classNames?.bulkBar}
+    />
+  );
   // Primeira carga: a mesma tabela, com o cabeçalho real (e a ordenação) e as
   // larguras declaradas, sobre linhas de esqueleto na altura da densidade; no
   // contêiner estreito, as linhas viram cartões como os reais.
   const skeleton = (
-    <TableView {...viewProps} refreshing={false} loadingRows={Math.min(state.pageSize, 8)} />
+    <TableView
+      {...viewProps}
+      refreshing={false}
+      loadingRows={Math.min(state.pageSize, 8)}
+      bulkBar={bulkBar}
+    />
   );
 
   return (
@@ -680,17 +696,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
               {...viewProps}
               refreshing={query.isFetching ?? false}
               selectFiltered={model.selectFiltered}
-              bulkBar={
-                selection?.bulkActions &&
-                selectedIds.length > 0 && (
-                  <BulkBar
-                    count={selectedIds.length}
-                    actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
-                    onClear={() => clearSelection()}
-                    className={classNames?.bulkBar}
-                  />
-                )
-              }
+              bulkBar={bulkBar}
               totalsItems={collection.filtered}
               pagination={
                 <PageFooter
@@ -710,6 +716,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             />
           )}
         </QueryState>
+        {nothingShown && bulkBar && (
+          <StickyBottom bulkBar={bulkBar} className={classNames?.bottom} />
+        )}
       </div>
     </TruncatedTextGroup>
   );
