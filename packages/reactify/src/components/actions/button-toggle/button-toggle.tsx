@@ -269,7 +269,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     className,
     classNames,
     ...rest
-  } = useKitDefaults("ButtonToggle", allProps);
+  } = useKitDefaults("ButtonToggle", allProps, { density: "default" });
   // As de forma sem breakpoint: objeto avisa em dev e fica no padrão.
   const accepted = buttonToggleResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ButtonToggle.variant", accepted) ?? "outlined";

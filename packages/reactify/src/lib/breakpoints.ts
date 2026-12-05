@@ -281,6 +281,37 @@ export function resolveResponsive<T>(
   return resolved;
 }
 
+/**
+ * A precedência entre o valor local e o padrão em vigor (`KitDefaults`): o
+ * local vence inteiro. A exceção é o atalho `{ mobile: v }`: `v` abaixo do
+ * breakpoint de celular e, dele para cima, o padrão dado (texto ou objeto,
+ * resolvido por breakpoint); onde o padrão não tem valor, o da peça
+ * (`pieceDefault`). Sem padrão dado, ou sem valor nenhum no breakpoint de
+ * celular, o local volta como veio (a peça resolve o `mobile` sozinha).
+ *
+ * @example
+ * composeMobile({ mobile: true }, { lg: true }, "md", false); // { base: true, md: false, lg: true }
+ *
+ * @internal
+ */
+export function composeMobile<T>(
+  value: Responsive<T>,
+  fallback: Responsive<T> | undefined,
+  mobileBreakpoint: KitBreakpoint,
+  pieceDefault?: T,
+): Responsive<T> {
+  if (fallback === undefined || !isMobileOnly(value)) return value;
+  const options = { mobileBreakpoint, fallback: pieceDefault };
+  const atMobile = resolveResponsive(fallback, mobileBreakpoint, options) ?? pieceDefault;
+  if (atMobile === undefined) return value;
+  const start = ENTRY_ORDER.indexOf(mobileBreakpoint);
+  const above =
+    isByBreakpoint(fallback) && !isMobileOnly(fallback)
+      ? responsiveEntries(fallback, options).filter(([name]) => ENTRY_ORDER.indexOf(name) > start)
+      : [];
+  return { base: value.mobile, [mobileBreakpoint]: atMobile, ...Object.fromEntries(above) };
+}
+
 // `{ mobile: v }` sem outro breakpoint definido.
 function isMobileOnly<T>(value: Responsive<T>): value is { mobile: T } {
   if (!isByBreakpoint(value) || value.mobile === undefined) return false;

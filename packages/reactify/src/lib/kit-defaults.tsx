@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
-import { isByBreakpoint, type Responsive } from "./breakpoints";
+import { composeMobile, isByBreakpoint, type Responsive } from "./breakpoints";
 import type { ClassNames } from "./customization";
 import { warnOnce } from "./dev-warning";
 import {
@@ -12,7 +12,9 @@ import {
   resolveClassNames,
 } from "./kit-defaults-classes";
 // Ciclo de import com o `kit-provider` (que monta o `KitDefaults`), pelo
-// `useHideClass`: só em tempo de render, quando os dois módulos já carregaram.
+// `useKit` e pelo `useHideClass`: só em tempo de render, quando os dois
+// módulos já carregaram.
+import { useKit } from "./kit-provider";
 import { useHideClass, type HideValue } from "./responsive-classes";
 import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
@@ -130,8 +132,8 @@ export interface KitComponentDefaults {
    *
    * `size` e `block` aceitam valor por breakpoint, como na instância
    * (`block: { mobile: true }`, `size: { base: "md", lg: "sm" }`). A instância
-   * por breakpoint compõe com o padrão por breakpoint: onde ela define, vale
-   * ela; onde não, o padrão.
+   * vence o padrão inteira; só `{ mobile: v }` compõe: `v` no celular e,
+   * acima, este padrão (ver `useKitDefaults`).
    */
   Button: Pick<
     ButtonProps,
@@ -561,6 +563,11 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * nível, a chave do componente antes da `global`. O que nenhum nível define
  * fica `undefined`, e o componente aplica o próprio padrão.
  *
+ * A prop que veio vence inteira (valor simples ou por breakpoint), com uma
+ * exceção: `{ mobile: v }` vale `v` abaixo do breakpoint de celular e, dele
+ * para cima, o padrão em vigor (o do `KitDefaults`, resolvido por breakpoint;
+ * onde ele não tem valor, o da peça, em `pieceDefaults`), pelo `composeMobile`.
+ *
  * `className` e cada parte de `classNames` saem da soma pelo `cn` do kit,
  * de fora para dentro e por último a instância; parte `undefined` num nível
  * não apaga as dos outros. Cada parte de `slots` vem da instância ou, sem ela,
@@ -579,9 +586,10 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
 export function useKitDefaults<
   C extends KitComponentName,
   P extends Partial<KitComponentDefaults[C]>,
->(component: C, props: P): P {
+>(component: C, props: P, pieceDefaults?: Partial<KitComponentDefaults[C]>): P {
   // Lidos sempre, na mesma ordem (regra dos hooks), com ou sem `hide`.
   const levels = useContext(KitDefaultsContext);
+  const { mobileBreakpoint } = useKit().display;
   const given = props as Record<string, unknown>;
   const hidden = useResolvedHide(component, given.hide as HideValue | undefined, levels);
   // Na peça sem estado, a função da instância sai já aqui, com aviso.
@@ -593,10 +601,15 @@ export function useKitDefaults<
   if (!sameClassNames) resolved.classNames = ownClassNames;
   if (levels.length > 0) {
     const keys: Record<string, GlobalAccess> = valueKeys[component];
+    const pieces = pieceDefaults as Record<string, unknown> | undefined;
     for (const key of Object.keys(keys)) {
-      if (given[key] !== undefined) continue;
+      const own = given[key] as Responsive<unknown> | undefined;
+      // O local vence inteiro; só `{ mobile: v }` compõe com o padrão.
+      if (own !== undefined && !(isByBreakpoint(own) && "mobile" in own)) continue;
       const value = defaultFor(levels, component, key, keys[key]);
-      if (value !== undefined) resolved[key] = value;
+      if (own !== undefined) {
+        resolved[key] = composeMobile(own, value, mobileBreakpoint, pieces?.[key]);
+      } else if (value !== undefined) resolved[key] = value;
     }
     const className = resolveClassName(levels, component, given.className);
     if (className !== undefined) resolved.className = className;

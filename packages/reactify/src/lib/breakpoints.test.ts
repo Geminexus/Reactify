@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import breakpointsCss from "../foundations/breakpoints.css?raw";
 import {
   breakpointQuery,
+  composeMobile,
   kitBreakpoints,
   normalizeResponsive,
   resetBreakpointsForTest,
@@ -63,6 +64,46 @@ describe("resolveResponsive", () => {
     // Sem fallback, acima do breakpoint fica sem valor: vale o padrão da peça.
     expect(resolveResponsive({ mobile: "sm" }, "xl")).toBeUndefined();
     expect(resolveResponsive({ mobile: "sm" }, "sm")).toBe("sm");
+  });
+});
+
+// Regra única da precedência: o valor local vence inteiro; só `{ mobile: v }`
+// compõe com o padrão em vigor (o dado e, sem ele, o da peça).
+describe("composeMobile", () => {
+  it.each<[string, unknown, unknown, unknown, unknown]>([
+    [
+      "local por breakpoint vence inteiro",
+      { base: "md" },
+      { base: "sm", lg: "lg" },
+      "md",
+      { base: "md" },
+    ],
+    ["valor simples vence inteiro", "lg", { base: "sm" }, "md", "lg"],
+    ["mobile sem padrão volta como veio", { mobile: "sm" }, undefined, "md", { mobile: "sm" }],
+    ["mobile sobre padrão simples", { mobile: true }, false, false, { base: true, md: false }],
+    [
+      "mobile sobre padrão por breakpoint",
+      { mobile: "icon" },
+      { base: "sm", lg: "lg" },
+      "md",
+      { base: "icon", md: "sm", lg: "lg" },
+    ],
+    [
+      "padrão sem valor no breakpoint de celular usa o da peça ali",
+      { mobile: true },
+      { lg: true },
+      false,
+      { base: true, md: false, lg: true },
+    ],
+    [
+      "sem padrão da peça nem valor ali, o local fica",
+      { mobile: 1 },
+      { lg: 3 },
+      undefined,
+      { mobile: 1 },
+    ],
+  ])("%s", (_, value, fallback, pieceDefault, expected) => {
+    expect(composeMobile(value, fallback, "md", pieceDefault)).toEqual(expected);
   });
 });
 

@@ -630,6 +630,26 @@ describe("Button por breakpoint", () => {
     expect(screen.getByRole("button")).toHaveClass(...classes);
   });
 
+  it("size local por breakpoint vence o padrão inteiro", () => {
+    render(
+      <KitDefaults value={{ Button: { size: { base: "sm", lg: "lg" } } }}>
+        <Button size={{ base: "md" }}>Exportar</Button>
+      </KitDefaults>,
+    );
+    const button = screen.getByRole("button");
+    expect(button).toHaveClass("h-11");
+    expect(button).not.toHaveClass("lg:h-10");
+  });
+
+  it("block no celular volta, acima, ao padrão do KitDefaults", () => {
+    render(
+      <KitDefaults value={{ Button: { block: { lg: true } } }}>
+        <Button block={{ mobile: true }}>Salvar pedido</Button>
+      </KitDefaults>,
+    );
+    expect(screen.getByRole("button")).toHaveClass("w-full", "md:w-auto", "lg:w-full");
+  });
+
   it("a borda de carregamento da pílula segue o raio do tamanho em cada breakpoint", () => {
     render(
       <Button size={{ base: "sm", md: "lg" }} rounded="full" loading loadingVariant="border">

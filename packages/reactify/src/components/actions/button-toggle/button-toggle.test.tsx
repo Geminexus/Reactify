@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ButtonToggle, type ButtonToggleProps } from "./button-toggle";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 
 describe("ButtonToggle", () => {
@@ -156,6 +157,20 @@ describe("ButtonToggle por breakpoint", () => {
         defaultValue={["lista"]}
         items={views}
       />,
+    );
+    expect(screen.getByRole("button", { name: "Lista" })).toHaveClass("h-8", "md:h-10");
+  });
+
+  it("density no celular volta, acima, à densidade do KitDefaults", () => {
+    render(
+      <KitDefaults value={{ ButtonToggle: { density: "comfortable" } }}>
+        <ButtonToggle
+          label="Exibição"
+          density={{ mobile: "compact" }}
+          defaultValue={["lista"]}
+          items={views}
+        />
+      </KitDefaults>,
     );
     expect(screen.getByRole("button", { name: "Lista" })).toHaveClass("h-8", "md:h-10");
   });

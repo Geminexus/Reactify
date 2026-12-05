@@ -20,14 +20,7 @@ import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { resolvePartClass, type ClassNames } from "../../../lib/customization";
-import {
-  isByBreakpoint,
-  normalizeResponsive,
-  resolveResponsive,
-  withoutBreakpoints,
-  type KitBreakpoint,
-  type Responsive,
-} from "../../../lib/breakpoints";
+import { resolveResponsive, withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
@@ -73,14 +66,9 @@ const sizeClasses: Record<ButtonSizeName, string> = {
 
 type ButtonSize = ButtonSizeName;
 
-// Raio do traço da borda de carregamento na pílula: metade da altura de cada
-// tamanho (a do celular e a de mesa, como em `sizeClasses`).
-const pillLoadingRadiusClasses: Record<ButtonSize, string> = {
-  sm: "[--loading-radius:calc(var(--spacing)*4)]",
-  md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-  lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
-  icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-};
+// Raio do traço da borda de carregamento na pílula no tamanho fixo: a base da
+// tabela por breakpoint (metade da altura, a do celular e a de mesa).
+const pillLoadingRadiusClasses = buttonPillRadiusTables.screen.base as Record<ButtonSize, string>;
 
 // `plain` é o texto solto, com a cara de link: sublinhado da marca, sem caixa.
 // No celular, o `after` estende a área de toque a 44px sem mudar a altura do
@@ -301,17 +289,15 @@ export { SUCCESS_VISIBLE_MS };
  */
 export function Button(allProps: ButtonProps) {
   // O padrão de tamanho nunca traz `icon` (o tipo da chave o exclui): o `icon`
-  // e o valor por breakpoint da instância passam por fora de `useKitDefaults`,
-  // que então traz o padrão, para compor com a instância (`useButtonSize`).
-  const instanceSize = allProps.size;
-  const defaults = useKitDefaults("Button", {
-    ...allProps,
-    size: typeof instanceSize === "string" && instanceSize !== "icon" ? instanceSize : undefined,
-  });
+  // fixo passa por fora de `useKitDefaults`. O por breakpoint (mesmo com
+  // `icon`) passa por ele, que aplica a precedência (`{ mobile: v }` compõe).
+  const iconSize = allProps.size === "icon";
+  const kitProps = { ...allProps, size: iconSize ? undefined : (allProps.size as TextSizes) };
+  const defaults = useKitDefaults("Button", kitProps, { size: "md", block: false });
   const {
     variant: variantProp,
     color: colorProp,
-    size: defaultSize,
+    size: resolvedSize,
     rounded,
     prependIcon,
     appendIcon,
@@ -341,7 +327,7 @@ export function Button(allProps: ButtonProps) {
   const color = withoutBreakpoints(colorProp, "Button.color", accepted) ?? "neutral";
   const loading = withoutBreakpoints(loadingProp, "Button.loading", accepted) ?? false;
   const disabledValue = withoutBreakpoints(disabledProp, "Button.disabled", accepted);
-  const size = useButtonSize(allProps, instanceSize, defaultSize, prependIcon, appendIcon);
+  const size = useButtonSize(allProps, iconSize ? "icon" : resolvedSize, prependIcon, appendIcon);
   const blockClassName = useResponsiveClasses(block, buttonBlockTables, false, "Button.block");
   const { messages, linkRenderer: renderLink } = useKit();
   const reasonId = useId();
@@ -512,6 +498,9 @@ function ButtonContent({
 }
 
 type TextSize = Exclude<ButtonSizeName, "icon">;
+// O `size` da instância como a chave do `KitDefaults` o aceita: o por
+// breakpoint com `icon` passa por ele também (o tipo só não o descreve).
+type TextSizes = Responsive<TextSize> | undefined;
 
 interface ButtonSizeState {
   /** O tamanho fixo; com breakpoint, o da base. */
@@ -526,44 +515,19 @@ interface ButtonSizeState {
   collapsed: boolean;
 }
 
-// O tamanho da instância composto com o padrão (`KitDefaults`). Sem instância,
-// vale o padrão como veio (texto ou objeto). Os dois por breakpoint: as
-// entradas do padrão e, por cima, as da instância (onde ela define, vale ela);
-// o `mobile` de cada um vira breakpoints antes, e o da instância volta, acima
-// do breakpoint de celular, ao padrão naquele breakpoint (`fallback`).
-function composeSize(
-  instanceSize: Responsive<ButtonSizeName> | undefined,
-  defaultSize: Responsive<TextSize> | undefined,
-  mobileBreakpoint: KitBreakpoint,
-  fallback: TextSize,
-): Responsive<ButtonSizeName> {
-  if (instanceSize === undefined) return defaultSize ?? "md";
-  if (!isByBreakpoint(instanceSize) || defaultSize === undefined || !isByBreakpoint(defaultSize)) {
-    return instanceSize;
-  }
-  const label = "Button.size";
-  return {
-    ...(normalizeResponsive(defaultSize, mobileBreakpoint, "md", label) as object),
-    ...(normalizeResponsive(instanceSize, mobileBreakpoint, fallback, label) as object),
-  };
-}
-
 // O tamanho: as classes por breakpoint (CSS) e, quando algum breakpoint é
 // `icon`, a faixa atual por JS. Sem `icon` no objeto, a tela não é assinada.
+// `resolved` já vem com a precedência do `useKitDefaults` (o `{ mobile: v }`
+// composto com o padrão); o `fallback` é o padrão da peça.
 function useButtonSize(
   props: ButtonProps,
-  instanceSize: Responsive<ButtonSizeName> | undefined,
-  defaultSize: Responsive<TextSize> | undefined,
+  resolved: Responsive<ButtonSizeName> | undefined,
   prependIcon: ReactNode,
   appendIcon: ReactNode,
 ): ButtonSizeState {
   const { mobileBreakpoint } = useKit().display;
-  // A base do `mobile` da instância: o padrão no breakpoint de celular.
-  const fallback: TextSize =
-    (defaultSize !== undefined && isByBreakpoint(defaultSize)
-      ? resolveResponsive(defaultSize, mobileBreakpoint, { mobileBreakpoint, fallback: "md" })
-      : defaultSize) ?? "md";
-  const size = composeSize(instanceSize, defaultSize, mobileBreakpoint, fallback);
+  const fallback: TextSize = "md";
+  const size = resolved ?? fallback;
   const byBreakpoint = typeof size === "object" && size !== null;
   const responsiveSize = byBreakpoint ? size : undefined;
   const className = useResponsiveClasses(responsiveSize, buttonSizeTables, fallback, "Button.size");
