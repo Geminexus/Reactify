@@ -180,7 +180,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | ChipGroup                  | chips que marcam: filtros de status, categorias          | `content/chip/chip-group`                    |
 | CodeBlock                  | trecho de código com destaque                            | `content/code-block/code-block`              |
 | Markdown                   | renderizar texto Markdown                                | `content/markdown/markdown`                  |
-| TruncatedText              | texto de uma linha que pode não caber (tooltip)          | `content/truncated-text/truncated-text`      |
+| TruncatedText              | texto em uma ou `lines` linhas que pode não caber        | `content/truncated-text/truncated-text`      |
 | DataTable                  | tabela de dados com ordenação, filtro, seleção           | `data/data-table/data-table`                 |
 | TableFilters               | filtros de uma tabela                                    | `data/table-filters`                         |
 | List                       | lista de itens com carregando, vazio e erro              | `data/list/list`                             |

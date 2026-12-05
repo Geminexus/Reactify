@@ -1,4 +1,5 @@
-import { Fragment } from "react";
+import { Fragment, type ReactElement } from "react";
+import { renderToString } from "react-dom/server";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -12,7 +13,7 @@ import {
   type MarkdownSlotVars,
 } from "./markdown";
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { KitProvider } from "../../../lib/kit-provider";
+import { KitProvider, type LinkRenderer } from "../../../lib/kit-provider";
 
 /** Texto de todos os blocos de código renderizados. */
 function codeBlocksText(container: HTMLElement): string[] {
@@ -239,6 +240,67 @@ describe("Markdown: imagens", () => {
       </Markdown>,
     );
     expect(await screen.findByRole("img", { name: "Capa" })).toBeInTheDocument();
+  });
+});
+
+/** Render do servidor: sem `window`, como no Node. */
+function renderWithoutWindow(element: ReactElement): string {
+  vi.stubGlobal("window", undefined);
+  try {
+    return renderToString(element);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
+// Estável (constante de módulo), como o `KitProvider` pede.
+const routerLink: LinkRenderer = (href, children, props) => (
+  <a href={href} data-router-link="" {...props}>
+    {children}
+  </a>
+);
+
+describe("Markdown: links", () => {
+  it("link relativo vai pelo linkRenderer na mesma aba", async () => {
+    render(
+      <KitProvider linkRenderer={routerLink}>
+        <Markdown>{"Veja o [pedido 42](/pedidos/42)."}</Markdown>
+      </KitProvider>,
+    );
+
+    const link = await screen.findByRole("link", { name: "pedido 42" });
+    expect(link).toHaveAttribute("href", "/pedidos/42");
+    expect(link).toHaveAttribute("data-router-link");
+    expect(link).not.toHaveAttribute("target");
+  });
+
+  it("link externo abre em nova aba e same-tab tira o _blank", async () => {
+    const text = "Rastreie no [site da transportadora](https://transportadora.example/rastreio).";
+    const { rerender } = render(<Markdown>{text}</Markdown>);
+
+    const link = await screen.findByRole("link", { name: "site da transportadora" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer noopener");
+
+    rerender(<Markdown externalLinks="same-tab">{text}</Markdown>);
+    const sameTab = screen.getByRole("link", { name: "site da transportadora" });
+    expect(sameTab).toHaveAttribute("href", "https://transportadora.example/rastreio");
+    expect(sameTab).not.toHaveAttribute("target");
+  });
+
+  it("o primeiro render não lê window.location", async () => {
+    const text =
+      "![Capa](/files/capa.png) e ![Pixel](https://rastreio.example/pixel.png), no [pedido](/pedidos/42).";
+    // Carrega o renderizador no cliente: o render do servidor sai já desenhado.
+    render(<Markdown>{text}</Markdown>);
+    await screen.findByRole("img", { name: "Capa" });
+
+    const html = renderWithoutWindow(<Markdown>{text}</Markdown>);
+
+    // A mesma regra do cliente: relativa carrega; a de fora vira link.
+    expect(html).toContain('src="/files/capa.png"');
+    expect(html).not.toContain('src="https://rastreio.example/pixel.png"');
+    expect(html).toContain('href="https://rastreio.example/pixel.png"');
   });
 });
 

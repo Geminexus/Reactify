@@ -1,5 +1,39 @@
 import { TruncatedText, TruncatedTextGroup } from "./truncated-text";
+import { Card } from "../card/card";
+import { productImage } from "../card/product-card.fixtures";
 import preview from "../../../../../../apps/docs/.storybook/preview";
+
+const describedProducts = [
+  {
+    name: "Garrafa térmica de inox 750 ml",
+    image: "garrafa",
+    alt: "Garrafa térmica verde de tampa preta",
+    price: "R$ 69,90",
+    description:
+      "Parede dupla de inox: mantém o café quente por 12 horas e a água gelada por 24. Tampa rosqueável com trava, alça dobrável e boca larga para pôr gelo e lavar com escova.",
+  },
+  {
+    name: "Caneca de cerâmica 350 ml",
+    image: "caneca",
+    alt: "Caneca de cerâmica terracota",
+    price: "R$ 39,90",
+    description: "Esmalte fosco, vai ao micro-ondas.",
+  },
+];
+
+/** Destaca cada ocorrência do termo, sem diferenciar maiúsculas. */
+function highlight(text: string, term: string) {
+  const parts = text.split(new RegExp(`(${term})`, "i"));
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <mark key={index} className="rounded-xs bg-primary/15 text-foreground dark:bg-primary/35">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
+}
 
 const meta = preview.meta({
   title: "Conteúdo/TruncatedText",
@@ -9,7 +43,20 @@ const meta = preview.meta({
     className: "max-w-64",
   },
   argTypes: {
-    text: { control: "text", description: "O texto inteiro; cortado, aparece no tooltip." },
+    text: {
+      control: "text",
+      description: "O texto inteiro: aparece no tooltip e, sem `children`, é o que se desenha.",
+    },
+    lines: {
+      control: { type: "number", min: 1, max: 6, step: 1 },
+      description: "Quantas linhas mostrar antes de cortar; com mais de uma, o corte é na altura.",
+      table: { defaultValue: { summary: "1" } },
+    },
+    children: {
+      control: false,
+      description:
+        "Conteúdo desenhado no lugar do texto (o termo da busca em destaque); o `text` segue no tooltip.",
+    },
     className: {
       control: "text",
       description: "Largura máxima (`max-w-*`) e tipografia do texto.",
@@ -27,10 +74,11 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Texto de uma linha que corta com reticências quando não cabe; cortado, o texto inteiro abre num tooltip no mouse e no foco.
+        component: `Texto que corta com reticências quando não cabe, em uma linha ou em \`lines\` linhas; cortado, o texto inteiro abre num tooltip no mouse e no foco.
 
 **Quando usar**
 - Nome de cliente, produto ou arquivo numa célula, trilha ou cartão estreito.
+- Descrição curta num cartão, em duas ou três linhas (\`lines\`).
 - Vários na mesma área (as células de uma tabela): envolva com \`TruncatedTextGroup\`.
 
 **Quando não usar**
@@ -119,6 +167,76 @@ export const ComoLink = meta.story({
       <a href="#/clientes/4f2a9c" className="underline decoration-brand underline-offset-4" />
     ),
   },
+});
+
+export const DuasLinhas = meta.story({
+  name: "Duas linhas",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `lines={2}`, a descrição do produto quebra e corta no fim da segunda linha; o tooltip abre com ela inteira. A descrição curta cabe e não vira parada de Tab. Lado a lado a partir de 640px (`sm`).",
+      },
+    },
+  },
+  args: { lines: 2 },
+  render: (args) => (
+    <TruncatedTextGroup>
+      <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+        {describedProducts.map((product) => (
+          <Card
+            key={product.name}
+            media={
+              <img
+                src={productImage(product.image)}
+                alt={product.alt}
+                className="aspect-video object-cover"
+              />
+            }
+            title={product.name}
+            // O rodapé desce até a base: o preço alinha entre os cartões.
+            classNames={{ actions: "mt-auto" }}
+            actions={<span className="mr-auto text-title tabular-nums">{product.price}</span>}
+          >
+            <TruncatedText
+              {...args}
+              text={product.description}
+              className="text-meta text-muted-foreground"
+            />
+          </Card>
+        ))}
+      </div>
+    </TruncatedTextGroup>
+  ),
+});
+
+export const TermoEmDestaque = meta.story({
+  name: "Termo em destaque",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Em `children`, o resultado da busca desenha o termo em destaque; o `text` é o que o tooltip mostra e o que se mede.",
+      },
+    },
+  },
+  render: (args) => (
+    <TruncatedTextGroup>
+      <ul aria-label="Produtos com “caneca”" className="flex max-w-64 flex-col gap-2 text-ui">
+        {[
+          "Caneca de cerâmica 350 ml",
+          "Jogo com 6 canecas esmaltadas e suporte de madeira para a cozinha",
+          "Kit presente: caneca, coador de pano e café especial moído na hora",
+        ].map((text) => (
+          <li key={text}>
+            <TruncatedText {...args} text={text}>
+              {highlight(text, "caneca")}
+            </TruncatedText>
+          </li>
+        ))}
+      </ul>
+    </TruncatedTextGroup>
+  ),
 });
 
 export const Celular = meta.story({

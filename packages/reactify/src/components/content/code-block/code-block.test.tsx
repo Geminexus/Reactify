@@ -90,6 +90,23 @@ describe("CodeBlock: tema do realce", () => {
   });
 });
 
+describe("CodeBlock: nome do código", () => {
+  it("a região de código tem nome", () => {
+    // Com título, o nome é o título.
+    const { rerender } = render(
+      <CodeBlock code="select * from pedidos" language="sql" title="pedidos.sql" />,
+    );
+    expect(screen.getByRole("group", { name: "pedidos.sql" })).toBeInTheDocument();
+
+    // Sem título, o nome diz que é código e, quando há, a linguagem.
+    rerender(<CodeBlock code='{ "pedido": 42 }' language="json" />);
+    expect(screen.getByRole("group", { name: "Código json" })).toBeInTheDocument();
+
+    rerender(<CodeBlock code="Erro 422: o CEP de entrega é obrigatório." />);
+    expect(screen.getByRole("group", { name: "Código" })).toBeInTheDocument();
+  });
+});
+
 describe("CodeBlock: classNames", () => {
   it("classNames.title chega no título e classNames.copy no botão de copiar", () => {
     render(

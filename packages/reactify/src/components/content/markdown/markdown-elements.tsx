@@ -5,15 +5,17 @@ import {
   lazy,
   Suspense,
   useContext,
+  useEffect,
+  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
 import type { Components, ExtraProps } from "react-markdown";
 
-import type { MarkdownPart, MarkdownSlotVars } from "./markdown";
+import type { MarkdownExternalLinks, MarkdownPart, MarkdownSlotVars } from "./markdown";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
 // O shiki só carrega quando aparece o primeiro bloco de código: a maioria das
@@ -24,13 +26,25 @@ const CodeBlock = lazy(() =>
   })),
 );
 
-/** O que o `Markdown` em uso entrega aos elementos: classes, slots e a regra de imagem. */
+/**
+ * O que o `Markdown` em uso entrega aos elementos: classes, slots, a regra de
+ * imagem e a aba dos links externos.
+ */
 export interface MarkdownCustomization {
   classNames?: ClassNames<MarkdownPart>;
   slots?: Slots<MarkdownSlotVars>;
   allowedOrigins: ReadonlyArray<string>;
   externalLabel: string;
+  externalLinks: MarkdownExternalLinks;
+  /** O `linkRenderer` do `KitProvider` em volta, lido pelo `Markdown` junto com as mensagens. */
+  linkRenderer: LinkRenderer;
 }
+
+const plainLink: LinkRenderer = (href, children, props) => (
+  <a href={href} {...props}>
+    {children}
+  </a>
+);
 
 // Os elementos leem a customização por contexto, e não por fechamento: o mapa
 // de `components` do react-markdown é fixo, então mudar (ou recriar igual) as
@@ -39,6 +53,8 @@ export interface MarkdownCustomization {
 export const MarkdownCustomizationContext = createContext<MarkdownCustomization>({
   allowedOrigins: [],
   externalLabel: "",
+  externalLinks: "new-tab",
+  linkRenderer: plainLink,
 });
 
 type HastNode = NonNullable<ExtraProps["node"]>;
@@ -173,15 +189,34 @@ const linkClass =
 
 // Partes desenhadas pela própria tag, só com o conteúdo como variável.
 type PlainPart =
-  "h1" | "h2" | "h3" | "h4" | "ol" | "strong" | "blockquote" | "code" | "thead" | "tr";
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "ol"
+  | "strong"
+  | "em"
+  | "del"
+  | "blockquote"
+  | "code"
+  | "thead"
+  | "tr";
 
 const plainClasses: Record<PlainPart, string> = {
   h1: "pt-2 text-heading text-balance text-foreground first:pt-0",
   h2: "pt-1.5 text-title text-balance text-foreground first:pt-0",
   h3: "pt-1 text-ui font-semibold text-foreground first:pt-0",
   h4: "text-ui font-semibold text-foreground",
+  // Os dois menores descem ao tamanho do texto de apoio; o h6 se separa do h5
+  // pela cor, não por um tamanho abaixo do legível.
+  h5: "text-meta font-semibold text-foreground",
+  h6: "text-meta font-semibold text-muted-foreground",
   ol: "flex list-decimal flex-col gap-1 pl-5",
   strong: "font-semibold",
+  em: "italic",
+  del: "text-muted-foreground line-through",
   blockquote: "flex flex-col gap-2 border-l-2 border-border pl-4 text-muted-foreground",
   // Só o código inline chega aqui: o de bloco é desenhado pelo `pre`.
   code: "rounded-xs bg-muted px-1 py-px font-mono text-[0.875em]",
@@ -277,18 +312,39 @@ function MarkdownInput({ type, checked, disabled }: ComponentProps<"input">) {
   ));
 }
 
+/**
+ * Destino com esquema (`https:`, `mailto:`) ou sem esquema mas com outro host
+ * (`//cdn…`): sai da tela. Decide pela forma do texto, sem ler a página, para
+ * o servidor e o cliente desenharem igual.
+ */
+function isExternalHref(href: string): boolean {
+  return /^(?:[a-z][a-z\d+.-]*:|[\\/]{2})/i.test(href.trim());
+}
+
+/**
+ * Todo link do texto passa pelo `linkRenderer` do kit (o router do app). O
+ * externo abre em nova aba com `rel="noreferrer noopener"`, a menos que
+ * `externalLinks` seja `"same-tab"`.
+ */
+function useMarkdownLink() {
+  const { externalLinks, linkRenderer } = useContext(MarkdownCustomizationContext);
+  return (href: string | undefined, children: ReactNode, className: string) => {
+    // Sem destino (o `javascript:` descartado pela regra de URL): só o texto.
+    if (!href) return <a className={className}>{children}</a>;
+    const newTab = externalLinks === "new-tab" && isExternalHref(href);
+    return linkRenderer(href, children, {
+      className,
+      ...(newTab && { target: "_blank", rel: "noreferrer noopener" }),
+    });
+  };
+}
+
 function MarkdownLink({ children, href }: ElementProps & { href?: string }) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
-  return renderSlot(slots?.a, { href, children }, () => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className={cn(linkClass, classNames?.a)}
-    >
-      {children}
-    </a>
-  ));
+  const link = useMarkdownLink();
+  return renderSlot(slots?.a, { href, children }, () =>
+    link(href, children, cn(linkClass, classNames?.a)),
+  );
 }
 
 function MarkdownRule() {
@@ -350,21 +406,42 @@ function MarkdownCell({ children, style }: ElementProps) {
   ));
 }
 
+// Origem de mentira para resolver URL relativa sem ler a página: o parser é o
+// mesmo do navegador, então `/\outro.site/x.png` sai com a origem de fora,
+// como sairia na tela. O domínio `.invalid` nunca resolve.
+const relativeBase = "https://pagina.invalid";
+
 /**
  * A imagem só carrega da mesma origem da tela ou de uma origem permitida.
  * Imagem de fora carregaria sozinha ao abrir a mensagem (pixel de rastreio,
  * IP de quem lê vazado para terceiros); ela vira um link que a pessoa abre se
- * quiser. URL relativa resolve contra a página e conta como mesma origem.
+ * quiser. URL relativa conta como mesma origem. `pageOrigin` só existe depois
+ * da montagem: sem ele, a URL absoluta da própria origem fica como link.
  */
-function isAllowedImage(src: string, allowedOrigins: ReadonlyArray<string>): boolean {
+function isAllowedImage(
+  src: string,
+  allowedOrigins: ReadonlyArray<string>,
+  pageOrigin: string | undefined,
+): boolean {
   let url: URL;
   try {
-    url = new URL(src, window.location.href);
+    url = new URL(src, `${relativeBase}/`);
   } catch {
     return false;
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-  return url.origin === window.location.origin || allowedOrigins.includes(url.origin);
+  if (url.origin === relativeBase) return true;
+  return url.origin === pageOrigin || allowedOrigins.includes(url.origin);
+}
+
+/**
+ * A origem da tela, lida num efeito: o primeiro render (no servidor e na
+ * hidratação) não toca em `window` e decide igual nos dois lados.
+ */
+function usePageOrigin(): string | undefined {
+  const [origin, setOrigin] = useState<string>();
+  useEffect(() => setOrigin(window.location.origin), []);
+  return origin;
 }
 
 // O padrão decide pela regra de origem: um slot que embrulha `renderDefault()`
@@ -373,8 +450,10 @@ function MarkdownImage({ src, alt }: { src?: unknown; alt?: string }) {
   const { slots, classNames, allowedOrigins, externalLabel } = useContext(
     MarkdownCustomizationContext,
   );
+  const pageOrigin = usePageOrigin();
+  const link = useMarkdownLink();
   if (typeof src !== "string" || src === "") return null;
-  const allowed = isAllowedImage(src, allowedOrigins);
+  const allowed = isAllowedImage(src, allowedOrigins, pageOrigin);
   return renderSlot(slots?.img, { src, alt: alt ?? "", allowed }, () =>
     allowed ? (
       <img
@@ -384,14 +463,7 @@ function MarkdownImage({ src, alt }: { src?: unknown; alt?: string }) {
         className={cn("max-w-full rounded-xl border border-border", classNames?.img)}
       />
     ) : (
-      <a
-        href={src}
-        target="_blank"
-        rel="noreferrer noopener"
-        className={cn(linkClass, classNames?.a)}
-      >
-        {alt || externalLabel}
-      </a>
+      link(src, alt || externalLabel, cn(linkClass, classNames?.a))
     ),
   );
 }
@@ -402,12 +474,16 @@ export const markdownComponents: Components = {
   h2: plainElement("h2"),
   h3: plainElement("h3"),
   h4: plainElement("h4"),
+  h5: plainElement("h5"),
+  h6: plainElement("h6"),
   p: MarkdownParagraph,
   ul: MarkdownUnorderedList,
   ol: plainElement("ol"),
   li: MarkdownListItem,
   input: MarkdownInput,
   strong: plainElement("strong"),
+  em: plainElement("em"),
+  del: plainElement("del"),
   a: MarkdownLink,
   blockquote: plainElement("blockquote"),
   hr: MarkdownRule,

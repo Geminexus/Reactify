@@ -1,7 +1,10 @@
+import { useId, type HTMLAttributes, type ReactNode } from "react";
+
 import { useHighlightedCode } from "../../../hooks/use-highlighted-code";
 import type { ClassNames } from "../../../lib/customization";
 import type { CodeTheme } from "../../../lib/highlighter";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import {
   CodeBlock as CodeBlockRoot,
@@ -17,13 +20,22 @@ import {
 export const codeBlockParts = ["header", "title", "actions", "copy", "content", "line"] as const;
 export type CodeBlockPart = (typeof codeBlockParts)[number];
 
-export interface CodeBlockProps {
+export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
   /** O código a mostrar, como texto puro; o botão de copiar copia este valor. */
   code: string;
   /** Linguagem para o destaque ("ts", "json", "bash"…); fora da lista, sai sem cor. */
   language?: string;
-  /** Nome do arquivo ou do trecho; sem ele, o cabeçalho mostra a linguagem. */
-  title?: string;
+  /**
+   * Nome do arquivo ou do trecho (texto, ou um nó com ícone); também é o nome
+   * acessível do código. Sem ele, o cabeçalho mostra a linguagem e o código se
+   * chama "Código" mais a linguagem (`messages.codeBlock`).
+   */
+  title?: ReactNode;
+  /**
+   * Ações do bloco (baixar, abrir no editor), antes do botão de copiar. Use
+   * botões só de ícone com `aria-label`.
+   */
+  actions?: ReactNode;
   /** Quebra linhas longas em vez de rolar na horizontal. */
   wrap?: boolean;
   /** Numera as linhas à esquerda. Padrão: `false`. */
@@ -61,16 +73,22 @@ export function CodeBlock(props: CodeBlockProps) {
     code,
     language,
     title,
+    actions: extraActions,
     wrap = false,
     lineNumbers = false,
     theme,
     className,
     classNames,
+    ...rest
   } = useKitDefaults("CodeBlock", props);
+  const { messages } = useKit();
+  const titleId = useId();
   const lines = useHighlightedCode(code, language ?? "", theme);
-  const heading = title ?? language;
+  const titled = title != null && title !== false && title !== "";
+  const heading = titled ? title : language;
   const actions = (
     <CodeBlockActions className={classNames?.actions}>
+      {extraActions}
       <CodeBlockCopyButton
         value={code}
         className={cn("pointer-coarse:size-11", classNames?.copy)}
@@ -79,16 +97,28 @@ export function CodeBlock(props: CodeBlockProps) {
   );
 
   return (
-    <CodeBlockRoot data-slot="kit-code-block" className={cn("text-meta", className)}>
+    <CodeBlockRoot {...rest} data-slot="kit-code-block" className={cn("text-meta", className)}>
       {heading ? (
         <CodeBlockHeader className={classNames?.header}>
-          <CodeBlockTitle className={cn("text-meta", classNames?.title)}>{heading}</CodeBlockTitle>
+          <CodeBlockTitle
+            id={titled ? titleId : undefined}
+            className={cn("text-meta", classNames?.title)}
+          >
+            {heading}
+          </CodeBlockTitle>
           {actions}
         </CodeBlockHeader>
       ) : (
         actions
       )}
-      <CodeBlockContent wrap={wrap} lineNumbers={lineNumbers} className={classNames?.content}>
+      <CodeBlockContent
+        wrap={wrap}
+        lineNumbers={lineNumbers}
+        // Com título, o código se chama pelo título; sem ele, "Código" e a linguagem.
+        aria-labelledby={titled ? titleId : undefined}
+        aria-label={titled ? undefined : messages.codeBlock(language)}
+        className={classNames?.content}
+      >
         {lines.map((line, index) => (
           <CodeBlockLine key={index} className={classNames?.line}>
             {line}

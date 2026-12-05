@@ -211,7 +211,7 @@ export interface KitComponentDefaults {
   >;
   List: Pick<ListProps<never>, "density" | "columns" | "empty" | "className" | "classNames">;
   ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
-  Markdown: Pick<MarkdownProps, "className" | "classNames" | "slots">;
+  Markdown: Pick<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
   Metric: Pick<MetricProps, "className" | "classNames">;
   /**
    * A navegação por config da `Drawer`. O `submenu` vale quando a `Drawer`
@@ -401,7 +401,7 @@ const valueKeys: ValueKeys = {
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
   List: { density: true, columns: false, empty: false },
   ListItem: { density: true },
-  Markdown: {},
+  Markdown: { externalLinks: false },
   Metric: {},
   NavList: { submenu: false },
   OtpField: {},
