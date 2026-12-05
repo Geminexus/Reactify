@@ -12,7 +12,7 @@ import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
-import { useBreakpoint } from "../../../lib/use-display";
+import { useContainerDisplay } from "../../../lib/use-container-display";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 
 export interface TabConfig {
@@ -65,18 +65,23 @@ export interface TabsProps {
    *   não monta (nem busca dados).
    * - `true`: todos, desde o início.
    * - `false`: só o ativo; trocar de aba desmonta o anterior.
+   *
+   * Aba com `href` segue a rota: o painel dela desmonta ao sair, em qualquer
+   * modo.
    */
   keepMounted?: boolean | "visited";
   /**
    * `horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à
-   * esquerda do painel, com as setas de cima e de baixo; abaixo de `md`
-   * (768px) volta à horizontal, que não espreme o painel.
+   * esquerda do painel, com as setas de cima e de baixo; com o contêiner (a
+   * largura da raiz) abaixo de `md` (768px), volta à horizontal, que não
+   * espreme o painel.
    */
   direction?: "horizontal" | "vertical";
   /**
    * Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou
    * `end`. Sem efeito com `grow` (as abas já ocupam a largura toda) e na
-   * vertical. Com estouro, a lista rola a partir do início.
+   * vertical: as duas combinações avisam em desenvolvimento. Com estouro, a
+   * lista rola a partir do início.
    */
   align?: "start" | "center" | "end";
   /** Nome acessível da lista de abas. */
@@ -147,11 +152,16 @@ export function Tabs(allProps: TabsProps) {
   const { formatCount } = useFormat();
   const [activeValue, setValue] = useActiveTab(tabs, value, defaultValue, onValueChange);
   const visited = useVisited(activeValue);
-  // A vertical vale a partir de `md`: abaixo, uma coluna de abas espremeria o
-  // painel. A orientação muda de verdade (não só o desenho), para as setas e
-  // o `aria-orientation` seguirem o que a tela mostra.
-  const wide = useBreakpoint("md");
-  const vertical = direction === "vertical" && wide;
+  // A vertical vale com a raiz a partir de `md` (o contêiner, não a tela: as
+  // abas vivem em cartões e colunas): abaixo, uma coluna de abas espremeria o
+  // painel. A largura da raiz não depende da orientação, então medir não
+  // oscila; antes da medida vale o padrão do hook (largo). A orientação muda
+  // de verdade (não só o desenho), para as setas e o `aria-orientation`
+  // seguirem o que a tela mostra.
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const { mdAndUp } = useContainerDisplay(root);
+  const vertical = direction === "vertical" && mdAndUp;
+  useIgnoredAlignWarning(align, grow, direction);
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(list, tabs);
 
@@ -174,6 +184,7 @@ export function Tabs(allProps: TabsProps) {
 
   return (
     <TabsRoot
+      ref={setRoot}
       value={activeValue}
       onValueChange={(next) => setValue(String(next))}
       orientation={vertical ? "vertical" : "horizontal"}
@@ -275,7 +286,7 @@ export function Tabs(allProps: TabsProps) {
             <TabsContent
               key={tab.value}
               value={tab.value}
-              keepMounted={keepMounted === "visited" ? visited.has(tab.value) : keepMounted}
+              keepMounted={panelKeepMounted(tab, keepMounted, visited)}
               className={cn(vertical && "min-w-0", classNames?.panel)}
             >
               {tab.content}
@@ -311,6 +322,39 @@ function TabLabel({
       )}
     </>
   );
+}
+
+/**
+ * Se o painel fica montado escondido. Aba com `href` segue a rota: sair dela é
+ * ir a outra página, e o painel desmonta como desmontaria na navegação.
+ */
+function panelKeepMounted(
+  tab: TabConfig,
+  keepMounted: boolean | "visited",
+  visited: ReadonlySet<string>,
+): boolean {
+  if (tab.href !== undefined) return false;
+  return keepMounted === "visited" ? visited.has(tab.value) : keepMounted;
+}
+
+/** Avisa em desenvolvimento quando `align` não tem efeito (com `grow` ou na vertical). */
+function useIgnoredAlignWarning(
+  align: NonNullable<TabsProps["align"]>,
+  grow: boolean,
+  direction: NonNullable<TabsProps["direction"]>,
+) {
+  useEffect(() => {
+    if (align === "start") return;
+    if (grow) {
+      warnOnce(
+        `Tabs.align: "${align}" não tem efeito com grow (as abas já ocupam a largura toda). Tire o align ou o grow.`,
+      );
+    } else if (direction === "vertical") {
+      warnOnce(
+        `Tabs.align: "${align}" não tem efeito com direction="vertical". Tire o align ou use a lista horizontal.`,
+      );
+    }
+  }, [align, grow, direction]);
 }
 
 const alignClasses = {

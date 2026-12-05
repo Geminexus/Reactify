@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -319,6 +319,45 @@ const formTabs: TabConfig[] = [
 ];
 
 describe("Tabs painéis montados", () => {
+  it("aba com href não mantém o painel ao sair: ela segue a rota", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a
+            href={href}
+            {...props}
+            onClick={(event) => {
+              event.preventDefault();
+              props.onClick?.(event);
+            }}
+          >
+            {children}
+          </a>
+        )}
+      >
+        <Tabs
+          label="Cadastro do pedido"
+          tabs={[
+            {
+              value: "customer",
+              label: "Cliente",
+              href: "/pedidos/42",
+              content: <input aria-label="Nome do cliente" />,
+            },
+            { value: "items", label: "Itens", href: "/pedidos/42/itens", content: <p>Itens</p> },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    await user.type(screen.getByRole("textbox", { name: "Nome do cliente" }), "Mercado Central");
+    await user.click(screen.getByRole("tab", { name: "Itens" }));
+
+    expect(screen.queryByRole("textbox", { name: "Nome do cliente", hidden: true })).toBeNull();
+  });
+
   it("o painel visitado mantém o que foi digitado", async () => {
     Element.prototype.scrollIntoView = vi.fn();
     const user = userEvent.setup();
@@ -357,13 +396,48 @@ describe("Tabs painéis montados", () => {
   });
 });
 
+/**
+ * Troca o `ResizeObserver` (o do setup não avisa nada) por um que o teste
+ * dispara: cada chamada avisa todos os elementos observados com a largura dada.
+ */
+function stubResizeObserver() {
+  const observers: Array<{ callback: ResizeObserverCallback; targets: Element[] }> = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private entry: { callback: ResizeObserverCallback; targets: Element[] };
+      constructor(callback: ResizeObserverCallback) {
+        this.entry = { callback, targets: [] };
+        observers.push(this.entry);
+      }
+      observe(target: Element) {
+        this.entry.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {
+        this.entry.targets = [];
+      }
+    },
+  );
+  return (width: number) => {
+    for (const { callback, targets } of observers) {
+      const entries = targets.map(
+        (target) => ({ target, contentRect: new DOMRect(0, 0, width, 40) }) as ResizeObserverEntry,
+      );
+      act(() => callback(entries, {} as ResizeObserver));
+    }
+  };
+}
+
 describe("Tabs direção e slots", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("direction vertical anuncia a lista na vertical e as setas de cima e de baixo andam", async () => {
-    stubMatchMedia((query) => matchesWidth(query, 1024));
+  it("direction vertical num contêiner largo, mesmo em tela estreita, fica na vertical e as setas de cima e de baixo andam", async () => {
+    stubMatchMedia((query) => matchesWidth(query, 390));
+    const resize = stubResizeObserver();
     const user = userEvent.setup();
     render(<Tabs label="Cadastro do pedido" tabs={formTabs} direction="vertical" />);
+    resize(1024);
 
     expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
     await user.tab();
@@ -371,11 +445,23 @@ describe("Tabs direção e slots", () => {
     expect(screen.getByRole("tab", { name: "Itens" })).toHaveFocus();
   });
 
-  it("direction vertical abaixo de md volta à horizontal", () => {
-    stubMatchMedia((query) => matchesWidth(query, 390));
+  it("direction vertical num contêiner abaixo de md volta à horizontal, mesmo em tela larga", () => {
+    stubMatchMedia((query) => matchesWidth(query, 1440));
+    const resize = stubResizeObserver();
     render(<Tabs label="Cadastro do pedido" tabs={formTabs} direction="vertical" />);
+    resize(360);
 
     expect(screen.getByRole("tablist")).not.toHaveAttribute("aria-orientation", "vertical");
+  });
+
+  it("align com grow ou na vertical avisa em desenvolvimento que não tem efeito", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} align="center" grow />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Tabs.align"));
+
+    error.mockClear();
+    render(<Tabs label="Visões" tabs={formTabs} align="end" direction="vertical" />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Tabs.align"));
   });
 
   it("slots.tab recebe a aba e se está ativa, e embrulha o conteúdo padrão", () => {
