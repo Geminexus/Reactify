@@ -1,0 +1,26 @@
+---
+title: Instalação
+description: Instale o pacote, carregue o tema e monte o provider na raiz do app.
+section: comecar
+order: 1
+---
+
+## Instale o pacote
+
+O kit sai no npm como `@geminexus/reactify`, com React 19 e Tailwind 4 como pares.
+
+```sh
+pnpm add @geminexus/reactify
+```
+
+## Carregue o tema
+
+Importe o Tailwind e depois o tema do kit no CSS do app.
+
+### Fontes
+
+O tema usa Inter no texto e JetBrains Mono no código: carregue as duas.
+
+## Monte o provider
+
+Ponha o `KitProvider` uma vez na raiz. Ele leva o idioma, os links do router e o tema a todas as peças. Depois, siga para [Customização em camadas](/conceitos/customizacao).

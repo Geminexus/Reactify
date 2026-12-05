@@ -1,0 +1,36 @@
+{
+  "include": [
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    ".react-router/types/**/*",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "react-router.config.ts"
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "moduleResolution": "Bundler",
+    // Os tipos de rota que o `react-router typegen` gera (`./+types/<rota>`).
+    "rootDirs": [".", "./.react-router/types"],
+    // Os mesmos caminhos do `kitAlias` (vite.config.ts): o kit pelo nome
+    // público, resolvido no fonte do pacote.
+    "paths": {
+      "@geminexus/reactify": ["../../packages/reactify/src/index.ts"],
+      "@geminexus/reactify/*": ["../../packages/reactify/src/*"]
+    },
+    // A config (vite.config.ts e o que ela importa) carrega no Node: import
+    // relativo com a extensão `.ts`.
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "noEmit": true,
+    // `framer-motion` (dep do kit) falha com `skipLibCheck: false`.
+    "skipLibCheck": true,
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  }
+}
