@@ -41,7 +41,7 @@ binário autocontido).
 Nunca rode `make` de dentro de um pacote.
 
 Os alvos seguem o formato `escopo:ação` (`setup`, `deps`, `code`, `test`,
-`gate`, `docs`, `playground`, `release`, `repo`); `make help` lista por
+`gate`, `storybook`, `playground`, `release`, `repo`); `make help` lista por
 escopo. Alvo sem `##` (como `fmt-file`, `fmt-check-staged`,
 `check-forbidden-msg` e `tools-image`) é interno: hooks e outros alvos o
 chamam. A imagem de ferramentas se constrói sozinha quando falta;

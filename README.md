@@ -19,9 +19,9 @@ Todo comando roda em container, pelo `make`: não há node nem pnpm no host.
 
 ```sh
 make deps:install   # constrói a imagem de ferramentas e instala as dependências
-make setup:hooks     # liga os hooks de git (uma vez por clone)
-make storybook:up      # vitrine em http://localhost:16106
-make gate:full    # o gate completo, antes do push
+make setup:hooks    # liga os hooks de git (uma vez por clone)
+make storybook:up   # vitrine em http://localhost:16106
+make gate:full      # o gate completo, antes do push
 ```
 
 `make help` lista todos os alvos. Todo PR que muda `packages/reactify` leva um
