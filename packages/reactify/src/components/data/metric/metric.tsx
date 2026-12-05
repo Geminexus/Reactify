@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -5,9 +7,11 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useFormat } from "../../../lib/use-format";
+import { LoadingRegion } from "../../feedback/skeleton/loading-region";
+import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 
 export interface MetricDelta {
-  /** Diferença em relação ao período de comparação, na mesma unidade do valor. */
+  /** Diferença em relação ao período de comparação, no `format` da variação. */
   value: number;
   /** Período de comparação ("vs. semana anterior"). */
   label?: string;
@@ -17,63 +21,160 @@ export interface MetricDelta {
    * neutra.
    */
   goodWhen?: "up" | "down";
+  /**
+   * Formato da variação; padrão, o da métrica. Receita em `currency` com a
+   * variação em `percent` (`value: 0.12` vira "+12%").
+   */
+  format?: NumberFormat;
+  /**
+   * Casas fixas da variação (`decimal` e `percent`). Padrão: as da métrica,
+   * quando a variação usa o formato dela; com `format` próprio, as do formato.
+   */
+  fractionDigits?: number;
 }
 
 export interface MetricProps {
   /** O que o número mede ("Receita no mês", "Pedidos em aberto"). */
   label: string;
-  /** Valor numérico; ausente ou inválido aparece como "—". */
-  value: number | null | undefined;
   /**
-   * Mesmos formatos da coluna `number` da `DataTable`, no `locale` e na
-   * `currency` do `KitProvider`.
+   * Valor numérico; ausente ou inválido aparece como "—". Com `loading`, pode
+   * faltar: o esqueleto ocupa o lugar.
    */
-  format: NumberFormat;
+  value?: number | null;
   /**
-   * Variação contra um período anterior: `value` (no mesmo `format`),
-   * `label` ("vs. mês anterior") e `goodWhen` (`up` ou `down`), que pinta a
-   * seta de bom ou ruim. Sem `goodWhen`, a seta fica neutra.
+   * Mesmos formatos da coluna `number` da `DataTable` (`integer`, `decimal`,
+   * `percent`, `currency`, `duration`, `compact`), no `locale` e na
+   * `currency` do `KitProvider`. Padrão: `integer`.
+   */
+  format?: NumberFormat;
+  /** Casas fixas do valor em `decimal` e `percent` (de 0 a 20). */
+  fractionDigits?: number;
+  /**
+   * Variação contra um período anterior: `value`, `label` ("vs. mês
+   * anterior"), `goodWhen` (`up` ou `down`), que pinta a seta de bom ou ruim,
+   * e `format`/`fractionDigits` próprios (padrão: os da métrica).
    */
   delta?: MetricDelta;
-  /** Classes extras na raiz da métrica (o `dl`). */
+  /**
+   * Carregando: o número e a variação viram esqueleto, numa região que
+   * anuncia "Carregando"; o rótulo continua visível.
+   */
+  loading?: boolean;
+  /** Ícone antes do rótulo (`<WalletIcon aria-hidden />`), de qualquer biblioteca. */
+  prependIcon?: ReactNode;
+  /**
+   * Destino ao clicar: a métrica inteira vira link (pelo `linkRenderer` do
+   * `KitProvider`), com uma seta ao lado do rótulo. O nome do link é o rótulo.
+   */
+  href?: string;
+  /** Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço. */
   className?: string;
   /**
-   * Classes por parte (`metricParts`): `label` (o nome), `value` (o número)
-   * e `trend` (o selo da variação, com a seta). Sem `delta`, `trend` não
-   * aparece.
+   * Classes por parte (`metricParts`): `label` (o nome), `value` (o número),
+   * `trend` (o selo da variação, com a seta) e `icon` (o `prependIcon`). Sem
+   * `delta`, `trend` não aparece.
    */
   classNames?: ClassNames<MetricPart>;
 }
 
 /** As partes da Metric que aceitam classe em `classNames`. */
-export const metricParts = ["label", "value", "trend"] as const;
+export const metricParts = ["label", "value", "trend", "icon"] as const;
 export type MetricPart = (typeof metricParts)[number];
+
+// O `after` do link cobre a métrica inteira (a raiz é `relative`): o clique
+// vale no cartão todo, e o único elemento focável é o link.
+const stretchedLink =
+  "outline-none after:absolute after:inset-0 after:content-[''] group-hover/metric:underline";
 
 /**
  * Um número com nome: receita do mês, pedidos, tempo médio de atendimento.
  * Algarismos tabulares para alinhar em fileira; a variação diz a direção em
- * texto, não só na cor.
+ * texto, não só na cor, e pode ter formato próprio (receita em moeda,
+ * variação em porcentagem). Valor longo quebra linha em vez de vazar.
  *
- * Partes (`metricParts`): `label`, `value` e `trend`; a raiz segue no
+ * Para um painel, ponha as métricas numa grade que segue o contêiner (uma
+ * coluna, duas a partir de 640px e quatro a partir de 1024px): um invólucro
+ * `@container` com `grid @kit-sm:grid-cols-2 @kit-lg:grid-cols-4`.
+ *
+ * Partes (`metricParts`): `label`, `value`, `trend` e `icon`; a raiz segue no
  * `className`. `className` e `classNames` aceitam padrão pelo `KitProvider`
  * e pelo `KitDefaults` (chave `Metric`) e somam às da instância.
+ *
+ * @example
+ * <Metric label="Receita no mês" value={48200} format="currency" href="/faturas" />
  */
 export function Metric(allProps: MetricProps) {
-  const { label, value, format, delta, className, classNames } = useKitDefaults("Metric", allProps);
+  const {
+    label,
+    value,
+    format = "integer",
+    fractionDigits,
+    delta,
+    loading,
+    prependIcon,
+    href,
+    className,
+    classNames,
+  } = useKitDefaults("Metric", allProps);
   const { formatNumber } = useFormat();
-  const text = formatNumber(format, value);
-  const { messages } = useKit();
+  const { messages, linkRenderer: renderLink } = useKit();
+  const text = formatNumber(format, value, { fractionDigits });
+  const deltaFormat = delta?.format ?? format;
+  // As casas da métrica valem na variação só quando ela usa o formato da métrica.
+  const deltaDigits = delta?.fractionDigits ?? (delta?.format ? undefined : fractionDigits);
 
   return (
-    <dl data-slot="metric" className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <dt className={cn("text-meta break-words text-muted-foreground", classNames?.label)}>
-        {label}
+    <dl
+      data-slot="metric"
+      className={cn(
+        "flex min-w-0 flex-col gap-1",
+        href && "group/metric relative has-[a:focus-visible]:focus-outline",
+        className,
+      )}
+    >
+      <dt className="flex min-w-0 items-start gap-1.5 text-meta text-muted-foreground">
+        {prependIcon && (
+          <span
+            aria-hidden
+            data-slot="metric-icon"
+            className={cn("flex h-lh shrink-0 items-center [&_svg]:size-4", classNames?.icon)}
+          >
+            {prependIcon}
+          </span>
+        )}
+        <span className={cn("min-w-0 flex-1 break-words", classNames?.label)}>
+          {href !== undefined ? renderLink(href, label, { className: stretchedLink }) : label}
+        </span>
+        {href !== undefined && (
+          <KitIcon name="next" className="h-lh text-muted-foreground [&_svg]:size-4" />
+        )}
       </dt>
       <dd className="flex min-w-0 flex-col gap-1">
-        <span className={cn("text-heading tabular-nums text-foreground", classNames?.value)}>
-          {text ?? <span aria-label={messages.noValue}>—</span>}
-        </span>
-        {delta && <Delta delta={delta} format={format} className={classNames?.trend} />}
+        {loading ? (
+          <LoadingRegion>
+            <SkeletonBlock className="h-lh w-28 max-w-full text-heading" />
+            {delta && <SkeletonBlock className="mt-1 h-lh w-16 rounded-full text-meta" />}
+          </LoadingRegion>
+        ) : (
+          <>
+            <span
+              className={cn(
+                "text-heading tabular-nums text-foreground [overflow-wrap:anywhere]",
+                classNames?.value,
+              )}
+            >
+              {text ?? <span aria-label={messages.noValue}>—</span>}
+            </span>
+            {delta && (
+              <Delta
+                delta={delta}
+                format={deltaFormat}
+                fractionDigits={deltaDigits}
+                className={classNames?.trend}
+              />
+            )}
+          </>
+        )}
       </dd>
     </dl>
   );
@@ -82,16 +183,18 @@ export function Metric(allProps: MetricProps) {
 function Delta({
   delta,
   format,
+  fractionDigits,
   className,
 }: {
   delta: MetricDelta;
   format: NumberFormat;
+  fractionDigits: number | undefined;
   className?: string;
 }) {
   const { messages } = useKit();
   const { formatNumber } = useFormat();
   const direction = delta.value > 0 ? "up" : delta.value < 0 ? "down" : "flat";
-  const magnitude = formatNumber(format, Math.abs(delta.value));
+  const magnitude = formatNumber(format, Math.abs(delta.value), { fractionDigits });
   if (magnitude === undefined) return null;
 
   const trendIcon =

@@ -1,5 +1,11 @@
+import { expect } from "storybook/test";
+import { PackageXIcon, ShoppingCartIcon, StarIcon, WalletIcon } from "lucide-react";
+
 import { Metric } from "./metric";
 import preview from "../../../../../../apps/docs/.storybook/preview";
+
+// O cartão de cada métrica do painel: a borda e o espaço vão no `className`.
+const card = "rounded-lg border border-border bg-card p-4";
 
 const meta = preview.meta({
   title: "Dados/Metric",
@@ -15,16 +21,35 @@ const meta = preview.meta({
     value: { control: "number", description: "Valor; ausente aparece como “—”." },
     format: {
       control: "inline-radio",
-      options: ["integer", "currency", "duration", "compact"],
+      options: ["integer", "decimal", "percent", "currency", "duration", "compact"],
       description:
-        "Mesmos formatos da coluna `number` da `DataTable` (duração em ms; `compact` abrevia a partir de 10 mil), no `locale` e na `currency` do `KitProvider`.",
+        "Mesmos formatos da coluna `number` da `DataTable` (`percent` recebe a fração, 0.12 vira 12%; duração em ms; `compact` abrevia a partir de 10 mil), no `locale` e na `currency` do `KitProvider`.",
+      table: { defaultValue: { summary: "integer" } },
+    },
+    fractionDigits: {
+      control: { type: "number", min: 0, max: 20 },
+      description: "Casas fixas do valor em `decimal` e `percent`.",
     },
     delta: {
       control: "object",
       description:
-        "Variação no período: `value` na mesma unidade, `label` do período e `goodWhen` (`up`/`down`) para o tom.",
+        "Variação no período: `value`, `label` do período, `goodWhen` (`up`/`down`) para o tom e `format`/`fractionDigits` próprios (padrão: os da métrica).",
+    },
+    loading: {
+      control: "boolean",
+      description: "Esqueleto no número e na variação; anuncia “Carregando”.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    prependIcon: { control: false, description: "Ícone antes do rótulo (`ReactNode`)." },
+    href: {
+      control: "text",
+      description: "A métrica inteira vira link, pelo `linkRenderer` do `KitProvider`.",
     },
     className: { control: false, description: "Classes extras na raiz da métrica." },
+    classNames: {
+      control: "object",
+      description: "Classes por parte: `label`, `value`, `trend` e `icon`.",
+    },
   },
   parameters: {
     docs: {
@@ -33,7 +58,7 @@ const meta = preview.meta({
 
 **Quando usar**
 - Resumo de uma área: pedidos no período, receita, visitas, tempo médio de atendimento.
-- Em fileira (\`Row\` com \`Col\`), para comparar números lado a lado.
+- Num painel, em grade que segue o contêiner (uma, duas ou quatro colunas), cada métrica num cartão; com \`href\`, o cartão inteiro leva ao detalhe.
 
 **Quando não usar**
 - Para série no tempo: use um gráfico.
@@ -45,6 +70,66 @@ const meta = preview.meta({
 });
 
 export const Playground = meta.story();
+
+export const Painel = meta.story({
+  name: "Painel de métricas",
+  parameters: {
+    // A grade mede o contêiner: no layout centrado ele não teria largura própria.
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "A grade segue o contêiner (`@container` com `grid @kit-sm:grid-cols-2 @kit-lg:grid-cols-4`): uma coluna, duas a partir de 640px, quatro a partir de 1024px. A receita leva às faturas (o cartão inteiro é o link); a variação dela vem em porcentagem, num formato diferente do valor.",
+      },
+    },
+  },
+  render: () => (
+    <div className="@container w-full">
+      <div className="grid gap-4 @kit-sm:grid-cols-2 @kit-lg:grid-cols-4">
+        <Metric
+          label="Receita no mês"
+          value={48_200}
+          format="currency"
+          prependIcon={<WalletIcon aria-hidden />}
+          href="/faturas"
+          delta={{ value: 0.12, format: "percent", label: "vs. mês anterior", goodWhen: "up" }}
+          className={card}
+        />
+        <Metric
+          label="Taxa de devolução"
+          value={0.032}
+          format="percent"
+          fractionDigits={1}
+          prependIcon={<PackageXIcon aria-hidden />}
+          delta={{ value: -0.004, label: "vs. mês anterior", goodWhen: "down" }}
+          className={card}
+        />
+        <Metric
+          label="Nota média dos produtos"
+          value={4.6}
+          format="decimal"
+          fractionDigits={1}
+          prependIcon={<StarIcon aria-hidden />}
+          delta={{ value: 0.2, label: "vs. mês anterior", goodWhen: "up" }}
+          className={card}
+        />
+        <Metric
+          label="Pedidos em aberto"
+          loading
+          prependIcon={<ShoppingCartIcon aria-hidden />}
+          delta={{ value: 0 }}
+          className={card}
+        />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // O contêiner tem largura própria: nenhum cartão encolhe a uma coluna de letras.
+    for (const metric of canvasElement.querySelectorAll("[data-slot=metric]")) {
+      await expect(metric.getBoundingClientRect().width).toBeGreaterThanOrEqual(160);
+    }
+  },
+});
 
 export const Fileira = meta.story({
   name: "Fileira de métricas",
@@ -88,7 +173,43 @@ export const SemValor = meta.story({
 
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
-  render: Fileira.input.render,
+  parameters: { layout: "padded" },
+  render: Painel.input.render,
+});
+
+export const Carregando = meta.story({
+  args: { label: "Pedidos em aberto", value: undefined, loading: true },
+});
+
+export const ValorLongo = meta.story({
+  name: "Valor longo",
+  parameters: {
+    docs: {
+      description: {
+        story: "Numa coluna de 160px, o valor quebra linha em vez de passar da borda do cartão.",
+      },
+    },
+  },
+  args: {
+    label: "Faturamento acumulado",
+    value: 1_284_310_482.75,
+    format: "currency",
+    delta: undefined,
+    className: card,
+  },
+  render: (args) => (
+    <div className="w-40">
+      <Metric {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>("[data-slot=metric]")!;
+    const value = root.querySelector<HTMLElement>("dd > span")!;
+    const box = root.getBoundingClientRect();
+    const valueBox = value.getBoundingClientRect();
+    await expect(valueBox.right).toBeLessThanOrEqual(box.right);
+    await expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+  },
 });
 
 export const TextosLongos = meta.story({

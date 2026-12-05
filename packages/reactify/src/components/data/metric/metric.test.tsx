@@ -55,6 +55,50 @@ describe("Metric — variação", () => {
   });
 });
 
+describe("Metric — formato, carregando e link", () => {
+  it("receita em moeda com variação em percent", () => {
+    render(
+      <Metric
+        label="Receita no mês"
+        value={48_200}
+        format="currency"
+        delta={{ value: 0.12, format: "percent", goodWhen: "up" }}
+      />,
+    );
+
+    expect(screen.getByText(/^R\$\s48\.200,00$/)).toBeInTheDocument();
+    expect(screen.getByText("+12%")).toBeInTheDocument();
+    expect(screen.getByText("aumento de 12%")).toBeInTheDocument();
+  });
+
+  it("loading anuncia carregando no lugar do número", () => {
+    render(<Metric label="Pedidos no mês" loading />);
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.queryByText("—")).not.toBeInTheDocument();
+    expect(screen.getByText("Pedidos no mês")).toBeInTheDocument();
+  });
+
+  it("href faz da métrica um link pelo linkRenderer", () => {
+    render(
+      <KitProvider
+        themeStorageKey={null}
+        linkRenderer={(href, children, props) => (
+          <a href={`/app${href}`} data-router="" {...props}>
+            {children}
+          </a>
+        )}
+      >
+        <Metric label="Receita no mês" value={48_200} format="currency" href="/faturas" />
+      </KitProvider>,
+    );
+
+    const link = screen.getByRole("link", { name: "Receita no mês" });
+    expect(link).toHaveAttribute("href", "/app/faturas");
+    expect(link).toHaveAttribute("data-router");
+  });
+});
+
 describe("Metric classNames", () => {
   it("classNames.value chega no número e o padrão de Metric soma no rótulo", () => {
     render(
