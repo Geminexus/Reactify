@@ -78,6 +78,92 @@ describe("DataTable: colunas", () => {
   });
 });
 
+describe("DataTable: colunas escondidas pelo app", () => {
+  it("defaultHiddenColumns começa escondida e o menu avisa a troca", async () => {
+    const onHiddenColumnsChange = vi.fn();
+    render(
+      <Products
+        columnVisibility
+        defaultHiddenColumns={["stock"]}
+        onHiddenColumnsChange={onHiddenColumnsChange}
+      />,
+    );
+    expect(screen.queryByRole("columnheader", { name: "Estoque" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Colunas" }));
+    const stock = await screen.findByRole("menuitemcheckbox", { name: "Estoque" });
+    expect(stock).not.toBeChecked();
+    await userEvent.click(stock);
+
+    expect(onHiddenColumnsChange).toHaveBeenLastCalledWith([]);
+    expect(screen.getByRole("columnheader", { name: "Estoque" })).toBeInTheDocument();
+  });
+
+  it("hiddenColumns controlado não muda sem o app", async () => {
+    const onHiddenColumnsChange = vi.fn();
+    render(
+      <Products
+        columnVisibility
+        hiddenColumns={[]}
+        onHiddenColumnsChange={onHiddenColumnsChange}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Colunas" }));
+    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Estoque" }));
+
+    expect(onHiddenColumnsChange).toHaveBeenLastCalledWith(["stock"]);
+    expect(screen.getByRole("columnheader", { name: "Estoque" })).toBeInTheDocument();
+  });
+
+  it("esconder a coluna do nome com onItemClick avisa em dev e ela fica à vista", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Products onItemClick={vi.fn()} defaultHiddenColumns={["name"]} />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("hiddenColumns"));
+    expect(screen.getByRole("columnheader", { name: "Produto" })).toBeInTheDocument();
+    error.mockRestore();
+  });
+});
+
+describe("DataTable: linha de total", () => {
+  interface InvoiceRow {
+    id: string;
+    customer: string;
+    amount: number;
+  }
+  // 30 faturas: as 12 primeiras do Ateliê Lume, de 1 a 12 (soma 78).
+  const invoices: InvoiceRow[] = Array.from({ length: 30 }, (_, index) => ({
+    id: `f${index + 1}`,
+    customer: index < 12 ? "Ateliê Lume" : "Mercado Sol",
+    amount: index + 1,
+  }));
+  const invoiceColumns: ColumnConfig<InvoiceRow>[] = [
+    { id: "customer", header: "Cliente", priority: 1 },
+    {
+      id: "amount",
+      header: "Valor",
+      type: "number",
+      footer: (items) => `Soma ${items.reduce((sum, invoice) => sum + invoice.amount, 0)}`,
+    },
+  ];
+
+  it("footer da coluna recebe os itens filtrados de todas as páginas", () => {
+    render(
+      <DataTable
+        items={invoices}
+        columns={invoiceColumns}
+        defaultState={{ pageSize: 10, filters: { customer: "Lume" } }}
+      />,
+    );
+
+    // A página mostra 10 das 12; o total soma as 12.
+    expect(within(screen.getAllByRole("rowgroup")[1]).getAllByRole("row")).toHaveLength(10);
+    const totals = screen.getAllByRole("rowgroup")[2];
+    expect(within(totals).getByText("Soma 78")).toBeInTheDocument();
+  });
+});
+
 describe("DataTable: colunas e ordenação do cartão", () => {
   const sortable: ColumnConfig<ProductRow>[] = [
     { id: "name", header: "Produto", type: "text", priority: 1, sortable: true },

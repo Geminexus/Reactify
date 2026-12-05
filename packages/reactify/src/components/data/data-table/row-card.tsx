@@ -10,6 +10,7 @@ import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import type { DataTablePart } from "./data-table";
 import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
 import { Checkbox } from "../../../primitives/checkbox";
 import {
   Select,
@@ -223,6 +224,112 @@ function SelectionCell({
         />
       )}
     </td>
+  );
+}
+
+/**
+ * O valor de uma célula de total (`footer` da coluna): numa coluna `number`, o
+ * número sai no formato dela, como as células; o resto vai como está.
+ */
+function FooterValue<R>({ column, items }: { column: ColumnConfig<R>; items: readonly R[] }) {
+  const { formatNumber } = useFormat();
+  const value = column.footer?.(items);
+  if (column.type === "number" && typeof value === "number") {
+    const text = formatNumber(column.format ?? "integer", value, {
+      fractionDigits: column.fractionDigits,
+    });
+    return <span className="whitespace-nowrap tabular-nums">{text}</span>;
+  }
+  return <>{value}</>;
+}
+
+/** Alguma coluna à vista tem `footer`: só então a tabela ganha a linha de total. */
+export function hasTotals<R>(columns: readonly ColumnConfig<R>[]): boolean {
+  return columns.some((column) => column.footer !== undefined);
+}
+
+/**
+ * A linha de total (`<tfoot>`), com o `footer` de cada coluna: fio de 2px em
+ * cima e semibold. A primeira coluna de dados leva o rótulo "Totais" (o
+ * cabeçalho da linha para o leitor de tela). Abaixo de `@2xl`, o mesmo `<tr>`
+ * vira o cartão "Totais" no fim da lista: o título e, em cada linha, o
+ * `header` da coluna à esquerda e o total à direita; coluna sem `footer` some.
+ */
+export function TotalsRow<R>({
+  columns,
+  items,
+  density,
+  selectable,
+  expandable,
+  className,
+}: {
+  /** As colunas à vista. */
+  columns: readonly ColumnConfig<R>[];
+  /** O que o `footer` recebe: os filtrados (cliente) ou a página (servidor). */
+  items: readonly R[];
+  density: KitDensity;
+  selectable: boolean;
+  expandable: boolean;
+  /** A parte `totals` da `DataTable`. */
+  className?: string;
+}) {
+  const { messages } = useKit();
+  const titleColumn = columns.find((column) => column.type !== "actions");
+  return (
+    <tfoot className="@max-2xl:mt-2 @max-2xl:block">
+      <tr
+        className={cn(
+          "border-t-2 border-border font-semibold",
+          // A mesma grade do cartão das linhas (`cardRowClass`): o conteúdo começa
+          // na mesma coluna que o dos cartões de cima.
+          "@max-2xl:grid @max-2xl:grid-cols-[auto_minmax(0,1fr)] @max-2xl:gap-x-3 @max-2xl:gap-y-1 @max-2xl:rounded-xl @max-2xl:border @max-2xl:border-border @max-2xl:bg-card @max-2xl:p-3",
+          className,
+        )}
+      >
+        {selectable && <td aria-hidden className="@max-2xl:hidden" />}
+        {expandable && <td aria-hidden className="@max-2xl:hidden" />}
+        {columns.map((column) => {
+          const isTitle = column === titleColumn;
+          const footer = column.footer !== undefined;
+          const Cell = isTitle ? "th" : "td";
+          return (
+            <Cell
+              key={column.id}
+              scope={isTitle ? "row" : undefined}
+              className={cn(
+                // O `<th>` do rótulo centraliza por padrão: o início vem explícito.
+                "px-3 text-start align-middle font-semibold",
+                cellDensityClass[density],
+                alignClass[columnAlign(column)],
+                "@max-2xl:col-start-2 @max-2xl:flex @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:justify-between @max-2xl:gap-x-3 @max-2xl:p-0 @max-2xl:text-start",
+                !footer && !isTitle && "@max-2xl:hidden",
+              )}
+            >
+              {isTitle && (
+                // Com total na mesma coluna, o rótulo só aparece no cartão (o leitor
+                // de tela o ouve nos dois).
+                <span
+                  className={cn(
+                    "@max-2xl:w-full @max-2xl:text-body",
+                    footer && "sr-only @max-2xl:not-sr-only",
+                  )}
+                >
+                  {messages.totals}
+                </span>
+              )}
+              {footer && (
+                <>
+                  <span className="hidden text-meta font-normal text-muted-foreground @max-2xl:inline">
+                    {column.header}
+                  </span>
+                  <FooterValue column={column} items={items} />
+                </>
+              )}
+            </Cell>
+          );
+        })}
+      </tr>
+    </tfoot>
   );
 }
 

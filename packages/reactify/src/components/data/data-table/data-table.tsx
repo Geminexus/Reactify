@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
@@ -25,6 +25,7 @@ import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text"
 import type { CollectionState, QueryContext } from "../../../lib/collection";
 import { useCollectionCore } from "../../../lib/use-collection";
 import { useShallowStable } from "../../../lib/use-shallow-stable";
+import { useHiddenColumns } from "./use-hidden-columns";
 import type { DistributiveOmit } from "../../../lib/distributive-omit";
 
 /**
@@ -266,14 +267,33 @@ interface DataTableBaseProps<R> {
   stickyHeader?: boolean;
   /**
    * Menu "Colunas" para mostrar e esconder colunas de dados (as de ações e a
-   * seleção ficam sempre). A escolha é estado local da tabela, fora da URL.
-   * Coluna escondida sai do seletor de ordenação do cartão, mas a ordenação
+   * seleção ficam sempre). A escolha fica na tabela (`defaultHiddenColumns`
+   * dá o começo) ou no app (`hiddenColumns` + `onHiddenColumnsChange`, para
+   * guardar a escolha), fora do `state` e da URL. Coluna escondida sai do seletor de ordenação do cartão, mas a ordenação
    * ativa por ela continua valendo (e segue no seletor enquanto for a ativa):
    * esconder uma coluna muda o que se vê, não a ordem das linhas. O filtro
    * por ela também continua. Com `onItemClick` ou `itemHref`, a coluna do
    * nome não se esconde: fica marcada e desabilitada, com o motivo.
    */
   columnVisibility?: boolean;
+  /**
+   * Ids das colunas escondidas, controlados pelo app: o menu "Colunas" só
+   * chama `onHiddenColumnsChange` com os próximos ids, e sem o app atualizar
+   * nada muda na tela. Vale também sem `columnVisibility` (a tabela esconde,
+   * sem menu). Com `itemHref` ou `onItemClick`, a coluna do nome não se
+   * esconde: avisa em dev e fica à vista.
+   */
+  hiddenColumns?: readonly string[];
+  /**
+   * Ids das colunas escondidas de início, sem controlar (ignorado com
+   * `hiddenColumns`). Sem `columnVisibility`, só esconde (não há menu).
+   *
+   * @example
+   * <DataTable items={invoices} columns={invoiceColumns} columnVisibility defaultHiddenColumns={["issuedAt"]} />
+   */
+  defaultHiddenColumns?: readonly string[];
+  /** Recebe os ids escondidos a cada troca pelo menu "Colunas", na ordem das colunas. */
+  onHiddenColumnsChange?: (ids: string[]) => void;
   /**
    * Conteúdo da linha expandida. Liga o botão de expandir em cada linha
    * (`aria-expanded`); o conteúdo abre logo abaixo da linha, na largura da
@@ -336,6 +356,7 @@ export const dataTableParts = [
   "cell",
   "card",
   "expanded",
+  "totals",
   "bottom",
   "footer",
 ] as const;
@@ -433,6 +454,9 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  *   `@max-2xl:bg-card` do kit; `bg-muted` sem prefixo, não). Vale também
  *   para a linha marcada: `@max-2xl:data-selected:`;
  * - `expanded`: o painel da linha expandida;
+ * - `totals`: a linha de total (o `<tr>` do `<tfoot>`, com o `footer` das
+ *   colunas) e, abaixo de `@2xl`, o cartão "Totais" que ela vira (as classes
+ *   do kit no cartão têm o prefixo `@max-2xl:`, como em `card`);
  * - `bottom`: o grupo preso à base da tela com a faixa de lote e o rodapé
  *   (`sticky`, o vão de 12px entre os dois e o `z-10`). Para não prender o
  *   rodapé, `bottom: "static"`; no cartão (abaixo de `@2xl`) o grupo é
@@ -532,7 +556,13 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const { selectedIds } = model.selection;
   const clearSelection = () => model.selection.replace([]);
   // Fica aqui, acima do vazio e do erro: a escolha sobrevive a um filtro sem resultado.
-  const [hiddenColumns, setHiddenColumns] = useState<ReadonlySet<string>>(new Set());
+  const { hidden: hiddenColumns, setHidden: setHiddenColumns } = useHiddenColumns({
+    columns,
+    hiddenColumns: props.hiddenColumns,
+    defaultHiddenColumns: props.defaultHiddenColumns,
+    onHiddenColumnsChange: props.onHiddenColumnsChange,
+    opens: !!itemHref || !!onItemClick,
+  });
   // Tamanho desconhecido falha explícito: o seletor não teria opção marcada.
   assertPageSizeOption(state.pageSize, pageSizeOptions);
 
@@ -661,7 +691,8 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
                   />
                 )
               }
-              footer={
+              totalsItems={collection.filtered}
+              pagination={
                 <PageFooter
                   pageInfo={pageInfo}
                   page={collection.page}
