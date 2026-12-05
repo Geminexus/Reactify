@@ -1,5 +1,5 @@
 import { PackageOpenIcon, ReceiptTextIcon, TruckIcon } from "lucide-react";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { Chip } from "../chip/chip";
@@ -289,18 +289,19 @@ export const Clicavel = meta.story({
     docs: {
       description: {
         story:
-          "Com `href`, o título vira o link e se estica sobre o cartão: o clique em qualquer ponto abre o produto, e o foco desenha o anel no cartão inteiro. O chip da categoria, no cabeçalho, e o botão do rodapé ficam acima do link: cada um faz a própria ação.",
+          "Com `href`, o título vira o link e se estica sobre o cartão: o clique em qualquer ponto abre o produto, e o foco desenha o anel no cartão inteiro. O chip da categoria, no cabeçalho, e o chip e o botão do rodapé ficam acima do link: cada um faz a própria ação.",
       },
     },
   },
   render: (args) => (
-    <div className="w-full max-w-80">
+    <div className="w-full max-w-96">
       <ProductCard
         product={products[1]}
         variant={args.variant}
         density={args.density}
         href={productHref(products[1])}
         headerActions={<Chip href="#categoria-iluminacao">Iluminação</Chip>}
+        secondaryAction={<Chip href="#comparar-luminaria">Comparar</Chip>}
       />
     </div>
   ),
@@ -310,11 +311,12 @@ export const Clicavel = meta.story({
     await expect(link).toHaveFocus();
     // O anel de foco fica no cartão inteiro, não só no título.
     const card = link.closest<HTMLElement>("[data-slot=card]");
-    await expect(card && getComputedStyle(card).outlineStyle).toBe("solid");
-    // O chip do cabeçalho (sem posição própria) e o botão do rodapé seguem
-    // clicáveis por cima do link esticado.
+    await waitFor(() => expect(card && getComputedStyle(card).outlineStyle).toBe("solid"));
+    // Os chips do cabeçalho e do rodapé (sem posição própria) e o botão do
+    // rodapé seguem clicáveis por cima do link esticado.
     const controls = [
       canvas.getByRole("link", { name: "Iluminação" }),
+      canvas.getByRole("link", { name: "Comparar" }),
       canvas.getByRole("button", { name: "Adicionar" }),
     ];
     for (const control of controls) {
@@ -322,6 +324,45 @@ export const Clicavel = meta.story({
       const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       await expect(control.contains(hit), `${control.textContent} acima do link`).toBe(true);
     }
+  },
+});
+
+export const PlainClicavel = meta.story({
+  name: "Plano clicável",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `variant="plain"` e `href`, o cartão não ganha tinta: o hover sublinha o título, e o foco desenha o anel do kit com o raio do quadro em volta do bloco.',
+      },
+    },
+  },
+  args: {
+    variant: "plain",
+    href: "#entregas-de-hoje",
+    title: "Entregas de hoje",
+    subtitle: "12 em rota, 3 com atraso · atualizado às 14:20",
+    children: undefined,
+    actions: undefined,
+  },
+  render: (args) => (
+    <div className="w-full max-w-96">
+      <Card {...args} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole("link", { name: "Entregas de hoje" });
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    const card = link.closest<HTMLElement>("[data-slot=card]");
+    if (!card) throw new Error("O link não está dentro de um cartão.");
+    // O anel é o do `focus-outline` (sólido, afastado 2px) e segue o raio do
+    // kit. O `waitFor` espera o estilo do `:has(:focus-visible)` assentar.
+    const style = getComputedStyle(card);
+    await waitFor(() => expect(style.outlineOffset).toBe("2px"));
+    await expect(style.outlineStyle).toBe("solid");
+    await expect(style.outlineWidth).toBe("2px");
+    await expect(style.borderTopLeftRadius).not.toBe("0px");
   },
 });
 

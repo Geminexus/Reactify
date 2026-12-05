@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Button } from "../../actions/button/button";
 import { Card, type CardProps } from "./card";
 
@@ -65,13 +67,15 @@ export const productHref = (product: Product) => `#produto-${product.image}`;
 /**
  * Cartão de produto com a imagem de ponta a ponta no topo (`media`). O nome é
  * o título, sem heading (seis cartões numa grade não viram seis regiões); com
- * `href`, ele vira o link do cartão inteiro. O preço divide o rodapé com a ação, que desce até a
- * base do cartão para alinhar na grade.
+ * `href`, ele vira o link do cartão inteiro. O preço divide o rodapé com a
+ * ação, que desce até a base do cartão para alinhar na grade; a
+ * `secondaryAction` entra no rodapé antes dela.
  */
 export function ProductCard({
   product,
+  secondaryAction,
   ...props
-}: { product: Product } & Pick<
+}: { product: Product; secondaryAction?: ReactNode } & Pick<
   CardProps,
   "variant" | "density" | "href" | "loading" | "headerActions"
 >) {
@@ -92,6 +96,7 @@ export function ProductCard({
       actions={
         <>
           <span className="mr-auto text-title tabular-nums">{product.price}</span>
+          {secondaryAction}
           <Button variant={soldOut ? "outlined" : "flat"} color={soldOut ? "neutral" : "primary"}>
             {soldOut ? "Avise-me" : "Adicionar"}
           </Button>

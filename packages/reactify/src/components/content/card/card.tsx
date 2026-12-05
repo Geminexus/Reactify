@@ -333,13 +333,10 @@ export function Card(allProps: CardProps) {
         framed && densityClass(density, "block"),
         framed && density !== undefined && densityBlockVar[density],
         (linked || loading) && "relative",
-        linked &&
-          framed &&
-          "transition-colors has-[[data-slot=card-link]:focus-visible]:focus-outline",
-        // Sem padding, o anel ganha o raio do kit e um respiro para não encostar no texto.
-        linked &&
-          !framed &&
-          "rounded-xl has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-4 has-[[data-slot=card-link]:focus-visible]:outline-ring",
+        linked && "has-[[data-slot=card-link]:focus-visible]:focus-outline",
+        linked && framed && "transition-colors",
+        // Sem quadro, o anel ganha o raio do kit (o afastamento é o do utilitário).
+        linked && !framed && "rounded-xl",
         cardSurface(variant, linked),
         className,
       )}
