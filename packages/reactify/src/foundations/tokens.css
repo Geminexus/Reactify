@@ -48,6 +48,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-foreground: var(--brand-accent-foreground);
   --color-state-warning: var(--state-warning);
   --color-state-warning-foreground: var(--state-warning-foreground);
   --color-state-info: var(--state-info);
@@ -108,8 +110,8 @@
      Trocar a fonte é redefinir estas variáveis depois do import do tema e
      carregar a fonte nova; com fonte estática (sem eixo de peso), ajustar
      também os `--font-weight-*` abaixo aos pesos que ela tem. */
-  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   /* Pesos de que os papéis da escala saem. São os nomes do Tailwind
@@ -190,13 +192,16 @@
   --data-table-selected-rail: 3px;
 }
 
-/* Marca: #EC1940, a única cor que o app escolhe (`:root { --brand: … }`). Fica
+/* Marca: #087CF0, a única cor que o app escolhe (`:root { --brand: … }`). Fica
    em `:where(:root)`, com especificidade zero, para o `:root` do app vencer em
    qualquer ordem; e fora de `.light` e `.dark`, para um `ThemeScope` dentro do
-   app herdar a marca dele em vez de voltar ao vermelho do kit. Os tokens de
-   ação (`--primary`, `--primary-outline`) derivam dela em cada tema. */
+   app herdar a marca dele em vez de voltar ao azul do kit. Os tokens de ação
+   (`--primary`, `--primary-outline`) derivam dela em cada tema.
+   `--brand-accent` (#00CBB9, teal) é o acento da marca: só marca pequena
+   decorativa, nunca texto nem ação; texto teal usa `--brand-accent-foreground`. */
 :where(:root) {
-  --brand: oklch(0.603 0.233 20.55);
+  --brand: oklch(0.6 0.19 255);
+  --brand-accent: oklch(0.757 0.134 184);
 }
 
 /* Tema claro: no `:root` e em `.light`, para o claro voltar a valer numa
@@ -204,15 +209,15 @@
    repetiria as durações e desfaria o movimento reduzido na subárvore. */
 :root,
 .light {
-  /* Papel quente e tinta preta. */
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.2 0.008 55);
-  --card: oklch(0.995 0.002 85);
+  /* Papel frio e tinta azul-marinho. */
+  --background: oklch(0.985 0.005 240);
+  --foreground: oklch(0.25 0.07 262);
+  --card: oklch(0.998 0.002 240);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
   /* Fundo do botão principal: a marca com a luminosidade limitada a 0,56 e o
-     croma a 0,225, para passar AA com texto branco (o #EC1940 dá 4,4:1). O
+     croma a 0,225, para passar AA com texto branco (o #087CF0 dá 4,1:1). O
      texto vira branco ou preto conforme o fundo: preto quando a luminância
      relativa (Y) dele passa de 0,179, onde os dois dão o mesmo contraste. */
   --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
@@ -220,27 +225,31 @@
     from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
       clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
   );
-  --secondary: oklch(0.935 0.008 80);
+  --secondary: oklch(0.94 0.014 245);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.955 0.006 80);
-  --muted-foreground: oklch(0.48 0.012 60);
-  --accent: oklch(0.925 0.01 80);
+  --muted: oklch(0.962 0.01 240);
+  --muted-foreground: oklch(0.48 0.035 255);
+  --accent: oklch(0.925 0.02 245);
   --accent-foreground: var(--foreground);
   /* Erro e ação destrutiva: tijolo, outro tom que não o da primária; sempre
      com ícone e texto. */
   --destructive: oklch(0.5 0.17 40);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.885 0.008 75);
+  --border: oklch(0.89 0.015 245);
   /* Borda de campo: 3:1 sobre fundo e cartão (WCAG 1.4.11), mais firme que `--border`. */
-  --input: oklch(0.64 0.01 70);
-  /* Anel de foco: a marca escurecida até L 0,603 (a do vermelho padrão, que
+  --input: oklch(0.64 0.015 250);
+  /* Anel de foco: a marca escurecida até L 0,603 (o azul padrão, de L 0,6,
      fica igual), para dar 3:1 sobre fundo, cartão e muted com qualquer marca
      (WCAG 1.4.11); uma marca clara, como o amarelo, escurece só no anel. */
   --ring: oklch(from var(--brand) min(l, 0.603) c h);
+  /* Texto no teal da marca (rótulo de seção, número de destaque): o
+     `--brand-accent` escurecido no mesmo matiz até passar AA sobre fundo e
+     cartão. O teal puro fica para a marca pequena que não é texto. */
+  --brand-accent-foreground: oklch(0.5 0.1 185);
 
   /* Estados em cor chapada: vias do talão (amarela, rosa), azul de andamento
-     e verde de baixa. O andamento é azul para nunca se confundir com a
-     primária vermelha nem com o erro. */
+     e verde de baixa. O andamento é um azul claro e calmo, de croma baixo,
+     para nunca se confundir com o erro; a primária é o azul saturado da marca. */
   --state-warning: oklch(0.92 0.11 98);
   --state-warning-foreground: oklch(0.38 0.08 75);
   --state-info: oklch(0.91 0.06 355);
@@ -270,31 +279,31 @@
   --state-danger-solid-foreground: oklch(1 0 0);
 
   --chart-1: var(--primary);
-  --chart-2: oklch(0.45 0.012 60);
+  --chart-2: oklch(0.45 0.035 255);
   --chart-3: oklch(0.78 0.14 90);
   --chart-4: oklch(0.7 0.12 355);
   --chart-5: oklch(0.6 0.12 155);
 
-  --sidebar: oklch(0.965 0.006 80);
+  --sidebar: oklch(0.97 0.01 240);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.92 0.01 80);
+  --sidebar-accent: oklch(0.93 0.017 245);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --shadow-color: oklch(0.2 0.01 55 / 0.07);
-  --shadow-strong: oklch(0.2 0.01 55 / 0.14);
+  --shadow-color: oklch(0.3 0.06 260 / 0.08);
+  --shadow-strong: oklch(0.3 0.06 260 / 0.16);
 }
 
 .dark {
-  /* Preto quente e texto de papel. Os aliases (`var(--x)`) do `:root` se repetem aqui: herdados de um
+  /* Azul-noite e texto de papel frio. Os aliases (`var(--x)`) do `:root` se repetem aqui: herdados de um
      ancestral, chegariam já resolvidos no tema claro. */
-  --background: oklch(0.165 0.004 60);
-  --foreground: oklch(0.95 0.006 85);
-  --card: oklch(0.195 0.005 60);
-  --popover: oklch(0.215 0.005 60);
+  --background: oklch(0.19 0.035 258);
+  --foreground: oklch(0.96 0.012 240);
+  --card: oklch(0.22 0.038 258);
+  --popover: oklch(0.24 0.04 258);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
@@ -302,20 +311,21 @@
     from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
       clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
   );
-  --secondary: oklch(0.265 0.006 60);
+  --secondary: oklch(0.28 0.04 258);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.235 0.005 60);
-  --muted-foreground: oklch(0.72 0.01 75);
-  --accent: oklch(0.285 0.007 60);
+  --muted: oklch(0.25 0.038 258);
+  --muted-foreground: oklch(0.76 0.03 245);
+  --accent: oklch(0.3 0.045 258);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.72 0.15 40);
   --destructive-foreground: oklch(0.165 0.004 60);
-  --border: oklch(0.3 0.006 60);
+  --border: oklch(0.33 0.04 258);
   /* 3:1 sobre fundo e cartão (WCAG 1.4.11). */
-  --input: oklch(0.51 0.008 60);
-  /* Anel de foco: a marca clareada até L 0,603 (o vermelho padrão fica
-     igual), para dar 3:1 sobre o fundo escuro com qualquer marca. */
+  --input: oklch(0.51 0.015 255);
+  /* Anel de foco: a marca clareada até L 0,603 (o azul padrão quase não
+     muda), para dar 3:1 sobre o fundo escuro com qualquer marca. */
   --ring: oklch(from var(--brand) max(l, 0.603) c h);
+  --brand-accent-foreground: oklch(0.82 0.12 180);
 
   --state-warning: oklch(0.34 0.07 90);
   --state-warning-foreground: oklch(0.92 0.1 95);
@@ -342,13 +352,13 @@
   --state-danger-solid-foreground: oklch(0.165 0.004 60);
 
   --chart-1: var(--primary);
-  --chart-2: oklch(0.72 0.01 75);
+  --chart-2: oklch(0.72 0.03 245);
 
-  --sidebar: oklch(0.185 0.005 60);
+  --sidebar: oklch(0.21 0.036 258);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.27 0.007 60);
+  --sidebar-accent: oklch(0.29 0.042 258);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);

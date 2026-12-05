@@ -1,5 +1,5 @@
 /*
- * Foco visível do kit: contorno sólido de 2px na cor `ring` (o vermelho da
+ * Foco visível do kit: contorno sólido de 2px na cor `ring` (o azul da
  * marca). É a única fonte do desenho do foco; a peça escolhe o gatilho
  * (`focus-visible:`, `has-[…:focus-visible]:`, `group-…`) e aplica a classe:
  *

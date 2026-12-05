@@ -74,7 +74,7 @@ const meta = preview.meta({
 - Ação curta de botão: use \`Button loading\`.
 
 **Comportamento**
-- A cor padrão é o azul de andamento (\`progress\`), nunca o vermelho da marca; \`color\` aceita outro tom ou uma cor livre.
+- A cor padrão é o azul de andamento (\`progress\`), nunca o azul saturado da marca; \`color\` aceita outro tom ou uma cor livre.
 - A mudança de valor anima com a duração base; com movimento reduzido, troca direto. O indeterminado fica parado, cheio e esmaecido.
 - O leitor de tela ouve o rótulo e o valor (\`aria-valuenow\`); sem valor, nenhum número.
 - Não muda de layout por tamanho de tela: a barra ocupa a largura do contêiner e o anel tem o diâmetro de \`size\` (56px no padrão) em qualquer tela. \`--progress-size\` segue valendo como sobrescrita do diâmetro por \`className\`.

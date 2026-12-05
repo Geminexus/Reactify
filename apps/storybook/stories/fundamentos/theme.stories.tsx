@@ -40,7 +40,7 @@ export const MarcaPropria = meta.story({
     docs: {
       description: {
         story:
-          "A marca do app (`--brand`, aqui no wrapper) vale no tema claro e no escuro: o `ThemeScope` dentro dele segue o azul do app, não volta ao vermelho do kit. O terceiro botão, fora do wrapper, mostra a marca padrão.",
+          "A marca do app (`--brand`, aqui no wrapper) vale no tema claro e no escuro: o `ThemeScope` dentro dele segue o verde do app, não volta ao azul do kit. O terceiro botão, fora do wrapper, mostra a marca padrão.",
       },
     },
   },
@@ -48,7 +48,7 @@ export const MarcaPropria = meta.story({
     <div className="not-prose flex flex-col gap-4">
       <div
         className="light bg-background text-foreground flex flex-col gap-3 rounded-lg border p-4"
-        style={{ "--brand": "#1d4ed8" } as CSSProperties}
+        style={{ "--brand": "#16a34a" } as CSSProperties}
       >
         <Button variant="flat" color="primary">
           Marca do app
@@ -71,7 +71,7 @@ export const MarcaPropria = meta.story({
     const scope = background("Marca no escopo escuro");
     const standard = background("Marca padrão do kit");
     // O escopo escuro herda a marca do app (a primária é a mesma nos dois temas)
-    // e nenhum dos dois cai no vermelho padrão.
+    // e nenhum dos dois cai no azul padrão.
     expect(scope).toBe(app);
     expect(app).not.toBe(standard);
   },

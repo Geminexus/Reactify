@@ -4,24 +4,24 @@
 // (`docs-container.tsx`). Mudou o token, reconverta aqui.
 export const THEME_HEX = {
   light: {
-    brand: "#EC1940", // --brand
-    primary: "#D90036", // --primary
-    background: "#FBFAF7", // --background
-    sidebar: "#F6F3EF", // --sidebar
-    foreground: "#191513", // --foreground
-    mutedForeground: "#635C57", // --muted-foreground
-    border: "#DCD8D3", // --border
+    brand: "#127EEE", // --brand
+    primary: "#0071E0", // --primary
+    background: "#F7FBFD", // --background
+    sidebar: "#EFF6FB", // --sidebar
+    foreground: "#0E2043", // --foreground
+    mutedForeground: "#505F71", // --muted-foreground
+    border: "#D3DCE4", // --border
   },
   dark: {
-    brand: "#EC1940", // --brand (o mesmo nos dois temas)
-    primary: "#D90036", // --primary
-    background: "#100E0D", // --background
-    sidebar: "#141210", // --sidebar
-    foreground: "#F0EEEA", // --foreground
-    mutedForeground: "#A8A49E", // --muted-foreground
-    border: "#302D2B", // --border
+    brand: "#127EEE", // --brand (o mesmo nos dois temas)
+    primary: "#0071E0", // --primary
+    background: "#0A1423", // --background
+    sidebar: "#0E1929", // --sidebar
+    foreground: "#EBF3F9", // --foreground
+    mutedForeground: "#A2B4C3", // --muted-foreground
+    border: "#28364A", // --border
   },
 } as const;
 
-export const FONT_BASE = '"Public Sans Variable", ui-sans-serif, system-ui, sans-serif';
+export const FONT_BASE = '"Inter Variable", ui-sans-serif, system-ui, sans-serif';
 export const FONT_CODE = '"JetBrains Mono Variable", ui-monospace, monospace';

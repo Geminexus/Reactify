@@ -8,7 +8,7 @@ import type { KitTone } from "./vocabulary";
  *
  * Quase todo tom usa a cor sólida do `flat`. O `warning` usa a cor de texto do
  * tom: o amarelo sólido fica perto de 1,5:1 sobre o fundo claro. A `primary`
- * usa o contorno da primária (`primary-outline`): o vermelho de ação fica
+ * usa o contorno da primária (`primary-outline`): o azul de ação fica
  * abaixo de 3:1 sobre o trilho (`border`) no escuro.
  */
 export const progressToneTokens = {
