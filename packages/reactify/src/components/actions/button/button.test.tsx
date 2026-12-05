@@ -612,6 +612,36 @@ describe("Button por breakpoint", () => {
     expect(screen.getByRole("button")).toHaveClass(...classes);
   });
 
+  // O padrão por breakpoint do `KitDefaults` compõe com a instância: onde a
+  // instância define, vale ela; onde não, as entradas do padrão.
+  it.each<[string, Partial<ButtonProps>, string[]]>([
+    ["sem size na instância, o padrão por breakpoint vai direto", {}, ["h-8", "lg:h-10"]],
+    [
+      "o ícone no celular compõe com o padrão",
+      { size: { mobile: "icon" }, "aria-label": "Exportar pedidos", prependIcon: <DownloadIcon /> },
+      ["aspect-square", "md:h-8", "md:aspect-auto", "lg:h-10"],
+    ],
+  ])("%s", (_, props, classes) => {
+    render(
+      <KitDefaults value={{ Button: { size: { base: "sm", lg: "lg" } } }}>
+        <Button {...(props as ButtonProps)}>Exportar</Button>
+      </KitDefaults>,
+    );
+    expect(screen.getByRole("button")).toHaveClass(...classes);
+  });
+
+  it("a borda de carregamento da pílula segue o raio do tamanho em cada breakpoint", () => {
+    render(
+      <Button size={{ base: "sm", md: "lg" }} rounded="full" loading loadingVariant="border">
+        Enviar faturas
+      </Button>,
+    );
+    expect(screen.getByRole("button")).toHaveClass(
+      "[--loading-radius:calc(var(--spacing)*4)]",
+      "md:[--loading-radius:calc(var(--spacing)*5)]",
+    );
+  });
+
   it.each([
     [390, false],
     [1280, true],

@@ -84,7 +84,9 @@ const noSubscribe = () => () => {};
  * envolva o trecho em `<ResponsiveScopeProvider scope="screen">` (ou repasse
  * `breakpointsOf="screen"`). Renderiza de novo só quando o
  * breakpoint muda. No servidor (e antes de medir o contêiner) vale o breakpoint
- * `server`, `xl` por padrão.
+ * `server`, `xl` por padrão. Com valor simples (não objeto por breakpoint),
+ * nada é assinado nem medido: devolve o valor e não renderiza de novo quando a
+ * tela cruza um breakpoint.
  *
  * Aceita o atalho `mobile`, pelo `display.mobileBreakpoint` do `KitProvider`:
  * `{ mobile: v }` dá `v` abaixo dele e, acima, o `fallback` (sem ele,
