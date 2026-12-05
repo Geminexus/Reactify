@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import {
   containerBreakpointName,
+  isByBreakpoint,
   resolveResponsive,
   type KitBreakpointName,
   type Responsive,
@@ -106,13 +107,16 @@ export function useResponsiveValue<T>(
   const { server = "xl", fallback, label } = options;
   const { mobileBreakpoint } = useKit().display;
   const scoped = useResponsiveScopeContainer();
-  const container = options.container ?? scoped;
+  // Valor simples não depende do breakpoint: nada é assinado nem medido, e a
+  // peça não renderiza de novo quando a tela cruza um breakpoint.
+  const responsive = isByBreakpoint(value);
+  const container = responsive ? (options.container ?? scoped) : undefined;
   const byContainer = container !== undefined;
   // Pelo contêiner, a tela não é assinada.
   const screen = useSyncExternalStore(
-    byContainer ? noSubscribe : subscribeScreen,
+    byContainer || !responsive ? noSubscribe : subscribeScreen,
     () => {
-      if (byContainer) return server;
+      if (byContainer || !responsive) return server;
       const snapshot = getScreenSnapshot();
       return snapshot ? screenName(snapshot) : server;
     },

@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ButtonToggle } from "./button-toggle";
+import { ButtonToggle, type ButtonToggleProps } from "./button-toggle";
+import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 
 describe("ButtonToggle", () => {
   it("iconOnly usa o label como nome", () => {
@@ -136,5 +137,74 @@ describe("ButtonToggle", () => {
 
     await user.keyboard("{End}");
     expect(last).toHaveFocus();
+  });
+});
+
+describe("ButtonToggle por breakpoint", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const views = [
+    { value: "lista", label: "Lista", icon: <svg data-testid="icone-lista" /> },
+    { value: "grade", label: "Grade", icon: <svg /> },
+  ];
+
+  it("density por breakpoint resolve a altura de cada item pela tabela", () => {
+    render(
+      <ButtonToggle
+        label="Exibição"
+        density={{ base: "compact", md: "comfortable" }}
+        defaultValue={["lista"]}
+        items={views}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Lista" })).toHaveClass("h-8", "md:h-10");
+  });
+
+  it.each([
+    [390, false],
+    [1280, true],
+  ])("iconOnly só no celular, em %ipx: rótulo à vista é %s", (width, labelShown) => {
+    stubMatchMedia((query) => matchesWidth(query, width));
+    render(
+      <ButtonToggle
+        label="Exibição"
+        iconOnly={{ mobile: true }}
+        defaultValue={["lista"]}
+        items={views}
+      />,
+    );
+    const item = screen.getByRole("button", { name: "Lista" });
+    expect(screen.getByTestId("icone-lista")).toBeInTheDocument();
+    expect(item.textContent?.includes("Lista")).toBe(labelShown);
+  });
+
+  it("iconOnly em algum breakpoint com item sem ícone avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ButtonToggle
+        label="Período"
+        iconOnly={{ lg: true }}
+        items={[{ value: "pedidos-30", label: "30 dias" }]}
+      />,
+    );
+    expect(error.mock.calls.map(([message]) => String(message))).toEqual([
+      expect.stringContaining('o item "pedidos-30" não tem `icon`'),
+    ]);
+    error.mockRestore();
+  });
+
+  it.each(["variant", "color", "disabled"])("%s por breakpoint avisa e fica no padrão", (prop) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const props = { [prop]: { mobile: "tonal" } } as unknown as Partial<ButtonToggleProps>;
+    render(<ButtonToggle label="Exibição" items={views} {...props} />);
+    expect(screen.getByRole("group", { name: "Exibição" })).toHaveAttribute(
+      "data-variant",
+      "outlined",
+    );
+    expect(screen.getByRole("button", { name: "Lista" })).toBeEnabled();
+    expect(error.mock.calls.map(([message]) => String(message))).toEqual([
+      expect.stringMatching(new RegExp(`^ButtonToggle\\.${prop}: não aceita valor por breakpoint`)),
+    ]);
+    error.mockRestore();
   });
 });

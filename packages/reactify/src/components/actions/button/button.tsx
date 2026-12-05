@@ -2,12 +2,15 @@ import { useId, type CSSProperties, type ReactNode } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import {
+  buttonBlockTables,
   buttonHeights,
   ButtonSiblings,
+  buttonSizeTables,
   LoadingContent,
   SUCCESS_VISIBLE_MS,
   SuccessLayers,
   useSuccessVisible,
+  type ButtonSizeName,
 } from "./button-parts";
 import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
@@ -15,7 +18,10 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
-import type { ClassNames } from "../../../lib/customization";
+import { resolvePartClass, type ClassNames } from "../../../lib/customization";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses } from "../../../lib/responsive-classes";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
 import {
   roundedClass,
@@ -50,14 +56,14 @@ const baseClass = [
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ].join(" ");
 
-const sizeClasses = {
+const sizeClasses: Record<ButtonSizeName, string> = {
   sm: `${buttonHeights.sm.height} px-3`,
   md: `${buttonHeights.md.height} px-4`,
   lg: `${buttonHeights.lg.height} px-5 text-title`,
   icon: "size-11 sm:size-9",
-} as const;
+};
 
-type ButtonSize = keyof typeof sizeClasses;
+type ButtonSize = ButtonSizeName;
 
 // Raio do traço da borda de carregamento na pílula: metade da altura de cada
 // tamanho (a do celular e a de mesa, como em `sizeClasses`).
@@ -83,18 +89,21 @@ export function buttonStyle({
   variant = "outlined",
   color = "neutral",
   size = "md",
+  sizeClassName,
   rounded,
 }: {
   variant?: KitVariant;
   color?: KitColor;
   size?: ButtonSize;
+  /** As classes de tamanho no lugar das do `size` (o tamanho por breakpoint). */
+  sizeClassName?: string;
   rounded?: KitRounded;
 }): { className: string; style?: CSSProperties } {
   const surface = surfaceProps(variant, color);
   return {
     className: cn(
       baseClass,
-      sizeClasses[size],
+      sizeClassName || sizeClasses[size],
       rounded && roundedClass(rounded),
       surface.className,
       variant === "plain" && plainClass,
@@ -112,6 +121,24 @@ export function buttonStyle({
 export const buttonParts = ["prependIcon", "appendIcon", "spinner", "success"] as const;
 export type ButtonPart = (typeof buttonParts)[number];
 
+/**
+ * As props do Button que aceitam valor por breakpoint (`{ base, sm, md, lg,
+ * xl }` ou `{ mobile }`). As outras de forma (`variant`, `color`, `disabled`,
+ * `loading`) recebendo objeto geram `console.error` em dev e ficam no padrão.
+ */
+export const buttonResponsiveProps = ["size", "block"] as const;
+
+/**
+ * O estado que a função de cada parte em `classNames` recebe: carregando, o
+ * sucesso à vista e desabilitado (com ou sem motivo). O mesmo da raiz em
+ * `data-loading`, `data-success` e `data-disabled`.
+ */
+export interface ButtonClassState {
+  loading: boolean;
+  success: boolean;
+  disabled: boolean;
+}
+
 interface ButtonOwnProps
   extends Omit<ButtonPrimitive.Props, "className" | "color" | "disabled">, KitCommonProps {
   /**
@@ -125,8 +152,12 @@ interface ButtonOwnProps
    * `last:`, `space-x-*`): o irmão conta como filho.
    */
   disabled?: boolean | string;
-  /** Ocupa a largura toda do contêiner (`w-full`), como no rodapé de um formulário no celular. */
-  block?: boolean;
+  /**
+   * Ocupa a largura toda do contêiner (`w-full`). Aceita valor por breakpoint,
+   * resolvido por CSS (sem esperar a hidratação): `block={{ mobile: true }}` é a
+   * largura toda só no celular, como no rodapé de um formulário.
+   */
+  block?: Responsive<boolean>;
   /**
    * Estilo da superfície (vocabulário do kit). `outlined`: as ações
    * comuns. `flat`: a ação principal da área, uma por vez. `text`: ação
@@ -206,22 +237,39 @@ interface ButtonOwnProps
   target?: string;
   /** Classes extras no botão; vencem as do kit no merge. */
   className?: string;
-  /** Classes por parte (`buttonParts`); somam às do kit e às dos padrões. */
-  classNames?: ClassNames<ButtonPart>;
+  /**
+   * Classes por parte (`buttonParts`); somam às do kit e às dos padrões. Cada
+   * parte aceita texto ou função do estado (`ButtonClassState`):
+   * `{ spinner: ({ loading }) => (loading ? "text-primary" : undefined) }`.
+   */
+  classNames?: ClassNames<ButtonPart, ButtonClassState>;
 }
 
 interface TextButtonProps extends ButtonOwnProps {
-  /** `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`. */
-  size?: "sm" | "md" | "lg";
+  /**
+   * `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`.
+   * Aceita valor por breakpoint (`{ base: "sm", md: "md" }`), resolvido por CSS.
+   */
+  size?: Responsive<"sm" | "md" | "lg">;
 }
 
 interface IconButtonProps extends ButtonOwnProps {
-  /** Só ícone. Exige `aria-label`, que vira o nome acessível do botão. */
-  size: "icon";
+  /**
+   * Só ícone: sempre (`"icon"`) ou num breakpoint (`{ mobile: "icon" }`, a
+   * barra de ações que vira ícones no celular). Exige `aria-label`, que vira o
+   * nome acessível do botão. Por breakpoint, o rótulo (`children`) sai só na
+   * faixa do `icon` e fica o `prependIcon` (ou o `appendIcon`); a altura
+   * segue por CSS, mas a troca do conteúdo é por JS e acontece na hidratação
+   * (no servidor, o rótulo vem à vista).
+   */
+  size: Responsive<ButtonSizeName>;
   "aria-label": string;
 }
 
-/** Botão só de ícone exige `aria-label` no tipo: sem ele, não compila. */
+/**
+ * Botão com `icon` no `size` (sempre ou num breakpoint) exige `aria-label` no
+ * tipo: sem ele, não compila.
+ */
 export type ButtonProps = TextButtonProps | IconButtonProps;
 
 // Quanto tempo o sucesso fica à vista; mora com o hook do sucesso.
@@ -234,22 +282,30 @@ export { SUCCESS_VISIBLE_MS };
  * `variant`, `color`, `rounded` e `size` (sem `icon`) aceitam padrão pelo
  * `KitProvider` e pelo `KitDefaults` (chave `Button`); `className` e
  * `classNames` também, e as classes somam às da instância.
+ *
+ * `size` e `block` aceitam valor por breakpoint (`buttonResponsiveProps`). A
+ * raiz traz `data-loading` e `data-success` quando verdadeiros, para o CSS.
+ *
+ * @example
+ * <Button variant="flat" color="primary" block={{ mobile: true }}>Salvar pedido</Button>
  */
 export function Button(allProps: ButtonProps) {
-  // O padrão de tamanho nunca traz `icon` (o tipo da chave o exclui): só a
-  // instância só de ícone o usa, então ele passa por fora de `useKitDefaults`.
+  // O padrão de tamanho é só texto (`sm`, `md`, `lg`; o tipo da chave o
+  // exclui): o `icon` e o valor por breakpoint da instância passam por fora
+  // de `useKitDefaults`, que então traz o padrão (a base do `mobile`).
+  const instanceSize = allProps.size;
   const defaults = useKitDefaults("Button", {
     ...allProps,
-    size: allProps.size === "icon" ? undefined : allProps.size,
+    size: typeof instanceSize === "string" && instanceSize !== "icon" ? instanceSize : undefined,
   });
   const {
-    variant = "outlined",
-    color = "neutral",
-    size: _size,
+    variant: variantProp,
+    color: colorProp,
+    size: defaultSize,
     rounded,
     prependIcon,
     appendIcon,
-    loading = false,
+    loading: loadingProp,
     loadingVariant = "spinner",
     success,
     onSuccessEnd,
@@ -269,7 +325,14 @@ export function Button(allProps: ButtonProps) {
     "aria-describedby": describedBy,
     ...props
   } = defaults;
-  const size: ButtonSize = allProps.size ?? defaults.size ?? "md";
+  // As de forma sem breakpoint: objeto avisa em dev e fica no padrão.
+  const accepted = buttonResponsiveProps;
+  const variant = withoutBreakpoints(variantProp, "Button.variant", accepted) ?? "outlined";
+  const color = withoutBreakpoints(colorProp, "Button.color", accepted) ?? "neutral";
+  const loading = withoutBreakpoints(loadingProp, "Button.loading", accepted) ?? false;
+  const disabledValue = withoutBreakpoints(disabledProp, "Button.disabled", accepted);
+  const size = useButtonSize(allProps, instanceSize, defaultSize ?? "md", prependIcon, appendIcon);
+  const blockClassName = useResponsiveClasses(block, buttonBlockTables, false, "Button.block");
   const { messages, linkRenderer: renderLink } = useKit();
   const reasonId = useId();
   // O sucesso escondido pelo carregando só conta o tempo quando aparece.
@@ -277,41 +340,40 @@ export function Button(allProps: ButtonProps) {
   if (href !== undefined && render !== undefined) {
     warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");
   }
-  const disabled = Boolean(disabledProp);
-  const reason = disabledReasonText(disabledProp);
+  const disabled = Boolean(disabledValue);
+  const reason = disabledReasonText(disabledValue);
+  const state: ButtonClassState = { loading, success: showSuccess, disabled };
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
-  const prepend = prependIcon ? (
-    <IconSlot className={classNames?.prependIcon}>{prependIcon}</IconSlot>
-  ) : null;
-  const append = appendIcon ? (
-    <IconSlot className={classNames?.appendIcon}>{appendIcon}</IconSlot>
-  ) : null;
   const borderLoading = loading && loadingVariant === "border";
-  const content =
-    loading && !borderLoading ? (
-      <LoadingContent
-        inline={variant === "text" || variant === "plain"}
-        hasPrepend={prepend !== null}
-        append={append}
-        spinnerClassName={classNames?.spinner}
-      >
-        {children}
-      </LoadingContent>
-    ) : (
-      <>
-        {prepend}
-        {children}
-        {append}
-      </>
-    );
-  const look = buttonStyle({ variant, color, size, rounded });
+  const content = (
+    <ButtonContent
+      collapsed={size.collapsed}
+      prependIcon={prependIcon}
+      appendIcon={appendIcon}
+      classNames={classNames}
+      state={state}
+      spinner={loading && !borderLoading}
+      inline={variant === "text" || variant === "plain"}
+    >
+      {children}
+    </ButtonContent>
+  );
+  const look = buttonStyle({
+    variant,
+    color,
+    size: size.fixed,
+    sizeClassName: size.className,
+    rounded,
+  });
   const button = (
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
       data-color={color}
+      data-loading={loading || undefined}
+      data-success={showSuccess || undefined}
       aria-busy={loading || undefined}
       aria-describedby={
         [describedBy, reason === undefined ? undefined : reasonId].filter(Boolean).join(" ") ||
@@ -345,13 +407,15 @@ export function Button(allProps: ButtonProps) {
         look.className,
         borderLoading && [
           "motion-loading-border",
-          rounded === "full" ? pillLoadingRadiusClasses[size] : loadingRadiusClass(rounded ?? "md"),
+          rounded === "full"
+            ? pillLoadingRadiusClasses[size.fixed]
+            : loadingRadiusClass(rounded ?? "md"),
           // No `flat` o fio recolorido some sobre o preenchimento sólido: no
           // movimento reduzido, um contorno interno na cor do texto marca o
           // carregamento. Só no `flat`; o `outlined` já tem o fio visível.
           variant === "flat" && "motion-reduce:shadow-[inset_0_0_0_1px_currentColor]",
         ],
-        block && "w-full",
+        blockClassName,
         className,
       )}
       style={mergeStyle(look.style, style)}
@@ -364,8 +428,8 @@ export function Button(allProps: ButtonProps) {
         <SuccessLayers
           showSuccess={showSuccess}
           label={savedLabel}
-          iconOnly={size === "icon"}
-          successClassName={classNames?.success}
+          iconOnly={size.iconOnly}
+          successClassName={resolvePartClass(classNames?.success, state)}
         >
           {content}
         </SuccessLayers>
@@ -381,6 +445,116 @@ export function Button(allProps: ButtonProps) {
       announcement={success === undefined ? undefined : showSuccess ? savedLabel : ""}
     />
   );
+}
+
+// O conteúdo: ícones, rótulo e, carregando, o indicador. Cada parte passa
+// pelo `resolvePartClass` com o estado. Na faixa do `icon` por breakpoint
+// (`collapsed`), o rótulo sai e fica um ícone só (o `prependIcon` ou, sem ele,
+// o `appendIcon`).
+function ButtonContent({
+  collapsed,
+  prependIcon,
+  appendIcon,
+  classNames,
+  state,
+  spinner,
+  inline,
+  children,
+}: {
+  collapsed: boolean;
+  prependIcon: ReactNode;
+  appendIcon: ReactNode;
+  classNames: ButtonOwnProps["classNames"];
+  state: ButtonClassState;
+  spinner: boolean;
+  inline: boolean;
+  children: ReactNode;
+}) {
+  const leadIcon = prependIcon ?? (collapsed ? appendIcon : undefined);
+  const leadPart = prependIcon ? "prependIcon" : "appendIcon";
+  const prepend = leadIcon ? (
+    <IconSlot className={resolvePartClass(classNames?.[leadPart], state)}>{leadIcon}</IconSlot>
+  ) : null;
+  const append =
+    appendIcon && !collapsed ? (
+      <IconSlot className={resolvePartClass(classNames?.appendIcon, state)}>{appendIcon}</IconSlot>
+    ) : null;
+  const label = collapsed ? null : children;
+  if (!spinner) {
+    return (
+      <>
+        {prepend}
+        {label}
+        {append}
+      </>
+    );
+  }
+  return (
+    <LoadingContent
+      inline={inline}
+      hasPrepend={prepend !== null}
+      append={append}
+      spinnerClassName={resolvePartClass(classNames?.spinner, state)}
+    >
+      {label}
+    </LoadingContent>
+  );
+}
+
+interface ButtonSizeState {
+  /** O tamanho fixo; com breakpoint, o padrão (base do raio da pílula). */
+  fixed: ButtonSizeName;
+  /** As classes por breakpoint; `""` no tamanho fixo. */
+  className: string;
+  /** Só ícone agora (sempre ou na faixa do `icon`). */
+  iconOnly: boolean;
+  /** Na faixa do `icon` por breakpoint: o rótulo sai. */
+  collapsed: boolean;
+}
+
+// O tamanho: as classes por breakpoint (CSS) e, quando algum breakpoint é
+// `icon`, a faixa atual por JS. Sem `icon` no objeto, a tela não é assinada.
+function useButtonSize(
+  props: ButtonProps,
+  instanceSize: Responsive<ButtonSizeName> | undefined,
+  fallback: Exclude<ButtonSizeName, "icon">,
+  prependIcon: ReactNode,
+  appendIcon: ReactNode,
+): ButtonSizeState {
+  const size = instanceSize ?? fallback;
+  const byBreakpoint = typeof size === "object" && size !== null;
+  const className = useResponsiveClasses(
+    byBreakpoint ? size : undefined,
+    buttonSizeTables,
+    fallback,
+    "Button.size",
+  );
+  const iconSomewhere = byBreakpoint ? Object.values(size).includes("icon") : size === "icon";
+  const current = useResponsiveValue<ButtonSizeName>(
+    byBreakpoint && iconSomewhere ? size : fallback,
+    {
+      fallback,
+      label: "Button.size",
+    },
+  );
+  if (iconSomewhere && !props["aria-label"] && !props["aria-labelledby"]) {
+    warnOnce(
+      "Button.size: `icon` tira o rótulo e o botão fica sem nome; passe `aria-label` com o nome da ação.",
+    );
+  }
+  if (byBreakpoint && iconSomewhere && !prependIcon && !appendIcon) {
+    warnOnce(
+      "Button.size: `icon` por breakpoint pede `prependIcon` (ou `appendIcon`): na faixa do ícone, " +
+        "o rótulo sai e só o ícone fica.",
+    );
+  }
+  const iconOnly = byBreakpoint ? current === "icon" : size === "icon";
+  return {
+    fixed: byBreakpoint ? fallback : size,
+    className,
+    iconOnly,
+    collapsed: byBreakpoint && iconOnly,
+  };
 }
 
 type ButtonStyle = ButtonPrimitive.Props["style"];

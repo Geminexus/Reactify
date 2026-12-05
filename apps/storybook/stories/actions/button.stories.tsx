@@ -68,7 +68,8 @@ const meta = preview.meta({
     size: {
       control: "inline-radio",
       options: ["sm", "md", "lg", "icon"],
-      description: "`icon` exige `aria-label`. No celular, `md`, `lg` e `icon` têm 44px.",
+      description:
+        '`icon` exige `aria-label`. No celular, `md`, `lg` e `icon` têm 44px. Aceita valor por breakpoint (`{ base: "sm", md: "md" }`, por CSS); `{ mobile: "icon" }` tira o rótulo só no celular, por JS, na hidratação.',
       table: { defaultValue: { summary: "md" } },
     },
     loading: { control: "boolean", description: "Ação em andamento." },
@@ -89,7 +90,8 @@ const meta = preview.meta({
     },
     block: {
       control: "boolean",
-      description: "Ocupa a largura toda do contêiner.",
+      description:
+        "Ocupa a largura toda do contêiner. Aceita valor por breakpoint, por CSS: `{ mobile: true }` só no celular.",
       table: { defaultValue: { summary: "false" } },
     },
     hide: {
@@ -101,7 +103,7 @@ const meta = preview.meta({
     classNames: {
       control: false,
       description:
-        "Classes por parte (`buttonParts`): `prependIcon`, `appendIcon`, `spinner` e `success`.",
+        "Classes por parte (`buttonParts`): `prependIcon`, `appendIcon`, `spinner` e `success`. Cada parte aceita texto ou função do estado `{ loading, success, disabled }`.",
     },
     children: { control: "text", description: "Rótulo: o verbo do que acontece." },
     render: { control: false, description: "Troca o elemento renderizado (Base UI)." },
@@ -150,7 +152,7 @@ export const Playground = meta.story({
         <PlusIcon aria-hidden />
       </Button>
     ) : (
-      <Button {...args} size={args.size} prependIcon={<PlusIcon />}>
+      <Button {...args} size={args.size as "sm" | "md" | "lg"} prependIcon={<PlusIcon />}>
         {children}
       </Button>
     ),
@@ -416,6 +418,78 @@ export const PorBreakpoint = meta.story({
     const narrow = canvas.getByRole("region", { name: "Pedido 1043" });
     await expect(within(narrow).getByRole("button", { name: "Ver pedido" })).toBeVisible();
     await expect(within(narrow).queryByRole("button", { name: "Rastrear entrega" })).toBeNull();
+  },
+});
+
+export const PorBreakpointCelular = meta.story({
+  name: "Por breakpoint no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. Na barra das faturas, `size={{ mobile: "icon" }}` deixa só o ícone abaixo de 768px (`md`), com o `aria-label` como nome; na mesa o rótulo volta. No rodapé do endereço, `block={{ mobile: true }}` põe as ações na largura toda no celular, com a principal em cima, e volta à largura do rótulo na mesa. A largura é CSS; a troca do rótulo é JS, na hidratação.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex w-[52rem] max-w-[calc(100vw-2rem)] flex-col gap-6">
+      <section aria-label="Faturas de novembro" className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-title">Faturas de novembro</h3>
+          <div className="flex items-center gap-2">
+            <Button
+              size={{ mobile: "icon" }}
+              aria-label="Exportar faturas"
+              prependIcon={<DownloadIcon />}
+            >
+              Exportar
+            </Button>
+            <Button
+              size={{ mobile: "icon" }}
+              aria-label="Imprimir faturas"
+              prependIcon={<PrinterIcon />}
+            >
+              Imprimir
+            </Button>
+            <Button
+              size={{ mobile: "icon" }}
+              variant="flat"
+              color="primary"
+              aria-label="Nova fatura"
+              prependIcon={<PlusIcon />}
+            >
+              Nova fatura
+            </Button>
+          </div>
+        </div>
+        <p className="text-body text-muted-foreground">42 faturas, 3 vencidas</p>
+      </section>
+      <Card headingLevel={3} title="Endereço de entrega" subtitle="Pedido 1043">
+        <p className="text-body text-muted-foreground">
+          Rua das Acácias, 120, apartamento 31. Curitiba, PR
+        </p>
+        {/* `flex-wrap-reverse`: no celular, a linha da ação principal sobe. */}
+        <div className="mt-4 flex flex-wrap-reverse justify-end gap-3">
+          <Button block={{ mobile: true }}>Cancelar</Button>
+          <Button
+            block={{ mobile: true }}
+            variant="flat"
+            color="primary"
+            prependIcon={<SaveIcon />}
+          >
+            Salvar endereço
+          </Button>
+        </div>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("region", { name: "Faturas de novembro" });
+    for (const name of ["Exportar faturas", "Imprimir faturas", "Nova fatura"]) {
+      await expect(within(bar).getByRole("button", { name })).toBeVisible();
+    }
+    await expect(canvas.getByRole("button", { name: "Salvar endereço" })).toBeVisible();
   },
 });
 

@@ -15,6 +15,7 @@ import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
+import type { ResponsiveTables } from "../../../lib/responsive-classes";
 
 /*
  * Peças internas do `Button`: o motivo do desabilitado, o sucesso que volta
@@ -31,6 +32,104 @@ export const buttonHeights = {
   md: { height: "h-11 sm:h-9", minHeight: "min-h-11 sm:min-h-9" },
   lg: { height: "h-12 sm:h-10", minHeight: "min-h-12 sm:min-h-10" },
 } as const;
+
+/** Os tamanhos do botão: `sm`, `md` e `lg` com texto; `icon`, só o ícone. */
+export type ButtonSizeName = "sm" | "md" | "lg" | "icon";
+
+/**
+ * As classes de cada tamanho num breakpoint, para o `size` por breakpoint (o
+ * tamanho fixo usa as classes do `Button`). A base repete as do tamanho fixo,
+ * com a altura de toque no celular; cada breakpoint acima reescreve altura,
+ * respiro, proporção e texto, para valer sobre o que veio antes. O `icon` aqui
+ * é quadrado pela proporção (`aspect-square`), não pela largura, para não
+ * brigar com o `block`. Texto inteiro no fonte: o Tailwind só gera o que lê.
+ */
+export const buttonSizeTables: ResponsiveTables<ButtonSizeName> = {
+  screen: {
+    base: {
+      sm: "h-8 px-3",
+      md: "h-11 sm:h-9 px-4",
+      lg: "h-12 sm:h-10 px-5 text-title",
+      icon: "h-11 sm:h-9 aspect-square px-0",
+    },
+    sm: {
+      sm: "sm:h-8 sm:px-3 sm:aspect-auto sm:text-ui",
+      md: "sm:h-9 sm:px-4 sm:aspect-auto sm:text-ui",
+      lg: "sm:h-10 sm:px-5 sm:aspect-auto sm:text-title",
+      icon: "sm:h-9 sm:px-0 sm:aspect-square",
+    },
+    md: {
+      sm: "md:h-8 md:px-3 md:aspect-auto md:text-ui",
+      md: "md:h-9 md:px-4 md:aspect-auto md:text-ui",
+      lg: "md:h-10 md:px-5 md:aspect-auto md:text-title",
+      icon: "md:h-9 md:px-0 md:aspect-square",
+    },
+    lg: {
+      sm: "lg:h-8 lg:px-3 lg:aspect-auto lg:text-ui",
+      md: "lg:h-9 lg:px-4 lg:aspect-auto lg:text-ui",
+      lg: "lg:h-10 lg:px-5 lg:aspect-auto lg:text-title",
+      icon: "lg:h-9 lg:px-0 lg:aspect-square",
+    },
+    xl: {
+      sm: "xl:h-8 xl:px-3 xl:aspect-auto xl:text-ui",
+      md: "xl:h-9 xl:px-4 xl:aspect-auto xl:text-ui",
+      lg: "xl:h-10 xl:px-5 xl:aspect-auto xl:text-title",
+      icon: "xl:h-9 xl:px-0 xl:aspect-square",
+    },
+  },
+  // No contêiner, a altura de toque da base segue a tela (é o dedo, não a
+  // coluna); os breakpoints acima seguem o contêiner.
+  container: {
+    base: {
+      sm: "h-8 px-3",
+      md: "h-11 sm:h-9 px-4",
+      lg: "h-12 sm:h-10 px-5 text-title",
+      icon: "h-11 sm:h-9 aspect-square px-0",
+    },
+    sm: {
+      sm: "@kit-sm:h-8 @kit-sm:px-3 @kit-sm:aspect-auto @kit-sm:text-ui",
+      md: "@kit-sm:h-9 @kit-sm:px-4 @kit-sm:aspect-auto @kit-sm:text-ui",
+      lg: "@kit-sm:h-10 @kit-sm:px-5 @kit-sm:aspect-auto @kit-sm:text-title",
+      icon: "@kit-sm:h-9 @kit-sm:px-0 @kit-sm:aspect-square",
+    },
+    md: {
+      sm: "@kit-md:h-8 @kit-md:px-3 @kit-md:aspect-auto @kit-md:text-ui",
+      md: "@kit-md:h-9 @kit-md:px-4 @kit-md:aspect-auto @kit-md:text-ui",
+      lg: "@kit-md:h-10 @kit-md:px-5 @kit-md:aspect-auto @kit-md:text-title",
+      icon: "@kit-md:h-9 @kit-md:px-0 @kit-md:aspect-square",
+    },
+    lg: {
+      sm: "@kit-lg:h-8 @kit-lg:px-3 @kit-lg:aspect-auto @kit-lg:text-ui",
+      md: "@kit-lg:h-9 @kit-lg:px-4 @kit-lg:aspect-auto @kit-lg:text-ui",
+      lg: "@kit-lg:h-10 @kit-lg:px-5 @kit-lg:aspect-auto @kit-lg:text-title",
+      icon: "@kit-lg:h-9 @kit-lg:px-0 @kit-lg:aspect-square",
+    },
+    xl: {
+      sm: "@kit-xl:h-8 @kit-xl:px-3 @kit-xl:aspect-auto @kit-xl:text-ui",
+      md: "@kit-xl:h-9 @kit-xl:px-4 @kit-xl:aspect-auto @kit-xl:text-ui",
+      lg: "@kit-xl:h-10 @kit-xl:px-5 @kit-xl:aspect-auto @kit-xl:text-title",
+      icon: "@kit-xl:h-9 @kit-xl:px-0 @kit-xl:aspect-square",
+    },
+  },
+};
+
+/** As classes do `block` por breakpoint: largura toda ou a do conteúdo. */
+export const buttonBlockTables: ResponsiveTables<boolean> = {
+  screen: {
+    base: { true: "w-full" },
+    sm: { true: "sm:w-full", false: "sm:w-auto" },
+    md: { true: "md:w-full", false: "md:w-auto" },
+    lg: { true: "lg:w-full", false: "lg:w-auto" },
+    xl: { true: "xl:w-full", false: "xl:w-auto" },
+  },
+  container: {
+    base: { true: "w-full" },
+    sm: { true: "@kit-sm:w-full", false: "@kit-sm:w-auto" },
+    md: { true: "@kit-md:w-full", false: "@kit-md:w-auto" },
+    lg: { true: "@kit-lg:w-full", false: "@kit-lg:w-auto" },
+    xl: { true: "@kit-xl:w-full", false: "@kit-xl:w-auto" },
+  },
+};
 
 /** Quanto tempo o sucesso fica à vista antes de o botão voltar ao normal. */
 export const SUCCESS_VISIBLE_MS = 1600;

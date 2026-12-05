@@ -2,7 +2,20 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
-import { ReasonItem, reasonItemClass, reasonItemProps } from "../button/button-parts";
+import {
+  buttonSizeTables,
+  ReasonItem,
+  reasonItemClass,
+  reasonItemProps,
+  type ButtonSizeName,
+} from "../button/button-parts";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import {
+  useResponsiveClasses,
+  type ResponsiveTable,
+  type ResponsiveTables,
+} from "../../../lib/responsive-classes";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
@@ -57,8 +70,12 @@ export interface ButtonToggleProps
   multiple?: boolean;
   /** Sempre há um marcado: o último marcado não desmarca. Padrão: `false`. */
   mandatory?: boolean;
-  /** Só o ícone de cada item; o `label` vira o nome acessível e a dica. */
-  iconOnly?: boolean;
+  /**
+   * Só o ícone de cada item; o `label` vira o nome acessível e a dica. Aceita
+   * valor por breakpoint (`{ mobile: true }`: só ícones no celular), resolvido
+   * por JS: a troca acontece na hidratação (no servidor, o rótulo vem à vista).
+   */
+  iconOnly?: Responsive<boolean>;
   /** Nome acessível do grupo ("Exibição", "Período"). */
   label: string;
   /** Estilo do grupo. Padrão: `outlined`. */
@@ -67,8 +84,12 @@ export interface ButtonToggleProps
   color?: KitColor;
   /** Raio do grupo no lugar do raio do botão. */
   rounded?: KitRounded;
-  /** Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou `comfortable`. */
-  density?: KitDensity;
+  /**
+   * Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou
+   * `comfortable`. Aceita valor por breakpoint (`{ base: "compact", md:
+   * "default" }`), resolvido por CSS.
+   */
+  density?: Responsive<KitDensity>;
   /** Bloqueia o grupo todo. */
   disabled?: boolean;
   /** Classes do grupo (a raiz). */
@@ -77,7 +98,34 @@ export interface ButtonToggleProps
   classNames?: ClassNames<ButtonTogglePart>;
 }
 
+/**
+ * As props do ButtonToggle que aceitam valor por breakpoint. As outras de
+ * forma (`variant`, `color`, `disabled`) recebendo objeto geram
+ * `console.error` em dev e ficam no padrão.
+ */
+export const buttonToggleResponsiveProps = ["density", "iconOnly"] as const;
+
 const sizeByDensity = { compact: "sm", default: "md", comfortable: "lg" } as const;
+
+// A altura de cada densidade por breakpoint: a tabela de tamanhos do Button,
+// lida pela densidade (`compact` é o `sm`). Local até a tabela comum do
+// `densityClass` cobrir o breakpoint.
+const densityTables: ResponsiveTables<KitDensity> = {
+  screen: byDensity(buttonSizeTables.screen),
+  container: byDensity(buttonSizeTables.container),
+};
+
+function byDensity(table: ResponsiveTable<ButtonSizeName>): ResponsiveTable<KitDensity> {
+  const entries = Object.entries(table).map(([breakpoint, sizes]) => [
+    breakpoint,
+    {
+      compact: sizes[sizeByDensity.compact],
+      default: sizes[sizeByDensity.default],
+      comfortable: sizes[sizeByDensity.comfortable],
+    },
+  ]);
+  return Object.fromEntries(entries) as ResponsiveTable<KitDensity>;
+}
 
 // O grupo: o fio em volta (os itens dividem o fio entre si), o trilho tonal
 // com o marcado em relevo, ou só os botões lado a lado.
@@ -116,6 +164,8 @@ interface ButtonToggleButtonProps {
   color: KitColor;
   rounded: KitRounded | undefined;
   size: (typeof sizeByDensity)[KitDensity];
+  /** As classes da `density` por breakpoint; `""` na densidade fixa. */
+  sizeClassName: string;
   classNames: ClassNames<ButtonTogglePart> | undefined;
 }
 
@@ -130,6 +180,7 @@ function ButtonToggleButton({
   color,
   rounded,
   size,
+  sizeClassName,
   classNames,
 }: ButtonToggleButtonProps) {
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
@@ -139,6 +190,7 @@ function ButtonToggleButton({
     variant: pressed && variant !== "tonal" ? "tonal" : "text",
     color: pressed ? color : "neutral",
     size,
+    sizeClassName,
     rounded: variant === "text" ? rounded : undefined,
   });
   const toggle = (
@@ -157,7 +209,9 @@ function ButtonToggleButton({
         look.className,
         itemClasses[variant],
         variant === "tonal" && tonalItemRadius[rounded ?? "md"],
-        iconOnly && "aspect-square px-0",
+        // Com a densidade por breakpoint, o respiro e a proporção de cada
+        // breakpoint viriam depois: o quadrado do só-ícone precisa vencê-los.
+        iconOnly && (sizeClassName ? "aspect-square! px-0!" : "aspect-square px-0"),
         reason !== undefined && reasonItemClass(pressed),
         pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
         classNames?.item,
@@ -191,7 +245,8 @@ function ButtonToggleButton({
  *
  * `variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`
  * e pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`
- * somam às da instância.
+ * somam às da instância. `density` e `iconOnly` aceitam valor por breakpoint
+ * (`buttonToggleResponsiveProps`).
  *
  * @example
  * <ButtonToggle label="Período" items={periods} defaultValue={["30"]} mandatory />
@@ -204,17 +259,35 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     onValueChange,
     multiple = false,
     mandatory = false,
-    iconOnly = false,
+    iconOnly: iconOnlyProp = false,
     label,
-    variant = "outlined",
-    color = "primary",
+    variant: variantProp,
+    color: colorProp,
     rounded,
     density = "default",
-    disabled = false,
+    disabled: disabledProp,
     className,
     classNames,
     ...rest
   } = useKitDefaults("ButtonToggle", allProps);
+  // As de forma sem breakpoint: objeto avisa em dev e fica no padrão.
+  const accepted = buttonToggleResponsiveProps;
+  const variant = withoutBreakpoints(variantProp, "ButtonToggle.variant", accepted) ?? "outlined";
+  const color = withoutBreakpoints(colorProp, "ButtonToggle.color", accepted) ?? "primary";
+  const disabled = withoutBreakpoints(disabledProp, "ButtonToggle.disabled", accepted) ?? false;
+  const byBreakpoint = typeof density === "object";
+  const densityClassName = useResponsiveClasses(
+    byBreakpoint ? density : undefined,
+    densityTables,
+    "default",
+    "ButtonToggle.density",
+  );
+  const fixedDensity: KitDensity = byBreakpoint ? "default" : density;
+  // Só o objeto assina a tela (valor simples não renderiza de novo no breakpoint).
+  const iconOnly =
+    useResponsiveValue(iconOnlyProp, { fallback: false, label: "ButtonToggle.iconOnly" }) ?? false;
+  const iconSomewhere =
+    typeof iconOnlyProp === "object" ? Object.values(iconOnlyProp).includes(true) : iconOnlyProp;
   const [selected, setSelected] = useToggleGroupValue({
     value,
     defaultValue,
@@ -224,7 +297,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     name: "ButtonToggle.value",
   });
   for (const item of items) {
-    if (iconOnly && !item.icon) {
+    if (iconSomewhere && !item.icon) {
       warnOnce(
         `ButtonToggle: o item "${item.value}" não tem \`icon\` e o grupo é \`iconOnly\`; passe o ícone do item ou tire o \`iconOnly\`.`,
       );
@@ -258,7 +331,8 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
           variant={variant}
           color={color}
           rounded={rounded}
-          size={sizeByDensity[density]}
+          size={sizeByDensity[fixedDensity]}
+          sizeClassName={densityClassName}
           classNames={classNames}
         />
       ))}

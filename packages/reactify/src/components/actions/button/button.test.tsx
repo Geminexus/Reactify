@@ -1,12 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CheckIcon, SaveIcon } from "lucide-react";
+import { CheckIcon, DownloadIcon, SaveIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Button, SUCCESS_VISIBLE_MS } from "./button";
+import { Button, SUCCESS_VISIBLE_MS, type ButtonProps } from "./button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
+import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 
 /**
  * Carregando, o botão bloqueia novo clique mas segue no foco e com o nome:
@@ -575,5 +577,163 @@ describe("Button com href e teclado", () => {
     expect(button).toHaveFocus();
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Por breakpoint: `size` (sm, md, lg) e `block` saem de uma tabela de classes,
+ * na tela ou no contêiner; o `icon` de um breakpoint troca o conteúdo por JS,
+ * e o nome passa a ser o `aria-label`.
+ */
+describe("Button por breakpoint", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each<[string, Partial<ButtonProps>, "screen" | "container", string[]]>([
+    ["block só no celular", { block: { mobile: true } }, "screen", ["w-full", "md:w-auto"]],
+    ["tamanho por breakpoint", { size: { base: "sm", md: "lg" } }, "screen", ["h-8", "md:h-10"]],
+    [
+      "tamanho no contêiner",
+      { size: { base: "sm", md: "lg" } },
+      "container",
+      ["h-8", "@kit-md:h-10"],
+    ],
+    [
+      "só ícone no celular",
+      { size: { mobile: "icon" }, "aria-label": "Exportar pedidos", prependIcon: <DownloadIcon /> },
+      "screen",
+      ["aspect-square", "md:aspect-auto", "md:h-9"],
+    ],
+  ])("%s resolve as classes da tabela", (_, props, scope, classes) => {
+    render(
+      <ResponsiveScopeProvider scope={scope}>
+        <Button {...(props as ButtonProps)}>Exportar</Button>
+      </ResponsiveScopeProvider>,
+    );
+    expect(screen.getByRole("button")).toHaveClass(...classes);
+  });
+
+  it.each([
+    [390, false],
+    [1280, true],
+  ])("só ícone no celular, em %ipx: rótulo à vista é %s", (width, labelShown) => {
+    stubMatchMedia((query) => matchesWidth(query, width));
+    render(
+      <Button
+        size={{ mobile: "icon" }}
+        aria-label="Exportar pedidos"
+        prependIcon={<DownloadIcon data-testid="icone-exportar" />}
+      >
+        Exportar
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Exportar pedidos" });
+    expect(screen.getByTestId("icone-exportar")).toBeInTheDocument();
+    expect(button.textContent?.includes("Exportar")).toBe(labelShown);
+  });
+
+  it("icon por breakpoint sem aria-label avisa com a origem", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const props = { size: { md: "icon" } } as unknown as ButtonProps;
+    render(
+      <Button {...props} prependIcon={<DownloadIcon />}>
+        Exportar
+      </Button>,
+    );
+    expect(error.mock.calls.map(([message]) => String(message))).toEqual([
+      expect.stringMatching(/^Button\.size: .*`aria-label`/),
+    ]);
+    error.mockRestore();
+  });
+
+  it("icon por breakpoint sem ícone avisa: na faixa do ícone o botão ficaria vazio", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Button size={{ lg: "icon" }} aria-label="Imprimir faturas">
+        Imprimir
+      </Button>,
+    );
+    expect(error.mock.calls.map(([message]) => String(message))).toEqual([
+      expect.stringMatching(/^Button\.size: .*`prependIcon`/),
+    ]);
+    error.mockRestore();
+  });
+
+  it.each(["variant", "color", "disabled", "loading"])(
+    "%s por breakpoint avisa e fica no padrão",
+    (prop) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const props = { [prop]: { mobile: true } } as unknown as ButtonProps;
+      render(<Button {...props}>Salvar pedido</Button>);
+      const button = screen.getByRole("button", { name: "Salvar pedido" });
+      expect(button).toBeEnabled();
+      expect(button).toHaveAttribute("data-variant", "outlined");
+      expect(button).toHaveAttribute("data-color", "neutral");
+      expect(error.mock.calls.map(([message]) => String(message))).toEqual([
+        expect.stringMatching(new RegExp(`^Button\\.${prop}: não aceita valor por breakpoint`)),
+      ]);
+      error.mockRestore();
+    },
+  );
+});
+
+describe("Button com estado nas classes e nos data-*", () => {
+  const classNames: ButtonProps["classNames"] = {
+    prependIcon: ({ disabled }) => (disabled ? "icone-bloqueado" : "icone-livre"),
+    appendIcon: ({ loading }) => (loading ? "seta-carregando" : "seta-parada"),
+    spinner: ({ loading }) => (loading ? "girando" : undefined),
+    success: ({ success }) => (success ? "salvo" : "esperando"),
+  };
+
+  it("cada parte recebe { loading, success, disabled }", () => {
+    const { rerender } = render(
+      <Button
+        disabled
+        success={false}
+        prependIcon={<SaveIcon />}
+        appendIcon={<CheckIcon />}
+        classNames={classNames}
+      >
+        Salvar
+      </Button>,
+    );
+    const slots = () => document.querySelectorAll("[data-slot=icon-slot]");
+    expect(slots()[0]).toHaveClass("icone-bloqueado");
+    expect(slots()[1]).toHaveClass("seta-parada");
+    expect(document.querySelector("[data-slot=button-success]")).toHaveClass("esperando");
+
+    rerender(
+      <Button loading success={false} appendIcon={<CheckIcon />} classNames={classNames}>
+        Salvar
+      </Button>,
+    );
+    expect(document.querySelector("[data-slot=button-spinner]")).toHaveClass("girando");
+    expect(slots()[0]).toHaveClass("seta-carregando");
+
+    rerender(
+      <Button success prependIcon={<SaveIcon />} classNames={classNames}>
+        Salvar
+      </Button>,
+    );
+    expect(document.querySelector("[data-slot=button-success]")).toHaveClass("salvo");
+    expect(slots()[0]).toHaveClass("icone-livre");
+  });
+
+  it("data-loading e data-success só quando verdadeiros", () => {
+    const { rerender } = render(<Button success={false}>Salvar</Button>);
+    const button = screen.getByRole("button", { name: "Salvar" });
+    expect(button).not.toHaveAttribute("data-loading");
+    expect(button).not.toHaveAttribute("data-success");
+
+    rerender(
+      <Button loading success={false}>
+        Salvar
+      </Button>,
+    );
+    expect(button).toHaveAttribute("data-loading");
+    expect(button).toHaveAttribute("aria-busy", "true");
+
+    rerender(<Button success>Salvar</Button>);
+    expect(button).not.toHaveAttribute("data-loading");
+    expect(button).toHaveAttribute("data-success");
   });
 });

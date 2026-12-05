@@ -3,8 +3,14 @@ import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { isByBreakpoint } from "./breakpoints";
-import { resolvePartClass, type ClassNames, type ClassNameValue } from "./customization";
+import type { ClassNames } from "./customization";
 import { warnOnce } from "./dev-warning";
+import {
+  instanceClassNames,
+  ownValues,
+  resolveClassName,
+  resolveClassNames,
+} from "./kit-defaults-classes";
 // Ciclo de import com o `kit-provider` (que monta o `KitDefaults`), pelo
 // `useHideClass`: só em tempo de render, quando os dois módulos já carregaram.
 import { useHideClass, type HideValue } from "./responsive-classes";
@@ -512,14 +518,8 @@ const valueKeys: ValueKeys = {
   TruncatedText: {},
 };
 
-/**
- * Os componentes cujas `classNames` declaram estado (`ClassNames<P, S>`) e
- * aceitam função por parte. Componente novo com estado entra aqui; nos outros,
- * a função que chega por cast ou JS é ignorada com aviso em dev.
- *
- * @internal
- */
-export const classStateComponents = new Set<KitComponentName>();
+// O conjunto das peças com estado nas classes mora com a soma das classes.
+export { classStateComponents } from "./kit-defaults-classes";
 
 // Do nível mais externo (os `defaults` do `KitProvider`) ao mais interno.
 const KitDefaultsContext = createContext<readonly KitDefaults[]>([]);
@@ -579,9 +579,13 @@ export function useKitDefaults<
   const levels = useContext(KitDefaultsContext);
   const given = props as Record<string, unknown>;
   const hidden = useResolvedHide(component, given.hide as HideValue | undefined, levels);
-  if (levels.length === 0 && !("hide" in given)) return props;
+  // Na peça sem estado, a função da instância sai já aqui, com aviso.
+  const ownClassNames = instanceClassNames(component, given.classNames);
+  const sameClassNames = ownClassNames === given.classNames;
+  if (levels.length === 0 && !("hide" in given) && sameClassNames) return props;
   const resolved: Record<string, unknown> = { ...given };
   delete resolved.hide;
+  if (!sameClassNames) resolved.classNames = ownClassNames;
   if (levels.length > 0) {
     const keys: Record<string, GlobalAccess> = valueKeys[component];
     for (const key of Object.keys(keys)) {
@@ -591,7 +595,7 @@ export function useKitDefaults<
     }
     const className = resolveClassName(levels, component, given.className);
     if (className !== undefined) resolved.className = className;
-    const classNames = resolveClassNames(levels, component, given.classNames);
+    const classNames = resolveClassNames(levels, component, ownClassNames);
     if (classNames !== undefined) resolved.classNames = classNames;
     const slots = resolveSlots(levels, component, given.slots);
     if (slots !== undefined) resolved.slots = slots;
@@ -624,66 +628,6 @@ function useResolvedHide(
 ): string {
   const hide = (given ?? defaultFor(levels, component, "hide", false)) as HideValue | undefined;
   return useHideClass(hide, `${component}.hide`);
-}
-
-// O valor da chave `key` do componente em cada nível, de fora para dentro.
-function ownValues(
-  levels: readonly KitDefaults[],
-  component: KitComponentName,
-  key: string,
-): unknown[] {
-  return levels.map((level) => (level[component] as Record<string, unknown> | undefined)?.[key]);
-}
-
-// O `className` dos níveis somado ao da instância. Sem classe em nenhum
-// nível, devolve o da instância como veio.
-function resolveClassName(
-  levels: readonly KitDefaults[],
-  component: KitComponentName,
-  given: unknown,
-): string | undefined {
-  const fromLevels = ownValues(levels, component, "className").filter(
-    (value): value is string => typeof value === "string",
-  );
-  if (fromLevels.length === 0) return typeof given === "string" ? given : undefined;
-  return cn(...fromLevels, typeof given === "string" ? given : undefined);
-}
-
-// As `classNames` dos níveis somadas às da instância, parte a parte. Sem
-// `classNames` em nenhum nível, devolve as da instância como vieram. Parte só
-// com strings sai string; parte com função (na peça que declara estado) sai
-// função, que avalia cada nível com o estado e soma na mesma ordem (de fora
-// para dentro, a instância por último). A peça a lê pelo `resolvePartClass`.
-// Na peça sem estado (fora de `classStateComponents`), a função que chegou por
-// cast ou JS sai com aviso em dev, e a parte junta só as strings.
-type PartClasses = Record<string, ClassNameValue<unknown>>;
-function resolveClassNames(
-  levels: readonly KitDefaults[],
-  component: KitComponentName,
-  given: unknown,
-): PartClasses | undefined {
-  const maps = [...ownValues(levels, component, "classNames"), given].filter(
-    (value): value is Partial<PartClasses> => typeof value === "object" && value !== null,
-  );
-  if (maps.length === 0) return undefined;
-  if (maps.length === 1 && maps[0] === given) return given as PartClasses;
-  const parts = new Set(maps.flatMap((map) => Object.keys(map)));
-  const merged: PartClasses = {};
-  for (const part of parts) {
-    const values = maps.map((map) => map[part]);
-    const strings = values.filter((value): value is string => typeof value === "string");
-    if (!values.some((value) => typeof value === "function")) {
-      merged[part] = cn(...strings);
-    } else if (classStateComponents.has(component)) {
-      merged[part] = (state) => cn(...values.map((value) => resolvePartClass(value, state)));
-    } else {
-      warnOnce(
-        `${component}.classNames.${part}: função só vale em peça com estado; usando só as strings.`,
-      );
-      merged[part] = cn(...strings);
-    }
-  }
-  return merged;
 }
 
 // Os `slots` dos níveis e da instância, parte a parte: vence o mais específico

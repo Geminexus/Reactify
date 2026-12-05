@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import {
   AlignCenterIcon,
   AlignLeftIcon,
@@ -88,7 +88,8 @@ const meta = preview.meta({
     },
     iconOnly: {
       control: "boolean",
-      description: "Só o ícone; o `label` do item vira o nome acessível e a dica.",
+      description:
+        "Só o ícone; o `label` do item vira o nome acessível e a dica. Aceita valor por breakpoint (`{ mobile: true }`), por JS, na hidratação.",
       table: { defaultValue: { summary: "false" } },
     },
     variant: {
@@ -111,7 +112,8 @@ const meta = preview.meta({
     density: {
       control: "inline-radio",
       options: ["compact", "default", "comfortable"],
-      description: "Altura dos itens.",
+      description:
+        'Altura dos itens. Aceita valor por breakpoint (`{ base: "default", lg: "compact" }`), por CSS.',
       table: { defaultValue: { summary: "default" } },
     },
     disabled: {
@@ -128,17 +130,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Grupo de botões de alternância: uma parada de Tab e as setas entre os itens, com \`aria-pressed\` no marcado.
-
-**Quando usar**
-- Trocar a exibição de uma lista (lista ou grade).
-- Escolher o período ou a unidade de um relatório.
-- Ligar e desligar formatações independentes (\`multiple\`).
-
-**Quando não usar**
-- Para escolher um entre muitos valores num formulário: use o campo \`radio\` ou \`select\`.
-- Para filtros com rótulos longos ou que quebram de linha: use o \`ChipGroup\`.
-- Para trocar de painel com conteúdo: use \`Tabs\`.`,
+        component:
+          "Grupo de botões de alternância: uma parada de Tab e as setas entre os itens, com `aria-pressed` no marcado.",
       },
     },
   },
@@ -233,6 +226,55 @@ export const Celular = meta.story({
       />
     </div>
   ),
+});
+
+const shipmentStatus: ButtonToggleItem[] = [
+  { value: "separacao", label: "Em separação", icon: <PackageIcon aria-hidden /> },
+  { value: "transito", label: "Em trânsito", icon: <TruckIcon aria-hidden /> },
+  { value: "faturadas", label: "Faturadas", icon: <ReceiptIcon aria-hidden /> },
+];
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. `iconOnly={{ mobile: true }}` mostra só os ícones abaixo de 768px (`md`), com o `label` como nome e dica; na mesa os rótulos voltam (por JS, na hidratação). `density={{ base: "default", lg: "compact" }}` mantém 44px de toque no celular e fica em 32px a partir de 1024px (`lg`), por CSS.',
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-3">
+      <ButtonToggle
+        {...args}
+        label="Status das entregas"
+        items={shipmentStatus}
+        defaultValue={["transito"]}
+        mandatory
+        iconOnly={{ mobile: true }}
+        density={{ base: "default", lg: "compact" }}
+      />
+      <ButtonToggle
+        {...args}
+        label="Exibição das entregas"
+        items={views}
+        defaultValue={["lista"]}
+        mandatory
+        iconOnly={{ mobile: true }}
+        density={{ base: "default", lg: "compact" }}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const status = canvas.getByRole("group", { name: "Status das entregas" });
+    await expect(within(status).getByRole("button", { name: "Em trânsito" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  },
 });
 
 export const Customizado = meta.story({
