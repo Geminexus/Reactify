@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Stop: antes de encerrar o turno, roda `make code:verify` (formato, lint e tipos) se
-# houver código alterado e ainda não commitado, e devolve o erro ao agente em
-# vez de deixar passar.
+# a sessão principal editou código desde a última verificação que passou e há
+# código alterado ainda não commitado, e devolve o erro ao agente em vez de
+# deixar passar. Subagente não dispara: ele verifica antes do próprio commit.
 #
 # Complementa os hooks de git: aqueles agem no commit e no push, este age antes,
 # dentro do loop do agente. Código já commitado não é reverificado.
@@ -24,13 +25,23 @@ fi
 raiz=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$raiz" || exit 0
 
+# Só verifica se a sessão principal editou código desde a última verificação
+# que passou (anotado pelo `format-edited.sh`). Edição de subagente não conta:
+# ele verifica o próprio trabalho antes do commit, e o trabalho pela metade
+# dele na mesma árvore não deve reprovar o turno de quem coordena.
+anotacao="$(git rev-parse --git-dir)/claude-main-edits"
+[ -s "$anotacao" ] || exit 0
+
 # Um par "hash caminho" por arquivo de código alterado, tracked ou não.
 # Vazio = nada a verificar.
 alterados=$(git status --porcelain 2>/dev/null \
   | cut -c4- \
   | grep -E '^(packages|apps|scripts)/.*\.(ts|tsx|js|jsx|mjs|cjs)$' \
   | sort || true)
-[ -n "$alterados" ] || exit 0
+if [ -z "$alterados" ]; then
+  rm -f "$anotacao"
+  exit 0
+fi
 
 resumo=$(
   while IFS= read -r arquivo; do
@@ -42,11 +53,13 @@ resumo=$(
 # Fora do versionamento e some junto com o clone.
 cache="$raiz/.git/claude-verify-state"
 if [ -f "$cache" ] && [ "$(cat "$cache" 2>/dev/null)" = "$resumo" ]; then
+  rm -f "$anotacao"
   exit 0
 fi
 
 if saida=$(make --no-print-directory code:verify 2>&1); then
   printf '%s' "$resumo" > "$cache"
+  rm -f "$anotacao"
   exit 0
 fi
 
