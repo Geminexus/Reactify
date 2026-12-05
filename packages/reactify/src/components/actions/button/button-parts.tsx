@@ -21,6 +21,17 @@ import { KitIcon } from "../../../lib/kit-icon";
  * sozinho e o conteúdo carregando. Nada daqui sai pela raiz do pacote.
  */
 
+/**
+ * Altura de cada tamanho de botão com texto (a do celular e a de mesa): a
+ * `height` vai no `Button`, a `minHeight` em quem se alinha a ele (o início
+ * da `ActionBar`). Uma tabela só: mudar a altura de um tamanho muda os dois.
+ */
+export const buttonHeights = {
+  sm: { height: "h-8", minHeight: "min-h-8" },
+  md: { height: "h-11 sm:h-9", minHeight: "min-h-11 sm:min-h-9" },
+  lg: { height: "h-12 sm:h-10", minHeight: "min-h-12 sm:min-h-10" },
+} as const;
+
 /** Quanto tempo o sucesso fica à vista antes de o botão voltar ao normal. */
 export const SUCCESS_VISIBLE_MS = 1600;
 

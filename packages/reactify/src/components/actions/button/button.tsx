@@ -2,6 +2,7 @@ import { useId, type CSSProperties, type ReactNode } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import {
+  buttonHeights,
   ButtonSiblings,
   LoadingContent,
   SUCCESS_VISIBLE_MS,
@@ -50,9 +51,9 @@ const baseClass = [
 ].join(" ");
 
 const sizeClasses = {
-  sm: "h-8 px-3",
-  md: "h-11 px-4 sm:h-9",
-  lg: "h-12 px-5 text-title sm:h-10",
+  sm: `${buttonHeights.sm.height} px-3`,
+  md: `${buttonHeights.md.height} px-4`,
+  lg: `${buttonHeights.lg.height} px-5 text-title`,
   icon: "size-11 sm:size-9",
 } as const;
 
