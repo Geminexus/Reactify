@@ -91,7 +91,7 @@ export interface ApiDoc {
 export interface TypeDoc {
   /**
    * A chave: o nome, ou o nome com o arquivo quando outro tipo do kit tem o
-   * mesmo nome (`ColSpan-field-types`). É o nome do JSON e da página.
+   * mesmo nome (`ColSpan-components-form-field-types`). É o nome do JSON e da página.
    */
   id: string;
   name: string;

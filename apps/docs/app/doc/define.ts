@@ -128,7 +128,7 @@ export interface DocRegistrySources {
 
 /**
  * O registro dos docs: o `define` confere cada doc em dev e avisa por
- * `console.error`, dizendo como corrigir: nome de `api` sem `ApiDoc`,
+ * `console.error`, dizendo como corrigir: `name` ou nome de `api` sem `ApiDoc`,
  * exemplo sem arquivo e dois componentes no mesmo `slug`. O mesmo doc de novo
  * (tradução, recarga no dev) não conta como repetido.
  */
@@ -139,6 +139,13 @@ export function createDocRegistry(sources: DocRegistrySources) {
     const where = `defineComponentDoc("${doc.slug}")`;
     const apiNames = sources.apiNames();
     if (apiNames.size > 0) {
+      // O catálogo liga a página à peça pelo `name`: errado, "Todos os
+      // componentes" segue apontando para a API, sem a página.
+      if (!apiNames.has(doc.name)) {
+        console.error(
+          `${where}: o name "${doc.name}" não é uma peça do kit. Use o nome que o kit exporta, como em /api/<Nome>.`,
+        );
+      }
       for (const name of doc.api) {
         if (!apiNames.has(name)) {
           console.error(
@@ -180,7 +187,7 @@ const registry = createDocRegistry({ apiNames: apiDocNames, exampleIds: exampleI
 
 /**
  * Declara a página de um componente (`content/<idioma>/componentes/<slug>.doc.ts`).
- * Devolve o próprio doc; em dev, confere a API, os exemplos e o slug.
+ * Devolve o próprio doc; em dev, confere o nome, a API, os exemplos e o slug.
  *
  * @example
  * export default defineComponentDoc({ name: "Chip", slug: "chip", category: "contencao", … });

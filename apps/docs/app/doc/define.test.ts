@@ -55,6 +55,12 @@ describe("defineComponentDoc", () => {
     expect(error.mock.calls[0][0]).toMatch(/"Chips"/);
   });
 
+  it("avisa quando o `name` não é uma peça do kit, dizendo o nome", () => {
+    registry().define(doc({ name: "Chips" }));
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toMatch(/name "Chips"/);
+  });
+
   it("avisa quando dois docs repetem o slug", () => {
     const { define } = registry();
     define(doc());

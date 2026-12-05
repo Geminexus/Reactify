@@ -58,5 +58,17 @@ export default tseslint.config(
       "no-restricted-imports": ["error", { patterns: [internalKitImport, relativeKitImport] }],
     },
   },
+  // Os scripts do build (o gerador da API e o corte do Pagefind) rodam no Node.
+  {
+    extends: [js.configs.recommended],
+    files: ["**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    // Tirar um campo do objeto por desestruturação (`{ highlight, ...rest }`) vale.
+    rules: { "no-unused-vars": ["error", { ignoreRestSiblings: true }] },
+  },
   eslintPluginPrettier,
 );

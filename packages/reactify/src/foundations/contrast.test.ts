@@ -174,12 +174,12 @@ function themeValues(theme: Theme, brand?: string): KitThemeValues {
 describe("contraste dos tokens", () => {
   it("contrastRatio bate com valores conhecidos", () => {
     expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 5);
-    expect(contrastRatio("#FFFFFF", "#EC1940")).toBeGreaterThanOrEqual(4.39);
-    expect(contrastRatio("#FFFFFF", "#EC1940")).toBeLessThanOrEqual(4.41);
-    expect(contrastRatio("#000000", "#EC1940")).toBeGreaterThanOrEqual(4.77);
-    expect(contrastRatio("#000000", "#EC1940")).toBeLessThanOrEqual(4.79);
+    expect(contrastRatio("#FFFFFF", "#087CF0")).toBeGreaterThanOrEqual(4.07);
+    expect(contrastRatio("#FFFFFF", "#087CF0")).toBeLessThanOrEqual(4.08);
+    expect(contrastRatio("#000000", "#087CF0")).toBeGreaterThanOrEqual(5.14);
+    expect(contrastRatio("#000000", "#087CF0")).toBeLessThanOrEqual(5.16);
     expect(compositeOver("#000000", 0.4, "#FFFFFF")).toBe("#999999");
-    expect(compositeOver("#EC1940", 1, "#FFFFFF")).toBe("#ec1940");
+    expect(compositeOver("#087CF0", 1, "#FFFFFF")).toBe("#087cf0");
   });
 
   it("todo par declarado passa o mínimo nos temas claro e escuro", () => {
