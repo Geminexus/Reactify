@@ -147,6 +147,33 @@ export function isByBreakpoint<T>(value: Responsive<T>): value is ByBreakpoint<T
 }
 
 /**
+ * O valor de uma prop que não aceita breakpoint (`variant`, `color`,
+ * `disabled`): um objeto simples (`{ mobile: "flat" }`) gera `console.error`
+ * em dev com a origem (`label`) e as props da peça que aceitam, e vira
+ * `undefined`, para valer o padrão da peça. Outro valor passa como veio.
+ *
+ * @internal
+ */
+export function withoutBreakpoints<T>(
+  value: T,
+  label: string,
+  accepted: readonly string[],
+): T | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  ) {
+    return value;
+  }
+  warnOnce(
+    `${label}: não aceita valor por breakpoint; usando o padrão da peça. ` +
+      `Aceitam breakpoint: ${accepted.map((name) => `\`${name}\``).join(", ")}.`,
+  );
+  return undefined;
+}
+
+/**
  * Troca o atalho `mobile` pelos breakpoints que ele significa: `{ mobile: v }`
  * vira `{ base: v, [mobileBreakpoint]: fallback }` (o `fallback` é o padrão da
  * peça, que vale do breakpoint de celular para cima). Valor sem `mobile` volta

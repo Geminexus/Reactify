@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
 import {
-  classStateComponents,
   KitDefaults,
   useKitDefaults,
   type KitCommonProps,
@@ -13,7 +12,7 @@ import {
 import { resolvePartClass, type ClassNames } from "./customization";
 import { KitProvider } from "./kit-provider";
 import { ResponsiveScopeProvider } from "./responsive-scope";
-import { Button, type ButtonProps } from "../components/actions/button/button";
+import { Button } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
 import { Pagination } from "../components/navigation/pagination/pagination";
@@ -45,7 +44,7 @@ function resolveButton(
 
 describe("useKitDefaults", () => {
   it("sem provider nem KitDefaults, devolve as props como vieram", () => {
-    const props: ButtonProps = { size: "sm" };
+    const props = { size: "sm" } as const;
     expect(renderHook(() => useKitDefaults("Button", props)).result.current).toEqual({
       size: "sm",
     });
@@ -231,7 +230,7 @@ describe("useKitDefaults", () => {
 
   it("preenche só as props de vocabulário do componente", () => {
     const wrapper = tree({ global: { density: "compact", rounded: "full" } });
-    const props: ButtonProps = { size: "lg" };
+    const props = { size: "lg" } as const;
     const { result } = renderHook(() => useKitDefaults("Button", props), { wrapper });
     // O Button não tem densidade: a global dele só traz o raio.
     expect(result.current).toEqual({ size: "lg", rounded: "full" });
@@ -520,24 +519,12 @@ describe("customização nos padrões", () => {
 });
 
 describe("classNames por função do estado nos padrões", () => {
-  // Uma peça de teste com estado nas classes, como o Button as terá: os tipos
-  // do Button ainda são só string, e o cast leva as props dela ao hook.
+  // Um recorte do estado do Button (só `loading`): o cast leva as props ao hook.
   interface OrderState {
     loading: boolean;
   }
   type OrderPart = "prependIcon" | "spinner";
   type OrderClassNames = ClassNames<OrderPart, OrderState>;
-
-  // O Button entra no conjunto com estado na Task 4; até lá, o teste o põe e o
-  // tira (só se não estava).
-  let addedButton = false;
-  beforeAll(() => {
-    addedButton = !classStateComponents.has("Button");
-    classStateComponents.add("Button");
-  });
-  afterAll(() => {
-    if (addedButton) classStateComponents.delete("Button");
-  });
 
   function resolveOrder(classNames: OrderClassNames | undefined, wrapper: ReturnType<typeof tree>) {
     const props = { classNames } as unknown as Partial<KitComponentDefaults["Button"]>;
@@ -559,6 +546,28 @@ describe("classNames por função do estado nos padrões", () => {
     ]);
     warn.mockRestore();
   });
+
+  // A função só na instância, sem `classNames` nos padrões, não passa pelo
+  // atalho sem aviso: com o provider (nível vazio) e sem nenhum provider.
+  // A parte muda por caso: o `warnOnce` emite cada mensagem uma vez no arquivo.
+  it.each([
+    ["com o provider sem classNames", tree(undefined), "media"],
+    ["sem provider", undefined, "header"],
+  ] as const)(
+    "função só na instância de peça sem estado avisa e fica com as strings (%s)",
+    (_, wrapper, part) => {
+      const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+      const props = {
+        classNames: { [part]: () => "pedido-atrasado", subtitle: "pedido-sub" },
+      } as unknown as Partial<KitComponentDefaults["Card"]>;
+      const result = renderHook(() => useKitDefaults("Card", props), { wrapper }).result.current;
+      expect(result.classNames).toEqual({ subtitle: "pedido-sub" });
+      expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+        `Card.classNames.${part}: função só vale em peça com estado; usando só as strings.`,
+      ]);
+      warn.mockRestore();
+    },
+  );
 
   it("junta a string do padrão e a função da instância, avaliada com o estado", () => {
     const wrapper = tree({ Button: { classNames: { prependIcon: "order-base" } } });
