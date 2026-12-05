@@ -4,6 +4,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
+import {
+  Tooltip as PrimitiveTooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "../../../primitives/tooltip";
 import { Tooltip } from "./tooltip";
 
 const CONTENT = "Baixar a nota fiscal";
@@ -179,5 +184,25 @@ describe("Tooltip em grupo e com estado", () => {
     );
     await advance(500);
     expect(screen.queryByText(CONTENT)).not.toBeInTheDocument();
+  });
+});
+
+describe("Grupo de dicas aninhado", () => {
+  it("KitProvider aninhado com outro delay troca o atraso das dicas de dentro", async () => {
+    render(
+      <KitProvider toaster={false}>
+        <KitProvider defaults={{ Tooltip: { delay: 900 } }}>
+          <PrimitiveTooltip>
+            <TooltipTrigger render={<button type="button">Baixar</button>} />
+            <TooltipContent>{CONTENT}</TooltipContent>
+          </PrimitiveTooltip>
+        </KitProvider>
+      </KitProvider>,
+    );
+    hover("Baixar");
+    await advance(500);
+    expect(screen.queryByText(CONTENT)).not.toBeInTheDocument();
+    await advance(450);
+    expect(screen.getByText(CONTENT)).toBeInTheDocument();
   });
 });

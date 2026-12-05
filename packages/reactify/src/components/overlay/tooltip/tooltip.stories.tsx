@@ -50,9 +50,9 @@ const meta = preview.meta({
     },
     open: { control: false, description: "Estado controlado opcional." },
     defaultOpen: {
-      control: "boolean",
+      control: false,
       table: { defaultValue: { summary: "false" } },
-      description: "Estado inicial sem `open`.",
+      description: "Estado inicial sem `open` (lido só na montagem).",
     },
     onOpenChange: { action: "onOpenChange" },
     className: {
@@ -247,7 +247,14 @@ export const NoToque = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole("button", { name: "Sobre o frete grátis" }));
+    const trigger = canvas.getByRole("button", { name: "Sobre o frete grátis" });
+    await userEvent.click(trigger);
+    await waitFor(() => expect(page.getByText(freeShipping)).toBeVisible());
+    // O toque fora fecha.
+    await userEvent.click(canvasElement.ownerDocument.body);
+    await waitFor(() => expect(page.queryByText(freeShipping)).not.toBeInTheDocument());
+    // Reabre, para a vitrine mostrar a dica.
+    await userEvent.click(trigger);
     await waitFor(() => expect(page.getByText(freeShipping)).toBeVisible());
   },
 });

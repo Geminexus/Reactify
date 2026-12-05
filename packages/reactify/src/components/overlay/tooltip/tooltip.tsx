@@ -88,7 +88,7 @@ export function Tooltip(allProps: TooltipProps) {
     className,
     classNames,
   } = useKitDefaults("Tooltip", allProps);
-  const grouped = useContext(TooltipGroupContext);
+  const grouped = useContext(TooltipGroupContext) !== null;
   const [open, setOpen] = useControllableState({
     value: givenOpen,
     defaultValue: defaultOpen ?? false,
