@@ -584,6 +584,93 @@ const ok = await confirm({
 <Alert closable onExited={() => remove(id)} title="Fatura vencida" />;
 ```
 
+## Sobreposição
+
+Nenhuma peça de sobreposição exige estado no app. Todas aceitam `open` com
+`onOpenChange` (controlado) ou `defaultOpen` (estado interno), e a maioria
+abre por um `trigger` (o elemento que abre ao clicar).
+
+- `Dialog`: `trigger` abre sem `useState`. `children` e `actions` aceitam um nó
+  ou `({ close }) => …`. O `close()` é um fechar explícito, como o Cancelar,
+  e não pergunta o "Descartar alterações?" do `confirmOnClose`. Com
+  `onSubmit(event, { close })`, corpo e rodapé ficam num `<form>`: o Enter
+  num campo envia, o `type="submit"` nas `actions` funciona sem `form=`, e o
+  kit já chama `preventDefault`. `closable={false}` tira o X (para uma
+  escolha que não pode ser pulada, junto com `persistent`). `loading` deixa o
+  diálogo ocupado: nada fecha. `onOpenChangeComplete` avisa no fim da
+  animação, que é o lugar de limpar o formulário. Props nativas vão ao popup.
+- `Confirmation`: `trigger`, `defaultOpen` e `onConfirm` assíncrono. Enquanto a
+  `Promise` roda, a caixa fica carregando. Se ela resolve, a caixa fecha; se
+  rejeita, mostra o erro e deixa tentar de novo.
+- `Popover`: `children` aceita `({ close }) => …` ("Aplicar" fecha o painel).
+  O `title` é opcional; sem ele, passe `label` (o nome acessível). Também
+  aceita `openOnHover` e `offset` (px). A largura vai no `className`
+  (`w-96`). Quem monta o painel à mão pelo primitivo tem o `PopoverClose`.
+- `Tooltip`: `align`, `open`/`defaultOpen`/`onOpenChange` e `openOnClick`
+  (abre no toque). Dentro do `KitProvider`, as dicas formam um grupo: a
+  vizinha abre sem atraso, uma por vez.
+
+```tsx
+<Dialog
+  trigger={<Button>Novo cliente</Button>}
+  title="Novo cliente"
+  confirmOnClose
+  onSubmit={(event, { close }) => save(new FormData(event.currentTarget)).then(close)}
+  actions={({ close }) => (
+    <>
+      <Button variant="text" onClick={close}>
+        Cancelar
+      </Button>
+      <Button type="submit">Salvar cliente</Button>
+    </>
+  )}
+>
+  <TextField name="name" label="Nome" required />
+</Dialog>
+```
+
+## Navegação
+
+- `CommandPalette`: sem `open`, o `shortcut` (Ctrl+K / ⌘K) abre e fecha
+  sozinho, e o `trigger` também abre. Cada comando aceita `keywords`
+  (sinônimos que a busca lê, nunca mostrados) e `description` (a segunda
+  linha). O filtro padrão casa a busca inteira como trecho do rótulo, das
+  `keywords` ou da `description`; numa busca de várias palavras, casa cada
+  palavra pelo começo de uma palavra ("excl ped" acha "Excluir pedido"). Para
+  buscar no servidor, use `search`/`onSearchChange`, `loading` e
+  `filter={false}`: os grupos aparecem como vieram. `closeOnSelect={false}`
+  mantém a paleta aberta depois de escolher.
+- `Tabs`: o painel já visitado fica montado (`keepMounted="visited"`, o
+  padrão), então o que foi digitado numa aba sobrevive à troca. `true` monta
+  todos de início, e `false` monta só o ativo. Aba com `href` segue a rota.
+  `direction="vertical"` põe a lista ao lado do painel e volta à horizontal
+  quando o contêiner fica abaixo de `md`. Há também `align` e `slots.tab`
+  (um selo "Novo" no rótulo).
+- `Breadcrumbs`: só o último nível é a página atual. Um nível do meio sem
+  `href` vira texto.
+- `Pagination`: `page` ou `defaultPage`, `disabled` (enquanto a página
+  carrega), `density` e `rounded`.
+- `Stepper`: `value`/`defaultValue`/`onValueChange`. `clickable` aceita
+  `true`, `"visited"` (só as etapas já vistas) ou `false`, e `StepConfig.done`
+  vence a posição. Com `panel` nas etapas, vira assistente: desenha o painel
+  da etapa atual e Voltar, Continuar e Concluir. `canAdvance(id)` (pode ser
+  assíncrono) segura o avanço, e `onFinish` em `Promise` deixa o Concluir
+  carregando. O painel em função recebe
+  `{ next, back, goTo, finish, isFirst, isLast }`. Os painéis visitados
+  ficam montados, como nas `Tabs` (`keepMounted`).
+
+```tsx
+<Stepper
+  steps={[
+    { id: "cart", title: "Carrinho", panel: <CartReview /> },
+    { id: "address", title: "Entrega", panel: <AddressForm /> },
+    { id: "payment", title: "Pagamento", panel: <PaymentForm /> },
+  ]}
+  canAdvance={(id) => (id === "address" ? validateAddress() : true)}
+  onFinish={() => placeOrder()}
+/>
+```
+
 ## Helpers
 
 `@geminexus/reactify/helpers` (e a raiz) traz:
