@@ -207,7 +207,8 @@ export function Pagination(allProps: PaginationProps) {
     onChange: onPageChange,
     name: "Pagination.page",
   });
-  const frozen = pageProp !== undefined && onPageChange === undefined;
+  // Desabilitada, a página parada é a intenção: não avisa.
+  const frozen = pageProp !== undefined && onPageChange === undefined && !disabled;
   useEffect(() => {
     if (frozen) {
       warnOnce(

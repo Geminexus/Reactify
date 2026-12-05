@@ -74,14 +74,17 @@ export interface TabsProps {
    * `horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à
    * esquerda do painel, com as setas de cima e de baixo; com o contêiner (a
    * largura da raiz) abaixo de `md` (768px), volta à horizontal, que não
-   * espreme o painel.
+   * espreme o painel. A raiz deve ocupar a largura do contêiner (bloco, o
+   * padrão): dentro de um pai que a encolhe ao conteúdo (flex em linha,
+   * `inline-block`), a largura dela passaria a depender da orientação.
    */
   direction?: "horizontal" | "vertical";
   /**
    * Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou
-   * `end`. Sem efeito com `grow` (as abas já ocupam a largura toda) e na
-   * vertical: as duas combinações avisam em desenvolvimento. Com estouro, a
-   * lista rola a partir do início.
+   * `end`. Sem efeito com `grow` (as abas já ocupam a largura toda; avisa em
+   * desenvolvimento). Com `direction="vertical"`, só vale quando a lista cai
+   * para a horizontal num contêiner estreito. Com estouro, a lista rola a
+   * partir do início.
    */
   align?: "start" | "center" | "end";
   /** Nome acessível da lista de abas. */
@@ -154,14 +157,16 @@ export function Tabs(allProps: TabsProps) {
   const visited = useVisited(activeValue);
   // A vertical vale com a raiz a partir de `md` (o contêiner, não a tela: as
   // abas vivem em cartões e colunas): abaixo, uma coluna de abas espremeria o
-  // painel. A largura da raiz não depende da orientação, então medir não
-  // oscila; antes da medida vale o padrão do hook (largo). A orientação muda
+  // painel. Com a raiz em bloco, a largura dela vem do pai e não da
+  // orientação, então medir não oscila (num pai que a encolhe ao conteúdo,
+  // isso deixa de valer: a TSDoc de `direction` pede a raiz em bloco). Antes
+  // da medida vale o padrão do hook (largo). A orientação muda
   // de verdade (não só o desenho), para as setas e o `aria-orientation`
   // seguirem o que a tela mostra.
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const { mdAndUp } = useContainerDisplay(root);
   const vertical = direction === "vertical" && mdAndUp;
-  useIgnoredAlignWarning(align, grow, direction);
+  useIgnoredAlignWarning(align, grow);
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(list, tabs);
 
@@ -337,24 +342,17 @@ function panelKeepMounted(
   return keepMounted === "visited" ? visited.has(tab.value) : keepMounted;
 }
 
-/** Avisa em desenvolvimento quando `align` não tem efeito (com `grow` ou na vertical). */
-function useIgnoredAlignWarning(
-  align: NonNullable<TabsProps["align"]>,
-  grow: boolean,
-  direction: NonNullable<TabsProps["direction"]>,
-) {
+/**
+ * Avisa em desenvolvimento quando `align` não tem efeito (com `grow`). Na
+ * vertical não avisa: o `align` vale quando a lista cai para a horizontal.
+ */
+function useIgnoredAlignWarning(align: NonNullable<TabsProps["align"]>, grow: boolean) {
   useEffect(() => {
-    if (align === "start") return;
-    if (grow) {
-      warnOnce(
-        `Tabs.align: "${align}" não tem efeito com grow (as abas já ocupam a largura toda). Tire o align ou o grow.`,
-      );
-    } else if (direction === "vertical") {
-      warnOnce(
-        `Tabs.align: "${align}" não tem efeito com direction="vertical". Tire o align ou use a lista horizontal.`,
-      );
-    }
-  }, [align, grow, direction]);
+    if (align === "start" || !grow) return;
+    warnOnce(
+      `Tabs.align: "${align}" não tem efeito com grow (as abas já ocupam a largura toda). Tire o align ou o grow.`,
+    );
+  }, [align, grow]);
 }
 
 const alignClasses = {

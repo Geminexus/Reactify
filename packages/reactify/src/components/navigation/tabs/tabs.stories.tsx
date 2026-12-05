@@ -71,7 +71,7 @@ const meta = preview.meta({
       options: ["start", "center", "end"],
       table: { defaultValue: { summary: "start" } },
       description:
-        "Posição das abas na lista horizontal. Sem efeito com `grow` e na vertical; com estouro, a lista rola a partir do início.",
+        "Posição das abas na lista horizontal. Sem efeito com `grow`; na vertical, só vale quando a lista cai para a horizontal num contêiner estreito. Com estouro, a lista rola a partir do início.",
     },
     slots: {
       control: false,
