@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
@@ -88,37 +88,55 @@ function spokenStatuses(step: StepConfig, status: StepStatus): StepStatus[] {
   return flags.includes(status) ? flags : [status, ...flags];
 }
 
-function StepText({ step, status, index, slots, classNames }: StepPartProps) {
+function StepText({
+  step,
+  status,
+  index,
+  slots,
+  classNames,
+  titleId,
+}: StepPartProps & { titleId?: string }) {
   const { messages } = useKit();
   const muted = status === "upcoming" || status === "disabled";
   const spoken = spokenStatuses(step, status)
     .map((item) => messages[statusMessage[item]])
     .join(", ");
+  // O `id` nomeia o painel do assistente: no padrão fica só no título; com o
+  // slot `content`, no que o slot desenha (o padrão chamado de dentro dele vem
+  // sem `id`, para não repetir).
+  const renderDefault = (id?: string) => (
+    <>
+      <span
+        id={id}
+        className={cn(
+          "text-ui leading-snug",
+          muted ? "text-muted-foreground" : "font-medium text-foreground",
+          status === "disabled" && "line-through",
+          classNames?.label,
+        )}
+      >
+        {step.title}
+      </span>
+      {step.description && (
+        <span className={cn("text-meta text-muted-foreground", classNames?.description)}>
+          {step.description}
+        </span>
+      )}
+      {step.optional && (
+        <span className="text-meta text-muted-foreground">{messages.stepOptional}</span>
+      )}
+      {hasContent(step.content) && <span className="text-meta">{step.content}</span>}
+    </>
+  );
   return (
     <span className="flex flex-col gap-0.5 wrap-break-word">
-      {renderSlot(slots?.content, { index, status, step }, () => (
-        <>
-          <span
-            className={cn(
-              "text-ui leading-snug",
-              muted ? "text-muted-foreground" : "font-medium text-foreground",
-              status === "disabled" && "line-through",
-              classNames?.label,
-            )}
-          >
-            {step.title}
-          </span>
-          {step.description && (
-            <span className={cn("text-meta text-muted-foreground", classNames?.description)}>
-              {step.description}
-            </span>
-          )}
-          {step.optional && (
-            <span className="text-meta text-muted-foreground">{messages.stepOptional}</span>
-          )}
-          {hasContent(step.content) && <span className="text-meta">{step.content}</span>}
-        </>
-      ))}
+      {slots?.content ? (
+        <span id={titleId} className="contents">
+          {renderSlot(slots.content, { index, status, step }, () => renderDefault())}
+        </span>
+      ) : (
+        renderDefault(titleId)
+      )}
       {/* O estado fica fora do slot `content`: trocar o conteúdo não o apaga. */}{" "}
       <span className="sr-only">({spoken})</span>
     </span>
@@ -128,17 +146,19 @@ function StepText({ step, status, index, slots, classNames }: StepPartProps) {
 interface StepHeadProps extends StepPartProps {
   onClick?: () => void;
   className?: string;
+  /** `id` do título, que nomeia o painel do assistente. */
+  titleId?: string;
 }
 
 /**
  * Bolinha e textos; vira `button` nativo quando a etapa é clicável (desabilitado
  * na etapa `disabled`).
  */
-export function StepHead({ onClick, className, ...part }: StepHeadProps) {
+export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps) {
   const content = (
     <>
       <StepIndicator {...part} />
-      <StepText {...part} />
+      <StepText {...part} titleId={titleId} />
     </>
   );
   const layout = cn("flex items-start gap-3 text-start", className);
@@ -207,17 +227,84 @@ export function VerticalConnector({ filled, className }: { filled: boolean; clas
   );
 }
 
+interface LinearStepProps extends StepPartProps {
+  /** Índice da etapa atual: o fio segue a posição, cheio até ela. */
+  currentIndex: number;
+  last: boolean;
+  compact: boolean;
+  onClick?: () => void;
+  titleId: string;
+}
+
+/** Uma etapa do `horizontal` ou do `compact`, com o fio que a liga à próxima. */
+export function LinearStep({
+  currentIndex,
+  last,
+  compact,
+  onClick,
+  titleId,
+  ...part
+}: LinearStepProps) {
+  const { index, status, classNames } = part;
+  // O fio segue a posição, não o estado: cheio até a etapa atual.
+  const passed = index < currentIndex;
+  return compact ? (
+    <li
+      aria-current={index === currentIndex ? "step" : undefined}
+      className={cn("relative flex min-w-0 flex-1 md:min-w-auto md:pt-3.5", classNames?.step)}
+      data-status={status}
+    >
+      {/* Fio do topo (só a partir de md): cheio até a etapa atual. */}
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border md:block",
+          classNames?.connector,
+        )}
+      >
+        <ConnectorFill filled={index <= currentIndex} axis="x" />
+      </span>
+      <StepHead {...part} onClick={onClick} titleId={titleId} />
+    </li>
+  ) : (
+    <li
+      aria-current={index === currentIndex ? "step" : undefined}
+      className={cn(
+        "relative flex min-w-0 items-start gap-3 md:min-w-auto md:pb-0",
+        !last && "pb-6 md:flex-1",
+        classNames?.step,
+      )}
+      data-status={status}
+    >
+      {/* Em linha, o texto para em 240px e quebra; o resto vai para o fio. */}
+      <StepHead {...part} onClick={onClick} titleId={titleId} className="md:max-w-60" />
+      {!last && (
+        <>
+          <HorizontalConnector
+            filled={passed}
+            className={cn("hidden md:flex", classNames?.connector)}
+          />
+          <VerticalConnector filled={passed} className={cn("md:hidden", classNames?.connector)} />
+        </>
+      )}
+    </li>
+  );
+}
+
 interface VerticalStepsProps {
   steps: ReadonlyArray<StepConfig>;
   statuses: StepStatus[];
   /** Índice da etapa atual: os fios até ela ficam cheios. */
   currentIndex: number;
   label: string;
-  handleClick: (id: string) => (() => void) | undefined;
-  className?: string;
+  /** O clique da etapa pelo índice; `undefined` quando ela não é clicável. */
+  handleClick: (index: number) => (() => void) | undefined;
+  /** `id` do título de cada etapa, que nomeia o painel do assistente. */
+  titleId: (index: number) => string;
   classNames?: ClassNames<StepperPart>;
   slots?: StepperSlots;
-  rest: object;
+  /** Props da raiz: as nativas e o `className` (ou só o `data-slot`, no assistente). */
+  rootProps: ComponentProps<"div">;
 }
 
 /** O layout `vertical`: coluna de etapas com a linha de ligação entre as bolinhas. */
@@ -227,13 +314,13 @@ export function VerticalSteps({
   currentIndex,
   label,
   handleClick,
-  className,
+  titleId,
   classNames,
   slots,
-  rest,
+  rootProps,
 }: VerticalStepsProps): ReactNode {
   return (
-    <div {...rest} data-slot="stepper" className={className}>
+    <div {...rootProps}>
       <ol aria-label={label} className="flex flex-col">
         {steps.map((step, index) => (
           <li
@@ -250,7 +337,8 @@ export function VerticalSteps({
               step={step}
               status={statuses[index]}
               index={index}
-              onClick={handleClick(step.id)}
+              onClick={handleClick(index)}
+              titleId={titleId(index)}
               classNames={classNames}
               slots={slots}
             />

@@ -211,7 +211,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | Breadcrumbs                | trilha de onde o usuário está                            | `navigation/breadcrumbs/breadcrumbs`         |
 | CommandPalette             | busca e atalhos de ações                                 | `navigation/command-palette/command-palette` |
 | Pagination                 | páginas de uma lista                                     | `navigation/pagination/pagination`           |
-| Stepper                    | etapas de um fluxo                                       | `navigation/stepper/stepper`                 |
+| Stepper                    | etapas de um fluxo; assistente com `panel` nas etapas    | `navigation/stepper/stepper`                 |
 | Tabs                       | alternar painéis da mesma tela                           | `navigation/tabs/tabs`                       |
 | Dialog                     | conteúdo modal                                           | `overlay/dialog/dialog`                      |
 | Confirmation               | confirmação modal pronta (`confirm`, `discard`)          | `overlay/dialog/confirmation`                |

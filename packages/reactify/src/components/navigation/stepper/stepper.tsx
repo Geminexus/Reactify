@@ -1,18 +1,15 @@
-import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames, Slots } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { useControllableState } from "../../../lib/use-controllable-state";
 import { observeResize, resizeBatch } from "../../../lib/resize-store";
 import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
-import {
-  ConnectorFill,
-  HorizontalConnector,
-  StepHead,
-  VerticalConnector,
-  VerticalSteps,
-} from "./stepper-parts";
+import { LinearStep, VerticalSteps } from "./stepper-parts";
+import { StepperWizard } from "./stepper-wizard";
 
 export interface StepConfig {
   id: string;
@@ -32,12 +29,44 @@ export interface StepConfig {
    * inline (phrasing content), nunca controles interativos nem blocos.
    */
   content?: ReactNode;
+  /**
+   * A etapa está concluída, qualquer que seja a posição: `true` mantém o ✓ ao
+   * voltar para uma etapa anterior, e `false` tira o ✓ de uma já passada.
+   * Sem ele, conta a posição (as anteriores à atual estão concluídas).
+   */
+  done?: boolean;
+  /** Vence o `clickable` do Stepper nesta etapa (a `disabled` segue inerte). */
+  clickable?: boolean;
+  /**
+   * Conteúdo da etapa quando ela é a atual. Com `panel` em alguma etapa, o
+   * Stepper vira assistente: desenha o painel e a linha de ações (Voltar,
+   * Continuar e, na última etapa, Concluir). Em função, recebe os
+   * `StepperControls` (`next`, `back`, `goTo`, `finish`, `isFirst`, `isLast`).
+   */
+  panel?: ReactNode | ((controls: StepperControls) => ReactNode);
+}
+
+/** O que o painel em função recebe para conduzir o assistente. */
+export interface StepperControls {
+  /** Valida com `canAdvance` e vai à próxima etapa habilitada; na última, não faz nada. */
+  next: () => void;
+  /** Volta à etapa habilitada anterior, sem validar. */
+  back: () => void;
+  /** Vai direto à etapa pelo `id`, sem validar; etapa inexistente ou desabilitada avisa e não troca. */
+  goTo: (id: string) => void;
+  /** Valida com `canAdvance` e chama `onFinish`. */
+  finish: () => void;
+  /** Não há etapa habilitada antes da atual. */
+  isFirst: boolean;
+  /** Não há etapa habilitada depois da atual. */
+  isLast: boolean;
 }
 
 /**
- * Estado da etapa. Vem da posição (`done`, `current`, `upcoming`) e, por cima
- * dela, de `error` (vence) e `disabled`: uma etapa `disabled` já passada perde o
- * "concluída" e vira `disabled`.
+ * Estado da etapa. Vem da posição (`done`, `current`, `upcoming`), ou de
+ * `StepConfig.done` quando a etapa o tem, e, por cima, de `error` (vence) e
+ * `disabled`: uma etapa `disabled` já passada perde o "concluída" e vira
+ * `disabled`.
  */
 export type StepStatus = "done" | "current" | "upcoming" | "error" | "disabled";
 
@@ -53,11 +82,47 @@ export interface StepSlotVars {
 /** Slots: `indicator` (o conteúdo da bolinha) e `content` (o bloco de texto inteiro da etapa). */
 export type StepperSlots = Slots<{ indicator: StepSlotVars; content: StepSlotVars }>;
 
-interface StepperBaseProps extends Omit<ComponentProps<"div">, "children" | "className"> {
-  /** As etapas, na ordem: `id`, título, descrição, ícone, estado e conteúdo opcionais. */
+export interface StepperProps extends Omit<
+  ComponentProps<"div">,
+  "children" | "className" | "defaultValue"
+> {
+  /** As etapas, na ordem: `id`, título, descrição, ícone, estado, conteúdo e painel opcionais. */
   steps: ReadonlyArray<StepConfig>;
-  /** `id` da etapa em andamento; as anteriores contam como concluídas (salvo `error` e `disabled`). */
-  current: string;
+  /**
+   * `id` da etapa em andamento (controlado); as anteriores contam como
+   * concluídas (salvo `done`, `error` e `disabled`).
+   */
+  value?: string;
+  /** Etapa inicial no modo não controlado. Padrão: a primeira etapa habilitada. */
+  defaultValue?: string;
+  /** Pedido de troca de etapa (clique, Continuar, Voltar, `goTo`), nos dois modos. */
+  onValueChange?: (id: string) => void;
+  /**
+   * Etapas viram botão: `true` todas, `"visited"` só as concluídas (pela
+   * posição ou por `done`) e a atual, `false` (padrão) nenhuma.
+   * `StepConfig.clickable` vence por etapa. O clique troca a etapa (no
+   * controlado, pede por `onValueChange`).
+   */
+  clickable?: boolean | "visited";
+  /**
+   * Validação antes de sair da etapa pelo Continuar (e pelo Concluir): recebe
+   * o `id` da atual; `false` segura a etapa. Em `Promise`, o botão fica
+   * carregando enquanto ela roda, e outro clique não empilha.
+   */
+  canAdvance?: (id: string) => boolean | Promise<boolean>;
+  /** Concluir na última etapa; em `Promise`, o botão fica carregando até ela assentar. */
+  onFinish?: () => void | Promise<unknown>;
+  /**
+   * Linha de ações do assistente (Voltar, Continuar, Concluir). Padrão `true`;
+   * `false` deixa o painel em função conduzir pelos `StepperControls`.
+   */
+  actions?: boolean;
+  /** Rótulo do Voltar. Padrão: `messages.stepperBack` ("Voltar"). */
+  backLabel?: string;
+  /** Rótulo do Continuar. Padrão: `messages.stepperNext` ("Continuar"). */
+  nextLabel?: string;
+  /** Rótulo do Concluir. Padrão: `messages.stepperFinish` ("Concluir"). */
+  finishLabel?: string;
   /** Nome acessível da lista de etapas. */
   label?: string;
   /**
@@ -77,7 +142,8 @@ interface StepperBaseProps extends Omit<ComponentProps<"div">, "children" | "cla
    * estado das etapas antes dela (também depois de uma com erro). O fio
    * horizontal e o do topo só aparecem a partir de `md` (768px); abaixo disso o
    * `horizontal` usa o fio vertical, que recebe a mesma classe: para vencer as
-   * classes responsivas do kit, use a mesma variante (`md:flex`).
+   * classes responsivas do kit, use a mesma variante (`md:flex`). No
+   * assistente, `panel` é a região do painel e `actions`, a linha de botões.
    */
   classNames?: ClassNames<StepperPart>;
   /**
@@ -91,24 +157,21 @@ interface StepperBaseProps extends Omit<ComponentProps<"div">, "children" | "cla
 }
 
 /** As partes do Stepper que aceitam classe em `classNames`. */
-export const stepperParts = ["step", "indicator", "label", "description", "connector"] as const;
+export const stepperParts = [
+  "step",
+  "indicator",
+  "label",
+  "description",
+  "connector",
+  "panel",
+  "actions",
+] as const;
 export type StepperPart = (typeof stepperParts)[number];
 
-/**
- * Com `clickable`, cada etapa vira botão (a `disabled` fica desabilitada) e o
- * clique (ir ou voltar) chama `onStepChange` com o `id` dela; quem controla
- * `current` decide se troca.
- */
-export type StepperProps = StepperBaseProps &
-  (
-    | {
-        /** Cada etapa vira botão; exige `onStepChange`. */
-        clickable: true;
-        /** Recebe o `id` da etapa clicada; quem controla `current` decide se troca. */
-        onStepChange: (id: string) => void;
-      }
-    | { clickable?: false; onStepChange?: undefined }
-  );
+/** Concluída por `done`, quando a etapa o tem, ou pela posição antes da atual. */
+function isStepDone(step: StepConfig, index: number, currentIndex: number): boolean {
+  return step.done ?? index < currentIndex;
+}
 
 /**
  * Estado de cada etapa a partir da etapa atual; id desconhecido, ou atual
@@ -122,8 +185,22 @@ export function stepStatuses(steps: ReadonlyArray<StepConfig>, current: string):
   return steps.map((step, index) => {
     if (step.error) return "error";
     if (step.disabled) return "disabled";
-    return index < currentIndex ? "done" : index === currentIndex ? "current" : "upcoming";
+    if (index === currentIndex) return "current";
+    return isStepDone(step, index, currentIndex) ? "done" : "upcoming";
   });
+}
+
+/** A etapa vira botão? `StepConfig.clickable` vence; `"visited"` aceita concluídas e a atual. */
+function isStepClickable(
+  step: StepConfig,
+  index: number,
+  currentIndex: number,
+  clickable: boolean | "visited",
+): boolean {
+  if (step.clickable !== undefined) return step.clickable;
+  if (clickable === "visited")
+    return index === currentIndex || isStepDone(step, index, currentIndex);
+  return clickable;
 }
 
 /** Largura da ponta esmaecida (`--spacing(6)`): a etapa trazida para a vista para fora dela. */
@@ -187,54 +264,113 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string) {
 const scrollerClass =
   "md:-m-2 md:overflow-x-auto md:overscroll-x-contain md:p-2 md:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
 
+/** A primeira etapa habilitada: o padrão do `defaultValue`. */
+function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string {
+  return (steps.find((step) => !step.disabled) ?? steps[0])?.id ?? "";
+}
+
 /**
  * Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor.
+ * Com `panel` em alguma etapa, vira assistente: painel da etapa atual e linha
+ * de ações (Voltar, Continuar, Concluir), sem estado no app.
  *
- * `layout`, `className`, `classNames` e `slots` aceitam padrão pelo
- * `KitProvider` e pelo `KitDefaults` (chave `Stepper`); as classes somam às da
- * instância. Props nativas vão para a raiz.
+ * @example
+ * <Stepper steps={[{ id: "cart", title: "Carrinho", panel: <Cart /> }, …]} onFinish={placeOrder} />
+ *
+ * `layout`, `clickable`, `actions`, `className`, `classNames` e `slots`
+ * aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave `Stepper`); as
+ * classes somam às da instância. Props nativas vão para a raiz.
  */
 export function Stepper(allProps: StepperProps) {
   const {
     steps,
-    current,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
     label,
     layout = "horizontal",
     className,
     classNames,
     slots,
-    clickable,
-    onStepChange,
+    clickable = false,
+    canAdvance,
+    onFinish,
+    actions = true,
+    backLabel,
+    nextLabel,
+    finishLabel,
     ...rest
   } = useKitDefaults("Stepper", allProps);
   const { messages } = useKit();
-  const statuses = stepStatuses(steps, current);
-  const currentIndex = steps.findIndex((step) => step.id === current);
+  const [value, setValue] = useControllableState({
+    value: valueProp,
+    defaultValue: defaultValue ?? firstEnabledStep(steps),
+    onChange: onValueChange,
+    name: "Stepper.value",
+  });
+  const statuses = stepStatuses(steps, value);
+  const currentIndex = steps.findIndex((step) => step.id === value);
+  const baseId = useId();
+  const titleId = (index: number) => `${baseId}-title-${index}`;
+  const wizard = steps.some((step) => step.panel !== undefined);
+  const clickables = steps.map((step, index) =>
+    isStepClickable(step, index, currentIndex, clickable),
+  );
+  if (valueProp !== undefined && !onValueChange && (wizard || clickables.includes(true))) {
+    warnOnce(
+      "Stepper: `value` sem `onValueChange` congela a etapa: o clique e as ações não trocam nada. Passe `onValueChange` ou use `defaultValue`.",
+    );
+  }
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(scroller, steps);
-  useRevealCurrentStep(scroller, current);
-  // Clicar na própria etapa atual não troca nada.
-  const handleClick = (id: string) =>
-    clickable
-      ? () => {
-          if (id !== current) onStepChange(id);
-        }
-      : undefined;
+  useRevealCurrentStep(scroller, value);
+  // Clicar na própria etapa atual não troca nada (o `setValue` ignora o igual).
+  const handleClick = (index: number) =>
+    clickables[index] ? () => setValue(steps[index].id) : undefined;
   const listLabel = label ?? messages.steps;
+  // No assistente, a raiz (com as props nativas) envolve cabeçalho e painel.
+  const headerRoot: ComponentProps<"div"> & { "data-slot": string } = wizard
+    ? { "data-slot": "stepper-header" }
+    : { ...rest, "data-slot": "stepper", className };
+  const wrap = (header: ReactNode) =>
+    wizard ? (
+      <StepperWizard
+        steps={steps}
+        value={value}
+        setValue={setValue}
+        currentIndex={currentIndex}
+        canAdvance={canAdvance}
+        onFinish={onFinish}
+        actions={actions}
+        labels={{
+          back: backLabel ?? messages.stepperBack,
+          next: nextLabel ?? messages.stepperNext,
+          finish: finishLabel ?? messages.stepperFinish,
+        }}
+        layout={layout}
+        titleId={titleId(currentIndex)}
+        header={header}
+        className={className}
+        classNames={classNames}
+        rest={rest}
+      />
+    ) : (
+      header
+    );
 
   if (layout === "vertical") {
-    return (
+    return wrap(
       <VerticalSteps
         steps={steps}
         statuses={statuses}
         currentIndex={currentIndex}
         label={listLabel}
         handleClick={handleClick}
-        className={className}
+        titleId={titleId}
         classNames={classNames}
         slots={slots}
-        rest={rest}
-      />
+        rootProps={headerRoot}
+      />,
     );
   }
 
@@ -242,9 +378,9 @@ export function Stepper(allProps: StepperProps) {
   // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
   // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
   // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.
-  const focusableStrip = !clickable && (edges.start || edges.end);
-  return (
-    <div {...rest} data-slot="stepper" className={cn("flow-root", className)}>
+  const focusableStrip = !clickables.includes(true) && (edges.start || edges.end);
+  return wrap(
+    <div {...headerRoot} className={cn("flow-root", headerRoot.className)}>
       <div
         ref={setScroller}
         data-slot="stepper-scroll"
@@ -268,78 +404,23 @@ export function Stepper(allProps: StepperProps) {
             compact ? "gap-4 md:gap-6" : "md:gap-3",
           )}
         >
-          {steps.map((step, index) => {
-            const status = statuses[index];
-            const last = index === steps.length - 1;
-            // O fio segue a posição, não o estado: cheio até a etapa atual.
-            const passed = index < currentIndex;
-            return compact ? (
-              <li
-                key={step.id}
-                aria-current={index === currentIndex ? "step" : undefined}
-                className={cn(
-                  "relative flex min-w-0 flex-1 md:min-w-auto md:pt-3.5",
-                  classNames?.step,
-                )}
-                data-status={status}
-              >
-                {/* Fio do topo (só a partir de md): cheio até a etapa atual. */}
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border md:block",
-                    classNames?.connector,
-                  )}
-                >
-                  <ConnectorFill filled={index <= currentIndex} axis="x" />
-                </span>
-                <StepHead
-                  step={step}
-                  status={status}
-                  index={index}
-                  onClick={handleClick(step.id)}
-                  classNames={classNames}
-                  slots={slots}
-                />
-              </li>
-            ) : (
-              <li
-                key={step.id}
-                aria-current={index === currentIndex ? "step" : undefined}
-                className={cn(
-                  "relative flex min-w-0 items-start gap-3 md:min-w-auto md:pb-0",
-                  !last && "pb-6 md:flex-1",
-                  classNames?.step,
-                )}
-                data-status={status}
-              >
-                {/* Em linha, o texto para em 240px e quebra; o resto vai para o fio. */}
-                <StepHead
-                  step={step}
-                  status={status}
-                  index={index}
-                  onClick={handleClick(step.id)}
-                  className="md:max-w-60"
-                  classNames={classNames}
-                  slots={slots}
-                />
-                {!last && (
-                  <>
-                    <HorizontalConnector
-                      filled={passed}
-                      className={cn("hidden md:flex", classNames?.connector)}
-                    />
-                    <VerticalConnector
-                      filled={passed}
-                      className={cn("md:hidden", classNames?.connector)}
-                    />
-                  </>
-                )}
-              </li>
-            );
-          })}
+          {steps.map((step, index) => (
+            <LinearStep
+              key={step.id}
+              step={step}
+              status={statuses[index]}
+              index={index}
+              currentIndex={currentIndex}
+              last={index === steps.length - 1}
+              compact={compact}
+              onClick={handleClick(index)}
+              titleId={titleId(index)}
+              classNames={classNames}
+              slots={slots}
+            />
+          ))}
         </ol>
       </div>
-    </div>
+    </div>,
   );
 }

@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { CreditCardIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 
 import { Stepper, type StepConfig, type StepperLayout } from "./stepper";
+import { CheckoutWizard, ValidatedCheckout } from "./stepper-examples";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const checkout = [
@@ -47,29 +47,71 @@ const invoiceFlow = [
 const meta = preview.meta({
   title: "Navegação/Stepper",
   component: Stepper,
-  args: { steps: checkout, current: "payment", label: "Etapas do pedido", layout: "horizontal" },
+  args: { steps: checkout, value: "payment", label: "Etapas do pedido", layout: "horizontal" },
   argTypes: {
     steps: {
       control: "object",
-      description: "Etapas: `id`, `title` e `description?` (aceitam `ReactNode`).",
+      description:
+        "Etapas: `id`, `title`, `description?`, `icon?`, `error?`, `disabled?`, `optional?`, `content?`, `done?` (vence a posição), `clickable?` (vence o do Stepper) e `panel?` (liga o assistente; nó ou função com os controles).",
     },
-    current: {
+    value: {
       control: "inline-radio",
       options: checkout.map((step) => step.id),
-      description: "`id` da etapa em andamento; as anteriores contam como concluídas.",
+      description:
+        "`id` da etapa em andamento (controlado); as anteriores contam como concluídas, salvo `done`.",
+    },
+    defaultValue: {
+      control: false,
+      description: "Etapa inicial no modo não controlado.",
+      table: { defaultValue: { summary: "a primeira etapa habilitada" } },
+    },
+    onValueChange: {
+      control: false,
+      description: "Pedido de troca de etapa (clique, Continuar, Voltar, `goTo`).",
     },
     layout: {
       control: "inline-radio",
       options: ["horizontal", "compact", "vertical"] satisfies StepperLayout[],
       description:
-        "`default` horizontal com seta; `compact` com fio no topo; `vertical` em coluna.",
-      table: { defaultValue: { summary: "default" } },
+        "`horizontal` com seta; `compact` com fio no topo; `vertical` em coluna (no assistente, ao lado do painel quando o contêiner passa de 768px).",
+      table: { defaultValue: { summary: "horizontal" } },
     },
     clickable: {
-      control: false,
-      description: "Cada etapa vira botão: clicar (ir ou voltar) chama `onStepChange` com o `id`.",
+      control: "inline-radio",
+      options: [false, true, "visited"],
+      description:
+        "Etapas viram botão: `true` todas, `visited` só as concluídas e a atual. O clique troca a etapa.",
+      table: { defaultValue: { summary: "false" } },
     },
-    onStepChange: { control: false, description: "Obrigatório com `clickable`." },
+    canAdvance: {
+      control: false,
+      description:
+        "Validação antes do Continuar e do Concluir: recebe o `id` da atual; `false` segura. Em `Promise`, o botão carrega.",
+    },
+    onFinish: {
+      control: false,
+      description: "Concluir na última etapa; em `Promise`, o botão carrega até assentar.",
+    },
+    actions: {
+      control: "boolean",
+      description: "Linha de ações do assistente; `false` deixa o painel em função conduzir.",
+      table: { defaultValue: { summary: "true" } },
+    },
+    backLabel: {
+      control: "text",
+      description: "Rótulo do Voltar.",
+      table: { defaultValue: { summary: "Voltar" } },
+    },
+    nextLabel: {
+      control: "text",
+      description: "Rótulo do Continuar.",
+      table: { defaultValue: { summary: "Continuar" } },
+    },
+    finishLabel: {
+      control: "text",
+      description: "Rótulo do Concluir, na última etapa.",
+      table: { defaultValue: { summary: "Concluir" } },
+    },
     slots: {
       control: false,
       description:
@@ -88,7 +130,7 @@ const meta = preview.meta({
     classNames: {
       control: false,
       description:
-        "Classes por parte: `step`, `indicator`, `label`, `description` e `connector` (`stepperParts`). Ver a story Customizado.",
+        "Classes por parte: `step`, `indicator`, `label`, `description`, `connector`, `panel` e `actions` (`stepperParts`). Ver a story Customizado.",
     },
   },
   parameters: {
@@ -96,21 +138,28 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Mostra em que etapa de um fluxo a pessoa está.
+        component: `Mostra em que etapa de um fluxo a pessoa está e, com \`panel\` nas etapas, conduz o fluxo como assistente.
 
 **Quando usar**
 - Fluxo com ordem fixa (checkout, cadastro em etapas, emissão de fatura).
+- Assistente: cada etapa tem um painel, e a linha de ações (Voltar, Continuar e, na última, Concluir) leva de uma à outra sem estado no app.
 
 **Quando não usar**
 - Para seções que se alternam livremente: use \`Tabs\`.
 
 **Layouts**
-- \`default\`: horizontal, com bolinha, título, descrição opcional e seta entre as etapas.
+- \`horizontal\` (padrão): com bolinha, título, descrição opcional e seta entre as etapas.
 - \`compact\`: etapas lado a lado com um fio no topo, para espaço apertado (o \`FormDialog\` com \`steps\` usa esta).
 - \`vertical\`: coluna, com a linha de ligação entre as bolinhas; boa para descrições longas e barras laterais.
 
+**Assistente**
+- \`panel\` em alguma etapa liga o modo: o painel da etapa atual é uma região com o nome da etapa, e o foco vai a ele quando a pessoa troca de etapa pelas ações (nunca ao abrir).
+- Continuar pula as etapas \`disabled\`; \`canAdvance\` segura a etapa, e em \`Promise\` o botão carrega sem aceitar outro clique. \`onFinish\` em \`Promise\` faz o mesmo no Concluir.
+- \`panel\` em função recebe \`{ next, back, goTo, finish, isFirst, isLast }\`; com \`actions={false}\`, o painel conduz sozinho.
+- \`done\` na etapa vence a posição: voltar a uma etapa anterior mantém o ✓ das que o app marcou.
+
 **Clicável**
-- Com \`clickable\`, cada etapa é um botão nativo (Tab e Enter) e o clique chama \`onStepChange(id)\`, para frente ou para trás. Sem ele, nenhuma etapa é botão.
+- Com \`clickable\`, cada etapa é um botão nativo (Tab e Enter) e o clique troca a etapa, para frente ou para trás (no controlado, pede por \`onValueChange\`). \`"visited"\` aceita só as concluídas e a atual; \`clickable\` na etapa vence. Sem ele, nenhuma etapa é botão.
 - A barra de ligação, em tinta, enche ao avançar (duração base, curva de entrada) e esvazia ao voltar (duração rápida, curva de saída); com movimento reduzido a troca é direta.
 
 **Responsividade**
@@ -124,16 +173,109 @@ const meta = preview.meta({
 
 export const Playground = meta.story({});
 
-export const UltimaEtapa = meta.story({ name: "Última etapa", args: { current: "confirm" } });
+/** Fechar o pedido leva 1,2 s, como uma chamada ao servidor: o Concluir carrega até lá. */
+const placeOrder = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));
+
+export const Assistente = meta.story({
+  render: () => <CheckoutWizard onFinish={placeOrder} />,
+  // Sem estado no app: Continuar avança e leva o foco ao painel novo, Voltar
+  // volta; na primeira etapa não há Voltar.
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Continuar" }));
+    await expect(canvas.getByRole("region", { name: "Entrega" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Voltar" }));
+    await expect(canvas.getByRole("region", { name: "Carrinho" })).toHaveFocus();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Cada etapa tem `panel`: o Stepper desenha o painel da etapa atual e a linha de ações. Na última etapa o Continuar vira Concluir (`finishLabel`), que carrega enquanto o `onFinish` em `Promise` roda.",
+      },
+    },
+  },
+});
+
+export const AssistenteVertical = meta.story({
+  name: "Assistente vertical",
+  render: () => <CheckoutWizard layout="vertical" defaultValue="shipping" onFinish={placeOrder} />,
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  // Com o contêiner largo, as etapas ficam à esquerda do painel.
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Etapas do pedido" }).getBoundingClientRect();
+    const panel = canvas.getByRole("region", { name: "Entrega" }).getBoundingClientRect();
+    await expect(panel.left).toBeGreaterThanOrEqual(list.right);
+    await expect(panel.top).toBeLessThan(list.bottom);
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "No `vertical`, as etapas ficam numa coluna à esquerda do painel quando o contêiner do Stepper passa de 768px (`md`); abaixo disso, empilham acima dele.",
+      },
+    },
+  },
+});
+
+export const AssistenteCelular = meta.story({
+  name: "Assistente no celular",
+  render: () => <CheckoutWizard defaultValue="shipping" onFinish={placeOrder} />,
+  globals: { viewport: { value: "celular", isRotated: false } },
+  // Em 390, Voltar e Continuar dividem a largura, com 44px de altura para o toque.
+  play: async ({ canvas }) => {
+    const back = canvas.getByRole("button", { name: "Voltar" }).getBoundingClientRect();
+    const next = canvas.getByRole("button", { name: "Continuar" }).getBoundingClientRect();
+    await expect(Math.abs(back.width - next.width)).toBeLessThan(1);
+    await expect(back.height).toBeGreaterThanOrEqual(44);
+    await expect(next.top).toBe(back.top);
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abaixo de 640px (`sm`), as etapas empilham e as duas ações dividem a linha, com 44px de altura; na primeira etapa, o Continuar ocupa a linha sozinho.",
+      },
+    },
+  },
+});
+
+export const ValidacaoAntesDeAvancar = meta.story({
+  name: "Validação antes de avançar",
+  render: () => <ValidatedCheckout onFinish={placeOrder} />,
+  // O CEP vazio é recusado: o Continuar carrega, a etapa fica e o erro aparece.
+  play: async ({ canvas }) => {
+    const next = canvas.getByRole("button", { name: "Continuar" });
+    await userEvent.click(next);
+    await expect(next).toHaveAttribute("aria-busy", "true");
+    await expect(await canvas.findByText(/Informe o CEP/)).toBeInTheDocument();
+    await expect(next).not.toHaveAttribute("aria-busy");
+    await expect(canvas.getByRole("region", { name: "Entrega" })).toBeInTheDocument();
+
+    await userEvent.type(canvas.getByRole("textbox", { name: "CEP" }), "01310-100");
+    await userEvent.click(next);
+    await expect(await canvas.findByRole("region", { name: "Pagamento" })).toHaveFocus();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`canAdvance` confere a etapa antes de sair dela: aqui uma consulta de CEP de 600 ms. Enquanto ela roda, o Continuar carrega e não aceita outro clique; recusado, a etapa fica e o painel mostra o erro.",
+      },
+    },
+  },
+});
+
+export const UltimaEtapa = meta.story({ name: "Última etapa", args: { value: "confirm" } });
 
 export const DescricaoLonga = meta.story({
   name: "Descrição longa",
-  args: { steps: customerSignup, current: "address", label: "Cadastro de cliente" },
+  args: { steps: customerSignup, value: "address", label: "Cadastro de cliente" },
 });
 
 export const MuitasEtapas = meta.story({
   name: "Muitas etapas",
-  args: { steps: invoiceFlow, current: "approval", label: "Emissão de fatura" },
+  args: { steps: invoiceFlow, value: "approval", label: "Emissão de fatura" },
   parameters: {
     docs: {
       description: {
@@ -146,7 +288,7 @@ export const MuitasEtapas = meta.story({
 
 export const MuitasEtapasAtualNoFim = meta.story({
   name: "Muitas etapas, atual no fim",
-  args: { steps: invoiceFlow, current: "send", label: "Emissão de fatura" },
+  args: { steps: invoiceFlow, value: "send", label: "Emissão de fatura" },
   parameters: {
     docs: {
       description: {
@@ -161,7 +303,7 @@ export const ComMargem = meta.story({
   name: "Com margem e padding",
   args: {
     steps: invoiceFlow,
-    current: "approval",
+    value: "approval",
     label: "Emissão de fatura",
     className: "my-6 rounded-xl border border-border px-6 py-4",
   },
@@ -176,15 +318,13 @@ export const ComMargem = meta.story({
 });
 
 function ClickableDemo({ steps, layout }: { steps: StepConfig[]; layout: StepperLayout }) {
-  const [current, setCurrent] = useState(steps[1].id);
   return (
     <Stepper
       steps={steps}
-      current={current}
+      defaultValue={steps[1].id}
       layout={layout}
       label="Etapas clicáveis"
       clickable
-      onStepChange={setCurrent}
     />
   );
 }
@@ -220,7 +360,7 @@ export const CompactoClicavel = meta.story({
 });
 
 export const Vertical = meta.story({
-  args: { layout: "vertical", steps: customerSignup, current: "contact" },
+  args: { layout: "vertical", steps: customerSignup, value: "contact" },
 });
 
 export const VerticalClicavel = meta.story({
@@ -232,7 +372,7 @@ export const CheckoutComErro = meta.story({
   name: "Checkout com erro",
   args: {
     label: "Checkout",
-    current: "confirm",
+    value: "confirm",
     steps: [
       { id: "cart", title: "Carrinho" },
       { id: "coupon", title: "Cupom", optional: true },
@@ -267,7 +407,7 @@ export const IndisponivelEPendente = meta.story({
   name: "Indisponível e pendente",
   args: {
     label: "Pedido",
-    current: "shipping",
+    value: "shipping",
     steps: [
       { id: "cart", title: "Carrinho" },
       { id: "shipping", title: "Entrega" },
@@ -296,7 +436,7 @@ export const IconesProprios = meta.story({
   name: "Ícones próprios",
   args: {
     label: "Entrega",
-    current: "shipping",
+    value: "shipping",
     steps: [
       { id: "cart", title: "Carrinho", icon: <PackageIcon className="size-4" /> },
       { id: "shipping", title: "Entrega", icon: <TruckIcon className="size-4" /> },
@@ -318,7 +458,7 @@ export const VerticalComConteudo = meta.story({
   args: {
     layout: "vertical",
     label: "Entrega do pedido",
-    current: "shipping",
+    value: "shipping",
     steps: [
       { id: "cart", title: "Carrinho" },
       {

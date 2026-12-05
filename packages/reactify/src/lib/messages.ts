@@ -262,6 +262,10 @@ export interface KitMessages {
   stepDisabled: string;
   /** Marca sob o título da etapa que pode ser pulada. */
   stepOptional: string;
+  /** Linha de ações do Stepper em modo assistente. */
+  stepperBack: string;
+  stepperNext: string;
+  stepperFinish: string;
   /** Botões de rolar a lista de abas quando ela não cabe. */
   tabsScrollPrevious: string;
   tabsScrollNext: string;
@@ -512,6 +516,9 @@ export const defaultMessages: KitMessages = {
   stepError: "com erro",
   stepDisabled: "indisponível",
   stepOptional: "Opcional",
+  stepperBack: "Voltar",
+  stepperNext: "Continuar",
+  stepperFinish: "Concluir",
   tabsScrollPrevious: "Abas anteriores",
   tabsScrollNext: "Próximas abas",
   tabWithCount: (label, count) => `${label}, ${count}`,

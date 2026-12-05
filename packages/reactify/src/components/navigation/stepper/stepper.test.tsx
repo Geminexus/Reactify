@@ -3,7 +3,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { Stepper, stepStatuses } from "./stepper";
+import { Stepper, stepStatuses, type StepConfig } from "./stepper";
 
 const steps = [
   { id: "cart", title: "Carrinho" },
@@ -92,7 +92,7 @@ describe("Stepper", () => {
   it("marca anteriores como concluídas e a atual como etapa corrente", () => {
     expect(stepStatuses(steps, "shipping")).toEqual(["done", "current", "upcoming"]);
 
-    render(<Stepper steps={steps} current="shipping" />);
+    render(<Stepper steps={steps} value="shipping" />);
     expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Entrega");
     expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Carrinho (concluída)");
   });
@@ -101,27 +101,27 @@ describe("Stepper", () => {
     expect(() => stepStatuses(steps, "nada")).toThrow(/nada/);
   });
 
-  it("com clickable, clicar num passo anterior ou posterior chama onStepChange com o id dele", async () => {
-    const onStepChange = vi.fn();
-    render(<Stepper steps={steps} current="shipping" clickable onStepChange={onStepChange} />);
+  it("com clickable, clicar num passo anterior ou posterior chama onValueChange com o id dele", async () => {
+    const onValueChange = vi.fn();
+    render(<Stepper steps={steps} value="shipping" clickable onValueChange={onValueChange} />);
 
     await userEvent.click(screen.getByRole("button", { name: /Carrinho/ }));
-    expect(onStepChange).toHaveBeenLastCalledWith("cart");
+    expect(onValueChange).toHaveBeenLastCalledWith("cart");
 
     await userEvent.click(screen.getByRole("button", { name: /Pagamento/ }));
-    expect(onStepChange).toHaveBeenLastCalledWith("payment");
+    expect(onValueChange).toHaveBeenLastCalledWith("payment");
   });
 
-  it("com clickable, clicar na etapa atual não chama onStepChange", async () => {
-    const onStepChange = vi.fn();
-    render(<Stepper steps={steps} current="shipping" clickable onStepChange={onStepChange} />);
+  it("com clickable, clicar na etapa atual não chama onValueChange", async () => {
+    const onValueChange = vi.fn();
+    render(<Stepper steps={steps} value="shipping" clickable onValueChange={onValueChange} />);
 
     await userEvent.click(screen.getByRole("button", { name: /Entrega/ }));
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("sem clickable, nenhum passo é botão", () => {
-    render(<Stepper steps={steps} current="shipping" />);
+    render(<Stepper steps={steps} value="shipping" />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -129,7 +129,7 @@ describe("Stepper", () => {
     const user = userEvent.setup();
     HTMLElement.prototype.scrollBy = vi.fn();
     stubStepperLayout({ scrollWidth: 1000 });
-    const { unmount } = render(<Stepper steps={invoiceSteps} current="items" />);
+    const { unmount } = render(<Stepper steps={invoiceSteps} value="items" />);
 
     await user.tab();
     // A faixa é quem rola: o pai direto da lista das etapas. O foco cai numa
@@ -140,7 +140,7 @@ describe("Stepper", () => {
     unmount();
 
     stubStepperLayout({ scrollWidth: VIEW_WIDTH });
-    render(<Stepper steps={invoiceSteps} current="items" />);
+    render(<Stepper steps={invoiceSteps} value="items" />);
     await user.tab();
     expect(document.body).toHaveFocus();
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
@@ -151,11 +151,11 @@ describe("Stepper", () => {
     HTMLElement.prototype.scrollBy = scrollBy;
     stubStepperLayout({ scrollWidth: 1000 });
 
-    const { rerender } = render(<Stepper steps={invoiceSteps} current="send" />);
+    const { rerender } = render(<Stepper steps={invoiceSteps} value="send" />);
     // "Envio" termina em 828px; a vista acaba em 400px menos os 24px da ponta esmaecida.
     expect(scrollBy).toHaveBeenLastCalledWith({ left: 828 - (VIEW_WIDTH - 24) });
 
-    rerender(<Stepper steps={invoiceSteps} current="paid" />);
+    rerender(<Stepper steps={invoiceSteps} value="paid" />);
     expect(scrollBy).toHaveBeenLastCalledWith({ left: 948 - (VIEW_WIDTH - 24) });
   });
 
@@ -163,11 +163,11 @@ describe("Stepper", () => {
     const scrollBy = vi.fn();
     HTMLElement.prototype.scrollBy = scrollBy;
     stubStepperLayout({ scrollWidth: 1000 });
-    const { unmount } = render(<Stepper steps={invoiceSteps} current="items" />);
+    const { unmount } = render(<Stepper steps={invoiceSteps} value="items" />);
     unmount();
 
     stubStepperLayout({ scrollWidth: VIEW_WIDTH });
-    render(<Stepper steps={invoiceSteps} current="paid" />);
+    render(<Stepper steps={invoiceSteps} value="paid" />);
 
     expect(scrollBy).not.toHaveBeenCalled();
   });
@@ -177,7 +177,7 @@ describe("Stepper", () => {
     HTMLElement.prototype.scrollBy = scrollBy;
     stubStepperLayout({ scrollWidth: 1000 });
     const resize = stubResizeObserver();
-    render(<Stepper steps={invoiceSteps} current="send" />);
+    render(<Stepper steps={invoiceSteps} value="send" />);
     resize({ width: VIEW_WIDTH, height: 40 });
     scrollBy.mockClear();
 
@@ -205,20 +205,20 @@ describe("Stepper erro, desabilitada e opcional", () => {
   });
 
   it("clickable: a etapa desabilitada é botão inerte e a concluída chama com o id", async () => {
-    const onStepChange = vi.fn();
-    render(<Stepper steps={flaggedSteps} current="d" clickable onStepChange={onStepChange} />);
+    const onValueChange = vi.fn();
+    render(<Stepper steps={flaggedSteps} value="d" clickable onValueChange={onValueChange} />);
 
     const disabled = screen.getByRole("button", { name: /Pagamento/ });
     expect(disabled).toBeDisabled();
     await userEvent.click(disabled);
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: /Carrinho/ }));
-    expect(onStepChange).toHaveBeenCalledWith("a");
+    expect(onValueChange).toHaveBeenCalledWith("a");
   });
 
   it("clickable: etapa com erro e desabilitada ao mesmo tempo não é clicável", async () => {
-    const onStepChange = vi.fn();
+    const onValueChange = vi.fn();
     render(
       <Stepper
         steps={[
@@ -226,19 +226,19 @@ describe("Stepper erro, desabilitada e opcional", () => {
           { id: "b", title: "Entrega", error: true, disabled: true },
           { id: "c", title: "Revisão" },
         ]}
-        current="c"
+        value="c"
         clickable
-        onStepChange={onStepChange}
+        onValueChange={onValueChange}
       />,
     );
     const button = screen.getByRole("button", { name: /Entrega/ });
     expect(button).toBeDisabled();
     await userEvent.click(button);
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("anuncia o erro e a indisponibilidade no nome do item", () => {
-    render(<Stepper steps={flaggedSteps} current="d" />);
+    render(<Stepper steps={flaggedSteps} value="d" />);
     const items = screen.getAllByRole("listitem");
     expect(items[1]).toHaveTextContent("Entrega (com erro)");
     expect(items[2]).toHaveTextContent("Pagamento (indisponível)");
@@ -252,14 +252,14 @@ describe("Stepper erro, desabilitada e opcional", () => {
           { id: "b", title: "Entrega", error: true, disabled: true },
           { id: "c", title: "Revisão" },
         ]}
-        current="c"
+        value="c"
       />,
     );
     expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("(com erro, indisponível)");
   });
 
   it("slots.content que troca tudo mantém o estado para o leitor de tela", () => {
-    render(<Stepper steps={flaggedSteps} current="d" slots={{ content: () => <b>Etapa</b> }} />);
+    render(<Stepper steps={flaggedSteps} value="d" slots={{ content: () => <b>Etapa</b> }} />);
     const items = screen.getAllByRole("listitem");
     expect(items[1]).toHaveTextContent("(com erro)");
     expect(items[2]).toHaveTextContent("(indisponível)");
@@ -272,7 +272,7 @@ describe("Stepper erro, desabilitada e opcional", () => {
           { id: "a", title: "Carrinho" },
           { id: "b", title: "Cupom", optional: true },
         ]}
-        current="a"
+        value="a"
       />,
     );
     expect(screen.getByText("Opcional")).toBeInTheDocument();
@@ -282,7 +282,7 @@ describe("Stepper erro, desabilitada e opcional", () => {
     render(
       <Stepper
         steps={[{ id: "a", title: "Entrega", content: <em>Rua das Flores, 10</em> }]}
-        current="a"
+        value="a"
       />,
     );
     expect(screen.getByText("Rua das Flores, 10")).toBeInTheDocument();
@@ -290,7 +290,7 @@ describe("Stepper erro, desabilitada e opcional", () => {
 
   it("slots.indicator em função recebe índice, estado e etapa", () => {
     const indicator = vi.fn(() => <b>ind</b>);
-    render(<Stepper steps={flaggedSteps} current="d" slots={{ indicator }} />);
+    render(<Stepper steps={flaggedSteps} value="d" slots={{ indicator }} />);
     expect(indicator).toHaveBeenCalledWith(
       { index: 1, status: "error", step: flaggedSteps[1] },
       expect.any(Function),
@@ -302,7 +302,7 @@ describe("Stepper erro, desabilitada e opcional", () => {
     render(
       <Stepper
         steps={flaggedSteps}
-        current="d"
+        value="d"
         slots={{
           content: (_vars, renderDefault) => <div data-testid="wrap">{renderDefault()}</div>,
         }}
@@ -314,8 +314,203 @@ describe("Stepper erro, desabilitada e opcional", () => {
   });
 
   it("a raiz repassa props nativas", () => {
-    render(<Stepper steps={steps} current="cart" data-testid="root" id="fluxo" />);
+    render(<Stepper steps={steps} value="cart" data-testid="root" id="fluxo" />);
     expect(screen.getByTestId("root")).toHaveAttribute("id", "fluxo");
+  });
+});
+
+const wizard: StepConfig[] = [
+  { id: "cart", title: "Carrinho", panel: <p>Itens do carrinho</p> },
+  { id: "gift", title: "Embrulho", disabled: true, panel: <p>Papel de presente</p> },
+  { id: "shipping", title: "Entrega", panel: <p>Endereço de entrega</p> },
+  { id: "payment", title: "Pagamento", panel: <p>Cartão ou Pix</p> },
+];
+
+describe("Stepper assistente", () => {
+  it("Continuar avança e Voltar volta sem estado no app", async () => {
+    const user = userEvent.setup();
+    render(<Stepper steps={wizard} />);
+
+    // Na montagem, o foco fica onde está e não há Voltar na primeira etapa.
+    expect(screen.getByRole("region", { name: "Carrinho" })).toHaveTextContent("Itens do carrinho");
+    expect(screen.getByRole("region", { name: "Carrinho" })).not.toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument();
+
+    // Continuar pula a etapa desabilitada e leva o foco ao painel novo.
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    const shipping = screen.getByRole("region", { name: "Entrega" });
+    expect(shipping).toHaveTextContent("Endereço de entrega");
+    expect(shipping).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("region", { name: "Carrinho" })).toHaveFocus();
+  });
+
+  it("controlado, Continuar pede a próxima etapa por onValueChange", async () => {
+    const onValueChange = vi.fn();
+    render(<Stepper steps={wizard} value="cart" onValueChange={onValueChange} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(onValueChange).toHaveBeenCalledWith("shipping");
+    // Quem controla não aceitou: a etapa continua a mesma.
+    expect(screen.getByRole("region", { name: "Carrinho" })).toBeInTheDocument();
+  });
+
+  it("canAdvance recusando segura a etapa e mostra carregando", async () => {
+    const user = userEvent.setup();
+    let answer!: (ok: boolean) => void;
+    const canAdvance = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    render(<Stepper steps={wizard} canAdvance={canAdvance} />);
+
+    const next = screen.getByRole("button", { name: "Continuar" });
+    await user.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    // Outro clique enquanto valida não empilha uma segunda validação.
+    await user.click(next);
+    expect(canAdvance).toHaveBeenCalledTimes(1);
+    expect(canAdvance).toHaveBeenCalledWith("cart");
+
+    await act(async () => answer(false));
+    expect(next).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("region", { name: "Carrinho" })).toBeInTheDocument();
+  });
+
+  it("done mantém o ✓ ao voltar por clique", async () => {
+    const done = [
+      { id: "cart", title: "Carrinho", done: true },
+      { id: "shipping", title: "Entrega", done: true },
+      { id: "payment", title: "Pagamento" },
+    ];
+    expect(stepStatuses(done, "cart")).toEqual(["current", "done", "upcoming"]);
+
+    render(<Stepper steps={done} defaultValue="payment" clickable />);
+    await userEvent.click(screen.getByRole("button", { name: /Carrinho/ }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveAttribute("aria-current", "step");
+    expect(items[1]).toHaveTextContent("Entrega (concluída)");
+  });
+
+  it("clickable visited só deixa clicar nas etapas já vistas", async () => {
+    render(
+      <Stepper
+        steps={[
+          { id: "cart", title: "Carrinho" },
+          { id: "shipping", title: "Entrega" },
+          { id: "payment", title: "Pagamento" },
+          { id: "confirm", title: "Confirmação", done: true },
+          { id: "review", title: "Revisão", clickable: true },
+        ]}
+        defaultValue="shipping"
+        clickable="visited"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /Carrinho/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Entrega/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pagamento/ })).not.toBeInTheDocument();
+    // `done` conta como vista; `clickable` da etapa vence o do Stepper.
+    expect(screen.getByRole("button", { name: /Confirmação/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Revisão/ })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /Carrinho/ }));
+    expect(screen.getAllByRole("listitem")[0]).toHaveAttribute("aria-current", "step");
+  });
+
+  it("Concluir chama onFinish e mostra carregando até resolver", async () => {
+    const user = userEvent.setup();
+    let settle!: () => void;
+    const onFinish = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          settle = resolve;
+        }),
+    );
+    render(<Stepper steps={wizard} defaultValue="payment" onFinish={onFinish} />);
+
+    expect(screen.queryByRole("button", { name: "Continuar" })).not.toBeInTheDocument();
+    const finish = screen.getByRole("button", { name: "Concluir" });
+    await user.click(finish);
+    await user.click(finish);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(finish).toHaveAttribute("aria-busy", "true");
+
+    await act(async () => settle());
+    expect(finish).not.toHaveAttribute("aria-busy");
+  });
+
+  it("o painel em função recebe next e finish", async () => {
+    const onFinish = vi.fn();
+    render(
+      <Stepper
+        actions={false}
+        onFinish={onFinish}
+        steps={[
+          {
+            id: "cart",
+            title: "Carrinho",
+            panel: ({ next, isFirst }) => (
+              <button type="button" onClick={next}>
+                {isFirst ? "Começar a entrega" : "Ir para a entrega"}
+              </button>
+            ),
+          },
+          {
+            id: "shipping",
+            title: "Entrega",
+            panel: ({ finish, isLast }) => (
+              <button type="button" onClick={finish}>
+                {isLast ? "Fechar o pedido" : "Seguir"}
+              </button>
+            ),
+          },
+        ]}
+      />,
+    );
+
+    // `actions={false}`: a linha de ações do kit some, o painel conduz.
+    expect(screen.queryByRole("button", { name: "Continuar" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Começar a entrega" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fechar o pedido" }));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it("value sem onValueChange avisa só quando há o que trocar", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Stepper steps={steps} value="cart" />);
+    expect(error).not.toHaveBeenCalled();
+
+    render(<Stepper steps={wizard} value="cart" />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`value` sem `onValueChange`"));
+  });
+
+  it("goTo para etapa inexistente ou desabilitada avisa e não troca", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Stepper
+        steps={[
+          {
+            id: "cart",
+            title: "Carrinho",
+            panel: ({ goTo }) => (
+              <button type="button" onClick={() => goTo("gift")}>
+                Embrulhar
+              </button>
+            ),
+          },
+          { id: "gift", title: "Embrulho", disabled: true },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Embrulhar" }));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('"gift"'));
+    expect(screen.getByRole("region", { name: "Carrinho" })).toBeInTheDocument();
   });
 });
 
@@ -330,7 +525,7 @@ describe("Stepper classNames", () => {
             { id: "cart", title: "Carrinho", description: "Itens escolhidos" },
             { id: "shipping", title: "Entrega" },
           ]}
-          current="cart"
+          value="cart"
           className="custom-root"
           classNames={{ indicator: "custom-indicator", label: "custom-label", step: "custom-step" }}
         />

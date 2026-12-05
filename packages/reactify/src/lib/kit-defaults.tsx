@@ -242,7 +242,10 @@ export interface KitComponentDefaults {
     "asideWidth" | "asideSide" | "stackBelow" | "stickyOffset" | "className" | "classNames"
   >;
   Stack: Pick<StackProps, "gap" | "className">;
-  Stepper: Pick<StepperProps, "layout" | "className" | "classNames" | "slots">;
+  Stepper: Pick<
+    StepperProps,
+    "layout" | "clickable" | "actions" | "className" | "classNames" | "slots"
+  >;
   SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
   TableFilters: Pick<
     TableFiltersProps<FieldValues>,
@@ -402,7 +405,7 @@ const valueKeys: ValueKeys = {
   SliderField: {},
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
   Stack: { gap: false },
-  Stepper: { layout: false },
+  Stepper: { layout: false, clickable: false, actions: false },
   SwitchField: {},
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false, keepMounted: false, direction: false, align: false },
