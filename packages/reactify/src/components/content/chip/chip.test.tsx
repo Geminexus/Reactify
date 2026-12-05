@@ -139,7 +139,22 @@ describe("Chip clicável", () => {
     expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("link disabled vira texto com aria-disabled, sem href", () => {
+  it("selected com loading mostra o spinner, não o ✓", () => {
+    render(
+      <KitProvider
+        icons={{ check: <svg data-testid="check" />, loading: <svg data-testid="spin" /> }}
+      >
+        <Chip selected loading onClick={() => {}}>
+          Frete grátis
+        </Chip>
+      </KitProvider>,
+    );
+
+    expect(screen.getByTestId("spin")).toBeInTheDocument();
+    expect(screen.queryByTestId("check")).not.toBeInTheDocument();
+  });
+
+  it("link disabled mostra o rótulo sem virar link", () => {
     render(
       <Chip href="/pedidos" disabled>
         Pedidos

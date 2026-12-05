@@ -81,12 +81,32 @@ describe("ChipGroup", () => {
     );
     const refunded = screen.getByRole("button", { name: "Estornado" });
 
-    expect(refunded).toHaveAccessibleDescription("Só para pedidos pagos no cartão");
+    expect(refunded).toHaveAccessibleDescription("Indisponível: Só para pedidos pagos no cartão");
 
     await user.click(refunded);
 
     expect(refunded).toHaveAttribute("aria-pressed", "false");
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("ArrowRight no último chip, com motivo, volta ao primeiro", async () => {
+    const user = userEvent.setup();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={[
+          ...statuses,
+          { value: "estornado", label: "Estornado", disabled: "Só para pedidos pagos no cartão" },
+        ]}
+      />,
+    );
+
+    await user.tab();
+    await user.keyboard("{End}");
+    expect(screen.getByRole("button", { name: "Estornado" })).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveFocus();
   });
 
   it("disabled bloqueia o grupo todo", async () => {

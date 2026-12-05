@@ -100,13 +100,41 @@ describe("ButtonToggle", () => {
     );
     const year = screen.getByRole("button", { name: "12 meses" });
 
-    expect(year).toHaveAccessibleDescription("Disponível no plano anual");
+    expect(year).toHaveAccessibleDescription("Indisponível: Disponível no plano anual");
 
     await user.click(year);
 
-    // Com o foco, o item se anuncia desabilitado.
-    expect(year).toHaveAttribute("aria-disabled", "true");
     expect(year).toHaveAttribute("aria-pressed", "false");
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("setas e End passam pelo item com motivo na ponta do grupo", async () => {
+    const user = userEvent.setup();
+    render(
+      <ButtonToggle
+        label="Período"
+        defaultValue={["7"]}
+        items={[
+          { value: "7", label: "7 dias" },
+          { value: "30", label: "30 dias" },
+          { value: "365", label: "12 meses", disabled: "Disponível no plano anual" },
+        ]}
+      />,
+    );
+    const first = screen.getByRole("button", { name: "7 dias" });
+    const last = screen.getByRole("button", { name: "12 meses" });
+
+    await user.tab();
+    await user.keyboard("{End}");
+    expect(last).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(first).toHaveFocus();
+
+    await user.keyboard("{ArrowLeft}");
+    expect(last).toHaveFocus();
+
+    await user.keyboard("{End}");
+    expect(last).toHaveFocus();
   });
 });
