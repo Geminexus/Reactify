@@ -1,0 +1,122 @@
+import type { ReactNode } from "react";
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { KitProvider } from "./kit-provider";
+import {
+  hideClass,
+  responsiveClasses,
+  useResponsiveClasses,
+  type ResponsiveTable,
+} from "./responsive-classes";
+import { ResponsiveScopeProvider, useResponsiveScope } from "./responsive-scope";
+
+// Tabela de exemplo, no formato que uma peça declara (a largura do `block`).
+const blockTables: { screen: ResponsiveTable<boolean>; container: ResponsiveTable<boolean> } = {
+  screen: {
+    base: { true: "w-full", false: "w-auto" },
+    sm: { true: "sm:w-full", false: "sm:w-auto" },
+    md: { true: "md:w-full", false: "md:w-auto" },
+    lg: { true: "lg:w-full", false: "lg:w-auto" },
+    xl: { true: "xl:w-full", false: "xl:w-auto" },
+  },
+  container: {
+    base: { true: "w-full", false: "w-auto" },
+    sm: { true: "@kit-sm:w-full", false: "@kit-sm:w-auto" },
+    md: { true: "@kit-md:w-full", false: "@kit-md:w-auto" },
+    lg: { true: "@kit-lg:w-full", false: "@kit-lg:w-auto" },
+    xl: { true: "@kit-xl:w-full", false: "@kit-xl:w-auto" },
+  },
+};
+
+describe("responsiveClasses", () => {
+  it("dá a classe de cada breakpoint, da tabela da tela", () => {
+    expect(responsiveClasses({ base: true, sm: false }, blockTables)).toBe("w-full sm:w-auto");
+  });
+
+  it("no escopo de contêiner, usa a tabela `@kit-`", () => {
+    expect(responsiveClasses({ base: true, sm: false }, blockTables, { scope: "container" })).toBe(
+      "w-full @kit-sm:w-auto",
+    );
+  });
+
+  it("valor simples dá só a base; `undefined`, nada", () => {
+    expect(responsiveClasses(true, blockTables)).toBe("w-full");
+    expect(responsiveClasses(undefined, blockTables)).toBe("");
+  });
+
+  it("`mobile` segue o mobileBreakpoint, com o fallback acima dele", () => {
+    expect(
+      responsiveClasses({ mobile: true }, blockTables, { mobileBreakpoint: "lg", fallback: false }),
+    ).toBe("w-full lg:w-auto");
+  });
+});
+
+describe("hideClass", () => {
+  it('`"md"` é o mesmo que `{ md: true }`', () => {
+    expect(hideClass("md")).toBe("md:hidden");
+    expect(hideClass({ md: true })).toBe("md:hidden");
+  });
+
+  it("`true` esconde sempre; `false` e `undefined`, nada", () => {
+    expect(hideClass(true)).toBe("hidden");
+    expect(hideClass(false)).toBe("");
+    expect(hideClass(undefined)).toBe("");
+  });
+
+  it('`"mobile"` esconde abaixo do mobileBreakpoint, sem restaurar o display acima', () => {
+    expect(hideClass("mobile")).toBe("max-md:hidden");
+    expect(hideClass("mobile", { mobileBreakpoint: "lg" })).toBe("max-lg:hidden");
+    expect(hideClass({ mobile: true }, { mobileBreakpoint: "sm" })).toBe("max-sm:hidden");
+  });
+
+  it("uma faixa vira variantes de mínimo e máximo", () => {
+    expect(hideClass({ base: true, md: false })).toBe("max-md:hidden");
+    expect(hideClass({ sm: true, lg: false })).toBe("sm:max-lg:hidden");
+    expect(hideClass({ base: true, sm: false, lg: true })).toBe("max-sm:hidden lg:hidden");
+    // Repetir o mesmo valor não abre faixa nova.
+    expect(hideClass({ sm: true, md: true, xl: false })).toBe("sm:max-xl:hidden");
+  });
+
+  it("no escopo de contêiner, usa as variantes `@kit-` e `@max-kit-`", () => {
+    const container = { scope: "container" } as const;
+    expect(hideClass("md", container)).toBe("@kit-md:hidden");
+    expect(hideClass("mobile", container)).toBe("@max-kit-md:hidden");
+    expect(hideClass({ sm: true, lg: false }, container)).toBe("@kit-sm:@max-kit-lg:hidden");
+    expect(hideClass(true, container)).toBe("hidden");
+  });
+});
+
+describe("escopo de breakpoint", () => {
+  function wrapper(scope: "screen" | "container", extra?: { breakpointsOf?: "screen" }) {
+    return function Wrapper({ children }: { children: ReactNode }) {
+      return (
+        <KitProvider display={{ mobileBreakpoint: "lg" }}>
+          <ResponsiveScopeProvider scope={scope} {...extra}>
+            {children}
+          </ResponsiveScopeProvider>
+        </KitProvider>
+      );
+    };
+  }
+
+  it("sem provider, o escopo é a tela", () => {
+    expect(renderHook(() => useResponsiveScope()).result.current).toBe("screen");
+  });
+
+  it('`breakpointsOf="screen"` volta à tela dentro de um contêiner', () => {
+    expect(
+      renderHook(() => useResponsiveScope(), {
+        wrapper: wrapper("container", { breakpointsOf: "screen" }),
+      }).result.current,
+    ).toBe("screen");
+  });
+
+  it("useResponsiveClasses lê o escopo e o mobileBreakpoint do contexto", () => {
+    const { result } = renderHook(
+      () => useResponsiveClasses({ mobile: true }, blockTables, false),
+      { wrapper: wrapper("container") },
+    );
+    expect(result.current).toBe("w-full @kit-lg:w-auto");
+  });
+});

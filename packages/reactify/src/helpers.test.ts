@@ -5,6 +5,7 @@ import * as helpers from "./helpers";
 describe("fronteira pública de helpers", () => {
   it("expõe só a lista pública", () => {
     expect(Object.keys(helpers).sort()).toEqual([
+      "ResponsiveScopeProvider",
       "applyMask",
       "breakpointQuery",
       "cn",
@@ -22,14 +23,17 @@ describe("fronteira pública de helpers", () => {
       "formatMoney",
       "formatMoneyInput",
       "formatNumber",
+      "hideClass",
       "kitBreakpoints",
       "listItemPresence",
       "maskPresets",
+      "normalizeResponsive",
       "paginateItems",
       "parseDateInput",
       "parseMoney",
       "queryItems",
       "resolveResponsive",
+      "responsiveClasses",
       "rules",
       "searchItems",
       "sortItems",
@@ -44,6 +48,8 @@ describe("fronteira pública de helpers", () => {
       "useElementSize",
       "useFormat",
       "useMediaQuery",
+      "useResponsiveClasses",
+      "useResponsiveScope",
       "useResponsiveValue",
     ]);
   });

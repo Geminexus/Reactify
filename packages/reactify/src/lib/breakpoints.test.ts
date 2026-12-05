@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import breakpointsCss from "../foundations/breakpoints.css?raw";
 import {
   breakpointQuery,
   kitBreakpoints,
+  normalizeResponsive,
   resetBreakpointsForTest,
   resolveResponsive,
   responsiveEntries,
@@ -53,6 +54,42 @@ describe("resolveResponsive", () => {
     expect(resolveResponsive(columns, "lg")).toBe(3);
     expect(resolveResponsive({ md: 3 }, "sm")).toBeUndefined();
     expect(resolveResponsive("row", "xl")).toBe("row");
+  });
+
+  it("`mobile` vale abaixo do mobileBreakpoint e, acima, o fallback", () => {
+    const options = { mobileBreakpoint: "lg", fallback: "md" } as const;
+    expect(resolveResponsive({ mobile: "sm" }, "md", options)).toBe("sm");
+    expect(resolveResponsive({ mobile: "sm" }, "lg", options)).toBe("md");
+    // Sem fallback, acima do breakpoint fica sem valor: vale o padrão da peça.
+    expect(resolveResponsive({ mobile: "sm" }, "xl")).toBeUndefined();
+    expect(resolveResponsive({ mobile: "sm" }, "sm")).toBe("sm");
+  });
+});
+
+describe("normalizeResponsive", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("`mobile` vira a base e o fallback no mobileBreakpoint", () => {
+    expect(normalizeResponsive({ mobile: true }, "md", false)).toEqual({ base: true, md: false });
+    expect(normalizeResponsive({ mobile: true }, "lg", false)).toEqual({ base: true, lg: false });
+  });
+
+  it("valor sem `mobile` passa como veio", () => {
+    const value = { base: 1, md: 2 };
+    expect(normalizeResponsive(value, "md")).toBe(value);
+    expect(normalizeResponsive(3, "md")).toBe(3);
+  });
+
+  it("`mobile` misturado a outro breakpoint avisa em dev e é ignorado", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(normalizeResponsive({ mobile: 1, sm: 2 }, "md")).toEqual({ sm: 2 });
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`mobile`"));
+  });
+
+  it("`mobile` sem fallback avisa em dev e vale em todo breakpoint", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(normalizeResponsive({ mobile: "x" }, "md")).toEqual({ base: "x" });
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("fallback"));
   });
 });
 

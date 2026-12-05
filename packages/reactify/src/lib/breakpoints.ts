@@ -1,3 +1,5 @@
+import { warnOnce } from "./dev-warning";
+
 /** Breakpoints responsivos do kit, os mesmos do Tailwind 4: sm 40rem, md 48rem, lg 64rem, xl 80rem. */
 export const kitBreakpoints = ["sm", "md", "lg", "xl"] as const;
 
@@ -6,8 +8,19 @@ export type KitBreakpoint = (typeof kitBreakpoints)[number];
 /** Um breakpoint ou `base`, a faixa abaixo de `sm`. */
 export type KitBreakpointName = "base" | KitBreakpoint;
 
-/** Valor único ou um valor por breakpoint; `base` vale abaixo de `sm`. */
-export type Responsive<T> = T | Partial<Record<KitBreakpointName, T>>;
+/**
+ * Valor único ou um valor por breakpoint; `base` vale abaixo de `sm`.
+ * Breakpoint não citado herda do menor citado abaixo dele.
+ *
+ * `mobile` é o atalho do breakpoint de celular do app (`display.mobileBreakpoint`
+ * do `KitProvider`, padrão `md`): `{ mobile: true }` vale abaixo dele, e acima
+ * vale o padrão da peça. Use `mobile` sozinho: misturado a `base`, `sm`… gera
+ * `console.error` em dev e é ignorado.
+ *
+ * @example
+ * const block: Responsive<boolean> = { mobile: true }; // largura toda só no celular
+ */
+export type Responsive<T> = T | Partial<Record<KitBreakpointName | "mobile", T>>;
 
 /**
  * Padrão dos breakpoints, em rem: o espelho de `foundations/breakpoints.css`
@@ -103,28 +116,83 @@ export function resetBreakpointsForTest(): void {
   rootFontPx = undefined;
 }
 
-function isByBreakpoint<T>(value: Responsive<T>): value is Partial<Record<KitBreakpointName, T>> {
+/** O breakpoint de celular quando ninguém diz outro: o padrão do `KitProvider`. */
+export const DEFAULT_MOBILE_BREAKPOINT: KitBreakpoint = "md";
+
+type ByBreakpoint<T> = Partial<Record<KitBreakpointName | "mobile", T>>;
+
+const RESPONSIVE_KEYS: readonly string[] = [...ENTRY_ORDER, "mobile"];
+
+function isByBreakpoint<T>(value: Responsive<T>): value is ByBreakpoint<T> {
   return (
     typeof value === "object" &&
     value !== null &&
     !Array.isArray(value) &&
     Object.keys(value).length > 0 &&
-    Object.keys(value).every((key) => (ENTRY_ORDER as readonly string[]).includes(key))
+    Object.keys(value).every((key) => RESPONSIVE_KEYS.includes(key))
   );
+}
+
+/**
+ * Troca o atalho `mobile` pelos breakpoints que ele significa: `{ mobile: v }`
+ * vira `{ base: v, [mobileBreakpoint]: fallback }` (o `fallback` é o padrão da
+ * peça, que vale do breakpoint de celular para cima). Valor sem `mobile` volta
+ * como veio.
+ *
+ * `mobile` misturado a outro breakpoint (`{ mobile: 1, sm: 2 }`) gera
+ * `console.error` em dev e é ignorado. Sem `fallback`, não há o que valer acima
+ * do breakpoint: também avisa em dev, e o valor vale em todo breakpoint.
+ *
+ * @example
+ * normalizeResponsive({ mobile: true }, "md", false); // { base: true, md: false }
+ */
+export function normalizeResponsive<T>(
+  value: Responsive<T>,
+  mobileBreakpoint: KitBreakpoint,
+  fallback?: T,
+): Responsive<T> {
+  if (!isByBreakpoint(value) || !("mobile" in value)) return value;
+  const { mobile, ...rest } = value;
+  if (mobile === undefined) return rest;
+  const others = Object.keys(rest).filter((key) => rest[key as KitBreakpointName] !== undefined);
+  if (others.length > 0) {
+    warnOnce(
+      `Valor responsivo com \`mobile\` e ${others.map((key) => `\`${key}\``).join(", ")}: ` +
+        "`mobile` é atalho do breakpoint de celular e vai sozinho; foi ignorado. " +
+        "Use só `mobile` ou só os breakpoints (`base`, `sm`, `md`, `lg`, `xl`).",
+    );
+    return rest;
+  }
+  if (fallback === undefined) {
+    warnOnce(
+      "Valor responsivo com `mobile` sem fallback (o padrão da peça acima do breakpoint " +
+        "de celular): o valor vale em todo breakpoint. Passe o fallback a quem normaliza.",
+    );
+    return { base: mobile };
+  }
+  return { base: mobile, [mobileBreakpoint]: fallback };
 }
 
 /**
  * Normaliza um valor responsivo em pares `[breakpoint, valor]` na ordem
  * `base, sm, md, lg, xl`. Valor simples vira só `base`; `undefined`, lista vazia.
+ * O atalho `mobile` passa pelo `normalizeResponsive`, com o `mobileBreakpoint`
+ * e o `fallback` dados (padrão `md`, sem fallback).
  */
 export function responsiveEntries<T>(
   value: Responsive<T> | undefined,
+  options: { mobileBreakpoint?: KitBreakpoint; fallback?: T } = {},
 ): Array<[KitBreakpointName, T]> {
   if (value === undefined) return [];
-  if (!isByBreakpoint(value)) return [["base", value as T]];
+  const normalized = normalizeResponsive(
+    value,
+    options.mobileBreakpoint ?? DEFAULT_MOBILE_BREAKPOINT,
+    options.fallback,
+  );
+  if (!isByBreakpoint(normalized)) return [["base", normalized as T]];
   const entries: Array<[KitBreakpointName, T]> = [];
   for (const key of ENTRY_ORDER) {
-    const item = value[key];
+    const item = normalized[key];
     if (item !== undefined) entries.push([key, item]);
   }
   return entries;
@@ -132,14 +200,31 @@ export function responsiveEntries<T>(
 
 /**
  * Valor do maior breakpoint definido até `name`; valor simples vale em todo breakpoint.
+ * `{ mobile: v }` vale `v` abaixo do `mobileBreakpoint` (padrão `md`) e, acima,
+ * o `fallback` (sem ele, `undefined`: vale o padrão da peça).
  *
  * @example resolveResponsive({ base: 1, md: 3 }, "lg") // 3
+ * @example resolveResponsive({ mobile: 1 }, "sm", { fallback: 2 }) // 1
  */
-export function resolveResponsive<T>(value: Responsive<T>, name: KitBreakpointName): T | undefined {
+export function resolveResponsive<T>(
+  value: Responsive<T>,
+  name: KitBreakpointName,
+  options: { mobileBreakpoint?: KitBreakpoint; fallback?: T } = {},
+): T | undefined {
+  const { mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT, fallback } = options;
   const limit = ENTRY_ORDER.indexOf(name);
+  if (isMobileOnly(value)) {
+    return limit < ENTRY_ORDER.indexOf(mobileBreakpoint) ? value.mobile : fallback;
+  }
   let resolved: T | undefined;
-  for (const [breakpoint, item] of responsiveEntries(value)) {
+  for (const [breakpoint, item] of responsiveEntries(value, { mobileBreakpoint, fallback })) {
     if (ENTRY_ORDER.indexOf(breakpoint) <= limit) resolved = item;
   }
   return resolved;
+}
+
+// `{ mobile: v }` sem outro breakpoint definido.
+function isMobileOnly<T>(value: Responsive<T>): value is { mobile: T } {
+  if (!isByBreakpoint(value) || value.mobile === undefined) return false;
+  return Object.entries(value).every(([key, item]) => key === "mobile" || item === undefined);
 }

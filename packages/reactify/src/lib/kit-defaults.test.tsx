@@ -3,8 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
-import { KitDefaults, useKitDefaults, type KitComponentDefaults } from "./kit-defaults";
+import {
+  KitDefaults,
+  useKitDefaults,
+  type HideDefault,
+  type KitComponentDefaults,
+} from "./kit-defaults";
 import { KitProvider } from "./kit-provider";
+import { ResponsiveScopeProvider } from "./responsive-scope";
 import { Button, type ButtonProps } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
@@ -455,6 +461,49 @@ describe("customização nos padrões", () => {
       </KitDefaults>,
     );
     expect(screen.getByText("Produto 7")).toHaveClass("level-defaults");
+  });
+});
+
+describe("hide nos padrões", () => {
+  // As props do Button com `hide` (a prop entra no tipo das peças depois; o hook já a resolve).
+  type ButtonWithHide = Partial<KitComponentDefaults["Button"]> & HideDefault;
+
+  function resolveHide(props: ButtonWithHide, wrapper?: ReturnType<typeof tree>) {
+    return renderHook(() => useKitDefaults("Button", props), { wrapper }).result.current;
+  }
+
+  it("sem KitDefaults, `hide` vira classe somada ao className e não segue adiante", () => {
+    expect(resolveHide({ hide: "md", className: "pedido-acao" })).toEqual({
+      className: "pedido-acao md:hidden",
+    });
+  });
+
+  it("o `hide` local vence o padrão, e o className do app fica", () => {
+    const wrapper = tree({ Button: { hide: "mobile", className: "nivel" } });
+    expect(resolveHide({ hide: { lg: true }, className: "app" }, wrapper)).toEqual({
+      className: "nivel app lg:hidden",
+    });
+    expect(resolveHide({ hide: false, className: "app" }, wrapper)).toEqual({
+      className: "nivel app",
+    });
+    expect(resolveHide({ className: "app" }, wrapper)).toEqual({
+      className: "nivel app max-md:hidden",
+    });
+  });
+
+  it("`mobile` segue o mobileBreakpoint do provider, e o escopo de contêiner usa `@kit-`", () => {
+    function Wrapper({ children }: { children: ReactNode }) {
+      return (
+        <KitProvider display={{ mobileBreakpoint: "lg" }}>
+          <ResponsiveScopeProvider scope="container">{children}</ResponsiveScopeProvider>
+        </KitProvider>
+      );
+    }
+    const props: ButtonWithHide = { hide: "mobile" };
+    const resolved = renderHook(() => useKitDefaults("Button", props), {
+      wrapper: Wrapper,
+    }).result.current;
+    expect(resolved).toEqual({ className: "@max-kit-lg:hidden" });
   });
 });
 

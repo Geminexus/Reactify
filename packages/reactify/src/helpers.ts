@@ -36,8 +36,23 @@ export type {
 } from "./lib/format";
 export { useFormat } from "./lib/use-format";
 export type { KitFormat } from "./lib/use-format";
-export { kitBreakpoints, breakpointQuery, resolveResponsive } from "./lib/breakpoints";
+export {
+  kitBreakpoints,
+  breakpointQuery,
+  resolveResponsive,
+  normalizeResponsive,
+} from "./lib/breakpoints";
 export type { KitBreakpoint, KitBreakpointName, Responsive } from "./lib/breakpoints";
+export { responsiveClasses, useResponsiveClasses, hideClass } from "./lib/responsive-classes";
+export type {
+  ResponsiveTable,
+  ResponsiveTables,
+  ResponsiveClassesOptions,
+  HideValue,
+  HideClassOptions,
+} from "./lib/responsive-classes";
+export { ResponsiveScopeProvider, useResponsiveScope } from "./lib/responsive-scope";
+export type { ResponsiveScope, ResponsiveScopeProviderProps } from "./lib/responsive-scope";
 export { useMediaQuery } from "./hooks/use-media-query";
 export { useDisplay, useBreakpoint } from "./lib/use-display";
 export type { KitDisplay, KitBreakpointFlags } from "./lib/use-display";

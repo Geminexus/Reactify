@@ -3,6 +3,11 @@ import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { warnOnce } from "./dev-warning";
+// Ciclo de import com o `kit-provider` (que monta o `KitDefaults`): só em
+// tempo de render, quando os dois módulos já carregaram.
+import { useKit } from "./kit-provider";
+import { hideClass, type HideValue } from "./responsive-classes";
+import { useResponsiveScope } from "./responsive-scope";
 import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
 import type { ActionBarProps } from "../components/actions/action-bar/action-bar";
@@ -306,8 +311,17 @@ export type KitComponentName = keyof KitComponentDefaults;
 export type KitDefaults = {
   global?: Partial<VocabularyDefaults>;
 } & {
-  [C in KitComponentName]?: Partial<KitComponentDefaults[C]>;
+  [C in KitComponentName]?: Partial<KitComponentDefaults[C]> & HideDefault;
 };
+
+/**
+ * O `hide` vale como padrão em toda chave de componente (`Button: { hide:
+ * "mobile" }`), com a precedência das props de valor; não vale na `global`.
+ */
+export interface HideDefault {
+  /** Quando esconder a peça (ver `HideValue`); vira classe somada ao `className`. */
+  hide?: HideValue;
+}
 
 // O que a `global` pode dar à prop `K` do componente `C`: os valores do
 // vocabulário comum que o tipo da prop também aceita.
@@ -484,27 +498,44 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * passa como veio. As props precisam aceitar os tipos de
  * `KitComponentDefaults[C]`: componente cujas props divergem do tipo da chave
  * não compila.
+ *
+ * `hide` (da instância ou, sem ela, do nível mais interno que o define) vira a
+ * classe do `hideClass`, pelo escopo de breakpoint (`ResponsiveScopeProvider`)
+ * e o `display.mobileBreakpoint` em vigor, somada por último ao `className`;
+ * a prop `hide` sai das props devolvidas e não chega ao DOM.
  */
 export function useKitDefaults<
   C extends KitComponentName,
   P extends Partial<KitComponentDefaults[C]>,
 >(component: C, props: P): P {
+  // Lidos sempre, na mesma ordem (regra dos hooks), com ou sem `hide`.
   const levels = useContext(KitDefaultsContext);
-  if (levels.length === 0) return props;
-  const keys: Record<string, GlobalAccess> = valueKeys[component];
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
   const given = props as Record<string, unknown>;
+  if (levels.length === 0 && !("hide" in given)) return props;
   const resolved: Record<string, unknown> = { ...given };
-  for (const key of Object.keys(keys)) {
-    if (given[key] !== undefined) continue;
-    const value = defaultFor(levels, component, key, keys[key]);
-    if (value !== undefined) resolved[key] = value;
+  delete resolved.hide;
+  if (levels.length > 0) {
+    const keys: Record<string, GlobalAccess> = valueKeys[component];
+    for (const key of Object.keys(keys)) {
+      if (given[key] !== undefined) continue;
+      const value = defaultFor(levels, component, key, keys[key]);
+      if (value !== undefined) resolved[key] = value;
+    }
+    const className = resolveClassName(levels, component, given.className);
+    if (className !== undefined) resolved.className = className;
+    const classNames = resolveClassNames(levels, component, given.classNames);
+    if (classNames !== undefined) resolved.classNames = classNames;
+    const slots = resolveSlots(levels, component, given.slots);
+    if (slots !== undefined) resolved.slots = slots;
   }
-  const className = resolveClassName(levels, component, given.className);
-  if (className !== undefined) resolved.className = className;
-  const classNames = resolveClassNames(levels, component, given.classNames);
-  if (classNames !== undefined) resolved.classNames = classNames;
-  const slots = resolveSlots(levels, component, given.slots);
-  if (slots !== undefined) resolved.slots = slots;
+  const hide = (given.hide ?? defaultFor(levels, component, "hide", false)) as
+    HideValue | undefined;
+  const hidden = hideClass(hide, { scope, mobileBreakpoint });
+  if (hidden) {
+    resolved.className = cn(resolved.className as string | undefined, hidden);
+  }
   // Só chaves de `KitComponentDefaults[C]` foram preenchidas, com valores
   // desse tipo, e a restrição de `P` garante que as props os aceitam.
   return resolved as P;
