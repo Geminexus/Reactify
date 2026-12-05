@@ -25,6 +25,13 @@ const meta = preview.meta({
 /** A exclusão de mentira da story: aparece no painel de ações. */
 const deleteProject = fn().mockName("deleteProject");
 
+const deleteQuestion = {
+  title: "Excluir o projeto Reforma da loja?",
+  description: "As 42 tarefas e os arquivos anexados a elas também saem. Não dá para desfazer.",
+  confirmLabel: "Excluir projeto",
+  destructive: true,
+};
+
 export const DestrutivaComConfirmacao = meta.story({
   name: "Destrutiva com confirmação",
   parameters: {
@@ -41,14 +48,7 @@ export const DestrutivaComConfirmacao = meta.story({
       color="destructive"
       prependIcon={<Trash2Icon />}
       onClick={async () => {
-        const confirmed = await confirm({
-          title: "Excluir o projeto Reforma da loja?",
-          description:
-            "As 42 tarefas e os arquivos anexados a elas também saem. Não dá para desfazer.",
-          confirmLabel: "Excluir projeto",
-          destructive: true,
-        });
-        if (confirmed) deleteProject();
+        if (await confirm(deleteQuestion)) deleteProject();
       }}
     >
       Excluir projeto

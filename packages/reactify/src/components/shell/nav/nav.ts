@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { matchActivePath, type PathCandidate } from "../../../lib/active-path";
+import { disabledReasonText } from "../../../lib/disabled-reason";
 
 /** Link de primeiro nível da navegação. */
 export interface NavLink {
@@ -118,9 +119,9 @@ export function findActiveNavId(nav: NavConfig, path: string): string | undefine
   return matchActivePath(candidates, path);
 }
 
-/** O motivo de um item desabilitado, quando é texto; senão `undefined`. */
+/** O motivo de um item desabilitado, quando é texto não vazio; senão `undefined`. */
 export function disabledReason(disabled: boolean | string | undefined): string | undefined {
-  return typeof disabled === "string" && disabled !== "" ? disabled : undefined;
+  return disabledReasonText(disabled);
 }
 
 /** Se a página aberta (`activeId`) é um dos filhos do grupo. */

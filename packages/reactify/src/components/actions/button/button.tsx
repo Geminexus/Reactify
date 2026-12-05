@@ -1,21 +1,17 @@
-import {
-  Children,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
-import { Tooltip } from "../../overlay/tooltip/tooltip";
+import {
+  ButtonSiblings,
+  LoadingContent,
+  SUCCESS_VISIBLE_MS,
+  SuccessLayers,
+  useSuccessVisible,
+} from "./button-parts";
 import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { warnOnce } from "../../../lib/dev-warning";
-import { KitIcon } from "../../../lib/kit-icon";
+import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import type { ClassNames } from "../../../lib/customization";
@@ -118,9 +114,13 @@ export type ButtonPart = (typeof buttonParts)[number];
 interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "color" | "disabled"> {
   /**
    * Bloqueia a ação. Texto não vazio é o motivo: o botão segue desabilitado,
-   * mas focável, e o motivo abre num tooltip (mouse e foco) e vira a
+   * mas focável, e o motivo abre num tooltip (mouse, foco e toque) e vira a
    * descrição acessível. Prefira o motivo a um botão mudo sempre que a
    * pessoa puder resolver o bloqueio ("Sem estoque no depósito").
+   *
+   * Com motivo, o Button renderiza um irmão `sr-only` (a descrição) ao lado
+   * do `<button>`. Evite pais sensíveis à posição dos filhos (`ButtonGroup`,
+   * `last:`, `space-x-*`): o irmão conta como filho.
    */
   disabled?: boolean | string;
   /** Ocupa a largura toda do contêiner (`w-full`), como no rodapé de um formulário no celular. */
@@ -218,8 +218,8 @@ interface IconButtonProps extends ButtonOwnProps {
 /** Botão só de ícone exige `aria-label` no tipo: sem ele, não compila. */
 export type ButtonProps = TextButtonProps | IconButtonProps;
 
-/** Quanto tempo o sucesso fica à vista antes de o botão voltar ao normal. */
-export const SUCCESS_VISIBLE_MS = 1600;
+// Quanto tempo o sucesso fica à vista; mora com o hook do sucesso.
+export { SUCCESS_VISIBLE_MS };
 
 /**
  * Botão do kit, sobre o `Button` do Base UI. `render` troca o elemento
@@ -266,12 +266,13 @@ export function Button(allProps: ButtonProps) {
   const size: ButtonSize = allProps.size ?? defaults.size ?? "md";
   const { messages, linkRenderer: renderLink } = useKit();
   const reasonId = useId();
-  const successVisible = useSuccessVisible(success === true, onSuccessEnd);
+  // O sucesso escondido pelo carregando só conta o tempo quando aparece.
+  const showSuccess = useSuccessVisible(success === true && !loading, onSuccessEnd);
   if (href !== undefined && render !== undefined) {
     warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");
   }
   const disabled = Boolean(disabledProp);
-  const reason = typeof disabledProp === "string" && disabledProp !== "" ? disabledProp : undefined;
+  const reason = disabledReasonText(disabledProp);
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
@@ -299,7 +300,6 @@ export function Button(allProps: ButtonProps) {
         {append}
       </>
     );
-  const showSuccess = successVisible && !loading;
   const look = buttonStyle({ variant, color, size, rounded });
   const button = (
     <ButtonPrimitive
@@ -366,78 +366,15 @@ export function Button(allProps: ButtonProps) {
       )}
     </ButtonPrimitive>
   );
-  return withSiblings(button, {
-    reason,
-    reasonId,
-    announcement: success === undefined ? undefined : showSuccess ? savedLabel : "",
-  });
-}
-
-/**
- * O botão com o que fica ao lado dele: o tooltip e a descrição do motivo do
- * desabilitado, e a região de anúncio do sucesso. Sem nenhum, o botão sozinho.
- */
-function withSiblings(
-  button: ReactElement,
-  {
-    reason,
-    reasonId,
-    announcement,
-  }: { reason: string | undefined; reasonId: string; announcement: string | undefined },
-): ReactElement {
-  if (reason === undefined && announcement === undefined) return button;
+  if (reason === undefined && success === undefined) return button;
   return (
-    <>
-      {reason === undefined ? (
-        button
-      ) : (
-        // `text-balance`: o motivo longo quebra em linhas parelhas, sem viúva.
-        <Tooltip content={reason} className="text-meta text-balance">
-          {button}
-        </Tooltip>
-      )}
-      {/* O tooltip só existe aberto; a descrição acessível fica sempre. */}
-      {reason !== undefined && (
-        <span id={reasonId} className="sr-only">
-          {reason}
-        </span>
-      )}
-      {/* A região de anúncio fica fora do botão: dentro dele seria filho
-          apresentacional e o leitor de tela não a anunciaria. */}
-      {announcement !== undefined && (
-        <span role="status" aria-live="polite" className="sr-only">
-          {announcement}
-        </span>
-      )}
-    </>
+    <ButtonSiblings
+      button={button}
+      reason={reason}
+      reasonId={reasonId}
+      announcement={success === undefined ? undefined : showSuccess ? savedLabel : ""}
+    />
   );
-}
-
-/**
- * O sucesso à vista: liga quando `success` passa a `true` (ou monta assim) e
- * desliga sozinho depois de `SUCCESS_VISIBLE_MS`, chamando o `onEnd`.
- */
-function useSuccessVisible(success: boolean, onEnd: (() => void) | undefined): boolean {
-  const [ended, setEnded] = useState(false);
-  const [previous, setPrevious] = useState(success);
-  // Cada novo `true` recomeça: o fim do anterior não vale mais.
-  if (previous !== success) {
-    setPrevious(success);
-    setEnded(false);
-  }
-  const onEndRef = useRef(onEnd);
-  useEffect(() => {
-    onEndRef.current = onEnd;
-  });
-  useEffect(() => {
-    if (!success) return;
-    const timer = setTimeout(() => {
-      setEnded(true);
-      onEndRef.current?.();
-    }, SUCCESS_VISIBLE_MS);
-    return () => clearTimeout(timer);
-  }, [success]);
-  return success && !ended;
 }
 
 type ButtonStyle = ButtonPrimitive.Props["style"];
@@ -448,133 +385,4 @@ function mergeStyle(base: CSSProperties | undefined, own: ButtonStyle): ButtonSt
   if (!base) return own;
   if (typeof own === "function") return (state) => ({ ...base, ...own(state) });
   return { ...base, ...own };
-}
-
-/**
- * Camadas do botão com estado de sucesso. A que entra usa a duração base e
- * `--ease-enter`; a que sai, a rápida e `--ease-exit` (sair é mais curto).
- * A que entra só começa na metade da saída: juntas, as duas camadas somariam
- * quase o dobro da opacidade no meio da troca e o rótulo pareceria duplicado.
- */
-const layerClass =
-  "col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-opacity";
-const layerIn = "duration-(--duration-base) delay-[calc(var(--duration-fast)/2)] ease-enter";
-const layerOut = "opacity-0 duration-(--duration-fast) ease-exit";
-
-/**
- * Conteúdo de botão com estado de sucesso. O normal (ou carregando) e o
- * sucesso ocupam a mesma célula da grade, então a largura é a da maior camada
- * e não pula na troca. A camada inativa fica transparente e `aria-hidden`; a
- * ativa dá o nome ao botão (no `size="icon"`, o `aria-label` segue valendo).
- */
-function SuccessLayers({
-  showSuccess,
-  label,
-  iconOnly,
-  successClassName,
-  children,
-}: {
-  showSuccess: boolean;
-  label: string;
-  iconOnly: boolean;
-  successClassName?: string;
-  children: ReactNode;
-}) {
-  const { icons } = useKit();
-  return (
-    <span className="grid">
-      <span
-        aria-hidden={showSuccess || undefined}
-        className={cn(layerClass, showSuccess ? layerOut : layerIn)}
-      >
-        {children}
-      </span>
-      <span
-        data-slot="button-success"
-        aria-hidden={!showSuccess || undefined}
-        className={cn(
-          layerClass,
-          showSuccess ? cn(layerIn, "motion-fade-in") : layerOut,
-          successClassName,
-        )}
-      >
-        {icons.check}
-        {iconOnly ? null : label}
-      </span>
-    </span>
-  );
-}
-
-const spinnerClass = "animate-spin motion-reduce:animate-none";
-
-/** Um `<svg>` escrito direto (não um componente nem um `<span>` com o rótulo). */
-function isSvgElement(node: ReactNode): boolean {
-  return isValidElement(node) && node.type === "svg";
-}
-
-/**
- * Conteúdo do botão carregando. O `prependIcon` ou, sem ele, um `<svg>` que
- * seja o primeiro filho direto dá lugar ao indicador. Outro conteúdo (texto,
- * `<span>`, um componente de ícone) nunca sai: fica no lugar, transparente,
- * sob o indicador, e a largura e o nome acessível não mudam.
- *
- * `inline` (text e plain): sem caixa para dar forma ao botão, o indicador
- * sozinho não diz o que acontece; ele entra antes do rótulo, que segue visível.
- */
-function LoadingContent({
-  children,
-  inline,
-  hasPrepend,
-  append,
-  spinnerClassName,
-}: {
-  children: ReactNode;
-  inline: boolean;
-  hasPrepend: boolean;
-  append: ReactNode;
-  spinnerClassName?: string;
-}) {
-  const [first, ...rest] = Children.toArray(children);
-  if (hasPrepend || (inline && !isSvgElement(first))) {
-    return (
-      <>
-        <KitIcon
-          name="loading"
-          data-slot="button-spinner"
-          className={cn(spinnerClass, spinnerClassName)}
-        />
-        {children}
-        {append}
-      </>
-    );
-  }
-  if (isSvgElement(first)) {
-    return (
-      <>
-        <KitIcon
-          name="loading"
-          data-slot="button-spinner"
-          className={cn(spinnerClass, spinnerClassName)}
-        />
-        {rest}
-        {append}
-      </>
-    );
-  }
-  return (
-    <>
-      {/* `contents` não cria caixa: o `gap` do botão segue valendo. A cor
-          transparente herdada esconde o texto mantendo a largura; `invisible`
-          tiraria o rótulo do nome acessível. */}
-      <span className="contents text-transparent">
-        {children}
-        {append}
-      </span>
-      <KitIcon
-        name="loading"
-        data-slot="button-spinner"
-        className={cn(spinnerClass, "absolute inset-0 m-auto size-fit", spinnerClassName)}
-      />
-    </>
-  );
 }
