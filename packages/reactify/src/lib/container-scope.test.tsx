@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { Button } from "../components/actions/button/button";
@@ -65,6 +66,18 @@ describe("escopo de contêiner nas peças", () => {
       </Card>,
     );
     expect(exportButton()).toHaveClass("md:hidden");
+  });
+
+  it("trocar o `breakpointsOf` do Card não remonta o conteúdo", async () => {
+    const card = (breakpointsOf?: "container") => (
+      <Card title="Pedido 1042" breakpointsOf={breakpointsOf}>
+        <input aria-label="Observação" />
+      </Card>
+    );
+    const { rerender } = render(card());
+    await userEvent.type(screen.getByRole("textbox", { name: "Observação" }), "Entregar à tarde");
+    rerender(card("container"));
+    expect(screen.getByRole("textbox", { name: "Observação" })).toHaveValue("Entregar à tarde");
   });
 
   it("o `hide` do próprio Card segue o escopo do pai, não o que ele cria", () => {

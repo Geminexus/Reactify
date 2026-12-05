@@ -352,10 +352,22 @@ describe("QueryState contrato da query", () => {
         {() => null}
       </QueryState>,
     );
-    // O slot não recebe `className`: o invólucro leva a classe do `hide`.
-    expect(screen.getByRole("button", { name: "Recarregar faturas" }).parentElement).toHaveClass(
-      "max-md:hidden",
+    // O slot não recebe `className`: o invólucro leva a classe do `hide` e,
+    // fora da faixa, `contents` (não muda o layout).
+    const wrapper = () => screen.getByRole("button", { name: "Recarregar faturas" }).parentElement;
+    expect(wrapper()).toHaveClass("contents", "max-md:hidden");
+    rerender(
+      <QueryState
+        query={{ status: "error", error: new Error("falhou") }}
+        hide
+        slots={{ error: () => <button type="button">Recarregar faturas</button> }}
+      >
+        {() => null}
+      </QueryState>,
     );
+    // Sempre escondido: o `hidden` vence o `contents` no merge.
+    expect(screen.getByText("Recarregar faturas").parentElement).toHaveClass("hidden");
+    expect(screen.getByText("Recarregar faturas").parentElement).not.toHaveClass("contents");
     rerender(
       <QueryState query={{ status: "error", error: new Error("falhou") }} hide="mobile">
         {() => null}

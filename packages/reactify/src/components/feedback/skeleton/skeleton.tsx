@@ -4,7 +4,11 @@ import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { LoadingRegion } from "./loading-region";
-import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import {
+  useHideFromDefaults,
+  useKitDefaults,
+  type KitCommonProps,
+} from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
@@ -137,12 +141,14 @@ export type SkeletonProps =
  * preset devolve só os filhos, sem raiz, e o `hide` não vale (aviso em dev).
  */
 export function Skeleton(allProps: SkeletonProps) {
-  // O `hide` vira classe pelo `useKitDefaults` e não segue para o DOM.
+  // O `hide` (da instância ou dos padrões) vira classe à parte e não segue
+  // para o DOM: o aviso de `loading={false}` lê o resolvido.
   const { hide, ...props } = allProps;
+  const hidden = useHideFromDefaults("Skeleton", hide);
   // Só `table`, `list` e `card` têm densidade; os demais ignoram o valor resolvido.
   const {
     density = "default",
-    className,
+    className: ownClassName,
     classNames,
   } = useKitDefaults("Skeleton", {
     density:
@@ -151,8 +157,9 @@ export function Skeleton(allProps: SkeletonProps) {
         : undefined,
     className: props.className,
     classNames: props.classNames,
-    hide,
+    hide: false,
   });
+  const className = cn(ownClassName, hidden) || undefined;
   const block = classNames?.block;
   if (props.preset !== undefined && props.loading === undefined && hasContent(props.children)) {
     warnOnce(
@@ -162,7 +169,7 @@ export function Skeleton(allProps: SkeletonProps) {
   // Sem carregar, só o conteúdo: nenhuma região anuncia "Carregando" à toa. Não
   // há raiz para o `hide`: ele vale só enquanto carrega.
   if (props.preset !== undefined && props.loading === false) {
-    if (hide !== undefined && hide !== false) {
+    if (hidden) {
       warnOnce(
         "Skeleton: `hide` com `loading={false}` não esconde os filhos (o esqueleto devolve só o conteúdo, sem raiz). Ponha o `hide` na peça do conteúdo.",
       );
