@@ -113,6 +113,15 @@ export const buttonSizeTables: ResponsiveTables<ButtonSizeName> = {
   },
 };
 
+// O raio da pílula na base (e no tamanho fixo): metade da altura de cada
+// tamanho, a do celular e, de `sm:` para cima, a de mesa.
+const pillRadiusBase: Record<ButtonSizeName, string> = {
+  sm: "[--loading-radius:calc(var(--spacing)*4)]",
+  md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
+  lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
+  icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
+};
+
 /**
  * O raio do traço da borda de carregamento na pílula (`rounded="full"`) com o
  * `size` por breakpoint: metade da altura de cada tamanho na faixa, a do
@@ -120,12 +129,7 @@ export const buttonSizeTables: ResponsiveTables<ButtonSizeName> = {
  */
 export const buttonPillRadiusTables: ResponsiveTables<ButtonSizeName> = {
   screen: {
-    base: {
-      sm: "[--loading-radius:calc(var(--spacing)*4)]",
-      md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
+    base: pillRadiusBase,
     sm: {
       sm: "sm:[--loading-radius:calc(var(--spacing)*4)]",
       md: "sm:[--loading-radius:calc(var(--spacing)*4.5)]",
@@ -151,13 +155,9 @@ export const buttonPillRadiusTables: ResponsiveTables<ButtonSizeName> = {
       icon: "xl:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
   },
+  // A base segue a tela, como a altura de toque em `buttonSizeTables`.
   container: {
-    base: {
-      sm: "[--loading-radius:calc(var(--spacing)*4)]",
-      md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
+    base: pillRadiusBase,
     sm: {
       sm: "@kit-sm:[--loading-radius:calc(var(--spacing)*4)]",
       md: "@kit-sm:[--loading-radius:calc(var(--spacing)*4.5)]",
