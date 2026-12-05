@@ -8,6 +8,8 @@
  */
 import { format as formatWithPattern, isValid, parse } from "date-fns";
 
+import { warnOnce } from "./dev-warning";
+
 /**
  * Como um número aparece: inteiro com milhar, decimal (até 2 casas), porcentagem
  * (recebe a fração: `0.125` vira "12,5%"), dinheiro na moeda dada, duração em
@@ -19,7 +21,8 @@ export type NumberFormat = "integer" | "decimal" | "percent" | "currency" | "dur
 /**
  * O locale do número, para `currency` a moeda (código ISO 4217, como `"BRL"`)
  * e, para `decimal` e `percent`, `fractionDigits`: as casas fixas (mínimo e
- * máximo). Sem ele, `decimal` mostra até 2 casas e `percent` até 1.
+ * máximo), um inteiro de 0 a 20 (fora disso, avisa em dev e limita). Sem ele,
+ * `decimal` mostra até 2 casas e `percent` até 1.
  */
 export interface NumberFormatOptions {
   locale: string;
@@ -41,11 +44,33 @@ const numberOptions = {
 // `Intl.*Format` a cada chamada.
 const numberFormatCache = new Map<string, Intl.NumberFormat>();
 
+const MAX_FRACTION_DIGITS = 20;
+
+/**
+ * As casas dentro de 0–20, inteiras: fora da faixa, o `Intl` lança
+ * `RangeError` (ou aceita, conforme o motor). Avisa em dev e limita; valor que
+ * não é número vira o padrão do formato.
+ */
+function clampFractionDigits(fractionDigits: number | undefined): number | undefined {
+  if (fractionDigits === undefined) return undefined;
+  const valid = Number.isFinite(fractionDigits);
+  const clamped = valid
+    ? Math.min(MAX_FRACTION_DIGITS, Math.max(0, Math.trunc(fractionDigits)))
+    : undefined;
+  if (clamped !== fractionDigits) {
+    warnOnce(
+      `formatNumber: \`fractionDigits\` ${fractionDigits} fora de 0 a ${MAX_FRACTION_DIGITS} (inteiro); vale ${clamped ?? "o padrão do formato"}. Passe um inteiro de 0 a ${MAX_FRACTION_DIGITS}.`,
+    );
+  }
+  return clamped;
+}
+
 function numberFormatter(
   kind: keyof typeof numberOptions,
   locale: string,
-  fractionDigits?: number,
+  rawFractionDigits?: number,
 ): Intl.NumberFormat {
+  const fractionDigits = clampFractionDigits(rawFractionDigits);
   const key = `${locale}\u0000${kind}\u0000${fractionDigits ?? ""}`;
   let formatter = numberFormatCache.get(key);
   if (!formatter) {

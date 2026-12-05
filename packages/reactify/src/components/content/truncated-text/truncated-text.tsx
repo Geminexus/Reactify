@@ -85,7 +85,13 @@ export function TruncatedText(allProps: TruncatedTextProps) {
         render={render ?? <span />}
         // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
         tabIndex={clipped ? 0 : undefined}
-        className={cn("block min-w-0 truncate rounded-sm focus-visible:focus-outline", className)}
+        className={cn(
+          // O recuo inicial com margem negativa deixa espaço para a cauda de
+          // "j" e afins, que passa da borda à esquerda e o `overflow` cortaria;
+          // o texto fica no mesmo lugar.
+          "-ms-[0.125em] block min-w-0 truncate rounded-sm ps-[0.125em] focus-visible:focus-outline",
+          className,
+        )}
       >
         {text}
       </TooltipTrigger>

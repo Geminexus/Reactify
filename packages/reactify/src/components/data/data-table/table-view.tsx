@@ -51,7 +51,8 @@ const stickyHeadClass =
  * da primeira de texto, senão o id.
  */
 function rowLabel<R>(columns: readonly ColumnConfig<R>[], id: string, item: R): string {
-  const column = columns.find((c) => c.priority === 1) ?? columns.find((c) => c.type === "text");
+  const column =
+    columns.find((c) => c.priority === 1) ?? columns.find((c) => (c.type ?? "text") === "text");
   const value = column ? cellValue(column, item) : undefined;
   return value === undefined || value === null || value === "" ? id : String(value);
 }

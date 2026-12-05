@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   compareText,
@@ -82,6 +82,17 @@ describe("formatNumber", () => {
     expect(formatNumber("decimal", 1234.5, { locale: "pt-BR", fractionDigits: 2 })).toBe(
       "1.234,50",
     );
+  });
+
+  it("fractionDigits fora de 0 a 20 avisa e limita", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const twenty = `1.5${"0".repeat(19)}`;
+
+    expect(formatNumber("decimal", 1.5, { locale: "en-US", fractionDigits: 25 })).toBe(twenty);
+    expect(formatNumber("decimal", 1.5, { locale: "en-US", fractionDigits: 25 })).toBe(twenty);
+
+    expect(error).toHaveBeenCalledTimes(1);
+    error.mockRestore();
   });
 
   it("percent recebe a fração, com até 1 casa", () => {

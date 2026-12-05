@@ -18,8 +18,27 @@ interface ColumnBase<R> {
    * (o padrão) só aparece na tabela larga.
    */
   priority?: 1 | 2 | 3;
-  /** Ordena pelo cabeçalho. Ignorado no modo server (a ordem é a que o servidor devolve). */
+  /**
+   * Ordena pelo cabeçalho (e entra no seletor de ordem do cartão). No modo
+   * `client`, o padrão é `true` em `text`, `number`, `date` e `status`, e em
+   * `custom` com `accessor` ou `sort`; `false` em `actions`. No modo `server`,
+   * o padrão é `false` em toda coluna: ligue só onde o backend ordena (a troca
+   * chega em `state.sort`, e as linhas ficam na ordem recebida).
+   */
   sortable?: boolean;
+  /**
+   * Comparador próprio das linhas, no modo `client`; vence a regra do tipo, e
+   * a ordem decrescente o inverte.
+   */
+  sort?: (a: R, b: R) => number;
+  /** Alinhamento da célula e do cabeçalho. Padrão: `end` em `number`, `start` no resto. */
+  align?: "start" | "center" | "end";
+  /**
+   * Troca só o desenho da célula: a ordem, o filtro e a busca seguem o tipo
+   * da coluna (e o `accessor`). Para coluna sem semântica de tipo, use
+   * `type: "custom"`.
+   */
+  cell?: (row: R) => ReactNode;
   /**
    * Largura da coluna na tabela larga (CSS, como `"12rem"`), aplicada por
    * `<colgroup>` à tabela com dados e à da primeira carga. Com largura em
@@ -35,16 +54,35 @@ interface ColumnBase<R> {
   width?: string;
 }
 
+/**
+ * Uma coluna da `DataTable`. Sem `type`, é texto. O tipo dá o desenho e as
+ * regras de ordem, filtro e busca do motor de dados (`DataField`): texto
+ * filtra por trecho e ordena pelo locale; número e data, pelo valor;
+ * `status`, pela ordem das chaves do mapa.
+ *
+ * @example
+ * const columns: ColumnConfig<Order>[] = [
+ *   { id: "number", header: "Pedido", href: (order) => `/pedidos/${order.id}` },
+ *   { id: "total", header: "Total", type: "number", format: "currency" },
+ * ];
+ */
 export type ColumnConfig<R> =
-  | (ColumnBase<R> & { type: "text" })
+  | (ColumnBase<R> & {
+      /** Texto (o padrão), cortado com tooltip quando não cabe. */
+      type?: "text";
+      /** Destino da linha: o texto vira link pelo `linkRenderer` do `KitProvider`. */
+      href?: (row: R) => string | undefined;
+    })
   | (ColumnBase<R> & {
       type: "status";
       /**
        * Aparência de cada valor (rótulo, cor, ícone), desenhada como carimbo
-       * do `Chip`. Valor fora do mapa lança erro e derruba a tabela inteira.
-       * Declare o mapa com `satisfies Record<OrderStatus, ChipAppearance>`
-       * (`OrderStatus` é a união dos valores da coluna): um valor novo sem
-       * aparência vira erro de tipo, não erro na tela.
+       * do `Chip`. A ordem das chaves é a ordem de ordenação (declare da mais
+       * grave à mais leve, por exemplo). Valor fora do mapa lança erro e
+       * derruba a tabela inteira. Declare o mapa com
+       * `satisfies Record<OrderStatus, ChipAppearance>` (`OrderStatus` é a
+       * união dos valores da coluna): um valor novo sem aparência vira erro de
+       * tipo, não erro na tela.
        */
       statuses: Record<string, ChipAppearance>;
     })
@@ -53,11 +91,25 @@ export type ColumnConfig<R> =
       /** Dia e hora (`datetime`, o padrão), só o dia (`date`) ou só a hora (`time`). */
       format?: DateFormat;
     })
-  | (ColumnBase<R> & { type: "number"; format: NumberFormat })
+  | (ColumnBase<R> & {
+      type: "number";
+      /** Formato do número (padrão `integer`). */
+      format?: NumberFormat;
+      /** Casas fixas em `decimal` e `percent`: um inteiro de 0 a 20. */
+      fractionDigits?: number;
+    })
   | (ColumnBase<R> & { type: "actions"; actions: (row: R) => ActionConfig[] })
-  | (ColumnBase<R> & { type: "custom"; cell: (row: R) => ReactNode });
+  | (ColumnBase<R> & {
+      /**
+       * Coluna sem semântica de tipo: ordena só com `accessor` ou `sort` e
+       * filtra por igualdade. Para só trocar o desenho de uma coluna de
+       * texto, número, data ou estado, use `cell` nela.
+       */
+      type: "custom";
+      cell: (row: R) => ReactNode;
+    });
 
-export type ColumnType = ColumnConfig<unknown>["type"];
+export type ColumnType = NonNullable<ColumnConfig<unknown>["type"]>;
 
 /** Valor bruto da célula: o `accessor` ou a propriedade de mesmo `id`. */
 export function cellValue<R>(column: ColumnConfig<R>, row: R): unknown {
@@ -74,7 +126,7 @@ function Missing() {
   );
 }
 
-/** Conteúdo de uma célula conforme o tipo da coluna. */
+/** Conteúdo de uma célula conforme o tipo da coluna (ou o `cell` dela). */
 export function CellContent<R>({
   column,
   row,
@@ -85,11 +137,13 @@ export function CellContent<R>({
   /** Nome da linha, para o nome acessível do menu de ações. */
   rowLabel: string;
 }) {
-  const { messages } = useKit();
+  const { messages, linkRenderer: renderLink } = useKit();
   const { formatDate, formatNumber } = useFormat();
+  if (column.cell) return <>{column.cell(row)}</>;
   switch (column.type) {
     case "custom":
-      return <>{column.cell(row)}</>;
+      // `cell` é obrigatório no `custom`: já desenhado acima.
+      return null;
     case "actions":
       return <ActionMenu actions={column.actions(row)} label={messages.actionsOf(rowLabel)} />;
     case "status": {
@@ -108,7 +162,9 @@ export function CellContent<R>({
       );
     }
     case "number": {
-      const text = formatNumber(column.format, cellValue(column, row));
+      const text = formatNumber(column.format ?? "integer", cellValue(column, row), {
+        fractionDigits: column.fractionDigits,
+      });
       return text === undefined ? (
         <Missing />
       ) : (
@@ -123,10 +179,24 @@ export function CellContent<R>({
         <span className="whitespace-nowrap tabular-nums">{text}</span>
       );
     }
+    case undefined:
     case "text": {
       const value = cellValue(column, row);
       if (value === undefined || value === null || value === "") return <Missing />;
-      return <TruncatedText text={String(value)} />;
+      const text = String(value);
+      const href = column.href?.(row);
+      return (
+        <TruncatedText
+          text={text}
+          className={href === undefined ? undefined : linkClass}
+          render={href === undefined ? undefined : renderLink(href, text, {})}
+        />
+      );
     }
   }
 }
+
+// O link da célula: a tinta do texto, sublinhado na cor da marca (o mesmo do
+// link de texto corrido do kit).
+const linkClass =
+  "text-foreground underline decoration-brand underline-offset-2 hover:decoration-2 focus-visible:focus-outline";
