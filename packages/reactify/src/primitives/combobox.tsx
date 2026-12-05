@@ -125,6 +125,11 @@ function ComboboxContent({
   );
 }
 
+/**
+ * A lista de opções. Dê nome a ela com `aria-labelledby` (o id do rótulo) ou
+ * `aria-label`: o Base UI não liga o rótulo à lista, e a isenção que vem do
+ * `aria-controls` do input some ao fechar, enquanto a saída ainda anima.
+ */
 function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   return (
     <ComboboxPrimitive.List

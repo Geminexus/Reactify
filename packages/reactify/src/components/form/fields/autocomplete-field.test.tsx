@@ -96,10 +96,24 @@ describe("campo autocomplete", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ ownerId: "u-03" }));
   });
 
-  it("a lista aberta tem o rótulo do campo como nome, também com opção indisponível", async () => {
+  it("a lista tem o rótulo do campo como nome desde que entra no DOM", async () => {
     // O `aria-controls` do input só isenta a lista de nome enquanto ela está
     // aberta; no fechamento animado ela segue montada sem ele, e precisa do
-    // próprio nome desde o primeiro quadro.
+    // próprio nome. A opção indisponível repete o cenário da story.
+    // O observador guarda o `aria-labelledby` da lista no commit em que ela entra.
+    const labelledAtInsert: (string | null)[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof HTMLElement)) continue;
+          const list = node.matches('[role="listbox"]')
+            ? node
+            : node.querySelector('[role="listbox"]');
+          if (list) labelledAtInsert.push(list.getAttribute("aria-labelledby"));
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
     render(
       <AutocompleteField
         label="Produto"
@@ -111,9 +125,16 @@ describe("campo autocomplete", () => {
     );
 
     await userEvent.type(screen.getByRole("combobox", { name: "Produto" }), "facas");
-    await screen.findByRole("option", { name: /Jogo de facas inox/ });
+    await screen.findByRole("listbox", { name: "Produto" });
+    observer.disconnect();
 
-    expect(screen.getByRole("listbox", { name: "Produto" })).toBeInTheDocument();
+    const label = screen.getByText("Produto", { selector: "label, label *" }).closest("label");
+    expect(label?.id).toMatch(/-label$/);
+    expect(labelledAtInsert[0]).toBe(label?.id);
+    expect(screen.getByRole("option", { name: /Jogo de facas inox/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("valor inicial fora da primeira busca pede o rótulo a loadOption", async () => {
