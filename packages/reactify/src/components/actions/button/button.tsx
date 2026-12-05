@@ -125,11 +125,12 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
   /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */
   appendIcon?: ReactNode;
   /**
-   * Em andamento: bloqueia novos cliques sem tirar o foco do botão. Com ícone
-   * à esquerda (`prependIcon` ou o primeiro filho elemento), o indicador toma o
-   * lugar dele; sem ícone, o indicador cobre o conteúdo, que fica transparente,
-   * para a largura não mudar. Em `text` e `plain` sem ícone, que não têm caixa,
-   * o indicador entra antes do rótulo, que continua visível.
+   * Em andamento: bloqueia novos cliques sem tirar o foco do botão. Só o
+   * `prependIcon` (ou um `<svg>` que seja filho direto) cede o lugar ao
+   * indicador; sem ele, o indicador cobre o conteúdo, que fica transparente no
+   * lugar, e a largura e o nome acessível não mudam. Em `text` e `plain` sem
+   * ícone, que não têm caixa, o indicador entra antes do rótulo, que continua
+   * visível.
    *
    * O rótulo fica o mesmo enquanto carrega: trocar o texto ("Salvar" →
    * "Salvando") muda a largura do botão. O indicador e o `aria-busy` dizem que
@@ -408,11 +409,16 @@ function SuccessLayers({
 
 const spinnerClass = "animate-spin motion-reduce:animate-none";
 
+/** Um `<svg>` escrito direto (não um componente nem um `<span>` com o rótulo). */
+function isSvgElement(node: ReactNode): boolean {
+  return isValidElement(node) && node.type === "svg";
+}
+
 /**
- * Conteúdo do botão carregando. O `prependIcon` ou, sem ele, o primeiro filho
- * elemento (não texto) é tido como o ícone à esquerda e dá lugar ao
- * indicador; sem nenhum, o indicador fica por cima do conteúdo transparente,
- * sem deslocar o layout.
+ * Conteúdo do botão carregando. O `prependIcon` ou, sem ele, um `<svg>` que
+ * seja o primeiro filho direto dá lugar ao indicador. Outro conteúdo (texto,
+ * `<span>`, um componente de ícone) nunca sai: fica no lugar, transparente,
+ * sob o indicador, e a largura e o nome acessível não mudam.
  *
  * `inline` (text e plain): sem caixa para dar forma ao botão, o indicador
  * sozinho não diz o que acontece; ele entra antes do rótulo, que segue visível.
@@ -431,7 +437,7 @@ function LoadingContent({
   spinnerClassName?: string;
 }) {
   const [first, ...rest] = Children.toArray(children);
-  if (hasPrepend || (inline && !isValidElement(first))) {
+  if (hasPrepend || (inline && !isSvgElement(first))) {
     return (
       <>
         <KitIcon
@@ -444,7 +450,7 @@ function LoadingContent({
       </>
     );
   }
-  if (isValidElement(first)) {
+  if (isSvgElement(first)) {
     return (
       <>
         <KitIcon
