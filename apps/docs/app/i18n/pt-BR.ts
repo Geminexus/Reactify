@@ -82,6 +82,8 @@ export interface SearchMessages {
   apiGroup: string;
   /** Cabeçalho do grupo quando a busca não acha nada (o texto buscado segue no campo). */
   noResults: string;
+  /** O que o leitor de tela ouve quando a lista muda (`count` já formatado). */
+  resultsCount: (total: number, count: string) => string;
   /** O link para a lista de todas as peças. */
   allComponents: string;
   /** O grupo do aviso, quando a busca não funciona. */
@@ -176,6 +178,7 @@ export const ptBR: SiteMessages = {
     start: "Seções",
     apiGroup: "API",
     noResults: "Nada encontrado",
+    resultsCount: (total, count) => (total === 1 ? "1 resultado" : `${count} resultados`),
     allComponents: "Todos os componentes",
     unavailable: "Busca indisponível",
     devOnly: "A busca só funciona no site gerado",
@@ -187,7 +190,7 @@ export const ptBR: SiteMessages = {
     summary:
       "Kit de UI para React (@geminexus/reactify): casca, formulário, dados e feedback, com tema por tokens e customização em camadas.",
     intro: ({ full, components }) =>
-      `Cada página tem a versão em Markdown no mesmo endereço, com \`.md\` no fim. A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
+      `Cada página tem a versão em Markdown no mesmo endereço, sem a barra final e com \`.md\` no fim (\`/componentes/chip.md\`). A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
     api: "API",
     apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
   },

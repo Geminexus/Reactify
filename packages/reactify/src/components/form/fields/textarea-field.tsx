@@ -32,6 +32,8 @@ export type TextareaFieldConfig = Extract<FieldConfig, { type: "textarea" }>;
  * (`fieldParts`).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function TextareaFieldRenderer({
   config,

@@ -47,6 +47,8 @@ const sanitize = (text: string, pattern: "numeric" | "alphanumeric") =>
  * 36px a partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function OtpFieldRenderer({
   config,

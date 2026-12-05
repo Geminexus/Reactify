@@ -6,7 +6,7 @@
   "scripts": {
     "api": "node scripts/build-api.mjs",
     "dev": "node scripts/build-api.mjs && react-router dev --host 0.0.0.0 --port 16108 --strictPort",
-    "build": "node scripts/build-api.mjs && react-router build && pagefind --silent",
+    "build": "node scripts/build-api.mjs && react-router build && pagefind --silent && node scripts/prune-pagefind.mjs",
     "typecheck": "react-router typegen && tsc --noEmit",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "format": "prettier --write --cache .",

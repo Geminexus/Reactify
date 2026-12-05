@@ -37,6 +37,8 @@ const stepButton =
  * (`fieldParts`); o `control` é o input do número, entre os passos.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function NumberFieldRenderer({
   config,

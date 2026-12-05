@@ -68,6 +68,15 @@ type PickerProps =
       getId: (item: { id: number }) => string;
     };
 
+/**
+ * Campo exportado que só o kit usa.
+ *
+ * @internal
+ */
+export function Secret({ label }: { label: string }) {
+  return <span>{label}</span>;
+}
+
 /** Lista com overload de props. */
 export function Picker(props: PickerProps) {
   return <ul>{String(props.getId)}</ul>;
@@ -127,12 +136,20 @@ function propOf(component, name) {
 
 describe("extractApi", () => {
   it("gera só o que o índice exporta, com o import dele", () => {
-    expect(docs.map((item) => item.path)).toEqual(["Box", "Panel", "Picker", "Widget"]);
+    expect(docs.map((item) => item.path)).toEqual(["Box", "Panel", "Picker", "Secret", "Widget"]);
     expect(docOf("Widget")).toMatchObject({
       name: "Widget",
       import: "@exemplo/kit",
       description: "Caixa de exemplo.",
     });
+  });
+
+  it("marca `internal: true` a peça exportada com `@internal` no TSDoc, e só ela", () => {
+    expect(docOf("Secret")).toMatchObject({
+      internal: true,
+      description: "Campo exportado que só o kit usa.",
+    });
+    expect(docOf("Widget")).not.toHaveProperty("internal");
   });
 
   it("põe o on* em events e o tira de props", () => {

@@ -33,6 +33,8 @@ export type CurrencyFieldConfig = Extract<FieldConfig, { type: "currency" }>;
  * (`fieldParts`).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function CurrencyFieldRenderer({
   config,

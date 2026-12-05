@@ -222,8 +222,10 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 	$(RUN) -p $(DOCS_PORT):$(DOCS_PORT) $(TOOLS_IMAGE) \
 	  pnpm --filter $(DOCS) run dev
 
+# `DOCS_SITE_URL=https://…` (opcional) põe a origem publicada nos links do
+# `llms.txt` e dos `.md` (absolutos, como o llmstxt.org pede); sem ela, relativos.
 docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
-	$(RUN) -e DOCS_BASE $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
+	$(RUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
 # ── release ─────────────────────────────────────────────────────────────────
 # Interativo (precisa de TTY): cria o .changeset/*.md da mudança.

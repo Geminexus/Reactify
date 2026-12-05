@@ -63,6 +63,8 @@ function snapToMarks(
  * `indicator` (o trecho preenchido) e `thumb` (cada polegar).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function SliderFieldRenderer({
   config,

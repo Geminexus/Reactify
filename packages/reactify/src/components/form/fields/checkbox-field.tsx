@@ -51,6 +51,8 @@ function toValues(value: unknown): FieldOptionValue[] {
  * `control` (a caixa de marcar) e `option` (a linha de cada opção do grupo).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function CheckboxFieldRenderer(props: FieldRendererProps<CheckboxFieldConfig>) {
   return props.config.options ? (

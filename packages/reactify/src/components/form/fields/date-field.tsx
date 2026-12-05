@@ -329,6 +329,8 @@ function FieldCalendar({
  * calendário dentro dele).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function DateFieldRenderer({
   config,

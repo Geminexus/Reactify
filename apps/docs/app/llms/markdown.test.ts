@@ -91,8 +91,29 @@ describe("componentDocMarkdown", () => {
     expect(markdown).toContain("### Exemplos\n\n#### Filtros de entrega");
   });
 
+  it("importa todas as peças da página que saem do mesmo módulo, numa linha", () => {
+    const groupApi: ApiDoc = { ...chipApi, name: "ChipGroup" };
+    const primitive: ApiDoc = { ...chipApi, name: "Kbd", import: "@geminexus/reactify/primitives" };
+    const text = componentDocMarkdown(
+      { ...chipDoc, api: ["Chip", "ChipGroup", "Kbd"] },
+      [chipApi, groupApi, primitive],
+      context,
+    );
+    expect(text).toContain(
+      '```tsx\nimport { Chip, ChipGroup } from "@geminexus/reactify";\nimport { Kbd } from "@geminexus/reactify/primitives";\n```',
+    );
+  });
+
   it("aponta os links do site para o .md com a base", () => {
     expect(markdown).toContain("[Cor](/Reactify/estilos/cor.md)");
+  });
+
+  it("aceita base absoluta (o endereço publicado, DOCS_SITE_URL)", () => {
+    const text = componentDocMarkdown(chipDoc, [chipApi], {
+      ...context,
+      base: "https://exemplo.dev/Reactify/",
+    });
+    expect(text).toContain("[Cor](https://exemplo.dev/Reactify/estilos/cor.md)");
   });
 
   it("traz a tabela de API do ApiDoc, com a barra escapada e a obrigatória marcada", () => {
@@ -214,5 +235,32 @@ describe("llmsComponents e llmsFull", () => {
     const text = llmsFull(pages);
     for (const page of pages) expect(text).toContain(page.markdown.trim());
     expect(text.indexOf("# Instalação")).toBeLessThan(text.indexOf("# Chip"));
+  });
+});
+
+describe("peça interna (`internal` no ApiDoc)", () => {
+  const withInternal: LlmsPage[] = [
+    ...pages,
+    {
+      path: "/api/TextFieldRenderer",
+      title: "TextFieldRenderer",
+      description: "Texto de uma linha.",
+      section: "api",
+      internal: true,
+      markdown: "# TextFieldRenderer\n\nInterno.\n",
+    },
+  ];
+
+  it("fica fora do llms.txt, do llms-full e do llms-components", () => {
+    expect(llmsIndex(withInternal, context)).not.toContain("TextFieldRenderer");
+    expect(llmsFull(withInternal)).not.toContain("TextFieldRenderer");
+    expect(llmsComponents(withInternal)).not.toContain("TextFieldRenderer");
+    expect(llmsFull(withInternal)).toContain("# Button");
+  });
+});
+
+describe("intro do llms.txt", () => {
+  it("diz que o .md vem sem a barra final", () => {
+    expect(llmsIndex(pages, context)).toMatch(/sem a barra final/);
   });
 });

@@ -234,7 +234,8 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
   });
 
   return (
-    <div className="@container relative flex flex-col gap-3">
+    // `data-api-table`: o `pagefind.yml` tira as abas e o cabeçalho do índice.
+    <div data-api-table="" className="@container relative flex flex-col gap-3">
       <TextField
         label={messages.api.filter}
         placeholder={messages.api.filter}

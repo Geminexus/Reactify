@@ -68,7 +68,11 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
   });
 }
 
-/** Host do `confirm()`. Quem monta é o `KitProvider`; o app não monta outro. */
+/**
+ * Host do `confirm()`. Quem monta é o `KitProvider`; o app não monta outro.
+ *
+ * @internal
+ */
 export function ConfirmHost() {
   const { messages } = useKit();
   const [pending, setPending] = useState<Pending | null>(null);

@@ -546,6 +546,8 @@ function OptionsPopup({
  * partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function AutocompleteFieldRenderer({
   config,

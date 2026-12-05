@@ -10,7 +10,8 @@ import { useMemo, type ReactNode } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 
 import { pageTitle, useSiteLocale, type SiteMessages } from "../i18n";
-import { resolvePath } from "../lib/locale";
+import { markdownHref } from "../llms/href";
+import { resolvePath, withoutBase } from "../lib/locale";
 import type { TocItem } from "../lib/mdx-toc";
 import { buildNav, neighbors, type ContentEntry, type NavSection } from "../lib/nav";
 import { InlineMarkdown, plainText } from "../page/markdown-text";
@@ -41,6 +42,8 @@ export interface RouteHeader {
   breadcrumbs: BreadcrumbConfig[];
   /** Ao lado do título (o import, o link do JSON). */
   meta?: ReactNode;
+  /** `false` tira a página da busca (a API de uma peça interna). Padrão `true`. */
+  searchable?: boolean;
 }
 
 /**
@@ -91,6 +94,13 @@ export default function DocLayout() {
   const title = pageTitle(messages, entry?.title ?? routeHeader?.tabTitle ?? routeHeader?.title);
   const breadcrumbs = entry ? trail(entry, nav, messages) : routeHeader?.breadcrumbs;
   const description = entry?.description ?? routeHeader?.description;
+  const searchable = entry !== undefined || routeHeader?.searchable !== false;
+  // A versão em Markdown da página (para agentes que leem o HTML): o mesmo
+  // endereço, sem a barra final, com `.md`.
+  const markdown = markdownHref(
+    withoutBase(pathname, import.meta.env.BASE_URL),
+    import.meta.env.BASE_URL,
+  );
 
   return (
     <AppShell
@@ -100,14 +110,15 @@ export default function DocLayout() {
     >
       <title>{title}</title>
       {description && <meta name="description" content={plainText(description)} />}
+      {(entry || routeHeader) && <link rel="alternate" type="text/markdown" href={markdown} />}
       <div className="px-4 py-6 md:px-8 md:py-8">
         <Container width="contained" gutters={false} className="flex gap-10">
           <Page
             className="flex-1 p-0 md:p-0"
             // O que a busca (Pagefind, no build) indexa: só a página, com a
             // seção para agrupar o resultado; a rota fora do conteúdo é a API.
-            data-pagefind-body=""
-            data-pagefind-meta={`section:${entry?.section ?? "api"}`}
+            data-pagefind-body={searchable ? "" : undefined}
+            data-pagefind-meta={searchable ? `section:${entry?.section ?? "api"}` : undefined}
             breadcrumbs={
               breadcrumbs && <Breadcrumbs items={breadcrumbs} data-pagefind-ignore="all" />
             }
