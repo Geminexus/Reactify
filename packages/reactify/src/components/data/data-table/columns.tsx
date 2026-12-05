@@ -131,11 +131,18 @@ export function CellContent<R>({
   column,
   row,
   rowLabel,
+  itemHref,
 }: {
   column: ColumnConfig<R>;
   row: R;
   /** Nome da linha, para o nome acessível do menu de ações. */
   rowLabel: string;
+  /**
+   * O destino do item (`itemHref` da `DataTable`), só na célula do nome: sem
+   * `href` próprio na coluna, o texto vira esse link, fora do Tab (a linha é
+   * a parada, e o Enter nela segue o link).
+   */
+  itemHref?: string;
 }) {
   const { messages, linkRenderer: renderLink } = useKit();
   const { formatDate, formatNumber } = useFormat();
@@ -184,12 +191,17 @@ export function CellContent<R>({
       const value = cellValue(column, row);
       if (value === undefined || value === null || value === "") return <Missing />;
       const text = String(value);
-      const href = column.href?.(row);
+      const own = column.href !== undefined;
+      const href = own ? column.href?.(row) : itemHref;
       return (
         <TruncatedText
           text={text}
           className={href === undefined ? undefined : linkClass}
-          render={href === undefined ? undefined : renderLink(href, text, {})}
+          render={
+            href === undefined
+              ? undefined
+              : renderLink(href, text, own || itemHref === undefined ? {} : { tabIndex: -1 })
+          }
         />
       );
     }

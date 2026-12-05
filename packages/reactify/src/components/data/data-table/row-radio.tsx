@@ -13,6 +13,7 @@ import {
  * `RadioGroup`: o grupo do Base UI pede um contêiner único, que não cabe
  * entre `<tr>`, e o radio nativo não desmarca no clique nem deveria andar por
  * setas aqui. Clicar no marcado desmarca (a seleção única aceita nenhuma).
+ * Fica fora do Tab: a linha focada marca com Espaço.
  */
 export function RowRadio({
   checked,
@@ -36,6 +37,8 @@ export function RowRadio({
       aria-label={messages.selectRow(label)}
       data-checked={checked ? "" : undefined}
       disabled={disabled}
+      // Fora do Tab: pelo teclado, quem marca é a linha (Espaço).
+      tabIndex={-1}
       // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
       className={cn(radioItemClassName, "@max-2xl:after:-inset-3.5")}
       onClick={onToggle}

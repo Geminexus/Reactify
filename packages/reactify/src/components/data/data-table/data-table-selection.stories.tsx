@@ -583,6 +583,38 @@ export const SelecionarOsFiltrados = meta.story({
   },
 });
 
+export const SelecionarOsFiltradosCelular = meta.story({
+  ...SelecionarOsFiltrados.input,
+  name: "Selecionar os filtrados no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    // No cartão não há cabeçalho: a caixa da página fica no começo do resumo.
+    const pageBox = canvas.getByRole("checkbox", { name: "Selecionar esta página" });
+    const pageLabel = pageBox.closest("label");
+    await expect(pageLabel?.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    // Alinhada às caixas dos cartões.
+    const firstRowBox = canvas.getAllByRole("checkbox", { name: /^Selecionar (?!esta)/ })[0];
+    await expect(
+      Math.abs(pageBox.getBoundingClientRect().left - firstRowBox.getBoundingClientRect().left),
+    ).toBeLessThan(1);
+
+    await userEvent.click(pageBox);
+    const selectAll = await canvas.findByRole("button", { name: "Selecionar os 24" });
+    await expect(selectAll.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await userEvent.click(selectAll);
+    await expect(canvas.getByText("24 selecionadas")).toHaveFocus();
+    await expect(canvas.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abaixo de 672px de contêiner (`@2xl`) não há cabeçalho: “Selecionar esta página” fica no começo do resumo, alinhada às caixas dos cartões e com alvo de 44px; marcada a página, “Selecionar os N” aparece ao lado.",
+      },
+    },
+  },
+});
+
 const appliedFilters = fn();
 
 export const FiltrosNoCelular = meta.story({

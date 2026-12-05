@@ -1,13 +1,15 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 
 import { cellValue, type ColumnConfig } from "./columns";
 import { ColumnMenu } from "./column-menu";
-import { RowClickHint } from "./row-expansion";
+import { RowClickHint, followItemLink } from "./row-expansion";
+import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
 import type { RowSelection } from "./use-row-selection";
 import { RowCard, cardBodyClass, cardHeadClass, cardTableClass } from "./row-card";
 import {
+  CardPageCheckbox,
   ExpandHeader,
   HeaderCell,
   SelectAllHeader,
@@ -54,14 +56,66 @@ const stickyHeadClass =
   "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]";
 
 /**
- * Nome da linha para leitor de tela: o valor da coluna de prioridade 1, senão
- * da primeira de texto, senão o id.
+ * A coluna do nome da linha: a de prioridade 1, senão a primeira de texto. Dá
+ * o nome para leitor de tela e leva o link do item (`itemHref`).
  */
+export function nameColumnOf<R>(columns: readonly ColumnConfig<R>[]): ColumnConfig<R> | undefined {
+  return (
+    columns.find((c) => c.priority === 1) ?? columns.find((c) => (c.type ?? "text") === "text")
+  );
+}
+
+/** Nome da linha para leitor de tela: o valor da coluna do nome, senão o id. */
 function rowLabel<R>(columns: readonly ColumnConfig<R>[], id: string, item: R): string {
-  const column =
-    columns.find((c) => c.priority === 1) ?? columns.find((c) => (c.type ?? "text") === "text");
+  const column = nameColumnOf(columns);
   const value = column ? cellValue(column, item) : undefined;
   return value === undefined || value === null || value === "" ? id : String(value);
+}
+
+/** O "marcar a página": o estado da caixa e a troca. */
+interface PageSelection {
+  checked: boolean;
+  indeterminate: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+/** O "marcar a página" do cabeçalho e do cartão, a partir da página do TanStack. */
+function pageSelectionOf<R extends RowData>(
+  table: DataTableModel<R>["table"],
+  selection: RowSelection,
+): PageSelection {
+  const allPageSelected = table.getIsAllPageRowsSelected();
+  return {
+    checked: allPageSelected,
+    // O TanStack conta "alguma" com todas marcadas: o misto é só o meio-termo.
+    indeterminate: !allPageSelected && table.getIsSomePageRowsSelected(),
+    onCheckedChange: (checked) =>
+      selection.setPage(
+        // A linha travada (`isSelectable`) fica como está.
+        table
+          .getRowModel()
+          .rows.filter((row) => row.getCanSelect())
+          .map((row) => row.id),
+        checked,
+      ),
+  };
+}
+
+/**
+ * Como a linha abre: segue o link do item (o item sem destino não abre) ou
+ * chama o `onItemClick`. O evento é o do `<tr>` (o `currentTarget`).
+ */
+function rowOpener<R>(
+  item: R,
+  itemHref: ((item: R) => string | undefined) | undefined,
+  onItemClick: ((item: R) => void) | undefined,
+): ((event: MouseEvent | KeyboardEvent) => void) | undefined {
+  if (itemHref) {
+    return itemHref(item) === undefined
+      ? undefined
+      : (event) => followItemLink(event.currentTarget as Element, event);
+  }
+  return onItemClick && (() => onItemClick(item));
 }
 
 /** Layout fixo só com largura declarada em toda coluna de dados (ver `width`). */
@@ -88,6 +142,8 @@ export interface TableViewProps<R extends RowData> {
   columnVisibility: boolean;
   renderExpanded?: (row: R) => ReactNode;
   onItemClick?: (item: R) => void;
+  /** O destino do item; com ele, `onItemClick` não chega aqui (a `DataTable` avisa). */
+  itemHref?: (item: R) => string | undefined;
   /** Ids das colunas escondidas pelo menu. */
   hidden: ReadonlySet<string>;
   onHiddenChange: (hidden: ReadonlySet<string>) => void;
@@ -121,6 +177,7 @@ export function TableView<R extends RowData>({
   columnVisibility,
   renderExpanded,
   onItemClick,
+  itemHref,
   rowClassName,
   selectFiltered,
   bulkBar,
@@ -138,11 +195,21 @@ export function TableView<R extends RowData>({
   const clickHintId = useId();
   const loading = loadingRows !== undefined;
   const selectable = selection.mode !== null;
-  // Com linha marcada, ou sem `onItemClick` (não há o que abrir), o clique na
-  // linha marca ou desmarca; `selectOnRowClick={false}` deixa o clique só abrir.
-  const selecting =
-    selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !onItemClick);
+  // A linha abre com `onItemClick` ou com o link do item (`itemHref`).
+  const opens = !!onItemClick || !!itemHref;
+  // Com linha marcada, ou sem nada que abra, o clique na linha marca ou
+  // desmarca; `selectOnRowClick={false}` deixa o clique só abrir.
+  const selecting = selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !opens);
   const fixedLayout = isFixedLayout(visibleColumns);
+  const nameColumnId = nameColumnOf(columns)?.id;
+  const openOf = (item: R) => rowOpener(item, itemHref, onItemClick);
+  const rows = loading ? [] : table.getRowModel().rows;
+  // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas).
+  const focusable = rows.filter(
+    (row) => !!openOf(row.original) || (selectable && row.getCanSelect()),
+  );
+  const focus = useRowFocus(focusable.map((row) => row.id));
+  const pageSelection = pageSelectionOf(table, selection);
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
@@ -154,9 +221,7 @@ export function TableView<R extends RowData>({
 
   return (
     <div className="flex flex-col gap-3">
-      {(onItemClick || selectable) && (
-        <RowClickHint id={clickHintId} open={!!onItemClick} select={selectable} />
-      )}
+      {(opens || selectable) && <RowClickHint id={clickHintId} open={opens} select={selectable} />}
       {refreshing && (
         <span role="status" className="sr-only">
           {messages.refreshing}
@@ -172,6 +237,9 @@ export function TableView<R extends RowData>({
           <SkeletonBlock aria-hidden className="h-4 w-24" />
         ) : (
           <div className="flex flex-wrap items-center gap-x-1">
+            {selection.mode === "multiple" && rows.length > 0 && (
+              <CardPageCheckbox {...pageSelection} />
+            )}
             <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
             {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
           </div>
@@ -217,6 +285,7 @@ export function TableView<R extends RowData>({
               table={table}
               columns={visibleColumns}
               selection={selection}
+              pageSelection={pageSelection}
               expandable={!!renderExpanded}
               sticky={stickyHeader}
               cellClassName={classNames?.headerCell}
@@ -233,9 +302,11 @@ export function TableView<R extends RowData>({
               </tbody>
             ) : (
               <tbody className={cardBodyClass}>
-                {table.getRowModel().rows.map((row) => (
+                {rows.map((row) => (
                   <RowCard
                     key={row.id}
+                    rowId={row.id}
+                    focus={focus}
                     row={row.original}
                     columns={visibleColumns}
                     label={rowLabel(columns, row.id, row.original)}
@@ -249,7 +320,9 @@ export function TableView<R extends RowData>({
                     renderExpanded={renderExpanded}
                     expanded={expanded.has(row.id)}
                     onExpandedChange={(open) => setRowExpanded(row.id, open)}
-                    onOpen={onItemClick && (() => onItemClick(row.original))}
+                    onOpen={openOf(row.original)}
+                    itemHref={itemHref?.(row.original)}
+                    nameColumnId={nameColumnId}
                     clickHintId={clickHintId}
                     fixedLayout={fixedLayout}
                     classNames={classNames}
@@ -270,6 +343,7 @@ function TableHead<R extends RowData>({
   table,
   columns,
   selection,
+  pageSelection,
   expandable,
   sticky,
   cellClassName,
@@ -277,32 +351,18 @@ function TableHead<R extends RowData>({
   table: DataTableModel<R>["table"];
   columns: readonly ColumnConfig<R>[];
   selection: RowSelection;
+  /** O "marcar a página" (o mesmo do cartão). */
+  pageSelection: PageSelection;
   expandable: boolean;
   sticky: boolean;
   /** A parte `headerCell`, em toda célula do cabeçalho. */
   cellClassName?: string;
 }) {
-  const allPageSelected = table.getIsAllPageRowsSelected();
   return (
     <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>
       <tr className="border-b border-border">
         {selection.mode === "multiple" && (
-          <SelectAllHeader
-            checked={allPageSelected}
-            // O TanStack conta "alguma" com todas marcadas: o misto é só o meio-termo.
-            indeterminate={!allPageSelected && table.getIsSomePageRowsSelected()}
-            onCheckedChange={(checked) =>
-              selection.setPage(
-                // A linha travada (`isSelectable`) fica como está.
-                table
-                  .getRowModel()
-                  .rows.filter((row) => row.getCanSelect())
-                  .map((row) => row.id),
-                checked,
-              )
-            }
-            className={cellClassName}
-          />
+          <SelectAllHeader {...pageSelection} className={cellClassName} />
         )}
         {selection.mode === "single" && <SelectionHeader className={cellClassName} />}
         {expandable && <ExpandHeader className={cellClassName} />}
