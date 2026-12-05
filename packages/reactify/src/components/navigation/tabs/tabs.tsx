@@ -12,7 +12,7 @@ import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import type { Responsive } from "../../../lib/breakpoints";
+import { isByBreakpoint, resolveResponsive, type Responsive } from "../../../lib/breakpoints";
 import { useContainerDisplay, useResponsiveValue } from "../../../lib/use-container-display";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { useVisited } from "../../../hooks/use-visited";
@@ -178,11 +178,9 @@ export function Tabs(allProps: TabsProps) {
   // escopo de contêiner em volta (no servidor, o da `base`), e a vertical
   // ainda pede a raiz a partir de `md`.
   const direction =
-    useResponsiveValue(directionProp, {
-      server: "base",
-      fallback: "horizontal",
-      label: "Tabs.direction",
-    }) ?? "horizontal";
+    useResponsiveValue(directionProp, { fallback: "horizontal", label: "Tabs.direction" }) ??
+    "horizontal";
+  useVerticalBelowMdWarning(directionProp);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const { mdAndUp } = useContainerDisplay(root);
   const vertical = direction === "vertical" && mdAndUp;
@@ -373,6 +371,29 @@ function useIgnoredAlignWarning(align: NonNullable<TabsProps["align"]>, grow: bo
       `Tabs.align: "${align}" não tem efeito com grow (as abas já ocupam a largura toda). Tire o align ou o grow.`,
     );
   }, [align, grow]);
+}
+
+/**
+ * Avisa em desenvolvimento quando a `direction` por breakpoint pede a vertical
+ * só abaixo de `md`: ali a raiz nunca chega a `md`, e as abas ficam sempre na
+ * horizontal, em silêncio.
+ */
+function useVerticalBelowMdWarning(direction: NonNullable<TabsProps["direction"]>) {
+  const { mobileBreakpoint } = useKit().display;
+  const options = { mobileBreakpoint, fallback: "horizontal" as const };
+  const asksVertical = isByBreakpoint(direction) && Object.values(direction).includes("vertical");
+  const verticalFromMd =
+    asksVertical &&
+    (["md", "lg", "xl"] as const).some(
+      (name) => resolveResponsive(direction, name, options) === "vertical",
+    );
+  const silent = asksVertical && !verticalFromMd;
+  useEffect(() => {
+    if (!silent) return;
+    warnOnce(
+      "Tabs.direction: a vertical só vale com a raiz a partir de `md` (768px), e este valor só a pede abaixo disso; as abas ficam na horizontal. Peça a vertical em `md`, `lg` ou `xl`.",
+    );
+  }, [silent]);
 }
 
 const alignClasses = {

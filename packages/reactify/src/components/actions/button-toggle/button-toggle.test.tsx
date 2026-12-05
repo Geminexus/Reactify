@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderToString } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -194,6 +195,19 @@ describe("ButtonToggle por breakpoint", () => {
     const item = screen.getByRole("button", { name: "Lista" });
     expect(screen.getByTestId("icone-lista")).toBeInTheDocument();
     expect(item.textContent?.includes("Lista")).toBe(labelShown);
+  });
+
+  it("iconOnly só no celular: no servidor sai o da base, só com os ícones", () => {
+    const html = renderToString(
+      <ButtonToggle
+        label="Exibição"
+        iconOnly={{ mobile: true }}
+        defaultValue={["lista"]}
+        items={views}
+      />,
+    );
+    expect(html).toContain('data-testid="icone-lista"');
+    expect(html).not.toMatch(/>Lista</);
   });
 
   it("iconOnly em algum breakpoint com item sem ícone avisa", () => {

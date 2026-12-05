@@ -475,6 +475,28 @@ describe("Tabs direção e slots", () => {
     expect(screen.getByRole("tab", { name: "Itens" })).toHaveFocus();
   });
 
+  it("direction por breakpoint que só pede a vertical abaixo de md avisa em dev; a partir de md, não", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Tabs
+        label="Cadastro do pedido"
+        tabs={formTabs}
+        direction={{ base: "horizontal", lg: "vertical" }}
+      />,
+    );
+    expect(error).not.toHaveBeenCalledWith(expect.stringContaining("Tabs.direction"));
+
+    render(
+      <Tabs
+        label="Cadastro do pedido"
+        tabs={formTabs}
+        direction={{ base: "vertical", md: "horizontal" }}
+      />,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Tabs.direction"));
+    error.mockRestore();
+  });
+
   it("align com grow avisa em desenvolvimento que não tem efeito; na vertical, não", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<Tabs label="Visões" tabs={formTabs} align="end" direction="vertical" />);

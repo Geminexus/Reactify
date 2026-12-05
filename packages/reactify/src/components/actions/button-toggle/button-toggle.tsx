@@ -63,7 +63,7 @@ export interface ButtonToggleProps
   /**
    * Só o ícone de cada item; o `label` vira o nome acessível e a dica. Aceita
    * valor por breakpoint (`{ mobile: true }`: só ícones no celular), resolvido
-   * por JS: a troca acontece na hidratação (no servidor, o rótulo vem à vista).
+   * por JS: no servidor vale o da `base`, e a troca acontece na hidratação.
    */
   iconOnly?: Responsive<boolean>;
   /** Nome acessível do grupo ("Exibição", "Período"). */

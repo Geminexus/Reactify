@@ -308,7 +308,6 @@ export function List<R>(allProps: ListProps<R>) {
   // A forma vem antes dos padrões: a densidade padrão depende dela.
   const layout =
     useResponsiveValue<ListLayout>(allProps.layout ?? "simple", {
-      server: "base",
       fallback: "simple",
       label: "List.layout",
     }) ?? "simple";
