@@ -145,8 +145,8 @@ function readerOf<R>(field: DataField<R> | undefined, key: string): (item: R) =>
   return (item) => (item as Record<string, unknown> | null | undefined)?.[key];
 }
 
-/** Texto sem caixa nem acento, para "revisao" achar "Revisão". Interno (a paleta também usa). */
-export function fold(text: string, locale: string): string {
+/** Texto sem caixa nem acento, para "revisao" achar "Revisão". */
+function fold(text: string, locale: string): string {
   return text
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
@@ -272,8 +272,10 @@ function textsOf(value: unknown): string[] {
  * Os itens em que algum texto casa com a busca. Procura nas `search.keys`;
  * sem elas, nos campos de texto (ou com `searchable`) ou, sem `fields`, nas
  * propriedades de texto de primeiro nível do item. O `search.match` próprio
- * recebe o texto e a busca crus; o padrão dobra caixa e acento e casa por
- * trecho. Busca vazia devolve a mesma lista.
+ * recebe o texto e a busca crus; o padrão dobra caixa e acento e casa quando
+ * a busca inteira é trecho de algum texto ou quando cada palavra dela começa
+ * uma palavra de algum texto, em qualquer ordem e campo ("excl ped" acha
+ * "Excluir pedido"). Busca vazia devolve a mesma lista.
  *
  * @example
  * searchItems(customers, "joao", { locale: "pt-BR" }); // acha "João"
@@ -301,9 +303,22 @@ export function searchItems<R>(
       : Object.values((item ?? {}) as object).filter(
           (value): value is string => typeof value === "string",
         );
-  const folded = fold(query.trim(), locale);
-  const match = search?.match ?? ((text: string) => fold(text, locale).includes(folded));
-  return items.filter((item) => texts(item).some((text) => match(text, query)));
+  if (search?.match) {
+    const match = search.match;
+    return items.filter((item) => texts(item).some((text) => match(text, query)));
+  }
+  // Casa a busca inteira por trecho de um texto (como sempre) ou cada palavra
+  // dela como começo de palavra de algum texto, em qualquer ordem e campo:
+  // "excl ped" acha "Excluir pedido". Começo de palavra, e não trecho, para
+  // "produto 1" não achar "Produto 21" só porque há um 1 no meio.
+  const phrase = fold(query.trim(), locale);
+  const terms = phrase.split(/\s+/);
+  return items.filter((item) => {
+    const folded = texts(item).map((text) => fold(text, locale));
+    if (folded.some((text) => text.includes(phrase))) return true;
+    const words = folded.flatMap((text) => text.split(/[^\p{L}\p{N}]+/u));
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
+  });
 }
 
 /**

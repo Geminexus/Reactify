@@ -325,6 +325,80 @@ describe("CommandPalette estado e busca", () => {
     ]);
   });
 
+  it("com o filtro padrão, quem casa no rótulo vem antes de quem casa só na descrição", async () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        groups={[
+          {
+            id: "finance",
+            label: "Financeiro",
+            items: [
+              {
+                id: "open",
+                label: "Abrir financeiro",
+                description: "Faturas em aberto",
+                onSelect: vi.fn(),
+              },
+              { id: "issue", label: "Emitir fatura", onSelect: vi.fn() },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox"), "fatura");
+
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Emitir fatura",
+      "Abrir financeiroFaturas em aberto",
+    ]);
+  });
+
+  it("no comando desabilitado, o motivo ocupa o lugar da descrição", () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        groups={[
+          {
+            id: "finance",
+            label: "Financeiro",
+            items: [
+              {
+                id: "issue",
+                label: "Emitir fatura",
+                description: "Rascunho a partir de um pedido",
+                disabled: "Sem permissão para emitir faturas.",
+                onSelect: vi.fn(),
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    const option = screen.getByRole("option", { name: /Emitir fatura/ });
+    expect(option).toHaveTextContent("Sem permissão para emitir faturas.");
+    expect(option).not.toHaveTextContent("Rascunho a partir de um pedido");
+  });
+
+  it("a busca controlada não limpa ao fechar", async () => {
+    const onSearchChange = vi.fn();
+    render(
+      <CommandPalette
+        defaultOpen
+        search="criar"
+        onSearchChange={onSearchChange}
+        groups={orderGroups()}
+      />,
+    );
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    expect(onSearchChange).not.toHaveBeenCalled();
+  });
+
   it("filter false mostra os grupos como vieram e onSearchChange recebe o texto", async () => {
     const onSearchChange = vi.fn();
     render(
