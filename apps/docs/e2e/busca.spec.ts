@@ -23,6 +23,12 @@ test("sem resultado, avisa e oferece todos os componentes", async ({ page }) => 
 
   const empty = palette.getByRole("group", { name: "Nada encontrado" });
   await expect(empty.getByRole("option")).toHaveCount(1);
+  // O total vai ao leitor de tela pela região de status, que segue fora do
+  // `aria-hidden` que a paleta aberta põe no resto da página (o `getByRole`
+  // não acha nó escondido).
+  await expect(page.getByRole("status").filter({ hasText: "Nada encontrado para" })).toHaveText(
+    "Nada encontrado para “qwjkzzv”",
+  );
   await empty.getByRole("option", { name: "Todos os componentes" }).click();
   await expect(page).toHaveURL(/\/Reactify\/componentes\/?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Todos os componentes" })).toBeVisible();

@@ -324,7 +324,12 @@ function sourceFiles(dir) {
     .filter((file) => !/\.(stories|test|fixture|fixtures)\.|-examples\./.test(path.basename(file)));
 }
 
-/** Grava cada `ApiDoc` e o índice (`index.json`) em cada pasta de saída, do zero. */
+/**
+ * Grava cada `ApiDoc` e o índice (`index.json`) em cada pasta de saída, do
+ * zero. Monta a pasta nova ao lado e troca por `rename`: quem lê a pasta ao
+ * mesmo tempo (o typecheck, o `docs:up`, o build do e2e no gate em paralelo)
+ * vê a versão velha ou a nova inteira, nunca uma pasta pela metade.
+ */
 export function writeApi(docs, outDirs) {
   const index = {
     version: apiVersion,
@@ -334,13 +339,18 @@ export function writeApi(docs, outDirs) {
       .map((item) => item.doc.name),
   };
   for (const outDir of outDirs) {
-    fs.rmSync(outDir, { recursive: true, force: true });
+    const fresh = `${outDir}.new-${process.pid}`;
+    const stale = `${outDir}.old-${process.pid}`;
+    fs.rmSync(fresh, { recursive: true, force: true });
     for (const item of docs) {
-      const file = path.join(outDir, `${item.path}.json`);
+      const file = path.join(fresh, `${item.path}.json`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, `${JSON.stringify(item.doc, null, 2)}\n`);
     }
-    fs.writeFileSync(path.join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
+    fs.writeFileSync(path.join(fresh, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
+    if (fs.existsSync(outDir)) fs.renameSync(outDir, stale);
+    fs.renameSync(fresh, outDir);
+    fs.rmSync(stale, { recursive: true, force: true });
   }
 }
 

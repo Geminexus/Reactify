@@ -176,8 +176,10 @@ test\:playground: code\:build ## Build da lib, tsc e vite build do playground, e
 # paralelo, sobre o build do e2e (`apps/docs/build-e2e`: base `/Reactify/` do
 # Pages e o idioma de teste `en`), fora do `build` publicável. O `vite preview`
 # sobe na 16108 dentro do container, sem publicar: não briga com o `docs:up`.
+# `--init`: o `bash` não é o PID 1 do container, então o TERM que o
+# `gate:full` manda ao ser interrompido derruba o container de fato.
 test\:docs: tools-image ## Build do site para o e2e e as jornadas críticas (Playwright)
-	$(RUN) $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build:e2e && \
+	$(RUN) --init $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build:e2e && \
 	  timeout 300 pnpm --filter $(DOCS) run test:e2e'
 
 # Os testes dos scripts da raiz (release-guard, bootstrap, gate de termos), sem
@@ -193,16 +195,21 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # `docs:build` gera, na base do Pages (e mais o idioma de teste), então um
 # segundo build não provaria nada novo. Ele não depende de nenhum outro passo
 # (lê o fonte do kit, não o `dist`): roda em paralelo aos outros, com o log em
-# `.cache/gate-docs.log`, e o gate espera os dois. Só o resumo das jornadas
-# aparece; na falha, o fim do log.
+# `.cache/gate-docs.log`, e o gate espera os dois. A única pasta que ele grava
+# e outro passo lê é a da API (`apps/docs/generated/api`, lida pelo typecheck
+# do site); o `build-api.mjs` a troca inteira por `rename`, sem meio-termo.
+# Só o resumo das jornadas aparece; a falha do site (o fim do log) só aparece
+# no fim do gate, depois dos outros passos. Ctrl-C ou `kill` no gate derruba
+# também o `test:docs` (sessão própria, morta pelo `trap`).
 GATE_STEPS := code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden \
 	gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
 gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
-	@$(MAKE) --no-print-directory test:docs > .cache/gate-docs.log 2>&1 & docs=$$!; \
+	@setsid $(MAKE) --no-print-directory test:docs > .cache/gate-docs.log 2>&1 & docs=$$!; \
+	trap 'kill -TERM -- -$$docs 2>/dev/null' EXIT; trap 'exit 130' INT TERM; \
 	$(MAKE) --no-print-directory $(GATE_STEPS); steps=$$?; \
-	wait $$docs; site=$$?; \
+	wait $$docs; site=$$?; trap - EXIT INT TERM; \
 	echo "==> test:docs (em paralelo; log completo em .cache/gate-docs.log)"; \
 	if [ $$site -eq 0 ]; then grep -E "^ +(✓|✘|-)|passed|failed|flaky" .cache/gate-docs.log; \
 	else tail -n 80 .cache/gate-docs.log; fi; \
