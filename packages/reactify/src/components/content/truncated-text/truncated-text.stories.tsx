@@ -77,6 +77,34 @@ export const EmGrupo = meta.story({
   ),
 });
 
+export const CaudaNoInicio = meta.story({
+  name: "Cauda no início",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A cauda do “j” que passa da borda esquerda não é cortada, nem com o texto cortado no fim; o texto fica alinhado aos de cima.",
+      },
+    },
+  },
+  render: (args) => (
+    <TruncatedTextGroup>
+      <ul className="flex flex-col gap-2 text-ui">
+        {[
+          "joana.lima@bompreco.com.br",
+          "julio@livrariadobairro.com.br e o endereço de cobrança da filial",
+          "jlopes@doisirmaos.ind.br",
+          "compras@vidaplena.com.br",
+        ].map((text) => (
+          <li key={text}>
+            <TruncatedText {...args} text={text} />
+          </li>
+        ))}
+      </ul>
+    </TruncatedTextGroup>
+  ),
+});
+
 export const ComoLink = meta.story({
   name: "Como link",
   parameters: {

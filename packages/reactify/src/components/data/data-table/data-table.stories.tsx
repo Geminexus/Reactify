@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import {
   ArchiveIcon,
   CircleCheckIcon,
@@ -19,6 +19,9 @@ import type { ColumnConfig } from "./columns";
 import { Button } from "../../actions/button/button";
 import { OrdersTable } from "../../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "../table-filters";
+import { queryItems } from "../../../lib/collection";
+import { useFormat } from "../../../lib/use-format";
+import type { ChipAppearance } from "../../content/chip/chip";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 interface InvoiceRow {
@@ -144,19 +147,27 @@ const filterFields: FilterFieldConfig[] = [
   },
 ];
 
+// No servidor, só ordena o que o backend ordena: a coluna diz `sortable: true`.
+const serverColumns: ColumnConfig<InvoiceRow>[] = columns.map((column) =>
+  column.id === "customer" || column.id === "issuedAt" || column.id === "total"
+    ? { ...column, sortable: true }
+    : { ...column, sortable: undefined },
+);
+
 /**
  * Simula o servidor na story: o estado fica no app (como a tela que o liga à
- * URL) e a tabela recebe só a página pedida e o total.
+ * URL) e a tabela recebe só a página pedida, já ordenada, e o total.
  */
 function ServerTable({ onStateChange }: { onStateChange?: (state: TableState) => void }) {
   const [state, setState] = useState<TableState>({ page: 1, pageSize: 10, filters: {} });
-  const start = (state.page - 1) * state.pageSize;
+  // O "backend": ordena e pagina com o motor de dados, como uma API faria.
+  const page = queryItems(invoices, state, { fields: serverColumns, locale: "pt-BR" });
   return (
     <DataTable
-      items={invoices.slice(start, start + state.pageSize)}
-      columns={columns}
+      items={page.items}
+      columns={serverColumns}
       mode="server"
-      total={invoices.length}
+      total={page.total}
       state={state}
       onStateChange={(next) => {
         onStateChange?.(next);
@@ -202,7 +213,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["client", "server"],
       description:
-        "`client`: ordena, filtra e pagina em memória. `server`: a página vem pronta, `total` dá as páginas e a ordenação fica desligada.",
+        "`client`: ordena, filtra e pagina em memória. `server`: a página vem pronta, `total` dá as páginas e só a coluna com `sortable: true` ordena.",
     },
     items: {
       control: "object",
@@ -211,7 +222,7 @@ const meta = preview.meta({
     columns: {
       control: "object",
       description:
-        "Colunas por configuração: `text`, `status`, `date`, `number`, `actions` ou `custom`, com `priority` para o cartão do celular. A coluna `date` aceita `format` (`date`, `datetime` ou `time`; padrão `datetime`) e `number` exige o `format` do número.",
+        "Colunas por configuração: `text` (o padrão, sem `type`), `status`, `date`, `number`, `actions` ou `custom`, com `priority` para o cartão do celular. No cliente, toda coluna de dado ordena (exceto `custom` sem `accessor` nem `sort`); no servidor, só com `sortable: true`. `align` alinha (padrão: `end` em número), `cell` troca só o desenho e `href` faz do texto um link. A coluna `date` aceita `format` (`date`, `datetime` ou `time`; padrão `datetime`) e `number` aceita `format` (padrão `integer`) e `fractionDigits`.",
     },
     state: {
       control: false,
@@ -328,7 +339,111 @@ export const Server = meta.story({
     docs: {
       description: {
         story:
-          "A página vem do servidor e o total dá o número de páginas; os cabeçalhos não ordenam: a ordem é a que o servidor devolve.",
+          "A página vem do servidor e o total dá o número de páginas. Só as colunas com `sortable: true` (Cliente, Emissão e Total) ordenam: a troca vai a `state.sort`, volta à página 1, e as linhas ficam na ordem que o servidor devolve.",
+      },
+    },
+  },
+});
+
+interface OrderRow {
+  id: string;
+  number: string;
+  customer: string;
+  email: string;
+  status: "late" | "awaiting" | "shipped" | "delivered";
+  total: number;
+  items: number;
+}
+
+const order = (
+  number: string,
+  customer: string,
+  email: string,
+  status: OrderRow["status"],
+  total: number,
+  items: number,
+): OrderRow => ({ id: `ord_${number}`, number, customer, email, status, total, items });
+
+const orderRows: OrderRow[] = [
+  order("4821", "Joana Lima", "joana.lima@bompreco.com.br", "shipped", 318.5, 3),
+  order("4820", "Livraria do Bairro", "julio@livrariadobairro.com.br", "late", 2475, 12),
+  order("4819", "Padaria Pão Quente", "lojas@paoquente.com.br", "delivered", 42.9, 1),
+  order("4818", "Oficina Dois Irmãos", "jlopes@doisirmaos.ind.br", "awaiting", 610.2, 4),
+  order("4817", "Farmácia Vida Plena", "compras@vidaplena.com.br", "delivered", 1189.75, 9),
+  order("4816", "Casa & Jardim Ltda.", "financeiro@casaejardim.com.br", "late", 87.1, 2),
+];
+
+const orderColumnsWithDefaults: ColumnConfig<OrderRow>[] = [
+  { id: "number", header: "Pedido", priority: 2 },
+  {
+    id: "customer",
+    header: "Cliente",
+    priority: 1,
+    href: (row) => `#/pedidos/${row.id}`,
+  },
+  { id: "email", header: "E-mail", priority: 2 },
+  {
+    id: "status",
+    header: "Situação",
+    type: "status",
+    priority: 2,
+    // Da mais grave à mais leve: a ordem das chaves é a ordem da coluna.
+    statuses: {
+      late: { label: "Atrasado", color: "danger", icon: <OctagonXIcon /> },
+      awaiting: { label: "Aguardando pagamento", color: "warning", icon: <HourglassIcon /> },
+      shipped: { label: "Em rota", color: "progress", icon: <LoaderCircleIcon /> },
+      delivered: { label: "Entregue", color: "success", icon: <CircleCheckIcon /> },
+    } satisfies Record<OrderRow["status"], ChipAppearance>,
+  },
+  { id: "items", header: "Itens", type: "number" },
+  {
+    id: "total",
+    header: "Valor",
+    type: "custom",
+    align: "end",
+    priority: 2,
+    // Com `accessor`, a coluna `custom` ordena pelo valor.
+    accessor: (row) => row.total,
+    cell: (row) => <OrderValue total={row.total} items={row.items} />,
+  },
+];
+
+/** O valor do pedido com o preço médio por item embaixo, em tinta apagada. */
+function OrderValue({ total, items }: { total: number; items: number }) {
+  const { formatNumber } = useFormat();
+  return (
+    <span className="inline-flex flex-col items-end leading-tight tabular-nums @max-2xl:items-start">
+      <span className="font-medium whitespace-nowrap">{formatNumber("currency", total)}</span>
+      <span className="text-meta whitespace-nowrap text-muted-foreground">
+        {formatNumber("currency", total / items)} por item
+      </span>
+    </span>
+  );
+}
+
+export const ColunasComPadrao = meta.story({
+  name: "Colunas com padrão",
+  render: () => (
+    <div className="p-2">
+      <DataTable items={orderRows} columns={orderColumnsWithDefaults} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    // Toda coluna de dado ordena, sem `sortable`; a situação vai da mais grave à mais leve.
+    await userEvent.click(canvas.getByRole("button", { name: "Situação" }));
+    const [, body] = canvas.getAllByRole("rowgroup");
+    const first = within(body).getAllByRole("row")[0];
+    await expect(within(first).getByText("Atrasado")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Joana Lima" })).toHaveAttribute(
+      "href",
+      "#/pedidos/ord_4821",
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Colunas só com `id` e `header` já são texto e ordenam pelo cabeçalho. O cliente é link (`href`, pelo `linkRenderer`), a situação ordena da mais grave à mais leve (a ordem das chaves do mapa) e o valor, uma coluna `custom` com `accessor`, alinha ao fim com `align: "end"`.',
       },
     },
   },

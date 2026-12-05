@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 import { CellContent, type ColumnConfig } from "./columns";
+import { alignClass, columnAlign } from "./column-rules";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
 import { RowRadio } from "./row-radio";
 import type { KitDensity } from "../../../foundations/vocabulary";
@@ -293,14 +294,14 @@ export function RowCard<R>({
             data-row-click={column.type === "actions" ? "ignore" : undefined}
             className={cn(
               "px-3 align-middle",
-              column.type === "number" && "text-right @max-2xl:text-left",
+              alignClass[columnAlign(column)],
               // Na tabela larga o estado não quebra: a coluna fica com o rótulo inteiro e
               // a tabela rola. No cartão ele pode quebrar se o rótulo não couber.
               column.type === "status" && "whitespace-nowrap @max-2xl:whitespace-normal",
               // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
               // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
               // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
-              column.type === "text" &&
+              (column.type ?? "text") === "text" &&
                 (fixedLayout
                   ? "[&_[data-slot=truncated-text]]:max-w-full"
                   : "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none"),

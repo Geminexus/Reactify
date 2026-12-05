@@ -4,6 +4,7 @@ import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
 import type { ColumnConfig } from "./columns";
+import { alignClass, columnAlign } from "./column-rules";
 import { Pagination } from "../../navigation/pagination/pagination";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -91,7 +92,7 @@ export function HeaderCell<R>({
       aria-sort={ariaSort}
       className={cn(
         tableHeaderCellClass,
-        column.type === "number" && "text-right",
+        alignClass[columnAlign(column)],
         column.type === "actions" && "w-12",
         className,
       )}

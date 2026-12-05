@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { queryItems } from "../../../lib/collection";
+import { KitProvider } from "../../../lib/kit-provider";
 
 // Recursos da tabela: colunas escondíveis, linha expansível e clique na linha.
 
@@ -121,6 +122,192 @@ describe("DataTable: colunas e ordenação do cartão", () => {
 
     expect(order()).toEqual(before);
     expect(await sortOptions()).toContain("Estoque, decrescente");
+  });
+});
+
+describe("DataTable: colunas com padrão", () => {
+  // Fora da ordem alfabética, para a ordem pelo cabeçalho aparecer.
+  const unsorted: ProductRow[] = [products[2], products[0], products[1]];
+  const names = () =>
+    within(screen.getAllByRole("rowgroup")[1])
+      .getAllByRole("row")
+      .map((row) => within(row).getAllByRole("cell")[0].textContent ?? "");
+
+  /** Dono do estado no modo server: os itens ficam como o "servidor" os mandou. */
+  function ServerProducts({
+    columns: serverColumns,
+    onStateChange,
+  }: {
+    columns: ColumnConfig<ProductRow>[];
+    onStateChange: (state: TableState) => void;
+  }) {
+    const [state, setState] = useState<TableState>({ page: 3, pageSize: 10, filters: {} });
+    return (
+      <DataTable
+        mode="server"
+        items={unsorted}
+        columns={serverColumns}
+        total={50}
+        state={state}
+        onStateChange={(next) => {
+          onStateChange(next);
+          setState(next);
+        }}
+      />
+    );
+  }
+
+  it("coluna sem type é texto e ordena pelo cabeçalho", async () => {
+    render(
+      <DataTable
+        items={unsorted}
+        columns={[
+          { id: "name", header: "Produto" },
+          { id: "stock", header: "Estoque", type: "number" },
+        ]}
+      />,
+    );
+    expect(names()).toEqual(["Mochila de lona", "Caneca de cerâmica", "Garrafa térmica"]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Produto" }));
+
+    expect(names()).toEqual(["Caneca de cerâmica", "Garrafa térmica", "Mochila de lona"]);
+    expect(screen.getByRole("button", { name: "Estoque" })).toBeInTheDocument();
+  });
+
+  it("no cliente, o cabeçalho segue o padrão de sortable do motor", () => {
+    const mixed: ColumnConfig<ProductRow>[] = [
+      { id: "name", header: "Produto" },
+      { id: "stock", header: "Estoque", type: "number", sortable: false },
+      { id: "badge", header: "Selo", type: "custom", cell: (row) => <span>{row.id}</span> },
+      {
+        id: "level",
+        header: "Nível",
+        type: "custom",
+        accessor: (row) => row.stock,
+        cell: (row) => <span>{row.stock > 10 ? "Alto" : "Baixo"}</span>,
+      },
+      {
+        id: "actions",
+        header: "Ações",
+        type: "actions",
+        actions: () => [{ id: "edit", label: "Editar", onSelect: vi.fn() }],
+      },
+    ];
+    // A ordem vinda de fora (URL) por coluna que não ordena não vale, como no motor.
+    const state: TableState = {
+      page: 1,
+      pageSize: 10,
+      filters: {},
+      sort: { id: "badge", desc: true },
+    };
+    render(<DataTable items={unsorted} columns={mixed} defaultState={state} />);
+
+    const sortButtons = within(screen.getAllByRole("rowgroup")[0])
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(sortButtons).toEqual(["Produto", "Nível"]);
+    expect(names()).toEqual(
+      queryItems(unsorted, state, { fields: mixed, locale: "pt-BR" }).items.map((row) => row.name),
+    );
+    expect(screen.getByRole("columnheader", { name: "Selo" })).not.toHaveAttribute("aria-sort");
+  });
+
+  it("ordem por chave que não é coluna não vale", () => {
+    render(
+      <DataTable
+        items={unsorted}
+        columns={[{ id: "name", header: "Produto" }]}
+        defaultState={{ sort: { id: "stock", desc: false } }}
+      />,
+    );
+
+    expect(names()).toEqual(["Mochila de lona", "Caneca de cerâmica", "Garrafa térmica"]);
+  });
+
+  it("no servidor, coluna sortable ordena pelo cabeçalho, avisa sort e volta à página 1", async () => {
+    const onStateChange = vi.fn();
+    render(
+      <ServerProducts
+        onStateChange={onStateChange}
+        columns={[
+          { id: "name", header: "Produto", sortable: true },
+          { id: "stock", header: "Estoque", type: "number" },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Produto" }));
+
+    expect(onStateChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, sort: { id: "name", desc: false } }),
+    );
+    expect(screen.getByRole("columnheader", { name: "Produto" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    // A ordem é a que o servidor mandou: a tabela não reordena a página.
+    expect(names()).toEqual(["Mochila de lona", "Caneca de cerâmica", "Garrafa térmica"]);
+  });
+
+  it("no servidor, coluna sem sortable não ordena nem aparece no seletor do cartão", async () => {
+    render(
+      <ServerProducts
+        onStateChange={vi.fn()}
+        columns={[
+          { id: "name", header: "Produto", sortable: true },
+          { id: "stock", header: "Estoque", type: "number" },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Estoque" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("combobox", { name: "Ordenar por" }));
+    const options = (await screen.findAllByRole("option")).map((option) => option.textContent);
+    expect(options).toEqual(["Sem ordenação", "Produto, crescente", "Produto, decrescente"]);
+  });
+
+  it("cell troca o desenho e a coluna segue filtrando por trecho", () => {
+    render(
+      <DataTable
+        items={products}
+        columns={[
+          {
+            id: "name",
+            header: "Produto",
+            cell: (row) => <strong>{row.name.toUpperCase()}</strong>,
+          },
+          { id: "stock", header: "Estoque", type: "number" },
+        ]}
+        defaultState={{ filters: { name: "térm" } }}
+      />,
+    );
+
+    expect(names()).toEqual(["GARRAFA TÉRMICA"]);
+  });
+
+  it("href na coluna de texto vira link pelo linkRenderer", () => {
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a href={href} data-router="1" {...props}>
+            {children}
+          </a>
+        )}
+      >
+        <DataTable
+          items={products}
+          columns={[
+            { id: "name", header: "Produto", href: (row) => `/produtos/${row.id}` },
+            { id: "stock", header: "Estoque", type: "number" },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    const link = screen.getByRole("link", { name: "Garrafa térmica" });
+    expect(link).toHaveAttribute("href", "/produtos/p2");
+    expect(link).toHaveAttribute("data-router", "1");
   });
 });
 

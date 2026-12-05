@@ -1,4 +1,5 @@
 import type { ColumnConfig } from "./columns";
+import { columnAlign } from "./column-rules";
 import {
   actionsCellDensityClass,
   cardActionsCellClass,
@@ -14,6 +15,13 @@ import { cn } from "../../../lib/utils";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 
 // Linhas da primeira carga da `DataTable`. Uso interno da tabela.
+
+// O traço no lugar do valor: o mesmo alinhamento da célula real (no cartão, no início).
+const traceAlignClass = {
+  start: "",
+  center: "mx-auto @max-2xl:mx-0",
+  end: "ml-auto @max-2xl:ml-0",
+} as const;
 
 // Comprimentos que se alternam entre as linhas: o esqueleto lê como texto, não como grade.
 const lineFactors = [1, 0.7, 0.85, 0.6, 0.9];
@@ -35,6 +43,7 @@ function traceWidth<R>(column: ColumnConfig<R>, row: number): string {
       return "7rem";
     case "actions":
       return "2.25rem";
+    case undefined:
     case "text":
       return `calc(11rem * ${lineFactors[row % lineFactors.length]})`;
   }
@@ -122,7 +131,7 @@ export function LoadingRows<R>({
                     className={cn(
                       "max-w-full",
                       column.priority === 1 ? "h-4 @max-2xl:h-5" : "h-4",
-                      column.type === "number" && "ml-auto @max-2xl:ml-0",
+                      traceAlignClass[columnAlign(column)],
                     )}
                     style={{ width: traceWidth(column, row) }}
                   />

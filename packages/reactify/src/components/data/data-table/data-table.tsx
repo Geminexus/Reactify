@@ -4,6 +4,7 @@ import type { FieldValues } from "react-hook-form";
 
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import type { ColumnConfig } from "./columns";
+import { isColumnSortable } from "./column-rules";
 import { useDataTableModel } from "./use-data-table-model";
 import { useTableSource } from "./use-table-source";
 import { CardSortSelect } from "./row-card";
@@ -250,8 +251,9 @@ export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
  * `client` (o padrão): a lista inteira chega em `items` e a tabela ordena,
  * filtra e pagina em memória, com o estado guardado nela (`defaultState`) ou
  * no app (`state` + `onStateChange`). `server`: `items` é a página já
- * filtrada pelo servidor, `total` dá o número de páginas, a ordenação fica
- * desligada e o estado é sempre do app.
+ * filtrada e ordenada pelo servidor, `total` dá o número de páginas, só a
+ * coluna com `sortable: true` ordena (a troca vai a `state.sort`, de volta à
+ * página 1) e o estado é sempre do app.
  */
 export type DataTableProps<R> = DataTableBaseProps<R> &
   ItemIdProp<R> &
@@ -276,7 +278,8 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
     | {
         /**
          * `server`: a página vem pronta do backend, `total` dá a quantidade
-         * de páginas e a ordenação pelo cabeçalho fica desligada.
+         * de páginas e só a coluna com `sortable: true` ordena pelo cabeçalho
+         * (e pelo seletor do cartão); as linhas ficam na ordem recebida.
          */
         mode: "server";
         /** Página, tamanho, ordenação e filtros: o que o app pede ao backend. */
@@ -374,7 +377,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   // Uma camada de estado só: o motor guarda (ou recebe) o estado e devolve a
   // página. No cliente, ele ordena, filtra e pagina; no servidor, só guarda.
   // Sem `state`, a tabela começa na página 1, com a primeira opção de tamanho.
-  // Na tabela, a coluna é o contrato: filtro sem coluna é ignorado (com aviso).
+  // Na tabela, a coluna é o contrato: filtro (com aviso) e ordem sem coluna são ignorados.
   const collection = useCollectionCore(
     items,
     {
@@ -386,7 +389,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       total,
       name: "DataTable.state",
     },
-    { unknownFilters: "ignore" },
+    { unknownKeys: "ignore" },
   );
   const { state } = collection;
   const context = useMemo<QueryContext<R>>(() => ({ fields: columns, locale }), [columns, locale]);
@@ -415,8 +418,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   // Vazio, vazio por filtro ou erro sem itens: não há o que ordenar no cartão.
   const nothingShown =
     (loaded && filteredCount === 0) || (query.status === "error" && items.length === 0);
-  const sortableColumns =
-    isClient && !nothingShown ? sortableOf(columns, hiddenColumns, state.sort?.id) : [];
+  const sortableColumns = nothingShown
+    ? []
+    : sortableOf(columns, mode, hiddenColumns, state.sort?.id);
   const textVars = tableTextVars({
     // A página mostrada: além do fim, a última, até o motor corrigir o estado.
     state: { ...state, page: collection.page },
@@ -524,16 +528,21 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
 }
 
 /**
- * As colunas do seletor de ordenação do cartão. A coluna escondida só fica
- * enquanto é a ordenação ativa (ver `columnVisibility`).
+ * As colunas do seletor de ordenação do cartão: as mesmas que ordenam pelo
+ * cabeçalho no modo (`isColumnSortable`). A coluna escondida só fica enquanto
+ * é a ordenação ativa (ver `columnVisibility`).
  */
 function sortableOf<R>(
   columns: readonly ColumnConfig<R>[],
+  mode: "client" | "server",
   hidden: ReadonlySet<string>,
   activeId: string | undefined,
 ): ColumnConfig<R>[] {
   return columns.filter(
-    (column) => column.sortable && (!hidden.has(column.id) || column.id === activeId),
+    (column) =>
+      column.type !== "actions" &&
+      isColumnSortable(column, mode) &&
+      (!hidden.has(column.id) || column.id === activeId),
   );
 }
 

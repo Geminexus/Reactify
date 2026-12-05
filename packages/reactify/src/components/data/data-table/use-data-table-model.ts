@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-table";
 
 import { cellValue, type ColumnConfig } from "./columns";
+import { isColumnSortable } from "./column-rules";
 import type { DataTableSelection, TableState } from "./data-table";
 import { useRowSelection, type RowSelection } from "./use-row-selection";
 import {
@@ -40,12 +41,13 @@ const features: Features = tableFeatures({ rowSortingFeature, rowSelectionFeatur
 
 function toColumnDef<R extends RowData>(
   column: ColumnConfig<R>,
-  sortable: boolean,
+  mode: "client" | "server",
 ): ColumnDef<Features, R, unknown> {
   return {
     id: column.id,
     accessorFn: (row: R) => cellValue(column, row),
-    enableSorting: sortable && !!column.sortable,
+    // No cliente, a regra do motor: a ordem que ele aplica é a que o cabeçalho oferece.
+    enableSorting: isColumnSortable(column, mode),
   } as ColumnDef<Features, R, unknown>;
 }
 
@@ -85,9 +87,8 @@ export function useDataTableModel<R extends RowData>({
   const { state, setState } = collection;
 
   const columnDefs = useMemo(
-    () =>
-      columns.filter((column) => column.type !== "actions").map((c) => toColumnDef(c, isClient)),
-    [columns, isClient],
+    () => columns.filter((column) => column.type !== "actions").map((c) => toColumnDef(c, mode)),
+    [columns, mode],
   );
   const columnIds = useMemo(() => new Set(columns.map((column) => column.id)), [columns]);
   // A posição de cada item na lista inteira: a página só tem uma fatia dela.
@@ -166,10 +167,17 @@ export function useDataTableModel<R extends RowData>({
     setState(next);
   };
 
-  const sorting = useMemo<SortingState>(
-    () => (isClient && state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
-    [isClient, state.sort],
-  );
+  // A ordem do estado nos dois modos (no servidor, a pedida ao backend; as
+  // linhas ficam na ordem recebida), só por coluna que ordena: a ordem vinda de
+  // fora (URL) por outra coluna não vale no motor e não aparece no cabeçalho.
+  const sortId = state.sort?.id;
+  const sortDesc = state.sort?.desc;
+  const sorting = useMemo<SortingState>(() => {
+    const column = columns.find((candidate) => candidate.id === sortId);
+    return column && column.type !== "actions" && isColumnSortable(column, mode)
+      ? [{ id: column.id, desc: !!sortDesc }]
+      : [];
+  }, [columns, mode, sortId, sortDesc]);
 
   const table = useTable({
     features,

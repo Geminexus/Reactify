@@ -369,11 +369,13 @@ describe("DataTable no modo cliente", () => {
 });
 
 describe("DataTable no modo server", () => {
-  it("o cabeçalho não ordena e a página vem do estado", async () => {
+  it("sem sortable, o cabeçalho não ordena e a página vem do estado", async () => {
     const onChange = vi.fn();
     render(
       <Harness
         mode="server"
+        // No servidor, coluna só ordena com `sortable: true`.
+        columns={columns.map(({ sortable: _sortable, ...column }) => column)}
         total={50}
         state={{ page: 3, pageSize: 10, filters: {} }}
         onChange={onChange}

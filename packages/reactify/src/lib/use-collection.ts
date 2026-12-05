@@ -79,10 +79,10 @@ export function useCollection<R>(
 /** Ajustes internos do kit sobre o `useCollection` (fora da API pública). */
 export interface CollectionCoreOptions {
   /**
-   * `"ignore"`: filtro cuja chave não é o `id` de um campo não filtra (na
-   * `DataTable`, a coluna é o contrato). Padrão: lê `item[chave]`.
+   * `"ignore"`: filtro ou ordem cuja chave não é o `id` de um campo não vale
+   * (na `DataTable`, a coluna é o contrato). Padrão: lê `item[chave]`.
    */
-  unknownFilters?: "ignore";
+  unknownKeys?: "ignore";
 }
 
 /** O corpo do `useCollection`, com os ajustes internos. Uso interno do kit. */
@@ -164,12 +164,12 @@ export function useCollectionCore<R>(
 
   // Ordenar, depois filtrar e buscar a lista já ordenada, depois paginar: cada
   // etapa só refaz quando o que ela lê muda. Os filtros entram pelo conteúdo
-  // (o mesmo conteúdo num objeto novo não refaz). Com `unknownFilters:
-  // "ignore"`, só as chaves dos campos filtram.
-  const filters = useShallowStable(
-    core.unknownFilters === "ignore" ? knownFilters(state.filters, fields) : state.filters,
-  );
-  const sortId = state.sort?.id;
+  // (o mesmo conteúdo num objeto novo não refaz). Com `unknownKeys:
+  // "ignore"`, só as chaves dos campos filtram e ordenam.
+  const onlyKnown = core.unknownKeys === "ignore";
+  const filters = useShallowStable(onlyKnown ? knownFilters(state.filters, fields) : state.filters);
+  const sortKnown = !onlyKnown || !!fields?.some((field) => field.id === state.sort?.id);
+  const sortId = sortKnown ? state.sort?.id : undefined;
   const sortDesc = state.sort?.desc;
   const sorted = useMemo(
     () =>

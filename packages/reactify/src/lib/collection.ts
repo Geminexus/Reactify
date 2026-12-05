@@ -301,6 +301,15 @@ export function searchItems<R>(
   return items.filter((item) => texts(item).some((text) => match(text, query)));
 }
 
+/**
+ * Se o campo ordena, pela mesma regra do `sortItems` (sem `sortBy` da
+ * chamada): o cabeçalho da `DataTable` no cliente usa esta, para a ordem que
+ * chega de fora (URL) valer só onde o cabeçalho deixa ordenar. Uso interno.
+ */
+export function isFieldSortable<R>(field: DataField<R>): boolean {
+  return isSortable(field, false);
+}
+
 function isSortable<R>(field: DataField<R> | undefined, hasCallSort: boolean): boolean {
   if (!field) return true;
   if (field.sortable !== undefined) return field.sortable;
