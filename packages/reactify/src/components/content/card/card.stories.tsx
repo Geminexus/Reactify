@@ -14,7 +14,7 @@ import {
   summary,
 } from "./card-examples";
 import { ProductCard, ProductGrid, productHref, products } from "./product-card.fixtures";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const variants: CardVariant[] = ["outlined", "flat", "tonal", "plain"];
 

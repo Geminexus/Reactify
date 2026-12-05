@@ -13,7 +13,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Drawer, type DrawerRenderState } from "./drawer";
 import type { NavConfig } from "../nav/nav";
 import { Button } from "../../actions/button/button";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const nav: NavConfig = [
   {

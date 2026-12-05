@@ -14,7 +14,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ContextMenu } from "./context-menu";
 import { ActionMenu, type ActionConfig } from "../action-menu/action-menu";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const orderActions: ActionConfig[] = [
   { id: "open", label: "Abrir pedido", icon: <ExternalLinkIcon />, onSelect: fn() },

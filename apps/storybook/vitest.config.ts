@@ -46,7 +46,7 @@ function storiesProject(name: string, theme: "claro"): TestProjectInlineConfigur
     plugins: [
       storybookTest({
         configDir: path.join(import.meta.dirname, ".storybook"),
-        // Link da falha aponta para a vitrine do `make docs:up`.
+        // Link da falha aponta para a vitrine do `make storybook:up`.
         storybookUrl: "http://localhost:16106",
         initialGlobals: { theme },
       }),

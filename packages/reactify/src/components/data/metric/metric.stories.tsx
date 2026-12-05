@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 import { PackageXIcon, ShoppingCartIcon, StarIcon, WalletIcon } from "lucide-react";
 
 import { Metric } from "./metric";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 // O cartão de cada métrica do painel: a borda e o espaço vão no `className`.
 const card = "rounded-lg border border-border bg-card p-4";

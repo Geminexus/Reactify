@@ -3,7 +3,7 @@ import { ShirtIcon, SofaIcon, SmartphoneIcon, UtensilsIcon } from "lucide-react"
 
 import { kitTones } from "../../../foundations/vocabulary";
 import { ChipGroup, type ChipGroupItem } from "./chip-group";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const statuses: ChipGroupItem[] = [
   { value: "pago", label: "Pago" },

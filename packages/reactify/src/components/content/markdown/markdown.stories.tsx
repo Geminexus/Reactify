@@ -5,7 +5,7 @@ import { Markdown } from "./markdown";
 import { Button } from "../../actions/button/button";
 import { Card } from "../card/card";
 import { KitProvider, type LinkRenderer } from "../../../lib/kit-provider";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 // O "router" da story: o link interno não sai da vitrine; o externo abre a aba.
 const storyLink: LinkRenderer = (href, children, props) => (

@@ -8,7 +8,7 @@ import { Alert } from "../feedback/alert/alert";
 import { Button } from "../actions/button/button";
 import { FormSections, type FormSectionsProps } from "./form-builder";
 import type { FormSection } from "./form-sections";
-import preview from "../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../apps/storybook/.storybook/preview";
 
 // O schema e o `useForm` são do app: o kit só desenha os campos.
 const customerSchema = z.object({

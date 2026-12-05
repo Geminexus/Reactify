@@ -32,5 +32,8 @@ describe("needsChangeset", () => {
     ));
 
   it("não exige quando só a raiz ou os apps mudam", () =>
-    assert.equal(needsChangeset({ changed: ["apps/docs/x.ts", "Makefile"], added: [] }), false));
+    assert.equal(
+      needsChangeset({ changed: ["apps/storybook/x.ts", "Makefile"], added: [] }),
+      false,
+    ));
 });

@@ -15,7 +15,7 @@ import { AppShellContext } from "../app-shell/app-shell-context";
 import { Drawer } from "../drawer/drawer";
 import type { NavConfig } from "../nav/nav";
 import { Button } from "../../actions/button/button";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 // Shell mínimo: a AppBar só mostra o botão de menu no celular, dentro dele.
 function MobileShell({ children }: { children: React.ReactNode }) {

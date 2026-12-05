@@ -2,7 +2,7 @@ import { FileTextIcon, HomeIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { Breadcrumbs } from "./breadcrumbs";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const catalogTrail = [
   { label: "Catálogo", href: "#catalogo" },

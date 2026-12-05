@@ -11,4 +11,4 @@ que mudou, em pt-BR.
   mesmo no PR quando a CI está ligada (`CI_ENABLED`).
 - No merge na `main`, o release abre o PR "Version Packages"; mergeá-lo publica.
 
-`apps/docs` e `apps/playground` não são publicados e ficam fora (`ignore`).
+`apps/storybook` e `apps/playground` não são publicados e ficam fora (`ignore`).

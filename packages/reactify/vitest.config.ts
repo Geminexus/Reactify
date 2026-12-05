@@ -10,7 +10,7 @@ const boundaryTests = [
 ];
 
 // Projetos `unit` (o `pnpm test`) e `boundary` (pós-build), ambos em jsdom. As
-// stories como testes vivem em `apps/docs/vitest.config.ts`.
+// stories como testes vivem em `apps/storybook/vitest.config.ts`.
 export default defineConfig({
   test: {
     projects: [

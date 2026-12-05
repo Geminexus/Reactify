@@ -3,7 +3,7 @@ import { PackageIcon } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
 import { toast, ToastCard, Toaster, type ToastPosition } from "./toast";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 /** Controles do Playground: o que o botão "Disparar" passa ao `toast`. */
 type PlaygroundArgs = {

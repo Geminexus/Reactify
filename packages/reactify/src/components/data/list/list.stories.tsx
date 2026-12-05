@@ -21,7 +21,7 @@ import { Page } from "../../shell/page/page";
 import type { ChipAppearance } from "../../content/chip/chip";
 import { List, type ListItemContent, type ListProps } from "./list";
 import { StatusStamp } from "../../../docs/status-stamp";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 interface OrderRow {
   id: string;

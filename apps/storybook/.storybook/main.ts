@@ -21,7 +21,7 @@ export default defineMain({
     },
     "@storybook/addon-a11y",
     // Stories como testes no Vitest (Chromium): painel Testes da vitrine e
-    // `make test:stories`. Os projetos ficam em `apps/docs/vitest.config.ts`.
+    // `make test:stories`. Os projetos ficam em `apps/storybook/vitest.config.ts`.
     "@storybook/addon-vitest",
   ],
   // Recursos ligados de propósito, mesmo os que já são padrão da 11: a página

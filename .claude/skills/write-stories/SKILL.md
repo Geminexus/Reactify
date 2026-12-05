@@ -5,8 +5,8 @@ description: As regras para escrever stories do Storybook no Reactify. Cobrem qu
 
 <!-- Skill oficial do Storybook 11 (storybookjs/skills v11.0.0), adaptada ao Reactify: nada roda no host, todo comando passa pelo `make` da raiz. Ver AGENTS.md. -->
 
-O Storybook 11 está instalado em `apps/docs` (config em `apps/docs/.storybook`), e as stories ficam ao lado dos componentes, em `packages/reactify/src`. Nada roda no host: todo comando do Storybook passa pelo `make`, na raiz do repositório.
+O Storybook 11 está instalado em `apps/storybook` (config em `apps/storybook/.storybook`), e as stories ficam ao lado dos componentes, em `packages/reactify/src`. Nada roda no host: todo comando do Storybook passa pelo `make`, na raiz do repositório.
 
-Rode `make docs:skills ARGS="write-stories"` num comando próprio, sem `head` nem `tail`, antes de escrever um componente ou uma story, e siga a saída: as regras das stories do kit, com imports, funções `play` e mocks.
+Rode `make storybook:skills ARGS="write-stories"` num comando próprio, sem `head` nem `tail`, antes de escrever um componente ou uma story, e siga a saída: as regras das stories do kit, com imports, funções `play` e mocks.
 
 As regras do próprio kit valem por cima dessa saída; leia o `AGENTS.md` da raiz (regras do kit e "Padrão de story": exemplos de domínio genérico, stories variadas, cortes de tela documentados).

@@ -34,7 +34,7 @@ import {
 
 import { kitTones, type KitColor, type KitVariant } from "../../../foundations/vocabulary";
 import { Button } from "./button";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Ações/Button",

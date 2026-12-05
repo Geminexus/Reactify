@@ -59,7 +59,7 @@ Poucos testes, úteis e rápidos: a esteira não pode atrasar o desenvolvimento.
 - **e2e só jornada crítica**, um arquivo por jornada, sem espera fixa. O do
   playground não cresce.
 - **Ciclo local só no afetado:** `make test:changed` e
-  `make docs:tools ARGS="test run --changed"`. Nada de suíte inteira nem e2e
+  `make storybook:tools ARGS="test run --changed"`. Nada de suíte inteira nem e2e
   no `pre-commit`.
 - **Suíte cheia no `pre-push`:** `make gate:full`. Não há CI (os workflows
   ficam atrás de `CI_ENABLED`): o gate local é o que vale, changeset incluído

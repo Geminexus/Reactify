@@ -40,17 +40,17 @@ jobs:
       # Chromium do Playwright 1.62.1, o mesmo da imagem de ferramentas.
       - name: Chromium do Playwright
         run: pnpm exec playwright install --with-deps chromium
-        working-directory: apps/docs
+        working-directory: apps/storybook
 
       # make code:verify (formatação, lint e tipos)
       - name: Formatação
-        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs --filter @geminexus/reactify-playground run format:check
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground run format:check
 
       - name: Lint
-        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs --filter @geminexus/reactify-playground run lint
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground run lint
 
       - name: Typecheck
-        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-docs run typecheck
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook run typecheck
 
       # make test:unit
       - name: Unit
@@ -74,7 +74,7 @@ jobs:
 
       # make test:stories
       - name: Stories
-        run: timeout 600 pnpm --filter @geminexus/reactify-docs run test:stories
+        run: timeout 600 pnpm --filter @geminexus/reactify-storybook run test:stories
 
       # make code:build
       - name: Build
@@ -99,6 +99,6 @@ jobs:
           pnpm --filter @geminexus/reactify-playground run build
           timeout 300 pnpm --filter @geminexus/reactify-playground run test:e2e
 
-      # make docs:build
+      # make storybook:build
       - name: Vitrine estática
-        run: pnpm --filter @geminexus/reactify-docs run storybook:build
+        run: pnpm --filter @geminexus/reactify-storybook run storybook:build

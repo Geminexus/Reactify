@@ -14,7 +14,7 @@ import {
   TermsDemo,
   WarehouseDemo,
 } from "./dialog-examples";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const phone = { viewport: { value: "celular", isRotated: false } };
 
