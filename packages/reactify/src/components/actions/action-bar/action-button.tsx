@@ -1,5 +1,6 @@
 import { Button } from "../button/button";
 import { actionIcon, type ActionConfig } from "../action-menu/action-menu";
+import { runAction } from "../action-menu/run-action";
 import { useKit } from "../../../lib/kit-provider";
 import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import type { KitRounded } from "../../../foundations/vocabulary";
@@ -9,8 +10,9 @@ export type IdlessAction = DistributiveOmit<ActionConfig, "id"> & { id?: string 
 
 /**
  * Botão de uma `ActionConfig`: ícone (a destrutiva ganha o do kit), link com
- * `href` e motivo do desabilitado (o `disabled` em texto, que o `Button`
- * mostra em tooltip e na descrição acessível). Interno.
+ * `href`, motivo do desabilitado (o `disabled` em texto, que o `Button`
+ * mostra em tooltip e na descrição acessível), carregando e confirmação
+ * (pelo `runAction`). Interno.
  */
 export function ActionButton({
   action,
@@ -38,8 +40,10 @@ export function ActionButton({
       rounded={rounded}
       size={size}
       disabled={action.disabled}
+      loading={action.loading}
       prependIcon={actionIcon(action, icons)}
-      onClick={action.onSelect}
+      // Com `confirm`, pergunta antes; sem ele, roda na hora.
+      onClick={() => void runAction(action)}
       className={className}
     >
       {action.label}

@@ -64,7 +64,7 @@ describe("ActionBar", () => {
     const user = userEvent.setup();
     const { primary, actions, onSelect } = buildActions();
 
-    render(<ActionBar primary={primary} actions={actions} overflowBelow={640} />);
+    render(<ActionBar primaryAction={primary} actions={actions} overflowBelow={640} />);
 
     expect(screen.getByRole("button", { name: "Faturar pedido" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Duplicar" })).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("ActionBar", () => {
     stubBarWidth(1280);
     const { primary, actions } = buildActions();
 
-    render(<ActionBar primary={primary} actions={actions} overflowBelow={640} />);
+    render(<ActionBar primaryAction={primary} actions={actions} overflowBelow={640} />);
 
     for (const name of [
       "Faturar pedido",
@@ -110,7 +110,7 @@ describe("ActionBar", () => {
 
     render(
       <ActionBar
-        primary={{
+        primaryAction={{
           id: "invoice",
           label: "Faturar pedido",
           onSelect,
@@ -129,12 +129,65 @@ describe("ActionBar", () => {
   it("ação com href vira link na barra", () => {
     render(
       <ActionBar
-        primary={{ id: "new", label: "Criar pedido", onSelect: vi.fn() }}
+        primaryAction={{ id: "new", label: "Criar pedido", onSelect: vi.fn() }}
         actions={[{ id: "deliveries", label: "Ver entregas", href: "/entregas" }]}
       />,
     );
 
     expect(screen.getByRole("link", { name: "Ver entregas" })).toHaveAttribute("href", "/entregas");
+  });
+
+  it("primária loading fica desabilitada com o indicador", async () => {
+    stubBarWidth(1280);
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const onSelect = vi.fn();
+
+    render(
+      <ActionBar primaryAction={{ id: "send", label: "Enviar fatura", loading: true, onSelect }} />,
+    );
+
+    const button = screen.getByRole("button", { name: "Enviar fatura" });
+    // Carregando continua focável: desabilitado por `aria-disabled`.
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    await user.click(button);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("sem overflowBelow recolhe abaixo de 360", () => {
+    stubBarWidth(359);
+    const { primary, actions } = buildActions();
+
+    const { unmount } = render(<ActionBar primaryAction={primary} actions={actions} />);
+    expect(screen.queryByRole("button", { name: "Duplicar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mais ações" })).toBeInTheDocument();
+    unmount();
+
+    // `false` nunca recolhe.
+    render(<ActionBar primaryAction={primary} actions={actions} overflowBelow={false} />);
+    expect(screen.getByRole("button", { name: "Duplicar" })).toBeInTheDocument();
+  });
+
+  it("children fica no início e as ações no fim", () => {
+    stubBarWidth(1280);
+    const { primary, actions } = buildActions();
+
+    render(
+      <ActionBar aria-label="Ações da seleção" primaryAction={primary} actions={actions}>
+        3 selecionados
+      </ActionBar>,
+    );
+
+    const bar = screen.getByRole("group", { name: "Ações da seleção" });
+    const start = within(bar).getByText("3 selecionados");
+    const primaryButton = within(bar).getByRole("button", { name: "Faturar pedido" });
+    const firstAction = within(bar).getByRole("button", { name: "Duplicar" });
+    expect(
+      start.compareDocumentPosition(firstAction) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      firstAction.compareDocumentPosition(primaryButton) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("como barra, repassa as props nativas e recolhe pela própria largura", async () => {
@@ -145,9 +198,8 @@ describe("ActionBar", () => {
     render(
       <ActionBar
         variant="bar"
-        role="group"
         aria-label="Ferramentas da lista de pedidos"
-        primary={{ id: "new", label: "Novo pedido", onSelect: vi.fn() }}
+        primaryAction={{ id: "new", label: "Novo pedido", onSelect: vi.fn() }}
         actions={[
           { id: "import", label: "Importar planilha", onSelect: vi.fn() },
           { id: "export", label: "Exportar CSV", onSelect: onExport },
@@ -176,16 +228,19 @@ describe("ActionBar customização", () => {
       >
         <ActionBar
           className="custom-bar"
-          classNames={{ primary: "custom-primary" }}
-          primary={{ id: "send", label: "Enviar fatura", onSelect: vi.fn() }}
+          classNames={{ primary: "custom-primary", start: "custom-start" }}
+          primaryAction={{ id: "send", label: "Enviar fatura", onSelect: vi.fn() }}
           actions={[{ id: "edit", label: "Editar", onSelect: vi.fn() }]}
-        />
+        >
+          <span>2 faturas</span>
+        </ActionBar>
       </KitDefaults>,
     );
 
     expect(screen.getByRole("button", { name: "Editar" })).toHaveClass("custom-a");
     expect(screen.getByRole("button", { name: "Enviar fatura" })).toHaveClass("custom-primary");
-    expect(screen.getByRole("button", { name: "Editar" }).parentElement).toHaveClass(
+    expect(screen.getByText("2 faturas").parentElement).toHaveClass("custom-start");
+    expect(screen.getByText("2 faturas").parentElement?.parentElement).toHaveClass(
       "custom-defaults",
       "custom-bar",
     );

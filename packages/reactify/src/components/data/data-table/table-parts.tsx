@@ -83,7 +83,8 @@ export function BulkBar({
       {/* Base de 12rem: sem espaço ao lado da contagem (celular), as ações descem
           para a linha de baixo em vez de espremer e encavalar os botões. */}
       <div className="ml-auto min-w-0 flex-1 basis-48">
-        <ActionBar actions={actions} />
+        {/* As ações do lote ficam à vista: descem de linha em vez de recolher. */}
+        <ActionBar actions={actions} overflowBelow={false} />
       </div>
     </div>
   );

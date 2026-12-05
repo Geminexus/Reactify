@@ -54,7 +54,7 @@ describe("store de medida", () => {
       <>
         <ActionBar
           overflowBelow={480}
-          primary={{ id: "invoice", label: "Faturar pedido", onSelect: () => {} }}
+          primaryAction={{ id: "invoice", label: "Faturar pedido", onSelect: () => {} }}
           actions={[{ id: "duplicate", label: "Duplicar", onSelect: () => {} }]}
         />
         <TruncatedText text="Pedido 4521 — entrega agendada para a filial de Campinas" />
