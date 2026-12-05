@@ -218,6 +218,8 @@ export const Customizado = meta.story({
         // cartão (abaixo de `@2xl`), a mesma troca vai com `@max-2xl:data-selected:`.
         classNames={{
           bulkBar: "rounded-none border-x-0",
+          // O grupo preso (faixa e rodapé) com vão menor entre os dois.
+          bottom: "gap-1",
           row: "h-14 data-selected:bg-accent dark:data-selected:bg-accent @max-2xl:data-selected:bg-accent @max-2xl:dark:data-selected:bg-accent",
         }}
       />
@@ -227,6 +229,8 @@ export const Customizado = meta.story({
     await userEvent.click(canvas.getAllByRole("checkbox", { name: "Selecionar Ana Souza" })[0]);
     const bar = canvas.getByRole("region", { name: "Ações em lote" });
     await expect(bar).toHaveClass("rounded-none");
+    await expect(bar.parentElement).toHaveClass("gap-1");
+    await expect(bar.parentElement).not.toHaveClass("gap-3");
     const [first] = bodyRows(canvasElement);
     await expect(first).toHaveClass(
       "h-14",
@@ -240,7 +244,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` nas partes `bulkBar` e `row`: barra sem cantos, linhas mais altas e a linha marcada no fundo `accent`. Na tabela larga, a classe `data-selected:` da instância vence a do kit. No cartão (abaixo de 672px de contêiner, `@2xl`), o kit pinta a marcada com `@max-2xl:data-selected:`, e a instância usa a mesma variante: o merge só troca classes de mesma variante.",
+          "`classNames` nas partes `bulkBar`, `bottom` e `row`: barra sem cantos, vão menor entre a barra e o rodapé (o grupo preso), linhas mais altas e a linha marcada no fundo `accent`. Na tabela larga, a classe `data-selected:` da instância vence a do kit. No cartão (abaixo de 672px de contêiner, `@2xl`), o kit pinta a marcada com `@max-2xl:data-selected:`, e a instância usa a mesma variante: o merge só troca classes de mesma variante.",
       },
     },
   },
@@ -506,7 +510,10 @@ export const FaturaVencida = meta.story({
     await expect(getComputedStyle(overdue).backgroundColor).not.toBe(
       getComputedStyle(open).backgroundColor,
     );
-    await expect(within(paid).getByRole("checkbox")).toHaveAttribute("aria-disabled", "true");
+    const paidBox = within(paid).getByRole("checkbox");
+    await expect(paidBox).toHaveAttribute("aria-disabled", "true");
+    // A caixa travada esmaece (a do primitivo, um `span` do Base UI).
+    await waitFor(() => expect(getComputedStyle(paidBox).opacity).toBe("0.5"));
 
     // Marcar a página deixa as pagas de fora: 6 das 10.
     await userEvent.click(canvas.getByRole("checkbox", { name: "Selecionar todas desta página" }));
@@ -559,6 +566,8 @@ export const SelecionarOsFiltrados = meta.story({
     await userEvent.click(canvas.getByRole("checkbox", { name: "Selecionar todas desta página" }));
     // Página inteira marcada e mais faturas em aberto do que a página: o resumo oferece todas.
     await userEvent.click(await canvas.findByRole("button", { name: "Selecionar os 24" }));
+    // O botão some; o foco vai à contagem da faixa, não ao `body`.
+    await expect(canvas.getByText("24 selecionadas")).toHaveFocus();
     await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "24 selecionadas",
     );

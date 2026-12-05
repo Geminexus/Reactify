@@ -312,6 +312,7 @@ export const dataTableParts = [
   "cell",
   "card",
   "expanded",
+  "bottom",
   "footer",
 ] as const;
 export type DataTablePart = (typeof dataTableParts)[number];
@@ -408,6 +409,10 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  *   `@max-2xl:bg-card` do kit; `bg-muted` sem prefixo, não). Vale também
  *   para a linha marcada: `@max-2xl:data-selected:`;
  * - `expanded`: o painel da linha expandida;
+ * - `bottom`: o grupo preso à base da tela com a faixa de lote e o rodapé
+ *   (`sticky`, o vão de 12px entre os dois e o `z-10`). Para não prender o
+ *   rodapé, `bottom: "static"`; no cartão (abaixo de `@2xl`) o grupo é
+ *   `contents` e quem prende é a própria faixa;
  * - `footer`: o rodapé, numa linha: itens por página, o intervalo (slot
  *   `pageInfo`) e a paginação à direita (abaixo de `@2xl` pode quebrar).
  *
