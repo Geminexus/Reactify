@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
-import type { NumberFormat } from "../../../lib/format";
+import { splitAtNumberSeparators, type NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -116,7 +116,7 @@ export function Metric(allProps: MetricProps) {
     className,
     classNames,
   } = useKitDefaults("Metric", allProps);
-  const { formatNumber } = useFormat();
+  const { formatNumber, locale } = useFormat();
   const { messages, linkRenderer: renderLink } = useKit();
   const text = formatNumber(format, value, { fractionDigits });
   const deltaFormat = delta?.format ?? format;
@@ -146,12 +146,15 @@ export function Metric(allProps: MetricProps) {
           {href !== undefined ? renderLink(href, label, { className: stretchedLink }) : label}
         </span>
         {href !== undefined && (
-          <KitIcon name="next" className="h-lh text-muted-foreground [&_svg]:size-4" />
+          <KitIcon
+            name="next"
+            className="h-lh text-muted-foreground rtl:rotate-180 [&_svg]:size-4"
+          />
         )}
       </dt>
       <dd className="flex min-w-0 flex-col gap-1">
         {loading ? (
-          <LoadingRegion>
+          <LoadingRegion aria-label={messages.metricLoading(label)}>
             <SkeletonBlock className="h-lh w-28 max-w-full text-heading" />
             {delta && <SkeletonBlock className="mt-1 h-lh w-16 rounded-full text-meta" />}
           </LoadingRegion>
@@ -163,7 +166,18 @@ export function Metric(allProps: MetricProps) {
                 classNames?.value,
               )}
             >
-              {text ?? <span aria-label={messages.noValue}>—</span>}
+              {text !== undefined ? (
+                // Ponto de quebra depois de cada separador: o valor longo quebra
+                // entre grupos; o `overflow-wrap` fica só como último recurso.
+                splitAtNumberSeparators(text, locale).map((piece, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <wbr />}
+                    {piece}
+                  </Fragment>
+                ))
+              ) : (
+                <span aria-label={messages.noValue}>—</span>
+              )}
             </span>
             {delta && (
               <Delta

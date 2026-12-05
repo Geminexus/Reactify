@@ -171,6 +171,7 @@ export const enUSMessages: KitMessages = {
   metricIncrease: (amount) => `increase of ${amount}`,
   metricDecrease: (amount) => `decrease of ${amount}`,
   metricNoChange: "no change",
+  metricLoading: (label) => `Loading ${label}`,
 
   chipClose: "Remove",
   externalImage: "External image",

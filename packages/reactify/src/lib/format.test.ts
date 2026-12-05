@@ -9,6 +9,7 @@ import {
   formatDateInput,
   formatNumber,
   parseDateInput,
+  splitAtNumberSeparators,
   toLocalDate,
 } from "./format";
 
@@ -104,6 +105,19 @@ describe("formatNumber", () => {
   it("valor que não é número finito vira undefined", () => {
     expect(formatNumber("integer", "12", { locale: "pt-BR" })).toBeUndefined();
     expect(formatNumber("integer", Number.NaN, { locale: "pt-BR" })).toBeUndefined();
+  });
+});
+
+describe("splitAtNumberSeparators", () => {
+  it("corta depois dos separadores de milhar e decimal do locale", () => {
+    expect(splitAtNumberSeparators(`R$${nbsp}1.284.310,75`, "pt-BR")).toEqual([
+      `R$${nbsp}1.`,
+      "284.",
+      "310,",
+      "75",
+    ]);
+    expect(splitAtNumberSeparators("$1,284.75", "en-US")).toEqual(["$1,", "284.", "75"]);
+    expect(splitAtNumberSeparators("128", "pt-BR")).toEqual(["128"]);
   });
 });
 

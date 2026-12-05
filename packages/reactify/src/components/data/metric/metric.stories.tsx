@@ -209,8 +209,33 @@ export const ValorLongo = meta.story({
     const valueBox = value.getBoundingClientRect();
     await expect(valueBox.right).toBeLessThanOrEqual(box.right);
     await expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+    // Cada linha nova começa logo depois de um separador (milhar, decimal ou o
+    // espaço do símbolo), nunca no meio de um grupo de algarismos.
+    const lineStarts = linesOf(value);
+    await expect(lineStarts.length).toBeGreaterThan(0);
+    for (const previous of lineStarts) {
+      await expect([".", ",", " ", " "]).toContain(previous);
+    }
   },
 });
+
+/** O caractere que fica antes de cada quebra de linha do texto do elemento. */
+function linesOf(element: HTMLElement): string[] {
+  const chars: { char: string; top: number }[] = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+    for (let i = 0; i < text.length; i++) {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      chars.push({ char: text[i]!, top: range.getBoundingClientRect().top });
+    }
+  }
+  return chars.flatMap((current, i) =>
+    i > 0 && current.top > chars[i - 1]!.top + 1 ? [chars[i - 1]!.char] : [],
+  );
+}
 
 export const TextosLongos = meta.story({
   name: "Textos longos",
