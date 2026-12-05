@@ -499,6 +499,25 @@ describe("writeApi", () => {
     expect(fs.readdirSync(path.dirname(outDir))).toEqual(["api"]);
   });
 
+  // Outro processo (o `docs:up`, um segundo gerador) não vê a pasta sumir
+  // e voltar quando nada mudou.
+  it("não troca a pasta quando o conteúdo é o mesmo do disco", () => {
+    fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
+    const api = (name) => ({
+      docs: [{ path: "Widget", doc: { name } }],
+      types: [{ id: "Span-form", name: "Span" }],
+    });
+    writeApi(api("Widget"), [outDir]);
+    const first = fs.statSync(outDir).ino;
+    writeApi(api("Widget"), [outDir]);
+    expect(fs.statSync(outDir).ino).toBe(first);
+    writeApi(api("Widget2"), [outDir]);
+    expect(fs.statSync(outDir).ino).not.toBe(first);
+    expect(JSON.parse(fs.readFileSync(path.join(outDir, "Widget.json"), "utf8"))).toEqual({
+      name: "Widget2",
+    });
+  });
+
   it("apaga só a pasta de troca velha (a de outra execução em andamento fica)", () => {
     fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
     const old = new Date(Date.now() - 60 * 60 * 1000);

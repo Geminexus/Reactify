@@ -40,18 +40,20 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # DOCS_BASE=/Reactify/ make docs:build: as páginas, os assets, o índice
-      # da busca, os textos para agentes e o `404.html` (o fallback do site para
-      # endereço sem página) saem na raiz de `build/client`, prontos para a base.
-      # A origem publicada (https://<dono>.github.io) vai para os links absolutos
-      # do `llms.txt` e dos `.md` (DOCS_SITE_URL).
+      # Como `DOCS_BASE=/Reactify/ make docs:build`: as páginas, os assets, o
+      # índice da busca, os textos para agentes e o `404.html` (o fallback do
+      # site para endereço sem página) saem na raiz de `build/client`, prontos
+      # para a base. A base sai do `configure-pages` (`/Reactify`, ou vazia com
+      # domínio próprio), com a barra final que o site pede. A origem publicada
+      # (https://<dono>.github.io) vai para os links absolutos do `llms.txt` e
+      # dos `.md` (DOCS_SITE_URL).
       - uses: actions/configure-pages@v5
         id: pages
 
       - name: Site estático
         run: pnpm --filter @geminexus/reactify-docs run build
         env:
-          DOCS_BASE: /Reactify/
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}/
           DOCS_SITE_URL: ${{ steps.pages.outputs.origin }}
 
       - uses: actions/upload-pages-artifact@v4

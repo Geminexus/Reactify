@@ -998,12 +998,32 @@ function withoutTokens(content) {
   return rest;
 }
 
+// Os arquivos de uma pasta (caminho relativo, com `/`), em qualquer fundura.
+function listFiles(dir, prefix = "") {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const name = `${prefix}${entry.name}`;
+    return entry.isDirectory() ? listFiles(path.join(dir, entry.name), `${name}/`) : [name];
+  });
+}
+
+// A pasta já tem exatamente estes arquivos, com este conteúdo.
+function sameOnDisk(dir, expected) {
+  if (!fs.existsSync(dir)) return false;
+  const present = listFiles(dir);
+  if (present.length !== expected.size) return false;
+  return present.every(
+    (name) => expected.get(name) === fs.readFileSync(path.join(dir, name), "utf8"),
+  );
+}
+
 /**
  * Grava cada `ApiDoc`, cada tipo do dicionário (`types/<chave>.json`) e o
  * índice (`index.json`) em cada pasta de saída, do zero. Monta a pasta nova
  * ao lado e troca por `rename`: quem lê a pasta ao mesmo tempo (o typecheck,
  * o `docs:up`, o build do e2e no gate em paralelo) vê a versão velha ou a
- * nova inteira, nunca uma pasta pela metade. A pasta de troca que um `kill`
+ * nova inteira, nunca uma pasta pela metade. Com o mesmo conteúdo do disco,
+ * não troca nada: o `docs:up` não vê a pasta sumir e voltar, e dois geradores
+ * ao mesmo tempo não disputam o `rename`. A pasta de troca que um `kill`
  * deixou some numa execução seguinte (e o `.gitignore` a ignora).
  *
  * Cada saída é uma pasta ou `{ dir, tokens: false }`: a pública vai sem os
@@ -1027,15 +1047,22 @@ export function writeApi({ docs, types }, outDirs) {
   for (const output of outDirs) {
     const { dir: outDir, tokens = true } = typeof output === "string" ? { dir: output } : output;
     removeLeftovers(outDir);
+    const expected = new Map([
+      ...files.map(([name, content]) => [
+        name,
+        serialize(tokens ? content : withoutTokens(content)),
+      ]),
+      ["index.json", `${JSON.stringify(index, null, 2)}\n`],
+    ]);
+    if (sameOnDisk(outDir, expected)) continue;
     const fresh = `${outDir}.new-${run}`;
     const stale = `${outDir}.old-${run}`;
-    for (const [name, content] of files) {
+    fs.mkdirSync(fresh, { recursive: true });
+    for (const [name, text] of expected) {
       const file = path.join(fresh, name);
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, serialize(tokens ? content : withoutTokens(content)));
+      fs.writeFileSync(file, text);
     }
-    fs.mkdirSync(fresh, { recursive: true });
-    fs.writeFileSync(path.join(fresh, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
     if (fs.existsSync(outDir)) fs.renameSync(outDir, stale);
     fs.renameSync(fresh, outDir);
     fs.rmSync(stale, { recursive: true, force: true });
