@@ -71,10 +71,34 @@ describe("Metric — formato, carregando e link", () => {
     expect(screen.getByText("aumento de 12%")).toBeInTheDocument();
   });
 
+  it("a variação herda as casas só quando herda o formato", () => {
+    const { rerender } = render(
+      <Metric
+        label="Taxa de devolução"
+        value={0.032}
+        format="percent"
+        fractionDigits={2}
+        delta={{ value: 0.004 }}
+      />,
+    );
+    expect(screen.getByText("aumento de 0,40%")).toBeInTheDocument();
+
+    rerender(
+      <Metric
+        label="Nota média"
+        value={4.6}
+        format="decimal"
+        fractionDigits={2}
+        delta={{ value: 0.05, format: "percent" }}
+      />,
+    );
+    expect(screen.getByText("aumento de 5%")).toBeInTheDocument();
+  });
+
   it("loading anuncia carregando no lugar do número", () => {
     render(<Metric label="Pedidos no mês" loading />);
 
-    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Carregando Pedidos no mês" })).toBeInTheDocument();
     expect(screen.queryByText("—")).not.toBeInTheDocument();
     expect(screen.getByText("Pedidos no mês")).toBeInTheDocument();
   });

@@ -222,6 +222,8 @@ export interface KitMessages {
   metricIncrease: (amount: string) => string;
   metricDecrease: (amount: string) => string;
   metricNoChange: string;
+  /** Nome da região de carregando de uma métrica: diz qual métrica carrega. */
+  metricLoading: (label: string) => string;
 
   // Conteúdo.
   chipClose: string;
@@ -479,6 +481,7 @@ export const defaultMessages: KitMessages = {
   metricIncrease: (amount) => `aumento de ${amount}`,
   metricDecrease: (amount) => `queda de ${amount}`,
   metricNoChange: "sem variação",
+  metricLoading: (label) => `Carregando ${label}`,
 
   chipClose: "Remover",
   externalImage: "Imagem externa",
