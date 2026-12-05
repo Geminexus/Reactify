@@ -162,19 +162,37 @@ export function useDataTableModel<R extends RowData>({
   );
 
   useEffect(() => {
-    // `process.env.NODE_ENV` e não `import.meta.env.DEV`: o build da lib
-    // trocaria o segundo por `false`; o primeiro fica para o bundler do
-    // consumidor substituir.
-    if (process.env.NODE_ENV === "production" || !isClient) return;
+    if (!isClient) return;
     const unknown = Object.keys(state.filters).filter(
       (key) => !columnIds.has(key) && !context.filterBy?.[key],
     );
     if (unknown.length > 0) {
-      console.warn(
-        `DataTable (modo cliente): filtro sem coluna de mesmo id nem \`filter\` no campo é ignorado: ${unknown.join(", ")}.`,
+      warnOnce(
+        `DataTable (modo cliente): filtro sem coluna de mesmo id nem \`filter\` no campo é ignorado: ${unknown.join(", ")}. Use o \`id\` de uma coluna ou dê um \`filter\` ao campo em \`filterFields\`.`,
       );
     }
   }, [isClient, state.filters, columnIds, context.filterBy]);
+
+  // A ordem vinda de fora (URL, `defaultState`) que não vale avisa como corrigir:
+  // sem isso, a tabela fica na ordem de `items` e o cabeçalho não marca nada.
+  const sortKey = state.sort?.id;
+  useEffect(() => {
+    if (sortKey === undefined) return;
+    const column = columns.find((candidate) => candidate.id === sortKey);
+    if (!column) {
+      warnOnce(
+        `DataTable: a ordem por \`${sortKey}\` é ignorada, sem coluna com esse \`id\`. Use o \`id\` de uma coluna que ordena em \`state.sort\`.`,
+      );
+    } else if (column.type === "actions" || !isColumnSortable(column, mode)) {
+      const fix =
+        mode === "server"
+          ? "No modo `server`, ponha `sortable: true` na coluna"
+          : "Tire o `sortable: false` da coluna (ou dê a ela `accessor` ou `sort`)";
+      warnOnce(
+        `DataTable: a ordem por \`${sortKey}\` é ignorada, a coluna não ordena. ${fix}, ou ordene por outra coluna.`,
+      );
+    }
+  }, [sortKey, columns, mode]);
 
   // Página e ordem não mexem na seleção; filtro ou busca trocados pela tabela a
   // podam. Texto fora do painel entra com debounce: cada valor que assenta poda

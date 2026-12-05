@@ -218,7 +218,7 @@ describe("DataTable: contrato local", () => {
   });
 
   it("filtro sem coluna é ignorado no modo cliente e avisa", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <DataTable
         items={orderItems}
@@ -228,8 +228,8 @@ describe("DataTable: contrato local", () => {
     );
 
     expect(screen.getByText("1–10 de 23")).toBeInTheDocument();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("ignorado: period"));
-    warn.mockRestore();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("ignorado: period"));
+    error.mockRestore();
   });
 
   it("state sem onStateChange avisa como corrigir", () => {
