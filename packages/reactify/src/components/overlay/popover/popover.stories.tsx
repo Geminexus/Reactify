@@ -45,9 +45,9 @@ const meta = preview.meta({
       description: "Abre também ao passar o mouse, com o atraso do `Tooltip`.",
     },
     defaultOpen: {
-      control: "boolean",
+      control: false,
       table: { defaultValue: { summary: "false" } },
-      description: "Estado inicial sem `open`.",
+      description: "Estado inicial sem `open` (lido só na montagem).",
     },
     side: {
       control: "inline-radio",
@@ -158,7 +158,6 @@ const tagColors = [
   { id: "mustard", label: "Mostarda", swatch: "bg-chart-3" },
   { id: "pink", label: "Rosa", swatch: "bg-chart-4" },
   { id: "green", label: "Verde", swatch: "bg-chart-5" },
-  { id: "blue", label: "Azul", swatch: "bg-state-progress-solid" },
 ];
 
 type TagColor = (typeof tagColors)[number];
@@ -171,7 +170,7 @@ function ColorPalette(props: {
   const [draft, setDraft] = useState(props.value?.id);
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="Cores" className="grid grid-cols-6 gap-2">
+      <div role="radiogroup" aria-label="Cores" className="grid grid-cols-5 gap-2">
         {tagColors.map((color) => (
           <label key={color.id} className="relative grid place-items-center">
             <input

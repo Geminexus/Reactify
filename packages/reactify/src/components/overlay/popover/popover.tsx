@@ -13,7 +13,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "../../../primitives/popover";
-import { defaultTooltipDelay } from "../tooltip/tooltip-group";
+import { useTooltipDelay } from "../tooltip/tooltip-group";
 
 /** O que o conteúdo em função recebe para agir no popover. */
 export interface PopoverControls {
@@ -102,7 +102,7 @@ export function Popover(allProps: PopoverProps) {
     className,
     classNames,
   } = useKitDefaults("Popover", allProps);
-  const { delay = defaultTooltipDelay } = useKitDefaults("Tooltip", {} as { delay?: number });
+  const delay = useTooltipDelay();
   const [open, setOpen] = useControllableState({
     value: givenOpen,
     defaultValue: defaultOpen ?? false,
