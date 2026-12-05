@@ -13,7 +13,7 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | Caminho                                   | O que é                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`                                                                                          |
-| `apps/storybook/`                         | A vitrine (Storybook 11): `.storybook/` (config de dev, não exportada) e os testes das stories                                                                                                                |
+| `apps/storybook/`                         | A bancada (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                            |
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
 | `.claude/skills/`                         | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
 | `.claude/agents/`                         | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins)                                                                                                                                          |
@@ -25,12 +25,13 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | `Makefile`                                | A porta única de trabalho (`make help`)                                                                                                                                                                       |
 
 Dentro de `packages/reactify/src/`: `components/<seção>/<nome>/` (a API do
-kit, com o componente, a story e, quando há lógica, o teste), `primitives/`
+kit, com o componente e, quando há lógica, o teste), `primitives/`
 (peças sobre `@base-ui/react`, API pública), `foundations/` (tokens,
 tipografia, contraste, movimento, vocabulário), `styles/theme.css`, `lib/` e
 `hooks/` (internos, exceto o que `helpers.ts` e os `lib/…` de setup expõem),
 `storybook/` (blocos da vitrine para o Storybook do consumidor), `docs/`
-(páginas MDX de Fundamentos) e `test/` (utilitários de teste).
+(a tabela de partes, `parts-table.tsx`) e `test/` (utilitários de teste). As
+stories não moram no pacote: ficam em `apps/storybook/stories/<seção>/`.
 
 ## Comandos
 
@@ -176,10 +177,9 @@ Scripts da raiz (`scripts/`):
   ou tocada ganha exemplos variados (com mídia, texto longo, vazio, muitos
   itens, ações); a que muda por largura de tela diz em qual corte e o que muda.
 - **Isolamento.** O pacote só importa de si mesmo, por caminho relativo, e de
-  pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`; a
-  única exceção são as stories, que importam o `preview` de
-  `apps/storybook/.storybook`. A regra está no `eslint.config.js` do pacote. Se o kit precisa de algo do app,
-  o app passa por props: o kit não busca.
+  pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`, sem
+  exceção. A regra está no `eslint.config.js` do pacote. Se o kit precisa de
+  algo do app, o app passa por props: o kit não busca.
 - Idioma: pt-BR em README, AGENTS, TSDoc, vitrine e commits; código (nomes de
   arquivo, identificadores) em inglês.
 
@@ -264,9 +264,9 @@ sempre apontando para o `dist`:
 - os `./lib/…` de setup: `kit-provider`, `kit-defaults`, `theme`, `messages`,
   `messages/en-US`, `icons`, `customization`, `data-state`, `highlighter`.
 
-Fora do `dist` (excluídos do build): `*.stories.*`, `*.test.*`, `*-examples.*`,
-`*.fixture.*` e `*.fixtures.*` (dois padrões, sem renomear), `src/docs` e
-`src/test`. Subcaminho público novo exige atualizar `exports`, o
+Fora do `dist` (excluídos do build): `*.test.*`, `*-examples.*`,
+`*.fixture.*` e `*.fixtures.*` (dois padrões, sem renomear), `src/docs` (só a
+tabela de partes) e `src/test`. Stories não entram no pacote. Subcaminho público novo exige atualizar `exports`, o
 `exports.test.ts` e a tabela do guia do consumidor
 (`packages/reactify/AGENTS.md`).
 
@@ -275,9 +275,10 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 
 ## Como adicionar um componente
 
-1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e `<nome>.stories.tsx`. A
-   seção segue a vitrine; se a peça é só um bloco de construção, vai em
-   `primitives/`. Desenhe a API pelas [Regras de API](#regras-de-api-toda-peça-nova-ou-mudada)
+1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e, na bancada,
+   `apps/storybook/stories/<seção>/<nome>.stories.tsx`. A seção segue a
+   vitrine; se a peça é só um bloco de construção, vai em `primitives/` (e a
+   story em `stories/primitives/`). Desenhe a API pelas [Regras de API](#regras-de-api-toda-peça-nova-ou-mudada)
    antes de escrever o componente.
 2. Construa sobre `@base-ui/react`, com imports só relativos e de pacotes npm.
 3. Customização no formato único: `export const <nome>Parts = [...] as const`,
@@ -287,8 +288,10 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    (`lib/kit-defaults.tsx`) e leia as props por `useKitDefaults("<Nome>", props)`.
    A lista de partes entra em `partsByKey` (`src/docs/parts-table.tsx`); chave
    nova sem linha ali não compila.
-4. Escreva a story pelo padrão abaixo, com uma story `Customizado` que usa
-   `classNames` em pelo menos duas partes.
+4. Escreva a story em `apps/storybook/stories/<seção>/` pelo padrão abaixo,
+   importando o kit por `@geminexus/reactify…`, com uma story `Customizado`
+   que usa `classNames` em pelo menos duas partes. Exemplo e fixture que só a
+   story usa (`*-examples.tsx`, `*.fixtures.tsx`) ficam ao lado dela.
 5. Componente com lógica ganha `<nome>.test.tsx` ao lado, que testa
    comportamento por role e nome acessível. A story também roda como teste,
    mas não substitui o unitário.
@@ -297,19 +300,25 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 
 ### Padrão de story
 
-1. CSF 4: `preview.meta({ ... })` e `meta.story({ ... })`, sem `Meta`/`StoryObj`;
-   `import preview from "<relativo>/apps/storybook/.storybook/preview"` conforme o
-   que as stories vizinhas já usam. Arg que não é prop entra por
+1. A story mora em `apps/storybook/stories/<seção>/<nome>.stories.tsx`. CSF 4:
+   `preview.meta({ ... })` e `meta.story({ ... })`, sem `Meta`/`StoryObj`;
+   `import preview from "../../.storybook/preview"`. O kit entra pelos caminhos
+   públicos, como no app: `@geminexus/reactify/components/<...>`,
+   `/primitives/<x>`, `/foundations/<...>`, `/lib/<setup>` e `/helpers` (a
+   bancada os resolve no fonte, pelo `kitAlias` de `.storybook/kit-alias.ts`).
+   Interno sem caminho público não entra na story: use o equivalente público
+   ou teste-o no unitário do pacote. Arg que não é prop entra por
    `preview.type<{ args: { ... } }>().meta({ ... })`.
 2. `title: "<Seção>/<Componente>"` e `component: X`.
 3. `args` completos, com valores realistas, e `argTypes` para toda prop:
    `control` (`inline-radio` para união fechada, `object` para config, `false`
    para `render`), `description` em pt-BR, `table.defaultValue` quando houver
    padrão, callbacks como `{ action: "..." }` ou `fn()`.
-4. `parameters.docs.description.component`: uma linha de propósito e depois os
-   blocos **Quando usar** e **Quando não usar**, em listas. Peça com variantes
-   visuais ganha `docs.page` com o quadro de variantes e estados (modelo:
-   `button.stories.tsx`).
+4. `parameters.docs.description.component`: uma linha de propósito (o
+   `docs show` a entrega às ferramentas). A bancada não gera página de docs:
+   sem `docs.page` e sem os blocos "Quando usar", que moram no site. Peça com
+   variantes visuais ganha uma story `Variantes` com o quadro de variantes e
+   estados (modelo: `stories/actions/button.stories.tsx`).
 5. A primeira story exportada é `Playground`, com todos os controles. Se uma
    combinação exige outra prop (`size="icon"` e `aria-label`), o `render` do
    Playground a deriva.
@@ -332,8 +341,8 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 As 4 skills ficam em `.claude/skills/`. Cada uma manda imprimir o texto
 completo com `make storybook:skills ARGS="<skill>"`. Esse texto escreve os comandos como
 `npx storybook tools <args>`: rode-os como `make storybook:tools ARGS="<args>"`. Caminho
-absoluto vai como o container o vê (`/repo/packages/reactify/...`); arquivo de
-story, relativo a `packages/reactify`.
+absoluto vai como o container o vê (`/repo/apps/storybook/...`); arquivo de
+story, relativo a `apps/storybook` (`stories/actions/button.stories.tsx`).
 
 Para toda mudança visual (criar, mudar ou apagar componente, story, estilo,
 tema ou token), siga em ordem; invoque as skills dos passos 1 e 2 antes de
