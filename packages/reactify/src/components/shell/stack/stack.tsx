@@ -21,8 +21,8 @@ export { spaceScale, type SpaceToken } from "../../../lib/space";
 /** Direção da `Stack`: `vertical` empilha, `horizontal` enfileira. */
 export type StackDirection = "vertical" | "horizontal";
 
-// Classes por corte, em tabela literal (o Tailwind só gera o que está escrito
-// inteiro no fonte). Cada corte traz a direção e a quebra de linha: a fileira
+// Classes por breakpoint, em tabela literal (o Tailwind só gera o que está escrito
+// inteiro no fonte). Cada breakpoint traz a direção e a quebra de linha: a fileira
 // quebra (`wrap`), a pilha e a fileira sem `wrap` não.
 const directionClass = {
   base: { vertical: "flex-col", horizontal: "flex-row" },
@@ -40,7 +40,7 @@ const wrapClass = {
   xl: { wrap: "xl:flex-wrap", nowrap: "xl:flex-nowrap" },
 } as const;
 
-// Liga as variáveis do `gap` por corte (`--sgx-*`, `--sgy-*`) ao espaço entre os filhos.
+// Liga as variáveis do `gap` por breakpoint (`--sgx-*`, `--sgy-*`) ao espaço entre os filhos.
 const gapClass = {
   base: "gap-x-(--sgx-base) gap-y-(--sgy-base)",
   sm: "sm:gap-x-(--sgx-sm) sm:gap-y-(--sgy-sm)",
@@ -52,15 +52,15 @@ const gapClass = {
 export interface StackProps extends Omit<useRender.ComponentProps<"div">, "children" | "align"> {
   /**
    * `vertical` (padrão): pilha. `horizontal`: fileira. Aceita um valor por
-   * corte, `{ base: "vertical", md: "horizontal" }`: pilha no celular, fileira
-   * a partir de 768px (`md`). Sem `base`, abaixo do primeiro corte vale
+   * breakpoint, `{ base: "vertical", md: "horizontal" }`: pilha no celular, fileira
+   * a partir de 768px (`md`). Sem `base`, abaixo do primeiro breakpoint vale
    * `vertical`. Para sobrescrever pelo `className` uma classe de
-   * direção de um corte, use o mesmo prefixo (`md:flex-col`).
+   * direção de um breakpoint, use o mesmo prefixo (`md:flex-col`).
    */
   direction?: Responsive<StackDirection>;
   /**
    * Espaço entre os filhos, na escala do kit (`none` a `xl`). Um token vale
-   * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por corte.
+   * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint.
    * Padrão: `md` (16px).
    *
    * @example
@@ -68,7 +68,7 @@ export interface StackProps extends Omit<useRender.ComponentProps<"div">, "child
    */
   gap?: Responsive<FlexGap>;
   /**
-   * Alinhamento no eixo cruzado; aceita um valor por corte.
+   * Alinhamento no eixo cruzado; aceita um valor por breakpoint.
    * Padrão: `stretch`.
    *
    * @example
@@ -76,7 +76,7 @@ export interface StackProps extends Omit<useRender.ComponentProps<"div">, "child
    */
   align?: Responsive<FlexAlign>;
   /**
-   * Distribuição no eixo principal; aceita um valor por corte.
+   * Distribuição no eixo principal; aceita um valor por breakpoint.
    * Padrão: `start`.
    *
    * @example
@@ -108,7 +108,7 @@ export function Stack(allProps: StackProps) {
     ...rest
   } = useKitDefaults("Stack", allProps);
   const directions = responsiveEntries(direction);
-  // Objeto sem `base`: abaixo do primeiro corte vale o padrão, `vertical`
+  // Objeto sem `base`: abaixo do primeiro breakpoint vale o padrão, `vertical`
   // (sem classe, o `flex` cairia em fileira).
   if (directions[0]?.[0] !== "base") directions.unshift(["base", "vertical"]);
   const directionClasses = directions.map(([breakpoint, value]) =>
@@ -117,7 +117,7 @@ export function Stack(allProps: StackProps) {
       wrapClass[breakpoint][value === "horizontal" && wrap ? "wrap" : "nowrap"],
     ),
   );
-  // O `base` sempre sai; os demais só nos cortes que o `gap` traz.
+  // O `base` sempre sai; os demais só nos breakpoints que o `gap` traz.
   const gapBreakpoints = new Set([
     "base",
     ...responsiveEntries(gap).map(([breakpoint]) => breakpoint),

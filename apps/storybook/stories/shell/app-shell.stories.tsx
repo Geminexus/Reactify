@@ -229,7 +229,7 @@ const meta = preview.meta({
     mobileBreakpoint: {
       control: "select",
       options: ["sm", "md", "lg", "xl"],
-      description: "Abaixo deste corte, a tela é de celular.",
+      description: "Abaixo deste breakpoint, a tela é de celular.",
       table: { defaultValue: { summary: "md" } },
     },
     scroll: {

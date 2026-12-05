@@ -12,7 +12,7 @@ describe("rovingStop", () => {
     ).toBe(1);
   });
 
-  it("passa a parada ao primeiro item à vista quando o da vez some (corte abaixo de md)", () => {
+  it("passa a parada ao primeiro item à vista quando o da vez some (breakpoint abaixo de md)", () => {
     expect(
       rovingStop([
         { visible: false, current: false },

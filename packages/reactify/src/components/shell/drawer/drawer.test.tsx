@@ -568,7 +568,7 @@ describe("Drawer rail com expandOnHover", () => {
 describe("Drawer com mode responsivo", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("resolve pelo corte ativo: xl vira permanente, abaixo vira rail", () => {
+  it("resolve pelo breakpoint ativo: xl vira permanente, abaixo vira rail", () => {
     stubMatchMedia((query) => query === breakpointQuery("xl"));
     const { unmount } = render(<Drawer mode={{ base: "rail", xl: "permanent" }} nav={nav} />, {
       wrapper: RouterLinks,

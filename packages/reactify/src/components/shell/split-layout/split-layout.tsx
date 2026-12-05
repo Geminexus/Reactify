@@ -38,21 +38,21 @@ export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"
    */
   asideWidth?: string;
   /**
-   * Lado da lateral a partir do corte `stackBelow`. `end` (padrão) a põe
+   * Lado da lateral a partir do breakpoint `stackBelow`. `end` (padrão) a põe
    * depois do conteúdo; `start`, antes. Só o visual muda: no DOM (ordem de
    * leitura e do Tab) o conteúdo vem sempre primeiro, e empilhado ele fica
    * antes da lateral.
    */
   asideSide?: SplitLayoutAsideSide;
   /**
-   * Corte a partir do qual as colunas ficam lado a lado; abaixo dele empilham
+   * Breakpoint a partir do qual as colunas ficam lado a lado; abaixo dele empilham
    * (`sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px). Padrão: `lg`. O
    * `sticky` e o `fill` só agem a partir dele.
    */
   stackBelow?: KitBreakpoint;
   /**
    * Ocupa a altura do contêiner (que precisa ter altura definida). A partir do
-   * corte `stackBelow`, cada painel rola por conta própria e o `sticky` é
+   * breakpoint `stackBelow`, cada painel rola por conta própria e o `sticky` é
    * ignorado; abaixo dele empilha e a página rola. Painel que rola por dentro
    * entra na ordem do Tab, para rolar pelas setas.
    */
@@ -65,7 +65,7 @@ export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"
   mainLabel?: string;
   /**
    * Lado que acompanha a rolagem da página e fica à vista. `end` prende a
-   * lateral; `start`, o conteúdo. Vale só a partir do corte `stackBelow`
+   * lateral; `start`, o conteúdo. Vale só a partir do breakpoint `stackBelow`
    * (`lg`, 1024px, por padrão): abaixo dele as colunas empilham e nada fica
    * preso. Um lado preso mais alto que a vista (o `main` do `AppShell`, pela
    * variável `--shell-main-height`; fora dele, a tela) rola por dentro; só então ele
@@ -86,7 +86,7 @@ export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"
   stickyOffset?: string;
   /**
    * Classes extras do contêiner das duas colunas. Para sobrescrever uma classe
-   * responsiva do kit (`lg:gap-8`), use o mesmo prefixo de corte.
+   * responsiva do kit (`lg:gap-8`), use o mesmo prefixo de breakpoint.
    */
   className?: string;
   /** Classes extras de cada parte: `main` (o conteúdo) e `aside` (a lateral). */
@@ -108,7 +108,7 @@ const OVERFLOW_TOLERANCE_PX = 1;
 
 /**
  * Se o lado rola por dentro (conteúdo mais alto que a vista). Mede ao montar e
- * quando o lado ou um filho direto muda de tamanho: abaixo do corte o lado não
+ * quando o lado ou um filho direto muda de tamanho: abaixo do breakpoint o lado não
  * tem altura máxima e nunca rola.
  */
 function useScrollsBlock(element: HTMLElement | null): boolean {
@@ -126,7 +126,7 @@ function useScrollsBlock(element: HTMLElement | null): boolean {
   return scrolls;
 }
 
-// Classes por corte, em tabela literal: o Tailwind só gera o que está escrito
+// Classes por breakpoint, em tabela literal: o Tailwind só gera o que está escrito
 // inteiro no fonte. A largura chega pela variável `--split-aside-width`.
 const columnsClass = {
   sm: {
@@ -155,7 +155,7 @@ const asideStartClass = {
   xl: "xl:order-first",
 } as const;
 
-// Com `fill`, a partir do corte, uma linha de altura fixa (a do contêiner) e
+// Com `fill`, a partir do breakpoint, uma linha de altura fixa (a do contêiner) e
 // cada painel rola. Abaixo dele, empilhado, a altura é a do conteúdo (a
 // página rola): um `h-full` ali faria o conteúdo transbordar.
 const fillRootClass = {
@@ -190,7 +190,7 @@ const SCROLL_FOCUS = "focus-visible:focus-outline-inset";
 
 /**
  * Duas colunas: conteúdo principal e uma lateral de largura configurável.
- * A partir do corte `stackBelow` (`lg` por padrão) ficam lado a lado; abaixo
+ * A partir do breakpoint `stackBelow` (`lg` por padrão) ficam lado a lado; abaixo
  * dele empilham, com a lateral depois do conteúdo. `asideWidth`, `asideSide`,
  * `stackBelow`, `stickyOffset`, `className` e `classNames` aceitam padrão pelo
  * `KitDefaults` (chave `SplitLayout`).

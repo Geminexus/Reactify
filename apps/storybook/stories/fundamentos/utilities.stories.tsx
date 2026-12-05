@@ -144,7 +144,7 @@ export const Responsivo = meta.story({
     docs: {
       description: {
         story:
-          'O `useMediaQuery(breakpointQuery("md"))` acompanha a largura da janela: a partir do corte `md` (48rem = 768px) o selo diz "A partir de md (768px)"; abaixo, "Abaixo de md (768px)".',
+          'O `useMediaQuery(breakpointQuery("md"))` acompanha a largura da janela: a partir do breakpoint `md` (48rem = 768px) o selo diz "A partir de md (768px)"; abaixo, "Abaixo de md (768px)".',
       },
     },
   },
@@ -171,13 +171,13 @@ export const MotorDeDados = meta.story({
   },
 });
 
-export const Cortes = meta.story({
-  name: "Cortes",
+export const Breakpoints = meta.story({
+  name: "Breakpoints",
   parameters: {
     docs: {
       description: {
         story:
-          'A engine de cortes por contêiner: o controle muda a largura do painel, e o `useContainerDisplay` diz o corte dele, com os mesmos nomes e valores da tela (`sm` 640px, `md` 768px, medidos na área de dentro). A grade de produtos usa `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`: uma coluna abaixo de 640px, duas até 768px e três a partir dele. A linha de cima faz o mesmo só com CSS, pela variante `@kit-md:`. O `useDisplay()` e o `useBreakpoint("md")` da tela não mudam com o painel.',
+          'A engine de breakpoints por contêiner: o controle muda a largura do painel, e o `useContainerDisplay` diz o breakpoint dele, com os mesmos nomes e valores da tela (`sm` 640px, `md` 768px, medidos na área de dentro). A grade de produtos usa `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`: uma coluna abaixo de 640px, duas até 768px e três a partir dele. A linha de cima faz o mesmo só com CSS, pela variante `@kit-md:`. O `useDisplay()` e o `useBreakpoint("md")` da tela não mudam com o painel.',
       },
     },
   },

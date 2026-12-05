@@ -251,7 +251,7 @@ onde a barra de salvar fica; cada uso herda e só diz o que muda.
 ```
 
 Com isso, toda `Drawer` sem `mode` é um rail (a `start` dentro do
-`AppShell`, abaixo do corte de celular, segue temporária) e toda `Page` fica centrada até
+`AppShell`, abaixo do breakpoint de celular, segue temporária) e toda `Page` fica centrada até
 `max-w-6xl`; uma tela de formulário estreito diz `<Page width="narrow">` e
 uma drawer de detalhes, `<Drawer location="end" mode="permanent">`.
 
@@ -347,7 +347,7 @@ repassa as da lista de navegação):
 ```
 
 `classNames.main` com `p-*` ou `pb-*` substitui a folga que o `main` reserva
-para a `BottomNav`. Em classe com prefixo de corte, a sua usa o mesmo prefixo.
+para a `BottomNav`. Em classe com prefixo de breakpoint, a sua usa o mesmo prefixo.
 
 Use tokens (`border-border`, `bg-muted`, `text-primary`), não valor solto. O
 contraste AA de uma cor que a sua classe põe é seu: o kit garante o AA das

@@ -418,7 +418,7 @@ export const RodapeAlinhado = meta.story({
     docs: {
       description: {
         story:
-          "O rodapé numa linha, acima de `@2xl` (672px do contêiner): itens por página com o seletor, o intervalo e a paginação à direita, todos no mesmo centro vertical. Abaixo do corte pode quebrar em duas linhas. A variante da paginação do rodapé vem só dos padrões (`KitDefaults.Pagination`).",
+          "O rodapé numa linha, acima de `@2xl` (672px do contêiner): itens por página com o seletor, o intervalo e a paginação à direita, todos no mesmo centro vertical. Abaixo do breakpoint pode quebrar em duas linhas. A variante da paginação do rodapé vem só dos padrões (`KitDefaults.Pagination`).",
       },
     },
   },

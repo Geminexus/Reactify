@@ -96,7 +96,7 @@ export function readQuery(query: string): boolean | undefined {
   return openQuery(query).matches;
 }
 
-/** A tela pelos cortes do kit: `true` em cada corte que casa (`*AndUp`). */
+/** A tela pelos breakpoints do kit: `true` em cada breakpoint que casa (`*AndUp`). */
 export type ScreenSnapshot = Readonly<Record<KitBreakpoint, boolean>>;
 
 const screenListeners = new Set<Listener>();
@@ -104,7 +104,7 @@ let screenUnsubscribe: Array<() => void> = [];
 let screenSnapshot: ScreenSnapshot | undefined;
 
 // Um objeto por combinação: o mesmo snapshot volta igual (===) enquanto
-// nenhum corte vira, com ou sem assinante.
+// nenhum breakpoint vira, com ou sem assinante.
 const snapshots = new Map<string, ScreenSnapshot>();
 
 function snapshotOf(up: ScreenSnapshot): ScreenSnapshot {
@@ -117,8 +117,8 @@ function snapshotOf(up: ScreenSnapshot): ScreenSnapshot {
   return snapshot;
 }
 
-// Lê o `matches` vivo de cada corte, não o guardado: num salto por vários
-// cortes, o primeiro `change` já publica a tela inteira, coerente, e os
+// Lê o `matches` vivo de cada breakpoint, não o guardado: num salto por vários
+// breakpoints, o primeiro `change` já publica a tela inteira, coerente, e os
 // seguintes não mudam nada.
 function readScreen(): ScreenSnapshot {
   const up = {} as Record<KitBreakpoint, boolean>;
@@ -136,7 +136,7 @@ function updateScreen() {
   for (const notify of [...screenListeners]) notify();
 }
 
-/** Assina a tela; o `listener` só é chamado quando um corte vira. */
+/** Assina a tela; o `listener` só é chamado quando um breakpoint vira. */
 export function subscribeScreen(listener: Listener): () => void {
   screenListeners.add(listener);
   if (screenListeners.size === 1 && canMatchMedia()) {
@@ -161,7 +161,7 @@ export function getScreenSnapshot(): ScreenSnapshot | undefined {
   return readScreen();
 }
 
-/** O maior corte que casa; `base` abaixo de `sm`. */
+/** O maior breakpoint que casa; `base` abaixo de `sm`. */
 export function screenName(up: ScreenSnapshot): KitBreakpointName {
   let name: KitBreakpointName = "base";
   for (const breakpoint of kitBreakpoints) if (up[breakpoint]) name = breakpoint;
@@ -169,7 +169,7 @@ export function screenName(up: ScreenSnapshot): KitBreakpointName {
 }
 
 /**
- * Leitura pontual do corte, sem assinar: pelo snapshot quando há assinante,
+ * Leitura pontual do breakpoint, sem assinar: pelo snapshot quando há assinante,
  * senão direto. Sem `matchMedia`, desktop (`true`).
  */
 export function readBreakpoint(breakpoint: KitBreakpoint): boolean {

@@ -806,7 +806,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Os campos de texto (`text`, `textarea`, `number`, `currency` e `secret`) não têm partes próprias: as `classNames` da config usam as da moldura (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`, `counter`, `error`, chave `Field` nos padrões). O `otp` soma a parte `cell` (a moldura de cada casa, chave `OtpField`), que aqui alarga a casa a partir de 768px (`md`): a largura dela muda nesse corte, e a classe própria usa o mesmo prefixo.",
+          "Os campos de texto (`text`, `textarea`, `number`, `currency` e `secret`) não têm partes próprias: as `classNames` da config usam as da moldura (`fieldParts`: `label`, `hint`, `box`, `control`, `prefix`, `suffix`, `counter`, `error`, chave `Field` nos padrões). O `otp` soma a parte `cell` (a moldura de cada casa, chave `OtpField`), que aqui alarga a casa a partir de 768px (`md`): a largura dela muda nesse breakpoint, e a classe própria usa o mesmo prefixo.",
       },
     },
   },

@@ -33,7 +33,7 @@ describe("Stack", () => {
     expect(screen.getByTestId("pilha")).toHaveClass("justify-center");
   });
 
-  it("align e justify por corte geram a classe de cada corte", () => {
+  it("align e justify por breakpoint geram a classe de cada breakpoint", () => {
     render(
       <Stack
         align={{ base: "start", md: "baseline" }}
@@ -56,7 +56,7 @@ describe("Stack", () => {
     expect(s.getPropertyValue("--sgy-base")).toBe("calc(var(--spacing) * 0)");
   });
 
-  it("gap sem valor usa md e só liga o corte base", () => {
+  it("gap sem valor usa md e só liga o breakpoint base", () => {
     render(<Stack data-testid="pilha" />);
     const root = screen.getByTestId("pilha");
     expect(root.style.getPropertyValue("--sgx-base")).toBe("calc(var(--spacing) * 4)");

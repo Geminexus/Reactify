@@ -114,10 +114,10 @@ rejeita. Props:
   sozinhos: vale o `href` mais longo que é o caminho ou um prefixo dele
   (`exact` no item exige o caminho inteiro). O `activeId` escrito no uso
   vence;
-- `display.mobileBreakpoint`: o corte do celular do app (`sm`, `md`, `lg` ou
+- `display.mobileBreakpoint`: o breakpoint do celular do app (`sm`, `md`, `lg` ou
   `xl`; padrão `md`), lido pelo `Dialog` (sheet), pelo `Sidebar` e pelo
   `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name`,
-  `smAndUp`…`xlAndUp` e `smAndDown`…`lgAndDown` (ver "Cortes", em
+  `smAndUp`…`xlAndUp` e `smAndDown`…`lgAndDown` (ver "Breakpoints", em
   "Helpers");
 - `toaster`: config do `Toaster` que o provider monta; `false` não monta, e
   aí o app monta o dele;
@@ -298,7 +298,7 @@ const [dirty, setDirty] = useState(false);
 Para uma seção só, sem título, `fields` dispensa `sections`. `disabled` e
 `readonly` valem para o formulário todo (cada campo também aceita o seu;
 `disabled` do campo pode ser função dos valores). `colSpan` aceita um número
-de 1 a 12 ou um valor por corte (`{ base: 12, md: 6 }`). Uma entrada `type: "content"` desenha
+de 1 a 12 ou um valor por breakpoint (`{ base: 12, md: 6 }`). Uma entrada `type: "content"` desenha
 conteúdo com os valores atuais (o total do pedido); uma seção sem campo
 visível não mostra título. `actions` (ao lado do enviar) aceita um `ReactNode`
 ou uma função `({ submitting }) => ReactNode`, como no `FormDialog`.
@@ -781,10 +781,10 @@ abre por um `trigger` (o elemento que abre ao clicar).
   texto dá `undefined`;
 - dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
   `dateInputFormat`, `formatDateInput`, `parseDateInput`;
-- cortes de tela e de contêiner: `useDisplay`, `useBreakpoint`,
+- breakpoints de tela e de contêiner: `useDisplay`, `useBreakpoint`,
   `useContainerDisplay`, `useElementSize`, `useResponsiveValue`,
   `resolveResponsive`, `useMediaQuery`, `breakpointQuery` e `kitBreakpoints`
-  (ver "Cortes", abaixo);
+  (ver "Breakpoints", abaixo);
 - `findActiveNavId(nav, path)`: o `id` do item da config cujo `href` casa o
   caminho (o mesmo cálculo da navegação), para peça própria que precisa saber
   a página aberta;
@@ -862,7 +862,7 @@ abre por um `trigger` (o elemento que abre ao clicar).
 
 O resto do pacote que não está nos subcaminhos acima é interno.
 
-### Cortes
+### Breakpoints
 
 Prefira o CSS: `md:` (tela) e `@kit-md:` (contêiner, dentro de um
 `@container`) não saltam na primeira pintura. Use o JS quando o que muda é a
@@ -870,21 +870,21 @@ Prefira o CSS: `md:` (tela) e `@kit-md:` (contêiner, dentro de um
 colunas (cartão, painel, lateral) mede o contêiner, não a tela.
 
 - `useDisplay()`: a tela inteira, com `mobile`, `name`, `smAndUp`…`xlAndUp`
-  e `smAndDown`, `mdAndDown`, `lgAndDown`. Renderiza só quando um corte vira.
-- `useBreakpoint("md")`: um corte só (tela no `md` ou acima); renderiza
+  e `smAndDown`, `mdAndDown`, `lgAndDown`. Renderiza só quando um breakpoint vira.
+- `useBreakpoint("md")`: um breakpoint só (tela no `md` ou acima); renderiza
   menos que o `useDisplay`.
 - `useContainerDisplay(elemento)`: os mesmos nomes para a largura de um
   elemento (a content box, como o `@kit-md:`), com `measured`.
 - `useElementSize(elemento)`: a largura e a altura em px. Renderiza a cada
   mudança de tamanho: use-o só quando precisa do número.
 - `useResponsiveValue({ base: 1, md: 3 }, { container?, server? })`: o valor
-  do corte em vigor, da tela ou, com `container`, do elemento.
+  do breakpoint em vigor, da tela ou, com `container`, do elemento.
 - `resolveResponsive(valor, nome)`: o mesmo cálculo, puro.
 
 Nada disso abre `matchMedia` de `min-width` nem `ResizeObserver` próprio: o
-kit tem uma consulta por corte e um observer só, divididos entre as peças.
+kit tem uma consulta por breakpoint e um observer só, divididos entre as peças.
 
-Para trocar os cortes, redefina as duas escalas juntas no CSS do app, depois
+Para trocar os breakpoints, redefina as duas escalas juntas no CSS do app, depois
 do `theme.css`, com `@theme static`:
 
 ```css
@@ -896,7 +896,7 @@ do `theme.css`, com `@theme static`:
 
 Sem o `static`, o Tailwind tira a variável do `:root`: as classes `md:` e
 `@kit-md:` mudam, mas o JS do kit não vê o valor novo e fica no padrão. O JS
-lê os cortes do `:root` uma vez, na primeira medida; trocar a variável com o
+lê os breakpoints do `:root` uma vez, na primeira medida; trocar a variável com o
 app rodando só vale ao recarregar. Um app que monta o tema peça por peça, sem
 o `theme.css`, importa também `@geminexus/reactify/foundations/breakpoints.css`.
 A troca de tabela para cartão da `DataTable` (672 px de contêiner, o `@2xl`
@@ -904,7 +904,7 @@ do Tailwind) não segue essa troca.
 
 No servidor, sem `matchMedia`, vale o desktop: o `useDisplay` dá
 `name: "xl"` e `mobile: false`, o `useBreakpoint` dá o `server` (padrão
-`true`) e o `useResponsiveValue`, o corte `server` (padrão `xl`). Antes da
+`true`) e o `useResponsiveValue`, o breakpoint `server` (padrão `xl`). Antes da
 primeira medida, o `useContainerDisplay` dá `name: "xl"` com
 `measured: false`, e o `useElementSize`, `undefined`. No jsdom sem dublê de
 `matchMedia` vale o mesmo, e sem `ResizeObserver` o elemento nunca é medido.
@@ -951,12 +951,12 @@ dele, ou `null` fora de um `AppShell`. Devolve:
   escondida (só a permanente lê);
 - `startMode`: o modo da `Drawer` `start` no desktop, que ela registra, e que
   diz qual dos três estados vale agora. Cada modo só lê o próprio estado: a
-  troca de corte (`mode={{ base: "rail", xl: "permanent" }}`) não leva o rail
+  troca de breakpoint (`mode={{ base: "rail", xl: "permanent" }}`) não leva o rail
   fixo para a permanente escondida, nem o contrário;
 - `hasEnd` (o shell tem região `end`), `endOpen` e `setEndOpen`: no celular a
   `Drawer` `location="end"` vira temporária e abre por `setEndOpen(true)`; no
   desktop a permanente e o rail ficam no grid e só a de `mode="temporary"`
-  lê `endOpen`. Trocar de lado do corte fecha a `end`. O botão que a abre é
+  lê `endOpen`. Trocar de lado do breakpoint fecha a `end`. O botão que a abre é
   do app: passe-o em `endButton` na `AppBar` e chame
   `useAppShell()?.setEndOpen(true)` no clique.
 

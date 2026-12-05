@@ -141,7 +141,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["permanent", "rail", "temporary"],
       description:
-        "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima. Aceita um valor por corte, como `{ base: 'rail', xl: 'permanent' }`.",
+        "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima. Aceita um valor por breakpoint, como `{ base: 'rail', xl: 'permanent' }`.",
       table: { defaultValue: { summary: "permanent" } },
     },
     submenu: {

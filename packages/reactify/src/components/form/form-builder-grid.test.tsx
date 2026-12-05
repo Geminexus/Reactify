@@ -289,7 +289,7 @@ describe("FormBuilder: grade e seções", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Entrega" })).toBeInTheDocument();
   });
 
-  it("colSpan responsivo vira as classes de cada corte", () => {
+  it("colSpan responsivo vira as classes de cada breakpoint", () => {
     render(
       <FormBuilder
         schema={z.object({ cliente: z.string().optional(), cep: z.string().optional() })}

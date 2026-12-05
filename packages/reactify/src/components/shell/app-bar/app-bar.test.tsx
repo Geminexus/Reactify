@@ -338,7 +338,7 @@ describe("AppBar: menuButton always e o modo da drawer start", () => {
     );
   });
 
-  it("o modo registrado no shell acompanha a troca de corte", () => {
+  it("o modo registrado no shell acompanha a troca de breakpoint", () => {
     function ModeProbe() {
       return <output>{useAppShell()?.startMode ?? "nenhum"}</output>;
     }

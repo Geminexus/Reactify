@@ -24,7 +24,7 @@ function itemsOf(bar: HTMLElement): HTMLElement[] {
 
 /**
  * Qual item é a parada de Tab da barra: o da vez, se está à vista; senão o
- * primeiro à vista (o da vez sumiu ou o corte o escondeu). -1 sem item à vista.
+ * primeiro à vista (o da vez sumiu ou o breakpoint o escondeu). -1 sem item à vista.
  */
 export function rovingStop(items: readonly { visible: boolean; current: boolean }[]): number {
   const current = items.findIndex((item) => item.current && item.visible);
@@ -57,11 +57,11 @@ function settle(bar: HTMLElement, active?: HTMLElement): void {
  */
 export function useRovingToolbar() {
   const ref = useRef<HTMLDivElement>(null);
-  // A largura da barra muda quando o corte esconde ou mostra itens (as
+  // A largura da barra muda quando o breakpoint esconde ou mostra itens (as
   // larguras somem abaixo de `md`): medir a barra faz um novo render, e a
   // parada se reacomoda nele.
   useElementSize(ref);
-  // A cada render: item novo, que sumiu ou que o corte escondeu.
+  // A cada render: item novo, que sumiu ou que o breakpoint escondeu.
   useLayoutEffect(() => {
     if (ref.current) settle(ref.current);
   });

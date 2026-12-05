@@ -9,7 +9,7 @@
 @import "shadcn/tailwind.css";
 /* Cor, tipografia, raio, sombra e movimento. */
 @import "../foundations/tokens.css";
-/* Cortes da tela e do contêiner (`md:`, `@kit-md:`), lidos também pelo JS. */
+/* Breakpoints da tela e do contêiner (`md:`, `@kit-md:`), lidos também pelo JS. */
 @import "../foundations/breakpoints.css";
 /* Densidade por CSS (`data-density` num ancestral). */
 @import "../foundations/density.css";

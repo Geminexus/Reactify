@@ -7,7 +7,7 @@ import { Button } from "../../actions/button/button";
 import { Confirmation, type ConfirmationProps } from "./confirmation";
 
 beforeEach(() => {
-  // O jsdom não tem `matchMedia`; o Dialog lê o corte da tela por ele.
+  // O jsdom não tem `matchMedia`; o Dialog lê o breakpoint da tela por ele.
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: matchesWidth(query, 1280),
     addEventListener: () => {},

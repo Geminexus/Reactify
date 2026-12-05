@@ -6,7 +6,7 @@ const resolve = (matcher: Matcher, query: string) =>
   typeof matcher === "function" ? matcher(query) : matcher;
 
 /**
- * Se a consulta de corte casa numa tela de `width` px (rem de 16px), como o
+ * Se a consulta de breakpoint casa numa tela de `width` px (rem de 16px), como o
  * navegador: `(min-width: 48rem)` e a negação `not all and (min-width: 48rem)`.
  * Consulta de outro formato não casa.
  */

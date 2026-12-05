@@ -14,7 +14,7 @@ import { cn } from "../../../lib/utils";
 import { spaceScale, type SpaceToken } from "../../../lib/space";
 
 /**
- * Largura de uma `Col` num corte: de 1 a 12 doze avos da `Row`, `"auto"` pela
+ * Largura de uma `Col` num breakpoint: de 1 a 12 doze avos da `Row`, `"auto"` pela
  * largura do conteúdo e `true` para ocupar o que sobra.
  */
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | "auto" | true;
@@ -77,7 +77,7 @@ export type FlexJustify = "start" | "center" | "end" | "between" | "around" | "e
 
 /**
  * Espaço entre os itens: um token vale para os dois eixos; `{ x, y }` dá um por
- * eixo e o lado omitido herda o do corte anterior.
+ * eixo e o lado omitido herda o do breakpoint anterior.
  */
 export type FlexGap = SpaceToken | { x?: SpaceToken; y?: SpaceToken };
 
@@ -88,7 +88,7 @@ export type RowAlign = FlexAlign;
 export type RowJustify = FlexJustify;
 
 /**
- * Classes de `align-items` por corte, em tabela literal (o Tailwind só gera o
+ * Classes de `align-items` por breakpoint, em tabela literal (o Tailwind só gera o
  * que está escrito inteiro no fonte).
  */
 export const alignClasses: Record<"base" | KitBreakpoint, Record<FlexAlign, string>> = {
@@ -129,7 +129,7 @@ export const alignClasses: Record<"base" | KitBreakpoint, Record<FlexAlign, stri
   },
 };
 
-/** Classes de `justify-content` por corte, em tabela literal. */
+/** Classes de `justify-content` por breakpoint, em tabela literal. */
 export const justifyClasses: Record<"base" | KitBreakpoint, Record<FlexJustify, string>> = {
   base: {
     start: "justify-start",
@@ -176,10 +176,10 @@ export const justifyClasses: Record<"base" | KitBreakpoint, Record<FlexJustify, 
 const spaceLength = (token: SpaceToken) => `calc(var(--spacing) * ${spaceScale[token]})`;
 
 /**
- * Traduz um `gap` responsivo em variáveis CSS por corte: `--<prefixo>x-<corte>`
- * e `--<prefixo>y-<corte>`. O corte `base` sempre sai (parte de `fallback`);
+ * Traduz um `gap` responsivo em variáveis CSS por breakpoint: `--<prefixo>x-<breakpoint>`
+ * e `--<prefixo>y-<breakpoint>`. O breakpoint `base` sempre sai (parte de `fallback`);
  * os demais só saem se vierem em `gap`. Um token vale para x e y; o lado
- * omitido herda o do corte anterior. Cada componente liga as variáveis às
+ * omitido herda o do breakpoint anterior. Cada componente liga as variáveis às
  * suas classes literais.
  *
  * @example
@@ -213,7 +213,7 @@ export function gapStyle(
   return vars as CSSProperties;
 }
 
-// Liga as variáveis do `gap` por corte às duas variáveis que a raiz e as `Col` leem.
+// Liga as variáveis do `gap` por breakpoint às duas variáveis que a raiz e as `Col` leem.
 const rowGapClasses = {
   base: "[--row-gap-x:var(--rgx-base)] [--row-gap-y:var(--rgy-base)]",
   sm: "sm:[--row-gap-x:var(--rgx-sm)] sm:[--row-gap-y:var(--rgy-sm)]",
@@ -225,7 +225,7 @@ const rowGapClasses = {
 export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align"> {
   /**
    * Espaço entre as colunas, na escala do kit (`none` a `xl`). Um token vale
-   * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por corte.
+   * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint.
    * Padrão: `md` (16px).
    *
    * @example
@@ -234,7 +234,7 @@ export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">
    */
   gap?: Responsive<FlexGap>;
   /**
-   * Alinhamento das colunas no eixo vertical; aceita um valor por corte.
+   * Alinhamento das colunas no eixo vertical; aceita um valor por breakpoint.
    * Padrão: `stretch`.
    *
    * @example
@@ -242,7 +242,7 @@ export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">
    */
   align?: Responsive<FlexAlign>;
   /**
-   * Distribuição das colunas na linha; aceita um valor por corte.
+   * Distribuição das colunas na linha; aceita um valor por breakpoint.
    * Padrão: `start`.
    *
    * @example
@@ -253,7 +253,7 @@ export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">
 
 /**
  * Linha de 12 colunas que quebra quando falta largura; os filhos são `Col`.
- * `gap`, `align` e `justify` aceitam um valor por corte. `gap` e `className`
+ * `gap`, `align` e `justify` aceitam um valor por breakpoint. `gap` e `className`
  * aceitam padrão pelo `KitDefaults` (chave `Row`); o `className` soma ao do
  * padrão. `render` troca a tag (uma lista vira `render={<ul />}`).
  */
@@ -293,8 +293,8 @@ export function Row(allProps: RowProps) {
   });
 }
 
-// Classes por corte, em tabelas literais (o Tailwind só gera o que está
-// escrito inteiro no fonte). A largura em doze avos vem da variável do corte.
+// Classes por breakpoint, em tabelas literais (o Tailwind só gera o que está
+// escrito inteiro no fonte). A largura em doze avos vem da variável do breakpoint.
 const spanClass = {
   base: "basis-(--col-base) max-w-(--col-base) grow-0 shrink-0",
   sm: "sm:basis-(--col-sm) sm:max-w-(--col-sm) sm:grow-0 sm:shrink-0",
@@ -389,11 +389,11 @@ const selfClass = {
 
 export interface ColProps extends useRender.ComponentProps<"div"> {
   /**
-   * Largura a partir do menor corte (celular): 1 a 12 doze avos, `"auto"` pelo
+   * Largura a partir do menor breakpoint (celular): 1 a 12 doze avos, `"auto"` pelo
    * conteúdo, `true` para ocupar o que sobra. Sem nenhum span, vale `true`; só
-   * com `sm`, `md`, `lg` ou `xl`, vale 12 (linha inteira abaixo do primeiro corte).
-   * Aceita um valor por corte: `cols={{ base: 12, md: 6 }}` equivale a
-   * `cols={12} md={6}`. Se o atalho e o objeto dizem o mesmo corte, o atalho
+   * com `sm`, `md`, `lg` ou `xl`, vale 12 (linha inteira abaixo do primeiro breakpoint).
+   * Aceita um valor por breakpoint: `cols={{ base: 12, md: 6 }}` equivale a
+   * `cols={12} md={6}`. Se o atalho e o objeto dizem o mesmo breakpoint, o atalho
    * vence e o desenvolvimento avisa.
    */
   cols?: Responsive<ColSpan>;
@@ -405,13 +405,13 @@ export interface ColProps extends useRender.ComponentProps<"div"> {
   lg?: ColSpan;
   /** Largura a partir de 1280px (`xl`). */
   xl?: ColSpan;
-  /** Deslocamento à esquerda em doze avos; aceita um valor por corte. */
+  /** Deslocamento à esquerda em doze avos; aceita um valor por breakpoint. */
   offset?: Responsive<ColOffset>;
-  /** Ordem visual (número, `first` ou `last`); aceita um valor por corte. */
+  /** Ordem visual (número, `first` ou `last`); aceita um valor por breakpoint. */
   order?: Responsive<ColOrder>;
   /**
    * Alinhamento desta coluna no eixo vertical, sobre o `align` da `Row`;
-   * `"auto"` volta ao da `Row`. Aceita um valor por corte.
+   * `"auto"` volta ao da `Row`. Aceita um valor por breakpoint.
    *
    * @example
    * <Col alignSelf={{ base: "stretch", lg: "end" }} />
@@ -420,10 +420,10 @@ export interface ColProps extends useRender.ComponentProps<"div"> {
 }
 
 /**
- * Coluna de uma `Row`. A largura vale do corte dela para cima: `cols={12}
+ * Coluna de uma `Row`. A largura vale do breakpoint dela para cima: `cols={12}
  * md={6} lg={4}` ocupa a linha no celular, metade a partir de 768px e um
  * terço a partir de 1024px. Para sobrescrever pelo `className` uma classe de
- * um corte, use o mesmo prefixo (`md:basis-auto`). `className` aceita padrão
+ * um breakpoint, use o mesmo prefixo (`md:basis-auto`). `className` aceita padrão
  * pelo `KitDefaults` (chave `Col`).
  */
 export function Col(allProps: ColProps) {

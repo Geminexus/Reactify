@@ -40,19 +40,19 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["none", "xs", "sm", "md", "lg", "xl"],
       description:
-        "Espaço da escala do kit; aceita `{ x, y }` e um valor por corte (`{ base: 'sm', md: 'lg' }`).",
+        "Espaço da escala do kit; aceita `{ x, y }` e um valor por breakpoint (`{ base: 'sm', md: 'lg' }`).",
       table: { defaultValue: { summary: "md" } },
     },
     align: {
       control: "inline-radio",
       options: ["start", "center", "end", "stretch", "baseline"],
-      description: "Alinhamento no eixo cruzado; aceita um valor por corte.",
+      description: "Alinhamento no eixo cruzado; aceita um valor por breakpoint.",
       table: { defaultValue: { summary: "stretch" } },
     },
     justify: {
       control: "inline-radio",
       options: ["start", "center", "end", "between", "around", "evenly"],
-      description: "Distribuição no eixo principal; aceita um valor por corte.",
+      description: "Distribuição no eixo principal; aceita um valor por breakpoint.",
       table: { defaultValue: { summary: "start" } },
     },
     render: {
@@ -68,7 +68,7 @@ const meta = preview.meta({
         component: `Espaçamento por variantes da escala: \`Stack\` empilha ou enfileira.
 
 **Responsividade**
-- \`Stack\` muda de direção por corte: \`direction={{ base: "vertical", md: "horizontal" }}\` é pilha abaixo de 768px (\`md\`) e fileira a partir dele. A fileira (\`horizontal\`) quebra linha quando não cabe.
+- \`Stack\` muda de direção por breakpoint: \`direction={{ base: "vertical", md: "horizontal" }}\` é pilha abaixo de 768px (\`md\`) e fileira a partir dele. A fileira (\`horizontal\`) quebra linha quando não cabe.
 
 **Quando usar**
 - Para espaço entre blocos sem classe solta: grupos apertados (\`xs\`, \`sm\`), separação generosa (\`lg\`, \`xl\`).

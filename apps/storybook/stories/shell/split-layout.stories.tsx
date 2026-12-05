@@ -156,13 +156,13 @@ const meta = preview.meta({
     stackBelow: {
       control: "inline-radio",
       options: ["sm", "md", "lg", "xl"],
-      description: "Corte a partir do qual ficam lado a lado; abaixo dele empilham.",
+      description: "Breakpoint a partir do qual ficam lado a lado; abaixo dele empilham.",
       table: { defaultValue: { summary: "lg" } },
     },
     fill: {
       control: "boolean",
       description:
-        "Ocupa a altura do contêiner; a partir do corte cada painel rola sozinho e o `sticky` é ignorado.",
+        "Ocupa a altura do contêiner; a partir do breakpoint cada painel rola sozinho e o `sticky` é ignorado.",
       table: { defaultValue: { summary: "false" } },
     },
     className: { control: false, description: "Classes extras do contêiner." },
@@ -176,10 +176,10 @@ const meta = preview.meta({
         component: `Duas colunas: conteúdo e uma lateral de largura configurável (padrão 20rem).
 
 **Responsivo**
-- A partir do corte \`stackBelow\` (padrão \`lg\`, 1024px): lado a lado.
+- A partir do breakpoint \`stackBelow\` (padrão \`lg\`, 1024px): lado a lado.
 - Abaixo dele: empilham, com a lateral depois do conteúdo, e nenhum lado fica preso.
-- \`asideWidth\` e \`asideSide\` ("start" põe a lateral antes só no visual) valem a partir do corte.
-- \`fill\` ocupa a altura do contêiner e cada painel rola sozinho a partir do corte.
+- \`asideWidth\` e \`asideSide\` ("start" põe a lateral antes só no visual) valem a partir do breakpoint.
+- \`fill\` ocupa a altura do contêiner e cada painel rola sozinho a partir do breakpoint.
 
 **Lado fixo**
 - \`sticky="end"\` prende a lateral; \`sticky="start"\`, o conteúdo.
@@ -368,7 +368,7 @@ export const PreencheNoCelular = meta.story({
     docs: {
       description: {
         story:
-          "`fill` abaixo do corte (`lg`): empilha, e a divisão cresce com o conteúdo em vez de ficar presa na altura do contêiner (400px); quem rola é a página.",
+          "`fill` abaixo do breakpoint (`lg`): empilha, e a divisão cresce com o conteúdo em vez de ficar presa na altura do contêiner (400px); quem rola é a página.",
       },
     },
   },

@@ -9,8 +9,8 @@ afterEach(() => {
 });
 
 describe("mobileQuery", () => {
-  // Primeiro do arquivo: nada leu os cortes ainda, salvo o load dos módulos.
-  it("carregar o módulo não lê os cortes: o :root posto depois ainda vale", () => {
+  // Primeiro do arquivo: nada leu os breakpoints ainda, salvo o load dos módulos.
+  it("carregar o módulo não lê os breakpoints: o :root posto depois ainda vale", () => {
     document.documentElement.style.setProperty("--breakpoint-md", "50rem");
     expect(breakpointQuery("md")).toBe("(min-width: 50rem)");
     expect(mobileQuery("md")).toBe("not all and (min-width: 50rem)");
@@ -20,7 +20,7 @@ describe("mobileQuery", () => {
     expect(mobileQuery(breakpoint)).toBe(`not all and ${breakpointQuery(breakpoint)}`);
   });
 
-  it("o padrão é o corte md", () => {
+  it("o padrão é o breakpoint md", () => {
     expect(mobileQuery()).toBe(mobileQuery("md"));
   });
 });

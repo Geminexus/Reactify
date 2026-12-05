@@ -187,7 +187,8 @@ const meta = preview.meta({
     },
     columns: {
       control: "object",
-      description: "Colunas da grade por corte do contêiner (a largura da lista, não a da tela).",
+      description:
+        "Colunas da grade por breakpoint do contêiner (a largura da lista, não a da tela).",
       table: { defaultValue: { summary: "{ base: 1, sm: 2, md: 3 }" } },
     },
     className: { control: false, description: "Classe extra na lista (e no esqueleto)." },

@@ -4,15 +4,15 @@ import { kitBreakpoints, type KitBreakpoint, type KitBreakpointName } from "./br
 import { getScreenSnapshot, screenName, subscribeScreen } from "./display-store";
 import { useKit } from "./kit-provider";
 
-/** Os cortes do kit a partir de um nome: os `*AndUp` e os `*AndDown`. */
+/** Os breakpoints do kit a partir de um nome: os `*AndUp` e os `*AndDown`. */
 export interface KitBreakpointFlags {
-  /** O maior corte que casa; `base` abaixo de `sm`. */
+  /** O maior breakpoint que casa; `base` abaixo de `sm`. */
   name: KitBreakpointName;
   smAndUp: boolean;
   mdAndUp: boolean;
   lgAndUp: boolean;
   xlAndUp: boolean;
-  /** Abaixo de `md` (o corte de cima não casa). */
+  /** Abaixo de `md` (o breakpoint de cima não casa). */
   smAndDown: boolean;
   /** Abaixo de `lg`. */
   mdAndDown: boolean;
@@ -20,11 +20,11 @@ export interface KitBreakpointFlags {
   lgAndDown: boolean;
 }
 
-/** A tela em relação aos cortes do kit (`useDisplay`). */
+/** A tela em relação aos breakpoints do kit (`useDisplay`). */
 export interface KitDisplay extends KitBreakpointFlags {
   /** Se a tela está abaixo do `mobileBreakpoint` do provider (padrão `md`). */
   mobile: boolean;
-  /** O corte do celular em vigor (`display.mobileBreakpoint` do `KitProvider`). */
+  /** O breakpoint do celular em vigor (`display.mobileBreakpoint` do `KitProvider`). */
   mobileBreakpoint: KitBreakpoint;
 }
 
@@ -33,7 +33,7 @@ const ORDER: readonly KitBreakpointName[] = ["base", ...kitBreakpoints];
 // Um objeto por nome: o mesmo nome devolve o mesmo objeto (===).
 const flagsByName = new Map<KitBreakpointName, KitBreakpointFlags>();
 
-/** As flags de um nome de corte, num objeto estável por nome. */
+/** As flags de um nome de breakpoint, num objeto estável por nome. */
 export function breakpointFlags(name: KitBreakpointName): KitBreakpointFlags {
   let flags = flagsByName.get(name);
   if (!flags) {
@@ -60,7 +60,7 @@ const upKey = {
   xl: "xlAndUp",
 } as const satisfies Record<KitBreakpoint, keyof KitBreakpointFlags>;
 
-/** O nome do corte da tela; sem `matchMedia`, o `server`. */
+/** O nome do breakpoint da tela; sem `matchMedia`, o `server`. */
 export function useScreenName(server: KitBreakpointName = "xl"): KitBreakpointName {
   return useSyncExternalStore(
     subscribeScreen,
@@ -73,13 +73,13 @@ export function useScreenName(server: KitBreakpointName = "xl"): KitBreakpointNa
 }
 
 /**
- * A largura da tela por corte, com o corte do celular do `KitProvider`
+ * A largura da tela por breakpoint, com o breakpoint do celular do `KitProvider`
  * (`display.mobileBreakpoint`). No servidor, antes de hidratar, responde
  * desktop: `mobile: false`, todos os `*AndUp` verdadeiros e `name: "xl"`.
  *
- * Devolve o mesmo objeto enquanto nenhum corte vira e o `mobileBreakpoint`
+ * Devolve o mesmo objeto enquanto nenhum breakpoint vira e o `mobileBreakpoint`
  * não muda: renderiza no máximo quatro vezes em toda a faixa de larguras.
- * Para um corte só, o `useBreakpoint` renderiza menos.
+ * Para um breakpoint só, o `useBreakpoint` renderiza menos.
  */
 export function useDisplay(): KitDisplay {
   const { display } = useKit();
@@ -92,8 +92,8 @@ export function useDisplay(): KitDisplay {
 }
 
 /**
- * `const largo = useBreakpoint("md")`: se a tela está no corte (obrigatório)
- * ou acima dele. Só renderiza de novo quando esse corte vira. No servidor (e
+ * `const largo = useBreakpoint("md")`: se a tela está no breakpoint (obrigatório)
+ * ou acima dele. Só renderiza de novo quando esse breakpoint vira. No servidor (e
  * sem `matchMedia`) responde `server`, `true` por padrão (desktop).
  *
  * @example const largo = useBreakpoint("md"); // tela ≥ md; só renderiza quando vira

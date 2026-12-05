@@ -189,7 +189,7 @@ describe("TableFilters em painel", () => {
   });
 });
 
-describe("TableFilters: collapse por corte do contêiner", () => {
+describe("TableFilters: collapse por breakpoint do contêiner", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   /** O `ResizeObserver` entrega, ao observar, a largura pedida da content box. */

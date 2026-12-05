@@ -21,7 +21,7 @@ Fundação e padrões transversais: rota ativa, estado controlável, setup sem p
 - **Quebra:** `AppShellState` ganhou campos (`nav`, `activeId`, `mainRef`). Quem monta o contexto à mão precisa passá-los.
 - **Quebra:** `ThemeValue` ganhou o campo obrigatório `toggleTheme`. Quem monta o contexto do tema à mão precisa passá-lo.
 - **Quebra:** o `Markdown` renderiza de forma assíncrona (o renderizador carrega sob demanda). Testes do app que procuram o texto renderizado precisam de `findBy*` em vez de `getBy*`.
-- **Quebra:** a media query do corte de celular passou de `px` para `rem`. App com fonte base diferente de 16px vê o corte em outra largura.
+- **Quebra:** a media query do breakpoint de celular passou de `px` para `rem`. App com fonte base diferente de 16px vê o breakpoint em outra largura.
 - O CSS de entrada traz o próprio `@source`: o app não precisa mais do dele.
 - Rota ativa:
   - `KitProvider currentPath` marca o item ativo pelo prefixo mais longo, com `exact` opcional, em Nav/Drawer, BottomNav e Tabs;
@@ -36,7 +36,7 @@ Fundação e padrões transversais: rota ativa, estado controlável, setup sem p
   - `global.variant` por peça (o primeiro nível decide; valor que a peça não aceita cai no padrão dela, com aviso);
   - `Button.size` alcança os botões de texto de dentro das peças;
   - chaves de `Dialog`, `Card.defaults`, `FormDialog` e `NavList`.
-- `display.mobileBreakpoint` no `KitProvider` e `useDisplay()`: um corte de celular para o kit inteiro.
+- `display.mobileBreakpoint` no `KitProvider` e `useDisplay()`: um breakpoint de celular para o kit inteiro.
 - Idioma e formato:
   - `messages` por locale (com queda pela língua), `ptBRMessages`, `KitMessagesByLocale` e `dateLocale`;
   - o calendário não quebra mais com `es-ES`/`en-GB` (`calendarLocale` não lança);

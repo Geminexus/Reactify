@@ -24,7 +24,7 @@ describe("breakpointQuery", () => {
     expect(breakpointQuery(breakpoint)).toBe(expected);
   });
 
-  it("os cortes vêm da variável do :root e, sem ela, de BREAKPOINT_REM", () => {
+  it("os breakpoints vêm da variável do :root e, sem ela, de BREAKPOINT_REM", () => {
     document.documentElement.style.setProperty("--breakpoint-md", "50rem");
     resetBreakpointsForTest();
     expect(breakpointQuery("md")).toBe("(min-width: 50rem)");
@@ -46,7 +46,7 @@ describe("breakpointQuery", () => {
 });
 
 describe("resolveResponsive", () => {
-  it("resolveResponsive cai no maior corte definido até o atual", () => {
+  it("resolveResponsive cai no maior breakpoint definido até o atual", () => {
     const columns = { base: 1, md: 3 };
     expect(resolveResponsive(columns, "base")).toBe(1);
     expect(resolveResponsive(columns, "sm")).toBe(1);

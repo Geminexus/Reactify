@@ -8,7 +8,7 @@ import { getScreenSnapshot, subscribeScreen } from "./display-store";
 import { useResponsiveValue } from "./use-container-display";
 import { useBreakpoint, useDisplay } from "./use-display";
 
-/** Casa as consultas `min-width` até os cortes dados (a tela tem esta largura). */
+/** Casa as consultas `min-width` até os breakpoints dados (a tela tem esta largura). */
 function upTo(...rems: number[]) {
   return (query: string) => rems.some((rem) => query === `(min-width: ${rem}rem)`);
 }
@@ -16,7 +16,7 @@ function upTo(...rems: number[]) {
 describe("store da tela", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("useDisplay, useBreakpoint e useMediaQuery do mesmo corte abrem um matchMedia por corte", () => {
+  it("useDisplay, useBreakpoint e useMediaQuery do mesmo breakpoint abrem um matchMedia por breakpoint", () => {
     const setMatch = stubMatchMedia(upTo(40, 48));
     const spy = vi.spyOn(window, "matchMedia");
     function Consumers() {
@@ -33,7 +33,7 @@ describe("store da tela", () => {
     expect(minWidth).toHaveLength(4);
   });
 
-  it("useBreakpoint só renderiza de novo quando o seu corte vira", () => {
+  it("useBreakpoint só renderiza de novo quando o seu breakpoint vira", () => {
     const setMatch = stubMatchMedia(upTo(40, 48));
     let renders = 0;
     function FromMd() {
@@ -51,7 +51,7 @@ describe("store da tela", () => {
     expect(getByText("estreito")).toBeInTheDocument();
   });
 
-  it("um salto por vários cortes publica um snapshot só, coerente", () => {
+  it("um salto por vários breakpoints publica um snapshot só, coerente", () => {
     const setMatch = stubMatchMedia(upTo(40, 48, 64, 80));
     // O store avisa fora do React (o `act` juntaria os renders): cada aviso
     // registra o snapshot publicado.
@@ -66,7 +66,7 @@ describe("store da tela", () => {
     expect(seen).toEqual(["false-false"]);
   });
 
-  it("no StrictMode, cada corte tem uma assinatura só e a desmontagem a desfaz", () => {
+  it("no StrictMode, cada breakpoint tem uma assinatura só e a desmontagem a desfaz", () => {
     let opened = 0;
     const active = new Set<() => void>();
     vi.stubGlobal("matchMedia", (query: string) => {
@@ -95,7 +95,7 @@ describe("store da tela", () => {
     expect(active.size).toBe(0);
   });
 
-  it("useResponsiveValue segue o corte da tela e, sem matchMedia, o server", () => {
+  it("useResponsiveValue segue o breakpoint da tela e, sem matchMedia, o server", () => {
     const setMatch = stubMatchMedia(upTo(40));
     const columns = { base: 1, sm: 2, md: 3 };
     const { result, unmount } = renderHook(() => useResponsiveValue(columns));

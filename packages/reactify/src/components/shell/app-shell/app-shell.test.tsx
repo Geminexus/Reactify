@@ -214,7 +214,7 @@ describe("AppShell", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("mobileBreakpoint escolhe o corte: com lg, 800px de tela ainda é celular", () => {
+  it("mobileBreakpoint escolhe o breakpoint: com lg, 800px de tela ainda é celular", () => {
     // 800px: casa `md` (48rem) e não casa `lg` (64rem).
     stubMatchMedia((query) => query === "(min-width: 48rem)");
     render(<Shell mobileBreakpoint="lg" />, { wrapper: RouterLinks });
@@ -339,7 +339,7 @@ describe("AppShell, drawer end", () => {
   });
 });
 
-describe("AppShell: rolagem ao topo e corte de celular", () => {
+describe("AppShell: rolagem ao topo e breakpoint de celular", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   function renderWithMain(
@@ -454,7 +454,7 @@ describe("AppShell: rolagem ao topo e corte de celular", () => {
   });
 
   it("display.mobileBreakpoint lg do provider deixa o shell no celular a 900px", () => {
-    // A tela casa os cortes até md (768px) e não o lg.
+    // A tela casa os breakpoints até md (768px) e não o lg.
     stubMatchMedia((query) => query === "(min-width: 40rem)" || query === "(min-width: 48rem)");
     render(
       <KitProvider display={{ mobileBreakpoint: "lg" }}>

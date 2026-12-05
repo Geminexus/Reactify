@@ -562,7 +562,7 @@ export const PedidoComTotal = meta.story({
     docs: {
       description: {
         story:
-          'O total (`type: "content"`) acompanha quantidade e preço pelo `useFormat`, sem entrar nos valores. A seção de entrega tem `show`: some na retirada e sai da validação. Observações começa recolhida (`defaultOpen: false`), e Cancelar fica em `actions`, ao lado do enviar. Abaixo de 1024px (`lg`), produto ocupa a linha e quantidade e preço dividem a seguinte (`colSpan` por corte).',
+          'O total (`type: "content"`) acompanha quantidade e preço pelo `useFormat`, sem entrar nos valores. A seção de entrega tem `show`: some na retirada e sai da validação. Observações começa recolhida (`defaultOpen: false`), e Cancelar fica em `actions`, ao lado do enviar. Abaixo de 1024px (`lg`), produto ocupa a linha e quantidade e preço dividem a seguinte (`colSpan` por breakpoint).',
       },
     },
   },

@@ -74,14 +74,14 @@ export interface TableFiltersProps<V extends FieldValues> {
    * Quando os campos vão para um painel (o botão "Filtros" abre um Dialog,
    * bottom sheet no celular), pela largura do **contêiner** dos filtros (a
    * área de dentro do cartão, não a tela): abaixo de um número de px (`480`,
-   * o padrão), abaixo de um corte do kit (`"md"`: 48rem de contêiner), sempre
+   * o padrão), abaixo de um breakpoint do kit (`"md"`: 48rem de contêiner), sempre
    * (`"always"`) ou nunca (`false`). Os campos `inline` ficam na barra, à
    * vista. Antes da primeira medida (servidor, primeira pintura), vale a
    * grade.
    */
   collapse?: KitBreakpoint | number | "always" | false;
   /**
-   * Colunas da grade por largura do **contêiner** dos filtros, nos cortes do
+   * Colunas da grade por largura do **contêiner** dos filtros, nos breakpoints do
    * kit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:
    * `{ base: 1, sm: 2, md: 4 }` (uma coluna, duas a partir de 640px e quatro
    * a partir de 768px de contêiner).
@@ -231,7 +231,7 @@ function useAutocompleteLabels(
 /** Pausa na digitação antes de um filtro de texto valer (cada valor vira URL e query). */
 export const TEXT_FILTER_DELAY_MS = 300;
 
-// Colunas da grade por corte do contêiner, em tabela literal (o Tailwind só
+// Colunas da grade por breakpoint do contêiner, em tabela literal (o Tailwind só
 // gera o que está escrito inteiro no fonte), pelas variantes de contêiner do
 // kit (`@kit-md:`), que seguem o `--container-kit-*` do app.
 const columnClass = {
@@ -269,7 +269,7 @@ const DEFAULT_COLLAPSE_PX = 480;
 
 /**
  * Se os campos vão para o painel, pela content box de `root` medida na engine
- * de cortes (renderiza só quando o lado do limite vira). O hook roda sempre
+ * de breakpoints (renderiza só quando o lado do limite vira). O hook roda sempre
  * (regra dos hooks); antes da medida, e sem caixa (jsdom), vale a grade.
  */
 function useCollapsed(

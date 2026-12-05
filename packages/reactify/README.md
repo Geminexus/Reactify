@@ -145,7 +145,7 @@ monta o dele) e recebe:
 - `currentPath`: o caminho da página aberta (do router); a navegação e as
   abas por `href` marcam o item ativo sozinhas, pelo `href` mais longo que
   casa (`exact` no item exige o caminho inteiro);
-- `display.mobileBreakpoint`: o corte do celular do app (padrão `md`), lido
+- `display.mobileBreakpoint`: o breakpoint do celular do app (padrão `md`), lido
   pelo `Dialog`, pelo `Sidebar` e pelo `AppShell`; `useDisplay()` o expõe;
 - `currency`: código ISO 4217 da moeda dos números e do campo de moeda; padrão
   `"BRL"`;
@@ -275,10 +275,10 @@ cima para baixo e pare na primeira que resolve.
   à `currency` do provider (as funções puras recebem o locale como argumento);
   dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
   `dateInputFormat`, `formatDateInput` e `parseDateInput`;
-- cortes de tela e de contêiner: `useDisplay` (com `*AndUp` e `*AndDown`),
+- breakpoints de tela e de contêiner: `useDisplay` (com `*AndUp` e `*AndDown`),
   `useBreakpoint`, `useContainerDisplay`, `useElementSize`,
   `useResponsiveValue`, `resolveResponsive`, `useMediaQuery`,
-  `breakpointQuery` e `kitBreakpoints`. Os cortes saem de `--breakpoint-*`
+  `breakpointQuery` e `kitBreakpoints`. Os breakpoints saem de `--breakpoint-*`
   (tela) e `--container-kit-*` (contêiner, `@kit-md:`); para trocá-los, o app
   redefine as duas escalas no próprio CSS com `@theme static` (sem o
   `static`, o JS do kit não vê o valor novo);
