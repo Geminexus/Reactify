@@ -40,14 +40,15 @@ export interface CardProps
   extends Omit<ComponentProps<"div">, "title" | "className" | "children">, KitCommonProps {
   /**
    * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
-   * Padrão `"screen"`: a tela, como fora do cartão. `"container"` faz o
-   * cartão ser contêiner de breakpoint (a raiz ganha `@container`, e as
-   * variantes `@kit-md:` do conteúdo consultam a largura dele). Não é o
-   * padrão porque o `container-type: inline-size` tira a largura que vem do
-   * conteúdo: o cartão que tem a largura do que leva (item de `flex` sem
-   * largura, pai centralizado) viraria só o padding. Use quando a largura do
-   * cartão vem do pai (coluna da grade, painel, `w-full`). O `hide` do próprio
-   * cartão segue o escopo de fora.
+   * Padrão: segue o escopo de fora (a tela, ou o painel, drawer ou diálogo em
+   * volta). `"container"` faz o cartão ser contêiner de breakpoint (a raiz
+   * ganha `@container`, e as variantes `@kit-md:` do conteúdo consultam a
+   * largura dele). Não é o padrão porque o `container-type: inline-size` tira
+   * a largura que vem do conteúdo: o cartão que tem a largura do que leva
+   * (item de `flex` sem largura, pai centralizado) viraria só o padding. Use
+   * quando a largura do cartão vem do pai (coluna da grade, painel, `w-full`).
+   * `"screen"` faz o conteúdo seguir a tela mesmo dentro de um contêiner. O
+   * `hide` do próprio cartão segue o escopo de fora.
    */
   breakpointsOf?: "screen" | "container";
   /**
@@ -257,7 +258,8 @@ function CardHeader({
  *
  * Com `breakpointsOf="container"`, o cartão é contêiner de breakpoint: o
  * `hide` e os valores por breakpoint do conteúdo seguem a largura dele (só
- * quando a largura vem do pai; ver a prop).
+ * quando a largura vem do pai; ver a prop). Sem a prop, o conteúdo segue o
+ * escopo de fora (a tela, ou o painel, drawer ou diálogo em volta).
  *
  * `variant`, `density` e `defaults` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Card`; a `global` alcança a densidade e as variantes
@@ -290,7 +292,7 @@ export function Card(allProps: CardProps) {
   const { linkRenderer: renderLink } = useKit();
   const headingId = useId();
   // Com o opt-in, a raiz é o contêiner do escopo, com o `ref` de quem usa no
-  // mesmo nó.
+  // mesmo nó; sem ele, o `ref` vai direto (nada de estado a mais).
   const [element, setElement] = useScopeElement(rest.ref);
   if (href !== undefined && title == null) {
     warnOnce(
@@ -345,7 +347,7 @@ export function Card(allProps: CardProps) {
   return (
     <Root
       {...rest}
-      ref={setElement}
+      ref={breakpointsOf === "container" ? setElement : rest.ref}
       data-slot="card"
       data-variant={variant}
       aria-labelledby={headingLevel && title != null ? headingId : rest["aria-labelledby"]}
@@ -366,7 +368,7 @@ export function Card(allProps: CardProps) {
         className,
       )}
     >
-      <ResponsiveScopeProvider scope={breakpointsOf ?? "screen"} container={element}>
+      <CardScope breakpointsOf={breakpointsOf} element={element}>
         {media != null && (
           <div
             className={cn(
@@ -421,7 +423,26 @@ export function Card(allProps: CardProps) {
             <Progress size="sm" className="gap-0" classNames={{ track: "rounded-none" }} />
           </div>
         )}
-      </ResponsiveScopeProvider>
+      </CardScope>
     </Root>
+  );
+}
+
+// O escopo de breakpoint do conteúdo: sem `breakpointsOf`, nenhum provider (o
+// conteúdo herda o escopo de fora); com ele, o contêiner do cartão ou a tela.
+function CardScope({
+  breakpointsOf,
+  element,
+  children,
+}: {
+  breakpointsOf: CardProps["breakpointsOf"];
+  element: HTMLElement | null;
+  children: ReactNode;
+}) {
+  if (breakpointsOf === undefined) return children;
+  return (
+    <ResponsiveScopeProvider scope={breakpointsOf} container={element}>
+      {children}
+    </ResponsiveScopeProvider>
   );
 }

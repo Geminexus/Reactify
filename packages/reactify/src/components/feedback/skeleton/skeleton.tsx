@@ -133,6 +133,8 @@ export type SkeletonProps =
  *
  * Partes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a
  * região; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).
+ * O `hide` esconde o esqueleto enquanto carrega; com `loading={false}`, o
+ * preset devolve só os filhos, sem raiz, e o `hide` não vale (aviso em dev).
  */
 export function Skeleton(allProps: SkeletonProps) {
   // O `hide` vira classe pelo `useKitDefaults` e não segue para o DOM.
@@ -157,8 +159,16 @@ export function Skeleton(allProps: SkeletonProps) {
       "Skeleton: `preset` com `children` e sem `loading` desenha só o preset, e os filhos nunca aparecem. Passe `loading` (por exemplo `loading={query.isPending}`).",
     );
   }
-  // Sem carregar, só o conteúdo: nenhuma região anuncia "Carregando" à toa.
-  if (props.preset !== undefined && props.loading === false) return <>{props.children}</>;
+  // Sem carregar, só o conteúdo: nenhuma região anuncia "Carregando" à toa. Não
+  // há raiz para o `hide`: ele vale só enquanto carrega.
+  if (props.preset !== undefined && props.loading === false) {
+    if (hide !== undefined && hide !== false) {
+      warnOnce(
+        "Skeleton: `hide` com `loading={false}` não esconde os filhos (o esqueleto devolve só o conteúdo, sem raiz). Ponha o `hide` na peça do conteúdo.",
+      );
+    }
+    return <>{props.children}</>;
+  }
   switch (props.preset) {
     case undefined: {
       const { preset: _preset, classNames: _classNames, ...blockProps } = props;

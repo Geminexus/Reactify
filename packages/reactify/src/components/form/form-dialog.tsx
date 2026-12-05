@@ -169,6 +169,7 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  * />
  */
 export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) {
+  const props = useKitDefaults("FormDialog", allProps);
   const {
     open: givenOpen,
     defaultOpen,
@@ -196,10 +197,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     disabled = false,
     readonly = false,
     validateOn: givenValidateOn,
-    // O resto vai inteiro ao `Dialog`: `fullscreen`, `mobile`, `className`,
-    // `classNames` (já somados aos padrões) e `breakpointsOf`.
-    ...dialogProps
-  } = useKitDefaults("FormDialog", allProps);
+  } = props;
   const { validateOn, classNames: formParts } = useInnerFormDefaults(
     givenValidateOn,
     formClassNames,
@@ -306,7 +304,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
         description={description}
         size={size}
         actions={footer}
-        {...dialogProps}
+        {...dialogLook(props)}
       >
         <div className="flex flex-col gap-6">
           {steps && (
@@ -418,6 +416,25 @@ function useDialogOpen({
  * O formulário de dentro lê a chave `FormBuilder` como o `FormBuilder`: a
  * chave `FormDialog` vence no `validateOn`, e as classes dos dois somam.
  */
+type DialogLook = Pick<
+  DialogProps,
+  "fullscreen" | "mobile" | "className" | "classNames" | "breakpointsOf"
+>;
+
+/**
+ * As props de caixa que o FormDialog repassa ao `Dialog`, e só elas:
+ * `className` e `classNames` já somados aos padrões.
+ */
+function dialogLook({
+  fullscreen,
+  mobile,
+  className,
+  classNames,
+  breakpointsOf,
+}: DialogLook): DialogLook {
+  return { fullscreen, mobile, className, classNames, breakpointsOf };
+}
+
 function useInnerFormDefaults(
   validateOn: FormDialogProps<z.ZodObject>["validateOn"],
   formClassNames: ClassNames<FormBuilderPart> | undefined,

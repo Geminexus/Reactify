@@ -122,4 +122,20 @@ describe("Skeleton envoltório", () => {
       error.mockRestore();
     }
   });
+
+  it("`hide` com loading false avisa em dev que não esconde os filhos", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <Skeleton preset="list" loading={false} hide="mobile">
+          <p>Entrega 318</p>
+        </Skeleton>,
+      );
+
+      expect(screen.getByText("Entrega 318")).toBeVisible();
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("Skeleton: `hide`"));
+    } finally {
+      error.mockRestore();
+    }
+  });
 });

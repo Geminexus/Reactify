@@ -342,6 +342,28 @@ describe("QueryState contrato da query", () => {
     warn.mockRestore();
   });
 
+  it("o `hide` chega ao estado desenhado por slot e à raiz do estado padrão", () => {
+    const { rerender } = render(
+      <QueryState
+        query={{ status: "error", error: new Error("falhou") }}
+        hide="mobile"
+        slots={{ error: () => <button type="button">Recarregar faturas</button> }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    // O slot não recebe `className`: o invólucro leva a classe do `hide`.
+    expect(screen.getByRole("button", { name: "Recarregar faturas" }).parentElement).toHaveClass(
+      "max-md:hidden",
+    );
+    rerender(
+      <QueryState query={{ status: "error", error: new Error("falhou") }} hide="mobile">
+        {() => null}
+      </QueryState>,
+    );
+    expect(screen.getByRole("alert")).toHaveClass("max-md:hidden");
+  });
+
   it("skeleton null não desenha esqueleto nem região", () => {
     render(
       <QueryState query={{ status: "pending" }} skeleton={null}>
