@@ -99,7 +99,9 @@ export type DataTableSelection<R = unknown> = SelectionIds & {
   /**
    * Quais linhas se marcam (padrão: todas). A linha travada tem a caixa (ou o
    * radio) desabilitada, o clique nela não marca, e o "Selecionar todas desta
-   * página" e o "Selecionar os N" a deixam de fora.
+   * página" e o "Selecionar os N" a deixam de fora. Um id travado que já
+   * vem em `selected` ou `defaultSelected` continua marcado e vai ao lote; só
+   * o "Limpar seleção" (ou o app) o tira.
    */
   isSelectable?: (item: R) => boolean;
   /**
@@ -413,9 +415,6 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
 /**
  * Tabela de dados sobre `@tanstack/react-table`, por configuração de colunas.
  *
- * @example
- * <DataTable items={orders} columns={orderColumns} />
- *
  * Sem `state`, a tabela guarda página, ordem e filtros (`defaultState` dá o
  * início); com `state` + `onStateChange`, o app controla (para ligar à URL).
  * `loading` e `query` (o resultado do TanStack Query serve) dão a carga e o erro.
@@ -466,6 +465,9 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  *
  * As linhas de esqueleto da primeira carga não recebem `row` nem `cell`. Os
  * filtros seguem a chave `TableFilters` dos padrões, não uma parte daqui.
+ *
+ * @example
+ * <DataTable items={orders} columns={orderColumns} />
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const props = useKitDefaults("DataTable", allProps);

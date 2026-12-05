@@ -305,9 +305,6 @@ function useCollapsed(
  * Os filtros aplicados ficam no app (`values` + `onChange`) ou aqui dentro
  * (`defaultValues`, com `onChange` só para saber).
  *
- * @example
- * <TableFilters fields={orderFilters} onChange={setFilters} />
- *
  * Com menos de 480px de contêiner (`collapse`, medido na área de dentro do
  * cartão, não na tela), os campos vão para um
  * painel: a barra mostra os campos `inline` e o botão "Filtros", com o
@@ -330,6 +327,9 @@ function useCollapsed(
  * `KitProvider` e pelo `KitDefaults` (chave `TableFilters`, que também vale
  * para os filtros dentro da `DataTable`); as classes somam às da instância.
  * `classNames.chip` vence o `className` dos padrões do `Chip`.
+ *
+ * @example
+ * <TableFilters fields={orderFilters} onChange={setFilters} />
  */
 export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<V>) {
   const {
