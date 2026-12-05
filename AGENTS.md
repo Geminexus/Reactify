@@ -154,12 +154,18 @@ Scripts da raiz (`scripts/`):
 - **Texto cortado** usa `TruncatedText`, que abre o texto inteiro num tooltip
   no mouse e no foco; nunca `title` nativo, que não abre no teclado nem no
   toque.
-- **Botão de ação e erro mostrado.** O botão de um `ActionConfig` (vazio do
-  `QueryState`, ação do toast) sai do `ActionButton`
-  (`components/actions/action-bar/action-button.tsx`): link por `href`, motivo
-  do desabilitado e ícone destrutivo ficam num lugar só. O erro mostrado ao
-  usuário sai do `errorDetail` (`lib/error-detail.ts`), nunca da `message`
-  crua.
+- **Botão de ação e erro mostrado.** O motivo do desabilitado mora no `Button`
+  (`disabled="motivo"`: focável, dica no foco e no toque, descrição
+  acessível); peça nova que precisa dele usa o `Button` ou as peças internas
+  de `components/actions/button/button-parts.tsx`. O botão de um `ActionConfig`
+  (vazio do `QueryState`, ação do toast) sai do `ActionButton`
+  (`components/actions/action-bar/action-button.tsx`), e toda ação (barra,
+  menu, menu de contexto, paleta) roda pelo `runAction`
+  (`components/actions/action-menu/run-action.ts`), que confirma antes do
+  `onSelect` quando há `confirm`. O erro mostrado ao usuário sai do
+  `errorDetail` (`lib/error-detail.ts`), nunca da `message` crua.
+- **Link externo.** Saber se um `href` sai do app é o `isExternalHref`
+  (`lib/active-path.ts`); não escreva outra regex.
 - **Qual Button e qual `cn`.** Código novo usa o Button de `components/actions`;
   `primitives/button` é o primitivo. `cn` vem de `lib/utils` (e de `helpers`
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
