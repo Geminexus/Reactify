@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PackageIcon, RefreshCwIcon, SaveIcon, Trash2Icon, TruckIcon } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -6,6 +6,8 @@ import { Button } from "./button";
 import { confirm } from "../../feedback/confirm-dialog/confirm-dialog";
 import { Field, FieldGroup, FieldLabel } from "../../../primitives/field";
 import { Input } from "../../../primitives/input";
+import { Label } from "../../../primitives/label";
+import { Switch } from "../../../primitives/switch";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const meta = preview.meta({
@@ -184,20 +186,71 @@ export const Carregando = meta.story({
       },
     },
   },
-  render: ({ children, ...args }) => (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button {...args} size="md" prependIcon={<SaveIcon />}>
-        {children}
-      </Button>
-      <Button variant="outlined" color="neutral" loading>
-        Gerar relatório
-      </Button>
-      <Button variant="outlined" color="neutral" size="icon" aria-label="Atualizar pedidos" loading>
-        <RefreshCwIcon aria-hidden />
-      </Button>
-    </div>
+  render: ({ children, loading, ...args }) => (
+    <LoadingDemo initial={loading ?? true}>
+      {(busy) => (
+        <>
+          <Button {...args} size="md" loading={busy} prependIcon={<SaveIcon />}>
+            {children}
+          </Button>
+          <Button variant="outlined" color="neutral" loading={busy}>
+            <span>Gerar relatório</span>
+          </Button>
+          <Button
+            variant="outlined"
+            color="neutral"
+            size="icon"
+            aria-label="Atualizar pedidos"
+            loading={busy}
+          >
+            <RefreshCwIcon aria-hidden />
+          </Button>
+        </>
+      )}
+    </LoadingDemo>
   ),
+  play: async ({ canvas, userEvent }) => {
+    // A largura não muda na troca: com `prependIcon`, o indicador ocupa a casa
+    // do ícone; com um filho elemento, cobre o rótulo, que fica no lugar.
+    const buttons = [
+      canvas.getByRole("button", { name: "Salvar alterações" }),
+      canvas.getByRole("button", { name: "Gerar relatório" }),
+    ];
+    const toggle = canvas.getByRole("switch", { name: "Carregando" });
+    const widths = () => buttons.map((button) => button.getBoundingClientRect().width);
+    const loadingWidths = widths();
+
+    await userEvent.click(toggle);
+    await waitFor(() => expect(buttons[0]).not.toHaveAttribute("aria-busy"));
+    widths().forEach((width, index) => {
+      expect(width, buttons[index].textContent ?? "").toBeCloseTo(loadingWidths[index], 0);
+    });
+
+    // A story termina como abriu: carregando.
+    await userEvent.click(toggle);
+    await waitFor(() => expect(buttons[0]).toHaveAttribute("aria-busy", "true"));
+  },
 });
+
+/** A chave "Carregando" liga e desliga o `loading` dos botões do exemplo. */
+function LoadingDemo({
+  initial,
+  children,
+}: {
+  initial: boolean;
+  children: (loading: boolean) => ReactNode;
+}) {
+  const [loading, setLoading] = useState(initial);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Label className="flex items-center gap-2 text-body">
+        <Switch checked={loading} onCheckedChange={setLoading} />
+        Carregando
+      </Label>
+      <div className="flex flex-wrap items-center gap-3">{children(loading)}</div>
+    </div>
+  );
+}
 
 export const CarregandoComBorda = meta.story({
   name: "Carregando com borda",

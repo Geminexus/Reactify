@@ -92,6 +92,19 @@ describe("Button carregando", () => {
     );
   });
 
+  it("loading com prependIcon troca só o ícone", () => {
+    render(
+      <Button loading prependIcon={<SaveIcon data-testid="own" />}>
+        Salvar pedido
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Salvar pedido" });
+    expect(screen.queryByTestId("own")).not.toBeInTheDocument();
+    expect(button.querySelector("[data-slot=button-spinner]")).not.toBeNull();
+    expect(screen.getByText("Salvar pedido")).toBeVisible();
+  });
+
   it("volta a disparar o clique quando termina de carregar", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
@@ -217,6 +230,30 @@ describe("Button em sucesso", () => {
       expect(onSuccessEnd).toHaveBeenCalledTimes(1);
 
       rerender(renderWith(true));
+      rerender(renderWith(false));
+
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("novo loading com o sucesso à vista encerra o sucesso, que não volta", () => {
+    vi.useFakeTimers();
+    try {
+      const onSuccessEnd = vi.fn();
+      const renderWith = (loading: boolean) => (
+        <Button success loading={loading} onSuccessEnd={onSuccessEnd}>
+          Salvar
+        </Button>
+      );
+      const { rerender } = render(renderWith(false));
+      expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
+
+      rerender(renderWith(true));
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
       rerender(renderWith(false));
 
       expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();

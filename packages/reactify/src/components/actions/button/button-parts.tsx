@@ -40,30 +40,41 @@ export const SUCCESS_VISIBLE_MS = 1600;
  * `loading`, e some sozinho `SUCCESS_VISIBLE_MS` depois de aparecer, chamando
  * o `onEnd`. Só a subida do próprio `success` (de `false` para `true`) rearma:
  * um novo ciclo de `loading` com `success` parado em `true` não o mostra de
- * novo (o segundo envio pode ter falhado). O sucesso escondido pelo
- * carregando só começa a contar quando aparece.
+ * novo (o segundo envio pode ter falhado). O sucesso que chega durante o
+ * carregando só começa a contar quando aparece; o que já está à vista
+ * termina quando um novo `loading` começa (chama o `onEnd` e não volta).
  */
 export function useSuccessVisible(
   success: boolean,
   loading: boolean,
   onEnd: (() => void) | undefined,
 ): boolean {
-  const [ended, setEnded] = useState(false);
+  // `"loading"`: o sucesso à vista foi encerrado por um novo carregando.
+  const [ended, setEnded] = useState<false | "timer" | "loading">(false);
   const [previous, setPrevious] = useState(success);
-  // Cada novo `true` recomeça: o fim do anterior não vale mais.
+  const [previousLoading, setPreviousLoading] = useState(loading);
   if (previous !== success) {
+    // Cada novo `true` recomeça: o fim do anterior não vale mais.
     setPrevious(success);
+    setPreviousLoading(loading);
     setEnded(false);
+  } else if (previousLoading !== loading) {
+    setPreviousLoading(loading);
+    // Estava à vista no render anterior: o novo carregando o encerra.
+    if (loading && success && !previousLoading && !ended) setEnded("loading");
   }
   const onEndRef = useRef(onEnd);
   useEffect(() => {
     onEndRef.current = onEnd;
   });
+  useEffect(() => {
+    if (ended === "loading") onEndRef.current?.();
+  }, [ended]);
   const visible = success && !loading && !ended;
   useEffect(() => {
     if (!visible) return;
     const timer = setTimeout(() => {
-      setEnded(true);
+      setEnded("timer");
       onEndRef.current?.();
     }, SUCCESS_VISIBLE_MS);
     return () => clearTimeout(timer);
