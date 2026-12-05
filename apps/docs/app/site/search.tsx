@@ -66,7 +66,8 @@ type SearchState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "error" }
-  | { status: "done"; results: PagefindResultData[] };
+  /** `query`: o termo que deu estes resultados (o anúncio o repete). */
+  | { status: "done"; query: string; results: PagefindResultData[] };
 
 /**
  * A busca no índice a cada mudança do texto (com espera curta entre teclas).
@@ -87,7 +88,7 @@ function usePagefindSearch(query: string): SearchState {
         const results = await Promise.all(
           search.results.slice(0, MAX_RESULTS).map((result) => result.data()),
         );
-        if (current) setState({ status: "done", results });
+        if (current) setState({ status: "done", query: trimmed, results });
       })
       .catch(() => {
         if (current) setState({ status: "error" });
@@ -239,8 +240,8 @@ export function Search() {
   }, [open]);
 
   const { formatCount } = useFormat();
-  const announcement = (total: number) =>
-    total === 0 ? text.noResults : text.resultsCount(total, formatCount(total));
+  const announcement = (total: number, query: string) =>
+    text.resultsCount(total, formatCount(total), query);
   const openSearch = () => setOpen(true);
   return (
     <>
@@ -289,7 +290,7 @@ export function Search() {
           por esta região. Fora do diálogo, porque a paleta não tem lugar para
           ela; a região no kit fica para a Entrega 10. */}
       <span role="status" className="sr-only">
-        {open && state.status === "done" ? announcement(state.results.length) : ""}
+        {open && state.status === "done" ? announcement(state.results.length, state.query) : ""}
       </span>
     </>
   );

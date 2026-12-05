@@ -263,4 +263,10 @@ describe("intro do llms.txt", () => {
   it("diz que o .md vem sem a barra final", () => {
     expect(llmsIndex(pages, context)).toMatch(/sem a barra final/);
   });
+
+  it("dá o exemplo de endereço com a base do build, como os outros links", () => {
+    const text = llmsIndex(pages, context);
+    expect(text).toContain("`/Reactify/componentes/chip.md`");
+    expect(text).not.toMatch(/[^y]\/componentes\/chip\.md`/);
+  });
 });
