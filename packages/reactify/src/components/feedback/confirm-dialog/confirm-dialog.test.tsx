@@ -363,6 +363,37 @@ describe("confirm() com onConfirm assíncrono", () => {
     await expect(third).resolves.toBe(false);
   });
 
+  it("confirm() novo depois de uma falha, sem fila, abre sem o erro do anterior", async () => {
+    renderApp();
+    const first = ask({ ...options, onConfirm: () => Promise.reject(new Error("Falha de rede")) });
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+    await screen.findByRole("alert");
+
+    void ask({ ...options, title: "Excluir o pedido 1042?" });
+
+    await expect(first).resolves.toBe(false);
+    await screen.findByRole("alertdialog", { name: "Excluir o pedido 1042?" });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("onConfirm que lança antes da Promise mostra o erro e não segura a fila", async () => {
+    renderApp();
+    void ask({
+      ...options,
+      onConfirm: () => {
+        throw { problem: { detail: "Fatura já paga" } };
+      },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Fatura já paga");
+
+    // Sem envio em andamento, o pedido novo troca a caixa na hora.
+    void ask({ ...options, title: "Excluir o pedido 1042?" });
+    expect(
+      await screen.findByRole("alertdialog", { name: "Excluir o pedido 1042?" }),
+    ).toBeInTheDocument();
+  });
+
   it("onConfirm que rejeita mostra o erro na caixa e deixa tentar de novo", async () => {
     renderApp();
     const onConfirm = vi

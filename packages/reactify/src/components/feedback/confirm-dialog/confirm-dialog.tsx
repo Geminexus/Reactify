@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { Confirmation, type ConfirmationProps } from "../../overlay/dialog/confirmation";
+import { ConfirmationSession } from "../../overlay/dialog/confirmation-session";
 import { useKit } from "../../../lib/kit-provider";
 
 export interface ConfirmOptions extends Partial<
@@ -72,6 +73,9 @@ export function ConfirmHost() {
   const { messages } = useKit();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
+  // Um por pedido mostrado (`ConfirmationSession`): o carregando e o erro de um
+  // nunca aparecem na caixa do seguinte.
+  const [request, setRequest] = useState(0);
   // Espelho do pendente para resolvê-lo fora do ciclo de render (troca e desmontagem).
   const pendingRef = useRef<Pending | null>(null);
   // O pedido cujo `onConfirm` terminou bem: o fechar que vem em seguida resolve `true`.
@@ -89,6 +93,7 @@ export function ConfirmHost() {
     const show = (next: Pending) => {
       pendingRef.current = next;
       setPending(next);
+      setRequest((count) => count + 1);
       setOpen(true);
     };
     const openConfirm: OpenConfirm = (next) => {
@@ -138,8 +143,11 @@ export function ConfirmHost() {
       confirmedRef.current = current;
       return undefined;
     }
+    // Se lançar antes de devolver a `Promise`, a exceção sobe à `Confirmation`
+    // (que mostra o erro) sem marcar envio: a fila não fica presa.
+    const sending = current.onConfirm();
     sendingRef.current = true;
-    return current.onConfirm().then(
+    return sending.then(
       () => {
         confirmedRef.current = current;
       },
@@ -153,26 +161,28 @@ export function ConfirmHost() {
   }
 
   return (
-    <Confirmation
-      kind="confirm"
-      open={open}
-      // Esperando o `onConfirm`, a `Confirmation` não pede para fechar.
-      onOpenChange={(next) => {
-        if (next) return;
-        const confirmed =
-          confirmedRef.current !== null && confirmedRef.current === pendingRef.current;
-        confirmedRef.current = null;
-        settle(confirmed);
-      }}
-      title={pending?.title ?? ""}
-      description={pending?.description}
-      confirmLabel={pending?.confirmLabel ?? ""}
-      cancelLabel={pending?.cancelLabel ?? messages.cancel}
-      destructive={pending?.destructive ?? false}
-      onConfirm={runConfirm}
-      className={pending?.className}
-      classNames={pending?.classNames}
-      slots={pending?.slots}
-    />
+    <ConfirmationSession.Provider value={request}>
+      <Confirmation
+        kind="confirm"
+        open={open}
+        // Esperando o `onConfirm`, a `Confirmation` não pede para fechar.
+        onOpenChange={(next) => {
+          if (next) return;
+          const confirmed =
+            confirmedRef.current !== null && confirmedRef.current === pendingRef.current;
+          confirmedRef.current = null;
+          settle(confirmed);
+        }}
+        title={pending?.title ?? ""}
+        description={pending?.description}
+        confirmLabel={pending?.confirmLabel ?? ""}
+        cancelLabel={pending?.cancelLabel ?? messages.cancel}
+        destructive={pending?.destructive ?? false}
+        onConfirm={runConfirm}
+        className={pending?.className}
+        classNames={pending?.classNames}
+        slots={pending?.slots}
+      />
+    </ConfirmationSession.Provider>
   );
 }
