@@ -113,10 +113,11 @@ export const TrilhaComNivelSemLink = meta.story({
     docs: {
       description: {
         story:
-          "Um nível do meio sem `href` (uma seção sem página própria) vira texto: não é link nem página atual. Só o último nível leva `aria-current`.",
+          "Um nível do meio sem `href` (uma seção sem página própria) vira texto em tom apagado, sem hover: não é link nem página atual. Só o último nível leva `aria-current`. No celular, o último nível curto quebra para a própria linha inteiro, sem corte.",
       },
     },
   },
+  globals: { viewport: { value: "celular", isRotated: false } },
   args: {
     items: [
       { label: "Estoque", href: "#estoque" },
@@ -129,6 +130,9 @@ export const TrilhaComNivelSemLink = meta.story({
     await expect(canvas.queryByRole("link", { name: "Depósito Norte" })).toBeNull();
     await expect(canvas.getByText("Caixa 0458")).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByText("Depósito Norte")).not.toHaveAttribute("aria-current");
+    // O último nível, curto, cabe inteiro na linha: nada cortado.
+    const current = canvas.getByText("Caixa 0458");
+    await expect(current.scrollWidth).toBeLessThanOrEqual(current.clientWidth);
   },
 });
 
