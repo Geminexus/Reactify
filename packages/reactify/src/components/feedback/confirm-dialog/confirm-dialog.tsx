@@ -1,8 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { Confirmation, type ConfirmationProps } from "../../overlay/dialog/confirmation";
 import { useKit } from "../../../lib/kit-provider";
-import { errorDetail } from "../../../lib/error-detail";
 
 export interface ConfirmOptions extends Partial<
   Pick<ConfirmationProps, "className" | "classNames" | "slots">
@@ -73,10 +72,10 @@ export function ConfirmHost() {
   const { messages } = useKit();
   const [pending, setPending] = useState<Pending | null>(null);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<ReactNode>(null);
   // Espelho do pendente para resolvê-lo fora do ciclo de render (troca e desmontagem).
   const pendingRef = useRef<Pending | null>(null);
+  // O pedido cujo `onConfirm` terminou bem: o fechar que vem em seguida resolve `true`.
+  const confirmedRef = useRef<Pending | null>(null);
 
   // Pedidos que chegaram com um `onConfirm` em andamento: esperam a vez.
   const queueRef = useRef<Pending[]>([]);
@@ -90,8 +89,6 @@ export function ConfirmHost() {
     const show = (next: Pending) => {
       pendingRef.current = next;
       setPending(next);
-      setLoading(false);
-      setError(null);
       setOpen(true);
     };
     const openConfirm: OpenConfirm = (next) => {
@@ -129,42 +126,50 @@ export function ConfirmHost() {
     if (!showNextRef.current()) setOpen(false);
   }
 
-  async function runConfirm() {
+  /**
+   * O `onConfirm` da `Confirmation`: o carregando, o erro (`errorDetail`) e o
+   * fechar ao terminar são dela. Aqui fica só o desfecho do pedido: terminou
+   * bem, o fechar seguinte resolve `true`.
+   */
+  function runConfirm(): Promise<void> | undefined {
     const current = pendingRef.current;
-    if (!current?.onConfirm) return settle(true);
-    setError(null);
-    setLoading(true);
-    sendingRef.current = true;
-    try {
-      await current.onConfirm();
-    } catch (failure) {
-      // Outra chamada ou o desmonte já resolveram este pedido: nada a mostrar.
-      if (pendingRef.current !== current) return;
-      sendingRef.current = false;
-      setLoading(false);
-      setError(errorDetail(failure) ?? true);
-      return;
+    if (!current) return undefined;
+    if (!current.onConfirm) {
+      confirmedRef.current = current;
+      return undefined;
     }
-    if (pendingRef.current !== current) return;
-    // Sem `setLoading(false)`: o botão segue carregando até a caixa sair; o
-    // próximo pedido zera o estado.
-    settle(true);
+    sendingRef.current = true;
+    return current.onConfirm().then(
+      () => {
+        confirmedRef.current = current;
+      },
+      (failure: unknown) => {
+        // Outra chamada ou o desmonte já resolveram este pedido: nada a mostrar.
+        if (pendingRef.current !== current) return;
+        sendingRef.current = false;
+        throw failure;
+      },
+    );
   }
 
   return (
     <Confirmation
       kind="confirm"
       open={open}
-      // Esperando o `onConfirm`, nada fecha a caixa.
-      onOpenChange={(next) => !next && !loading && settle(false)}
+      // Esperando o `onConfirm`, a `Confirmation` não pede para fechar.
+      onOpenChange={(next) => {
+        if (next) return;
+        const confirmed =
+          confirmedRef.current !== null && confirmedRef.current === pendingRef.current;
+        confirmedRef.current = null;
+        settle(confirmed);
+      }}
       title={pending?.title ?? ""}
       description={pending?.description}
       confirmLabel={pending?.confirmLabel ?? ""}
       cancelLabel={pending?.cancelLabel ?? messages.cancel}
       destructive={pending?.destructive ?? false}
-      loading={loading}
-      error={error}
-      onConfirm={() => void runConfirm()}
+      onConfirm={runConfirm}
       className={pending?.className}
       classNames={pending?.classNames}
       slots={pending?.slots}

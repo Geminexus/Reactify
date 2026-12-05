@@ -1,10 +1,13 @@
 import {
   useRef,
   useState,
+  type ComponentProps,
+  type FormEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
@@ -14,7 +17,7 @@ import { Button } from "../../actions/button/button";
 import {
   Dialog as DialogRoot,
   DialogClose,
-  DialogContent,
+  DialogContent as DialogPopup,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -31,8 +34,11 @@ import {
 } from "../../../primitives/drawer";
 import { matchesMobile } from "../../../hooks/use-mobile";
 import { hasContent, type ClassNames } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
+import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
 // Import circular (dialog → confirmation → dialog): seguro porque
 // `Confirmation` só é lida no render; nunca no topo do módulo.
@@ -40,11 +46,36 @@ import { Confirmation } from "./confirmation";
 
 export type DialogSize = "sm" | "md" | "lg";
 
-export interface DialogProps {
-  /** Diálogo aberto (controlado). */
-  open: boolean;
-  /** Pedido de abrir ou fechar (X, Esc, clique fora, gesto, arrastar o sheet). */
-  onOpenChange: (open: boolean) => void;
+/** O que o conteúdo em função recebe para agir no diálogo. */
+export interface DialogControls {
+  /**
+   * Fecha o diálogo. É um fechar explícito, como o Cancelar: não passa pelo
+   * `confirmOnClose`.
+   */
+  close: () => void;
+}
+
+/** Conteúdo do diálogo: um nó, ou uma função que recebe os `DialogControls`. */
+type DialogContent = ReactNode | ((controls: DialogControls) => ReactNode);
+
+export interface DialogProps extends Omit<
+  ComponentProps<"div">,
+  "title" | "children" | "className" | "role" | "onSubmit"
+> {
+  /** Diálogo aberto (controlado). Sem ele, o diálogo guarda o próprio estado. */
+  open?: boolean;
+  /** Começa aberto (não controlado). Padrão `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (ativador, X, Esc, clique fora, gesto, arrastar o sheet, `close()`). */
+  onOpenChange?: (open: boolean) => void;
+  /** Chamado quando a animação de abrir ou de fechar termina (depois da saída, ao fechar). */
+  onOpenChangeComplete?: (open: boolean) => void;
+  /**
+   * Elemento que abre o diálogo (um `Button`): o `onClick` dele roda antes e,
+   * com `preventDefault`, o diálogo não abre; o foco volta a ele ao fechar.
+   * Sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre.
+   */
+  trigger?: TriggerElement;
   /**
    * Título; o texto dele é o nome acessível do diálogo. Aceita nó (um número
    * em negrito, um link): o nome vem do texto que ele desenha.
@@ -55,16 +86,36 @@ export interface DialogProps {
    * Aceita nó, como o `title`.
    */
   description?: ReactNode;
-  /** Corpo do diálogo, entre o cabeçalho e o rodapé; rola por dentro quando não cabe. */
-  children?: ReactNode;
-  /** Ações do rodapé; o botão principal é o último. */
-  actions?: ReactNode;
+  /**
+   * Corpo do diálogo, entre o cabeçalho e o rodapé; rola por dentro quando não
+   * cabe. Em função, recebe `{ close }`.
+   */
+  children?: DialogContent;
+  /**
+   * Ações do rodapé; o botão principal é o último. Em função, recebe
+   * `{ close }`: `actions={({ close }) => <Button onClick={close}>Cancelar</Button>}`.
+   */
+  actions?: DialogContent;
+  /**
+   * Torna corpo e rodapé um `<form>`: Enter num campo ou um `type="submit"`
+   * nas `actions` envia. O kit chama `event.preventDefault()` antes, então a
+   * página não recarrega. O segundo argumento traz `{ close }`, para fechar
+   * depois de salvar sem estado no app. Não use com outro `<form>` dentro
+   * (como o do `FormDialog`): formulário aninhado é inválido.
+   */
+  onSubmit?: (event: FormEvent<HTMLFormElement>, controls: DialogControls) => void;
+  /**
+   * Mostra o X (Fechar) no canto. Padrão `true`. Com `false`, o diálogo fecha
+   * pelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`).
+   */
+  closable?: boolean;
   /**
    * Pergunta "Descartar alterações?" antes de fechar por Esc, clique fora, o
    * gesto "voltar" do sistema (`close-watcher`), arrastar o sheet ou a alça
    * para baixo e o X (Fechar). A função é lida na hora de fechar (o estado
-   * sujo do formulário, por exemplo). Ações do rodapé, como o Cancelar, e o
-   * fechar programático (`onOpenChange(false)` do próprio app) não perguntam.
+   * sujo do formulário, por exemplo). O `close()` do conteúdo, ações que
+   * fecham por conta própria e o fechar programático (`open` controlado) não
+   * perguntam.
    */
   confirmOnClose?: boolean | (() => boolean);
   /** Largura máxima a partir de `sm`; não vale em tela cheia nem no sheet. */
@@ -81,16 +132,16 @@ export interface DialogProps {
    * sistema (`close-watcher`), arrastar o sheet para baixo e arrastar a alça.
    * A cada tentativa o dialog pulsa para avisar (com movimento reduzido, o
    * anel do popup se reforça). Fecha só por um botão explícito (o Fechar ou
-   * uma ação que chame `onOpenChange(false)`). Com `confirmOnClose`, o
-   * Fechar ainda pergunta antes.
+   * uma ação que chame `close()`). Com `confirmOnClose`, o Fechar ainda
+   * pergunta antes. Com `closable={false}`, passe `actions` que fechem.
    */
   persistent?: boolean;
   /**
    * Trabalho em andamento (um envio): nenhuma via fecha nem pergunta. O X
    * fica desabilitado, e Esc, clique fora, o gesto e a alça pulsam como no
-   * `persistent`. Só o fechar programático do app fecha.
+   * `persistent`. Só o `close()` e o fechar programático do app fecham.
    */
-  busy?: boolean;
+  loading?: boolean;
   /**
    * Papel do popup. `"alertdialog"` é das confirmações do próprio kit (o
    * `confirm()` e o "Descartar alterações?"); o padrão é `"dialog"`.
@@ -159,9 +210,15 @@ const sizeClass: Record<DialogSize, string> = {
 // rola sem destoar, como no `Card`.
 const surfaceClass = "[--surface:var(--popover)]";
 
-/** A caixa ocupa a viewport inteira, sem raio nem moldura. */
-const fullscreenClass =
-  "top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 sm:max-w-none";
+/**
+ * A caixa ocupa a viewport inteira, sem raio nem moldura. O topo e o fundo
+ * descem para fora do entalhe e da barra de gestos (`safe-area-inset-*`), sem
+ * nunca ficar abaixo do recuo de sempre da caixa.
+ */
+const fullscreenClass = [
+  "top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 sm:max-w-none",
+  "pt-[max(--spacing(6),env(safe-area-inset-top))] pb-[max(--spacing(6),env(safe-area-inset-bottom))]",
+];
 
 /**
  * Sheet maximizado: altura e teto viram a viewport inteira, o topo perde o
@@ -219,6 +276,12 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
 /**
  * Diálogo modal com título, descrição, corpo que rola e rodapé de ações.
  *
+ * Abre pelo `trigger` sem estado no app (não controlado; `defaultOpen` começa
+ * aberto) ou pelo par `open`/`onOpenChange` (controlado). `children` e
+ * `actions` em função recebem `{ close }`, que fecha sem passar pelo
+ * `confirmOnClose`. Com `onSubmit`, corpo e rodapé viram um `<form>`. Tela
+ * cheia e rodapé do sheet respeitam a área segura do aparelho.
+ *
  * No celular (abaixo de `md`) vira bottom sheet com alça (`mobile="sheet"`, o
  * padrão): arrastar a alça para cima maximiza; para baixo volta ao compacto
  * (se maximizado) ou fecha; tocar nela (ou Enter/Espaço) alterna maximizar.
@@ -236,8 +299,8 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * `description`, `body` (o corpo que rola), `footer` (o rodapé das ações),
  * `close` (o X, que vence o `className` dos padrões do `Button`) e `handle`
  * (a alça do sheet). O popup segue no `className`. Na chave `Dialog` do
- * `KitProvider.defaults` e do `KitDefaults`, `size`, `mobile` e `fullscreen`
- * valem quando a instância não os passa, e `className` e `classNames` somam
+ * `KitProvider.defaults` e do `KitDefaults`, `size`, `mobile`, `fullscreen` e
+ * `closable` valem quando a instância não os passa, e `className` e `classNames` somam
  * às da instância; valem também no `FormDialog` e nas confirmações do kit
  * (o `confirm()` e o "Descartar alterações?"), que são diálogos do kit.
  *
@@ -245,25 +308,44 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * texto, ícone e botões se customizam pela chave `Confirmation` dos padrões.
  * Para customizá-lo só num diálogo, envolva esse `Dialog` num `KitDefaults`
  * com a chave `Confirmation`; o Dialog não tem prop para isso.
+ *
+ * @example
+ * <Dialog trigger={<Button>Renomear projeto</Button>} title="Renomear projeto">
+ *   <TextField label="Nome" />
+ * </Dialog>
  */
 export function Dialog(allProps: DialogProps) {
   const {
-    open,
+    open: givenOpen,
+    defaultOpen,
     onOpenChange,
+    onOpenChangeComplete,
+    trigger,
     title,
     description,
     children,
     actions,
+    onSubmit,
+    closable = true,
     confirmOnClose = false,
     size = "md",
     fullscreen = false,
     mobile = "sheet",
     persistent = false,
-    busy = false,
+    loading = false,
     role = "dialog",
     className,
     classNames,
+    ref,
+    ...popupRest
   } = useKitDefaults("Dialog", allProps);
+  warnInvalidUse({ open: givenOpen, defaultOpen, trigger, closable, persistent, actions });
+  const [open, setOpen] = useControllableState({
+    value: givenOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "Dialog.open",
+  });
   const { mobileBreakpoint } = useKit().display;
   const [isMobile, setIsMobile] = useState(() => matchesMobile(mobileBreakpoint));
   const [wasOpen, setWasOpen] = useState(open);
@@ -293,7 +375,7 @@ export function Dialog(allProps: DialogProps) {
 
   const handleOpenChange = (next: boolean, details: ChangeDetails) => {
     // Ocupado, nenhuma via do Base UI fecha; o `persistent` recusa as implícitas.
-    if (!next && (busy || (persistent && implicitCloseReasons.has(details.reason)))) {
+    if (!next && (loading || (persistent && implicitCloseReasons.has(details.reason)))) {
       details.cancel();
       refuse();
       return;
@@ -303,14 +385,24 @@ export function Dialog(allProps: DialogProps) {
       setConfirming(true);
       return;
     }
-    onOpenChange(next);
+    setOpen(next);
   };
 
   const dismissFromHandle = () => {
-    if (persistent || busy) refuse();
+    if (persistent || loading) refuse();
     else if (asksBeforeClose()) setConfirming(true);
     else rootActions.current?.close();
   };
+
+  // Fechar explícito: não pergunta, como o Cancelar.
+  const controls: DialogControls = { close: () => setOpen(false) };
+  const body = typeof children === "function" ? children(controls) : children;
+  const footer = typeof actions === "function" ? actions(controls) : actions;
+  const withForm = (content: ReactNode) => (
+    <DialogForm onSubmit={onSubmit} controls={controls}>
+      {content}
+    </DialogForm>
+  );
 
   // Só existe com `confirmOnClose`: a confirmação não tem, então não se repete.
   const discardConfirmation = confirmOnClose !== false && (
@@ -319,54 +411,74 @@ export function Dialog(allProps: DialogProps) {
       onOpenChange={setConfirming}
       onDiscard={() => {
         setConfirming(false);
-        onOpenChange(false);
+        setOpen(false);
       }}
     />
   );
 
   const isFullscreen = fullscreen === true || (fullscreen === "mobile" && isMobile);
+  const popupProps = {
+    ...withRefusalProps(popupRest, refusal.popupProps),
+    "aria-busy": loading || undefined,
+  };
+  const triggerElement = trigger && withOpenOnClick(trigger, () => setOpen(true));
 
   if (isMobile && mobile === "sheet" && !isFullscreen) {
     return (
-      <Drawer open={open} onOpenChange={handleOpenChange} actionsRef={rootActions}>
-        <DrawerContent
-          role={role}
-          data-maximized={maximized ? "" : undefined}
-          ref={sheetRef}
-          initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
-          aria-busy={busy || undefined}
-          {...refusal.popupProps}
-          className={cn(sheetClass, refusal.className, className)}
-          classNames={{ backdrop: classNames?.backdrop }}
+      <>
+        {triggerElement}
+        <Drawer
+          open={open}
+          onOpenChange={handleOpenChange}
+          onOpenChangeComplete={onOpenChangeComplete}
+          actionsRef={rootActions}
         >
-          {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
-              de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
-          <SheetHandle
-            maximized={maximized}
-            onToggle={() => setMaximized((current) => !current)}
-            onMaximize={() => setMaximized(true)}
-            onRestore={() => setMaximized(false)}
-            onDismiss={dismissFromHandle}
-            className={classNames?.handle}
-          />
-          <SheetHeader
-            title={title}
-            description={description}
-            busy={busy}
-            classNames={classNames}
-          />
-          <div
-            data-slot="dialog-body"
-            className={cn("min-h-0 flex-1 overflow-y-auto px-4 py-2", classNames?.body)}
+          <DrawerContent
+            role={role}
+            data-maximized={maximized ? "" : undefined}
+            {...popupProps}
+            ref={(node: HTMLDivElement | null) => {
+              sheetRef.current = node;
+              assignRef(ref, node);
+            }}
+            initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
+            className={cn(sheetClass, refusal.className, className)}
+            classNames={{ backdrop: classNames?.backdrop }}
           >
-            {children}
-          </div>
-          {actions && (
-            <DrawerFooter className={cn("pt-2", classNames?.footer)}>{actions}</DrawerFooter>
-          )}
-          {discardConfirmation}
-        </DrawerContent>
-      </Drawer>
+            {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
+              de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
+            <SheetHandle
+              maximized={maximized}
+              onToggle={() => setMaximized((current) => !current)}
+              onMaximize={() => setMaximized(true)}
+              onRestore={() => setMaximized(false)}
+              onDismiss={dismissFromHandle}
+              className={classNames?.handle}
+            />
+            <SheetHeader
+              title={title}
+              description={description}
+              closable={closable}
+              loading={loading}
+              classNames={classNames}
+            />
+            {withForm(
+              <>
+                <div
+                  data-slot="dialog-body"
+                  className={cn("min-h-0 flex-1 overflow-y-auto px-4 py-2", classNames?.body)}
+                >
+                  {body}
+                </div>
+                {footer && (
+                  <DrawerFooter className={cn("pt-2", classNames?.footer)}>{footer}</DrawerFooter>
+                )}
+              </>,
+            )}
+            {discardConfirmation}
+          </DrawerContent>
+        </Drawer>
+      </>
     );
   }
 
@@ -376,53 +488,145 @@ export function Dialog(allProps: DialogProps) {
   // foco, área de toque) sem abrir rolagem horizontal. O `py-1` do corpo faz o
   // mesmo no topo e no fundo: o anel de 3px de um campo na borda não é cortado.
   return (
-    <DialogRoot open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        role={role}
-        showCloseButton={false}
-        data-fullscreen={isFullscreen ? "" : undefined}
-        aria-busy={busy || undefined}
-        {...refusal.popupProps}
-        className={cn(
-          "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
-          surfaceClass,
-          isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
-          refusal.className,
-          className,
-        )}
-        classNames={{ backdrop: classNames?.backdrop }}
+    <>
+      {triggerElement}
+      <DialogRoot
+        open={open}
+        onOpenChange={handleOpenChange}
+        onOpenChangeComplete={onOpenChangeComplete}
       >
-        <DialogHeader className={cn("pr-16 pl-6", classNames?.header)}>
-          <DialogTitle className={cn("text-title leading-snug text-balance", classNames?.title)}>
-            {title}
-          </DialogTitle>
-          {hasContent(description) && (
-            <DialogDescription className={classNames?.description}>{description}</DialogDescription>
+        <DialogPopup
+          role={role}
+          showCloseButton={false}
+          data-fullscreen={isFullscreen ? "" : undefined}
+          {...popupProps}
+          ref={ref}
+          className={cn(
+            "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
+            surfaceClass,
+            isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
+            refusal.className,
+            className,
           )}
-        </DialogHeader>
-        <div
-          data-slot="dialog-body"
-          className={cn("min-h-0 overflow-y-auto px-6 py-1", classNames?.body)}
+          classNames={{ backdrop: classNames?.backdrop }}
         >
-          {children}
-        </div>
-        {actions && (
-          // Quebra a linha quando os rótulos não cabem (rótulo longo ou alongado
-          // por slot), em vez de vazar da caixa.
-          <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
-            {actions}
-          </DialogFooter>
-        )}
-        {/* O X é daqui (não o do primitivo): o `busy` o desabilita. */}
-        <CloseButton disabled={busy} className={classNames?.close} />
-        {discardConfirmation}
-      </DialogContent>
-    </DialogRoot>
+          {/* Sem o X, o título usa a largura que ele reservava. */}
+          <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
+            <DialogTitle className={cn("text-title leading-snug text-balance", classNames?.title)}>
+              {title}
+            </DialogTitle>
+            {hasContent(description) && (
+              <DialogDescription className={classNames?.description}>
+                {description}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          {withForm(
+            <>
+              <div
+                data-slot="dialog-body"
+                className={cn("min-h-0 overflow-y-auto px-6 py-1", classNames?.body)}
+              >
+                {body}
+              </div>
+              {footer && (
+                // Quebra a linha quando os rótulos não cabem (rótulo longo ou
+                // alongado por slot), em vez de vazar da caixa.
+                <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
+                  {footer}
+                </DialogFooter>
+              )}
+            </>,
+          )}
+          {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
+          {closable && <CloseButton disabled={loading} className={classNames?.close} />}
+          {discardConfirmation}
+        </DialogPopup>
+      </DialogRoot>
+    </>
   );
 }
 
 /**
- * Aviso de que a tentativa de fechar foi recusada (`persistent`, `busy`).
+ * Com `onSubmit`, corpo e rodapé ficam num `<form>` sem caixa própria
+ * (`contents`): o layout da caixa e do sheet não muda. O kit impede o envio
+ * nativo (a página não recarrega) antes de chamar o app.
+ */
+function DialogForm({
+  onSubmit,
+  controls,
+  children,
+}: {
+  onSubmit: DialogProps["onSubmit"];
+  controls: DialogControls;
+  children: ReactNode;
+}) {
+  if (!onSubmit) return children;
+  return (
+    <form
+      data-slot="dialog-form"
+      className="contents"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(event, controls);
+      }}
+    >
+      {children}
+    </form>
+  );
+}
+
+/**
+ * As props nativas do app no popup, com os ouvintes do aviso de recusa: os
+ * dois `*Capture` rodam o do kit e depois o do app, sem um apagar o outro.
+ */
+function withRefusalProps(
+  popupRest: Omit<ComponentProps<"div">, "ref">,
+  refusalProps: ReturnType<typeof useRefusal>["popupProps"],
+) {
+  return {
+    ...popupRest,
+    ...refusalProps,
+    onPointerDownCapture: (event: PointerEvent<HTMLDivElement>) => {
+      refusalProps.onPointerDownCapture();
+      popupRest.onPointerDownCapture?.(event);
+    },
+    onKeyDownCapture: (event: KeyboardEvent<HTMLDivElement>) => {
+      refusalProps.onKeyDownCapture(event);
+      popupRest.onKeyDownCapture?.(event);
+    },
+  };
+}
+
+/** Liga o nó do popup ao `ref` do app, em objeto ou função. */
+function assignRef(ref: Ref<HTMLDivElement> | undefined, node: HTMLDivElement | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
+/** Os avisos de dev do uso que deixa a pessoa sem saída (Regra 5). */
+function warnInvalidUse({
+  open,
+  defaultOpen,
+  trigger,
+  closable,
+  persistent,
+  actions,
+}: Pick<DialogProps, "open" | "defaultOpen" | "trigger" | "closable" | "persistent" | "actions">) {
+  if (open === undefined && defaultOpen === undefined && !trigger) {
+    warnOnce(
+      "Dialog: sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
+    );
+  }
+  if (closable === false && persistent && actions === undefined) {
+    warnOnce(
+      "Dialog: `closable={false}` com `persistent` e sem `actions` prende a pessoa no diálogo: nenhuma via fecha. Passe `actions` com um botão que chame `close()` (ou tire um dos dois).",
+    );
+  }
+}
+
+/**
+ * Aviso de que a tentativa de fechar foi recusada (`persistent`, `loading`).
  *
  * Com movimento, o popup pulsa: `motion-pulse` e `motion-pulse-again`
  * alternam pela paridade das recusas, e trocar o nome da animação a faz
@@ -464,14 +668,17 @@ function useRefusal() {
 interface SheetHeaderProps {
   title: ReactNode;
   description?: ReactNode;
-  busy: boolean;
+  closable: boolean;
+  loading: boolean;
   classNames?: ClassNames<DialogPart>;
 }
 
-/** Cabeçalho do sheet: título, descrição e o X no canto. */
-function SheetHeader({ title, description, busy, classNames }: SheetHeaderProps) {
+/** Cabeçalho do sheet: título, descrição e o X no canto (com `closable`). */
+function SheetHeader({ title, description, closable, loading, classNames }: SheetHeaderProps) {
   return (
-    <DrawerHeader className={cn("relative pr-14 pb-2 text-left", classNames?.header)}>
+    <DrawerHeader
+      className={cn("relative pb-2 text-left", closable && "pr-14", classNames?.header)}
+    >
       {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
           à esquerda, como a descrição. */}
       <DrawerTitle
@@ -484,13 +691,13 @@ function SheetHeader({ title, description, busy, classNames }: SheetHeaderProps)
           {description}
         </DrawerDescription>
       )}
-      <CloseButton sheet disabled={busy} className={classNames?.close} />
+      {closable && <CloseButton sheet disabled={loading} className={classNames?.close} />}
     </DrawerHeader>
   );
 }
 
 /**
- * O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `busy`. O
+ * O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `loading`. O
  * `className` vai ao `Button` como classe da instância: vence o `className`
  * dos padrões do `Button` no conflito.
  */

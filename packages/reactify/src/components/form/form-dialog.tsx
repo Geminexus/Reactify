@@ -1,14 +1,4 @@
-import {
-  cloneElement,
-  useId,
-  useMemo,
-  useState,
-  type FormEvent,
-  type MouseEvent,
-  type MouseEventHandler,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { get, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
@@ -34,6 +24,7 @@ import type { ClassNames } from "../../lib/customization";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import { useKit } from "../../lib/kit-provider";
+import { withOpenOnClick, type TriggerElement } from "../../lib/trigger";
 import { useControllableState } from "../../lib/use-controllable-state";
 
 export interface FormDialogStep {
@@ -69,7 +60,7 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
    * o foco volta a ele ao fechar. Sem `open`, `defaultOpen` nem `trigger`, o
    * diálogo nunca abre.
    */
-  trigger?: ReactElement<{ onClick?: MouseEventHandler }>;
+  trigger?: TriggerElement;
   /** Título; é o nome acessível do diálogo. */
   title: ReactNode;
   /** Frase de apoio sob o título. */
@@ -151,7 +142,7 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  * Fechar com alteração pendente sem o Cancelar (Esc, clique fora, X, arrastar
  * o bottom-sheet) pede "Descartar alterações?" (`confirmOnClose` do `Dialog`,
  * lido do `isDirty`). O Cancelar e o envio bem-sucedido fecham sem perguntar.
- * Enquanto envia, nada fecha (`busy`): o X e o Cancelar ficam desabilitados,
+ * Enquanto envia, nada fecha (`loading` do `Dialog`): o X e o Cancelar ficam desabilitados,
  * e Esc, clique fora e o gesto pulsam. O estado do formulário vive acima do
  * diálogo, então nada se perde se ele trocar de forma.
  *
@@ -307,7 +298,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
         // Lido na hora de fechar: só pergunta com alteração pendente.
         confirmOnClose={confirmOnClose && (() => form.formState.isDirty)}
         // Enviando, nada fecha nem pergunta: o X desabilita e o resto pulsa.
-        busy={isSubmitting}
+        loading={isSubmitting}
         title={title}
         description={description}
         size={size}
@@ -417,19 +408,6 @@ function useDialogOpen({
     defaultValue: defaultOpen ?? false,
     onChange: onOpenChange,
     name: "FormDialog.open",
-  });
-}
-
-/**
- * O gatilho com o `onClick` composto: o do app roda antes e, se ele chamou
- * `preventDefault`, o diálogo não abre.
- */
-function withOpenOnClick(trigger: ReactElement<{ onClick?: MouseEventHandler }>, open: () => void) {
-  return cloneElement(trigger, {
-    onClick: (event: MouseEvent) => {
-      trigger.props.onClick?.(event);
-      if (!event.defaultPrevented) open();
-    },
   });
 }
 

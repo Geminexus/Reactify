@@ -1,11 +1,15 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import { Alert } from "../../feedback/alert/alert";
 import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
+import { errorDetail } from "../../../lib/error-detail";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
+import { useControllableState } from "../../../lib/use-controllable-state";
 // Import circular (dialog → confirmation → dialog): seguro porque `Dialog` só
 // é lido no render; nunca no topo do módulo.
 import { Dialog } from "./dialog";
@@ -43,10 +47,21 @@ export interface ConfirmationVars {
 export type ConfirmationSlots = Slots<Record<ConfirmationPart, ConfirmationVars>>;
 
 export interface ConfirmationProps {
-  /** Confirmação aberta (controlada). */
-  open: boolean;
-  /** Pedido de abrir ou fechar (Cancelar, Esc, clique fora, X). */
-  onOpenChange: (open: boolean) => void;
+  /** Confirmação aberta (controlada). Sem ela, a confirmação guarda o próprio estado. */
+  open?: boolean;
+  /** Começa aberta (não controlada). Padrão `false`. */
+  defaultOpen?: boolean;
+  /**
+   * Pedido de abrir ou fechar: o ativador, Cancelar, Esc, clique fora, o X e o
+   * fim do `onConfirm` (`false`).
+   */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Elemento que abre a confirmação (um `Button`); o `onClick` dele roda antes
+   * e, com `preventDefault`, ela não abre. Sem `open`, `defaultOpen` nem
+   * `trigger`, a confirmação nunca abre.
+   */
+  trigger?: TriggerElement;
   /** Qual pedido do kit ela atende; chega aos slots em `vars.kind`. Padrão: `confirm`. */
   kind?: ConfirmationKind;
   /** Pergunta; é o nome acessível do `alertdialog`. */
@@ -61,17 +76,25 @@ export interface ConfirmationProps {
   destructive?: boolean;
   /**
    * A ação de confirmar está em andamento: o botão de confirmar carrega (o
-   * rótulo não muda), e Cancelar, o X, o Esc e o clique fora não fecham.
+   * rótulo não muda), e Cancelar, o X, o Esc e o clique fora não fecham. O
+   * `onConfirm` em `Promise` liga o carregando sozinho.
    */
   loading?: boolean;
   /**
    * A ação falhou: um aviso `danger` abaixo da descrição, com o título
    * `actionFailed` das mensagens e este conteúdo como detalhe (`true` mostra
-   * só o título). Os botões seguem ativos, para tentar de novo.
+   * só o título). Os botões seguem ativos, para tentar de novo. Quando
+   * passado, vence o erro do `onConfirm` em `Promise`.
    */
   error?: ReactNode;
-  /** Clique no botão de confirmar. */
-  onConfirm: () => void;
+  /**
+   * Clique no botão de confirmar. Depois dele, a confirmação fecha (no não
+   * controlado) ou chama `onOpenChange(false)`. Em `Promise`, espera
+   * carregando: resolver fecha; rejeitar mantém aberta com o erro
+   * (`messages.actionFailed` e o detalhe do servidor, `errorDetail`), para
+   * tentar de novo.
+   */
+  onConfirm: () => void | Promise<unknown>;
   /** Classes extras no popup (a caixa), como o `className` do `Dialog`. */
   className?: string;
   /** Classes por parte (`confirmationParts`). */
@@ -105,24 +128,53 @@ export interface ConfirmationProps {
  * (ou ir na própria chamada, em `ConfirmOptions`). O "Descartar" é desenhado
  * dentro da árvore do `Dialog`: um `KitDefaults` em volta dele o customiza só
  * ali. Como é um `Dialog`, a chave `Dialog` dos padrões também chega nela.
+ *
+ * Abre pelo `trigger` (não controlada) ou por `open`/`onOpenChange`. O
+ * `onConfirm` em `Promise` deixa a caixa carregando; resolver fecha, e
+ * rejeitar mostra o erro e deixa tentar de novo.
+ *
+ * @example
+ * <Confirmation
+ *   trigger={<Button>Excluir</Button>}
+ *   title="Excluir a fatura?"
+ *   confirmLabel="Excluir fatura"
+ *   destructive
+ *   onConfirm={() => api.deleteInvoice(id)}
+ * />
  */
 export function Confirmation(allProps: ConfirmationProps): ReactElement {
   const {
-    open,
+    open: givenOpen,
+    defaultOpen,
     onOpenChange,
+    trigger,
     kind = "confirm",
     title,
     description,
     confirmLabel,
     cancelLabel: cancelLabelProp,
     destructive = false,
-    loading = false,
-    error,
+    loading: givenLoading = false,
+    error: givenError,
     onConfirm,
     className,
     classNames,
     slots,
   } = useKitDefaults("Confirmation", allProps);
+  if (givenOpen === undefined && defaultOpen === undefined && !trigger) {
+    warnOnce(
+      "Confirmation: sem `open`, `defaultOpen` nem `trigger`, a confirmação nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
+    );
+  }
+  const [open, setOpen] = useControllableState({
+    value: givenOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "Confirmation.open",
+  });
+  const run = useConfirmRun(open, setOpen);
+  const loading = givenLoading || run.running;
+  const error = givenError !== undefined ? givenError : run.failure;
   const { icons, messages } = useKit();
   const cancelLabel = cancelLabelProp ?? messages.cancel;
   const vars: ConfirmationVars = { kind, destructive };
@@ -133,7 +185,7 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
   };
   const icon = renderSlot(slots?.confirmIcon, vars, () => (destructive ? icons.delete : null));
   const hasError = error !== undefined && error !== null && error !== false;
-  const errorDetail: ReactNode = renderSlot(slots?.error, vars, () =>
+  const errorContent: ReactNode = renderSlot(slots?.error, vars, () =>
     error === true ? null : error,
   );
   const descriptionContent: ReactNode =
@@ -142,51 +194,98 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
       : renderSlot(slots?.description, vars, () => description);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={named(slots?.title, title)}
-      description={descriptionContent}
-      size="sm"
-      mobile="dialog"
-      busy={loading}
-      role="alertdialog"
-      className={className}
-      classNames={{ title: classNames?.title, description: classNames?.description }}
-      actions={
-        <>
-          <Button
-            variant="outlined"
-            color="neutral"
-            className={classNames?.cancel}
-            disabled={loading}
-            onClick={() => onOpenChange(false)}
+    <>
+      {trigger && withOpenOnClick(trigger, () => setOpen(true))}
+      <Dialog
+        open={open}
+        onOpenChange={(next) => (next ? setOpen(true) : run.requestClose())}
+        title={named(slots?.title, title)}
+        description={descriptionContent}
+        size="sm"
+        mobile="dialog"
+        loading={loading}
+        role="alertdialog"
+        className={className}
+        classNames={{ title: classNames?.title, description: classNames?.description }}
+        actions={
+          <>
+            <Button
+              variant="outlined"
+              color="neutral"
+              className={classNames?.cancel}
+              disabled={loading}
+              onClick={run.requestClose}
+            >
+              {named(slots?.cancel, cancelLabel)}
+            </Button>
+            <Button
+              variant="flat"
+              color={destructive ? "destructive" : "primary"}
+              className={classNames?.confirm}
+              loading={loading}
+              onClick={() => run.confirm(onConfirm)}
+            >
+              {hasContent(icon) && <IconSlot className={classNames?.confirmIcon}>{icon}</IconSlot>}
+              {named(slots?.confirm, confirmLabel)}
+            </Button>
+          </>
+        }
+      >
+        {hasError && (
+          <Alert
+            tone="danger"
+            density="compact"
+            title={messages.actionFailed}
+            className={classNames?.error}
           >
-            {named(slots?.cancel, cancelLabel)}
-          </Button>
-          <Button
-            variant="flat"
-            color={destructive ? "destructive" : "primary"}
-            className={classNames?.confirm}
-            loading={loading}
-            onClick={onConfirm}
-          >
-            {hasContent(icon) && <IconSlot className={classNames?.confirmIcon}>{icon}</IconSlot>}
-            {named(slots?.confirm, confirmLabel)}
-          </Button>
-        </>
-      }
-    >
-      {hasError && (
-        <Alert
-          tone="danger"
-          density="compact"
-          title={messages.actionFailed}
-          className={classNames?.error}
-        >
-          {hasContent(errorDetail) ? errorDetail : null}
-        </Alert>
-      )}
-    </Dialog>
+            {hasContent(errorContent) ? errorContent : null}
+          </Alert>
+        )}
+      </Dialog>
+    </>
   );
+}
+
+/** `onConfirm` devolveu uma `Promise` (ou outro thenable)? */
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return typeof (value as PromiseLike<unknown> | undefined)?.then === "function";
+}
+
+/**
+ * O ciclo do confirmar: roda o `onConfirm`; em `Promise`, fica carregando e,
+ * ao resolver, pede para fechar; ao rejeitar, guarda o erro para mostrar.
+ *
+ * Ao fechar, o carregando e o erro ficam até a caixa sair (nada muda na
+ * animação de saída). Se, depois do pedido de fechar, a caixa segue aberta
+ * (o app recusou, ou trocou o conteúdo de uma caixa que continua aberta, como
+ * a fila do `confirm()`), ou quando ela reabre, tudo começa limpo.
+ */
+function useConfirmRun(open: boolean, setOpen: (open: boolean) => void) {
+  const [running, setRunning] = useState(false);
+  const [failure, setFailure] = useState<ReactNode>(null);
+  const [closeRequested, setCloseRequested] = useState(false);
+
+  if (closeRequested && open) {
+    setCloseRequested(false);
+    setRunning(false);
+    setFailure(null);
+  }
+
+  const requestClose = () => {
+    setCloseRequested(true);
+    setOpen(false);
+  };
+
+  const confirm = (onConfirm: () => void | Promise<unknown>) => {
+    const result = onConfirm();
+    if (!isPromiseLike(result)) return requestClose();
+    setFailure(null);
+    setRunning(true);
+    result.then(requestClose, (reason: unknown) => {
+      setRunning(false);
+      setFailure(errorDetail(reason) ?? true);
+    });
+  };
+
+  return { running, failure, requestClose, confirm };
 }
