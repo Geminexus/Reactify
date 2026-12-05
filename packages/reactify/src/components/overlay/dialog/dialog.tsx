@@ -97,7 +97,8 @@ export interface DialogProps extends Omit<
    * Torna corpo e rodapé um `<form>`: Enter num campo ou um `type="submit"`
    * nas `actions` envia. O kit chama `event.preventDefault()` antes, então a
    * página não recarrega. O segundo argumento traz `{ close }`, para fechar
-   * depois de salvar sem estado no app. Não use com outro `<form>` dentro
+   * depois de salvar sem estado no app. Com `loading`, o envio é ignorado
+   * (o Enter num campo não reenvia). Não use com outro `<form>` dentro
    * (como o do `FormDialog`): formulário aninhado é inválido.
    */
   onSubmit?: (event: FormEvent<HTMLFormElement>, controls: DialogControls) => void;
@@ -396,7 +397,7 @@ export function Dialog(allProps: DialogProps) {
   const body = typeof children === "function" ? children(controls) : children;
   const footer = typeof actions === "function" ? actions(controls) : actions;
   const withForm = (content: ReactNode) => (
-    <DialogForm onSubmit={onSubmit} controls={controls}>
+    <DialogForm onSubmit={onSubmit} loading={loading} controls={controls}>
       {content}
     </DialogForm>
   );
@@ -418,7 +419,7 @@ export function Dialog(allProps: DialogProps) {
     ...withRefusalProps(popupRest, refusal.popupProps),
     "aria-busy": loading || undefined,
   };
-  const triggerElement = trigger && withOpenOnClick(trigger, () => setOpen(true));
+  const triggerElement = trigger && withOpenOnClick(trigger, () => setOpen(true), open);
 
   if (isMobile && mobile === "sheet" && !isFullscreen) {
     return (

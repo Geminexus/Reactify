@@ -17,14 +17,17 @@ import type { DialogControls, DialogProps } from "./dialog";
 /**
  * Com `onSubmit`, corpo e rodapé ficam num `<form>` sem caixa própria
  * (`contents`): o layout da caixa e do sheet não muda. O kit impede o envio
- * nativo (a página não recarrega) antes de chamar o app.
+ * nativo (a página não recarrega) antes de chamar o app. Com `loading`, o
+ * envio é ignorado (o Enter num campo não reenvia).
  */
 export function DialogForm({
   onSubmit,
+  loading,
   controls,
   children,
 }: {
   onSubmit: DialogProps["onSubmit"];
+  loading: boolean;
   controls: DialogControls;
   children: ReactNode;
 }) {
@@ -34,7 +37,11 @@ export function DialogForm({
       data-slot="dialog-form"
       className="contents"
       onSubmit={(event) => {
+        // O `submit` do React atravessa portais: o de um diálogo aberto de
+        // dentro do corpo chega aqui também, e não é deste formulário.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
+        if (loading) return;
         onSubmit(event, controls);
       }}
     >
