@@ -11,11 +11,29 @@ const fixtureDir = path.join(import.meta.dirname, "../.cache/build-api-fixture")
 const widget = `
 import type { ComponentProps, ReactNode } from "react";
 import type { Span } from "./form";
+import type { Span as ExtraSpan } from "./extra/form";
 
 /** Um campo do cartão. */
 export interface WidgetField {
   /** Colunas do campo (não é a WidgetTone). */
   span?: Span;
+}
+
+/** Um campo extra: o \`Span\` de outro \`form.ts\`. */
+export interface WidgetExtra {
+  span?: ExtraSpan;
+}
+
+const sizesFirst = ["sm", "md"] as const;
+/** Tamanho, na ordem do autor. */
+export type WidgetSize = "lg" | "sm" | "md";
+
+/** Escolha com parâmetro de tipo. */
+export function Chooser<V extends string>(props: {
+  value?: WidgetSize | V | null;
+  pick?: ((item: V) => WidgetSize) | keyof V;
+}) {
+  return <span>{String(props.value)}{sizesFirst[0]}</span>;
 }
 
 /** Humor interno: o índice não o exporta. */
@@ -92,6 +110,10 @@ export interface WidgetProps extends ComponentProps<"div"> {
   onDone?: () => void | Promise<unknown>;
   /** Humor da caixa. */
   mood?: WidgetMood;
+  /** Tamanho, ou \`null\` para limpar. */
+  scale?: WidgetSize | null;
+  /** Campo extra. */
+  extraField?: WidgetExtra;
 }
 
 /** Caixa de exemplo. */
@@ -165,6 +187,9 @@ beforeAll(async () => {
   fs.writeFileSync(path.join(fixtureDir, "hidden.tsx"), hidden);
   // Dois `Span` exportados de arquivos diferentes; só o da grade sai pelo índice.
   fs.writeFileSync(path.join(fixtureDir, "form.ts"), "export type Span = 1 | 2;\n");
+  // Um terceiro `Span`, num arquivo de mesmo nome em outra pasta.
+  fs.mkdirSync(path.join(fixtureDir, "extra"), { recursive: true });
+  fs.writeFileSync(path.join(fixtureDir, "extra/form.ts"), "export type Span = 3;\n");
   fs.writeFileSync(
     path.join(fixtureDir, "grid.ts"),
     '/** Colunas da grade. */\nexport type Span = 1 | 2 | "auto";\n',
@@ -197,7 +222,14 @@ function propOf(component, name) {
 
 describe("extractApi", () => {
   it("gera só o que o índice exporta, com o import dele", () => {
-    expect(docs.map((item) => item.path)).toEqual(["Box", "Panel", "Picker", "Secret", "Widget"]);
+    expect(docs.map((item) => item.path)).toEqual([
+      "Box",
+      "Chooser",
+      "Panel",
+      "Picker",
+      "Secret",
+      "Widget",
+    ]);
     expect(docOf("Widget")).toMatchObject({
       name: "Widget",
       import: "@exemplo/kit",
@@ -364,6 +396,28 @@ describe("tipos realçados e clicáveis", () => {
     const field = typeOf("WidgetField");
     expect(field.definition).toContain("/** Colunas do campo (não é a WidgetTone). */");
     expect(refsOf(field.lines.flat())).not.toContain("WidgetTone");
+  });
+
+  it("homônimos em arquivos de mesmo nome: a chave leva o caminho e não colide", () => {
+    expect(refsOf(typeOf("WidgetField").lines.flat())).toEqual(["Span-form"]);
+    expect(refsOf(typeOf("WidgetExtra").lines.flat())).toEqual(["Span-extra-form"]);
+    expect(typeOf("Span-extra-form").definition).toBe("type Span = 3;");
+  });
+
+  it("o tipo diz, pela chave, os tipos que a definição cita (o JSON público não tem tokens)", () => {
+    expect(typeOf("WidgetField").types).toEqual(["Span-form"]);
+    expect(typeOf("WidgetAction").types).toEqual(["WidgetBase", "WidgetTone"]);
+    expect(typeOf("WidgetTone").types).toEqual([]);
+  });
+
+  it("o resolvido mantém o `null` escrito, na ordem do autor", () => {
+    expect(propOf("Widget", "scale").resolvedType).toBe('"lg" | "sm" | "md" | null');
+  });
+
+  it("sem resolvido quando ele só cita parâmetro de tipo", () => {
+    expect(propOf("Chooser", "value")).not.toHaveProperty("resolvedType");
+    // Também na assinatura de função e no `keyof`.
+    expect(propOf("Chooser", "pick")).not.toHaveProperty("resolvedType");
   });
 
   it("guarda ao lado o tipo resolvido, com a união expandida, quando ele difere", () => {

@@ -37,7 +37,9 @@ export interface ApiDoc {
    *   senão, o que o TS resolve.
    * - `resolvedType`: só quando `type` cita um tipo do kit e o resolvido diz
    *   outra coisa; é o tipo com o alias aberto (`"flat" | "tonal" | …`), para
-   *   ler os valores sem abrir `/api/types/<Nome>.json`.
+   *   ler os valores sem abrir `/api/types/<chave>.json`. Sai sem o
+   *   `undefined` da prop opcional (o `null` escrito fica), na ordem do autor,
+   *   e falta quando só cita parâmetro de tipo (`V`).
    * - `default`: um literal de JS (string com aspas duplas, número, booleano,
    *   objeto); falta quando o padrão não é um literal.
    */
@@ -103,6 +105,11 @@ export interface TypeDoc {
   usedIn: { path: string; members: string[] }[];
   /** Os tipos do dicionário (a chave) cuja definição cita este. */
   usedByTypes: string[];
+  /**
+   * Os tipos do dicionário que a definição cita, pela chave: o nome escrito
+   * (`ColSpan`) não diz qual dos homônimos é.
+   */
+  types: string[];
   /** A definição realçada. */
   lines: CodeLines;
 }

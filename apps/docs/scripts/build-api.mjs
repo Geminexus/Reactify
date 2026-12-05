@@ -277,10 +277,12 @@ function oneLine(node) {
  * O registro dos tipos do kit (alias e interface do fonte): cada símbolo
  * ganha uma chave estável, que é o nome do JSON e da página. O tipo público
  * fica com o nome (`ColSpan`); outro tipo do kit com o mesmo nome ganha o
- * nome com o arquivo (`ColSpan-field-types`). A citação liga pelo símbolo,
- * nunca só pelo nome.
+ * nome com o caminho do módulo a partir de `root`, sem extensão
+ * (`ColSpan-components-form-field-types`): dois arquivos de mesmo nome em
+ * pastas diferentes não colidem. A citação liga pelo símbolo, nunca só pelo
+ * nome.
  */
-function createTypeRegistry(checker, program, publicTypes) {
+function createTypeRegistry(checker, program, publicTypes, root) {
   const byName = new Map();
   for (const source of program.getSourceFiles()) {
     if (source.isDeclarationFile || packageOf(source.fileName) !== undefined) continue;
@@ -303,8 +305,15 @@ function createTypeRegistry(checker, program, publicTypes) {
     const shared = (byName.get(symbol.name) ?? []).length > 1 || publicTypes.has(symbol.name);
     if (isPublic(symbol) || !shared) key = symbol.name;
     else {
-      const file = path.basename(symbol.declarations[0].getSourceFile().fileName);
-      key = `${symbol.name}-${file.replace(/\.[^.]+$/, "")}`;
+      const module = path
+        .relative(root, symbol.declarations[0].getSourceFile().fileName)
+        .replace(/\.[^./\\]+$/, "")
+        .replace(/[\\/.]+/g, "-");
+      key = `${symbol.name}-${module}`;
+    }
+    // Uma chave, um símbolo: colisão seria uma citação abrindo outro tipo.
+    if (symbols.has(key) && symbols.get(key) !== symbol) {
+      throw new Error(`build-api: dois tipos com a chave "${key}".`);
     }
     keys.set(symbol, key);
     symbols.set(key, symbol);
@@ -395,24 +404,78 @@ function citesOnlyPublic(checker, node, registry) {
   return ok;
 }
 
-// Dois tipos com os mesmos membros de união, em qualquer ordem.
+// Dois tipos com os mesmos membros de união, em qualquer ordem e sem contar
+// `null` e `undefined` (a diferença só neles não acrescenta nada).
 function sameMembers(a, b) {
-  const sorted = (type) => splitTopLevel(type).sort().join(" | ");
+  const sorted = (type) =>
+    splitTopLevel(type)
+      .filter((member) => member !== "null" && member !== "undefined")
+      .sort()
+      .join(" | ");
   return sorted(a) === sorted(b);
 }
 
 // O tipo como o TS o resolve, com o alias de fora aberto (`KitVariant` vira a
 // união dos valores): o que o agente lê sem seguir o link do tipo.
-function resolvedTypeOf(checker, propsType, name) {
+//
+// Tira só o `undefined` da prop opcional: o `null` que o autor escreveu fica
+// (é o valor de limpar o campo). Os membros saem na ordem em que aparecem em
+// `order` (o texto do autor: o tipo escrito e a definição dos tipos citados);
+// o TS os guarda na ordem em que criou cada literal. `undefined` quando o
+// resolvido cita um parâmetro de tipo (`V`): diria menos que o tipo escrito.
+function resolvedTypeOf(checker, propsType, name, order) {
   const property = propsType?.getProperty(name);
   if (!property) return undefined;
-  return cleanType(
+  const full = checker.getTypeOfSymbol(property);
+  const defined = checker.getNonNullableType(full);
+  if (mentionsTypeParameter(checker, defined, new Set())) return undefined;
+  const members = (full.isUnion() ? full.types : [full]).map((member) => member.flags);
+  const hasNull = members.some((flags) => flags & ts.TypeFlags.Null);
+  const text = cleanType(
     checker.typeToString(
-      checker.getNonNullableType(checker.getTypeOfSymbol(property)),
+      defined,
       undefined,
       ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias,
     ),
   );
+  const rank = (member) => {
+    const at = order.indexOf(member);
+    return at === -1 ? Number.MAX_SAFE_INTEGER : at;
+  };
+  const sorted = splitTopLevel(text).sort((a, b) => rank(a) - rank(b));
+  return cleanType([...sorted, ...(hasNull ? ["null"] : [])].join(" | "));
+}
+
+// O tipo cita um parâmetro de tipo: direto, num argumento (`V[]`), em
+// `keyof T`, num acesso indexado ou na assinatura de uma função (`(item: T) => …`).
+function mentionsTypeParameter(checker, type, seen) {
+  if (!type || seen.has(type)) return false;
+  seen.add(type);
+  const visit = (inner) => mentionsTypeParameter(checker, inner, seen);
+  if (type.flags & ts.TypeFlags.TypeParameter) return true;
+  if (type.isUnionOrIntersection()) return type.types.some(visit);
+  if (type.flags & ts.TypeFlags.Index) return visit(type.type);
+  if (type.flags & ts.TypeFlags.IndexedAccess)
+    return visit(type.objectType) || visit(type.indexType);
+  if (type.flags & ts.TypeFlags.Object) {
+    if (type.objectFlags & ts.ObjectFlags.Reference && checker.getTypeArguments(type).some(visit)) {
+      return true;
+    }
+    const signatures = checker
+      .getSignaturesOfType(type, ts.SignatureKind.Call)
+      .some(
+        (signature) =>
+          signature.parameters.some((parameter) => visit(checker.getTypeOfSymbol(parameter))) ||
+          visit(signature.getReturnType()),
+      );
+    // Objeto anônimo (o alias aberto): os tipos dos membros.
+    return (
+      signatures ||
+      (!(type.objectFlags & ts.ObjectFlags.Reference) &&
+        checker.getPropertiesOfType(type).some((member) => visit(checker.getTypeOfSymbol(member))))
+    );
+  }
+  return false;
 }
 
 // O tipo de uma prop como o autor o escreveu (com os tipos do kit que ele
@@ -586,6 +649,9 @@ function collectTypes(checker, registry, docs) {
       ...(from === undefined ? { internal: true } : { import: from }),
       description: descriptionOf(checker, symbol),
       definition,
+      // Os tipos que a definição cita, pela chave: o JSON público vai sem os
+      // tokens, e o nome escrito (`ColSpan`) não diz qual dos homônimos é.
+      types: [...new Set(refs.values())].filter((other) => other !== key).sort(),
       usedIn: usedIn.get(key),
       usedByTypes: usedByTypes.get(key),
     };
@@ -649,7 +715,13 @@ export function extractApi({ files, entries }) {
   });
   const components = parser.parseWithProgramProvider(files, () => program);
   const publicTypes = publicTypesOf(checker, program, entries);
-  const registry = createTypeRegistry(checker, program, publicTypes);
+  // O caminho da chave de um tipo homônimo parte da pasta do 1º índice (o `src` do kit).
+  const registry = createTypeRegistry(
+    checker,
+    program,
+    publicTypes,
+    path.dirname(path.resolve(entries[0].index)),
+  );
 
   const result = [];
   for (const entry of entries) {
@@ -673,7 +745,12 @@ export function extractApi({ files, entries }) {
         cited.set(type, refs);
         // O tipo resolvido (a união dos valores atrás do alias do kit), só
         // quando o tipo cita um tipo do kit e o resolvido diz outra coisa.
-        const resolved = refs.size > 0 ? resolvedTypeOf(checker, propsType, prop.name) : undefined;
+        const order = [
+          type,
+          ...[...refs.values()].map((key) => registry.symbolOf(key).declarations[0].getText()),
+        ].join("\n");
+        const resolved =
+          refs.size > 0 ? resolvedTypeOf(checker, propsType, prop.name, order) : undefined;
         const resolvedType =
           resolved && !sameMembers(resolved, type) ? { resolvedType: resolved } : {};
         const description = firstDescription(propsType, prop.name) ?? prop.description;
