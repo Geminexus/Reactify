@@ -7,6 +7,7 @@ import {
   readApiNames,
   readContent,
   readExampleIds,
+  readTypeNames,
 } from "./app/lib/content-source.ts";
 import { defaultLocale, locales } from "./app/lib/locale.ts";
 import { relocateBuild, removeResourceData, writeNotFoundPage } from "./app/lib/relocate-build.ts";
@@ -17,11 +18,18 @@ import { relocateBuild, removeResourceData, writeNotFoundPage } from "./app/lib/
  */
 const apiNames = () => readApiNames(path.join(import.meta.dirname, "generated/api"));
 
+const typeNames = () => readTypeNames(path.join(import.meta.dirname, "generated/api"));
+
+/** As páginas de API e as de cada tipo do kit (`/api/tipos/<Nome>`), por idioma. */
 function apiPaths(): string[] {
   const components = apiNames();
+  const types = typeNames();
   return locales.flatMap((locale) => {
     const prefix = locale === defaultLocale ? "" : `/${locale}`;
-    return components.map((name) => `${prefix}/api/${name}`);
+    return [
+      ...components.map((name) => `${prefix}/api/${name}`),
+      ...types.map((name) => `${prefix}/api/tipos/${name}`),
+    ];
   });
 }
 
@@ -47,7 +55,7 @@ function componentPaths(): string[] {
  */
 function markdownPaths(): string[] {
   const content = readContent(path.join(import.meta.dirname, "content"));
-  return markdownRoutes(content, locales, apiNames()).map((item) => item.path);
+  return markdownRoutes(content, locales, apiNames(), typeNames()).map((item) => item.path);
 }
 
 /**

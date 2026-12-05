@@ -3,6 +3,21 @@ import { use } from "react";
 import { firstSentence } from "./first-sentence";
 
 /**
+ * Um pedaço de código realçado no build (shiki, o tema dos blocos de código
+ * do site): o texto, a cor no tema claro e no escuro (sem cor no espaço) e,
+ * no nome de um tipo do dicionário, `ref`, o nome dele (`/api/tipos/<ref>`).
+ */
+export interface CodeToken {
+  text: string;
+  light?: string;
+  dark?: string;
+  ref?: string;
+}
+
+/** As linhas de tokens de um trecho de código. */
+export type CodeLines = CodeToken[][];
+
+/**
  * A API de uma peça, gerada dos tipos do kit por `scripts/build-api.mjs`
  * (antes do `dev` e do `build`). O mesmo JSON alimenta a tabela e sai em
  * `/api/<Nome>.json` (primitivos em `/api/primitives/<Nome>.json`).
@@ -23,6 +38,8 @@ export interface ApiDoc {
   events: { name: string; type: string; description: string }[];
   /** As chaves do tipo de `slots`. */
   slots: string[];
+  /** O tipo de cada slot (a função que troca a parte), pelo nome. */
+  slotTypes?: Record<string, string>;
   /** As chaves do tipo de `classNames`, na ordem de `<nome>Parts` quando a lista existe. */
   parts: string[];
   /**
@@ -35,6 +52,35 @@ export interface ApiDoc {
    * `*FieldRenderer`): fica fora das listas para agentes e de "todas as peças".
    */
   internal?: true;
+  /** Os tipos do dicionário que a API da peça cita (`KitVariant`, `ButtonPart`). */
+  types?: string[];
+  /**
+   * Cada trecho de código da API realçado, pelo texto: o tipo das props, dos
+   * eventos e dos slots (a união longa já quebrada em linhas), o padrão e o
+   * uso (`slots.header`, `classNames.icon`).
+   */
+  highlight?: Record<string, CodeLines>;
+}
+
+/**
+ * Um tipo do kit citado na API (`/api/types/<Nome>.json`): a definição (a
+ * união de alias opaco sai expandida), o TSDoc e quem o cita. O tipo interno
+ * (`internal`, sem `import`) entra quando um tipo público o cita.
+ */
+export interface TypeDoc {
+  name: string;
+  kind: "type" | "interface";
+  import?: string;
+  internal?: true;
+  description: string;
+  /** A declaração, em várias linhas. */
+  definition: string;
+  /** As peças que citam o tipo (`Button`, `primitives/Button`) e em quais props. */
+  usedIn: { path: string; members: string[] }[];
+  /** Os tipos do dicionário cuja definição cita este. */
+  usedByTypes: string[];
+  /** A definição realçada. */
+  lines: CodeLines;
 }
 
 /** O `/api/index.json`: a versão do formato e os nomes gerados. */
@@ -43,13 +89,48 @@ export interface ApiIndex {
   version: number;
   components: string[];
   primitives: string[];
+  /** Os tipos do dicionário (`types/<Nome>.json`). */
+  types: string[];
 }
 
-// Um módulo por JSON, carregado só quando pedido (o índice fica fora).
+// Um módulo por JSON, carregado só quando pedido (o índice e os tipos ficam fora).
 const modules = import.meta.glob<ApiDoc>(
-  ["../../generated/api/**/*.json", "!../../generated/api/index.json"],
+  [
+    "../../generated/api/**/*.json",
+    "!../../generated/api/index.json",
+    "!../../generated/api/types/*.json",
+  ],
   { import: "default" },
 );
+
+const typeModules = import.meta.glob<TypeDoc>("../../generated/api/types/*.json", {
+  import: "default",
+});
+const typePrefix = "../../generated/api/types/";
+const typeCache = new Map<string, Promise<TypeDoc | undefined>>();
+
+/** Um tipo do dicionário pelo nome; `undefined` quando não existe. Em cache, como `loadApiDoc`. */
+export function loadTypeDoc(name: string): Promise<TypeDoc | undefined> {
+  let pending = typeCache.get(name);
+  if (!pending) {
+    const load = typeModules[`${typePrefix}${name}.json`];
+    pending = load ? load() : Promise.resolve(undefined);
+    typeCache.set(name, pending);
+  }
+  return pending;
+}
+
+/** Os nomes dos tipos do dicionário, sem carregar nenhum. */
+export function typeDocNames(): string[] {
+  return Object.keys(typeModules).map((file) =>
+    file.slice(typePrefix.length).replace(/\.json$/, ""),
+  );
+}
+
+/** O endereço público do JSON de um tipo, com a base do site. */
+export function typeJsonHref(name: string): string {
+  return `${import.meta.env.BASE_URL}api/types/${name}.json`;
+}
 
 const prefix = "../../generated/api/";
 const cache = new Map<string, Promise<ApiDoc | undefined>>();

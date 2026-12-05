@@ -6,7 +6,7 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
-import type { ApiDoc } from "../api/api-doc";
+import type { ApiDoc, TypeDoc } from "../api/api-doc";
 import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
 import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
@@ -31,8 +31,8 @@ export interface LlmsPage {
   title: string;
   /** Uma frase, Markdown em linha. */
   description: string;
-  /** A seção do menu; as páginas de API ficam em `api`. */
-  section: SectionId | "api";
+  /** A seção do menu; as páginas de API ficam em `api`, as de tipo em `types`. */
+  section: SectionId | "api" | "types";
   /** Peça interna (`ApiDoc.internal`): o `.md` existe, mas fica fora das listas. */
   internal?: boolean;
   markdown: string;
@@ -78,7 +78,7 @@ const heading = (depth: number, text: string) => `${"#".repeat(depth)} ${text}`;
  * em lista, com os títulos no nível `depth` (2 na página de API, 3 dentro da
  * página do componente). A mesma informação da `ApiTable`, do mesmo `ApiDoc`.
  */
-export function apiMarkdown(doc: ApiDoc, { messages }: MarkdownContext, depth = 2): string {
+export function apiMarkdown(doc: ApiDoc, { messages, base }: MarkdownContext, depth = 2): string {
   const text = messages.api;
   const columns = text.columns;
   const blocks: string[] = [];
@@ -118,7 +118,12 @@ export function apiMarkdown(doc: ApiDoc, { messages }: MarkdownContext, depth = 
   blocks.push(
     doc.slots.length === 0
       ? text.empty.slots
-      : doc.slots.map((name) => `- \`slots.${name}\``).join("\n"),
+      : doc.slots
+          .map((name) => {
+            const type = doc.slotTypes?.[name];
+            return type ? `- \`slots.${name}\`: ${codeCell(type)}` : `- \`slots.${name}\``;
+          })
+          .join("\n"),
   );
 
   blocks.push(heading(depth, text.tabs.parts));
@@ -127,15 +132,54 @@ export function apiMarkdown(doc: ApiDoc, { messages }: MarkdownContext, depth = 
       ? text.empty.parts
       : doc.parts.map((name) => `- \`classNames.${name}\``).join("\n"),
   );
+  // Os tipos do kit citados, com o `.md` de cada um: o agente abre a definição.
+  if (doc.types && doc.types.length > 0) {
+    blocks.push(messages.llms.typesCited(typeLinks(doc.types, base)));
+  }
   return blocks.join("\n\n");
+}
+
+// Os links Markdown para o `.md` de cada tipo (`[KitVariant](/api/tipos/KitVariant.md)`).
+function typeLinks(names: readonly string[], base: string): string {
+  return names.map((name) => `[${name}](${markdownHref(`/api/tipos/${name}`, base)})`).join(", ");
+}
+
+/**
+ * A página de um tipo do kit em Markdown: título, TSDoc, import, a definição
+ * num bloco `ts`, onde é usado (com o `.md` da API de cada peça) e o link do JSON.
+ */
+export function typePageMarkdown(doc: TypeDoc, context: MarkdownContext): string {
+  const { messages, base } = context;
+  const text = messages.api.types;
+  const json = `${base}api/types/${doc.name}.json`;
+  const usedIn = doc.usedIn.map((use) => {
+    const label = use.path.includes("/")
+      ? text.primitive(use.path.split("/")[1])
+      : `[${use.path}](${markdownHref(`/api/${use.path}`, base)})`;
+    return `- ${label}: ${use.members.map((member) => `\`${member}\``).join(", ")}`;
+  });
+  return [
+    heading(1, doc.name),
+    doc.description.trim(),
+    doc.import ? codeBlock(`import type { ${doc.name} } from "${doc.import}";`) : text.internal,
+    `${heading(2, text.definition)}\n\n${codeBlock(doc.definition, undefined, "ts")}`,
+    usedIn.length > 0 ? `${heading(2, text.usedIn)}\n\n${usedIn.join("\n")}` : "",
+    doc.usedByTypes.length > 0
+      ? `${heading(2, text.usedByTypes)}\n\n${typeLinks(doc.usedByTypes, base)}`
+      : "",
+    messages.llms.apiJson(json),
+  ]
+    .filter((block) => block !== "")
+    .join("\n\n")
+    .concat("\n");
 }
 
 // ── página de componente ───────────────────────────────────────────────────
 
 // Bloco de código; com `name`, a linguagem sai da extensão e o nome do
 // arquivo vai na cerca. Crase tripla no fonte alonga a cerca.
-function codeBlock(source: string, name?: string): string {
-  const language = (name && /\.([a-z]+)$/.exec(name)?.[1]) ?? "tsx";
+function codeBlock(source: string, name?: string, fallback = "tsx"): string {
+  const language = (name && /\.([a-z]+)$/.exec(name)?.[1]) ?? fallback;
   const longest = Math.max(2, ...(source.match(/`{3,}/g) ?? []).map((run) => run.length));
   const fence = "`".repeat(longest + 1);
   const info = name ? `${language} title="${name}"` : language;
@@ -407,7 +451,14 @@ export async function mdxMarkdown(
 
 // ── llms.txt e os arquivos juntos ──────────────────────────────────────────
 
-const sectionOrder: readonly LlmsPage["section"][] = [...sectionIds, "api"];
+const sectionOrder: readonly LlmsPage["section"][] = [...sectionIds, "api", "types"];
+
+const sectionTitle = (section: LlmsPage["section"], messages: SiteMessages) =>
+  section === "api"
+    ? messages.llms.api
+    : section === "types"
+      ? messages.llms.types
+      : messages.sections[section];
 
 /**
  * O `llms.txt`: o nome do site, a frase, o parágrafo dos arquivos e, por
@@ -429,7 +480,7 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
   for (const section of sectionOrder) {
     const inSection = listed.filter((page) => page.section === section);
     if (inSection.length === 0) continue;
-    blocks.push(heading(2, section === "api" ? messages.llms.api : messages.sections[section]));
+    blocks.push(heading(2, sectionTitle(section, messages)));
     blocks.push(
       inSection
         .map((page) => {
@@ -455,9 +506,12 @@ export function llmsFull(pages: readonly LlmsPage[]): string {
   return joinPages(pages);
 }
 
-/** O `llms-components.txt`: só os componentes (as páginas de Componentes e as de API). */
+/** O `llms-components.txt`: só os componentes (as páginas de Componentes, de API e de tipo). */
 export function llmsComponents(pages: readonly LlmsPage[]): string {
   return joinPages(
-    pages.filter((page) => page.section === "componentes" || page.section === "api"),
+    pages.filter(
+      (page) =>
+        page.section === "componentes" || page.section === "api" || page.section === "types",
+    ),
   );
 }

@@ -23,4 +23,7 @@ apps/docs/build/
 apps/docs/build-e2e/
 apps/docs/generated/
 apps/docs/public/api/
+# As pastas de troca do `build-api.mjs` (`api.new-<pid>`, `api.old-<pid>`), se
+# um `kill` o parar antes do `rename`; a execução seguinte as apaga.
+apps/docs/public/api.*/
 .react-router/

@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import type { ApiDoc } from "../api/api-doc";
+import type { ApiDoc, TypeDoc } from "../api/api-doc";
 import type { ComponentDoc, ExampleRef } from "../doc/define";
 import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import { ptBR } from "../i18n/pt-BR";
 import {
+  apiMarkdown,
   componentDocMarkdown,
   llmsComponents,
   llmsFull,
   llmsIndex,
   mdxMarkdown,
   primitiveFamilyMarkdown,
+  typePageMarkdown,
   type LlmsPage,
 } from "./markdown";
 
@@ -318,5 +320,43 @@ describe("primitiveFamilyMarkdown", () => {
     expect(markdown).toContain('```tsx title="input.tsx"\nfunction Busca()');
     expect(markdown).toContain("### Props");
     expect(markdown.indexOf("## Input")).toBeLessThan(markdown.indexOf("### Props"));
+  });
+});
+
+describe("tipos do kit no Markdown", () => {
+  it("a API liga cada tipo do kit citado ao .md dele", () => {
+    const markdown = apiMarkdown({ ...chipApi, types: ["ChipVariant", "KitColor"] }, context);
+    expect(markdown).toContain(
+      "Tipos do kit citados: [ChipVariant](/Reactify/api/tipos/ChipVariant.md), [KitColor](/Reactify/api/tipos/KitColor.md).",
+    );
+  });
+
+  const variant: TypeDoc = {
+    name: "ChipVariant",
+    kind: "type",
+    import: "@geminexus/reactify",
+    description: "Estilo do chip.",
+    definition: 'type ChipVariant = "tonal" | "flat";',
+    usedIn: [
+      { path: "Chip", members: ["variant"] },
+      { path: "primitives/Badge", members: ["variant"] },
+    ],
+    usedByTypes: ["ChipAppearance"],
+    lines: [],
+  };
+
+  it("a página do tipo traz o import, a definição em ts e onde é usado", () => {
+    const markdown = typePageMarkdown(variant, context);
+    expect(markdown).toContain('import type { ChipVariant } from "@geminexus/reactify";');
+    expect(markdown).toContain('```ts\ntype ChipVariant = "tonal" | "flat";\n```');
+    expect(markdown).toContain("- [Chip](/Reactify/api/Chip.md): `variant`");
+    expect(markdown).toContain("- Badge (primitivo): `variant`");
+    expect(markdown).toContain("[ChipAppearance](/Reactify/api/tipos/ChipAppearance.md)");
+  });
+
+  it("o tipo interno não ganha import: diz que o kit não o exporta", () => {
+    const markdown = typePageMarkdown({ ...variant, import: undefined, internal: true }, context);
+    expect(markdown).not.toContain("import type");
+    expect(markdown).toContain(ptBR.api.types.internal);
   });
 });
