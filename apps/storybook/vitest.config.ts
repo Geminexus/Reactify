@@ -8,7 +8,7 @@ import { playwright } from "@vitest/browser-playwright";
 // `contrast.test.ts` dos tokens (unitário), o que corta a rodada pela metade.
 function storiesProject(name: string, theme: "claro"): TestProjectInlineConfiguration {
   return {
-    // Mesmos plugins da vitrine (React e Tailwind): a story roda com o CSS de
+    // Mesmos plugins da bancada (React e Tailwind): a story roda com o CSS de
     // verdade, então o a11y mede o contraste dos tokens.
     extends: "./.storybook/vite.config.ts",
     // Pré-empacota o que o Vite só descobriria no meio da rodada: o shiki e as
@@ -46,7 +46,7 @@ function storiesProject(name: string, theme: "claro"): TestProjectInlineConfigur
     plugins: [
       storybookTest({
         configDir: path.join(import.meta.dirname, ".storybook"),
-        // Link da falha aponta para a vitrine do `make storybook:up`.
+        // Link da falha aponta para a bancada do `make storybook:up`.
         storybookUrl: "http://localhost:16106",
         initialGlobals: { theme },
       }),

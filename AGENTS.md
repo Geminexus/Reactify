@@ -17,7 +17,7 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
 | `.claude/skills/`                         | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
 | `.claude/agents/`                         | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins)                                                                                                                                          |
-| `.claude/settings.json`, `.claude/hooks/` | Hooks do agente: formatam o arquivo editado do pacote e rodam `make code:verify` antes de encerrar o turno, se houver código alterado                                                                         |
+| `.claude/settings.json`, `.claude/hooks/` | Hooks do agente: formatam o arquivo editado do pacote e dos apps e rodam `make code:verify` antes de encerrar o turno, se houver código alterado                                                              |
 | `docs/`                                   | `testing-policy.md`                                                                                                                                                                                           |
 | `CONTRIBUTING.md`, `.github/`             | O fluxo de trabalho (spec e plano fora do repo, PR, checklist), templates de PR e de issue, e os workflows                                                                                                    |
 | `docker/`                                 | Imagem de ferramentas (node, pnpm, Chromium)                                                                                                                                                                  |
@@ -54,8 +54,8 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | Só instalar as dependências                                                 | `make deps:install`                                                                 |
 | Formatação, lint e tipos do pacote e dos apps (o rápido)                    | `make code:verify` (ou `make code:lint`, `make code:typecheck`, `make code:format`) |
 | Testes unitários                                                            | `make test:unit` (só o que o diff afeta: `make test:changed`)                       |
-| Subir a vitrine em http://localhost:16106                                   | `make storybook:up`                                                                 |
-| Gerar a vitrine estática                                                    | `make storybook:build`                                                              |
+| Subir a bancada (Storybook) em http://localhost:16106                       | `make storybook:up`                                                                 |
+| Gerar a bancada estática                                                    | `make storybook:build`                                                              |
 | Stories como testes (tema claro, a11y; o escuro fica no `contrast.test.ts`) | `make test:stories`                                                                 |
 | Build do pacote em `packages/reactify/dist`                                 | `make code:build`                                                                   |
 | Fronteira: subcaminhos, tarball e consumidor de tipos                       | `make test:exports`, `make test:pack`, `make test:types-consumer`                   |
@@ -76,7 +76,7 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | Testes dos scripts da raiz                                                  | `make test:scripts`                                                                 |
 | Primeira publicação no npm (dono, uma vez)                                  | `NPM_TOKEN=<token> make release:npm-bootstrap`                                      |
 
-Portas: vitrine **16106**, playground **16107**. Conflito de porta é erro:
+Portas: bancada **16106**, playground **16107**. Conflito de porta é erro:
 não mude uma em um arquivo só.
 
 Scripts da raiz (`scripts/`):
@@ -172,7 +172,7 @@ Scripts da raiz (`scripts/`):
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
   trazido pelo `shadcn add` chega com `from "cn"`: troque o import antes de
   commitar.
-- **Exemplos** (stories, MDX, dados de teste, TSDoc) usam domínio genérico:
+- **Exemplos** (stories, dados de teste, TSDoc) usam domínio genérico:
   pedidos, clientes, produtos, faturas, tarefas, entregas, estoque. Peça nova
   ou tocada ganha exemplos variados (com mídia, texto longo, vazio, muitos
   itens, ações); a que muda por largura de tela diz em qual corte e o que muda.
@@ -180,7 +180,7 @@ Scripts da raiz (`scripts/`):
   pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`, sem
   exceção. A regra está no `eslint.config.js` do pacote. Se o kit precisa de
   algo do app, o app passa por props: o kit não busca.
-- Idioma: pt-BR em README, AGENTS, TSDoc, vitrine e commits; código (nomes de
+- Idioma: pt-BR em README, AGENTS, TSDoc, stories e commits; código (nomes de
   arquivo, identificadores) em inglês.
 
 ## Regras de API (toda peça nova ou mudada)
@@ -264,9 +264,10 @@ sempre apontando para o `dist`:
 - os `./lib/…` de setup: `kit-provider`, `kit-defaults`, `theme`, `messages`,
   `messages/en-US`, `icons`, `customization`, `data-state`, `highlighter`.
 
-Fora do `dist` (excluídos do build): `*.test.*`, `*-examples.*`,
-`*.fixture.*` e `*.fixtures.*` (dois padrões, sem renomear), `src/docs` (só a
-tabela de partes) e `src/test`. Stories não entram no pacote. Subcaminho
+Fora do `dist` (excluídos do build): `*.test.*`, `src/docs` (só a tabela de
+partes) e `src/test`. Stories, exemplos e fixtures moram na bancada, não no
+pacote; os padrões `*-examples.*`, `*.fixture.*` e `*.fixtures.*` seguem no
+build só como guarda. Subcaminho
 público novo exige atualizar `exports`, o `exports.test.ts`, a tabela do guia
 do consumidor (`packages/reactify/AGENTS.md`) e a lista de permitidos do
 `apps/storybook/eslint.config.js`.
@@ -278,7 +279,7 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 
 1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e, na bancada,
    `apps/storybook/stories/<seção>/<nome>.stories.tsx`. A seção segue a
-   vitrine; se a peça é só um bloco de construção, vai em `primitives/` (e a
+   lateral da bancada; se a peça é só um bloco de construção, vai em `primitives/` (e a
    story em `stories/primitives/`). Desenhe a API pelas [Regras de API](#regras-de-api-toda-peça-nova-ou-mudada)
    antes de escrever o componente.
 2. Construa sobre `@base-ui/react`, com imports só relativos e de pacotes npm.
@@ -366,7 +367,7 @@ editar qualquer arquivo:
 
 ### Página de revisão de UI
 
-1. Suba a vitrine em segundo plano com `make storybook:up`, se ela não responder em
+1. Suba a bancada em segundo plano com `make storybook:up`, se ela não responder em
    `curl -sf http://localhost:16106`, e deixe-a rodando.
 2. Ache as stories: `make storybook:tools ARGS="stories changed"` (e
    `stories find-by-component` para um arquivo que ele não pegou). Use só ids
@@ -377,13 +378,13 @@ editar qualquer arquivo:
    shell do host os interpreta dentro das aspas do `ARGS`. O comando imprime
    três linhas com o link (`/?path=/review/`); termine a resposta com elas.
 
-O `tools` acha a vitrine pelo registro de instâncias em `.cache/storybook-state`.
-Se `review create` apontar para uma vitrine que não está de pé (o `docker stop`
+O `tools` acha a bancada pelo registro de instâncias em `.cache/storybook-state`.
+Se `review create` apontar para uma bancada que não está de pé (o `docker stop`
 deixa o registro para trás), apague `.cache/storybook-state` e suba
 `make storybook:up` de novo.
 
 O servidor MCP do Storybook não está ligado: as skills e o `storybook tools`
-dão as mesmas ferramentas sem a vitrine de pé. A automigração `skills` de um
+dão as mesmas ferramentas sem a bancada de pé. A automigração `skills` de um
 upgrade do Storybook instala skills e uma seção no `AGENTS.md` com `npx`:
 adapte o que ela instalar para o `make` e não deixe a seção. `vitest`,
 `@vitest/browser` e `@vitest/browser-playwright` ficam na mesma versão e sobem

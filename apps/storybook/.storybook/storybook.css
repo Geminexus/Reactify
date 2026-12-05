@@ -1,4 +1,4 @@
-/* Tema da vitrine do kit: o mesmo que o app monta no `styles.css` dele
+/* Tema da bancada do kit: o mesmo que o app monta no `styles.css` dele
    (Tailwind, fontes e o tema do kit), com o `@source` apontando para o código
    do pacote e para as stories da bancada. */
 @import "tailwindcss" source(none);

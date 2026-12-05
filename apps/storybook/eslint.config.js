@@ -26,6 +26,11 @@ const internalKitImport = {
   message:
     "Interno do kit sem caminho público: use o equivalente público (`helpers`, `lib/<setup>`…) ou teste no unitário do pacote.",
 };
+// Caminho relativo para dentro do pacote fura a regra acima (e o `exports`).
+const relativeKitImport = {
+  regex: "(^|/)packages/reactify(/|$)",
+  message: "Importe o kit pelo nome público (`@geminexus/reactify…`), não por caminho relativo.",
+};
 
 export default tseslint.config(
   // `legacy/` (MDX antigas e os blocos delas) é matéria-prima do site: não
@@ -52,8 +57,14 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-explicit-any": "warn",
-      "no-restricted-imports": ["error", { patterns: [internalKitImport] }],
+      "no-restricted-imports": ["error", { patterns: [internalKitImport, relativeKitImport] }],
     },
+  },
+  {
+    // Exceção única ao caminho relativo: o manager do Storybook é empacotado
+    // à parte, sem o alias do Vite (`kitAlias`), e lê as cores do fonte.
+    files: [".storybook/manager.ts"],
+    rules: { "no-restricted-imports": ["error", { patterns: [internalKitImport] }] },
   },
   eslintPluginPrettier,
 );

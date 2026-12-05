@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { kitAlias } from "./kit-alias";
 
-// Config própria da vitrine: o kit não tem app, então só React e Tailwind.
+// Config própria da bancada: o kit não tem app, então só React e Tailwind.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // As stories importam o kit pelos caminhos públicos; aqui eles apontam para

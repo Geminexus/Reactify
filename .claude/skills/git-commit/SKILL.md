@@ -23,7 +23,7 @@ Confirme contra o histórico real antes de escrever: `git log --oneline -10`.
 **Escopo:** o nome técnico da área, sem tradução. Um escopo só:
 
 - `reactify`: o pacote em `packages/reactify` (componente, tema, helper);
-- `storybook`: a vitrine (`apps/storybook`, stories e MDX);
+- `storybook`: a bancada (`apps/storybook`: stories, exemplos e fixtures);
 - `playground`: o app consumidor;
 - `build`, `pacote`: build, `exports`, tarball;
 - `repo`, `scripts`, `release`: raiz, scripts e publicação.

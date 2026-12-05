@@ -11,4 +11,4 @@ Rode `make storybook:skills ARGS="component-docs"` num comando próprio antes de
 
 A saída escreve esses comandos como `npx storybook tools <args>`. Rode cada um como `make storybook:tools ARGS="<args>"` (por exemplo, `make storybook:tools ARGS="docs show --id ações-button"`). Leia a saída inteira, sem `head` nem `tail`.
 
-O `make storybook:tools` acha a vitrine pelo registro de instâncias em `.cache/storybook-state`. Suba a vitrine com `make storybook:up` (http://localhost:16106) se ela não estiver de pé.
+O `make storybook:tools` acha a bancada pelo registro de instâncias em `.cache/storybook-state`. Suba a bancada com `make storybook:up` (http://localhost:16106) se ela não estiver de pé.

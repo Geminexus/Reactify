@@ -87,12 +87,21 @@ importers:
       '@geminexus/reactify':
         specifier: workspace:*
         version: link:../../packages/reactify
+      '@hookform/resolvers':
+        specifier: ^5.2.2
+        version: 5.9.2(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+      lucide-react:
+        specifier: ^1.17.0
+        version: 1.86.0(@types/react@19.3.3)(react@19.3.1)
       react-hook-form:
         specifier: ^7.92.0
         version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1
+      zod:
+        specifier: ^4.4.3
+        version: 4.6.7
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1

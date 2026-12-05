@@ -1,6 +1,6 @@
 // Pedidos de exemplo das stories da DataTable (densidade, itens por página e
-// carregamento): dados e uma tabela dona do próprio estado. Só para a vitrine:
-// fica em `src/docs/`, fora dos caminhos que o pacote exporta.
+// carregamento): dados e uma tabela dona do próprio estado. Só para a
+// bancada: mora em `apps/storybook`, fora do pacote.
 import { fn } from "storybook/test";
 import {
   ArchiveIcon,
