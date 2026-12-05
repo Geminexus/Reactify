@@ -23,6 +23,25 @@ describe("Breadcrumbs", () => {
     );
   });
 
+  it("nível do meio sem href não é página atual", () => {
+    const { container } = render(
+      <Breadcrumbs
+        items={[
+          { label: "Clientes", href: "/clientes" },
+          { label: "Mercado Central" },
+          { label: "Pedidos" },
+        ]}
+      />,
+    );
+
+    // Só a página atual (o último nível) leva `aria-current`; o nível sem link
+    // é texto, sem papel de link.
+    expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+    expect(screen.getByText("Pedidos")).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("link", { name: "Mercado Central" })).not.toBeInTheDocument();
+    expect(screen.getByText("Mercado Central")).toBeInTheDocument();
+  });
+
   it("o link usa o renderer do KitProvider e mantém o href", () => {
     render(
       <KitProvider

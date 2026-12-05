@@ -107,6 +107,31 @@ export const TrilhaLonga = meta.story({
   args: { items: longTrail },
 });
 
+export const TrilhaComNivelSemLink = meta.story({
+  name: "Trilha com nível sem link",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Um nível do meio sem `href` (uma seção sem página própria) vira texto: não é link nem página atual. Só o último nível leva `aria-current`.",
+      },
+    },
+  },
+  args: {
+    items: [
+      { label: "Estoque", href: "#estoque" },
+      { label: "Depósito Norte" },
+      { label: "Prateleira B-12", href: "#prateleira" },
+      { label: "Caixa 0458" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("link", { name: "Depósito Norte" })).toBeNull();
+    await expect(canvas.getByText("Caixa 0458")).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByText("Depósito Norte")).not.toHaveAttribute("aria-current");
+  },
+});
+
 export const ComIcones = meta.story({
   name: "Com ícones",
   parameters: {
