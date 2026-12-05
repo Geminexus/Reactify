@@ -178,12 +178,13 @@ function Level({ item, isLast, classNames }: LevelProps) {
   }
   if (!item.href) {
     // Nível do meio sem link (uma seção sem página própria): texto simples, sem
-    // `aria-current` nem papel; só a última posição é a página atual. Tom
-    // apagado e sem hover nem cursor de link, para não parecer clicável.
+    // `aria-current` nem papel; só a última posição é a página atual. Herda o
+    // tom da lista (o dos links em repouso) e a cor de `classNames.item`; não
+    // tem hover nem cursor de link, para não parecer clicável.
     return (
       <TruncatedText
         text={item.label}
-        className={cn(levelClass, "max-w-48 text-muted-foreground")}
+        className={cn(levelClass, "max-w-48")}
         render={
           <span>
             {icon}

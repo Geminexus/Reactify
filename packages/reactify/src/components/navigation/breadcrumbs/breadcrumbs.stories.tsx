@@ -113,7 +113,7 @@ export const TrilhaComNivelSemLink = meta.story({
     docs: {
       description: {
         story:
-          "Um nível do meio sem `href` (uma seção sem página própria) vira texto em tom apagado, sem hover: não é link nem página atual. Só o último nível leva `aria-current`. No celular, o último nível curto quebra para a própria linha inteiro, sem corte.",
+          "Um nível do meio sem `href` (uma seção sem página própria) vira texto no tom dos links em repouso, sem hover nem cursor de link: não é link nem página atual. Só o último nível leva `aria-current`. No celular, o último nível curto quebra para a própria linha inteiro, sem corte.",
       },
     },
   },

@@ -454,14 +454,14 @@ describe("Tabs direção e slots", () => {
     expect(screen.getByRole("tablist")).not.toHaveAttribute("aria-orientation", "vertical");
   });
 
-  it("align com grow ou na vertical avisa em desenvolvimento que não tem efeito", () => {
+  it("align com grow avisa em desenvolvimento que não tem efeito; na vertical, não", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Tabs label="Visões" tabs={formTabs} align="end" direction="vertical" />);
+    expect(error).not.toHaveBeenCalledWith(expect.stringContaining("Tabs.align"));
+
     render(<Tabs label="Cadastro do pedido" tabs={formTabs} align="center" grow />);
     expect(error).toHaveBeenCalledWith(expect.stringContaining("Tabs.align"));
-
-    error.mockClear();
-    render(<Tabs label="Visões" tabs={formTabs} align="end" direction="vertical" />);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("Tabs.align"));
+    error.mockRestore();
   });
 
   it("slots.tab recebe a aba e se está ativa, e embrulha o conteúdo padrão", () => {
