@@ -267,8 +267,9 @@ export function Chip(allProps: ChipProps) {
     );
   }
   if (href !== undefined && disabled) {
+    // Link desabilitado: sem `href` (não navega), mas o papel fica (WAI-ARIA).
     return (
-      <span aria-disabled="true" {...common}>
+      <span role="link" aria-disabled="true" {...common}>
         {content}
       </span>
     );

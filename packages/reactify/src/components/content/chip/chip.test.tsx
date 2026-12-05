@@ -154,15 +154,16 @@ describe("Chip clicável", () => {
     expect(screen.queryByTestId("check")).not.toBeInTheDocument();
   });
 
-  it("link disabled mostra o rótulo sem virar link", () => {
+  it("link disabled segue com papel de link, desabilitado e sem href", () => {
     render(
       <Chip href="/pedidos" disabled>
         Pedidos
       </Chip>,
     );
 
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.getByText("Pedidos")).toBeVisible();
+    const link = screen.getByRole("link", { name: "Pedidos" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).not.toHaveAttribute("href");
   });
 
   it("selected com prependIcon mostra o ✓ no lugar do ícone", () => {
