@@ -1,6 +1,17 @@
-import { Children, isValidElement, type CSSProperties, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
+import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -104,7 +115,16 @@ export function buttonStyle({
 export const buttonParts = ["prependIcon", "appendIcon", "spinner", "success"] as const;
 export type ButtonPart = (typeof buttonParts)[number];
 
-interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "color"> {
+interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "color" | "disabled"> {
+  /**
+   * Bloqueia a ação. Texto não vazio é o motivo: o botão segue desabilitado,
+   * mas focável, e o motivo abre num tooltip (mouse e foco) e vira a
+   * descrição acessível. Prefira o motivo a um botão mudo sempre que a
+   * pessoa puder resolver o bloqueio ("Sem estoque no depósito").
+   */
+  disabled?: boolean | string;
+  /** Ocupa a largura toda do contêiner (`w-full`), como no rodapé de um formulário no celular. */
+  block?: boolean;
   /**
    * Estilo da superfície (vocabulário do kit). `outlined` (padrão): as ações
    * comuns. `flat`: a ação principal da área, uma por vez. `text`: ação
@@ -149,21 +169,25 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
   /**
    * A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no
    * `size="icon"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é
-   * anunciado ao leitor de tela. Quem controla a volta ao normal é quem usa.
-   * `loading` vence se os dois vierem.
+   * anunciado ao leitor de tela. O sucesso volta sozinho ao normal depois de
+   * `SUCCESS_VISIBLE_MS` e chama o `onSuccessEnd`; para mostrar de novo, passe
+   * `false` e depois `true`. Montar já com `true` funciona. `loading` vence se
+   * os dois vierem.
    *
    * Passe `success={false}` desde a montagem, nunca `undefined` até o
    * sucesso: a prop presente liga o estado, com as camadas normal e de sucesso
-   * na mesma célula (a maior define a largura, que não muda na troca) e a
-   * região de anúncio montada vazia, condição para o leitor de tela perceber
-   * a mudança. Ir de `undefined` para `true` remonta o conteúdo e a largura
-   * salta.
+   * sempre montadas na mesma célula (a maior define a largura, que não muda
+   * na troca nem na volta) e a região de anúncio montada vazia, condição para
+   * o leitor de tela perceber a mudança. Ir de `undefined` para `true`
+   * remonta o conteúdo e a largura salta.
    *
    * Com `success` definido, o Button renderiza um irmão `sr-only` (a região de
    * anúncio) ao lado do `<button>`. Evite pais sensíveis à posição dos filhos
    * (`ButtonGroup`, `last:`, `space-x-*`): o irmão conta como filho.
    */
   success?: boolean;
+  /** Chamado quando o sucesso some, `SUCCESS_VISIBLE_MS` depois de `success` passar a `true`. */
+  onSuccessEnd?: () => void;
   /** Rótulo curto do sucesso. Padrão: o `saved` das mensagens do kit ("Salvo"). */
   successLabel?: string;
   /**
@@ -222,8 +246,10 @@ export function Button(allProps: ButtonProps) {
     loading = false,
     loadingVariant = "spinner",
     success,
+    onSuccessEnd,
     successLabel,
-    disabled,
+    disabled: disabledProp,
+    block = false,
     focusableWhenDisabled,
     className,
     classNames,
@@ -234,13 +260,18 @@ export function Button(allProps: ButtonProps) {
     render,
     nativeButton,
     onKeyUp,
+    "aria-describedby": describedBy,
     ...props
   } = defaults;
   const size: ButtonSize = allProps.size ?? defaults.size ?? "md";
   const { messages, linkRenderer: renderLink } = useKit();
+  const reasonId = useId();
+  const successVisible = useSuccessVisible(success === true, onSuccessEnd);
   if (href !== undefined && render !== undefined) {
     warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");
   }
+  const disabled = Boolean(disabledProp);
+  const reason = typeof disabledProp === "string" && disabledProp !== "" ? disabledProp : undefined;
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
@@ -268,7 +299,7 @@ export function Button(allProps: ButtonProps) {
         {append}
       </>
     );
-  const showSuccess = success === true && !loading;
+  const showSuccess = successVisible && !loading;
   const look = buttonStyle({ variant, color, size, rounded });
   const button = (
     <ButtonPrimitive
@@ -276,9 +307,14 @@ export function Button(allProps: ButtonProps) {
       data-variant={variant}
       data-color={color}
       aria-busy={loading || undefined}
+      aria-describedby={
+        [describedBy, reason === undefined ? undefined : reasonId].filter(Boolean).join(" ") ||
+        undefined
+      }
       disabled={disabled || loading}
       // Carregando continua focável: o foco não some do meio do formulário.
-      focusableWhenDisabled={loading || focusableWhenDisabled}
+      // Com motivo, também: o tooltip abre no teclado e no mouse.
+      focusableWhenDisabled={loading || reason !== undefined || focusableWhenDisabled}
       nativeButton={asLink ? false : nativeButton}
       onKeyUp={(event) => {
         onKeyUp?.(event);
@@ -309,6 +345,7 @@ export function Button(allProps: ButtonProps) {
           // carregamento. Só no `flat`; o `outlined` já tem o fio visível.
           variant === "flat" && "motion-reduce:shadow-[inset_0_0_0_1px_currentColor]",
         ],
+        block && "w-full",
         className,
       )}
       style={mergeStyle(look.style, style)}
@@ -329,17 +366,78 @@ export function Button(allProps: ButtonProps) {
       )}
     </ButtonPrimitive>
   );
-  if (success === undefined) return button;
-  // A região de anúncio fica fora do botão: dentro dele seria filho
-  // apresentacional e o leitor de tela não a anunciaria.
+  return withSiblings(button, {
+    reason,
+    reasonId,
+    announcement: success === undefined ? undefined : showSuccess ? savedLabel : "",
+  });
+}
+
+/**
+ * O botão com o que fica ao lado dele: o tooltip e a descrição do motivo do
+ * desabilitado, e a região de anúncio do sucesso. Sem nenhum, o botão sozinho.
+ */
+function withSiblings(
+  button: ReactElement,
+  {
+    reason,
+    reasonId,
+    announcement,
+  }: { reason: string | undefined; reasonId: string; announcement: string | undefined },
+): ReactElement {
+  if (reason === undefined && announcement === undefined) return button;
   return (
     <>
-      {button}
-      <span role="status" aria-live="polite" className="sr-only">
-        {showSuccess ? savedLabel : ""}
-      </span>
+      {reason === undefined ? (
+        button
+      ) : (
+        // `text-balance`: o motivo longo quebra em linhas parelhas, sem viúva.
+        <Tooltip content={reason} className="text-meta text-balance">
+          {button}
+        </Tooltip>
+      )}
+      {/* O tooltip só existe aberto; a descrição acessível fica sempre. */}
+      {reason !== undefined && (
+        <span id={reasonId} className="sr-only">
+          {reason}
+        </span>
+      )}
+      {/* A região de anúncio fica fora do botão: dentro dele seria filho
+          apresentacional e o leitor de tela não a anunciaria. */}
+      {announcement !== undefined && (
+        <span role="status" aria-live="polite" className="sr-only">
+          {announcement}
+        </span>
+      )}
     </>
   );
+}
+
+/**
+ * O sucesso à vista: liga quando `success` passa a `true` (ou monta assim) e
+ * desliga sozinho depois de `SUCCESS_VISIBLE_MS`, chamando o `onEnd`.
+ */
+function useSuccessVisible(success: boolean, onEnd: (() => void) | undefined): boolean {
+  const [ended, setEnded] = useState(false);
+  const [previous, setPrevious] = useState(success);
+  // Cada novo `true` recomeça: o fim do anterior não vale mais.
+  if (previous !== success) {
+    setPrevious(success);
+    setEnded(false);
+  }
+  const onEndRef = useRef(onEnd);
+  useEffect(() => {
+    onEndRef.current = onEnd;
+  });
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => {
+      setEnded(true);
+      onEndRef.current?.();
+    }, SUCCESS_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [success]);
+  return success && !ended;
 }
 
 type ButtonStyle = ButtonPrimitive.Props["style"];

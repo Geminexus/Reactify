@@ -1,17 +1,9 @@
-import { useEffect, useState } from "react";
-import { RefreshCwIcon, SaveIcon, Trash2Icon } from "lucide-react";
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { useState } from "react";
+import { PackageIcon, RefreshCwIcon, SaveIcon, Trash2Icon, TruckIcon } from "lucide-react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
-import { Button, SUCCESS_VISIBLE_MS } from "./button";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "../../../primitives/alert-dialog";
+import { Button } from "./button";
+import { confirm } from "../../feedback/confirm-dialog/confirm-dialog";
 import { Field, FieldGroup, FieldLabel } from "../../../primitives/field";
 import { Input } from "../../../primitives/input";
 import preview from "../../../../../../apps/docs/.storybook/preview";
@@ -21,7 +13,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       subtitle:
-        "O Button em situações reais: confirmação de ação destrutiva e rodapé de formulário. As props estão em Ações/Button.",
+        "O Button em situações reais: confirmação de ação destrutiva, motivo do bloqueio, largura toda no celular e rodapé de formulário. As props estão em Ações/Button.",
       description: {
         component:
           "Abaixo de 640px de tela, os botões `md` e `icon` ganham 44px de altura e o `lg`, 48px.",
@@ -30,52 +22,101 @@ const meta = preview.meta({
   },
 });
 
+/** A exclusão de mentira da story: aparece no painel de ações. */
+const deleteProject = fn().mockName("deleteProject");
+
 export const DestrutivaComConfirmacao = meta.story({
   name: "Destrutiva com confirmação",
   parameters: {
     docs: {
       description: {
         story:
-          "Quando não dá para desfazer, o clique abre uma confirmação que diz o que se perde. O botão de confirmar repete o verbo.",
+          "Quando não dá para desfazer, o clique pede confirmação com `confirm()`, que diz o que se perde e repete o verbo no botão de confirmar. Caixa com conteúdo próprio sai do primitivo `AlertDialog`.",
       },
     },
   },
   render: () => (
-    <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          <Button variant="flat" color="destructive">
-            <Trash2Icon aria-hidden />
-            Excluir projeto
-          </Button>
-        }
-      />
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Excluir o projeto Reforma da loja?</AlertDialogTitle>
-          <AlertDialogDescription>
-            As 42 tarefas e os arquivos anexados a elas também saem. Não dá para desfazer.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogPrimitive.Close
-            render={
-              <Button variant="outlined" color="neutral">
-                Cancelar
-              </Button>
-            }
-          />
-          <AlertDialogPrimitive.Close
-            render={
-              <Button variant="flat" color="destructive">
-                <Trash2Icon aria-hidden />
-                Excluir projeto
-              </Button>
-            }
-          />
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <Button
+      variant="flat"
+      color="destructive"
+      prependIcon={<Trash2Icon />}
+      onClick={async () => {
+        const confirmed = await confirm({
+          title: "Excluir o projeto Reforma da loja?",
+          description:
+            "As 42 tarefas e os arquivos anexados a elas também saem. Não dá para desfazer.",
+          confirmLabel: "Excluir projeto",
+          destructive: true,
+        });
+        if (confirmed) deleteProject();
+      }}
+    >
+      Excluir projeto
+    </Button>
+  ),
+});
+
+const noStockReason = "Sem estoque no depósito. Chega na sexta, dia 12.";
+
+export const MotivoDoDesabilitado = meta.story({
+  name: "Motivo do desabilitado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`disabled` em texto é o motivo: o botão segue desabilitado, mas recebe o foco, e o motivo abre num tooltip no mouse e no foco e vira a descrição acessível. Prefira o motivo sempre que a pessoa puder resolver o bloqueio. O `ActionConfig` usa o mesmo formato (`disabled: "…"`).',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3 p-12">
+      <Button variant="flat" color="primary" prependIcon={<PackageIcon />} disabled={noStockReason}>
+        Reservar produto
+      </Button>
+      <Button
+        variant="outlined"
+        color="neutral"
+        prependIcon={<RefreshCwIcon />}
+        disabled="A nota fiscal já foi emitida."
+      >
+        Refaturar pedido
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const button = canvas.getByRole("button", { name: "Reservar produto" });
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveAccessibleDescription(noStockReason);
+    // A descrição `sr-only` também tem o texto: o balão é o que está à vista.
+    await waitFor(() =>
+      expect(page.getAllByText(noStockReason).some((node) => node.checkVisibility())).toBe(true),
+    );
+  },
+});
+
+export const Bloco = meta.story({
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`block` ocupa a largura toda do contêiner: o rodapé de um pedido no celular, com a ação principal por cima. Para uma área inteira, ponha `block` num `KitDefaults` (chave `Button`) em volta dela.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border border-border bg-card p-4">
+      <p className="text-ui text-muted-foreground">Pedido 4821 · 3 itens · entrega na quinta</p>
+      <Button block variant="flat" color="primary" prependIcon={<TruckIcon />}>
+        Confirmar entrega
+      </Button>
+      <Button block variant="outlined" color="neutral">
+        Reagendar
+      </Button>
+    </div>
   ),
 });
 
@@ -145,8 +186,7 @@ export const Carregando = meta.story({
   },
   render: ({ children, ...args }) => (
     <div className="flex flex-wrap items-center gap-3">
-      <Button {...args} size="md">
-        <SaveIcon aria-hidden />
+      <Button {...args} size="md" prependIcon={<SaveIcon />}>
         {children}
       </Button>
       <Button variant="outlined" color="neutral" loading>
@@ -185,52 +225,53 @@ export const CarregandoComBorda = meta.story({
   ),
 });
 
-type SaveStep = "normal" | "carregando" | "sucesso";
-
 /** Tempo de mentira do "servidor" na story. */
 const fakeSaveMs = 1200;
+const fakeSave = () => new Promise((resolve) => setTimeout(resolve, fakeSaveMs));
 
-/** Botão que simula salvar: normal → carregando → sucesso → normal. */
-function SavingButton({ iconOnly = false }: { iconOnly?: boolean }) {
-  const [step, setStep] = useState<SaveStep>("normal");
+/**
+ * Estado de um botão que simula salvar: normal → carregando → sucesso →
+ * normal. A volta do sucesso é do próprio botão; o `onSuccessEnd` só desliga
+ * o `success`, para o próximo clique mostrar de novo.
+ */
+function useFakeSave() {
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  return {
+    loading,
+    success,
+    onSuccessEnd: () => setSuccess(false),
+    onClick: async () => {
+      setLoading(true);
+      await fakeSave();
+      setLoading(false);
+      setSuccess(true);
+    },
+  };
+}
 
-  useEffect(() => {
-    if (step === "normal") return;
-    const timer = setTimeout(
-      () => setStep(step === "carregando" ? "sucesso" : "normal"),
-      step === "carregando" ? fakeSaveMs : SUCCESS_VISIBLE_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [step]);
-
-  const loading = step === "carregando";
-  const success = step === "sucesso";
-  if (iconOnly) {
-    return (
+function SavingButtons() {
+  const save = useFakeSave();
+  const draft = useFakeSave();
+  const publish = useFakeSave();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="flat" color="primary" prependIcon={<SaveIcon />} {...save}>
+        Salvar alterações
+      </Button>
       <Button
         variant="outlined"
         color="neutral"
         size="icon"
         aria-label="Salvar rascunho"
-        loading={loading}
-        success={success}
-        onClick={() => setStep("carregando")}
+        {...draft}
       >
         <SaveIcon aria-hidden />
       </Button>
-    );
-  }
-  return (
-    <Button
-      variant="flat"
-      color="primary"
-      loading={loading}
-      success={success}
-      onClick={() => setStep("carregando")}
-    >
-      <SaveIcon aria-hidden />
-      Salvar alterações
-    </Button>
+      <Button variant="outlined" color="neutral" successLabel="Publicado" {...publish}>
+        Publicar
+      </Button>
+    </div>
   );
 }
 
@@ -239,17 +280,9 @@ export const Estados = meta.story({
     docs: {
       description: {
         story:
-          'Clique para simular um salvamento: normal → carregando → sucesso → normal. O rótulo fica o mesmo no carregando, e a largura não muda entre os três (a maior camada define). Passe `success={false}` desde a montagem. O sucesso entra com fade, mostra ✓ e um rótulo curto ("Salvo", ou o `successLabel`) e é anunciado ao leitor de tela; quem usa decide quando volta. No `size="icon"`, só o ✓, e o `aria-label` segue como nome. Ao pressionar, o botão afunda 3%.',
+          'Clique para simular um salvamento: normal → carregando → sucesso → normal. O rótulo fica o mesmo no carregando, e a largura não muda entre os três (a maior camada define). Passe `success={false}` desde a montagem. O sucesso entra com fade, mostra ✓ e um rótulo curto ("Salvo", ou o `successLabel`), é anunciado ao leitor de tela e volta sozinho depois de 1,6 s, chamando o `onSuccessEnd`. No `size="icon"`, só o ✓, e o `aria-label` segue como nome. Ao pressionar, o botão afunda 3%.',
       },
     },
   },
-  render: () => (
-    <div className="flex flex-wrap items-center gap-3">
-      <SavingButton />
-      <SavingButton iconOnly />
-      <Button variant="outlined" color="neutral" success successLabel="Publicado">
-        Publicar
-      </Button>
-    </div>
-  ),
+  render: () => <SavingButtons />,
 });

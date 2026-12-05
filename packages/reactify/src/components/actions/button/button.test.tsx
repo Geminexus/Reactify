@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CheckIcon, SaveIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Button } from "./button";
+import { Button, SUCCESS_VISIBLE_MS } from "./button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitDefaults } from "../../../lib/kit-defaults";
 
@@ -159,6 +159,27 @@ describe("Button em sucesso", () => {
     expect(screen.getByRole("status")).toHaveTextContent("");
   });
 
+  it("success volta sozinho e chama onSuccessEnd", () => {
+    vi.useFakeTimers();
+    try {
+      const onSuccessEnd = vi.fn();
+      render(
+        <Button success onSuccessEnd={onSuccessEnd}>
+          Salvar
+        </Button>,
+      );
+      expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
+
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("");
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('com size="icon", mantém o aria-label e anuncia o sucesso', () => {
     render(
       <Button size="icon" aria-label="Salvar rascunho" success>
@@ -207,6 +228,24 @@ describe("Button com variant, color e ícones", () => {
     const button = screen.getByRole("button", { name: "Marca" });
     expect(button.style.getPropertyValue("--kit-color")).toBe("#3366ff");
     expect(button.style.marginTop).toBe("4px");
+  });
+
+  it("disabled com motivo é focável e descreve o motivo", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Button disabled="Sem estoque no depósito" onClick={onClick}>
+        Reservar produto
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Reservar produto" });
+
+    await user.tab();
+    expect(button).toHaveFocus();
+    expect(button).toHaveAccessibleDescription("Sem estoque no depósito");
+
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it('size="icon" sem aria-label segue sendo erro de tipo', () => {

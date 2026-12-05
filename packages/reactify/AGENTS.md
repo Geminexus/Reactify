@@ -170,7 +170,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 
 | Componente                 | Quando usar                                              | Subcaminho                                   |
 | -------------------------- | -------------------------------------------------------- | -------------------------------------------- |
-| Button                     | ação clicável (carregando, sucesso)                      | `actions/button/button`                      |
+| Button                     | ação clicável (carregando, sucesso, motivo do bloqueio)  | `actions/button/button`                      |
 | ActionMenu                 | menu de ações a partir de uma lista de configs           | `actions/action-menu/action-menu`            |
 | ActionBar                  | barra de ações de uma página ou painel                   | `actions/action-bar/action-bar`              |
 | Card                       | agrupar conteúdo numa superfície                         | `content/card/card`                          |

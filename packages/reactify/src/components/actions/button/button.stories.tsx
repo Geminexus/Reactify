@@ -76,14 +76,25 @@ const meta = preview.meta({
     loading: { control: "boolean", description: "Ação em andamento." },
     success: {
       control: "boolean",
-      description: "A ação terminou bem: ✓ e `successLabel`, anunciado ao leitor de tela.",
+      description:
+        "A ação terminou bem: ✓ e `successLabel`, anunciado ao leitor de tela. Volta sozinho depois de `SUCCESS_VISIBLE_MS` (1600 ms).",
     },
     successLabel: {
       control: "text",
       description: "Rótulo curto do sucesso.",
       table: { defaultValue: { summary: "Salvo" } },
     },
-    disabled: { control: "boolean", description: "Bloqueia a ação." },
+    disabled: {
+      control: "boolean",
+      description:
+        'Bloqueia a ação. Texto é o motivo (`disabled="Sem estoque"`): o botão segue focável e mostra o motivo em tooltip e na descrição acessível.',
+    },
+    block: {
+      control: "boolean",
+      description: "Ocupa a largura toda do contêiner.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    onSuccessEnd: { action: "onSuccessEnd" },
     classNames: {
       control: false,
       description:
@@ -346,8 +357,7 @@ export const Tamanhos = meta.story({
     <div className="flex flex-wrap items-center gap-3">
       <Button size="sm">Duplicar</Button>
       <Button size="md">Duplicar</Button>
-      <Button size="lg" variant="flat" color="primary">
-        <PlusIcon aria-hidden />
+      <Button size="lg" variant="flat" color="primary" prependIcon={<PlusIcon />}>
         Criar o primeiro projeto
       </Button>
     </div>
@@ -383,8 +393,7 @@ export const Desabilitado = meta.story({
   args: { disabled: true, children: "Iniciar tarefa" },
   render: ({ children, ...args }) => (
     <div className="flex flex-wrap items-center gap-3">
-      <Button {...args} size="md">
-        <PlayIcon aria-hidden />
+      <Button {...args} size="md" prependIcon={<PlayIcon />}>
         {children}
       </Button>
       <Button variant="outlined" color="neutral" disabled>
@@ -430,9 +439,8 @@ export const ComoLink = meta.story({
       <Button variant="flat" color="primary" href="#pedidos/novo">
         Novo pedido
       </Button>
-      <Button variant="outlined" color="neutral" href="#pedidos">
+      <Button variant="outlined" color="neutral" href="#pedidos" appendIcon={<ArrowRightIcon />}>
         Ver todos os pedidos
-        <ArrowRightIcon aria-hidden />
       </Button>
       <Button variant="outlined" color="neutral" href="https://exemplo.com/nota" target="_blank">
         Abrir nota fiscal
