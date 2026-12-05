@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { extractApi, highlightApi, normalizeDefault, writeApi } from "./build-api.mjs";
+import { extractApi, highlightApi, normalizeDefault, themes, writeApi } from "./build-api.mjs";
 
 // Um pacote mínimo em `.cache` (fora do git): dentro do app, o TypeScript acha
 // os tipos do React e do `class-variance-authority` subindo até o `node_modules`.
@@ -10,6 +10,16 @@ const fixtureDir = path.join(import.meta.dirname, "../.cache/build-api-fixture")
 
 const widget = `
 import type { ComponentProps, ReactNode } from "react";
+import type { Span } from "./form";
+
+/** Um campo do cartão. */
+export interface WidgetField {
+  /** Colunas do campo (não é a WidgetTone). */
+  span?: Span;
+}
+
+/** Humor interno: o índice não o exporta. */
+type WidgetMood = "calm" | "busy";
 
 /** Classes por parte. */
 export type ClassNames<P extends string> = Partial<Record<P, string>>;
@@ -72,6 +82,16 @@ export interface WidgetProps extends ComponentProps<"div"> {
   action?: WidgetAction;
   /** Conteúdo extra. */
   extra?: ReactNode;
+  /** Campo do formulário. */
+  field?: WidgetField;
+  /** Tamanho, pelo rótulo da ação. */
+  size?: WidgetAction["label"];
+  /** Carrega um valor. */
+  load?(value: string): Promise<number>;
+  /** Termina (pode esperar). */
+  onDone?: () => void | Promise<unknown>;
+  /** Humor da caixa. */
+  mood?: WidgetMood;
 }
 
 /** Caixa de exemplo. */
@@ -88,10 +108,16 @@ type PickerProps =
   | {
       /** Id do item. Padrão: \`String(item.id)\`. */
       getId?: (item: { id: number }) => string;
+      limit?: never;
+      /** Faixa de itens. */
+      range?: false;
     }
   | {
       /** Id do item (o item não tem \`id\`). */
       getId: (item: { id: number }) => string;
+      /** Quantos itens. */
+      limit?: number;
+      range: true;
     };
 
 /**
@@ -137,9 +163,15 @@ beforeAll(async () => {
   fs.writeFileSync(path.join(fixtureDir, "widget.tsx"), widget);
   fs.writeFileSync(path.join(fixtureDir, "box.tsx"), box);
   fs.writeFileSync(path.join(fixtureDir, "hidden.tsx"), hidden);
+  // Dois `Span` exportados de arquivos diferentes; só o da grade sai pelo índice.
+  fs.writeFileSync(path.join(fixtureDir, "form.ts"), "export type Span = 1 | 2;\n");
+  fs.writeFileSync(
+    path.join(fixtureDir, "grid.ts"),
+    '/** Colunas da grade. */\nexport type Span = 1 | 2 | "auto";\n',
+  );
   fs.writeFileSync(
     path.join(fixtureDir, "index.ts"),
-    'export * from "./widget";\nexport * from "./box";\n',
+    'export * from "./widget";\nexport * from "./box";\nexport * from "./grid";\n',
   );
   ({ docs, types } = await highlightApi(
     extractApi({
@@ -183,13 +215,11 @@ describe("extractApi", () => {
 
   it("põe o on* em events e o tira de props", () => {
     const doc = docOf("Widget");
-    expect(doc.events).toEqual([
-      {
-        name: "onValueChange",
-        type: "(value: string) => void",
-        description: "Avisa a troca do valor.",
-      },
-    ]);
+    expect(doc.events.find((event) => event.name === "onValueChange")).toEqual({
+      name: "onValueChange",
+      type: "(value: string) => void",
+      description: "Avisa a troca do valor.",
+    });
     expect(doc.props.map((prop) => prop.name)).not.toContain("onValueChange");
   });
 
@@ -264,9 +294,11 @@ function tokensOf(component, code) {
 
 const refsOf = (tokens) => tokens.filter((token) => token.ref).map((token) => token.ref);
 
-function typeOf(name) {
-  const found = types.find((item) => item.name === name);
-  if (!found) throw new Error(`${name} não entrou no dicionário de tipos`);
+// Um tipo do dicionário pela chave (o nome, ou o nome com o arquivo quando
+// dois tipos do kit têm o mesmo nome).
+function typeOf(id) {
+  const found = types.find((item) => item.id === id);
+  if (!found) throw new Error(`${id} não entrou no dicionário de tipos`);
   return found;
 }
 
@@ -315,6 +347,72 @@ describe("tipos realçados e clicáveis", () => {
     expect(typeOf("WidgetBase")).toMatchObject({ internal: true, usedByTypes: ["WidgetAction"] });
     expect(typeOf("WidgetBase")).not.toHaveProperty("import");
   });
+
+  it("dois tipos com o mesmo nome: cada citação liga ao tipo certo, por chave própria", () => {
+    // O `Span` público é o da grade; o `WidgetField` cita o do formulário.
+    expect(typeOf("Span-form")).toMatchObject({
+      name: "Span",
+      internal: true,
+      definition: "type Span = 1 | 2;",
+      usedByTypes: ["WidgetField"],
+    });
+    expect(refsOf(typeOf("WidgetField").lines.flat())).toEqual(["Span-form"]);
+    expect(types.find((item) => item.id === "Span")?.usedByTypes ?? []).toEqual([]);
+  });
+
+  it("a definição de interface guarda o TSDoc de cada membro, sem ref no comentário", () => {
+    const field = typeOf("WidgetField");
+    expect(field.definition).toContain("/** Colunas do campo (não é a WidgetTone). */");
+    expect(refsOf(field.lines.flat())).not.toContain("WidgetTone");
+  });
+
+  it("guarda ao lado o tipo resolvido, com a união expandida, quando ele difere", () => {
+    expect(propOf("Widget", "surface")).toMatchObject({
+      type: "KitVariant",
+      resolvedType: '"flat" | "tonal"',
+    });
+    expect(propOf("Widget", "heading")).not.toHaveProperty("resolvedType");
+  });
+});
+
+// Quando o tipo escrito não serve (cita o que o leitor não abre, ou o
+// overload diverge), vale o tipo que o TS resolve.
+describe("tipo da prop: as regras de recuo", () => {
+  it("descarta o `never` do membro do overload que proíbe a prop", () => {
+    expect(propOf("Picker", "limit").type).toBe("number");
+  });
+
+  it("escritas diferentes nos membros do overload: vale o resolvido", () => {
+    expect(propOf("Picker", "range").type).toBe("boolean");
+  });
+
+  it('acesso indexado (`WidgetAction["label"]`): vale o resolvido', () => {
+    expect(propOf("Widget", "size").type).toBe("string");
+  });
+
+  it("assinatura de método: o tipo é a função, não o retorno", () => {
+    expect(propOf("Widget", "load").type).toBe("(value: string) => Promise<number>");
+  });
+
+  it("função cujo retorno é uma união: o `|` fica no retorno", () => {
+    expect(docOf("Widget").events.find((event) => event.name === "onDone").type).toBe(
+      "() => void | Promise<unknown>",
+    );
+  });
+
+  it("tipo interno que o índice não exporta: o resolvido, com os valores", () => {
+    expect(propOf("Widget", "mood").resolvedType ?? propOf("Widget", "mood").type).toBe(
+      '"calm" | "busy"',
+    );
+  });
+});
+
+describe("tema do realce", () => {
+  it("é o mesmo `defaultCodeTheme` dos blocos de código do kit", async () => {
+    const { defaultCodeTheme } = await import("@geminexus/reactify/lib/highlighter");
+    const [light, dark] = await Promise.all([defaultCodeTheme.light(), defaultCodeTheme.dark()]);
+    expect(themes).toEqual({ light: light.default.name, dark: dark.default.name });
+  });
 });
 
 describe("writeApi", () => {
@@ -325,19 +423,40 @@ describe("writeApi", () => {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "Antigo.json"), "{}\n");
     writeApi(
-      { docs: [{ path: "Widget", doc: { name: "Widget" } }], types: [{ name: "KitVariant" }] },
+      {
+        docs: [{ path: "Widget", doc: { name: "Widget" } }],
+        types: [{ id: "Span-form", name: "Span" }],
+      },
       [outDir],
     );
     expect(fs.readdirSync(outDir).sort()).toEqual(["Widget.json", "index.json", "types"]);
-    expect(fs.readdirSync(path.join(outDir, "types"))).toEqual(["KitVariant.json"]);
+    expect(fs.readdirSync(path.join(outDir, "types"))).toEqual(["Span-form.json"]);
     expect(fs.readdirSync(path.dirname(outDir))).toEqual(["api"]);
   });
 
-  it("apaga a pasta de troca que uma execução interrompida deixou", () => {
+  it("apaga só a pasta de troca velha (a de outra execução em andamento fica)", () => {
     fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
-    fs.mkdirSync(`${outDir}.new-123`, { recursive: true });
-    fs.mkdirSync(`${outDir}.old-456`, { recursive: true });
+    const old = new Date(Date.now() - 60 * 60 * 1000);
+    for (const name of ["new-velha", "old-velha"]) {
+      fs.mkdirSync(`${outDir}.${name}`, { recursive: true });
+      fs.utimesSync(`${outDir}.${name}`, old, old);
+    }
+    fs.mkdirSync(`${outDir}.new-andamento`, { recursive: true });
     writeApi({ docs: [], types: [] }, [outDir]);
-    expect(fs.readdirSync(path.dirname(outDir))).toEqual(["api"]);
+    expect(fs.readdirSync(path.dirname(outDir)).sort()).toEqual(["api", "api.new-andamento"]);
+  });
+
+  it("na pasta pública, grava sem os tokens de realce (só o site os usa)", () => {
+    fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
+    writeApi(
+      {
+        docs: [{ path: "Widget", doc: { name: "Widget", highlight: { a: [] } } }],
+        types: [{ id: "Span", name: "Span", lines: [] }],
+      },
+      [{ dir: outDir, tokens: false }],
+    );
+    const read = (file) => JSON.parse(fs.readFileSync(path.join(outDir, file), "utf8"));
+    expect(read("Widget.json")).toEqual({ name: "Widget" });
+    expect(read("types/Span.json")).toEqual({ id: "Span", name: "Span" });
   });
 });

@@ -161,6 +161,27 @@ describe("Tooltip em grupo e com estado", () => {
     expect(screen.getByText(CONTENT)).toBeInTheDocument();
   });
 
+  it("openOnClick no toque: o hover que o navegador emula depois do toque não fecha", async () => {
+    render(
+      <Tooltip content={CONTENT} openOnClick>
+        <button type="button">Baixar</button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button", { name: "Baixar" });
+    // O toque: o navegador emula o mouse (entra, move, clica) e, ao sair do
+    // gesto, o hover do Base UI pede para fechar.
+    fireEvent.pointerEnter(button, { pointerType: "touch" });
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.mouseEnter(button);
+    fireEvent.mouseMove(button);
+    fireEvent.pointerUp(button, { pointerType: "touch" });
+    fireEvent.click(button);
+    fireEvent.pointerLeave(button, { pointerType: "touch" });
+    fireEvent.mouseLeave(button);
+    await advance(500);
+    expect(screen.getByText(CONTENT)).toBeInTheDocument();
+  });
+
   it("controlado segue o open", async () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(

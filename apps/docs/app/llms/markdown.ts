@@ -7,6 +7,7 @@ import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
 import type { ApiDoc, TypeDoc } from "../api/api-doc";
+import { typeJsonPath, typeJsonPattern, typeSlug } from "../api/type-path";
 import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
 import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
@@ -139,22 +140,31 @@ export function apiMarkdown(doc: ApiDoc, { messages, base }: MarkdownContext, de
   return blocks.join("\n\n");
 }
 
-// Os links Markdown para o `.md` de cada tipo (`[KitVariant](/api/tipos/KitVariant.md)`).
-function typeLinks(names: readonly string[], base: string): string {
-  return names.map((name) => `[${name}](${markdownHref(`/api/tipos/${name}`, base)})`).join(", ");
+// Os links Markdown para o `.md` de cada tipo, pela chave (`[KitVariant](/api/tipos/KitVariant.md)`).
+function typeLinks(ids: readonly string[], base: string): string {
+  return ids.map((id) => `[${id}](${markdownHref(`/${typeSlug(id)}`, base)})`).join(", ");
 }
 
 /**
  * A página de um tipo do kit em Markdown: título, TSDoc, import, a definição
- * num bloco `ts`, onde é usado (com o `.md` da API de cada peça) e o link do JSON.
+ * num bloco `ts`, onde é usado (com o `.md` da API de cada peça; o
+ * primitivo, com o da família dele, por `families`) e o link do JSON.
  */
-export function typePageMarkdown(doc: TypeDoc, context: MarkdownContext): string {
+export function typePageMarkdown(
+  doc: TypeDoc,
+  context: MarkdownContext,
+  families: Readonly<Record<string, string>>,
+): string {
   const { messages, base } = context;
   const text = messages.api.types;
-  const json = `${base}api/types/${doc.name}.json`;
+  const json = `${base}${typeJsonPath(doc.id)}`;
   const usedIn = doc.usedIn.map((use) => {
-    const label = use.path.includes("/")
-      ? text.primitive(use.path.split("/")[1])
+    const primitive = use.path.includes("/") ? use.path.split("/")[1] : undefined;
+    const family = primitive && families[primitive];
+    const label = primitive
+      ? family
+        ? `[${text.primitive(primitive)}](${markdownHref(`/primitivos/${family}`, base)})`
+        : text.primitive(primitive)
       : `[${use.path}](${markdownHref(`/api/${use.path}`, base)})`;
     return `- ${label}: ${use.members.map((member) => `\`${member}\``).join(", ")}`;
   });
@@ -338,6 +348,7 @@ export function apiPageMarkdown(doc: ApiDoc, context: MarkdownContext): string {
     importBlock([{ name: doc.name, from: doc.import }]),
     apiMarkdown(doc, context, 2),
     context.messages.llms.apiJson(json),
+    context.messages.llms.typesJson(`${context.base}${typeJsonPattern}`),
   ]
     .filter((block) => block !== "")
     .join("\n\n")
@@ -475,6 +486,7 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
       components: `${base}llms-components.txt`,
       example: markdownHref("/componentes/button", base),
     }),
+    messages.llms.typesJson(`${base}${typeJsonPattern}`),
   ];
   const listed = pages.filter((page) => !page.internal);
   for (const section of sectionOrder) {

@@ -6,6 +6,7 @@ import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import { ptBR } from "../i18n/pt-BR";
 import {
   apiMarkdown,
+  apiPageMarkdown,
   componentDocMarkdown,
   llmsComponents,
   llmsFull,
@@ -332,6 +333,7 @@ describe("tipos do kit no Markdown", () => {
   });
 
   const variant: TypeDoc = {
+    id: "ChipVariant",
     name: "ChipVariant",
     kind: "type",
     import: "@geminexus/reactify",
@@ -346,16 +348,42 @@ describe("tipos do kit no Markdown", () => {
   };
 
   it("a página do tipo traz o import, a definição em ts e onde é usado", () => {
-    const markdown = typePageMarkdown(variant, context);
+    const markdown = typePageMarkdown(variant, context, { Badge: "conteudo" });
     expect(markdown).toContain('import type { ChipVariant } from "@geminexus/reactify";');
     expect(markdown).toContain('```ts\ntype ChipVariant = "tonal" | "flat";\n```');
     expect(markdown).toContain("- [Chip](/Reactify/api/Chip.md): `variant`");
-    expect(markdown).toContain("- Badge (primitivo): `variant`");
     expect(markdown).toContain("[ChipAppearance](/Reactify/api/tipos/ChipAppearance.md)");
   });
 
+  it("o primitivo em 'Usado em' liga à página da família dele (sem família, fica o nome)", () => {
+    expect(typePageMarkdown(variant, context, { Badge: "conteudo" })).toContain(
+      "- [Badge (primitivo)](/Reactify/primitivos/conteudo.md): `variant`",
+    );
+    expect(typePageMarkdown(variant, context, {})).toContain("- Badge (primitivo): `variant`");
+  });
+
+  it("tipo de nome repetido: título com o nome, JSON e links pela chave", () => {
+    const markdown = typePageMarkdown(
+      { ...variant, id: "ColSpan-field-types", name: "ColSpan", import: undefined, internal: true },
+      context,
+      {},
+    );
+    expect(markdown).toMatch(/^# ColSpan\n/);
+    expect(markdown).toContain("/Reactify/api/types/ColSpan-field-types.json");
+  });
+
+  it("a página de API e o llms.txt dizem onde fica o JSON de cada tipo", () => {
+    const where = "/Reactify/api/types/<Nome>.json";
+    expect(apiPageMarkdown(chipApi, context)).toContain(where);
+    expect(llmsIndex([], context)).toContain(where);
+  });
+
   it("o tipo interno não ganha import: diz que o kit não o exporta", () => {
-    const markdown = typePageMarkdown({ ...variant, import: undefined, internal: true }, context);
+    const markdown = typePageMarkdown(
+      { ...variant, import: undefined, internal: true },
+      context,
+      {},
+    );
     expect(markdown).not.toContain("import type");
     expect(markdown).toContain(ptBR.api.types.internal);
   });

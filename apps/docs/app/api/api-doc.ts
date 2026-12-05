@@ -1,11 +1,12 @@
 import { use } from "react";
 
 import { firstSentence } from "./first-sentence";
+import { typeJsonPath } from "./type-path";
 
 /**
  * Um pedaço de código realçado no build (shiki, o tema dos blocos de código
  * do site): o texto, a cor no tema claro e no escuro (sem cor no espaço) e,
- * no nome de um tipo do dicionário, `ref`, o nome dele (`/api/tipos/<ref>`).
+ * no nome de um tipo do dicionário, `ref`, a chave dele (`/api/tipos/<ref>`).
  */
 export interface CodeToken {
   text: string;
@@ -20,7 +21,8 @@ export type CodeLines = CodeToken[][];
 /**
  * A API de uma peça, gerada dos tipos do kit por `scripts/build-api.mjs`
  * (antes do `dev` e do `build`). O mesmo JSON alimenta a tabela e sai em
- * `/api/<Nome>.json` (primitivos em `/api/primitives/<Nome>.json`).
+ * `/api/<Nome>.json` (primitivos em `/api/primitives/<Nome>.json`); o público
+ * vai sem `highlight`, que só o site usa.
  */
 export interface ApiDoc {
   name: string;
@@ -28,14 +30,27 @@ export interface ApiDoc {
   /** O módulo do import: `@geminexus/reactify` ou `@geminexus/reactify/primitives`. */
   import: string;
   /**
-   * As props declaradas no kit (as variantes do `cva` contam). `type` é o
-   * tipo como o TS escreve, numa linha; `default` é um literal de JS (string
-   * com aspas duplas, número, booleano, objeto) e falta quando o padrão não é
-   * um literal.
+   * As props declaradas no kit (as variantes do `cva` contam).
+   *
+   * - `type`: o tipo como o autor o escreveu (`KitVariant`,
+   *   `ClassNames<ButtonPart>`), numa linha, quando todo nome nele é público;
+   *   senão, o que o TS resolve.
+   * - `resolvedType`: só quando `type` cita um tipo do kit e o resolvido diz
+   *   outra coisa; é o tipo com o alias aberto (`"flat" | "tonal" | …`), para
+   *   ler os valores sem abrir `/api/types/<Nome>.json`.
+   * - `default`: um literal de JS (string com aspas duplas, número, booleano,
+   *   objeto); falta quando o padrão não é um literal.
    */
-  props: { name: string; type: string; default?: string; description: string; required: boolean }[];
-  /** As props `on*`. */
-  events: { name: string; type: string; description: string }[];
+  props: {
+    name: string;
+    type: string;
+    resolvedType?: string;
+    default?: string;
+    description: string;
+    required: boolean;
+  }[];
+  /** As props `on*`, com `type` e `resolvedType` como em `props`. */
+  events: { name: string; type: string; resolvedType?: string; description: string }[];
   /** As chaves do tipo de `slots`. */
   slots: string[];
   /** O tipo de cada slot (a função que troca a parte), pelo nome. */
@@ -52,7 +67,10 @@ export interface ApiDoc {
    * `*FieldRenderer`): fica fora das listas para agentes e de "todas as peças".
    */
   internal?: true;
-  /** Os tipos do dicionário que a API da peça cita (`KitVariant`, `ButtonPart`). */
+  /**
+   * Os tipos do dicionário que a API da peça cita, pela chave (`KitVariant`,
+   * `ButtonPart`): cada um em `/api/types/<chave>.json`.
+   */
   types?: string[];
   /**
    * Cada trecho de código da API realçado, pelo texto: o tipo das props, dos
@@ -63,11 +81,17 @@ export interface ApiDoc {
 }
 
 /**
- * Um tipo do kit citado na API (`/api/types/<Nome>.json`): a definição (a
- * união de alias opaco sai expandida), o TSDoc e quem o cita. O tipo interno
- * (`internal`, sem `import`) entra quando um tipo público o cita.
+ * Um tipo do kit citado na API (`/api/types/<id>.json`): a definição (o
+ * fonte, com o TSDoc dos membros; a união de alias opaco sai expandida), o
+ * TSDoc e quem o cita. O tipo interno (`internal`, sem `import`) entra quando
+ * um tipo público o cita. O JSON público vai sem `lines`.
  */
 export interface TypeDoc {
+  /**
+   * A chave: o nome, ou o nome com o arquivo quando outro tipo do kit tem o
+   * mesmo nome (`ColSpan-field-types`). É o nome do JSON e da página.
+   */
+  id: string;
   name: string;
   kind: "type" | "interface";
   import?: string;
@@ -77,7 +101,7 @@ export interface TypeDoc {
   definition: string;
   /** As peças que citam o tipo (`Button`, `primitives/Button`) e em quais props. */
   usedIn: { path: string; members: string[] }[];
-  /** Os tipos do dicionário cuja definição cita este. */
+  /** Os tipos do dicionário (a chave) cuja definição cita este. */
   usedByTypes: string[];
   /** A definição realçada. */
   lines: CodeLines;
@@ -89,7 +113,7 @@ export interface ApiIndex {
   version: number;
   components: string[];
   primitives: string[];
-  /** Os tipos do dicionário (`types/<Nome>.json`). */
+  /** As chaves dos tipos do dicionário (`types/<chave>.json`). */
   types: string[];
 }
 
@@ -109,18 +133,18 @@ const typeModules = import.meta.glob<TypeDoc>("../../generated/api/types/*.json"
 const typePrefix = "../../generated/api/types/";
 const typeCache = new Map<string, Promise<TypeDoc | undefined>>();
 
-/** Um tipo do dicionário pelo nome; `undefined` quando não existe. Em cache, como `loadApiDoc`. */
-export function loadTypeDoc(name: string): Promise<TypeDoc | undefined> {
-  let pending = typeCache.get(name);
+/** Um tipo do dicionário pela chave; `undefined` quando não existe. Em cache, como `loadApiDoc`. */
+export function loadTypeDoc(id: string): Promise<TypeDoc | undefined> {
+  let pending = typeCache.get(id);
   if (!pending) {
-    const load = typeModules[`${typePrefix}${name}.json`];
+    const load = typeModules[`${typePrefix}${id}.json`];
     pending = load ? load() : Promise.resolve(undefined);
-    typeCache.set(name, pending);
+    typeCache.set(id, pending);
   }
   return pending;
 }
 
-/** Os nomes dos tipos do dicionário, sem carregar nenhum. */
+/** As chaves dos tipos do dicionário, sem carregar nenhum. */
 export function typeDocNames(): string[] {
   return Object.keys(typeModules).map((file) =>
     file.slice(typePrefix.length).replace(/\.json$/, ""),
@@ -128,8 +152,8 @@ export function typeDocNames(): string[] {
 }
 
 /** O endereço público do JSON de um tipo, com a base do site. */
-export function typeJsonHref(name: string): string {
-  return `${import.meta.env.BASE_URL}api/types/${name}.json`;
+export function typeJsonHref(id: string): string {
+  return `${import.meta.env.BASE_URL}${typeJsonPath(id)}`;
 }
 
 const prefix = "../../generated/api/";

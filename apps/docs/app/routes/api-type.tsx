@@ -13,6 +13,7 @@ import { useId } from "react";
 import { data, Link } from "react-router";
 
 import { loadTypeDoc, typeJsonHref, type TypeDoc } from "../api/api-doc";
+import { primitiveFamilySlugs } from "../doc/docs";
 import { CodeLineTokens, typeHref } from "../api/type-expression";
 import { useSiteLocale, type SiteMessages } from "../i18n";
 import { pathFor } from "../lib/locale";
@@ -27,7 +28,15 @@ import type { Route } from "./+types/api-type";
 export async function loader({ params }: Route.LoaderArgs) {
   const doc = await loadTypeDoc(params.name);
   if (!doc) throw data(null, { status: 404 });
-  return { doc };
+  // A família de cada primitivo que usa o tipo: o link de "Usado em".
+  const all = await primitiveFamilySlugs();
+  const families = Object.fromEntries(
+    doc.usedIn
+      .map((use) => use.path.split("/")[1])
+      .filter((name): name is string => name !== undefined && name in all)
+      .map((name) => [name, all[name]]),
+  );
+  return { doc, families };
 }
 
 // Componentes → Tipos (o nome do tipo é o título).
@@ -64,12 +73,12 @@ function header(
           <span className="text-meta text-muted-foreground">{messages.api.types.internal}</span>
         )}
         <a
-          href={typeJsonHref(doc.name)}
+          href={typeJsonHref(doc.id)}
           data-pagefind-ignore="all"
           className="inline-flex items-center gap-1 rounded-sm font-semibold text-foreground underline decoration-primary underline-offset-4 hover:text-primary focus-visible:focus-outline"
         >
           <FileJsonIcon aria-hidden className="size-4" />
-          {`${doc.name}.json`}
+          {`${doc.id}.json`}
         </a>
       </>
     ),
@@ -81,8 +90,9 @@ export const handle: RouteHeaderHandle = { header };
 const linkClass =
   "rounded-xs font-mono text-foreground underline decoration-primary underline-offset-4 hover:text-primary focus-visible:focus-outline";
 
-// Onde o tipo aparece: as peças (com as props) e os tipos que o citam.
-function UsedIn({ doc }: { doc: TypeDoc }) {
+// Onde o tipo aparece: as peças (com as props) e os tipos que o citam. O
+// primitivo liga à página da família dele (`families`), quando ela existe.
+function UsedIn({ doc, families }: { doc: TypeDoc; families: Readonly<Record<string, string>> }) {
   const { locale, messages } = useSiteLocale();
   const text = messages.api.types;
   return (
@@ -97,7 +107,14 @@ function UsedIn({ doc }: { doc: TypeDoc }) {
                 : [undefined, use.path];
               return (
                 <li key={use.path} className="flex flex-wrap items-baseline gap-x-2">
-                  {scope ? (
+                  {scope && families[name] ? (
+                    <Link
+                      to={pathFor(`primitivos/${families[name]}`, locale)}
+                      className={linkClass}
+                    >
+                      {text.primitive(name)}
+                    </Link>
+                  ) : scope ? (
                     <span className="font-mono text-foreground">{text.primitive(name)}</span>
                   ) : (
                     <Link to={pathFor(`api/${name}`, locale)} className={linkClass}>
@@ -162,7 +179,7 @@ export default function ApiTypePage({ loaderData }: Route.ComponentProps) {
           ))}
         </CodeBlockContent>
       </CodeBlock>
-      <UsedIn doc={doc} />
+      <UsedIn doc={doc} families={loaderData.families} />
     </div>
   );
 }
