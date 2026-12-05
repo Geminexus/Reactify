@@ -325,8 +325,15 @@ function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string | undefined 
  * A etapa desenhada como atual: o `value` (ou o estado interno), se é uma
  * etapa habilitada; senão, a primeira habilitada, com aviso em dev (Regra 5:
  * nada quebra). Sem etapa habilitada, `undefined`: o Stepper não desenha nada.
+ *
+ * `silent`: o valor é o `""` do padrão (montado sem etapas, sem `value` nem
+ * `defaultValue`); as etapas que chegam depois não são um uso inválido.
  */
-function resolveCurrentStep(steps: ReadonlyArray<StepConfig>, value: string): string | undefined {
+function resolveCurrentStep(
+  steps: ReadonlyArray<StepConfig>,
+  value: string,
+  silent: boolean,
+): string | undefined {
   const fallback = firstEnabledStep(steps);
   if (fallback === undefined) {
     warnOnce(
@@ -336,6 +343,7 @@ function resolveCurrentStep(steps: ReadonlyArray<StepConfig>, value: string): st
   }
   const target = steps.find((step) => step.id === value);
   if (target && !target.disabled) return value;
+  if (silent) return fallback;
   warnOnce(
     `Stepper: a etapa atual "${value}" ${target ? "está desabilitada" : "não existe"}; a primeira etapa habilitada ("${fallback}") fica como atual. Passe em \`value\` ou \`defaultValue\` o \`id\` de uma etapa habilitada.`,
   );
@@ -382,7 +390,11 @@ export function Stepper(allProps: StepperProps) {
     onChange: onValueChange,
     name: "Stepper.value",
   });
-  const current = resolveCurrentStep(steps, value);
+  const current = resolveCurrentStep(
+    steps,
+    value,
+    value === "" && valueProp === undefined && defaultValue === undefined,
+  );
   const statuses = current === undefined ? [] : stepStatuses(steps, current);
   const currentIndex = steps.findIndex((step) => step.id === current);
   const baseId = useId();
@@ -398,14 +410,16 @@ export function Stepper(allProps: StepperProps) {
   const focusTarget = useRef<string | null>(null);
   // Sem etapa habilitada, já avisado: nada a desenhar (depois dos hooks).
   if (current === undefined) return null;
-  // Clicar na própria etapa atual não troca nada (o `setValue` ignora o igual).
+  // Clicar na etapa desenhada como atual não troca nada, nem quando ela é a
+  // primeira habilitada no lugar de um valor inválido (aí o `setValue` não
+  // veria o igual e chamaria o `onValueChange`).
   // O clique no cabeçalho não leva o foco ao painel: desarma o pedido de foco
   // de uma ação anterior que o pai controlado recusou.
   const handleClick = (index: number) =>
     clickables[index]
       ? () => {
           focusTarget.current = null;
-          setValue(steps[index].id);
+          if (steps[index].id !== current) setValue(steps[index].id);
         }
       : undefined;
   const listLabel = label ?? messages.steps;

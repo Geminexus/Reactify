@@ -758,6 +758,18 @@ describe("Dialog não controlado (desktop)", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("o aria-haspopup que o app passou no ativador vence o padrão", () => {
+    render(
+      <Dialog trigger={<Button aria-haspopup="true">Novo cliente</Button>} title="Cadastro">
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Novo cliente" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "true");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("closable false tira o X", async () => {
     render(
       <Dialog
