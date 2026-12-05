@@ -47,6 +47,14 @@ function parseTheme(value: unknown): ThemeName | undefined {
 // Páginas MDX sem story não passam pelo decorator do `KitProvider`, então a
 // classe `dark` nunca chegava ao <html>. Aqui o contêiner de docs lê o global
 // `theme`, aplica a mesma classe e troca o tema do próprio Storybook.
+/**
+ * Contêiner de docs para o Storybook de quem consome o kit: a página segue o
+ * tema da barra (claro ou escuro) e traz o `KitProvider` e o `docs.css`.
+ *
+ * @example
+ * // .storybook/preview.tsx do app
+ * parameters: { docs: { container: ThemedDocsContainer } }
+ */
 export function ThemedDocsContainer({ context, children, ...rest }: Props) {
   const initialGlobals = (
     context as unknown as { store?: { userGlobals?: { get?: () => Record<string, unknown> } } }
