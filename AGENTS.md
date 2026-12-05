@@ -12,7 +12,7 @@ npm, nunca de rota, API ou domínio de quem o usa.
 
 | Caminho                                   | O que é                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`                                                                                          |
+| `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`; e, fora do tarball, `DESIGN.md` (o sistema visual) e `PRODUCT.md` (o produto)          |
 | `apps/docs/`                              | O site de docs (React Router com pré-renderização): `content/<idioma>/` (páginas), `examples/` (exemplos vivos), `app/` (casca, i18n, catálogo, API), `scripts/` (geração da API) e `e2e/` (jornadas)         |
 | `apps/storybook/`                         | A bancada de estados (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                  |
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
@@ -381,11 +381,24 @@ os testes das stories; o site é onde mora o guia.
 - **API** gerada por `scripts/build-api.mjs` (antes do `dev` e do `build`), dos
   tipos e do TSDoc do pacote: `generated/api/` para o site e `public/api/`
   para agentes, ambos fora do git. `@internal` no TSDoc de uma peça exportada
-  a tira da lista "Todos os componentes" e das listas para agentes.
+  a tira da lista "Todos os componentes" e das listas para agentes. A API só
+  é gerada ao subir: mudou prop ou TSDoc no kit, reinicie o `make docs:up`.
+- **O kit pelo fonte.** O site resolve `@geminexus/reactify…` no
+  `packages/reactify/src` pelo `kitAlias` da bancada
+  (`apps/storybook/.storybook/kit-alias.ts`), com `paths` iguais no
+  `tsconfig.json`; o eslint só deixa passar subcaminho público.
 - **Textos para agentes**: `llms.txt`, `llms-full.txt` e
-  `llms-components.txt` na raiz, o `.md` de cada página, `/api/<Nome>.json`
-  (e `/api/<Nome>.md`) por peça e `/api/types/<chave>.json` por tipo citado na
-  API.
+  `llms-components.txt` na raiz e o `.md` de cada página. A API em JSON:
+  `/api/<Nome>.json` (e `/api/<Nome>.md`) por componente,
+  `/api/primitives/<Nome>.json` por primitivo (sem página própria),
+  `/api/types/<chave>.json` por tipo citado na API e o índice
+  `/api/index.json` (`version`, que muda quando o formato quebra,
+  `components`, `primitives` e `types`). O `llms.txt` anuncia os quatro.
+- **Idioma de teste.** O `test:docs` gera o `build-e2e` com
+  `DOCS_TEST_LOCALE=1`, que liga o `en` de teste (`app/i18n/test-en.ts`) para
+  as jornadas de idioma, e a base `/Reactify/`. Esse build não é o
+  publicável: o do Pages sai do `make docs:build`. Os unitários do site rodam
+  no `make test:unit` e no `make test:changed`, junto dos do pacote.
 
 Para dar página a um componente:
 

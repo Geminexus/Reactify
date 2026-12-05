@@ -283,6 +283,14 @@ describe("intro do llms.txt", () => {
     expect(text).toContain("`/Reactify/componentes/button.md`");
     expect(text).not.toMatch(/[^y]\/componentes\/button\.md`/);
   });
+
+  it("anuncia os JSON da API com a base: peça, primitivo, índice e tipo", () => {
+    const text = llmsIndex(pages, context);
+    expect(text).toContain("`/Reactify/api/<Nome>.json`");
+    expect(text).toContain("`/Reactify/api/primitives/<Nome>.json`");
+    expect(text).toContain("[/Reactify/api/index.json](/Reactify/api/index.json)");
+    expect(text).toContain("`/Reactify/api/types/<chave>.json`");
+  });
 });
 
 describe("primitiveFamilyMarkdown", () => {

@@ -488,6 +488,11 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
       components: `${base}llms-components.txt`,
       example: markdownHref("/componentes/button", base),
     }),
+    messages.llms.apiJsonFiles({
+      component: `${base}api/<Nome>.json`,
+      primitive: `${base}api/primitives/<Nome>.json`,
+      index: `${base}api/index.json`,
+    }),
     messages.llms.typesJson(`${base}${typeJsonPattern}`),
   ];
   const listed = pages.filter((page) => !page.internal);

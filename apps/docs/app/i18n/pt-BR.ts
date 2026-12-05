@@ -152,6 +152,11 @@ export interface LlmsMessages {
   types: string;
   /** A linha dos tipos do kit que a API cita, com os links já montados. */
   typesCited: (links: string) => string;
+  /**
+   * Onde ficam os JSON da API: o molde da peça e o do primitivo (com
+   * `<Nome>`) e o índice, já com a base do build.
+   */
+  apiJsonFiles: (links: { component: string; primitive: string; index: string }) => string;
   /** Onde fica o JSON de cada tipo do kit (o molde, com `<chave>`). */
   typesJson: (pattern: string) => string;
 }
@@ -299,6 +304,8 @@ export const ptBR: SiteMessages = {
     apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
     types: "Tipos",
     typesCited: (links) => `Tipos do kit citados: ${links}.`,
+    apiJsonFiles: ({ component, primitive, index }) =>
+      `A API de cada peça também sai em JSON: \`${component}\` para os componentes e \`${primitive}\` para os primitivos (que não têm página própria). O índice [${index}](${index}) lista os nomes (\`components\`, \`primitives\`, \`types\`) e traz \`version\`, que muda quando o formato do JSON quebra.`,
     typesJson: (pattern) =>
       `Cada tipo do kit citado tem a definição em JSON em \`${pattern}\`, com a chave tirada de \`types\` (no JSON da peça e no do tipo); não use o nome escrito no tipo, que pode ter homônimo. A prop que cita um tipo do kit traz também \`resolvedType\`, com os valores.`,
   },

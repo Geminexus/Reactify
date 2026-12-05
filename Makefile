@@ -143,6 +143,7 @@ test\:unit: tools-image ## Testes unitários (vitest: projeto unit do pacote e o
 
 test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
 	$(PNPM) --filter $(PKG) run test:changed $(REF)
+	$(PNPM) --filter $(DOCS) exec vitest run --changed $(REF)
 
 # Cada story vira teste (render, `play` e a11y) no Chromium da imagem de
 # ferramentas, só no tema claro (o escuro fica no `contrast.test.ts` dos
