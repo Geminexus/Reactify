@@ -15,13 +15,8 @@ import { Progress } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
-import { useDensityClass } from "../../../lib/use-density-class";
-import {
-  SUBTREE_DENSITY,
-  surfaceProps,
-  type DensityStep,
-  type KitDensity,
-} from "../../../foundations/vocabulary";
+import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
+import { surfaceProps, type DensityStep, type KitDensity } from "../../../foundations/vocabulary";
 
 export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
 

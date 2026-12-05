@@ -80,6 +80,16 @@ describe("densityClass por breakpoint", () => {
     expect(densityClass({ mobile: "compact" }, "block", { mobileBreakpoint: "lg" })).toBe(
       "p-(--density-compact-block-padding) lg:p-(--density-block-padding)",
     );
+    // A escala `control` não lê a subárvore: `inherit` avisa e vale `default`.
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(densityClass({ mobile: "compact" }, "control", { fallback: "inherit" })).toBe(
+      "h-8 px-3 md:h-9 md:px-4 md:aspect-auto md:text-ui",
+    );
+    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+      "densityClass: a escala `control` não segue a densidade da subárvore; " +
+        "o `fallback` `inherit` virou `default`.",
+    ]);
+    warn.mockRestore();
     // Com o padrão da peça dado, ele vale acima do breakpoint de celular.
     expect(densityClass({ mobile: "compact" }, "row", { fallback: "comfortable" })).toBe(
       "py-(--density-compact-row-padding-y) md:py-(--density-comfortable-row-padding-y)",

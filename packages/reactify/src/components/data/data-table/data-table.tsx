@@ -351,10 +351,10 @@ interface DataTableBaseProps<R> extends KitCommonProps {
 
 export type { TableTextVars };
 
-/** As partes da DataTable que aceitam classe em `classNames`. */
 /** As props da DataTable que aceitam valor por breakpoint. */
 export const dataTableResponsiveProps = ["density"] as const;
 
+/** As partes da DataTable que aceitam classe em `classNames`. */
 export const dataTableParts = [
   "summary",
   "bulkBar",

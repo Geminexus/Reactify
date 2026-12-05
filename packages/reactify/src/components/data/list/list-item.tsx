@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { SUBTREE_DENSITY, type KitDensity } from "../../../foundations/vocabulary";
+import type { KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
-import { useDensityClass } from "../../../lib/use-density-class";
+import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
