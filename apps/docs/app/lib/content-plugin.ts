@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 
@@ -5,12 +6,16 @@ import { DOC_FILE, readContent } from "./content-source.ts";
 
 const VIRTUAL_ID = "virtual:docs-content";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+const SOURCES_ID = "virtual:docs-mdx-sources";
+const RESOLVED_SOURCES_ID = `\0${SOURCES_ID}`;
 
 /**
  * Plugin do índice do conteúdo: `virtual:docs-content` exporta `entries`
  * (`ContentEntry[]`), o frontmatter de todas as páginas, lido no Node. O menu
  * e o anterior/próxima leem o índice sem carregar o corpo de cada página.
- * Mudar uma página no dev invalida o índice e recarrega; criar ou apagar uma
+ * `virtual:docs-mdx-sources` exporta `sources` (o texto de cada `.mdx`, pelo
+ * caminho em `content/`), só para as rotas dos `.md` (no servidor).
+ * Mudar uma página no dev invalida os dois e recarrega; criar ou apagar uma
  * reinicia o servidor (as rotas mudam). Criar ou apagar um exemplo de
  * `examplesDir` também reinicia: a rota `/_exemplo/<id>` só existe com algum.
  */
@@ -22,9 +27,18 @@ export function contentIndex(contentDir: string, examplesDir: string): Plugin {
   return {
     name: "docs-content-index",
     resolveId(id) {
-      return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
+      if (id === VIRTUAL_ID) return RESOLVED_ID;
+      return id === SOURCES_ID ? RESOLVED_SOURCES_ID : undefined;
     },
     load(id) {
+      if (id === RESOLVED_SOURCES_ID) {
+        const sources = Object.fromEntries(
+          readContent(contentDir)
+            .filter((page) => page.kind === "mdx")
+            .map((page) => [page.file, readFileSync(path.join(contentDir, page.file), "utf8")]),
+        );
+        return `export const sources = ${JSON.stringify(sources)};`;
+      }
       if (id !== RESOLVED_ID) return undefined;
       const entries = readContent(contentDir).map((page) => page.entry);
       return `export const entries = ${JSON.stringify(entries)};`;
@@ -33,8 +47,10 @@ export function contentIndex(contentDir: string, examplesDir: string): Plugin {
       const reload = (file: string) => {
         if (!inContent(file)) return;
         for (const environment of Object.values(server.environments)) {
-          const module = environment.moduleGraph.getModuleById(RESOLVED_ID);
-          if (module) environment.moduleGraph.invalidateModule(module);
+          for (const id of [RESOLVED_ID, RESOLVED_SOURCES_ID]) {
+            const module = environment.moduleGraph.getModuleById(id);
+            if (module) environment.moduleGraph.invalidateModule(module);
+          }
         }
         server.ws.send({ type: "full-reload" });
       };

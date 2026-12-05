@@ -47,6 +47,8 @@ function header(
         </code>
         <a
           href={apiJsonHref(doc.name)}
+          // O nome do arquivo não é conteúdo: fora do índice da busca.
+          data-pagefind-ignore="all"
           className="inline-flex items-center gap-1 rounded-sm font-semibold text-foreground underline decoration-primary underline-offset-4 hover:text-primary focus-visible:focus-outline"
         >
           <FileJsonIcon aria-hidden className="size-4" />

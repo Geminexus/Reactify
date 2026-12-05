@@ -2,7 +2,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
-import { homeRoutes, pageRoutes, readContent, readExampleIds } from "./lib/content-source";
+import {
+  homeRoutes,
+  markdownRoutes,
+  pageRoutes,
+  readApiNames,
+  readContent,
+  readExampleIds,
+} from "./lib/content-source";
 import { defaultLocale, locales } from "./lib/locale";
 
 // Uma rota por página MDX do conteúdo (`content/<idioma>/<seção>/<slug>.mdx`),
@@ -31,9 +38,15 @@ const perLocale = (pattern: string, file: string, id: string) =>
       : route(`${locale}/${pattern}`, file, { id: `${id}-${locale}` }),
   );
 
+// Os textos para agentes (`llms.txt` e o `.md` de cada página e de cada API):
+// rotas de recurso, fora da casca, que o build grava como arquivo.
+const apiNames = readApiNames(fileURLToPath(new URL("../generated/api", import.meta.url)));
+const markdown = markdownRoutes(content, locales, apiNames);
+
 export default [
   index("routes/home.tsx"),
   ...homeRoutes(locales).map((home) => route(home.path, "routes/home.tsx", { id: home.id })),
+  ...markdown.map((item) => route(item.path, "routes/llms.ts", { id: item.id })),
   ...(hasExamples ? [route("_exemplo/:id", "routes/example.tsx", { id: "example" })] : []),
   layout("site/doc-layout.tsx", [
     ...pages.map((page) =>

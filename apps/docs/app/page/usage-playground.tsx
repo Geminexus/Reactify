@@ -183,6 +183,8 @@ export function UsagePlayground({
           <div
             role="group"
             aria-label={text.options}
+            // Os controles não são conteúdo: fora do índice da busca.
+            data-pagefind-ignore="all"
             className="flex flex-col gap-4 border-t border-border p-4 @kit-sm:w-72 @kit-sm:shrink-0 @kit-sm:border-s @kit-sm:border-t-0"
           >
             <Control control={first} value={values[first.prop]} onChange={set(first.prop)} />

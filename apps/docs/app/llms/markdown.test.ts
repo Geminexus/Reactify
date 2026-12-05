@@ -1,0 +1,218 @@
+import { describe, expect, it } from "vitest";
+
+import type { ApiDoc } from "../api/api-doc";
+import type { ComponentDoc, ExampleRef } from "../doc/define";
+import { ptBR } from "../i18n/pt-BR";
+import {
+  componentDocMarkdown,
+  llmsComponents,
+  llmsFull,
+  llmsIndex,
+  mdxMarkdown,
+  type LlmsPage,
+} from "./markdown";
+
+const context = { messages: ptBR, base: "/Reactify/" };
+
+const chipApi: ApiDoc = {
+  name: "Chip",
+  description: "Marca um estado curto.\n\nAceita ícone.",
+  import: "@geminexus/reactify",
+  props: [
+    {
+      name: "variant",
+      type: '"tonal" | "flat"',
+      default: '"tonal"',
+      description: "Estilo do chip.",
+      required: false,
+    },
+    { name: "label", type: "string", description: "Texto\ndo chip.", required: true },
+  ],
+  events: [{ name: "onClose", type: "() => void", description: "Ao fechar." }],
+  slots: [],
+  parts: ["label", "close"],
+  inherits: ["react"],
+};
+
+const example = (id: string, files: ExampleRef["files"]): ExampleRef => ({
+  id,
+  load: () => Promise.resolve({ default: () => null }),
+  files,
+});
+
+const chipDoc: ComponentDoc = {
+  name: "Chip",
+  slug: "chip",
+  category: "contencao",
+  summary: "Marca um estado curto, como o `status` de um pedido.",
+  usage: { component: () => null, controls: [] },
+  api: ["Chip"],
+  guide: {
+    props: [
+      {
+        title: "Cor do estado",
+        text: "Um tom por estado; veja [Cor](/estilos/cor).",
+        example: example("chip-status", [
+          { name: "status.tsx", source: "function Status() {\n  return <Chip>Pago</Chip>;\n}" },
+          { name: "pedidos.ts", source: "export const pedidos = [];" },
+        ]),
+      },
+    ],
+    examples: [
+      {
+        title: "Filtros de entrega",
+        text: "No celular, o título fica acima dos filtros.",
+        example: example("chip-filtros", [
+          { name: "filtros.tsx", source: "function Filtros() {\n  return null;\n}" },
+        ]),
+      },
+    ],
+  },
+  a11y: {
+    keys: [{ keys: ["Enter", "Espaço"], action: "Marca o filtro." }],
+    notes: ["O chip só de leitura é texto."],
+  },
+};
+
+describe("componentDocMarkdown", () => {
+  const markdown = componentDocMarkdown(chipDoc, [chipApi], context);
+
+  it("abre com o título, o resumo e o import da peça", () => {
+    expect(markdown).toMatch(/^# Chip\n\nMarca um estado curto, como o `status` de um pedido\.\n/);
+    expect(markdown).toContain('import { Chip } from "@geminexus/reactify";');
+  });
+
+  it("leva cada seção do Guia com o texto e o fonte de cada arquivo em bloco tsx", () => {
+    expect(markdown).toContain("### Props\n\n#### Cor do estado\n\nUm tom por estado;");
+    expect(markdown).toContain(
+      '```tsx title="status.tsx"\nfunction Status() {\n  return <Chip>Pago</Chip>;\n}\n```',
+    );
+    expect(markdown).toContain('```ts title="pedidos.ts"\nexport const pedidos = [];\n```');
+    expect(markdown).toContain("### Exemplos\n\n#### Filtros de entrega");
+  });
+
+  it("aponta os links do site para o .md com a base", () => {
+    expect(markdown).toContain("[Cor](/Reactify/estilos/cor.md)");
+  });
+
+  it("traz a tabela de API do ApiDoc, com a barra escapada e a obrigatória marcada", () => {
+    expect(markdown).toContain("| Nome | Tipo | Padrão | Descrição |");
+    expect(markdown).toContain(
+      '| `variant` | `"tonal" \\| "flat"` | `"tonal"` | Estilo do chip. |',
+    );
+    expect(markdown).toContain("| `label` (obrigatória) | `string` | — | Texto do chip. |");
+    expect(markdown).toContain("| `onClose` | `() => void` | Ao fechar. |");
+    expect(markdown).toContain("`classNames.label`");
+  });
+
+  it("fecha com a acessibilidade: teclas e notas", () => {
+    expect(markdown).toContain("| `Enter` `Espaço` | Marca o filtro. |");
+    expect(markdown).toContain("- O chip só de leitura é texto.");
+  });
+});
+
+describe("mdxMarkdown", () => {
+  const source = [
+    "---",
+    "title: Instalação",
+    "description: Instale o pacote.",
+    "section: comecar",
+    "---",
+    "",
+    'import { Example } from "../../app/page/example";',
+    "",
+    "## Instale",
+    "",
+    "Rode o comando e siga para [Customização](/conceitos/customizacao#camadas).",
+    "",
+    '<Example id="x" />',
+    "",
+    "<Callout>",
+    "",
+    "Texto **dentro** do bloco.",
+    "",
+    "</Callout>",
+    "",
+    "{/* nota para quem edita */}",
+    "",
+    '<ApiTable name="Chip" />',
+    "",
+  ].join("\n");
+
+  it("vira Markdown sem o JSX: prosa e conteúdo de bloco ficam, o resto sai", async () => {
+    const markdown = await mdxMarkdown(source, { ...context, loadApi: () => chipApi });
+    expect(markdown).toMatch(/^# Instalação\n\nInstale o pacote\.\n/);
+    expect(markdown).toContain("## Instale");
+    expect(markdown).toContain("[Customização](/Reactify/conceitos/customizacao.md#camadas)");
+    expect(markdown).toContain("Texto **dentro** do bloco.");
+    expect(markdown).not.toMatch(/import|<Example|<Callout|nota para quem edita|section:/);
+  });
+
+  it("troca o <ApiTable> pela tabela Markdown do ApiDoc", async () => {
+    const markdown = await mdxMarkdown(source, { ...context, loadApi: () => chipApi });
+    expect(markdown).not.toContain("<ApiTable");
+    expect(markdown).toContain(
+      '| `variant` | `"tonal" \\| "flat"` | `"tonal"` | Estilo do chip. |',
+    );
+  });
+
+  it("lança quando o <ApiTable> pede uma API que não existe", async () => {
+    await expect(mdxMarkdown(source, { ...context, loadApi: () => undefined })).rejects.toThrow(
+      /ApiTable.*Chip/,
+    );
+  });
+});
+
+const pages: LlmsPage[] = [
+  {
+    path: "/comecar/instalacao",
+    title: "Instalação",
+    description: "Instale o pacote.",
+    section: "comecar",
+    markdown: "# Instalação\n\nInstale o pacote.\n",
+  },
+  {
+    path: "/componentes/chip",
+    title: "Chip",
+    description: "Marca um estado curto.",
+    section: "componentes",
+    markdown: "# Chip\n\nMarca um estado curto.\n",
+  },
+  {
+    path: "/api/Button",
+    title: "Button",
+    description: "Botão de ação.",
+    section: "api",
+    markdown: "# Button\n\nBotão de ação.\n",
+  },
+];
+
+describe("llmsIndex", () => {
+  it("lista título, descrição e link .md por seção, na ordem do menu", () => {
+    const text = llmsIndex(pages, context);
+    expect(text).toMatch(/^# Reactify\n\n> /);
+    expect(text).toContain("/Reactify/llms-full.txt");
+    expect(text).toContain(
+      "## Começar\n\n- [Instalação](/Reactify/comecar/instalacao.md): Instale o pacote.",
+    );
+    expect(text).toContain("## Componentes\n\n- [Chip](/Reactify/componentes/chip.md)");
+    expect(text).toContain("## API\n\n- [Button](/Reactify/api/Button.md): Botão de ação.");
+    expect(text.indexOf("## Começar")).toBeLessThan(text.indexOf("## Componentes"));
+    expect(text.indexOf("## Componentes")).toBeLessThan(text.indexOf("## API"));
+  });
+});
+
+describe("llmsComponents e llmsFull", () => {
+  it("llms-components leva só os componentes (página e API)", () => {
+    const text = llmsComponents(pages);
+    expect(text).toContain("# Chip");
+    expect(text).toContain("# Button");
+    expect(text).not.toContain("# Instalação");
+  });
+
+  it("llms-full concatena todos os .md, na ordem dada", () => {
+    const text = llmsFull(pages);
+    for (const page of pages) expect(text).toContain(page.markdown.trim());
+    expect(text.indexOf("# Instalação")).toBeLessThan(text.indexOf("# Chip"));
+  });
+});

@@ -46,9 +46,25 @@ describe("relocateBuild", () => {
     expect(existsSync(path.join(client, "__spa-fallback.html"))).toBe(false);
   });
 
-  it("recusa sobrescrever um arquivo da raiz", () => {
+  it("junta a pasta da base com a de mesmo nome da raiz (o JSON da API e as páginas da API)", () => {
+    const client = clientWithBase("Reactify");
+    mkdirSync(path.join(client, "api"));
+    writeFileSync(path.join(client, "api", "Button.json"), "json");
+    mkdirSync(path.join(client, "Reactify", "api", "Button"), { recursive: true });
+    writeFileSync(path.join(client, "Reactify", "api", "Button", "index.html"), "api");
+    writeFileSync(path.join(client, "Reactify", "api", "Button.md"), "md");
+    relocateBuild(client, "/Reactify/");
+    expect(read(client, "api/Button.json")).toBe("json");
+    expect(read(client, "api/Button/index.html")).toBe("api");
+    expect(read(client, "api/Button.md")).toBe("md");
+    expect(existsSync(path.join(client, "Reactify"))).toBe(false);
+  });
+
+  it("recusa sobrescrever um arquivo da raiz, sem mover nada", () => {
     const client = clientWithBase("Reactify");
     mkdirSync(path.join(client, "Reactify", "assets"));
-    expect(() => relocateBuild(client, "/Reactify/")).toThrow(/assets/);
+    writeFileSync(path.join(client, "Reactify", "assets", "app.js"), "outro");
+    expect(() => relocateBuild(client, "/Reactify/")).toThrow(/assets\/app\.js/);
+    expect(read(client, "Reactify/comecar/instalacao/index.html")).toBe("instalacao");
   });
 });

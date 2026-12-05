@@ -43,6 +43,12 @@ export function resolvePath(
   return { locale: first, slug, fallback: false };
 }
 
+/** O endereço sem a base do site (`/Reactify/en/x` com base `/Reactify/` → `/en/x`). */
+export function withoutBase(pathname: string, base: string): string {
+  const prefix = base.replace(/\/$/, "");
+  return prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
+}
+
 /** Endereço de uma página num idioma (pt-BR sem prefixo). */
 export function pathFor(slug: string, locale: string): string {
   const clean = cleanPath(slug);

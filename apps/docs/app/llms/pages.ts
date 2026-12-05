@@ -1,0 +1,142 @@
+import { compareText } from "@geminexus/reactify/helpers";
+import { sources } from "virtual:docs-mdx-sources";
+
+import { apiDocNames, apiSummary, loadApiDoc, type ApiDoc } from "../api/api-doc";
+import { loadComponentDoc } from "../doc/docs";
+import { siteMessages, uiLocaleOf } from "../i18n";
+import { defaultLocale, type Locale } from "../lib/locale";
+import { buildNav, type ContentEntry } from "../lib/nav";
+import { contentEntries } from "../site/content";
+import {
+  apiPageMarkdown,
+  componentDocMarkdown,
+  llmsComponents,
+  llmsFull,
+  llmsIndex,
+  mdxMarkdown,
+  type LlmsPage,
+  type MarkdownContext,
+} from "./markdown";
+
+// A doc de um idioma em Markdown, montada no servidor (no build, pelas rotas
+// de recurso de `app/routes/llms.ts`; no dev, a cada pedido). O `.doc.tsx`
+// tem JSX e componentes: é importado aqui, dentro do build, como na página.
+
+interface LlmsSite {
+  /** As páginas do conteúdo, na ordem do menu. */
+  pages: LlmsPage[];
+  /** A página de API de cada componente, em ordem alfabética. */
+  apis: LlmsPage[];
+  /** As peças que já têm a API dentro de uma página de componente. */
+  covered: ReadonlySet<string>;
+}
+
+async function requireApi(name: string): Promise<ApiDoc> {
+  const doc = await loadApiDoc(name);
+  if (!doc) throw new Error(`llms: sem ApiDoc gerado para "${name}" (scripts/build-api.mjs).`);
+  return doc;
+}
+
+// O `.md` de uma página do conteúdo: o `.mdx` convertido ou o `ComponentDoc`.
+async function pageMarkdown(
+  entry: ContentEntry,
+  context: MarkdownContext,
+  covered: Set<string>,
+): Promise<string> {
+  const source = sources[`${entry.locale}/${entry.slug}.mdx`];
+  if (source !== undefined) return mdxMarkdown(source, { ...context, loadApi: loadApiDoc });
+  const doc = await loadComponentDoc(entry.locale, entry.slug.split("/").pop() ?? "");
+  for (const name of doc.api) covered.add(name);
+  return componentDocMarkdown(doc, await Promise.all(doc.api.map(requireApi)), context);
+}
+
+async function buildSite(locale: Locale): Promise<LlmsSite> {
+  const context: MarkdownContext = {
+    messages: siteMessages(locale),
+    base: import.meta.env.BASE_URL,
+  };
+  // Página sem tradução: a do pt-BR, no endereço do idioma (como no site).
+  const entryOf = (slug: string) =>
+    contentEntries.find((entry) => entry.locale === locale && entry.slug === slug) ??
+    contentEntries.find((entry) => entry.locale === defaultLocale && entry.slug === slug);
+  const covered = new Set<string>();
+  const links = buildNav(contentEntries, locale).flatMap((section) =>
+    section.groups.flatMap((group) => group.links),
+  );
+  const pages = await Promise.all(
+    links.map(async (link): Promise<LlmsPage> => {
+      const entry = entryOf(link.slug);
+      if (!entry) throw new Error(`llms: a página "${link.slug}" sumiu do índice.`);
+      return {
+        path: link.href,
+        title: entry.title,
+        description: entry.description,
+        section: entry.section,
+        markdown: await pageMarkdown(entry, context, covered),
+      };
+    }),
+  );
+  // Só os componentes (os primitivos ganham página por família, V13b).
+  const names = [...apiDocNames()]
+    .filter((name) => !name.includes("/"))
+    .sort((a, b) => compareText(a, b, locale));
+  const apis = await Promise.all(
+    names.map(async (name): Promise<LlmsPage> => {
+      const doc = await requireApi(name);
+      return {
+        path: `/api/${name}`,
+        title: name,
+        description: apiSummary(doc).description,
+        section: "api",
+        markdown: apiPageMarkdown(doc, context),
+      };
+    }),
+  );
+  return { pages, apis, covered };
+}
+
+const cache = new Map<Locale, Promise<LlmsSite>>();
+
+// No build, uma montagem serve a todos os arquivos; no dev, cada pedido relê
+// (a página editada aparece sem reiniciar).
+function llmsSite(locale: Locale): Promise<LlmsSite> {
+  if (import.meta.env.DEV) return buildSite(locale);
+  let pending = cache.get(locale);
+  if (!pending) {
+    pending = buildSite(locale);
+    cache.set(locale, pending);
+  }
+  return pending;
+}
+
+/** Um arquivo de texto para agentes: o conteúdo e o tipo. */
+export interface LlmsFile {
+  text: string;
+  type: "text/plain" | "text/markdown";
+}
+
+/**
+ * O arquivo de um endereço (sem a base): `/llms.txt`, `/llms-full.txt`,
+ * `/llms-components.txt` (do pt-BR) ou o `.md` de uma página ou de uma API.
+ * Os arquivos juntos levam a API só das peças sem página de componente, que
+ * já traz a tabela. `undefined` quando o endereço não é de nenhum.
+ */
+export async function llmsFile(pathname: string): Promise<LlmsFile | undefined> {
+  const texts: Record<string, (pages: LlmsPage[], context: MarkdownContext) => string> = {
+    "/llms.txt": llmsIndex,
+    "/llms-full.txt": llmsFull,
+    "/llms-components.txt": llmsComponents,
+  };
+  const joined = texts[pathname];
+  if (joined) {
+    const site = await llmsSite(defaultLocale);
+    const pages = [...site.pages, ...site.apis.filter((api) => !site.covered.has(api.title))];
+    const context = { messages: siteMessages(defaultLocale), base: import.meta.env.BASE_URL };
+    return { text: joined(pages, context), type: "text/plain" };
+  }
+  if (!pathname.endsWith(".md")) return undefined;
+  const path = pathname.slice(0, -".md".length);
+  const site = await llmsSite(uiLocaleOf(path));
+  const page = [...site.pages, ...site.apis].find((item) => item.path === path);
+  return page && { text: page.markdown, type: "text/markdown" };
+}

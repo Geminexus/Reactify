@@ -11,15 +11,10 @@ import { ComponentDocPage } from "../doc/component-doc-page";
 import { docToc } from "../doc/define";
 import { componentDocLocale, loadComponentDoc, preloadExamples } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
+import { withoutBase } from "../lib/locale";
 // Tipos à mão, sem o `./+types/component`: a rota só existe quando há um
 // `.doc.ts` (`routes.ts`), e o typegen não gera o tipo de rota ausente.
 type LoaderData = Awaited<ReturnType<typeof loader>>;
-
-// O endereço sem a base do site (`/Reactify/en/…` → `/en/…`).
-function withoutBase(pathname: string): string {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-  return base && pathname.startsWith(base) ? pathname.slice(base.length) || "/" : pathname;
-}
 
 async function loadPage(locale: string, slug: string) {
   const doc = await loadComponentDoc(locale, slug);
@@ -33,7 +28,7 @@ async function loadPage(locale: string, slug: string) {
 // (com componentes) sai do cache do módulo.
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const slug = params.slug ?? "";
-  const ui = uiLocaleOf(withoutBase(new URL(request.url).pathname));
+  const ui = uiLocaleOf(withoutBase(new URL(request.url).pathname, import.meta.env.BASE_URL));
   const locale = componentDocLocale(ui, slug);
   if (!locale) throw data(null, { status: 404 });
   const doc = await loadPage(locale, slug);

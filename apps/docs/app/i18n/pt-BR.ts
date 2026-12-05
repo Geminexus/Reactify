@@ -18,10 +18,14 @@ export interface SiteMessages {
   sectionsNav: string;
   docNavigation: string;
   search: string;
-  /** Atalho mostrado no botão de busca. No macOS é ⌘K: a busca (Task 8) deriva por plataforma. */
+  /** Atalho mostrado no botão de busca (Windows e Linux). */
   searchShortcut: string;
-  /** Motivo do botão de busca desabilitado, até a busca existir. */
-  searchUnavailable: string;
+  /** O mesmo atalho no macOS e no iOS. */
+  searchShortcutMac: string;
+  /** A busca da doc (a `CommandPalette` com o índice do build). */
+  searchPalette: SearchMessages;
+  /** Os textos para agentes (`llms.txt` e os `.md`). */
+  llms: LlmsMessages;
   toggleTheme: string;
   onThisPage: string;
   pager: string;
@@ -63,6 +67,43 @@ export interface SiteMessages {
     inherits: (packages: readonly string[]) => string;
   };
   componentDoc: ComponentDocMessages;
+}
+
+/** A busca da doc. */
+export interface SearchMessages {
+  /** Nome do diálogo, para o leitor de tela. */
+  title: string;
+  /** Como se usa o diálogo, para o leitor de tela. */
+  description: string;
+  placeholder: string;
+  /** Grupo da busca vazia: as seções do site. */
+  start: string;
+  /** O grupo dos resultados das páginas de API. */
+  apiGroup: string;
+  /** Cabeçalho do grupo quando a busca não acha nada (o texto buscado segue no campo). */
+  noResults: string;
+  /** O link para a lista de todas as peças. */
+  allComponents: string;
+  /** O grupo do aviso, quando a busca não funciona. */
+  unavailable: string;
+  /** No `docs:up` (dev) não há índice: o aviso e o porquê. */
+  devOnly: string;
+  devOnlyReason: string;
+  /** O índice não carregou (rede, build sem Pagefind). */
+  failed: string;
+  failedReason: string;
+}
+
+/** Os textos para agentes de IA (`llms.txt`, `llms-full.txt`, `llms-components.txt`). */
+export interface LlmsMessages {
+  /** A frase do site, no `>` do `llms.txt`. */
+  summary: string;
+  /** O parágrafo que explica os arquivos (links já com a base). */
+  intro: (links: { full: string; components: string }) => string;
+  /** A seção das páginas de API no `llms.txt`. */
+  api: string;
+  /** O link do JSON na página de API em Markdown. */
+  apiJson: (href: string) => string;
 }
 
 /** A largura de uma moldura de exemplo: celular (390), tablet (820) ou a da página. */
@@ -127,7 +168,29 @@ export const ptBR: SiteMessages = {
   docNavigation: "Navegação da doc",
   search: "Buscar na doc",
   searchShortcut: "Ctrl K",
-  searchUnavailable: "A busca chega na próxima versão do site.",
+  searchShortcutMac: "⌘ K",
+  searchPalette: {
+    title: "Buscar na doc",
+    description: "Digite para buscar nas páginas e na API; Enter abre o resultado.",
+    placeholder: "Buscar páginas e API",
+    start: "Seções",
+    apiGroup: "API",
+    noResults: "Nada encontrado",
+    allComponents: "Todos os componentes",
+    unavailable: "Busca indisponível",
+    devOnly: "A busca só funciona no site gerado",
+    devOnlyReason: "No docs:up não há índice: gere com make docs:build e sirva build/client.",
+    failed: "A busca não carregou",
+    failedReason: "Recarregue a página e tente de novo.",
+  },
+  llms: {
+    summary:
+      "Kit de UI para React (@geminexus/reactify): casca, formulário, dados e feedback, com tema por tokens e customização em camadas.",
+    intro: ({ full, components }) =>
+      `Cada página tem a versão em Markdown no mesmo endereço, com \`.md\` no fim. A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
+    api: "API",
+    apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
+  },
   toggleTheme: "Alternar tema claro e escuro",
   onThisPage: "Nesta página",
   pager: "Página anterior e próxima",

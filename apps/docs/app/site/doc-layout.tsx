@@ -104,7 +104,13 @@ export default function DocLayout() {
         <Container width="contained" gutters={false} className="flex gap-10">
           <Page
             className="flex-1 p-0 md:p-0"
-            breadcrumbs={breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+            // O que a busca (Pagefind, no build) indexa: só a página, com a
+            // seção para agrupar o resultado; a rota fora do conteúdo é a API.
+            data-pagefind-body=""
+            data-pagefind-meta={`section:${entry?.section ?? "api"}`}
+            breadcrumbs={
+              breadcrumbs && <Breadcrumbs items={breadcrumbs} data-pagefind-ignore="all" />
+            }
             title={entry?.title ?? routeHeader?.title}
             meta={routeHeader?.meta}
             classNames={{ title: "text-display" }}

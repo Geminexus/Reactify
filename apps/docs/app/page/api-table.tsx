@@ -65,7 +65,10 @@ function NameCell({ row }: { row: ApiRow }) {
     <span className="flex flex-wrap items-baseline gap-x-2">
       <code className="font-mono font-semibold text-foreground">{row.name}</code>
       {row.required && (
-        <span className="text-meta text-muted-foreground">{messages.api.required}</span>
+        // Fora do índice da busca: colado ao nome, viraria "itemsobrigatória".
+        <span data-pagefind-ignore="all" className="text-meta text-muted-foreground">
+          {messages.api.required}
+        </span>
       )}
     </span>
   );
