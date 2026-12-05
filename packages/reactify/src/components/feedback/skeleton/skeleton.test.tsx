@@ -123,16 +123,20 @@ describe("Skeleton envoltório", () => {
     }
   });
 
-  it("`hide` com loading false avisa em dev que não esconde os filhos", () => {
+  // O aviso sai uma vez por mensagem: o caso dos padrões cobre o `hide`
+  // resolvido (a instância passa pelo mesmo caminho).
+  it("`hide` resolvido (aqui, dos padrões) com loading false avisa que não esconde os filhos", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       render(
-        <Skeleton preset="list" loading={false} hide="mobile">
-          <p>Entrega 318</p>
-        </Skeleton>,
+        <KitDefaults value={{ Skeleton: { hide: "md" } }}>
+          <Skeleton preset="card" loading={false}>
+            <p>Estoque do depósito</p>
+          </Skeleton>
+        </KitDefaults>,
       );
 
-      expect(screen.getByText("Entrega 318")).toBeVisible();
+      expect(screen.getByText("Estoque do depósito")).toBeVisible();
       expect(error).toHaveBeenCalledWith(expect.stringContaining("Skeleton: `hide`"));
     } finally {
       error.mockRestore();

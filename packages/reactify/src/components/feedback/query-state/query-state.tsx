@@ -207,6 +207,13 @@ function RetryButton({
   );
 }
 
+// O estado desenhado por slot com a classe do `hide` num invólucro; `contents`
+// não cria caixa, então fora da faixa escondida o layout não muda.
+function withSlotHide(slot: unknown, hidden: string, node: ReactNode): ReactNode {
+  if (slot === undefined || !hidden || node == null) return node;
+  return <div className={cn("contents", hidden)}>{node}</div>;
+}
+
 /**
  * Decide o que a tela de uma query mostra: carregando (esqueleto), sem acesso
  * (403, sem tentar de novo), erro (com "Tentar de novo" se há `refetch`), vazio
@@ -243,8 +250,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   // slot (que não recebe `className`), a um invólucro.
   const hidden = useHideFromDefaults("QueryState", allProps.hide);
   const className = cn(ownClassName, hidden) || undefined;
-  const bySlot = (slot: unknown, node: ReactNode) =>
-    slot !== undefined && hidden && node != null ? <div className={hidden}>{node}</div> : node;
+  const bySlot = (slot: unknown, node: ReactNode) => withSlotHide(slot, hidden, node);
   const { status, data, error, isFetching = false, refetch } = query;
   const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;

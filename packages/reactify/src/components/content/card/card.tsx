@@ -5,7 +5,12 @@ import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { KitDefaults, useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
-import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
+import {
+  ResponsiveScopeProvider,
+  useResponsiveScope,
+  useResponsiveScopeContainer,
+  useScopeElement,
+} from "../../../lib/responsive-scope";
 import { Progress } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
 import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
@@ -428,8 +433,9 @@ export function Card(allProps: CardProps) {
   );
 }
 
-// O escopo de breakpoint do conteúdo: sem `breakpointsOf`, nenhum provider (o
-// conteúdo herda o escopo de fora); com ele, o contêiner do cartão ou a tela.
+// O escopo de breakpoint do conteúdo: sem `breakpointsOf`, o de fora repassado
+// (escopo e elemento do pai); com ele, o contêiner do cartão ou a tela. O
+// provider fica sempre montado: trocar a prop não remonta o conteúdo.
 function CardScope({
   breakpointsOf,
   element,
@@ -439,9 +445,14 @@ function CardScope({
   element: HTMLElement | null;
   children: ReactNode;
 }) {
-  if (breakpointsOf === undefined) return children;
+  const outerScope = useResponsiveScope();
+  const outerContainer = useResponsiveScopeContainer();
+  const inherit = breakpointsOf === undefined;
   return (
-    <ResponsiveScopeProvider scope={breakpointsOf} container={element}>
+    <ResponsiveScopeProvider
+      scope={inherit ? outerScope : breakpointsOf}
+      container={inherit ? outerContainer : element}
+    >
       {children}
     </ResponsiveScopeProvider>
   );
