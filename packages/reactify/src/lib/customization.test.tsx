@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { renderSlot, type Slot } from "./customization";
+import { renderSlot, resolvePartClass, type ClassNames, type Slot } from "./customization";
 
 interface InvoiceVars {
   number: string;
@@ -44,5 +44,29 @@ describe("renderSlot", () => {
   it("null não desenha nada", () => {
     renderInvoiceSlot(null);
     expect(screen.getByTestId("host")).toBeEmptyDOMElement();
+  });
+});
+
+describe("resolvePartClass", () => {
+  interface DeliveryState {
+    late: boolean;
+  }
+
+  it("string passa como veio; função recebe o estado; ausente fica undefined", () => {
+    const state: DeliveryState = { late: true };
+    expect(resolvePartClass<DeliveryState>("delivery-row", state)).toBe("delivery-row");
+    expect(resolvePartClass<DeliveryState>(({ late }) => (late ? "late" : undefined), state)).toBe(
+      "late",
+    );
+    expect(resolvePartClass<DeliveryState>(undefined, state)).toBeUndefined();
+  });
+
+  it("função por parte só compila na peça que declara o estado", () => {
+    const stateful: ClassNames<"row", DeliveryState> = { row: ({ late }) => (late ? "late" : "") };
+    const plain: ClassNames<"row"> = {
+      // @ts-expect-error peça sem estado só aceita string por parte
+      row: () => "late",
+    };
+    expect([typeof stateful.row, typeof plain.row]).toEqual(["function", "function"]);
   });
 });

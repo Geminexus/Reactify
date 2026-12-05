@@ -9,6 +9,7 @@ import {
   type KitCommonProps,
   type KitComponentDefaults,
 } from "./kit-defaults";
+import { resolvePartClass, type ClassNames } from "./customization";
 import { KitProvider } from "./kit-provider";
 import { ResponsiveScopeProvider } from "./responsive-scope";
 import { Button, type ButtonProps } from "../components/actions/button/button";
@@ -145,6 +146,49 @@ describe("useKitDefaults", () => {
     expect(alert.result.current).toEqual({ density: "compact" });
     const chip = renderHook(() => useKitDefaults("Chip", {}), { wrapper });
     expect(chip.result.current).toEqual({ variant: "text", density: "compact" });
+  });
+
+  // O tipo da `global` ainda não leva objeto por breakpoint (cada prop o ganha
+  // na task da peça): o cast monta o valor como o app o passaria depois.
+  function responsiveGlobal(value: Record<string, unknown>): KitDefaults {
+    return { global: value } as unknown as KitDefaults;
+  }
+
+  it("a global com objeto por breakpoint alcança a peça quando todo valor está no subconjunto dela", () => {
+    const wrapper = tree(
+      responsiveGlobal({
+        variant: { base: "tonal", md: "outlined" },
+        density: { mobile: "compact" },
+      }),
+    );
+    const card = renderHook(() => useKitDefaults("Card", {}), { wrapper });
+    expect(card.result.current).toEqual({
+      variant: { base: "tonal", md: "outlined" },
+      density: { mobile: "compact" },
+    });
+    const field = renderHook(() => useKitDefaults("Field", {}), {
+      wrapper: tree(responsiveGlobal({ variant: { mobile: "outlined" } })),
+    });
+    expect(field.result.current).toEqual({ variant: { mobile: "outlined" } });
+  });
+
+  it("a global com objeto por breakpoint fora do subconjunto avisa com a origem e deixa a peça no padrão", () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const wrapper = tree(
+      { global: { variant: "outlined" } },
+      responsiveGlobal({ variant: { base: "tonal", lg: "text" } }),
+    );
+    const card = renderHook(() => useKitDefaults("Card", {}), { wrapper });
+    // O primeiro nível que traz a global decide: o `outlined` de fora não volta.
+    expect(card.result.current).toEqual({});
+    // O Button aceita o vocabulário inteiro: o objeto chega como veio.
+    const button = renderHook(() => useKitDefaults("Button", {}), { wrapper });
+    expect(button.result.current).toEqual({ variant: { base: "tonal", lg: "text" } });
+    const messages = warn.mock.calls.map(([message]) => String(message));
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/^Card\.variant: /);
+    expect(messages[0]).toContain('"text"');
+    warn.mockRestore();
   });
 
   it("Button.size e Dialog.size, mobile e fullscreen chegam pelos padrões", () => {
@@ -461,6 +505,64 @@ describe("customização nos padrões", () => {
       </KitDefaults>,
     );
     expect(screen.getByText("Produto 7")).toHaveClass("level-defaults");
+  });
+});
+
+describe("classNames por função do estado nos padrões", () => {
+  // Uma peça de teste com estado nas classes, como o Button as terá: os tipos
+  // do Button ainda são só string, e o cast leva as props dela ao hook.
+  interface OrderState {
+    loading: boolean;
+  }
+  type OrderPart = "prependIcon" | "spinner";
+  type OrderClassNames = ClassNames<OrderPart, OrderState>;
+
+  function resolveOrder(classNames: OrderClassNames | undefined, wrapper: ReturnType<typeof tree>) {
+    const props = { classNames } as unknown as Partial<KitComponentDefaults["Button"]>;
+    const result = renderHook(() => useKitDefaults("Button", props), { wrapper }).result.current;
+    return (result.classNames ?? {}) as OrderClassNames;
+  }
+
+  it("junta a string do padrão e a função da instância, avaliada com o estado", () => {
+    const wrapper = tree({ Button: { classNames: { prependIcon: "order-base" } } });
+    const classNames = resolveOrder(
+      { prependIcon: ({ loading }) => (loading ? "order-loading" : "order-idle") },
+      wrapper,
+    );
+    expect(resolvePartClass(classNames.prependIcon, { loading: true })).toBe(
+      "order-base order-loading",
+    );
+    expect(resolvePartClass(classNames.prependIcon, { loading: false })).toBe(
+      "order-base order-idle",
+    );
+  });
+
+  it("a função do padrão recebe o estado e soma, de fora para dentro, antes da instância", () => {
+    const defaults = {
+      Button: { classNames: { spinner: ({ loading }: OrderState) => (loading ? "provider" : "") } },
+    } as unknown as KitDefaults;
+    const wrapper = tree(defaults, { Button: { classNames: { spinner: "subtree" } } });
+    const classNames = resolveOrder({ spinner: "instance" }, wrapper);
+    expect(resolvePartClass(classNames.spinner, { loading: true })).toBe(
+      "provider subtree instance",
+    );
+    expect(resolvePartClass(classNames.spinner, { loading: false })).toBe("subtree instance");
+  });
+
+  it("função que devolve undefined mantém a base", () => {
+    const wrapper = tree({ Button: { classNames: { prependIcon: "order-base" } } });
+    const classNames = resolveOrder(
+      { prependIcon: ({ loading }) => (loading ? "order-loading" : undefined) },
+      wrapper,
+    );
+    expect(resolvePartClass(classNames.prependIcon, { loading: false })).toBe("order-base");
+  });
+
+  it("só strings nos níveis continuam string", () => {
+    const wrapper = tree({ Button: { classNames: { prependIcon: "order-base" } } });
+    expect(resolveOrder({ prependIcon: "order-instance" }, wrapper).prependIcon).toBe(
+      "order-base order-instance",
+    );
   });
 });
 

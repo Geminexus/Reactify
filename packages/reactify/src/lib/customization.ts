@@ -1,15 +1,54 @@
 import type { ReactNode } from "react";
 
 /**
+ * A classe de uma parte: uma string ou uma função do estado da peça, que
+ * devolve a classe daquele estado (`undefined` não soma nada).
+ *
+ * @example
+ * const spinner: ClassNameValue<{ loading: boolean }> = ({ loading }) =>
+ *   loading ? "opacity-100" : undefined;
+ */
+export type ClassNameValue<S> = string | ((state: S) => string | undefined);
+
+/**
  * Classes por parte interna de um componente (`classNames`). `P` é a união
  * das partes, derivada do `xParts` `as const` que o componente exporta: parte
  * desconhecida não compila. A raiz não é parte; ela é o `className`.
  *
+ * `S` é o estado que a peça passa às classes (`{ loading, disabled }`): com
+ * ele, cada parte aceita também uma função do estado (`ClassNameValue<S>`);
+ * sem ele, só string.
+ *
  * Nos padrões (`KitProvider.defaults` e `KitDefaults`), as classes de cada
  * nível somam pelo `cn` do kit, de fora para dentro e por último a instância;
- * no conflito, vence a mais interna.
+ * no conflito, vence a mais interna. String e função se misturam entre os
+ * níveis: cada função é avaliada com o estado, e a que devolve `undefined` não
+ * apaga as classes dos outros níveis.
+ *
+ * @example
+ * const classNames: ClassNames<"spinner", { loading: boolean }> = {
+ *   spinner: ({ loading }) => (loading ? "text-primary" : undefined),
+ * };
  */
-export type ClassNames<P extends string> = Partial<Record<P, string>>;
+export type ClassNames<P extends string, S = never> = Partial<
+  Record<P, [S] extends [never] ? string : ClassNameValue<S>>
+>;
+
+/**
+ * A classe de uma parte para o estado atual: a string como veio, a função
+ * chamada com o estado, `undefined` sem valor. Para a peça própria que aceita
+ * `ClassNames<P, S>`: `cn(base, resolvePartClass(classNames?.label, state))`.
+ *
+ * @example
+ * resolvePartClass(({ loading }) => (loading ? "opacity-60" : undefined), { loading: true });
+ * // "opacity-60"
+ */
+export function resolvePartClass<S>(
+  value: ClassNameValue<S> | undefined,
+  state: S,
+): string | undefined {
+  return typeof value === "function" ? value(state) : value;
+}
 
 /**
  * Slot em forma de função: recebe as variáveis da parte e `renderDefault`,

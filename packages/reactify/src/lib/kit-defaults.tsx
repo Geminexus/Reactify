@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
+import { isByBreakpoint } from "./breakpoints";
+import { resolvePartClass, type ClassNames, type ClassNameValue } from "./customization";
 import { warnOnce } from "./dev-warning";
 // Ciclo de import com o `kit-provider` (que monta o `KitDefaults`), pelo
 // `useHideClass`: só em tempo de render, quando os dois módulos já carregaram.
@@ -46,7 +48,6 @@ import type {
 import type { FormBuilderProps } from "../components/form/form-builder";
 import type { FormDialogProps } from "../components/form/form-dialog";
 import type { NavListProps } from "../components/shell/nav/nav-list";
-import type { ClassNames } from "./customization";
 import type { BreadcrumbsProps } from "../components/navigation/breadcrumbs/breadcrumbs";
 import type { CommandPaletteProps } from "../components/navigation/command-palette/command-palette";
 import type { PaginationProps } from "../components/navigation/pagination/pagination";
@@ -301,7 +302,12 @@ export type KitComponentName = keyof KitComponentDefaults;
  *
  * `className` e cada parte de `classNames` não substituem: somam pelo `cn`
  * do kit, dos `defaults` do `KitProvider` para dentro e por último a
- * instância. No conflito (`p-2` e `p-6`), vence o nível mais interno. Os
+ * instância. No conflito (`p-2` e `p-6`), vence o nível mais interno. Na peça
+ * que declara estado nas classes (`ClassNames<P, S>`), cada parte aceita aqui
+ * também uma função do estado, como na instância; a soma avalia cada nível
+ * com o estado. Valor por breakpoint numa prop vai como veio (`Button: {
+ * block: { mobile: true } }`), e a peça o resolve; na `global`, a prop que a
+ * peça só aceita em parte recebe o objeto só se todo valor dele couber. Os
  * `slots` substituem parte a parte, como as props de valor: vence o nível mais
  * específico que define a parte (`undefined` conta como não passado; `null`
  * é "sem conteúdo" e vence). A `global` não leva classes nem slots.
@@ -635,21 +641,31 @@ function resolveClassName(
 }
 
 // As `classNames` dos níveis somadas às da instância, parte a parte. Sem
-// `classNames` em nenhum nível, devolve as da instância como vieram.
+// `classNames` em nenhum nível, devolve as da instância como vieram. Parte só
+// com strings sai string; parte com função (na peça que declara estado) sai
+// função, que avalia cada nível com o estado e soma na mesma ordem (de fora
+// para dentro, a instância por último). A peça a lê pelo `resolvePartClass`.
 function resolveClassNames(
   levels: readonly KitDefaults[],
   component: KitComponentName,
   given: unknown,
-): Record<string, string> | undefined {
+): Record<string, ClassNameValue<unknown>> | undefined {
   const maps = [...ownValues(levels, component, "classNames"), given].filter(
-    (value): value is Record<string, string | undefined> =>
+    (value): value is Record<string, ClassNameValue<unknown> | undefined> =>
       typeof value === "object" && value !== null,
   );
   if (maps.length === 0) return undefined;
-  if (maps.length === 1 && maps[0] === given) return given as Record<string, string>;
+  if (maps.length === 1 && maps[0] === given) {
+    return given as Record<string, ClassNameValue<unknown>>;
+  }
   const parts = new Set(maps.flatMap((map) => Object.keys(map)));
-  const merged: Record<string, string> = {};
-  for (const part of parts) merged[part] = cn(...maps.map((map) => map[part]));
+  const merged: Record<string, ClassNameValue<unknown>> = {};
+  for (const part of parts) {
+    const values = maps.map((map) => map[part]);
+    merged[part] = values.some((value) => typeof value === "function")
+      ? (state) => cn(...values.map((value) => resolvePartClass(value, state)))
+      : cn(...(values as Array<string | undefined>));
+  }
   return merged;
 }
 
@@ -690,9 +706,25 @@ function defaultFor(
     if (access === false) continue;
     const shared = (level.global as Record<string, unknown> | undefined)?.[key];
     if (shared === undefined) continue;
-    if (access === true || access.includes(shared)) return shared;
+    if (access === true) return shared;
     // O primeiro nível que traz a global decide: fora do subconjunto da peça,
     // ela fica no próprio padrão, sem herdar de um nível de fora.
+    if (isByBreakpoint(shared)) {
+      // Objeto por breakpoint: vale inteiro, como veio, quando todo valor dele
+      // (inclusive o do `mobile`) está no subconjunto; quem resolve o
+      // breakpoint é a peça.
+      const outside = Object.values(shared).filter(
+        (item) => item !== undefined && !access.includes(item),
+      );
+      if (outside.length === 0) return shared;
+      warnOnce(
+        `${component}.${key}: o valor por breakpoint do global traz ` +
+          `${outside.map((item) => `"${String(item)}"`).join(", ")}, fora do que a peça aceita ` +
+          `(${access.map((item) => `"${String(item)}"`).join(", ")}); usando o padrão da peça.`,
+      );
+      return undefined;
+    }
+    if (access.includes(shared)) return shared;
     warnOnce(
       `${component} não aceita ${key} "${String(shared)}" do global; usando o padrão da peça.`,
     );
