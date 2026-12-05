@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import type { KitDensity, KitRounded } from "../../../foundations/vocabulary";
@@ -7,6 +7,7 @@ import { renderSlot, type ClassNames, type Slots } from "../../../lib/customizat
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { warnOnce } from "../../../lib/dev-warning";
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -206,6 +207,14 @@ export function Pagination(allProps: PaginationProps) {
     onChange: onPageChange,
     name: "Pagination.page",
   });
+  const frozen = pageProp !== undefined && onPageChange === undefined;
+  useEffect(() => {
+    if (frozen) {
+      warnOnce(
+        "Pagination.page: controlada sem onPageChange, a página não muda ao clicar. Passe onPageChange ou troque page por defaultPage.",
+      );
+    }
+  }, [frozen]);
   if (pageCount <= 1) return null;
   const sizeClass = densityButtonClasses[density];
   const step = (className: string | undefined) => cn(sizeClass, className);

@@ -69,6 +69,14 @@ describe("Pagination", () => {
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 
+  it("page sem onPageChange avisa em desenvolvimento que a página fica parada", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Pagination page={2} pageCount={12} />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("Pagination.page"));
+    error.mockRestore();
+  });
+
   it("defaultPage abre na página pedida", () => {
     render(<Pagination pageCount={12} defaultPage={5} />);
     expect(screen.getByRole("button", { name: "Página 5" })).toHaveAttribute(
