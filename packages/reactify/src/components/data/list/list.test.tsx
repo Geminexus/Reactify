@@ -158,6 +158,7 @@ describe("List com clique no item", () => {
           id: row.id,
           title: row.name,
           href: row.id === padaria.id ? `#/clientes/${row.id}` : undefined,
+          description: "Inativo: cadastro bloqueado.",
           disabled: true,
         })}
         onItemClick={onItemClick}
@@ -181,6 +182,66 @@ describe("List com clique no item", () => {
     );
 
     expect(error).toHaveBeenCalledWith(expect.stringContaining("`href` e `onClick`"));
+    error.mockRestore();
+  });
+});
+
+describe("List com item desabilitado", () => {
+  it("as ações do item desabilitado ficam inertes: nem o clique nem o teclado abrem", async () => {
+    const onEdit = vi.fn();
+    render(
+      <List
+        label="Clientes"
+        items={[padaria]}
+        render={(row) => ({
+          id: row.id,
+          title: row.name,
+          description: "Inativo: cadastro bloqueado pelo financeiro.",
+          actions: [{ id: "edit", label: "Editar", onSelect: onEdit }],
+          disabled: true,
+        })}
+      />,
+    );
+
+    const menu = screen.getByRole("button", { name: "Ações de Padaria Central" });
+    expect(menu).toBeDisabled();
+    await userEvent.click(menu);
+    await userEvent.tab();
+    expect(menu).not.toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(screen.queryByRole("menuitem", { name: "Editar" })).not.toBeInTheDocument();
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("item desabilitado sem description avisa em dev que falta o motivo", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <List
+        label="Fornecedores"
+        items={[oficina]}
+        render={(row) => ({ id: row.id, title: row.name, disabled: true })}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`disabled` sem `description`"));
+    error.mockRestore();
+  });
+});
+
+describe("List com columns", () => {
+  it("columns fora do layout grid avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <List
+        layout="media"
+        label="Clientes"
+        items={[padaria]}
+        columns={2}
+        render={(row) => ({ id: row.id, title: row.name })}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`columns` só vale"));
     error.mockRestore();
   });
 });
