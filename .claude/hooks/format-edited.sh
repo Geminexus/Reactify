@@ -4,17 +4,29 @@
 # Barato (~1s) e roda em background, então não atrasa o turno. Evita que a
 # formatação se acumule até o commit, onde o hook de pre-commit barraria.
 #
+# Também anota a edição de código feita pela sessão principal (sem `agent_id`),
+# para o hook de Stop verificar só quando o turno mexeu em código. Edição de
+# subagente não entra: ele verifica o próprio trabalho antes do commit, e a
+# árvore pela metade dele não deve reprovar o turno de quem coordena.
+#
 # Portável: descobre a raiz pelo git e delega ao Makefile, que resolve imagem e
 # usuário. Nada de caminho absoluto desta máquina.
 set -euo pipefail
 
 command -v jq >/dev/null || exit 0
 
+entrada=$(cat)
 raiz=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-arquivo=$(jq -r '.tool_response.filePath // .tool_input.file_path // empty') || exit 0
+arquivo=$(printf '%s' "$entrada" | jq -r '.tool_response.filePath // .tool_input.file_path // empty') || exit 0
 [ -n "$arquivo" ] || exit 0
 
 rel=${arquivo#"$raiz"/}
+
+# O mesmo recorte do hook de Stop: código do pacote, dos apps e dos scripts.
+agente=$(printf '%s' "$entrada" | jq -r '.agent_id // empty')
+if [ -z "$agente" ] && printf '%s' "$rel" | grep -qE '^(packages|apps|scripts)/.*\.(ts|tsx|js|jsx|mjs|cjs)$'; then
+  printf '%s\n' "$rel" >> "$(git -C "$raiz" rev-parse --git-dir)/claude-main-edits"
+fi
 
 # O mesmo recorte do hook de pre-commit: só o pacote, os apps e as extensões
 # que o prettier deles cobre.
