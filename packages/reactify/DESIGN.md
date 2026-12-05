@@ -1,24 +1,26 @@
 ---
 name: UI Kit
-description: Kit de interface para ferramentas de trabalho diário — papel quente, tinta preta, vermelho da marca só nos detalhes.
+description: Kit de interface para ferramentas de trabalho diário — papel frio, tinta azul-marinho, o azul da marca como única cor de ação e o teal só nos detalhes.
 colors:
-  brand: "oklch(0.603 0.233 20.55)"
-  primary: "oklch(0.56 0.225 20.55)"
+  brand: "oklch(0.6 0.19 255)"
+  primary: "oklch(0.56 0.19 255)"
   primary-foreground: "oklch(1 0 0)"
-  background: "oklch(0.985 0.004 85)"
-  foreground: "oklch(0.2 0.008 55)"
-  card: "oklch(0.995 0.002 85)"
+  brand-accent: "oklch(0.757 0.134 184)"
+  brand-accent-foreground: "oklch(0.5 0.1 185)"
+  background: "oklch(0.985 0.005 240)"
+  foreground: "oklch(0.25 0.07 262)"
+  card: "oklch(0.998 0.002 240)"
   popover: "oklch(1 0 0)"
-  secondary: "oklch(0.935 0.008 80)"
-  muted: "oklch(0.955 0.006 80)"
-  muted-foreground: "oklch(0.48 0.012 60)"
-  accent: "oklch(0.925 0.01 80)"
+  secondary: "oklch(0.94 0.014 245)"
+  muted: "oklch(0.962 0.01 240)"
+  muted-foreground: "oklch(0.48 0.035 255)"
+  accent: "oklch(0.925 0.02 245)"
   destructive: "oklch(0.5 0.17 40)"
   destructive-foreground: "oklch(1 0 0)"
-  border: "oklch(0.885 0.008 75)"
-  input: "oklch(0.64 0.01 70)"
-  sidebar: "oklch(0.965 0.006 80)"
-  sidebar-accent: "oklch(0.92 0.01 80)"
+  border: "oklch(0.89 0.015 245)"
+  input: "oklch(0.64 0.015 250)"
+  sidebar: "oklch(0.97 0.01 240)"
+  sidebar-accent: "oklch(0.93 0.017 245)"
   state-warning: "oklch(0.92 0.11 98)"
   state-warning-foreground: "oklch(0.38 0.08 75)"
   state-info: "oklch(0.91 0.06 355)"
@@ -29,27 +31,27 @@ colors:
   state-success-foreground: "oklch(0.38 0.08 155)"
   state-danger: "oklch(0.92 0.05 40)"
   state-danger-foreground: "oklch(0.44 0.15 38)"
-  primary-outline: "oklch(0.5 0.2 20.55)"
+  primary-outline: "oklch(0.48 0.19 255)"
   state-warning-solid: "oklch(0.84 0.15 92)"
   state-warning-solid-foreground: "oklch(0.3 0.06 75)"
   state-info-solid: "oklch(0.5 0.16 355)"
   state-progress-solid: "oklch(0.5 0.14 250)"
   state-success-solid: "oklch(0.48 0.11 155)"
   state-danger-solid: "oklch(0.52 0.18 32)"
-  background-dark: "oklch(0.165 0.004 60)"
-  foreground-dark: "oklch(0.95 0.006 85)"
-  card-dark: "oklch(0.195 0.005 60)"
-  popover-dark: "oklch(0.215 0.005 60)"
-  secondary-dark: "oklch(0.265 0.006 60)"
-  muted-dark: "oklch(0.235 0.005 60)"
-  muted-foreground-dark: "oklch(0.72 0.01 75)"
-  accent-dark: "oklch(0.285 0.007 60)"
+  background-dark: "oklch(0.19 0.035 258)"
+  foreground-dark: "oklch(0.96 0.012 240)"
+  card-dark: "oklch(0.22 0.038 258)"
+  popover-dark: "oklch(0.24 0.04 258)"
+  secondary-dark: "oklch(0.28 0.04 258)"
+  muted-dark: "oklch(0.25 0.038 258)"
+  muted-foreground-dark: "oklch(0.76 0.03 245)"
+  accent-dark: "oklch(0.3 0.045 258)"
   destructive-dark: "oklch(0.72 0.15 40)"
   destructive-foreground-dark: "oklch(0.165 0.004 60)"
-  border-dark: "oklch(0.3 0.006 60)"
-  input-dark: "oklch(0.51 0.008 60)"
-  sidebar-dark: "oklch(0.185 0.005 60)"
-  sidebar-accent-dark: "oklch(0.27 0.007 60)"
+  border-dark: "oklch(0.33 0.04 258)"
+  input-dark: "oklch(0.51 0.015 255)"
+  sidebar-dark: "oklch(0.21 0.036 258)"
+  sidebar-accent-dark: "oklch(0.29 0.042 258)"
   state-warning-dark: "oklch(0.34 0.07 90)"
   state-warning-foreground-dark: "oklch(0.92 0.1 95)"
   state-info-dark: "oklch(0.32 0.07 355)"
@@ -60,7 +62,8 @@ colors:
   state-success-foreground-dark: "oklch(0.9 0.08 155)"
   state-danger-dark: "oklch(0.32 0.08 35)"
   state-danger-foreground-dark: "oklch(0.88 0.08 40)"
-  primary-outline-dark: "oklch(0.74 0.15 20.55)"
+  primary-outline-dark: "oklch(0.74 0.15 255)"
+  brand-accent-foreground-dark: "oklch(0.82 0.12 180)"
   state-warning-solid-dark: "oklch(0.84 0.13 92)"
   state-info-solid-dark: "oklch(0.78 0.11 355)"
   state-progress-solid-dark: "oklch(0.78 0.1 245)"
@@ -68,50 +71,50 @@ colors:
   state-danger-solid-dark: "oklch(0.74 0.14 38)"
 typography:
   display:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.75rem"
     fontWeight: 700
     lineHeight: "2.25rem"
     letterSpacing: "-0.02em"
   heading:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 650
     lineHeight: "1.75rem"
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: "1.5rem"
   body:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: "1.5rem"
   ui:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: "1.25rem"
   meta:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: "1.25rem"
   meta-medium:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: "1.25rem"
   column-header:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: "1.25rem"
     letterSpacing: "0.025em"
   caption:
-    fontFamily: "Public Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 600
     lineHeight: "1.125rem"
@@ -260,20 +263,21 @@ components:
 
 ## Overview
 
-**Creative North Star: "O Talão de Ordem de Serviço"**
+**Creative North Star: "O Esquema Montado"**
 
-A estrutura é a que todo mundo já sabe usar: barra lateral, página com cabeçalho, administração em tabelas, listas e formulários. O kit não inventa layout; põe o acabamento nos detalhes de um talão de ordem de serviço. Cada registro tem um código curto em mono tabular ("Nº 4F2A9C"), cada etapa recebe um carimbo de estado em caixa alta com fio, formulários e tabelas são pautados por fios finos de 1px, e a hierarquia vem de peso, caixa e fio, não de cor ou tamanho grande.
+O kit nasce do esquema: a chave tipada (`{ }`) que descreve um formulário, uma coluna ou uma ação vira um painel de interface composto, pronto para uso. A estrutura é a que todo mundo já sabe usar: barra lateral, página com cabeçalho, administração em tabelas, listas e formulários. O kit não inventa layout; põe a precisão nos detalhes de registro. Cada registro tem um código curto em mono tabular ("Nº 4F2A9C"), cada etapa recebe um carimbo de estado em caixa alta com fio, formulários e tabelas são pautados por fios finos de 1px, e a hierarquia vem de peso, caixa e fio, não de cor ou tamanho grande.
 
-O material é papel quase branco e quente com tinta preta no tema claro, e preto quente com texto cor de papel no escuro. O vermelho da marca é o token `brand` do tema padrão e aparece pouco e com função: foco, cursor de texto, sublinhado de link, seleção e marcas pequenas. Um tema próprio troca a marca sem mexer nas peças (ver Customization Layers). A ação principal usa um vermelho derivado um pouco mais escuro, para passar contraste AA com texto branco. Estados são cores chapadas e claras, como as vias coloridas de um talão, sempre acompanhadas de ícone e rótulo.
+O material é papel frio, quase branco com um toque de gelo, e tinta azul-marinho no tema claro; no escuro, azul-noite com texto de papel frio. O azul da marca é a única cor de ação e de foco: o token `brand` do tema padrão aparece pouco e com função (foco, cursor de texto, sublinhado de link, seleção e marcas pequenas), e a ação principal usa um azul derivado um pouco mais escuro, para passar contraste AA com texto branco. O teal é o acento da marca e vive só como marca pequena decorativa (um ponto, um fio, um detalhe do logo), nunca como texto, botão ou fundo. Um tema próprio troca a marca sem mexer nas peças (ver Customization Layers). Estados são cores chapadas e claras, como vias de um registro, sempre acompanhadas de ícone e rótulo.
 
-A densidade é de ferramenta de trabalho: escala de texto entre 13px e 20px nas peças, linhas de tabela de 53px no padrão (45px na compacta, 61px na confortável) sob um cabeçalho de 40px, botões de 36px na mesa e 44px no celular. O ritmo é calmo, sem gradiente, sem brilho e sem cartão solto flutuando no vazio.
+A densidade é de ferramenta de trabalho: escala de texto entre 13px e 20px nas peças, linhas de tabela de 53px no padrão (45px na compacta, 61px na confortável) sob um cabeçalho de 40px, botões de 36px na mesa e 44px no celular. O ritmo é calmo e preciso: sem gradiente nas peças (o gradiente azul para teal é só do logo), sem brilho e sem cartão solto flutuando no vazio.
 
 **Key Characteristics:**
 
-- Papel quente e tinta preta; vermelho da marca só em marcas pequenas e no foco.
+- Papel frio e tinta azul-marinho; o azul da marca é a única cor de ação e de foco.
+- Teal só como marca pequena decorativa; texto teal usa o tom escurecido (`brand-accent-foreground`).
 - Fios de 1px como estrutura: cabeçalho de página, divisão de seção, pauta de tabela, contorno de carimbo.
 - Carimbo de estado em caixa alta com fio na cor da tinta do estado.
-- Forma arredondada com raio por papel (6px a 16px; pílula no estado) e sombra curta e macia.
+- Forma arredondada com raio por papel (6px a 16px; pílula no estado) e sombra curta e macia, tingida de azul-marinho.
 - Movimento curto e perceptível: popup cresce do gatilho, lista reacomoda, gesto sempre com botão junto.
 - Algarismos tabulares em valor, quantidade, contagem, data e duração; mono só em código e identificadores.
 - Um vocabulário de props em toda peça (`variant`, `color`, `density`, `rounded`) e um foco visível só.
@@ -281,30 +285,35 @@ A densidade é de ferramenta de trabalho: escala de texto entre 13px e 20px nas 
 
 ## Colors
 
-Papel quente e tinta preta em OKLCH, com um único vermelho de marca e cinco vias de estado chapadas; cada token tem par no tema escuro (sufixo `-dark` no frontmatter, classe `.dark` no código).
+Papel frio e tinta azul-marinho em OKLCH, com um único azul de ação, um teal decorativo e cinco vias de estado chapadas; cada token tem par no tema escuro (sufixo `-dark` no frontmatter, classe `.dark` no código).
 
 ### Primary
 
-- **Vermelho da Marca** (brand; `#EC1940` no tema padrão): logo, anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas (o feriado no calendário). Nunca é fundo de botão nem cor de erro.
-- **Vermelho de Ação** (primary): fundo do botão principal. É a marca escurecida o bastante para texto branco passar AA; no hover escurece mais 12% em direção ao preto.
-- **Vermelho de Contorno** (primary-outline): texto e contorno da primária nas variantes sem fundo sólido (`tonal`, `outlined`, `text`, `plain`) e a etapa atual do Stepper; no escuro clareia para ler sobre o preto quente.
+- **Azul da Marca** (brand; `#087CF0` no tema padrão): anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas (o feriado no calendário). Nunca é fundo de botão nem cor de erro.
+- **Azul de Ação** (primary): fundo do botão principal. É a marca escurecida o bastante para texto branco passar AA (perto do azul profundo `#0050CF`); no hover escurece mais 12% em direção ao preto.
+- **Azul de Contorno** (primary-outline): texto e contorno da primária nas variantes sem fundo sólido (`tonal`, `outlined`, `text`, `plain`) e a etapa atual do Stepper; no escuro clareia para ler sobre o azul-noite.
+
+### Secondary
+
+- **Teal da Marca** (brand-accent; `#00CBB9`): acento decorativo da marca, só em marca pequena que não é texto (ponto de destaque, fio curto, detalhe de ilustração). Não passa contraste de texto e não leva ação.
+- **Teal de Texto** (brand-accent-foreground): o mesmo matiz escurecido no claro e clareado no escuro, para o raro texto teal (rótulo de seção, número de destaque) passar AA sobre fundo e cartão.
 
 ### Neutral
 
-- **Papel Quente** (background): fundo da aplicação no claro. **Preto Quente** (background-dark) no escuro.
-- **Tinta** (foreground / foreground-dark): todo texto principal.
+- **Papel Frio** (background): fundo da aplicação no claro. **Azul-Noite** (background-dark) no escuro.
+- **Tinta Marinho** (foreground / foreground-dark): todo texto principal; azul-marinho no claro, papel frio no escuro.
 - **Folha** (card): cartão, cartão de linha da tabela. **Popover** é branco puro no claro, um degrau acima do cartão no escuro.
 - **Superfície** (surface): não é cor própria, é o fundo do contêiner em volta. Peça fixa que cobre o que rola (cabeçalho e rodapé da DataTable) pinta `bg-surface`: o `Card` define `--surface` com o próprio fundo e, fora dele, vale o papel.
-- **Papel Batido** (secondary, muted, accent): três degraus de cinza quente para hover, faixa de seleção em massa, item ativo e selo neutro.
-- **Tinta Apagada** (muted-foreground): metadados, cabeçalho de coluna, descrição, rótulo de grupo da navegação.
+- **Papel Batido** (secondary, muted, accent): três degraus de cinza frio, levemente azulado, para hover, faixa de seleção em massa, item ativo e selo neutro.
+- **Tinta Apagada** (muted-foreground): metadados, cabeçalho de coluna, descrição, rótulo de grupo da navegação; um cinza-ardósia.
 - **Fio** (border): o fio de 1px de toda divisão estrutural.
 - **Fio de Campo** (input): borda de campo e do botão secundário, mais firme que o fio para atingir 3:1 sobre fundo e cartão (WCAG 1.4.11).
 - **Barra Lateral** (sidebar, sidebar-accent): fundo da navegação lateral e do item ativo, um degrau abaixo do papel.
-- **Tijolo** (destructive): erro e ação destrutiva, num tom diferente do vermelho da marca; no escuro clareia e passa a levar texto escuro.
+- **Tijolo** (destructive): erro e ação destrutiva, num tom quente longe do azul da ação; no escuro clareia e passa a levar texto escuro.
 
 ### Vias de estado
 
-- **Via Azul** (state-progress): em andamento. É azul para nunca se confundir com a primária vermelha nem com o erro.
+- **Via Azul-Clara** (state-progress): em andamento. Azul claro e calmo, de croma baixo: lê como processo, não como ação; nunca se confunde com o erro.
 - **Via Amarela** (state-warning): aguardando a pessoa (pergunta, aprovação).
 - **Via Verde** (state-success): concluído, dado baixa.
 - **Via Salmão** (state-danger): falhou. Fundo claro de tom tijolo, tinta tijolo escura.
@@ -314,27 +323,29 @@ Cada via tem um fundo chapado e uma tinta própria (`-foreground`); o par é ver
 
 ### Tons sólidos
 
-Cada estado tem também um sólido (`state-*-solid`) para a variante `flat`: escuro com texto branco no claro (o amarelo leva tinta escura), claro com texto em preto quente no escuro. Os tons do vocabulário são `primary`, `neutral`, `info`, `progress`, `success`, `warning`, `danger` (o estado de erro) e `destructive` (a ação que apaga); `color` aceita também uma cor livre, de que fundo, hover e contorno saem por `color-mix`, com o AA do texto por conta de quem passa a cor.
+Cada estado tem também um sólido (`state-*-solid`) para a variante `flat`: escuro com texto branco no claro (o amarelo leva tinta escura), claro com texto escuro no escuro. Os tons do vocabulário são `primary`, `neutral`, `info`, `progress`, `success`, `warning`, `danger` (o estado de erro) e `destructive` (a ação que apaga); `color` aceita também uma cor livre, de que fundo, hover e contorno saem por `color-mix`, com o AA do texto por conta de quem passa a cor.
 
 ### Named Rules
 
-**The Marca Pequena Rule.** O vermelho `brand` vive em foco, link, cursor, seleção e marcas pequenas. Superfície grande vermelha só existe no botão principal, com o vermelho de ação, e há um por área.
+**The Um Azul Rule.** O azul é a única cor de ação e de foco. O `brand` vive em foco, link, cursor, seleção e marcas pequenas; superfície grande azul só existe no botão principal, com o azul de ação, e há um por área.
 
-**The Foco Único Rule.** Todo foco de teclado é o mesmo contorno sólido de 2px na cor `ring` (o vermelho da marca), de uma fonte só (`focus-outline` em `foundations/focus.css`): afastado 2px na peça solta (botão, link, etapa), 2px para dentro na peça encostada numa borda que corta ou na vizinha (linha de tabela, item de lista, item de barra) e rente à borda nos campos e nas abas, que somam o anel translúcido e a borda em `ring`. Contorno, e não sombra, porque aparece também no modo de cores forçadas do sistema. Nunca `outline-none` sem um foco desenhado no lugar.
+**The Teal Pequeno Rule.** O teal (`brand-accent`) é só marca pequena decorativa: nunca texto, botão, fundo, estado ou foco. Texto teal, quando existe, usa `brand-accent-foreground`.
 
-**The Andamento Em Tinta Rule.** O que já foi feito se pinta em tinta (`foreground`): a etapa concluída do `Stepper`, a barra de ligação e a seta. O vermelho fica só como marca pequena no anel e no número da etapa atual, no contorno da primária (`primary-outline`), para não disputar com o botão principal.
+**The Foco Único Rule.** Todo foco de teclado é o mesmo contorno sólido de 2px na cor `ring` (o azul da marca), de uma fonte só (`focus-outline` em `foundations/focus.css`): afastado 2px na peça solta (botão, link, etapa), 2px para dentro na peça encostada numa borda que corta ou na vizinha (linha de tabela, item de lista, item de barra) e rente à borda nos campos e nas abas, que somam o anel translúcido e a borda em `ring`. Contorno, e não sombra, porque aparece também no modo de cores forçadas do sistema. Nunca `outline-none` sem um foco desenhado no lugar.
+
+**The Andamento Em Tinta Rule.** O que já foi feito se pinta em tinta (`foreground`): a etapa concluída do `Stepper`, a barra de ligação e a seta. O azul fica só como marca pequena no anel e no número da etapa atual, no contorno da primária (`primary-outline`), para não disputar com o botão principal.
 
 **The Cor Nunca Sozinha Rule.** Todo estado leva ícone e rótulo em palavras além da cor; erro e ação destrutiva levam ícone e texto.
 
-**The Erro Não É Marca Rule.** Erro usa o tijolo (`destructive`, `state-danger`), nunca o vermelho da marca.
+**The Erro Não É Marca Rule.** Erro usa o tijolo (`destructive`, `state-danger`), nunca o azul nem o teal da marca.
 
 ## Typography
 
-**Display Font:** Public Sans Variable (com ui-sans-serif, system-ui), pelo token `--font-display`
-**Body Font:** Public Sans Variable (com ui-sans-serif, system-ui), pelo token `--font-sans`
+**Display Font:** Inter Variable (com ui-sans-serif, system-ui), pelo token `--font-display`
+**Body Font:** Inter Variable (com ui-sans-serif, system-ui), pelo token `--font-sans`
 **Label/Mono Font:** JetBrains Mono Variable (com ui-monospace), pelo token `--font-mono`, só para código e identificadores
 
-**Character:** Uma única sans de trabalho, neutra e legível, cuja hierarquia vem do peso (400 a 700) e do tracking negativo nos títulos; a mono entra como a tinta do carimbo de numeração, nunca como decoração.
+**Character:** Uma única sans de produto, precisa e neutra, a mesma da marca, cuja hierarquia vem do peso (400 a 700) e do tracking negativo nos títulos; a mono entra como a tinta do carimbo de numeração e do esquema, nunca como decoração.
 
 As famílias e os pesos são tokens. `--font-display` é a família de `heading` e `display` (hoje a mesma sans); a regra pega só a classe sem variante, então numa variante responsiva (`md:text-heading`) a peça soma `font-display`. Os pesos `--font-weight-normal`, `-medium`, `-semibold` e `-bold` (400, 500, 600, 700) têm os nomes do Tailwind, então `font-semibold` e o papel `title` leem o mesmo token; o `heading` usa a média de `semibold` e `bold` (650 na fonte variável). A escala está em `rem`: o `font-size` do `<html>` escala tudo junto.
 
@@ -424,14 +435,14 @@ Toda peça fala a mesma língua (`foundations/vocabulary.ts`); cada componente d
 Firmes e macios: caixa arredondada de botão (`md`), rótulo em peso 500, afundam 3% ao pressionar.
 
 - **Shape:** cantos arredondados (12px, `md`).
-- **`flat` + `primary`:** vermelho de ação com texto branco, sem sombra; 44px de altura no celular, 36px a partir de 640px, 16px de padding lateral. Uma por área.
-- **Hover / Focus:** hover escurece o fundo 12% em direção ao preto (duração rápida, curva de entrada); foco é contorno de 2px no vermelho da marca, afastado 2px. Pressionado afunda para 97% na duração de toque e volta; no movimento reduzido não afunda. Desabilitado fica a 55%.
+- **`flat` + `primary`:** azul de ação com texto branco, sem sombra; 44px de altura no celular, 36px a partir de 640px, 16px de padding lateral. Uma por área.
+- **Hover / Focus:** hover escurece o fundo 12% em direção ao preto (duração rápida, curva de entrada); foco é contorno de 2px no azul da marca, afastado 2px. Pressionado afunda para 97% na duração de toque e volta; no movimento reduzido não afunda. Desabilitado fica a 55%.
 - **Carregando:** não esmaece, segue focável e marca `aria-busy`. Com ícone à esquerda, o indicador toma o lugar do ícone; sem ícone, cobre o rótulo, que fica transparente; em `text` e `plain` sem ícone, entra antes do rótulo visível. O rótulo não muda ("Salvar" continua "Salvar"), então a largura não muda. Com `loadingVariant="border"`, nenhum indicador gira: um traço na cor do texto percorre a borda do botão, no raio dele, e o conteúdo fica à vista.
 - **Sucesso:** ✓ e um rótulo curto ("Salvo" por padrão; só o ✓ no tamanho `icon`) na mesma célula do conteúdo normal, de modo que a largura é a da camada maior e não salta. O conteúdo sai na duração rápida com a curva de saída; o sucesso entra na duração base, com fade e 4px de subida, a partir da metade da saída, para os rótulos não parecerem duplicados. Uma região `polite` fora do botão anuncia o rótulo; quem usa controla a volta ao normal (o kit sugere 1,6s).
 - **`outlined` (padrão, `color="neutral"`):** sem fundo, com fio de campo (`input`) e tinta; hover vai para papel batido (`accent`) e o fio não muda.
 - **`text`:** sem caixa; hover em papel batido (`accent`). Para barra, linha e cabeçalho de coluna ordenável.
 - **`color="destructive"`:** tijolo (em `flat`, com texto branco), sempre com ícone e texto.
-- **`plain`:** tinta com sublinhado de 1px no vermelho da marca, 4px abaixo; hover engrossa o sublinhado para 2px.
+- **`plain`:** tinta com sublinhado de 1px no azul da marca, 4px abaixo; hover engrossa o sublinhado para 2px.
 - **Tamanhos:** `sm` 32px para lista densa; `lg` 48px (40px na mesa) com rótulo em title; `icon` quadrado de 44px (36px na mesa), sempre com nome acessível.
 
 ### Barra de ações (ActionBar e ActionMenu)
@@ -468,7 +479,7 @@ O `Card` é o quadro do kit, com título (title), descrição (meta, tinta apaga
 ### Inputs / Fields
 
 - **Style:** fio de campo de 1px, fundo transparente (no escuro, o fio de campo a 30%), cantos de campo (10px, `sm`), sombra assentada; 44px no celular e 36px a partir de 768px.
-- **Focus:** a borda passa ao vermelho da marca e um halo de 3px no mesmo vermelho a 50% envolve o campo.
+- **Focus:** a borda passa ao azul da marca e um halo de 3px no mesmo azul a 50% envolve o campo.
 - **Error / Disabled:** inválido troca a borda para tijolo com halo tijolo a 20%; desabilitado esmaece a 50%. O campo numérico usa algarismos tabulares e botões de passo de 44px.
 - **Filled:** variante de fundo tingido (`muted`) com só o fio de baixo, em texto apagado (o fio de campo não chega a 3:1 sobre `muted`), e cantos de baixo retos, mesmo com raio pedido (que vale só em cima). Foco e erro iguais aos do padrão.
 - **Moldura:** densidade (`compact` 32px, `default` 36px, `comfortable` 40px a partir de 768px; 44, 44 e 48px no celular), raio sobrescrevível e ícones decorativos antes e depois do controle, dentro da moldura; clicar no ícone foca o campo.
@@ -508,8 +519,8 @@ Linhas de registro sobre o `ListItem`: mídia ou ícone, título (UI), descriç�
 - **Variantes:** `simple` e `media` são linhas com 12px de padding lateral e 12px de respiro (densidade `comfortable`); `grid` é uma grade de cartões (16px de raio, fio, sombra assentada, 16px por 8px de padding), com uma coluna, duas a partir de 640px e três a partir de 1280px.
 - **Mídia:** placa de 40px, cantos `md`; neutra (papel batido com fio) ou tingida na via de um estado (`accent`), como reforço do tipo do registro.
 - **Divisor:** `none` (padrão) deixa 4px entre os itens, cada um com cantos de item (`sm`); `line` põe fio de 1px só entre os itens, nada acima do primeiro nem abaixo do último, como na tabela; `inset` começa o fio onde começa o texto (12px, ou 64px depois da mídia), e o último item fica sem fio.
-- **Hover:** papel batido (`muted`) a 60% no item com link; a área de clique é o item inteiro e o contorno de foco (2px no vermelho do foco) acende o item quando o link do título recebe foco.
-- **Escolhido** (`selected`): fundo de destaque neutro (`accent`, o degrau mais escuro do papel batido), fio interno de 1px em tinta apagada (3:1 sobre `accent`; na grade, a borda do cartão escurece) e título no peso 600 na cor do texto; `aria-current` para o leitor de tela. Marcada (caixa de seleção, várias, como a linha da tabela) = `muted`; atual (`aria-current`, uma) = `accent` + fio. O vermelho fica para a ação principal: título vermelho leria como erro. No Autocomplete, a opção escolhida leva o peso 600 e um visto à direita; o destaque do teclado é o mesmo `accent`.
+- **Hover:** papel batido (`muted`) a 60% no item com link; a área de clique é o item inteiro e o contorno de foco (2px no azul do foco) acende o item quando o link do título recebe foco.
+- **Escolhido** (`selected`): fundo de destaque neutro (`accent`, o degrau mais escuro do papel batido), fio interno de 1px em tinta apagada (3:1 sobre `accent`; na grade, a borda do cartão escurece) e título no peso 600 na cor do texto; `aria-current` para o leitor de tela. Marcada (caixa de seleção, várias, como a linha da tabela) = `muted`; atual (`aria-current`, uma) = `accent` + fio. O azul fica para a ação principal: título azul leria como link. No Autocomplete, a opção escolhida leva o peso 600 e um visto à direita; o destaque do teclado é o mesmo `accent`.
 
 ### Aviso (Alert)
 
@@ -533,7 +544,7 @@ Cartão passageiro sobre a página: quadro (`xl`) em popover, fio de 1px, sombra
 
 Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor. Cada etapa tem uma bolinha de 28px com o número em meta tabular e o título em UI (descrição em meta, tinta apagada).
 
-- **Estados:** concluída é a bolinha cheia em tinta com o ✓ (`check` do kit); atual tem o contorno e o número no vermelho de contorno da primária (`primary-outline`); futura tem o fio e o texto apagados; indisponível (`disabled`) tem o mesmo tom, com a bolinha tracejada e o título riscado, para não depender só da cor. O leitor de tela ouve o estado junto do título (a com erro e indisponível ouve os dois), mesmo com o slot `content` trocando o texto, e a atual leva `aria-current="step"` (ver The Andamento Em Tinta Rule).
+- **Estados:** concluída é a bolinha cheia em tinta com o ✓ (`check` do kit); atual tem o contorno e o número no azul de contorno da primária (`primary-outline`); futura tem o fio e o texto apagados; indisponível (`disabled`) tem o mesmo tom, com a bolinha tracejada e o título riscado, para não depender só da cor. O leitor de tela ouve o estado junto do título (a com erro e indisponível ouve os dois), mesmo com o slot `content` trocando o texto, e a atual leva `aria-current="step"` (ver The Andamento Em Tinta Rule).
 - **`default`:** a partir de 768px (`md`) fica em linha, com um fio de 2px e a seta (`separator` do kit) entre as etapas: o conjunto parte de 64px, o fio nunca fica abaixo de 24px e o título para em 240px e quebra. Abaixo de 768px empilha como o `vertical`.
 - **`compact`:** etapas lado a lado com um fio de 2px no topo, cheio na concluída e na atual; abaixo de 768px empilha.
 - **`vertical`:** coluna, com a linha de ligação de 2px da bolinha até a próxima etapa e 24px entre etapas.
@@ -582,7 +593,7 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 - **Troca no lugar** (painel de aba, esqueleto para conteúdo, faixa de alterações não salvas, sucesso do botão): fade com 4px de subida.
 - **Esqueleto para conteúdo** (List, DataTable): a região que chega entra com o fade de 4px de subida na duração base; numa nova busca o nó fica o mesmo e o conteúdo não pisca de novo. Na DataTable o cabeçalho e as colunas da carga são os da tabela pronta, mas a região inteira (cabeçalho incluso) entra com o fade.
 - **Barra de recarga** (DataTable com dado na tela): uma barra linear indeterminada de 4px corre centrada no fio de baixo do cabeçalho (no cartão, no vão entre o total e o primeiro cartão), em ciclo contínuo; sobreposta, aparece e some sem mudar a altura de nada, e as linhas seguem à vista. Com movimento reduzido, fica cheia, esmaecida e parada.
-- **Progresso** (`Progress`, barra ou anel): a cor padrão é o azul de andamento, nunca o vermelho da marca. Com valor, o preenchimento anda até o valor novo na duração base, com a curva de entrada; sem valor, a barra tem um traço de 40% que percorre a trilha e o anel, um arco de um quarto que gira, os dois no ciclo contínuo. Com movimento reduzido, o valor troca direto e o indeterminado fica cheio, esmaecido e parado. A trilha é o fio (`border`), que se lê em fundo e cartão nos dois temas; o traço passa 3:1 contra a trilha e as superfícies (a `primary` usa `primary-outline`). O número dentro do anel usa espaçamento normal, com algarismos tabulares.
+- **Progresso** (`Progress`, barra ou anel): a cor padrão é o azul claro de andamento, nunca o azul saturado da primária. Com valor, o preenchimento anda até o valor novo na duração base, com a curva de entrada; sem valor, a barra tem um traço de 40% que percorre a trilha e o anel, um arco de um quarto que gira, os dois no ciclo contínuo. Com movimento reduzido, o valor troca direto e o indeterminado fica cheio, esmaecido e parado. A trilha é o fio (`border`), que se lê em fundo e cartão nos dois temas; o traço passa 3:1 contra a trilha e as superfícies (a `primary` usa `primary-outline`). O número dentro do anel usa espaçamento normal, com algarismos tabulares.
 - **Listas que ganham ou perdem item** (List, chips de filtro, arquivos do campo de arquivo, campos que aparecem no FormBuilder): o item entra com fade e 4px de subida, sai com fade, e os vizinhos deslizam para a posição nova. A primeira renderização não anima.
 - **Borda de carregamento** (Button com `loadingVariant="border"`, campo com `loading`): um traço de 2px na cor do texto dá voltas pela borda, por dentro dela, no raio da peça (papel, `rounded`, pílula). O traço anda por comprimento de borda, não por ângulo: mesma velocidade e mesmo tamanho em toda a volta, também em campo largo. No campo `filled`, o traço corre só no fio de baixo. Uma volta dura o ciclo contínuo (1600ms, ritmo constante).
 - **Indicador do radio:** a marca cresce de 50% com fade na duração rápida e na curva de entrada; sai na duração de toque e na curva de saída.
@@ -623,7 +634,8 @@ Ao lado das camadas, o `KitProvider` leva as `messages`, o `locale` e a `currenc
 
 ### Do:
 
-- **Do** reservar o vermelho `brand` para foco, link, cursor, seleção e marcas pequenas, e usar o vermelho de ação só no botão principal, um por área.
+- **Do** usar o azul como a única cor de ação e de foco: `brand` em foco, link, cursor, seleção e marcas pequenas, e o azul de ação só no botão principal, um por área.
+- **Do** limitar o teal (`brand-accent`) a marca pequena decorativa; texto teal usa `brand-accent-foreground`.
 - **Do** marcar estrutura com fio de 1px (`border`) e campo com o fio de campo (`input`), que mantém 3:1.
 - **Do** dar a todo estado ícone e rótulo em palavras, com o carimbo em caixa alta para o estado de um pedido.
 - **Do** usar algarismos tabulares em valor, quantidade, duração, contagem, data e código de registro.
@@ -636,9 +648,9 @@ Ao lado das camadas, o `KitProvider` leva as `messages`, o `locale` e a `currenc
 
 ### Don't:
 
-- **Don't** usar gradiente, neon, brilho ou o painel escuro azulado de "cockpit" com cartões soltos.
-- **Don't** usar o vermelho da marca para erro; erro é tijolo.
-- **Don't** pintar superfície grande com o vermelho `brand`.
+- **Don't** usar gradiente nas peças (o gradiente azul para teal fica só no logo), neon, brilho ou cartões soltos flutuando no vazio.
+- **Don't** usar o azul da marca nem o teal para erro; erro é tijolo.
+- **Don't** pintar superfície grande com o azul `brand` nem com o teal; teal nunca é texto, botão ou fundo.
 - **Don't** usar mono em título, rótulo ou valor; ela é só para código e identificador.
 - **Don't** depender só de cor para comunicar estado.
 - **Don't** fixar raio em pixel na peça nem usar sombra dura deslocada; a sombra é curta e macia.
