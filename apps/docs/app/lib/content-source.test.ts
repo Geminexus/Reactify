@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  assertUniqueSlugs,
   entryFromDoc,
   entryFromMdx,
   exampleIds,
@@ -104,10 +105,50 @@ describe("entryFromDoc", () => {
     expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", wrongGroup)).toThrow(/category/);
   });
 
+  it("recusa `.doc` fora de `<idioma>/componentes/`", () => {
+    const source = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: "x",',
+    );
+    expect(() => entryFromDoc("pt-BR/estilos/chip.doc.ts", source)).toThrow(/componentes/);
+  });
+
   it("recusa arquivo sem `defineComponentDoc`", () => {
     expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", "export default {};")).toThrow(
       /defineComponentDoc/,
     );
+  });
+});
+
+describe("assertUniqueSlugs", () => {
+  const at = (file: string, kind: "mdx" | "doc"): SourcePage => ({
+    file,
+    kind,
+    entry: {
+      locale: file.split("/")[0],
+      slug: file.replace(/^[^/]+\//, "").replace(/\.(mdx|doc\.tsx?)$/, ""),
+      title: "x",
+      description: "x",
+      section: "componentes",
+      order: 0,
+    },
+  });
+
+  it("recusa `.mdx` e `.doc` com o mesmo slug no mesmo idioma, citando os dois", () => {
+    expect(() =>
+      assertUniqueSlugs([
+        at("pt-BR/componentes/chip.mdx", "mdx"),
+        at("pt-BR/componentes/chip.doc.tsx", "doc"),
+      ]),
+    ).toThrow(/chip\.mdx.*chip\.doc\.tsx|chip\.doc\.tsx.*chip\.mdx/);
+  });
+
+  it("aceita o mesmo slug em idiomas diferentes", () => {
+    expect(() =>
+      assertUniqueSlugs([
+        at("pt-BR/componentes/chip.doc.tsx", "doc"),
+        at("en/componentes/chip.doc.tsx", "doc"),
+      ]),
+    ).not.toThrow();
   });
 });
 

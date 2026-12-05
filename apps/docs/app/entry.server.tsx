@@ -1,6 +1,9 @@
 import { renderToReadableStream } from "react-dom/server";
 import { ServerRouter, type EntryContext } from "react-router";
 
+/** Quanto uma página pode levar para terminar no servidor. */
+const RENDER_TIMEOUT_MS = 10_000;
+
 /**
  * O HTML de cada rota, no build (pré-renderização) e no dev. O site é
  * estático: a resposta espera o conteúdo inteiro (`allReady`) e sai sem
@@ -18,17 +21,30 @@ export default async function handleRequest(
     return new Response(null, { status: responseStatusCode, headers: responseHeaders });
   }
   let status = responseStatusCode;
-  const stream = await renderToReadableStream(
-    <ServerRouter context={routerContext} url={request.url} />,
-    {
-      progressiveChunkSize: Number.POSITIVE_INFINITY,
-      onError(error) {
-        status = 500;
-        console.error(error);
-      },
-    },
+  // Teto de tempo: uma promessa que nunca resolve (um `use()` errado num doc)
+  // aborta a página com erro em vez de travar o build sem mensagem.
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () =>
+      controller.abort(new Error(`Página sem terminar em ${RENDER_TIMEOUT_MS} ms: ${request.url}`)),
+    RENDER_TIMEOUT_MS,
   );
-  await stream.allReady;
-  responseHeaders.set("Content-Type", "text/html");
-  return new Response(stream, { headers: responseHeaders, status });
+  try {
+    const stream = await renderToReadableStream(
+      <ServerRouter context={routerContext} url={request.url} />,
+      {
+        signal: controller.signal,
+        progressiveChunkSize: Number.POSITIVE_INFINITY,
+        onError(error) {
+          status = 500;
+          console.error(error);
+        },
+      },
+    );
+    await stream.allReady;
+    responseHeaders.set("Content-Type", "text/html");
+    return new Response(stream, { headers: responseHeaders, status });
+  } finally {
+    clearTimeout(timeout);
+  }
 }

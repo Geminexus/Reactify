@@ -35,16 +35,19 @@ function check(specifier: string): void {
  * cola no app. Tira o `export default` do embrulho (a função fica, sem a
  * exportação que só o site usa) e lança quando um import não funcionaria
  * fora do site: caminho relativo que sai da pasta do exemplo, caminho para
- * `packages/` ou subcaminho interno do kit.
+ * `packages/` ou subcaminho interno do kit. Com `entry: false` (os outros
+ * arquivos do exemplo), confere os imports e mantém o `export default`.
  *
  * @example
  * import source from "../../examples/button/acoes-do-pedido.example.tsx?raw";
  * const code = exampleSource(source);
  */
-export function exampleSource(raw: string): string {
+export function exampleSource(raw: string, { entry = true }: { entry?: boolean } = {}): string {
   for (const pattern of SPECIFIERS) {
     for (const match of raw.matchAll(pattern)) check(match[1]);
   }
+  // Os outros arquivos (dados, peças) mantêm a exportação que o exemplo importa.
+  if (!entry) return raw.trim();
   return raw
     .replace(/^export\s+default\s+[A-Za-z_$][\w$]*[ \t]*;?[ \t]*(?:\r?\n|$)/gm, "")
     .replace(/^export\s+default\s+(?=(?:async\s+)?function\b|class\b)/gm, "")

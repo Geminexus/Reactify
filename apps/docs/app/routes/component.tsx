@@ -6,7 +6,7 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 
-import { loadApiDoc, type ApiDoc } from "../api/api-doc";
+import { apiSummary, loadApiDoc, type ApiDoc, type ApiSummary } from "../api/api-doc";
 import { ComponentDocPage } from "../doc/component-doc-page";
 import { docToc } from "../doc/define";
 import { componentDocLocale, loadComponentDoc, preloadExamples } from "../doc/docs";
@@ -37,9 +37,11 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
   const locale = componentDocLocale(ui, slug);
   if (!locale) throw data(null, { status: 404 });
   const doc = await loadPage(locale, slug);
-  const apis = (await Promise.all(doc.api.map((name) => loadApiDoc(name)))).filter(
-    (api): api is ApiDoc => api !== undefined,
-  );
+  // Só o recorte que a página usa (nome, import, 1ª frase, padrões): o JSON
+  // inteiro iria duas vezes, no HTML e no `.data`.
+  const apis = (await Promise.all(doc.api.map((name) => loadApiDoc(name))))
+    .filter((api): api is ApiDoc => api !== undefined)
+    .map(apiSummary);
   return {
     locale,
     slug,
@@ -56,7 +58,7 @@ export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
   return loaded;
 }
 
-function Page({ locale, slug, apis }: { locale: string; slug: string; apis: ApiDoc[] }) {
+function Page({ locale, slug, apis }: { locale: string; slug: string; apis: ApiSummary[] }) {
   const doc = use(loadComponentDoc(locale, slug));
   return <ComponentDocPage doc={doc} apis={apis} />;
 }

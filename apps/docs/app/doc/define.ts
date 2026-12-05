@@ -31,7 +31,11 @@ export type PlaygroundControl =
       on?: { value: unknown; code?: string };
     };
 
-/** Um exemplo: o módulo que o desenha e os arquivos que o leitor vê e copia. */
+/**
+ * Um exemplo: o módulo que o desenha e os arquivos que o leitor vê e copia.
+ * Monte-o com `exampleRef`, que confere os imports e tira o embrulho; o
+ * `defineComponentDoc` confere de novo os montados à mão.
+ */
 export interface ExampleRef {
   /** `<slug>-<nome>`, de `examples/<slug>/<nome>.example.tsx`; é a rota `/_exemplo/<id>`. */
   id: string;
@@ -63,8 +67,16 @@ export interface ComponentDoc {
   usage: { component: ComponentType<never>; controls: PlaygroundControl[]; children?: string };
   /** Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página `/api/<Nome>`. */
   api: string[];
-  /** `parts` vem do `<nome>Parts` do kit; `render` desenha a peça com as classes recebidas. */
-  anatomy?: { parts: readonly string[]; render: (classNames: Record<string, string>) => ReactNode };
+  /**
+   * `parts` vem do `<nome>Parts` do kit; `render` desenha a peça com as
+   * classes recebidas; `labels` dá o nome de cada parte em palavras na
+   * legenda (`root` é a raiz), traduzido com o doc.
+   */
+  anatomy?: {
+    parts: readonly string[];
+    render: (classNames: Record<string, string>) => ReactNode;
+    labels?: Partial<Record<string, string>>;
+  };
   guide: {
     props: DocSection[];
     events?: DocSection[];
@@ -93,7 +105,11 @@ export function exampleRef(
   return {
     id,
     load: () => loadExample(id),
-    files: Object.entries(files).map(([name, raw]) => ({ name, source: exampleSource(raw) })),
+    // Só o primeiro arquivo é o exemplo; os outros mantêm o `export default`.
+    files: Object.entries(files).map(([name, raw], index) => ({
+      name,
+      source: exampleSource(raw, { entry: index === 0 }),
+    })),
     layout,
   };
 }
@@ -137,6 +153,15 @@ export function createDocRegistry(sources: DocRegistrySources) {
         console.error(
           `${where}: o exemplo "${example.id}" não tem arquivo. Crie examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>").`,
         );
+      }
+      // Um `ExampleRef` montado à mão pula o `exampleRef`: o código que o
+      // leitor copia passa pela mesma conferência dos imports.
+      for (const file of example.files) {
+        try {
+          exampleSource(file.source, { entry: false });
+        } catch (error) {
+          console.error(`${where}: ${file.name}: ${(error as Error).message}`);
+        }
       }
     }
     const owner = owners.get(doc.slug);

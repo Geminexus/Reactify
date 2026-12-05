@@ -79,6 +79,31 @@ export function apiDefaults(doc: ApiDoc): Record<string, unknown> {
   return defaults;
 }
 
+/**
+ * O recorte da API que a página de componente usa: o nome, o import, a 1ª
+ * frase do TSDoc (numa linha) e os padrões. É o que o loader serializa, em
+ * vez do `ApiDoc` inteiro.
+ */
+export interface ApiSummary {
+  name: string;
+  import: string;
+  description: string;
+  defaults: Record<string, unknown>;
+}
+
+export function apiSummary(doc: ApiDoc): ApiSummary {
+  const paragraph = doc.description
+    .split(/\n\s*\n/)[0]
+    .replace(/\s*\n\s*/g, " ")
+    .trim();
+  return {
+    name: doc.name,
+    import: doc.import,
+    description: paragraph.split(/(?<=[.!?])\s/)[0] ?? "",
+    defaults: apiDefaults(doc),
+  };
+}
+
 /** Os nomes com JSON gerado (`Button`, `primitives/Button`), sem carregar nenhum. */
 export function apiDocNames(): ReadonlySet<string> {
   return new Set(

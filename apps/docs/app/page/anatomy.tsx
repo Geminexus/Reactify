@@ -43,7 +43,12 @@ export interface AnatomyProps {
   parts: readonly string[];
   /** Desenha a peça com as classes recebidas em `classNames`. */
   render: (classNames: Record<string, string>) => ReactNode;
+  /** O nome de cada parte em palavras (`root` é a raiz); sem ele, só a chave. */
+  labels?: Partial<Record<string, string>>;
 }
+
+// A chave de customização da parte: `className` na raiz.
+const keyOf = (part: string) => (part === ROOT ? "className" : `classNames.${part}`);
 
 /**
  * A Anatomia: a peça desenhada com cada parte de `classNames` contornada e
@@ -55,7 +60,7 @@ export interface AnatomyProps {
  * <Anatomy name="Button" parts={buttonParts}
  *   render={(classNames) => <Button classNames={classNames}>Salvar</Button>} />
  */
-export function Anatomy({ name, parts, render }: AnatomyProps) {
+export function Anatomy({ name, parts, render, labels }: AnatomyProps) {
   const { messages } = useSiteLocale();
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const size = useElementSize(stage);
@@ -74,12 +79,14 @@ export function Anatomy({ name, parts, render }: AnatomyProps) {
 
   return (
     // O contêiner por fora: a consulta `@kit-md:` mede o quadro, não a si mesma.
+    // A figura leva a legenda no `figcaption`: o desenho é `inert`, e o
+    // leitor de tela lê as partes por ela.
     <div className="@container rounded-xl border border-border bg-card">
-      <div className="flex flex-col gap-6 p-6 @kit-md:flex-row @kit-md:items-center">
-        <figure
-          aria-label={messages.componentDoc.anatomy.figure(name)}
-          className="m-0 grid min-w-0 flex-1 place-items-center overflow-x-auto px-10 py-12"
-        >
+      <figure
+        aria-label={messages.componentDoc.anatomy.figure(name)}
+        className="m-0 flex flex-col gap-6 p-6 @kit-md:flex-row @kit-md:items-center"
+      >
+        <div className="grid min-w-0 flex-1 place-items-center overflow-x-auto px-10 py-12">
           <div ref={setStage} inert className="relative">
             {/* A peça em escala maior (`zoom`), para as partes caberem à vista;
                 os números ficam fora dela, no tamanho do texto. */}
@@ -97,20 +104,28 @@ export function Anatomy({ name, parts, render }: AnatomyProps) {
               </span>
             ))}
           </div>
-        </figure>
-        <div className="flex min-w-0 flex-1 flex-col text-ui">
-          <ol className="m-0 flex list-none flex-col p-0">
-            {shown.map((part, index) => (
-              <li
-                key={part}
-                className="flex items-baseline gap-3 border-b border-border py-2 last:border-b-0"
-              >
-                <span className="w-5 shrink-0 font-bold tabular-nums">{index + 1}</span>
-                <code className="min-w-0 flex-1 font-mono text-meta [overflow-wrap:anywhere] text-muted-foreground">
-                  {part === ROOT ? "className" : `classNames.${part}`}
-                </code>
-              </li>
-            ))}
+        </div>
+        <figcaption className="flex min-w-0 flex-1 flex-col text-ui">
+          {/* `role="list"`: com `list-none`, o Safari tira a semântica de lista. */}
+          <ol role="list" className="m-0 flex list-none flex-col p-0">
+            {shown.map((part, index) => {
+              const label =
+                labels?.[part] ?? (part === ROOT ? messages.componentDoc.anatomy.root : undefined);
+              return (
+                <li
+                  key={part}
+                  className="flex items-baseline gap-3 border-b border-border py-2 last:border-b-0"
+                >
+                  <span className="w-5 shrink-0 font-bold tabular-nums">{index + 1}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    {label && <span className="text-foreground">{label}</span>}
+                    <code className="font-mono text-meta [overflow-wrap:anywhere] text-muted-foreground">
+                      {keyOf(part)}
+                    </code>
+                  </span>
+                </li>
+              );
+            })}
           </ol>
           {hidden.length > 0 && (
             <p className="m-0 pt-2 ps-8 text-meta text-muted-foreground">
@@ -118,13 +133,13 @@ export function Anatomy({ name, parts, render }: AnatomyProps) {
               {hidden.map((part, index) => (
                 <Fragment key={part}>
                   {index > 0 && ", "}
-                  <code className="font-mono">{`classNames.${part}`}</code>
+                  <code className="font-mono">{keyOf(part)}</code>
                 </Fragment>
               ))}
             </p>
           )}
-        </div>
-      </div>
+        </figcaption>
+      </figure>
     </div>
   );
 }

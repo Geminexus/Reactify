@@ -12,6 +12,13 @@ describe("exampleSource", () => {
     );
   });
 
+  it("mantém o `export default` de um arquivo que não é o exemplo (dados)", () => {
+    const source = "const pedidos = [];\n\nexport default pedidos;\n";
+    expect(exampleSource(source, { entry: false })).toBe(
+      "const pedidos = [];\n\nexport default pedidos;",
+    );
+  });
+
   it("tira o `export default` solto no fim", () => {
     const source = "const Demo = () => null;\n\nexport default Demo;\n";
     expect(exampleSource(source)).toBe("const Demo = () => null;");
