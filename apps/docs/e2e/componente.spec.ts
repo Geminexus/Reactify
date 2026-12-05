@@ -61,6 +61,35 @@ test("playground reage, código copiado importa do pacote, Celular e API", async
   );
 });
 
+// O tema do exemplo fica no exemplo: com o site no escuro, o exemplo no claro
+// vai para um `iframe` claro (os portais dele também), e o site segue escuro,
+// inclusive depois de recarregar (o `iframe` não grava o tema do site).
+test("tema do exemplo isolado do tema do site", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("componentes/button/");
+  const html = page.locator("html");
+  await page.getByRole("button", { name: "Alternar tema claro e escuro" }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  const stored = () => page.evaluate(() => JSON.stringify({ ...localStorage }));
+  const before = await stored();
+
+  const orderActions = page.getByRole("toolbar", { name: "Exemplo: Ações do pedido" });
+  await orderActions.getByRole("button", { name: "Ver este exemplo no claro" }).click();
+  const frame = page.getByTitle("Ações do pedido, na largura Desktop").contentFrame();
+  await frame.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await expect(frame.locator("html")).toHaveClass(/\blight\b/);
+  await expect(frame.locator("html")).not.toHaveClass(/\bdark\b/);
+  // O menu (portal no `<body>`) abre dentro do `iframe`, no tema dele.
+  await frame.getByRole("button", { name: /^Mais ações do pedido/ }).click();
+  await expect(frame.getByRole("menuitem", { name: "Duplicar pedido" })).toBeVisible();
+  await expect(html).toHaveClass(/\bdark\b/);
+  expect(await stored()).toBe(before);
+
+  await page.reload();
+  await expect(html).toHaveClass(/\bdark\b/);
+});
+
 // As larguras somem abaixo de `md`: a barra do exemplo segue com uma parada
 // de Tab, num botão à vista, mesmo quando a da vez era uma largura.
 test("celular: a barra do exemplo fica com uma parada de Tab à vista", async ({ page }) => {
