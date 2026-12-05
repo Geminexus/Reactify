@@ -23,6 +23,8 @@ import { BulkBar, PageFooter } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 import type { CollectionState, QueryContext } from "../../../lib/collection";
 import { useCollectionCore } from "../../../lib/use-collection";
+import { useShallowStable } from "../../../lib/use-shallow-stable";
+import type { DistributiveOmit } from "../../../lib/distributive-omit";
 
 /**
  * Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. É o
@@ -116,10 +118,41 @@ type ItemIdProp<R> = [R] extends [{ id: string | number }]
     };
 
 /**
- * Um campo de filtro da `DataTable`: o `name` é a chave em `state.filters`. O
- * `R` é o tipo do item, para o filtro por função que o campo vai aceitar.
+ * Um campo de filtro da `DataTable`: o `name` é a chave em `state.filters`.
+ * Sem `filter`, a chave é o `id` de uma coluna e vale a regra do tipo dela
+ * (filtro sem coluna é ignorado, com aviso em dev).
+ *
+ * Aqui `filter` é o filtro das linhas: no `autocomplete`, ele toma o lugar do
+ * `filter` das opções do campo, que a tabela não aceita (o padrão do campo,
+ * por trecho sem caixa nem acento, continua valendo).
  */
-export type DataTableFilterField<R> = FilterFieldConfig;
+export type DataTableFilterField<R> = DistributiveOmit<FilterFieldConfig, "filter"> & {
+  /**
+   * Vence a regra padrão; com ele, a chave não precisa de coluna.
+   *
+   * @example
+   * { type: "number", name: "below", label: "Estoque abaixo de", filter: (p, v) => p.stock < Number(v) }
+   */
+  filter?: (item: R, value: unknown) => boolean;
+};
+
+/**
+ * A busca da `DataTable`: `true` liga com o padrão (procura nas colunas de
+ * texto, sem caixa nem acento, por trecho). `keys` troca onde procura (o `id`
+ * de uma coluna ou uma propriedade do item) e `match`, como casa (recebe o
+ * texto e a busca crus).
+ */
+export type DataTableSearch =
+  | boolean
+  | {
+      placeholder?: string;
+      keys?: readonly string[];
+      match?: (text: string, query: string) => boolean;
+    };
+
+// A chave do campo de busca entre os filtros (o campo e a pílula); no estado,
+// o texto vai a `state.search`, fora de `filters`.
+const SEARCH_KEY = "__search";
 
 interface DataTableBaseProps<R> {
   /** Itens: a lista inteira no modo `client`, só a página no modo `server`. */
@@ -159,6 +192,14 @@ interface DataTableBaseProps<R> {
    * cada campo é a chave em `state.filters`.
    */
   filterFields?: readonly DataTableFilterField<R>[];
+  /**
+   * Campo de busca na faixa dos filtros (com a lupa, à vista também no modo
+   * painel). O texto vai a `state.search`, com a mesma pausa do filtro de
+   * texto; conta como filtro no resumo, ganha a pílula "Buscar: termo" e sai
+   * com "Limpar filtros". No `client`, a tabela busca nas colunas de texto
+   * (ver `DataTableSearch`); no `server`, a busca só vai ao estado.
+   */
+  search?: DataTableSearch;
   /**
    * Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` do
    * `TableFilters`). As classes dos filtros seguem a chave `TableFilters` dos
@@ -353,6 +394,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     errorMessage,
     filterFields,
     filterOptions,
+    search,
     density = "default",
     pageSizeOptions = defaultPageSizeOptions,
     stickyHeader = false,
@@ -374,6 +416,13 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     getItemId: (props as { getItemId?: (item: R) => string }).getItemId,
   });
   const loaded = query.status === "success";
+  // O `filter` de cada campo vira o `filterBy` do motor; `keys` e `match` da
+  // busca vão ao motor. Comparados por conteúdo: objeto novo a cada render
+  // não refaz a lista.
+  const filterBy = useShallowStable(filterByOf(filterFields));
+  const searchOptions = useShallowStable(
+    typeof search === "object" ? { keys: search.keys, match: search.match } : undefined,
+  );
   // Uma camada de estado só: o motor guarda (ou recebe) o estado e devolve a
   // página. No cliente, ele ordena, filtra e pagina; no servidor, só guarda.
   // Sem `state`, a tabela começa na página 1, com a primeira opção de tamanho.
@@ -382,6 +431,8 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     items,
     {
       fields: columns,
+      filterBy,
+      search: searchOptions,
       state: props.state,
       defaultState: { pageSize: pageSizeOptions[0], ...props.defaultState },
       onStateChange: props.onStateChange,
@@ -392,7 +443,10 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     { unknownKeys: "ignore" },
   );
   const { state } = collection;
-  const context = useMemo<QueryContext<R>>(() => ({ fields: columns, locale }), [columns, locale]);
+  const context = useMemo<QueryContext<R>>(
+    () => ({ fields: columns, filterBy, search: searchOptions, locale }),
+    [columns, filterBy, searchOptions, locale],
+  );
   const model = useDataTableModel({
     mode,
     items,
@@ -412,8 +466,34 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   // Tamanho desconhecido falha explícito: o seletor não teria opção marcada.
   assertPageSizeOption(state.pageSize, pageSizeOptions);
 
-  const setFilters = (next: Record<string, unknown>) =>
-    changeState({ ...state, page: 1, filters: next });
+  // O campo de busca vive entre os filtros, com a chave interna; no estado, o
+  // texto vai a `state.search`.
+  const setFilters = ({ [SEARCH_KEY]: text, ...filters }: Record<string, unknown>) =>
+    changeState({
+      ...state,
+      page: 1,
+      filters,
+      // Sem o campo, a busca que veio de fora (URL) fica como está.
+      search: !search ? state.search : typeof text === "string" && text !== "" ? text : undefined,
+    });
+  const searchField: FilterFieldConfig | undefined = search
+    ? {
+        type: "text",
+        name: SEARCH_KEY,
+        label: messages.search,
+        placeholder: typeof search === "object" ? search.placeholder : undefined,
+        prependIcon: icons.search,
+        inline: true,
+      }
+    : undefined;
+  // O `filter` das linhas não chega ao campo (no autocomplete, seria o das opções).
+  const stripFields: FilterFieldConfig[] = [
+    ...(searchField ? [searchField] : []),
+    ...(filterFields ?? []).map(({ filter: _rows, ...field }) => field as FilterFieldConfig),
+  ];
+  const stripValues = searchField
+    ? { ...state.filters, [SEARCH_KEY]: state.search }
+    : state.filters;
 
   // Vazio, vazio por filtro ou erro sem itens: não há o que ordenar no cartão.
   const nothingShown =
@@ -432,7 +512,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   const { summary, pageInfo } = tableTexts(slots, textVars, messages);
   const filtersActive = textVars.filters > 0;
   const emptyConfig = filtersActive
-    ? withClearFilters(emptyFiltered, messages, icons.clearFilters, () => setFilters({}))
+    ? withClearFilters(emptyFiltered, messages, icons.clearFilters, () =>
+        changeState({ ...state, page: 1, filters: {}, search: undefined }),
+      )
     : empty;
   const viewProps = {
     table,
@@ -463,11 +545,11 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
         data-slot="data-table"
         className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
       >
-        {filterFields && filterFields.length > 0 && (
+        {stripFields.length > 0 && (
           <TableFilters
             {...filterOptions}
-            fields={filterFields}
-            values={state.filters}
+            fields={stripFields}
+            values={stripValues}
             onChange={setFilters}
             // O vazio por filtro já traz "Limpar filtros"; um botão só.
             showClearAll={!(loaded && filtersActive && filteredCount === 0)}
@@ -544,6 +626,16 @@ function sortableOf<R>(
       isColumnSortable(column, mode) &&
       (!hidden.has(column.id) || column.id === activeId),
   );
+}
+
+/** Os `filter` dos campos pela chave: o `filterBy` do motor. */
+function filterByOf<R>(
+  fields: readonly DataTableFilterField<R>[] | undefined,
+): Record<string, (item: R, value: unknown) => boolean> | undefined {
+  const own = (fields ?? []).flatMap((field) =>
+    field.filter ? [[field.name, field.filter] as const] : [],
+  );
+  return own.length > 0 ? Object.fromEntries(own) : undefined;
 }
 
 function assertPageSizeOption(pageSize: number, options: readonly number[]) {

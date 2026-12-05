@@ -18,7 +18,7 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { Button } from "../../actions/button/button";
 import { OrdersTable } from "../../../docs/orders-table.fixture";
-import type { FilterFieldConfig } from "../table-filters";
+import type { DataTableFilterField } from "./data-table";
 import { queryItems } from "../../../lib/collection";
 import { useFormat } from "../../../lib/use-format";
 import type { ChipAppearance } from "../../content/chip/chip";
@@ -131,7 +131,7 @@ const columns: ColumnConfig<InvoiceRow>[] = [
   },
 ];
 
-const filterFields: FilterFieldConfig[] = [
+const filterFields: DataTableFilterField<InvoiceRow>[] = [
   { type: "text", name: "customer", label: "Buscar cliente", placeholder: "Nome do cliente" },
   {
     type: "select",

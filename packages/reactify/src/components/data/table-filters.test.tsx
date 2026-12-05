@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -7,6 +7,7 @@ import { TableFilters } from "./table-filters";
 import type { FilterFieldConfig } from "./table-filters";
 import { KitProvider } from "../../lib/kit-provider";
 import { KitDefaults } from "../../lib/kit-defaults";
+import { matchesWidth, stubMatchMedia } from "../../test/match-media";
 
 interface Filters {
   q?: string;
@@ -173,6 +174,73 @@ describe("TableFilters: data digitada", () => {
 
     expect(onCommit).toHaveBeenCalledTimes(1);
     expect(onCommit).toHaveBeenCalledWith({ since: new Date(2026, 2, 15) });
+  });
+});
+
+describe("TableFilters: estado próprio e contêiner", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const orderFields: FilterFieldConfig[] = [
+    { type: "text", name: "q", label: "Buscar pedido", inline: true },
+    {
+      type: "select",
+      name: "status",
+      label: "Situação",
+      options: [
+        { value: "paid", label: "Pago" },
+        { value: "pending", label: "Pendente" },
+      ],
+    },
+  ];
+
+  /** O `ResizeObserver` entrega, ao observar, a largura pedida da content box. */
+  function stubContainerWidth(width: number) {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        callback: ResizeObserverCallback;
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback;
+        }
+        observe(target: Element) {
+          this.callback(
+            [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          );
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  }
+
+  it("defaultValues sem estado no app aplica e mostra a pílula", async () => {
+    const onChange = vi.fn();
+    render(<TableFilters fields={fields} defaultValues={{ q: "fatura" }} onChange={onChange} />);
+    const pills = screen.getByRole("list", { name: "Filtros aplicados" });
+    expect(within(pills).getByText("Buscar pedido: fatura")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Remover filtro Buscar pedido" }));
+
+    expect(onChange).toHaveBeenCalledWith({});
+    expect(screen.getByRole("textbox", { name: "Buscar pedido" })).toHaveValue("");
+    await waitFor(() =>
+      expect(screen.queryByRole("list", { name: "Filtros aplicados" })).not.toBeInTheDocument(),
+    );
+  });
+
+  it("recolhe no contêiner estreito mesmo com a tela larga", () => {
+    stubMatchMedia((query) => matchesWidth(query, 1440));
+    stubContainerWidth(360);
+    const { unmount } = render(<TableFilters fields={orderFields} />);
+    expect(screen.getByRole("button", { name: "Filtros" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Situação" })).not.toBeInTheDocument();
+    unmount();
+
+    stubContainerWidth(640);
+    render(<TableFilters fields={orderFields} />);
+    expect(screen.getByRole("combobox", { name: "Situação" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Filtros/ })).not.toBeInTheDocument();
   });
 });
 

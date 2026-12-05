@@ -105,14 +105,19 @@ export function filtersSignature(filters: Record<string, unknown>): string {
 }
 
 /**
- * Só os filtros cuja chave é o `id` de um campo (a mesma lista, se todos
- * são). A `DataTable` ignora o filtro sem coluna. Uso interno.
+ * Só os filtros cuja chave é o `id` de um campo ou tem filtro próprio em
+ * `filterBy` (a mesma lista, se todos são). A `DataTable` ignora o filtro sem
+ * coluna nem `filter`. Uso interno.
  */
 export function knownFilters<R>(
   filters: Record<string, unknown>,
   fields: readonly DataField<R>[] | undefined,
+  filterBy?: CollectionOptions<R>["filterBy"],
 ): Record<string, unknown> {
-  const ids = new Set(fields?.map((field) => field.id));
+  const ids = new Set([
+    ...(fields?.map((field) => field.id) ?? []),
+    ...Object.keys(filterBy ?? {}),
+  ]);
   const keys = Object.keys(filters);
   if (keys.every((key) => ids.has(key))) return filters;
   return Object.fromEntries(keys.filter((key) => ids.has(key)).map((key) => [key, filters[key]]));

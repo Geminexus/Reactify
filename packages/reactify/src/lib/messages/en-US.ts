@@ -136,6 +136,7 @@ export const enUSMessages: KitMessages = {
   appliedFilters: "Applied filters",
   removeFilter: (label) => `Remove filter ${label}`,
   clearFilters: "Clear filters",
+  search: "Search",
   filtersActive: () => "active",
   filtersClear: "Clear",
   filtersApply: "Apply",

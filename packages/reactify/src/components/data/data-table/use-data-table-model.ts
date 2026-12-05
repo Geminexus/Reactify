@@ -103,15 +103,15 @@ export function useDataTableModel<R extends RowData>({
   const filteredIdsFor = (next: TableState): ReadonlySet<string> =>
     new Set(
       searchItems(
-        // O mesmo corte do motor: filtro sem coluna não filtra.
-        filterItems(items, knownFilters(next.filters, context.fields), context),
+        // O mesmo corte do motor: filtro sem coluna nem `filter` não filtra.
+        filterItems(items, knownFilters(next.filters, context.fields, context.filterBy), context),
         next.search,
         context,
       ).map(idOf),
     );
-  // A assinatura dos filtros da última escrita na seleção. No servidor, se os
-  // filtros mudaram por fora (URL, voltar), a seleção é de outra lista.
-  const filtersKey = filtersSignature(state.filters);
+  // A assinatura dos filtros e da busca da última escrita na seleção. No
+  // servidor, se eles mudaram por fora (URL, voltar), a seleção é de outra lista.
+  const filtersKey = queryKey(state);
   const [selectionFiltersKey, setSelectionFiltersKey] = useState(filtersKey);
   const staleOnServer = !isClient && !!selectionConfig && selectionFiltersKey !== filtersKey;
   // No cliente, o efetivo é o cruzamento com os filtrados do motor: linha que
@@ -144,21 +144,23 @@ export function useDataTableModel<R extends RowData>({
     // trocaria o segundo por `false`; o primeiro fica para o bundler do
     // consumidor substituir.
     if (process.env.NODE_ENV === "production" || !isClient) return;
-    const unknown = Object.keys(state.filters).filter((key) => !columnIds.has(key));
+    const unknown = Object.keys(state.filters).filter(
+      (key) => !columnIds.has(key) && !context.filterBy?.[key],
+    );
     if (unknown.length > 0) {
       console.warn(
-        `DataTable (modo cliente): filtro sem coluna de mesmo id é ignorado: ${unknown.join(", ")}.`,
+        `DataTable (modo cliente): filtro sem coluna de mesmo id nem \`filter\` no campo é ignorado: ${unknown.join(", ")}.`,
       );
     }
-  }, [isClient, state.filters, columnIds]);
+  }, [isClient, state.filters, columnIds, context.filterBy]);
 
-  // Página e ordem não mexem na seleção; filtro trocado pela tabela a poda.
-  // Texto fora do painel entra com debounce: cada valor que assenta poda (digitar
-  // e apagar não devolve o que saiu).
+  // Página e ordem não mexem na seleção; filtro ou busca trocados pela tabela a
+  // podam. Texto fora do painel entra com debounce: cada valor que assenta poda
+  // (digitar e apagar não devolve o que saiu).
   const changeState = (next: TableState) => {
     // O mesmo estado num objeto novo não é troca: nada a avisar.
     if (sameCollectionState(state, next)) return;
-    const nextKey = filtersSignature(next.filters);
+    const nextKey = queryKey(next);
     if (selection.mode && filtersKey !== nextKey) {
       const kept = isClient ? filteredIdsFor(next) : new Set<string>();
       selection.replace(selection.selectedIds.filter((id) => kept.has(id)));
@@ -206,6 +208,11 @@ export function useDataTableModel<R extends RowData>({
   });
 
   return { table, changeState, selection };
+}
+
+/** Filtros e busca numa chave só: o que decide quais linhas a seleção pode ter. */
+function queryKey(state: TableState): string {
+  return JSON.stringify([filtersSignature(state.filters), state.search?.trim() ?? ""]);
 }
 
 /** O que o `useDataTableModel` devolve (o `table` do TanStack e os derivados). */

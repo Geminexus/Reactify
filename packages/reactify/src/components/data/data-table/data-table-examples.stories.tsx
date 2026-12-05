@@ -13,7 +13,7 @@ import {
 
 import { DataTable } from "./data-table";
 import type { ColumnConfig } from "./columns";
-import type { FilterFieldConfig } from "../table-filters";
+import type { DataTableFilterField } from "./data-table";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 /*
@@ -111,7 +111,7 @@ const stockColumns: ColumnConfig<StockRow>[] = [
   },
 ];
 
-const stockFilters: FilterFieldConfig[] = [
+const stockFilters: DataTableFilterField<StockRow>[] = [
   { type: "text", name: "product", label: "Buscar produto", placeholder: "Nome ou parte dele" },
   {
     type: "select",

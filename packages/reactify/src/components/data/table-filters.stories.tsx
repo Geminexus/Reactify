@@ -2,8 +2,15 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { TableFilters, type TableFiltersProps } from "./table-filters";
+import type { DataTableFilterField } from "./data-table/data-table";
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
+import { AppBar } from "../shell/app-bar/app-bar";
+import { AppShell } from "../shell/app-shell/app-shell";
+import { Brand, Routed, UserCard, flatNav } from "../shell/app-shell/app-shell-layouts.fixtures";
+import { Drawer } from "../shell/drawer/drawer";
+import { Page } from "../shell/page/page";
+import { OrdersTable, type OrderRow } from "../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "./table-filters";
 import preview from "../../../../../apps/docs/.storybook/preview";
 
@@ -47,30 +54,12 @@ const fields: FilterFieldConfig<DeliveryFilters>[] = [
   { type: "date", name: "since", label: "Desde" },
 ];
 
-/** Dono dos valores na story; na tela, é o `state.filters` da tabela. */
-function ControlledFilters(props: TableFiltersProps<DeliveryFilters>) {
-  const [values, setValues] = useState(props.values);
-  return (
-    <div className="@container w-full">
-      <TableFilters
-        {...props}
-        values={values}
-        onChange={(next) => {
-          props.onChange(next);
-          setValues(next);
-        }}
-      />
-    </div>
-  );
-}
-
 const meta = preview.meta({
   title: "Dados/TableFilters",
   component: TableFilters<DeliveryFilters>,
-  render: (args) => <ControlledFilters {...args} />,
   args: {
     fields,
-    values: { status: "returned", carriers: ["rapido-sul", "expresso-centro"] },
+    defaultValues: { status: "returned", carriers: ["rapido-sul", "expresso-centro"] },
     onChange: fn(),
   },
   argTypes: {
@@ -78,8 +67,15 @@ const meta = preview.meta({
       control: "object",
       description: "Campos do kit (os mesmos do `FormBuilder`); o `name` é a chave do filtro.",
     },
-    values: { control: "object", description: "Filtros aplicados." },
-    onChange: { description: "Recebe os filtros inteiros, sem as chaves vazias." },
+    values: {
+      control: false,
+      description: "Filtros aplicados, controlados pelo app (com `onChange`).",
+    },
+    defaultValues: {
+      control: "object",
+      description: "Filtros iniciais sem controlar: o estado fica nos filtros.",
+    },
+    onChange: { description: "Recebe os filtros inteiros, sem as chaves vazias, a cada troca." },
     variant: {
       control: "inline-radio",
       options: ["outlined", "flat", "tonal"],
@@ -99,10 +95,10 @@ const meta = preview.meta({
     },
     collapse: {
       control: "inline-radio",
-      options: ["sm", "md", "lg", "xl", "always", false],
+      options: [480, "sm", "md", "lg", "xl", "always", false],
       description:
-        "Abaixo deste corte de tela, os campos vão para o painel do botão “Filtros”; `always` sempre, `false` nunca.",
-      table: { defaultValue: { summary: "md" } },
+        "Abaixo desta largura do **contêiner** (px, ou um corte do kit em rem), os campos vão para o painel do botão “Filtros”; `always` sempre, `false` nunca.",
+      table: { defaultValue: { summary: "480" } },
     },
     fieldColumns: {
       control: "object",
@@ -131,15 +127,15 @@ const meta = preview.meta({
         component: `Filtros de uma lista com os campos do formulário e as pílulas do que está aplicado.
 
 **Quando usar**
-- Acima de uma \`DataTable\` (ela já monta os filtros pela prop \`filters\`).
-- Sobre qualquer lista que guarde os filtros na URL.
+- Acima de uma \`DataTable\` (ela já monta os filtros pela prop \`filterFields\`, e a busca por \`search\`).
+- Sobre qualquer lista: com \`defaultValues\` o estado fica nos filtros; com \`values\` e \`onChange\`, no app (para ligar à URL).
 
 **Quando não usar**
 - Para uma busca única de texto: um campo de busca basta.
 - Para editar dados: use o \`FormBuilder\`.
 
 **Responsividade**
-A grade dos campos segue a largura do contêiner (\`@container\`), não a da tela (\`fieldColumns\`): uma coluna, duas a partir de 640px e quatro a partir de 768px de contêiner. Abaixo de 768px de **tela** (\`collapse="md"\`, o padrão), os campos vão para um painel: a barra mostra os campos \`inline\` e o botão “Filtros” com o contador dos filtros do painel; o painel é um bottom sheet no celular e uma caixa centrada acima de 768px. Mexer no painel não aplica nada até “Aplicar”; fechar sem aplicar descarta. As pílulas quebram linha, e remover uma aplica na hora.`,
+Tudo segue a largura do contêiner, não a da tela. A grade dos campos (\`fieldColumns\`) tem uma coluna, duas a partir de 640px e quatro a partir de 768px de contêiner. Abaixo de 480px de contêiner (\`collapse\`, o padrão), os campos vão para um painel: a barra mostra os campos \`inline\` e o botão “Filtros” com o contador dos filtros do painel; o painel é um bottom sheet no celular e uma caixa centrada acima de 768px de tela. Por isso os filtros numa coluna estreita recolhem mesmo numa tela larga, e com a drawer fixa em 1024px ou 1280px seguem na grade. Mexer no painel não aplica nada até “Aplicar”; fechar sem aplicar descarta. As pílulas quebram linha, e remover uma aplica na hora.`,
       },
     },
   },
@@ -147,7 +143,7 @@ A grade dos campos segue a largura do contêiner (\`@container\`), não a da tel
 
 export const Playground = meta.story();
 
-export const SemFiltro = meta.story({ name: "Sem filtro", args: { values: {} } });
+export const SemFiltro = meta.story({ name: "Sem filtro", args: { defaultValues: {} } });
 
 /** O `dialog` do painel, num portal fora do canvas, quando a animação de entrada assenta. */
 async function openPanel(canvasElement: HTMLElement) {
@@ -176,7 +172,7 @@ export const NoCelular = meta.story({
     docs: {
       description: {
         story:
-          'Abaixo de 768px de tela (`collapse="md"`), a busca (`inline`) fica na barra e os outros campos vão para o painel do botão “Filtros 2” (nome acessível “Filtros 2 ativos”), um bottom sheet. As pílulas seguem sob a barra.',
+          "Em 390px o contêiner fica abaixo de 480px (`collapse`): a busca (`inline`) fica na barra e os outros campos vão para o painel do botão “Filtros 2” (nome acessível “Filtros 2 ativos”), um bottom sheet. As pílulas seguem sob a barra.",
       },
     },
   },
@@ -225,7 +221,7 @@ export const GradeConfiguravel = meta.story({
     docs: {
       description: {
         story:
-          "`fieldColumns={{ base: 1, sm: 3 }}`: uma coluna abaixo de 640px de contêiner e três a partir de 640px (o quarto campo desce para a linha de baixo). Com `collapse={false}` a grade vale em qualquer tela.",
+          "`fieldColumns={{ base: 1, sm: 3 }}`: uma coluna abaixo de 640px de contêiner e três a partir de 640px (o quarto campo desce para a linha de baixo). Com `collapse={false}` a grade vale em qualquer largura.",
       },
     },
   },
@@ -276,7 +272,7 @@ function FiltersWithPresence(props: TableFiltersProps<DeliveryFilters>) {
         {...props}
         values={values}
         onChange={(nextValues) => {
-          props.onChange(nextValues);
+          props.onChange?.(nextValues);
           setValues(nextValues);
         }}
       />
@@ -316,10 +312,9 @@ const invoiceFields: FilterFieldConfig<InvoiceFilters>[] = [
   },
 ];
 
-/** Filtros de faturas donos dos valores, com a superfície pedida. */
+/** Filtros de faturas com o estado neles mesmos (`defaultValues`), na superfície pedida. */
 function InvoiceFiltersDemo(props: Pick<TableFiltersProps<InvoiceFilters>, "variant">) {
-  const [values, setValues] = useState<Partial<InvoiceFilters>>({ status: "overdue" });
-  return <TableFilters {...props} fields={invoiceFields} values={values} onChange={setValues} />;
+  return <TableFilters {...props} fields={invoiceFields} defaultValues={{ status: "overdue" }} />;
 }
 
 export const Superficies = meta.story({
@@ -397,4 +392,123 @@ export const Customizado = meta.story({
       },
     },
   },
+});
+
+export const ColunaEstreita = meta.story({
+  name: "Coluna estreita",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  render: (args) => (
+    <div className="grid grid-cols-[22rem_minmax(0,1fr)] gap-4">
+      <TableFilters {...args} />
+      <p className="text-ui text-muted-foreground">As entregas filtradas aparecem aqui.</p>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Os filtros numa coluna de 352px, numa tela de 1440px: o contêiner fica abaixo de 480px (`collapse`) e os campos vão para o painel, mesmo com a tela larga. Só a busca (`inline`) fica à vista.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: /^Filtros/ })).toBeVisible();
+    await expect(canvas.queryByRole("combobox", { name: "Situação" })).not.toBeInTheDocument();
+  },
+});
+
+// Quatro filtros sobre os pedidos de exemplo; o último filtra por regra própria.
+const orderFilterFields: DataTableFilterField<OrderRow>[] = [
+  { type: "text", name: "customer", label: "Cliente", placeholder: "Nome do cliente" },
+  {
+    type: "select",
+    name: "status",
+    label: "Situação",
+    options: [
+      { value: "paid", label: "Pago" },
+      { value: "pending", label: "Pendente" },
+      { value: "shipped", label: "Enviado" },
+      { value: "cancelled", label: "Cancelado" },
+    ],
+  },
+  {
+    type: "select",
+    name: "product",
+    label: "Produto",
+    options: [
+      { value: "Cadeira de escritório", label: "Cadeira de escritório" },
+      { value: "Mesa ajustável", label: "Mesa ajustável" },
+      { value: 'Monitor 27"', label: 'Monitor 27"' },
+      { value: "Teclado sem fio", label: "Teclado sem fio" },
+    ],
+  },
+  {
+    type: "number",
+    name: "minQuantity",
+    label: "Itens a partir de",
+    filter: (order, value) => order.quantity >= Number(value),
+  },
+];
+
+/** A tela de pedidos com a drawer fixa e a tabela dentro de um `Card`. */
+function OrdersWithDrawer() {
+  return (
+    <Routed nav={flatNav}>
+      {() => (
+        <AppShell
+          nav={flatNav}
+          appBar={<AppBar title="Vendas" />}
+          start={<Drawer header={<Brand />} footer={<UserCard />} />}
+        >
+          <Page title="Pedidos" description="Pedidos da semana, com filtros por cliente e produto.">
+            <Card title="Pedidos recentes">
+              <OrdersTable filterFields={orderFilterFields} />
+            </Card>
+          </Page>
+        </AppShell>
+      )}
+    </Routed>
+  );
+}
+
+/** Sem botão "Filtros": os quatro campos na grade, à vista. */
+async function expectFiltersGrid(canvas: ReturnType<typeof within>) {
+  await expect(canvas.queryByRole("button", { name: /^Filtros/ })).not.toBeInTheDocument();
+  for (const name of ["Cliente", "Itens a partir de"]) {
+    await expect(canvas.getByRole("textbox", { name })).toBeVisible();
+  }
+  for (const name of ["Situação", "Produto"]) {
+    await expect(canvas.getByRole("combobox", { name })).toBeVisible();
+  }
+}
+
+export const ComDrawer = meta.story({
+  name: "Com drawer em 1024",
+  globals: { viewport: { value: "lg", isRotated: false } },
+  render: () => <OrdersWithDrawer />,
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story:
+          "Em 1024px, com a drawer fixa e a tabela dentro de um `Card`, o contêiner dos filtros passa de 480px: a grade fica à vista, sem o botão “Filtros”. O último campo filtra por regra própria (`filter`: itens a partir do número dado).",
+      },
+    },
+  },
+  play: async ({ canvas }) => expectFiltersGrid(canvas),
+});
+
+export const ComDrawerEm1280 = meta.story({
+  name: "Com drawer em 1280",
+  globals: { viewport: { value: "xl", isRotated: false } },
+  render: () => <OrdersWithDrawer />,
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story: "A mesma tela em 1280px: a grade dos filtros segue à vista.",
+      },
+    },
+  },
+  play: async ({ canvas }) => expectFiltersGrid(canvas),
 });
