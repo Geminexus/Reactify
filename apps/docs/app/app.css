@@ -29,6 +29,23 @@
   --text-section--font-weight: 700;
 }
 
+/* Tinta automática (o "Aa" da amostra de um papel sem token de texto, na
+   página de Cor): preto ou branco sobre `--auto-ink-bg`, pela mesma conta do
+   `--primary-foreground` do kit. Sem a sintaxe de cor relativa (navegador
+   antigo), fica a `--auto-ink-fallback` (padrão preto, que passa sobre o
+   teal da marca nos dois temas). */
+.auto-ink {
+  color: var(--auto-ink-fallback, oklch(0 0 0));
+}
+@supports (color: color(from red xyz-d65 x y z)) {
+  .auto-ink {
+    color: color(
+      from var(--auto-ink-bg) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
+        clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
+    );
+  }
+}
+
 /* Seleção de texto na cor da marca, nos dois temas. */
 ::selection {
   background-color: color-mix(in oklch, var(--brand) 28%, transparent);

@@ -9,7 +9,7 @@ import {
   contrastRatio,
   type ContrastPair,
 } from "@geminexus/reactify/foundations/contrast";
-import { useFormat } from "@geminexus/reactify/helpers";
+import { cn, useFormat } from "@geminexus/reactify/helpers";
 import { ThemeScope, useTheme } from "@geminexus/reactify/lib/theme";
 import {
   Collapsible,
@@ -63,16 +63,11 @@ function useThemeTokens(names: readonly string[]): Record<string, string> {
 }
 
 /**
- * Preto ou branco sobre a cor, o que contrastar mais: a mesma conta do
- * `--primary-foreground` do kit (pela luminância Y, corte em 0,179). Serve ao
- * papel sem um token de texto que valha nos dois temas (o teal da marca).
- */
-const autoInk = (color: string) =>
-  `color(from ${color} xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1)) clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1)))`;
-
-/**
  * Um papel de cor: o nome, o token, onde se usa e o token do texto da
- * amostra (sem ele, preto ou branco conforme o fundo).
+ * amostra. Sem `ink` (papel sem token de texto que valha nos dois temas,
+ * como o teal da marca), o "Aa" é preto ou branco conforme o fundo, pela
+ * classe `auto-ink` do `app.css` (com o preto como reserva no navegador sem
+ * cor relativa).
  */
 export interface ColorRole {
   name: string;
@@ -90,11 +85,17 @@ export function ColorRoles({ roles }: { roles: readonly ColorRole[] }) {
         <li key={role.token} className="overflow-hidden rounded-lg border border-border bg-card">
           <div
             aria-hidden
-            className="flex h-14 items-end border-b border-border px-3 py-1.5 text-heading font-bold md:h-20 md:py-2"
-            style={{
-              background: `var(--${role.token})`,
-              color: role.ink ? `var(--${role.ink})` : autoInk(`var(--${role.token})`),
-            }}
+            className={cn(
+              "flex h-14 items-end border-b border-border px-3 py-1.5 text-heading font-bold md:h-20 md:py-2",
+              !role.ink && "auto-ink",
+            )}
+            style={
+              {
+                background: `var(--${role.token})`,
+                "--auto-ink-bg": `var(--${role.token})`,
+                ...(role.ink ? { color: `var(--${role.ink})` } : {}),
+              } as CSSProperties
+            }
           >
             Aa
           </div>
