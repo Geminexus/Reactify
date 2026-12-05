@@ -127,10 +127,10 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
   /** Ocupa a largura toda do contêiner (`w-full`), como no rodapé de um formulário no celular. */
   block?: boolean;
   /**
-   * Estilo da superfície (vocabulário do kit). `outlined` (padrão): as ações
+   * Estilo da superfície (vocabulário do kit). `outlined`: as ações
    * comuns. `flat`: a ação principal da área, uma por vez. `text`: ação
    * discreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação
-   * dentro do texto, com o sublinhado da marca.
+   * dentro do texto, com o sublinhado da marca. Padrão: `outlined`.
    */
   variant?: KitVariant;
   /**
@@ -160,11 +160,11 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
    */
   loading?: boolean;
   /**
-   * Como o `loading` aparece. `spinner` (padrão): o indicador girando, como
-   * descrito em `loading`. `border`: um traço percorre a borda do botão e o
-   * conteúdo fica como está, à vista; o botão segue bloqueado, focável e com
+   * Como o `loading` aparece. `spinner`: o indicador girando, como descrito
+   * em `loading`. `border`: um traço percorre a borda do botão e o conteúdo
+   * fica como está, à vista; o botão segue bloqueado, focável e com
    * `aria-busy`. Para a ação cujo rótulo precisa continuar legível enquanto
-   * corre.
+   * corre. Padrão: `spinner`.
    */
   loadingVariant?: "spinner" | "border";
   /**
