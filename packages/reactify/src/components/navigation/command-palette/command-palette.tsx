@@ -257,7 +257,7 @@ function CommandPaletteItem({
       title={item.label}
       description={disabledReason(item)}
       disabled={Boolean(item.disabled)}
-      details={
+      meta={
         keys.length > 0 ? (
           <KbdGroup aria-hidden>
             {keys.map((key, index) => (
