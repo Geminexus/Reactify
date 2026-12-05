@@ -1,10 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
+import type { KitDensity, KitRounded } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { useControllableState } from "../../../lib/use-controllable-state";
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -16,12 +18,29 @@ import {
 export type PaginationLayout = "numbers" | "arrows" | "edges" | "compact";
 
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "children"> {
-  /** Página atual, a partir de 1. */
-  page: number;
+  /**
+   * Página atual, a partir de 1 (controlado: quem passa `page` a troca no
+   * `onPageChange`). Sem ela, a paginação guarda a página sozinha.
+   */
+  page?: number;
+  /** Página inicial sem controlar (padrão 1). */
+  defaultPage?: number;
   /** Total de páginas. */
   pageCount: number;
-  /** Recebe a página escolhida (a partir de 1); quem controla `page` a troca. */
-  onPageChange: (page: number) => void;
+  /** Recebe a página escolhida (a partir de 1), nos dois modos. */
+  onPageChange?: (page: number) => void;
+  /**
+   * Desabilita todos os botões (enquanto a página nova carrega, por exemplo);
+   * a página atual segue marcada e anunciada.
+   */
+  disabled?: boolean;
+  /**
+   * Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`
+   * 36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.
+   */
+  density?: KitDensity;
+  /** Raio dos botões, no lugar do raio padrão do botão. */
+  rounded?: KitRounded;
   /**
    * O desenho (padrão `numbers`):
    * - `numbers`: janela de números com reticências a partir de `sm` (640px);
@@ -112,21 +131,31 @@ export function pageWindow(
   ];
 }
 
+// Altura do botão de ícone por densidade, só a partir de `sm`: abaixo, o
+// `size-11` do botão mantém o alvo de toque de 44px.
+const densityButtonClasses: Record<KitDensity, string> = {
+  default: "",
+  comfortable: "sm:size-10",
+  compact: "sm:size-8",
+};
+
 interface StepButtonProps {
   label: string;
   icon: ReactNode;
   disabled: boolean;
+  rounded?: KitRounded;
   className?: string;
   onClick: () => void;
 }
 
 // Botão de ícone das pontas e das setas.
-function StepButton({ label, icon, disabled, className, onClick }: StepButtonProps) {
+function StepButton({ label, icon, disabled, rounded, className, onClick }: StepButtonProps) {
   return (
     <Button
       variant="text"
       color="neutral"
       size="icon"
+      rounded={rounded}
       aria-label={label}
       className={className}
       disabled={disabled}
@@ -142,18 +171,25 @@ function StepButton({ label, icon, disabled, className, onClick }: StepButtonPro
  * números, padrão), `arrows`, `edges` e `compact`. Só `numbers` muda por
  * largura: abaixo de `sm` (640px) cai em anterior, "Página X de Y" e próxima.
  * A janela de `numbers` aceita `siblings` e `boundaries`, e `showEdges` põe
- * primeira e última nas pontas.
+ * primeira e última nas pontas. Sem `page`, guarda a página sozinha
+ * (`defaultPage`, padrão 1).
  *
- * `layout`, `showEdges`, `siblings`, `boundaries`, `className`, `classNames`
- * e `slots` aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * @example <Pagination pageCount={12} onPageChange={(page) => load(page)} />
+ *
+ * `layout`, `showEdges`, `siblings`, `boundaries`, `density`, `rounded`,
+ * `className`, `classNames` e `slots` aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `Pagination`) e somam às da instância. O rodapé da DataTable usa esta peça
  * e só a configura por esses padrões.
  */
 export function Pagination(allProps: PaginationProps) {
   const {
-    page,
+    page: pageProp,
+    defaultPage = 1,
     pageCount,
     onPageChange,
+    disabled = false,
+    density = "default",
+    rounded,
     layout = "numbers",
     showEdges = false,
     siblings,
@@ -164,7 +200,15 @@ export function Pagination(allProps: PaginationProps) {
     ...rest
   } = useKitDefaults("Pagination", allProps);
   const { messages, icons } = useKit();
+  const [page, setPage] = useControllableState({
+    value: pageProp,
+    defaultValue: defaultPage,
+    onChange: onPageChange,
+    name: "Pagination.page",
+  });
   if (pageCount <= 1) return null;
+  const sizeClass = densityButtonClasses[density];
+  const step = (className: string | undefined) => cn(sizeClass, className);
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
   const isNumbers = layout === "numbers";
@@ -185,9 +229,10 @@ export function Pagination(allProps: PaginationProps) {
             <StepButton
               label={messages.firstPage}
               icon={icons.first}
-              className={classNames?.first}
-              disabled={isFirst}
-              onClick={() => onPageChange(1)}
+              rounded={rounded}
+              className={step(classNames?.first)}
+              disabled={disabled || isFirst}
+              onClick={() => setPage(1)}
             />
           </PaginationItem>
         )}
@@ -195,9 +240,10 @@ export function Pagination(allProps: PaginationProps) {
           <StepButton
             label={messages.previousPage}
             icon={icons.prev}
-            className={classNames?.prev}
-            disabled={isFirst}
-            onClick={() => onPageChange(page - 1)}
+            rounded={rounded}
+            className={step(classNames?.prev)}
+            disabled={disabled || isFirst}
+            onClick={() => setPage(page - 1)}
           />
         </PaginationItem>
         <PaginationItem className={cn(summaryClass, classNames?.summary)} aria-live="polite">
@@ -207,7 +253,10 @@ export function Pagination(allProps: PaginationProps) {
           pageWindow(page, pageCount, { siblings, boundaries }).map((slot) =>
             typeof slot === "string" ? (
               <PaginationItem key={slot} className="hidden sm:block">
-                <PaginationEllipsis className={classNames?.ellipsis} />
+                {/* Desabilitada, a reticência esmaece com os botões. */}
+                <PaginationEllipsis
+                  className={cn(disabled && "opacity-55", classNames?.ellipsis)}
+                />
               </PaginationItem>
             ) : (
               <PaginationItem key={slot} className="hidden sm:block">
@@ -215,13 +264,16 @@ export function Pagination(allProps: PaginationProps) {
                   variant={slot === page ? "outlined" : "text"}
                   color="neutral"
                   size="icon"
+                  rounded={rounded}
+                  disabled={disabled}
                   aria-label={messages.pageNumber(slot)}
                   aria-current={slot === page ? "page" : undefined}
                   className={cn(
                     "tabular-nums",
+                    sizeClass,
                     slot === page ? classNames?.current : classNames?.page,
                   )}
-                  onClick={() => onPageChange(slot)}
+                  onClick={() => setPage(slot)}
                 >
                   {slot}
                 </Button>
@@ -232,9 +284,10 @@ export function Pagination(allProps: PaginationProps) {
           <StepButton
             label={messages.nextPage}
             icon={icons.next}
-            className={classNames?.next}
-            disabled={isLast}
-            onClick={() => onPageChange(page + 1)}
+            rounded={rounded}
+            className={step(classNames?.next)}
+            disabled={disabled || isLast}
+            onClick={() => setPage(page + 1)}
           />
         </PaginationItem>
         {hasEdges && (
@@ -242,9 +295,10 @@ export function Pagination(allProps: PaginationProps) {
             <StepButton
               label={messages.lastPage}
               icon={icons.last}
-              className={classNames?.last}
-              disabled={isLast}
-              onClick={() => onPageChange(pageCount)}
+              rounded={rounded}
+              className={step(classNames?.last)}
+              disabled={disabled || isLast}
+              onClick={() => setPage(pageCount)}
             />
           </PaginationItem>
         )}

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
+import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 import { Tabs, type TabConfig } from "./tabs";
 
 /**
@@ -304,6 +305,96 @@ describe("Tabs com href", () => {
     await user.keyboard(" ");
     expect(payment).toHaveAttribute("aria-selected", "true");
     expect(onValueChange).toHaveBeenLastCalledWith("payment");
+  });
+});
+
+const formTabs: TabConfig[] = [
+  {
+    value: "customer",
+    label: "Cliente",
+    content: <input aria-label="Nome do cliente" />,
+  },
+  { value: "items", label: "Itens", content: <p>Lista de itens</p> },
+  { value: "notes", label: "Observações", content: <p>Notas da entrega</p> },
+];
+
+describe("Tabs painéis montados", () => {
+  it("o painel visitado mantém o que foi digitado", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} />);
+
+    await user.type(screen.getByRole("textbox", { name: "Nome do cliente" }), "Mercado Central");
+    await user.click(screen.getByRole("tab", { name: "Itens" }));
+    await user.click(screen.getByRole("tab", { name: "Cliente" }));
+
+    expect(screen.getByRole("textbox", { name: "Nome do cliente" })).toHaveValue("Mercado Central");
+  });
+
+  it("o painel nunca visitado não monta", () => {
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} />);
+
+    expect(screen.queryByText("Notas da entrega")).not.toBeInTheDocument();
+  });
+
+  it("keepMounted false desmonta o inativo", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} keepMounted={false} />);
+
+    await user.type(screen.getByRole("textbox", { name: "Nome do cliente" }), "Mercado Central");
+    await user.click(screen.getByRole("tab", { name: "Itens" }));
+
+    expect(screen.queryByRole("textbox", { name: "Nome do cliente" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Cliente" }));
+    expect(screen.getByRole("textbox", { name: "Nome do cliente" })).toHaveValue("");
+  });
+
+  it("keepMounted true monta todos os painéis desde o início", () => {
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} keepMounted />);
+
+    expect(screen.getByText("Notas da entrega")).not.toBeVisible();
+  });
+});
+
+describe("Tabs direção e slots", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("direction vertical anuncia a lista na vertical e as setas de cima e de baixo andam", async () => {
+    stubMatchMedia((query) => matchesWidth(query, 1024));
+    const user = userEvent.setup();
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} direction="vertical" />);
+
+    expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+    await user.tab();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("tab", { name: "Itens" })).toHaveFocus();
+  });
+
+  it("direction vertical abaixo de md volta à horizontal", () => {
+    stubMatchMedia((query) => matchesWidth(query, 390));
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} direction="vertical" />);
+
+    expect(screen.getByRole("tablist")).not.toHaveAttribute("aria-orientation", "vertical");
+  });
+
+  it("slots.tab recebe a aba e se está ativa, e embrulha o conteúdo padrão", () => {
+    const tab = vi.fn(
+      (
+        { tab: config, active }: { tab: TabConfig; active: boolean },
+        renderDefault: () => ReactNode,
+      ) => (
+        <>
+          {renderDefault()}
+          {config.value === "notes" && " "}
+          {config.value === "notes" && <span>{active ? "ativa" : "Novo"}</span>}
+        </>
+      ),
+    );
+    render(<Tabs label="Cadastro do pedido" tabs={formTabs} slots={{ tab }} />);
+
+    expect(tab).toHaveBeenCalledWith({ tab: formTabs[0], active: true }, expect.any(Function));
+    expect(screen.getByRole("tab", { name: "Observações Novo" })).toBeInTheDocument();
   });
 });
 

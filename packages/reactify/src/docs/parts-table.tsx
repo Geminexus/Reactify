@@ -160,7 +160,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Stepper: { where: "Stepper", parts: stepperParts, root: true, slots: true },
   SwitchField: { where: "campo switch", parts: switchFieldParts, root: false, slots: false },
   TableFilters: { where: "TableFilters", parts: tableFiltersParts, root: true, slots: true },
-  Tabs: { where: "Tabs", parts: tabsParts, root: true, slots: false },
+  Tabs: { where: "Tabs", parts: tabsParts, root: true, slots: true },
   Toast: { where: "Toast", parts: toastParts, root: true, slots: false },
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },

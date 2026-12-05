@@ -52,6 +52,42 @@ describe("Pagination", () => {
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 
+  it("sem page, avança pelo estado interno", async () => {
+    const onPageChange = vi.fn();
+    render(<Pagination pageCount={12} onPageChange={onPageChange} />);
+    expect(screen.getByRole("button", { name: "Página 1" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+
+    expect(screen.getByRole("button", { name: "Página 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(onPageChange).toHaveBeenCalledWith(2);
+  });
+
+  it("defaultPage abre na página pedida", () => {
+    render(<Pagination pageCount={12} defaultPage={5} />);
+    expect(screen.getByRole("button", { name: "Página 5" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("disabled desabilita todos os botões", () => {
+    render(<Pagination page={5} pageCount={12} onPageChange={vi.fn()} showEdges disabled />);
+
+    for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
+    // A página atual segue anunciada.
+    expect(screen.getByRole("button", { name: "Página 5" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
   it("com uma página só não desenha nada", () => {
     render(<Pagination page={1} pageCount={1} onPageChange={vi.fn()} />);
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();

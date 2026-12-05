@@ -10,8 +10,9 @@ import { useFormat } from "../../../lib/use-format";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useBreakpoint } from "../../../lib/use-display";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 
 export interface TabConfig {
@@ -57,6 +58,27 @@ export interface TabsProps {
   variant?: "line" | "pill";
   /** As abas dividem a largura toda da lista; com estouro, cada uma volta ao tamanho do rótulo. */
   grow?: boolean;
+  /**
+   * Quais painéis ficam montados (escondidos) quando a aba não está ativa:
+   * - `"visited"` (padrão): os já abertos ao menos uma vez. O que a pessoa
+   *   digitou num painel sobrevive à troca de aba, e o painel nunca aberto
+   *   não monta (nem busca dados).
+   * - `true`: todos, desde o início.
+   * - `false`: só o ativo; trocar de aba desmonta o anterior.
+   */
+  keepMounted?: boolean | "visited";
+  /**
+   * `horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à
+   * esquerda do painel, com as setas de cima e de baixo; abaixo de `md`
+   * (768px) volta à horizontal, que não espreme o painel.
+   */
+  direction?: "horizontal" | "vertical";
+  /**
+   * Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou
+   * `end`. Sem efeito com `grow` (as abas já ocupam a largura toda) e na
+   * vertical. Com estouro, a lista rola a partir do início.
+   */
+  align?: "start" | "center" | "end";
   /** Nome acessível da lista de abas. */
   label: string;
   /** Classes da raiz (lista e painéis). */
@@ -69,6 +91,13 @@ export interface TabsProps {
    * variante (`md:h-12`).
    */
   classNames?: ClassNames<TabsPart>;
+  /**
+   * Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,
+   * rótulo e contagem), para embrulhá-lo, por exemplo com um selo "Novo". O
+   * nome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a
+   * contagem.
+   */
+  slots?: Slots<{ tab: { tab: TabConfig; active: boolean } }>;
 }
 
 /** As partes das Tabs que aceitam classe em `classNames`. */
@@ -89,8 +118,14 @@ const SCROLL_STEP_RATIO = 0.8;
  * lista, sem mover a página enquanto a lista está à vista (fora dela, o
  * `block: "nearest"` rola a página o mínimo para mostrá-la).
  *
- * `variant`, `className` e `classNames` aceitam padrão pelo `KitProvider` e
- * pelo `KitDefaults` (chave `Tabs`); as classes somam às da instância.
+ * O painel já aberto fica montado ao trocar de aba (`keepMounted`, padrão
+ * `"visited"`): o que foi digitado nele não se perde.
+ *
+ * @example <Tabs label="Seções do pedido" tabs={[{ value: "resumo", label: "Resumo", content: <Resumo /> }]} />
+ *
+ * `variant`, `keepMounted`, `direction`, `align`, `className`, `classNames` e
+ * `slots` aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave
+ * `Tabs`); as classes somam às da instância.
  */
 export function Tabs(allProps: TabsProps) {
   const {
@@ -100,13 +135,23 @@ export function Tabs(allProps: TabsProps) {
     onValueChange,
     variant = "line",
     grow = false,
+    keepMounted = "visited",
+    direction = "horizontal",
+    align = "start",
     label,
     className,
     classNames,
+    slots,
   } = useKitDefaults("Tabs", allProps);
   const { messages, icons, linkRenderer: renderLink } = useKit();
   const { formatCount } = useFormat();
   const [activeValue, setValue] = useActiveTab(tabs, value, defaultValue, onValueChange);
+  const visited = useVisited(activeValue);
+  // A vertical vale a partir de `md`: abaixo, uma coluna de abas espremeria o
+  // painel. A orientação muda de verdade (não só o desenho), para as setas e
+  // o `aria-orientation` seguirem o que a tela mostra.
+  const wide = useBreakpoint("md");
+  const vertical = direction === "vertical" && wide;
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(list, tabs);
 
@@ -131,9 +176,10 @@ export function Tabs(allProps: TabsProps) {
     <TabsRoot
       value={activeValue}
       onValueChange={(next) => setValue(String(next))}
-      className={className}
+      orientation={vertical ? "vertical" : "horizontal"}
+      className={cn(vertical && "items-start gap-6", className)}
     >
-      <div className="flex min-w-0 items-center gap-1">
+      <div className={cn("flex min-w-0 items-center gap-1", vertical && "shrink-0")}>
         {edges.start && (
           <ScrollButton
             label={messages.tabsScrollPrevious}
@@ -154,10 +200,17 @@ export function Tabs(allProps: TabsProps) {
           aria-label={label}
           onScroll={measure}
           className={cn(
-            "no-scrollbar min-w-0 group-data-horizontal/tabs:h-auto flex-1 justify-start overflow-x-auto overscroll-x-contain scroll-px-6",
-            "[--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
-            edges.start && "[--fade-start:--spacing(6)]",
-            edges.end && "[--fade-end:--spacing(6)]",
+            vertical
+              ? "items-stretch"
+              : [
+                  "no-scrollbar min-w-0 group-data-horizontal/tabs:h-auto flex-1 overflow-x-auto overscroll-x-contain scroll-px-6",
+                  "[--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
+                  // `safe`: com estouro, a lista começa no início em vez de
+                  // cortar as primeiras abas fora do alcance da rolagem.
+                  alignClasses[align],
+                  edges.start && "[--fade-start:--spacing(6)]",
+                  edges.end && "[--fade-end:--spacing(6)]",
+                ],
             classNames?.list,
           )}
         >
@@ -199,22 +252,9 @@ export function Tabs(allProps: TabsProps) {
                   classNames?.tab,
                 )}
               >
-                {tab.icon && <IconSlot>{tab.icon}</IconSlot>}
-                {tab.label}
-                {/* O espaço não aparece (some entre itens flex), mas separa as
-                    palavras do texto visível: sem ele o texto seria "Itens12",
-                    fora do nome acessível, e quem aciona por voz não acha a aba. */}
-                {count !== undefined && " "}
-                {count !== undefined && (
-                  <span
-                    className={cn(
-                      "text-meta tabular-nums text-muted-foreground",
-                      classNames?.count,
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
+                {renderSlot(slots?.tab, { tab, active: tab.value === activeValue }, () => (
+                  <TabLabel tab={tab} count={count} countClassName={classNames?.count} />
+                ))}
               </TabsTrigger>
             );
           })}
@@ -232,13 +272,68 @@ export function Tabs(allProps: TabsProps) {
       {tabs.map(
         (tab) =>
           tab.content !== undefined && (
-            <TabsContent key={tab.value} value={tab.value} className={classNames?.panel}>
+            <TabsContent
+              key={tab.value}
+              value={tab.value}
+              keepMounted={keepMounted === "visited" ? visited.has(tab.value) : keepMounted}
+              className={cn(vertical && "min-w-0", classNames?.panel)}
+            >
               {tab.content}
             </TabsContent>
           ),
       )}
     </TabsRoot>
   );
+}
+
+/** O conteúdo padrão da aba: ícone, rótulo e contagem já formatada. */
+function TabLabel({
+  tab,
+  count,
+  countClassName,
+}: {
+  tab: TabConfig;
+  count: string | undefined;
+  countClassName?: string;
+}) {
+  return (
+    <>
+      {tab.icon && <IconSlot>{tab.icon}</IconSlot>}
+      {tab.label}
+      {/* O espaço não aparece (some entre itens flex), mas separa as
+          palavras do texto visível: sem ele o texto seria "Itens12",
+          fora do nome acessível, e quem aciona por voz não acha a aba. */}
+      {count !== undefined && " "}
+      {count !== undefined && (
+        <span className={cn("text-meta tabular-nums text-muted-foreground", countClassName)}>
+          {count}
+        </span>
+      )}
+    </>
+  );
+}
+
+const alignClasses = {
+  start: "justify-start",
+  center: "justify-center-safe",
+  end: "justify-end-safe",
+} as const;
+
+/**
+ * Os valores de aba já ativos ao menos uma vez, para o `keepMounted="visited"`.
+ * Cresce no render (estado derivado): a aba nova entra no mesmo render em que
+ * fica ativa, sem um render a mais com o painel desmontado.
+ */
+function useVisited(activeValue: string | undefined): ReadonlySet<string> {
+  const [visited, setVisited] = useState<ReadonlySet<string>>(
+    () => new Set(activeValue === undefined ? [] : [activeValue]),
+  );
+  if (activeValue !== undefined && !visited.has(activeValue)) {
+    const next = new Set(visited).add(activeValue);
+    setVisited(next);
+    return next;
+  }
+  return visited;
 }
 
 /**
