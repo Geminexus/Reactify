@@ -412,4 +412,14 @@ describe("confirm() com onConfirm assíncrono", () => {
     await expect(result).resolves.toBe(true);
     expect(onConfirm).toHaveBeenCalledTimes(2);
   });
+
+  it("onConfirm que não devolve Promise (JS) resolve true e fecha", async () => {
+    renderApp();
+    const result = ask({ ...options, onConfirm: () => undefined as never });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
+
+    await expect(result).resolves.toBe(true);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
 });

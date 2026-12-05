@@ -144,8 +144,9 @@ export function ConfirmHost() {
       return undefined;
     }
     // Se lançar antes de devolver a `Promise`, a exceção sobe à `Confirmation`
-    // (que mostra o erro) sem marcar envio: a fila não fica presa.
-    const sending = current.onConfirm();
+    // (que mostra o erro) sem marcar envio: a fila não fica presa. O retorno que
+    // não é `Promise` (JS, `any`) vale como envio que terminou bem.
+    const sending = Promise.resolve(current.onConfirm());
     sendingRef.current = true;
     return sending.then(
       () => {
