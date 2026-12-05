@@ -107,7 +107,9 @@ export function StepperWizard({
   /**
    * Valida a etapa atual com `canAdvance` e segue com `then`. Se algo devolve
    * `Promise`, o botão carrega até ela assentar; enquanto isso, outro pedido
-   * não empilha. A recusa da `Promise` sobe como erro do app.
+   * não empilha. A recusa da `Promise` é capturada: o botão volta ao normal, a
+   * etapa não troca e, em dev, o erro vai ao `console.error`. Mostrar o erro à
+   * pessoa é do app (um toast, por exemplo).
    */
   const guarded = (then: (from: string) => unknown) => {
     if (busy.current) return;
@@ -125,7 +127,8 @@ export function StepperWizard({
     };
     result.then(settle, (error: unknown) => {
       settle();
-      throw error;
+      // Capturada, a recusa não vira rejeição não tratada; o aviso fica em dev.
+      if (process.env.NODE_ENV !== "production") console.error(error);
     });
   };
 
