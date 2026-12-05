@@ -130,7 +130,13 @@ type ByBreakpoint<T> = Partial<Record<KitBreakpointName | "mobile", T>>;
 
 const RESPONSIVE_KEYS: readonly string[] = [...ENTRY_ORDER, "mobile"];
 
-function isByBreakpoint<T>(value: Responsive<T>): value is ByBreakpoint<T> {
+/**
+ * Se o valor é um objeto por breakpoint (`{ base, sm, md, lg, xl, mobile }`,
+ * com ao menos uma chave e só essas), e não um valor simples.
+ *
+ * @internal
+ */
+export function isByBreakpoint<T>(value: Responsive<T>): value is ByBreakpoint<T> {
   return (
     typeof value === "object" &&
     value !== null &&
