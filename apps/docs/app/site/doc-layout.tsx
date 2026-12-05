@@ -28,7 +28,10 @@ function useToc(): TocItem[] {
 
 /** O cabeçalho que uma rota fora do conteúdo (a página de API) dá à casca. */
 export interface RouteHeader {
+  /** O `h1`. */
   title: string;
+  /** O título da aba, quando difere do `h1` ("API do Button"). */
+  tabTitle?: string;
   /** Vai só para o `<meta name="description">`. */
   description: string;
   breadcrumbs: BreadcrumbConfig[];
@@ -81,7 +84,7 @@ export default function DocLayout() {
   const toc = useToc();
   const routeHeader = useRouteHeader(messages, nav);
   const { prev, next } = neighbors(nav, resolved.slug);
-  const title = pageTitle(messages, entry?.title ?? routeHeader?.title);
+  const title = pageTitle(messages, entry?.title ?? routeHeader?.tabTitle ?? routeHeader?.title);
   const breadcrumbs = entry ? trail(entry, nav, messages) : routeHeader?.breadcrumbs;
   const description = entry?.description ?? routeHeader?.description;
 

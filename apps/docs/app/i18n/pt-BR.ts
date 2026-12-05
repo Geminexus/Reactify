@@ -42,8 +42,10 @@ export interface SiteMessages {
   groups: Record<ComponentGroupId, string>;
   /** A página de API de uma peça (`/api/<Nome>`). */
   api: {
-    /** Último item da trilha e sufixo do título da aba. */
+    /** Último item da trilha. */
     crumb: string;
+    /** Título da aba do navegador (o `h1` fica só com o nome da peça). */
+    pageTitle: (name: string) => string;
     /** Frase da página (`<meta name="description">`). */
     pageDescription: (name: string) => string;
     /** Nome da lista de abas. */
@@ -56,6 +58,8 @@ export interface SiteMessages {
     empty: Record<ApiSection, string>;
     /** O filtro não achou nada na seção aberta. */
     noMatch: string;
+    /** De onde vêm as props repassadas (`inherits`: `react`, `@base-ui/react`). */
+    inherits: (packages: readonly string[]) => string;
   };
 }
 
@@ -113,6 +117,7 @@ export const ptBR: SiteMessages = {
   },
   api: {
     crumb: "API",
+    pageTitle: (name) => `API do ${name}`,
     pageDescription: (name) => `API do ${name}: props, eventos, slots e partes, gerada dos tipos.`,
     sections: "Seções da API",
     tabs: { props: "Props", events: "Eventos", slots: "Slots", parts: "Partes" },
@@ -132,5 +137,9 @@ export const ptBR: SiteMessages = {
       parts: "Sem partes em classNames: o className vale na raiz.",
     },
     noMatch: "Nada com esse nome nesta seção.",
+    inherits: (packages) =>
+      `Repassa também ${packages
+        .map((name) => (name === "react" ? "as props nativas do elemento" : `as props do ${name}`))
+        .join(" e ")}.`,
   },
 };
