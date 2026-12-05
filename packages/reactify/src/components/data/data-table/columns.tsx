@@ -141,7 +141,11 @@ function Missing() {
   );
 }
 
-/** Conteúdo de uma célula conforme o tipo da coluna (ou o `cell` dela). */
+/**
+ * Conteúdo de uma célula conforme o tipo da coluna (ou o `cell` dela).
+ *
+ * @internal
+ */
 export function CellContent<R>({
   column,
   row,

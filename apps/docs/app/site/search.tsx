@@ -4,6 +4,7 @@ import {
   type CommandGroupConfig,
   type CommandItemConfig,
 } from "@geminexus/reactify/components/navigation/command-palette/command-palette";
+import { useFormat } from "@geminexus/reactify/helpers";
 import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import { Kbd } from "@geminexus/reactify/primitives/kbd";
 import {
@@ -237,6 +238,9 @@ export function Search() {
     if (open && !import.meta.env.DEV) loadPagefind().catch(() => {});
   }, [open]);
 
+  const { formatCount } = useFormat();
+  const announcement = (total: number) =>
+    total === 0 ? text.noResults : text.resultsCount(total, formatCount(total));
   const openSearch = () => setOpen(true);
   return (
     <>
@@ -281,6 +285,12 @@ export function Search() {
           }}
         />
       </KitProvider>
+      {/* O cmdk anuncia só a opção ativa: o total (ou "Nada encontrado") vai
+          por esta região. Fora do diálogo, porque a paleta não tem lugar para
+          ela; a região no kit fica para a Entrega 10. */}
+      <span role="status" className="sr-only">
+        {open && state.status === "done" ? announcement(state.results.length) : ""}
+      </span>
     </>
   );
 }

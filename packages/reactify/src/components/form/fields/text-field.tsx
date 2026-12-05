@@ -34,6 +34,8 @@ export type TextFieldConfig = Extract<FieldConfig, { type: "text" }>;
  * `counter`, `error`).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function TextFieldRenderer({
   config,

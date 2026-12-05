@@ -40,6 +40,8 @@ function header(
     tabTitle: messages.api.pageTitle(doc.name),
     description: messages.api.pageDescription(doc.name),
     breadcrumbs: breadcrumbs(doc, messages, nav),
+    // A peça interna (os `*FieldRenderer`) tem página, mas não aparece na busca.
+    searchable: !doc.internal,
     meta: (
       <>
         <code className="font-mono text-meta [overflow-wrap:anywhere] text-muted-foreground">

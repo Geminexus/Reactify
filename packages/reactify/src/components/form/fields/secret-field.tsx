@@ -28,6 +28,8 @@ export type SecretFieldConfig = Extract<FieldConfig, { type: "secret" }>;
  * (`fieldParts`).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function SecretFieldRenderer({
   config,

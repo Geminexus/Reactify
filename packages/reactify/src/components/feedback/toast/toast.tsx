@@ -109,6 +109,8 @@ export interface ToastCardProps {
 /**
  * O cartão do toast, sem o host: o `Toaster` o desenha por `toast.*`, e as
  * stories o desenham parado, para mostrar os tons lado a lado.
+ *
+ * @internal
  */
 export function ToastCard({
   tone,

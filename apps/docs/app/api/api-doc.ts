@@ -28,6 +28,11 @@ export interface ApiDoc {
    * nativas do elemento, `@base-ui/react`); elas não entram em `props`.
    */
   inherits: string[];
+  /**
+   * Exportada pela raiz, mas só o kit a usa (`@internal` no TSDoc, como os
+   * `*FieldRenderer`): fica fora das listas para agentes e de "todas as peças".
+   */
+  internal?: true;
 }
 
 /** O `/api/index.json`: a versão do formato e os nomes gerados. */

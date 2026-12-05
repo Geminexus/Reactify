@@ -39,6 +39,8 @@ export type RadioFieldConfig = Extract<FieldConfig, { type: "radio" }>;
  * (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function RadioFieldRenderer({
   config,

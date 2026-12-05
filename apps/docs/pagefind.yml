@@ -1,8 +1,9 @@
 # Índice da busca (Pagefind), gerado no fim do `build` sobre o site estático.
 # Só entra o que está dentro de `data-pagefind-body` (a página na casca da
-# doc); os seletores abaixo tiram das peças do kit o que é rótulo de controle,
-# não conteúdo: as abas da API (com as contagens) e o cabeçalho das tabelas.
+# doc). Os seletores tiram da tabela de API (`data-api-table`) o que é rótulo
+# de controle, não conteúdo: as abas (com as contagens) e o cabeçalho. Tabela
+# de texto do conteúdo segue indexada inteira.
 site: build/client
 exclude_selectors:
-  - "[role='tablist']"
-  - "thead"
+  - "[data-api-table] [role='tablist']"
+  - "[data-api-table] thead"

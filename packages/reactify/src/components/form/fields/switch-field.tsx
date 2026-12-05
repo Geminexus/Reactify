@@ -17,6 +17,8 @@ export type SwitchFieldConfig = Extract<FieldConfig, { type: "switch" }>;
  * `control` (o interruptor).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function SwitchFieldRenderer({
   config,

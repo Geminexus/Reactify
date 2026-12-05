@@ -4,7 +4,7 @@ import { sources } from "virtual:docs-mdx-sources";
 import { apiDocNames, apiSummary, loadApiDoc, type ApiDoc } from "../api/api-doc";
 import { loadComponentDoc } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
-import { defaultLocale, type Locale } from "../lib/locale";
+import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
 import { contentEntries } from "../site/content";
 import {
@@ -31,6 +31,17 @@ interface LlmsSite {
   covered: ReadonlySet<string>;
 }
 
+/**
+ * A base dos links dos textos para agentes. Com `DOCS_SITE_URL` no build (a
+ * origem publicada, `https://exemplo.github.io`), os links saem absolutos,
+ * como o llmstxt.org pede (o `llms.txt` é lido fora do site); sem ela,
+ * relativos à raiz com a base do site (`/Reactify/…`).
+ */
+function siteBase(): string {
+  const origin = (process.env.DOCS_SITE_URL ?? "").replace(/\/+$/, "");
+  return `${origin}${import.meta.env.BASE_URL}`;
+}
+
 async function requireApi(name: string): Promise<ApiDoc> {
   const doc = await loadApiDoc(name);
   if (!doc) throw new Error(`llms: sem ApiDoc gerado para "${name}" (scripts/build-api.mjs).`);
@@ -53,7 +64,7 @@ async function pageMarkdown(
 async function buildSite(locale: Locale): Promise<LlmsSite> {
   const context: MarkdownContext = {
     messages: siteMessages(locale),
-    base: import.meta.env.BASE_URL,
+    base: siteBase(),
   };
   // Página sem tradução: a do pt-BR, no endereço do idioma (como no site).
   const entryOf = (slug: string) =>
@@ -84,10 +95,12 @@ async function buildSite(locale: Locale): Promise<LlmsSite> {
     names.map(async (name): Promise<LlmsPage> => {
       const doc = await requireApi(name);
       return {
-        path: `/api/${name}`,
+        // Por idioma, como a página HTML da API.
+        path: pathFor(`api/${name}`, locale),
         title: name,
         description: apiSummary(doc).description,
         section: "api",
+        internal: doc.internal === true,
         markdown: apiPageMarkdown(doc, context),
       };
     }),
@@ -119,7 +132,8 @@ export interface LlmsFile {
  * O arquivo de um endereço (sem a base): `/llms.txt`, `/llms-full.txt`,
  * `/llms-components.txt` (do pt-BR) ou o `.md` de uma página ou de uma API.
  * Os arquivos juntos levam a API só das peças sem página de componente, que
- * já traz a tabela. `undefined` quando o endereço não é de nenhum.
+ * já traz a tabela, e nunca a de peça interna (`markdown.ts` a pula); o `.md`
+ * dela existe. `undefined` quando o endereço não é de nenhum.
  */
 export async function llmsFile(pathname: string): Promise<LlmsFile | undefined> {
   const texts: Record<string, (pages: LlmsPage[], context: MarkdownContext) => string> = {
@@ -131,7 +145,7 @@ export async function llmsFile(pathname: string): Promise<LlmsFile | undefined> 
   if (joined) {
     const site = await llmsSite(defaultLocale);
     const pages = [...site.pages, ...site.apis.filter((api) => !site.covered.has(api.title))];
-    const context = { messages: siteMessages(defaultLocale), base: import.meta.env.BASE_URL };
+    const context = { messages: siteMessages(defaultLocale), base: siteBase() };
     return { text: joined(pages, context), type: "text/plain" };
   }
   if (!pathname.endsWith(".md")) return undefined;

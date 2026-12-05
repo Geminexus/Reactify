@@ -100,6 +100,8 @@ function OptionItem({ option, className }: { option: FieldOption; className?: st
  * de 768px (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function SelectFieldRenderer({
   config,

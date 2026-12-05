@@ -461,6 +461,8 @@ function FileInputBox({
  * `file` (cada arquivo da lista, aceito ou recusado).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
+ *
+ * @internal
  */
 export function FileFieldRenderer({
   config,

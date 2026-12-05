@@ -208,6 +208,12 @@ function ordered(keys, preferred) {
   return [...keys].sort((a, b) => rank(a) - rank(b));
 }
 
+// A peça tem `@internal` no TSDoc (a tag fica fora da descrição).
+function isInternal(checker, symbol) {
+  const own = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+  return own.getJsDocTags(checker).some((tag) => tag.name === "internal");
+}
+
 /**
  * Lê os componentes exportados por cada índice de `entries` e devolve um
  * `ApiDoc` por peça, com o caminho do JSON (`Button`, `primitives/Button`).
@@ -299,6 +305,9 @@ export function extractApi({ files, entries }) {
           partsList ? literalsOf(checker, partsList.symbol) : [],
         ),
         inherits: inheritsOf(propsType),
+        // Exportada pela raiz, mas só o kit a usa (`@internal` no TSDoc): o
+        // JSON existe, e as listas para agentes e de "todas as peças" a pulam.
+        ...(isInternal(checker, target.symbol) ? { internal: true } : {}),
       };
       result.push({ path: entry.dir ? `${entry.dir}/${name}` : name, doc });
     }

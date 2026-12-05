@@ -244,7 +244,8 @@ export function readApiNames(generatedDir: string): string[] {
  * As rotas dos textos para agentes (rotas de recurso, pré-renderizadas como
  * arquivo): `llms.txt`, `llms-full.txt` e `llms-components.txt` na raiz, o
  * `.md` de cada página (o endereço dela com `.md`, nos mesmos idiomas das
- * páginas) e o de cada página de API (`/api/<Nome>.md`).
+ * páginas) e o de cada página de API (`/api/<Nome>.md`, em cada idioma ativo,
+ * como a página HTML). Os `llms*.txt` são só do pt-BR.
  */
 export function markdownRoutes(
   pages: SourcePage[],
@@ -256,7 +257,13 @@ export function markdownRoutes(
     { id: "llms-full", path: "/llms-full.txt" },
     { id: "llms-components", path: "/llms-components.txt" },
     ...pageRoutes(pages, active).map((page) => ({ id: `md:${page.id}`, path: `${page.path}.md` })),
-    ...apiNames.map((name) => ({ id: `md:api:${name}`, path: `/api/${name}.md` })),
+    // Por idioma, como a página HTML de API (`/en/api/Button`).
+    ...active.flatMap((locale) =>
+      apiNames.map((name) => ({
+        id: `md:api:${locale}:${name}`,
+        path: `${pathFor(`api/${name}`, locale)}.md`,
+      })),
+    ),
   ];
 }
 

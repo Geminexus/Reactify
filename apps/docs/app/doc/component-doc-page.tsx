@@ -140,7 +140,8 @@ function Accessibility({ a11y }: { a11y: ComponentDoc["a11y"] }) {
     <div className="flex flex-col gap-4">
       {a11y.keys && a11y.keys.length > 0 && (
         <Table className="text-ui">
-          <TableHeader>
+          {/* O cabeçalho é rótulo, não conteúdo: fora do índice da busca. */}
+          <TableHeader data-pagefind-ignore="all">
             <TableRow className="hover:bg-transparent">
               <TableHead scope="col" className="w-48 text-meta text-muted-foreground">
                 {text.keys}

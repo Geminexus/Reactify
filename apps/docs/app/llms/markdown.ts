@@ -10,6 +10,7 @@ import type { ApiDoc } from "../api/api-doc";
 import type { ComponentDoc, DocSection } from "../doc/define";
 import type { SiteMessages } from "../i18n/pt-BR";
 import { sectionIds, type SectionId } from "../lib/sections";
+import { markdownHref } from "./href";
 
 // A doc em Markdown para agentes de IA: o `.md` de cada página, o
 // `llms.txt` (o índice) e os arquivos que juntam as páginas. Funções puras:
@@ -30,24 +31,12 @@ export interface LlmsPage {
   description: string;
   /** A seção do menu; as páginas de API ficam em `api`. */
   section: SectionId | "api";
+  /** Peça interna (`ApiDoc.internal`): o `.md` existe, mas fica fora das listas. */
+  internal?: boolean;
   markdown: string;
 }
 
-/**
- * O endereço do `.md` de uma página do site, com a base: `/estilos/cor#x`
- * vira `/Reactify/estilos/cor.md#x`. Endereço de fora, âncora solta e
- * arquivo com extensão (`/api/Button.json`) só ganham a base quando são do site.
- */
-export function markdownHref(href: string, base: string): string {
-  if (!href.startsWith("/") || href.startsWith("//")) return href;
-  const hashAt = href.search(/[?#]/);
-  const pathname = (hashAt === -1 ? href : href.slice(0, hashAt)).replace(/\/+$/, "");
-  const rest = hashAt === -1 ? "" : href.slice(hashAt);
-  const last = pathname.split("/").pop() ?? "";
-  if (pathname === "") return `${base}${rest}`;
-  const file = last.includes(".") ? pathname : `${pathname}.md`;
-  return `${base}${file.slice(1)}${rest}`;
-}
+export { markdownHref };
 
 // Os links do site num texto Markdown (`[Cor](/estilos/cor)`) apontam para o `.md`.
 function rewriteLinks(text: string, base: string): string {
@@ -151,7 +140,17 @@ function codeBlock(source: string, name?: string): string {
   return `${fence}${info}\n${source.trimEnd()}\n${fence}`;
 }
 
-const importBlock = (name: string, from: string) => codeBlock(`import { ${name} } from "${from}";`);
+// Uma linha de import por módulo, com as peças dele na ordem dada.
+function importBlock(items: readonly { name: string; from: string }[]): string {
+  const byModule = new Map<string, string[]>();
+  for (const item of items)
+    byModule.set(item.from, [...(byModule.get(item.from) ?? []), item.name]);
+  return codeBlock(
+    [...byModule]
+      .map(([from, names]) => `import { ${names.join(", ")} } from "${from}";`)
+      .join("\n"),
+  );
+}
 
 function guideSection(section: DocSection, base: string): string {
   return [
@@ -175,11 +174,14 @@ export function componentDocMarkdown(
 ): string {
   const { messages, base } = context;
   const titles = messages.componentDoc.sections;
-  const main = apis.find((api) => api.name === doc.name);
+  // O import de todas as peças da página (Chip e ChipGroup), não só da principal.
+  const imports = apis.some((api) => api.name === doc.name)
+    ? apis
+    : [{ name: doc.name, import: "@geminexus/reactify" }, ...apis];
   const blocks: string[] = [
     heading(1, doc.name),
     rewriteLinks(doc.summary, base),
-    importBlock(doc.name, main?.import ?? "@geminexus/reactify"),
+    importBlock(imports.map((api) => ({ name: api.name, from: api.import }))),
   ];
 
   blocks.push(heading(2, titles.api));
@@ -241,7 +243,7 @@ export function apiPageMarkdown(doc: ApiDoc, context: MarkdownContext): string {
   return [
     heading(1, doc.name),
     doc.description.trim(),
-    importBlock(doc.name, doc.import),
+    importBlock([{ name: doc.name, from: doc.import }]),
     apiMarkdown(doc, context, 2),
     context.messages.llms.apiJson(json),
   ]
@@ -350,7 +352,7 @@ const sectionOrder: readonly LlmsPage["section"][] = [...sectionIds, "api"];
 /**
  * O `llms.txt`: o nome do site, a frase, o parágrafo dos arquivos e, por
  * seção na ordem do menu (a API por último), um link `.md` por página com a
- * frase dela. As páginas entram na ordem dada.
+ * frase dela. As páginas entram na ordem dada; a de peça interna fica de fora.
  */
 export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext): string {
   const { messages, base } = context;
@@ -362,8 +364,9 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
       components: `${base}llms-components.txt`,
     }),
   ];
+  const listed = pages.filter((page) => !page.internal);
   for (const section of sectionOrder) {
-    const inSection = pages.filter((page) => page.section === section);
+    const inSection = listed.filter((page) => page.section === section);
     if (inSection.length === 0) continue;
     blocks.push(heading(2, section === "api" ? messages.llms.api : messages.sections[section]));
     blocks.push(
@@ -379,12 +382,14 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
   return `${blocks.join("\n\n")}\n`;
 }
 
-// Os `.md` um depois do outro, separados por uma linha horizontal.
+// Os `.md` um depois do outro, separados por uma linha horizontal; a peça
+// interna fica de fora (o agente não deve escolhê-la).
 function joinPages(pages: readonly LlmsPage[]): string {
-  return `${pages.map((page) => page.markdown.trim()).join("\n\n---\n\n")}\n`;
+  const listed = pages.filter((page) => !page.internal);
+  return `${listed.map((page) => page.markdown.trim()).join("\n\n---\n\n")}\n`;
 }
 
-/** O `llms-full.txt`: todos os `.md`, na ordem dada. */
+/** O `llms-full.txt`: todos os `.md` (menos os de peça interna), na ordem dada. */
 export function llmsFull(pages: readonly LlmsPage[]): string {
   return joinPages(pages);
 }
