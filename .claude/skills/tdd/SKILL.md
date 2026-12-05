@@ -18,8 +18,8 @@ escrever o primeiro teste da área. Este skill só conduz o ciclo.
    teste futuro nem feature especulativa.
 3. **Suíte.** Rode a camada e confira que o resto continua verde:
    - unit: `make test:unit`;
-   - stories (render, `play`, a11y): `make docs:tools ARGS="test run <arquivo>"` ou
-     `make docs:tools ARGS="test run --changed"`; antes de terminar, `make test:stories`.
+   - stories (render, `play`, a11y): `make storybook:tools ARGS="test run <arquivo>"` ou
+     `make storybook:tools ARGS="test run --changed"`; antes de terminar, `make test:stories`.
 4. Repita, **uma fatia vertical por vez**: um teste → uma implementação. Testes
    em lote antes do código fixam comportamento imaginado.
 

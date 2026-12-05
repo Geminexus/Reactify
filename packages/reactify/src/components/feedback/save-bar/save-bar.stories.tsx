@@ -15,7 +15,7 @@ import { Drawer } from "../../shell/drawer/drawer";
 import type { NavConfig } from "../../shell/nav/nav";
 import { Page } from "../../shell/page/page";
 import { useDraft } from "../../../lib/use-draft";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/SaveBar",

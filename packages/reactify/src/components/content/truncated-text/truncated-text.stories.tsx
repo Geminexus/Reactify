@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TruncatedText, TruncatedTextGroup } from "./truncated-text";
 import { Card } from "../card/card";
 import { productImage } from "../card/product-card.fixtures";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const describedProducts = [
   {

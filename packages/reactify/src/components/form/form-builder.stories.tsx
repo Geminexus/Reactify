@@ -12,7 +12,7 @@ import { Button } from "../actions/button/button";
 import type { CustomFieldProps } from "./field-types";
 import { FormBuilder, type FormBuilderProps } from "./form-builder";
 import { FormSubmitError } from "./form-submit-error";
-import preview from "../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../apps/storybook/.storybook/preview";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

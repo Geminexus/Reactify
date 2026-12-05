@@ -10,7 +10,7 @@ import {
   MediaQueryBadge,
   StandaloneCheck,
 } from "./utilities-examples";
-import preview from "../../../../apps/docs/.storybook/preview";
+import preview from "../../../../apps/storybook/.storybook/preview";
 
 // Os exemplos da página Fundamentos/Utilitários (`utilitarios.mdx`, ligada por
 // `<Meta of>`). `!manifest`: não são peças do kit; a página continua no

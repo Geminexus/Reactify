@@ -14,8 +14,8 @@ SHELL := /bin/bash
 PNPM_VERSION := 11.24.0
 PLAYWRIGHT_VERSION := 1.62.1
 PKG := @geminexus/reactify
-DOCS := @geminexus/reactify-docs
-DOCS_PORT := 16106
+STORYBOOK := @geminexus/reactify-storybook
+STORYBOOK_PORT := 16106
 PLAYGROUND := @geminexus/reactify-playground
 PLAYGROUND_PORT := 16107
 
@@ -43,7 +43,7 @@ REF ?= origin/main
         test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
         test\:playground test\:scripts \
         gate\:full gate\:forbidden gate\:changeset \
-        docs\:up docs\:build docs\:tools docs\:skills playground\:up \
+        storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
         release\:changeset release\:status release\:npm-bootstrap \
         repo\:status repo\:sync repo\:shell repo\:clean
 
@@ -96,7 +96,7 @@ test-durations: tools-image .cache
 
 # ── setup ───────────────────────────────────────────────────────────────────
 setup\:init: setup\:hooks deps\:install ## Primeiro uso: liga os hooks de git e instala as deps (constrói a imagem se faltar)
-	@echo "pronto; agora: make docs:up"
+	@echo "pronto; agora: make storybook:up"
 
 setup\:hooks: ## Aponta o git para os hooks versionados em .githooks
 	git config core.hooksPath .githooks
@@ -107,12 +107,12 @@ deps\:install: tools-image .cache .pnpm-store ## Instala as dependências do wor
 
 # ── code ────────────────────────────────────────────────────────────────────
 # Pacote e apps (vitrine e playground): formato e lint valem para todos.
-APPS_FILTER := --filter $(PKG) --filter $(DOCS) --filter $(PLAYGROUND)
+APPS_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(PLAYGROUND)
 
 code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e dos apps
 	$(PNPM) $(APPS_FILTER) run format:check
 	$(PNPM) $(APPS_FILTER) run lint
-	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck
+	$(PNPM) --filter $(PKG) --filter $(STORYBOOK) run typecheck
 
 code\:lint: tools-image ## ESLint do pacote e dos apps
 	$(PNPM) $(APPS_FILTER) run lint
@@ -121,7 +121,7 @@ code\:format: tools-image ## Prettier --write no pacote e nos apps
 	$(PNPM) $(APPS_FILTER) run format
 
 code\:typecheck: tools-image ## tsc --noEmit do pacote e da vitrine
-	$(PNPM) --filter $(PKG) --filter $(DOCS) run typecheck
+	$(PNPM) --filter $(PKG) --filter $(STORYBOOK) run typecheck
 
 code\:build: tools-image ## Builda o pacote em packages/reactify/dist (JS ESM, .d.ts e CSS)
 	$(PNPM) --filter $(PKG) run build
@@ -143,9 +143,9 @@ test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
 # ferramentas, só no tema claro (o escuro fica no `contrast.test.ts` dos
 # tokens). O `timeout` (10 min) faz o gate falhar em vez de pendurar.
 # Estourou? Quase sempre é o cache de deps do Vite velho depois de dependência
-# nova: apague `apps/docs/node_modules/.vite/vitest` e rode de novo.
+# nova: apague `apps/storybook/node_modules/.vite/vitest` e rode de novo.
 test\:stories: tools-image ## Stories como testes (play + a11y) no tema claro
-	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(DOCS) run test:stories
+	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(STORYBOOK) run test:stories
 
 # Testes de fronteira: leem `dist` e o tarball (`pnpm pack --dry-run`), por
 # isso cada um builda antes. Ficam fora do `test:unit`, que não depende do build.
@@ -175,7 +175,7 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # ── gate ────────────────────────────────────────────────────────────────────
 # Sem CI ligada, este é o gate: o `pre-push` o roda. O `ci.yml` (atrás de
 # `CI_ENABLED`) o espelha; ao mudar este alvo, mude o workflow (e o inverso).
-gate\:full: code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer test\:playground docs\:build ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
+gate\:full: code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer test\:playground storybook\:build ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
 	@echo "gate:full: ok"
 
 # Falha se algum arquivo versionável tiver termo proibido (lista em base64).
@@ -187,22 +187,22 @@ gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público
 gate\:changeset: tools-image ## Falha se a branch muda o pacote sem changeset
 	$(RUN) $(TOOLS_IMAGE) node scripts/check-changeset.mjs
 
-# ── docs ────────────────────────────────────────────────────────────────────
-docs\:up: tools-image ## Sobe a vitrine (Storybook) em http://localhost:16106
-	$(RUN) $(SB_STATE) -p $(DOCS_PORT):$(DOCS_PORT) \
-	  $(TOOLS_IMAGE) pnpm --filter $(DOCS) run storybook
+# ── storybook ───────────────────────────────────────────────────────────────
+storybook\:up: tools-image ## Sobe a vitrine (Storybook) em http://localhost:16106
+	$(RUN) $(SB_STATE) -p $(STORYBOOK_PORT):$(STORYBOOK_PORT) \
+	  $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook
 
-docs\:build: tools-image ## Gera a vitrine estática (apps/docs/storybook-static)
-	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) pnpm --filter $(DOCS) run storybook:build
+storybook\:build: tools-image ## Gera a vitrine estática (apps/storybook/storybook-static)
+	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook:build
 
-# `docs:tools` acha a vitrine pelo registro de instâncias em
+# `storybook:tools` acha a vitrine pelo registro de instâncias em
 # `.cache/storybook-state` e fala com ela pela rede do host.
-docs\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
+storybook\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
 	$(RUN) --network host $(SB_STATE) $(TOOLS_IMAGE) \
-	  pnpm --filter $(DOCS) exec storybook tools $(ARGS)
+	  pnpm --filter $(STORYBOOK) exec storybook tools $(ARGS)
 
-docs\:skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
-	$(PNPM) --filter $(DOCS) exec storybook skills $(ARGS)
+storybook\:skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
+	$(PNPM) --filter $(STORYBOOK) exec storybook skills $(ARGS)
 
 # ── playground ──────────────────────────────────────────────────────────────
 playground\:up: tools-image ## Sobe o playground (dev server) em http://localhost:16107
@@ -241,5 +241,5 @@ repo\:shell: tools-image ## Shell interativo na imagem de ferramentas
 
 repo\:clean: ## Remove node_modules, builds e artefatos de teste
 	rm -rf node_modules packages/*/node_modules apps/*/node_modules \
-	       packages/reactify/dist apps/docs/storybook-static apps/playground/dist \
+	       packages/reactify/dist apps/storybook/storybook-static apps/playground/dist \
 	       test-results playwright-report apps/*/test-results apps/*/playwright-report

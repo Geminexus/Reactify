@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { confirm, ConfirmHost, type ConfirmOptions } from "./confirm-dialog";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/confirm()",

@@ -17,7 +17,7 @@ import { orderPage } from "./order-page.fixtures";
 import { Card } from "../../content/card/card";
 import { Breadcrumbs } from "../../navigation/breadcrumbs/breadcrumbs";
 import { Chip } from "../../content/chip/chip";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 /**
  * Contêiner que rola com a página dentro, para o `stickyHeader`. No meio, uma

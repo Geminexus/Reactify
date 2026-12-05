@@ -3,7 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 
 import { Stepper, type StepConfig, type StepperLayout } from "./stepper";
 import { CheckoutWizard, ValidatedCheckout } from "./stepper-examples";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const checkout = [
   { id: "cart", title: "Carrinho", description: "Confira itens e quantidades." },

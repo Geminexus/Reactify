@@ -12,7 +12,7 @@ import { Drawer } from "../shell/drawer/drawer";
 import { Page } from "../shell/page/page";
 import { OrdersTable, type OrderRow } from "../../docs/orders-table.fixture";
 import type { FilterFieldConfig } from "./table-filters";
-import preview from "../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../apps/storybook/.storybook/preview";
 
 interface DeliveryFilters {
   q?: string;

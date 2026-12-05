@@ -16,7 +16,7 @@ import { SliderField } from "./fields/slider-field";
 import { SwitchField } from "./fields/switch-field";
 import { TextareaField } from "./fields/textarea-field";
 import { TextField } from "./fields/text-field";
-import preview from "../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Formulário/Campos convencionais",

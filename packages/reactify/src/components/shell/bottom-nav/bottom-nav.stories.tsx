@@ -4,7 +4,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { BottomNav } from "./bottom-nav";
 import { AppShellContext } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const nav: NavConfig = [
   {

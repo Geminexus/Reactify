@@ -4,7 +4,7 @@ import { expect } from "storybook/test";
 import { Stepper, type StepConfig } from "./stepper/stepper";
 import { Button } from "../actions/button/button";
 import { Card } from "../content/card/card";
-import preview from "../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../apps/storybook/.storybook/preview";
 
 // Receitas de navegação: peças de Navegação compostas numa página de verdade.
 // As variantes de cada peça ficam nas stories dela (Pagination, Breadcrumbs e

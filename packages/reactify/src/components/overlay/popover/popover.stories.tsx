@@ -5,7 +5,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../actions/button/button";
 import { Checkbox } from "../../../primitives/checkbox";
 import { Popover } from "./popover";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const statuses = [
   { id: "pending", label: "Aguardando pagamento", count: 12, checked: true },

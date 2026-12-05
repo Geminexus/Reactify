@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 
 import { ListItem } from "../../data/list/list-item";
 import { Skeleton, type SkeletonProps } from "./skeleton";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 /**
  * As props de cada `preset` vivem em membros diferentes da união: os controles

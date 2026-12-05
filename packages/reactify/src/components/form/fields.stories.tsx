@@ -6,7 +6,7 @@ import { fieldsSchema, oneField, sampleFields } from "./field-stories.fixtures";
 import type { FormSection } from "./form-sections";
 import { FormBuilder } from "./form-builder";
 import { categoryOptions, searchPeople } from "./product-form.fixtures";
-import preview from "../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../apps/storybook/.storybook/preview";
 
 /*
  * Visão geral dos 14 tipos de campo: todos juntos, a moldura, os estados e o

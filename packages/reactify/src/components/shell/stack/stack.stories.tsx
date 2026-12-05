@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { Button } from "../../actions/button/button";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Stack } from "./stack";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 function Block({ children }: { children: string }) {
   return (

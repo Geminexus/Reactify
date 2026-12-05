@@ -19,7 +19,7 @@ import { Page, type PageProps } from "../page/page";
 import { Routed } from "./app-shell-layouts.fixtures";
 import { Button } from "../../actions/button/button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const nav: NavConfig = [
   {

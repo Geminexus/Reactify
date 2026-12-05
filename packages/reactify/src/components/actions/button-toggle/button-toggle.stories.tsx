@@ -16,7 +16,7 @@ import {
 
 import { kitTones } from "../../../foundations/vocabulary";
 import { ButtonToggle, type ButtonToggleItem } from "./button-toggle";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const views: ButtonToggleItem[] = [
   { value: "lista", label: "Lista", icon: <ListIcon aria-hidden /> },

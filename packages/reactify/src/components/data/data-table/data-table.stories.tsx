@@ -22,7 +22,7 @@ import type { DataTableFilterField } from "./data-table";
 import { queryItems } from "../../../lib/collection";
 import { useFormat } from "../../../lib/use-format";
 import type { ChipAppearance } from "../../content/chip/chip";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 interface InvoiceRow {
   id: string;

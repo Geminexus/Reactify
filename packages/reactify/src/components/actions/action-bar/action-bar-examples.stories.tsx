@@ -11,7 +11,7 @@ import { expect, fn, within } from "storybook/test";
 import { ActionBar } from "./action-bar";
 import type { ActionConfig } from "../action-menu/action-menu";
 import { KitDefaults } from "../../../lib/kit-defaults";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Ações/ActionBar/Exemplos",

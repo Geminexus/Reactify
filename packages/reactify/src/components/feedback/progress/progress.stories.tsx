@@ -4,7 +4,7 @@ import { expect, within } from "storybook/test";
 import { Progress } from "./progress";
 import { Card } from "../../content/card/card";
 import { kitTones } from "../../../foundations/vocabulary";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Feedback/Progress",

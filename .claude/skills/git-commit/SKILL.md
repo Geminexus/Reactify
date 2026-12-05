@@ -23,7 +23,7 @@ Confirme contra o histórico real antes de escrever: `git log --oneline -10`.
 **Escopo:** o nome técnico da área, sem tradução. Um escopo só:
 
 - `reactify`: o pacote em `packages/reactify` (componente, tema, helper);
-- `docs`: a vitrine (`apps/docs`, stories e MDX);
+- `storybook`: a vitrine (`apps/storybook`, stories e MDX);
 - `playground`: o app consumidor;
 - `build`, `pacote`: build, `exports`, tarball;
 - `repo`, `scripts`, `release`: raiz, scripts e publicação.
@@ -34,7 +34,7 @@ minúscula, sem ponto final, título inteiro em ≤72 caracteres.
 ```
 feat(reactify) Container no grid de layout
 fix(reactify) stepper do número encolhe dentro da moldura
-docs(docs) exemplo do AppShell com página de verdade
+docs(storybook) exemplo do AppShell com página de verdade
 ```
 
 Errado — tipo traduzido, escopo traduzido, descrição em inglês, dois-pontos:

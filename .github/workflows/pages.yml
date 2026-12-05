@@ -1,6 +1,6 @@
 name: Pages
 
-# Publica a vitrine (Storybook estático de apps/docs) no GitHub Pages.
+# Publica a vitrine (Storybook estático de apps/storybook) no GitHub Pages.
 # O dono liga o Pages com a fonte GitHub Actions (Settings > Pages).
 
 on:
@@ -39,13 +39,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # make docs:build
+      # make storybook:build
       - name: Vitrine estática
-        run: pnpm --filter @geminexus/reactify-docs run storybook:build
+        run: pnpm --filter @geminexus/reactify-storybook run storybook:build
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: apps/docs/storybook-static
+          path: apps/storybook/storybook-static
 
       - name: Deploy
         id: deployment

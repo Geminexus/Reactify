@@ -18,7 +18,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ActionBar } from "./action-bar";
 import type { ActionConfig } from "../action-menu/action-menu";
 import { Card } from "../../content/card/card";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const sendInvoice: ActionConfig = {
   id: "send",

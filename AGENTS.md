@@ -13,7 +13,7 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | Caminho                                   | O que é                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`                                                                                          |
-| `apps/docs/`                              | A vitrine (Storybook 11): `.storybook/` (config de dev, não exportada) e os testes das stories                                                                                                                |
+| `apps/storybook/`                         | A vitrine (Storybook 11): `.storybook/` (config de dev, não exportada) e os testes das stories                                                                                                                |
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
 | `.claude/skills/`                         | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
 | `.claude/agents/`                         | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins)                                                                                                                                          |
@@ -53,8 +53,8 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | Só instalar as dependências                                                 | `make deps:install`                                                                 |
 | Formatação, lint e tipos do pacote e dos apps (o rápido)                    | `make code:verify` (ou `make code:lint`, `make code:typecheck`, `make code:format`) |
 | Testes unitários                                                            | `make test:unit` (só o que o diff afeta: `make test:changed`)                       |
-| Subir a vitrine em http://localhost:16106                                   | `make docs:up`                                                                      |
-| Gerar a vitrine estática                                                    | `make docs:build`                                                                   |
+| Subir a vitrine em http://localhost:16106                                   | `make storybook:up`                                                                 |
+| Gerar a vitrine estática                                                    | `make storybook:build`                                                              |
 | Stories como testes (tema claro, a11y; o escuro fica no `contrast.test.ts`) | `make test:stories`                                                                 |
 | Build do pacote em `packages/reactify/dist`                                 | `make code:build`                                                                   |
 | Fronteira: subcaminhos, tarball e consumidor de tipos                       | `make test:exports`, `make test:pack`, `make test:types-consumer`                   |
@@ -65,8 +65,8 @@ chamam. A imagem de ferramentas se constrói sozinha quando falta;
 | Gate completo, antes do push (não há CI: é este que vale)                   | `make gate:full`                                                                    |
 | Os 15 unitários mais lentos                                                 | `make test-durations`                                                               |
 | Formatar um arquivo                                                         | `make fmt-file FILE=packages/reactify/<...>` (ou `apps/<...>`)                      |
-| Ferramentas de agente do Storybook                                          | `make docs:tools ARGS="docs list"`                                                  |
-| Texto de uma skill do Storybook                                             | `make docs:skills ARGS="component-docs"`                                            |
+| Ferramentas de agente do Storybook                                          | `make storybook:tools ARGS="docs list"`                                             |
+| Texto de uma skill do Storybook                                             | `make storybook:skills ARGS="component-docs"`                                       |
 | Shell na imagem de ferramentas                                              | `make repo:shell`                                                                   |
 | Estado do repo, sincronizar com `origin/main`, limpar artefatos             | `make repo:status`, `make repo:sync`, `make repo:clean`                             |
 | Ligar os hooks de git (uma vez por clone)                                   | `make setup:hooks`                                                                  |
@@ -178,7 +178,7 @@ Scripts da raiz (`scripts/`):
 - **Isolamento.** O pacote só importa de si mesmo, por caminho relativo, e de
   pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`; a
   única exceção são as stories, que importam o `preview` de
-  `apps/docs/.storybook`. A regra está no `eslint.config.js` do pacote. Se o kit precisa de algo do app,
+  `apps/storybook/.storybook`. A regra está no `eslint.config.js` do pacote. Se o kit precisa de algo do app,
   o app passa por props: o kit não busca.
 - Idioma: pt-BR em README, AGENTS, TSDoc, vitrine e commits; código (nomes de
   arquivo, identificadores) em inglês.
@@ -292,13 +292,13 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 5. Componente com lógica ganha `<nome>.test.tsx` ao lado, que testa
    comportamento por role e nome acessível. A story também roda como teste,
    mas não substitui o unitário.
-6. Rode `make code:verify`, `make test:unit`, `make test:stories` e `make docs:build`; e atualize a
+6. Rode `make code:verify`, `make test:unit`, `make test:stories` e `make storybook:build`; e atualize a
    tabela do guia do consumidor e o `export *` da raiz (`src/index.ts`).
 
 ### Padrão de story
 
 1. CSF 4: `preview.meta({ ... })` e `meta.story({ ... })`, sem `Meta`/`StoryObj`;
-   `import preview from "<relativo>/apps/docs/.storybook/preview"` conforme o
+   `import preview from "<relativo>/apps/storybook/.storybook/preview"` conforme o
    que as stories vizinhas já usam. Arg que não é prop entra por
    `preview.type<{ args: { ... } }>().meta({ ... })`.
 2. `title: "<Seção>/<Componente>"` e `component: X`.
@@ -330,8 +330,8 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 ## Storybook e skills
 
 As 4 skills ficam em `.claude/skills/`. Cada uma manda imprimir o texto
-completo com `make docs:skills ARGS="<skill>"`. Esse texto escreve os comandos como
-`npx storybook tools <args>`: rode-os como `make docs:tools ARGS="<args>"`. Caminho
+completo com `make storybook:skills ARGS="<skill>"`. Esse texto escreve os comandos como
+`npx storybook tools <args>`: rode-os como `make storybook:tools ARGS="<args>"`. Caminho
 absoluto vai como o container o vê (`/repo/packages/reactify/...`); arquivo de
 story, relativo a `packages/reactify`.
 
@@ -340,12 +340,12 @@ tema ou token), siga em ordem; invoque as skills dos passos 1 e 2 antes de
 editar qualquer arquivo:
 
 1. `/component-docs`: ache as peças a reutilizar
-   (`make docs:tools ARGS="docs list"`, depois `make docs:tools ARGS="docs show --id <id>"`).
+   (`make storybook:tools ARGS="docs list"`, depois `make storybook:tools ARGS="docs show --id <id>"`).
 2. `/write-stories`: todo componente criado ou mudado ganha stories.
 3. Teste as stories. No trabalho, o recorte rápido:
    ```sh
-   make docs:tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
-   make docs:tools ARGS="test run --changed"       # as afetadas pela mudança
+   make storybook:tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
+   make storybook:tools ARGS="test run --changed"       # as afetadas pela mudança
    ```
    Antes de terminar, a suíte inteira: `make test:stories`.
 4. Depois de uma mudança visível, avise a pessoa da skill `/ui-review`: "Use a
@@ -353,13 +353,13 @@ editar qualquer arquivo:
 
 ### Página de revisão de UI
 
-1. Suba a vitrine em segundo plano com `make docs:up`, se ela não responder em
+1. Suba a vitrine em segundo plano com `make storybook:up`, se ela não responder em
    `curl -sf http://localhost:16106`, e deixe-a rodando.
-2. Ache as stories: `make docs:tools ARGS="stories changed"` (e
+2. Ache as stories: `make storybook:tools ARGS="stories changed"` (e
    `stories find-by-component` para um arquivo que ele não pegou). Use só ids
    que esses comandos devolveram.
 3. Crie a revisão:
-   `make docs:tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
+   `make storybook:tools ARGS="review create --input '{\"title\": ..., \"description\": ..., \"collections\": [{\"title\": ..., \"rationale\": ..., \"storyIds\": [...]}], \"changedFiles\": [...]}'"`.
    Os quatro campos são obrigatórios. Não use `'`, `$` nem crase nos textos: o
    shell do host os interpreta dentro das aspas do `ARGS`. O comando imprime
    três linhas com o link (`/?path=/review/`); termine a resposta com elas.
@@ -367,7 +367,7 @@ editar qualquer arquivo:
 O `tools` acha a vitrine pelo registro de instâncias em `.cache/storybook-state`.
 Se `review create` apontar para uma vitrine que não está de pé (o `docker stop`
 deixa o registro para trás), apague `.cache/storybook-state` e suba
-`make docs:up` de novo.
+`make storybook:up` de novo.
 
 O servidor MCP do Storybook não está ligado: as skills e o `storybook tools`
 dão as mesmas ferramentas sem a vitrine de pé. A automigração `skills` de um
@@ -377,7 +377,7 @@ adapte o que ela instalar para o `make` e não deixe a seção. `vitest`,
 juntos.
 
 Se o `make test:stories` estourar os 10 minutos (a rodada normal leva cerca
-de 50 s), apague `apps/docs/node_modules/.vite/vitest` (cache de deps do Vite
+de 50 s), apague `apps/storybook/node_modules/.vite/vitest` (cache de deps do Vite
 velho) e rode de novo. Timeout isolado numa máquina com carga: rode de novo uma
 vez; não aumente timeout nem retries.
 

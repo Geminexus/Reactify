@@ -13,7 +13,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../actions/button/button";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { Tooltip } from "./tooltip";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const meta = preview.meta({
   title: "Overlay/Tooltip",

@@ -1,7 +1,7 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { IconsExample, InvoiceExample, SetupPanel, SubtreeExample } from "./customization-examples";
-import preview from "../../../../apps/docs/.storybook/preview";
+import preview from "../../../../apps/storybook/.storybook/preview";
 
 // Os exemplos da página Fundamentos/Customização (`customizacao.mdx`, ligada
 // por `<Meta of>`). Ficam na lateral, abaixo da página, para quem procura a

@@ -14,7 +14,7 @@ import type { NavConfig } from "../../shell/nav/nav";
 import { Chip } from "../../content/chip/chip";
 import type { DataTableFilterField } from "./data-table";
 import type { ColumnConfig } from "./columns";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 // Os recursos da DataTable sobre os pedidos de exemplo: filtros em cartão,
 // cabeçalho fixo, colunas, linha expansível, clique na linha e larguras.

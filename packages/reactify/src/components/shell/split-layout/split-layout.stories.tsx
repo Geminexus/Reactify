@@ -4,7 +4,7 @@ import { SplitLayout } from "./split-layout";
 import { AppShell } from "../app-shell/app-shell";
 import { Page } from "../page/page";
 import { Card } from "../../content/card/card";
-import preview from "../../../../../../apps/docs/.storybook/preview";
+import preview from "../../../../../../apps/storybook/.storybook/preview";
 
 const items = Array.from({ length: 12 }, (_, index) => ({
   id: index + 1,
