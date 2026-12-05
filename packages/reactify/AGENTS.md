@@ -597,7 +597,9 @@ abre por um `trigger` (o elemento que abre ao clicar).
   num campo envia, o `type="submit"` nas `actions` funciona sem `form=`, e o
   kit já chama `preventDefault`. `closable={false}` tira o X (para uma
   escolha que não pode ser pulada, junto com `persistent`). `loading` deixa o
-  diálogo ocupado: nada fecha. `onOpenChangeComplete` avisa no fim da
+  diálogo ocupado: nenhuma via da pessoa fecha (X, Esc, clique fora), e o
+  envio repetido é ignorado; o `close()` e o fechar do app fecham.
+  `onOpenChangeComplete` avisa no fim da
   animação, que é o lugar de limpar o formulário. Props nativas vão ao popup.
 - `Confirmation`: `trigger`, `defaultOpen` e `onConfirm` assíncrono. Enquanto a
   `Promise` roda, a caixa fica carregando. Se ela resolve, a caixa fecha; se
@@ -651,7 +653,7 @@ abre por um `trigger` (o elemento que abre ao clicar).
 - `Pagination`: `page` ou `defaultPage`, `disabled` (enquanto a página
   carrega), `density` e `rounded`.
 - `Stepper`: `value`/`defaultValue`/`onValueChange`. `clickable` aceita
-  `true`, `"visited"` (só as etapas já vistas) ou `false`, e `StepConfig.done`
+  `true`, `"visited"` (as etapas concluídas, pela posição ou por `done`, e a atual) ou `false`, e `StepConfig.done`
   vence a posição. Com `panel` nas etapas, vira assistente: desenha o painel
   da etapa atual e Voltar, Continuar e Concluir. `canAdvance(id)` (pode ser
   assíncrono) segura o avanço, e `onFinish` em `Promise` deixa o Concluir
