@@ -7,7 +7,18 @@ import tseslint from "typescript-eslint";
 // Lint do app: as mesmas bases do pacote, sem as regras de fronteira (elas
 // protegem o isolamento do kit, não o do app).
 export default tseslint.config(
-  { ignores: ["node_modules", "dist", "storybook-static", "test-results", "playwright-report"] },
+  // `legacy/` (MDX antigas e os blocos delas) é matéria-prima do site: não
+  // passa por lint.
+  {
+    ignores: [
+      "node_modules",
+      "dist",
+      "storybook-static",
+      "test-results",
+      "playwright-report",
+      "legacy",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

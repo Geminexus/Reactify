@@ -1,14 +1,12 @@
 import { defineMain } from "@storybook/react-vite/node";
 import remarkGfm from "remark-gfm";
 
-// Vitrine do Reactify: só as peças e os Fundamentos do pacote. As stories das
-// telas do app ficam no Storybook do app consumidor.
+// Bancada do Reactify: as stories das peças e dos Fundamentos, fora do pacote,
+// importando o kit pelos caminhos públicos. As stories das telas do app ficam
+// no Storybook do app consumidor; `legacy/` (MDX antigas) fica de fora.
 export default defineMain({
   framework: "@storybook/react-vite",
-  stories: [
-    "../../../packages/reactify/src/**/*.stories.tsx",
-    "../../../packages/reactify/src/docs/**/*.mdx",
-  ],
+  stories: ["../stories/**/*.stories.tsx"],
   // Arquivos da vitrine servidos na raiz (as ilustrações de produto das
   // stories ficam em `public/products/`), sem depender de rede.
   staticDirs: ["../public"],
@@ -44,11 +42,6 @@ export default defineMain({
     // só ocupa a lateral e o menu.
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,
-  },
-  tags: {
-    // Story que só existe para uma página MDX (`<Canvas of>`): sai da lateral
-    // e do filtro, e a página continua mostrando o quadro.
-    "docs-only": { hideFromSidebar: true, hideFromFilterPanel: true },
   },
   core: {
     disableTelemetry: true,

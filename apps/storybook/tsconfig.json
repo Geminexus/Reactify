@@ -1,5 +1,13 @@
 {
-  "include": [".storybook/**/*.ts", ".storybook/**/*.tsx", "vitest.config.ts"],
+  "include": [
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    "stories/**/*.ts",
+    "stories/**/*.tsx",
+    "vitest.config.ts"
+  ],
+  // `legacy/` é matéria-prima das páginas do site: não compila.
+  "exclude": ["legacy"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
@@ -7,6 +15,12 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "vitest/globals"],
     "moduleResolution": "Bundler",
+    // Os mesmos caminhos do `kitAlias` (.storybook/kit-alias.ts): o kit pelo
+    // nome público, resolvido no fonte do pacote.
+    "paths": {
+      "@geminexus/reactify": ["../../packages/reactify/src/index.ts"],
+      "@geminexus/reactify/*": ["../../packages/reactify/src/*"]
+    },
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": false,
     "noEmit": true,

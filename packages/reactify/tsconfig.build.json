@@ -2,7 +2,6 @@
   "extends": "./tsconfig.json",
   "include": ["src/**/*.ts", "src/**/*.tsx", "build-env.d.ts"],
   "exclude": [
-    "src/**/*.stories.*",
     "src/**/*.test.*",
     "src/**/*-examples.*",
     "src/**/*.fixture.*",

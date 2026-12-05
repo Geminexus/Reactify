@@ -8,9 +8,9 @@ import { defineConfig } from "vite";
 
 const srcDir = path.resolve(import.meta.dirname, "src");
 
-// Vitrine e teste não vão para o pacote. Mesma lista do `tsconfig.build.json`.
+// Teste, exemplo e o resto de `docs/` não vão para o pacote (as stories moram
+// em `apps/storybook`). Mesma lista do `tsconfig.build.json`.
 const excluded = [
-  "**/*.stories.*",
   "**/*.test.*",
   "**/*-examples.*",
   "**/*.fixture.*",
