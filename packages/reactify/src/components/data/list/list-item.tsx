@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 
-import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
+import { SUBTREE_DENSITY, type KitDensity } from "../../../foundations/vocabulary";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+
+/** As props do ListItem que aceitam valor por breakpoint. */
+export const listItemResponsiveProps = ["density"] as const;
 
 export interface ListItemProps extends KitCommonProps {
   /** Ícone antes do texto, alinhado à primeira linha do título. Decorativo. */
@@ -31,9 +36,11 @@ export interface ListItemProps extends KitCommonProps {
   children?: ReactNode;
   /**
    * Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
-   * do ancestral (`default` sem nenhum).
+   * do ancestral (`default` sem nenhum). Aceita valor por breakpoint (`{ base:
+   * "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`,
+   * acima do celular volta ao padrão.
    */
-  density?: KitDensity;
+  density?: Responsive<KitDensity>;
   /**
    * Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só
    * isso não basta como sinal: o pai soma um segundo (o fundo e o fio da
@@ -102,7 +109,8 @@ export function ListItem(allProps: ListItemProps) {
     disabled = false,
     className,
     classNames,
-  } = useKitDefaults("ListItem", allProps);
+  } = useKitDefaults("ListItem", allProps, { density: SUBTREE_DENSITY });
+  const densityClassName = useDensityClass(density, "row", "ListItem.density");
   // Desabilitado esmaece só estas partes: o motivo (na descrição) fica legível (AA).
   const faded = disabled && "opacity-50";
   return (
@@ -114,7 +122,7 @@ export function ListItem(allProps: ListItemProps) {
       data-disabled={disabled || undefined}
       className={cn(
         "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start",
-        densityClass(density, "row"),
+        densityClassName,
         className,
       )}
     >

@@ -13,7 +13,15 @@ import {
 } from "../../../lib/responsive-scope";
 import { Progress } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
-import { densityClass, surfaceProps, type KitDensity } from "../../../foundations/vocabulary";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { useDensityClass } from "../../../lib/use-density-class";
+import {
+  SUBTREE_DENSITY,
+  surfaceProps,
+  type DensityStep,
+  type KitDensity,
+} from "../../../foundations/vocabulary";
 
 export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
 
@@ -75,9 +83,10 @@ export interface CardProps
    * do ancestral (`default` sem nenhum). Não vale para `variant="plain"`, que
    * não tem padding. Com ela, o bloco de dentro do cartão segue o cartão
    * (`--density-block-padding`, que a `media` lê); linha e campo seguem o
-   * ancestral.
+   * ancestral. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`),
+   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
    */
-  density?: KitDensity;
+  density?: Responsive<KitDensity>;
   /** Título do cartão. Para um título de seção, passe o próprio heading. */
   title?: ReactNode;
   /** Linha de apoio sob o título. */
@@ -130,13 +139,82 @@ export interface CardProps
   defaults?: KitDefaults;
 }
 
+/**
+ * As props do Card que aceitam valor por breakpoint. `variant` recebendo
+ * objeto gera `console.error` em dev e fica no padrão.
+ */
+export const cardResponsiveProps = ["density"] as const;
+
 // Com `density`, o padding lê a variável daquela densidade; a raiz repete o
 // valor em `--density-block-padding` para a mídia de ponta a ponta (e quem
-// mais a ler dentro do cartão) seguir o mesmo padding, não o do ancestral.
-const densityBlockVar: Record<KitDensity, string> = {
-  default: "[--density-block-padding:var(--density-default-block-padding)]",
-  comfortable: "[--density-block-padding:var(--density-comfortable-block-padding)]",
-  compact: "[--density-block-padding:var(--density-compact-block-padding)]",
+// mais a ler dentro do cartão) seguir o mesmo padding, não o do ancestral. O
+// `inherit` (a densidade da subárvore num breakpoint) devolve a variável à do
+// ancestral; na base, sem densidade, não há o que repetir.
+const cardDensityVarTables: ResponsiveTables<DensityStep> = {
+  screen: {
+    base: {
+      inherit: "",
+      default: "[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    sm: {
+      inherit: "sm:[--density-block-padding:inherit]",
+      default: "sm:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "sm:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "sm:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    md: {
+      inherit: "md:[--density-block-padding:inherit]",
+      default: "md:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "md:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "md:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    lg: {
+      inherit: "lg:[--density-block-padding:inherit]",
+      default: "lg:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "lg:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "lg:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    xl: {
+      inherit: "xl:[--density-block-padding:inherit]",
+      default: "xl:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "xl:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "xl:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+  },
+  container: {
+    base: {
+      inherit: "",
+      default: "[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    sm: {
+      inherit: "@kit-sm:[--density-block-padding:inherit]",
+      default: "@kit-sm:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "@kit-sm:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "@kit-sm:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    md: {
+      inherit: "@kit-md:[--density-block-padding:inherit]",
+      default: "@kit-md:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "@kit-md:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "@kit-md:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    lg: {
+      inherit: "@kit-lg:[--density-block-padding:inherit]",
+      default: "@kit-lg:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "@kit-lg:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "@kit-lg:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+    xl: {
+      inherit: "@kit-xl:[--density-block-padding:inherit]",
+      default: "@kit-xl:[--density-block-padding:var(--density-default-block-padding)]",
+      comfortable: "@kit-xl:[--density-block-padding:var(--density-comfortable-block-padding)]",
+      compact: "@kit-xl:[--density-block-padding:var(--density-compact-block-padding)]",
+    },
+  },
 };
 
 // O cartão é folha (`bg-card`) com o fio de estrutura (`border-border`). O
@@ -150,6 +228,24 @@ const densityBlockVar: Record<KitDensity, string> = {
 // sublinha o título.
 // O `--surface` repete o fundo para as peças fixas de dentro (cabeçalho e
 // rodapé da DataTable, via `bg-surface`) cobrirem o que rola sem destoar.
+function warnLinkWithoutTitle() {
+  warnOnce(
+    "Card: `href` sem `title` não desenha o link (ele fica no título e é nomeado por ele). Passe o `title`.",
+  );
+}
+
+// O padding da densidade e a variável que a mídia lê, por breakpoint.
+function useCardDensity(density: Responsive<KitDensity> | undefined): string {
+  const padding = useDensityClass(density, "block", "Card.density");
+  const blockVar = useResponsiveClasses<DensityStep>(
+    density,
+    cardDensityVarTables,
+    "inherit",
+    "Card.density",
+  );
+  return cn(padding, blockVar);
+}
+
 function cardSurface(variant: CardVariant, interactive: boolean): string {
   if (variant === "tonal")
     return cn(
@@ -276,7 +372,7 @@ function CardHeader({
  */
 export function Card(allProps: CardProps) {
   const {
-    variant = "outlined",
+    variant: variantProp,
     density,
     title,
     subtitle,
@@ -293,17 +389,16 @@ export function Card(allProps: CardProps) {
     defaults,
     breakpointsOf,
     ...rest
-  } = useKitDefaults("Card", allProps);
+  } = useKitDefaults("Card", allProps, { density: SUBTREE_DENSITY });
+  const variant =
+    withoutBreakpoints(variantProp, "Card.variant", cardResponsiveProps) ?? "outlined";
+  const densityClassName = useCardDensity(density);
   const { linkRenderer: renderLink } = useKit();
   const headingId = useId();
   // Com o opt-in, a raiz é o contêiner do escopo, com o `ref` de quem usa no
   // mesmo nó; sem ele, o `ref` vai direto (nada de estado a mais).
   const [element, setElement] = useScopeElement(rest.ref);
-  if (href !== undefined && title == null) {
-    warnOnce(
-      "Card: `href` sem `title` não desenha o link (ele fica no título e é nomeado por ele). Passe o `title`.",
-    );
-  }
+  if (href !== undefined && title == null) warnLinkWithoutTitle();
   const linked = href !== undefined && title != null;
   const framed = variant !== "plain";
   const hasHeader =
@@ -362,8 +457,7 @@ export function Card(allProps: CardProps) {
         // O cartão é o contêiner dos breakpoints do conteúdo (`@kit-md:`).
         breakpointsOf === "container" && "@container",
         framed && "rounded-xl border border-transparent",
-        framed && densityClass(density, "block"),
-        framed && density !== undefined && densityBlockVar[density],
+        framed && densityClassName,
         (linked || loading) && "relative",
         linked && "has-[[data-slot=card-link]:focus-visible]:focus-outline",
         linked && framed && "transition-colors",

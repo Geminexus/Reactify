@@ -9,6 +9,7 @@ import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
 
 /** Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio. */
@@ -54,8 +55,12 @@ export interface ChipGroupProps
   variant?: ChipVariant;
   /** Papel da cor do chip marcado: um tom do kit ou uma cor livre. Padrão: `primary`. */
   color?: KitColor;
-  /** Altura e espaçamento de cada chip. */
-  density?: KitDensity;
+  /**
+   * Altura e espaçamento de cada chip. Aceita valor por breakpoint (`{ base:
+   * "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`,
+   * acima do celular volta ao padrão.
+   */
+  density?: Responsive<KitDensity>;
   /** Bloqueia o grupo todo. */
   disabled?: boolean;
   /** Classes do grupo (a raiz). */
@@ -76,9 +81,15 @@ interface ChipGroupChipProps {
   filter: boolean;
   variant: ChipVariant;
   color: KitColor;
-  density: KitDensity | undefined;
+  density: Responsive<KitDensity> | undefined;
   className: string | undefined;
 }
+
+/**
+ * As props do ChipGroup que aceitam valor por breakpoint. `variant` e `color`
+ * recebendo objeto geram `console.error` em dev e ficam no padrão.
+ */
+export const chipGroupResponsiveProps = ["density"] as const;
 
 // Um chip: o `Toggle` do Base UI desenha o `Chip` clicável (as props dele vão
 // para o `<button>` do chip), com o motivo pelas peças do `Button`.
@@ -163,14 +174,17 @@ export function ChipGroup(allProps: ChipGroupProps) {
     mandatory = false,
     filter = false,
     label,
-    variant = "outlined",
-    color = "primary",
+    variant: variantProp,
+    color: colorProp,
     density,
     disabled = false,
     className,
     classNames,
     ...rest
-  } = useKitDefaults("ChipGroup", allProps);
+  } = useKitDefaults("ChipGroup", allProps, { density: "default" });
+  const accepted = chipGroupResponsiveProps;
+  const variant = withoutBreakpoints(variantProp, "ChipGroup.variant", accepted) ?? "outlined";
+  const color = withoutBreakpoints(colorProp, "ChipGroup.color", accepted) ?? "primary";
   const [selected, setSelected] = useToggleGroupValue({
     value,
     defaultValue,

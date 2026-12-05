@@ -21,6 +21,8 @@ import {
   type KitRounded,
 } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import type { ClassNames } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
@@ -48,13 +50,130 @@ const variantBorder: Record<AlertVariant, string> = {
 // respiro (alvo de 44px no celular, 36px a partir de `sm`) sem crescer o
 // aviso. Sem `density` vale o `default`: o aviso usa a prop (ou o padrão do
 // `KitDefaults`), não a `data-density` do ancestral.
-const densityPadding: Record<KitDensity, { box: string; close: string }> = {
-  // No compacto o alvo de 44px não cabe no respiro de 8px: o aviso cresce
-  // para 44px no celular e o X fica rente à borda, sem passar dela.
-  compact: { box: "gap-2 px-3 py-2", close: "-my-2 -me-2" },
-  default: { box: "gap-3 px-4 py-3", close: "-my-3 -me-3 sm:-my-2 sm:-me-2" },
-  comfortable: { box: "gap-4 px-5 py-4", close: "-my-3 -me-4 sm:-my-2 sm:-me-3" },
+// No compacto o alvo de 44px não cabe no respiro de 8px: o aviso cresce para
+// 44px no celular e o X fica rente à borda, sem passar dela. Cada breakpoint
+// repete a densidade com a variante dele (`md:`, `@kit-md:`), com a margem do
+// X de mesa (a partir de `sm` o alvo é de 36px); a base segue a tela, porque o
+// alvo de toque é do dedo, não da coluna.
+const alertBoxTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      compact: "gap-2 px-3 py-2",
+      default: "gap-3 px-4 py-3",
+      comfortable: "gap-4 px-5 py-4",
+    },
+    sm: {
+      compact: "sm:gap-2 sm:px-3 sm:py-2",
+      default: "sm:gap-3 sm:px-4 sm:py-3",
+      comfortable: "sm:gap-4 sm:px-5 sm:py-4",
+    },
+    md: {
+      compact: "md:gap-2 md:px-3 md:py-2",
+      default: "md:gap-3 md:px-4 md:py-3",
+      comfortable: "md:gap-4 md:px-5 md:py-4",
+    },
+    lg: {
+      compact: "lg:gap-2 lg:px-3 lg:py-2",
+      default: "lg:gap-3 lg:px-4 lg:py-3",
+      comfortable: "lg:gap-4 lg:px-5 lg:py-4",
+    },
+    xl: {
+      compact: "xl:gap-2 xl:px-3 xl:py-2",
+      default: "xl:gap-3 xl:px-4 xl:py-3",
+      comfortable: "xl:gap-4 xl:px-5 xl:py-4",
+    },
+  },
+  container: {
+    base: {
+      compact: "gap-2 px-3 py-2",
+      default: "gap-3 px-4 py-3",
+      comfortable: "gap-4 px-5 py-4",
+    },
+    sm: {
+      compact: "@kit-sm:gap-2 @kit-sm:px-3 @kit-sm:py-2",
+      default: "@kit-sm:gap-3 @kit-sm:px-4 @kit-sm:py-3",
+      comfortable: "@kit-sm:gap-4 @kit-sm:px-5 @kit-sm:py-4",
+    },
+    md: {
+      compact: "@kit-md:gap-2 @kit-md:px-3 @kit-md:py-2",
+      default: "@kit-md:gap-3 @kit-md:px-4 @kit-md:py-3",
+      comfortable: "@kit-md:gap-4 @kit-md:px-5 @kit-md:py-4",
+    },
+    lg: {
+      compact: "@kit-lg:gap-2 @kit-lg:px-3 @kit-lg:py-2",
+      default: "@kit-lg:gap-3 @kit-lg:px-4 @kit-lg:py-3",
+      comfortable: "@kit-lg:gap-4 @kit-lg:px-5 @kit-lg:py-4",
+    },
+    xl: {
+      compact: "@kit-xl:gap-2 @kit-xl:px-3 @kit-xl:py-2",
+      default: "@kit-xl:gap-3 @kit-xl:px-4 @kit-xl:py-3",
+      comfortable: "@kit-xl:gap-4 @kit-xl:px-5 @kit-xl:py-4",
+    },
+  },
 };
+
+const alertCloseTables: ResponsiveTables<KitDensity> = {
+  screen: {
+    base: {
+      compact: "-my-2 -me-2",
+      default: "-my-3 -me-3 sm:-my-2 sm:-me-2",
+      comfortable: "-my-3 -me-4 sm:-my-2 sm:-me-3",
+    },
+    sm: {
+      compact: "sm:-my-2 sm:-me-2",
+      default: "sm:-my-2 sm:-me-2",
+      comfortable: "sm:-my-2 sm:-me-3",
+    },
+    md: {
+      compact: "md:-my-2 md:-me-2",
+      default: "md:-my-2 md:-me-2",
+      comfortable: "md:-my-2 md:-me-3",
+    },
+    lg: {
+      compact: "lg:-my-2 lg:-me-2",
+      default: "lg:-my-2 lg:-me-2",
+      comfortable: "lg:-my-2 lg:-me-3",
+    },
+    xl: {
+      compact: "xl:-my-2 xl:-me-2",
+      default: "xl:-my-2 xl:-me-2",
+      comfortable: "xl:-my-2 xl:-me-3",
+    },
+  },
+  container: {
+    base: {
+      compact: "-my-2 -me-2",
+      default: "-my-3 -me-3 sm:-my-2 sm:-me-2",
+      comfortable: "-my-3 -me-4 sm:-my-2 sm:-me-3",
+    },
+    sm: {
+      compact: "@kit-sm:-my-2 @kit-sm:-me-2",
+      default: "@kit-sm:-my-2 @kit-sm:-me-2",
+      comfortable: "@kit-sm:-my-2 @kit-sm:-me-3",
+    },
+    md: {
+      compact: "@kit-md:-my-2 @kit-md:-me-2",
+      default: "@kit-md:-my-2 @kit-md:-me-2",
+      comfortable: "@kit-md:-my-2 @kit-md:-me-3",
+    },
+    lg: {
+      compact: "@kit-lg:-my-2 @kit-lg:-me-2",
+      default: "@kit-lg:-my-2 @kit-lg:-me-2",
+      comfortable: "@kit-lg:-my-2 @kit-lg:-me-3",
+    },
+    xl: {
+      compact: "@kit-xl:-my-2 @kit-xl:-me-2",
+      default: "@kit-xl:-my-2 @kit-xl:-me-2",
+      comfortable: "@kit-xl:-my-2 @kit-xl:-me-3",
+    },
+  },
+};
+
+/**
+ * As props do Alert que aceitam valor por breakpoint. `variant` e `color`
+ * recebendo objeto geram `console.error` em dev e ficam no padrão.
+ */
+export const alertResponsiveProps = ["density"] as const;
 
 // Cor da faixa lateral: o traço sólido do tom, o mesmo do `Progress`; cor
 // livre passa direto.
@@ -241,8 +360,12 @@ export interface AlertProps extends KitCommonProps {
    * a cor do aviso em qualquer variante, use `color="currentColor"` no Button.
    */
   actions?: ReactNode | ((api: { close: () => void }) => ReactNode);
-  /** Respiro e vão do aviso. Padrão: o desenho `default`. */
-  density?: KitDensity;
+  /**
+   * Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por
+   * breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com
+   * `{ mobile: v }`, acima do celular volta ao padrão.
+   */
+  density?: Responsive<KitDensity>;
   /** Raio dos cantos. Padrão: `xl`. */
   rounded?: KitRounded;
   /**
@@ -299,8 +422,8 @@ export interface AlertProps extends KitCommonProps {
 export function Alert(allProps: AlertProps) {
   const {
     tone = "info",
-    color,
-    variant = "tonal",
+    color: colorProp,
+    variant: variantProp,
     icon,
     title,
     children,
@@ -316,7 +439,12 @@ export function Alert(allProps: AlertProps) {
     onOpenChange,
     onExited,
     dismissLabel,
-  } = useKitDefaults("Alert", allProps);
+  } = useKitDefaults("Alert", allProps, { density: "default" });
+  const accepted = alertResponsiveProps;
+  const variant = withoutBreakpoints(variantProp, "Alert.variant", accepted) ?? "tonal";
+  const color = withoutBreakpoints(colorProp, "Alert.color", accepted);
+  const boxDensity = useResponsiveClasses(density, alertBoxTables, "default", "Alert.density");
+  const closeDensity = useResponsiveClasses(density, alertCloseTables, "default", "Alert.density");
   const { messages, icons } = useKit();
   const surface = surfaceProps(variant, color ?? tone, { interactive: false });
   const [open, setOpen] = useControllableState({
@@ -384,7 +512,7 @@ export function Alert(allProps: AlertProps) {
       style={{ ...surface.style, ...accent }}
       className={cn(
         "flex w-full items-start border text-ui",
-        densityPadding[density].box,
+        boxDensity,
         roundedClass(rounded),
         variantBorder[variant],
         border === "start" && "border-s-4",
@@ -422,7 +550,7 @@ export function Alert(allProps: AlertProps) {
           color="neutral"
           size="icon"
           aria-label={dismissLabel ?? messages.dismissAlert}
-          className={cn("text-current", densityPadding[density].close, classNames?.close)}
+          className={cn("text-current", closeDensity, classNames?.close)}
           onClick={() => requestClose()}
         >
           {icons.close}

@@ -10,7 +10,7 @@ import {
 import { Button } from "../../actions/button/button";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { KitDensity } from "../../../foundations/vocabulary";
-import { responsiveEntries, type Responsive } from "../../../lib/breakpoints";
+import { normalizeResponsive, responsiveEntries, type Responsive } from "../../../lib/breakpoints";
 import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
@@ -116,8 +116,12 @@ export interface ListProps<R> extends KitCommonProps {
    * item sem `href` nem `onClick` próprios, e nunca para o desabilitado.
    */
   onItemClick?: (item: R) => void;
-  /** Respiro vertical dos itens. Padrão: `comfortable` nas linhas, `default` na grade. */
-  density?: KitDensity;
+  /**
+   * Respiro vertical dos itens. Padrão: `comfortable` nas linhas, `default` na
+   * grade. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`),
+   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
+   */
+  density?: Responsive<KitDensity>;
   /**
    * Colunas da grade (`layout="grid"`), pela largura da própria lista (o
    * contêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a
@@ -178,6 +182,14 @@ const columnClass = {
 } as const;
 
 const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
+
+/** As props da List que aceitam valor por breakpoint. */
+export const listResponsiveProps = ["density", "columns"] as const;
+
+// A densidade padrão dos itens: mais respiro nas linhas que na grade.
+function layoutDensity(layout: ListLayout | undefined): KitDensity {
+  return layout === "grid" ? "default" : "comfortable";
+}
 
 // A grade separa por cartão; as linhas, pelo `divider`.
 const gridClass = "grid w-full min-w-0 gap-3";
@@ -299,8 +311,16 @@ export function List<R>(allProps: ListProps<R>) {
     divider = "none",
     className,
     classNames,
-  } = useKitDefaults("List", allProps);
-  const { linkRenderer: renderLink, messages } = useKit();
+  } = useKitDefaults("List", allProps, { density: layoutDensity(allProps.layout) });
+  const { linkRenderer: renderLink, messages, display } = useKit();
+  // O `{ mobile: v }` sai daqui já resolvido com o padrão da forma: o item
+  // sozinho voltaria, acima do celular, à densidade da subárvore.
+  const itemDensity = normalizeResponsive(
+    density ?? layoutDensity(layout),
+    display.mobileBreakpoint,
+    layoutDensity(layout),
+    "List.density",
+  );
   // Só a prop da instância: um padrão do `KitDefaults` vale para as grades do app.
   if (allProps.columns !== undefined && layout !== "grid") {
     warnOnce(
@@ -346,7 +366,7 @@ export function List<R>(allProps: ListProps<R>) {
                     onOpen={content.onClick ?? (onItemClick && (() => onItemClick(item)))}
                     layout={layout}
                     divider={divider}
-                    density={density ?? (layout === "grid" ? "default" : "comfortable")}
+                    density={itemDensity}
                     renderLink={renderLink}
                     messages={messages}
                     classNames={classNames}
@@ -375,7 +395,7 @@ function ListRow({
   onOpen: (() => void) | undefined;
   layout: ListLayout;
   divider: ListDivider;
-  density: KitDensity;
+  density: Responsive<KitDensity>;
   renderLink: LinkRenderer;
   messages: KitMessages;
   classNames?: ClassNames<ListPart>;
