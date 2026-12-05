@@ -201,12 +201,15 @@ export function Pagination(allProps: PaginationProps) {
     ...rest
   } = useKitDefaults("Pagination", allProps);
   const { messages, icons } = useKit();
-  const [page, setPage] = useControllableState({
+  const [storedPage, setPage] = useControllableState({
     value: pageProp,
     defaultValue: defaultPage,
     onChange: onPageChange,
     name: "Pagination.page",
   });
+  // Com `pageCount` que diminui, desenha a última página que existe; o
+  // `onPageChange` só sai de uma ação da pessoa.
+  const page = Math.min(storedPage, pageCount);
   // Desabilitada, a página parada é a intenção: não avisa.
   const frozen = pageProp !== undefined && onPageChange === undefined && !disabled;
   useEffect(() => {
