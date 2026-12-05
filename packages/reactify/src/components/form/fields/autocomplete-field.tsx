@@ -45,6 +45,7 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  labelId,
   useFieldClassNames,
   useFieldClearable,
 } from "./field-frame";
@@ -464,11 +465,14 @@ function ChosenChips({
 /** A lista aberta: o texto da lista vazia e as opções. */
 function OptionsPopup({
   anchor,
+  labelledBy,
   emptyText,
   renderItem,
   classNames,
 }: {
   anchor: ReturnType<typeof useComboboxAnchor>;
+  /** Id do rótulo do campo, que dá nome à lista. */
+  labelledBy: string;
   emptyText: string;
   renderItem: NonNullable<AutocompleteFieldConfig["renderItem"]>;
   classNames?: ClassNames<AutocompleteFieldPart>;
@@ -477,7 +481,10 @@ function OptionsPopup({
   return (
     <ComboboxContent anchor={anchor} className={classNames?.popup}>
       <ComboboxEmpty className={classNames?.empty}>{emptyText}</ComboboxEmpty>
-      <ComboboxList>
+      {/* Nome próprio, do rótulo do campo: o `aria-controls` do input só isenta
+          a lista de nome enquanto ela está aberta, e no fechamento animado ela
+          segue montada sem ele. */}
+      <ComboboxList aria-labelledby={labelledBy}>
         {(option: ListOption) =>
           option.creating ? (
             <OptionItem
@@ -778,6 +785,7 @@ export function AutocompleteFieldRenderer({
           </div>
           <OptionsPopup
             anchor={anchor}
+            labelledBy={labelId(id)}
             emptyText={emptyText}
             renderItem={renderItem}
             classNames={own}

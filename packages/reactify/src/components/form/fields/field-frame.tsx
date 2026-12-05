@@ -443,8 +443,8 @@ interface FieldFrameProps {
   /** Erros do campo, na ordem do schema (ver `FieldErrorText`). */
   error?: readonly string[];
   /**
-   * `control`: `<label for>` aponta para o controle. `group`: o rótulo é um
-   * título com id (`labelId`), que o grupo (radio, slider) usa em
+   * `control`: `<label for>` aponta para o controle e tem id (`labelId`).
+   * `group`: o rótulo é um título com id (`labelId`), que o grupo (radio, slider) usa em
    * `aria-labelledby`. `none`: o controle traz o próprio rótulo (checkbox, switch).
    */
   labelMode?: "control" | "group" | "none";
@@ -501,7 +501,12 @@ export function FieldFrame({
       className={cn("gap-2", className)}
     >
       {labelMode === "control" && (
-        <FieldLabel htmlFor={id} className={cn("text-ui text-foreground", classNames?.label)}>
+        // O id deixa outra parte do campo usar o rótulo como nome (a lista do autocomplete).
+        <FieldLabel
+          htmlFor={id}
+          id={labelId(id)}
+          className={cn("text-ui text-foreground", classNames?.label)}
+        >
           <FieldLabelText label={label} required={required} />
         </FieldLabel>
       )}
