@@ -100,5 +100,5 @@ jobs:
           timeout 300 pnpm --filter @geminexus/reactify-playground run test:e2e
 
       # make storybook:build
-      - name: Vitrine estática
+      - name: Bancada estática
         run: pnpm --filter @geminexus/reactify-storybook run storybook:build

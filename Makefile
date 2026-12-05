@@ -106,7 +106,7 @@ deps\:install: tools-image .cache .pnpm-store ## Instala as dependências do wor
 	$(PNPM) install
 
 # ── code ────────────────────────────────────────────────────────────────────
-# Pacote e apps (vitrine e playground): formato e lint valem para todos.
+# Pacote e apps (bancada e playground): formato e lint valem para todos.
 APPS_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(PLAYGROUND)
 
 code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e dos apps
@@ -120,7 +120,7 @@ code\:lint: tools-image ## ESLint do pacote e dos apps
 code\:format: tools-image ## Prettier --write no pacote e nos apps
 	$(PNPM) $(APPS_FILTER) run format
 
-code\:typecheck: tools-image ## tsc --noEmit do pacote e da vitrine
+code\:typecheck: tools-image ## tsc --noEmit do pacote e da bancada
 	$(PNPM) --filter $(PKG) --filter $(STORYBOOK) run typecheck
 
 code\:build: tools-image ## Builda o pacote em packages/reactify/dist (JS ESM, .d.ts e CSS)
@@ -188,14 +188,14 @@ gate\:changeset: tools-image ## Falha se a branch muda o pacote sem changeset
 	$(RUN) $(TOOLS_IMAGE) node scripts/check-changeset.mjs
 
 # ── storybook ───────────────────────────────────────────────────────────────
-storybook\:up: tools-image ## Sobe a vitrine (Storybook) em http://localhost:16106
+storybook\:up: tools-image ## Sobe a bancada (Storybook) em http://localhost:16106
 	$(RUN) $(SB_STATE) -p $(STORYBOOK_PORT):$(STORYBOOK_PORT) \
 	  $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook
 
-storybook\:build: tools-image ## Gera a vitrine estática (apps/storybook/storybook-static)
+storybook\:build: tools-image ## Gera a bancada estática (apps/storybook/storybook-static)
 	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook:build
 
-# `storybook:tools` acha a vitrine pelo registro de instâncias em
+# `storybook:tools` acha a bancada pelo registro de instâncias em
 # `.cache/storybook-state` e fala com ela pela rede do host.
 storybook\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
 	$(RUN) --network host $(SB_STATE) $(TOOLS_IMAGE) \

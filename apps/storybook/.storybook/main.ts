@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 export default defineMain({
   framework: "@storybook/react-vite",
   stories: ["../stories/**/*.stories.tsx"],
-  // Arquivos da vitrine servidos na raiz (as ilustrações de produto das
+  // Arquivos da bancada servidos na raiz (as ilustrações de produto das
   // stories ficam em `public/products/`), sem depender de rede.
   staticDirs: ["../public"],
   addons: [
@@ -19,18 +19,18 @@ export default defineMain({
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     "@storybook/addon-a11y",
-    // Stories como testes no Vitest (Chromium): painel Testes da vitrine e
+    // Stories como testes no Vitest (Chromium): painel Testes da bancada e
     // `make test:stories`. Os projetos ficam em `apps/storybook/vitest.config.ts`.
     "@storybook/addon-vitest",
   ],
-  // Recursos ligados de propósito, mesmo os que já são padrão da 11: a página
-  // Fundamentos/Recursos da vitrine lista cada um, adotado ou descartado.
+  // Recursos ligados de propósito, mesmo os que já são padrão da 11 (a lista
+  // comentada de cada um está em `legacy/showcase.mdx`, a caminho do site).
   features: {
     // Metadados dos componentes extraídos no servidor (TypeScript): alimentam
-    // a tabela de props da aba Docs, o painel Code e os manifestos.
+    // o painel Code, os manifestos e o `docs show` das ferramentas.
     docgenServer: true,
     // `manifests/components.json` e `manifests/docs.json` no build, para
-    // ferramentas e agentes lerem o kit sem abrir a vitrine.
+    // ferramentas e agentes lerem o kit sem abrir a bancada.
     componentsManifest: true,
     viewport: true,
     backgrounds: true,
@@ -39,7 +39,7 @@ export default defineMain({
     highlight: true,
     controls: true,
     actions: true,
-    // A vitrine não é projeto novo de Storybook: o guia de primeiros passos
+    // A bancada não é projeto novo de Storybook: o guia de primeiros passos
     // só ocupa a lateral e o menu.
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,

@@ -37,18 +37,18 @@ formatação e o lint no commit, os termos proibidos na mensagem e rodam
 - [ ] Só o que o plano pediu
 - [ ] Correção de bug tem teste que **reproduz** o cenário, visto falhar antes
 - [ ] `make gate:full` verde, rodado localmente (sem CI); validação que
-  falhou vai destacada no PR
+      falhou vai destacada no PR
 - [ ] Changeset, se mudou `packages/reactify`
 - [ ] Nenhuma credencial no diff
-- [ ] Stories, MDX e guia do consumidor atualizados no mesmo PR
+- [ ] Stories e guia do consumidor atualizados no mesmo PR
 - [ ] Commits em pt-BR (skill `git-commit`); autoria **não** sobrescrita
 
 ## Onde está o resto
 
-| O quê | Onde |
-|---|---|
-| Visão geral e primeiro uso | [`README.md`](README.md) |
-| Instruções para agentes de IA | [`AGENTS.md`](AGENTS.md) (o `CLAUDE.md` só o importa) |
+| O quê                         | Onde                                                         |
+| ----------------------------- | ------------------------------------------------------------ |
+| Visão geral e primeiro uso    | [`README.md`](README.md)                                     |
+| Instruções para agentes de IA | [`AGENTS.md`](AGENTS.md) (o `CLAUDE.md` só o importa)        |
 | Guia de quem consome o pacote | [`packages/reactify/AGENTS.md`](packages/reactify/AGENTS.md) |
-| Política de testes | [`docs/testing-policy.md`](docs/testing-policy.md) |
-| Skills do repo | [`.claude/skills/`](.claude/skills/) |
+| Política de testes            | [`docs/testing-policy.md`](docs/testing-policy.md)           |
+| Skills do repo                | [`.claude/skills/`](.claude/skills/)                         |

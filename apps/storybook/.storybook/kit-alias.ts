@@ -2,8 +2,8 @@
  * Alias do kit para o fonte: raiz e subcaminhos públicos.
  *
  * As stories importam o kit como o consumidor (`@geminexus/reactify…`), e a
- * vitrine resolve esses nomes direto em `srcDir`, sem build: a edição no
- * pacote chega à vitrine pelo HMR.
+ * bancada resolve esses nomes direto em `srcDir`, sem build: a edição no
+ * pacote chega à bancada pelo HMR.
  *
  * @example
  * resolve: { alias: kitAlias(path.resolve(import.meta.dirname, "../../../packages/reactify/src")) }

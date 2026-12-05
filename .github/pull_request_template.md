@@ -27,4 +27,4 @@ Closes #
 
 ## Documentação
 
-- [ ] Stories, MDX e guia do consumidor (`packages/reactify/AGENTS.md`) atualizados, ou marcado aqui por que não se aplica
+- [ ] Stories e guia do consumidor (`packages/reactify/AGENTS.md`) atualizados, ou marcado aqui por que não se aplica
