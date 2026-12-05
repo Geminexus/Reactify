@@ -13,17 +13,21 @@ import { pageTitle, useSiteLocale, type SiteMessages } from "../i18n";
 import { resolvePath } from "../lib/locale";
 import type { TocItem } from "../lib/mdx-toc";
 import { buildNav, neighbors, type ContentEntry, type NavSection } from "../lib/nav";
+import { InlineMarkdown, plainText } from "../page/markdown-text";
 import { availablePages, contentEntries, findEntry } from "./content";
 import { toKitNav } from "./doc-nav";
 import { Pager } from "./pager";
 import { SiteAppBar } from "./site-app-bar";
 import { TocAside, TocCollapsible } from "./toc";
 
-// O sumário que a página MDX exporta em `handle` (plugin `rehypeToc`).
+// O sumário que a página MDX exporta em `handle` (plugin `rehypeToc`), ou o
+// que a página de componente devolve no loader (sai das seções do doc).
 function useToc(): TocItem[] {
   const matches = useMatches();
-  const handle = matches[matches.length - 1]?.handle as { toc?: TocItem[] } | undefined;
-  return handle?.toc ?? [];
+  const leaf = matches[matches.length - 1];
+  const handle = leaf?.handle as { toc?: TocItem[] } | undefined;
+  const loaded = leaf?.loaderData as { toc?: TocItem[] } | undefined;
+  return handle?.toc ?? loaded?.toc ?? [];
 }
 
 /** O cabeçalho que uma rota fora do conteúdo (a página de API) dá à casca. */
@@ -95,7 +99,7 @@ export default function DocLayout() {
       scroll="document"
     >
       <title>{title}</title>
-      {description && <meta name="description" content={description} />}
+      {description && <meta name="description" content={plainText(description)} />}
       <div className="px-4 py-6 md:px-8 md:py-8">
         <Container width="contained" gutters={false} className="flex gap-10">
           <Page
@@ -104,7 +108,7 @@ export default function DocLayout() {
             title={entry?.title ?? routeHeader?.title}
             meta={routeHeader?.meta}
             classNames={{ title: "text-display" }}
-            description={entry?.description}
+            description={entry && <InlineMarkdown text={entry.description} />}
             alerts={
               resolved.fallback
                 ? [

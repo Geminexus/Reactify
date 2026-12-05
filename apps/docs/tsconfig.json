@@ -2,6 +2,10 @@
   "include": [
     "app/**/*.ts",
     "app/**/*.tsx",
+    "content/**/*.ts",
+    "content/**/*.tsx",
+    "examples/**/*.ts",
+    "examples/**/*.tsx",
     ".react-router/types/**/*",
     "vite.config.ts",
     "vitest.config.ts",

@@ -1,6 +1,6 @@
 import { MDXProvider } from "@mdx-js/react";
 import { KitProvider, type LinkRenderer } from "@geminexus/reactify/lib/kit-provider";
-import { themeScript } from "@geminexus/reactify/lib/theme";
+import { themeScript, type KitResolvedTheme } from "@geminexus/reactify/lib/theme";
 import { useMemo, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -39,8 +39,17 @@ const linkRenderer: LinkRenderer = (href, children, props) => (
   </Link>
 );
 
+// A rota `/_exemplo/<id>?tema=dark` (o `iframe` das molduras de exemplo) tem o
+// tema da moldura, não o gravado do site.
+function exampleTheme(pathname: string, search: string): KitResolvedTheme | undefined {
+  if (!pathname.startsWith("/_exemplo/")) return undefined;
+  const theme = new URLSearchParams(search).get("tema");
+  return theme === "light" || theme === "dark" ? theme : undefined;
+}
+
 export function Layout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const frameTheme = exampleTheme(pathname, search);
   const locale = uiLocaleOf(pathname);
   const site = useMemo(() => ({ locale, messages: siteMessages(locale) }), [locale]);
   return (
@@ -58,7 +67,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <SiteLocaleContext.Provider value={site}>
           <KitProvider
             locale={kitLocaleOf(locale)}
-            themeStorageKey={THEME_KEY}
+            theme={frameTheme}
+            themeStorageKey={frameTheme ? null : THEME_KEY}
             linkRenderer={linkRenderer}
             currentPath={pathname}
           >

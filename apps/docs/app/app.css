@@ -3,6 +3,9 @@
 @import "tailwindcss" source(none);
 @source "../../../packages/reactify/src";
 @source "./";
+/* Os exemplos e as páginas de componente (`.doc.ts`) também levam classes. */
+@source "../examples";
+@source "../content";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @import "../../../packages/reactify/src/styles/theme.css";

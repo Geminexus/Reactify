@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { entryFromMdx, homeRoutes, pageRoutes, type SourcePage } from "./content-source";
+import {
+  entryFromDoc,
+  entryFromMdx,
+  exampleIds,
+  homeRoutes,
+  pageRoutes,
+  type SourcePage,
+} from "./content-source";
 
 describe("homeRoutes", () => {
   it("dá o início de cada idioma ativo além do pt-BR, que fica no `index`", () => {
@@ -57,9 +64,75 @@ describe("entryFromMdx", () => {
   });
 });
 
+const docSource = (fields: string) =>
+  `import { Chip } from "@geminexus/reactify";\nimport { defineComponentDoc } from "../../../app/doc/define";\n\nexport default defineComponentDoc({\n${fields}\n  usage: { component: Chip, controls: [] },\n});\n`;
+
+describe("entryFromDoc", () => {
+  it("tira a entrada do menu dos campos literais do `defineComponentDoc`", () => {
+    const source = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: "Marca um `status` curto.",',
+    );
+    expect(entryFromDoc("pt-BR/componentes/chip.doc.tsx", source)).toEqual({
+      locale: "pt-BR",
+      slug: "componentes/chip",
+      title: "Chip",
+      description: "Marca um `status` curto.",
+      section: "componentes",
+      group: "contencao",
+      order: 0,
+      component: "Chip",
+    });
+  });
+
+  it("recusa campo que não é texto literal, dizendo o arquivo e o campo", () => {
+    const source = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: resumo,',
+    );
+    expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", source)).toThrow(
+      /pt-BR\/componentes\/chip\.doc\.ts.*summary/s,
+    );
+  });
+
+  it("recusa slug diferente do nome do arquivo e categoria fora da lista", () => {
+    const wrongSlug = docSource(
+      '  name: "Chip",\n  slug: "chips",\n  category: "contencao",\n  summary: "x",',
+    );
+    expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", wrongSlug)).toThrow(/slug/);
+    const wrongGroup = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "botoes",\n  summary: "x",',
+    );
+    expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", wrongGroup)).toThrow(/category/);
+  });
+
+  it("recusa arquivo sem `defineComponentDoc`", () => {
+    expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", "export default {};")).toThrow(
+      /defineComponentDoc/,
+    );
+  });
+});
+
+describe("exampleIds", () => {
+  it("dá o id de cada `*.example.tsx` pela pasta e pelo nome", () => {
+    expect(
+      exampleIds([
+        "button/acoes-do-pedido.example.tsx",
+        "button/pedido.ts",
+        "chip/status.example.tsx",
+      ]),
+    ).toEqual(["button-acoes-do-pedido", "chip-status"]);
+  });
+
+  it("recusa dois arquivos que dão o mesmo id", () => {
+    expect(() =>
+      exampleIds(["chip-group/filtro.example.tsx", "chip/group-filtro.example.tsx"]),
+    ).toThrow(/chip-group-filtro/);
+  });
+});
+
 describe("pageRoutes", () => {
   const page = (locale: string, slug: string): SourcePage => ({
     file: `${locale}/${slug}.mdx`,
+    kind: "mdx",
     entry: { locale, slug, title: slug, description: "", section: "comecar", order: 0 },
   });
 
