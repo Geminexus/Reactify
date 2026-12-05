@@ -203,6 +203,30 @@ describe("Button em sucesso", () => {
     }
   });
 
+  it("novo loading com success parado em true não traz o sucesso de volta", () => {
+    vi.useFakeTimers();
+    try {
+      const onSuccessEnd = vi.fn();
+      const renderWith = (loading: boolean) => (
+        <Button success loading={loading} onSuccessEnd={onSuccessEnd}>
+          Salvar
+        </Button>
+      );
+      const { rerender } = render(renderWith(false));
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+
+      rerender(renderWith(true));
+      rerender(renderWith(false));
+
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("cada novo true mostra o sucesso de novo; outro render com true não", () => {
     vi.useFakeTimers();
     try {

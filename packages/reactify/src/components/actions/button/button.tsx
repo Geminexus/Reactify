@@ -170,9 +170,10 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
    * A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no
    * `size="icon"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é
    * anunciado ao leitor de tela. O sucesso volta sozinho ao normal depois de
-   * `SUCCESS_VISIBLE_MS` e chama o `onSuccessEnd`; para mostrar de novo, passe
-   * `false` e depois `true`. Montar já com `true` funciona. `loading` vence se
-   * os dois vierem.
+   * `SUCCESS_VISIBLE_MS` e chama o `onSuccessEnd`. Para um novo sucesso, o app
+   * passa `success` a `false` e depois a `true`: um novo ciclo de `loading`
+   * com `success` parado em `true` não o mostra de novo. Montar já com `true`
+   * funciona. `loading` vence se os dois vierem, e o tempo só conta depois.
    *
    * Passe `success={false}` desde a montagem, nunca `undefined` até o
    * sucesso: a prop presente liga o estado, com as camadas normal e de sucesso
@@ -186,7 +187,10 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
    * (`ButtonGroup`, `last:`, `space-x-*`): o irmão conta como filho.
    */
   success?: boolean;
-  /** Chamado quando o sucesso some, `SUCCESS_VISIBLE_MS` depois de `success` passar a `true`. */
+  /**
+   * Chamado quando o sucesso some, `SUCCESS_VISIBLE_MS` depois de o sucesso
+   * aparecer (`success` em `true` e sem `loading`).
+   */
   onSuccessEnd?: () => void;
   /** Rótulo curto do sucesso. Padrão: o `saved` das mensagens do kit ("Salvo"). */
   successLabel?: string;
@@ -267,7 +271,7 @@ export function Button(allProps: ButtonProps) {
   const { messages, linkRenderer: renderLink } = useKit();
   const reasonId = useId();
   // O sucesso escondido pelo carregando só conta o tempo quando aparece.
-  const showSuccess = useSuccessVisible(success === true && !loading, onSuccessEnd);
+  const showSuccess = useSuccessVisible(success === true, loading, onSuccessEnd);
   if (href !== undefined && render !== undefined) {
     warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");
   }

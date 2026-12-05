@@ -25,32 +25,39 @@ import { KitIcon } from "../../../lib/kit-icon";
 export const SUCCESS_VISIBLE_MS = 1600;
 
 /**
- * O sucesso à vista: liga quando `active` passa a `true` (ou monta assim) e
- * desliga sozinho depois de `SUCCESS_VISIBLE_MS`, chamando o `onEnd`. O
- * `Button` passa `success && !loading`: o sucesso escondido pelo carregando
- * só começa a contar quando ele aparece.
+ * O sucesso à vista: aparece quando `success` está em `true` e não há
+ * `loading`, e some sozinho `SUCCESS_VISIBLE_MS` depois de aparecer, chamando
+ * o `onEnd`. Só a subida do próprio `success` (de `false` para `true`) rearma:
+ * um novo ciclo de `loading` com `success` parado em `true` não o mostra de
+ * novo (o segundo envio pode ter falhado). O sucesso escondido pelo
+ * carregando só começa a contar quando aparece.
  */
-export function useSuccessVisible(active: boolean, onEnd: (() => void) | undefined): boolean {
+export function useSuccessVisible(
+  success: boolean,
+  loading: boolean,
+  onEnd: (() => void) | undefined,
+): boolean {
   const [ended, setEnded] = useState(false);
-  const [previous, setPrevious] = useState(active);
+  const [previous, setPrevious] = useState(success);
   // Cada novo `true` recomeça: o fim do anterior não vale mais.
-  if (previous !== active) {
-    setPrevious(active);
+  if (previous !== success) {
+    setPrevious(success);
     setEnded(false);
   }
   const onEndRef = useRef(onEnd);
   useEffect(() => {
     onEndRef.current = onEnd;
   });
+  const visible = success && !loading && !ended;
   useEffect(() => {
-    if (!active) return;
+    if (!visible) return;
     const timer = setTimeout(() => {
       setEnded(true);
       onEndRef.current?.();
     }, SUCCESS_VISIBLE_MS);
     return () => clearTimeout(timer);
-  }, [active]);
-  return active && !ended;
+  }, [visible]);
+  return visible;
 }
 
 type ButtonElement = ReactElement<{ onPointerUp?: PointerEventHandler<HTMLElement> }>;
