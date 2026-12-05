@@ -60,7 +60,13 @@ export function BulkBar({
         className,
       )}
     >
-      <p className="text-ui font-medium tabular-nums" aria-live="polite">
+      <p
+        data-slot="data-table-bulk-count"
+        // Alvo do foco quando o "Selecionar os N" some (ver `SelectFilteredButton`).
+        tabIndex={-1}
+        className="rounded-xs text-ui font-medium tabular-nums outline-none focus-visible:focus-outline"
+        aria-live="polite"
+      >
         {messages.selectedCount(count)}
       </p>
       {/* No contêiner estreito (toque), o alvo chega a 44px. */}
@@ -89,13 +95,25 @@ export function BulkBar({
  * linhas. No cartão (abaixo de `@2xl`) o rodapé não prende (disputaria a base
  * com a `mobileNav`): o grupo some do layout (`contents`) e só a faixa prende.
  */
-export function StickyBottom({ bulkBar, footer }: { bulkBar?: ReactNode; footer?: ReactNode }) {
+export function StickyBottom({
+  bulkBar,
+  footer,
+  className,
+}: {
+  bulkBar?: ReactNode;
+  footer?: ReactNode;
+  /** A parte `bottom` da `DataTable`. */
+  className?: string;
+}) {
   // A primeira carga não tem rodapé nem faixa: sem grupo vazio.
   if (!bulkBar && !footer) return null;
   return (
     <div
       data-slot="data-table-bottom"
-      className="sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-col gap-3 @max-2xl:contents"
+      className={cn(
+        "sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-col gap-3 @max-2xl:contents",
+        className,
+      )}
     >
       {bulkBar}
       {footer}
@@ -106,7 +124,8 @@ export function StickyBottom({ bulkBar, footer }: { bulkBar?: ReactNode; footer?
 /**
  * O "Selecionar os N" ao lado do resumo (`strategy: "filtered"`): botão com
  * cara de link, que some quando todos os filtrados estão marcados. O número
- * sai do `formatCount` do locale ("Selecionar os 1.340").
+ * sai do `formatCount` do locale ("Selecionar os 1.340"). Ao marcar, o foco
+ * vai à contagem da faixa de lote, e não cai no `body` com o botão sumindo.
  */
 export function SelectFilteredButton({ count, select }: { count: number; select: () => void }) {
   const { messages } = useKit();
@@ -117,7 +136,15 @@ export function SelectFilteredButton({ count, select }: { count: number; select:
       color="primary"
       size="sm"
       className="px-2 tabular-nums @max-2xl:min-h-11"
-      onClick={select}
+      onClick={(event) => {
+        // O botão some ao marcar: o foco passa antes à contagem da faixa de lote
+        // (já na tela, com a página marcada), que anuncia o novo total.
+        event.currentTarget
+          .closest<HTMLElement>('[data-slot="data-table"]')
+          ?.querySelector<HTMLElement>('[data-slot="data-table-bulk-count"]')
+          ?.focus();
+        select();
+      }}
     >
       {messages.selectAllFiltered(formatCount(count))}
     </Button>

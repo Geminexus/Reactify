@@ -288,8 +288,7 @@ export function RowCard<R>({
               <Checkbox
                 aria-label={messages.selectRow(label)}
                 // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-                // Travada, a caixa esmaece: o `disabled:` do primitivo não pega no `span`.
-                className="@max-2xl:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50"
+                className="@max-2xl:after:-inset-3.5"
                 checked={selected}
                 disabled={locked}
                 onCheckedChange={onToggleSelected}

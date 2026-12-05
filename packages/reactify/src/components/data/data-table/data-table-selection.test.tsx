@@ -457,7 +457,10 @@ describe("DataTable: seleção inicial, travada e dos filtrados", () => {
 
     expect(screen.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
-    await user.click(screen.getByRole("button", { name: "Selecionar os 11" }));
+    // Pelo teclado: o botão some ao marcar, e o foco vai à contagem da faixa, não ao `body`.
+    screen.getByRole("button", { name: "Selecionar os 11" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("11 selecionadas")).toHaveFocus();
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith(expect.arrayContaining(["p02", "p12", "p20", "p22"]));

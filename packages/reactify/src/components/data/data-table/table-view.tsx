@@ -260,7 +260,7 @@ export function TableView<R extends RowData>({
           </table>
         </div>
       </div>
-      <StickyBottom bulkBar={bulkBar} footer={footer} />
+      <StickyBottom bulkBar={bulkBar} footer={footer} className={classNames?.bottom} />
     </div>
   );
 }
