@@ -59,7 +59,10 @@ export interface TruncatedTextProps extends Omit<ComponentProps<"span">, "childr
   text: string;
   /**
    * Conteúdo desenhado no lugar do texto (o termo da busca em destaque, um
-   * trecho em negrito). Precisa dizer o mesmo que `text`, que segue no tooltip.
+   * trecho em negrito). É ele que o leitor de tela lê (o elemento não tem nome
+   * próprio), e o `text` segue no tooltip e na medida: precisa dizer o mesmo
+   * que `text`, só com formatação (como `<mark>`). Trocar `children` exige
+   * trocar `text` junto.
    */
   children?: ReactNode;
   /**
@@ -110,9 +113,10 @@ export function TruncatedText(allProps: TruncatedTextProps) {
   } = useKitDefaults("TruncatedText", allProps);
   const grouped = useContext(GroupContext);
   const [element, setElement] = useState<HTMLElement | null>(null);
-  const clipped = useIsClipped(element, text);
-  const [open, setOpen] = useState(false);
   const lines = Number.isInteger(linesProp) && linesProp >= 1 ? linesProp : 1;
+  // Mudar o texto ou o número de linhas muda o corte: os dois entram na medida.
+  const clipped = useIsClipped(element, `${lines}\n${text}`);
+  const [open, setOpen] = useState(false);
   if (lines !== linesProp) {
     warnOnce(
       `TruncatedText: \`lines\` deve ser um inteiro a partir de 1 (recebeu ${String(linesProp)}). Usando 1.`,

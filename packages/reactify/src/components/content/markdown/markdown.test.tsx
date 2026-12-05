@@ -1,6 +1,7 @@
 import { Fragment, type ReactElement } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -286,6 +287,53 @@ describe("Markdown: links", () => {
     const sameTab = screen.getByRole("link", { name: "site da transportadora" });
     expect(sameTab).toHaveAttribute("href", "https://transportadora.example/rastreio");
     expect(sameTab).not.toHaveAttribute("target");
+  });
+
+  it("link absoluto da mesma origem vai pelo linkRenderer na mesma aba", async () => {
+    const href = `${window.location.origin}/pedidos/42`;
+    render(
+      <KitProvider linkRenderer={routerLink}>
+        <Markdown>{`Veja o [pedido 42](${href}).`}</Markdown>
+      </KitProvider>,
+    );
+
+    const link = await screen.findByRole("link", { name: "pedido 42" });
+    // A origem da tela é lida num efeito: depois dele, o link é interno.
+    await vi.waitFor(() => expect(link).not.toHaveAttribute("target"));
+    expect(link).toHaveAttribute("href", href);
+    expect(link).toHaveAttribute("data-router-link");
+  });
+
+  it("hidrata o HTML do servidor sem divergência e depois aplica a origem da tela", async () => {
+    const image = `${window.location.origin}/files/capa.png`;
+    const text = `![Capa](${image}) no [pedido](${window.location.origin}/pedidos/42).`;
+    // Carrega o renderizador no cliente antes do render do servidor.
+    const first = render(<Markdown>{text}</Markdown>);
+    await screen.findByRole("link", { name: "pedido" });
+    first.unmount();
+
+    const html = renderWithoutWindow(<Markdown>{text}</Markdown>);
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.append(container);
+    const consoleError = vi.spyOn(console, "error");
+    let root: Root | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <Markdown>{text}</Markdown>);
+      });
+
+      expect(await within(container).findByRole("img", { name: "Capa" })).toHaveAttribute(
+        "src",
+        image,
+      );
+      expect(within(container).getByRole("link", { name: "pedido" })).not.toHaveAttribute("target");
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+      act(() => root?.unmount());
+      container.remove();
+    }
   });
 
   it("o primeiro render não lê window.location", async () => {

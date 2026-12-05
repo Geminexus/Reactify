@@ -5,8 +5,6 @@ import {
   lazy,
   Suspense,
   useContext,
-  useEffect,
-  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -14,6 +12,8 @@ import {
 import type { Components, ExtraProps } from "react-markdown";
 
 import type { MarkdownExternalLinks, MarkdownPart, MarkdownSlotVars } from "./markdown";
+import { isExternalHref } from "../../../lib/active-path";
+import { anchorLink } from "../../../lib/anchor-link";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -38,13 +38,12 @@ export interface MarkdownCustomization {
   externalLinks: MarkdownExternalLinks;
   /** O `linkRenderer` do `KitProvider` em volta, lido pelo `Markdown` junto com as mensagens. */
   linkRenderer: LinkRenderer;
+  /**
+   * A origem da tela, lida pelo `Markdown` num efeito: `undefined` no
+   * servidor e no primeiro render do cliente.
+   */
+  pageOrigin?: string;
 }
-
-const plainLink: LinkRenderer = (href, children, props) => (
-  <a href={href} {...props}>
-    {children}
-  </a>
-);
 
 // Os elementos leem a customização por contexto, e não por fechamento: o mapa
 // de `components` do react-markdown é fixo, então mudar (ou recriar igual) as
@@ -54,7 +53,7 @@ export const MarkdownCustomizationContext = createContext<MarkdownCustomization>
   allowedOrigins: [],
   externalLabel: "",
   externalLinks: "new-tab",
-  linkRenderer: plainLink,
+  linkRenderer: anchorLink,
 });
 
 type HastNode = NonNullable<ExtraProps["node"]>;
@@ -313,25 +312,31 @@ function MarkdownInput({ type, checked, disabled }: ComponentProps<"input">) {
 }
 
 /**
- * Destino com esquema (`https:`, `mailto:`) ou sem esquema mas com outro host
- * (`//cdn…`): sai da tela. Decide pela forma do texto, sem ler a página, para
- * o servidor e o cliente desenharem igual.
+ * O link sai do app: tem esquema ou outro host (`isExternalHref`) e não é da
+ * origem da tela. Antes da montagem (`pageOrigin` sem valor) todo absoluto
+ * conta como de fora, igual no servidor e na hidratação.
  */
-function isExternalHref(href: string): boolean {
-  return /^(?:[a-z][a-z\d+.-]*:|[\\/]{2})/i.test(href.trim());
+function leavesApp(href: string, pageOrigin: string | undefined): boolean {
+  if (!isExternalHref(href)) return false;
+  if (pageOrigin === undefined) return true;
+  try {
+    return new URL(href, `${pageOrigin}/`).origin !== pageOrigin;
+  } catch {
+    return true;
+  }
 }
 
 /**
  * Todo link do texto passa pelo `linkRenderer` do kit (o router do app). O
- * externo abre em nova aba com `rel="noreferrer noopener"`, a menos que
- * `externalLinks` seja `"same-tab"`.
+ * que sai do app abre em nova aba com `rel="noreferrer noopener"`, a menos
+ * que `externalLinks` seja `"same-tab"`; o da mesma origem abre na mesma aba.
  */
 function useMarkdownLink() {
-  const { externalLinks, linkRenderer } = useContext(MarkdownCustomizationContext);
+  const { externalLinks, linkRenderer, pageOrigin } = useContext(MarkdownCustomizationContext);
   return (href: string | undefined, children: ReactNode, className: string) => {
     // Sem destino (o `javascript:` descartado pela regra de URL): só o texto.
     if (!href) return <a className={className}>{children}</a>;
-    const newTab = externalLinks === "new-tab" && isExternalHref(href);
+    const newTab = externalLinks === "new-tab" && leavesApp(href, pageOrigin);
     return linkRenderer(href, children, {
       className,
       ...(newTab && { target: "_blank", rel: "noreferrer noopener" }),
@@ -434,23 +439,12 @@ function isAllowedImage(
   return url.origin === pageOrigin || allowedOrigins.includes(url.origin);
 }
 
-/**
- * A origem da tela, lida num efeito: o primeiro render (no servidor e na
- * hidratação) não toca em `window` e decide igual nos dois lados.
- */
-function usePageOrigin(): string | undefined {
-  const [origin, setOrigin] = useState<string>();
-  useEffect(() => setOrigin(window.location.origin), []);
-  return origin;
-}
-
 // O padrão decide pela regra de origem: um slot que embrulha `renderDefault()`
 // nunca carrega imagem de fora, e `vars.allowed` diz a decisão.
 function MarkdownImage({ src, alt }: { src?: unknown; alt?: string }) {
-  const { slots, classNames, allowedOrigins, externalLabel } = useContext(
+  const { slots, classNames, allowedOrigins, externalLabel, pageOrigin } = useContext(
     MarkdownCustomizationContext,
   );
-  const pageOrigin = usePageOrigin();
   const link = useMarkdownLink();
   if (typeof src !== "string" || src === "") return null;
   const allowed = isAllowedImage(src, allowedOrigins, pageOrigin);

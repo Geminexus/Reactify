@@ -91,7 +91,7 @@ describe("CodeBlock: tema do realce", () => {
 });
 
 describe("CodeBlock: nome do código", () => {
-  it("a região de código tem nome", () => {
+  it("o código tem nome (grupo)", () => {
     // Com título, o nome é o título.
     const { rerender } = render(
       <CodeBlock code="select * from pedidos" language="sql" title="pedidos.sql" />,

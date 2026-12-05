@@ -46,19 +46,8 @@ describe("TruncatedText", () => {
     expect(screen.getByText("Caneca")).toHaveClass("custom-defaults", "custom-instance");
   });
 
-  it("lines 2 abre o tooltip quando corta na altura", async () => {
-    // Em duas linhas a largura cabe; o que sobra é a altura.
-    stubWidths(240, 240);
-    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(96);
-    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(48);
-    const description =
-      "Caneca de porcelana esmaltada, 350 ml, com alça larga e acabamento fosco por fora";
-    render(<TruncatedText text={description} lines={2} />);
-
-    await userEvent.hover(screen.getByText(description));
-
-    expect(await screen.findByText(description, { selector: "div" })).toBeInTheDocument();
-  });
+  // O corte em `lines` linhas só existe com layout: a prova é o `play` da
+  // story "Duas linhas", no navegador.
 
   it("children desenha o nó e o tooltip mostra o text", async () => {
     stubWidths(400, 120);
