@@ -73,6 +73,15 @@ export interface CardProps extends Omit<ComponentProps<"div">, "title" | "classN
 // quadro. Aqui o `flat` é a folha sem fio e o `outlined`, a folha com fio.
 // O `--surface` repete o fundo para as peças fixas de dentro (cabeçalho e
 // rodapé da DataTable, via `bg-surface`) cobrirem o que rola sem destoar.
+// Com `density`, o padding lê a variável daquela densidade; a raiz repete o
+// valor em `--density-block-padding` para a mídia de ponta a ponta (e quem
+// mais a ler dentro do cartão) seguir o mesmo padding, não o do ancestral.
+const densityBlockVar: Record<KitDensity, string> = {
+  default: "[--density-block-padding:var(--density-default-block-padding)]",
+  comfortable: "[--density-block-padding:var(--density-comfortable-block-padding)]",
+  compact: "[--density-block-padding:var(--density-compact-block-padding)]",
+};
+
 function cardSurface(variant: CardVariant): string {
   if (variant === "tonal")
     return cn(
@@ -161,6 +170,7 @@ export function Card(allProps: CardProps) {
         "flex min-w-0 flex-col gap-4",
         variant !== "plain" && "rounded-xl border border-transparent",
         variant !== "plain" && densityClass(density, "block"),
+        variant !== "plain" && density !== undefined && densityBlockVar[density],
         cardSurface(variant),
         className,
       )}
