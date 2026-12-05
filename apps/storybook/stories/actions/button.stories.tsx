@@ -95,7 +95,7 @@ const meta = preview.meta({
     hide: {
       control: "object",
       description:
-        'Esconde o botão por breakpoint, só por CSS: `true`, `"md"` (dele para cima), `"mobile"` (abaixo do breakpoint de celular) ou um objeto (`{ base: true, lg: false }`). Dentro de um cartão, segue a largura dele.',
+        'Esconde o botão por breakpoint, só por CSS: `true`, `"md"` (dele para cima), `"mobile"` (abaixo do breakpoint de celular) ou um objeto (`{ base: true, lg: false }`). Dentro de um painel, drawer, diálogo ou cartão com `breakpointsOf="container"`, segue a largura dele.',
     },
     onSuccessEnd: { action: "onSuccessEnd" },
     classNames: {
@@ -367,7 +367,7 @@ export const PorBreakpoint = meta.story({
     docs: {
       description: {
         story:
-          'Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Dentro de um cartão, o mesmo `hide="mobile"` segue a largura do cartão: o "Rastrear entrega" aparece no cartão largo e some no estreito, na mesma tela.',
+          'Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Nos cartões com `breakpointsOf="container"` (largura vinda do pai), o mesmo `hide="mobile"` segue a largura do cartão: o "Rastrear entrega" aparece no cartão largo e some no estreito, na mesma tela.',
       },
     },
   },
@@ -391,6 +391,7 @@ export const PorBreakpoint = meta.story({
         <Card
           key={order.id}
           className={order.width}
+          breakpointsOf="container"
           headingLevel={3}
           title={`Pedido ${order.id}`}
           subtitle="Entrega prevista para 12 de dezembro"

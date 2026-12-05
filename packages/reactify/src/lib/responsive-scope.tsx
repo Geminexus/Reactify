@@ -2,14 +2,13 @@ import {
   createContext,
   useCallback,
   useContext,
-  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
   type Ref,
 } from "react";
 
-import { observeResize, type ElementTarget } from "./resize-store";
+import type { ElementTarget } from "./resize-store";
 
 /**
  * De onde vêm os breakpoints: `screen`, a largura da tela (`md:`); `container`,
@@ -83,39 +82,6 @@ export function useResponsiveScopeContainer(): ElementTarget | undefined {
 }
 
 /**
- * Se o elemento pode ser contêiner de breakpoint sem encolher: o
- * `container-type: inline-size` ignora o conteúdo na largura, e a peça que
- * tem a largura do conteúdo (item de `flex` sem largura, pai centralizado)
- * viraria só o padding. Mede antes da pintura com e sem a contenção; a que
- * encolhe fica de fora e segue a tela. No servidor e antes da medida, `false`
- * (a tela vale até lá). Interno.
- */
-export function useContainerFits(element: HTMLElement | null, enabled: boolean): boolean {
-  const [fits, setFits] = useState(false);
-  useLayoutEffect(() => {
-    if (!element || !enabled) return;
-    // Um cartão sozinho cabe, mas vários irmãos contidos ao mesmo tempo podem
-    // encolher o pai que tinha a largura deles: a medida se repete a cada
-    // mudança de tamanho, e a peça que encolheu sai de vez (sem ida e volta).
-    let demoted = false;
-    const check = () => {
-      if (demoted) return;
-      const own = element.style.containerType;
-      element.style.containerType = "normal";
-      const natural = element.getBoundingClientRect().width;
-      element.style.containerType = "inline-size";
-      const contained = element.getBoundingClientRect().width;
-      element.style.containerType = own;
-      demoted = contained < natural - 1;
-      setFits(!demoted);
-    };
-    check();
-    return observeResize(element, check);
-  }, [element, enabled]);
-  return enabled && fits;
-}
-
-/**
  * O elemento de uma peça que fornece o escopo de contêiner (cartão, painel,
  * drawer, diálogo), guardado em estado para o provider o receber, com o `ref`
  * de quem usa no mesmo nó. Interno.
@@ -133,17 +99,4 @@ export function useScopeElement<T extends HTMLElement>(
     [ref],
   );
   return [element, setRef];
-}
-
-/**
- * O `useScopeElement` da peça que pode ter a largura do conteúdo (o cartão):
- * devolve também se ela é contêiner (`useContainerFits`). Sem
- * `breakpointsOf="screen"` e sem encolher, `true`. Interno.
- */
-export function useFittingScopeElement<T extends HTMLElement>(
-  ref: Ref<T> | undefined,
-  breakpointsOf: "screen" | undefined,
-): [T | null, (node: T | null) => void, boolean] {
-  const [element, setRef] = useScopeElement(ref);
-  return [element, setRef, useContainerFits(element, breakpointsOf !== "screen")];
 }
