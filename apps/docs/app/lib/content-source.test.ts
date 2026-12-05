@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { entryFromMdx, pageRoutes, type SourcePage } from "./content-source";
+import { entryFromMdx, homeRoutes, pageRoutes, type SourcePage } from "./content-source";
+
+describe("homeRoutes", () => {
+  it("dá o início de cada idioma ativo além do pt-BR, que fica no `index`", () => {
+    expect(homeRoutes(["pt-BR", "en", "es"])).toEqual([
+      { id: "home:en", path: "/en" },
+      { id: "home:es", path: "/es" },
+    ]);
+  });
+
+  it("não dá rota extra com só o pt-BR", () => {
+    expect(homeRoutes(["pt-BR"])).toEqual([]);
+  });
+});
 
 const mdx = (frontmatter: string) => `---\n${frontmatter}\n---\n\nTexto.\n`;
 

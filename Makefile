@@ -216,7 +216,8 @@ playground\:up: tools-image ## Sobe o playground (dev server) em http://localhos
 
 # ── docs ────────────────────────────────────────────────────────────────────
 # O site de docs (apps/docs): React Router com pré-renderização estática.
-# `DOCS_BASE=/reactify/ make docs:build` gera o site para um subcaminho (Pages).
+# `DOCS_BASE=/Reactify/ make docs:build` gera o site para um subcaminho (Pages):
+# `apps/docs/build/client` sai pronto para publicar nesse caminho.
 docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16108
 	$(RUN) -p $(DOCS_PORT):$(DOCS_PORT) $(TOOLS_IMAGE) \
 	  pnpm --filter $(DOCS) run dev

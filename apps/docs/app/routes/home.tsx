@@ -4,7 +4,7 @@ import { Container } from "@geminexus/reactify/components/shell/row/row";
 import { ChevronRightIcon } from "lucide-react";
 import { useMemo } from "react";
 
-import { useSiteLocale } from "../i18n";
+import { pageTitle, useSiteLocale } from "../i18n";
 import { buildNav } from "../lib/nav";
 import { contentEntries } from "../site/content";
 import { SiteAppBar } from "../site/site-app-bar";
@@ -22,7 +22,7 @@ export default function Home() {
 
   return (
     <AppShell appBar={<SiteAppBar sections={nav} />} scroll="document">
-      <title>{`Reactify · ${messages.heroTitle}`}</title>
+      <title>{pageTitle(messages)}</title>
       <meta name="description" content={messages.heroBody} />
       <Container
         width="contained"

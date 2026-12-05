@@ -2,6 +2,10 @@ import type { ComponentGroupId, SectionId } from "../lib/sections";
 
 /** Os textos da interface do site. Cada idioma traz o dicionário inteiro. */
 export interface SiteMessages {
+  /** Nome do site, no título da aba (`pageTitle`). */
+  siteName: string;
+  /** Separador entre o título da página e o nome do site na aba. */
+  titleSeparator: string;
   /** Nome do idioma, no próprio idioma (seletor de idioma e rodapé). */
   languageName: string;
   /** Nome do seletor de idioma. */
@@ -13,6 +17,7 @@ export interface SiteMessages {
   sectionsNav: string;
   docNavigation: string;
   search: string;
+  /** Atalho mostrado no botão de busca. No macOS é ⌘K: a busca (Task 8) deriva por plataforma. */
   searchShortcut: string;
   /** Motivo do botão de busca desabilitado, até a busca existir. */
   searchUnavailable: string;
@@ -38,6 +43,8 @@ export interface SiteMessages {
 }
 
 export const ptBR: SiteMessages = {
+  siteName: "Reactify",
+  titleSeparator: " · ",
   languageName: "Português (Brasil)",
   language: "Idioma",
   home: "Início",

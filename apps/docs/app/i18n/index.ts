@@ -36,6 +36,11 @@ export function kitLocaleOf(locale: Locale): string {
   return kitLocales[locale];
 }
 
+/** O título da aba: a página e o nome do site; sem página, só o nome. */
+export function pageTitle(messages: SiteMessages, title?: string): string {
+  return title ? `${title}${messages.titleSeparator}${messages.siteName}` : messages.siteName;
+}
+
 export interface SiteLocale {
   locale: Locale;
   messages: SiteMessages;

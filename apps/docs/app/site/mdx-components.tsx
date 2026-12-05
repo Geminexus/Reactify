@@ -9,7 +9,9 @@ function Anchor({ href = "", ...props }: ComponentProps<"a">) {
   const className =
     "font-medium text-primary-outline underline decoration-primary-outline/40 underline-offset-3 hover:decoration-primary-outline focus-visible:focus-outline rounded-xs";
   // Página do site: o `Link` do router (soma o `basename` e não recarrega).
-  if (href.startsWith("/")) return <Link to={href} className={className} {...props} />;
+  // `//host/...` é endereço de outro site (protocolo relativo).
+  if (href.startsWith("/") && !href.startsWith("//"))
+    return <Link to={href} className={className} {...props} />;
   return <a href={href} className={className} {...props} />;
 }
 
