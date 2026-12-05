@@ -248,6 +248,132 @@ describe("CommandPalette", () => {
   });
 });
 
+describe("CommandPalette estado e busca", () => {
+  it("sem open, Ctrl+K abre e fecha", async () => {
+    render(<CommandPalette groups={orderGroups()} />);
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+    expect(await screen.findByRole("dialog", { name: "Paleta de comandos" })).toBeInTheDocument();
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("o trigger abre sem estado no app e a busca limpa ao fechar", async () => {
+    render(
+      <CommandPalette
+        groups={orderGroups()}
+        trigger={<button type="button">Abrir paleta</button>}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir paleta" }));
+    await userEvent.type(await screen.findByRole("combobox"), "criar");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir paleta" }));
+    expect(await screen.findByRole("combobox")).toHaveValue("");
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+  });
+
+  it("acha pelo keywords e pela description, sem acento", async () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        groups={[
+          {
+            id: "orders",
+            label: "Pedidos",
+            items: [
+              {
+                id: "delete",
+                label: "Excluir pedido",
+                keywords: ["remover", "apagar"],
+                onSelect: vi.fn(),
+              },
+              {
+                id: "finance",
+                label: "Abrir financeiro",
+                description: "Faturas em aberto",
+                onSelect: vi.fn(),
+              },
+              { id: "settings", label: "Abrir configurações", onSelect: vi.fn() },
+            ],
+          },
+        ]}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+
+    await userEvent.type(input, "remover");
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Excluir pedido",
+    ]);
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "faturas");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: /Abrir financeiro/ })).toHaveTextContent(
+      "Faturas em aberto",
+    );
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "CONFIGURACOES");
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Abrir configurações",
+    ]);
+  });
+
+  it("filter false mostra os grupos como vieram e onSearchChange recebe o texto", async () => {
+    const onSearchChange = vi.fn();
+    render(
+      <CommandPalette
+        defaultOpen
+        filter={false}
+        onSearchChange={onSearchChange}
+        groups={orderGroups()}
+      />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox"), "zzz");
+
+    expect(onSearchChange).toHaveBeenLastCalledWith("zzz");
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Enviar pedido",
+      "Criar pedido",
+      "Abrir configurações",
+    ]);
+  });
+
+  it("loading anuncia carregando", () => {
+    render(<CommandPalette defaultOpen loading groups={orderGroups()} />);
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    expect(screen.queryByText("Nenhuma ação encontrada.")).not.toBeInTheDocument();
+  });
+
+  it("closeOnSelect false mantém aberta depois da escolha", async () => {
+    const onCreate = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <CommandPalette
+        defaultOpen
+        closeOnSelect={false}
+        onOpenChange={onOpenChange}
+        groups={orderGroups(vi.fn(), onCreate)}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("option", { name: "Criar pedido" }));
+
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});
+
 describe("CommandPalette classNames", () => {
   it("classNames.input e item chegam nas partes e a dos padrões soma na lista", () => {
     render(
