@@ -87,6 +87,21 @@ describe("Pagination", () => {
     );
   });
 
+  it("sem page, pageCount que diminui desenha a última página e não chama onPageChange", () => {
+    const onPageChange = vi.fn();
+    const { rerender } = render(
+      <Pagination pageCount={12} defaultPage={7} onPageChange={onPageChange} layout="edges" />,
+    );
+
+    rerender(
+      <Pagination pageCount={3} defaultPage={7} onPageChange={onPageChange} layout="edges" />,
+    );
+
+    expect(screen.getByRole("navigation")).toHaveTextContent("3 de 3");
+    expect(screen.getByRole("button", { name: "Próxima página" })).toBeDisabled();
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
   it("disabled desabilita todos os botões", () => {
     render(<Pagination page={5} pageCount={12} onPageChange={vi.fn()} showEdges disabled />);
 
