@@ -69,19 +69,12 @@ describe("Pagination", () => {
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 
-  // Antes do teste que avisa: o `warnOnce` emite cada mensagem uma vez só.
-  it("page sem onPageChange com disabled não avisa", () => {
+  it("page sem onPageChange avisa em desenvolvimento que a página fica parada; com disabled, não", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<Pagination page={2} pageCount={12} disabled />);
-
     expect(error).not.toHaveBeenCalledWith(expect.stringContaining("Pagination.page"));
-    error.mockRestore();
-  });
 
-  it("page sem onPageChange avisa em desenvolvimento que a página fica parada", () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<Pagination page={2} pageCount={12} />);
-
     expect(error).toHaveBeenCalledWith(expect.stringContaining("Pagination.page"));
     error.mockRestore();
   });
