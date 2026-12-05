@@ -196,7 +196,7 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
 
   return (
     <>
-      {trigger && withOpenOnClick(trigger, () => setOpen(true))}
+      {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : run.requestClose())}

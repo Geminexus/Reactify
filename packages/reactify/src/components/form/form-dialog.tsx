@@ -291,7 +291,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
 
   return (
     <>
-      {trigger && withOpenOnClick(trigger, () => setOpen(true))}
+      {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
         open={open}
         onOpenChange={setOpen}

@@ -673,6 +673,91 @@ describe("Dialog não controlado (desktop)", () => {
     expect(prevented).toEqual([true]);
   });
 
+  it("onSubmit: o close() do segundo argumento fecha o diálogo", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog
+        defaultOpen
+        onOpenChange={onOpenChange}
+        title="Novo cliente"
+        onSubmit={(_event, { close }) => close()}
+        actions={<Button type="submit">Salvar cliente</Button>}
+      >
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+    await screen.findByRole("dialog", { name: "Novo cliente" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar cliente" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("onSubmit: enviar o diálogo aberto de dentro do corpo não envia o de fora", async () => {
+    const outerSubmit = vi.fn();
+    const innerSubmit = vi.fn();
+    render(
+      <Dialog
+        defaultOpen
+        title="Novo pedido"
+        onSubmit={outerSubmit}
+        actions={<Button type="submit">Salvar pedido</Button>}
+      >
+        <Dialog
+          trigger={<Button>Novo cliente</Button>}
+          title="Cadastro de cliente"
+          onSubmit={innerSubmit}
+          actions={<Button type="submit">Salvar cliente</Button>}
+        >
+          <input aria-label="Nome do cliente" />
+        </Dialog>
+      </Dialog>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Novo cliente" }));
+    const inner = await screen.findByRole("dialog", { name: "Cadastro de cliente" });
+
+    await userEvent.click(within(inner).getByRole("button", { name: "Salvar cliente" }));
+
+    expect(innerSubmit).toHaveBeenCalledTimes(1);
+    expect(outerSubmit).not.toHaveBeenCalled();
+  });
+
+  it("onSubmit: com loading, o Enter no campo não reenvia", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <Dialog
+        defaultOpen
+        loading
+        title="Novo cliente"
+        onSubmit={onSubmit}
+        actions={<Button type="submit">Salvar cliente</Button>}
+      >
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+
+    await userEvent.type(await screen.findByRole("textbox", { name: "Nome" }), "{Enter}");
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("o ativador anuncia o diálogo e o aria-expanded segue a abertura", async () => {
+    render(
+      <Dialog trigger={<Button>Novo cliente</Button>} title="Cadastro de cliente">
+        <input aria-label="Nome" />
+      </Dialog>,
+    );
+    const trigger = screen.getByRole("button", { name: "Novo cliente" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(trigger);
+    await screen.findByRole("dialog", { name: "Cadastro de cliente" });
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("closable false tira o X", async () => {
     render(
       <Dialog

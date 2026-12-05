@@ -210,7 +210,7 @@ export function CommandPalette(allProps: CommandPaletteProps) {
 
   return (
     <>
-      {trigger && withOpenOnClick(trigger, () => setOpen(true))}
+      {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
