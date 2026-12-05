@@ -12,7 +12,8 @@ import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { useContainerDisplay } from "../../../lib/use-container-display";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useContainerDisplay, useResponsiveValue } from "../../../lib/use-container-display";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { useVisited } from "../../../hooks/use-visited";
 
@@ -78,8 +79,14 @@ export interface TabsProps extends KitCommonProps {
    * espreme o painel. A raiz deve ocupar a largura do contêiner (bloco, o
    * padrão): dentro de um pai que a encolhe ao conteúdo (flex em linha,
    * `inline-block`), a largura dela passaria a depender da orientação.
+   *
+   * Aceita valor por breakpoint (`{ base: "horizontal", lg: "vertical" }`),
+   * pela tela ou pelo contêiner em volta (cartão, painel); a vertical segue
+   * pedindo a raiz a partir de `md`. Resolvido por JS, porque muda o
+   * `aria-orientation` e as setas: no servidor vale o da `base`, e a troca
+   * acontece na hidratação.
    */
-  direction?: "horizontal" | "vertical";
+  direction?: Responsive<"horizontal" | "vertical">;
   /**
    * Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou
    * `end`. Sem efeito com `grow` (as abas já ocupam a largura toda; avisa em
@@ -113,6 +120,9 @@ export interface TabsProps extends KitCommonProps {
 export const tabsParts = ["list", "tab", "count", "panel", "scrollButton"] as const;
 export type TabsPart = (typeof tabsParts)[number];
 
+/** As props das Tabs que aceitam valor por breakpoint. */
+export const tabsResponsiveProps = ["direction"] as const;
+
 /** Quanto da largura visível cada clique nos botões rola. */
 const SCROLL_STEP_RATIO = 0.8;
 
@@ -134,7 +144,8 @@ const SCROLL_STEP_RATIO = 0.8;
  *
  * `variant`, `keepMounted`, `direction`, `align`, `className`, `classNames` e
  * `slots` aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave
- * `Tabs`); as classes somam às da instância.
+ * `Tabs`); as classes somam às da instância. `direction` aceita valor por
+ * breakpoint (`tabsResponsiveProps`).
  */
 export function Tabs(allProps: TabsProps) {
   const {
@@ -145,13 +156,13 @@ export function Tabs(allProps: TabsProps) {
     variant = "line",
     grow = false,
     keepMounted = "visited",
-    direction = "horizontal",
+    direction: directionProp = "horizontal",
     align = "start",
     label,
     className,
     classNames,
     slots,
-  } = useKitDefaults("Tabs", allProps);
+  } = useKitDefaults("Tabs", allProps, { direction: "horizontal" });
   const { messages, icons, linkRenderer: renderLink } = useKit();
   const { formatCount } = useFormat();
   const [activeValue, setValue] = useActiveTab(tabs, value, defaultValue, onValueChange);
@@ -163,7 +174,15 @@ export function Tabs(allProps: TabsProps) {
   // isso deixa de valer: a TSDoc de `direction` pede a raiz em bloco). Antes
   // da medida vale o padrão do hook (largo). A orientação muda
   // de verdade (não só o desenho), para as setas e o `aria-orientation`
-  // seguirem o que a tela mostra.
+  // seguirem o que a tela mostra. Por breakpoint, o valor sai da tela ou do
+  // escopo de contêiner em volta (no servidor, o da `base`), e a vertical
+  // ainda pede a raiz a partir de `md`.
+  const direction =
+    useResponsiveValue(directionProp, {
+      server: "base",
+      fallback: "horizontal",
+      label: "Tabs.direction",
+    }) ?? "horizontal";
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const { mdAndUp } = useContainerDisplay(root);
   const vertical = direction === "vertical" && mdAndUp;

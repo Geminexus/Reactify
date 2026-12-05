@@ -33,6 +33,12 @@ import { matchesMobile } from "../../../hooks/use-mobile";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKitDefaults, type ContainerScopeProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import type { Responsive } from "../../../lib/breakpoints";
+import {
+  responsiveClasses,
+  type ResponsiveTable,
+  type ResponsiveTables,
+} from "../../../lib/responsive-classes";
 import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
 import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
 import { useControllableState } from "../../../lib/use-controllable-state";
@@ -118,8 +124,14 @@ export interface DialogProps
    * perguntam.
    */
   confirmOnClose?: boolean | (() => boolean);
-  /** Largura máxima a partir de `sm`; não vale em tela cheia nem no sheet. */
-  size?: DialogSize;
+  /**
+   * Largura máxima a partir de `sm`; não vale em tela cheia nem no sheet.
+   * Aceita valor por breakpoint (`{ base: "md", lg: "lg" }`), sempre pela
+   * tela: a caixa abre sobre a página, fora de qualquer contêiner (o escopo
+   * de contêiner do Dialog vale para o conteúdo dela). Resolvido por CSS, sem
+   * esperar a hidratação.
+   */
+  size?: Responsive<DialogSize>;
   /** Tela cheia em qualquer tamanho (`true`) ou só no celular (`"mobile"`). */
   fullscreen?: boolean | "mobile";
   /**
@@ -199,11 +211,20 @@ const confirmedCloseReasons: ReadonlySet<ChangeReason> = new Set<ChangeReason>([
   "close-press",
 ]);
 
-const sizeClass: Record<DialogSize, string> = {
-  sm: "sm:max-w-sm",
-  md: "sm:max-w-md",
-  lg: "sm:max-w-2xl",
+// A largura da caixa por breakpoint da tela; a `base` já começa em `sm` (abaixo
+// dele a caixa ocupa a largura da tela). A caixa abre em portal, fora de todo
+// contêiner: o Dialog lê sempre a da tela, e a de contêiner só a repete.
+const sizeTable: ResponsiveTable<DialogSize> = {
+  base: { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-2xl" },
+  sm: { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-2xl" },
+  md: { sm: "md:max-w-sm", md: "md:max-w-md", lg: "md:max-w-2xl" },
+  lg: { sm: "lg:max-w-sm", md: "lg:max-w-md", lg: "lg:max-w-2xl" },
+  xl: { sm: "xl:max-w-sm", md: "xl:max-w-md", lg: "xl:max-w-2xl" },
 };
+const sizeTables: ResponsiveTables<DialogSize> = { screen: sizeTable, container: sizeTable };
+
+/** As props do Dialog que aceitam valor por breakpoint. */
+export const dialogResponsiveProps = ["size"] as const;
 
 // O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
 // dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
@@ -291,7 +312,8 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * A caixa (ou o sheet) é contêiner de breakpoint: o `hide` e os valores por
  * breakpoint do corpo e do rodapé seguem a largura dela
  * (`breakpointsOf="screen"` volta à tela). O Dialog não tem `hide`: ele é
- * aberto e fechado, não escondido.
+ * aberto e fechado, não escondido. O `size` aceita valor por breakpoint
+ * (`dialogResponsiveProps`), sempre pela tela.
  *
  * O modo é decidido uma vez, ao abrir (lido do store de breakpoints da tela na
  * hora, sem quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar
@@ -344,7 +366,7 @@ export function Dialog(allProps: DialogProps) {
     breakpointsOf,
     ref,
     ...popupRest
-  } = useKitDefaults("Dialog", allProps);
+  } = useKitDefaults("Dialog", allProps, { size: "md" });
   // A caixa (ou o sheet) é o contêiner dos breakpoints do conteúdo.
   const [popup, setPopup] = useScopeElement(ref);
   const popupContainer = breakpointsOf !== "screen" && "@container";
@@ -361,6 +383,13 @@ export function Dialog(allProps: DialogProps) {
     name: "Dialog.open",
   });
   const { mobileBreakpoint } = useKit().display;
+  // Pela tela, mesmo dentro de um contêiner: a caixa abre em portal.
+  const sizeClassName = responsiveClasses(size, sizeTables, {
+    scope: "screen",
+    mobileBreakpoint,
+    fallback: "md",
+    label: "Dialog.size",
+  });
   const [isMobile, setIsMobile] = useState(() => matchesMobile(mobileBreakpoint));
   const [wasOpen, setWasOpen] = useState(open);
   const [maximized, setMaximized] = useState(false);
@@ -530,7 +559,7 @@ export function Dialog(allProps: DialogProps) {
             "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
             surfaceClass,
             popupContainer,
-            isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClass[size]],
+            isFullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClassName],
             refusal.className,
             className,
           )}

@@ -20,6 +20,7 @@ import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ListItem } from "./list-item";
 
 export type ListLayout = "simple" | "media" | "grid";
@@ -91,8 +92,14 @@ export interface ListProps<R> extends KitCommonProps {
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
    * miniatura. `grid`: grade de cartões, com as colunas de `columns`.
    * Padrão: `simple`.
+   *
+   * Aceita valor por breakpoint (`{ base: "media", lg: "grid" }`), pela tela
+   * ou pelo contêiner em volta (cartão, painel), não pela largura da própria
+   * lista como as `columns`. Resolvido por JS, porque troca a mídia, a forma
+   * dos itens e a densidade padrão: no servidor vale o da `base`, e a troca
+   * acontece na hidratação.
    */
-  layout?: ListLayout;
+  layout?: Responsive<ListLayout>;
   /** Registros a listar, na ordem em que aparecem. */
   items: ReadonlyArray<R>;
   /** Converte um registro no conteúdo do item (título, mídia, carimbo, ações). */
@@ -184,7 +191,7 @@ const columnClass = {
 const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
 
 /** As props da List que aceitam valor por breakpoint. */
-export const listResponsiveProps = ["density", "columns"] as const;
+export const listResponsiveProps = ["density", "columns", "layout"] as const;
 
 // A densidade padrão dos itens: mais respiro nas linhas que na grade.
 function layoutDensity(layout: ListLayout | undefined): KitDensity {
@@ -291,14 +298,21 @@ const stretchedButton = cn(stretchedLink, "cursor-pointer text-left");
  * lista (`ul`) segue no `className`. `density`, `columns`, `empty`,
  * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `List`). O conteúdo de cada item é um `ListItem`, que
- * segue a chave `ListItem`.
+ * segue a chave `ListItem`. `layout`, `density` e `columns` aceitam valor por
+ * breakpoint (`listResponsiveProps`).
  *
  * @example
  * <List label="Clientes" items={customers} render={(c) => ({ id: c.id, title: c.name, href: `/clientes/${c.id}` })} />
  */
 export function List<R>(allProps: ListProps<R>) {
+  // A forma vem antes dos padrões: a densidade padrão depende dela.
+  const layout =
+    useResponsiveValue<ListLayout>(allProps.layout ?? "simple", {
+      server: "base",
+      fallback: "simple",
+      label: "List.layout",
+    }) ?? "simple";
   const {
-    layout = "simple",
     items,
     render,
     query,
@@ -311,7 +325,7 @@ export function List<R>(allProps: ListProps<R>) {
     divider = "none",
     className,
     classNames,
-  } = useKitDefaults("List", allProps, { density: layoutDensity(allProps.layout) });
+  } = useKitDefaults("List", allProps, { density: layoutDensity(layout) });
   const { linkRenderer: renderLink, messages, display } = useKit();
   // O `{ mobile: v }` sai daqui já resolvido com o padrão da forma: o item
   // sozinho voltaria, acima do celular, à densidade da subárvore.
@@ -322,7 +336,12 @@ export function List<R>(allProps: ListProps<R>) {
     "List.density",
   );
   // Só a prop da instância: um padrão do `KitDefaults` vale para as grades do app.
-  if (allProps.columns !== undefined && layout !== "grid") {
+  // Com `layout` por breakpoint, basta a grade valer em algum deles.
+  const gridSomewhere =
+    typeof allProps.layout === "object"
+      ? Object.values(allProps.layout).includes("grid")
+      : layout === "grid";
+  if (allProps.columns !== undefined && !gridSomewhere) {
     warnOnce(
       `List: \`columns\` só vale com \`layout="grid"\`; com \`layout="${layout}"\` ela é ignorada. Use \`layout="grid"\` ou tire \`columns\`.`,
     );

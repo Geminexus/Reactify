@@ -40,6 +40,9 @@ import { cn } from "../../../lib/utils";
 export const drawerParts = ["header", "content", "footer", "railToggle", ...navListParts] as const;
 export type DrawerPart = (typeof drawerParts)[number];
 
+/** As props da Drawer que aceitam valor por breakpoint. */
+export const drawerResponsiveProps = ["mode"] as const;
+
 /** Lado da tela: `start` (a navegação do app) ou `end` (detalhes, filtros). */
 export type DrawerLocation = "start" | "end";
 
@@ -61,8 +64,13 @@ export interface DrawerProps
   location?: DrawerLocation;
   /**
    * Padrão: `permanent`. Aceita um valor por breakpoint
-   * (`{ base: "rail", xl: "permanent" }`): vale o do maior breakpoint ativo.
-   * Dentro do `AppShell`, no celular, a `start` e a `end` viram `temporary`.
+   * (`{ base: "rail", xl: "permanent" }`): vale o do maior breakpoint ativo,
+   * da tela ou do contêiner em volta (um painel do `SplitLayout`, um cartão).
+   * `{ mobile: "temporary" }` vale no celular e, acima, o padrão (o do
+   * `KitDefaults` ou `permanent`). Resolvido por JS, porque troca o painel
+   * fixo pela sobreposição: no servidor vale o da `base`, e a troca acontece
+   * na hidratação. Dentro do `AppShell`, no celular, a `start` e a `end`
+   * viram `temporary`.
    */
   mode?: Responsive<DrawerMode>;
   /**
@@ -202,7 +210,7 @@ export function Drawer(allProps: DrawerProps) {
     ...rest
     // O `hide` sai daqui: vale na permanente e no rail, nunca no painel aberto
     // da temporária (o fundo e o foco preso ficariam sem ele).
-  } = useKitDefaults("Drawer", { ...allProps, hide: false });
+  } = useKitDefaults("Drawer", { ...allProps, hide: false }, { mode: "permanent" });
   const hidden = useHideFromDefaults("Drawer", allProps.hide);
   const { messages } = useKit();
   const shell = useAppShell();
@@ -438,10 +446,15 @@ export function Drawer(allProps: DrawerProps) {
   );
 }
 
-// O modo do maior breakpoint ativo (`base` vale abaixo de `sm`). No servidor, o
-// modo `base`: o HTML sai como antes da engine de breakpoints.
+// O modo do maior breakpoint ativo (`base` vale abaixo de `sm`), da tela ou do
+// escopo de contêiner do pai: o hook roda fora do escopo que a própria Drawer
+// cria para o conteúdo. No servidor, o modo `base`: o HTML sai como antes da
+// engine de breakpoints.
 function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
-  return useResponsiveValue(value, { server: "base" }) ?? "permanent";
+  return (
+    useResponsiveValue(value, { server: "base", fallback: "permanent", label: "Drawer.mode" }) ??
+    "permanent"
+  );
 }
 
 /**

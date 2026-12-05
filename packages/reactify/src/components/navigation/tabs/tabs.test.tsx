@@ -454,6 +454,27 @@ describe("Tabs direção e slots", () => {
     expect(screen.getByRole("tablist")).not.toHaveAttribute("aria-orientation", "vertical");
   });
 
+  it("direction por breakpoint troca a orientação e as setas quando a tela cruza o breakpoint", async () => {
+    const setScreen = stubMatchMedia((query) => matchesWidth(query, 900));
+    const resize = stubResizeObserver();
+    const user = userEvent.setup();
+    render(
+      <Tabs
+        label="Cadastro do pedido"
+        tabs={formTabs}
+        direction={{ base: "horizontal", lg: "vertical" }}
+      />,
+    );
+    resize(1200);
+    expect(screen.getByRole("tablist")).not.toHaveAttribute("aria-orientation", "vertical");
+
+    act(() => setScreen((query) => matchesWidth(query, 1280)));
+    expect(screen.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+    await user.tab();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("tab", { name: "Itens" })).toHaveFocus();
+  });
+
   it("align com grow avisa em desenvolvimento que não tem efeito; na vertical, não", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<Tabs label="Visões" tabs={formTabs} align="end" direction="vertical" />);

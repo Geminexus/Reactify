@@ -46,7 +46,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["numbers", "arrows", "edges", "compact"],
       description:
-        "O desenho: `numbers` (janela de números, padrão), `arrows`, `edges` ou `compact`.",
+        'O desenho: `numbers` (janela de números, padrão), `arrows`, `edges` ou `compact`. Aceita valor por breakpoint (`{ mobile: "edges" }`), trocado na hidratação.',
     },
     showEdges: {
       control: "boolean",
@@ -81,6 +81,7 @@ const meta = preview.meta({
 - Só \`numbers\` muda com a largura. Abaixo de 640px de tela (\`sm\`), a janela de números some: ficam as setas de anterior e próxima e o texto "Página X de Y" entre elas.
 - A partir de 640px, aparecem os números da janela, com reticências nos saltos. Com \`showEdges\`, a primeira e a última página (« e ») seguem os números: também só aparecem a partir de 640px.
 - \`arrows\`, \`edges\` e \`compact\` têm o mesmo desenho em toda largura.
+- \`layout\` por breakpoint troca o desenho pela largura (\`{ mobile: "edges" }\`).
 
 **Quando usar**
 - Lista que o servidor entrega por página (pedidos, faturas, arquivos).
@@ -260,5 +261,24 @@ export const BordasNoCelular = meta.story({
     const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
     await expect(tops.size).toBe(1);
     await expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
+  },
+});
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: { layout: { mobile: "edges" }, page: 5, pageCount: 12, onPageChange: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. `layout={{ mobile: "edges" }}`: no celular, primeira, anterior, "5 de 12", próxima e última; a partir de 768px (`md`), a janela de números. A troca é JS, na hidratação (no servidor, a da `base`).',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Primeira página" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Página 5" })).toBeNull();
   },
 });

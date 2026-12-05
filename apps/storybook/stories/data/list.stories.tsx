@@ -144,7 +144,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["simple", "media", "grid"],
       description:
-        "`simple`: linhas só de texto. `media`: linhas com ícone, avatar ou miniatura. `grid`: cartões em grade.",
+        '`simple`: linhas só de texto. `media`: linhas com ícone, avatar ou miniatura. `grid`: cartões em grade. Aceita valor por breakpoint (`{ base: "media", lg: "grid" }`), trocado na hidratação.',
     },
     divider: {
       control: "inline-radio",
@@ -264,6 +264,20 @@ export const Grade = meta.story({
   args: {
     layout: "grid",
     render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
+  },
+});
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: { layout: { base: "media", lg: "grid" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. `layout={{ base: "media", lg: "grid" }}`: no celular e no tablet, linhas com a mídia; a partir de 1024px (`lg`), cartões em grade. A troca é JS, na hidratação (no servidor, a da `base`).',
+      },
+    },
   },
 });
 
