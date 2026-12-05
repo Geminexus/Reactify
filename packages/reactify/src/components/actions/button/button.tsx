@@ -210,7 +210,7 @@ interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "colo
 }
 
 interface TextButtonProps extends ButtonOwnProps {
-  /** `sm` para listas densas; `md` é o padrão; `lg` para a ação de uma tela vazia. */
+  /** `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`. */
   size?: "sm" | "md" | "lg";
 }
 
