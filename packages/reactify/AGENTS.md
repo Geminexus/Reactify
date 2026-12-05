@@ -173,6 +173,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | Button                     | ação clicável (carregando, sucesso, motivo do bloqueio)  | `actions/button/button`                      |
 | ActionMenu                 | menu de ações a partir de uma lista de configs           | `actions/action-menu/action-menu`            |
 | ActionBar                  | barra de ações de uma página, painel ou seleção          | `actions/action-bar/action-bar`              |
+| ContextMenu                | menu de ações no clique direito ou toque longo numa área | `actions/context-menu/context-menu`          |
 | Card                       | agrupar conteúdo numa superfície                         | `content/card/card`                          |
 | Chip                       | estado ou etiqueta curta (inclui `stamp`)                | `content/chip/chip`                          |
 | CodeBlock                  | trecho de código com destaque                            | `content/code-block/code-block`              |

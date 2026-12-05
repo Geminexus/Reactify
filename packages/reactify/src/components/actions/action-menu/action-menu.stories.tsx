@@ -1,16 +1,25 @@
 import {
   ArchiveIcon,
+  ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
+  FileTextIcon,
   HistoryIcon,
+  LogOutIcon,
   MapPinIcon,
   PencilIcon,
+  PrinterIcon,
+  SettingsIcon,
+  SheetIcon,
   SquareIcon,
   Trash2Icon,
+  UserIcon,
 } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ActionMenu, type ActionConfig } from "./action-menu";
+import { Button } from "../button/button";
+import { Avatar, AvatarFallback } from "../../../primitives/avatar";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const customerActions: ActionConfig[] = [
@@ -40,7 +49,12 @@ const meta = preview.meta({
       description:
         "Lista de `ActionConfig`: `id`, `label`, `icon?`, `onSelect`, `show?`, `disabled?` (texto vira o motivo) e `destructive?`.",
     },
-    label: { control: "text", description: "Nome acessível do botão que abre o menu." },
+    label: { control: "text", description: "Nome acessível do botão de reticências." },
+    trigger: {
+      control: false,
+      description:
+        "Elemento que abre o menu no lugar do botão de reticências (`Exportar ▾`, o avatar da conta); recebe as props nativas.",
+    },
     className: { control: "text", description: "Classes do botão de reticências (a raiz)." },
     classNames: {
       control: false,
@@ -226,6 +240,88 @@ export const ComAcaoOculta = meta.story({
     actions: customerActions.map((action) =>
       action.id === "delete" ? { ...action, show: false } : action,
     ),
+  },
+});
+
+export const Exportar = meta.story({
+  name: "Ativador livre: Exportar",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`trigger` troca o botão de reticências por qualquer elemento, aqui um `Button` com rótulo e seta. As props nativas passadas ao `ActionMenu` vão para ele.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex w-full max-w-[34rem] items-center gap-3 rounded-lg border bg-card px-3 py-2">
+      <span className="min-w-0 flex-1 text-ui font-semibold">
+        <span className="tabular-nums">3</span> pedidos selecionados
+      </span>
+      <ActionMenu
+        {...args}
+        trigger={
+          <Button variant="outlined" appendIcon={<ChevronDownIcon aria-hidden />}>
+            Exportar
+          </Button>
+        }
+      />
+    </div>
+  ),
+  args: {
+    actions: [
+      { id: "xlsx", label: "Planilha (.xlsx)", icon: <SheetIcon />, onSelect: fn() },
+      { id: "csv", label: "CSV", icon: <FileTextIcon />, onSelect: fn() },
+      { id: "pdf", label: "PDF para impressão", icon: <PrinterIcon />, onSelect: fn() },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Exportar" }));
+    await userEvent.click(await body.findByRole("menuitem", { name: "CSV" }));
+    await expect(args.actions[1].onSelect).toHaveBeenCalled();
+    await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
+  },
+});
+
+export const NoAvatar = meta.story({
+  name: "No avatar da conta",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O avatar e o nome da pessoa, na barra do topo, como ativador: qualquer elemento clicável serve de `trigger`, e o nome visível é o nome acessível.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex w-full max-w-[34rem] items-center justify-between gap-4 rounded-lg border bg-card px-4 py-2">
+      <span className="text-ui font-semibold">Painel de vendas</span>
+      <ActionMenu
+        {...args}
+        trigger={
+          <button
+            type="button"
+            className="flex min-h-11 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-ui outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
+          >
+            {/* As iniciais repetem o nome ao lado: ficam fora do nome acessível. */}
+            <Avatar aria-hidden>
+              <AvatarFallback>AR</AvatarFallback>
+            </Avatar>
+            Ana Ribeiro
+            <ChevronDownIcon aria-hidden className="size-4 text-muted-foreground" />
+          </button>
+        }
+      />
+    </div>
+  ),
+  args: {
+    actions: [
+      { id: "profile", label: "Meu perfil", icon: <UserIcon />, onSelect: fn() },
+      { id: "settings", label: "Preferências", icon: <SettingsIcon />, onSelect: fn() },
+      { id: "logout", label: "Sair", icon: <LogOutIcon />, destructive: true, onSelect: fn() },
+    ],
   },
 });
 
