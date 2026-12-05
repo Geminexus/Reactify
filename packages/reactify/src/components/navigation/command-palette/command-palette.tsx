@@ -95,9 +95,11 @@ export interface CommandPaletteProps {
    */
   loading?: boolean;
   /**
-   * Como a busca filtra. `true` (padrão): o rótulo, as `keywords` e a
-   * `description` em texto, sem caixa nem acento, cada palavra digitada em
-   * qualquer um deles. `false`: os grupos aparecem como vieram (o servidor já
+   * Como a busca filtra. `true` (padrão): no rótulo, nas `keywords` e na
+   * `description` em texto, sem caixa nem acento, a busca inteira casa como
+   * trecho de um deles ou, com várias palavras, cada palavra casa pelo começo
+   * de uma palavra de qualquer um deles ("excl ped" acha "Excluir pedido").
+   * `false`: os grupos aparecem como vieram (o servidor já
    * filtrou). Uma função decide por comando. Com a busca vazia, tudo aparece.
    */
   filter?: boolean | ((item: CommandItemConfig, search: string) => boolean);
@@ -361,8 +363,10 @@ const commandSearchKeys = ["label", "keywords", "description"];
 
 /**
  * Os comandos que passam na busca. O padrão é a busca do motor de dados
- * (`searchItems`) no rótulo, nas `keywords` e na `description` em texto: cada
- * palavra em algum deles, sem caixa nem acento. Quem casa no rótulo vem antes
+ * (`searchItems`) no rótulo, nas `keywords` e na `description` em texto, sem
+ * caixa nem acento: a busca inteira casa como trecho de um deles ou, com
+ * várias palavras, cada palavra casa pelo começo de uma palavra de qualquer
+ * um deles. Quem casa no rótulo vem antes
  * de quem casa só nos sinônimos ou na descrição, na ordem dada. Com `false` ou
  * com função, a ordem é a dada. Com a busca vazia (ou só espaços), tudo passa.
  */
