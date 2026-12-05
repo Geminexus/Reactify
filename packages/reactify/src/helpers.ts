@@ -2,7 +2,7 @@
  * Fronteira pública dos helpers do kit (`@geminexus/reactify/helpers`).
  *
  * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
- * máscaras, regras de validação, mapa de erros do Zod, formatação, cortes de
+ * máscaras, regras de validação, mapa de erros do Zod, formatação, breakpoints de
  * tela e de contêiner, animação de lista e o motor de dados (filtro, busca,
  * ordem e página). Todo o resto de `lib/` e `hooks/` é
  * interno ao kit e pode mudar sem aviso.

@@ -299,7 +299,7 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
 
       expect(screen.getByRole("textbox", { name: "Nome" })).toBe(input);
       expect(input).toHaveValue("Caneca");
-      // Segue no modo em que abriu, mesmo depois do corte.
+      // Segue no modo em que abriu, mesmo depois do breakpoint.
       expect(document.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
     },
   );

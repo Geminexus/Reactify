@@ -1,16 +1,16 @@
-/** Cortes responsivos do kit, os mesmos do Tailwind 4: sm 40rem, md 48rem, lg 64rem, xl 80rem. */
+/** Breakpoints responsivos do kit, os mesmos do Tailwind 4: sm 40rem, md 48rem, lg 64rem, xl 80rem. */
 export const kitBreakpoints = ["sm", "md", "lg", "xl"] as const;
 
 export type KitBreakpoint = (typeof kitBreakpoints)[number];
 
-/** Um corte ou `base`, a faixa abaixo de `sm`. */
+/** Um breakpoint ou `base`, a faixa abaixo de `sm`. */
 export type KitBreakpointName = "base" | KitBreakpoint;
 
-/** Valor único ou um valor por corte; `base` vale abaixo de `sm`. */
+/** Valor único ou um valor por breakpoint; `base` vale abaixo de `sm`. */
 export type Responsive<T> = T | Partial<Record<KitBreakpointName, T>>;
 
 /**
- * Padrão dos cortes, em rem: o espelho de `foundations/breakpoints.css`
+ * Padrão dos breakpoints, em rem: o espelho de `foundations/breakpoints.css`
  * (um teste confere os dois). Vale quando a variável não está no `:root`:
  * servidor, jsdom, CSS do kit ainda não carregado.
  */
@@ -18,7 +18,7 @@ const BREAKPOINT_REM: Record<KitBreakpoint, number> = { sm: 40, md: 48, lg: 64, 
 
 const ENTRY_ORDER = ["base", ...kitBreakpoints] as const;
 
-/** Um corte lido do CSS: número e unidade (`rem` ou `px`). */
+/** Um breakpoint lido do CSS: número e unidade (`rem` ou `px`). */
 interface Length {
   value: number;
   unit: "rem" | "px";
@@ -66,9 +66,9 @@ function rootFontSize(): number {
 }
 
 /**
- * Media query de largura mínima do corte: `md` vira `(min-width: 48rem)`.
+ * Media query de largura mínima do breakpoint: `md` vira `(min-width: 48rem)`.
  *
- * O valor vem de `--breakpoint-<corte>` no `:root` (o `@theme static` do app
+ * O valor vem de `--breakpoint-<breakpoint>` no `:root` (o `@theme static` do app
  * o troca), lido uma vez na primeira chamada; sem a variável, o padrão do kit.
  * Trocar a variável com o app rodando, ou carregar o CSS do app depois do
  * primeiro render, só vale ao recarregar a página.
@@ -79,7 +79,7 @@ export function breakpointQuery(breakpoint: KitBreakpoint): string {
 }
 
 /**
- * Largura mínima do corte de contêiner em px (`--container-kit-<corte>`, com
+ * Largura mínima do breakpoint de contêiner em px (`--container-kit-<breakpoint>`, com
  * o rem pelo `font-size` do `<html>`, como no container query do CSS).
  */
 export function containerBreakpointPx(breakpoint: KitBreakpoint): number {
@@ -87,7 +87,7 @@ export function containerBreakpointPx(breakpoint: KitBreakpoint): number {
   return unit === "px" ? value : value * rootFontSize();
 }
 
-/** O maior corte de contêiner que cabe em `width` (px); `base` abaixo de `sm`. */
+/** O maior breakpoint de contêiner que cabe em `width` (px); `base` abaixo de `sm`. */
 export function containerBreakpointName(width: number): KitBreakpointName {
   let name: KitBreakpointName = "base";
   for (const breakpoint of kitBreakpoints) {
@@ -96,7 +96,7 @@ export function containerBreakpointName(width: number): KitBreakpointName {
   return name;
 }
 
-/** Só para teste: esquece os cortes e o `font-size` lidos, para a próxima leitura valer. */
+/** Só para teste: esquece os breakpoints e o `font-size` lidos, para a próxima leitura valer. */
 export function resetBreakpointsForTest(): void {
   screenScale = undefined;
   containerScale = undefined;
@@ -114,7 +114,7 @@ function isByBreakpoint<T>(value: Responsive<T>): value is Partial<Record<KitBre
 }
 
 /**
- * Normaliza um valor responsivo em pares `[corte, valor]` na ordem
+ * Normaliza um valor responsivo em pares `[breakpoint, valor]` na ordem
  * `base, sm, md, lg, xl`. Valor simples vira só `base`; `undefined`, lista vazia.
  */
 export function responsiveEntries<T>(
@@ -131,7 +131,7 @@ export function responsiveEntries<T>(
 }
 
 /**
- * Valor do maior corte definido até `name`; valor simples vale em todo corte.
+ * Valor do maior breakpoint definido até `name`; valor simples vale em todo breakpoint.
  *
  * @example resolveResponsive({ base: 1, md: 3 }, "lg") // 3
  */

@@ -40,24 +40,24 @@ describe("Row e Col", () => {
     expect(s.getPropertyValue("--rgy-base")).toBe("calc(var(--spacing) * 0)");
   });
 
-  it("gap responsivo herda o lado omitido do corte anterior", () => {
+  it("gap responsivo herda o lado omitido do breakpoint anterior", () => {
     render(<Row gap={{ base: "sm", md: { x: "xl" } }} data-testid="r" />);
     const s = screen.getByTestId("r").style;
     expect(s.getPropertyValue("--rgx-md")).toBe("calc(var(--spacing) * 10)");
     expect(s.getPropertyValue("--rgy-md")).toBe("calc(var(--spacing) * 2)");
   });
 
-  it("align por corte gera a classe de cada corte", () => {
+  it("align por breakpoint gera a classe de cada breakpoint", () => {
     render(<Row align={{ base: "start", md: "center" }} data-testid="r" />);
     expect(screen.getByTestId("r")).toHaveClass("items-start", "md:items-center");
   });
 
-  it("justify por corte gera a classe de cada corte", () => {
+  it("justify por breakpoint gera a classe de cada breakpoint", () => {
     render(<Row justify={{ base: "start", lg: "between" }} data-testid="r" />);
     expect(screen.getByTestId("r")).toHaveClass("justify-start", "lg:justify-between");
   });
 
-  it("cols responsivo equivale aos atalhos por corte", () => {
+  it("cols responsivo equivale aos atalhos por breakpoint", () => {
     render(
       <Row>
         <Col cols={{ base: 12, md: 6 }} data-testid="a" />
@@ -70,7 +70,7 @@ describe("Row e Col", () => {
     expect(a.getAttribute("style")).toBe(b.getAttribute("style"));
   });
 
-  it("atalho vence cols por corte no mesmo corte e avisa", () => {
+  it("atalho vence cols por breakpoint no mesmo breakpoint e avisa", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       render(
@@ -101,7 +101,7 @@ describe("Row e Col", () => {
     }
   });
 
-  it("gap sem base parte do md e liga só o base e os cortes dados", () => {
+  it("gap sem base parte do md e liga só o base e os breakpoints dados", () => {
     render(<Row gap={{ md: "lg" }} data-testid="r" />);
     const root = screen.getByTestId("r");
     expect(root.style.getPropertyValue("--rgx-base")).toBe("calc(var(--spacing) * 4)");
@@ -123,7 +123,7 @@ describe("Row e Col", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent("Pedido 1042");
   });
 
-  it("alignSelf da Col aceita valor por corte", () => {
+  it("alignSelf da Col aceita valor por breakpoint", () => {
     render(
       <Row>
         <Col alignSelf={{ base: "stretch", lg: "end" }} data-testid="c" />

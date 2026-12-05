@@ -23,7 +23,7 @@ Formulário e campos: campos convencionais soltos, estado dos campos, opções c
 - **Quebra:** `messages.removeItem` recebe o título do item (`(title: string) => string`, "Remover Contato 1"), no lugar da posição. Quem trocava a mensagem em `messages` passa a usar o título.
 - **Quebra:** o `FormDialog` não aceita mais `saveBar` no tipo (antes era aceito e ignorado). Tire a prop.
 - **Quebra:** `FormEntry` inclui `ContentEntry` (`type: "content"`, sem `name`). Quem percorre `section.fields` lendo `entry.name` estreita pelo `type` antes (`entry.type !== "content"`).
-- **Quebra:** o `colSpan` do campo aceita um valor por corte (`{ base: 12, md: 6 }`). Quem lia `config.colSpan` de um campo como número trata também o objeto.
+- **Quebra:** o `colSpan` do campo aceita um valor por breakpoint (`{ base: 12, md: 6 }`). Quem lia `config.colSpan` de um campo como número trata também o objeto.
 - **Quebra:** os campos de escolha soltos inferem o genérico `V` do valor a partir das opções. Quem passava o genérico à mão confere o tipo inferido.
 - **Quebra:** no autocomplete com valor e `clearable`, a seta de abrir aparece junto do Limpar (antes o Limpar a escondia). Quem estilizava o gatilho conta com os dois controles.
 - **Quebra:** o `FileField` ganha `layout` (`"dropzone"` ou `"input"`), não `variant`: `variant` fica só para estilo.

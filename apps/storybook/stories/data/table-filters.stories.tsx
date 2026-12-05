@@ -100,12 +100,12 @@ const meta = preview.meta({
       control: "inline-radio",
       options: [480, "sm", "md", "lg", "xl", "always", false],
       description:
-        "Abaixo desta largura do **contêiner** (px, ou um corte do kit em rem), os campos vão para o painel do botão “Filtros”; `always` sempre, `false` nunca.",
+        "Abaixo desta largura do **contêiner** (px, ou um breakpoint do kit em rem), os campos vão para o painel do botão “Filtros”; `always` sempre, `false` nunca.",
       table: { defaultValue: { summary: "480" } },
     },
     fieldColumns: {
       control: "object",
-      description: "Colunas da grade por corte do contêiner (1 a 4).",
+      description: "Colunas da grade por breakpoint do contêiner (1 a 4).",
       table: { defaultValue: { summary: "{ base: 1, sm: 2, md: 4 }" } },
     },
     slots: {

@@ -1,4 +1,4 @@
-/* Cortes do kit, a fonte única para o CSS e para o JS.
+/* Breakpoints do kit, a fonte única para o CSS e para o JS.
 
    - `--breakpoint-*`: a tela (`md:`, `max-md:`). São os nomes do Tailwind,
      com os mesmos valores do padrão dele.

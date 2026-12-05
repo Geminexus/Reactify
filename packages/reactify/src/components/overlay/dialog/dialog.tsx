@@ -286,7 +286,7 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * `fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com
  * `"mobile"`; em tela cheia não há sheet.
  *
- * O modo é decidido uma vez, ao abrir (lido do store de cortes da tela na
+ * O modo é decidido uma vez, ao abrir (lido do store de breakpoints da tela na
  * hora, sem quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar
  * com o diálogo aberto não troca a forma, então o que a pessoa digitou não se
  * perde. O gesto "voltar" do sistema (`close-watcher`, o voltar do Android)

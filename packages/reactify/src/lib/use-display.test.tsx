@@ -7,10 +7,10 @@ import { KitProvider } from "./kit-provider";
 import { useDisplay } from "./use-display";
 import { stubMatchMedia } from "../test/match-media";
 
-// Larguras mínimas dos cortes, como o `breakpointQuery`.
+// Larguras mínimas dos breakpoints, como o `breakpointQuery`.
 const minWidth = (rem: number) => (query: string) => query === `(min-width: ${rem}rem)`;
 
-/** Casa as consultas `min-width` até o corte dado (a tela tem esta largura). */
+/** Casa as consultas `min-width` até o breakpoint dado (a tela tem esta largura). */
 function upTo(...rems: number[]) {
   return (query: string) => rems.some((rem) => minWidth(rem)(query));
 }
@@ -36,7 +36,7 @@ describe("useDisplay", () => {
     });
   });
 
-  it("name é o maior corte que casa e os AndUp abaixo dele são verdadeiros", () => {
+  it("name é o maior breakpoint que casa e os AndUp abaixo dele são verdadeiros", () => {
     stubMatchMedia(upTo(40, 48, 64));
     const { result } = renderHook(() => useDisplay());
 
@@ -50,7 +50,7 @@ describe("useDisplay", () => {
     });
   });
 
-  it("mobile segue o corte do provider e reage à mudança da tela", () => {
+  it("mobile segue o breakpoint do provider e reage à mudança da tela", () => {
     const setMatch = stubMatchMedia(upTo(40, 48, 64));
     const wrapper = ({ children }: { children: ReactNode }) => (
       <KitProvider display={{ mobileBreakpoint: "xl" }}>{children}</KitProvider>

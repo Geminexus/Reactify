@@ -57,12 +57,12 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Linha de 12 colunas (\`Row\`) com colunas (\`Col\`) que dizem a largura por corte: \`cols\` (celular), \`sm\`, \`md\`, \`lg\` e \`xl\`. Cada valor vale do corte dele para cima.
+        component: `Linha de 12 colunas (\`Row\`) com colunas (\`Col\`) que dizem a largura por breakpoint: \`cols\` (celular), \`sm\`, \`md\`, \`lg\` e \`xl\`. Cada valor vale do breakpoint dele para cima.
 
 **Responsividade**
 - \`cols={12} md={6} lg={4}\`: a linha inteira abaixo de 768px (\`md\`), metade de 768px a 1023px e um terço a partir de 1024px (\`lg\`).
-- Os cortes são 640px (\`sm\`), 768px (\`md\`), 1024px (\`lg\`) e 1280px (\`xl\`). Só com \`md\`, a coluna ocupa a linha inteira abaixo dele.
-- \`offset\` e \`order\` também aceitam um valor por corte: \`offset={{ lg: 2 }}\`.
+- Os breakpoints são 640px (\`sm\`), 768px (\`md\`), 1024px (\`lg\`) e 1280px (\`xl\`). Só com \`md\`, a coluna ocupa a linha inteira abaixo dele.
+- \`offset\` e \`order\` também aceitam um valor por breakpoint: \`offset={{ lg: 2 }}\`.
 - A linha quebra quando a soma passa de 12.
 
 **Quando usar**

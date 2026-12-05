@@ -53,8 +53,8 @@ export interface DrawerProps extends Omit<ComponentProps<"aside">, "children"> {
   /** Lado da tela. Padrão: `start`. Dentro do `AppShell`, as duas seguem o shell no celular. */
   location?: DrawerLocation;
   /**
-   * Padrão: `permanent`. Aceita um valor por corte
-   * (`{ base: "rail", xl: "permanent" }`): vale o do maior corte ativo.
+   * Padrão: `permanent`. Aceita um valor por breakpoint
+   * (`{ base: "rail", xl: "permanent" }`): vale o do maior breakpoint ativo.
    * Dentro do `AppShell`, no celular, a `start` e a `end` viram `temporary`.
    */
   mode?: Responsive<DrawerMode>;
@@ -167,7 +167,7 @@ const insetPanelClass =
  * No desktop, a `start` também segue o botão da `AppBar` com
  * `menuButton="always"`, por um estado do shell para cada modo: o rail fica
  * fixo expandido com `railPinned`, a permanente some com `startHidden` e a
- * temporária abre com `open`. A troca de corte não leva um estado ao outro.
+ * temporária abre com `open`. A troca de breakpoint não leva um estado ao outro.
  */
 export function Drawer(allProps: DrawerProps) {
   const {
@@ -412,8 +412,8 @@ export function Drawer(allProps: DrawerProps) {
   );
 }
 
-// O modo do maior corte ativo (`base` vale abaixo de `sm`). No servidor, o
-// modo `base`: o HTML sai como antes da engine de cortes.
+// O modo do maior breakpoint ativo (`base` vale abaixo de `sm`). No servidor, o
+// modo `base`: o HTML sai como antes da engine de breakpoints.
 function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
   return useResponsiveValue(value, { server: "base" }) ?? "permanent";
 }

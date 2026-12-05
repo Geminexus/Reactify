@@ -9,26 +9,26 @@ descrição da story dele, no bloco **Responsividade**. Componente que não apar
 aqui não muda de layout por tamanho: ocupa a largura do contêiner e quebra
 linha quando não cabe.
 
-## Cortes
+## Breakpoints
 
-Os cortes são os do Tailwind. Há dois tipos:
+Os breakpoints são os do Tailwind. Há dois tipos:
 
 - **Tela** (`sm:`, `md:`…): segue a largura da janela.
 - **Contêiner** (`@md:`, `@2xl:`…): segue a largura do elemento com
   `@container`. A peça se adapta ao lugar onde está, como um painel estreito
   ou um diálogo, e não à tela.
 
-| Corte  | Largura | Tipo      | Papel no kit                                                      |
-| ------ | ------- | --------- | ----------------------------------------------------------------- |
-| `sm`   | 640px   | tela      | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha   |
-| `md`   | 768px   | tela      | o celular do kit (`useIsMobile`): casca, diálogo e campos de mesa |
-| `lg`   | 1024px  | tela      | `SplitLayout` lado a lado; `Col` com a largura do corte `lg`      |
-| `xl`   | 1280px  | tela      | o maior corte da escala                                           |
-| `@md`  | 448px   | contêiner | duas colunas de filtros                                           |
-| `@2xl` | 672px   | contêiner | a `DataTable` deixa de ser cartões e vira tabela                  |
-| `@3xl` | 768px   | contêiner | quatro colunas de filtros                                         |
+| Breakpoint | Largura | Tipo      | Papel no kit                                                      |
+| ---------- | ------- | --------- | ----------------------------------------------------------------- |
+| `sm`       | 640px   | tela      | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha   |
+| `md`       | 768px   | tela      | o celular do kit (`useIsMobile`): casca, diálogo e campos de mesa |
+| `lg`       | 1024px  | tela      | `SplitLayout` lado a lado; `Col` com a largura do breakpoint `lg` |
+| `xl`       | 1280px  | tela      | o maior breakpoint da escala                                      |
+| `@md`      | 448px   | contêiner | duas colunas de filtros                                           |
+| `@2xl`     | 672px   | contêiner | a `DataTable` deixa de ser cartões e vira tabela                  |
+| `@3xl`     | 768px   | contêiner | quatro colunas de filtros                                         |
 
-Dois cortes ficam fora da escala: o toast muda em 600px de tela (o corte do
+Dois breakpoints ficam fora da escala: o toast muda em 600px de tela (o breakpoint do
 `sonner`), e a `ActionBar` recolhe pela largura da própria barra, abaixo de
 `overflowBelow`.
 
@@ -37,7 +37,7 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Ações
 
-| Componente   | Corte                | O que muda                                                                                      |
+| Componente   | Breakpoint           | O que muda                                                                                      |
 | ------------ | -------------------- | ----------------------------------------------------------------------------------------------- |
 | `Button`     | 640px de tela        | abaixo, 44px de altura (48px no `size="lg"`); a partir dele, 36px (40px no `lg`)                |
 | `ActionBar`  | `overflowBelow` (px) | abaixo da largura que sobra às ações (padrão 360), só a primária fica à vista e o resto recolhe |
@@ -46,7 +46,7 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Formulário
 
-| Componente              | Corte         | O que muda                                                                                                                                |
+| Componente              | Breakpoint    | O que muda                                                                                                                                |
 | ----------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Campos de texto, select | 768px de tela | abaixo, moldura de 44px (48px em `comfortable`) e texto de 16px; a partir dele, 36px (40px em `comfortable`, 32px em `compact`) e o corpo |
 | Opções                  | 768px de tela | opções de select, autocomplete, radio, checkbox e switch com 44px de toque abaixo                                                         |
@@ -58,7 +58,7 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Dados
 
-| Componente     | Corte                      | O que muda                                                                                     |
+| Componente     | Breakpoint                 | O que muda                                                                                     |
 | -------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | `DataTable`    | 672px de contêiner         | abaixo, cada linha vira cartão; a ordenação vai para um seletor; o rodapé segue o fim da lista |
 | `TableFilters` | 448px e 768px de contêiner | uma coluna, duas a partir de 448px e quatro a partir de 768px                                  |
@@ -67,7 +67,7 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Feedback
 
-| Componente      | Corte              | O que muda                                                           |
+| Componente      | Breakpoint         | O que muda                                                           |
 | --------------- | ------------------ | -------------------------------------------------------------------- |
 | `Alert`         | 640px de tela      | o X do dispensável ganha 44px de toque abaixo                        |
 | `ConfirmDialog` | 640px de tela      | botões de 44px abaixo; centrado em toda tela, sem bottom sheet       |
@@ -76,14 +76,14 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Sobreposição
 
-| Componente | Corte         | O que muda                                                                                |
+| Componente | Breakpoint    | O que muda                                                                                |
 | ---------- | ------------- | ----------------------------------------------------------------------------------------- |
 | `Dialog`   | 768px de tela | abaixo, bottom sheet com alça (`mobile="sheet"`), caixa (`mobile="dialog"`) ou tela cheia |
 | `Dialog`   | 640px de tela | a partir dele, vale a largura máxima de `size` (384px, 448px ou 672px)                    |
 
 ## Navegação
 
-| Componente       | Corte              | O que muda                                                                                        |
+| Componente       | Breakpoint         | O que muda                                                                                        |
 | ---------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
 | `Breadcrumbs`    | 640px de tela      | 6px entre item e separador abaixo, 8px a partir dele; a trilha quebra linha em toda tela          |
 | `CommandPalette` | 768px de tela      | abaixo, a caixa fica a 16px do topo e os itens têm 44px; a partir dele, um terço da altura e 36px |
@@ -97,18 +97,18 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 
 ## Cascas
 
-| Componente         | Corte                              | O que muda                                                                                                  |
+| Componente         | Breakpoint                         | O que muda                                                                                                  |
 | ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `AppShell`         | 768px de tela (`mobileBreakpoint`) | abaixo, a drawer `start` vira temporária (botão da `AppBar`) e a `mobileNav` aparece, com a folga no `main` |
 | `Page`             | 768px de tela                      | margem lateral de 16px abaixo, 32px a partir dele                                                           |
 | `Page`             | 640px de tela                      | abaixo, o cabeçalho empilha e os botões da barra de salvar dividem a largura                                |
 | `Card`             | 640px de tela                      | abaixo, o cabeçalho empilha; a partir dele, `headerActions` à direita do título                             |
 | `SplitLayout`      | 1024px de tela                     | abaixo, empilha com a lateral depois do conteúdo e nada fica preso                                          |
-| `Col` (numa `Row`) | 640px a 1280px de tela             | a largura, o deslocamento e a ordem valem do corte (`cols`, `sm`, `md`, `lg`, `xl`) para cima               |
+| `Col` (numa `Row`) | 640px a 1280px de tela             | a largura, o deslocamento e a ordem valem do breakpoint (`cols`, `sm`, `md`, `lg`, `xl`) para cima          |
 
 ## Conteúdo
 
-| Componente | Corte         | O que muda                                                                                 |
+| Componente | Breakpoint    | O que muda                                                                                 |
 | ---------- | ------------- | ------------------------------------------------------------------------------------------ |
 | `Chip`     | 640px de tela | o botão de remover ganha 44px de toque abaixo                                              |
 | `Card`     | nenhum        | ocupa a largura do contêiner; as ações quebram linha; quem monta a grade decide as colunas |
@@ -116,5 +116,5 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 ## Conferir
 
 A barra de ferramentas da vitrine tem três larguras de conferência: Celular 390,
-Tablet 768 e Desktop 1280. O Tablet cai exatamente no corte `md`, então já
+Tablet 768 e Desktop 1280. O Tablet cai exatamente no breakpoint `md`, então já
 mostra o layout de mesa.

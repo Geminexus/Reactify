@@ -91,7 +91,7 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children"> {
    */
   variant?: AppShellVariant;
   /**
-   * Abaixo deste corte, a tela é de celular. Padrão: o `display.mobileBreakpoint`
+   * Abaixo deste breakpoint, a tela é de celular. Padrão: o `display.mobileBreakpoint`
    * do `KitProvider` (`md`, 768px). A prop vale só para a casca: o `Dialog`
    * (sheet), o `Sidebar` e o `useDisplay` seguem o `display.mobileBreakpoint`
    * do `KitProvider`.
@@ -237,7 +237,7 @@ export function AppShell(allProps: AppShellProps) {
     ...rest
   } = useKitDefaults("AppShell", allProps);
   const { messages, currentPath, display } = useKit();
-  // A prop vence o `KitDefaults`, que vence o corte do `KitProvider`.
+  // A prop vence o `KitDefaults`, que vence o breakpoint do `KitProvider`.
   const mobileBreakpoint = ownBreakpoint ?? display.mobileBreakpoint;
   // Os próprios `nav` e `activeId` da casca: o `useNavActive` não lê o shell
   // aqui (o contexto é o de fora), só resolve pelo `currentPath`.
@@ -255,13 +255,13 @@ export function AppShell(allProps: AppShellProps) {
   const appBarHeight = useElementHeight(appBarElement, documentScroll);
   const [open, setOpen] = useState(false);
   const [endOpen, setEndOpen] = useState(false);
-  // A navegação `start` no desktop: um estado por modo, para a troca de corte
+  // A navegação `start` no desktop: um estado por modo, para a troca de breakpoint
   // não levar o sentido de um para o outro.
   const [railPinned, setRailPinned] = useState(false);
   const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
   const [wasMobile, setWasMobile] = useState(isMobile);
-  // Trocou de lado do corte (ajuste de estado no render). Saindo do celular,
+  // Trocou de lado do breakpoint (ajuste de estado no render). Saindo do celular,
   // as temporárias fecham. Nas duas direções a `end` fecha: um `endButton`
   // clicado no desktop não abre a temporária sozinho ao entrar no celular.
   if (wasMobile !== isMobile) {

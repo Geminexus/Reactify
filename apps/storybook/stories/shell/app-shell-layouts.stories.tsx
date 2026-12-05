@@ -106,7 +106,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "As seis disposições da casca do app (A a F), montadas de ponta a ponta com `AppShell`, `AppBar`, `Drawer` e `BottomNav`. O corte de celular é o `mobileBreakpoint` do shell (`md`, 768px): abaixo dele a drawer `start` vira temporária e a `BottomNav` aparece. Na aba Docs o viewport não vale: veja cada uma na story.",
+          "As seis disposições da casca do app (A a F), montadas de ponta a ponta com `AppShell`, `AppBar`, `Drawer` e `BottomNav`. O breakpoint de celular é o `mobileBreakpoint` do shell (`md`, 768px): abaixo dele a drawer `start` vira temporária e a `BottomNav` aparece. Na aba Docs o viewport não vale: veja cada uma na story.",
       },
     },
   },
@@ -119,7 +119,7 @@ export const DrawerPermanente = meta.story({
     docs: {
       description: {
         story:
-          "Corte: de 768px (`md`) para cima. Drawer permanente com a logo no `header` e o usuário no `footer`; a app bar fica na largura toda, sem menu (o menu só existe abaixo do corte). Abaixo de 768px a drawer vira temporária (veja C).",
+          "Breakpoint: de 768px (`md`) para cima. Drawer permanente com a logo no `header` e o usuário no `footer`; a app bar fica na largura toda, sem menu (o menu só existe abaixo do breakpoint). Abaixo de 768px a drawer vira temporária (veja C).",
       },
     },
   },
@@ -161,7 +161,7 @@ export const AppBarPrimeiroComMenuDoUsuario = meta.story({
     docs: {
       description: {
         story:
-          "Corte: de 768px (`md`) para cima. `appBarFirst`: a logo vai para a app bar e o menu do usuário fica à direita dela; a drawer começa abaixo da barra. Abaixo de 768px a app bar ganha o botão de menu.",
+          "Breakpoint: de 768px (`md`) para cima. `appBarFirst`: a logo vai para a app bar e o menu do usuário fica à direita dela; a drawer começa abaixo da barra. Abaixo de 768px a app bar ganha o botão de menu.",
       },
     },
   },
@@ -190,7 +190,7 @@ export const DrawerPrimeiroComMenuDoUsuario = meta.story({
     docs: {
       description: {
         story:
-          "Corte: de 768px (`md`) para cima. `drawerFirst`: a drawer, com a logo, ocupa a altura toda e a app bar, com o menu do usuário, fica na coluna do meio. Abaixo de 768px a drawer sai e abre pelo botão de menu.",
+          "Breakpoint: de 768px (`md`) para cima. `drawerFirst`: a drawer, com a logo, ocupa a altura toda e a app bar, com o menu do usuário, fica na coluna do meio. Abaixo de 768px a drawer sai e abre pelo botão de menu.",
       },
     },
   },
@@ -220,7 +220,7 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Corte: abaixo de 768px (`md`). A app bar em pílula ganha o botão de menu, a drawer vira temporária e a `BottomNav`, também em pílula, fica no pé com os itens `mobile` e o botão Mais, que abre o resto da navegação. Na aba Docs o viewport não vale: veja na story.",
+          "Breakpoint: abaixo de 768px (`md`). A app bar em pílula ganha o botão de menu, a drawer vira temporária e a `BottomNav`, também em pílula, fica no pé com os itens `mobile` e o botão Mais, que abre o resto da navegação. Na aba Docs o viewport não vale: veja na story.",
       },
     },
   },
@@ -253,7 +253,7 @@ export const SubmenuFlyout = meta.story({
     docs: {
       description: {
         story:
-          'Corte: de 768px (`md`) para cima (abaixo dele a drawer é temporária, e o submenu também). `submenu="flyout"`: o grupo abre um menu ao lado, no hover, no clique e no Enter, e o grupo que contém a página fica marcado.',
+          'Breakpoint: de 768px (`md`) para cima (abaixo dele a drawer é temporária, e o submenu também). `submenu="flyout"`: o grupo abre um menu ao lado, no hover, no clique e no Enter, e o grupo que contém a página fica marcado.',
       },
     },
   },
@@ -287,7 +287,7 @@ export const SubmenuAcordeao = meta.story({
     docs: {
       description: {
         story:
-          'Corte: de 768px (`md`) para cima. `submenu="accordion"` (o padrão): o grupo abre embaixo dele, empurrando os itens seguintes. Serve a listas curtas; com muitos grupos, prefira o flyout.',
+          'Breakpoint: de 768px (`md`) para cima. `submenu="accordion"` (o padrão): o grupo abre embaixo dele, empurrando os itens seguintes. Serve a listas curtas; com muitos grupos, prefira o flyout.',
       },
     },
   },
@@ -316,7 +316,7 @@ export const Rail = meta.story({
     docs: {
       description: {
         story:
-          "Corte: de 768px (`md`) para cima. A drawer recolhe para a faixa de ícones (3.5rem) e expande por cima do conteúdo no hover e no foco; “Expandir menu” fixa a expansão e aí ela empurra o conteúdo. Abaixo de 768px vira temporária.",
+          "Breakpoint: de 768px (`md`) para cima. A drawer recolhe para a faixa de ícones (3.5rem) e expande por cima do conteúdo no hover e no foco; “Expandir menu” fixa a expansão e aí ela empurra o conteúdo. Abaixo de 768px vira temporária.",
       },
     },
   },
@@ -463,7 +463,7 @@ export const DrawerDeDetalhesCelular = meta.story({
     docs: {
       description: {
         story:
-          'Corte: abaixo de 768px (`md`). A `Drawer` `location="end"` sai do grid e vira temporária, como a `start`; abre pelo botão Detalhes na app bar (`endButton`), que chama `setEndOpen(true)` de `useAppShell()`. Acima do corte ela volta a ocupar o lado do fim. Na aba Docs o viewport não vale: veja na story.',
+          'Breakpoint: abaixo de 768px (`md`). A `Drawer` `location="end"` sai do grid e vira temporária, como a `start`; abre pelo botão Detalhes na app bar (`endButton`), que chama `setEndOpen(true)` de `useAppShell()`. Acima do breakpoint ela volta a ocupar o lado do fim. Na aba Docs o viewport não vale: veja na story.',
       },
     },
   },

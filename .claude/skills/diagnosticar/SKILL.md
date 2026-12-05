@@ -35,7 +35,7 @@ Formas de construir, mais ou menos nesta ordem:
 6. **Bisseção** — se apareceu entre dois estados conhecidos, automatize
    "posiciona em X, checa, repete" e use `git bisect run`.
 7. **Loop diferencial** — mesma entrada em duas versões/configs (tema claro e
-   escuro, dois cortes de viewport), diff da saída.
+   escuro, dois breakpoints de viewport), diff da saída.
 
 **Aperte o loop.** Trate-o como produto: mais rápido (pule init que não importa),
 sinal mais afiado (afirme o sintoma específico, não "não estourou"), mais

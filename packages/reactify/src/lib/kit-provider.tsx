@@ -91,7 +91,7 @@ export interface KitContextValue {
    */
   currentPath: string | undefined;
   /**
-   * A tela: o corte do celular do app (`mobileBreakpoint`, padrão `md`), que
+   * A tela: o breakpoint do celular do app (`mobileBreakpoint`, padrão `md`), que
    * o Dialog (sheet), o Sidebar e o AppShell leem.
    */
   display: { mobileBreakpoint: KitBreakpoint };
@@ -238,7 +238,7 @@ export interface KitProviderProps {
    */
   currentPath?: string;
   /**
-   * A tela. `mobileBreakpoint` é o corte do celular do app inteiro (padrão
+   * A tela. `mobileBreakpoint` é o breakpoint do celular do app inteiro (padrão
    * `md`, 768px): o `Dialog` abre como sheet abaixo dele, o `Sidebar` vira
    * gaveta e o `AppShell` vira a casca de celular (a prop `mobileBreakpoint`
    * do `AppShell` e o `KitDefaults` vencem). Sem ele, o do provider de fora.

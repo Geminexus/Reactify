@@ -20,7 +20,7 @@ import preview from "../../.storybook/preview";
 
 /*
  * Receitas de layout: o que uma tela real monta com as peças da casca. O
- * corte de cada uma está na descrição da story.
+ * breakpoint de cada uma está na descrição da story.
  */
 
 const desktop = { viewport: { value: "desktop", isRotated: false } } as const;
@@ -132,7 +132,7 @@ export const PainelDePedidos = meta.story({
     docs: {
       description: {
         story:
-          "Casca com `Page`, métricas em `Row` e `Col` e a tabela de pedidos. Corte: de 1024px (`lg`) para cima as quatro métricas ficam numa linha; de 640px (`sm`) a 1023px, duas por linha; abaixo de 640px, uma por linha. A tabela vira cartões abaixo de 672px de contêiner.",
+          "Casca com `Page`, métricas em `Row` e `Col` e a tabela de pedidos. Breakpoint: de 1024px (`lg`) para cima as quatro métricas ficam numa linha; de 640px (`sm`) a 1023px, duas por linha; abaixo de 640px, uma por linha. A tabela vira cartões abaixo de 672px de contêiner.",
       },
     },
   },
@@ -183,7 +183,7 @@ export const FormularioDeCliente = meta.story({
     docs: {
       description: {
         story:
-          "`Page` de edição com o `FormBuilder` em duas colunas e a `SaveBar` no pé. Corte: de 768px (`md`) para cima os campos de `colSpan` 6 ficam lado a lado; abaixo, um por linha. A barra só aparece com alteração pendente.",
+          "`Page` de edição com o `FormBuilder` em duas colunas e a `SaveBar` no pé. Breakpoint: de 768px (`md`) para cima os campos de `colSpan` 6 ficam lado a lado; abaixo, um por linha. A barra só aparece com alteração pendente.",
       },
     },
   },
@@ -305,7 +305,7 @@ export const ListaEDetalhe = meta.story({
     docs: {
       description: {
         story:
-          '`SplitLayout` com a lateral presa (`sticky="end"`) dentro do `AppShell`: a lista de faturas rola no `main` e o detalhe do item escolhido fica à vista. A lateral mais alta que o `main` rola por dentro e para no pé dele (`--shell-main-height`), não no da tela. Corte: de 1024px (`lg`) para cima as colunas ficam lado a lado e a lateral acompanha a rolagem; abaixo, empilham, com o detalhe depois da lista, e nada fica preso.',
+          '`SplitLayout` com a lateral presa (`sticky="end"`) dentro do `AppShell`: a lista de faturas rola no `main` e o detalhe do item escolhido fica à vista. A lateral mais alta que o `main` rola por dentro e para no pé dele (`--shell-main-height`), não no da tela. Breakpoint: de 1024px (`lg`) para cima as colunas ficam lado a lado e a lateral acompanha a rolagem; abaixo, empilham, com o detalhe depois da lista, e nada fica preso.',
       },
     },
   },
@@ -345,7 +345,7 @@ export const ResumoEmCartoes = meta.story({
     docs: {
       description: {
         story:
-          "Cartões em `Row` e `Col` com `cols={12} sm={6} lg={4}`. Corte: de 1024px (`lg`) para cima, três por linha; de 640px (`sm`) a 1023px, dois; abaixo de 640px, um por linha.",
+          "Cartões em `Row` e `Col` com `cols={12} sm={6} lg={4}`. Breakpoint: de 1024px (`lg`) para cima, três por linha; de 640px (`sm`) a 1023px, dois; abaixo de 640px, um por linha.",
       },
     },
   },
@@ -378,7 +378,7 @@ export const Configuracoes = meta.story({
     docs: {
       description: {
         story:
-          '`Page` com `width="narrow"`: o conteúdo para em 48rem (768px) e fica centrado, para leitura e formulário curto. Corte: acima de 768px de contêiner a página para de crescer; abaixo, ocupa a largura toda.',
+          '`Page` com `width="narrow"`: o conteúdo para em 48rem (768px) e fica centrado, para leitura e formulário curto. Breakpoint: acima de 768px de contêiner a página para de crescer; abaixo, ocupa a largura toda.',
       },
     },
   },

@@ -20,7 +20,7 @@ Layout e casca: peças de largura e grade responsivas, dois estilos de casca e c
   - `children` entre o título e as ações (parte `content`);
   - `menuButton="always"` esconde ou fixa a drawer também no desktop;
   - `endButton` abre a drawer do fim no celular.
-- `useAppShell()` documentado no guia do pacote. No desktop, a navegação `start` tem um estado por modo: `railPinned`/`setRailPinned` (o rail fixo expandido) e `startHidden`/`setStartHidden` (a permanente escondida), e a temporária usa `open`/`setOpen` em qualquer largura. Com `mode` responsivo, a troca de corte não leva o estado de um modo para o outro.
+- `useAppShell()` documentado no guia do pacote. No desktop, a navegação `start` tem um estado por modo: `railPinned`/`setRailPinned` (o rail fixo expandido) e `startHidden`/`setStartHidden` (a permanente escondida), e a temporária usa `open`/`setOpen` em qualquer largura. Com `mode` responsivo, a troca de breakpoint não leva o estado de um modo para o outro.
 - `AppBar menuButton="always"` com a drawer `start` temporária no desktop abre a temporária; fora de um `AppShell` com drawer `start`, avisa no console em desenvolvimento.
 - Variáveis `--shell-sticky-top` e `--shell-sticky-bottom` na raiz do `AppShell` (a app bar presa e a folga da `mobileNav` com `scroll="document"`; `0px` com o `main` rolando), somadas ao `sticky` do cabeçalho da `Page`, da `SaveBar`, do rodapé da `DataTable` e do `SplitLayout`.
 - `AppShell variant="inset"`: a região sem nada (a permanente escondida) não deixa faixa de 8px.

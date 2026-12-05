@@ -252,7 +252,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`header`, `title`, `actions`, `copy`, `content` e `line`, listadas em `codeBlockParts`), somadas às do kit: aqui o cabeçalho ganha fundo e fio, o título longo vira monoespaçado e trunca, o botão de copiar fica sempre contornado e as linhas ficam mais altas. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `CodeBlock`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele. Sem corte de largura: o título trunca e o código rola na horizontal.",
+          "Classes por parte com `classNames` (`header`, `title`, `actions`, `copy`, `content` e `line`, listadas em `codeBlockParts`), somadas às do kit: aqui o cabeçalho ganha fundo e fio, o título longo vira monoespaçado e trunca, o botão de copiar fica sempre contornado e as linhas ficam mais altas. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `CodeBlock`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele. Sem breakpoint de largura: o título trunca e o código rola na horizontal.",
       },
     },
   },

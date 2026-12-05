@@ -34,7 +34,7 @@ export type ListDivider = "none" | "line" | "inset";
 /** Via de cor da placa da mídia. */
 export type ListAccent = "progress" | "warning" | "success" | "danger";
 
-/** Colunas da grade (`layout="grid"`) por corte do contêiner. */
+/** Colunas da grade (`layout="grid"`) por breakpoint do contêiner. */
 export type ListColumns = 1 | 2 | 3 | 4;
 
 /** O que um item mostra; a tela converte o registro nisto no `render`. */
@@ -145,7 +145,7 @@ export interface ListProps<R> {
 export const listParts = ["item", "media", "actions", "details"] as const;
 export type ListPart = (typeof listParts)[number];
 
-// Colunas da grade por corte do contêiner, em tabela literal (o Tailwind só
+// Colunas da grade por breakpoint do contêiner, em tabela literal (o Tailwind só
 // gera o que está escrito inteiro no fonte), pelas variantes de contêiner do
 // kit (`@kit-md:`), que seguem o `--container-kit-*` do app. Só CSS: sem
 // salto na primeira pintura.

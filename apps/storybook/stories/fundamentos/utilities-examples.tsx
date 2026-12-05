@@ -216,7 +216,7 @@ export function FormatPanel() {
   );
 }
 
-/** O corte `md` (768px) lido por `useMediaQuery`. */
+/** O breakpoint `md` (768px) lido por `useMediaQuery`. */
 export function MediaQueryBadge() {
   const fromMd = useMediaQuery(breakpointQuery("md"));
   return <Chip>{fromMd ? "A partir de md (768px)" : "Abaixo de md (768px)"}</Chip>;
@@ -232,7 +232,7 @@ const products = [
 ];
 
 /**
- * A engine de cortes para o dev: um painel com largura ajustável, medido pelo
+ * A engine de breakpoints para o dev: um painel com largura ajustável, medido pelo
  * `useContainerDisplay` e pelo `useElementSize`, com uma grade de produtos em
  * `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`. Ao lado, o
  * `useDisplay()` da tela, que não muda com o painel.
@@ -297,7 +297,7 @@ export function ContainerBreakpoints() {
         style={{ width }}
         className="@container flex max-w-full flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
       >
-        {/* Só CSS, sem JS: a variante `@kit-md:` lê o mesmo corte do contêiner. */}
+        {/* Só CSS, sem JS: a variante `@kit-md:` lê o mesmo breakpoint do contêiner. */}
         <p className="m-0 text-caption text-muted-foreground">
           <span className="@kit-md:hidden">Pelo CSS (@kit-md:): abaixo de md</span>
           <span className="hidden @kit-md:inline">Pelo CSS (@kit-md:): md ou mais</span>

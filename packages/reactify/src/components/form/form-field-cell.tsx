@@ -88,8 +88,8 @@ const colSpanClasses: Record<"base" | KitBreakpoint, Record<ColSpan, string>> = 
 
 /**
  * As classes da largura na grade. O número vale a partir de `md` (abaixo, a
- * linha inteira); o objeto, por corte, e sem `base` a célula ocupa a linha
- * abaixo do primeiro corte dado. Sem `colSpan`, a linha inteira.
+ * linha inteira); o objeto, por breakpoint, e sem `base` a célula ocupa a linha
+ * abaixo do primeiro breakpoint dado. Sem `colSpan`, a linha inteira.
  */
 export function colSpanClass(colSpan: ColSpan | Responsive<ColSpan> | undefined): string {
   if (colSpan === undefined) return colSpanClasses.base[12];
@@ -148,7 +148,7 @@ export function fieldPresence(): MotionProps {
  *
  * A largura vem do `colSpan` (`colSpanClass`): o número vale a partir de
  * `md` (768px; abaixo, a linha inteira), e para trocá-la pelo `className`
- * use o mesmo prefixo `md:`; o objeto dá uma largura por corte.
+ * use o mesmo prefixo `md:`; o objeto dá uma largura por breakpoint.
  *
  * Em `memo`: digitar num campo não redesenha a célula dos outros. Todas as
  * props são estáveis (o `controller` só muda numa tentativa com erro ou com

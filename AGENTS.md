@@ -157,8 +157,8 @@ Scripts da raiz (`scripts/`):
   na parte visual (`row`, `rowClassName`). Peça com busca, ordem ou página no
   cliente usa o motor de dados (`useCollection`, `lib/use-collection.ts`),
   nunca um filtro ou paginação na mão.
-- **Cortes.** Medida de largura de tela ou de tamanho de elemento usa a
-  engine de cortes (`useDisplay`, `useBreakpoint`, `useContainerDisplay`,
+- **Breakpoints.** Medida de largura de tela ou de tamanho de elemento usa a
+  engine de breakpoints (`useDisplay`, `useBreakpoint`, `useContainerDisplay`,
   `useElementSize`, `useResponsiveValue`; internos: `observeResize` e
   `useElementMeasure`), sem `matchMedia` de `min-width` nem `ResizeObserver`
   próprios. No CSS, `md:` para a tela e `@kit-md:` para o contêiner.
@@ -185,7 +185,7 @@ Scripts da raiz (`scripts/`):
 - **Exemplos** (stories, exemplos do site, dados de teste, TSDoc) usam domínio genérico:
   pedidos, clientes, produtos, faturas, tarefas, entregas, estoque. Peça nova
   ou tocada ganha exemplos variados (com mídia, texto longo, vazio, muitos
-  itens, ações); a que muda por largura de tela diz em qual corte e o que muda.
+  itens, ações); a que muda por largura de tela diz em qual breakpoint e o que muda.
 - **Isolamento.** O pacote só importa de si mesmo, por caminho relativo, e de
   pacotes npm. Nada de alias, nem `../` que saia de `packages/reactify`, sem
   exceção. A regra está no `eslint.config.js` do pacote. Se o kit precisa de

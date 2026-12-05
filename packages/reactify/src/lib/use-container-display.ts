@@ -18,7 +18,7 @@ import { breakpointFlags, type KitBreakpointFlags } from "./use-display";
 
 export type { ElementTarget } from "./resize-store";
 
-/** O contêiner em relação aos cortes do kit (`useContainerDisplay`). */
+/** O contêiner em relação aos breakpoints do kit (`useContainerDisplay`). */
 export interface ContainerDisplay extends KitBreakpointFlags {
   /** Se o contêiner já foi medido; antes disso, `name` é `xl`. */
   measured: boolean;
@@ -35,10 +35,10 @@ const measureName = (element: Element, entry?: ResizeObserverEntry) =>
   hasBox(element, entry) ? containerBreakpointName(contentWidth(element, entry)) : null;
 
 /**
- * A largura de um elemento pelos cortes do kit, com os mesmos nomes e
+ * A largura de um elemento pelos breakpoints do kit, com os mesmos nomes e
  * valores da tela (`--container-kit-*`): `md` é 768px na tela e no
  * contêiner. Mede a content box, como o container query do CSS (`@kit-md:`).
- * Guarda só o nome do corte: renderiza de novo quando ele muda, não a cada
+ * Guarda só o nome do breakpoint: renderiza de novo quando ele muda, não a cada
  * pixel. Antes da primeira medida (e no servidor), `name: "xl"` e
  * `measured: false`.
  *
@@ -60,7 +60,7 @@ const measureHeight = (element: Element, entry?: ResizeObserverEntry) =>
 /**
  * Tamanho da content box do elemento em px, acompanhado pelo observer
  * compartilhado. Antes da primeira medida (e no servidor), `undefined`.
- * Renderiza a cada mudança de tamanho: para decidir layout por corte, o
+ * Renderiza a cada mudança de tamanho: para decidir layout por breakpoint, o
  * `useContainerDisplay` renderiza menos.
  */
 export function useElementSize(target: ElementTarget): ElementSize | undefined {
@@ -75,9 +75,9 @@ export function useElementSize(target: ElementTarget): ElementSize | undefined {
 const noSubscribe = () => () => {};
 
 /**
- * O valor do corte em vigor: da tela ou, com `container`, do contêiner.
- * Renderiza de novo só quando o corte muda. No servidor (e antes de medir o
- * contêiner) vale o corte `server`, `xl` por padrão.
+ * O valor do breakpoint em vigor: da tela ou, com `container`, do contêiner.
+ * Renderiza de novo só quando o breakpoint muda. No servidor (e antes de medir o
+ * contêiner) vale o breakpoint `server`, `xl` por padrão.
  *
  * @example
  * const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel });

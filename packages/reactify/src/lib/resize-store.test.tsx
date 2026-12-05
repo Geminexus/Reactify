@@ -64,7 +64,7 @@ describe("store de medida", () => {
     expect(instances()).toBe(1);
   });
 
-  it("useContainerDisplay só renderiza de novo quando o corte muda", () => {
+  it("useContainerDisplay só renderiza de novo quando o breakpoint muda", () => {
     const { resize } = stubResizeObserver();
     let renders = 0;
     function Panel() {
@@ -136,7 +136,7 @@ describe("store de medida", () => {
     expect(screen.getByText("500×40")).toBeInTheDocument();
   });
 
-  it("useResponsiveValue pelo contêiner vale o server até medir e depois o corte dele", () => {
+  it("useResponsiveValue pelo contêiner vale o server até medir e depois o breakpoint dele", () => {
     const { resize } = stubResizeObserver();
     function Grid() {
       const [panel, setPanel] = useState<HTMLDivElement | null>(null);
