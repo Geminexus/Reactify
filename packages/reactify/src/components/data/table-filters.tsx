@@ -17,7 +17,7 @@ import { useKit } from "../../lib/kit-provider";
 import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
-import { SUBTREE_DENSITY } from "../../foundations/vocabulary";
+import { SUBTREE_DENSITY } from "../../lib/use-density-class";
 import type { ClassNames } from "../../lib/customization";
 import {
   containerBreakpointPx,
@@ -71,7 +71,9 @@ export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps
   variant?: CardProps["variant"];
   /**
    * Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado.
-   * Aceita valor por breakpoint, como o do `Card` (resolvido por CSS).
+   * Aceita valor por breakpoint, como o do `Card` (`{ base: "compact", md:
+   * "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular
+   * volta ao padrão.
    */
   density?: CardProps["density"];
   /**

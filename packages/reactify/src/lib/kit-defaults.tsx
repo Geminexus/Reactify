@@ -411,7 +411,7 @@ type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyDefaults
 // valores aceitos quando só um subconjunto cabe (o Card não tem `text`, o campo
 // só tem `outlined`; `false` deixa a peça fora da global); `false` quando nenhum
 // valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
-// subconjunto do vocabulário comum e do tipo da prop. `"plain"` é para a prop
+// subconjunto do vocabulário comum e do tipo da prop. `"scalar"` é para a prop
 // que aceita todo valor simples comum, mas não o objeto por breakpoint (a
 // `density` dos campos): o objeto da global avisa e deixa a peça no padrão.
 type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefaults
@@ -421,7 +421,7 @@ type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefau
     ? true
     : [GlobalSubset<C, K>] extends [never]
       ? false
-      : false | "plain" | readonly GlobalSubset<C, K>[]
+      : false | "scalar" | readonly GlobalSubset<C, K>[]
   : false;
 
 // O contrato em tempo de execução: cada prop de valor (vocabulário e
@@ -436,7 +436,7 @@ type ValueKeys = {
 };
 
 // A regra da `global` para uma prop, como o laço a lê.
-type GlobalAccess = boolean | "plain" | readonly unknown[];
+type GlobalAccess = boolean | "scalar" | readonly unknown[];
 
 const valueKeys: ValueKeys = {
   ActionBar: { variant: false, overflowBelow: false },
@@ -483,7 +483,7 @@ const valueKeys: ValueKeys = {
   Drawer: { mode: false, expandOnHover: false, submenu: false },
   Field: {
     variant: ["outlined"],
-    density: "plain",
+    density: "scalar",
     rounded: true,
     requiredMark: false,
     clearable: false,
@@ -519,7 +519,7 @@ const valueKeys: ValueKeys = {
   Col: {},
   SaveBar: { placement: false },
   SelectField: {},
-  Skeleton: { density: "plain" },
+  Skeleton: { density: "scalar" },
   SliderField: {},
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
   Stack: { gap: false },
@@ -705,7 +705,7 @@ function defaultFor(
     if (access === true) return shared;
     // O primeiro nível que traz a global decide: fora do subconjunto da peça,
     // ela fica no próprio padrão, sem herdar de um nível de fora.
-    if (access === "plain") {
+    if (access === "scalar") {
       if (!isByBreakpoint(shared)) return shared;
       warnOnce(
         `${component}.${key}: o global traz valor por breakpoint, que a peça não aceita; ` +

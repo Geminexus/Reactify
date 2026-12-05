@@ -101,8 +101,9 @@ export type KitRounded = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full";
 
 /**
  * Escala a que a densidade se aplica: campo de formulário, linha de lista ou
- * tabela, bloco, ou a altura de controle (a dos tamanhos do Button, para o
- * botão de alternar). O Button não usa densidade: a altura dele vem de `size`.
+ * tabela, bloco, ou a altura de controle. O Button segue o `size`, não a
+ * densidade; a `control` é a altura dos tamanhos dele lida pela densidade
+ * (`compact` é o `sm`), para o `ButtonToggle` se alinhar aos botões.
  */
 export type KitDensityScale = "field" | "row" | "block" | "control";
 
@@ -349,16 +350,6 @@ function joinSurface({ base, hover }: SurfaceClasses, interactive: boolean): str
  */
 export type DensityStep = KitDensity | "inherit";
 
-/**
- * O padrão das peças que seguem a densidade da subárvore (`Card`, `ListItem`),
- * para o `pieceDefaults` do `useKitDefaults`: no `{ mobile: v }` da instância,
- * é o que vale acima do breakpoint de celular quando o `KitDefaults` não tem
- * valor ali. Só o `densityClass` (e as tabelas que têm `inherit`) o entende.
- *
- * @internal
- */
-export const SUBTREE_DENSITY = "inherit" as DensityStep as KitDensity;
-
 /** Opções do `densityClass` por breakpoint. */
 export interface DensityClassOptions {
   /** De onde vêm os breakpoints (padrão `screen`); `container` usa `@kit-md:`. */
@@ -368,7 +359,7 @@ export interface DensityClassOptions {
   /**
    * O que vale acima do breakpoint de celular com `{ mobile: v }`: o padrão da
    * peça. Padrão: a densidade da subárvore (`inherit`); na escala `control`,
-   * `default`.
+   * `default` (lá o `inherit` avisa em dev e vira `default`).
    */
   fallback?: DensityStep;
   /** A origem do valor nos avisos de dev (`"Card.density"`). */
@@ -398,7 +389,15 @@ export function densityClass(
   scale: KitDensityScale,
   options: DensityClassOptions = {},
 ): string {
-  const { fallback = scale === "control" ? "default" : "inherit", scope = "screen" } = options;
+  const { scope = "screen" } = options;
+  let { fallback = scale === "control" ? "default" : "inherit" } = options;
+  if (scale === "control" && fallback === "inherit") {
+    warnOnce(
+      "densityClass: a escala `control` não segue a densidade da subárvore; " +
+        "o `fallback` `inherit` virou `default`.",
+    );
+    fallback = "default";
+  }
   const table = densityTables[scale][scope];
   if (density === undefined) return table.base[fallback] ?? "";
   // O mesmo laço do `responsiveClasses`, sem trazer o módulo dele (que lê o
