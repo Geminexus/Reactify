@@ -173,6 +173,8 @@ export interface KitMessages {
   appliedFilters: string;
   removeFilter: (label: string) => string;
   clearFilters: string;
+  /** Rótulo do campo de busca da `DataTable` (e da pílula dela). */
+  search: string;
   /**
    * Sufixo só para leitor de tela depois do contador do botão "Filtros"
    * (nome "Filtros 1 ativo"); só é usado com `count` maior que zero.
@@ -434,6 +436,7 @@ export const defaultMessages: KitMessages = {
   appliedFilters: "Filtros aplicados",
   removeFilter: (label) => `Remover filtro ${label}`,
   clearFilters: "Limpar filtros",
+  search: "Buscar",
   filtersActive: (count) => (count === 1 ? "ativo" : "ativos"),
   filtersClear: "Limpar",
   filtersApply: "Aplicar",

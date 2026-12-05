@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import { DataTable, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { orders, type OrderRow } from "../../../docs/orders-table.fixture";
-import type { FilterFieldConfig } from "../table-filters";
+import type { DataTableFilterField } from "./data-table";
 
 // Dados e tabelas das composições de seleção e filtros: só para as stories.
 
@@ -61,7 +61,7 @@ const periodColumns: ColumnConfig<PeriodOrderRow>[] = [
   { id: "period", header: "Período", type: "text", priority: 2 },
 ];
 
-const mobileFilters: FilterFieldConfig[] = [
+const mobileFilters: DataTableFilterField<PeriodOrderRow>[] = [
   // Só a busca fica na barra; Situação, Cliente e Período vão para o painel.
   { type: "text", name: "number", label: "Buscar pedido", inline: true },
   { type: "select", name: "status", label: "Situação", options: statusOptions },
@@ -99,7 +99,7 @@ const serverColumns: ColumnConfig<OrderRow>[] = [
   { id: "quantity", header: "Itens", type: "number", format: "integer", priority: 2 },
 ];
 
-const serverFilters: FilterFieldConfig[] = [
+const serverFilters: DataTableFilterField<OrderRow>[] = [
   { type: "text", name: "customer", label: "Cliente", placeholder: "Nome do cliente" },
 ];
 

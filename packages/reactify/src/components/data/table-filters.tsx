@@ -10,7 +10,7 @@ import type { DateRangeValue, FieldConfig, FieldOptionValue } from "../form/fiel
 import { configOptions, findOption } from "../form/field-options";
 import { rendererFor } from "../form/field-registry";
 import { noUploads } from "../form/fields/conventional";
-import { isEmptyFilter } from "../../lib/collection";
+import { filtersSignature, isEmptyFilter } from "../../lib/collection";
 import { formatDate } from "../../lib/format";
 import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
@@ -18,8 +18,14 @@ import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import type { ClassNames } from "../../lib/customization";
-import { responsiveEntries, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
-import { useBreakpoint } from "../../lib/use-display";
+import {
+  containerBreakpointPx,
+  responsiveEntries,
+  type KitBreakpoint,
+  type Responsive,
+} from "../../lib/breakpoints";
+import { contentWidth, hasBox, useElementMeasure } from "../../lib/resize-store";
+import { useControllableState } from "../../lib/use-controllable-state";
 import { TableFiltersPanel, type TableFiltersPanelSlots } from "./table-filters-panel";
 
 /**
@@ -43,10 +49,15 @@ export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig
 export interface TableFiltersProps<V extends FieldValues> {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
   fields: readonly FilterFieldConfig<V>[];
-  /** Filtros aplicados (controlado): cada chave preenchida vira uma pílula. */
-  values: Partial<V>;
-  /** Recebe os filtros inteiros, sem as chaves vazias. */
-  onChange: (values: Partial<V>) => void;
+  /**
+   * Filtros aplicados (controlado, com `onChange`): cada chave preenchida vira
+   * uma pílula. Sem ele, os filtros ficam aqui dentro (`defaultValues`).
+   */
+  values?: Partial<V>;
+  /** Filtros iniciais sem controlar. Mudar depois de montar não tem efeito. */
+  defaultValues?: Partial<V>;
+  /** Recebe os filtros inteiros, sem as chaves vazias, a cada troca. */
+  onChange?: (values: Partial<V>) => void;
   /**
    * Mostra "Limpar filtros" ao lado das pílulas. A `DataTable` desliga quando
    * o vazio por filtro já oferece o mesmo botão.
@@ -61,12 +72,14 @@ export interface TableFiltersProps<V extends FieldValues> {
   density?: CardProps["density"];
   /**
    * Quando os campos vão para um painel (o botão "Filtros" abre um Dialog,
-   * bottom sheet no celular): abaixo do corte do kit dado (`"md"`, o padrão:
-   * abaixo de 768px de tela), sempre (`"always"`) ou nunca (`false`). Os
-   * campos `inline` ficam na barra, à vista. Sem `matchMedia` (servidor,
-   * antes de hidratar), vale a grade.
+   * bottom sheet no celular), pela largura do **contêiner** dos filtros (a
+   * área de dentro do cartão, não a tela): abaixo de um número de px (`480`,
+   * o padrão), abaixo de um corte do kit (`"md"`: 48rem de contêiner), sempre
+   * (`"always"`) ou nunca (`false`). Os campos `inline` ficam na barra, à
+   * vista. Antes da primeira medida (servidor, primeira pintura), vale a
+   * grade.
    */
-  collapse?: KitBreakpoint | "always" | false;
+  collapse?: KitBreakpoint | number | "always" | false;
   /**
    * Colunas da grade por largura do **contêiner** dos filtros, nos cortes do
    * kit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:
@@ -251,16 +264,34 @@ const columnClass = {
 
 const defaultFieldColumns: Responsive<1 | 2 | 3 | 4> = { base: 1, sm: 2, md: 4 };
 
+/** Largura mínima padrão do contêiner, em px, para os campos ficarem na grade. */
+const DEFAULT_COLLAPSE_PX = 480;
+
 /**
- * Se os campos vão para o painel. O hook roda sempre (regra dos hooks); sem
- * `matchMedia`, a tela conta como larga e vale a grade.
+ * Se os campos vão para o painel, pela content box de `root` medida na engine
+ * de cortes (renderiza só quando o lado do limite vira). O hook roda sempre
+ * (regra dos hooks); antes da medida, e sem caixa (jsdom), vale a grade.
  */
-function useCollapsed(collapse: KitBreakpoint | "always" | false): boolean {
-  const breakpoint = collapse === "always" || collapse === false ? "md" : collapse;
-  const wide = useBreakpoint(breakpoint);
+function useCollapsed(
+  root: HTMLElement | null,
+  collapse: KitBreakpoint | number | "always" | false,
+): boolean {
+  const limit =
+    typeof collapse === "number"
+      ? collapse
+      : collapse === "always" || collapse === false
+        ? undefined
+        : containerBreakpointPx(collapse);
+  const narrow = useElementMeasure(
+    limit === undefined ? null : root,
+    (element, entry) =>
+      limit !== undefined && hasBox(element, entry) && contentWidth(element, entry) < limit,
+    false,
+    [limit],
+  );
   if (collapse === "always") return true;
   if (collapse === false) return false;
-  return !wide;
+  return narrow;
 }
 
 /**
@@ -271,7 +302,14 @@ function useCollapsed(collapse: KitBreakpoint | "always" | false): boolean {
  * contêiner (`fieldColumns`): uma coluna, duas a partir de 640px e quatro a
  * partir de 768px de contêiner.
  *
- * Abaixo de 768px de tela (`collapse="md"`, o padrão), os campos vão para um
+ * Os filtros aplicados ficam no app (`values` + `onChange`) ou aqui dentro
+ * (`defaultValues`, com `onChange` só para saber).
+ *
+ * @example
+ * <TableFilters fields={orderFilters} onChange={setFilters} />
+ *
+ * Com menos de 480px de contêiner (`collapse`, medido na área de dentro do
+ * cartão, não na tela), os campos vão para um
  * painel: a barra mostra os campos `inline` e o botão "Filtros", com o
  * contador dos filtros do painel aplicados; o botão abre um Dialog (bottom
  * sheet no celular) cujos campos editam um rascunho, sem aplicar nada até
@@ -297,11 +335,12 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   const {
     fields,
     values,
+    defaultValues,
     onChange,
     showClearAll = true,
     variant: ownVariant,
     density: ownDensity,
-    collapse = "md",
+    collapse = DEFAULT_COLLAPSE_PX,
     fieldColumns = defaultFieldColumns,
     slots,
     className,
@@ -315,17 +354,30 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   });
   const baseId = useId();
   const insideCard = useInsideCard();
-  const collapsed = useCollapsed(collapse);
+  // Ref por estado: a medida do contêiner assina quando o elemento existe.
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const collapsed = useCollapsed(root, collapse);
   const { messages } = useKit();
+  const [stored, setStored] = useControllableState<Partial<V>>({
+    value: values,
+    defaultValue: defaultValues ?? {},
+    onChange,
+    name: "TableFilters.values",
+  });
   const all = fields as readonly FilterFieldConfig[];
-  const current = values as Record<string, unknown>;
+  const current = stored as Record<string, unknown>;
   // O texto aplica com atraso: a troca parte dos filtros de agora, não dos da
   // hora em que a tecla foi digitada.
   const latest = useRef(current);
   latest.current = current;
 
-  const setValue = (name: string, value: unknown) =>
-    onChange(compactFilters({ ...latest.current, [name]: value }) as Partial<V>);
+  // Os mesmos filtros num objeto novo não são troca: nada a avisar.
+  const apply = (next: Record<string, unknown>) => {
+    const compact = compactFilters(next);
+    if (filtersSignature(compact) === filtersSignature(compactFilters(latest.current))) return;
+    setStored(compact as Partial<V>);
+  };
+  const setValue = (name: string, value: unknown) => apply({ ...latest.current, [name]: value });
   const idOf = (field: FilterFieldConfig) => `${baseId}-${field.name.replaceAll(".", "-")}`;
   const liveField = (field: FilterFieldConfig, wrapperClassName: string) => (
     <div key={field.name} className={cn("min-w-0", wrapperClassName, classNames?.field)}>
@@ -343,20 +395,25 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
     <FiltersFrame insideCard={insideCard} variant={variant} density={density} className={className}>
       {/* O contêiner é o miolo do cartão: a grade mede a largura que tem de
           fato, dentro ou fora da tabela. */}
-      <div className="@container flex flex-col gap-3" role="search" aria-label={messages.filters}>
+      <div
+        ref={setRoot}
+        className="@container flex flex-col gap-3"
+        role="search"
+        aria-label={messages.filters}
+      >
         {collapsed ? (
           <div className={cn("flex flex-wrap items-end gap-3", classNames?.toolbar)}>
             {all
               .filter((field) => field.inline)
-              .map((field) => liveField(field, "flex-1 basis-48"))}
+              // Base de 10rem: num contêiner de ~300px (coluna estreita, 390 de
+              // tela no cartão) a busca e o botão "Filtros" cabem na mesma linha.
+              .map((field) => liveField(field, "flex-1 basis-40"))}
             {panelFields.length > 0 && (
               <TableFiltersPanel
                 fields={panelFields}
                 values={current}
                 count={panelFields.filter((field) => !isEmptyFilter(current[field.name])).length}
-                onApply={(draft) =>
-                  onChange(compactFilters({ ...latest.current, ...draft }) as Partial<V>)
-                }
+                onApply={(draft) => apply({ ...latest.current, ...draft })}
                 renderField={(field, value, onDraft) => (
                   <DraftField field={field} id={idOf(field)} value={value} onChange={onDraft} />
                 )}
@@ -374,7 +431,7 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
           fields={all}
           values={current}
           onRemove={(name) => setValue(name, undefined)}
-          onClearAll={showClearAll ? () => onChange({}) : undefined}
+          onClearAll={showClearAll ? () => apply({}) : undefined}
           tonalFrame={variant === "tonal" && !insideCard}
           classNames={classNames}
         />

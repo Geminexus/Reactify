@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableSelection, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
-import type { FilterFieldConfig } from "../table-filters";
+import type { DataTableFilterField } from "./data-table";
 
 interface OrderRow {
   id: string;
@@ -30,7 +30,9 @@ const columns: ColumnConfig<OrderRow>[] = [
   { id: "status", header: "Situação", type: "text" },
 ];
 
-const statusFilter: FilterFieldConfig[] = [{ type: "text", name: "status", label: "Situação" }];
+const statusFilter: DataTableFilterField<OrderRow>[] = [
+  { type: "text", name: "status", label: "Situação" },
+];
 
 const successQuery = {
   status: "success" as const,

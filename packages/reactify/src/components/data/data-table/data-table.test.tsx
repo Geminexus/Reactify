@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
-import type { FilterFieldConfig } from "../table-filters";
+import type { DataTableFilterField } from "./data-table";
 import { KitDefaults } from "../../../lib/kit-defaults";
 
 interface ProductRow {
@@ -27,7 +27,9 @@ const columns: ColumnConfig<ProductRow>[] = [
   { id: "sold", header: "Vendidos", type: "number", format: "integer", sortable: true },
 ];
 
-const nameFilter: FilterFieldConfig[] = [{ type: "text", name: "name", label: "Buscar por nome" }];
+const nameFilter: DataTableFilterField<ProductRow>[] = [
+  { type: "text", name: "name", label: "Buscar por nome" },
+];
 
 const successQuery = {
   status: "success" as const,

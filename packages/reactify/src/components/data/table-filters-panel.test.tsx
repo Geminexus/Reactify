@@ -9,7 +9,6 @@ import {
   type FilterFieldConfig,
   type TableFiltersProps,
 } from "./table-filters";
-import { mobileQuery } from "../../hooks/use-mobile";
 
 interface OrderFilters {
   q?: string;
@@ -190,32 +189,39 @@ describe("TableFilters em painel", () => {
   });
 });
 
-describe("TableFilters: collapse por corte", () => {
+describe("TableFilters: collapse por corte do contêiner", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  /** `matchMedia` falso: só a largura de `md` decide; o Dialog lê o corte do celular. */
-  function stubWidth(atLeastMd: boolean) {
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches:
-        query === mobileQuery("md") ? !atLeastMd : query === "(min-width: 48rem)" && atLeastMd,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
+  /** O `ResizeObserver` entrega, ao observar, a largura pedida da content box. */
+  function stubContainerWidth(width: number) {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        callback: ResizeObserverCallback;
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback;
+        }
+        observe(target: Element) {
+          this.callback(
+            [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          );
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
   }
 
-  it('abaixo de md, collapse="md" mostra o botão Filtros', () => {
-    stubWidth(false);
-    render(<Harness collapse="md" />);
-
+  it('collapse="md" recolhe abaixo de 48rem de contêiner e mostra a grade a partir dele', () => {
+    stubContainerWidth(700);
+    const { unmount } = render(<Harness collapse="md" />);
     expect(filtersButton("Filtros")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Situação" })).not.toBeInTheDocument();
-  });
+    unmount();
 
-  it('a partir de md, collapse="md" mostra a grade', () => {
-    stubWidth(true);
+    stubContainerWidth(800);
     render(<Harness collapse="md" />);
-
     expect(screen.getByRole("combobox", { name: "Situação" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Filtros/ })).not.toBeInTheDocument();
   });

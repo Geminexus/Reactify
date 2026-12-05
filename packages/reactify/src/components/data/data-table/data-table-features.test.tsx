@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
@@ -670,5 +670,116 @@ describe("DataTable: filtro e ordem pelo motor de dados", () => {
       expect(customers(), `${sort.id} ${sort.desc ? "desc" : "asc"}`).toEqual(fromEngine);
       unmount();
     }
+  });
+});
+
+describe("DataTable: busca e filtro próprio", () => {
+  const names = () =>
+    within(screen.getAllByRole("rowgroup")[1])
+      .getAllByRole("row")
+      .map((row) => within(row).getAllByRole("cell")[0].textContent ?? "");
+  const search = () => screen.getByRole("textbox", { name: "Buscar" });
+
+  it("busca filtra pelas colunas de texto e conta como filtro", async () => {
+    render(<DataTable items={products} columns={columns} search />);
+
+    await userEvent.type(search(), "garrafa");
+
+    await waitFor(() => expect(names()).toEqual(["Garrafa térmica"]));
+    expect(screen.getByText("1 item · 1 filtro")).toBeInTheDocument();
+    const pills = screen.getByRole("list", { name: "Filtros aplicados" });
+    expect(within(pills).getByText("Buscar: garrafa")).toBeInTheDocument();
+
+    await userEvent.click(within(pills).getByRole("button", { name: "Limpar filtros" }));
+    expect(names()).toHaveLength(3);
+    expect(search()).toHaveValue("");
+  });
+
+  it("a busca poda a seleção como os filtros", async () => {
+    const onSelectedChange = vi.fn();
+    render(
+      <DataTable
+        items={products}
+        columns={columns}
+        search
+        selection={{ bulkActions: () => [], onSelectedChange }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Caneca de cerâmica" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Garrafa térmica" }));
+
+    await userEvent.type(search(), "caneca");
+    await waitFor(() => expect(onSelectedChange).toHaveBeenLastCalledWith(["p1"]));
+
+    // Limpar a busca depois não devolve o que saiu.
+    await userEvent.click(screen.getByRole("button", { name: "Remover filtro Buscar" }));
+    expect(screen.getByRole("checkbox", { name: "Selecionar Garrafa térmica" })).not.toBeChecked();
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["p1"]);
+  });
+
+  it("filter do campo vence a regra e dispensa a coluna", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const below = {
+      type: "number" as const,
+      name: "stock",
+      label: "Estoque abaixo de",
+      filter: (product: ProductRow, value: unknown) => product.stock < Number(value),
+    };
+    // Com a coluna de número, a regra seria a igualdade (nenhum com 10).
+    const { unmount } = render(
+      <DataTable
+        items={products}
+        columns={columns}
+        filterFields={[below]}
+        defaultState={{ filters: { stock: 10 } }}
+      />,
+    );
+    expect(names()).toEqual(["Garrafa térmica", "Mochila de lona"]);
+    unmount();
+
+    // Sem coluna `stock`: o `filter` basta, sem o aviso de filtro sem coluna.
+    render(
+      <DataTable
+        items={products}
+        columns={[{ id: "name", header: "Produto" }]}
+        filterFields={[below]}
+        defaultState={{ filters: { stock: 10 } }}
+      />,
+    );
+    expect(names()).toEqual(["Garrafa térmica", "Mochila de lona"]);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("no servidor, a busca só vai ao estado", async () => {
+    const onStateChange = vi.fn();
+    function Server() {
+      const [state, setState] = useState<TableState>({ page: 2, pageSize: 10, filters: {} });
+      return (
+        <DataTable
+          mode="server"
+          items={products}
+          columns={columns}
+          total={30}
+          search
+          state={state}
+          onStateChange={(next) => {
+            onStateChange(next);
+            setState(next);
+          }}
+        />
+      );
+    }
+    render(<Server />);
+
+    await userEvent.type(search(), "garrafa");
+
+    await waitFor(() =>
+      expect(onStateChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, search: "garrafa", filters: {} }),
+      ),
+    );
+    // A página é a que o servidor mandou: a tabela não busca nela.
+    expect(names()).toHaveLength(3);
   });
 });

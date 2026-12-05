@@ -9,7 +9,7 @@ import { isEmptyFilter } from "../table-filters";
  * intervalo da página (a partir de 1) e `total`, as linhas depois dos
  * filtros. `selected` é o conjunto efetivo da seleção (ver
  * `DataTableSelection`). `filters` conta as chaves de `state.filters` não
- * vazias; o contador do botão de filtros do painel conta só as do painel, e
+ * vazias, mais um com busca (`state.search`); o contador do botão de filtros do painel conta só as do painel, e
  * os dois números podem diferir.
  */
 export interface TableTextVars {
@@ -27,13 +27,13 @@ export type TableTextSlots = Slots<{ summary: TableTextVars; pageInfo: TableText
 
 /** As variáveis dos textos a partir do estado da tabela. */
 export function tableTextVars({
-  state: { page, pageSize, filters },
+  state: { page, pageSize, filters, search },
   pageRowCount,
   total,
   pageCount,
   selected,
 }: {
-  state: { page: number; pageSize: number; filters: Record<string, unknown> };
+  state: { page: number; pageSize: number; filters: Record<string, unknown>; search?: string };
   /** Linhas na página atual. */
   pageRowCount: number;
   /** Linhas depois dos filtros. */
@@ -50,7 +50,10 @@ export function tableTextVars({
     page,
     pageCount,
     selected,
-    filters: Object.values(filters).filter((value) => !isEmptyFilter(value)).length,
+    // A busca com texto conta como um filtro.
+    filters:
+      Object.values(filters).filter((value) => !isEmptyFilter(value)).length +
+      (search?.trim() ? 1 : 0),
   };
 }
 

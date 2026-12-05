@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { MapPinIcon, PackageIcon, ReceiptIcon, TagIcon, TruckIcon, UsersIcon } from "lucide-react";
 
 import { DataTable } from "./data-table";
@@ -12,13 +12,14 @@ import { BottomNav } from "../../shell/bottom-nav/bottom-nav";
 import { Drawer } from "../../shell/drawer/drawer";
 import type { NavConfig } from "../../shell/nav/nav";
 import { Chip } from "../../content/chip/chip";
-import type { FilterFieldConfig } from "../table-filters";
+import type { DataTableFilterField } from "./data-table";
+import type { ColumnConfig } from "./columns";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 // Os recursos da DataTable sobre os pedidos de exemplo: filtros em cartão,
 // cabeçalho fixo, colunas, linha expansível, clique na linha e larguras.
 
-const orderFilters: FilterFieldConfig[] = [
+const orderFilters: DataTableFilterField<OrderRow>[] = [
   { type: "text", name: "customer", label: "Cliente", placeholder: "Nome do cliente" },
   {
     type: "select",
@@ -451,5 +452,144 @@ export const TopoComSlot = meta.story({
           'O slot `summary` da `DataTable` troca o resumo do topo (padrão: "40 itens · 2 filtros"); a função recebe `TableTextVars` (`total`, `filters`, `selected`, intervalo e página). O slot `pageInfo` faz o mesmo com o intervalo do rodapé.',
       },
     },
+  },
+});
+
+interface ProductRow {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  stock: number;
+  price: number;
+}
+
+const catalog: ProductRow[] = [
+  {
+    id: "p01",
+    name: "Caneca de cerâmica 350 ml",
+    sku: "CAN-0350",
+    category: "Cozinha",
+    stock: 42,
+    price: 39.9,
+  },
+  {
+    id: "p02",
+    name: "Garrafa térmica inox 1 L",
+    sku: "GAR-1000",
+    category: "Cozinha",
+    stock: 6,
+    price: 129,
+  },
+  {
+    id: "p03",
+    name: "Mochila de lona para notebook 15,6 polegadas",
+    sku: "MOC-1560",
+    category: "Escritório",
+    stock: 0,
+    price: 219.9,
+  },
+  {
+    id: "p04",
+    name: "Caderno pontilhado A5",
+    sku: "CAD-A5PT",
+    category: "Papelaria",
+    stock: 118,
+    price: 34.5,
+  },
+  {
+    id: "p05",
+    name: "Luminária de mesa articulada",
+    sku: "LUM-0021",
+    category: "Escritório",
+    stock: 3,
+    price: 189,
+  },
+  {
+    id: "p06",
+    name: "Caneta gel 0,7 mm (caixa com 12)",
+    sku: "CAN-GEL7",
+    category: "Papelaria",
+    stock: 54,
+    price: 48,
+  },
+  {
+    id: "p07",
+    name: "Tábua de corte de bambu",
+    sku: "TAB-0300",
+    category: "Cozinha",
+    stock: 9,
+    price: 72.9,
+  },
+  {
+    id: "p08",
+    name: "Suporte para monitor",
+    sku: "SUP-0450",
+    category: "Escritório",
+    stock: 14,
+    price: 159.9,
+  },
+];
+
+const productColumns: ColumnConfig<ProductRow>[] = [
+  { id: "name", header: "Produto", type: "text", priority: 1 },
+  {
+    id: "sku",
+    header: "SKU",
+    type: "custom",
+    priority: 2,
+    cell: (row) => <span className="font-mono text-meta">{row.sku}</span>,
+  },
+  { id: "category", header: "Categoria", type: "text", priority: 2 },
+  { id: "stock", header: "Estoque", type: "number", format: "integer", priority: 2 },
+  { id: "price", header: "Preço", type: "number", format: "currency", priority: 2 },
+];
+
+// "Estoque abaixo de" não é coluna: o `filter` do campo diz a regra.
+const productFilters: DataTableFilterField<ProductRow>[] = [
+  {
+    type: "number",
+    name: "stockBelow",
+    label: "Estoque abaixo de",
+    filter: (product, value) => product.stock < Number(value),
+  },
+  {
+    type: "select",
+    name: "category",
+    label: "Categoria",
+    options: [
+      { value: "Cozinha", label: "Cozinha" },
+      { value: "Escritório", label: "Escritório" },
+      { value: "Papelaria", label: "Papelaria" },
+    ],
+  },
+];
+
+export const BuscaEFiltroProprio = meta.story({
+  name: "Busca e filtro próprio",
+  render: () => (
+    <div className="p-2">
+      <DataTable
+        items={catalog}
+        columns={productColumns}
+        search={{ keys: ["name", "sku"], placeholder: "Nome ou SKU" }}
+        filterFields={productFilters}
+        empty={{ title: "Nenhum produto ainda" }}
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`search` põe o campo de busca na faixa dos filtros: aqui ele procura no nome e no SKU (`keys`), sem caixa nem acento. A busca conta como filtro no resumo, vira a pílula “Buscar: termo” e sai com “Limpar filtros”. “Estoque abaixo de” não é coluna: o `filter` do campo diz a regra.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "Buscar" }), "can-");
+    await expect(await canvas.findByText("2 itens · 1 filtro")).toBeVisible();
+    // A pílula entra com fade: visível quando a animação assenta.
+    await waitFor(() => expect(canvas.getByText("Buscar: can-")).toBeVisible());
   },
 });

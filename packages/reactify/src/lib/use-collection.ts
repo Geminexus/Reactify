@@ -79,8 +79,9 @@ export function useCollection<R>(
 /** Ajustes internos do kit sobre o `useCollection` (fora da API pública). */
 export interface CollectionCoreOptions {
   /**
-   * `"ignore"`: filtro ou ordem cuja chave não é o `id` de um campo não vale
-   * (na `DataTable`, a coluna é o contrato). Padrão: lê `item[chave]`.
+   * `"ignore"`: filtro cuja chave não é o `id` de um campo nem tem `filterBy`,
+   * e ordem cuja chave não é o `id` de um campo, não valem (na `DataTable`, a
+   * coluna é o contrato). Padrão: lê `item[chave]`.
    */
   unknownKeys?: "ignore";
 }
@@ -167,7 +168,9 @@ export function useCollectionCore<R>(
   // (o mesmo conteúdo num objeto novo não refaz). Com `unknownKeys:
   // "ignore"`, só as chaves dos campos filtram e ordenam.
   const onlyKnown = core.unknownKeys === "ignore";
-  const filters = useShallowStable(onlyKnown ? knownFilters(state.filters, fields) : state.filters);
+  const filters = useShallowStable(
+    onlyKnown ? knownFilters(state.filters, fields, filterBy) : state.filters,
+  );
   const sortKnown = !onlyKnown || !!fields?.some((field) => field.id === state.sort?.id);
   const sortId = sortKnown ? state.sort?.id : undefined;
   const sortDesc = state.sort?.desc;
