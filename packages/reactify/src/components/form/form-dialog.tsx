@@ -20,6 +20,7 @@ import {
   type DialogProps,
   type DialogSize,
 } from "../overlay/dialog/dialog";
+import type { Responsive } from "../../lib/breakpoints";
 import type { ClassNames } from "../../lib/customization";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKitDefaults, type ContainerScopeProps } from "../../lib/kit-defaults";
@@ -69,8 +70,8 @@ export interface FormDialogProps<S extends z.ZodObject>
   title: ReactNode;
   /** Frase de apoio sob o título. */
   description?: ReactNode;
-  /** Largura máxima a partir de `sm`. Padrão `"lg"`. */
-  size?: DialogSize;
+  /** Largura máxima a partir de `sm`; aceita valor por breakpoint (ver `Dialog`). Padrão `"lg"`. */
+  size?: Responsive<DialogSize>;
   /** Tela cheia em qualquer tamanho ou só no celular (ver `Dialog`). */
   fullscreen?: DialogProps["fullscreen"];
   /** Forma no celular: bottom sheet ou caixa (ver `Dialog`). */
@@ -169,7 +170,7 @@ function stepTargets(sections: FormSection[], values: FieldValues) {
  * />
  */
 export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) {
-  const props = useKitDefaults("FormDialog", allProps);
+  const props = useKitDefaults("FormDialog", allProps, { size: "lg" });
   const {
     open: givenOpen,
     defaultOpen,

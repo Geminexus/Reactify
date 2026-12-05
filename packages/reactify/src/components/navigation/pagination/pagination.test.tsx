@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 import { Pagination, pageWindow } from "./pagination";
 
 describe("pageWindow", () => {
@@ -120,6 +121,8 @@ describe("Pagination", () => {
 });
 
 describe("Pagination layouts", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("edges: primeira e última chamam onPageChange e mostram 'X de Y'", async () => {
     const onPageChange = vi.fn();
     render(<Pagination layout="edges" page={5} pageCount={12} onPageChange={onPageChange} />);
@@ -141,6 +144,28 @@ describe("Pagination layouts", () => {
     render(<Pagination layout="arrows" page={1} pageCount={12} onPageChange={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Página 2" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Próxima página" })).toBeEnabled();
+  });
+
+  it("layout por breakpoint: setas no celular e números a partir de md", () => {
+    const setScreen = stubMatchMedia((query) => matchesWidth(query, 390));
+    render(
+      <Pagination
+        layout={{ mobile: "arrows" }}
+        page={5}
+        pageCount={12}
+        onPageChange={vi.fn()}
+        showEdges
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Página 5" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Primeira página" })).not.toBeInTheDocument();
+
+    act(() => setScreen((query) => matchesWidth(query, 1024)));
+    expect(screen.getByRole("button", { name: "Página 5" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Primeira página" })).toBeInTheDocument();
   });
 
   it("showEdges em numbers desenha primeira e última; sem ele, não", () => {

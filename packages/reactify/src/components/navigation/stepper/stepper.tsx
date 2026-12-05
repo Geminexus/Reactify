@@ -14,6 +14,8 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { observeResize, resizeBatch } from "../../../lib/resize-store";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { LinearStep, VerticalSteps } from "./stepper-parts";
 import { StepperWizard } from "./stepper-wizard";
@@ -150,8 +152,13 @@ export interface StepperProps
    * de `md`, 768px, empilha como o `vertical`). `compact`: etapas lado a lado
    * com um fio no topo, para espaço apertado. `vertical`: coluna com a linha
    * de ligação entre as bolinhas.
+   *
+   * Aceita valor por breakpoint (`{ base: "compact", lg: "vertical" }`), pela
+   * tela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque
+   * troca a estrutura da lista: no servidor vale o da `base`, e a troca
+   * acontece na hidratação.
    */
-  layout?: StepperLayout;
+  layout?: Responsive<StepperLayout>;
   /** Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno. */
   className?: string;
   /**
@@ -187,6 +194,9 @@ export const stepperParts = [
   "actions",
 ] as const;
 export type StepperPart = (typeof stepperParts)[number];
+
+/** As props do Stepper que aceitam valor por breakpoint. */
+export const stepperResponsiveProps = ["layout"] as const;
 
 /** Concluída por `done`, quando a etapa o tem, ou pela posição antes da atual. */
 function isStepDone(step: StepConfig, index: number, currentIndex: number): boolean {
@@ -314,6 +324,20 @@ function warnInvalidUse(props: StepperProps, wizard: boolean, anyClickable: bool
   }
 }
 
+/**
+ * O layout em vigor: troca a estrutura da lista, então por JS, da tela ou do
+ * escopo de contêiner em volta; no servidor, o da `base`.
+ */
+function useStepperLayout(value: Responsive<StepperLayout>): StepperLayout {
+  return (
+    useResponsiveValue<StepperLayout>(value, {
+      server: "base",
+      fallback: "horizontal",
+      label: "Stepper.layout",
+    }) ?? "horizontal"
+  );
+}
+
 /** A primeira etapa habilitada: o padrão do `defaultValue`. */
 function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string | undefined {
   return steps.find((step) => !step.disabled)?.id;
@@ -358,7 +382,8 @@ function resolveCurrentStep(
  *
  * `layout`, `clickable`, `actions`, `keepMounted`, `className`, `classNames` e `slots`
  * aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave `Stepper`); as
- * classes somam às da instância. Props nativas vão para a raiz.
+ * classes somam às da instância. Props nativas vão para a raiz. `layout`
+ * aceita valor por breakpoint (`stepperResponsiveProps`).
  */
 export function Stepper(allProps: StepperProps) {
   const {
@@ -367,7 +392,7 @@ export function Stepper(allProps: StepperProps) {
     defaultValue,
     onValueChange,
     label,
-    layout = "horizontal",
+    layout: layoutProp = "horizontal",
     className,
     classNames,
     slots,
@@ -380,7 +405,8 @@ export function Stepper(allProps: StepperProps) {
     finishLabel,
     keepMounted = "visited",
     ...rest
-  } = useKitDefaults("Stepper", allProps);
+  } = useKitDefaults("Stepper", allProps, { layout: "horizontal" });
+  const layout = useStepperLayout(layoutProp);
   const { messages } = useKit();
   const [value, setValue] = useControllableState({
     value: valueProp,

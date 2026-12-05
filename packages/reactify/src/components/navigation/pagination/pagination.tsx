@@ -8,8 +8,9 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { warnOnce } from "../../../lib/dev-warning";
-import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -57,11 +58,14 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    * - `edges`: primeira, anterior, "X de Y", próxima e última.
    * - `compact`: anterior, "Página X de Y" e próxima.
    *
-   * Só `numbers` muda com a largura. Na DataTable, o rodapé usa a Pagination
-   * sem prop própria: o desenho vem dos padrões (`KitDefaults`, chave
-   * `Pagination`).
+   * Sozinho, só `numbers` muda com a largura. Aceita valor por breakpoint
+   * (`{ mobile: "arrows" }`: só as setas no celular e, acima, o padrão), pela
+   * tela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque
+   * troca os botões que existem: no servidor vale o da `base`, e a troca
+   * acontece na hidratação. Na DataTable, o rodapé usa a Pagination sem prop
+   * própria: o desenho vem dos padrões (`KitDefaults`, chave `Pagination`).
    */
-  layout?: PaginationLayout;
+  layout?: Responsive<PaginationLayout>;
   /**
    * Só em `numbers`: primeira e última página (« e ») nas pontas. Seguem a
    * visibilidade dos números: abaixo de `sm` somem com eles.
@@ -199,11 +203,8 @@ const paginationDensityTables: ResponsiveTables<KitDensity> = {
   },
 };
 
-/**
- * As props da Pagination que aceitam valor por breakpoint. `layout`
- * recebendo objeto gera `console.error` em dev e fica no padrão.
- */
-export const paginationResponsiveProps = ["density"] as const;
+/** As props da Pagination que aceitam valor por breakpoint. */
+export const paginationResponsiveProps = ["density", "layout"] as const;
 
 interface StepButtonProps {
   label: string;
@@ -245,7 +246,8 @@ function StepButton({ label, icon, disabled, rounded, className, onClick }: Step
  * `layout`, `showEdges`, `siblings`, `boundaries`, `density`, `rounded`,
  * `className`, `classNames` e `slots` aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `Pagination`) e somam às da instância. O rodapé da DataTable usa esta peça
- * e só a configura por esses padrões.
+ * e só a configura por esses padrões. `density` e `layout` aceitam valor por
+ * breakpoint (`paginationResponsiveProps`).
  */
 export function Pagination(allProps: PaginationProps) {
   const {
@@ -264,9 +266,14 @@ export function Pagination(allProps: PaginationProps) {
     classNames,
     slots,
     ...rest
-  } = useKitDefaults("Pagination", allProps, { density: "default" });
+  } = useKitDefaults("Pagination", allProps, { density: "default", layout: "numbers" });
+  // Troca os botões que existem: por JS, com o da `base` no servidor.
   const layout =
-    withoutBreakpoints(layoutProp, "Pagination.layout", paginationResponsiveProps) ?? "numbers";
+    useResponsiveValue(layoutProp ?? "numbers", {
+      server: "base",
+      fallback: "numbers",
+      label: "Pagination.layout",
+    }) ?? "numbers";
   const sizeClass = useResponsiveClasses(
     density,
     paginationDensityTables,

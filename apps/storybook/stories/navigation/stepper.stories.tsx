@@ -77,7 +77,7 @@ const meta = preview.meta({
       control: "inline-radio",
       options: ["horizontal", "compact", "vertical"] satisfies StepperLayout[],
       description:
-        "`horizontal` com seta; `compact` com fio no topo; `vertical` em coluna (no assistente, ao lado do painel quando o contêiner passa de 768px).",
+        '`horizontal` com seta; `compact` com fio no topo; `vertical` em coluna (no assistente, ao lado do painel quando o contêiner passa de 768px). Aceita valor por breakpoint (`{ mobile: "vertical" }`), trocado na hidratação.',
       table: { defaultValue: { summary: "horizontal" } },
     },
     clickable: {
@@ -524,4 +524,18 @@ export const Customizado = meta.story({
 
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
+});
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: { layout: { mobile: "vertical" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. `layout={{ mobile: "vertical" }}`: no celular, a coluna com a linha de ligação entre as bolinhas; a partir de 768px (`md`), o `horizontal` com seta. A troca é JS, na hidratação (no servidor, a da `base`).',
+      },
+    },
+  },
 });

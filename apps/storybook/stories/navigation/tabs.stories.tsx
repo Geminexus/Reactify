@@ -64,7 +64,7 @@ const meta = preview.meta({
       options: ["horizontal", "vertical"],
       table: { defaultValue: { summary: "horizontal" } },
       description:
-        "`vertical`: lista à esquerda do painel, com as setas de cima e de baixo. Com o contêiner abaixo de `md` (768px) volta à horizontal.",
+        '`vertical`: lista à esquerda do painel, com as setas de cima e de baixo. Com o contêiner abaixo de `md` (768px) volta à horizontal. Aceita valor por breakpoint (`{ base: "horizontal", lg: "vertical" }`), trocado na hidratação.',
     },
     align: {
       control: "inline-radio",
@@ -478,6 +478,24 @@ export const Celular = meta.story({
   name: "Celular (lista rola)",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { label: "Seções do cliente", tabs: customerTabs },
+});
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: {
+    label: "Configurações da loja",
+    direction: { base: "horizontal", lg: "vertical" },
+    tabs: storeSettingsTabs,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. `direction={{ base: "horizontal", lg: "vertical" }}`: no celular e no tablet a lista fica sobre o painel e rola; a partir de 1024px (`lg`) vai para a esquerda, e as setas de cima e de baixo passam a andar. A troca é JS, na hidratação (no servidor, a da `base`).',
+      },
+    },
+  },
 });
 
 export const CelularPilula = meta.story({

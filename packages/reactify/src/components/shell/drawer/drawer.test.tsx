@@ -6,6 +6,7 @@ import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubMatchMedia } from "../../../test/match-media";
 import { breakpointQuery } from "../../../lib/breakpoints";
+import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
 
 import { Drawer } from "./drawer";
 import { AppBar } from "../app-bar/app-bar";
@@ -565,6 +566,39 @@ describe("Drawer rail com expandOnHover", () => {
   });
 });
 
+/**
+ * Troca o `ResizeObserver` (o do setup não avisa nada) por um que o teste
+ * dispara: cada chamada avisa todos os elementos observados com a largura dada.
+ */
+function stubResizeObserver() {
+  const observers: Array<{ callback: ResizeObserverCallback; targets: Element[] }> = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private entry: { callback: ResizeObserverCallback; targets: Element[] };
+      constructor(callback: ResizeObserverCallback) {
+        this.entry = { callback, targets: [] };
+        observers.push(this.entry);
+      }
+      observe(target: Element) {
+        this.entry.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {
+        this.entry.targets = [];
+      }
+    },
+  );
+  return (width: number) => {
+    for (const { callback, targets } of observers) {
+      const entries = targets.map(
+        (target) => ({ target, contentRect: new DOMRect(0, 0, width, 40) }) as ResizeObserverEntry,
+      );
+      act(() => callback(entries, {} as ResizeObserver));
+    }
+  };
+}
+
 describe("Drawer com mode responsivo", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -594,6 +628,36 @@ describe("Drawer com mode responsivo", () => {
     );
 
     expect(state.setStartMode).toHaveBeenCalledWith("permanent");
+  });
+
+  it("dentro de um escopo de contêiner, segue a largura dele e não a da tela", () => {
+    stubMatchMedia(true);
+    const resize = stubResizeObserver();
+    const panel = document.createElement("section");
+    document.body.append(panel);
+    render(
+      <ResponsiveScopeProvider scope="container" container={panel}>
+        <Drawer mode={{ base: "rail", lg: "permanent" }} nav={nav} />
+      </ResponsiveScopeProvider>,
+      { wrapper: RouterLinks },
+    );
+    resize(600);
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-mode", "rail");
+
+    resize(1100);
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-mode", "permanent");
+    panel.remove();
+  });
+
+  it("{ mobile } da instância compõe com o mode do KitDefaults acima do celular", () => {
+    stubMatchMedia(true);
+    render(
+      <KitDefaults value={{ Drawer: { mode: { lg: "rail" } } }}>
+        <Drawer mode={{ mobile: "temporary" }} nav={nav} />
+      </KitDefaults>,
+      { wrapper: RouterLinks },
+    );
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-mode", "rail");
   });
 
   it("no servidor, a Drawer responsiva sai no modo base", () => {
