@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Card } from "./card";
 import { ActionBar } from "../../actions/action-bar/action-bar";
+import { KitProvider } from "../../../lib/kit-provider";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -105,6 +106,25 @@ describe("Card clicável e carregando", () => {
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAccessibleName("Caneca de cerâmica 350 ml");
     expect(links[0]).toHaveAttribute("href", "/produtos/caneca");
+  });
+
+  it("o link do cartão sai do linkRenderer do KitProvider", () => {
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a href={href} data-router="1" {...props}>
+            {children}
+          </a>
+        )}
+      >
+        <Card title="Caneca de cerâmica 350 ml" href="/produtos/caneca">
+          Cerâmica terracota.
+        </Card>
+      </KitProvider>,
+    );
+    const link = screen.getByRole("link", { name: "Caneca de cerâmica 350 ml" });
+    expect(link).toHaveAttribute("data-router", "1");
+    expect(link).toHaveAttribute("href", "/produtos/caneca");
   });
 
   // O empilhamento (ação acima do link esticado) é de layout: a story `Clicavel`

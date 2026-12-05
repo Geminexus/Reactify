@@ -63,6 +63,36 @@ describe("ContextMenu", () => {
     await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
+  it("Cancelar na confirmação não roda o onSelect", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(
+      <KitProvider>
+        <ContextMenu
+          actions={[
+            {
+              id: "delete",
+              label: "Excluir pedido",
+              destructive: true,
+              confirm: { title: "Excluir o pedido PED-1042?" },
+              onSelect: onDelete,
+            },
+          ]}
+        >
+          <div>Pedido PED-1042</div>
+        </ContextMenu>
+      </KitProvider>,
+    );
+
+    await user.pointer({ keys: "[MouseRight]", target: screen.getByText("Pedido PED-1042") });
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir pedido" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir o pedido PED-1042?" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
   it("disabled não abre", async () => {
     const user = userEvent.setup();
     const actions = [{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }];
