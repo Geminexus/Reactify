@@ -1,8 +1,10 @@
-import { StrictMode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useMediaQuery } from "../hooks/use-media-query";
+import { KitProvider } from "./kit-provider";
+import { ResponsiveScopeProvider } from "./responsive-scope";
 import { stubMatchMedia } from "../test/match-media";
 import { getScreenSnapshot, subscribeScreen } from "./display-store";
 import { useResponsiveValue } from "./use-container-display";
@@ -108,5 +110,35 @@ describe("store da tela", () => {
     vi.stubGlobal("matchMedia", undefined);
     const fallback = renderHook(() => useResponsiveValue(columns, { server: "base" }));
     expect(fallback.result.current).toBe(1);
+  });
+
+  it("useResponsiveValue aceita `mobile`, pelo mobileBreakpoint do provider", () => {
+    const setMatch = stubMatchMedia(upTo(40, 48));
+    function Wrapper({ children }: { children: ReactNode }) {
+      return <KitProvider display={{ mobileBreakpoint: "lg" }}>{children}</KitProvider>;
+    }
+    const { result } = renderHook(() => useResponsiveValue({ mobile: 1 }, { fallback: 2 }), {
+      wrapper: Wrapper,
+    });
+    expect(result.current).toBe(1);
+
+    act(() => setMatch(upTo(40, 48, 64)));
+    expect(result.current).toBe(2);
+  });
+
+  it("useResponsiveValue no escopo de contêiner mede o contêiner, não a tela", () => {
+    stubMatchMedia(upTo(40));
+    const panel = document.createElement("section");
+    function Wrapper({ children }: { children: ReactNode }) {
+      return (
+        <ResponsiveScopeProvider scope="container" container={panel}>
+          {children}
+        </ResponsiveScopeProvider>
+      );
+    }
+    const columns = { base: 1, sm: 2, md: 3 };
+    // Sem caixa (jsdom), o contêiner não é medido: vale o `server` (`xl`), não o `sm` da tela.
+    const { result } = renderHook(() => useResponsiveValue(columns), { wrapper: Wrapper });
+    expect(result.current).toBe(3);
   });
 });

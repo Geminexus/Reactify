@@ -7,6 +7,8 @@ import {
   type Responsive,
 } from "./breakpoints";
 import { subscribeScreen, getScreenSnapshot, screenName } from "./display-store";
+import { useKit } from "./kit-provider";
+import { useResponsiveScopeContainer } from "./responsive-scope";
 import {
   contentHeight,
   contentWidth,
@@ -76,17 +78,27 @@ const noSubscribe = () => () => {};
 
 /**
  * O valor do breakpoint em vigor: da tela ou, com `container`, do contêiner.
- * Renderiza de novo só quando o breakpoint muda. No servidor (e antes de medir o
- * contêiner) vale o breakpoint `server`, `xl` por padrão.
+ * Dentro de um escopo de contêiner (`ResponsiveScopeProvider` com o elemento),
+ * mede esse contêiner sem precisar do `container`. Renderiza de novo só quando o
+ * breakpoint muda. No servidor (e antes de medir o contêiner) vale o breakpoint
+ * `server`, `xl` por padrão.
+ *
+ * Aceita o atalho `mobile`, pelo `display.mobileBreakpoint` do `KitProvider`:
+ * `{ mobile: v }` dá `v` abaixo dele e, acima, o `fallback` (sem ele,
+ * `undefined`, e vale o padrão da peça).
  *
  * @example
  * const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel });
+ * const compact = useResponsiveValue({ mobile: true }, { fallback: false });
  */
 export function useResponsiveValue<T>(
   value: Responsive<T>,
-  options: { container?: ElementTarget; server?: KitBreakpointName } = {},
+  options: { container?: ElementTarget; server?: KitBreakpointName; fallback?: T } = {},
 ): T | undefined {
-  const { container, server = "xl" } = options;
+  const { server = "xl", fallback } = options;
+  const { mobileBreakpoint } = useKit().display;
+  const scoped = useResponsiveScopeContainer();
+  const container = options.container ?? scoped;
   const byContainer = container !== undefined;
   // Pelo contêiner, a tela não é assinada.
   const screen = useSyncExternalStore(
@@ -103,5 +115,8 @@ export function useResponsiveValue<T>(
     measureName,
     null,
   );
-  return resolveResponsive(value, byContainer ? (measured ?? server) : screen);
+  return resolveResponsive(value, byContainer ? (measured ?? server) : screen, {
+    mobileBreakpoint,
+    fallback,
+  });
 }
