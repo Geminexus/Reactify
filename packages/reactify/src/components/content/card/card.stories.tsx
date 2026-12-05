@@ -1,46 +1,22 @@
-import { ImageOffIcon, PackageOpenIcon, ReceiptTextIcon, TruckIcon } from "lucide-react";
+import { PackageOpenIcon, ReceiptTextIcon, TruckIcon } from "lucide-react";
 import { expect } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
-import { cn } from "../../../lib/utils";
+import { Chip } from "../chip/chip";
 import { Card, type CardVariant } from "./card";
 import {
-  ProductCard,
-  ProductGrid,
-  productHref,
-  productImage,
-  products,
-} from "./product-card.fixtures";
+  PlainSections,
+  insetImageContent,
+  invoice,
+  longText,
+  missingImageContent,
+  stockActions,
+  summary,
+} from "./card-examples";
+import { ProductCard, ProductGrid, productHref, products } from "./product-card.fixtures";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
 const variants: CardVariant[] = ["outlined", "flat", "tonal", "plain"];
-
-const summary = (
-  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-meta">
-    <dt className="text-muted-foreground">Depósito</dt>
-    <dd>Centro de distribuição Sul</dd>
-    <dt className="text-muted-foreground">Em estoque</dt>
-    <dd className="tabular-nums">1.248 unidades</dd>
-    <dt className="text-muted-foreground">Valor</dt>
-    <dd className="tabular-nums">R$ 86.420,00</dd>
-  </dl>
-);
-
-const actions = (
-  <>
-    <Button variant="text">Ver movimentações</Button>
-    <Button variant="flat" color="primary">
-      Repor estoque
-    </Button>
-  </>
-);
-
-/**
- * Mídia encostada no padding do cartão: segue a regra do raio aninhado, o raio
- * do quadro menos o padding da densidade, com o `xs` como piso.
- */
-const insetRadiusClass =
-  "rounded-[max(var(--radius-xs),calc(var(--radius-xl)-var(--density-block-padding)))]";
 
 const meta = preview.meta({
   title: "Conteúdo/Card",
@@ -52,7 +28,7 @@ const meta = preview.meta({
     title: "Estoque de canecas",
     subtitle: "Atualizado há 2 horas",
     children: summary,
-    actions,
+    actions: stockActions,
   },
   argTypes: {
     variant: {
@@ -171,19 +147,7 @@ export const ComImagem = meta.story({
   args: {
     title: "Luminária de mesa articulada",
     subtitle: "Iluminação · SKU LUM-0042",
-    children: (
-      <div className="flex flex-col gap-3">
-        <img
-          src={productImage("luminaria")}
-          alt="Luminária de mesa com cúpula amarela"
-          className={cn("aspect-video w-full object-cover", insetRadiusClass)}
-        />
-        <p className="text-ui text-pretty">
-          Braço de alumínio com duas articulações e cúpula giratória. Lâmpada LED inclusa.
-        </p>
-        <span className="text-title">R$ 189,00</span>
-      </div>
-    ),
+    children: insetImageContent,
     actions: (
       <>
         <Button variant="text">Ver detalhes</Button>
@@ -215,25 +179,7 @@ export const TextoLongo = meta.story({
       "Inventário trimestral do centro de distribuição Sul com conferência de lotes vencidos e avariados",
     subtitle:
       "Responsável: equipe de logística reversa · prazo de entrega do relatório em 15 de dezembro · código INV-2026-Q4-SUL-CONFERENCIA-COMPLETA",
-    children: (
-      <p className="max-w-[70ch] text-ui text-pretty">
-        A contagem cobre os 14 corredores do depósito, incluindo a área de quarentena. Os lotes com
-        validade abaixo de 30 dias saem para a lista de promoção; os avariados seguem para a
-        devolução ao fornecedor, com foto e número da nota fiscal de entrada. A divergência acima de
-        2% em qualquer corredor pede uma segunda contagem, feita por outra pessoa da equipe.
-      </p>
-    ),
-    actions: (
-      <>
-        <Button variant="text">Baixar planilha de contagem</Button>
-        <Button variant="outlined" color="neutral">
-          Atribuir corredores
-        </Button>
-        <Button variant="flat" color="primary">
-          Iniciar inventário
-        </Button>
-      </>
-    ),
+    ...longText,
   },
   render: (args) => (
     <div className="w-full max-w-md">
@@ -343,7 +289,7 @@ export const Clicavel = meta.story({
     docs: {
       description: {
         story:
-          "Com `href`, o título vira o link e se estica sobre o cartão: o clique em qualquer ponto abre o produto, e o foco desenha o anel no cartão inteiro. O botão do rodapé fica acima do link e não navega.",
+          "Com `href`, o título vira o link e se estica sobre o cartão: o clique em qualquer ponto abre o produto, e o foco desenha o anel no cartão inteiro. O chip da categoria, no cabeçalho, e o botão do rodapé ficam acima do link: cada um faz a própria ação.",
       },
     },
   },
@@ -354,6 +300,7 @@ export const Clicavel = meta.story({
         variant={args.variant}
         density={args.density}
         href={productHref(products[1])}
+        headerActions={<Chip href="#categoria-iluminacao">Iluminação</Chip>}
       />
     </div>
   ),
@@ -364,11 +311,17 @@ export const Clicavel = meta.story({
     // O anel de foco fica no cartão inteiro, não só no título.
     const card = link.closest<HTMLElement>("[data-slot=card]");
     await expect(card && getComputedStyle(card).outlineStyle).toBe("solid");
-    // O botão segue clicável por cima do link esticado.
-    const add = canvas.getByRole("button", { name: "Adicionar" });
-    const box = add.getBoundingClientRect();
-    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    await expect(add.contains(hit)).toBe(true);
+    // O chip do cabeçalho (sem posição própria) e o botão do rodapé seguem
+    // clicáveis por cima do link esticado.
+    const controls = [
+      canvas.getByRole("link", { name: "Iluminação" }),
+      canvas.getByRole("button", { name: "Adicionar" }),
+    ];
+    for (const control of controls) {
+      const box = control.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      await expect(control.contains(hit), `${control.textContent} acima do link`).toBe(true);
+    }
   },
 });
 
@@ -450,21 +403,7 @@ export const SemImagem = meta.story({
   args: {
     title: "Porta-copos de cortiça (4 un.)",
     subtitle: "Cozinha · SKU COZ-0310",
-    children: (
-      <div className="flex flex-col gap-3">
-        <div
-          aria-hidden
-          className={cn(
-            "flex aspect-video items-center justify-center bg-linear-to-br from-secondary to-muted text-muted-foreground",
-            insetRadiusClass,
-          )}
-        >
-          <ImageOffIcon className="size-10" />
-        </div>
-        <p className="text-meta text-muted-foreground">Imagem ainda não cadastrada.</p>
-        <span className="text-title">R$ 29,90</span>
-      </div>
-    ),
+    children: missingImageContent,
     actions: (
       <Button variant="outlined" color="neutral">
         Enviar imagem
@@ -501,27 +440,7 @@ export const Customizado = meta.story({
       headerActions: "rounded-md bg-secondary p-1",
       actions: "flex-col items-stretch border-t border-border pt-4 sm:flex-row sm:items-center",
     },
-    children: (
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-meta">
-        <dt className="text-muted-foreground">Itens</dt>
-        <dd className="tabular-nums">42 produtos</dd>
-        <dt className="text-muted-foreground">Total</dt>
-        <dd className="tabular-nums">R$ 18.930,40</dd>
-        <dt className="text-muted-foreground">Situação</dt>
-        <dd>Aguardando pagamento</dd>
-      </dl>
-    ),
-    actions: (
-      <>
-        <Button variant="text">Baixar PDF</Button>
-        <Button variant="outlined" color="neutral">
-          Enviar segunda via
-        </Button>
-        <Button variant="flat" color="primary">
-          Registrar pagamento
-        </Button>
-      </>
-    ),
+    ...invoice,
   },
   render: (args) => (
     <div className="w-full max-w-md">
@@ -541,45 +460,7 @@ export const PlanoComoSecao = meta.story({
       },
     },
   },
-  render: () => (
-    <div className="flex max-w-2xl flex-col gap-5">
-      <Card
-        variant="plain"
-        headingLevel={2}
-        title="Dados do produto"
-        subtitle="Nome, código e categoria que aparecem no catálogo."
-        headerActions={
-          <Button variant="outlined" color="neutral">
-            Editar
-          </Button>
-        }
-      >
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-ui">
-          <dt className="text-muted-foreground">Nome</dt>
-          <dd>Caneca de cerâmica 350 ml</dd>
-          <dt className="text-muted-foreground">SKU</dt>
-          <dd className="font-mono">CAN-350</dd>
-        </dl>
-      </Card>
-      <Card
-        variant="plain"
-        headingLevel={2}
-        title="Integração com os sistemas financeiros das filiais da região Centro-Oeste e conciliação dos extratos"
-        subtitle="Atualizados a cada venda, com conferência diária pela equipe de faturamento das filiais."
-        headerActions={
-          <>
-            <Button variant="text">Exportar histórico</Button>
-            <Button variant="outlined" color="neutral">
-              Repor estoque
-            </Button>
-          </>
-        }
-        className="border-t border-border pt-5"
-      >
-        <p className="text-body">R$ 39,90 · 214 unidades em 2 depósitos</p>
-      </Card>
-    </div>
-  ),
+  render: () => <PlainSections />,
 });
 
 export const SoConteudo = meta.story({

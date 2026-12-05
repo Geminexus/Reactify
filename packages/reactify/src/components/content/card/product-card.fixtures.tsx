@@ -64,19 +64,21 @@ export const productHref = (product: Product) => `#produto-${product.image}`;
 
 /**
  * Cartão de produto com a imagem de ponta a ponta no topo (`media`). O nome é
- * um heading de nível 2 (abaixo do `h1` da página); com `href`, ele vira o
- * link do cartão inteiro. O preço divide o rodapé com a ação, que desce até a
+ * o título, sem heading (seis cartões numa grade não viram seis regiões); com
+ * `href`, ele vira o link do cartão inteiro. O preço divide o rodapé com a ação, que desce até a
  * base do cartão para alinhar na grade.
  */
 export function ProductCard({
   product,
   ...props
-}: { product: Product } & Pick<CardProps, "variant" | "density" | "href" | "loading">) {
+}: { product: Product } & Pick<
+  CardProps,
+  "variant" | "density" | "href" | "loading" | "headerActions"
+>) {
   const soldOut = product.stock === 0;
   return (
     <Card
       {...props}
-      headingLevel={2}
       media={
         <img
           src={productImage(product.image)}

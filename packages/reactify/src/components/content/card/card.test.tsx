@@ -1,5 +1,4 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Card } from "./card";
@@ -108,32 +107,26 @@ describe("Card clicável e carregando", () => {
     expect(links[0]).toHaveAttribute("href", "/produtos/caneca");
   });
 
-  it("ação dentro do cartão com href não navega", async () => {
-    const onAdd = vi.fn();
+  // O empilhamento (ação acima do link esticado) é de layout: a story `Clicavel`
+  // o mede com `elementFromPoint`. Aqui, só que as ações não entram no link.
+  it("com href, as ações ficam fora do link", () => {
     render(
       <Card
         title="Caneca de cerâmica 350 ml"
         href="/produtos/caneca"
         headerActions={<button type="button">Favoritar</button>}
-        actions={
-          <button type="button" onClick={onAdd}>
-            Adicionar
-          </button>
-        }
+        actions={<button type="button">Adicionar</button>}
       >
         conteúdo
       </Card>,
     );
     const link = screen.getByRole("link", { name: "Caneca de cerâmica 350 ml" });
-    const add = screen.getByRole("button", { name: "Adicionar" });
-    await userEvent.click(add);
-    expect(onAdd).toHaveBeenCalledTimes(1);
-    // As ações ficam fora do link: o clique nelas não vira navegação.
-    expect(link).not.toContainElement(add);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(link).not.toContainElement(screen.getByRole("button", { name: "Adicionar" }));
     expect(link).not.toContainElement(screen.getByRole("button", { name: "Favoritar" }));
   });
 
-  it("loading marca aria-busy e anuncia", () => {
+  it("loading marca aria-busy e expõe a barra nomeada", () => {
     const { rerender } = render(
       <Card title="Entregas de hoje" data-testid="raiz" loading>
         42

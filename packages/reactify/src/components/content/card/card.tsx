@@ -53,7 +53,9 @@ export interface CardProps extends Omit<ComponentProps<"div">, "title" | "classN
   /**
    * Espaçamento interno (escala de bloco). Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
    * do ancestral (`default` sem nenhum). Não vale para `variant="plain"`, que
-   * não tem padding.
+   * não tem padding. Com ela, o bloco de dentro do cartão segue o cartão
+   * (`--density-block-padding`, que a `media` lê); linha e campo seguem o
+   * ancestral.
    */
   density?: KitDensity;
   /** Título do cartão. Para um título de seção, passe o próprio heading. */
@@ -123,7 +125,9 @@ const densityBlockVar: Record<KitDensity, string> = {
 // (`border-input`), certos para chip e botão e errados para um quadro. Aqui o
 // `flat` é a folha sem fio e o `outlined`, a folha com fio. Clicável (`href`),
 // o cartão ganha a tinta de hover do vocabulário (a do `tonal` no `tonal`, a
-// do `text` neutro nos outros) e, no `outlined`, o fio de controle no hover.
+// do `text` neutro no `outlined` e no `flat`) e, no `outlined`, o fio de
+// controle no hover. O `plain` não tem superfície nem tinta: o hover só
+// sublinha o título.
 // O `--surface` repete o fundo para as peças fixas de dentro (cabeçalho e
 // rodapé da DataTable, via `bg-surface`) cobrirem o que rola sem destoar.
 function cardSurface(variant: CardVariant, interactive: boolean): string {
@@ -132,8 +136,8 @@ function cardSurface(variant: CardVariant, interactive: boolean): string {
       surfaceProps("tonal", "neutral", { interactive }).className,
       "[--surface:var(--secondary)]",
     );
+  if (variant === "plain") return "";
   const hover = interactive ? surfaceProps("text", "neutral").className : "";
-  if (variant === "plain") return hover;
   if (variant === "outlined")
     return cn(
       "border-border bg-card text-card-foreground [--surface:var(--card)]",
@@ -146,6 +150,7 @@ function cardSurface(variant: CardVariant, interactive: boolean): string {
 // O raio do quadro menos o fio de 1px: a mídia (no topo) e a camada da barra
 // encostam na borda de dentro, e o raio aninhado acompanha a curva do quadro.
 const innerRadius = "rounded-[calc(var(--radius-xl)-1px)]";
+const innerTopRadius = "rounded-t-[calc(var(--radius-xl)-1px)]";
 
 // O cabeçalho: ícone, título e apoio e, com `headerActions`, a linha com as
 // ações à direita a partir de `sm`. `raised` põe as ações acima do link
@@ -280,7 +285,11 @@ export function Card(allProps: CardProps) {
     ? renderLink(href, title, {
         "data-slot": "card-link",
         // O `after` estica o link sobre o cartão; o foco desenha o anel na raiz.
-        className: "outline-none after:absolute after:inset-0",
+        // Sem superfície (`plain`), o hover sublinha o título.
+        className: cn(
+          "outline-none after:absolute after:inset-0",
+          !framed && "underline-offset-4 hover:underline",
+        ),
       })
     : title;
   const texts = (
@@ -324,7 +333,13 @@ export function Card(allProps: CardProps) {
         framed && densityClass(density, "block"),
         framed && density !== undefined && densityBlockVar[density],
         (linked || loading) && "relative",
-        linked && "transition-colors has-[[data-slot=card-link]:focus-visible]:focus-outline",
+        linked &&
+          framed &&
+          "transition-colors has-[[data-slot=card-link]:focus-visible]:focus-outline",
+        // Sem padding, o anel ganha o raio do kit e um respiro para não encostar no texto.
+        linked &&
+          !framed &&
+          "rounded-xl has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-4 has-[[data-slot=card-link]:focus-visible]:outline-ring",
         cardSurface(variant, linked),
         className,
       )}
@@ -334,7 +349,10 @@ export function Card(allProps: CardProps) {
           className={cn(
             "overflow-hidden *:block *:w-full",
             framed
-              ? "-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)] rounded-t-[calc(var(--radius-xl)-1px)]"
+              ? cn(
+                  "-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)]",
+                  innerTopRadius,
+                )
               : "rounded-xl",
             classNames?.media,
           )}

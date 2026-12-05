@@ -10,6 +10,10 @@
  * A peça do kit sem `density` lê as variáveis da subárvore; com `density`,
  * lê direto as da densidade pedida, que então vence a do ancestral sem
  * passar para o que está dentro dela (`densityClass` em `vocabulary.ts`).
+ * Exceção: o `Card` com `density` repete o bloco pedido em
+ * `--density-block-padding`, para a mídia de ponta a ponta seguir o padding
+ * dele; dentro do cartão, o bloco segue o cartão, e linha e campo seguem o
+ * ancestral.
  *
  * Os valores saem da escala de espaçamento (`--spacing`). O campo tem altura
  * de toque (44px) no celular e altura de mesa a partir de `md`; o `compact`
