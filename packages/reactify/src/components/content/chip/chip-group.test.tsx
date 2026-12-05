@@ -126,6 +126,37 @@ describe("ChipGroup", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it("multiple marca dois, e com mandatory não desmarca o último", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={statuses}
+        multiple
+        mandatory
+        onValueChange={onValueChange}
+      />,
+    );
+    const paid = screen.getByRole("button", { name: "Pago" });
+    const shipped = screen.getByRole("button", { name: "Enviado" });
+
+    await user.click(paid);
+    await user.click(shipped);
+    expect(paid).toHaveAttribute("aria-pressed", "true");
+    expect(shipped).toHaveAttribute("aria-pressed", "true");
+    expect(onValueChange).toHaveBeenLastCalledWith(["pago", "enviado"]);
+
+    await user.click(paid);
+    expect(paid).toHaveAttribute("aria-pressed", "false");
+    expect(onValueChange).toHaveBeenLastCalledWith(["enviado"]);
+
+    onValueChange.mockClear();
+    await user.click(shipped);
+    expect(shipped).toHaveAttribute("aria-pressed", "true");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("sem multiple marcar outro troca a seleção", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

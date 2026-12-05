@@ -324,6 +324,17 @@ export const Clicavel = meta.story({
       const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       await expect(control.contains(hit), `${control.textContent} acima do link`).toBe(true);
     }
+    // O resto do cartão é o link: o clique no centro da mídia e no do corpo
+    // (o subtítulo) cai nele.
+    const areas = [
+      canvas.getByRole("img", { name: products[1].alt }),
+      canvas.getByText(`${products[1].stock} em estoque`),
+    ];
+    for (const area of areas) {
+      const box = area.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      await expect(link.contains(hit), `${area.tagName} cai no link`).toBe(true);
+    }
   },
 });
 
