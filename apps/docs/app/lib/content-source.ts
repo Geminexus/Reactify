@@ -78,7 +78,10 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
     if (typeof fields.order !== "number") fail(file, "`order` deve ser um número.");
     entry.order = fields.order;
   }
-  if (section === "componentes" || fields.group !== undefined) {
+  // A página de entrada de Componentes (`componentes.mdx`, "Todos os
+  // componentes") fica acima das categorias, sem nenhuma.
+  const sectionRoot = entry.slug === section && fields.group === undefined;
+  if ((section === "componentes" && !sectionRoot) || fields.group !== undefined) {
     entry.group = oneOf(file, "group", fields.group, componentGroupIds);
   }
   if (fields.component !== undefined) entry.component = text(file, "component", fields.component);
@@ -88,15 +91,29 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
 /** O arquivo de uma página de componente: `<slug>.doc.ts` ou `.doc.tsx`. */
 export const DOC_FILE = /\.doc\.tsx?$/;
 
-// O objeto passado ao `defineComponentDoc` no arquivo, ou `undefined`.
-function docLiteral(source: ts.SourceFile): ts.ObjectLiteralExpression | undefined {
+/**
+ * As pastas de `.doc.ts` e a função que declara a página em cada uma: a de
+ * componente (`componentes/<slug>.doc.ts`) e a de uma família de primitivos
+ * (`primitivos/<slug>.doc.ts`, V13b).
+ */
+export const docKinds = {
+  componentes: "defineComponentDoc",
+  primitivos: "definePrimitiveFamily",
+} as const;
+type DocFolder = keyof typeof docKinds;
+
+// O objeto passado à função de declaração (`define`) no arquivo, ou `undefined`.
+function docLiteral(
+  source: ts.SourceFile,
+  define: (typeof docKinds)[DocFolder],
+): ts.ObjectLiteralExpression | undefined {
   let found: ts.ObjectLiteralExpression | undefined;
   const visit = (node: ts.Node) => {
     if (found) return;
     if (
       ts.isCallExpression(node) &&
       ts.isIdentifier(node.expression) &&
-      node.expression.text === "defineComponentDoc" &&
+      node.expression.text === define &&
       node.arguments[0] &&
       ts.isObjectLiteralExpression(node.arguments[0])
     ) {
@@ -123,31 +140,49 @@ function literal(file: string, object: ts.ObjectLiteralExpression, field: string
   }
   return fail(
     file,
-    `\`${field}\` do defineComponentDoc deve ser texto literal no próprio arquivo (o menu o lê sem executar o módulo).`,
+    `\`${field}\` deve ser texto literal no próprio arquivo (o menu o lê sem executar o módulo).`,
   );
 }
 
 /**
- * Os campos de uma página de componente (`pt-BR/componentes/button.doc.ts`),
- * lidos do objeto do `defineComponentDoc` sem executar o arquivo: `name`,
- * `slug`, `category` e `summary` têm de ser texto literal. O título é o
- * nome, a frase é o `summary` e a categoria é o grupo do menu.
+ * Os campos de uma página `.doc.ts`, lidos do objeto da declaração sem
+ * executar o arquivo. Na de componente (`pt-BR/componentes/button.doc.ts`,
+ * `defineComponentDoc`), `name`, `slug`, `category` e `summary` têm de ser
+ * texto literal: o título é o nome, a frase é o `summary` e a categoria é o
+ * grupo do menu. Na de uma família de primitivos
+ * (`pt-BR/primitivos/entradas.doc.ts`, `definePrimitiveFamily`), `name`,
+ * `slug` e `summary`.
  */
 export function entryFromDoc(file: string, source: string): ContentEntry {
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
-  const object = docLiteral(tree);
-  if (!object) fail(file, "o arquivo deve exportar `defineComponentDoc({ … })`.");
   const [locale, ...rest] = file.replace(DOC_FILE, "").split("/");
-  // A rota e o carregamento (`app/doc/docs.ts`) só cobrem `componentes/`.
-  if (rest.length !== 2 || rest[0] !== "componentes") {
-    fail(file, "a página de componente fica em `<idioma>/componentes/<slug>.doc.ts`.");
+  // A rota e o carregamento (`app/doc/docs.ts`) só cobrem estas duas pastas.
+  if (rest.length !== 2 || !(rest[0] in docKinds)) {
+    fail(
+      file,
+      "a página `.doc.ts` fica em `<idioma>/componentes/<slug>.doc.ts` (componente) ou em `<idioma>/primitivos/<slug>.doc.ts` (família de primitivos).",
+    );
   }
+  const folder = rest[0] as DocFolder;
+  const define = docKinds[folder];
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+  const object = docLiteral(tree, define);
+  if (!object) fail(file, `o arquivo deve exportar \`${define}({ … })\`.`);
   const slug = literal(file, object, "slug");
   const fileSlug = rest[rest.length - 1];
   if (slug !== fileSlug) {
     fail(file, `\`slug\` deve ser o nome do arquivo ("${fileSlug}"); veio "${slug}".`);
   }
   const name = literal(file, object, "name");
+  if (folder === "primitivos") {
+    return {
+      locale,
+      slug: rest.join("/"),
+      title: name,
+      description: literal(file, object, "summary"),
+      section: "primitivos",
+      order: 0,
+    };
+  }
   return {
     locale,
     slug: rest.join("/"),

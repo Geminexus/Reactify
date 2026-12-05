@@ -1,10 +1,11 @@
-import type { NavConfig } from "@geminexus/reactify/components/shell/nav/nav";
+import type { NavConfig, NavItem } from "@geminexus/reactify/components/shell/nav/nav";
 import {
   BlocksIcon,
   BoxIcon,
   CompassIcon,
   ImageIcon,
   LayersIcon,
+  LayoutGridIcon,
   LightbulbIcon,
   ListChecksIcon,
   MessageSquareIcon,
@@ -56,11 +57,28 @@ export function toKitNav(nav: NavSection[], messages: SiteMessages): NavConfig {
   return nav.map((section) => ({
     id: section.id,
     label: section.id === "componentes" ? messages.sections.componentes : undefined,
-    items: section.groups.map((group) => ({
-      id: group.id,
-      label: groupLabel(group.id, messages),
-      icon: groupIcons[group.id],
-      children: group.links.map((link) => ({ id: link.slug, label: link.title, href: link.href })),
-    })),
+    items: section.groups.flatMap((group): NavItem[] =>
+      // A página de entrada de Componentes ("Todos os componentes") é um item
+      // direto, acima das categorias, e não um acordeão de um item só.
+      section.id === "componentes" && group.id === section.id
+        ? group.links.map((link) => ({
+            id: link.slug,
+            label: link.title,
+            icon: <LayoutGridIcon aria-hidden />,
+            href: link.href,
+          }))
+        : [
+            {
+              id: group.id,
+              label: groupLabel(group.id, messages),
+              icon: groupIcons[group.id],
+              children: group.links.map((link) => ({
+                id: link.slug,
+                label: link.title,
+                href: link.href,
+              })),
+            },
+          ],
+    ),
   }));
 }

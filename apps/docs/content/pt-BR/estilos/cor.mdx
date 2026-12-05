@@ -1,14 +1,121 @@
 ---
 title: Cor
-description: Toda cor é um papel, nunca um valor solto, e todo par passa AA nos dois temas.
+description: Papel frio, tinta azul-marinho e o azul da marca, com o teal nos detalhes. Toda cor é um papel, nunca um valor solto, e todo par passa AA nos dois temas.
 section: estilos
 order: 1
 ---
 
+import { Button, Chip } from "@geminexus/reactify";
+import {
+  ArchiveIcon,
+  CheckIcon,
+  CircleAlertIcon,
+  HourglassIcon,
+  InfoIcon,
+  LoaderIcon,
+  ReceiptTextIcon,
+} from "lucide-react";
+
+import {
+  BrandSwap,
+  ColorRoles,
+  ContrastTable,
+  StateChips,
+  ThemePair,
+} from "../../../app/foundations/color-blocks";
+
+export const roles = [
+  { name: "Papel", token: "background", ink: "foreground", use: "Fundo da aplicação" },
+  { name: "Folha", token: "card", ink: "foreground", use: "Cartão, linha de tabela, painel" },
+  { name: "Tinta", token: "foreground", ink: "background", use: "Todo texto principal" },
+  {
+    name: "Tinta apagada",
+    token: "muted-foreground",
+    ink: "background",
+    use: "Metadado, descrição, rótulo secundário",
+  },
+  { name: "Papel batido", token: "secondary", ink: "foreground", use: "Hover, item ativo, selo" },
+  { name: "Fio", token: "border", ink: "foreground", use: "Toda divisão de 1px" },
+  { name: "Marca", token: "brand", ink: "primary-foreground", use: "Foco, link, seleção" },
+  {
+    name: "Ação",
+    token: "primary",
+    ink: "primary-foreground",
+    use: "Botão principal, um por área",
+  },
+  {
+    name: "Destaque",
+    token: "brand-accent",
+    ink: "foreground",
+    use: "Marcas pequenas: sumário, ponto de status",
+  },
+];
+
+export const states = [
+  { label: "Em andamento", color: "progress", icon: <LoaderIcon aria-hidden /> },
+  { label: "Aguardando", color: "warning", icon: <HourglassIcon aria-hidden /> },
+  { label: "Concluído", color: "success", icon: <CheckIcon aria-hidden /> },
+  { label: "Falhou", color: "danger", icon: <CircleAlertIcon aria-hidden /> },
+  { label: "Informação", color: "info", icon: <InfoIcon aria-hidden /> },
+  { label: "Arquivado", color: "neutral", icon: <ArchiveIcon aria-hidden /> },
+];
+
+export const brands = [
+  { label: "Azul, a marca do kit", value: "#087CF0" },
+  { label: "Verde", value: "oklch(0.55 0.14 160)" },
+  { label: "Violeta", value: "oklch(0.52 0.2 300)" },
+  { label: "Vermelho", value: "oklch(0.603 0.233 20.55)" },
+];
+
+As cores vivem em `foundations/tokens.css`, em OKLCH, com um bloco para o tema claro e outro para o escuro. Use sempre o papel (`bg-primary`, `text-muted-foreground`), nunca um valor solto.
+
 ## Papéis
 
-O texto usa `text-foreground` e o secundário `text-muted-foreground`. A ação principal usa `bg-primary`.
+<ColorRoles roles={roles} />
+
+## Marca
+
+A marca é o azul `#087CF0`: o foco, o link, a seleção e a única cor de ação. O fundo do botão principal (`--primary`) é o mesmo azul, um pouco mais escuro, para passar 4,5:1 com o texto branco. O teal `#00CBB9` (`--brand-accent`) é só marca pequena e decorativa, nunca texto nem ação; o texto teal usa `--brand-accent-foreground`, que passa AA sobre o fundo e o cartão nos dois temas.
 
 ## Estados
 
-Cada estado vem com ícone e rótulo: a cor nunca fala sozinha.
+Cada estado tem o par fundo e texto (`--state-*` e `--state-*-foreground`) e um sólido para a variante `flat`. O andamento é índigo, longe do azul da ação e do erro. Cada um vem com ícone e rótulo: a cor nunca fala sozinha.
+
+<StateChips states={states} />
+
+## Trocar a marca
+
+Uma variável muda o botão principal, o link, o foco e as marcas pequenas. O kit deriva o resto dela em cada tema, e o texto do botão vira branco ou preto conforme o fundo.
+
+{/* O texto dos botões vai como expressão: texto solto numa linha própria vira parágrafo no MDX. */}
+
+<BrandSwap brands={brands}>
+  <Button variant="flat" color="primary" prependIcon={<ReceiptTextIcon aria-hidden />}>
+    {"Emitir fatura"}
+  </Button>
+  <Button color="primary">Duplicar</Button>
+  <Button variant="plain">Ver o pedido 4F2A9C</Button>
+</BrandSwap>
+
+## Tema escuro
+
+Azul-noite com texto de papel frio. Os mesmos papéis, com o par de cada um ajustado para AA.
+
+<ThemePair>
+  <p className="m-0 font-semibold">Fatura 2026-0412</p>
+  <p className="m-0 text-meta text-muted-foreground">Farmácia Vida Nova · vence em 12/12/2026</p>
+  <div className="mt-3 flex flex-wrap gap-2">
+    <Chip variant="stamp" color="success" prependIcon={<CheckIcon aria-hidden />}>
+      {"Paga"}
+    </Chip>
+    <Button variant="flat" color="primary" size="sm">
+      {"Baixar PDF"}
+    </Button>
+  </div>
+</ThemePair>
+
+## Contraste
+
+Todo par de texto e fundo passa 4,5:1; marca que não é texto (foco, acento, borda de campo) passa 3:1 e aparece como um fio. A razão é calculada agora, no tema em vigor: troque o tema na barra do topo. A lista é a mesma de `foundations/contrast.ts`, que o teste do kit confere nos dois temas: par novo entra lá e aparece aqui.
+
+<ContrastTable />

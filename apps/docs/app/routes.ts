@@ -16,8 +16,10 @@ import { defaultLocale, locales } from "./lib/locale";
 // no layout da doc; o endereço sai do slug e do idioma (`pathFor`). O início
 // tem uma rota por idioma ativo (`/`, `/en`). A página de API de cada
 // componente (`/api/<Nome>`) e a de cada componente
-// (`/componentes/<slug>`, de `content/<idioma>/componentes/<slug>.doc.ts`)
-// são rotas com parâmetro, por idioma, na mesma casca. O exemplo sozinho
+// (`/componentes/<slug>`, de `content/<idioma>/componentes/<slug>.doc.ts`) e
+// a de cada família de primitivos (`/primitivos/<slug>`, de
+// `content/<idioma>/primitivos/<slug>.doc.ts`) são rotas com parâmetro, por
+// idioma, na mesma casca. O exemplo sozinho
 // (`/_exemplo/<id>`, o `iframe` das molduras) fica fora da casca.
 const contentDir = fileURLToPath(new URL("../content", import.meta.url));
 const examplesDir = fileURLToPath(new URL("../examples", import.meta.url));
@@ -29,7 +31,10 @@ const pages = pageRoutes(
 // Rota com `loader` sem nenhum endereço pré-renderizado reprova o build
 // (`ssr: false`): a página de componente e o exemplo só entram quando há
 // conteúdo para eles.
-const hasDocs = content.some((page) => page.kind === "doc");
+const hasDocs = content.some((page) => page.kind === "doc" && page.entry.section === "componentes");
+const hasFamilies = content.some(
+  (page) => page.kind === "doc" && page.entry.section === "primitivos",
+);
 const hasExamples = readExampleIds(examplesDir).length > 0;
 const perLocale = (pattern: string, file: string, id: string) =>
   locales.map((locale) =>
@@ -54,5 +59,8 @@ export default [
     ),
     ...perLocale("api/:name", "routes/api.tsx", "api"),
     ...(hasDocs ? perLocale("componentes/:slug", "routes/component.tsx", "component") : []),
+    ...(hasFamilies
+      ? perLocale("primitivos/:slug", "routes/primitive-family.tsx", "primitive-family")
+      : []),
   ]),
 ] satisfies RouteConfig;

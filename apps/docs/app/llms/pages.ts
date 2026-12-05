@@ -2,18 +2,21 @@ import { compareText } from "@geminexus/reactify/helpers";
 import { sources } from "virtual:docs-mdx-sources";
 
 import { apiDocNames, apiSummary, loadApiDoc, type ApiDoc } from "../api/api-doc";
-import { loadComponentDoc } from "../doc/docs";
+import { siteCatalog } from "../catalog/site-catalog";
+import { loadComponentDoc, loadPrimitiveFamily } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
 import { contentEntries } from "../site/content";
 import {
   apiPageMarkdown,
+  catalogMarkdown,
   componentDocMarkdown,
   llmsComponents,
   llmsFull,
   llmsIndex,
   mdxMarkdown,
+  primitiveFamilyMarkdown,
   type LlmsPage,
   type MarkdownContext,
 } from "./markdown";
@@ -48,15 +51,26 @@ async function requireApi(name: string): Promise<ApiDoc> {
   return doc;
 }
 
-// O `.md` de uma página do conteúdo: o `.mdx` convertido ou o `ComponentDoc`.
+// O `.md` de uma página do conteúdo: o `.mdx` convertido (a lista de peças
+// entra pelo `<ComponentCatalog />`), a família de primitivos ou o `ComponentDoc`.
 async function pageMarkdown(
   entry: ContentEntry,
   context: MarkdownContext,
   covered: Set<string>,
 ): Promise<string> {
   const source = sources[`${entry.locale}/${entry.slug}.mdx`];
-  if (source !== undefined) return mdxMarkdown(source, { ...context, loadApi: loadApiDoc });
-  const doc = await loadComponentDoc(entry.locale, entry.slug.split("/").pop() ?? "");
+  if (source !== undefined) {
+    const blocks = { ComponentCatalog: catalogMarkdown(siteCatalog(entry.locale), context) };
+    return mdxMarkdown(source, { ...context, loadApi: loadApiDoc, blocks });
+  }
+  const slug = entry.slug.split("/").pop() ?? "";
+  if (entry.section === "primitivos") {
+    const family = await loadPrimitiveFamily(entry.locale, slug);
+    const names = family.sections.flatMap((section) => section.api);
+    const apis = await Promise.all(names.map((name) => requireApi(`primitives/${name}`)));
+    return primitiveFamilyMarkdown(family, apis, context);
+  }
+  const doc = await loadComponentDoc(entry.locale, slug);
   for (const name of doc.api) covered.add(name);
   return componentDocMarkdown(doc, await Promise.all(doc.api.map(requireApi)), context);
 }

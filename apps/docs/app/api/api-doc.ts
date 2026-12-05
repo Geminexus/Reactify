@@ -1,5 +1,7 @@
 import { use } from "react";
 
+import { firstSentence } from "./first-sentence";
+
 /**
  * A API de uma peça, gerada dos tipos do kit por `scripts/build-api.mjs`
  * (antes do `dev` e do `build`). O mesmo JSON alimenta a tabela e sai em
@@ -97,14 +99,10 @@ export interface ApiSummary {
 }
 
 export function apiSummary(doc: ApiDoc): ApiSummary {
-  const paragraph = doc.description
-    .split(/\n\s*\n/)[0]
-    .replace(/\s*\n\s*/g, " ")
-    .trim();
   return {
     name: doc.name,
     import: doc.import,
-    description: paragraph.split(/(?<=[.!?])\s/)[0] ?? "",
+    description: firstSentence(doc.description),
     defaults: apiDefaults(doc),
   };
 }

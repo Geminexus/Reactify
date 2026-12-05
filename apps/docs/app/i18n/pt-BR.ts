@@ -1,3 +1,5 @@
+import type { ContrastArea } from "@geminexus/reactify/foundations/contrast";
+
 import type { DocSectionKey } from "../doc/define";
 import type { ComponentGroupId, SectionId } from "../lib/sections";
 
@@ -43,6 +45,15 @@ export interface SiteMessages {
   heroBody: string;
   getStarted: string;
   seeComponents: string;
+  /** As seções da página inicial, abaixo do herói. */
+  homePage: HomeMessages;
+  /** Os blocos vivos das páginas de Estilos. */
+  foundations: FoundationsMessages;
+  /** A lista "Todos os componentes". */
+  catalog: {
+    /** Marca da peça sem página de componente (o link leva à API). */
+    apiOnly: string;
+  };
   sections: Record<SectionId, string>;
   groups: Record<ComponentGroupId, string>;
   /** A página de API de uma peça (`/api/<Nome>`). */
@@ -113,6 +124,56 @@ export interface LlmsMessages {
   api: string;
   /** O link do JSON na página de API em Markdown. */
   apiJson: (href: string) => string;
+}
+
+/** A página inicial: instalação, os dois jeitos de montar, categorias e agentes. */
+export interface HomeMessages {
+  /** Nome do comando de instalação, para o leitor de tela. */
+  install: string;
+  copyInstall: string;
+  modes: {
+    title: string;
+    body: string;
+    /** Título do painel de código por configuração (`FormBuilder`). */
+    byConfig: string;
+    /** Título do painel de código peça por peça (campos convencionais). */
+    byPiece: string;
+    /** Título da tela montada. */
+    result: string;
+  };
+  categories: { title: string; all: string };
+  agents: {
+    title: string;
+    body: string;
+    /** O que é cada arquivo da lista. */
+    files: { index: string; full: string; api: string };
+  };
+}
+
+/** Os rótulos dos blocos vivos de Estilos (a página de Cor). */
+export interface FoundationsMessages {
+  color: {
+    /** Nome do grupo de escolha da marca. */
+    brandPicker: string;
+    /** O arquivo do trecho de CSS da marca. */
+    brandFile: string;
+    /** O anel de foco desenhado na amostra da marca. */
+    focusRing: string;
+    contrast: {
+      /** O botão que abre a lista recolhida (`count` já formatado). */
+      show: (count: string) => string;
+      columns: { sample: string; pair: string; ratio: string; level: string };
+      /** Texto da amostra de um par de texto. */
+      sampleText: string;
+      /** "`fg` sobre `bg`". */
+      over: string;
+      passes: string;
+      fails: string;
+      /** O mínimo do par, já formatado (`4,5`). */
+      minimum: (min: string) => string;
+      areas: Record<ContrastArea, string>;
+    };
+  };
 }
 
 /** A largura de uma moldura de exemplo: celular (390), tablet (820) ou a da página. */
@@ -222,6 +283,52 @@ export const ptBR: SiteMessages = {
     "Casca, formulário, dados e feedback prontos para usar. Monte por configuração ou peça por peça, e ajuste em camadas: tokens, padrões, props e partes, sem fork.",
   getStarted: "Começar",
   seeComponents: "Ver componentes",
+  homePage: {
+    install: "Comando de instalação",
+    copyInstall: "Copiar o comando",
+    modes: {
+      title: "Schema-driven ou convencional",
+      body: "A mesma tela dos dois jeitos. O FormBuilder e os campos soltos usam o mesmo renderizador: o visual e a validação são iguais.",
+      byConfig: "Por configuração",
+      byPiece: "Peça por peça",
+      result: "Resultado",
+    },
+    categories: { title: "Componentes por categoria", all: "Todos os componentes" },
+    agents: {
+      title: "Feito para agentes também",
+      body: "Cada página tem versão em texto, gerada do mesmo dado. O agente não chuta import nem prop.",
+      files: {
+        index: "Índice da doc, com link para cada página em Markdown",
+        full: "A doc inteira num arquivo",
+        api: "Props, eventos, slots e partes de cada peça, em JSON",
+      },
+    },
+  },
+  foundations: {
+    color: {
+      brandPicker: "Cor da marca",
+      brandFile: "app.css",
+      focusRing: "Anel de foco",
+      contrast: {
+        show: (count) => `Ver os ${count} pares e a razão de cada um`,
+        columns: { sample: "Amostra", pair: "Par", ratio: "Razão", level: "AA" },
+        sampleText: "Texto de exemplo",
+        over: "sobre",
+        passes: "AA",
+        fails: "Abaixo do AA",
+        minimum: (min) => `mín. ${min}:1`,
+        areas: {
+          surfaces: "Texto e superfícies",
+          action: "Primária e erro",
+          focus: "Marca, foco e bordas de campo",
+          sidebar: "Barra lateral",
+          states: "Estados",
+          tones: "Tons sólidos e contornos",
+        },
+      },
+    },
+  },
+  catalog: { apiOnly: "API" },
   sections: {
     comecar: "Começar",
     conceitos: "Conceitos",

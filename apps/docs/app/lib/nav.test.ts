@@ -55,6 +55,22 @@ describe("buildNav", () => {
     ]);
   });
 
+  it("põe a página de entrada de Componentes (sem categoria) antes das categorias", () => {
+    const all = entry({ slug: "componentes", section: "componentes", title: "Todos" });
+    const nav = buildNav([...entries, all], "pt-BR");
+    const groups = nav.find((section) => section.id === "componentes")?.groups ?? [];
+    expect(groups[0]).toEqual({
+      id: "componentes",
+      links: [{ slug: "componentes", title: "Todos", href: "/componentes" }],
+    });
+    expect(groups.map((group) => group.id)).toEqual([
+      "componentes",
+      "casca",
+      "navegacao",
+      "feedback",
+    ]);
+  });
+
   it("dá a cada link o endereço do idioma", () => {
     const [comecar] = buildNav(entries, "pt-BR");
     expect(comecar.groups[0].links[0].href).toBe("/comecar/instalacao");

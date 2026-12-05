@@ -61,8 +61,9 @@ function entriesFor(entries: ContentEntry[], locale: string): ContentEntry[] {
 
 /**
  * O menu de um idioma: as seções na ordem de `sectionIds` (seção sem página
- * fica de fora), Componentes por categoria na ordem de `componentGroupIds`, e
- * as páginas por `order` e depois título.
+ * fica de fora), Componentes por categoria na ordem de `componentGroupIds`
+ * (a página sem categoria, a de entrada, num grupo com o `id` da seção antes
+ * delas), e as páginas por `order` e depois título.
  */
 export function buildNav(entries: ContentEntry[], locale: string): NavSection[] {
   const sorted = entriesFor(entries, locale).sort(byOrderThenTitle(locale));
@@ -79,7 +80,9 @@ export function buildNav(entries: ContentEntry[], locale: string): NavSection[] 
       nav.push({ id: section, groups: [{ id: section, links: inSection.map(toLink) }] });
       continue;
     }
-    const groups: NavGroup[] = [];
+    // A página de entrada ("Todos os componentes") vem antes das categorias.
+    const overview = inSection.filter((entry) => entry.group === undefined).map(toLink);
+    const groups: NavGroup[] = overview.length > 0 ? [{ id: section, links: overview }] : [];
     for (const group of componentGroupIds) {
       const links = inSection.filter((entry) => entry.group === group).map(toLink);
       if (links.length > 0) groups.push({ id: group, links });

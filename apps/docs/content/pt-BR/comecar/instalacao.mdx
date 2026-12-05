@@ -7,20 +7,41 @@ order: 1
 
 ## Instale o pacote
 
-O kit sai no npm como `@geminexus/reactify`, com React 19 e Tailwind 4 como pares.
+O kit sai no npm como `@geminexus/reactify`, com React 19 e Tailwind 4 como pares. As fontes vêm dos pacotes `@fontsource-variable`.
 
 ```sh
-pnpm add @geminexus/reactify
+pnpm add @geminexus/reactify @fontsource-variable/inter @fontsource-variable/jetbrains-mono
 ```
 
 ## Carregue o tema
 
-Importe o Tailwind e depois o tema do kit no CSS do app.
+No CSS de entrada do app, o Tailwind, o tema do kit e as duas fontes (Inter no texto, JetBrains Mono no código). O tema já aponta o Tailwind para o código do kit.
 
-### Fontes
+```css
+@import "tailwindcss";
+@import "@geminexus/reactify/styles/theme.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+```
 
-O tema usa Inter no texto e JetBrains Mono no código: carregue as duas.
+A marca é uma variável só; sem ela, vale o azul do kit. Veja [Cor](/estilos/cor).
+
+```css
+:root {
+  --brand: #087cf0;
+}
+```
 
 ## Monte o provider
 
-Ponha o `KitProvider` uma vez na raiz. Ele leva o idioma, os links do router e o tema a todas as peças. Depois, siga para [Customização em camadas](/conceitos/customizacao).
+Ponha o `KitProvider` uma vez na raiz. Ele leva o idioma, os links do router e o tema a todas as peças, e monta o que é global (os avisos e o `confirm()`).
+
+```tsx
+import { KitProvider } from "@geminexus/reactify";
+
+<KitProvider linkRenderer={linkRenderer} currentPath={pathname}>
+  {app}
+</KitProvider>;
+```
+
+Depois, veja [todos os componentes](/componentes) ou comece pelo [Button](/componentes/button).
