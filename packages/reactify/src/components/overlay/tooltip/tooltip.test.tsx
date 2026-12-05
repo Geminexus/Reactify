@@ -206,3 +206,26 @@ describe("Grupo de dicas aninhado", () => {
     expect(screen.getByText(CONTENT)).toBeInTheDocument();
   });
 });
+
+describe("Grupo de dicas sem remontar", () => {
+  it("trocar o delay do KitProvider aninhado não remonta a subárvore", () => {
+    function App({ delay }: { delay: number }) {
+      return (
+        <KitProvider toaster={false}>
+          <KitProvider defaults={{ Tooltip: { delay } }}>
+            <input aria-label="Cliente" />
+          </KitProvider>
+        </KitProvider>
+      );
+    }
+    const { rerender } = render(<App delay={900} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Cliente" }), {
+      target: { value: "Mercado Central" },
+    });
+
+    // O mesmo atraso do grupo de fora (o padrão, 300).
+    rerender(<App delay={300} />);
+
+    expect(screen.getByRole("textbox", { name: "Cliente" })).toHaveValue("Mercado Central");
+  });
+});

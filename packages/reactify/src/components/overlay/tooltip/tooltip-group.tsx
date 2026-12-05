@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, type ReactNode } from "react";
 
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { TooltipProvider } from "../../../primitives/tooltip";
@@ -24,15 +24,15 @@ export function useTooltipDelay(): number {
 /**
  * O provider das dicas do app, que o `KitProvider` monta: as dicas de dentro
  * dividem o grupo (depois de uma abrir, a vizinha abre sem atraso) e o atraso
- * vem da chave `Tooltip` dos padrões. Dentro de outro grupo com o mesmo
- * atraso, não monta outro; com atraso diferente (o `KitProvider` aninhado com
- * outro `defaults.Tooltip.delay`), monta um grupo novo, para as dicas do
- * primitivo (`ActionButton`, `Sidebar`) seguirem o atraso de dentro.
+ * vem da chave `Tooltip` dos padrões. O `KitProvider` aninhado monta sempre
+ * um grupo próprio, com o atraso dele, para as dicas do primitivo
+ * (`ActionButton`, `Sidebar`) seguirem o atraso de dentro. Sempre montado,
+ * para a árvore não mudar de forma (e não remontar a subárvore) quando o
+ * atraso muda; o custo é que as dicas de dentro e as de fora formam grupos
+ * separados.
  */
 export function TooltipGroup({ children }: { children: ReactNode }) {
-  const outerDelay = useContext(TooltipGroupContext);
   const delay = useTooltipDelay();
-  if (outerDelay === delay) return children;
   return (
     <TooltipProvider delay={delay}>
       <TooltipGroupContext.Provider value={delay}>{children}</TooltipGroupContext.Provider>
