@@ -44,17 +44,19 @@ jobs:
 
       # make code:verify (formatação, lint e tipos)
       - name: Formatação
-        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground run format:check
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground --filter @geminexus/reactify-docs run format:check
 
       - name: Lint
-        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground run lint
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground --filter @geminexus/reactify-docs run lint
 
       - name: Typecheck
-        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook run typecheck
+        run: pnpm --filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-docs run typecheck
 
       # make test:unit
       - name: Unit
-        run: pnpm --filter @geminexus/reactify run test
+        run: |
+          pnpm --filter @geminexus/reactify run test
+          pnpm --filter @geminexus/reactify-docs run test
 
       # make code:lint-workflows (mesma tag do ACTIONLINT_VERSION do Makefile)
       - name: Workflows (actionlint)
@@ -99,6 +101,8 @@ jobs:
           pnpm --filter @geminexus/reactify-playground run build
           timeout 300 pnpm --filter @geminexus/reactify-playground run test:e2e
 
-      # make storybook:build
-      - name: Bancada estática
-        run: pnpm --filter @geminexus/reactify-storybook run storybook:build
+      # make test:docs (o build dele cobre o do `docs:build`)
+      - name: Site (e2e)
+        run: |
+          pnpm --filter @geminexus/reactify-docs run build:e2e
+          timeout 300 pnpm --filter @geminexus/reactify-docs run test:e2e

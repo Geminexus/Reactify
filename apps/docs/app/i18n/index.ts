@@ -2,17 +2,18 @@ import { createContext, useContext } from "react";
 
 import { defaultLocale, locales, type Locale } from "../lib/locale";
 import { ptBR, type SiteMessages } from "./pt-BR";
+import { testEn } from "./test-en";
 
 export type { SiteMessages };
 
 /** O dicionário da interface de cada idioma ativo. */
-const dictionaries: Record<Locale, SiteMessages> = { "pt-BR": ptBR };
+const dictionaries: Record<Locale, SiteMessages> = { "pt-BR": ptBR, en: testEn };
 
 /**
  * O locale do kit para cada idioma do site: o `KitProvider` escolhe por ele o
  * catálogo de mensagens do kit e a formatação (o `en` do site usa o `en-US`).
  */
-const kitLocales: Record<Locale, string> = { "pt-BR": "pt-BR" };
+const kitLocales: Record<Locale, string> = { "pt-BR": "pt-BR", en: "en-US" };
 
 function isLocale(value: string | undefined): value is Locale {
   return (locales as readonly string[]).includes(value ?? "");

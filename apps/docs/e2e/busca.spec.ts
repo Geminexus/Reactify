@@ -1,0 +1,29 @@
+import { expect, test } from "./fixtures";
+
+// Jornada: buscar. O índice do Pagefind é o do build; a paleta abre pelo
+// botão e pelo atalho.
+test("acha o Button e abre a página dele", async ({ page }) => {
+  await page.goto("");
+  await page.getByRole("button", { name: "Buscar na doc" }).click();
+  const palette = page.getByRole("dialog", { name: "Buscar na doc" });
+  await palette.getByRole("combobox").fill("Button");
+
+  const result = palette.getByRole("option", { name: /^Button\b/ }).first();
+  await expect(result).toBeVisible();
+  await result.click();
+  await expect(page).toHaveURL(/\/Reactify\/componentes\/button\/?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Button" })).toBeVisible();
+});
+
+test("sem resultado, avisa e oferece todos os componentes", async ({ page }) => {
+  await page.goto("comecar/instalacao/");
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Buscar na doc" });
+  await palette.getByRole("combobox").fill("qwjkzzv");
+
+  const empty = palette.getByRole("group", { name: "Nada encontrado" });
+  await expect(empty.getByRole("option")).toHaveCount(1);
+  await empty.getByRole("option", { name: "Todos os componentes" }).click();
+  await expect(page).toHaveURL(/\/Reactify\/componentes\/?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Todos os componentes" })).toBeVisible();
+});

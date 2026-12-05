@@ -1,6 +1,7 @@
 name: Pages
 
-# Publica a vitrine (Storybook estático de apps/storybook) no GitHub Pages.
+# Publica o site de docs (apps/docs, estático e pré-renderizado) no GitHub
+# Pages, em /Reactify/. A bancada (Storybook) não é publicada.
 # O dono liga o Pages com a fonte GitHub Actions (Settings > Pages).
 
 on:
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   deploy:
-    # Desligado até a vitrine pública: o dono liga a variável quando publicar
+    # Desligado até o site público: o dono liga a variável quando publicar
     # (Settings > Secrets and variables > Actions > Variables: PAGES_ENABLED=true).
     if: vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
@@ -39,13 +40,23 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # make storybook:build
-      - name: Vitrine estática
-        run: pnpm --filter @geminexus/reactify-storybook run storybook:build
+      # DOCS_BASE=/Reactify/ make docs:build: as páginas, os assets, o índice
+      # da busca, os textos para agentes e o `404.html` (o fallback do site para
+      # endereço sem página) saem na raiz de `build/client`, prontos para a base.
+      # A origem publicada (https://<dono>.github.io) vai para os links absolutos
+      # do `llms.txt` e dos `.md` (DOCS_SITE_URL).
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Site estático
+        run: pnpm --filter @geminexus/reactify-docs run build
+        env:
+          DOCS_BASE: /Reactify/
+          DOCS_SITE_URL: ${{ steps.pages.outputs.origin }}
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: apps/storybook/storybook-static
+          path: apps/docs/build/client
 
       - name: Deploy
         id: deployment

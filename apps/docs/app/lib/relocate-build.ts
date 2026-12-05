@@ -1,4 +1,12 @@
-import { existsSync, readdirSync, renameSync, rmdirSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  renameSync,
+  rmdirSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 
 const isDir = (file: string) => statSync(file).isDirectory();
@@ -74,4 +82,15 @@ export function removeResourceData(clientDir: string, paths: readonly string[]):
   for (const item of paths) {
     rmSync(path.join(clientDir, ...`${item}.data`.split("/").filter(Boolean)), { force: true });
   }
+}
+
+/**
+ * Copia o fallback de SPA (`__spa-fallback.html`) para o `404.html` da raiz
+ * de `client`: o Pages o serve a todo endereço sem arquivo, e o router abre
+ * nele a página "não encontrada" do site, já na base. Rode depois do
+ * `relocateBuild`. Sem fallback, nada muda.
+ */
+export function writeNotFoundPage(clientDir: string): void {
+  const fallback = path.join(clientDir, "__spa-fallback.html");
+  if (existsSync(fallback)) copyFileSync(fallback, path.join(clientDir, "404.html"));
 }

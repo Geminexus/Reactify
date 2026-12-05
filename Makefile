@@ -43,7 +43,7 @@ REF ?= origin/main
         setup\:init setup\:hooks deps\:install \
         code\:verify code\:lint code\:format code\:typecheck code\:build code\:lint-workflows \
         test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
-        test\:playground test\:scripts \
+        test\:playground test\:docs test\:scripts \
         gate\:full gate\:forbidden gate\:changeset \
         storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
         docs\:up docs\:build \
@@ -172,6 +172,14 @@ test\:playground: code\:build ## Build da lib, tsc e vite build do playground, e
 	$(PNPM) --filter $(PLAYGROUND) run build
 	$(RUN) $(TOOLS_IMAGE) timeout 300 pnpm --filter $(PLAYGROUND) run test:e2e
 
+# Site: as jornadas críticas (navegação, componente, busca, tema e idioma), em
+# paralelo, sobre o build do e2e (`apps/docs/build-e2e`: base `/Reactify/` do
+# Pages e o idioma de teste `en`), fora do `build` publicável. O `vite preview`
+# sobe na 16108 dentro do container, sem publicar: não briga com o `docs:up`.
+test\:docs: tools-image ## Build do site para o e2e e as jornadas críticas (Playwright)
+	$(RUN) $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build:e2e && \
+	  timeout 300 pnpm --filter $(DOCS) run test:e2e'
+
 # Os testes dos scripts da raiz (release-guard, bootstrap, gate de termos), sem
 # rede nem git de verdade: `npm view` e o estado do repo são simulados.
 test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
@@ -180,8 +188,26 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # ── gate ────────────────────────────────────────────────────────────────────
 # Sem CI ligada, este é o gate: o `pre-push` o roda. O `ci.yml` (atrás de
 # `CI_ENABLED`) o espelha; ao mudar este alvo, mude o workflow (e o inverso).
-gate\:full: code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer test\:playground storybook\:build ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
-	@echo "gate:full: ok"
+#
+# O site entra pelo `test:docs`: o build dele pré-renderiza toda rota que o
+# `docs:build` gera, na base do Pages (e mais o idioma de teste), então um
+# segundo build não provaria nada novo. Ele não depende de nenhum outro passo
+# (lê o fonte do kit, não o `dist`): roda em paralelo aos outros, com o log em
+# `.cache/gate-docs.log`, e o gate espera os dois. Só o resumo das jornadas
+# aparece; na falha, o fim do log.
+GATE_STEPS := code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden \
+	gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer \
+	test\:playground
+
+gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
+	@$(MAKE) --no-print-directory test:docs > .cache/gate-docs.log 2>&1 & docs=$$!; \
+	$(MAKE) --no-print-directory $(GATE_STEPS); steps=$$?; \
+	wait $$docs; site=$$?; \
+	echo "==> test:docs (em paralelo; log completo em .cache/gate-docs.log)"; \
+	if [ $$site -eq 0 ]; then grep -E "^ +(✓|✘|-)|passed|failed|flaky" .cache/gate-docs.log; \
+	else tail -n 80 .cache/gate-docs.log; fi; \
+	if [ $$steps -ne 0 ] || [ $$site -ne 0 ]; then echo "gate:full: falhou"; exit 1; fi; \
+	echo "gate:full: ok"
 
 # Falha se algum arquivo versionável tiver termo proibido (lista em base64).
 gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público
@@ -260,5 +286,5 @@ repo\:shell: tools-image ## Shell interativo na imagem de ferramentas
 repo\:clean: ## Remove node_modules, builds e artefatos de teste
 	rm -rf node_modules packages/*/node_modules apps/*/node_modules \
 	       packages/reactify/dist apps/storybook/storybook-static apps/playground/dist \
-	       apps/docs/build apps/docs/.react-router \
+	       apps/docs/build apps/docs/build-e2e apps/docs/.react-router \
 	       test-results playwright-report apps/*/test-results apps/*/playwright-report

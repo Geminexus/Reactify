@@ -3,9 +3,26 @@
  * outro idioma ganha prefixo (`/en/components/button`). Idioma novo entra
  * aqui, com o dicionário em `app/i18n` e o conteúdo em `content/<idioma>`.
  */
-export const locales = ["pt-BR"] as const;
+const allLocales = ["pt-BR", "en"] as const;
+export type Locale = (typeof allLocales)[number];
 export const defaultLocale = "pt-BR";
-export type Locale = (typeof locales)[number];
+
+// O valor que o `define` do Vite fixa no bundle (`vite.config.ts`).
+declare const __DOCS_TEST_LOCALE__: boolean | undefined;
+
+/**
+ * O `en` é, por ora, o idioma de teste: ligado só no build do e2e
+ * (`DOCS_TEST_LOCALE=1`), sem conteúdo traduzido, para provar a troca de
+ * idioma e a queda para o pt-BR. No bundle vale o `define`; no Node (a
+ * config e as rotas do build, os unitários), a variável de ambiente.
+ */
+const testLocale =
+  typeof __DOCS_TEST_LOCALE__ === "boolean"
+    ? __DOCS_TEST_LOCALE__
+    : globalThis.process?.env?.DOCS_TEST_LOCALE === "1";
+
+/** Os idiomas ativos no build. */
+export const locales: readonly Locale[] = testLocale ? allLocales : ["pt-BR"];
 
 /** A página resolvida de um endereço: idioma do conteúdo, slug e se caiu no padrão. */
 export interface ResolvedPath {
