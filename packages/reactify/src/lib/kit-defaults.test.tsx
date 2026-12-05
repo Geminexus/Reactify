@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
 import {
+  classStateComponents,
   KitDefaults,
   useKitDefaults,
   type KitCommonProps,
@@ -188,6 +189,16 @@ describe("useKitDefaults", () => {
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatch(/^Card\.variant: /);
     expect(messages[0]).toContain('"text"');
+    warn.mockRestore();
+  });
+
+  it("objeto na global com chave desconhecida aparece no aviso como JSON", () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const wrapper = tree(responsiveGlobal({ variant: { tablet: "tonal" } }));
+    expect(renderHook(() => useKitDefaults("Card", {}), { wrapper }).result.current).toEqual({});
+    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+      'Card não aceita variant {"tablet":"tonal"} do global; usando o padrão da peça.',
+    ]);
     warn.mockRestore();
   });
 
@@ -517,11 +528,37 @@ describe("classNames por função do estado nos padrões", () => {
   type OrderPart = "prependIcon" | "spinner";
   type OrderClassNames = ClassNames<OrderPart, OrderState>;
 
+  // O Button entra no conjunto com estado na Task 4; até lá, o teste o põe e o
+  // tira (só se não estava).
+  let addedButton = false;
+  beforeAll(() => {
+    addedButton = !classStateComponents.has("Button");
+    classStateComponents.add("Button");
+  });
+  afterAll(() => {
+    if (addedButton) classStateComponents.delete("Button");
+  });
+
   function resolveOrder(classNames: OrderClassNames | undefined, wrapper: ReturnType<typeof tree>) {
     const props = { classNames } as unknown as Partial<KitComponentDefaults["Button"]>;
     const result = renderHook(() => useKitDefaults("Button", props), { wrapper }).result.current;
     return (result.classNames ?? {}) as OrderClassNames;
   }
+
+  it("função na parte de peça sem estado avisa e junta só as strings", () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const defaults = {
+      Card: { classNames: { title: () => "pedido-atrasado" } },
+    } as unknown as KitDefaults;
+    const props = { classNames: { title: "pedido-titulo" } };
+    const wrapper = tree({ Card: { classNames: { title: "pedido-base" } } }, defaults);
+    const result = renderHook(() => useKitDefaults("Card", props), { wrapper }).result.current;
+    expect(result.classNames).toEqual({ title: "pedido-base pedido-titulo" });
+    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+      "Card.classNames.title: função só vale em peça com estado; usando só as strings.",
+    ]);
+    warn.mockRestore();
+  });
 
   it("junta a string do padrão e a função da instância, avaliada com o estado", () => {
     const wrapper = tree({ Button: { classNames: { prependIcon: "order-base" } } });

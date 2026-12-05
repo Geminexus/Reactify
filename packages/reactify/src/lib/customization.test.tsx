@@ -67,6 +67,7 @@ describe("resolvePartClass", () => {
       // @ts-expect-error peça sem estado só aceita string por parte
       row: () => "late",
     };
-    expect([typeof stateful.row, typeof plain.row]).toEqual(["function", "function"]);
+    void plain;
+    expect(resolvePartClass(stateful.row, { late: true })).toBe("late");
   });
 });
