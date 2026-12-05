@@ -200,6 +200,15 @@ function OrdersLayout() {
 }
 ```
 
+## Motor de dados
+
+`useCollection(items, opções)` busca, ordena e pagina em memória, com o
+estado controlado ou não. A `List` continua só de apresentação: o dev compõe
+o motor com os campos, a `List` e a `Pagination`. A busca ignora caixa e
+acento; uma ordem que não é campo entra por `sortBy`.
+
+<Canvas of={UtilitiesStories.MotorDeDados} />
+
 ## Movimento
 
 `listItemPresence()` devolve as props de `motion` para um item de lista que

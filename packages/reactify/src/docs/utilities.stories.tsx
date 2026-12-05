@@ -1,6 +1,7 @@
-import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 
 import {
+  CollectionEngine,
   ContainerBreakpoints,
   CustomerForm,
   CustomerFormEnglish,
@@ -148,6 +149,26 @@ export const Responsivo = meta.story({
     },
   },
   render: () => <MediaQueryBadge />,
+});
+
+export const MotorDeDados = meta.story({
+  name: "Motor de dados",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `List` só mostra; a busca, a ordem e a página vêm do `useCollection`, composto pelo dev com um `TextField`, um `SelectField`, a `List` em `layout="grid"` e a `Pagination`. A busca ignora caixa e acento (“cafe” acha “Café”), e “Mais vendidos” é um `sortBy` próprio, fora dos campos.',
+      },
+    },
+  },
+  render: () => <CollectionEngine />,
+  play: async ({ canvas }) => {
+    const list = () => canvas.getByRole("list", { name: "Produtos" });
+    await expect(within(list()).getAllByRole("listitem")[0]).toHaveTextContent("Filtro de papel");
+    await userEvent.type(canvas.getByLabelText("Buscar produto"), "cafe");
+    await waitFor(() => expect(within(list()).getAllByRole("listitem")).toHaveLength(3));
+    await expect(within(list()).getByText("Café moído extraforte 500 g")).toBeInTheDocument();
+  },
 });
 
 export const Cortes = meta.story({
