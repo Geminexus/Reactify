@@ -172,7 +172,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | -------------------------- | -------------------------------------------------------- | -------------------------------------------- |
 | Button                     | ação clicável (carregando, sucesso, motivo do bloqueio)  | `actions/button/button`                      |
 | ActionMenu                 | menu de ações a partir de uma lista de configs           | `actions/action-menu/action-menu`            |
-| ActionBar                  | barra de ações de uma página ou painel                   | `actions/action-bar/action-bar`              |
+| ActionBar                  | barra de ações de uma página, painel ou seleção          | `actions/action-bar/action-bar`              |
 | Card                       | agrupar conteúdo numa superfície                         | `content/card/card`                          |
 | Chip                       | estado ou etiqueta curta (inclui `stamp`)                | `content/chip/chip`                          |
 | CodeBlock                  | trecho de código com destaque                            | `content/code-block/code-block`              |
@@ -531,6 +531,41 @@ cartões ficam estreitos.
     <Metric label="Receita no mês" value={48200} format="currency" />
   </div>
 </div>
+```
+
+## Ações
+
+- `ActionConfig` é o formato de ação da barra, do menu e da paleta:
+  `{ id, label, onSelect }` ou `{ id, label, href }`, e mais `icon`, `show`,
+  `disabled` (texto vira o motivo), `destructive`, `loading` (desabilita e
+  mostra o indicador) e `confirm` (`{ title, description?, confirmLabel }`:
+  pergunta pelo `confirm()` do kit antes do `onSelect`; o tom destrutivo vem
+  do `destructive`). Ação com `href` não aceita `confirm`: o tipo barra, e em
+  JS ele é ignorado com aviso em dev.
+- `ActionBar`: `children` no início (`"3 selecionados"`; texto solto corta com
+  tooltip, texto dentro de um elemento vai num `TruncatedText`),
+  `primaryAction` no fim e `actions` no meio. Com `aria-label`, é um `group`.
+  `overflowBelow` (padrão 360, em px, a barra menos o início) leva as ações
+  para "Mais ações" quando falta espaço; `false` nunca recolhe. A barra mede a
+  própria largura: num contêiner do tamanho do conteúdo (ações num cabeçalho
+  em linha), passe `false`. No `headerActions` do `Card`, o `false` já vem.
+
+```tsx
+<ActionBar
+  aria-label="Ações dos pedidos selecionados"
+  primaryAction={{ id: "invoice", label: "Faturar pedidos", loading: saving, onSelect: invoice }}
+  actions={[
+    {
+      id: "cancel",
+      label: "Cancelar pedidos",
+      destructive: true,
+      confirm: { title: "Cancelar 3 pedidos?", confirmLabel: "Cancelar pedidos" },
+      onSelect: cancel,
+    },
+  ]}
+>
+  3 selecionados
+</ActionBar>
 ```
 
 ## Feedback

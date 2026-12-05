@@ -125,6 +125,69 @@ describe("CommandPalette", () => {
     expect(screen.getByText("Nenhuma ação encontrada.")).toBeInTheDocument();
   });
 
+  it("comando com confirm fecha a paleta antes de perguntar e só roda ao confirmar", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    const groups: CommandGroupConfig[] = [
+      {
+        id: "orders",
+        label: "Pedidos",
+        items: [
+          {
+            id: "cancel",
+            label: "Cancelar pedido",
+            destructive: true,
+            confirm: { title: "Cancelar o pedido PED-1042?", confirmLabel: "Cancelar pedido" },
+            onSelect: onCancel,
+          },
+        ],
+      },
+    ];
+    const pick = async () => {
+      await user.keyboard("{Control>}k{/Control}");
+      await user.click(await screen.findByRole("option", { name: "Cancelar pedido" }));
+      // A paleta já fechou: a pergunta fica sozinha.
+      const dialog = await screen.findByRole("alertdialog", {
+        name: "Cancelar o pedido PED-1042?",
+      });
+      await waitFor(() => expect(screen.queryByRole("combobox")).not.toBeInTheDocument());
+      return dialog;
+    };
+    render(
+      <KitProvider>
+        <CommandPalette groups={groups} />
+      </KitProvider>,
+    );
+
+    const first = await pick();
+    await user.click(within(first).getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(onCancel).not.toHaveBeenCalled();
+
+    const second = await pick();
+    await user.click(within(second).getByRole("button", { name: "Cancelar pedido" }));
+    await waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
+  });
+
+  it("comando em andamento fica ocupado e desabilitado", () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        groups={[
+          {
+            id: "orders",
+            label: "Pedidos",
+            items: [{ id: "sync", label: "Sincronizar estoque", loading: true, onSelect: vi.fn() }],
+          },
+        ]}
+      />,
+    );
+
+    const option = screen.getByRole("option", { name: "Sincronizar estoque" });
+    expect(option).toHaveAttribute("aria-busy", "true");
+    expect(option).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("Enter executa o item ativo e fecha", async () => {
     const onSend = vi.fn();
     const onCreate = vi.fn();

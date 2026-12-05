@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { ActionBar } from "./action-bar";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 import type { ActionConfig } from "../action-menu/action-menu";
 
 /**
@@ -188,6 +189,31 @@ describe("ActionBar", () => {
     expect(
       firstAction.compareDocumentPosition(primaryButton) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("link com confirm segue sem perguntar, como no menu e na paleta", async () => {
+    const user = userEvent.setup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onSelect = vi.fn();
+    // Fora do tipo de propósito: em JS, a combinação chega.
+    const action = {
+      id: "open",
+      label: "Abrir fatura",
+      href: "#fatura",
+      confirm: { title: "Abrir?", confirmLabel: "Abrir" },
+      onSelect,
+    } as unknown as ActionConfig;
+    render(
+      <KitProvider>
+        <ActionBar primaryAction={action} />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("link", { name: "Abrir fatura" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("ação com href não aceita confirm"));
+    error.mockRestore();
   });
 
   it("como barra, repassa as props nativas e recolhe pela própria largura", async () => {

@@ -8,6 +8,9 @@ import { densityClass, surfaceProps, type KitDensity } from "../../../foundation
 
 export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
 
+// No cabeçalho, a `ActionBar` não recolhe (a caixa mede o conteúdo, não a linha).
+const headerActionsDefaults: KitDefaults = { ActionBar: { overflowBelow: false } };
+
 /**
  * As partes internas do cartão, para `classNames`: `header` (o contêiner do
  * cabeçalho, que guarda título e linha de apoio e, com `headerActions`, vira
@@ -175,7 +178,9 @@ export function Card(allProps: CardProps) {
             <>
               <div className="flex min-w-0 flex-col gap-1">{texts}</div>
               <div className={cn("flex shrink-0 items-center gap-2", classNames?.headerActions)}>
-                {headerActions}
+                {/* A caixa das ações tem o tamanho delas: a `ActionBar` aqui se
+                    veria sempre estreita e recolheria. A prop da instância vence. */}
+                <KitDefaults value={headerActionsDefaults}>{headerActions}</KitDefaults>
               </div>
             </>
           ) : (

@@ -17,7 +17,8 @@ import {
   CommandInput,
   CommandList,
 } from "../../../primitives/command";
-import { runAction } from "../../actions/action-menu/run-action";
+import { asksConfirm, runAction } from "../../actions/action-menu/run-action";
+import { KitIcon } from "../../../lib/kit-icon";
 import { DialogClose } from "../../../primitives/dialog";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { cn } from "../../../lib/utils";
@@ -437,7 +438,14 @@ function CommandPaletteItem({
   const content = (
     <ListItem
       density="compact"
-      icon={actionIcon(item, icons)}
+      // Em andamento, o indicador do kit (parado com movimento reduzido) no lugar do ícone.
+      icon={
+        item.loading ? (
+          <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
+        ) : (
+          actionIcon(item, icons)
+        )
+      }
       title={item.label}
       description={disabledReason(item) ?? item.description}
       disabled={disabled}
@@ -463,18 +471,21 @@ function CommandPaletteItem({
       disabled={disabled}
       aria-keyshortcuts={keys.length > 0 ? ariaKeyShortcuts(keys) : undefined}
       onSelect={() => {
-        const ran = runAction({
+        // Com confirmação, a paleta fecha antes, como o menu: a pergunta fica
+        // sozinha na tela. Sem ela, roda primeiro (o link escondido ainda está
+        // montado) e fecha depois.
+        const asks = asksConfirm(item);
+        if (asks) onDone();
+        void runAction({
           ...item,
           onSelect: () => {
             if (href !== undefined) linkHost.current?.querySelector("a")?.click();
             item.onSelect?.();
           },
         });
-        // Sem confirmação, roda e fecha na hora. Com ela, a paleta espera
-        // aberta embaixo da pergunta e só fecha se a pessoa confirmar.
-        if (!item.confirm) onDone();
-        else void ran.then((confirmed) => confirmed && onDone());
+        if (!asks) onDone();
       }}
+      aria-busy={item.loading || undefined}
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
       // menos o recuo (Raio Aninhado). 44px de toque no celular.
       className={cn(
