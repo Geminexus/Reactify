@@ -1,8 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Card } from "./card";
 import { ActionBar } from "../../actions/action-bar/action-bar";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("Card como seção", () => {
   it("com headingLevel, expõe region nomeada e heading do nível", () => {
@@ -73,7 +77,6 @@ describe("Card como seção", () => {
 
     expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
-    vi.unstubAllGlobals();
   });
 
   it("sem headingLevel, preserva o aria-labelledby do consumidor", () => {
