@@ -1,9 +1,10 @@
 /*
- * Padrão de página da vitrine (as próximas peças do kit copiam este arquivo):
+ * Padrão de story da bancada (as próximas peças do kit copiam este arquivo):
  * - `meta` com `title: "<Seção>/<Peça>"`, `component`, `args` realistas e
  *   `argTypes` com descrição em pt-BR para as props próprias da peça;
  * - props herdadas do Base UI ficam fora dos `argTypes` (ou `control: false`);
- * - `parameters.docs.description.component` com o propósito da peça;
+ * - `parameters.docs.description.component` com uma linha de propósito (o
+ *   "Quando usar" mora no site);
  * - a story `Playground` primeiro, depois os exemplos como stories em objeto
  *   (o quadro de variantes e estados é a story `Variantes`);
  * - callbacks dentro de objetos de config (`fn()` num `ActionConfig`) não
@@ -101,18 +102,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Dispara uma ação. O rótulo é um verbo que diz o que acontece ("Criar projeto", "Salvar"), nunca "OK".
-
-**Quando usar**
-- \`variant="flat" color="primary"\` para a ação principal da área, uma só por vez.
-- \`outlined\` (padrão) para as demais ações; \`text\` para ações discretas em linhas e barras.
-- \`color="destructive"\` para apagar ou interromper, sempre com ícone e texto, e com confirmação quando não dá para desfazer.
-- \`size="icon"\` quando o ícone é conhecido e o espaço é curto; o \`aria-label\` é obrigatório.
-
-**Quando não usar**
-- Para ir a outra página no meio do texto: use \`variant="plain"\` (ou \`render\` com um \`<a>\`).
-- Para várias ações de uma mesma entidade: use \`ActionBar\` ou \`ActionMenu\`.
-- Para ligar e desligar uma opção: use um switch, não um botão.`,
+        component:
+          'Dispara uma ação. O rótulo é um verbo que diz o que acontece ("Criar projeto", "Salvar"), nunca "OK".',
       },
     },
   },
