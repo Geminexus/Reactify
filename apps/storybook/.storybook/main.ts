@@ -11,8 +11,9 @@ export default defineMain({
   // stories ficam em `public/products/`), sem depender de rede.
   staticDirs: ["../public"],
   addons: [
-    // O MDX do Storybook não traz GFM: sem o plugin, tabela em Markdown sai
-    // como parágrafo de barras e hífens.
+    // Sem efeito hoje: nenhuma MDX entra no glob. O GFM (tabela em Markdown)
+    // fica só até o site levar as MDX de `legacy/`; aí sai, com o `remark-gfm`
+    // do `package.json`.
     {
       name: "@storybook/addon-docs",
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },

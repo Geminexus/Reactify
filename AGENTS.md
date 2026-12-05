@@ -13,7 +13,7 @@ npm, nunca de rota, API ou domínio de quem o usa.
 | Caminho                                   | O que é                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`                                                                                          |
-| `apps/storybook/`                         | A bancada (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                            |
+| `apps/storybook/`                         | A bancada (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                             |
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
 | `.claude/skills/`                         | As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories`, `ui-review`), as de processo (`tdd`, `diagnosticar`, `git-commit`, `git-workflow`) e a `impeccable` (desenho e acabamento de UI) |
 | `.claude/agents/`                         | Os agentes `impeccable-*` (revisão de acabamento, de motion e afins)                                                                                                                                          |
@@ -266,9 +266,10 @@ sempre apontando para o `dist`:
 
 Fora do `dist` (excluídos do build): `*.test.*`, `*-examples.*`,
 `*.fixture.*` e `*.fixtures.*` (dois padrões, sem renomear), `src/docs` (só a
-tabela de partes) e `src/test`. Stories não entram no pacote. Subcaminho público novo exige atualizar `exports`, o
-`exports.test.ts` e a tabela do guia do consumidor
-(`packages/reactify/AGENTS.md`).
+tabela de partes) e `src/test`. Stories não entram no pacote. Subcaminho
+público novo exige atualizar `exports`, o `exports.test.ts`, a tabela do guia
+do consumidor (`packages/reactify/AGENTS.md`) e a lista de permitidos do
+`apps/storybook/eslint.config.js`.
 
 Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 `LICENSE` e `CHANGELOG.md`; o `make test:pack` confere.
@@ -307,7 +308,7 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    `/primitives/<x>`, `/foundations/<...>`, `/lib/<setup>` e `/helpers` (a
    bancada os resolve no fonte, pelo `kitAlias` de `.storybook/kit-alias.ts`).
    Interno sem caminho público não entra na story: use o equivalente público
-   ou teste-o no unitário do pacote. Arg que não é prop entra por
+   ou teste-o no unitário do pacote (o lint da bancada barra o import). Arg que não é prop entra por
    `preview.type<{ args: { ... } }>().meta({ ... })`.
 2. `title: "<Seção>/<Componente>"` e `component: X`.
 3. `args` completos, com valores realistas, e `argTypes` para toda prop:
@@ -318,7 +319,8 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    `docs show` a entrega às ferramentas). A bancada não gera página de docs:
    sem `docs.page` e sem os blocos "Quando usar", que moram no site. Peça com
    variantes visuais ganha uma story `Variantes` com o quadro de variantes e
-   estados (modelo: `stories/actions/button.stories.tsx`).
+   estados (modelo: `stories/actions/button.stories.tsx`). Story antiga que
+   ainda traz os blocos perde-os quando for tocada.
 5. A primeira story exportada é `Playground`, com todos os controles. Se uma
    combinação exige outra prop (`size="icon"` e `aria-label`), o `render` do
    Playground a deriva.
@@ -341,8 +343,10 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
 As 4 skills ficam em `.claude/skills/`. Cada uma manda imprimir o texto
 completo com `make storybook:skills ARGS="<skill>"`. Esse texto escreve os comandos como
 `npx storybook tools <args>`: rode-os como `make storybook:tools ARGS="<args>"`. Caminho
-absoluto vai como o container o vê (`/repo/apps/storybook/...`); arquivo de
-story, relativo a `apps/storybook` (`stories/actions/button.stories.tsx`).
+absoluto vai como o container o vê: `/repo/packages/reactify/src/...` para
+componente (como no `stories find-by-component`) e `/repo/apps/storybook/stories/...`
+para story. Arquivo de story em `test run` vai relativo a `apps/storybook`
+(`stories/actions/button.stories.tsx`).
 
 Para toda mudança visual (criar, mudar ou apagar componente, story, estilo,
 tema ou token), siga em ordem; invoque as skills dos passos 1 e 2 antes de
