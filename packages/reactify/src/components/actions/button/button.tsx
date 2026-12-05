@@ -68,7 +68,7 @@ type ButtonSize = ButtonSizeName;
 
 // Raio do traço da borda de carregamento na pílula no tamanho fixo: a base da
 // tabela por breakpoint (metade da altura, a do celular e a de mesa).
-const pillLoadingRadiusClasses = buttonPillRadiusTables.screen.base as Record<ButtonSize, string>;
+const pillLoadingRadiusClasses = buttonPillRadiusTables.screen.base;
 
 // `plain` é o texto solto, com a cara de link: sublinhado da marca, sem caixa.
 // No celular, o `after` estende a área de toque a 44px sem mudar a altura do

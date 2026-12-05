@@ -567,6 +567,10 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * exceção: `{ mobile: v }` vale `v` abaixo do breakpoint de celular e, dele
  * para cima, o padrão em vigor (o do `KitDefaults`, resolvido por breakpoint;
  * onde ele não tem valor, o da peça, em `pieceDefaults`), pelo `composeMobile`.
+ * Toda peça com chave que aceita breakpoint passa `pieceDefaults` com o padrão
+ * dela nessa chave: sem ele, um padrão como `{ lg: x }` não tem valor no
+ * breakpoint de celular, e o `{ mobile: v }` da instância fica como veio (o
+ * padrão do `KitDefaults` se perde, sem aviso).
  *
  * `className` e cada parte de `classNames` saem da soma pelo `cn` do kit,
  * de fora para dentro e por último a instância; parte `undefined` num nível
@@ -582,6 +586,12 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * classe do `hideClass`, pelo escopo de breakpoint (`ResponsiveScopeProvider`)
  * e o `display.mobileBreakpoint` em vigor, somada por último ao `className`;
  * a prop `hide` sai das props devolvidas e não chega ao DOM.
+ *
+ * @param component A chave do componente em `KitComponentDefaults` (`"Button"`).
+ * @param props As props da instância.
+ * @param pieceDefaults O padrão da peça por chave (`{ size: "md" }`), o que vale
+ *   acima do breakpoint de celular no `{ mobile: v }` onde o `KitDefaults` não
+ *   tem valor. Obrigatório na prática para toda chave que aceita breakpoint.
  */
 export function useKitDefaults<
   C extends KitComponentName,
