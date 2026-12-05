@@ -1,6 +1,7 @@
 import { useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { ActionButton } from "./action-button";
+import { buttonHeights } from "../button/button-parts";
 import { ActionMenu, visibleActions, type ActionConfig } from "../action-menu/action-menu";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -17,11 +18,15 @@ export type ActionBarVariant = "plain" | "bar";
 
 /**
  * As partes internas da barra, para `classNames`: `start` (o início, com o
- * `children`), `action` (o botão de cada ação comum) e `primary` (o botão da
- * ação principal). A raiz é o `className`.
+ * `children`; o `gap` dele, `gap-2` por padrão, separa as peças de dentro),
+ * `action` (o botão de cada ação comum) e `primary` (o botão da ação
+ * principal). A raiz é o `className`.
  */
 export const actionBarParts = ["start", "action", "primary"] as const;
 export type ActionBarPart = (typeof actionBarParts)[number];
+
+/** Sem `size` próprio: o dos padrões do `Button`, o mesmo que os botões da barra recebem. */
+const noButtonSize: { size?: keyof typeof buttonHeights } = {};
 
 /** Largura da barra, em px, abaixo da qual ela recolhe quando `overflowBelow` não vem. */
 const defaultOverflowBelow = 360;
@@ -98,6 +103,8 @@ export function ActionBar(allProps: ActionBarProps) {
   // Ref por estado: a barra pode nascer vazia (null) e aparecer depois.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   const [start, setStart] = useState<HTMLDivElement | null>(null);
+  // Os botões da barra seguem o `size` dos padrões do `Button`; o início acompanha.
+  const { size: buttonSize = "md" } = useKitDefaults("Button", noButtonSize);
   const hasStart = hasContent(children);
   const text = typeof children === "string" || typeof children === "number" ? children : null;
   // O início, pelo observer compartilhado do kit. O texto entra nos deps: cortado,
@@ -163,16 +170,18 @@ export function ActionBar(allProps: ActionBarProps) {
           // das ações desce de linha e o início nunca vai a 0. Cabendo, cresce
           // até o espaço livre e o texto longo corta, sem quebrar linha.
           className={cn(
-            // A altura de um botão (44px no celular, 36px a partir de 640px):
-            // sozinho na linha, o texto não encosta no fio da barra.
-            "flex min-h-11 min-w-0 flex-[1_999_min(8rem,100%)] items-center text-ui tabular-nums sm:min-h-9",
+            // A altura dos botões da barra (o tamanho dos padrões do `Button`):
+            // sozinho na linha, o texto não encosta no fio da barra, e ao lado
+            // deles não deixa a linha mais alta.
+            "flex min-w-0 flex-[1_999_min(8rem,100%)] items-center gap-2 text-ui tabular-nums",
+            buttonHeights[buttonSize].minHeight,
             variant === "bar" && "ps-2",
             classNames?.start,
           )}
         >
           {/* Do tamanho do conteúdo: é ele que se mede, então a medida do
               recolher não depende da largura das ações e não oscila. */}
-          <div ref={setStart} className="flex w-fit max-w-full min-w-0 items-center gap-2">
+          <div ref={setStart} className="flex w-fit max-w-full min-w-0 items-center gap-[inherit]">
             {text !== null ? <TruncatedText text={String(text)} /> : children}
           </div>
         </div>
