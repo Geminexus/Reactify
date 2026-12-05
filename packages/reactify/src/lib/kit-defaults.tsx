@@ -139,7 +139,7 @@ export interface KitComponentDefaults {
   CodeBlock: Pick<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
   Collection: { pageSize?: number };
-  CommandPalette: Pick<CommandPaletteProps, "className" | "classNames">;
+  CommandPalette: Pick<CommandPaletteProps, "closeOnSelect" | "className" | "classNames">;
   /**
    * O `confirm()` e o "Descartar alterações?" do `Dialog`. O host do
    * `confirm()` só é montado pelo `KitProvider` da raiz: para chegar nele, os
@@ -336,7 +336,7 @@ const valueKeys: ValueKeys = {
   Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },
   CodeBlock: { theme: false },
   Collection: { pageSize: false },
-  CommandPalette: {},
+  CommandPalette: { closeOnSelect: false },
   Confirmation: {},
   Container: { width: false, gutters: false },
   DataTable: {

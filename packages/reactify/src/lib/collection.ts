@@ -145,8 +145,8 @@ function readerOf<R>(field: DataField<R> | undefined, key: string): (item: R) =>
   return (item) => (item as Record<string, unknown> | null | undefined)?.[key];
 }
 
-/** Texto sem caixa nem acento, para "revisao" achar "Revisão". */
-function fold(text: string, locale: string): string {
+/** Texto sem caixa nem acento, para "revisao" achar "Revisão". Interno (a paleta também usa). */
+export function fold(text: string, locale: string): string {
   return text
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")

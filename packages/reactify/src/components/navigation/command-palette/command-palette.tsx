@@ -1,14 +1,14 @@
-import { useEffect, useRef } from "react";
-import { Command as CommandPrimitive, defaultFilter } from "cmdk";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Command as CommandPrimitive } from "cmdk";
 
 import { Button } from "../../actions/button/button";
 import {
   actionIcon,
   disabledReason,
-  visibleActions,
   type ActionConfig,
 } from "../../actions/action-menu/action-menu";
 import { ListItem } from "../../data/list/list-item";
+import { Skeleton } from "../../feedback/skeleton/skeleton";
 import {
   Command,
   CommandDialog,
@@ -20,17 +20,32 @@ import {
 import { DialogClose } from "../../../primitives/dialog";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { cn } from "../../../lib/utils";
+import { fold } from "../../../lib/collection";
 import type { ClassNames } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
+import { useControllableState } from "../../../lib/use-controllable-state";
 
 /**
- * Um comando: a ação de sempre (`ActionConfig`) e, opcional, o atalho que o
- * app já liga a ela. A paleta só mostra o atalho; quem o escuta é o app.
+ * Um comando: a ação de sempre (`ActionConfig`) e, opcionais, o atalho que o
+ * app já liga a ela, sinônimos para a busca e uma segunda linha. A paleta só
+ * mostra o atalho; quem o escuta é o app.
  */
 export type CommandItemConfig = ActionConfig & {
   /** Teclas do atalho, na ordem em que se apertam (`["Ctrl", "Shift", "N"]`). */
   shortcut?: ReadonlyArray<string>;
+  /**
+   * Sinônimos para a busca, nunca mostrados: com `["remover", "apagar"]`,
+   * "remover" acha "Excluir pedido".
+   */
+  keywords?: ReadonlyArray<string>;
+  /**
+   * Segunda linha do comando, sob o rótulo. Em texto, também entra na busca.
+   * No comando desabilitado com motivo, a segunda linha é o motivo.
+   */
+  description?: ReactNode;
 };
 
 export interface CommandGroupConfig {
@@ -49,10 +64,43 @@ export interface CommandPaletteProps {
    * aparecerem duas vezes. Id que não existe (ou de comando oculto) é ignorado.
    */
   recent?: ReadonlyArray<string>;
-  /** Paleta aberta (controlado). */
-  open: boolean;
-  /** Pedido de abrir ou fechar (atalho, Esc, escolha de um comando). */
-  onOpenChange: (open: boolean) => void;
+  /** Paleta aberta (controlado). Sem ela, a paleta guarda o próprio estado. */
+  open?: boolean;
+  /** Começa aberta (não controlado). Padrão `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (atalho, ativador, Esc, escolha de um comando). */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Elemento que abre a paleta (um `Button`): o `onClick` dele roda antes e,
+   * com `preventDefault`, a paleta não abre; o foco volta a ele ao fechar.
+   */
+  trigger?: TriggerElement;
+  /** Texto da busca (controlado). */
+  search?: string;
+  /** Texto inicial da busca (não controlado). Padrão `""`. */
+  defaultSearch?: string;
+  /**
+   * A cada tecla na busca. Com `filter={false}`, é aqui que o app busca no
+   * servidor e devolve os `groups` já filtrados.
+   */
+  onSearchChange?: (search: string) => void;
+  /**
+   * Busca em andamento (no servidor): a lista dá lugar a um esqueleto que
+   * anuncia "Carregando", e o "nenhuma ação encontrada" espera.
+   */
+  loading?: boolean;
+  /**
+   * Como a busca filtra. `true` (padrão): o rótulo, as `keywords` e a
+   * `description` em texto, sem caixa nem acento, cada palavra digitada em
+   * qualquer um deles. `false`: os grupos aparecem como vieram (o servidor já
+   * filtrou). Uma função decide por comando. Com a busca vazia, tudo aparece.
+   */
+  filter?: boolean | ((item: CommandItemConfig, search: string) => boolean);
+  /**
+   * Fecha a paleta depois de executar um comando. Padrão `true`; `false`
+   * deixa a pessoa executar vários em seguida.
+   */
+  closeOnSelect?: boolean;
   /** Texto do campo de busca vazio. Padrão: o `commandPalettePlaceholder` das mensagens. */
   placeholder?: string;
   /** Liga o atalho Ctrl+K / ⌘K. */
@@ -88,123 +136,227 @@ export type CommandPalettePart = (typeof commandPaletteParts)[number];
  * campo de texto: é o atalho de costume. Quem já tratou a tecla antes (um
  * editor que usa Ctrl+K para link, com `preventDefault`) tem prioridade.
  *
- * A busca filtra pelo rótulo; Enter executa o comando ativo e fecha. O botão
- * Fechar, Esc ou clique fora fecham, e o foco volta para onde estava. No
- * celular a caixa fica no alto da tela, longe do teclado virtual. Só
- * Ctrl+K / ⌘K puro conta: com Shift ou Alt junto, a tecla é de outro dono.
+ * Guarda o próprio estado (aberta e busca): o atalho e o `trigger` bastam,
+ * sem `useState` no app. O par `open`/`onOpenChange` e o par
+ * `search`/`onSearchChange` controlam quando o app precisa; a busca não
+ * controlada limpa ao fechar.
  *
- * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `CommandPalette`) e somam às da instância.
+ * A busca filtra pelo rótulo, pelas `keywords` e pela `description` em
+ * texto, sem caixa nem acento; com `filter={false}`, `onSearchChange` e
+ * `loading`, a busca é do servidor. Enter executa o comando ativo e fecha
+ * (`closeOnSelect={false}` mantém aberta). O botão Fechar, Esc ou clique fora
+ * fecham, e o foco volta para onde estava. No celular a caixa fica no alto da
+ * tela, longe do teclado virtual. Só Ctrl+K / ⌘K puro conta: com Shift ou Alt
+ * junto, a tecla é de outro dono.
+ *
+ * `closeOnSelect`, `className` e `classNames` aceitam padrão pelo
+ * `KitProvider` e pelo `KitDefaults` (chave `CommandPalette`); as classes
+ * somam às da instância.
+ *
+ * @example
+ * <CommandPalette groups={groups} />
  */
 export function CommandPalette(allProps: CommandPaletteProps) {
   const {
     groups,
     recent = [],
-    open,
+    open: givenOpen,
+    defaultOpen,
     onOpenChange,
+    trigger,
+    search: givenSearch,
+    defaultSearch,
+    onSearchChange,
+    loading = false,
+    filter = true,
+    closeOnSelect = true,
     placeholder,
     shortcut = true,
     className,
     classNames,
   } = useKitDefaults("CommandPalette", allProps);
-  const { messages, icons } = useKit();
-  useEffect(() => {
-    if (!shortcut) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.defaultPrevented) return;
-      // Só Ctrl+K / ⌘K puro: com Shift ou Alt é outro atalho, de outro dono.
-      if (event.shiftKey || event.altKey) return;
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        onOpenChange(!open);
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, onOpenChange, shortcut]);
+  const { messages, icons, locale } = useKit();
+  if (givenOpen === undefined && defaultOpen === undefined && !trigger && !shortcut) {
+    warnOnce(
+      "CommandPalette: sem `open`, `defaultOpen`, `trigger` e com `shortcut={false}`, a paleta nunca abre. Ligue o atalho, passe `trigger={<Button>...</Button>}` ou `open` com `onOpenChange`.",
+    );
+  }
+  const [open, setOpen] = useControllableState({
+    value: givenOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+    name: "CommandPalette.open",
+  });
+  const [search, setSearch] = useControllableState({
+    value: givenSearch,
+    defaultValue: defaultSearch ?? "",
+    onChange: onSearchChange,
+    name: "CommandPalette.search",
+  });
+  const searchControlled = givenSearch !== undefined;
+  useToggleShortcut(shortcut, () => setOpen((current) => !current));
 
-  const visibleGroups = groups.map((group) => ({ ...group, items: visibleActions(group.items) }));
+  const matches = matcher(filter, search, locale);
+  const visibleGroups = groups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.show !== false),
+  }));
   const byId = new Map(
     visibleGroups.flatMap((group) => group.items.map((item) => [item.id, item])),
   );
   const recentItems = [...new Set(recent)].flatMap((id) => byId.get(id) ?? []);
   const recentIds = new Set(recentItems.map((item) => item.id));
-  const close = () => onOpenChange(false);
+  const shownRecent = recentItems.filter(matches);
+  const shownGroups = visibleGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !recentIds.has(item.id) && matches(item)),
+  }));
+  const done = () => closeOnSelect && setOpen(false);
 
   return (
-    <CommandDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={messages.commandPaletteTitle}
-      description={messages.commandPaletteDescription}
-      className={cn("top-4 sm:max-w-xl md:top-1/3", className)}
-    >
-      <Command className="p-0" filter={matchLabel}>
-        {/* O Fechar fica sempre à vista: no toque e no leitor de tela não há
-            Esc garantido, e o fundo não recebe foco. */}
-        <div className="flex items-start">
-          <div className="min-w-0 flex-1">
-            <CommandInput
-              placeholder={placeholder ?? messages.commandPalettePlaceholder}
-              className={classNames?.input}
-            />
-          </div>
-          <DialogClose
-            render={
-              <Button
-                variant="text"
-                color="neutral"
-                size="icon"
-                aria-label={messages.close}
-                className={cn("mt-2 mr-2 sm:size-11 md:size-9", classNames?.close)}
+    <>
+      {trigger && withOpenOnClick(trigger, () => setOpen(true))}
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        // Limpa depois da saída: a lista não pisca inteira enquanto fecha.
+        onOpenChangeComplete={(isOpen) => {
+          if (!isOpen && !searchControlled) setSearch("");
+        }}
+        title={messages.commandPaletteTitle}
+        description={messages.commandPaletteDescription}
+        className={cn("top-4 sm:max-w-xl md:top-1/3", className)}
+      >
+        {/* A paleta filtra por conta própria (`shouldFilter={false}`): os
+            grupos e os comandos ficam na ordem em que vieram, e o `value` do
+            item (o id, interno) nunca casa com o que se digita. Sem os atalhos
+            de vim do cmdk: o Ctrl+K dele (item anterior) engolia o Ctrl+K que
+            fecha a paleta. */}
+        <Command className="p-0" shouldFilter={false} vimBindings={false}>
+          {/* O Fechar fica sempre à vista: no toque e no leitor de tela não há
+              Esc garantido, e o fundo não recebe foco. */}
+          <div className="flex items-start">
+            <div className="min-w-0 flex-1">
+              <CommandInput
+                value={search}
+                onValueChange={setSearch}
+                placeholder={placeholder ?? messages.commandPalettePlaceholder}
+                className={classNames?.input}
               />
-            }
-          >
-            {icons.close}
-          </DialogClose>
-        </div>
-        <CommandList className={classNames?.list}>
-          <CommandEmpty className={classNames?.empty}>{messages.commandPaletteEmpty}</CommandEmpty>
-          {recentItems.length > 0 && (
-            <CommandGroup heading={messages.commandPaletteRecent} className={classNames?.group}>
-              {recentItems.map((item) => (
-                <CommandPaletteItem
-                  key={item.id}
-                  item={item}
-                  onDone={close}
-                  classNames={classNames}
+            </div>
+            <DialogClose
+              render={
+                <Button
+                  variant="text"
+                  color="neutral"
+                  size="icon"
+                  aria-label={messages.close}
+                  className={cn("mt-2 mr-2 sm:size-11 md:size-9", classNames?.close)}
                 />
-              ))}
-            </CommandGroup>
-          )}
-          {visibleGroups.map((group) => {
-            const items = group.items.filter((item) => !recentIds.has(item.id));
-            if (items.length === 0) return null;
-            return (
-              <CommandGroup key={group.id} heading={group.label} className={classNames?.group}>
-                {items.map((item) => (
-                  <CommandPaletteItem
-                    key={item.id}
-                    item={item}
-                    onDone={close}
-                    classNames={classNames}
-                  />
-                ))}
-              </CommandGroup>
-            );
-          })}
-        </CommandList>
-      </Command>
-    </CommandDialog>
+              }
+            >
+              {icons.close}
+            </DialogClose>
+          </div>
+          {/* Carregando, a lista fica vazia e ocupada (`aria-busy`), e o
+              esqueleto anuncia "Carregando" logo abaixo do campo. */}
+          {loading && <Skeleton preset="list" density="compact" rows={4} className="px-4 py-2" />}
+          <CommandList
+            aria-busy={loading || undefined}
+            // Vazia enquanto carrega: sem o recuo, o fundo da caixa fica no do esqueleto.
+            className={cn(loading && "p-0", classNames?.list)}
+          >
+            {!loading && (
+              <>
+                <CommandEmpty className={classNames?.empty}>
+                  {messages.commandPaletteEmpty}
+                </CommandEmpty>
+                {shownRecent.length > 0 && (
+                  <CommandGroup
+                    heading={messages.commandPaletteRecent}
+                    className={classNames?.group}
+                  >
+                    {shownRecent.map((item) => (
+                      <CommandPaletteItem
+                        key={item.id}
+                        item={item}
+                        onDone={done}
+                        classNames={classNames}
+                      />
+                    ))}
+                  </CommandGroup>
+                )}
+                {shownGroups.map((group) =>
+                  group.items.length === 0 ? null : (
+                    <CommandGroup
+                      key={group.id}
+                      heading={group.label}
+                      className={classNames?.group}
+                    >
+                      {group.items.map((item) => (
+                        <CommandPaletteItem
+                          key={item.id}
+                          item={item}
+                          onDone={done}
+                          classNames={classNames}
+                        />
+                      ))}
+                    </CommandGroup>
+                  ),
+                )}
+              </>
+            )}
+          </CommandList>
+        </Command>
+      </CommandDialog>
+    </>
   );
 }
 
 /**
- * Filtro da busca: pontua só o rótulo (que vai nos `keywords` do item). O
- * `value` é o id, interno e em inglês, e não deve casar com o que se digita.
+ * Ctrl+K / ⌘K no documento chama `toggle`. Só a tecla pura conta: com Shift
+ * ou Alt é outro atalho, de outro dono; tecla repetida e evento já tratado
+ * (`defaultPrevented`) ficam de fora.
  */
-function matchLabel(_value: string, search: string, keywords?: string[]) {
-  return defaultFilter((keywords ?? []).join(" "), search);
+function useToggleShortcut(enabled: boolean, toggle: () => void) {
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
+  useEffect(() => {
+    if (!enabled) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.defaultPrevented) return;
+      if (event.shiftKey || event.altKey) return;
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        toggleRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [enabled]);
+}
+
+/**
+ * O filtro da busca. O padrão casa quando cada palavra digitada aparece no
+ * rótulo, nas `keywords` ou na `description` em texto, sem caixa nem acento.
+ * Com a busca vazia (ou só espaços), tudo passa.
+ */
+function matcher(
+  filter: NonNullable<CommandPaletteProps["filter"]>,
+  search: string,
+  locale: string,
+): (item: CommandItemConfig) => boolean {
+  if (filter === false || search.trim() === "") return () => true;
+  if (typeof filter === "function") return (item) => filter(item, search);
+  const terms = fold(search, locale).split(/\s+/).filter(Boolean);
+  return (item) => {
+    const description =
+      typeof item.description === "string" || typeof item.description === "number"
+        ? String(item.description)
+        : "";
+    const text = fold([item.label, ...(item.keywords ?? []), description].join(" "), locale);
+    return terms.every((term) => text.includes(term));
+  };
 }
 
 /** Nomes de tecla do `aria-keyshortcuts`; as demais teclas seguem como vieram. */
@@ -233,10 +385,11 @@ function ariaKeyShortcuts(keys: ReadonlyArray<string>) {
  * conteúdo é o `ListItem`. O atalho aparece em teclas à direita e vai ao
  * leitor de tela pelo `aria-keyshortcuts` da opção.
  *
- * Com `href`, o conteúdo é o link do `KitProvider` (navegação de verdade,
- * pelo router): Enter ou clique no item seguem o link. O link fica fora do
- * Tab e do ponteiro, porque quem recebe a escolha é o item da lista; o clique
- * sintético não sobe ao item, para não escolher de novo.
+ * Com `href`, a opção guarda o link do `KitProvider` (navegação de verdade,
+ * pelo router): Enter ou clique no item seguem o link. O link fica escondido
+ * (`hidden`), fora do Tab e da árvore de acessibilidade, porque quem recebe a
+ * escolha é o item da lista e controle dentro de opção é aninhamento
+ * inválido; o clique sintético não sobe ao item, para não escolher de novo.
  */
 function CommandPaletteItem({
   item,
@@ -255,7 +408,7 @@ function CommandPaletteItem({
       density="compact"
       icon={actionIcon(item, icons)}
       title={item.label}
-      description={disabledReason(item)}
+      description={disabledReason(item) ?? item.description}
       disabled={Boolean(item.disabled)}
       meta={
         keys.length > 0 ? (
@@ -277,7 +430,6 @@ function CommandPaletteItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       value={item.id}
-      keywords={[item.label]}
       disabled={Boolean(item.disabled)}
       aria-keyshortcuts={keys.length > 0 ? ariaKeyShortcuts(keys) : undefined}
       onSelect={() => {
@@ -292,14 +444,10 @@ function CommandPaletteItem({
         classNames?.item,
       )}
     >
-      {href === undefined ? (
-        content
-      ) : (
-        <span ref={linkHost} className="contents" onClick={(event) => event.stopPropagation()}>
-          {renderLink(href, content, {
-            className: "pointer-events-none flex min-w-0 flex-1",
-            tabIndex: -1,
-          })}
+      {content}
+      {href !== undefined && (
+        <span ref={linkHost} hidden onClick={(event) => event.stopPropagation()}>
+          {renderLink(href, item.label, { tabIndex: -1 })}
         </span>
       )}
     </CommandPrimitive.Item>
