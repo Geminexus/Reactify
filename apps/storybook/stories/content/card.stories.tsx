@@ -31,6 +31,18 @@ const meta = preview.meta({
     actions: stockActions,
   },
   argTypes: {
+    breakpointsOf: {
+      control: "inline-radio",
+      options: ["screen", "container"],
+      description:
+        "De onde vêm os breakpoints do conteúdo. `container` faz o cartão ser contêiner (`@kit-md:`); use só quando a largura dele vem do pai, porque a contenção tira a largura que vem do conteúdo.",
+      table: { defaultValue: { summary: "screen" } },
+    },
+    hide: {
+      control: "object",
+      description:
+        'Esconde o cartão por breakpoint, só por CSS (`"mobile"`, `"md"`, `{ base: true, lg: false }`).',
+    },
     variant: {
       control: "inline-radio",
       options: variants,

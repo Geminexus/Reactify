@@ -7,8 +7,8 @@ import { Dialog } from "../components/overlay/dialog/dialog";
 import { Drawer } from "../components/shell/drawer/drawer";
 import { SplitLayout } from "../components/shell/split-layout/split-layout";
 
-// As peças que fornecem o escopo de contêiner (cartão, painéis, drawer e
-// diálogo): o `hide` de dentro resolve pelo contêiner (`@kit-`), o
+// As peças que fornecem o escopo de contêiner (painéis, drawer, diálogo e, por
+// opt-in, o cartão): o `hide` de dentro resolve pelo contêiner (`@kit-`), o
 // `breakpointsOf="screen"` volta à tela e o `hide` da própria peça segue o pai.
 
 function exportButton() {
@@ -16,9 +16,9 @@ function exportButton() {
 }
 
 describe("escopo de contêiner nas peças", () => {
-  it("dentro do Card, o `hide` da peça resolve pelo contêiner", () => {
+  it('com `breakpointsOf="container"`, o `hide` de dentro do Card resolve pelo contêiner', () => {
     render(
-      <Card title="Pedidos">
+      <Card title="Pedidos" breakpointsOf="container">
         <Button hide="md">Exportar pedidos</Button>
       </Card>,
     );
@@ -26,9 +26,9 @@ describe("escopo de contêiner nas peças", () => {
     expect(exportButton()).not.toHaveClass("md:hidden");
   });
 
-  it('`breakpointsOf="screen"` no Card faz o conteúdo seguir a tela', () => {
+  it("sem o opt-in, o conteúdo do Card segue a tela", () => {
     render(
-      <Card title="Pedidos" breakpointsOf="screen">
+      <Card title="Pedidos">
         <Button hide="md">Exportar pedidos</Button>
       </Card>,
     );
@@ -38,8 +38,8 @@ describe("escopo de contêiner nas peças", () => {
   it("o `hide` do próprio Card segue o escopo do pai, não o que ele cria", () => {
     render(
       <>
-        <Card title="Faturas" headingLevel={2} hide="md" />
-        <Card title="Clientes">
+        <Card title="Faturas" headingLevel={2} hide="md" breakpointsOf="container" />
+        <Card title="Clientes" breakpointsOf="container">
           <Card title="Entregas" headingLevel={3} hide="md" />
         </Card>
       </>,

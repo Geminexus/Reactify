@@ -332,9 +332,10 @@ export interface KitCommonProps {
 }
 
 /**
- * As props das peças que são contêiner de breakpoint (`Card`, os painéis do
+ * As props das peças que são contêiner de breakpoint (os painéis do
  * `SplitLayout`, `Drawer` e `Dialog`): o conteúdo delas segue a largura da
- * peça, não a da tela.
+ * peça, não a da tela. O `Card` é contêiner só por opt-in
+ * (`breakpointsOf="container"`).
  */
 export interface ContainerScopeProps {
   /**
@@ -342,8 +343,7 @@ export interface ContainerScopeProps {
    * Sem a prop, da largura desta peça (o elemento ganha `@container`, e as
    * variantes `@kit-md:` do conteúdo a consultam); `"screen"` faz o conteúdo
    * seguir a tela, como fora dela. O `hide` da própria peça segue o escopo de
-   * fora. O `Card` com a largura do conteúdo (item de `flex` sem largura) não
-   * vira contêiner, para não encolher, e o conteúdo dele segue a tela.
+   * fora.
    */
   breakpointsOf?: "screen";
 }
