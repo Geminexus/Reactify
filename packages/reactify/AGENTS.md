@@ -552,6 +552,24 @@ cartões ficam estreitos.
   para "Mais ações" quando falta espaço; `false` nunca recolhe. A barra mede a
   própria largura: num contêiner do tamanho do conteúdo (ações num cabeçalho
   em linha), passe `false`. No `headerActions` do `Card`, o `false` já vem.
+- `Button`: `disabled="motivo"` deixa o botão desabilitado e focável e mostra
+  o motivo numa dica, que abre no foco e no toque e serve de descrição
+  acessível. Ícone vai sempre em `prependIcon`: com `loading`, só ele cede
+  lugar ao indicador, e o rótulo fica. Também há `block` (largura toda) e
+  `success`, que mostra o sucesso por um tempo e chama `onSuccessEnd`. Para
+  um novo sucesso, passe `success` de `false` a `true` de novo.
+- `ActionMenu`: o `trigger` troca as reticências por qualquer botão
+  (`<Button>Exportar</Button>`). O `label` nomeia um `trigger` só de ícone.
+  `ContextMenu` abre as mesmas ações no clique direito ou no toque longo
+  sobre o `children`. Como o leitor de tela e o macOS não têm esse caminho,
+  deixe as ações também à vista (um `ActionMenu` na linha).
+- `ButtonToggle` e `ChipGroup`: `items` (`{ value, label, icon?, disabled? }`;
+  `disabled` em texto é o motivo), `label` (nome do grupo),
+  `value`/`defaultValue`/`onValueChange` (sempre lista), `multiple` e
+  `mandatory` (o último marcado não desmarca). O `ButtonToggle` tem
+  `iconOnly`; o `ChipGroup`, `filter` (check no marcado). Uma parada de Tab
+  por grupo, com setas dentro. O `Chip` clicável solto aceita `selected` e
+  `disabled`, e o `onClick` recebe o evento.
 
 ```tsx
 <ActionBar
@@ -569,6 +587,36 @@ cartões ficam estreitos.
 >
   3 selecionados
 </ActionBar>
+```
+
+## Conteúdo
+
+- `Card`:
+  - `media` desenha a imagem de ponta a ponta acima do cabeçalho; o kit cuida
+    da margem e do raio, também em `density="compact"`;
+  - `href` torna o cartão inteiro clicável por um link no título, que precisa
+    de `title`. As `actions` e o `headerActions` ficam acima do link e não
+    navegam;
+  - `loading` põe uma barra no topo e `aria-busy`;
+  - `prependIcon` põe um ícone no cabeçalho.
+- `Markdown`: link relativo ou da mesma origem vai pelo `linkRenderer`, na mesma
+  aba. O externo abre em nova aba (`externalLinks="same-tab"` muda isso). `h5`,
+  `h6`, `em` e `del` têm parte em `classNames`.
+- `TruncatedText`: `lines={2}` corta em duas linhas e abre o texto inteiro na
+  dica. `children` desenha um nó no lugar do texto (um termo em destaque) e
+  precisa dizer o mesmo que `text`, porque é ele que o leitor de tela lê.
+- `CodeBlock`: `title` aceita nó, e `actions` entra antes do copiar. O bloco
+  tem nome acessível (o título, ou "Código" com a linguagem).
+
+```tsx
+<Card
+  href={`/produtos/${product.id}`}
+  title={product.name}
+  media={<img src={product.photo} alt="" className="aspect-4/3 w-full object-cover" />}
+  actions={<Button onClick={() => addToCart(product)}>Adicionar</Button>}
+>
+  <TruncatedText lines={2} text={product.description} />
+</Card>
 ```
 
 ## Feedback
