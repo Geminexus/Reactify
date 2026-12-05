@@ -96,6 +96,18 @@ describe("formatNumber", () => {
     error.mockRestore();
   });
 
+  it("fractionDigits fora de decimal e percent é ignorado e avisa onde vale", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(
+      formatNumber("currency", 48200, { locale: "pt-BR", currency: "BRL", fractionDigits: 0 }),
+    ).toBe(formatNumber("currency", 48200, { locale: "pt-BR", currency: "BRL" }));
+
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/`fractionDigits`.*`currency`/));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`decimal` e `percent`"));
+    error.mockRestore();
+  });
+
   it("percent recebe a fração, com até 1 casa", () => {
     expect(formatNumber("percent", 0.125, { locale: "pt-BR" })).toBe("12,5%");
     expect(formatNumber("percent", 0.5, { locale: "en-US" })).toBe("50%");

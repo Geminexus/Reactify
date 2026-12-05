@@ -132,6 +132,11 @@ export function formatNumber(
   { locale, currency, fractionDigits }: NumberFormatOptions,
 ): string | undefined {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  if (fractionDigits !== undefined && format !== "decimal" && format !== "percent") {
+    warnOnce(
+      `formatNumber: \`fractionDigits\` é ignorado no formato \`${format}\`; só vale em \`decimal\` e \`percent\`. Use um desses formatos ou tire \`fractionDigits\`.`,
+    );
+  }
   switch (format) {
     case "integer":
       return numberFormatter("integer", locale).format(value);
