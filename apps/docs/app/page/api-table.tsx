@@ -1,0 +1,238 @@
+import { TextField } from "@geminexus/reactify/components/form/fields/text-field";
+import { Tabs, type TabConfig } from "@geminexus/reactify/components/navigation/tabs/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@geminexus/reactify/primitives/table";
+import { SearchIcon } from "lucide-react";
+import { Fragment, use, useState, type ReactNode } from "react";
+
+import { loadApiDoc, type ApiDoc } from "../api/api-doc";
+import { useSiteLocale } from "../i18n";
+import type { ApiSection } from "../i18n/pt-BR";
+
+/** Uma linha de qualquer seção: as colunas que a seção não tem ficam vazias. */
+interface ApiRow {
+  name: string;
+  type?: string;
+  default?: string;
+  description?: string;
+  required?: boolean;
+  /** Como se usa a parte ou o slot (`classNames.header`). */
+  usage?: string;
+}
+
+const sections: readonly ApiSection[] = ["props", "events", "slots", "parts"];
+
+function rowsOf(doc: ApiDoc): Record<ApiSection, ApiRow[]> {
+  return {
+    props: doc.props,
+    events: doc.events,
+    slots: doc.slots.map((name) => ({ name, usage: `slots.${name}` })),
+    parts: doc.parts.map((name) => ({ name, usage: `classNames.${name}` })),
+  };
+}
+
+// O TSDoc em texto: parágrafos (linha em branco) e `código` em linha.
+function DocText({ text }: { text: string }) {
+  return text.split(/\n\s*\n/).map((paragraph, index) => (
+    <p key={index} className="m-0 [&+p]:mt-2">
+      {paragraph
+        .replace(/\s*\n\s*/g, " ")
+        .split("`")
+        .map((piece, at) =>
+          at % 2 === 1 ? (
+            <code key={at} className="font-mono text-[0.9em] text-foreground">
+              {piece}
+            </code>
+          ) : (
+            <Fragment key={at}>{piece}</Fragment>
+          ),
+        )}
+    </p>
+  ));
+}
+
+function NameCell({ row }: { row: ApiRow }) {
+  const { messages } = useSiteLocale();
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <code className="font-mono font-semibold text-foreground">{row.name}</code>
+      {row.required && (
+        <span className="text-meta text-muted-foreground">{messages.api.required}</span>
+      )}
+    </span>
+  );
+}
+
+const typeClass = "font-mono text-meta whitespace-pre-wrap break-words text-foreground";
+
+// Colunas de cada seção: props tem tipo e padrão; eventos, tipo; slots e
+// partes, o uso.
+function columnsOf(section: ApiSection): (keyof ApiRow)[] {
+  if (section === "props") return ["name", "type", "default", "description"];
+  if (section === "events") return ["name", "type", "description"];
+  return ["name", "usage"];
+}
+
+function Cell({ row, column }: { row: ApiRow; column: keyof ApiRow }): ReactNode {
+  if (column === "name") return <NameCell row={row} />;
+  if (column === "description") {
+    return row.description ? <DocText text={row.description} /> : null;
+  }
+  const value = row[column];
+  if (typeof value !== "string") return <span aria-hidden>—</span>;
+  return <code className={typeClass}>{value}</code>;
+}
+
+/**
+ * A seção como tabela no contêiner largo e como lista de blocos no estreito
+ * (390): a descrição longa não espreme as colunas de tipo.
+ */
+function SectionView({ section, rows }: { section: ApiSection; rows: ApiRow[] }) {
+  const { messages } = useSiteLocale();
+  const columns = columnsOf(section);
+  const heading = (column: keyof ApiRow) =>
+    messages.api.columns[column as keyof typeof messages.api.columns];
+  return (
+    <>
+      <div className="hidden @kit-md:block">
+        <Table className="table-fixed text-ui">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {columns.map((column) => (
+                <TableHead
+                  key={column}
+                  scope="col"
+                  className={
+                    column === "name"
+                      ? "w-44 text-meta text-muted-foreground"
+                      : column === "type"
+                        ? "w-64 text-meta text-muted-foreground"
+                        : column === "default"
+                          ? "w-28 text-meta text-muted-foreground"
+                          : "text-meta text-muted-foreground"
+                  }
+                >
+                  {heading(column)}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.name} className="hover:bg-transparent">
+                {columns.map((column) => (
+                  <TableCell
+                    key={column}
+                    className={
+                      column === "description"
+                        ? "py-3 align-top whitespace-normal text-muted-foreground"
+                        : "py-3 align-top whitespace-normal"
+                    }
+                  >
+                    <Cell row={row} column={column} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <ul className="m-0 flex list-none flex-col divide-y divide-border p-0 @kit-md:hidden">
+        {rows.map((row) => (
+          <li key={row.name} className="flex flex-col gap-2 py-4">
+            <NameCell row={row} />
+            {columns
+              .filter((column) => column !== "name" && column !== "description")
+              .map((column) =>
+                typeof row[column] === "string" ? (
+                  <div key={column} className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="shrink-0 text-meta text-muted-foreground">
+                      {heading(column)}
+                    </span>
+                    <code className={typeClass}>{row[column]}</code>
+                  </div>
+                ) : null,
+              )}
+            {row.description && (
+              <div className="text-ui text-muted-foreground">
+                <DocText text={row.description} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export interface ApiTableProps {
+  /** O caminho do JSON gerado: `Button`, ou `primitives/Button` para um primitivo. */
+  name: string;
+  /** A API já carregada (o loader da rota); sem ela, a tabela carrega o JSON. */
+  doc?: ApiDoc;
+}
+
+/**
+ * A API de uma peça em abas (Props, Eventos, Slots e Partes, com a contagem),
+ * filtrada por nome. Sem `doc`, suspende até o JSON chegar.
+ *
+ * @example <ApiTable name="Button" />
+ */
+export function ApiTable({ name, doc: given }: ApiTableProps) {
+  const { messages } = useSiteLocale();
+  const doc = given ?? use(loadApiDoc(name));
+  const [query, setQuery] = useState("");
+  const [section, setSection] = useState<ApiSection>("props");
+  if (!doc) {
+    throw new Error(
+      `ApiTable: sem API gerada para "${name}". Use o nome exportado (Button) ou primitives/<Nome>, e rode o dev ou o build do site, que geram os JSON.`,
+    );
+  }
+
+  const needle = query.trim().toLowerCase();
+  const all = rowsOf(doc);
+  const tabs: TabConfig[] = sections.map((id) => {
+    const rows = all[id].filter((row) => row.name.toLowerCase().includes(needle));
+    return {
+      value: id,
+      label: messages.api.tabs[id],
+      count: rows.length,
+      content:
+        rows.length > 0 ? (
+          <SectionView section={id} rows={rows} />
+        ) : (
+          <p className="m-0 py-8 text-ui text-muted-foreground">
+            {all[id].length === 0 ? messages.api.empty[id] : messages.api.noMatch}
+          </p>
+        ),
+    };
+  });
+
+  return (
+    <div className="@container relative flex flex-col gap-3">
+      <TextField
+        label={messages.api.filter}
+        placeholder={messages.api.filter}
+        value={query}
+        onChange={(value) => setQuery(value ?? "")}
+        prependIcon={<SearchIcon aria-hidden />}
+        clearable
+        className="@kit-md:absolute @kit-md:end-0 @kit-md:top-0 @kit-md:z-10 @kit-md:w-64"
+        classNames={{ label: "sr-only" }}
+      />
+      <Tabs
+        label={messages.api.sections}
+        tabs={tabs}
+        value={section}
+        onValueChange={(value) => setSection(value as ApiSection)}
+        classNames={{ list: "@kit-md:pe-68", tab: "@max-kit-md:px-2", panel: "pt-2" }}
+      />
+    </div>
+  );
+}

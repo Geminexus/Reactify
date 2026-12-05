@@ -17,7 +17,9 @@ storybook-static
 playwright-report/
 test-results/
 
-# Site de docs: o build, o gerado no build e os tipos de rota do React Router.
+# Site de docs: o build, o gerado no build (a API também sai em `public/api`)
+# e os tipos de rota do React Router.
 apps/docs/build/
 apps/docs/generated/
+apps/docs/public/api/
 .react-router/

@@ -6,7 +6,6 @@
     "src/**/*-examples.*",
     "src/**/*.fixture.*",
     "src/**/*.fixtures.*",
-    "src/docs/**",
     "src/test/**"
   ],
   "compilerOptions": {

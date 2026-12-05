@@ -9,6 +9,6 @@ export default defineConfig({
   test: {
     name: "docs",
     environment: "node",
-    include: ["app/**/*.test.ts"],
+    include: ["app/**/*.test.ts", "scripts/**/*.test.mjs"],
   },
 });

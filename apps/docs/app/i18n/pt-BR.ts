@@ -40,7 +40,27 @@ export interface SiteMessages {
   seeComponents: string;
   sections: Record<SectionId, string>;
   groups: Record<ComponentGroupId, string>;
+  /** A página de API de uma peça (`/api/<Nome>`). */
+  api: {
+    /** Último item da trilha e sufixo do título da aba. */
+    crumb: string;
+    /** Frase da página (`<meta name="description">`). */
+    pageDescription: (name: string) => string;
+    /** Nome da lista de abas. */
+    sections: string;
+    tabs: Record<ApiSection, string>;
+    filter: string;
+    columns: { name: string; type: string; default: string; description: string; usage: string };
+    required: string;
+    /** Seção sem nenhum item. */
+    empty: Record<ApiSection, string>;
+    /** O filtro não achou nada na seção aberta. */
+    noMatch: string;
+  };
 }
+
+/** As seções da página de API, na ordem das abas. */
+export type ApiSection = "props" | "events" | "slots" | "parts";
 
 export const ptBR: SiteMessages = {
   siteName: "Reactify",
@@ -90,5 +110,27 @@ export const ptBR: SiteMessages = {
     feedback: "Feedback",
     imagens: "Imagens e ícones",
     provedores: "Provedores",
+  },
+  api: {
+    crumb: "API",
+    pageDescription: (name) => `API do ${name}: props, eventos, slots e partes, gerada dos tipos.`,
+    sections: "Seções da API",
+    tabs: { props: "Props", events: "Eventos", slots: "Slots", parts: "Partes" },
+    filter: "Filtrar por nome",
+    columns: {
+      name: "Nome",
+      type: "Tipo",
+      default: "Padrão",
+      description: "Descrição",
+      usage: "Uso",
+    },
+    required: "obrigatória",
+    empty: {
+      props: "Sem props próprias.",
+      events: "Sem eventos próprios.",
+      slots: "Sem slots: o conteúdo entra por children e pelas props.",
+      parts: "Sem partes em classNames: o className vale na raiz.",
+    },
+    noMatch: "Nada com esse nome nesta seção.",
   },
 };
