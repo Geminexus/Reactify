@@ -1,0 +1,87 @@
+import { expect, test } from "./fixtures";
+
+// Jornada: a página de componente (o Button), no desktop e no celular.
+
+test("playground reage, código copiado importa do pacote, Celular e API", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("componentes/button/");
+
+  // Uso: a opção muda o componente ao vivo e o código embaixo.
+  const live = page
+    .getByRole("group", { name: "Componente ao vivo" })
+    .getByRole("button", { name: "Aprovar pedido" });
+  await expect(live).toHaveAttribute("data-variant", "flat");
+  await page.getByRole("group", { name: "variant" }).getByRole("button", { name: "tonal" }).click();
+  await expect(live).toHaveAttribute("data-variant", "tonal");
+  await expect(page.getByRole("group", { name: "Código" })).toContainText('variant="tonal"');
+
+  // O código copiado de um exemplo importa do pacote publicado.
+  const orderActions = page.getByRole("toolbar", { name: "Exemplo: Ações do pedido" });
+  await orderActions.getByRole("button", { name: "Copiar código" }).click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('from "@geminexus/reactify"');
+  expect(copied).not.toMatch(/from "(\.\.\/|@geminexus\/reactify\/)/);
+
+  // Celular: o exemplo vai para um `iframe` de 390, com o layout do celular
+  // (a principal por cima e os dois botões na largura toda).
+  const footer = page.getByRole("toolbar", { name: "Exemplo: Rodapé no celular" });
+  await footer.getByRole("button", { name: "Celular, 390" }).click();
+  const frameElement = page.getByTitle("Rodapé no celular, na largura Celular, 390");
+  const frame = frameElement.contentFrame();
+  await expect(frame.getByRole("button", { name: "Confirmar coleta" })).toBeVisible();
+  expect(await frameElement.evaluate((el) => (el as HTMLIFrameElement).clientWidth)).toBe(390);
+  const confirm = await frame.getByRole("button", { name: "Confirmar coleta" }).boundingBox();
+  const reschedule = await frame.getByRole("button", { name: "Reagendar" }).boundingBox();
+  expect(confirm && reschedule).toBeTruthy();
+  expect(confirm!.y).toBeLessThan(reschedule!.y);
+  expect(confirm!.width).toBe(reschedule!.width);
+
+  // API: o link da seção (o nome e o resumo da peça) leva à página de API,
+  // com a tabela de props.
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Button\s+\S/ })
+    .click();
+  await expect(page).toHaveURL(/\/Reactify\/api\/Button\/?$/);
+  await expect(page.getByRole("cell", { name: "variant", exact: true })).toBeVisible();
+});
+
+// As larguras somem abaixo de `md`: a barra do exemplo segue com uma parada
+// de Tab, num botão à vista, mesmo quando a da vez era uma largura.
+test("celular: a barra do exemplo fica com uma parada de Tab à vista", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("componentes/button/");
+  const toolbar = page.getByRole("toolbar", { name: "Exemplo: Rodapé no celular" });
+  const stop = toolbar.locator('[tabindex="0"]');
+  // Hidratada, a barra tem uma parada só.
+  await expect(stop).toHaveCount(1);
+  await toolbar.getByRole("button", { name: "Tablet, 820" }).focus();
+  await expect(stop).toHaveAccessibleName("Tablet, 820");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(toolbar.getByRole("button", { name: "Tablet, 820" })).toBeHidden();
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeVisible();
+
+  // A seta anda entre os botões à vista e leva a parada junto.
+  const nameOf = () => stop.evaluate((el) => el.getAttribute("aria-label") ?? el.textContent);
+  await stop.focus();
+  const first = await nameOf();
+  await page.keyboard.press("ArrowRight");
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeFocused();
+  await expect(stop).toBeVisible();
+  const second = await nameOf();
+  expect(second).not.toBe(first);
+
+  // Tab sai da barra; Shift+Tab volta ao mesmo botão.
+  await page.keyboard.press("Tab");
+  expect(await toolbar.evaluate((bar) => bar.contains(document.activeElement))).toBe(false);
+  await page.keyboard.press("Shift+Tab");
+  await expect(stop).toBeFocused();
+  expect(await nameOf()).toBe(second);
+});

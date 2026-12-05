@@ -1,5 +1,8 @@
 node_modules
 build
+build-e2e
+test-results
+playwright-report
 .react-router
 generated
 public/api

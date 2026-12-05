@@ -55,10 +55,14 @@ export interface ExampleHeightMessage {
   height: number;
 }
 
-/** O endereço do exemplo sozinho, no tema, no layout e no idioma da página. */
+/**
+ * O endereço do exemplo sozinho, no tema, no layout e no idioma da página.
+ * Com a barra no fim: é a pasta que o build grava (`_exemplo/<id>/index.html`);
+ * sem ela, o servidor estático redireciona (Pages) ou serve outra página.
+ */
 export function exampleHref(id: string, theme: Theme, layout: Layout, lang: string): string {
   const query = new URLSearchParams({ tema: theme, layout, lang });
-  return `${import.meta.env.BASE_URL}_exemplo/${id}?${query}`;
+  return `${import.meta.env.BASE_URL}_exemplo/${id}/?${query}`;
 }
 
 // Um botão só de ícone da barra: dica no foco e no mouse, item do tabindex móvel.

@@ -1,7 +1,7 @@
 import { MDXProvider } from "@mdx-js/react";
 import { KitProvider, type LinkRenderer } from "@geminexus/reactify/lib/kit-provider";
 import { themeScript, type KitResolvedTheme } from "@geminexus/reactify/lib/theme";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
   Link,
@@ -63,6 +63,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const frameTheme = frame.theme;
   const locale = frame.locale ?? uiLocaleOf(pathname);
   const site = useMemo(() => ({ locale, messages: siteMessages(locale) }), [locale]);
+  // `data-hydrated` no `<html>`: a casca hidratou e os botões respondem (o
+  // e2e espera por ele antes de clicar; o HTML pré-renderizado já mostra os
+  // botões antes disso).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "";
+  }, []);
   return (
     // O script do tema troca a classe do `<html>` antes do React: a diferença
     // na hidratação é esperada.
@@ -97,8 +103,18 @@ export default function Root() {
   return <Outlet />;
 }
 
-// Endereço sem página (o fallback de SPA do build cai aqui) e erro de render.
+const noSubscribe = () => () => {};
+
+// Endereço sem página (o fallback de SPA do build, o `404.html` do Pages, cai
+// aqui) e erro de render. O HTML do fallback traz a casca vazia: a página só
+// entra depois de hidratar, para a hidratação bater com ele.
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  if (!hydrated) return null;
   return (
     <NotFound kind={isRouteErrorResponse(error) && error.status === 404 ? "notFound" : "error"} />
   );

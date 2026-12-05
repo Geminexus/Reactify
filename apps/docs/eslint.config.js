@@ -33,7 +33,16 @@ const relativeKitImport = {
 };
 
 export default tseslint.config(
-  { ignores: ["node_modules", "build", ".react-router", "test-results", "playwright-report"] },
+  {
+    ignores: [
+      "node_modules",
+      "build",
+      "build-e2e",
+      ".react-router",
+      "test-results",
+      "playwright-report",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

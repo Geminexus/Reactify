@@ -17,6 +17,9 @@ const contentDir = path.resolve(import.meta.dirname, "content");
 export default defineConfig({
   // O mesmo prefixo do `basename` do React Router: os assets saem dele.
   base: docsBase,
+  // O idioma de teste (`DOCS_TEST_LOCALE=1`, só no build do e2e) no bundle:
+  // `app/lib/locale.ts` lê esta constante.
+  define: { __DOCS_TEST_LOCALE__: JSON.stringify(process.env.DOCS_TEST_LOCALE === "1") },
   plugins: [
     // O MDX vem antes do React Router: a página `.mdx` é um módulo de rota, e o
     // plugin do React Router lê as exportações (como o `handle` do sumário)
