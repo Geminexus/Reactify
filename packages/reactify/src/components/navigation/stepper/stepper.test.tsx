@@ -102,6 +102,59 @@ describe("Stepper", () => {
     expect(() => stepStatuses(steps, "nada")).toThrow(/nada/);
   });
 
+  it("steps vazio não desenha nada e avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(<Stepper steps={[]} />);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("Stepper: nenhuma etapa habilitada"),
+    );
+  });
+
+  it("todas as etapas desabilitadas não desenha nada e avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(
+      <Stepper steps={steps.map((step) => ({ ...step, disabled: true }))} />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("Stepper: nenhuma etapa habilitada"),
+    );
+  });
+
+  it("defaultValue inexistente cai na primeira etapa habilitada e avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Stepper steps={steps} defaultValue="devolucao" />);
+
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Carrinho");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('"devolucao" não existe'));
+  });
+
+  it("etapa atual removida (não controlado) cai na primeira habilitada, sem lançar", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { rerender } = render(<Stepper steps={steps} defaultValue="payment" />);
+
+    rerender(<Stepper steps={steps.filter((step) => step.id !== "payment")} />);
+
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Carrinho");
+  });
+
+  it("value controlado desabilitado avisa e cai na primeira habilitada, sem lançar", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Stepper
+        steps={[{ ...steps[0], disabled: true }, steps[1], steps[2]]}
+        value="cart"
+        onValueChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Entrega");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('"cart" está desabilitada'));
+  });
+
   it("com clickable, clicar num passo anterior ou posterior chama onValueChange com o id dele", async () => {
     const onValueChange = vi.fn();
     render(<Stepper steps={steps} value="shipping" clickable onValueChange={onValueChange} />);
@@ -413,7 +466,7 @@ describe("Stepper assistente", () => {
     expect(items[1]).toHaveTextContent("Entrega (concluída)");
   });
 
-  it("clickable visited só deixa clicar nas etapas já vistas", async () => {
+  it("clickable visited só deixa clicar nas etapas concluídas e na atual", async () => {
     render(
       <Stepper
         steps={[
@@ -431,7 +484,7 @@ describe("Stepper assistente", () => {
     expect(screen.getByRole("button", { name: /Carrinho/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Entrega/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Pagamento/ })).not.toBeInTheDocument();
-    // `done` conta como vista; `clickable` da etapa vence o do Stepper.
+    // `done` conta como concluída; `clickable` da etapa vence o do Stepper.
     expect(screen.getByRole("button", { name: /Confirmação/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Revisão/ })).toBeInTheDocument();
 
@@ -459,6 +512,19 @@ describe("Stepper assistente", () => {
 
     await act(async () => settle());
     expect(finish).not.toHaveAttribute("aria-busy");
+  });
+
+  it("onFinish que rejeita devolve o botão ao normal e registra o erro em dev", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const failure = new Error("Pedido recusado");
+    const onFinish = vi.fn(() => Promise.reject(failure));
+    render(<Stepper steps={wizard} defaultValue="payment" onFinish={onFinish} />);
+
+    const finish = screen.getByRole("button", { name: "Concluir" });
+    await userEvent.click(finish);
+
+    await vi.waitFor(() => expect(finish).not.toHaveAttribute("aria-busy"));
+    expect(error).toHaveBeenCalledWith(failure);
   });
 
   it("o painel em função recebe next e finish", async () => {

@@ -97,7 +97,9 @@ export interface StepperProps extends Omit<
   steps: ReadonlyArray<StepConfig>;
   /**
    * `id` da etapa em andamento (controlado); as anteriores contam como
-   * concluídas (salvo `done`, `error` e `disabled`).
+   * concluídas (salvo `done`, `error` e `disabled`). Um `id` inexistente ou
+   * desabilitado (aqui ou em `defaultValue`) avisa em dev e mostra a primeira
+   * etapa habilitada; sem etapa habilitada, o Stepper não desenha nada.
    */
   value?: string;
   /** Etapa inicial no modo não controlado. Padrão: a primeira etapa habilitada. */
@@ -114,10 +116,16 @@ export interface StepperProps extends Omit<
   /**
    * Validação antes de sair da etapa pelo Continuar (e pelo Concluir): recebe
    * o `id` da atual; `false` segura a etapa. Em `Promise`, o botão fica
-   * carregando enquanto ela roda, e outro clique não empilha.
+   * carregando enquanto ela roda, e outro clique não empilha. Se a `Promise`
+   * rejeitar, a etapa fica e o botão volta ao normal; o erro é do app (mostre
+   * um toast, por exemplo), e o kit só o registra no `console.error` em dev.
    */
   canAdvance?: (id: string) => boolean | Promise<boolean>;
-  /** Concluir na última etapa; em `Promise`, o botão fica carregando até ela assentar. */
+  /**
+   * Concluir na última etapa; em `Promise`, o botão fica carregando até ela
+   * assentar. Se rejeitar, o botão volta ao normal; o erro é do app (mostre um
+   * toast, por exemplo), e o kit só o registra no `console.error` em dev.
+   */
   onFinish?: () => void | Promise<unknown>;
   /**
    * Linha de ações do assistente (Voltar, Continuar, Concluir). Padrão `true`;
@@ -244,7 +252,7 @@ function revealCurrentStep(scroller: HTMLElement) {
  * Só a largura conta: aviso sem mudança de largura não desfaz a rolagem feita
  * à mão.
  */
-function useRevealCurrentStep(scroller: HTMLElement | null, current: string) {
+function useRevealCurrentStep(scroller: HTMLElement | null, current: string | undefined) {
   useLayoutEffect(() => {
     if (!scroller) return;
     revealCurrentStep(scroller);
@@ -309,8 +317,29 @@ function warnInvalidUse(props: StepperProps, wizard: boolean, anyClickable: bool
 }
 
 /** A primeira etapa habilitada: o padrão do `defaultValue`. */
-function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string {
-  return (steps.find((step) => !step.disabled) ?? steps[0])?.id ?? "";
+function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string | undefined {
+  return steps.find((step) => !step.disabled)?.id;
+}
+
+/**
+ * A etapa desenhada como atual: o `value` (ou o estado interno), se é uma
+ * etapa habilitada; senão, a primeira habilitada, com aviso em dev (Regra 5:
+ * nada quebra). Sem etapa habilitada, `undefined`: o Stepper não desenha nada.
+ */
+function resolveCurrentStep(steps: ReadonlyArray<StepConfig>, value: string): string | undefined {
+  const fallback = firstEnabledStep(steps);
+  if (fallback === undefined) {
+    warnOnce(
+      `Stepper: nenhuma etapa habilitada (${steps.length === 0 ? "`steps` vazio" : "todas `disabled`"}); nada é desenhado. Passe ao menos uma etapa habilitada.`,
+    );
+    return undefined;
+  }
+  const target = steps.find((step) => step.id === value);
+  if (target && !target.disabled) return value;
+  warnOnce(
+    `Stepper: a etapa atual "${value}" ${target ? "está desabilitada" : "não existe"}; a primeira etapa habilitada ("${fallback}") fica como atual. Passe em \`value\` ou \`defaultValue\` o \`id\` de uma etapa habilitada.`,
+  );
+  return fallback;
 }
 
 /**
@@ -349,12 +378,13 @@ export function Stepper(allProps: StepperProps) {
   const { messages } = useKit();
   const [value, setValue] = useControllableState({
     value: valueProp,
-    defaultValue: defaultValue ?? firstEnabledStep(steps),
+    defaultValue: defaultValue ?? firstEnabledStep(steps) ?? "",
     onChange: onValueChange,
     name: "Stepper.value",
   });
-  const statuses = stepStatuses(steps, value);
-  const currentIndex = steps.findIndex((step) => step.id === value);
+  const current = resolveCurrentStep(steps, value);
+  const statuses = current === undefined ? [] : stepStatuses(steps, current);
+  const currentIndex = steps.findIndex((step) => step.id === current);
   const baseId = useId();
   const titleId = (index: number) => `${baseId}-title-${index}`;
   const wizard = steps.some((step) => step.panel !== undefined);
@@ -364,8 +394,10 @@ export function Stepper(allProps: StepperProps) {
   warnInvalidUse(allProps, wizard, clickables.includes(true));
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(scroller, steps);
-  useRevealCurrentStep(scroller, value);
+  useRevealCurrentStep(scroller, current);
   const focusTarget = useRef<string | null>(null);
+  // Sem etapa habilitada, já avisado: nada a desenhar (depois dos hooks).
+  if (current === undefined) return null;
   // Clicar na própria etapa atual não troca nada (o `setValue` ignora o igual).
   // O clique no cabeçalho não leva o foco ao painel: desarma o pedido de foco
   // de uma ação anterior que o pai controlado recusou.
@@ -385,7 +417,7 @@ export function Stepper(allProps: StepperProps) {
     wizard ? (
       <StepperWizard
         steps={steps}
-        value={value}
+        value={current}
         setValue={setValue}
         currentIndex={currentIndex}
         canAdvance={canAdvance}
