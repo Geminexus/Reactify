@@ -17,6 +17,7 @@ import {
   CommandInput,
   CommandList,
 } from "../../../primitives/command";
+import { runAction } from "../../actions/action-menu/run-action";
 import { DialogClose } from "../../../primitives/dialog";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { cn } from "../../../lib/utils";
@@ -430,13 +431,16 @@ function CommandPaletteItem({
   const { linkRenderer: renderLink, icons } = useKit();
   const linkHost = useRef<HTMLSpanElement>(null);
   const keys = item.shortcut ?? [];
+  // Em andamento (`loading`), o comando fica desabilitado como na barra e no menu.
+  const disabled = Boolean(item.disabled) || item.loading === true;
+  const href = disabled ? undefined : item.href;
   const content = (
     <ListItem
       density="compact"
       icon={actionIcon(item, icons)}
       title={item.label}
       description={disabledReason(item) ?? item.description}
-      disabled={Boolean(item.disabled)}
+      disabled={disabled}
       meta={
         keys.length > 0 ? (
           <KbdGroup aria-hidden>
@@ -451,18 +455,25 @@ function CommandPaletteItem({
       }
     />
   );
-  const href = item.disabled ? undefined : item.href;
 
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
       value={item.id}
-      disabled={Boolean(item.disabled)}
+      disabled={disabled}
       aria-keyshortcuts={keys.length > 0 ? ariaKeyShortcuts(keys) : undefined}
       onSelect={() => {
-        if (href !== undefined) linkHost.current?.querySelector("a")?.click();
-        item.onSelect?.();
-        onDone();
+        const ran = runAction({
+          ...item,
+          onSelect: () => {
+            if (href !== undefined) linkHost.current?.querySelector("a")?.click();
+            item.onSelect?.();
+          },
+        });
+        // Sem confirmação, roda e fecha na hora. Com ela, a paleta espera
+        // aberta embaixo da pergunta e só fecha se a pessoa confirmar.
+        if (!item.confirm) onDone();
+        else void ran.then((confirmed) => confirmed && onDone());
       }}
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
       // menos o recuo (Raio Aninhado). 44px de toque no celular.

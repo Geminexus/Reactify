@@ -73,7 +73,7 @@ export function PageHeader({
 }: HeaderProps) {
   const hasActions = Boolean(primaryAction) || (actions?.length ?? 0) > 0;
   const renderActions = (): ReactNode => (
-    <ActionBar primary={primaryAction} actions={actions ?? []} overflowBelow={360} />
+    <ActionBar primaryAction={primaryAction} actions={actions} />
   );
   const actionsNode = hasActions
     ? renderSlot(slots?.actions, { renderActions }, renderActions)

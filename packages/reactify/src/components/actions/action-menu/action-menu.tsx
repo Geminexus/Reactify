@@ -17,6 +17,8 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
+import type { ConfirmOptions } from "../../feedback/confirm-dialog/confirm-dialog";
+import { runAction } from "./run-action";
 
 interface ActionBase {
   /** Chave estável da ação na lista. */
@@ -34,6 +36,14 @@ interface ActionBase {
   disabled?: boolean | string;
   /** Apaga ou interrompe: tom de erro, ícone e texto, sempre no fim do menu. */
   destructive?: boolean;
+  /** Em andamento: desabilita a ação e, na barra, mostra o indicador no botão. */
+  loading?: boolean;
+  /**
+   * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,
+   * descrição e o verbo do botão. O tom destrutivo vem do `destructive` da
+   * ação. Cancelar não roda nada. Só em ação sem `href`.
+   */
+  confirm?: Omit<ConfirmOptions, "destructive">;
 }
 
 /**
@@ -50,6 +60,8 @@ export type ActionConfig = ActionBase &
         href: string;
         /** Efeito extra ao seguir o link (registro, fechar um painel). */
         onSelect?: () => void;
+        /** Link não pede confirmação: confirme no destino. */
+        confirm?: undefined;
       }
   );
 
@@ -85,7 +97,7 @@ export interface ActionMenuProps {
   /**
    * Ações do menu, na ordem: `id`, `label`, `icon?`, `onSelect` (ou `href`),
    * `show?` (`false` tira a ação), `disabled?` (texto vira o motivo, abaixo
-   * do rótulo) e `destructive?`.
+   * do rótulo), `destructive?`, `loading?` e `confirm?` (pergunta antes de rodar).
    */
   actions: ReadonlyArray<ActionConfig>;
   /** Nome acessível do botão que abre o menu. Sem ele, o `moreActions` das mensagens. */
@@ -181,7 +193,7 @@ function ActionMenuItem({
 
   // Navegação habilitada vira link; desabilitada, item comum (link não tem
   // estado desabilitado).
-  if (action.href !== undefined && !action.disabled) {
+  if (action.href !== undefined && !action.disabled && !action.loading) {
     return (
       <DropdownMenuLinkItem
         variant={variant}
@@ -201,8 +213,9 @@ function ActionMenuItem({
   return (
     <DropdownMenuItem
       variant={variant}
-      disabled={Boolean(action.disabled)}
-      onClick={action.onSelect}
+      disabled={Boolean(action.disabled) || action.loading === true}
+      // O menu fecha no clique; a confirmação, se houver, abre em seguida.
+      onClick={() => void runAction(action)}
       aria-labelledby={labelId}
       aria-describedby={reason ? reasonId : undefined}
       className={className}

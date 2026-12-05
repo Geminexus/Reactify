@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ActionMenu } from "./action-menu";
@@ -40,6 +40,42 @@ describe("ActionMenu", () => {
     expect(download).toHaveAccessibleDescription("Este cliente ainda não assinou contrato.");
     await user.click(download);
     expect(onDownload).not.toHaveBeenCalled();
+  });
+
+  it("ação com confirm só roda o onSelect depois de confirmar", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(
+      <KitProvider>
+        <ActionMenu
+          actions={[
+            {
+              id: "delete",
+              label: "Excluir fatura",
+              destructive: true,
+              confirm: { title: "Excluir a fatura FT-1042?", confirmLabel: "Excluir fatura" },
+              onSelect: onDelete,
+            },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    // Cancelar não roda a ação.
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir fatura" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir a fatura FT-1042?" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(onDelete).not.toHaveBeenCalled();
+
+    // Confirmar roda, uma vez.
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir fatura" }));
+    const again = await screen.findByRole("alertdialog", { name: "Excluir a fatura FT-1042?" });
+    expect(onDelete).not.toHaveBeenCalled();
+    await user.click(within(again).getByRole("button", { name: "Excluir fatura" }));
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
   it("sem ação visível não desenha o menu", () => {

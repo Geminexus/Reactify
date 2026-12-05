@@ -93,7 +93,7 @@ export type CustomizationKey = "className" | "classNames" | "slots";
  * (`SelectField`, `FileField` e afins).
  */
 export interface KitComponentDefaults {
-  ActionBar: Pick<ActionBarProps, "variant" | "className" | "classNames">;
+  ActionBar: Pick<ActionBarProps, "variant" | "overflowBelow" | "className" | "classNames">;
   ActionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
   Alert: Pick<
     AlertProps,
@@ -334,7 +334,7 @@ type ValueKeys = {
 type GlobalAccess = boolean | readonly unknown[];
 
 const valueKeys: ValueKeys = {
-  ActionBar: { variant: false },
+  ActionBar: { variant: false, overflowBelow: false },
   ActionMenu: { rounded: true },
   Alert: {
     variant: ["tonal", "outlined", "flat"],

@@ -1,5 +1,6 @@
 import {
   ArchiveIcon,
+  CheckIcon,
   CopyIcon,
   DownloadIcon,
   FileSpreadsheetIcon,
@@ -12,7 +13,7 @@ import {
   Trash2Icon,
   UploadIcon,
 } from "lucide-react";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ActionBar } from "./action-bar";
 import type { ActionConfig } from "../action-menu/action-menu";
@@ -46,14 +47,19 @@ const meta = preview.meta({
   component: ActionBar,
   args: {
     variant: "plain",
-    primary: sendInvoice,
+    primaryAction: sendInvoice,
     actions: invoiceActions,
     overflowBelow: 640,
   },
   argTypes: {
+    children: {
+      control: "text",
+      description:
+        'Conteúdo do início, à esquerda ("3 selecionados", um filtro). Encolhe antes das ações; texto corta com o texto inteiro em tooltip.',
+    },
     classNames: {
       control: false,
-      description: "Classes por parte (`actionBarParts`): `action` e `primary`.",
+      description: "Classes por parte (`actionBarParts`): `start`, `action` e `primary`.",
     },
     variant: {
       control: "inline-radio",
@@ -61,32 +67,35 @@ const meta = preview.meta({
       description:
         "`plain` (padrão): solta, sem fundo, para cabeçalho e rodapé. `bar`: barra de ferramentas com fundo de folha, fio e raio `lg`.",
     },
-    primary: {
+    primaryAction: {
       control: "object",
-      description: "A ação principal; fica sempre à vista, no fim da barra.",
+      description:
+        "A ação principal; fica sempre à vista, no fim da barra. Aceita `loading` e `confirm`, como toda `ActionConfig`.",
     },
     actions: {
       control: "object",
       description: "As demais ações, como `ActionConfig`. Destrutivas vão sempre para o menu.",
+      table: { defaultValue: { summary: "[]" } },
     },
     overflowBelow: {
       control: { type: "number", step: 8 },
       description:
-        'Largura da própria barra (px) abaixo da qual só a primária fica à vista e o resto vai para "Mais ações". A barra ocupa a largura do contêiner.',
+        'Largura que sobra para as ações (a barra menos o início, em px) abaixo da qual só a primária fica à vista e o resto vai para "Mais ações". `false` nunca recolhe.',
+      table: { defaultValue: { summary: "360" } },
     },
   },
   parameters: {
     layout: "padded",
     docs: {
       description: {
-        component: `Barra com as ações de uma página ou painel: as secundárias à vista, "Mais ações" e a primária no fim. A ação destrutiva nunca fica ao lado da primária: vai para o fim do menu. Se ela precisa ficar à vista, passe-a como \`primary\`, com \`destructive: true\`.
+        component: `Barra com as ações de uma página, painel ou seleção: o \`children\` no início (como "3 selecionados") e, no fim, as secundárias à vista, "Mais ações" e a primária. A ação destrutiva nunca fica ao lado da primária: vai para o fim do menu. Se ela precisa ficar à vista, passe-a como \`primaryAction\`, com \`destructive: true\`. Ação com \`confirm\` pergunta antes de rodar; com \`loading\`, fica desabilitada com o indicador. Com \`aria-label\`, a barra é um grupo com esse nome.
 
 **Superfície (\`variant\`)**
 - \`plain\` (padrão): solta, sem fundo, no cabeçalho da página ou no rodapé de um painel.
 - \`bar\`: barra de ferramentas, com fundo de folha (\`card\`), fio de 1px, raio \`lg\` e 4px de respiro, sobre a lista ou o editor que ela comanda. Define \`--surface\`, como o \`Card\`.
 
 **Responsividade**
-- O recolher não segue a tela, e sim a largura da própria barra: abaixo de \`overflowBelow\` (px), só a primária fica à vista e as demais vão para "Mais ações". Vale igual nas duas superfícies, num painel estreito, num diálogo ou no celular.
+- O recolher não segue a tela, e sim a largura da própria barra menos o início: abaixo de \`overflowBelow\` (360px por padrão), só a primária fica à vista e as demais vão para "Mais ações". Vale igual nas duas superfícies, num painel estreito, num diálogo ou no celular.
 - Recolhida, abaixo de 640px de tela (\`sm\`) a primária ocupa a linha inteira, alvo grande para o polegar.
 - Abaixo de 640px de tela, os botões têm 44px de altura; a partir de 640px, 36px.
 
@@ -110,15 +119,19 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` põe classes nos botões da barra (`action` para os comuns e `primary` para a principal, listadas em `actionBarParts`), somadas às do kit: aqui os botões comuns ficam em tabular e a principal ganha largura mínima. A raiz segue no `className`. As mesmas chaves valem nos padrões (chave `ActionBar`).",
+          "`classNames` põe classes nas partes da barra (`start` no início, `action` nos botões comuns e `primary` na principal, listadas em `actionBarParts`), somadas às do kit: aqui o início fica em destaque, os botões comuns em tabular e a principal ganha largura mínima. A raiz segue no `className`. As mesmas chaves valem nos padrões (chave `ActionBar`).",
       },
     },
   },
   args: {
     variant: "bar",
-    className: "justify-between",
-    classNames: { action: "tabular-nums", primary: "min-w-40" },
-    primary: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
+    children: "12 pedidos",
+    classNames: {
+      start: "font-medium text-foreground",
+      action: "tabular-nums",
+      primary: "min-w-40",
+    },
+    primaryAction: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
     actions: [
       { id: "import", label: "Importar planilha", icon: <UploadIcon />, onSelect: fn() },
       { id: "print", label: "Imprimir", icon: <PrinterIcon />, onSelect: fn() },
@@ -140,9 +153,8 @@ export const BarraDeFerramentas = meta.story({
     variant: "bar",
     className: "justify-start",
     "aria-label": "Ferramentas dos pedidos",
-    role: "group",
     overflowBelow: 560,
-    primary: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
+    primaryAction: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
     actions: [
       { id: "import", label: "Importar planilha", icon: <UploadIcon />, onSelect: fn() },
       { id: "export", label: "Exportar CSV", icon: <FileSpreadsheetIcon />, onSelect: fn() },
@@ -178,9 +190,9 @@ export const BarraSoComPrimaria = meta.story({
   },
   args: {
     variant: "bar",
-    primary: { id: "add", label: "Adicionar produto", icon: <PlusIcon />, onSelect: fn() },
+    primaryAction: { id: "add", label: "Adicionar produto", icon: <PlusIcon />, onSelect: fn() },
     actions: [],
-    overflowBelow: undefined,
+    overflowBelow: false,
   },
 });
 
@@ -204,7 +216,7 @@ export const BarraNumPainelEstreito = meta.story({
   args: {
     variant: "bar",
     overflowBelow: 480,
-    primary: {
+    primaryAction: {
       id: "approve",
       label: "Aprovar orçamento do cliente",
       onSelect: fn(),
@@ -241,7 +253,7 @@ export const BarraDentroDeUmCartao = meta.story({
   args: {
     variant: "bar",
     overflowBelow: 520,
-    primary: { id: "new-task", label: "Nova tarefa", icon: <PlusIcon />, onSelect: fn() },
+    primaryAction: { id: "new-task", label: "Nova tarefa", icon: <PlusIcon />, onSelect: fn() },
     actions: [
       { id: "calendar", label: "Abrir calendário", href: "#calendario" },
       {
@@ -286,7 +298,7 @@ export const PrimariaComMotivo = meta.story({
     },
   },
   args: {
-    primary: { ...sendInvoice, disabled: "Cadastre o e-mail do cliente antes de enviar." },
+    primaryAction: { ...sendInvoice, disabled: "Cadastre o e-mail do cliente antes de enviar." },
     actions: [
       { id: "edit", label: "Editar", icon: <PencilIcon />, onSelect: fn() },
       {
@@ -297,7 +309,7 @@ export const PrimariaComMotivo = meta.story({
         onSelect: fn(),
       },
     ],
-    overflowBelow: undefined,
+    overflowBelow: false,
   },
 });
 
@@ -319,5 +331,139 @@ export const BarraNoCelular = meta.story({
           'Com a barra mais estreita que `overflowBelow`, a primária ocupa a largura (abaixo de 640px de tela) e as demais vão para "Mais ações". Os alvos têm 44px.',
       },
     },
+  },
+});
+
+export const ComSelecao = meta.story({
+  name: "Com seleção",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O `children` vai para o início: aqui, a contagem da seleção. As ações ficam no fim, e o recolher mede só o que sobra para elas. Com `aria-label`, a barra é um grupo com esse nome. No celular, o texto do início encolhe antes das ações e "Mais ações" leva o resto.',
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    "aria-label": "Ações dos pedidos selecionados",
+    children: "3 selecionados",
+    overflowBelow: 480,
+    primaryAction: {
+      id: "invoice",
+      label: "Faturar pedidos",
+      icon: <CheckIcon />,
+      onSelect: fn(),
+    },
+    actions: [
+      { id: "export", label: "Exportar CSV", icon: <FileSpreadsheetIcon />, onSelect: fn() },
+      { id: "print", label: "Imprimir etiquetas", icon: <PrinterIcon />, onSelect: fn() },
+      {
+        id: "cancel",
+        label: "Cancelar pedidos",
+        icon: <Trash2Icon />,
+        destructive: true,
+        confirm: {
+          title: "Cancelar 3 pedidos?",
+          description: "Os clientes recebem o aviso de cancelamento. Não dá para desfazer.",
+          confirmLabel: "Cancelar pedidos",
+          cancelLabel: "Manter pedidos",
+        },
+        onSelect: fn(),
+      },
+    ],
+  },
+  render: (args) => (
+    <div className="flex w-full max-w-4xl flex-col gap-3">
+      <ActionBar {...args} />
+      {/* `overflow-hidden`: o fundo da linha selecionada acompanha o raio da lista. */}
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
+        {[
+          ["PED-1042 · Mercado Central", true],
+          ["PED-1041 · Papelaria Aurora", true],
+          ["PED-1040 · Café do Porto", true],
+          ["PED-1039 · Livraria Estação", false],
+        ].map(([order, selected]) => (
+          <li
+            key={String(order)}
+            data-selected={selected || undefined}
+            className="px-3 py-3 text-ui text-foreground data-selected:bg-accent"
+          >
+            {order}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ),
+});
+
+export const PrimariaCarregando = meta.story({
+  name: "Primária carregando",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `loading`, a ação fica desabilitada com o indicador no lugar do ícone e o rótulo à vista; segue focável, e o leitor de tela ouve que está ocupada.",
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    children: "3 selecionados",
+    overflowBelow: 480,
+    primaryAction: {
+      id: "invoice",
+      label: "Faturar pedidos",
+      icon: <CheckIcon />,
+      loading: true,
+      onSelect: fn(),
+    },
+    actions: [
+      { id: "export", label: "Exportar CSV", icon: <FileSpreadsheetIcon />, onSelect: fn() },
+      { id: "print", label: "Imprimir etiquetas", icon: <PrinterIcon />, onSelect: fn() },
+    ],
+  },
+});
+
+const deleteInvoice = fn();
+
+export const ExcluirComConfirmacao = meta.story({
+  name: "Excluir com confirmação",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `confirm`, a ação abre a confirmação do kit antes do `onSelect`; o tom destrutivo vem do `destructive` da ação. Cancelar não roda nada.",
+      },
+    },
+  },
+  args: {
+    overflowBelow: false,
+    primaryAction: {
+      id: "delete",
+      label: "Excluir fatura",
+      icon: <Trash2Icon />,
+      destructive: true,
+      confirm: {
+        title: "Excluir a fatura FAT-2026-0318?",
+        description: "A fatura sai do histórico do cliente. Não dá para desfazer.",
+        confirmLabel: "Excluir fatura",
+      },
+      onSelect: deleteInvoice,
+    },
+    actions: [{ id: "download", label: "Baixar PDF", icon: <DownloadIcon />, onSelect: fn() }],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // A confirmação vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Excluir fatura" }));
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Excluir a fatura FAT-2026-0318?",
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(body.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await expect(deleteInvoice).not.toHaveBeenCalled();
   },
 });
