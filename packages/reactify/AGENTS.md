@@ -7,7 +7,7 @@ componentes, tema e utilitários.
 
 ```sh
 pnpm add @geminexus/reactify react react-dom tailwindcss zod react-hook-form
-pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
+pnpm add @fontsource-variable/inter @fontsource-variable/jetbrains-mono
 ```
 
 Peers: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4, `zod` ^4 (o schema do
@@ -32,12 +32,12 @@ O pacote não traz CSS de utilitários pronto: o Tailwind do app o gera lendo o
 ```css
 @import "tailwindcss";
 @import "@geminexus/reactify/styles/theme.css";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 ```
 
 O `theme.css` já traz o `@source` do `dist`: não escreva caminho de
-`node_modules`. As fontes (Public Sans e JetBrains Mono) ficam fora do tema:
+`node_modules`. As fontes (Inter e JetBrains Mono) ficam fora do tema:
 sem os dois `@import` delas, o texto usa a fonte do sistema.
 
 ### Marca e tema escuro

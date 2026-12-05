@@ -4,6 +4,6 @@
 @import "tailwindcss" source(none);
 @source "../../../packages/reactify/src";
 @source "../stories";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @import "../../../packages/reactify/src/styles/theme.css";

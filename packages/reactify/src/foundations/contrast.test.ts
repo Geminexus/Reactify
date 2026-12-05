@@ -190,12 +190,30 @@ describe("contraste dos tokens", () => {
     );
     expect(failures).toEqual([]);
   });
+
+  // O teal da marca (`--brand-accent`) é só marca pequena decorativa, nunca
+  // texto: não entra em `CONTRAST_PAIRS` (um tema próprio não precisa
+  // defini-lo). O texto teal usa `--brand-accent-foreground`, que passa AA
+  // sobre fundo e cartão nos dois temas.
+  it("o texto teal da marca passa AA sobre fundo e cartão nos dois temas", () => {
+    const failures = (["light", "dark"] as const).flatMap((theme) =>
+      (["background", "card"] as const).flatMap((surface) => {
+        const ratio = contrastRatio(
+          resolveToken(theme, "brand-accent-foreground"),
+          resolveToken(theme, surface),
+        );
+        return ratio < 4.5 ? [`${theme} · teal sobre ${surface}: ${ratio.toFixed(2)} < 4.5`] : [];
+      }),
+    );
+    expect(failures).toEqual([]);
+  });
 });
 
 describe("marca em uma variável", () => {
-  it("`--brand` mora só no `:where(:root)`, nunca em `.light`", () => {
-    expect([...BRAND_BLOCK.keys()]).toEqual(["brand"]);
+  it("`--brand` e `--brand-accent` moram só no `:where(:root)`, nunca em `.light`", () => {
+    expect([...BRAND_BLOCK.keys()]).toEqual(["brand", "brand-accent"]);
     expect(LIGHT_BLOCK.has("brand")).toBe(false);
+    expect(LIGHT_BLOCK.has("brand-accent")).toBe(false);
   });
 
   it("`kitThemeValues` é o que o tokens.css resolve nos dois temas", () => {

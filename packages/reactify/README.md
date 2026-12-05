@@ -9,7 +9,7 @@ tema.
 
 ```sh
 pnpm add @geminexus/reactify react react-dom tailwindcss zod react-hook-form
-pnpm add @fontsource-variable/public-sans @fontsource-variable/jetbrains-mono
+pnpm add @fontsource-variable/inter @fontsource-variable/jetbrains-mono
 ```
 
 Peers obrigatórios: `react` e `react-dom` ^19.2.7, `tailwindcss` ^4, `zod` ^4
@@ -31,7 +31,7 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
 ```css
 @import "tailwindcss";
 @import "@geminexus/reactify/styles/theme.css";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 ```
 
@@ -40,11 +40,13 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
   que os primitivos dependem, os tokens (cor, tipografia, raio, sombra,
   movimento) e os utilitários de movimento.
 - A marca é uma variável: `:root { --brand: <cor>; }` no seu CSS. O kit deriva
-  dela a primária, o contorno e o anel de foco, nos dois temas.
+  dela a primária, o contorno e o anel de foco, nos dois temas. O acento
+  teal (`--brand-accent`) é só para marca pequena decorativa e se troca do
+  mesmo jeito.
 - Sem tema gravado, a página pinta no claro até o React montar: para sair no
   tema certo, ponha `themeScript()` (de `@geminexus/reactify/lib/theme`) num
   `<script>` do `<head>`.
-- As fontes (Public Sans e JetBrains Mono, pelos pacotes
+- As fontes (Inter e JetBrains Mono, pelos pacotes
   `@fontsource-variable/*`) ficam fora do tema: sem os dois `@import` delas, o
   texto usa a fonte do sistema.
 - O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro),
@@ -58,7 +60,7 @@ Marca, tema escuro e provider, em três trechos (o guia completo, com `locale`,
 
 ```css
 :root {
-  --brand: #ec1940;
+  --brand: #087cf0;
 }
 ```
 

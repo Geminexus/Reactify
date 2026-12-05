@@ -138,8 +138,8 @@ export function ListItem(allProps: ListItemProps) {
           {icon}
         </IconSlot>
       ) : null}
-      {/* Escolhido: o título vai ao peso 600, na cor do texto (vermelho num
-          título leria como erro). O fundo é do pai, que também pinta o
+      {/* Escolhido: o título vai ao peso 600, na cor do texto (a cor da marca
+          num título leria como link). O fundo é do pai, que também pinta o
           destaque do teclado e não deve brigar com ele. */}
       <span
         data-slot="list-item-title"
