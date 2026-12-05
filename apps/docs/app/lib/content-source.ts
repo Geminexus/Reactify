@@ -1,7 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 
+import { EXAMPLE_FILE, exampleIds } from "./example-ids.ts";
 import { defaultLocale, pathFor } from "./locale.ts";
 import type { ContentEntry } from "./nav.ts";
 import { componentGroupIds, sectionIds } from "./sections.ts";
@@ -9,9 +11,14 @@ import { componentGroupIds, sectionIds } from "./sections.ts";
 // Leitura do conteúdo no Node, na config: as rotas (`app/routes.ts`) e o
 // índice do menu (`content-plugin.ts`) saem daqui, do mesmo frontmatter.
 
-/** Uma página do conteúdo: o arquivo (relativo a `content/`) e os campos dela. */
+/**
+ * Uma página do conteúdo: o arquivo (relativo a `content/`), o formato (texto
+ * corrido em `.mdx` ou o objeto de uma página de componente em `.doc.ts`) e
+ * os campos dela.
+ */
 export interface SourcePage {
   file: string;
+  kind: "mdx" | "doc";
   entry: ContentEntry;
 }
 
@@ -78,19 +85,105 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
   return entry;
 }
 
-function listMdx(dir: string): string[] {
+/** O arquivo de uma página de componente: `<slug>.doc.ts` ou `.doc.tsx`. */
+export const DOC_FILE = /\.doc\.tsx?$/;
+
+// O objeto passado ao `defineComponentDoc` no arquivo, ou `undefined`.
+function docLiteral(source: ts.SourceFile): ts.ObjectLiteralExpression | undefined {
+  let found: ts.ObjectLiteralExpression | undefined;
+  const visit = (node: ts.Node) => {
+    if (found) return;
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "defineComponentDoc" &&
+      node.arguments[0] &&
+      ts.isObjectLiteralExpression(node.arguments[0])
+    ) {
+      found = node.arguments[0];
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+// Um campo de texto literal do objeto (o menu lê o arquivo sem executá-lo).
+function literal(file: string, object: ts.ObjectLiteralExpression, field: string): string {
+  const property = object.properties.find(
+    (item): item is ts.PropertyAssignment =>
+      ts.isPropertyAssignment(item) &&
+      (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name)) &&
+      item.name.text === field,
+  );
+  const value = property?.initializer;
+  if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
+    return text(file, field, value.text);
+  }
+  return fail(
+    file,
+    `\`${field}\` do defineComponentDoc deve ser texto literal no próprio arquivo (o menu o lê sem executar o módulo).`,
+  );
+}
+
+/**
+ * Os campos de uma página de componente (`pt-BR/componentes/button.doc.ts`),
+ * lidos do objeto do `defineComponentDoc` sem executar o arquivo: `name`,
+ * `slug`, `category` e `summary` têm de ser texto literal. O título é o
+ * nome, a frase é o `summary` e a categoria é o grupo do menu.
+ */
+export function entryFromDoc(file: string, source: string): ContentEntry {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+  const object = docLiteral(tree);
+  if (!object) fail(file, "o arquivo deve exportar `defineComponentDoc({ … })`.");
+  const [locale, ...rest] = file.replace(DOC_FILE, "").split("/");
+  const slug = literal(file, object, "slug");
+  const fileSlug = rest[rest.length - 1];
+  if (slug !== fileSlug) {
+    fail(file, `\`slug\` deve ser o nome do arquivo ("${fileSlug}"); veio "${slug}".`);
+  }
+  const name = literal(file, object, "name");
+  return {
+    locale,
+    slug: rest.join("/"),
+    title: name,
+    description: literal(file, object, "summary"),
+    section: "componentes",
+    group: oneOf(file, "category", literal(file, object, "category"), componentGroupIds),
+    order: 0,
+    component: name,
+  };
+}
+
+function listFiles(dir: string, accept: (file: string) => boolean): string[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.split(path.sep).join("/"))
+    .filter(accept)
     .sort();
 }
 
-/** As páginas `.mdx` de `contentDir`, com os campos validados. */
+/**
+ * As páginas de `contentDir`, com os campos validados: as `.mdx` e as
+ * páginas de componente (`componentes/<slug>.doc.ts`).
+ */
 export function readContent(contentDir: string): SourcePage[] {
-  return listMdx(contentDir).map((file) => ({
-    file,
-    entry: entryFromMdx(file, readFileSync(path.join(contentDir, file), "utf8")),
-  }));
+  return listFiles(contentDir, (file) => file.endsWith(".mdx") || DOC_FILE.test(file)).map(
+    (file) => {
+      const source = readFileSync(path.join(contentDir, file), "utf8");
+      return file.endsWith(".mdx")
+        ? { file, kind: "mdx" as const, entry: entryFromMdx(file, source) }
+        : { file, kind: "doc" as const, entry: entryFromDoc(file, source) };
+    },
+  );
+}
+
+export { EXAMPLE_FILE, exampleIds };
+
+/** Os ids dos exemplos de `examplesDir` (a rota `/_exemplo/<id>` de cada um). */
+export function readExampleIds(examplesDir: string): string[] {
+  return exampleIds(listFiles(examplesDir, (file) => EXAMPLE_FILE.test(file)));
 }
 
 /**

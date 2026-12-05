@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { Plugin } from "vite";
 
-import { readContent } from "./content-source.ts";
+import { DOC_FILE, readContent } from "./content-source.ts";
 
 const VIRTUAL_ID = "virtual:docs-content";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -15,7 +15,7 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
  */
 export function contentIndex(contentDir: string): Plugin {
   const inContent = (file: string) =>
-    file.startsWith(contentDir + path.sep) && file.endsWith(".mdx");
+    file.startsWith(contentDir + path.sep) && (file.endsWith(".mdx") || DOC_FILE.test(file));
   return {
     name: "docs-content-index",
     resolveId(id) {

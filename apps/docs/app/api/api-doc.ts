@@ -62,6 +62,30 @@ export function loadApiDoc(name: string): Promise<ApiDoc | undefined> {
   return pending;
 }
 
+/**
+ * Os padrões das props como valores (`"outlined"`, `false`, `3`). O padrão
+ * que não é JSON (objeto escrito como JS) fica de fora.
+ */
+export function apiDefaults(doc: ApiDoc): Record<string, unknown> {
+  const defaults: Record<string, unknown> = {};
+  for (const prop of doc.props) {
+    if (prop.default === undefined) continue;
+    try {
+      defaults[prop.name] = JSON.parse(prop.default);
+    } catch {
+      // Literal de JS que o JSON não lê: o playground o trata como sem padrão.
+    }
+  }
+  return defaults;
+}
+
+/** Os nomes com JSON gerado (`Button`, `primitives/Button`), sem carregar nenhum. */
+export function apiDocNames(): ReadonlySet<string> {
+  return new Set(
+    Object.keys(modules).map((file) => file.slice(prefix.length).replace(/\.json$/, "")),
+  );
+}
+
 /** `loadApiDoc` dentro de um componente (suspende até o JSON chegar). */
 export function useApiDoc(name: string): ApiDoc | undefined {
   return use(loadApiDoc(name));

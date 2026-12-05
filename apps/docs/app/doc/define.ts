@@ -1,0 +1,203 @@
+import type { ComponentType, ReactNode } from "react";
+
+import { apiDocNames } from "../api/api-doc";
+import { exampleSource } from "../lib/example-source";
+import type { TocItem } from "../lib/mdx-toc";
+import type { ComponentGroupId } from "../lib/sections";
+import { exampleIdSet, loadExample } from "./examples";
+
+/** A categoria do componente no menu (V13). */
+export type Category = ComponentGroupId;
+
+/**
+ * Um controle do playground de Uso. `initial` é o valor com que o
+ * playground abre (sem ele, o padrão da API ou a primeira opção); o código
+ * mostra só o que difere do padrão da API.
+ */
+export type PlaygroundControl =
+  /** Segmentos, um por opção (`variant`, `density`). */
+  | { prop: string; kind: "segment"; options: readonly string[]; initial?: string; label?: string }
+  /** Segmentos com a amostra da cor (`color`): tom do kit ou cor CSS. */
+  | { prop: string; kind: "color"; options: readonly string[]; initial?: string; label?: string }
+  /**
+   * Chave liga/desliga. Ligada, a prop recebe `on.value` (padrão `true`), e o
+   * código mostra `on.code` quando o valor é JSX (`<CheckIcon aria-hidden />`).
+   */
+  | {
+      prop: string;
+      kind: "switch";
+      initial?: boolean;
+      label?: string;
+      on?: { value: unknown; code?: string };
+    };
+
+/** Um exemplo: o módulo que o desenha e os arquivos que o leitor vê e copia. */
+export interface ExampleRef {
+  /** `<slug>-<nome>`, de `examples/<slug>/<nome>.example.tsx`; é a rota `/_exemplo/<id>`. */
+  id: string;
+  load: () => Promise<{ default: ComponentType }>;
+  /** O primeiro é o exemplo; os outros, arquivos dele (dados, peças). */
+  files: { name: string; source: string }[];
+  /** `inline` (padrão): centrado; `wide`: largura do conteúdo; `app`: altura de tela (casca). */
+  layout?: "inline" | "wide" | "app";
+}
+
+/** Uma subseção do Guia: título, uma frase (Markdown em linha) e o exemplo. */
+export interface DocSection {
+  title: string;
+  text: string;
+  example: ExampleRef;
+}
+
+/**
+ * A página de um componente, desenhada pelo `ComponentDocPage` na ordem fixa
+ * Uso → API → Anatomia → Guia → Acessibilidade. `name`, `slug`, `category`
+ * e `summary` são texto literal no arquivo: o menu os lê sem executá-lo.
+ */
+export interface ComponentDoc {
+  name: string;
+  slug: string;
+  category: Category;
+  /** Uma frase, Markdown em linha. */
+  summary: string;
+  usage: { component: ComponentType<never>; controls: PlaygroundControl[]; children?: string };
+  /** Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página `/api/<Nome>`. */
+  api: string[];
+  /** `parts` vem do `<nome>Parts` do kit; `render` desenha a peça com as classes recebidas. */
+  anatomy?: { parts: readonly string[]; render: (classNames: Record<string, string>) => ReactNode };
+  guide: {
+    props: DocSection[];
+    events?: DocSection[];
+    slots?: DocSection[];
+    examples: DocSection[];
+  };
+  a11y: { keys?: { keys: string[]; action: string }[]; notes: string[] };
+  /** Markdown; sempre recolhido. */
+  whenToUse?: string;
+}
+
+/**
+ * Um `ExampleRef` a partir do id e dos fontes `?raw`: o `load` sai do
+ * registro de `examples/` e cada fonte passa pelo `exampleSource` (lança
+ * quando um import não funcionaria no app do leitor).
+ *
+ * @example
+ * import acoes from "../../../examples/button/acoes-do-pedido.example.tsx?raw";
+ * const acoesDoPedido = exampleRef("button-acoes-do-pedido", { "acoes-do-pedido.tsx": acoes });
+ */
+export function exampleRef(
+  id: string,
+  files: Record<string, string>,
+  layout?: ExampleRef["layout"],
+): ExampleRef {
+  return {
+    id,
+    load: () => loadExample(id),
+    files: Object.entries(files).map(([name, raw]) => ({ name, source: exampleSource(raw) })),
+    layout,
+  };
+}
+
+function examplesOf(doc: ComponentDoc): ExampleRef[] {
+  const { props, events = [], slots = [], examples } = doc.guide;
+  return [...props, ...events, ...slots, ...examples].map((section) => section.example);
+}
+
+export interface DocRegistrySources {
+  /** Os nomes com `ApiDoc` gerado; vazio quando a API ainda não foi gerada. */
+  apiNames: () => ReadonlySet<string>;
+  /** Os ids de `examples/`. */
+  exampleIds: () => ReadonlySet<string>;
+}
+
+/**
+ * O registro dos docs: o `define` confere cada doc em dev e avisa por
+ * `console.error`, dizendo como corrigir: nome de `api` sem `ApiDoc`,
+ * exemplo sem arquivo e dois componentes no mesmo `slug`. O mesmo doc de novo
+ * (tradução, recarga no dev) não conta como repetido.
+ */
+export function createDocRegistry(sources: DocRegistrySources) {
+  const owners = new Map<string, string>();
+  function define(doc: ComponentDoc): ComponentDoc {
+    if (!import.meta.env.DEV) return doc;
+    const where = `defineComponentDoc("${doc.slug}")`;
+    const apiNames = sources.apiNames();
+    if (apiNames.size > 0) {
+      for (const name of doc.api) {
+        if (!apiNames.has(name)) {
+          console.error(
+            `${where}: a API "${name}" não existe. Use o nome que o kit exporta, como em /api/<Nome> (os nomes vêm de scripts/build-api.mjs).`,
+          );
+        }
+      }
+    }
+    const exampleIds = sources.exampleIds();
+    for (const example of examplesOf(doc)) {
+      if (!exampleIds.has(example.id)) {
+        console.error(
+          `${where}: o exemplo "${example.id}" não tem arquivo. Crie examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>").`,
+        );
+      }
+    }
+    const owner = owners.get(doc.slug);
+    if (owner !== undefined && owner !== doc.name) {
+      console.error(
+        `${where}: o slug "${doc.slug}" já é do ${owner}; o ${doc.name} precisa de outro slug (e do arquivo com o mesmo nome).`,
+      );
+    }
+    owners.set(doc.slug, doc.name);
+    return doc;
+  }
+  return { define };
+}
+
+const registry = createDocRegistry({ apiNames: apiDocNames, exampleIds: exampleIdSet });
+
+/**
+ * Declara a página de um componente (`content/<idioma>/componentes/<slug>.doc.ts`).
+ * Devolve o próprio doc; em dev, confere a API, os exemplos e o slug.
+ *
+ * @example
+ * export default defineComponentDoc({ name: "Chip", slug: "chip", category: "contencao", … });
+ */
+export function defineComponentDoc(doc: ComponentDoc): ComponentDoc {
+  return registry.define(doc);
+}
+
+/** Os ids das seções da página: estáveis entre idiomas (são âncoras). */
+export const docSectionIds = {
+  usage: "usage",
+  api: "api",
+  anatomy: "anatomy",
+  guide: "guide",
+  props: "props",
+  events: "events",
+  slots: "slots",
+  examples: "examples",
+  a11y: "accessibility",
+} as const;
+
+export type DocSectionKey = keyof typeof docSectionIds;
+
+/**
+ * O sumário da página, na ordem fixa: a Anatomia só quando o doc a tem, e
+ * cada grupo do Guia só quando tem seção.
+ */
+export function docToc(doc: ComponentDoc, titles: Record<DocSectionKey, string>): TocItem[] {
+  const item = (key: DocSectionKey, level: 2 | 3): TocItem => ({
+    id: docSectionIds[key],
+    title: titles[key],
+    level,
+  });
+  const groups = (["props", "events", "slots", "examples"] as const).filter(
+    (key) => (doc.guide[key]?.length ?? 0) > 0,
+  );
+  return [
+    item("usage", 2),
+    item("api", 2),
+    ...(doc.anatomy ? [item("anatomy", 2)] : []),
+    item("guide", 2),
+    ...groups.map((key) => item(key, 3)),
+    item("a11y", 2),
+  ];
+}

@@ -1,0 +1,75 @@
+import { useElementSize } from "@geminexus/reactify/helpers";
+import { Suspense, use, useEffect, useState } from "react";
+import { data, useLoaderData, useSearchParams, type LoaderFunctionArgs } from "react-router";
+
+import type { ExampleRef } from "../doc/define";
+import { hasExample, loadExample } from "../doc/examples";
+import { exampleLayoutClass, type ExampleHeightMessage } from "../page/example";
+// Tipos à mão, sem o `./+types/example`: a rota só existe quando há um
+// exemplo em `examples/` (`routes.ts`), e o typegen não gera o de rota ausente.
+type LoaderData = Awaited<ReturnType<typeof loader>>;
+
+// O exemplo sozinho, para o `iframe` das larguras Celular e Tablet da
+// moldura: as media queries do exemplo valem na largura do quadro. Uma rota
+// pré-renderizada por exemplo (`react-router.config.ts`).
+export async function loader({ params }: LoaderFunctionArgs) {
+  const id = params.id ?? "";
+  if (!hasExample(id)) throw data(null, { status: 404 });
+  return { id };
+}
+
+type Layout = NonNullable<ExampleRef["layout"]>;
+
+function layoutOf(value: string | null): Layout {
+  return value === "wide" || value === "app" ? value : "inline";
+}
+
+// Antes da pintura: o `<html>` no tema pedido (`?tema=dark`), não no gravado
+// do site; o `KitProvider` (em `root.tsx`) mantém o mesmo depois de montar.
+const themeFromQuery = `(function(){var t=new URLSearchParams(location.search).get("tema");if(t==="light"||t==="dark"){var c=document.documentElement.classList;c.remove("light","dark");c.add(t);}})();`;
+
+function ExampleBody({ id, layout }: { id: string; layout: Layout }) {
+  const { default: Demo } = use(loadExample(id));
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const size = useElementSize(root);
+  // A altura do conteúdo vai para a moldura, que ajusta o `iframe`.
+  useEffect(() => {
+    if (!size || window.parent === window) return;
+    const message: ExampleHeightMessage = {
+      type: "reactify-example-height",
+      id,
+      height: size.height,
+    };
+    window.parent.postMessage(message, window.location.origin);
+  }, [id, size]);
+  return (
+    <div ref={setRoot}>
+      <div className={exampleLayoutClass[layout]}>
+        <Demo />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * `/_exemplo/<id>?tema=dark&layout=app`. Desenha só no navegador: o tema e
+ * o layout vêm do endereço, que a página pré-renderizada não conhece.
+ */
+export default function ExampleRoute() {
+  const loaderData = useLoaderData<LoaderData>();
+  const [search] = useSearchParams();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return (
+    <>
+      <title>{loaderData.id}</title>
+      <meta name="robots" content="noindex" />
+      <script dangerouslySetInnerHTML={{ __html: themeFromQuery }} />
+      {mounted && (
+        <Suspense>
+          <ExampleBody id={loaderData.id} layout={layoutOf(search.get("layout"))} />
+        </Suspense>
+      )}
+    </>
+  );
+}

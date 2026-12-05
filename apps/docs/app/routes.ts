@@ -2,28 +2,44 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
-import { homeRoutes, pageRoutes, readContent } from "./lib/content-source";
+import { homeRoutes, pageRoutes, readContent, readExampleIds } from "./lib/content-source";
 import { defaultLocale, locales } from "./lib/locale";
 
-// Uma rota por página do conteúdo (`content/<idioma>/<seção>/<slug>.mdx`), no
-// layout da doc; o endereço sai do slug e do idioma (`pathFor`). O início tem
-// uma rota por idioma ativo (`/`, `/en`). A página de API de cada componente
-// (`/api/<Nome>`) também, por idioma, na mesma casca.
+// Uma rota por página MDX do conteúdo (`content/<idioma>/<seção>/<slug>.mdx`),
+// no layout da doc; o endereço sai do slug e do idioma (`pathFor`). O início
+// tem uma rota por idioma ativo (`/`, `/en`). A página de API de cada
+// componente (`/api/<Nome>`) e a de cada componente
+// (`/componentes/<slug>`, de `content/<idioma>/componentes/<slug>.doc.ts`)
+// são rotas com parâmetro, por idioma, na mesma casca. O exemplo sozinho
+// (`/_exemplo/<id>`, o `iframe` das molduras) fica fora da casca.
 const contentDir = fileURLToPath(new URL("../content", import.meta.url));
-const pages = pageRoutes(readContent(contentDir), locales);
-const apiRoutes = locales.map((locale) =>
-  locale === defaultLocale
-    ? route("api/:name", "routes/api.tsx", { id: "api" })
-    : route(`${locale}/api/:name`, "routes/api.tsx", { id: `api-${locale}` }),
+const examplesDir = fileURLToPath(new URL("../examples", import.meta.url));
+const content = readContent(contentDir);
+const pages = pageRoutes(
+  content.filter((page) => page.kind === "mdx"),
+  locales,
 );
+// Rota com `loader` sem nenhum endereço pré-renderizado reprova o build
+// (`ssr: false`): a página de componente e o exemplo só entram quando há
+// conteúdo para eles.
+const hasDocs = content.some((page) => page.kind === "doc");
+const hasExamples = readExampleIds(examplesDir).length > 0;
+const perLocale = (pattern: string, file: string, id: string) =>
+  locales.map((locale) =>
+    locale === defaultLocale
+      ? route(pattern, file, { id })
+      : route(`${locale}/${pattern}`, file, { id: `${id}-${locale}` }),
+  );
 
 export default [
   index("routes/home.tsx"),
   ...homeRoutes(locales).map((home) => route(home.path, "routes/home.tsx", { id: home.id })),
+  ...(hasExamples ? [route("_exemplo/:id", "routes/example.tsx", { id: "example" })] : []),
   layout("site/doc-layout.tsx", [
     ...pages.map((page) =>
       route(page.path, path.posix.join("../content", page.file), { id: page.id }),
     ),
-    ...apiRoutes,
+    ...perLocale("api/:name", "routes/api.tsx", "api"),
+    ...(hasDocs ? perLocale("componentes/:slug", "routes/component.tsx", "component") : []),
   ]),
 ] satisfies RouteConfig;
