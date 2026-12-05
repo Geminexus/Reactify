@@ -200,7 +200,7 @@
    `--brand-accent` (#00CBB9, teal) é o acento da marca: só marca pequena
    decorativa, nunca texto nem ação; texto teal usa `--brand-accent-foreground`. */
 :where(:root) {
-  --brand: oklch(0.6 0.19 255);
+  --brand: oklch(0.5965 0.1962 255.42);
   --brand-accent: oklch(0.757 0.134 184);
 }
 
@@ -238,7 +238,7 @@
   --border: oklch(0.89 0.015 245);
   /* Borda de campo: 3:1 sobre fundo e cartão (WCAG 1.4.11), mais firme que `--border`. */
   --input: oklch(0.64 0.015 250);
-  /* Anel de foco: a marca escurecida até L 0,603 (o azul padrão, de L 0,6,
+  /* Anel de foco: a marca escurecida até L 0,603 (o azul padrão, de L 0,597,
      fica igual), para dar 3:1 sobre fundo, cartão e muted com qualquer marca
      (WCAG 1.4.11); uma marca clara, como o amarelo, escurece só no anel. */
   --ring: oklch(from var(--brand) min(l, 0.603) c h);
@@ -247,15 +247,16 @@
      cartão. O teal puro fica para a marca pequena que não é texto. */
   --brand-accent-foreground: oklch(0.5 0.1 185);
 
-  /* Estados em cor chapada: vias do talão (amarela, rosa), azul de andamento
-     e verde de baixa. O andamento é um azul claro e calmo, de croma baixo,
-     para nunca se confundir com o erro; a primária é o azul saturado da marca. */
+  /* Estados em cor chapada: vias de estado (amarela, rosa), índigo de
+     andamento e verde de baixa. O andamento é índigo, a cerca de 30° do azul
+     da ação e longe do rosa da informação, para nunca ler como ação nem como
+     erro. */
   --state-warning: oklch(0.92 0.11 98);
   --state-warning-foreground: oklch(0.38 0.08 75);
   --state-info: oklch(0.91 0.06 355);
   --state-info-foreground: oklch(0.4 0.12 355);
-  --state-progress: oklch(0.91 0.05 245);
-  --state-progress-foreground: oklch(0.4 0.11 250);
+  --state-progress: oklch(0.91 0.05 287);
+  --state-progress-foreground: oklch(0.4 0.11 287);
   --state-success: oklch(0.91 0.07 155);
   --state-success-foreground: oklch(0.38 0.08 155);
   --state-danger: oklch(0.92 0.05 40);
@@ -271,7 +272,7 @@
   --state-warning-solid-foreground: oklch(0.3 0.06 75);
   --state-info-solid: oklch(0.5 0.16 355);
   --state-info-solid-foreground: oklch(1 0 0);
-  --state-progress-solid: oklch(0.5 0.14 250);
+  --state-progress-solid: oklch(0.5 0.14 287);
   --state-progress-solid-foreground: oklch(1 0 0);
   --state-success-solid: oklch(0.48 0.11 155);
   --state-success-solid-foreground: oklch(1 0 0);
@@ -331,8 +332,8 @@
   --state-warning-foreground: oklch(0.92 0.1 95);
   --state-info: oklch(0.32 0.07 355);
   --state-info-foreground: oklch(0.91 0.06 355);
-  --state-progress: oklch(0.32 0.07 250);
-  --state-progress-foreground: oklch(0.9 0.06 245);
+  --state-progress: oklch(0.32 0.07 287);
+  --state-progress-foreground: oklch(0.9 0.06 287);
   --state-success: oklch(0.32 0.06 155);
   --state-success-foreground: oklch(0.9 0.08 155);
   --state-danger: oklch(0.32 0.08 35);
@@ -344,7 +345,7 @@
   --state-warning-solid-foreground: oklch(0.165 0.004 60);
   --state-info-solid: oklch(0.78 0.11 355);
   --state-info-solid-foreground: oklch(0.165 0.004 60);
-  --state-progress-solid: oklch(0.78 0.1 245);
+  --state-progress-solid: oklch(0.78 0.1 287);
   --state-progress-solid-foreground: oklch(0.165 0.004 60);
   --state-success-solid: oklch(0.78 0.12 155);
   --state-success-solid-foreground: oklch(0.165 0.004 60);

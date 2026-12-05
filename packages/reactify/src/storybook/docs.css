@@ -2,7 +2,7 @@
  * Páginas de docs do Storybook de quem consome o kit (carregado pelo
  * `ThemedDocsContainer`), no mundo do kit: fundo, tinta e fonte vêm dos
  * tokens de `src/foundations/tokens.css`, para que o escuro seja o
- * preto quente inteiro, e não uma página branca com cartões escuros.
+ * azul-noite inteiro, e não uma página branca com cartões escuros.
  *
  * O Storybook estiliza a prosa com seletores do emotion de especificidade
  * alta; o prefixo `.sbdocs.sbdocs-*` empata e a ordem de carga decide. Os

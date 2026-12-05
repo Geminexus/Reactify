@@ -48,6 +48,11 @@ a mesma marca. Para trocá-la numa subárvore, ponha `--brand` no mesmo
 elemento da classe do tema (`.light`, `.dark` ou o `ThemeScope`). A derivação
 usa cor relativa do CSS: Chrome 119, Firefox 128 ou Safari 16.4 no mínimo.
 
+O acento teal da marca é `--brand-accent` (classe `brand-accent`), só para
+marca pequena decorativa, nunca texto, botão ou fundo; texto teal usa
+`--brand-accent-foreground` (`text-brand-accent-foreground`), que passa AA
+sobre fundo e cartão. Troca-se no `:root`, como `--brand`.
+
 O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro).
 Para sair no tema certo na primeira pintura, ponha `themeScript()` (de
 `@geminexus/reactify/lib/theme`; use a mesma `storageKey` do provider) num

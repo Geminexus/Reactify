@@ -4,8 +4,8 @@
 // (`docs-container.tsx`). Mudou o token, reconverta aqui.
 export const THEME_HEX = {
   light: {
-    brand: "#127EEE", // --brand
-    primary: "#0071E0", // --primary
+    brand: "#087CF0", // --brand
+    primary: "#0070E3", // --primary
     background: "#F7FBFD", // --background
     sidebar: "#EFF6FB", // --sidebar
     foreground: "#0E2043", // --foreground
@@ -13,8 +13,8 @@ export const THEME_HEX = {
     border: "#D3DCE4", // --border
   },
   dark: {
-    brand: "#127EEE", // --brand (o mesmo nos dois temas)
-    primary: "#0071E0", // --primary
+    brand: "#087CF0", // --brand (o mesmo nos dois temas)
+    primary: "#0070E3", // --primary
     background: "#0A1423", // --background
     sidebar: "#0E1929", // --sidebar
     foreground: "#EBF3F9", // --foreground
