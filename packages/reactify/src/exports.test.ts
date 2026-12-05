@@ -258,12 +258,16 @@ describe("fronteira do pacote (dist)", () => {
       readFileSync(path.join(packageDir, file), "utf8").includes("import.meta.env"),
     );
     expect(withViteEnv).toEqual([]);
+    // Os avisos de dev passam pelo `warnOnce`: ele leva a guarda ao dist como
+    // `process.env.NODE_ENV`, e a tabela o importa em vez de avisar direto.
+    const devWarning = readFileSync(path.join(distDir, "lib/dev-warning.js"), "utf8");
+    expect(devWarning).toContain('process.env.NODE_ENV === "production"');
+    expect(devWarning).toContain("console.error");
     const model = readFileSync(
       path.join(distDir, "components/data/data-table/use-data-table-model.js"),
       "utf8",
     );
-    expect(model).toContain('process.env.NODE_ENV === "production"');
-    expect(model).toContain("console.warn");
+    expect(model).toContain('from "../../../lib/dev-warning.js"');
   });
 
   it("o dist não leva CSS pré-compilado", () => {
