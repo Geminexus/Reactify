@@ -6,7 +6,8 @@ import { cn } from "../lib/utils";
 
 /**
  * Primitivo: popover do Base UI (`PopoverTrigger`, `PopoverContent`,
- * `PopoverHeader`, `PopoverTitle`, `PopoverDescription`). Prefira o
+ * `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`).
+ * O `PopoverContent` repassa `sideOffset` (padrão 4px). Prefira o
  * `Popover` de `components/overlay/popover`; use o primitivo quando precisar
  * das partes do Base UI (posição, foco, `render`) uma a uma.
  */
@@ -54,6 +55,11 @@ function PopoverContent({
   );
 }
 
+/** Fecha o popover ao clicar; com `render`, vira o botão do conteúdo (`render={<Button />}`). */
+function PopoverClose({ ...props }: PopoverPrimitive.Close.Props) {
+  return <PopoverPrimitive.Close data-slot="popover-close" {...props} />;
+}
+
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -84,4 +90,12 @@ function PopoverDescription({ className, ...props }: PopoverPrimitive.Descriptio
   );
 }
 
-export { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger };
+export {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+};
