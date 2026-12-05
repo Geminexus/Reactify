@@ -181,7 +181,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | DataTable                  | tabela de dados com ordenação, filtro, seleção           | `data/data-table/data-table`                 |
 | TableFilters               | filtros de uma tabela                                    | `data/table-filters`                         |
 | List                       | lista de itens com carregando, vazio e erro              | `data/list/list`                             |
-| ListItem                   | item de lista (mídia, título, descrição, details, ações) | `data/list/list-item`                        |
+| ListItem                   | um item de lista (mídia, título, descrição, meta, ações) | `data/list/list-item`                        |
 | Metric                     | número com rótulo e tendência                            | `data/metric/metric`                         |
 | Alert                      | aviso fixo no conteúdo                                   | `feedback/alert/alert`                       |
 | confirm                    | confirmar uma ação (promessa; exige `KitProvider`)       | `feedback/confirm-dialog/confirm-dialog`     |

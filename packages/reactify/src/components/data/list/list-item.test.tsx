@@ -15,7 +15,7 @@ describe("ListItem", () => {
       <ListItem
         title="Conciliação de contratos"
         description={longDescription}
-        details="há 2 dias"
+        meta="há 2 dias"
         actions={
           <button type="button" onClick={onOpen}>
             Abrir
@@ -39,8 +39,8 @@ describe("ListItem classNames", () => {
         <ListItem
           title="Pedido 1042"
           description="Entrega prevista para sexta"
-          details="há 2 dias"
-          classNames={{ title: "custom-title-instance", details: "custom-details" }}
+          meta="há 2 dias"
+          classNames={{ title: "custom-title-instance", meta: "custom-meta" }}
         />
       </KitDefaults>,
     );
@@ -49,6 +49,6 @@ describe("ListItem classNames", () => {
       "custom-title-instance",
       "custom-title-defaults",
     );
-    expect(screen.getByText("há 2 dias")).toHaveClass("custom-details");
+    expect(screen.getByText("há 2 dias")).toHaveClass("custom-meta");
   });
 });

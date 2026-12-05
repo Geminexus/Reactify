@@ -72,13 +72,13 @@ function OrderSummary() {
           icon={<PackageIcon />}
           title="Caderno universitário"
           description="12 unidades"
-          details="R$ 186,00"
+          meta="R$ 186,00"
         />
         <ListItem
           icon={<PackageIcon />}
           title="Papel A4 (resma)"
           description="4 unidades"
-          details="R$ 98,40"
+          meta="R$ 98,40"
         />
       </div>
       <div className="flex flex-wrap gap-2">

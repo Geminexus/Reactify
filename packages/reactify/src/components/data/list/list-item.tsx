@@ -19,12 +19,12 @@ export interface ListItemProps {
   title: ReactNode;
   /**
    * Texto de apoio na linha de baixo: começa na coluna do título e vai até a
-   * borda direita, por baixo do `details` e das ações. Quebra inteiro: nunca
+   * borda direita, por baixo do `meta` e das ações. Quebra inteiro: nunca
    * é cortado.
    */
   description?: ReactNode;
   /** Dado curto à direita do título (data, contagem, indicador), antes das ações. */
-  details?: ReactNode;
+  meta?: ReactNode;
   /** Botões do item, na ponta direita. */
   actions?: ReactNode;
   /** Conteúdo extra sob a descrição, na mesma largura dela (linha de dados, carimbo). */
@@ -45,7 +45,7 @@ export interface ListItemProps {
   selected?: boolean;
   /**
    * Item indisponível: esmaece a mídia, o título e as ações, e as ações ficam
-   * inertes (fora do Tab e do ponteiro). A descrição, o `details` e o
+   * inertes (fora do Tab e do ponteiro). A descrição, o `meta` e o
    * conteúdo extra (onde vai o motivo) ficam com o contraste normal,
    * legíveis. O bloqueio do resto da interação (link, clique, opção) é do pai.
    */
@@ -54,24 +54,24 @@ export interface ListItemProps {
   className?: string;
   /**
    * Classes por parte (`listItemParts`): `media` (a casa da mídia ou do
-   * ícone), `title`, `description`, `details` e `actions`. A parte que não
+   * ícone), `title`, `description`, `meta` e `actions`. A parte que não
    * aparece não recebe classe.
    */
   classNames?: ClassNames<ListItemPart>;
 }
 
 /** As partes do ListItem que aceitam classe em `classNames`. */
-export const listItemParts = ["media", "title", "description", "details", "actions"] as const;
+export const listItemParts = ["media", "title", "description", "meta", "actions"] as const;
 export type ListItemPart = (typeof listItemParts)[number];
 
 /**
- * Conteúdo de um item de lista: ícone ou mídia, título, descrição, `details`
+ * Conteúdo de um item de lista: ícone ou mídia, título, descrição, `meta`
  * e ações. É só apresentação, sem papel ARIA: a peça que o usa (opção do
  * Autocomplete, linha da List, comando da CommandPalette) dá o papel e o
  * comportamento.
  *
  * Duas linhas numa grade de três colunas (mídia | título | ponta). Na
- * primeira, a mídia, o título e, na ponta, o `details` e as ações. Na
+ * primeira, a mídia, o título e, na ponta, o `meta` e as ações. Na
  * segunda, a descrição e o conteúdo extra, da coluna do título até a borda
  * direita, por baixo da ponta. O ícone e a mídia ficam no topo, na altura da
  * primeira linha do título, em qualquer largura, e a descrição longa quebra
@@ -86,7 +86,7 @@ export type ListItemPart = (typeof listItemParts)[number];
  * instância.
  *
  * Partes (`listItemParts`): `media` (a casa da mídia ou, sem ela, do ícone),
- * `title`, `description`, `details` e `actions`. A raiz segue no `className`.
+ * `title`, `description`, `meta` e `actions`. A raiz segue no `className`.
  */
 export function ListItem(allProps: ListItemProps) {
   const {
@@ -94,7 +94,7 @@ export function ListItem(allProps: ListItemProps) {
     media,
     title,
     description,
-    details,
+    meta,
     actions,
     children,
     density,
@@ -153,22 +153,22 @@ export function ListItem(allProps: ListItemProps) {
         {title}
       </span>
       {/* A ponta tem a altura de uma linha do título e centra nela o
-          `details` e as ações: o botão mais alto que a linha transborda para
+          `meta` e as ações: o botão mais alto que a linha transborda para
           cima e para baixo, sem empurrar a descrição para longe do título. */}
-      {details || actions ? (
+      {meta || actions ? (
         <div
           data-slot="list-item-end"
           className="col-start-3 row-start-1 ml-3 flex h-lh items-center gap-3 text-ui"
         >
-          {details ? (
+          {meta ? (
             <span
-              data-slot="list-item-details"
+              data-slot="list-item-meta"
               className={cn(
                 "flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums",
-                classNames?.details,
+                classNames?.meta,
               )}
             >
-              {details}
+              {meta}
             </span>
           ) : null}
           {actions ? (

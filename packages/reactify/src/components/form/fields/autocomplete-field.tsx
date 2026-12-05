@@ -77,7 +77,7 @@ function defaultRenderItem(option: FieldOption, { selected }: AutocompleteItemSt
       density="compact"
       title={option.label}
       description={option.description}
-      details={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
+      meta={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
       selected={selected}
       // O `ListItem` esmaece só o título: a descrição (o motivo) fica legível.
       disabled={option.disabled}

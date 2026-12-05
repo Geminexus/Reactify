@@ -15,7 +15,7 @@ const meta = preview.meta({
     icon: <FileTextIcon />,
     title: "Fatura 0042 · Papelaria Modelo",
     description: "Vence em 10 de dezembro; boleto enviado ao cliente.",
-    details: "há 2 dias",
+    meta: "há 2 dias",
     density: "default",
     selected: false,
     disabled: false,
@@ -28,7 +28,7 @@ const meta = preview.meta({
       description:
         "Texto de apoio na linha de baixo, da coluna do título até a borda direita; quebra inteiro, sem corte.",
     },
-    details: { control: "text", description: "Dado curto à direita (data, contagem, indicador)." },
+    meta: { control: "text", description: "Dado curto à direita (data, contagem, indicador)." },
     actions: { control: false, description: "Botões do item, na ponta direita." },
     media: {
       control: false,
@@ -43,7 +43,7 @@ const meta = preview.meta({
     classNames: {
       control: false,
       description:
-        "Classes por parte: `media`, `title`, `description`, `details` e `actions` (`listItemParts`).",
+        "Classes por parte: `media`, `title`, `description`, `meta` e `actions` (`listItemParts`).",
     },
     density: {
       control: "inline-radio",
@@ -73,7 +73,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Conteúdo de um item de lista: ícone, título, descrição, \`details\` e ações. Só apresentação, sem papel ARIA: quem o usa (opção do Autocomplete, linha da List, comando da CommandPalette) dá o papel e o comportamento.
+        component: `Conteúdo de um item de lista: ícone, título, descrição, \`meta\` e ações. Só apresentação, sem papel ARIA: quem o usa (opção do Autocomplete, linha da List, comando da CommandPalette) dá o papel e o comportamento.
 
 **Quando usar**
 - Dentro de uma peça que já é lista: o \`renderItem\` do Autocomplete, a linha de uma lista.
@@ -174,7 +174,7 @@ export const DescricaoNaLinhaDeBaixo = meta.story({
     ),
     title: "Contrato 0318 · Papelaria Modelo",
     description: longDescription,
-    details: "há 2 dias",
+    meta: "há 2 dias",
     actions: (
       <Button variant="text" color="neutral" size="icon" aria-label="Editar" onClick={fn()}>
         <PencilIcon aria-hidden />
@@ -185,7 +185,7 @@ export const DescricaoNaLinhaDeBaixo = meta.story({
     docs: {
       description: {
         story:
-          "A primeira linha é mídia, título, `details` e ações; a descrição desce para a linha de baixo, alinhada ao título e indo até a borda direita, por baixo do `details` e das ações.",
+          "A primeira linha é mídia, título, `meta` e ações; a descrição desce para a linha de baixo, alinhada ao título e indo até a borda direita, por baixo do `meta` e das ações.",
       },
     },
   },
@@ -206,14 +206,14 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`media`, `title`, `description`, `details` e `actions`, listadas em `listItemParts`), somadas às do kit: aqui o título ganha peso, a descrição longa fica em itálico e quebra inteira, o `details` vira um selo e as ações ganham um fio à esquerda. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `ListItem`); no conflito, vence a da instância. O item não muda por largura: o texto quebra e a mídia, o `details` e as ações ficam no topo.",
+          "Classes por parte com `classNames` (`media`, `title`, `description`, `meta` e `actions`, listadas em `listItemParts`), somadas às do kit: aqui o título ganha peso, a descrição longa fica em itálico e quebra inteira, o `meta` vira um selo e as ações ganham um fio à esquerda. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `ListItem`); no conflito, vence a da instância. O item não muda por largura: o texto quebra e a mídia, o `meta` e as ações ficam no topo.",
       },
     },
   },
   args: {
     title: "Pedido 1042 · Mercado Bom Preço",
     description: longDescription,
-    details: "3 itens",
+    meta: "3 itens",
     actions: (
       <Button variant="text" color="neutral" size="sm" onClick={fn()}>
         <PencilIcon />
@@ -225,7 +225,7 @@ export const Customizado = meta.story({
       media: "text-primary",
       title: "font-semibold",
       description: "italic",
-      details: "rounded-full bg-muted px-2",
+      meta: "rounded-full bg-muted px-2",
       actions: "border-l border-border pl-2",
     },
   },

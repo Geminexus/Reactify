@@ -455,15 +455,15 @@ function ListRow({
         className={
           status && !hasActions ? "@max-kit-sm:[&>[data-slot=list-item-end]]:hidden" : undefined
         }
-        // O carimbo vai no `details` da ponta, que não esmaece no desabilitado
+        // O carimbo vai no `meta` da ponta, que não esmaece no desabilitado
         // (é informação, não controle). Abaixo de `sm` (640px de contêiner) ele
         // desce para baixo do texto, e a linha fica para o título.
-        classNames={{ details: "@max-kit-sm:hidden" }}
+        classNames={{ meta: "@max-kit-sm:hidden" }}
         density={density}
         media={mediaBox || undefined}
         title={titleContent}
         description={description}
-        details={status}
+        meta={status}
         actions={menu || undefined}
         selected={selected}
         disabled={disabled}
