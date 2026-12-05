@@ -10,7 +10,7 @@ const statuses: ChipGroupItem[] = [
   { value: "separacao", label: "Em separação" },
   { value: "enviado", label: "Enviado" },
   { value: "entregue", label: "Entregue" },
-  { value: "estornado", label: "Estornado", disabled: true },
+  { value: "estornado", label: "Estornado", disabled: "Só para pedidos pagos no cartão" },
 ];
 
 const categories: ChipGroupItem[] = [
@@ -38,12 +38,14 @@ const meta = preview.meta({
     variant: "outlined",
     color: "primary",
     density: "default",
+    disabled: false,
     onValueChange: fn(),
   },
   argTypes: {
     items: {
       control: "object",
-      description: "Os chips: `value`, `label`, `icon` e `disabled`.",
+      description:
+        "Os chips: `value`, `label`, `icon` e `disabled` (texto é o motivo, mostrado no tooltip).",
     },
     label: { control: "text", description: "Nome acessível do grupo." },
     value: { control: false, description: "Valores marcados (controlado)." },
@@ -86,6 +88,11 @@ const meta = preview.meta({
       description: "Altura e espaçamento de cada chip.",
       table: { defaultValue: { summary: "default" } },
     },
+    disabled: {
+      control: "boolean",
+      description: "Bloqueia o grupo todo.",
+      table: { defaultValue: { summary: "false" } },
+    },
     className: { control: false, description: "Classes do grupo (a raiz)." },
     classNames: {
       control: false,
@@ -118,7 +125,7 @@ export const FiltroDeStatus = meta.story({
     docs: {
       description: {
         story:
-          "`filter` com `multiple`: cada status marcado ganha o ✓. O desabilitado sai das setas e não marca.",
+          "`filter` com `multiple`: cada status marcado ganha o ✓. O desabilitado com motivo segue nas setas, não marca e mostra o motivo no tooltip.",
       },
     },
   },
