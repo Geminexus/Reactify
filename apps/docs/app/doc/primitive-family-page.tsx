@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 
-import { useApiDoc } from "../api/api-doc";
 import { useSiteLocale } from "../i18n";
 import { ApiTable } from "../page/api-table";
 import { Example } from "../page/example";
@@ -8,28 +7,14 @@ import { InlineMarkdown } from "../page/markdown-text";
 import { LoadedExample } from "./component-doc-page";
 import { primitiveAnchor, type PrimitiveFamilyDoc } from "./primitive-family";
 
-// A API de uma exportação. Sem nada próprio (só repassa as props do elemento
-// ou do Base UI, como o `Input`), uma linha diz isso no lugar da tabela vazia.
-function PrimitiveApi({ name, title }: { name: string; title: string }) {
+// A API de uma exportação. A `ApiTable` com pouca coisa (como o `Input`, que
+// só repassa as props do elemento) sai sem abas nem filtro.
+function PrimitiveApi({ name }: { name: string }) {
   const { messages } = useSiteLocale();
-  const doc = useApiDoc(`primitives/${name}`);
-  const empty =
-    doc &&
-    doc.props.length === 0 &&
-    doc.events.length === 0 &&
-    doc.slots.length === 0 &&
-    doc.parts.length === 0;
   return (
     <Fragment>
-      <h3 className="mt-8 mb-3 text-title text-foreground">{title}</h3>
-      {empty ? (
-        <p className="m-0 text-ui text-muted-foreground">
-          {messages.api.empty.props}
-          {doc.inherits.length > 0 && ` ${messages.api.inherits(doc.inherits)}`}
-        </p>
-      ) : (
-        <ApiTable name={`primitives/${name}`} doc={doc} />
-      )}
+      <h3 className="mt-8 mb-3 text-title text-foreground">{messages.api.heading(name)}</h3>
+      <ApiTable name={`primitives/${name}`} />
     </Fragment>
   );
 }
@@ -42,7 +27,6 @@ function PrimitiveApi({ name, title }: { name: string; title: string }) {
  * @example <PrimitiveFamilyPage doc={entradas} />
  */
 export function PrimitiveFamilyPage({ doc }: { doc: PrimitiveFamilyDoc }) {
-  const { messages } = useSiteLocale();
   return (
     <div className="flex flex-col">
       {doc.sections.map((section) => (
@@ -65,7 +49,7 @@ export function PrimitiveFamilyPage({ doc }: { doc: PrimitiveFamilyDoc }) {
             <LoadedExample example={section.example} />
           </Example>
           {section.api.map((name) => (
-            <PrimitiveApi key={name} name={name} title={messages.api.pageTitle(name)} />
+            <PrimitiveApi key={name} name={name} />
           ))}
         </section>
       ))}

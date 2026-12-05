@@ -11,29 +11,63 @@ const outline = "outline-1 outline-offset-2 outline-dashed outline-current";
 /** O nome da raiz na legenda: ela recebe `className`, não uma chave de `classNames`. */
 const ROOT = "root";
 
+/** O diâmetro do número (`size-5.5`) e a folga entre ele e o contorno. */
+const MARKER = 22;
+const GAP = 6;
+/** Escala máxima da peça: maior, as partes pequenas (um ícone) ficam à vista. */
+const MAX_ZOOM = 1.5;
+/** Folga do palco em volta da peça, onde ficam os números (cada lado). */
+const STAGE_PAD = MARKER + GAP * 2 + 8;
+
 interface Marker {
   part: string;
+  /** O canto do número, relativo ao palco. */
   x: number;
   y: number;
+  /** O fio do número até a parte (só nas partes; a raiz encosta no canto). */
+  line?: { x: number; top: number; height: number };
 }
 
-// A caixa de cada parte desenhada, relativa ao palco; a raiz é o primeiro
-// filho do quadro ampliado. O número vai acima e abaixo, alternado, para dois vizinhos não
-// se cobrirem.
+// Os números, relativos ao palco, sempre fora do contorno: o da raiz encosta
+// no canto de cima à esquerda dela; o de cada parte fica acima ou abaixo da
+// raiz (alternando, para vizinhos não se cobrirem), na direção da parte, com
+// um fio até o contorno dela.
 function measure(stage: HTMLElement, parts: readonly string[]): Marker[] {
   const origin = stage.getBoundingClientRect();
-  const boxes: { part: string; box: DOMRect }[] = [];
-  const root = stage.firstElementChild?.firstElementChild;
-  if (root) boxes.push({ part: ROOT, box: root.getBoundingClientRect() });
+  const rootElement = stage.firstElementChild?.firstElementChild;
+  if (!rootElement) return [];
+  const root = rootElement.getBoundingClientRect();
+  // O contorno da raiz fica 4px fora dela, e o das partes, 2px.
+  const rootTop = root.top - origin.top - 5;
+  const rootBottom = root.bottom - origin.top + 5;
+  const markers: Marker[] = [
+    {
+      part: ROOT,
+      x: root.left - origin.left - 5 - MARKER - 2,
+      y: rootTop - MARKER - 2,
+    },
+  ];
+  let index = 0;
   for (const part of parts) {
     const element = stage.querySelector(`.${markerClass(part)}`);
-    if (element) boxes.push({ part, box: element.getBoundingClientRect() });
+    if (!element) continue;
+    const box = element.getBoundingClientRect();
+    const center = box.left - origin.left + box.width / 2;
+    const above = index % 2 === 1;
+    index += 1;
+    const partTop = box.top - origin.top - 3;
+    const partBottom = box.bottom - origin.top + 3;
+    const y = above ? rootTop - GAP - MARKER : rootBottom + GAP;
+    markers.push({
+      part,
+      x: center - MARKER / 2,
+      y,
+      line: above
+        ? { x: center, top: y + MARKER, height: Math.max(0, partTop - (y + MARKER)) }
+        : { x: center, top: partBottom, height: Math.max(0, y - partBottom) },
+    });
   }
-  return boxes.map(({ part, box }, index) => ({
-    part,
-    x: part === ROOT ? box.left - origin.left - 26 : box.left - origin.left,
-    y: index % 2 === 0 ? box.top - origin.top - 30 : box.bottom - origin.top + 8,
-  }));
+  return markers;
 }
 
 export interface AnatomyProps {
@@ -62,16 +96,29 @@ const keyOf = (part: string) => (part === ROOT ? "className" : `classNames.${par
  */
 export function Anatomy({ name, parts, render, labels }: AnatomyProps) {
   const { messages } = useSiteLocale();
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
-  const size = useElementSize(stage);
+  const frameSize = useElementSize(frame);
+  const [zoom, setZoom] = useState(1);
   const [markers, setMarkers] = useState<Marker[]>();
   const classNames = useMemo(
     () => Object.fromEntries(parts.map((part) => [part, `${markerClass(part)} ${outline}`])),
     [parts],
   );
+  // A escala que cabe no quadro: até `MAX_ZOOM`, menor quando a peça (com a
+  // folga dos números) não cabe. Nada corta e o quadro não rola.
+  useLayoutEffect(() => {
+    const root = stage?.firstElementChild?.firstElementChild;
+    if (!frame || !root) return;
+    const natural = root.getBoundingClientRect().width / zoom;
+    const available = frame.clientWidth - STAGE_PAD * 2;
+    if (natural <= 0 || available <= 0) return;
+    const next = Math.min(MAX_ZOOM, available / natural);
+    if (Math.abs(next - zoom) > 0.01) setZoom(next);
+  }, [frame, stage, frameSize, zoom]);
   useLayoutEffect(() => {
     if (stage) setMarkers(measure(stage, parts));
-  }, [stage, parts, size]);
+  }, [stage, parts, frameSize, zoom]);
 
   // Antes de medir (e no HTML pré-renderizado), todas as partes na legenda.
   const shown = markers?.map((marker) => marker.part) ?? [ROOT, ...parts];
@@ -86,22 +133,44 @@ export function Anatomy({ name, parts, render, labels }: AnatomyProps) {
         aria-label={messages.componentDoc.anatomy.figure(name)}
         className="m-0 flex flex-col gap-6 p-6 @kit-md:flex-row @kit-md:items-center"
       >
-        <div className="grid min-w-0 flex-1 place-items-center overflow-x-auto px-10 py-12">
+        <div
+          ref={setFrame}
+          className="grid min-w-0 flex-1 place-items-center"
+          style={{ padding: `${STAGE_PAD}px` }}
+        >
           <div ref={setStage} inert className="relative">
-            {/* A peça em escala maior (`zoom`), para as partes caberem à vista;
-                os números ficam fora dela, no tamanho do texto. */}
-            <div className="[zoom:1.5] [&>*:first-child]:outline-1 [&>*:first-child]:outline-offset-4 [&>*:first-child]:outline-current [&>*:first-child]:outline-dashed">
+            {/* A peça em escala (`zoom`, a que cabe no quadro), para as partes
+                pequenas ficarem à vista; os números ficam fora dela, no
+                tamanho do texto. */}
+            <div
+              // O contorno da raiz na cor do texto da página: o `currentColor`
+              // da raiz é o do texto dela (branco num botão `flat`), que some no cartão.
+              className="[&>*:first-child]:outline-1 [&>*:first-child]:outline-offset-4 [&>*:first-child]:outline-foreground [&>*:first-child]:outline-dashed"
+              style={{ zoom }}
+            >
               {render(classNames)}
             </div>
             {markers?.map((marker, index) => (
-              <span
-                key={marker.part}
-                aria-hidden
-                className="absolute grid size-5.5 place-items-center rounded-full bg-foreground text-meta font-bold text-background tabular-nums"
-                style={{ left: marker.x, top: marker.y }}
-              >
-                {index + 1}
-              </span>
+              <Fragment key={marker.part}>
+                {marker.line && marker.line.height > 0 && (
+                  <span
+                    aria-hidden
+                    className="absolute w-px bg-current opacity-60"
+                    style={{
+                      left: marker.line.x,
+                      top: marker.line.top,
+                      height: marker.line.height,
+                    }}
+                  />
+                )}
+                <span
+                  aria-hidden
+                  className="absolute grid size-5.5 place-items-center rounded-full bg-foreground text-meta font-bold text-background tabular-nums"
+                  style={{ left: marker.x, top: marker.y }}
+                >
+                  {index + 1}
+                </span>
+              </Fragment>
             ))}
           </div>
         </div>

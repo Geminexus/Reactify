@@ -9,6 +9,7 @@ import desabilitado from "../../../examples/button/desabilitado-com-motivo.examp
 import entregas from "../../../examples/button/entregas.ts?raw";
 import excluirFatura from "../../../examples/button/excluir-fatura.example.tsx?raw";
 import faturas from "../../../examples/button/faturas.ts?raw";
+import gerarEtiqueta from "../../../examples/button/gerar-etiqueta.example.tsx?raw";
 import link from "../../../examples/button/link.example.tsx?raw";
 import menuPorLinha from "../../../examples/button/menu-por-linha.example.tsx?raw";
 import pedido from "../../../examples/button/pedido.ts?raw";
@@ -90,7 +91,7 @@ export default defineComponentDoc({
       },
       {
         title: "Carregando e sucesso",
-        text: 'Clique para salvar: `loading` bloqueia novos cliques sem tirar o foco nem mudar a largura, e `success` mostra o ✓ com "Salvo" (ou o `successLabel`), anuncia ao leitor de tela e volta sozinho. Passe `success={false}` desde a montagem.',
+        text: 'Clique para salvar: `loading` bloqueia novos cliques sem tirar o foco nem mudar a largura, e `success` mostra o ✓ com "Salvo" (ou o `successLabel`), anuncia ao leitor de tela e volta sozinho. Comece com `success={false}`, e não `undefined`, para a largura não saltar.',
         example: exampleRef("button-salvar", { "salvar.tsx": salvar }),
       },
       {
@@ -109,6 +110,13 @@ export default defineComponentDoc({
         title: "Link",
         text: 'Com `href`, o botão vira o link do app (o `linkRenderer` do `KitProvider`), com o papel de link. Em `target="_blank"`, ganha `rel="noopener noreferrer"`.',
         example: exampleRef("button-link", { "link.tsx": link }),
+      },
+    ],
+    events: [
+      {
+        title: "onSuccessEnd",
+        text: "Chamado quando o sucesso some, depois de mostrar o ✓. Aqui, desliga o `success` e mostra o próximo passo: imprimir a etiqueta recém-gerada.",
+        example: exampleRef("button-gerar-etiqueta", { "gerar-etiqueta.tsx": gerarEtiqueta }),
       },
     ],
     examples: [

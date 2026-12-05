@@ -50,6 +50,30 @@ describe("buildCatalog", () => {
     expect(names).not.toContain("TextFieldRenderer");
   });
 
+  it("usa a frase da página do componente, quando ela existe", () => {
+    const withSummary = buildCatalog({
+      apis,
+      categories,
+      pages: [{ ...pages[0], group: "contencao", description: "Dispara uma ação." }],
+      locale: "pt-BR",
+    });
+    const button = withSummary
+      .flatMap((group) => group.items)
+      .find((item) => item.name === "Button");
+    expect(button?.description).toBe("Dispara uma ação.");
+  });
+
+  it("lança quando a página do componente diz outra categoria que o mapa", () => {
+    expect(() =>
+      buildCatalog({
+        apis,
+        categories,
+        pages: [{ ...pages[0], group: "formulario" }],
+        locale: "pt-BR",
+      }),
+    ).toThrow(/Button.*contencao.*formulario/s);
+  });
+
   it("lança quando uma peça pública não tem categoria, dizendo onde pôr", () => {
     expect(() =>
       buildCatalog({

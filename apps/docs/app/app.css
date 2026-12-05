@@ -10,6 +10,25 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "../../../packages/reactify/src/styles/theme.css";
 
+/* Tipografia própria do site, só da página inicial (a vitrine): o título do
+   herói (`text-hero`, `text-hero-compact` no celular) e o das seções
+   (`text-section`), com os valores do mockup aprovado. As páginas da doc
+   usam os papéis do kit. */
+@theme {
+  --text-hero: 3.25rem;
+  --text-hero--line-height: 1.06;
+  --text-hero--letter-spacing: -0.035em;
+  --text-hero--font-weight: 700;
+  --text-hero-compact: 2.25rem;
+  --text-hero-compact--line-height: 1.1;
+  --text-hero-compact--letter-spacing: -0.03em;
+  --text-hero-compact--font-weight: 700;
+  --text-section: 1.75rem;
+  --text-section--line-height: 1.2;
+  --text-section--letter-spacing: -0.02em;
+  --text-section--font-weight: 700;
+}
+
 /* Seleção de texto na cor da marca, nos dois temas. */
 ::selection {
   background-color: color-mix(in oklch, var(--brand) 28%, transparent);

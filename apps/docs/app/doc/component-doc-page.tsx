@@ -49,8 +49,10 @@ function ImportLine({ name, from }: { name: string; from: string }) {
   const { messages } = useSiteLocale();
   const code = `import { ${name} } from "${from}";`;
   return (
-    <div className="flex h-11 max-w-xl min-w-0 items-center gap-2 rounded-lg border border-border bg-card ps-3.5 pe-1">
-      <code className="min-w-0 flex-1 overflow-x-auto font-mono text-meta whitespace-nowrap text-foreground">
+    // No estreito, o import quebra em vez de rolar: uma faixa que rola sem
+    // foco o teclado não alcança.
+    <div className="flex min-h-11 max-w-xl min-w-0 items-center gap-2 rounded-lg border border-border bg-card py-1 ps-3.5 pe-1">
+      <code className="min-w-0 flex-1 font-mono text-meta [overflow-wrap:anywhere] text-foreground">
         <span className="text-primary-outline">import</span> {`{ ${name} }`}{" "}
         <span className="text-primary-outline">from</span>{" "}
         <span className="text-muted-foreground">{`"${from}"`}</span>

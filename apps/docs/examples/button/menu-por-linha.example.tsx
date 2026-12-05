@@ -1,9 +1,10 @@
-import { ActionMenu, Chip, toast } from "@geminexus/reactify";
+import { ActionMenu, Chip, toast, useFormat } from "@geminexus/reactify";
 import { DownloadIcon, MailIcon, Trash2Icon } from "lucide-react";
 
 import { faturas } from "./faturas";
 
 export default function FaturasDoMes() {
+  const { formatNumber, formatDate } = useFormat();
   return (
     <ul className="m-0 flex w-full list-none flex-col divide-y divide-border rounded-lg border border-border bg-card p-0">
       {faturas.map((fatura) => (
@@ -15,11 +16,12 @@ export default function FaturasDoMes() {
                 Fatura <span className="tabular-nums">{fatura.numero}</span>
               </p>
               <Chip variant="tonal" color={fatura.paga ? "success" : "neutral"} density="compact">
-                {fatura.paga ? "Paga" : `Vence ${fatura.vencimento}`}
+                {fatura.paga ? "Paga" : `Vence ${formatDate(fatura.vencimento, "date")}`}
               </Chip>
             </div>
             <p className="m-0 text-meta text-muted-foreground">
-              {fatura.cliente} · <span className="tabular-nums">{fatura.valor}</span>
+              {fatura.cliente} ·{" "}
+              <span className="tabular-nums">{formatNumber("currency", fatura.valor)}</span>
             </p>
           </div>
           <ActionMenu

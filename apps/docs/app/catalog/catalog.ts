@@ -29,8 +29,17 @@ export interface BuildCatalogOptions {
   apis: readonly CatalogApi[];
   /** A categoria de cada peça pública (`componentCategories`). */
   categories: Readonly<Partial<Record<string, ComponentGroupId>>>;
-  /** As páginas de componente do idioma: o componente e o endereço. */
-  pages: readonly { component: string; href: string }[];
+  /**
+   * As páginas de componente do idioma: o componente, o endereço, a
+   * categoria que o `defineComponentDoc` declara (tem de ser a do mapa) e a
+   * frase da página (vence a 1ª frase do TSDoc).
+   */
+  pages: readonly {
+    component: string;
+    href: string;
+    group?: ComponentGroupId;
+    description?: string;
+  }[];
   locale: string;
 }
 
@@ -46,7 +55,7 @@ export function buildCatalog({
   pages,
   locale,
 }: BuildCatalogOptions): CatalogGroup[] {
-  const pageOf = new Map(pages.map((page) => [page.component, page.href]));
+  const pageOf = new Map(pages.map((page) => [page.component, page]));
   const byGroup = new Map<ComponentGroupId, CatalogItem[]>();
   for (const api of apis) {
     if (api.internal) continue;
@@ -57,11 +66,18 @@ export function buildCatalog({
       );
     }
     const page = pageOf.get(api.name);
+    // Duas fontes da categoria (o mapa e a página): divergindo, a peça
+    // apareceria numa categoria no menu e noutra aqui.
+    if (page?.group && page.group !== group) {
+      throw new Error(
+        `Todos os componentes: "${api.name}" está em "${group}" no componentCategories (app/catalog/categories.ts), mas a página dele declara "${page.group}". Use a mesma categoria nos dois.`,
+      );
+    }
     const items = byGroup.get(group) ?? [];
     items.push({
       name: api.name,
-      description: api.description,
-      href: page ?? pathFor(`api/${api.name}`, locale),
+      description: page?.description ?? api.description,
+      href: page?.href ?? pathFor(`api/${api.name}`, locale),
       hasPage: page !== undefined,
     });
     byGroup.set(group, items);

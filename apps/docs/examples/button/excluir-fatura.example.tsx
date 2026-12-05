@@ -1,9 +1,10 @@
-import { Button, confirm, toast } from "@geminexus/reactify";
+import { Button, confirm, toast, useFormat } from "@geminexus/reactify";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 export default function ExcluirFatura() {
   const [excluida, setExcluida] = useState(false);
+  const { formatNumber, formatDate } = useFormat();
 
   async function excluir() {
     const confirmado = await confirm({
@@ -25,7 +26,9 @@ export default function ExcluirFatura() {
       <div>
         <p className="m-0 font-semibold">Fatura 2026-0412</p>
         <p className="m-0 text-meta text-muted-foreground">
-          Farmácia Vida Nova · R$ 2.075,40 · vence em 12/12/2026
+          Farmácia Vida Nova ·{" "}
+          <span className="tabular-nums">{formatNumber("currency", 2075.4)}</span> · vence em{" "}
+          {formatDate(new Date(2026, 11, 12), "date")}
         </p>
       </div>
       <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
