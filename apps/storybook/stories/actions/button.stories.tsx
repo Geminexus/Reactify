@@ -1,0 +1,506 @@
+/*
+ * Padrão de página da vitrine (as próximas peças do kit copiam este arquivo):
+ * - `meta` com `title: "<Seção>/<Peça>"`, `component`, `args` realistas e
+ *   `argTypes` com descrição em pt-BR para as props próprias da peça;
+ * - props herdadas do Base UI ficam fora dos `argTypes` (ou `control: false`);
+ * - `parameters.docs.description.component` com o propósito da peça;
+ * - a story `Playground` primeiro, depois os exemplos como stories em objeto
+ *   (o quadro de variantes e estados é a story `Variantes`);
+ * - callbacks dentro de objetos de config (`fn()` num `ActionConfig`) não
+ *   sobrevivem à edição pelo painel de controles, que serializa em JSON: o
+ *   exemplo funciona, o objeto editado perde a ação.
+ */
+import type { ReactNode } from "react";
+import { expect, within } from "storybook/test";
+import {
+  ArrowRightIcon,
+  PlayIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SaveIcon,
+  Settings2Icon,
+  Trash2Icon,
+} from "lucide-react";
+
+import {
+  kitTones,
+  type KitColor,
+  type KitVariant,
+} from "@geminexus/reactify/foundations/vocabulary";
+import { Button } from "@geminexus/reactify/components/actions/button/button";
+import preview from "../../.storybook/preview";
+
+const meta = preview.meta({
+  title: "Ações/Button",
+  component: Button,
+  args: {
+    children: "Criar projeto",
+    variant: "flat",
+    color: "primary",
+    size: "md",
+    loading: false,
+    disabled: false,
+  },
+  argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: ["flat", "tonal", "outlined", "text", "plain"],
+      description: "Estilo da superfície.",
+      table: { defaultValue: { summary: "outlined" } },
+    },
+    color: {
+      control: "select",
+      options: kitTones,
+      description: "Papel da ação: um tom do kit ou uma cor livre (`#3366ff`).",
+      table: { defaultValue: { summary: "neutral" } },
+    },
+    rounded: {
+      control: "inline-radio",
+      options: [undefined, "xs", "sm", "md", "lg", "xl", "full"],
+      description: "Raio no lugar do raio do papel do botão.",
+    },
+    prependIcon: { control: false, description: "Ícone antes do rótulo (decorativo)." },
+    appendIcon: { control: false, description: "Ícone depois do rótulo (decorativo)." },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg", "icon"],
+      description: "`icon` exige `aria-label`. No celular, `md`, `lg` e `icon` têm 44px.",
+      table: { defaultValue: { summary: "md" } },
+    },
+    loading: { control: "boolean", description: "Ação em andamento." },
+    success: {
+      control: "boolean",
+      description:
+        "A ação terminou bem: ✓ e `successLabel`, anunciado ao leitor de tela. Volta sozinho depois de `SUCCESS_VISIBLE_MS` (1600 ms).",
+    },
+    successLabel: {
+      control: "text",
+      description: "Rótulo curto do sucesso.",
+      table: { defaultValue: { summary: "Salvo" } },
+    },
+    disabled: {
+      control: "boolean",
+      description:
+        'Bloqueia a ação. Texto é o motivo (`disabled="Sem estoque"`): o botão segue focável e mostra o motivo em tooltip e na descrição acessível.',
+    },
+    block: {
+      control: "boolean",
+      description: "Ocupa a largura toda do contêiner.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    onSuccessEnd: { action: "onSuccessEnd" },
+    classNames: {
+      control: false,
+      description:
+        "Classes por parte (`buttonParts`): `prependIcon`, `appendIcon`, `spinner` e `success`.",
+    },
+    children: { control: "text", description: "Rótulo: o verbo do que acontece." },
+    render: { control: false, description: "Troca o elemento renderizado (Base UI)." },
+    onClick: { action: "clicou" },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `Dispara uma ação. O rótulo é um verbo que diz o que acontece ("Criar projeto", "Salvar"), nunca "OK".
+
+**Quando usar**
+- \`variant="flat" color="primary"\` para a ação principal da área, uma só por vez.
+- \`outlined\` (padrão) para as demais ações; \`text\` para ações discretas em linhas e barras.
+- \`color="destructive"\` para apagar ou interromper, sempre com ícone e texto, e com confirmação quando não dá para desfazer.
+- \`size="icon"\` quando o ícone é conhecido e o espaço é curto; o \`aria-label\` é obrigatório.
+
+**Quando não usar**
+- Para ir a outra página no meio do texto: use \`variant="plain"\` (ou \`render\` com um \`<a>\`).
+- Para várias ações de uma mesma entidade: use \`ActionBar\` ou \`ActionMenu\`.
+- Para ligar e desligar uma opção: use um switch, não um botão.`,
+      },
+    },
+  },
+});
+
+/** Classes por parte (`buttonParts`) somadas às do kit. */
+export const Customizado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames` põe classes nas partes do botão (`prependIcon`, `appendIcon`, `spinner` e `success`, listadas em `buttonParts`), somadas às do kit: aqui o ícone da frente gira ao passar o mouse e o ícone de trás ganha opacidade. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Button`); as classes de cada nível somam e, no conflito, vence a da instância. O `className` dos padrões do `Button` também chega aos botões internos de outras peças.",
+      },
+    },
+  },
+  args: {
+    children: "Imprimir pedido",
+    variant: "outlined",
+    color: "neutral",
+    prependIcon: <SaveIcon />,
+    appendIcon: <ArrowRightIcon />,
+    className: "tabular-nums",
+    classNames: {
+      prependIcon: "transition-transform group-hover/btn:rotate-12",
+      appendIcon: "opacity-60",
+    },
+  },
+  render: (args) => <Button {...args} className={`group/btn ${args.className ?? ""}`} />,
+});
+
+/** Todos os controles. Com `size="icon"`, o rótulo vira o `aria-label`. */
+export const Playground = meta.story({
+  render: ({ children, ...args }) =>
+    args.size === "icon" ? (
+      <Button {...args} size="icon" aria-label={String(children)}>
+        <PlusIcon aria-hidden />
+      </Button>
+    ) : (
+      <Button {...args} size={args.size} prependIcon={<PlusIcon />}>
+        {children}
+      </Button>
+    ),
+});
+
+const variants = [
+  "flat",
+  "tonal",
+  "outlined",
+  "text",
+  "plain",
+] as const satisfies readonly KitVariant[];
+
+// Linhas da tabela de estados: cada estilo num papel que o mostra bem.
+const variantRows = [
+  { variant: "flat", color: "primary", icon: <PlayIcon />, label: "Iniciar tarefa" },
+  { variant: "tonal", color: "primary", icon: <SaveIcon />, label: "Salvar rascunho" },
+  { variant: "outlined", color: "neutral", icon: <Settings2Icon />, label: "Configurar" },
+  { variant: "text", color: "neutral", icon: undefined, label: "Ver histórico" },
+  { variant: "plain", color: "neutral", icon: undefined, label: "Abrir arquivo" },
+  { variant: "flat", color: "destructive", icon: <Trash2Icon />, label: "Excluir projeto" },
+] as const satisfies readonly {
+  variant: KitVariant;
+  color: KitColor;
+  icon: ReactNode;
+  label: string;
+}[];
+
+const stateColumns = [
+  { state: "normal", label: "Normal" },
+  { state: "foco", label: "Foco" },
+  { state: "desabilitado", label: "Desabilitado" },
+  { state: "carregando", label: "Carregando" },
+] as const;
+
+type VariantRow = (typeof variantRows)[number];
+type VariantState = (typeof stateColumns)[number]["state"];
+
+// Foco desenhado sem foco real: o mesmo contorno do `focus-visible`, para a tabela
+// mostrar o estado parado.
+const forcedFocus = "focus-outline";
+
+function VariantButton({ row, state }: { row: VariantRow; state: VariantState }) {
+  return (
+    <Button
+      variant={row.variant}
+      color={row.color}
+      prependIcon={row.icon}
+      disabled={state === "desabilitado"}
+      loading={state === "carregando"}
+      className={state === "foco" ? forcedFocus : undefined}
+    >
+      {row.label}
+    </Button>
+  );
+}
+
+export const Variantes = meta.story({
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "A matriz `variant` × `color` (o estilo e o papel), e abaixo os estados de cada estilo. O foco da tabela é desenhado; no uso, ele aparece só pelo teclado.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex w-full flex-col gap-6 font-sans text-foreground">
+      <div className="w-full overflow-x-auto rounded-md border border-border bg-card px-6 py-8">
+        <table className="border-collapse text-left">
+          <thead>
+            <tr>
+              <th scope="col" className="pr-4 pb-3 text-caption text-muted-foreground uppercase">
+                variant \ color
+              </th>
+              {kitTones.map((tone) => (
+                <th key={tone} scope="col" className="pr-3 pb-3 font-normal">
+                  <code className="font-mono text-meta text-muted-foreground">{tone}</code>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {variants.map((variant) => (
+              <tr key={variant}>
+                <th scope="row" className="py-1.5 pr-4 font-normal">
+                  <code className="font-mono text-meta">{variant}</code>
+                </th>
+                {kitTones.map((tone) => (
+                  <td key={tone} className="py-1.5 pr-3">
+                    <Button variant={variant} color={tone} size="sm">
+                      Ação
+                    </Button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* No celular quatro estados não cabem lado a lado: cada variante empilha
+          os seus, com o nome do estado acima do botão. */}
+      <ul className="flex flex-col gap-6 sm:hidden">
+        {variantRows.map((row) => (
+          <li
+            key={`${row.variant}-${row.color}`}
+            className="flex flex-col gap-3 border-b border-border pb-6"
+          >
+            <code className="font-mono text-meta">
+              {row.variant} · {row.color}
+            </code>
+            <dl className="grid grid-cols-1 gap-3">
+              {stateColumns.map((column) => (
+                <div key={column.state} className="flex flex-col items-start gap-1">
+                  <dt className="text-caption text-muted-foreground uppercase">{column.label}</dt>
+                  <dd>
+                    <VariantButton row={row} state={column.state} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden w-full overflow-x-auto sm:block">
+        <table className="w-full min-w-[44rem] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-border">
+              <th scope="col" className="py-2 pr-4 text-caption text-muted-foreground uppercase">
+                Estilo · papel
+              </th>
+              {stateColumns.map((column) => (
+                <th
+                  key={column.state}
+                  scope="col"
+                  className="py-2 pr-4 text-caption text-muted-foreground uppercase"
+                >
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {variantRows.map((row) => (
+              <tr key={`${row.variant}-${row.color}`} className="border-b border-border">
+                <th scope="row" className="py-4 pr-4 align-middle font-normal">
+                  <code className="font-mono text-meta">
+                    {row.variant} · {row.color}
+                  </code>
+                </th>
+                {stateColumns.map((column) => (
+                  <td key={column.state} className="py-4 pr-4 align-middle">
+                    <VariantButton row={row} state={column.state} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  ),
+});
+
+export const Tamanhos = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`sm` serve listas densas. `md` é o padrão. `lg` é para a ação de uma tela vazia. No celular, `md` e `lg` crescem para 44px.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button size="sm">Duplicar</Button>
+      <Button size="md">Duplicar</Button>
+      <Button size="lg" variant="flat" color="primary" prependIcon={<PlusIcon />}>
+        Criar o primeiro projeto
+      </Button>
+    </div>
+  ),
+});
+
+export const Celular = meta.story({
+  tags: ["new"],
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abre na largura do celular (390px). Abaixo de 640px (`sm`), `md` e `icon` têm 44px de altura e `lg` 48px, alvo para o polegar; a partir de 640px voltam a 36, 36 e 40px. O `sm` fica em 32px em qualquer tela. Na aba Docs o viewport não vale: veja na story.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button size="sm">Duplicar pedido</Button>
+      <Button size="md">Duplicar pedido</Button>
+      <Button size="icon" aria-label="Atualizar pedidos">
+        <RefreshCwIcon aria-hidden />
+      </Button>
+      <Button size="lg" variant="flat" color="primary">
+        Novo pedido
+      </Button>
+    </div>
+  ),
+});
+
+export const Desabilitado = meta.story({
+  args: { disabled: true, children: "Iniciar tarefa" },
+  render: ({ children, ...args }) => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button {...args} size="md" prependIcon={<PlayIcon />}>
+        {children}
+      </Button>
+      <Button variant="outlined" color="neutral" disabled="O pedido já foi faturado.">
+        Duplicar
+      </Button>
+    </div>
+  ),
+});
+
+export const SoIcone = meta.story({
+  name: "Só ícone",
+  parameters: {
+    docs: {
+      description: {
+        story: "Sem texto à vista, o `aria-label` dá o nome do botão. O tipo não compila sem ele.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex items-center gap-2">
+      <Button variant="outlined" color="neutral" size="icon" aria-label="Novo projeto">
+        <PlusIcon aria-hidden />
+      </Button>
+      <Button variant="text" color="neutral" size="icon" aria-label="Configurar projeto">
+        <Settings2Icon aria-hidden />
+      </Button>
+    </div>
+  ),
+});
+
+export const ComoLink = meta.story({
+  name: "Como link de navegação",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `href`, o botão é o link do app (o `linkRenderer` do kit) e segue a variante. Desabilitado ou carregando, volta a ser `<button>` e não navega; `target="_blank"` leva o `rel` seguro.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="flat" color="primary" href="#pedidos/novo">
+        Novo pedido
+      </Button>
+      <Button variant="outlined" color="neutral" href="#pedidos" appendIcon={<ArrowRightIcon />}>
+        Ver todos os pedidos
+      </Button>
+      <Button variant="outlined" color="neutral" href="https://exemplo.com/nota" target="_blank">
+        Abrir nota fiscal
+      </Button>
+      <Button variant="outlined" color="neutral" href="#pedidos" disabled>
+        Exportar pedidos
+      </Button>
+    </div>
+  ),
+});
+
+export const IconesERaio = meta.story({
+  name: "Ícones e raio",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`prependIcon` e `appendIcon` entram antes e depois do rótulo e ficam fora do nome acessível. `rounded` troca o raio do botão; `full` dá a pílula.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="tonal" color="success" prependIcon={<SaveIcon />}>
+        Salvar
+      </Button>
+      <Button appendIcon={<ArrowRightIcon />}>Continuar</Button>
+      <Button variant="flat" color="primary" rounded="full" prependIcon={<PlusIcon />}>
+        Novo projeto
+      </Button>
+      <Button variant="flat" rounded="none">
+        Raio reto
+      </Button>
+    </div>
+  ),
+});
+
+export const CorLivre = meta.story({
+  name: "Cor livre",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "No `flat` com cor livre, o texto vira preto ou branco conforme a luminância da cor: preto no amarelo e no laranja, branco no azul. É a mesma regra do texto da cor primária.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="flat" color="#f5c518">
+        Amarelo
+      </Button>
+      <Button variant="flat" color="#1d4ed8">
+        Azul
+      </Button>
+      <Button variant="flat" color="#808080">
+        Cinza
+      </Button>
+      <Button variant="flat" color="#a78bfa">
+        Lavanda
+      </Button>
+      <Button variant="flat" color="#f97316">
+        Laranja
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O navegador devolve cores em oklch: pinta num canvas 1x1 e lê o pixel sRGB.
+    const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const toLinear = (value: number) => {
+      const c = value / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (css: string) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = css;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return 0.2126 * toLinear(r!) + 0.7152 * toLinear(g!) + 0.0722 * toLinear(b!);
+    };
+    for (const name of ["Amarelo", "Azul", "Cinza", "Lavanda", "Laranja"]) {
+      const style = getComputedStyle(await canvas.findByRole("button", { name }));
+      const [a, b] = [luminance(style.color), luminance(style.backgroundColor)].sort(
+        (x, y) => y - x,
+      );
+      await expect((a! + 0.05) / (b! + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  },
+});

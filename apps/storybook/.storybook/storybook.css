@@ -1,8 +1,9 @@
 /* Tema da vitrine do kit: o mesmo que o app monta no `styles.css` dele
-   (Tailwind, fontes e o tema do kit), com o `@source` apontando só para o
-   código do pacote. */
+   (Tailwind, fontes e o tema do kit), com o `@source` apontando para o código
+   do pacote e para as stories da bancada. */
 @import "tailwindcss" source(none);
 @source "../../../packages/reactify/src";
+@source "../stories";
 @import "@fontsource-variable/public-sans";
 @import "@fontsource-variable/jetbrains-mono";
 @import "../../../packages/reactify/src/styles/theme.css";

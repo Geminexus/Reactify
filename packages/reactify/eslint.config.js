@@ -50,16 +50,6 @@ const levels = Array.from({ length: MAX_DEPTH + 1 }, (_, depth) => depth);
 const boundaryBlocks = levels.map((depth) =>
   boundaryBlock([`${"*/".repeat(depth)}*.{ts,tsx}`], depth, `^(\\./)?(\\.\\.(/|$)){${depth + 1},}`),
 );
-// Exceção única: toda story importa o `preview` da vitrine (`apps/storybook`), onde a
-// config do Storybook vive. Qualquer outro caminho que saia do pacote segue
-// proibido. Vem depois dos blocos acima, então vence neles.
-const storyBlocks = levels.map((depth) =>
-  boundaryBlock(
-    [`${"*/".repeat(depth)}*.stories.tsx`],
-    depth,
-    `^(\\./)?(\\.\\.(/|$)){${depth + 1},}(?!(\\.\\./)*apps/storybook/\\.storybook/preview$)`,
-  ),
-);
 
 export default tseslint.config(
   { ignores: ["dist", "storybook-static", "coverage"] },
@@ -87,6 +77,5 @@ export default tseslint.config(
     },
   },
   ...boundaryBlocks,
-  ...storyBlocks,
   eslintPluginPrettier,
 );

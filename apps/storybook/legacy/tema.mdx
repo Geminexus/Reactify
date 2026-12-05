@@ -1,0 +1,190 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as ThemeStories from "../stories/fundamentos/theme.stories";
+
+<Meta of={ThemeStories} />
+
+# Tema
+
+O tema é uma classe: `.dark` ou `.light` no `<html>` (sem classe, vale o
+claro). Os tokens de cor de `foundations/tokens.css` mudam com ela, e as
+peças do kit seguem sem prop nenhuma.
+
+## Trocar em runtime
+
+O `KitProvider` aplica a classe e guarda a escolha:
+
+- `theme`: `"light"`, `"dark"` ou `"system"` (padrão). `system` segue o
+  `prefers-color-scheme` e acompanha a troca do sistema.
+- `themeStorageKey`: a chave no `localStorage` (padrão `"kit-theme"`). A
+  escolha feita por `setTheme` fica gravada e vence a prop `theme` ao
+  recarregar. `null` não grava: o app guarda a escolha em outro lugar e a
+  passa por `theme`.
+- `useTheme()` devolve `{ theme, resolvedTheme, setTheme, toggleTheme }`.
+  `theme` é a escolha; `resolvedTheme` é o tema em vigor (`light` ou `dark`);
+  `toggleTheme()` alterna claro e escuro a partir dele e grava.
+
+```tsx
+<KitProvider theme="system" themeStorageKey="pedidos-theme">
+  <App />
+</KitProvider>;
+
+function ThemeToggle() {
+  const { toggleTheme } = useTheme();
+  return <Button onClick={toggleTheme}>Trocar tema</Button>;
+}
+```
+
+<Canvas of={ThemeStories.Troca} />
+
+O `Toaster` segue o `resolvedTheme` do provider.
+
+Nesta página, cada exemplo tem o próprio `KitProvider` (o da vitrine), e todos
+dividem o mesmo `<html>`. Os botões acima trocam a página inteira, mas os
+outros exemplos só reparam na troca seguinte da barra do Storybook. Num app há
+um provider só.
+
+### Primeira pintura sem piscar
+
+O provider aplica a classe quando o React monta. Até lá, a página pinta no
+claro. Para sair no tema gravado desde a primeira pintura, ponha este script
+no `<head>`, antes do CSS. Ele é opcional e fica com o app: o kit não injeta
+script. O `themeScript()` (de `@geminexus/reactify/lib/theme`) devolve o código
+como string; passe a mesma chave e o mesmo tema padrão do provider.
+
+```tsx
+import { themeScript } from "@geminexus/reactify/lib/theme";
+
+<head>
+  <script
+    dangerouslySetInnerHTML={{
+      __html: themeScript({ storageKey: "pedidos-theme", defaultTheme: "system" }),
+    }}
+  />
+</head>;
+```
+
+Sem opções, usa a chave `"kit-theme"` e o tema padrão `"system"`, os mesmos do
+provider.
+
+Com renderização no servidor, o script muda a classe do `<html>` antes de o
+React hidratar. Marque o `<html>` com `suppressHydrationWarning`, para o React
+não acusar a diferença do atributo. O provider renderiza primeiro com a prop
+`theme`, igual ao servidor, e lê a escolha gravada logo depois de montar.
+
+Com um tema fixo, basta escrever a classe no `<html>` e passar o mesmo valor
+ao `theme` do provider, a partir de uma constante só, com
+`themeStorageKey={null}`: sem isso, uma escolha gravada antes venceria a
+constante.
+
+## A marca do app
+
+A marca é uma variável só, no `:root` do app. O kit deriva dela, em cada tema,
+o fundo do botão principal, o texto sobre ele, o contorno e o anel de foco:
+
+```css
+:root {
+  --brand: #1d4ed8;
+}
+```
+
+Um `ThemeScope` dentro do app segue a mesma marca, claro ou escuro: a marca não
+é redeclarada nas classes `.light` e `.dark`. Para trocar a marca só numa
+subárvore, ponha `--brand` no mesmo elemento da classe do tema (`.light`,
+`.dark` ou o `ThemeScope`): os tokens derivados são calculados ali, e um
+`--brand` num ancestral sem a classe não os recalcula. A derivação usa cor
+relativa do CSS, que pede Chrome 119, Firefox 128 ou Safari 16.4. O que o kit
+deriva dela já passa AA, e o anel de foco passa 3:1 com qualquer marca (ele
+escurece a marca no claro e a clareia no escuro, quando preciso). Escolha uma
+marca que dê 3:1 sobre o fundo se ela for pintar marcas pequenas (`bg-brand`, `text-brand`).
+
+<Canvas of={ThemeStories.MarcaPropria} />
+
+## Tema numa subárvore
+
+`<ThemeScope theme="dark">` aplica um tema a um trecho: um painel escuro numa
+tela clara, um quadro claro num app escuro. Ele pinta o próprio fundo e a cor
+do texto. Dentro dele, `useTheme().resolvedTheme` é o tema do escopo, e
+`setTheme` continua trocando o app.
+
+<Canvas of={ThemeStories.Subarvore} />
+
+Os escopos aninham. As classes `dark:` do kit acompanham até três níveis:
+escuro, claro dentro dele e escuro de novo. A partir do quarto nível, essas
+classes ficam no claro. CSS não sabe qual é o ancestral mais próximo, e cada
+nível é uma alternativa a mais no seletor. Os tokens, por outro lado, seguem o
+escopo mais interno em qualquer profundidade.
+
+<Canvas of={ThemeStories.Aninhado} />
+
+O que abre por portal (menu, diálogo, popover, toast) vai para o `<body>` e
+segue o tema do app, não o do escopo.
+
+## Tema próprio
+
+Um tema próprio redefine os tokens sob um seletor de atributo,
+`[data-theme="nome"]`. Ponha o atributo no mesmo elemento da classe do tema: o
+`<html>` (o app todo) ou o próprio `ThemeScope`, que repassa `data-theme`. Os
+tokens que o tema não redefine chegam herdados do tema de baixo. Escreva a
+regra clara sob `.light[data-theme="nome"]` e a escura sob
+`.dark[data-theme="nome"]` (o `KitProvider` põe `.light` ou `.dark` no
+`<html>`). Use só seletores compostos (`.dark[data-theme="nome"]`, `.light[data-theme="nome"]`),
+nunca o descendente (`.dark [data-theme="nome"]`): ele casa com qualquer ancestral
+`.dark` e vaza o escuro para um `ThemeScope theme="light"` dentro do app escuro.
+
+```css
+.light[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-outline: oklch(0.45 0.09 220);
+  --ring: oklch(0.55 0.09 220);
+}
+.dark[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-outline: oklch(0.78 0.09 220);
+  --ring: oklch(0.7 0.09 220);
+}
+```
+
+<Canvas of={ThemeStories.TemaProprio} />
+
+Com o atributo no mesmo elemento da classe, cada `ThemeScope` (claro ou escuro)
+pega os valores do próprio tema, sem herdar os do escuro do app. Os seletores
+compostos vencem os do kit (`:root`, `.light`, `.dark`) por especificidade,
+então o CSS do tema vale em qualquer ordem. Um `[data-theme="nome"]` sozinho
+empata com eles e passa a depender de vir depois do CSS do kit.
+
+Num app com tema próprio, todo `ThemeScope` repete o `data-theme` do `<html>`
+(`<ThemeScope theme="dark" data-theme="ocean">`). Sem o atributo, a classe do
+escopo casa só com a regra do kit (`.dark`) e o trecho volta aos tokens do kit,
+sem os do tema próprio.
+
+### Conferir o contraste
+
+O kit exporta, em `foundations/contrast` e `foundations/theme-contrast`:
+
+- `kitThemeTokens`: os tokens de cor obrigatórios, os que entram em algum par
+  de contraste;
+- `checkThemeContrast(values, base?)`: confere os valores resolvidos (OKLCH ou
+  hex) contra os mesmos pares que os temas do kit passam. Devolve os pares que
+  reprovam; lista vazia é tema aprovado. `base` (`"light"`, padrão, ou
+  `"dark"`) é o tema de baixo, que decide a opacidade dos fundos tingidos.
+
+`values` leva o valor resolvido de **todos** os tokens de `kitThemeTokens`,
+não só os que o tema redefine: o contraste de um par depende dos dois lados.
+O kit exporta os valores resolvidos dos próprios temas em `kitThemeValues`
+(`light` e `dark`, de `foundations/theme-contrast`): parta deles e troque os
+que o tema próprio redefine.
+
+```ts
+// Subcaminho `foundations/theme-contrast` do pacote do kit.
+import { checkThemeContrast, kitThemeValues } from "@geminexus/reactify/foundations/theme-contrast";
+
+// `oceanLight` tem um valor para cada nome de `kitThemeTokens`.
+const oceanLight = { ...kitThemeValues.light, primary: "oklch(0.45 0.09 220)" };
+
+it("o tema ocean passa o contraste no claro", () => {
+  const failures = checkThemeContrast(oceanLight, "light");
+  expect(failures.map(({ pair, ratio }) => `${pair.name}: ${ratio.toFixed(2)}`)).toEqual([]);
+});
+```
