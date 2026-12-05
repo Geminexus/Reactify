@@ -205,6 +205,8 @@ export interface KitMessages {
   columns: string;
   /** Motivo da coluna do nome travada no menu "Colunas" (a linha abre por ela). */
   columnLockedName: string;
+  /** Rótulo da linha de total (`footer` das colunas) e título do cartão dela no celular. */
+  totals: string;
   /** Nome acessível do botão que expande a linha; recebe o nome da linha. */
   rowDetails: (label: string) => string;
   /** Rótulo curto do mesmo botão (no cartão) e da coluna dele. */
@@ -467,6 +469,7 @@ export const defaultMessages: KitMessages = {
   },
   columns: "Colunas",
   columnLockedName: "Abre o item: fica sempre à vista.",
+  totals: "Totais",
   rowDetails: (label) => `Detalhes de ${label}`,
   rowDetailsShort: "Detalhes",
   rowClickHint: "Pressione Enter para abrir.",

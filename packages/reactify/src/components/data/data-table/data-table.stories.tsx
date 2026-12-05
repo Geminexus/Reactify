@@ -287,6 +287,9 @@ const meta = preview.meta({
     itemHref: { control: false },
     stickyHeader: { control: "boolean", table: { defaultValue: { summary: "false" } } },
     columnVisibility: { control: "boolean", table: { defaultValue: { summary: "false" } } },
+    hiddenColumns: { control: "object" },
+    defaultHiddenColumns: { control: "object" },
+    onHiddenColumnsChange: { action: "onHiddenColumnsChange" },
     className: { control: false },
   },
   parameters: {
@@ -564,6 +567,60 @@ export const Celular = meta.story({
       description: {
         story:
           "Abaixo de 672px de contêiner cada linha vira cartão; a ordenação vai para o seletor.",
+      },
+    },
+  },
+});
+
+/** A contagem do total, no formato do locale ("42 faturas"). */
+function InvoiceCount({ count }: { count: number }) {
+  const { formatCount } = useFormat();
+  return (
+    <span className="tabular-nums">
+      {formatCount(count)} {count === 1 ? "fatura" : "faturas"}
+    </span>
+  );
+}
+
+// A quantidade no pé do Cliente e a soma no pé do Total (o número sai no
+// formato da coluna); o Nº, a primeira coluna, leva o rótulo "Totais".
+const columnsWithTotals: ColumnConfig<InvoiceRow>[] = columns.map((column) =>
+  column.id === "customer"
+    ? { ...column, footer: (rows) => <InvoiceCount count={rows.length} /> }
+    : column.id === "total"
+      ? { ...column, footer: (rows) => rows.reduce((sum, row) => sum + row.total, 0) }
+      : column,
+);
+
+export const FaturasComTotal = meta.story({
+  name: "Faturas com total",
+  args: { columns: columnsWithTotals, filterFields },
+  play: async ({ canvas, userEvent }) => {
+    const totals = () => within(canvas.getAllByRole("rowgroup")[2]);
+    // As 42 faturas de todas as páginas, não só as 10 da página.
+    await expect(totals().getByText("42 faturas")).toBeVisible();
+    await expect(totals().getByText(/21\.981,00/)).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Buscar cliente" }), "Papelaria");
+    await expect(await totals().findByText("6 faturas")).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O `footer` de cada coluna recebe as faturas filtradas de todas as páginas: a soma segue o filtro, não a página. No servidor, recebe só a página.",
+      },
+    },
+  },
+});
+
+export const FaturasComTotalCelular = meta.story({
+  name: "Faturas com total no celular",
+  args: { columns: columnsWithTotals },
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story: "No cartão, a linha de total vira o cartão “Totais” no fim da lista.",
       },
     },
   },

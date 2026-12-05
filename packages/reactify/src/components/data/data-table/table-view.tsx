@@ -7,7 +7,14 @@ import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
 import type { RowSelection } from "./use-row-selection";
-import { RowCard, cardBodyClass, cardHeadClass, cardTableClass } from "./row-card";
+import {
+  RowCard,
+  TotalsRow,
+  cardBodyClass,
+  cardHeadClass,
+  cardTableClass,
+  hasTotals,
+} from "./row-card";
 import {
   CardPageCheckbox,
   ExpandHeader,
@@ -157,8 +164,13 @@ export interface TableViewProps<R extends RowData> {
   selectFiltered?: SelectFiltered | null;
   /** A faixa de lote (com linhas marcadas), presa embaixo, acima do rodapé. */
   bulkBar?: ReactNode;
-  /** Rodapé (total, por página, paginação); a primeira carga não tem. */
-  footer?: ReactNode;
+  /** Rodapé da paginação (intervalo, por página, páginas); a primeira carga não tem. */
+  pagination?: ReactNode;
+  /**
+   * O que o `footer` das colunas recebe (os filtrados no cliente, a página no
+   * servidor); sem ele, ou sem coluna com `footer`, não há linha de total.
+   */
+  totalsItems?: readonly R[];
   /**
    * Primeira carga: no lugar das linhas, este tanto de linhas de esqueleto,
    * sob o mesmo cabeçalho (com a ordenação) e as mesmas larguras; o total do
@@ -187,7 +199,8 @@ export function TableView<R extends RowData>({
   bulkBar,
   hidden,
   onHiddenChange,
-  footer,
+  pagination,
+  totalsItems,
   loadingRows,
   classNames,
 }: TableViewProps<R>) {
@@ -352,10 +365,20 @@ export function TableView<R extends RowData>({
                 })}
               </tbody>
             )}
+            {!loading && totalsItems && hasTotals(visibleColumns) && (
+              <TotalsRow
+                columns={visibleColumns}
+                items={totalsItems}
+                density={density}
+                selectable={selectable}
+                expandable={!!renderExpanded}
+                className={classNames?.totals}
+              />
+            )}
           </table>
         </div>
       </div>
-      <StickyBottom bulkBar={bulkBar} footer={footer} className={classNames?.bottom} />
+      <StickyBottom bulkBar={bulkBar} footer={pagination} className={classNames?.bottom} />
     </div>
   );
 }

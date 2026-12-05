@@ -52,6 +52,21 @@ interface ColumnBase<R> {
    * No cartão (abaixo de `@2xl`) não pesa.
    */
   width?: string;
+  /**
+   * Célula da linha de total, ao pé da coluna (com fio de 2px, em semibold);
+   * no cartão do celular, uma linha do cartão "Totais" no fim da lista, com o
+   * `header` como rótulo. No cliente, recebe os itens filtrados de todas as
+   * páginas (o que passa nos filtros e na busca). No servidor (`mode:
+   * "server"`), só a página: o total do servidor chega pelo app (o mesmo
+   * `footer` lendo um valor de fora, por exemplo). Numa coluna `number`, o
+   * número devolvido sai no `format` (e nas `fractionDigits`) da coluna, como
+   * as células; outro conteúdo vai como está.
+   *
+   * @example
+   * { id: "amount", header: "Valor", type: "number", format: "currency",
+   *   footer: (invoices) => invoices.reduce((sum, invoice) => sum + invoice.amount, 0) }
+   */
+  footer?: (items: readonly R[]) => ReactNode;
 }
 
 /**
