@@ -23,7 +23,7 @@ import { warnOnce } from "../lib/dev-warning";
 export type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";
 
 /**
- * Tons do kit. `progress` é azul (andamento) e `info` é rosa; `danger` é o
+ * Tons do kit. `progress` é índigo (andamento) e `info` é rosa; `danger` é o
  * estado de erro e `destructive`, a ação que apaga ou interrompe.
  */
 export const kitTones = [
