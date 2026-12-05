@@ -8,6 +8,7 @@ import {
   Share2Icon,
   Trash2Icon,
 } from "lucide-react";
+import type { ComponentProps } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ContextMenu } from "./context-menu";
@@ -44,6 +45,45 @@ const orderRow = (
   </div>
 );
 
+const orders = [
+  { id: "1042", customer: "Marina Costa", total: "R$ 489,70", status: "Pago" },
+  { id: "1043", customer: "Café do Porto", total: "R$ 1.230,00", status: "Em separação" },
+  { id: "1044", customer: "Papelaria Aurora", total: "R$ 86,40", status: "Enviado" },
+];
+
+/**
+ * A lista de pedidos: cada linha abre o menu de contexto e leva um
+ * `ActionMenu` à vista com as mesmas ações, o caminho do teclado, do macOS e
+ * do leitor de tela. Por isso a linha não é focável: uma parada de Tab por
+ * linha, a das reticências.
+ */
+function OrderList(props: ComponentProps<typeof ContextMenu>) {
+  return (
+    <ul className="flex w-full max-w-[36rem] flex-col divide-y divide-border rounded-md border bg-card">
+      {orders.map((order) => (
+        <li key={order.id}>
+          <ContextMenu {...props}>
+            <div
+              // A coluna do total tem largura fixa: os valores alinham à direita entre as linhas.
+              className="grid grid-cols-[minmax(0,1fr)_7rem_auto] items-center gap-3 px-4 py-2 select-none data-popup-open:bg-accent"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="text-ui">Pedido #{order.id}</span>
+                <TruncatedText
+                  className="text-meta text-muted-foreground"
+                  text={`${order.customer} · ${order.status}`}
+                />
+              </span>
+              <span className="text-right text-ui font-semibold tabular-nums">{order.total}</span>
+              <ActionMenu actions={props.actions} label={`Ações do pedido #${order.id}`} />
+            </div>
+          </ContextMenu>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const meta = preview.meta({
   title: "Ações/ContextMenu",
   component: ContextMenu,
@@ -60,7 +100,8 @@ const meta = preview.meta({
     },
     children: {
       control: false,
-      description: "A área que abre o menu pelo clique direito ou pelo toque longo.",
+      description:
+        "A área que abre o menu pelo clique direito ou pelo toque longo: um elemento DOM, ou componente que repasse props e ref. Focável (`tabIndex={0}`), abre também com Shift+F10 e a tecla de menu.",
     },
     disabled: {
       control: "boolean",
@@ -70,13 +111,14 @@ const meta = preview.meta({
     className: { control: "text", description: "Classes da área que abre o menu (a raiz)." },
     classNames: {
       control: false,
-      description: "Classes por parte (`contextMenuParts`): `menu` e `item`.",
+      description:
+        "Classes por parte (`contextMenuParts`): `popup`, `item`, `icon`, `reason` e `separator`.",
     },
   },
   parameters: {
     docs: {
       description: {
-        component: `Abre as ações de um registro no clique direito ou no toque longo (meio segundo) sobre a área. Usa as mesmas \`ActionConfig\` do \`ActionMenu\`: a destrutiva vai para o fim, separada, e \`confirm\` pergunta antes de rodar.
+        component: `Abre as ações de um registro no clique direito (mouse) ou no toque longo de meio segundo (toque). No Windows e no Linux, Shift+F10 e a tecla de menu abrem o menu quando a área tem foco; no macOS e no leitor de tela, o caminho é um \`ActionMenu\` à vista com as mesmas ações. Usa as mesmas \`ActionConfig\` do \`ActionMenu\`: a destrutiva vai para o fim, separada, e \`confirm\` pergunta antes de rodar.
 
 **Quando usar**
 - Como atalho nas linhas de uma lista ou nos cartões de uma grade, onde a pessoa já espera o clique direito.
@@ -110,39 +152,11 @@ export const LinhaDePedido = meta.story({
     docs: {
       description: {
         story:
-          'O clique direito na linha abre as mesmas ações do botão de reticências. "Excluir pedido" fica no fim, separada, e pede confirmação antes de rodar.',
+          'O clique direito na linha abre as mesmas ações do botão de reticências, que é o caminho do teclado e do leitor de tela (a linha não é focável: uma parada de Tab por linha). "Excluir pedido" fica no fim, separada, e pede confirmação antes de rodar.',
       },
     },
   },
-  render: (args) => (
-    <ul className="flex w-full max-w-[36rem] flex-col divide-y divide-border rounded-md border bg-card">
-      {[
-        { id: "1042", customer: "Marina Costa", total: "R$ 489,70", status: "Pago" },
-        { id: "1043", customer: "Café do Porto", total: "R$ 1.230,00", status: "Em separação" },
-        { id: "1044", customer: "Papelaria Aurora", total: "R$ 86,40", status: "Enviado" },
-      ].map((order) => (
-        <li key={order.id}>
-          <ContextMenu {...args}>
-            <div
-              tabIndex={0}
-              // A coluna do total tem largura fixa: os valores alinham à direita entre as linhas.
-              className="grid grid-cols-[minmax(0,1fr)_7rem_auto] items-center gap-3 px-4 py-2 outline-none select-none focus-visible:bg-accent data-popup-open:bg-accent"
-            >
-              <span className="flex min-w-0 flex-col">
-                <span className="text-ui">Pedido #{order.id}</span>
-                <TruncatedText
-                  className="text-meta text-muted-foreground"
-                  text={`${order.customer} · ${order.status}`}
-                />
-              </span>
-              <span className="text-right text-ui font-semibold tabular-nums">{order.total}</span>
-              <ActionMenu actions={args.actions} label={`Ações do pedido #${order.id}`} />
-            </div>
-          </ContextMenu>
-        </li>
-      ))}
-    </ul>
-  ),
+  render: (args) => <OrderList {...args} />,
 });
 
 const files = [
@@ -157,7 +171,7 @@ export const CartaoDeArquivo = meta.story({
     docs: {
       description: {
         story:
-          'Numa grade de arquivos, cada cartão abre o próprio menu. No toque, segurar o cartão por meio segundo abre o mesmo menu. "Compartilhar" segue desabilitado com o motivo à vista.',
+          'Numa grade de arquivos, o clique direito no cartão abre o menu, e no toque é segurar o cartão por meio segundo. As reticências levam as mesmas ações, para o teclado e o leitor de tela. "Compartilhar" segue desabilitado com o motivo à vista.',
       },
     },
   },
@@ -165,12 +179,12 @@ export const CartaoDeArquivo = meta.story({
     <div className="grid w-full max-w-[40rem] grid-cols-1 gap-3 sm:grid-cols-3">
       {files.map((file) => (
         <ContextMenu key={file.name} {...args}>
-          <div
-            tabIndex={0}
-            className="flex flex-col gap-3 rounded-lg border bg-card p-4 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:ring-2 data-popup-open:ring-ring"
-          >
-            <span className="grid size-10 place-items-center rounded-md bg-muted text-muted-foreground">
-              <FileTextIcon aria-hidden className="size-5" />
+          <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 select-none data-popup-open:ring-2 data-popup-open:ring-ring">
+            <span className="flex items-start justify-between gap-2">
+              <span className="grid size-10 place-items-center rounded-md bg-muted text-muted-foreground">
+                <FileTextIcon aria-hidden className="size-5" />
+              </span>
+              <ActionMenu actions={args.actions} label={`Ações de ${file.name}`} />
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
               <TruncatedText className="text-ui font-semibold" text={file.name} />
@@ -233,13 +247,13 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` põe classes nas partes (`menu` e `item`, listadas em `contextMenuParts`), somadas às do kit: aqui o menu fica mais largo e os itens mais altos. A raiz, a área que abre o menu, segue no `className`. As mesmas chaves valem nos padrões (chave `ContextMenu`).",
+          "`classNames` põe classes nas partes (`popup`, `item`, `icon`, `reason` e `separator`, as mesmas do `ActionMenu`, listadas em `contextMenuParts`), somadas às do kit: aqui o menu fica mais largo, os itens mais altos e o ícone ganha a cor da marca. A raiz, a área que abre o menu, segue no `className`. As mesmas chaves valem nos padrões (chave `ContextMenu`).",
       },
     },
   },
   args: {
     className: "shadow-sm",
-    classNames: { menu: "min-w-72", item: "sm:min-h-10" },
+    classNames: { popup: "min-w-72", item: "sm:min-h-10", icon: "text-brand" },
   },
 });
 
@@ -249,8 +263,9 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Na largura do celular (390px), segurar a linha por meio segundo abre o menu, com itens de 44px de altura. Na aba Docs o viewport não vale: veja na story.",
+          "Na largura do celular (390px), segurar a linha por meio segundo abre o menu, com itens de 44px de altura; as reticências de cada linha levam as mesmas ações. Na aba Docs o viewport não vale: veja na story.",
       },
     },
   },
+  render: (args) => <OrderList {...args} />,
 });

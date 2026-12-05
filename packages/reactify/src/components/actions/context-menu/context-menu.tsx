@@ -8,15 +8,17 @@ import {
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { visibleActions, type ActionConfig } from "../action-menu/action-menu";
+import { visibleActions, type ActionConfig } from "../action-menu/action-config";
 import { ActionMenuItems } from "../action-menu/action-menu-items";
 
 /**
- * As partes internas do menu de contexto, para `classNames`: `menu` (a caixa
- * do menu aberto) e `item` (cada item). A raiz, a área que abre o menu, é o
- * `className`.
+ * As partes internas do menu de contexto, para `classNames`, as mesmas do
+ * `ActionMenu`: `popup` (a caixa do menu aberto), `item` (cada item), `icon`
+ * (a casa do ícone do item), `reason` (o motivo de uma ação desabilitada) e
+ * `separator` (o fio antes das destrutivas). A raiz, a área que abre o menu, é
+ * o `className`.
  */
-export const contextMenuParts = ["menu", "item"] as const;
+export const contextMenuParts = ["popup", "item", "icon", "reason", "separator"] as const;
 export type ContextMenuPart = (typeof contextMenuParts)[number];
 
 export interface ContextMenuProps {
@@ -28,7 +30,14 @@ export interface ContextMenuProps {
   actions: ReadonlyArray<ActionConfig>;
   /**
    * A área que abre o menu pelo clique direito ou pelo toque longo (a linha
-   * do pedido, o cartão do arquivo). Recebe as props do ativador.
+   * do pedido, o cartão do arquivo). Deve ser um elemento DOM (`<div>`,
+   * `<li>`), ou um componente que repasse props e ref ao elemento: é nele que
+   * o menu liga os eventos.
+   *
+   * Deixe a área focável (`tabIndex={0}`) para Shift+F10 e a tecla de menu
+   * abrirem o menu no Windows e no Linux. No macOS e no leitor de tela, o
+   * caminho é um `ActionMenu` à vista com as mesmas ações; com ele na área,
+   * tire o `tabIndex` dela, para não somar duas paradas de Tab por linha.
    */
   children: ReactElement;
   /** Desliga o menu: o clique direito volta a abrir o menu do navegador. */
@@ -41,10 +50,10 @@ export interface ContextMenuProps {
 
 /**
  * Menu de ações aberto pelo clique direito ou pelo toque longo numa área, com
- * as mesmas `ActionConfig` do `ActionMenu`. É atalho: as ações seguem
- * alcançáveis por um `ActionMenu` ou botão à vista, porque o clique direito
- * não se descobre. No teclado, Shift+F10 (ou a tecla de menu) abre o menu
- * quando a área tem foco. Sem ação visível, desenha só a área.
+ * as mesmas `ActionConfig` do `ActionMenu`. É atalho: o clique direito não se
+ * descobre e o leitor de tela não sabe que há menu, então as ações seguem
+ * alcançáveis por um `ActionMenu` ou botão à vista. Sem ação visível, desenha
+ * só a área.
  *
  * @example
  * <ContextMenu actions={orderActions}><div>Pedido PED-1042</div></ContextMenu>
@@ -62,8 +71,8 @@ export function ContextMenu(allProps: ContextMenuProps) {
   return (
     <ContextMenuRoot disabled={disabled || empty}>
       <ContextMenuTrigger render={children} className={className} />
-      <ContextMenuContent className={cn("w-auto max-w-80 min-w-52", classNames?.menu)}>
-        <ActionMenuItems actions={actions} classNames={{ item: classNames?.item }} />
+      <ContextMenuContent className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}>
+        <ActionMenuItems actions={actions} classNames={classNames} />
       </ContextMenuContent>
     </ContextMenuRoot>
   );

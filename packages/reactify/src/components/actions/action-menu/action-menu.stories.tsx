@@ -49,11 +49,15 @@ const meta = preview.meta({
       description:
         "Lista de `ActionConfig`: `id`, `label`, `icon?`, `onSelect`, `show?`, `disabled?` (texto vira o motivo) e `destructive?`.",
     },
-    label: { control: "text", description: "Nome acessível do botão de reticências." },
+    label: {
+      control: "text",
+      description:
+        "Nome acessível do ativador: o do botão de reticências, ou o `aria-label` do `trigger` (sem passar por cima do que ele já tenha).",
+    },
     trigger: {
       control: false,
       description:
-        "Elemento que abre o menu no lugar do botão de reticências (`Exportar ▾`, o avatar da conta); recebe as props nativas.",
+        "Elemento que abre o menu no lugar do botão de reticências (`Exportar ▾`, o avatar da conta). Deve renderizar um `<button>`; recebe as props nativas, e os handlers dele e do `ActionMenu` rodam os dois.",
     },
     className: { control: "text", description: "Classes do botão de reticências (a raiz)." },
     classNames: {
@@ -269,6 +273,8 @@ export const Exportar = meta.story({
     </div>
   ),
   args: {
+    // O nome vem do texto do botão: com `label`, ele viraria o `aria-label`.
+    label: undefined,
     actions: [
       { id: "xlsx", label: "Planilha (.xlsx)", icon: <SheetIcon />, onSelect: fn() },
       { id: "csv", label: "CSV", icon: <FileTextIcon />, onSelect: fn() },
@@ -317,6 +323,7 @@ export const NoAvatar = meta.story({
     </div>
   ),
   args: {
+    label: undefined,
     actions: [
       { id: "profile", label: "Meu perfil", icon: <UserIcon />, onSelect: fn() },
       { id: "settings", label: "Preferências", icon: <SettingsIcon />, onSelect: fn() },

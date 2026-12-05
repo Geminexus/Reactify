@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ContextMenu } from "./context-menu";
@@ -65,13 +65,71 @@ describe("ContextMenu", () => {
 
   it("disabled não abre", async () => {
     const user = userEvent.setup();
-    render(
-      <ContextMenu disabled actions={[{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }]}>
-        <div>Pedido PED-1042</div>
+    const actions = [{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }];
+    const area = <div>Pedido PED-1042</div>;
+    const { rerender } = render(
+      <ContextMenu disabled actions={actions}>
+        {area}
       </ContextMenu>,
     );
 
     await user.pointer({ keys: "[MouseRight]", target: screen.getByText("Pedido PED-1042") });
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    // Controle: o mesmo gesto, sem `disabled`, abre.
+    rerender(<ContextMenu actions={actions}>{area}</ContextMenu>);
+    await user.pointer({ keys: "[MouseRight]", target: screen.getByText("Pedido PED-1042") });
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("o contextmenu do teclado (Shift+F10) na área focada abre o menu", async () => {
+    render(
+      <ContextMenu actions={[{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }]}>
+        <div tabIndex={0}>Pedido PED-1042</div>
+      </ContextMenu>,
+    );
+
+    const area = screen.getByText("Pedido PED-1042");
+    area.focus();
+    // O navegador traduz Shift+F10 e a tecla de menu num `contextmenu` no foco.
+    fireEvent.contextMenu(area);
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("as partes são as do ActionMenu", async () => {
+    const user = userEvent.setup();
+    render(
+      <ContextMenu
+        classNames={{
+          popup: "custom-popup",
+          item: "custom-item",
+          icon: "custom-icon",
+          reason: "custom-reason",
+          separator: "custom-separator",
+        }}
+        actions={[
+          {
+            id: "share",
+            label: "Compartilhar",
+            icon: <svg aria-hidden />,
+            disabled: "Só o setor jurídico compartilha.",
+            onSelect: vi.fn(),
+          },
+          { id: "delete", label: "Excluir", destructive: true, onSelect: vi.fn() },
+        ]}
+      >
+        <div>Pedido PED-1042</div>
+      </ContextMenu>,
+    );
+
+    await user.pointer({ keys: "[MouseRight]", target: screen.getByText("Pedido PED-1042") });
+    const menu = await screen.findByRole("menu");
+    expect(menu).toHaveClass("custom-popup");
+    within(menu)
+      .getAllByRole("menuitem")
+      .forEach((item) => expect(item).toHaveClass("custom-item"));
+    expect(screen.getByText("Só o setor jurídico compartilha.")).toHaveClass("custom-reason");
+    expect(within(menu).getByRole("separator")).toHaveClass("custom-separator");
+    expect(menu.querySelector(".custom-icon")).not.toBeNull();
   });
 });
