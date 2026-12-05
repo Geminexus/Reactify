@@ -42,7 +42,12 @@ export {
   resolveResponsive,
   normalizeResponsive,
 } from "./lib/breakpoints";
-export type { KitBreakpoint, KitBreakpointName, Responsive } from "./lib/breakpoints";
+export type {
+  KitBreakpoint,
+  KitBreakpointName,
+  Responsive,
+  ResponsiveOptions,
+} from "./lib/breakpoints";
 export { responsiveClasses, useResponsiveClasses, hideClass } from "./lib/responsive-classes";
 export type {
   ResponsiveTable,

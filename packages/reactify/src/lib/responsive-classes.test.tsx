@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { KitProvider } from "./kit-provider";
 import {
@@ -62,6 +62,26 @@ describe("hideClass", () => {
     expect(hideClass(true)).toBe("hidden");
     expect(hideClass(false)).toBe("");
     expect(hideClass(undefined)).toBe("");
+  });
+
+  it("objeto sem valor não esconde", () => {
+    expect(hideClass({})).toBe("");
+    expect(hideClass({ mobile: undefined })).toBe("");
+    expect(hideClass({ md: undefined })).toBe("");
+  });
+
+  it("texto fora dos breakpoints avisa em dev com a origem e não esconde", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(hideClass("tablet" as never, { label: "Card.hide" })).toBe("");
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^Card\.hide: .*"tablet"/));
+    error.mockRestore();
+  });
+
+  it("o aviso de `mobile` misturado diz a origem", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(hideClass({ mobile: true, lg: true }, { label: "Button.hide" })).toBe("lg:hidden");
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^Button\.hide: /));
+    error.mockRestore();
   });
 
   it('`"mobile"` esconde abaixo do mobileBreakpoint, sem restaurar o display acima', () => {

@@ -478,6 +478,13 @@ describe("hide nos padrões", () => {
     });
   });
 
+  it("o aviso de `hide` inválido diz o componente", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(resolveHide({ hide: { mobile: true, sm: true } })).toEqual({ className: "sm:hidden" });
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^Button\.hide: /));
+    error.mockRestore();
+  });
+
   it("o `hide` local vence o padrão, e o className do app fica", () => {
     const wrapper = tree({ Button: { hide: "mobile", className: "nivel" } });
     expect(resolveHide({ hide: { lg: true }, className: "app" }, wrapper)).toEqual({
