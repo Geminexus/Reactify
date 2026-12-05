@@ -6,7 +6,7 @@ import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-she
 import { Drawer } from "@geminexus/reactify/components/shell/drawer/drawer";
 import { Page } from "@geminexus/reactify/components/shell/page/page";
 import { Container } from "@geminexus/reactify/components/shell/row/row";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 
 import { pageTitle, useSiteLocale, type SiteMessages } from "../i18n";
@@ -24,6 +24,31 @@ function useToc(): TocItem[] {
   const matches = useMatches();
   const handle = matches[matches.length - 1]?.handle as { toc?: TocItem[] } | undefined;
   return handle?.toc ?? [];
+}
+
+/** O cabeçalho que uma rota fora do conteúdo (a página de API) dá à casca. */
+export interface RouteHeader {
+  title: string;
+  /** Vai só para o `<meta name="description">`. */
+  description: string;
+  breadcrumbs: BreadcrumbConfig[];
+  /** Ao lado do título (o import, o link do JSON). */
+  meta?: ReactNode;
+}
+
+/**
+ * O `handle` de uma rota fora do conteúdo: monta o cabeçalho a partir dos
+ * dados do loader, do dicionário e do menu.
+ */
+export interface RouteHeaderHandle {
+  header: (data: unknown, messages: SiteMessages, nav: NavSection[]) => RouteHeader | undefined;
+}
+
+function useRouteHeader(messages: SiteMessages, nav: NavSection[]): RouteHeader | undefined {
+  const matches = useMatches();
+  const leaf = matches[matches.length - 1];
+  const handle = leaf?.handle as Partial<RouteHeaderHandle> | undefined;
+  return handle?.header?.(leaf?.loaderData, messages, nav);
 }
 
 // A trilha até a página: a seção e, em Componentes, a categoria (cada uma
@@ -54,8 +79,11 @@ export default function DocLayout() {
   const nav = useMemo(() => buildNav(contentEntries, locale), [locale]);
   const kitNav = useMemo(() => toKitNav(nav, messages), [nav, messages]);
   const toc = useToc();
+  const routeHeader = useRouteHeader(messages, nav);
   const { prev, next } = neighbors(nav, resolved.slug);
-  const title = pageTitle(messages, entry?.title);
+  const title = pageTitle(messages, entry?.title ?? routeHeader?.title);
+  const breadcrumbs = entry ? trail(entry, nav, messages) : routeHeader?.breadcrumbs;
+  const description = entry?.description ?? routeHeader?.description;
 
   return (
     <AppShell
@@ -64,13 +92,14 @@ export default function DocLayout() {
       scroll="document"
     >
       <title>{title}</title>
-      {entry && <meta name="description" content={entry.description} />}
+      {description && <meta name="description" content={description} />}
       <div className="px-4 py-6 md:px-8 md:py-8">
         <Container width="contained" gutters={false} className="flex gap-10">
           <Page
             className="flex-1 p-0 md:p-0"
-            breadcrumbs={entry && <Breadcrumbs items={trail(entry, nav, messages)} />}
-            title={entry?.title}
+            breadcrumbs={breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+            title={entry?.title ?? routeHeader?.title}
+            meta={routeHeader?.meta}
             classNames={{ title: "text-display" }}
             description={entry?.description}
             alerts={

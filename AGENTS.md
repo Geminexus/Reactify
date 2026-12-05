@@ -29,9 +29,10 @@ kit, com o componente e, quando há lógica, o teste), `primitives/`
 (peças sobre `@base-ui/react`, API pública), `foundations/` (tokens,
 tipografia, contraste, movimento, vocabulário), `styles/theme.css`, `lib/` e
 `hooks/` (internos, exceto o que `helpers.ts` e os `lib/…` de setup expõem),
-`storybook/` (blocos da vitrine para o Storybook do consumidor), `docs/`
-(a tabela de partes, `parts-table.tsx`) e `test/` (utilitários de teste). As
-stories não moram no pacote: ficam em `apps/storybook/stories/<seção>/`.
+`storybook/` (blocos da vitrine para o Storybook do consumidor) e `test/`
+(utilitários de teste). As stories não moram no pacote: ficam em
+`apps/storybook/stories/<seção>/`. A tabela de partes (`partsByKey`) mora no
+site, em `apps/docs/app/api/parts.ts`.
 
 ## Comandos
 
@@ -264,8 +265,7 @@ sempre apontando para o `dist`:
 - os `./lib/…` de setup: `kit-provider`, `kit-defaults`, `theme`, `messages`,
   `messages/en-US`, `icons`, `customization`, `data-state`, `highlighter`.
 
-Fora do `dist` (excluídos do build): `*.test.*`, `src/docs` (só a tabela de
-partes) e `src/test`. Stories, exemplos e fixtures moram na bancada, não no
+Fora do `dist` (excluídos do build): `*.test.*` e `src/test`. Stories, exemplos e fixtures moram na bancada, não no
 pacote; os padrões `*-examples.*`, `*.fixture.*` e `*.fixtures.*` seguem no
 build só como guarda. Subcaminho
 público novo exige atualizar `exports`, o `exports.test.ts`, a tabela do guia
@@ -288,8 +288,9 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    `classNames?: ClassNames<<Nome>Part>`, cada parte com
    `cn(base, classNames?.<parte>)`. Ponha a chave em `KitComponentDefaults`
    (`lib/kit-defaults.tsx`) e leia as props por `useKitDefaults("<Nome>", props)`.
-   A lista de partes entra em `partsByKey` (`src/docs/parts-table.tsx`); chave
-   nova sem linha ali não compila.
+   A lista de partes entra em `partsByKey` (`apps/docs/app/api/parts.ts`, no
+   site); chave nova sem linha ali não compila (o `make code:typecheck` checa
+   o site). A página de API (`/api/<Nome>`) sai sozinha dos tipos e do TSDoc.
 4. Escreva a story em `apps/storybook/stories/<seção>/` pelo padrão abaixo,
    importando o kit por `@geminexus/reactify…`, com uma story `Customizado`
    que usa `classNames` em pelo menos duas partes. Exemplo e fixture que só a
