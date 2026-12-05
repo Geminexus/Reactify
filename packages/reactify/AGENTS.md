@@ -428,9 +428,12 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
   (`format`, `fractionDigits`), `date`, `status` (`statuses`), `actions` e
   `custom`. O `accessor` é o valor que ordena, filtra e busca; o `cell` só
   troca o desenho. No cliente, as colunas de dado ordenam por padrão
-  (`sortable: false` desliga). Filtro ou ordem no estado com chave que não é
-  o `id` de uma coluna é ignorado (o filtro avisa em dev): na tabela, a
-  coluna é o contrato.
+  (`sortable: false` desliga), e `sort: (a, b) => número` dá o comparador
+  próprio. `align` (`start`, `center` ou `end`; padrão `end` em `number`)
+  alinha a célula e o cabeçalho, e na coluna de texto `href: (item) => url`
+  faz do texto um link. Filtro ou ordem no estado com chave que não é o `id` de uma coluna,
+  e ordem por coluna que não ordena, são ignorados com aviso em dev: na
+  tabela, a coluna é o contrato.
 - Servidor: `mode="server"` pede `state`, `onStateChange` e `total`, e
   `items` é só a página. Só a coluna com `sortable: true` ordena: a troca
   chega em `state.sort` e volta à página 1. A tabela não corrige a página
@@ -476,7 +479,7 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
   state={state}
   onStateChange={setState}
   columns={[{ id: "number", header: "Pedido", sortable: true }, ...orderColumns]}
-  search={{ keys: ["number", "customer"] }}
+  search
   filterFields={[{ type: "select", name: "status", label: "Situação", options: statusOptions }]}
 />
 ```
