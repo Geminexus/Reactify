@@ -4,6 +4,9 @@ import { Controller, useWatch } from "react-hook-form";
 
 import type { ColSpan, FieldConfig } from "./field-types";
 import { responsiveEntries, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
+import { useKit } from "../../lib/kit-provider";
+import { responsiveClasses, type ResponsiveTables } from "../../lib/responsive-classes";
+import { useResponsiveScope, type ResponsiveScope } from "../../lib/responsive-scope";
 import { rendererFor } from "./field-registry";
 import { textFieldTypes } from "./empty-text";
 import { fieldErrorMessages } from "./field-error-messages";
@@ -86,20 +89,112 @@ const colSpanClasses: Record<"base" | KitBreakpoint, Record<ColSpan, string>> = 
   },
 };
 
+const colSpanContainerClasses: Record<"base" | KitBreakpoint, Record<ColSpan, string>> = {
+  base: colSpanClasses.base,
+  sm: {
+    1: "@kit-sm:col-span-1",
+    2: "@kit-sm:col-span-2",
+    3: "@kit-sm:col-span-3",
+    4: "@kit-sm:col-span-4",
+    5: "@kit-sm:col-span-5",
+    6: "@kit-sm:col-span-6",
+    7: "@kit-sm:col-span-7",
+    8: "@kit-sm:col-span-8",
+    9: "@kit-sm:col-span-9",
+    10: "@kit-sm:col-span-10",
+    11: "@kit-sm:col-span-11",
+    12: "@kit-sm:col-span-12",
+  },
+  md: {
+    1: "@kit-md:col-span-1",
+    2: "@kit-md:col-span-2",
+    3: "@kit-md:col-span-3",
+    4: "@kit-md:col-span-4",
+    5: "@kit-md:col-span-5",
+    6: "@kit-md:col-span-6",
+    7: "@kit-md:col-span-7",
+    8: "@kit-md:col-span-8",
+    9: "@kit-md:col-span-9",
+    10: "@kit-md:col-span-10",
+    11: "@kit-md:col-span-11",
+    12: "@kit-md:col-span-12",
+  },
+  lg: {
+    1: "@kit-lg:col-span-1",
+    2: "@kit-lg:col-span-2",
+    3: "@kit-lg:col-span-3",
+    4: "@kit-lg:col-span-4",
+    5: "@kit-lg:col-span-5",
+    6: "@kit-lg:col-span-6",
+    7: "@kit-lg:col-span-7",
+    8: "@kit-lg:col-span-8",
+    9: "@kit-lg:col-span-9",
+    10: "@kit-lg:col-span-10",
+    11: "@kit-lg:col-span-11",
+    12: "@kit-lg:col-span-12",
+  },
+  xl: {
+    1: "@kit-xl:col-span-1",
+    2: "@kit-xl:col-span-2",
+    3: "@kit-xl:col-span-3",
+    4: "@kit-xl:col-span-4",
+    5: "@kit-xl:col-span-5",
+    6: "@kit-xl:col-span-6",
+    7: "@kit-xl:col-span-7",
+    8: "@kit-xl:col-span-8",
+    9: "@kit-xl:col-span-9",
+    10: "@kit-xl:col-span-10",
+    11: "@kit-xl:col-span-11",
+    12: "@kit-xl:col-span-12",
+  },
+};
+
+const colSpanTables: ResponsiveTables<ColSpan> = {
+  screen: colSpanClasses,
+  container: colSpanContainerClasses,
+};
+
+/** De onde vêm os breakpoints do `colSpan` e qual é o de celular. */
+export interface ColSpanClassOptions {
+  /** `screen` (padrão, `md:`) ou `container` (`@kit-md:`). */
+  scope?: ResponsiveScope;
+  /** O breakpoint de celular do atalho `mobile` (padrão `md`). */
+  mobileBreakpoint?: KitBreakpoint;
+}
+
 /**
  * As classes da largura na grade. O número vale a partir de `md` (abaixo, a
  * linha inteira); o objeto, por breakpoint, e sem `base` a célula ocupa a linha
- * abaixo do primeiro breakpoint dado. Sem `colSpan`, a linha inteira.
+ * abaixo do primeiro breakpoint dado. `{ mobile: n }` vale `n` abaixo do
+ * breakpoint de celular e a linha inteira dele para cima. Sem `colSpan`, a
+ * linha inteira. No escopo de contêiner, as variantes `@kit-md:`.
  */
-export function colSpanClass(colSpan: ColSpan | Responsive<ColSpan> | undefined): string {
-  if (colSpan === undefined) return colSpanClasses.base[12];
-  if (typeof colSpan === "number") return cn(colSpanClasses.base[12], colSpanClasses.md[colSpan]);
-  const entries = responsiveEntries(colSpan);
-  const hasBase = entries.some(([breakpoint]) => breakpoint === "base");
-  return cn(
-    !hasBase && colSpanClasses.base[12],
-    entries.map(([breakpoint, span]) => colSpanClasses[breakpoint][span]),
+export function colSpanClass(
+  colSpan: ColSpan | Responsive<ColSpan> | undefined,
+  options: ColSpanClassOptions = {},
+): string {
+  const { scope = "screen", mobileBreakpoint } = options;
+  const table = colSpanTables[scope];
+  if (colSpan === undefined) return table.base[12] ?? "";
+  const normalized = typeof colSpan === "number" ? { md: colSpan } : colSpan;
+  const resolveOptions = { scope, mobileBreakpoint, fallback: 12 as const, label: "colSpan" };
+  const hasBase = responsiveEntries(normalized, resolveOptions).some(
+    ([breakpoint]) => breakpoint === "base",
   );
+  return cn(
+    !hasBase && table.base[12],
+    responsiveClasses(normalized, colSpanTables, resolveOptions),
+  );
+}
+
+/**
+ * O `colSpanClass` com o escopo (`ResponsiveScopeProvider`) e o breakpoint de
+ * celular (`display.mobileBreakpoint`) em vigor.
+ */
+export function useColSpanClass(colSpan: ColSpan | Responsive<ColSpan> | undefined): string {
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
+  return colSpanClass(colSpan, { scope, mobileBreakpoint });
 }
 
 /**
@@ -148,7 +243,9 @@ export function fieldPresence(): MotionProps {
  *
  * A largura vem do `colSpan` (`colSpanClass`): o número vale a partir de
  * `md` (768px; abaixo, a linha inteira), e para trocá-la pelo `className`
- * use o mesmo prefixo `md:`; o objeto dá uma largura por breakpoint.
+ * use o mesmo prefixo `md:`; o objeto dá uma largura por breakpoint. Dentro
+ * de um escopo de contêiner (`Dialog`, `Drawer`, painel do `SplitLayout`), os
+ * breakpoints são os do contêiner (`@kit-md:`).
  *
  * Em `memo`: digitar num campo não redesenha a célula dos outros. Todas as
  * props são estáveis (o `controller` só muda numa tentativa com erro ou com
@@ -167,6 +264,7 @@ export const FieldCell = memo(function FieldCell({
   formId: string;
 }) {
   const attempt = controller.invalidAttempt;
+  const width = useColSpanClass(field.colSpan);
   const [shake, setShake] = useState({ attempt, invalid: false });
   if (shake.attempt !== attempt) {
     setShake({ attempt, invalid: controller.form.getFieldState(name).invalid });
@@ -176,7 +274,7 @@ export const FieldCell = memo(function FieldCell({
       {...fieldPresence()}
       className={cn(
         "min-w-0 overflow-clip [overflow-clip-margin:3px]",
-        colSpanClass(field.colSpan),
+        width,
         shake.invalid && (attempt % 2 === 0 ? "motion-shake" : "motion-shake-again"),
         field.className,
       )}

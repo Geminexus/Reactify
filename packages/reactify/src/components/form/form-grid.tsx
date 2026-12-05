@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { FieldValues } from "react-hook-form";
 
 import { Card } from "../content/card/card";
-import { colSpanClass, FieldCell, fieldPresence } from "./form-field-cell";
+import { FieldCell, fieldPresence, useColSpanClass } from "./form-field-cell";
 import type { ContentEntry, FormEntry, FormSection } from "./form-sections";
 import { isEntryVisible, isSectionVisible, sectionNamedEntries } from "./form-visibility";
 import { RepeatEntry, type RepeatClassNames } from "./form-repeat";
@@ -181,13 +181,11 @@ function CollapsibleFormSection({
  * na largura do `colSpan`, entrando e saindo como o campo.
  */
 function ContentCell({ entry, values }: { entry: ContentEntry; values: FieldValues }) {
+  const width = useColSpanClass(entry.colSpan);
   return (
     <motion.div
       {...fieldPresence()}
-      className={cn(
-        "min-w-0 overflow-clip [overflow-clip-margin:3px]",
-        colSpanClass(entry.colSpan),
-      )}
+      className={cn("min-w-0 overflow-clip [overflow-clip-margin:3px]", width)}
     >
       <div className="pb-5">{entry.render(values)}</div>
     </motion.div>

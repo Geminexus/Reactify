@@ -19,12 +19,8 @@ import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 import { SUBTREE_DENSITY } from "../../lib/use-density-class";
 import type { ClassNames } from "../../lib/customization";
-import {
-  containerBreakpointPx,
-  responsiveEntries,
-  type KitBreakpoint,
-  type Responsive,
-} from "../../lib/breakpoints";
+import { containerBreakpointPx, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
+import { columnsAtMobile, gridColumnsClass } from "../../lib/grid-columns";
 import { contentWidth, hasBox, useElementMeasure } from "../../lib/resize-store";
 import { useControllableState } from "../../lib/use-controllable-state";
 import { TableFiltersPanel, type TableFiltersPanelSlots } from "./table-filters-panel";
@@ -90,7 +86,9 @@ export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps
    * Colunas da grade por largura do **contêiner** dos filtros, nos breakpoints do
    * kit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:
    * `{ base: 1, sm: 2, md: 4 }` (uma coluna, duas a partir de 640px e quatro
-   * a partir de 768px de contêiner).
+   * a partir de 768px de contêiner). Sempre da largura dos filtros, em
+   * qualquer escopo; com `{ mobile: v }` (o breakpoint de celular do provider,
+   * medido nos filtros), acima dele volta ao padrão.
    */
   fieldColumns?: Responsive<1 | 2 | 3 | 4>;
   /**
@@ -237,37 +235,8 @@ function useAutocompleteLabels(
 /** Pausa na digitação antes de um filtro de texto valer (cada valor vira URL e query). */
 export const TEXT_FILTER_DELAY_MS = 300;
 
-// Colunas da grade por breakpoint do contêiner, em tabela literal (o Tailwind só
-// gera o que está escrito inteiro no fonte), pelas variantes de contêiner do
-// kit (`@kit-md:`), que seguem o `--container-kit-*` do app.
-const columnClass = {
-  base: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" },
-  sm: {
-    1: "@kit-sm:grid-cols-1",
-    2: "@kit-sm:grid-cols-2",
-    3: "@kit-sm:grid-cols-3",
-    4: "@kit-sm:grid-cols-4",
-  },
-  md: {
-    1: "@kit-md:grid-cols-1",
-    2: "@kit-md:grid-cols-2",
-    3: "@kit-md:grid-cols-3",
-    4: "@kit-md:grid-cols-4",
-  },
-  lg: {
-    1: "@kit-lg:grid-cols-1",
-    2: "@kit-lg:grid-cols-2",
-    3: "@kit-lg:grid-cols-3",
-    4: "@kit-lg:grid-cols-4",
-  },
-  xl: {
-    1: "@kit-xl:grid-cols-1",
-    2: "@kit-xl:grid-cols-2",
-    3: "@kit-xl:grid-cols-3",
-    4: "@kit-xl:grid-cols-4",
-  },
-} as const;
-
+// As colunas da grade seguem a largura dos filtros (`gridColumnsClass`,
+// variantes `@kit-md:`, que seguem o `--container-kit-*` do app).
 const defaultFieldColumns: Responsive<1 | 2 | 3 | 4> = { base: 1, sm: 2, md: 4 };
 
 /** As props do TableFilters que aceitam valor por breakpoint. */
@@ -341,6 +310,7 @@ function useCollapsed(
  * <TableFilters fields={orderFilters} onChange={setFilters} />
  */
 export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<V>) {
+  const { messages, display } = useKit();
   const {
     fields,
     values,
@@ -354,7 +324,9 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
     slots,
     className,
     classNames,
-  } = useKitDefaults("TableFilters", allProps);
+  } = useKitDefaults("TableFilters", allProps, {
+    fieldColumns: columnsAtMobile(defaultFieldColumns, display.mobileBreakpoint),
+  });
   // A superfície efetiva do cartão decide a pílula abaixo: resolvida aqui, e
   // não só no `Card`, para a pílula saber quando o quadro é tonal.
   const { variant, density } = useKitDefaults(
@@ -367,7 +339,6 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   // Ref por estado: a medida do contêiner assina quando o elemento existe.
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const collapsed = useCollapsed(root, collapse);
-  const { messages } = useKit();
   const [stored, setStored] = useControllableState<Partial<V>>({
     value: values,
     defaultValue: defaultValues ?? {},
@@ -433,7 +404,17 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
             )}
           </div>
         ) : (
-          <div className={cn("grid gap-3", fieldColumnsClass(fieldColumns))}>
+          <div
+            className={cn(
+              "grid gap-3",
+              gridColumnsClass(
+                fieldColumns,
+                defaultFieldColumns,
+                display.mobileBreakpoint,
+                "TableFilters.fieldColumns",
+              ),
+            )}
+          >
             {all.map((field) => liveField(field, ""))}
           </div>
         )}
@@ -447,12 +428,6 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
         />
       </div>
     </FiltersFrame>
-  );
-}
-
-function fieldColumnsClass(columns: Responsive<1 | 2 | 3 | 4>): string {
-  return cn(
-    responsiveEntries(columns).map(([breakpoint, count]) => columnClass[breakpoint][count]),
   );
 }
 
