@@ -244,8 +244,8 @@ export interface KitComponentDefaults {
   Toast: Pick<ToastOptions, "className" | "classNames">;
   /**
    * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
-   * (inclusive as dicas do primitivo); o `KitProvider` aninhado com outro
-   * `delay` monta um grupo novo para a subárvore.
+   * (inclusive as dicas do primitivo); o `KitProvider` aninhado monta um
+   * grupo próprio para a subárvore, com o `delay` dele.
    */
   Tooltip: Pick<TooltipProps, "delay" | "align" | "className" | "classNames">;
   TruncatedText: Pick<TruncatedTextProps, "className" | "classNames">;

@@ -362,7 +362,7 @@ export function KitProvider({
       <ToasterMountedContext.Provider value={mountsToaster || inheritedToaster}>
         {/* O provider das dicas: as do app formam um grupo (a vizinha abre
             sem atraso), com o `delay` da chave `Tooltip` dos padrões. O
-            aninhado reusa o de fora. */}
+            aninhado monta sempre um grupo próprio, com o atraso dele. */}
         <TooltipGroup>{children}</TooltipGroup>
       </ToasterMountedContext.Provider>
     </KitDefaults>
