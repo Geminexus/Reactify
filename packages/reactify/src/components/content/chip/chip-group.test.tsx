@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { ChipGroup, type ChipGroupItem } from "./chip-group";
+
+const statuses: ChipGroupItem[] = [
+  { value: "pago", label: "Pago" },
+  { value: "enviado", label: "Enviado" },
+  { value: "entregue", label: "Entregue" },
+];
+
+describe("ChipGroup", () => {
+  it("setas movem o foco e Tab sai do grupo", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ChipGroup label="Status do pedido" items={statuses} />
+        <button type="button">Aplicar filtros</button>
+      </>,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Enviado" })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Aplicar filtros" })).toHaveFocus();
+  });
+
+  it("Espaço marca e desmarca com aria-pressed", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<ChipGroup label="Status do pedido" items={statuses} onValueChange={onValueChange} />);
+    const paid = screen.getByRole("button", { name: "Pago" });
+
+    await user.tab();
+    await user.keyboard(" ");
+    expect(paid).toHaveAttribute("aria-pressed", "true");
+    expect(onValueChange).toHaveBeenLastCalledWith(["pago"]);
+
+    await user.keyboard(" ");
+    expect(paid).toHaveAttribute("aria-pressed", "false");
+    expect(onValueChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("mandatory não desmarca o último", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={statuses}
+        defaultValue={["pago"]}
+        mandatory
+        onValueChange={onValueChange}
+      />,
+    );
+    const paid = screen.getByRole("button", { name: "Pago" });
+
+    await user.click(paid);
+
+    expect(paid).toHaveAttribute("aria-pressed", "true");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("sem multiple marcar outro troca a seleção", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={statuses}
+        defaultValue={["pago"]}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Enviado" }));
+
+    expect(screen.getByRole("button", { name: "Enviado" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("aria-pressed", "false");
+    expect(onValueChange).toHaveBeenCalledWith(["enviado"]);
+  });
+});

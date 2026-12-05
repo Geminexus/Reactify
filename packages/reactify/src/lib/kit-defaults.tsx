@@ -9,8 +9,10 @@ import type { ActionBarProps } from "../components/actions/action-bar/action-bar
 import type { ActionMenuProps } from "../components/actions/action-menu/action-menu";
 import type { ContextMenuProps } from "../components/actions/context-menu/context-menu";
 import type { ButtonProps } from "../components/actions/button/button";
+import type { ButtonToggleProps } from "../components/actions/button-toggle/button-toggle";
 import type { CardProps } from "../components/content/card/card";
 import type { ChipProps, ChipVariant } from "../components/content/chip/chip";
+import type { ChipGroupProps } from "../components/content/chip/chip-group";
 import type { CodeBlockProps } from "../components/content/code-block/code-block";
 import type { MarkdownProps } from "../components/content/markdown/markdown";
 import type { TruncatedTextProps } from "../components/content/truncated-text/truncated-text";
@@ -122,6 +124,11 @@ export interface KitComponentDefaults {
   > & {
     size?: "sm" | "md" | "lg";
   };
+  /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal` e `text`. */
+  ButtonToggle: Pick<
+    ButtonToggleProps,
+    "variant" | "color" | "rounded" | "density" | "className" | "classNames"
+  >;
   /**
    * `defaults` são padrões só para o conteúdo do cartão: o Card os aplica com
    * um `KitDefaults` em volta dos filhos, e o que vem da instância vence o da
@@ -142,6 +149,10 @@ export interface KitComponentDefaults {
     className?: string;
     classNames?: ChipProps["classNames"];
   };
+  ChipGroup: Pick<
+    ChipGroupProps,
+    "variant" | "color" | "density" | "filter" | "className" | "classNames"
+  >;
   CodeBlock: Pick<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
   Collection: { pageSize?: number };
@@ -352,9 +363,16 @@ const valueKeys: ValueKeys = {
   BottomNav: {},
   Breadcrumbs: { maxItems: false },
   Button: { variant: true, color: false, rounded: true, size: false, block: false },
+  ButtonToggle: {
+    variant: ["outlined", "tonal", "text"],
+    color: false,
+    rounded: true,
+    density: true,
+  },
   Card: { variant: ["outlined", "flat", "tonal", "plain"], density: true, defaults: false },
   CheckboxField: {},
   Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },
+  ChipGroup: { variant: true, color: false, density: true, filter: false },
   CodeBlock: { theme: false },
   Collection: { pageSize: false },
   CommandPalette: { closeOnSelect: false },

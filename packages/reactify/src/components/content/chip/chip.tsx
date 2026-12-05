@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -60,9 +60,14 @@ type ChipStatic = {
   variant?: Exclude<ChipVariant, "plain">;
   onClick?: never;
   href?: never;
-  /** Mostra o botão de fechar, que chama `onClose`. */
+  selected?: never;
+  disabled?: never;
+  /**
+   * Mostra o botão de fechar, que chama `onClose`. Padrão: `true` quando há
+   * `onClose`; `false` o esconde mesmo com `onClose`.
+   */
   closable?: boolean;
-  /** Chamado ao clicar no botão de fechar (com `closable`); quem usa remove o chip. */
+  /** Chamado ao clicar no botão de fechar; quem usa remove o chip. Sozinho, já mostra o fechar. */
   onClose?: () => void;
   /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
   closeLabel?: string;
@@ -79,9 +84,28 @@ type ChipClickable = {
   closable?: never;
   onClose?: never;
   closeLabel?: never;
+  /**
+   * Bloqueia o chip: o botão fica `disabled` (sem `onClick`) e o link vira um
+   * `<span aria-disabled>` sem destino.
+   */
+  disabled?: boolean;
 } & (
-  | { /** Chamado no clique; desenha um botão. */ onClick: () => void; href?: never }
-  | { /** Destino; desenha o link do `linkRenderer`. */ href: string; onClick?: never }
+  | {
+      /** Chamado no clique, com o evento; desenha um botão. */
+      onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+      href?: never;
+      /**
+       * Marcado (filtro ligado): `aria-pressed`, o ✓ antes do rótulo e a
+       * superfície `tonal` no `color`. `false` marca como solto (`aria-pressed="false"`).
+       */
+      selected?: boolean;
+    }
+  | {
+      /** Destino; desenha o link do `linkRenderer`. */
+      href: string;
+      onClick?: never;
+      selected?: never;
+    }
 );
 
 export type ChipProps = ChipBaseProps & (ChipStatic | ChipClickable);
@@ -115,6 +139,8 @@ const closableEnd: Record<KitDensity, string> = {
  * interativo. Com `onClick` vira botão e com `href`, link (tinta no hover;
  * sem fechar). `variant="stamp"` é o carimbo de estado; `loading` gira o
  * ícone. `plain` só existe no clicável, e os padrões do Chip não o aceitam.
+ * O botão aceita `selected` (filtro ligado, com ✓ e `aria-pressed`); o
+ * clicável aceita `disabled`. Para um grupo de filtros, use o `ChipGroup`.
  *
  * Numa linha, é pílula. Sem espaço, o rótulo quebra e a pílula vira cantos
  * de cartão; o texto nunca é cortado. Os ícones ficam centrados na primeira
@@ -141,12 +167,14 @@ export function Chip(allProps: ChipProps) {
     density = "default",
     prependIcon,
     appendIcon,
-    closable = false,
     onClose,
+    closable = onClose !== undefined,
     closeLabel,
     loading = false,
     onClick,
     href,
+    selected,
+    disabled = false,
     children,
     className,
     classNames,
@@ -157,19 +185,26 @@ export function Chip(allProps: ChipProps) {
   const { messages, linkRenderer: renderLink } = useKit();
   const clickable = onClick !== undefined || href !== undefined;
   const stamp = variant === "stamp";
-  const surface = surfaceProps(stamp ? "tonal" : variant, color, { interactive: clickable });
+  const surface = surfaceProps(selected || stamp ? "tonal" : variant, color, {
+    interactive: clickable && !disabled,
+  });
   const rootClass = cn(
     "inline-flex max-w-full items-start rounded-xl border border-transparent text-ui",
     densityClasses[density],
     closable && closableEnd[density],
     surface.className,
     stamp && "border-current/60 text-caption uppercase",
-    clickable &&
-      "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    clickable && "cursor-pointer focus-visible:focus-outline",
+    disabled && "cursor-not-allowed opacity-55",
     className,
   );
   const content = (
     <>
+      {selected ? (
+        <IconSlot className="h-lh">
+          <KitIcon name="check" />
+        </IconSlot>
+      ) : null}
       {prependIcon || loading ? (
         <IconSlot
           className={cn(
@@ -218,9 +253,23 @@ export function Chip(allProps: ChipProps) {
   };
   if (onClick !== undefined) {
     return (
-      <button type="button" {...common} onClick={onClick}>
+      // `aria-pressed` antes do `common`: dentro do `ChipGroup`, o do grupo vale.
+      <button
+        type="button"
+        aria-pressed={selected}
+        {...common}
+        disabled={disabled}
+        onClick={onClick}
+      >
         {content}
       </button>
+    );
+  }
+  if (href !== undefined && disabled) {
+    return (
+      <span aria-disabled="true" {...common}>
+        {content}
+      </span>
     );
   }
   if (href !== undefined) return renderLink(href, content, common);

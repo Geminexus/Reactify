@@ -53,6 +53,15 @@ const meta = preview.meta({
       control: "text",
       description: 'Nome acessível do fechar. Padrão: `chipClose` das mensagens ("Remover").',
     },
+    selected: {
+      control: false,
+      description:
+        "Só no chip com `onClick`: marcado, com `aria-pressed`, o ✓ e a superfície `tonal`.",
+    },
+    disabled: {
+      control: false,
+      description: "Só no chip clicável: o botão fica `disabled`; o link vira texto sem destino.",
+    },
     children: { control: "text", description: "O rótulo." },
     className: { control: false, description: "Classes do chip (a raiz)." },
     classNames: {
@@ -254,6 +263,51 @@ export const Clicavel = meta.story({
         </Chip>
       </div>
     </KitProvider>
+  ),
+});
+
+export const Selecionado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`selected` no chip com `onClick`: `aria-pressed`, o ✓ antes do rótulo e a superfície `tonal` no `color`. Para um grupo de filtros com o estado pronto, use o `ChipGroup`.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Chip variant="outlined" color="primary" selected onClick={fn()}>
+        Frete grátis
+      </Chip>
+      <Chip variant="outlined" selected={false} onClick={fn()}>
+        Retirada na loja
+      </Chip>
+      <Chip variant="outlined" color="success" selected onClick={fn()}>
+        Em estoque
+      </Chip>
+    </div>
+  ),
+});
+
+export const Desabilitado = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`disabled` no clicável: o botão fica `disabled` e o link vira texto com `aria-disabled`, sem destino.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Chip variant="outlined" disabled onClick={fn()}>
+        Estornado
+      </Chip>
+      <Chip variant="tonal" color="primary" disabled href="/faturas" prependIcon={<TagIcon />}>
+        Faturas
+      </Chip>
+    </div>
   ),
 });
 

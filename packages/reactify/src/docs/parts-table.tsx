@@ -1,9 +1,11 @@
 import { actionBarParts } from "../components/actions/action-bar/action-bar";
 import { actionMenuParts } from "../components/actions/action-menu/action-menu";
 import { buttonParts } from "../components/actions/button/button";
+import { buttonToggleParts } from "../components/actions/button-toggle/button-toggle";
 import { contextMenuParts } from "../components/actions/context-menu/context-menu";
 import { cardParts } from "../components/content/card/card";
 import { chipParts } from "../components/content/chip/chip";
+import { chipGroupParts } from "../components/content/chip/chip-group";
 import { codeBlockParts } from "../components/content/code-block/code-block";
 import { markdownParts } from "../components/content/markdown/markdown";
 import { truncatedTextParts } from "../components/content/truncated-text/truncated-text";
@@ -92,6 +94,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: false,
   },
+  ButtonToggle: { where: "ButtonToggle", parts: buttonToggleParts, root: true, slots: false },
   Card: {
     where: "Card e os cartões internos (filtros)",
     parts: cardParts,
@@ -100,6 +103,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   },
   CheckboxField: { where: "campo checkbox", parts: checkboxFieldParts, root: false, slots: false },
   Chip: { where: "Chip", parts: chipParts, root: true, slots: false },
+  ChipGroup: { where: "ChipGroup", parts: chipGroupParts, root: true, slots: false },
   CodeBlock: {
     where: "CodeBlock e blocos de código do Markdown",
     parts: codeBlockParts,

@@ -1,0 +1,147 @@
+import type { ComponentProps, ReactNode } from "react";
+import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
+import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+
+import { Chip, type ChipVariant } from "./chip";
+import { cn } from "../../../lib/utils";
+import type { ClassNames } from "../../../lib/customization";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
+import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
+
+/** Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio. */
+export interface ChipGroupItem {
+  /** Valor que entra na lista do grupo quando o chip está marcado. Único no grupo. */
+  value: string;
+  /** Rótulo do chip; é o nome acessível. */
+  label: string;
+  /** Ícone antes do rótulo (decorativo). */
+  icon?: ReactNode;
+  /** Bloqueia o chip: fora das setas, não marca. */
+  disabled?: boolean;
+}
+
+/** As partes do ChipGroup que aceitam classe em `classNames`. A raiz (o grupo) é o `className`. */
+export const chipGroupParts = ["chip"] as const;
+export type ChipGroupPart = (typeof chipGroupParts)[number];
+
+export interface ChipGroupProps extends Omit<
+  ComponentProps<"div">,
+  "defaultValue" | "onChange" | "color"
+> {
+  /** Os chips, na ordem em que aparecem. */
+  items: ReadonlyArray<ChipGroupItem>;
+  /** Valores marcados (controlado). */
+  value?: ReadonlyArray<string>;
+  /** Valores marcados no início (não controlado). Padrão: nenhum. */
+  defaultValue?: ReadonlyArray<string>;
+  /** Chamado com a lista nova a cada mudança. */
+  onValueChange?: (value: string[]) => void;
+  /** Marca vários chips ao mesmo tempo. Padrão: `false` (marcar um desmarca o outro). */
+  multiple?: boolean;
+  /** Sempre há um marcado: o último marcado não desmarca. Padrão: `false`. */
+  mandatory?: boolean;
+  /** Filtro: o chip marcado ganha o ✓ antes do rótulo. Padrão: `false`. */
+  filter?: boolean;
+  /** Nome acessível do grupo ("Status do pedido"). */
+  label: string;
+  /** Estilo do chip solto; o marcado é sempre `tonal` no `color`. Padrão: `outlined`. */
+  variant?: ChipVariant;
+  /** Papel da cor do chip marcado: um tom do kit ou uma cor livre. Padrão: `primary`. */
+  color?: KitColor;
+  /** Altura e espaçamento de cada chip. */
+  density?: KitDensity;
+  /** Classes do grupo (a raiz). */
+  className?: string;
+  /** Classes por parte (`chipGroupParts`): `chip` (cada chip). */
+  classNames?: ClassNames<ChipGroupPart>;
+}
+
+// No celular, o `after` leva a área de toque de cada chip a 44px de altura sem
+// mudar o desenho; a partir de `sm:` volta ao tamanho do chip.
+const touchTargetClass =
+  "relative after:absolute after:inset-x-0 after:inset-y-[min(0px,calc((100%_-_44px)/2))] sm:after:hidden";
+
+/**
+ * Grupo de chips que marcam: filtros de status, categorias, tamanhos. Uma
+ * parada de Tab no grupo e as setas entre os chips; o marcado tem
+ * `aria-pressed` e a superfície `tonal` no `color`, e o solto fica no
+ * `variant` em neutro. Com `filter`, o marcado ganha o ✓. Sem `multiple`,
+ * marcar um desmarca o outro; com `mandatory`, o último marcado não desmarca.
+ * Os chips quebram de linha quando não cabem.
+ *
+ * `variant`, `color`, `density` e `filter` aceitam padrão pelo `KitProvider`
+ * e pelo `KitDefaults` (chave `ChipGroup`); `className` e `classNames` somam
+ * às da instância.
+ *
+ * @example
+ * <ChipGroup label="Status" items={statuses} multiple filter onValueChange={setStatus} />
+ */
+export function ChipGroup(allProps: ChipGroupProps) {
+  const {
+    items,
+    value,
+    defaultValue,
+    onValueChange,
+    multiple = false,
+    mandatory = false,
+    filter = false,
+    label,
+    variant = "outlined",
+    color = "primary",
+    density,
+    className,
+    classNames,
+    ...rest
+  } = useKitDefaults("ChipGroup", allProps);
+  const [selected, setSelected] = useToggleGroupValue({
+    value,
+    defaultValue,
+    onValueChange,
+    mandatory,
+    name: "ChipGroup.value",
+  });
+
+  return (
+    <ToggleGroupPrimitive
+      {...rest}
+      aria-label={label}
+      multiple={multiple}
+      value={selected}
+      onValueChange={(next) => setSelected(next)}
+      data-slot="chip-group"
+      className={cn("flex flex-wrap gap-x-2 gap-y-3 sm:gap-y-2", className)}
+    >
+      {items.map((item) => (
+        <TogglePrimitive
+          key={item.value}
+          value={item.value}
+          disabled={item.disabled}
+          render={(props, state) => {
+            const { onClick, children: _children, color: _color, ...toggleProps } = props;
+            return (
+              <Chip
+                // As props do Base UI (ref, foco, teclado, `aria-pressed`)
+                // seguem para o botão do chip; o tipo delas é o de um
+                // elemento HTML qualquer, por isso o cast.
+                {...(toggleProps as object)}
+                onClick={onClick ?? noop}
+                disabled={state.disabled}
+                selected={filter && state.pressed ? true : undefined}
+                variant={state.pressed ? "tonal" : variant}
+                color={state.pressed ? color : "neutral"}
+                density={density}
+                prependIcon={item.icon}
+                className={cn(touchTargetClass, classNames?.chip)}
+              >
+                {item.label}
+              </Chip>
+            );
+          }}
+        />
+      ))}
+    </ToggleGroupPrimitive>
+  );
+}
+
+function noop() {}
