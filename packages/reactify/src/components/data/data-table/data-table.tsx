@@ -81,9 +81,31 @@ type SelectionIds =
  * linha), e cada `<tr>` tem `aria-selected`. A linha marcada no `multiple`
  * ganha o fundo do `tonal` da primária e um fio à esquerda
  * (`--data-table-selected-rail`, 3px); no `single`, contorno da primária e
- * elevação leve. A barra de lote é uma ilha do tema oposto.
+ * elevação leve. A barra de lote é uma ilha do tema oposto, presa embaixo
+ * enquanto a tabela passa da tela: 12px acima do rodapé fixo (e da
+ * `mobileNav`, no celular).
+ *
+ * @example
+ * selection={{ bulkActions: (ids) => [{ id: "archive", label: "Arquivar", onSelect: () => archive(ids) }] }}
  */
-export type DataTableSelection = SelectionIds & {
+export type DataTableSelection<R = unknown> = SelectionIds & {
+  /** Os ids marcados de início, sem controlar (ignorado com `selected`). */
+  defaultSelected?: readonly string[];
+  /**
+   * Quais linhas se marcam (padrão: todas). A linha travada tem a caixa (ou o
+   * radio) desabilitada, o clique nela não marca, e o "Selecionar todas desta
+   * página" e o "Selecionar os N" a deixam de fora.
+   */
+  isSelectable?: (item: R) => boolean;
+  /**
+   * Até onde vai o "Selecionar todas desta página" (padrão `"page"`). Com
+   * `"filtered"`, depois de marcar a página inteira, o resumo do topo oferece
+   * "Selecionar os N": marca todas as linhas que passam nos filtros e na
+   * busca, de todas as páginas (só as que se marcam). Só no modo `client`: no
+   * `server` a tabela não conhece as outras páginas, avisa no console e fica
+   * na página.
+   */
+  strategy?: "page" | "filtered";
   /**
    * Com linha marcada, ou sem `onItemClick`, clicar na linha marca ou desmarca
    * em vez de chamar o `onItemClick` (padrão `true`). `false` deixa o clique
@@ -168,7 +190,16 @@ interface DataTableBaseProps<R> {
    * `bulkActions`). Persiste entre páginas e ordens; trocar o filtro poda (ver
    * `DataTableSelection`).
    */
-  selection?: DataTableSelection;
+  selection?: DataTableSelection<R>;
+  /**
+   * Classe por linha, a partir do item (destacar a fatura vencida, apagar o
+   * pedido cancelado). Vale no `<tr>` da tabela e no cartão, junto da parte
+   * `row`; no cartão, o fundo vai com `@max-2xl:` para vencer o do cartão.
+   *
+   * @example
+   * rowClassName={(invoice) => (invoice.overdue ? "bg-state-danger/50" : undefined)}
+   */
+  rowClassName?: (item: R) => string | undefined;
   /**
    * Estado da busca dos itens (`DataStateInput` sem `data`): o resultado do
    * TanStack Query serve direto. Padrão: `status` `"success"`. O `status`
@@ -359,7 +390,8 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * Partes (`dataTableParts`), com a raiz no `className`:
  * - `summary`: a faixa do topo, com o resumo (o slot `summary`) à esquerda e o
  *   menu "Colunas" à direita;
- * - `bulkBar`: a faixa das ações em lote (com linhas marcadas);
+ * - `bulkBar`: a faixa das ações em lote (com linhas marcadas), presa
+ *   embaixo, 12px acima do rodapé fixo;
  * - `table`: o `<table>`;
  * - `headerCell`: cada célula do cabeçalho, inclusive a da seleção e a do
  *   expandir;
@@ -401,6 +433,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     columnVisibility = false,
     renderExpanded,
     onItemClick,
+    rowClassName,
     className,
     classNames,
     slots,
@@ -527,6 +560,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     columnVisibility,
     renderExpanded,
     onItemClick,
+    rowClassName,
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
     classNames,
@@ -577,6 +611,18 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             <TableView
               {...viewProps}
               refreshing={query.isFetching ?? false}
+              selectFiltered={model.selectFiltered}
+              bulkBar={
+                selection?.bulkActions &&
+                selectedIds.length > 0 && (
+                  <BulkBar
+                    count={selectedIds.length}
+                    actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
+                    onClear={() => clearSelection()}
+                    className={classNames?.bulkBar}
+                  />
+                )
+              }
               footer={
                 <PageFooter
                   pageInfo={pageInfo}
@@ -595,15 +641,6 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             />
           )}
         </QueryState>
-        {/* Abaixo da tabela, no fluxo: aparecer não empurra as linhas nem cobre o rodapé. */}
-        {selection?.bulkActions && selectedIds.length > 0 && (
-          <BulkBar
-            count={selectedIds.length}
-            actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
-            onClear={() => clearSelection()}
-            className={classNames?.bulkBar}
-          />
-        )}
       </div>
     </TruncatedTextGroup>
   );

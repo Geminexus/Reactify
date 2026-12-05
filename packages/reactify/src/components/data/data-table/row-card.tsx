@@ -188,7 +188,9 @@ export function RowCard<R>({
   density,
   selectionMode,
   selected,
+  locked = false,
   onToggleSelected,
+  rowClassName,
   selecting,
   renderExpanded,
   expanded,
@@ -205,7 +207,14 @@ export function RowCard<R>({
   /** Modo da seleção; `undefined` quando a tabela não tem seleção. */
   selectionMode?: "single" | "multiple";
   selected: boolean;
+  /**
+   * Linha que não se marca (`isSelectable`): caixa ou radio desabilitado, e o
+   * clique e o Espaço não marcam (o clique abre, se houver `onOpen`).
+   */
+  locked?: boolean;
   onToggleSelected: () => void;
+  /** O `rowClassName` da `DataTable` para este item, junto da parte `row`. */
+  rowClassName?: string;
   /** O clique na linha marca em vez de abrir (ver `rowInteractionProps`). */
   selecting: boolean;
   /** Conteúdo da linha expandida; sem ele, a linha não expande. */
@@ -235,8 +244,9 @@ export function RowCard<R>({
         data-expanded={isExpanded || undefined}
         {...rowInteractionProps({
           onOpen,
-          onToggle: selectionMode ? onToggleSelected : undefined,
-          selecting,
+          onToggle: selectionMode && !locked ? onToggleSelected : undefined,
+          // Travada, o clique na linha só abre.
+          selecting: selecting && !locked,
           hintId: clickHintId,
         })}
         className={cn(
@@ -244,11 +254,12 @@ export function RowCard<R>({
           // Expandida, a linha e o conteúdo formam um bloco só: sem fio entre os
           // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
           "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
-          (onOpen || selectionMode) && clickableRowClass,
+          (onOpen || (selectionMode && !locked)) && clickableRowClass,
           // A marcada vem antes de `row`: a classe `data-selected:` da instância vence a do
           // kit. O tingido do cartão vence o `@max-2xl:bg-card` de baixo pela ordem do CSS
           // (variantes diferentes, o merge mantém as duas).
           selectionMode && selectedRowClass[selectionMode],
+          rowClassName,
           classNames?.row,
           // O cartão vem depois da linha: a classe `@max-2xl:` de `card` vence a do kit.
           cardRowClass,
@@ -267,13 +278,20 @@ export function RowCard<R>({
             )}
           >
             {selectionMode === "single" ? (
-              <RowRadio checked={selected} label={label} onToggle={onToggleSelected} />
+              <RowRadio
+                checked={selected}
+                label={label}
+                onToggle={onToggleSelected}
+                disabled={locked}
+              />
             ) : (
               <Checkbox
                 aria-label={messages.selectRow(label)}
                 // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-                className="@max-2xl:after:-inset-3.5"
+                // Travada, a caixa esmaece: o `disabled:` do primitivo não pega no `span`.
+                className="@max-2xl:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50"
                 checked={selected}
+                disabled={locked}
                 onCheckedChange={onToggleSelected}
               />
             )}

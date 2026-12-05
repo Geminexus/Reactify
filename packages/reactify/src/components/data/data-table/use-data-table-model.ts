@@ -25,6 +25,7 @@ import {
   type QueryContext,
 } from "../../../lib/collection";
 import type { CollectionResult } from "../../../lib/use-collection";
+import { warnOnce } from "../../../lib/dev-warning";
 
 // Os recursos da tabela, com tipo escrito a partir do `@tanstack/react-table`.
 // Inferido, o `.d.ts` citaria `import("@tanstack/table-core")`, pacote que o
@@ -81,10 +82,21 @@ export function useDataTableModel<R extends RowData>({
   context: QueryContext<R>;
   /** O `index` é a posição em `items` (o id padrão cai nela quando falta `id`). */
   getItemId: (item: R, index: number) => string;
-  selection: DataTableSelection | undefined;
+  selection: DataTableSelection<R> | undefined;
 }): DataTableModel<R> {
   const isClient = mode === "client";
   const { state, setState } = collection;
+  const isSelectable = selectionConfig?.isSelectable;
+  // "Selecionar os N" só no cliente: no servidor a tabela só conhece a página.
+  const wantsFiltered = selectionConfig?.strategy === "filtered";
+  const filteredStrategy = wantsFiltered && isClient;
+  useEffect(() => {
+    if (wantsFiltered && !isClient) {
+      warnOnce(
+        'DataTable: `selection.strategy: "filtered"` só vale no modo `client`; no `server` a tabela não conhece os ids das outras páginas e marca só a página. Tire a opção ou marque os demais pelo app.',
+      );
+    }
+  }, [wantsFiltered, isClient]);
 
   const columnDefs = useMemo(
     () => columns.filter((column) => column.type !== "actions").map((c) => toColumnDef(c, mode)),
@@ -129,6 +141,16 @@ export function useDataTableModel<R extends RowData>({
     [isClient, selectionConfig, filtered, getItemId, indexOf, staleOnServer],
   );
   const selection = useRowSelection({ selection: selectionConfig, visibleIds });
+  // Os filtrados que se marcam, do conjunto já memorizado pelo motor (sem refiltrar).
+  const filteredSelectableIds = useMemo(
+    () =>
+      filteredStrategy
+        ? filtered
+            .filter((item) => !isSelectable || isSelectable(item))
+            .map((item) => getItemId(item, indexOf.get(item) ?? 0))
+        : [],
+    [filteredStrategy, filtered, isSelectable, getItemId, indexOf],
+  );
 
   useEffect(() => {
     if (!staleOnServer) return;
@@ -194,7 +216,11 @@ export function useDataTableModel<R extends RowData>({
     enableSortingRemoval: false,
     // A seleção é do `useRowSelection`; o TanStack só a lê (linha e cabeçalho
     // marcados) a partir do conjunto efetivo.
-    enableRowSelection: selection.mode !== null,
+    // A linha travada (`isSelectable`) fica fora do "marcar página" do cabeçalho.
+    enableRowSelection:
+      selection.mode !== null && isSelectable
+        ? (row) => isSelectable(row.original)
+        : selection.mode !== null,
     enableMultiRowSelection: selection.mode === "multiple",
     state: { sorting, rowSelection },
     onSortingChange: (updater) => {
@@ -207,7 +233,21 @@ export function useDataTableModel<R extends RowData>({
     },
   });
 
-  return { table, changeState, selection };
+  // O "Selecionar os N": com a página toda marcada, mais filtrados do que a
+  // página e algum filtrado que se marca ainda de fora.
+  const pageAllSelected = selection.mode === "multiple" && table.getIsAllPageRowsSelected();
+  const missing =
+    filteredStrategy && pageAllSelected && filtered.length > collection.items.length
+      ? filteredSelectableIds.some((id) => !selection.isSelected(id))
+      : false;
+  const selectFiltered = missing
+    ? {
+        count: filteredSelectableIds.length,
+        select: () => selection.setPage(filteredSelectableIds, true),
+      }
+    : null;
+
+  return { table, changeState, selection, selectFiltered };
 }
 
 /** Filtros e busca numa chave só: o que decide quais linhas a seleção pode ter. */
@@ -221,4 +261,15 @@ export interface DataTableModel<R extends RowData> {
   changeState: (next: TableState) => void;
   /** A seleção; `selection.selectedIds` é o conjunto efetivo (barra e lote). */
   selection: RowSelection;
+  /**
+   * O "Selecionar os N" do resumo (`strategy: "filtered"`, só no cliente):
+   * quantos filtrados se marcam e a ação que marca todos; `null` quando não cabe.
+   */
+  selectFiltered: SelectFiltered | null;
+}
+
+/** O "Selecionar os N" do resumo da `DataTable`. */
+export interface SelectFiltered {
+  count: number;
+  select: () => void;
 }

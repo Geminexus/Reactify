@@ -7,6 +7,7 @@ import type { ColumnConfig } from "./columns";
 import { alignClass, columnAlign } from "./column-rules";
 import { Pagination } from "../../navigation/pagination/pagination";
 import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useOptionalTheme } from "../../../lib/theme";
 import { tableHeaderCellClass } from "../../../lib/table-header";
@@ -27,9 +28,12 @@ import {
  * Faixa que aparece com linhas marcadas: quantas, limpar, e as ações em lote.
  * É uma ilha do tema oposto (escura no claro, clara no escuro; escura sem
  * `KitProvider` de tema): `bg-background` e `text-foreground` da ilha, com os
- * pares de contraste que esse tema já tem, e os botões de sempre. Fica no
- * fluxo, logo abaixo da tabela (e do rodapé): entra sem empurrar as linhas e
- * sem cobrir a paginação, com sombra para se soltar da página.
+ * pares de contraste que esse tema já tem, e os botões de sempre. Fica presa
+ * à base da tela enquanto a tabela passa dela, 12px acima do rodapé fixo (o
+ * grupo do `TableView`); no fim da tabela, volta ao fluxo, entre as linhas e
+ * o rodapé. Entra sem empurrar as linhas e sem cobrir a paginação, com sombra
+ * para se soltar da página. No cartão (abaixo de `@2xl`), em que o rodapé não
+ * prende, ela mesma prende 12px acima da base (e da `mobileNav`).
  */
 export function BulkBar({
   count,
@@ -52,20 +56,71 @@ export function BulkBar({
       className={cn(
         island,
         "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-foreground shadow-md motion-rise-in",
+        "@max-2xl:sticky @max-2xl:bottom-[calc(var(--shell-sticky-bottom,0px)+--spacing(3))] @max-2xl:z-10",
         className,
       )}
     >
       <p className="text-ui font-medium tabular-nums" aria-live="polite">
         {messages.selectedCount(count)}
       </p>
-      <Button variant="text" color="neutral" size="sm" onClick={onClear}>
+      {/* No contêiner estreito (toque), o alvo chega a 44px. */}
+      <Button
+        variant="text"
+        color="neutral"
+        size="sm"
+        className="@max-2xl:min-h-11"
+        onClick={onClear}
+      >
         {icons.clear}
         {messages.clearSelection}
       </Button>
-      <div className="ml-auto min-w-0 flex-1">
+      {/* Base de 12rem: sem espaço ao lado da contagem (celular), as ações descem
+          para a linha de baixo em vez de espremer e encavalar os botões. */}
+      <div className="ml-auto min-w-0 flex-1 basis-48">
         <ActionBar actions={actions} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Rodapé fixo e faixa de lote num grupo só, preso à base da tela (acima da
+ * `mobileNav`): a faixa fica 12px acima do rodapé e o vão deixa ver as
+ * linhas. No cartão (abaixo de `@2xl`) o rodapé não prende (disputaria a base
+ * com a `mobileNav`): o grupo some do layout (`contents`) e só a faixa prende.
+ */
+export function StickyBottom({ bulkBar, footer }: { bulkBar?: ReactNode; footer?: ReactNode }) {
+  // A primeira carga não tem rodapé nem faixa: sem grupo vazio.
+  if (!bulkBar && !footer) return null;
+  return (
+    <div
+      data-slot="data-table-bottom"
+      className="sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-col gap-3 @max-2xl:contents"
+    >
+      {bulkBar}
+      {footer}
+    </div>
+  );
+}
+
+/**
+ * O "Selecionar os N" ao lado do resumo (`strategy: "filtered"`): botão com
+ * cara de link, que some quando todos os filtrados estão marcados. O número
+ * sai do `formatCount` do locale ("Selecionar os 1.340").
+ */
+export function SelectFilteredButton({ count, select }: { count: number; select: () => void }) {
+  const { messages } = useKit();
+  const { formatCount } = useFormat();
+  return (
+    <Button
+      variant="text"
+      color="primary"
+      size="sm"
+      className="px-2 tabular-nums @max-2xl:min-h-11"
+      onClick={select}
+    >
+      {messages.selectAllFiltered(formatCount(count))}
+    </Button>
   );
 }
 
@@ -122,9 +177,10 @@ export function HeaderCell<R>({
  * Rodapé fixo da tabela, numa linha: o seletor de itens por página, o
  * intervalo ("1–20 de 134") e a paginação à direita (abaixo de `@2xl` pode
  * quebrar em duas). Fica preso à base da tela enquanto a tabela passa
- * dela (tabela longa); o fundo cobre as linhas que rolam por baixo. No cartão
- * (abaixo de `@2xl`, 672px do contêiner) não fica preso: no celular ele
- * disputaria a base da tela com a barra de navegação e cobriria os cartões.
+ * dela (tabela longa), pelo grupo que o `TableView` monta com a faixa de
+ * lote; o fundo cobre as linhas que rolam por baixo. No cartão (abaixo de
+ * `@2xl`, 672px do contêiner) não fica preso: no celular ele disputaria a
+ * base da tela com a barra de navegação e cobriria os cartões.
  */
 export function PageFooter({
   pageInfo,
@@ -154,9 +210,9 @@ export function PageFooter({
     <div
       data-slot="data-table-footer"
       className={cn(
-        // Acima da `mobileNav` quando o documento rola (`--shell-sticky-bottom`
-        // do `AppShell`); `0px` quando o `main` rola ou fora do shell.
-        "sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2 @max-2xl:static",
+        // O grupo do `TableView` prende o rodapé acima da `mobileNav` quando o
+        // documento rola (`--shell-sticky-bottom` do `AppShell`).
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border bg-surface py-2",
         className,
       )}
     >

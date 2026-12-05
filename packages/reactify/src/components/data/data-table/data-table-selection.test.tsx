@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 
 import { DataTable, type DataTableSelection, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
@@ -111,14 +111,19 @@ function ServerTable({ selection }: { selection: DataTableSelection }) {
   );
 }
 
+// Sem a pausa entre teclas e cliques: o arquivo prova a seleção, não o ritmo do usuário.
+let user: UserEvent;
+beforeEach(() => {
+  user = userEvent.setup({ delay: null });
+});
+
 const check = (id: string) =>
-  userEvent.click(screen.getByRole("checkbox", { name: `Selecionar ${id}` }));
+  user.click(screen.getByRole("checkbox", { name: `Selecionar ${id}` }));
 
 /** O radio da seleção única. */
-const pick = (id: string) =>
-  userEvent.click(screen.getByRole("radio", { name: `Selecionar ${id}` }));
+const pick = (id: string) => user.click(screen.getByRole("radio", { name: `Selecionar ${id}` }));
 
-const archiveNow = () => userEvent.click(screen.getByRole("button", { name: "Arquivar" }));
+const archiveNow = () => user.click(screen.getByRole("button", { name: "Arquivar" }));
 
 describe("DataTable: seleção persistente no modo cliente", () => {
   it("trocar de página mantém os ids marcados nas outras páginas", async () => {
@@ -127,9 +132,9 @@ describe("DataTable: seleção persistente no modo cliente", () => {
 
     await check("p01");
     await check("p02");
-    await userEvent.click(screen.getByRole("button", { name: "Página 2" }));
+    await user.click(screen.getByRole("button", { name: "Página 2" }));
     await check("p11");
-    await userEvent.click(screen.getByRole("button", { name: "Página 1" }));
+    await user.click(screen.getByRole("button", { name: "Página 1" }));
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith(["p01", "p02", "p11"]);
@@ -142,8 +147,8 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     await check("p01");
     await check("p02");
     // Segundo clique: de Z a A, `p01` e `p02` vão para a última página.
-    await userEvent.click(screen.getByRole("button", { name: "Pedido" }));
-    await userEvent.click(screen.getByRole("button", { name: "Pedido" }));
+    await user.click(screen.getByRole("button", { name: "Pedido" }));
+    await user.click(screen.getByRole("button", { name: "Pedido" }));
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith(["p01", "p02"]);
@@ -155,12 +160,12 @@ describe("DataTable: seleção persistente no modo cliente", () => {
 
     await check("p01");
     await check("p02");
-    await userEvent.type(screen.getByRole("textbox", { name: "Situação" }), "pago");
+    await user.type(screen.getByRole("textbox", { name: "Situação" }), "pago");
     await screen.findAllByText("1–10 de 13");
     await archiveNow();
     expect(archive).toHaveBeenLastCalledWith(["p01"]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Remover filtro Situação" }));
+    await user.click(screen.getByRole("button", { name: "Remover filtro Situação" }));
     await screen.findAllByText("1–10 de 25");
     await archiveNow();
     expect(archive).toHaveBeenLastCalledWith(["p01"]);
@@ -200,8 +205,8 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     render(<ClientTable selection={archiveSelection(archive)} />);
 
     await check("p01");
-    await userEvent.click(screen.getByRole("button", { name: "Página 2" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await user.click(screen.getByRole("button", { name: "Página 2" }));
+    await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith([
@@ -231,7 +236,7 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     );
 
     await check("p01");
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como revisados" }));
+    await user.click(screen.getByRole("button", { name: "Marcar como revisados" }));
 
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
   });
@@ -244,12 +249,12 @@ describe("DataTable: seleção persistente no modo servidor", () => {
     render(<ServerTable selection={archiveSelection(archive, { onSelectedChange })} />);
 
     await check("p01");
-    await userEvent.click(screen.getByRole("button", { name: "Página 2" }));
+    await user.click(screen.getByRole("button", { name: "Página 2" }));
     expect(screen.getByRole("checkbox", { name: "Selecionar p11" })).toBeInTheDocument();
     await archiveNow();
     expect(archive).toHaveBeenCalledWith(["p01"]);
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Situação" }), "pago");
+    await user.type(screen.getByRole("textbox", { name: "Situação" }), "pago");
 
     await vi.waitFor(() => expect(onSelectedChange).toHaveBeenLastCalledWith([]));
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();
@@ -391,5 +396,86 @@ describe("DataTable: seleção controlada", () => {
     ).toThrow(/seleção única.*2 ids/i);
 
     vi.mocked(console.error).mockRestore();
+  });
+});
+
+describe("DataTable: seleção inicial, travada e dos filtrados", () => {
+  it("defaultSelected começa marcado sem estado no app", async () => {
+    const archive = vi.fn();
+    render(
+      <DataTable<OrderRow>
+        {...baseProps()}
+        selection={{ ...archiveSelection(archive), defaultSelected: ["p02"] }}
+      />,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Selecionar p02" })).toBeChecked();
+    await check("p03");
+    await archiveNow();
+
+    expect(archive).toHaveBeenCalledWith(["p02", "p03"]);
+  });
+
+  it("linha não selecionável tem a caixa desabilitada e o marcar página a ignora", async () => {
+    const archive = vi.fn();
+    render(
+      <ClientTable
+        selection={{
+          ...archiveSelection(archive),
+          isSelectable: (row) => (row as OrderRow).status !== "pago",
+        }}
+      />,
+    );
+
+    // A caixa do Base UI é um `span`: o desabilitado chega por `aria-disabled`.
+    expect(screen.getByRole("checkbox", { name: "Selecionar p01" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    const pageBox = screen.getByRole("checkbox", { name: "Selecionar todas desta página" });
+    await user.click(pageBox);
+    await archiveNow();
+
+    expect(archive).toHaveBeenCalledWith(["p02", "p04", "p06", "p08", "p10"]);
+    expect(screen.getByRole("checkbox", { name: "Selecionar todas desta página" })).toBeChecked();
+  });
+
+  it("strategy filtered oferece marcar os N filtrados e marca todos", async () => {
+    const archive = vi.fn();
+    render(
+      <DataTable<OrderRow>
+        {...baseProps()}
+        defaultState={{ filters: { status: "pendente" } }}
+        selection={{
+          ...archiveSelection(archive),
+          strategy: "filtered",
+          // Travado: fica fora do "Selecionar os N".
+          isSelectable: (row) => (row as OrderRow).id !== "p24",
+        }}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await user.click(screen.getByRole("button", { name: "Selecionar os 11" }));
+    await archiveNow();
+
+    expect(archive).toHaveBeenCalledWith(expect.arrayContaining(["p02", "p12", "p20", "p22"]));
+    expect(archive.mock.calls[0][0]).toHaveLength(11);
+    expect(screen.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
+  });
+
+  it("strategy filtered no servidor avisa e marca só a página", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const archive = vi.fn();
+    render(<ServerTable selection={{ ...archiveSelection(archive), strategy: "filtered" }} />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('strategy: "filtered"'));
+    await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+
+    expect(screen.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
+    await archiveNow();
+    expect(archive.mock.calls[0][0]).toHaveLength(10);
+    error.mockRestore();
   });
 });
