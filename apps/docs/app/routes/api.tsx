@@ -37,6 +37,7 @@ function header(
   if (!doc) return undefined;
   return {
     title: doc.name,
+    tabTitle: messages.api.pageTitle(doc.name),
     description: messages.api.pageDescription(doc.name),
     breadcrumbs: breadcrumbs(doc, messages, nav),
     meta: (

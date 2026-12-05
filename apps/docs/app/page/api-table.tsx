@@ -12,6 +12,7 @@ import { SearchIcon } from "lucide-react";
 import { Fragment, use, useState, type ReactNode } from "react";
 
 import { loadApiDoc, type ApiDoc } from "../api/api-doc";
+import { breakUnion } from "../api/type-format";
 import { useSiteLocale } from "../i18n";
 import type { ApiSection } from "../i18n/pt-BR";
 
@@ -30,8 +31,9 @@ const sections: readonly ApiSection[] = ["props", "events", "slots", "parts"];
 
 function rowsOf(doc: ApiDoc): Record<ApiSection, ApiRow[]> {
   return {
-    props: doc.props,
-    events: doc.events,
+    // O JSON traz o tipo numa linha; a união longa quebra só aqui, na tabela.
+    props: doc.props.map((prop) => ({ ...prop, type: breakUnion(prop.type) })),
+    events: doc.events.map((event) => ({ ...event, type: breakUnion(event.type) })),
     slots: doc.slots.map((name) => ({ name, usage: `slots.${name}` })),
     parts: doc.parts.map((name) => ({ name, usage: `classNames.${name}` })),
   };
@@ -199,18 +201,32 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
   const all = rowsOf(doc);
   const tabs: TabConfig[] = sections.map((id) => {
     const rows = all[id].filter((row) => row.name.toLowerCase().includes(needle));
+    const body =
+      rows.length > 0 ? (
+        <SectionView section={id} rows={rows} />
+      ) : (
+        <p className="m-0 py-8 text-ui text-muted-foreground">
+          {all[id].length === 0 ? messages.api.empty[id] : messages.api.noMatch}
+        </p>
+      );
+    // As props repassadas (do elemento, do Base UI) não entram na lista: a aba
+    // diz de onde vêm, para "sem props" não ser lido ao pé da letra.
+    const inherits =
+      id === "props" && doc.inherits.length > 0 ? (
+        <p className="m-0 pt-3 text-ui text-muted-foreground">
+          {messages.api.inherits(doc.inherits)}
+        </p>
+      ) : null;
     return {
       value: id,
       label: messages.api.tabs[id],
       count: rows.length,
-      content:
-        rows.length > 0 ? (
-          <SectionView section={id} rows={rows} />
-        ) : (
-          <p className="m-0 py-8 text-ui text-muted-foreground">
-            {all[id].length === 0 ? messages.api.empty[id] : messages.api.noMatch}
-          </p>
-        ),
+      content: (
+        <>
+          {body}
+          {inherits}
+        </>
+      ),
     };
   });
 

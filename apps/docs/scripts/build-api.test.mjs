@@ -5,35 +5,82 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extractApi } from "./build-api.mjs";
 
 // Um pacote mínimo em `.cache` (fora do git): dentro do app, o TypeScript acha
-// os tipos do React subindo até o `node_modules`.
+// os tipos do React e do `class-variance-authority` subindo até o `node_modules`.
 const fixtureDir = path.join(import.meta.dirname, "../.cache/build-api-fixture");
 
 const widget = `
 import type { ComponentProps, ReactNode } from "react";
 
+type ClassNames<P extends string> = Partial<Record<P, string>>;
+
 export const widgetParts = ["root", "header", "footer"] as const;
+export type WidgetPart = (typeof widgetParts)[number];
 
 interface WidgetSlotProps {
   header: { title: string };
   empty: { query: string };
 }
 
+declare const labels: { next: string };
+
 export interface WidgetProps extends ComponentProps<"div"> {
   /** Texto do cabeçalho. */
   heading: string;
   /** Estilo da superfície. Padrão: \`tonal\`. */
   variant?: "flat" | "tonal";
+  /** Tom da caixa. */
+  tone?: "calm" | "loud";
+  /** Rótulo do avanço. */
+  label?: string;
+  /** Formata o número. Padrão: \`formatCount\`, do \`locale\`. */
+  format?: (value: number) => string;
+  /** Busca inicial. Padrão: \`status\` \`"pago"\`. */
+  query?: string;
   /** Etapa do pedido (literais únicos: o TS ordena a união pela criação do tipo). */
   stage?: "pedido-novo" | "pedido-pago" | "pedido-enviado" | "pedido-entregue";
   /** Avisa a troca do valor. */
   onValueChange?: (value: string) => void;
   /** Conteúdo trocável por parte. */
   slots?: { [K in keyof WidgetSlotProps]?: (props: WidgetSlotProps[K]) => ReactNode };
+  /** Classes por parte. */
+  classNames?: ClassNames<WidgetPart>;
 }
 
 /** Caixa de exemplo. */
-export function Widget({ heading, ...rest }: WidgetProps) {
-  return <div {...rest}>{heading}</div>;
+export function Widget({ heading, tone = "calm", label = labels.next, ...rest }: WidgetProps) {
+  return <div {...rest}>{heading}{tone}{label}</div>;
+}
+
+/** Painel que reusa as partes do Widget, sem lista própria. */
+export function Panel(props: { classNames?: ClassNames<WidgetPart> }) {
+  return <div className={props.classNames?.root} />;
+}
+
+type PickerProps =
+  | {
+      /** Id do item. Padrão: \`String(item.id)\`. */
+      getId?: (item: { id: number }) => string;
+    }
+  | {
+      /** Id do item (o item não tem \`id\`). */
+      getId: (item: { id: number }) => string;
+    };
+
+/** Lista com overload de props. */
+export function Picker(props: PickerProps) {
+  return <ul>{String(props.getId)}</ul>;
+}
+`;
+
+const box = `
+import type { ComponentProps } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+
+const boxVariants = cva("", { variants: { density: { compact: "", roomy: "" } } });
+
+/** Caixa com variantes do cva. */
+export function Box(props: ComponentProps<"div"> & VariantProps<typeof boxVariants>) {
+  return <div className={boxVariants(props)} />;
 }
 `;
 
@@ -50,10 +97,14 @@ beforeAll(() => {
   fs.rmSync(fixtureDir, { recursive: true, force: true });
   fs.mkdirSync(fixtureDir, { recursive: true });
   fs.writeFileSync(path.join(fixtureDir, "widget.tsx"), widget);
+  fs.writeFileSync(path.join(fixtureDir, "box.tsx"), box);
   fs.writeFileSync(path.join(fixtureDir, "hidden.tsx"), hidden);
-  fs.writeFileSync(path.join(fixtureDir, "index.ts"), 'export * from "./widget";\n');
+  fs.writeFileSync(
+    path.join(fixtureDir, "index.ts"),
+    'export * from "./widget";\nexport * from "./box";\n',
+  );
   docs = extractApi({
-    files: [path.join(fixtureDir, "widget.tsx"), path.join(fixtureDir, "hidden.tsx")],
+    files: ["widget.tsx", "box.tsx", "hidden.tsx"].map((file) => path.join(fixtureDir, file)),
     entries: [{ index: path.join(fixtureDir, "index.ts"), import: "@exemplo/kit", dir: "" }],
   });
 });
@@ -62,16 +113,20 @@ afterAll(() => {
   fs.rmSync(fixtureDir, { recursive: true, force: true });
 });
 
-function widgetDoc() {
-  const found = docs.find((item) => item.path === "Widget");
-  if (!found) throw new Error("Widget não foi gerado");
+function docOf(name) {
+  const found = docs.find((item) => item.path === name);
+  if (!found) throw new Error(`${name} não foi gerado`);
   return found.doc;
+}
+
+function propOf(component, name) {
+  return docOf(component).props.find((prop) => prop.name === name);
 }
 
 describe("extractApi", () => {
   it("gera só o que o índice exporta, com o import dele", () => {
-    expect(docs.map((item) => item.path)).toEqual(["Widget"]);
-    expect(widgetDoc()).toMatchObject({
+    expect(docs.map((item) => item.path)).toEqual(["Box", "Panel", "Picker", "Widget"]);
+    expect(docOf("Widget")).toMatchObject({
       name: "Widget",
       import: "@exemplo/kit",
       description: "Caixa de exemplo.",
@@ -79,7 +134,7 @@ describe("extractApi", () => {
   });
 
   it("põe o on* em events e o tira de props", () => {
-    const doc = widgetDoc();
+    const doc = docOf("Widget");
     expect(doc.events).toEqual([
       {
         name: "onValueChange",
@@ -90,33 +145,54 @@ describe("extractApi", () => {
     expect(doc.props.map((prop) => prop.name)).not.toContain("onValueChange");
   });
 
-  it("deixa fora as props herdadas de ComponentProps<'div'>", () => {
-    const doc = widgetDoc();
+  it("deixa fora as props herdadas de ComponentProps<'div'> e diz de onde vêm", () => {
+    const doc = docOf("Widget");
     const names = [...doc.props, ...doc.events].map((item) => item.name);
     expect(names).not.toContain("id");
     expect(names).not.toContain("onClick");
-    expect(doc.props.map((prop) => prop.name)).toEqual(["heading", "variant", "stage", "slots"]);
+    expect(doc.inherits).toEqual(["react"]);
   });
 
-  it("lê o padrão do TSDoc quando o docgen não acha", () => {
-    const variant = widgetDoc().props.find((prop) => prop.name === "variant");
-    expect(variant).toMatchObject({ default: "tonal", required: false });
-    const heading = widgetDoc().props.find((prop) => prop.name === "heading");
-    expect(heading).toMatchObject({ type: "string", required: true });
-    expect(heading.default).toBeUndefined();
+  it("mantém a prop de variante do cva (VariantProps)", () => {
+    const doc = docOf("Box");
+    expect(doc.props.map((prop) => prop.name)).toEqual(["density"]);
+    expect(doc.inherits).toEqual(["react"]);
   });
 
-  it("quebra a união longa em linhas e mantém a curta numa só", () => {
-    const props = widgetDoc().props;
-    expect(props.find((prop) => prop.name === "variant").type).toBe('"flat" | "tonal"');
-    expect(props.find((prop) => prop.name === "stage").type).toBe(
-      '"pedido-novo" | "pedido-pago"\n| "pedido-enviado" | "pedido-entregue"',
+  it("lê o padrão do TSDoc, com aspas no literal de string", () => {
+    expect(propOf("Widget", "variant")).toMatchObject({ default: '"tonal"', required: false });
+    expect(propOf("Widget", "heading")).toMatchObject({ type: "string", required: true });
+    expect(propOf("Widget", "heading").default).toBeUndefined();
+  });
+
+  it("põe aspas no padrão de string que o docgen acha", () => {
+    expect(propOf("Widget", "tone").default).toBe('"calm"');
+  });
+
+  it("descarta o padrão que não é literal (expressão, identificador, prosa)", () => {
+    expect(propOf("Widget", "label").default).toBeUndefined();
+    expect(propOf("Widget", "format").default).toBeUndefined();
+    expect(propOf("Widget", "query").default).toBeUndefined();
+  });
+
+  it("grava o tipo numa linha só, sem membro repetido", () => {
+    expect(propOf("Widget", "stage").type).toBe(
+      '"pedido-novo" | "pedido-pago" | "pedido-enviado" | "pedido-entregue"',
     );
+    expect(propOf("Picker", "getId").type).toBe("(item: { id: number; }) => string");
   });
 
-  it("tira as partes de <nome>Parts e os slots das chaves do tipo de slots", () => {
-    const doc = widgetDoc();
-    expect(doc.parts).toEqual(["root", "header", "footer"]);
-    expect(doc.slots).toEqual(["header", "empty"]);
+  it("no overload, fica a descrição da primeira declaração", () => {
+    expect(propOf("Picker", "getId").description).toBe("Id do item. Padrão: `String(item.id)`.");
+  });
+
+  it("tira as partes do tipo de classNames, também quando a lista é de outra peça", () => {
+    expect(docOf("Widget").parts).toEqual(["root", "header", "footer"]);
+    expect(docOf("Panel").parts).toEqual(["root", "header", "footer"]);
+    expect(docOf("Box").parts).toEqual([]);
+  });
+
+  it("tira os slots das chaves do tipo de slots", () => {
+    expect(docOf("Widget").slots).toEqual(["header", "empty"]);
   });
 });

@@ -4,8 +4,11 @@
 // `/api/<Nome>.json` para agentes). Roda antes do `dev` e do `build`.
 //
 // O formato está em `app/api/api-doc.ts`. Props vêm do `react-docgen-typescript`
-// (só as declaradas no pacote: as herdadas do DOM e do Base UI ficam fora);
-// slots e partes, do checker do TypeScript.
+// (só as declaradas no pacote e as variantes do `cva`: as herdadas do DOM e do
+// Base UI ficam fora, e o pacote de onde vêm vai em `inherits`); slots, partes
+// e a descrição de prop com overload, do checker do TypeScript. O tipo sai
+// numa linha (`cleanType`, de `app/api/type-format.ts`, que o Node carrega sem
+// build); a quebra da união longa é da tabela do site.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,8 +16,7 @@ import { fileURLToPath } from "node:url";
 import docgen from "react-docgen-typescript";
 import ts from "typescript";
 
-/** Largura a partir da qual a união quebra em linhas (tipo da tabela). */
-const unionWidth = 40;
+import { cleanType, splitTopLevel } from "../app/api/type-format.ts";
 
 const compilerOptions = {
   jsx: ts.JsxEmit.ReactJSX,
@@ -26,77 +28,72 @@ const compilerOptions = {
   noEmit: true,
 };
 
-// Prop declarada no pacote: o programa só tem o fonte do pacote e o
-// `node_modules` (DOM, React, Base UI). O docgen grava o caminho relativo a
-// um ancestral do `cwd`, por isso a regra olha o `node_modules`, não a pasta.
+/** Versão do formato do JSON (`ApiDoc` e `index.json`); muda quando o formato quebra. */
+export const apiVersion = 1;
+
+// O pacote npm de um arquivo do `node_modules` (`@base-ui/react`, `react`
+// para os tipos `@types/react`); `undefined` para o fonte do kit.
+function packageOf(fileName) {
+  const parts = fileName.split(/[\\/]/);
+  const at = parts.lastIndexOf("node_modules");
+  if (at === -1) return undefined;
+  const name = parts[at + 1]?.startsWith("@") ? `${parts[at + 1]}/${parts[at + 2]}` : parts[at + 1];
+  return name?.startsWith("@types/") ? name.slice("@types/".length) : name;
+}
+
+// Pacotes cujas props são API do kit: as variantes do `cva` (`VariantProps`)
+// que os primitivos declaram.
+const ownPackages = new Set(["class-variance-authority"]);
+
+// Prop declarada no pacote: no fonte do kit ou num tipo do `cva`. DOM, React
+// e Base UI ficam fora. O docgen grava o caminho relativo a um ancestral do
+// `cwd`, por isso a regra olha o `node_modules`, não a pasta.
 function isOwnDeclaration(fileName) {
-  return !fileName.split(/[\\/]/).includes("node_modules");
-}
-
-// Divide no `|` de primeiro nível (fora de parênteses, colchetes, chaves,
-// sinais de tipo e aspas). O `>` de `=>` não fecha nada.
-function splitTopLevel(type) {
-  const members = [];
-  let depth = 0;
-  let quote = null;
-  let start = 0;
-  for (let index = 0; index < type.length; index += 1) {
-    const char = type[index];
-    if (quote) {
-      if (char === quote && type[index - 1] !== "\\") quote = null;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") quote = char;
-    else if ("([{<".includes(char)) depth += 1;
-    else if (")]}".includes(char) || (char === ">" && type[index - 1] !== "=")) depth -= 1;
-    else if (char === "|" && depth === 0) {
-      members.push(type.slice(start, index).trim());
-      start = index + 1;
-    }
-  }
-  members.push(type.slice(start).trim());
-  return members.filter(Boolean);
-}
-
-// Tira os parênteses que envolvem o tipo inteiro: `(() => void)` vira `() => void`.
-function unwrap(type) {
-  if (!type.startsWith("(") || !type.endsWith(")")) return type;
-  let depth = 0;
-  for (let index = 0; index < type.length; index += 1) {
-    if (type[index] === "(") depth += 1;
-    else if (type[index] === ")") depth -= 1;
-    if (depth === 0 && index < type.length - 1) return type;
-  }
-  return type.slice(1, -1).trim();
+  const owner = packageOf(fileName);
+  return owner === undefined || ownPackages.has(owner);
 }
 
 /**
- * O tipo como o TS escreve, sem o `undefined` da prop opcional; a união que
- * passa de `unionWidth` quebra em linhas que começam por `| `.
+ * O padrão escrito no TSDoc: `Padrão: \`x\`` (ou `Padrão \`x\``) com um só
+ * trecho de código, seguido do fim da frase. Prosa ("Padrão: `end` em
+ * `number`…", "Padrão: o `saved` das mensagens") não conta.
  */
-export function formatType(raw) {
-  const members = splitTopLevel(raw).filter((member) => member !== "undefined");
-  if (members.length === 1) return unwrap(members[0]);
-  const single = members.join(" | ");
-  if (single.length <= unionWidth) return single;
-  const lines = [];
-  let line = "";
-  for (const member of members) {
-    const next = line === "" ? member : `${line} | ${member}`;
-    if (line !== "" && next.length > unionWidth) {
-      lines.push(line);
-      line = member;
-    } else {
-      line = next;
-    }
-  }
-  lines.push(line);
-  return lines.join("\n| ");
+export function tsdocDefault(description) {
+  return /Padrão:?\s*`([^`]+)`(?=\s*(?:[.;()]|$))/.exec(description)?.[1];
 }
 
-/** O padrão escrito no TSDoc (`Padrão: \`x\``), quando o docgen não acha um. */
-export function tsdocDefault(description) {
-  return /Padrão:?\s*`([^`]+)`/.exec(description)?.[1];
+/**
+ * O padrão na forma do JSON: literal de JS (string sempre com aspas duplas,
+ * número, booleano, `null`, objeto ou array literal). Expressão interna
+ * (`messages.x`, chamada, identificador) vira `undefined`.
+ *
+ * @param {string} raw o padrão como o TSDoc ou o docgen o escrevem.
+ * @param {{ literals: Set<string>, admitsString: boolean }} type o que o tipo da prop aceita.
+ * @param {"tsdoc" | "docgen"} source o docgen tira as aspas do literal de string.
+ */
+export function normalizeDefault(raw, type, source) {
+  const value = String(raw).trim();
+  if (/^(true|false|null|undefined|-?\d+(\.\d+)?)$/.test(value)) return value;
+  const quoted = /^(["'])(.*)\1$/s.exec(value);
+  if (quoted) return JSON.stringify(quoted[2]);
+  if (type.literals.has(JSON.stringify(value))) return JSON.stringify(value);
+  if (source === "docgen" && type.admitsString && !/[.(){}[\]=<>]/.test(value)) {
+    return JSON.stringify(value);
+  }
+  if (/^[[{]/.test(value) && !/[A-Za-z_$][\w$]*\s*[.(]/.test(value)) return value;
+  return undefined;
+}
+
+// O que o tipo da prop aceita: os literais da união e se aceita `string`.
+function typeInfo(prop, type) {
+  const members = [
+    ...splitTopLevel(type),
+    ...(prop.type.value ?? []).map((option) => String(option.value)),
+  ];
+  return {
+    literals: new Set(members.filter((member) => /^"/.test(member))),
+    admitsString: members.some((member) => /\bstring\b/.test(member)),
+  };
 }
 
 // Nome de componente: PascalCase (fora constantes como `SUCCESS_VISIBLE_MS`).
@@ -133,19 +130,59 @@ function literalsOf(checker, symbol) {
   return values;
 }
 
-// As chaves do tipo de `slots` na primeira assinatura do componente.
-function slotsOf(checker, symbol) {
+// O tipo das props: o do 1º parâmetro da 1ª assinatura do componente.
+function propsTypeOf(checker, symbol) {
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
-  if (!declaration) return [];
+  if (!declaration) return undefined;
   const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);
   const parameter = type.getCallSignatures()[0]?.parameters[0];
-  if (!parameter) return [];
-  const slots = checker.getTypeOfSymbol(parameter).getProperty("slots");
-  if (!slots) return [];
+  return parameter ? checker.getTypeOfSymbol(parameter) : undefined;
+}
+
+// As chaves do tipo (não nulo) de uma prop do kit: `slots`, `classNames`. A
+// prop de mesmo nome que vem de fora (o `classNames` do `react-day-picker`)
+// não conta.
+function keysOf(checker, propsType, name) {
+  const property = propsType?.getProperty(name);
+  const declarations = property?.declarations ?? [];
+  if (!property || !declarations.some((item) => isOwnDeclaration(item.getSourceFile().fileName))) {
+    return [];
+  }
   return checker
-    .getNonNullableType(checker.getTypeOfSymbol(slots))
+    .getNonNullableType(checker.getTypeOfSymbol(property))
     .getProperties()
-    .map((property) => property.name);
+    .map((item) => item.name);
+}
+
+// Os pacotes de onde vêm as props repassadas (as que não são do kit).
+function inheritsOf(propsType) {
+  const packages = new Set();
+  for (const property of propsType?.getProperties() ?? []) {
+    const owners = (property.declarations ?? []).map((item) =>
+      packageOf(item.getSourceFile().fileName),
+    );
+    if (owners.some((owner) => owner === undefined || ownPackages.has(owner))) continue;
+    for (const owner of owners) if (owner) packages.add(owner);
+  }
+  return [...packages].sort();
+}
+
+// A descrição de uma prop declarada em mais de um membro de uma união de
+// props (overload): a da primeira declaração, sem colar as outras.
+function firstDescription(propsType, name) {
+  const declarations = propsType?.getProperty(name)?.declarations ?? [];
+  if (declarations.length < 2) return undefined;
+  const jsDoc = ts.getJSDocCommentsAndTags(declarations[0]).find((node) => ts.isJSDoc(node));
+  return jsDoc ? (ts.getTextOfJSDocComment(jsDoc.comment) ?? "").trim() : undefined;
+}
+
+// As partes de `classNames` na ordem de `<nome>Parts`, quando a lista existe.
+function ordered(keys, preferred) {
+  const rank = (key) => {
+    const at = preferred.indexOf(key);
+    return at === -1 ? preferred.length : at;
+  };
+  return [...keys].sort((a, b) => rank(a) - rank(b));
 }
 
 /**
@@ -166,7 +203,18 @@ export function extractApi({ files, entries }) {
   const parser = docgen.withCompilerOptions(compilerOptions, {
     savePropValueAsString: true,
     shouldRemoveUndefinedFromOptional: true,
-    propFilter: (prop) => (prop.declarations ?? []).some((item) => isOwnDeclaration(item.fileName)),
+    // Os literais da união (também atrás de um alias, como `KitVariant`): o
+    // padrão sem aspas do docgen volta a ter aspas quando é um deles.
+    shouldExtractValuesFromUnion: true,
+    // Prop sem declaração vem de um tipo mapeado sobre um literal do kit (as
+    // chaves do `VariantProps` do `cva`): é do pacote. As do DOM, do React e
+    // do Base UI sempre têm declaração, no `node_modules`.
+    propFilter: (prop) => {
+      const declarations = prop.declarations ?? [];
+      return (
+        declarations.length === 0 || declarations.some((item) => isOwnDeclaration(item.fileName))
+      );
+    },
   });
   const components = parser.parseWithProgramProvider(files, () => program);
 
@@ -181,36 +229,49 @@ export function extractApi({ files, entries }) {
       if (!target || target.file !== path.resolve(component.filePath)) continue;
       seen.add(name);
 
+      const propsType = propsTypeOf(checker, target.symbol);
       const props = [];
       const events = [];
       for (const prop of Object.values(component.props)) {
-        const type = formatType(prop.type.name);
+        const type = cleanType(prop.type.raw ?? prop.type.name);
+        const description = firstDescription(propsType, prop.name) ?? prop.description;
         if (/^on[A-Z]/.test(prop.name)) {
-          events.push({ name: prop.name, type, description: prop.description });
+          events.push({ name: prop.name, type, description });
           continue;
         }
-        const fallback = tsdocDefault(prop.description);
-        const value = prop.defaultValue?.value;
-        const found = value === undefined || value === null ? fallback : String(value);
+        // O TSDoc vence (é o que o autor quis dizer); sem ele, o do docgen.
+        const accepts = typeInfo(prop, type);
+        const fromTsdoc = tsdocDefault(description);
+        const fromDocgen = prop.defaultValue?.value;
+        const found =
+          (fromTsdoc === undefined ? undefined : normalizeDefault(fromTsdoc, accepts, "tsdoc")) ??
+          (fromDocgen === undefined || fromDocgen === null
+            ? undefined
+            : normalizeDefault(fromDocgen, accepts, "docgen"));
         props.push({
           name: prop.name,
           type,
           ...(found === undefined ? {} : { default: found }),
-          description: prop.description,
+          description,
           required: prop.required,
         });
       }
 
-      const partsName = `${name[0].toLowerCase()}${name.slice(1)}Parts`;
-      const parts = exported.get(partsName);
+      // As partes são as chaves do tipo de `classNames` (vale também para a
+      // peça que reusa a lista de outra); `<nome>Parts` só dá a ordem.
+      const partsList = exported.get(`${name[0].toLowerCase()}${name.slice(1)}Parts`);
       const doc = {
         name,
         description: component.description,
         import: entry.import,
         props,
         events,
-        slots: slotsOf(checker, target.symbol),
-        parts: parts ? literalsOf(checker, parts.symbol) : [],
+        slots: keysOf(checker, propsType, "slots"),
+        parts: ordered(
+          keysOf(checker, propsType, "classNames"),
+          partsList ? literalsOf(checker, partsList.symbol) : [],
+        ),
+        inherits: inheritsOf(propsType),
       };
       result.push({ path: entry.dir ? `${entry.dir}/${name}` : name, doc });
     }
@@ -230,6 +291,7 @@ function sourceFiles(dir) {
 /** Grava cada `ApiDoc` e o índice (`index.json`) em cada pasta de saída, do zero. */
 export function writeApi(docs, outDirs) {
   const index = {
+    version: apiVersion,
     components: docs.filter((item) => !item.path.includes("/")).map((item) => item.path),
     primitives: docs
       .filter((item) => item.path.startsWith("primitives/"))

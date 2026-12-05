@@ -10,17 +10,30 @@ export interface ApiDoc {
   description: string;
   /** O módulo do import: `@geminexus/reactify` ou `@geminexus/reactify/primitives`. */
   import: string;
+  /**
+   * As props declaradas no kit (as variantes do `cva` contam). `type` é o
+   * tipo como o TS escreve, numa linha; `default` é um literal de JS (string
+   * com aspas duplas, número, booleano, objeto) e falta quando o padrão não é
+   * um literal.
+   */
   props: { name: string; type: string; default?: string; description: string; required: boolean }[];
   /** As props `on*`. */
   events: { name: string; type: string; description: string }[];
   /** As chaves do tipo de `slots`. */
   slots: string[];
-  /** As partes de `classNames` (`<nome>Parts`). */
+  /** As chaves do tipo de `classNames`, na ordem de `<nome>Parts` quando a lista existe. */
   parts: string[];
+  /**
+   * Os pacotes cujas props a peça também aceita e repassa (`react` para as
+   * nativas do elemento, `@base-ui/react`); elas não entram em `props`.
+   */
+  inherits: string[];
 }
 
-/** Os nomes gerados: componentes (com página) e primitivos. */
+/** O `/api/index.json`: a versão do formato e os nomes gerados. */
 export interface ApiIndex {
+  /** Muda quando o formato do `ApiDoc` quebra. */
+  version: number;
   components: string[];
   primitives: string[];
 }
