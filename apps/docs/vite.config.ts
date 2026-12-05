@@ -32,6 +32,24 @@ export default defineConfig({
     tailwindcss(),
     reactRouter(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // As deps pesadas que o kit usa em toda página (o Base UI com o
+        // Floating UI e o motion) saem em chunks próprios: nenhum passa de
+        // 500 kB e o cache de uma não cai quando o site muda.
+        codeSplitting: {
+          groups: [
+            { name: "base-ui", test: /node_modules[\\/](@base-ui|@floating-ui|tabbable)[\\/]/ },
+            {
+              name: "motion",
+              test: /node_modules[\\/](motion-dom|motion-utils|framer-motion)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   // O site importa o kit pelos caminhos públicos, resolvidos no fonte do
   // pacote: uma cópia só do kit e HMR sem build (o `tsconfig.json` tem os
   // `paths` equivalentes).

@@ -9,7 +9,7 @@ import { Container } from "@geminexus/reactify/components/shell/row/row";
 import { useMemo } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 
-import { useSiteLocale, type SiteMessages } from "../i18n";
+import { pageTitle, useSiteLocale, type SiteMessages } from "../i18n";
 import { resolvePath } from "../lib/locale";
 import type { TocItem } from "../lib/mdx-toc";
 import { buildNav, neighbors, type ContentEntry, type NavSection } from "../lib/nav";
@@ -55,7 +55,7 @@ export default function DocLayout() {
   const kitNav = useMemo(() => toKitNav(nav, messages), [nav, messages]);
   const toc = useToc();
   const { prev, next } = neighbors(nav, resolved.slug);
-  const title = entry ? `${entry.title} · Reactify` : "Reactify";
+  const title = pageTitle(messages, entry?.title);
 
   return (
     <AppShell

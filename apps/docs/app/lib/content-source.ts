@@ -119,3 +119,13 @@ export function pageRoutes(pages: SourcePage[], active: readonly string[]): Page
   }
   return routes;
 }
+
+/**
+ * As rotas do início nos idiomas ativos além do pt-BR (`/en`); o do pt-BR é
+ * o `index`. Sem elas, a marca e o "voltar ao início" de outro idioma dariam 404.
+ */
+export function homeRoutes(active: readonly string[]): { id: string; path: string }[] {
+  return active
+    .filter((locale) => locale !== defaultLocale)
+    .map((locale) => ({ id: `home:${locale}`, path: pathFor("", locale) }));
+}

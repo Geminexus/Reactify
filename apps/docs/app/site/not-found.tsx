@@ -2,7 +2,7 @@ import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-shell";
 import { Page } from "@geminexus/reactify/components/shell/page/page";
 
-import { useSiteLocale } from "../i18n";
+import { pageTitle, useSiteLocale } from "../i18n";
 import { pathFor } from "../lib/locale";
 import { SiteAppBar } from "./site-app-bar";
 
@@ -12,7 +12,7 @@ export function NotFound({ kind }: { kind: "notFound" | "error" }) {
   const title = kind === "notFound" ? messages.notFoundTitle : messages.errorTitle;
   return (
     <AppShell appBar={<SiteAppBar />} scroll="document">
-      <title>{`${title} · Reactify`}</title>
+      <title>{pageTitle(messages, title)}</title>
       <Page
         width="narrow"
         title={title}

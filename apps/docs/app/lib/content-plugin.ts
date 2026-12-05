@@ -10,7 +10,8 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
  * Plugin do índice do conteúdo: `virtual:docs-content` exporta `entries`
  * (`ContentEntry[]`), o frontmatter de todas as páginas, lido no Node. O menu
  * e o anterior/próxima leem o índice sem carregar o corpo de cada página.
- * Mudar uma página no dev invalida o índice e recarrega.
+ * Mudar uma página no dev invalida o índice e recarrega; criar ou apagar uma
+ * reinicia o servidor (as rotas mudam).
  */
 export function contentIndex(contentDir: string): Plugin {
   const inContent = (file: string) =>
@@ -34,9 +35,14 @@ export function contentIndex(contentDir: string): Plugin {
         }
         server.ws.send({ type: "full-reload" });
       };
-      server.watcher.on("add", reload);
+      // Página nova ou apagada muda as rotas, que o `app/routes.ts` lê do
+      // disco ao subir: o servidor reinicia para relê-las.
+      const restart = (file: string) => {
+        if (inContent(file)) void server.restart();
+      };
+      server.watcher.on("add", restart);
       server.watcher.on("change", reload);
-      server.watcher.on("unlink", reload);
+      server.watcher.on("unlink", restart);
     },
   };
 }
