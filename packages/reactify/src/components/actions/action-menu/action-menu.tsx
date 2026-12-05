@@ -39,9 +39,11 @@ export const actionMenuParts = ["popup", "item", "icon", "reason", "separator"] 
 export type ActionMenuPart = (typeof actionMenuParts)[number];
 
 /**
- * Sem `trigger`, as props nativas do botão (`id`, `data-*`, `aria-*`,
- * handlers) e as de estilo (`variant`, `color`, `disabled` com motivo) vão ao
- * botão de reticências; com `trigger`, ao elemento dado. Props de botão-link
+ * As props nativas do botão (`id`, `data-*`, `aria-*`, handlers) vão ao
+ * botão de reticências ou, com `trigger`, ao elemento dado. As de estilo
+ * (`variant`, `color`, `disabled` com motivo) valem só no botão de
+ * reticências: com `trigger`, ficam de fora e avisam em dev (estilize e
+ * desabilite o próprio elemento). Props de botão-link
  * (`href`, `target`, `render`) e de estado do `Button` (`loading`, `success`)
  * ficam de fora: o ativador só abre o menu.
  */
@@ -113,6 +115,9 @@ export function ActionMenu(allProps: ActionMenuProps) {
     classNames,
     ref,
     "aria-label": ariaLabel,
+    variant,
+    color,
+    disabled,
     ...nativeProps
   } = useKitDefaults("ActionMenu", allProps);
   const { messages, icons } = useKit();
@@ -159,6 +164,21 @@ export function ActionMenu(allProps: ActionMenuProps) {
     // sempre que o conteúdo dele pode ter mudado.
   }, [trigger, ownAriaLabel, appName]);
 
+  // Só o que o app passou nesta instância avisa: um padrão do `KitDefaults`
+  // vale para as reticências e fica mudo com `trigger`.
+  const styleWithTrigger =
+    Boolean(trigger) &&
+    (allProps.variant !== undefined ||
+      allProps.color !== undefined ||
+      allProps.disabled !== undefined);
+  useEffect(() => {
+    if (!styleWithTrigger) return;
+    // No elemento dado, viram atributos soltos (`disabled="motivo"` perderia a dica).
+    warnOnce(
+      "ActionMenu: `variant`, `color` e `disabled` valem só no botão de reticências; com `trigger`, ficam de fora. Passe-os ao próprio elemento do `trigger`.",
+    );
+  }, [styleWithTrigger]);
+
   if (visibleActions(actions).length === 0) return null;
 
   let activator: ReactElement;
@@ -176,9 +196,10 @@ export function ActionMenu(allProps: ActionMenuProps) {
   } else {
     activator = (
       <Button
-        variant="text"
-        color="neutral"
         {...nativeProps}
+        variant={variant ?? "text"}
+        color={color ?? "neutral"}
+        disabled={disabled}
         ref={ref}
         size="icon"
         rounded={rounded}
