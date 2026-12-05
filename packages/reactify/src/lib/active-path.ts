@@ -8,8 +8,19 @@ export interface PathCandidate {
   disabled?: boolean | string;
 }
 
-// Esquema (`https:`, `mailto:`) ou `//host`: leva para fora do app.
-const externalHref = /^[a-z][a-z0-9+.-]*:|^\/\//i;
+// Esquema (`https:`, `mailto:`) ou dois separadores no começo (`//host`, e
+// também `/\host` e `\\host`, que o navegador lê como `//host`).
+const externalHref = /^(?:[a-z][a-z0-9+.-]*:|[\\/]{2})/i;
+
+/**
+ * O destino leva para fora do app? Decide pela forma do texto, sem ler a
+ * página (o servidor e o cliente concordam). Tab e quebra de linha saem antes,
+ * como o parser de URL do navegador faz (`java\nscript:`, `/\t/host`). Interno:
+ * usado pela navegação ativa e pelos links do `Markdown`.
+ */
+export function isExternalHref(href: string): boolean {
+  return externalHref.test(href.replace(/[\t\n\r]/g, "").trimStart());
+}
 
 // Sem `?query` e `#hash`, e sem a barra final (exceto a raiz `/`).
 export function normalizePath(path: string): string {
@@ -34,7 +45,7 @@ export function matchActivePath(
   let bestId: string | undefined;
   let bestLength = -1;
   for (const candidate of candidates) {
-    if (candidate.disabled || externalHref.test(candidate.href)) continue;
+    if (candidate.disabled || isExternalHref(candidate.href)) continue;
     const href = normalizePath(candidate.href);
     // Sem caminho (`""`, `#secao`, `?q=1`): casaria qualquer rota.
     if (!href.startsWith("/")) continue;

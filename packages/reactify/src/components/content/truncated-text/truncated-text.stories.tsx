@@ -1,3 +1,5 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
+
 import { TruncatedText, TruncatedTextGroup } from "./truncated-text";
 import { Card } from "../card/card";
 import { productImage } from "../card/product-card.fixtures";
@@ -10,7 +12,7 @@ const describedProducts = [
     alt: "Garrafa térmica verde de tampa preta",
     price: "R$ 69,90",
     description:
-      "Parede dupla de inox: mantém o café quente por 12 horas e a água gelada por 24. Tampa rosqueável com trava, alça dobrável e boca larga para pôr gelo e lavar com escova.",
+      "Parede dupla de inox: mantém o café quente por 12 horas e a água gelada por 24. Tampa rosqueável com trava, alça dobrável e boca larga para pôr gelo e lavar com escova. Não vai à lava-louças nem ao micro-ondas.",
   },
   {
     name: "Caneca de cerâmica 350 ml",
@@ -208,6 +210,21 @@ export const DuasLinhas = meta.story({
       </div>
     </TruncatedTextGroup>
   ),
+  // No navegador o corte é real: a descrição longa corta na altura, vira
+  // parada de Tab e abre o tooltip; a curta cabe e não é parada de Tab.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [long, short] = describedProducts.map((product) => canvas.getByText(product.description));
+    await waitFor(() => expect(long).toHaveAttribute("tabindex", "0"));
+    await expect(short).not.toHaveAttribute("tabindex");
+
+    await userEvent.hover(long);
+    const body = within(canvasElement.ownerDocument.body);
+    await waitFor(() =>
+      expect(body.getAllByText(describedProducts[0].description)).toHaveLength(2),
+    );
+    await userEvent.unhover(long);
+  },
 });
 
 export const TermoEmDestaque = meta.story({

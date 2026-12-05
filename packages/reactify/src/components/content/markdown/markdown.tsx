@@ -2,6 +2,7 @@ import {
   Component,
   lazy,
   Suspense,
+  useEffect,
   useMemo,
   useState,
   type CSSProperties,
@@ -136,8 +137,9 @@ export interface MarkdownProps {
   /**
    * Onde abre o link externo (com esquema, como `https://`): `"new-tab"`
    * (padrão) abre em nova aba com `rel="noreferrer noopener"`; `"same-tab"`
-   * abre na mesma. O link relativo (`/pedidos/42`) abre sempre na mesma aba,
-   * pelo `linkRenderer` do `KitProvider`.
+   * abre na mesma. O link relativo (`/pedidos/42`) e o absoluto da origem da
+   * tela abrem sempre na mesma aba, pelo `linkRenderer` do `KitProvider` (o da
+   * mesma origem, depois da montagem: no servidor ele sai como externo).
    */
   externalLinks?: MarkdownExternalLinks;
 }
@@ -146,6 +148,17 @@ export interface MarkdownProps {
 export type MarkdownExternalLinks = "new-tab" | "same-tab";
 
 const noOrigins: ReadonlyArray<string> = [];
+
+/**
+ * A origem da tela, lida num efeito: o primeiro render (no servidor e na
+ * hidratação) não toca em `window` e decide igual nos dois lados. Uma leitura
+ * por `Markdown`, para as imagens e os links dele.
+ */
+function usePageOrigin(): string | undefined {
+  const [origin, setOrigin] = useState<string>();
+  useEffect(() => setOrigin(window.location.origin), []);
+  return origin;
+}
 
 /** Falha ao baixar o módulo do renderizador (rede, chunk ausente). */
 class MarkdownLoadError extends Error {}
@@ -228,6 +241,7 @@ export function Markdown(props: MarkdownProps) {
   const allowedKey = allowedImageOrigins.join(" ");
   const { messages, linkRenderer } = useKit();
   const externalLabel = messages.externalImage;
+  const pageOrigin = usePageOrigin();
   const customization = useMemo<MarkdownCustomization>(
     () => ({
       classNames,
@@ -236,8 +250,9 @@ export function Markdown(props: MarkdownProps) {
       externalLabel,
       externalLinks,
       linkRenderer,
+      pageOrigin,
     }),
-    [classNames, slots, allowedKey, externalLabel, externalLinks, linkRenderer],
+    [classNames, slots, allowedKey, externalLabel, externalLinks, linkRenderer, pageOrigin],
   );
   const source = useMemo(
     () => (streaming ? closePartialMarkdown(children) : children),

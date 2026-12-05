@@ -14,6 +14,8 @@ import {
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
 import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
+// Sem renderer: `<a href>` comum, que recarrega a página.
+import { anchorLink } from "./anchor-link";
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
@@ -57,13 +59,6 @@ export type LinkRenderer = (
   children: ReactNode,
   props: LinkRenderProps,
 ) => ReactElement;
-
-/** Sem renderer: `<a href>` comum, que recarrega a página. */
-const anchorLink: LinkRenderer = (href, children, props) => (
-  <a href={href} {...props}>
-    {children}
-  </a>
-);
 
 export interface KitContextValue {
   messages: KitMessages;

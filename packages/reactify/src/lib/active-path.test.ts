@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { matchActivePath } from "./active-path";
+import { isExternalHref, matchActivePath } from "./active-path";
 import { findActiveNavId, type NavConfig } from "../components/shell/nav/nav";
 
 describe("matchActivePath", () => {
@@ -93,5 +93,30 @@ describe("findActiveNavId", () => {
 
   it("sem casamento, devolve undefined", () => {
     expect(findActiveNavId(nav, "/outra")).toBe(undefined);
+  });
+
+  it("/\\host é outro site para o navegador: nunca é a página aberta", () => {
+    const outside: NavConfig = [
+      { id: "main", items: [{ id: "evil", label: "Promoções", href: "/\\evil.site" }] },
+    ];
+    expect(findActiveNavId(outside, "/\\evil.site")).toBe(undefined);
+  });
+});
+
+describe("isExternalHref", () => {
+  it.each([
+    "https://example.com/pedidos",
+    "mailto:a@example.com",
+    "//example.com/pedidos",
+    "/\\example.com/pedidos",
+    "\\\\example.com/pedidos",
+    "/\t/example.com/pedidos",
+    "java\nscript:alert(1)",
+  ])("leva para fora do app (%j)", (href) => {
+    expect(isExternalHref(href)).toBe(true);
+  });
+
+  it.each(["/pedidos/42", "pedidos/42", "#topo", "?q=1", ""])("fica no app (%j)", (href) => {
+    expect(isExternalHref(href)).toBe(false);
   });
 });
