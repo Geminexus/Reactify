@@ -1,6 +1,7 @@
 import { actionBarParts } from "../components/actions/action-bar/action-bar";
 import { actionMenuParts } from "../components/actions/action-menu/action-menu";
 import { buttonParts } from "../components/actions/button/button";
+import { contextMenuParts } from "../components/actions/context-menu/context-menu";
 import { cardParts } from "../components/content/card/card";
 import { chipParts } from "../components/content/chip/chip";
 import { codeBlockParts } from "../components/content/code-block/code-block";
@@ -113,6 +114,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: true,
   },
+  ContextMenu: { where: "ContextMenu", parts: contextMenuParts, root: true, slots: false },
   Container: { where: "Container", parts: null, root: true, slots: false },
   DataTable: { where: "DataTable", parts: dataTableParts, root: true, slots: true },
   DateField: { where: "campo date", parts: dateFieldParts, root: false, slots: false },

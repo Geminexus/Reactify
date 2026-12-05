@@ -14,6 +14,7 @@
 export * from "./components/actions/button/button";
 export * from "./components/actions/action-menu/action-menu";
 export * from "./components/actions/action-bar/action-bar";
+export * from "./components/actions/context-menu/context-menu";
 
 // Conteúdo
 export * from "./components/content/card/card";

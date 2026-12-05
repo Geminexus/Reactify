@@ -7,6 +7,7 @@ import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
 import type { ActionBarProps } from "../components/actions/action-bar/action-bar";
 import type { ActionMenuProps } from "../components/actions/action-menu/action-menu";
+import type { ContextMenuProps } from "../components/actions/context-menu/context-menu";
 import type { ButtonProps } from "../components/actions/button/button";
 import type { CardProps } from "../components/content/card/card";
 import type { ChipProps, ChipVariant } from "../components/content/chip/chip";
@@ -151,6 +152,7 @@ export interface KitComponentDefaults {
    * padrões ficam nesse provider.
    */
   Confirmation: Pick<ConfirmationProps, "className" | "classNames" | "slots">;
+  ContextMenu: Pick<ContextMenuProps, "className" | "classNames">;
   Container: Pick<ContainerProps, "width" | "gutters" | "className">;
   DataTable: Pick<
     DataTableProps<never>,
@@ -357,6 +359,7 @@ const valueKeys: ValueKeys = {
   Collection: { pageSize: false },
   CommandPalette: { closeOnSelect: false },
   Confirmation: {},
+  ContextMenu: {},
   Container: { width: false, gutters: false },
   DataTable: {
     density: true,

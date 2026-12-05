@@ -1,25 +1,20 @@
-import { useId, type ReactNode } from "react";
+import { cloneElement, type ReactElement, type ReactNode } from "react";
 
-import { Button } from "../button/button";
+import { Button, type ButtonProps } from "../button/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLinkItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../../primitives/dropdown-menu";
 import { useKit } from "../../../lib/kit-provider";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import type { KitIcons } from "../../../lib/icons";
 import { useKitDefaults } from "../../../lib/kit-defaults";
-import { IconSlot } from "../../../lib/icon-slot";
-import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
 import type { ConfirmOptions } from "../../feedback/confirm-dialog/confirm-dialog";
-import { runAction } from "./run-action";
+import { ActionMenuItems } from "./action-menu-items";
 
 interface ActionBase {
   /** Chave estável da ação na lista. */
@@ -90,8 +85,22 @@ export function actionIcon(action: Omit<ActionConfig, "id">, icons: KitIcons): R
 export const actionMenuParts = ["popup", "item", "icon", "reason", "separator"] as const;
 export type ActionMenuPart = (typeof actionMenuParts)[number];
 
-export interface ActionMenuProps {
-  /** Classes extras no botão de reticências; vencem as do kit no merge. */
+/**
+ * Sem `trigger`, as props nativas (`id`, `data-*`, `aria-*`, `disabled` com
+ * motivo, `variant`, `color`) vão ao botão de reticências; com `trigger`, ao
+ * elemento dado.
+ */
+export interface ActionMenuProps extends Omit<
+  ButtonProps,
+  "children" | "size" | "className" | "classNames" | "onClick"
+> {
+  /**
+   * Elemento que abre o menu no lugar do botão de reticências ("Exportar ▾"):
+   * vira o ativador, com o papel e o estado de menu. Padrão: o botão de
+   * reticências.
+   */
+  trigger?: ReactElement;
+  /** Classes extras no ativador (o botão de reticências ou o `trigger`); vencem as do kit no merge. */
   className?: string;
   /** Classes por parte (`actionMenuParts`); somam às do kit e às dos padrões. */
   classNames?: ClassNames<ActionMenuPart>;
@@ -101,135 +110,64 @@ export interface ActionMenuProps {
    * do rótulo), `destructive?`, `loading?` e `confirm?` (pergunta antes de rodar).
    */
   actions: ReadonlyArray<ActionConfig>;
-  /** Nome acessível do botão que abre o menu. Sem ele, o `moreActions` das mensagens. */
+  /**
+   * Nome acessível do botão de reticências. Sem ele, o `moreActions` das
+   * mensagens. Com `trigger`, o nome vem do próprio elemento.
+   */
   label?: string;
   /** Raio do botão de reticências no lugar do raio do papel do botão (dentro de um quadro, o raio aninhado). */
   rounded?: KitRounded;
 }
 
 /**
- * Menu de ações atrás do botão de reticências. As destrutivas vão para o fim,
- * separadas das demais. Sem ação visível, não desenha nada.
+ * Menu de ações atrás do botão de reticências, ou de um ativador livre
+ * (`trigger`). As destrutivas vão para o fim, separadas das demais. Sem ação
+ * visível, não desenha nada.
+ *
+ * @example
+ * <ActionMenu actions={[{ id: "duplicate", label: "Duplicar", onSelect: duplicate }]} />
  *
  * `rounded` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `ActionMenu`, ou a `global`); `className` e `classNames` também.
  */
 export function ActionMenu(allProps: ActionMenuProps) {
-  const { actions, label, rounded, className, classNames } = useKitDefaults("ActionMenu", allProps);
+  const { actions, trigger, label, rounded, className, classNames, ...nativeProps } =
+    useKitDefaults("ActionMenu", allProps);
   const { messages, icons } = useKit();
-  const visible = visibleActions(actions);
-  if (visible.length === 0) return null;
-  const regular = visible.filter((action) => !action.destructive);
-  const destructive = visible.filter((action) => action.destructive);
+  if (visibleActions(actions).length === 0) return null;
+
+  // As props nativas vão ao ativador: o botão de reticências ou o elemento
+  // dado, cujas classes somam às do `className`.
+  const activator = trigger ? (
+    cloneElement(trigger as ReactElement<{ className?: string }>, {
+      ...nativeProps,
+      ...(className && {
+        className: cn((trigger.props as { className?: string }).className, className),
+      }),
+    })
+  ) : (
+    <Button
+      variant="text"
+      color="neutral"
+      {...nativeProps}
+      size="icon"
+      rounded={rounded}
+      className={className}
+      aria-label={label ?? nativeProps["aria-label"] ?? messages.moreActions}
+    >
+      {icons.more}
+    </Button>
+  );
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="text"
-            color="neutral"
-            size="icon"
-            rounded={rounded}
-            className={className}
-            aria-label={label ?? messages.moreActions}
-          >
-            {icons.more}
-          </Button>
-        }
-      />
+      <DropdownMenuTrigger render={activator} />
       <DropdownMenuContent
         align="end"
         className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
       >
-        {regular.map((action) => (
-          <ActionMenuItem key={action.id} action={action} classNames={classNames} />
-        ))}
-        {regular.length > 0 && destructive.length > 0 && (
-          <DropdownMenuSeparator className={classNames?.separator} />
-        )}
-        {destructive.map((action) => (
-          <ActionMenuItem key={action.id} action={action} classNames={classNames} />
-        ))}
+        <ActionMenuItems actions={actions} classNames={classNames} />
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-function ActionMenuItem({
-  action,
-  classNames,
-}: {
-  action: ActionConfig;
-  classNames?: ClassNames<ActionMenuPart>;
-}) {
-  const labelId = useId();
-  const reasonId = useId();
-  const { linkRenderer: renderLink, icons } = useKit();
-  // Em andamento, o indicador do kit (girando; parado com movimento reduzido)
-  // ocupa a casa do ícone.
-  const icon = action.loading ? (
-    <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
-  ) : (
-    actionIcon(action, icons)
-  );
-  const reason = disabledReason(action);
-  const content = (
-    <>
-      {icon && <IconSlot className={cn("mt-0.5", classNames?.icon)}>{icon}</IconSlot>}
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span id={labelId}>{action.label}</span>
-        {reason && (
-          <span
-            id={reasonId}
-            className={cn("text-meta font-normal whitespace-normal", classNames?.reason)}
-          >
-            {reason}
-          </span>
-        )}
-      </span>
-    </>
-  );
-  // O motivo precisa ser legível: no lugar da opacidade do primitivo, só o
-  // rótulo e o ícone ficam apagados.
-  const className = cn(
-    "min-h-11 items-start py-2 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9",
-    classNames?.item,
-  );
-  const variant = action.destructive ? "destructive" : "default";
-
-  // Navegação habilitada vira link; desabilitada, item comum (link não tem
-  // estado desabilitado).
-  if (action.href !== undefined && !action.disabled && !action.loading) {
-    return (
-      <DropdownMenuLinkItem
-        variant={variant}
-        // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props do
-        // elemento devolvido vencem as do item.
-        render={renderLink(action.href, content, {})}
-        closeOnClick
-        // Link não pergunta: o `runAction` avisa em dev se vier `confirm`.
-        onClick={() => void runAction(action)}
-        aria-labelledby={labelId}
-        className={className}
-      >
-        {content}
-      </DropdownMenuLinkItem>
-    );
-  }
-
-  return (
-    <DropdownMenuItem
-      variant={variant}
-      disabled={Boolean(action.disabled) || action.loading === true}
-      // O menu fecha no clique; a confirmação, se houver, abre em seguida.
-      onClick={() => void runAction(action)}
-      aria-busy={action.loading || undefined}
-      aria-labelledby={labelId}
-      aria-describedby={reason ? reasonId : undefined}
-      className={className}
-    >
-      {content}
-    </DropdownMenuItem>
   );
 }

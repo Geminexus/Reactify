@@ -119,6 +119,48 @@ describe("ActionMenu", () => {
     error.mockRestore();
   });
 
+  it("trigger livre abre o menu", async () => {
+    const user = userEvent.setup();
+    const onCsv = vi.fn();
+    render(
+      <ActionMenu
+        trigger={<button type="button">Exportar ▾</button>}
+        actions={[
+          { id: "csv", label: "Exportar CSV", onSelect: onCsv },
+          { id: "pdf", label: "Exportar PDF", onSelect: vi.fn() },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Exportar ▾" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Exportar CSV" }));
+    expect(onCsv).toHaveBeenCalledTimes(1);
+  });
+
+  it("props nativas vão ao ativador", () => {
+    const actions = [{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }];
+    const { unmount } = render(
+      <ActionMenu actions={actions} id="menu-pedido" data-row="PED-1042" />,
+    );
+    const ellipsis = screen.getByRole("button", { name: "Mais ações" });
+    expect(ellipsis).toHaveAttribute("id", "menu-pedido");
+    expect(ellipsis).toHaveAttribute("data-row", "PED-1042");
+    unmount();
+
+    render(
+      <ActionMenu
+        actions={actions}
+        trigger={<button type="button">Exportar ▾</button>}
+        id="menu-exportar"
+        data-row="PED-1042"
+      />,
+    );
+    const free = screen.getByRole("button", { name: "Exportar ▾" });
+    expect(free).toHaveAttribute("id", "menu-exportar");
+    expect(free).toHaveAttribute("data-row", "PED-1042");
+  });
+
   it("sem ação visível não desenha o menu", () => {
     render(
       <ActionMenu
