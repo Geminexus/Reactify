@@ -10,7 +10,7 @@ import {
 } from "@geminexus/reactify/primitives/code-block";
 import { FileJsonIcon } from "lucide-react";
 import { useId } from "react";
-import { data, Link } from "react-router";
+import { data, Link, useLoaderData, type LoaderFunctionArgs } from "react-router";
 
 import { loadTypeDoc, typeJsonHref, type TypeDoc } from "../api/api-doc";
 import { primitiveFamilySlugs } from "../doc/docs";
@@ -20,13 +20,17 @@ import { pathFor } from "../lib/locale";
 import type { NavSection } from "../lib/nav";
 import { DocText } from "../page/api-table";
 import type { RouteHeader, RouteHeaderHandle } from "../site/doc-layout";
-import type { Route } from "./+types/api-type";
+
+// Tipos à mão, sem o `./+types/api-type`: a rota só existe quando há tipos em
+// `generated/api` (`routes.ts`), que não vem no clone; sem ela, o typegen não
+// gera o tipo de rota e o typecheck quebraria.
+type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 // O tipo sai do JSON gerado no build (`scripts/build-api.mjs`, o dicionário em
 // `generated/api/types/`); a rota é pré-renderizada para cada um
 // (`react-router.config.ts`).
-export async function loader({ params }: Route.LoaderArgs) {
-  const doc = await loadTypeDoc(params.name);
+export async function loader({ params }: LoaderFunctionArgs) {
+  const doc = await loadTypeDoc(params.name ?? "");
   if (!doc) throw data(null, { status: 404 });
   // A família de cada primitivo que usa o tipo: o link de "Usado em".
   const all = await primitiveFamilySlugs();
@@ -149,7 +153,8 @@ function UsedIn({ doc, families }: { doc: TypeDoc; families: Readonly<Record<str
 }
 
 /** A página de um tipo do kit: a definição realçada, o TSDoc e onde é usado. */
-export default function ApiTypePage({ loaderData }: Route.ComponentProps) {
+export default function ApiTypePage() {
+  const loaderData = useLoaderData<LoaderData>();
   const { doc } = loaderData;
   const { messages } = useSiteLocale();
   const titleId = useId();
