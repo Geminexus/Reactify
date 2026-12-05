@@ -82,8 +82,12 @@ export interface SearchMessages {
   apiGroup: string;
   /** Cabeçalho do grupo quando a busca não acha nada (o texto buscado segue no campo). */
   noResults: string;
-  /** O que o leitor de tela ouve quando a lista muda (`count` já formatado). */
-  resultsCount: (total: number, count: string) => string;
+  /**
+   * O que o leitor de tela ouve quando a busca termina (`count` já formatado).
+   * Leva o termo buscado: duas buscas com o mesmo total mudam o texto e são
+   * anunciadas de novo.
+   */
+  resultsCount: (total: number, count: string, query: string) => string;
   /** O link para a lista de todas as peças. */
   allComponents: string;
   /** O grupo do aviso, quando a busca não funciona. */
@@ -100,8 +104,11 @@ export interface SearchMessages {
 export interface LlmsMessages {
   /** A frase do site, no `>` do `llms.txt`. */
   summary: string;
-  /** O parágrafo que explica os arquivos (links já com a base). */
-  intro: (links: { full: string; components: string }) => string;
+  /**
+   * O parágrafo que explica os arquivos. Os links e o `example` (o `.md` de
+   * uma página, para mostrar o formato) já vêm com a base do build.
+   */
+  intro: (links: { full: string; components: string; example: string }) => string;
   /** A seção das páginas de API no `llms.txt`. */
   api: string;
   /** O link do JSON na página de API em Markdown. */
@@ -178,7 +185,10 @@ export const ptBR: SiteMessages = {
     start: "Seções",
     apiGroup: "API",
     noResults: "Nada encontrado",
-    resultsCount: (total, count) => (total === 1 ? "1 resultado" : `${count} resultados`),
+    resultsCount: (total, count, query) =>
+      total === 0
+        ? `Nada encontrado para “${query}”`
+        : `${total === 1 ? "1 resultado" : `${count} resultados`} para “${query}”`,
     allComponents: "Todos os componentes",
     unavailable: "Busca indisponível",
     devOnly: "A busca só funciona no site gerado",
@@ -189,8 +199,8 @@ export const ptBR: SiteMessages = {
   llms: {
     summary:
       "Kit de UI para React (@geminexus/reactify): casca, formulário, dados e feedback, com tema por tokens e customização em camadas.",
-    intro: ({ full, components }) =>
-      `Cada página tem a versão em Markdown no mesmo endereço, sem a barra final e com \`.md\` no fim (\`/componentes/chip.md\`). A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
+    intro: ({ full, components, example }) =>
+      `Cada página tem a versão em Markdown no mesmo endereço, sem a barra final e com \`.md\` no fim (\`${example}\`). A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
     api: "API",
     apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
   },

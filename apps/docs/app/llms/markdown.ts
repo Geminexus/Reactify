@@ -362,6 +362,7 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
     messages.llms.intro({
       full: `${base}llms-full.txt`,
       components: `${base}llms-components.txt`,
+      example: markdownHref("/componentes/chip", base),
     }),
   ];
   const listed = pages.filter((page) => !page.internal);
