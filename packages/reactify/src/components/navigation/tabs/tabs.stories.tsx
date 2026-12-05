@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  BellIcon,
   CreditCardIcon,
   FileTextIcon,
   HistoryIcon,
@@ -7,14 +8,17 @@ import {
   PackageIcon,
   ReceiptIcon,
   RotateCcwIcon,
+  StoreIcon,
   TruckIcon,
   UserIcon,
+  UsersIcon,
 } from "lucide-react";
 
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { KitProvider } from "../../../lib/kit-provider";
 import { Button } from "../../actions/button/button";
+import { Chip } from "../../content/chip/chip";
 import { Tabs, type TabConfig } from "./tabs";
 import preview from "../../../../../../apps/docs/.storybook/preview";
 
@@ -77,6 +81,9 @@ const meta = preview.meta({
     label: "Seções do pedido",
     variant: "line",
     grow: false,
+    keepMounted: "visited",
+    direction: "horizontal",
+    align: "start",
     tabs: orderTabs,
   },
   argTypes: {
@@ -109,6 +116,32 @@ const meta = preview.meta({
         "Aba inicial sem controlar. Desabilitada ou inexistente avisa e cai na primeira habilitada.",
     },
     onValueChange: { action: "onValueChange" },
+    keepMounted: {
+      control: "inline-radio",
+      options: ["visited", true, false],
+      table: { defaultValue: { summary: '"visited"' } },
+      description:
+        "Painéis montados fora da aba ativa: `visited` (os já abertos; o que foi digitado sobrevive), `true` (todos) ou `false` (só o ativo).",
+    },
+    direction: {
+      control: "inline-radio",
+      options: ["horizontal", "vertical"],
+      table: { defaultValue: { summary: "horizontal" } },
+      description:
+        "`vertical`: lista à esquerda do painel, com as setas de cima e de baixo. Abaixo de `md` (768px) volta à horizontal.",
+    },
+    align: {
+      control: "inline-radio",
+      options: ["start", "center", "end"],
+      table: { defaultValue: { summary: "start" } },
+      description:
+        "Posição das abas na lista horizontal. Sem efeito com `grow` e na vertical; com estouro, a lista rola a partir do início.",
+    },
+    slots: {
+      control: false,
+      description:
+        "`tab`: conteúdo de cada aba; recebe `{ tab, active }` e o padrão, para embrulhá-lo (um selo, por exemplo). Ver a story Com selo.",
+    },
     className: { control: false, description: "Classes da raiz (lista e painéis)." },
     classNames: {
       control: false,
@@ -140,7 +173,14 @@ const meta = preview.meta({
 - Trocar de aba traz a ativa para a vista rolando só a lista, sem mover a
   página.
 - Abaixo de \`md\` (768px), cada aba tem 44px de altura (alvo de toque); a
-  partir de \`md\`, 36px.`,
+  partir de \`md\`, 36px.
+- \`direction="vertical"\` põe a lista à esquerda do painel a partir de \`md\`;
+  abaixo, ela volta para cima do painel.
+
+**Painéis**
+- O painel já aberto fica montado ao trocar de aba (\`keepMounted\`, padrão
+  \`"visited"\`): o que a pessoa digitou nele não se perde, e o painel nunca
+  aberto não monta.`,
       },
     },
   },
@@ -263,6 +303,139 @@ export const ComDesabilitada = meta.story({
       { value: "comments", label: "Comentários", count: 3 },
       { value: "attachments", label: "Anexos", disabled: true },
     ],
+  },
+});
+
+function Section({ title, children }: { title: string; children: string }) {
+  return (
+    <div className="flex flex-col gap-1 py-1">
+      <h3 className="text-title">{title}</h3>
+      <p className="max-w-prose text-body text-muted-foreground">{children}</p>
+    </div>
+  );
+}
+
+/** Configurações de uma loja: seções longas, que pedem a lista ao lado. */
+const storeSettingsTabs: TabConfig[] = [
+  {
+    value: "store",
+    label: "Dados da loja",
+    icon: <StoreIcon />,
+    text: "Nome fantasia, CNPJ e endereço que aparecem nas faturas e nos e-mails enviados aos clientes.",
+  },
+  {
+    value: "shipping",
+    label: "Entregas",
+    icon: <TruckIcon />,
+    count: 3,
+    text: "Três transportadoras ativas. O prazo mostrado no carrinho soma o tempo de separação do estoque.",
+  },
+  {
+    value: "payments",
+    label: "Pagamentos",
+    icon: <CreditCardIcon />,
+    text: "Cartão em até 6 parcelas sem juros, boleto com vencimento em 3 dias e Pix com baixa automática.",
+  },
+  {
+    value: "notifications",
+    label: "Notificações",
+    icon: <BellIcon />,
+    text: "Avisos de pedido novo, estoque baixo e fatura vencida, por e-mail ou no painel.",
+  },
+  {
+    value: "team",
+    label: "Equipe",
+    icon: <UsersIcon />,
+    count: 8,
+    disabled: true,
+    text: "Oito pessoas com acesso ao painel da loja.",
+  },
+].map(({ text, ...tab }) => ({ ...tab, content: <Section title={tab.label}>{text}</Section> }));
+
+export const Vertical = meta.story({
+  args: { label: "Configurações da loja", direction: "vertical", tabs: storeSettingsTabs },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`direction="vertical"`: a lista fica à esquerda do painel e as setas de cima e de baixo percorrem as abas. Abaixo de `md` (768px) a lista volta para cima do painel e rola na horizontal, como na story Vertical no celular.',
+      },
+    },
+  },
+});
+
+export const VerticalCelular = meta.story({
+  name: "Vertical no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: { label: "Configurações da loja", direction: "vertical", tabs: storeSettingsTabs },
+});
+
+export const Centralizadas = meta.story({
+  args: {
+    label: "Visões do estoque",
+    align: "center",
+    tabs: [
+      { value: "all", label: "Todos", count: 1240, content: <Panel>1.240 produtos.</Panel> },
+      {
+        value: "low",
+        label: "Estoque baixo",
+        count: 18,
+        content: <Panel>18 produtos abaixo do mínimo.</Panel>,
+      },
+      {
+        value: "out",
+        label: "Esgotados",
+        count: 5,
+        content: <Panel>5 produtos sem unidades.</Panel>,
+      },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`align="center"` centraliza as abas na lista (também há `end`). Se a lista estoura, ela rola a partir do início, sem cortar a primeira aba.',
+      },
+    },
+  },
+});
+
+export const ComSelo = meta.story({
+  name: "Com selo",
+  args: {
+    label: "Seções do pedido",
+    tabs: [
+      ...orderTabs.slice(0, 3),
+      {
+        value: "returns",
+        label: "Devoluções",
+        icon: <RotateCcwIcon />,
+        content: <Panel>Peça a devolução de um ou mais itens em até 30 dias.</Panel>,
+      },
+    ],
+    slots: {
+      tab: ({ tab }, renderDefault) => (
+        <>
+          {renderDefault()}
+          {tab.value === "returns" && (
+            <>
+              {" "}
+              <Chip variant="tonal" color="primary" density="compact">
+                Novo
+              </Chip>
+            </>
+          )}
+        </>
+      ),
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`slots.tab` embrulha o conteúdo padrão da aba (ícone, rótulo e contagem) e recebe `{ tab, active }`: aqui um selo "Novo" na aba de devoluções. O texto do selo entra no nome acessível ("Devoluções Novo").',
+      },
+    },
   },
 });
 

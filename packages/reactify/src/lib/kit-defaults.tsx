@@ -213,7 +213,15 @@ export interface KitComponentDefaults {
   >;
   Pagination: Pick<
     PaginationProps,
-    "layout" | "siblings" | "boundaries" | "showEdges" | "className" | "classNames" | "slots"
+    | "layout"
+    | "siblings"
+    | "boundaries"
+    | "showEdges"
+    | "density"
+    | "rounded"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   Popover: Pick<PopoverProps, "offset" | "className" | "classNames">;
   Progress: Pick<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
@@ -240,7 +248,10 @@ export interface KitComponentDefaults {
     TableFiltersProps<FieldValues>,
     "collapse" | "fieldColumns" | "className" | "classNames" | "slots"
   >;
-  Tabs: Pick<TabsProps, "variant" | "className" | "classNames">;
+  Tabs: Pick<
+    TabsProps,
+    "variant" | "keepMounted" | "direction" | "align" | "className" | "classNames" | "slots"
+  >;
   Toast: Pick<ToastOptions, "className" | "classNames">;
   /**
    * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
@@ -371,7 +382,14 @@ const valueKeys: ValueKeys = {
     actionsPlacement: false,
     breadcrumbsPlacement: false,
   },
-  Pagination: { layout: false, siblings: false, boundaries: false, showEdges: false },
+  Pagination: {
+    layout: false,
+    siblings: false,
+    boundaries: false,
+    showEdges: false,
+    density: true,
+    rounded: true,
+  },
   Popover: { offset: false },
   Progress: { type: false, size: false, color: false },
   QueryState: { empty: false, errorMessage: false },
@@ -387,7 +405,7 @@ const valueKeys: ValueKeys = {
   Stepper: { layout: false },
   SwitchField: {},
   TableFilters: { collapse: false, fieldColumns: false },
-  Tabs: { variant: false },
+  Tabs: { variant: false, keepMounted: false, direction: false, align: false },
   Toast: {},
   Tooltip: { delay: false, align: false },
   TruncatedText: {},

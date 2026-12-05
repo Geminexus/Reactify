@@ -7,9 +7,36 @@ import preview from "../../../../../../apps/docs/.storybook/preview";
 const meta = preview.meta({
   title: "Navegação/Pagination",
   component: Pagination,
-  args: { page: 1, pageCount: 12, onPageChange: fn() },
+  args: { page: 1, pageCount: 12, onPageChange: fn(), disabled: false, density: "default" },
   argTypes: {
-    page: { control: { type: "number", min: 1 }, description: "Página atual, a partir de 1." },
+    page: {
+      control: { type: "number", min: 1 },
+      description:
+        "Página atual, a partir de 1 (controlado). Sem ela, a paginação guarda a página.",
+    },
+    defaultPage: {
+      control: false,
+      table: { defaultValue: { summary: "1" } },
+      description: "Página inicial sem controlar.",
+    },
+    disabled: {
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+      description:
+        "Desabilita todos os botões (enquanto a página nova carrega); a atual segue marcada.",
+    },
+    density: {
+      control: "inline-radio",
+      options: ["compact", "default", "comfortable"],
+      table: { defaultValue: { summary: "default" } },
+      description:
+        "Altura dos botões a partir de 640px: 32, 36 ou 40px. Abaixo, o alvo de toque fica em 44px.",
+    },
+    rounded: {
+      control: "inline-radio",
+      options: ["none", "xs", "sm", "md", "lg", "xl", "full"],
+      description: "Raio dos botões, no lugar do raio padrão.",
+    },
     pageCount: {
       control: { type: "number", min: 1 },
       description: "Total de páginas; com 1 não desenha.",
@@ -151,6 +178,27 @@ export const JanelaLarga = meta.story({
 export const NoMeio = meta.story({
   name: "No meio de muitas páginas",
   args: { page: 10, pageCount: 40, onPageChange: fn() },
+});
+
+export const PaginacaoCarregando = meta.story({
+  name: "Paginação carregando",
+  args: { page: undefined, defaultPage: 3, pageCount: 18, disabled: true, onPageChange: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`disabled` enquanto a página nova carrega: nenhum botão responde, e a página atual segue marcada e anunciada. Sem `page`, a paginação guarda a página sozinha (`defaultPage`).",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const button of canvas.getAllByRole("button")) await expect(button).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Página 3" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  },
 });
 
 export const Customizado = meta.story({
