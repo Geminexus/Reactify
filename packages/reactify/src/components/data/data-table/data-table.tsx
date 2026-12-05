@@ -82,7 +82,7 @@ type SelectionIds =
  * As linhas da página são uma parada de Tab só (a última focada; as setas,
  * Home e End andam entre elas), a caixa e o radio ficam fora do Tab, e cada
  * `<tr>` tem `aria-selected`. No cartão (abaixo de `@2xl`), onde não há
- * cabeçalho, "Selecionar esta página" fica no começo do resumo. A linha marcada no `multiple`
+ * cabeçalho, "Selecionar todas desta página" fica no começo do resumo. A linha marcada no `multiple`
  * ganha o fundo do `tonal` da primária e um fio à esquerda
  * (`--data-table-selected-rail`, 3px); no `single`, contorno da primária e
  * elevação leve. A barra de lote é uma ilha do tema oposto, presa embaixo
@@ -270,7 +270,8 @@ interface DataTableBaseProps<R> {
    * Coluna escondida sai do seletor de ordenação do cartão, mas a ordenação
    * ativa por ela continua valendo (e segue no seletor enquanto for a ativa):
    * esconder uma coluna muda o que se vê, não a ordem das linhas. O filtro
-   * por ela também continua.
+   * por ela também continua. Com `onItemClick` ou `itemHref`, a coluna do
+   * nome não se esconde: fica marcada e desabilitada, com o motivo.
    */
   columnVisibility?: boolean;
   /**
@@ -294,8 +295,12 @@ interface DataTableBaseProps<R> {
    * fora de controle e o Enter na linha seguem esse link. O link continua
    * real: mostra o destino e abre em nova aba com Ctrl ou ⌘. O item sem
    * destino (`undefined`) não abre. Com `href` na coluna do nome, o link
-   * dela vence. Junto com `onItemClick` é uso inválido: avisa em dev e o
-   * `itemHref` vence. Para o `selectOnRowClick`, conta como linha que abre.
+   * dela vence. O link do nome fica fora do Tab (a linha é a parada), salvo
+   * quando o nome está cortado: aí ele volta a ser parada, para o tooltip com
+   * o texto inteiro abrir pelo teclado. Com `columnVisibility`, a coluna do
+   * nome não se esconde (marcada e desabilitada no menu, com o motivo). Junto
+   * com `onItemClick` é uso inválido: avisa em dev e o `itemHref` vence. Para
+   * o `selectOnRowClick`, conta como linha que abre.
    *
    * @example
    * <DataTable items={orders} columns={orderColumns} itemHref={(order) => `/pedidos/${order.id}`} />

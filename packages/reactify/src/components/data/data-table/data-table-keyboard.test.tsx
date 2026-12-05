@@ -159,11 +159,70 @@ describe("DataTable: itemHref", () => {
       </KitProvider>,
     );
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("itemHref"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("onItemClick"));
     row("Tarefa 1").focus();
     await user.keyboard("{Enter}");
     expect(followed).toHaveBeenCalledWith("/tarefas/t1");
     expect(onItemClick).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+
+  it("com itemHref, a coluna do nome não sai pelo menu Colunas, e diz por quê", async () => {
+    const user = userEvent.setup();
+    render(<Tasks columnVisibility itemHref={(task) => `/tarefas/${task.id}`} />);
+
+    await user.click(screen.getByRole("button", { name: "Colunas" }));
+    const name = await screen.findByRole("menuitemcheckbox", { name: "Tarefa" });
+    expect(name).toBeChecked();
+    expect(name).toHaveAttribute("aria-disabled", "true");
+    expect(name).toHaveAccessibleDescription("Abre o item: fica sempre à vista.");
+
+    await user.click(name);
+    expect(screen.getByRole("columnheader", { name: "Tarefa" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tarefa 2" })).toBeInTheDocument();
+  });
+
+  it("a linha sem destino não promete abrir: sem parada, nem a pista do Enter", () => {
+    render(
+      <Tasks
+        columns={[
+          {
+            id: "title",
+            header: "Tarefa",
+            priority: 1,
+            // A segunda tarefa não tem página própria.
+            href: (task) => (task.id === "t2" ? undefined : `/tarefas/${task.id}`),
+          },
+          { id: "owner", header: "Responsável" },
+        ]}
+        itemHref={(task) => `/tarefas/${task.id}`}
+      />,
+    );
+
+    expect(row("Tarefa 1")).toHaveAccessibleDescription(
+      "Pressione Enter para abrir. Use as setas para mudar de linha.",
+    );
+    expect(row("Tarefa 2")).not.toHaveAttribute("tabindex");
+    expect(row("Tarefa 2")).not.toHaveAccessibleDescription();
+  });
+
+  it("com seleção, a linha sem destino marca e a pista dela não fala do Enter", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tasks
+        selection={{ bulkActions: () => [] }}
+        itemHref={(task) => (task.id === "t2" ? undefined : `/tarefas/${task.id}`)}
+      />,
+    );
+
+    expect(row("Tarefa 2")).toHaveAccessibleDescription(
+      "Espaço seleciona. Use as setas para mudar de linha.",
+    );
+    expect(row("Tarefa 1")).toHaveAccessibleDescription(
+      "Pressione Enter para abrir. Espaço seleciona. Use as setas para mudar de linha.",
+    );
+    // Sem destino, o clique na linha marca (não há o que abrir).
+    await user.click(within(row("Tarefa 2")).getByText("Bruno Lima"));
+    expect(row("Tarefa 2")).toHaveAttribute("aria-selected", "true");
   });
 });

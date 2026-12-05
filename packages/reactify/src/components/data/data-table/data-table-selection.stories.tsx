@@ -589,16 +589,21 @@ export const SelecionarOsFiltradosCelular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     // No cartão não há cabeçalho: a caixa da página fica no começo do resumo.
-    const pageBox = canvas.getByRole("checkbox", { name: "Selecionar esta página" });
+    // O cabeçalho (com a caixa de mesmo nome) some: só a do resumo está na árvore.
+    const pageBox = canvas.getByRole("checkbox", { name: "Selecionar todas desta página" });
     const pageLabel = pageBox.closest("label");
     await expect(pageLabel?.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     // Alinhada às caixas dos cartões.
-    const firstRowBox = canvas.getAllByRole("checkbox", { name: /^Selecionar (?!esta)/ })[0];
+    const firstRowBox = canvas.getAllByRole("checkbox", {
+      name: /^Selecionar (?!todas desta página)/,
+    })[0];
     await expect(
       Math.abs(pageBox.getBoundingClientRect().left - firstRowBox.getBoundingClientRect().left),
     ).toBeLessThan(1);
 
-    await userEvent.click(pageBox);
+    // O alvo de 44px é o rótulo inteiro: tocar no texto marca a página.
+    await userEvent.click(canvas.getByText("Selecionar todas desta página"));
+    await expect(pageBox).toBeChecked();
     const selectAll = await canvas.findByRole("button", { name: "Selecionar os 24" });
     await expect(selectAll.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     await userEvent.click(selectAll);
@@ -609,7 +614,7 @@ export const SelecionarOsFiltradosCelular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 672px de contêiner (`@2xl`) não há cabeçalho: “Selecionar esta página” fica no começo do resumo, alinhada às caixas dos cartões e com alvo de 44px; marcada a página, “Selecionar os N” aparece ao lado.",
+          "Abaixo de 672px de contêiner (`@2xl`) não há cabeçalho: “Selecionar todas desta página” fica no começo do resumo, alinhada às caixas dos cartões e com alvo de 44px; marcada a página, “Selecionar os N” aparece ao lado.",
       },
     },
   },

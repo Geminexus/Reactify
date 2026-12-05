@@ -102,16 +102,20 @@ function pageSelectionOf<R extends RowData>(
 }
 
 /**
- * Como a linha abre: segue o link do item (o item sem destino não abre) ou
- * chama o `onItemClick`. O evento é o do `<tr>` (o `currentTarget`).
+ * Como a linha abre: segue o link do item ou chama o `onItemClick`. O
+ * destino é o que a célula do nome desenha: o `href` da coluna, se ela tem,
+ * senão o `itemHref`; o item sem destino não abre. O evento é o do `<tr>`
+ * (o `currentTarget`).
  */
 function rowOpener<R>(
   item: R,
   itemHref: ((item: R) => string | undefined) | undefined,
   onItemClick: ((item: R) => void) | undefined,
+  nameColumn: ColumnConfig<R> | undefined,
 ): ((event: MouseEvent | KeyboardEvent) => void) | undefined {
   if (itemHref) {
-    return itemHref(item) === undefined
+    const own = (nameColumn as { href?: (row: R) => string | undefined } | undefined)?.href;
+    return (own ?? itemHref)(item) === undefined
       ? undefined
       : (event) => followItemLink(event.currentTarget as Element, event);
   }
@@ -191,18 +195,26 @@ export function TableView<R extends RowData>({
   // Linha expandida é estado de tela, local: não vai para o `TableState` (nem
   // para a URL), porque não muda o dado buscado.
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const visibleColumns = columns.filter((column) => !hidden.has(column.id));
   const clickHintId = useId();
+  const selectHintId = useId();
   const loading = loadingRows !== undefined;
   const selectable = selection.mode !== null;
   // A linha abre com `onItemClick` ou com o link do item (`itemHref`).
   const opens = !!onItemClick || !!itemHref;
-  // Com linha marcada, ou sem nada que abra, o clique na linha marca ou
-  // desmarca; `selectOnRowClick={false}` deixa o clique só abrir.
-  const selecting = selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !opens);
+  const nameColumn = nameColumnOf(columns);
+  const nameColumnId = nameColumn?.id;
+  // Quando a linha abre, a coluna do nome não se esconde (leva o link e o nome).
+  const lockedId = opens ? nameColumnId : undefined;
+  const visibleColumns = columns.filter(
+    (column) => column.id === lockedId || !hidden.has(column.id),
+  );
+  // Com linha marcada, ou sem nada que abra (na tabela ou nesta linha), o
+  // clique na linha marca ou desmarca; `selectOnRowClick={false}` deixa o
+  // clique só abrir.
+  const selectingFor = (rowOpens: boolean) =>
+    selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !rowOpens);
   const fixedLayout = isFixedLayout(visibleColumns);
-  const nameColumnId = nameColumnOf(columns)?.id;
-  const openOf = (item: R) => rowOpener(item, itemHref, onItemClick);
+  const openOf = (item: R) => rowOpener(item, itemHref, onItemClick, nameColumn);
   const rows = loading ? [] : table.getRowModel().rows;
   // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas).
   const focusable = rows.filter(
@@ -222,6 +234,8 @@ export function TableView<R extends RowData>({
   return (
     <div className="flex flex-col gap-3">
       {(opens || selectable) && <RowClickHint id={clickHintId} open={opens} select={selectable} />}
+      {/* A linha que não abre (item sem destino) só marca: a pista sem o Enter. */}
+      {opens && selectable && <RowClickHint id={selectHintId} open={false} select />}
       {refreshing && (
         <span role="status" className="sr-only">
           {messages.refreshing}
@@ -245,7 +259,12 @@ export function TableView<R extends RowData>({
           </div>
         )}
         {columnVisibility && (
-          <ColumnMenu columns={columns} hidden={hidden} onHiddenChange={onHiddenChange} />
+          <ColumnMenu
+            columns={columns}
+            hidden={hidden}
+            onHiddenChange={onHiddenChange}
+            lockedId={lockedId}
+          />
         )}
       </div>
       {/* A barra fica fora da rolagem para cobrir a largura visível, e em
@@ -302,32 +321,35 @@ export function TableView<R extends RowData>({
               </tbody>
             ) : (
               <tbody className={cardBodyClass}>
-                {rows.map((row) => (
-                  <RowCard
-                    key={row.id}
-                    rowId={row.id}
-                    focus={focus}
-                    row={row.original}
-                    columns={visibleColumns}
-                    label={rowLabel(columns, row.id, row.original)}
-                    density={density}
-                    selectionMode={selection.mode ?? undefined}
-                    selected={row.getIsSelected()}
-                    locked={!!selection.mode && !row.getCanSelect()}
-                    onToggleSelected={() => selection.toggle(row.id)}
-                    rowClassName={rowClassName?.(row.original)}
-                    selecting={selecting}
-                    renderExpanded={renderExpanded}
-                    expanded={expanded.has(row.id)}
-                    onExpandedChange={(open) => setRowExpanded(row.id, open)}
-                    onOpen={openOf(row.original)}
-                    itemHref={itemHref?.(row.original)}
-                    nameColumnId={nameColumnId}
-                    clickHintId={clickHintId}
-                    fixedLayout={fixedLayout}
-                    classNames={classNames}
-                  />
-                ))}
+                {rows.map((row) => {
+                  const onOpen = openOf(row.original);
+                  return (
+                    <RowCard
+                      key={row.id}
+                      rowId={row.id}
+                      focus={focus}
+                      row={row.original}
+                      columns={visibleColumns}
+                      label={rowLabel(columns, row.id, row.original)}
+                      density={density}
+                      selectionMode={selection.mode ?? undefined}
+                      selected={row.getIsSelected()}
+                      locked={!!selection.mode && !row.getCanSelect()}
+                      onToggleSelected={() => selection.toggle(row.id)}
+                      rowClassName={rowClassName?.(row.original)}
+                      selecting={selectingFor(!!onOpen)}
+                      renderExpanded={renderExpanded}
+                      expanded={expanded.has(row.id)}
+                      onExpandedChange={(open) => setRowExpanded(row.id, open)}
+                      onOpen={onOpen}
+                      itemHref={itemHref?.(row.original)}
+                      nameColumnId={nameColumnId}
+                      clickHintId={onOpen || !opens ? clickHintId : selectHintId}
+                      fixedLayout={fixedLayout}
+                      classNames={classNames}
+                    />
+                  );
+                })}
               </tbody>
             )}
           </table>

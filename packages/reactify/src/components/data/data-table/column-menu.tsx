@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { Button } from "../../actions/button/button";
 import type { ColumnConfig } from "./columns";
 import { useKit } from "../../../lib/kit-provider";
@@ -18,20 +20,27 @@ export function hideableColumns<R>(
 /**
  * Menu de mostrar e esconder colunas da `DataTable` (`columnVisibility`). A
  * última coluna de dados visível não sai: a tabela nunca fica só com a
- * seleção e as ações.
+ * seleção e as ações. A coluna `lockedId` (a do nome, quando a linha abre)
+ * também não: fica marcada, desabilitada e com o motivo na descrição.
  */
 export function ColumnMenu<R>({
   columns,
   hidden,
   onHiddenChange,
+  lockedId,
 }: {
   columns: readonly ColumnConfig<R>[];
   hidden: ReadonlySet<string>;
   onHiddenChange: (hidden: ReadonlySet<string>) => void;
+  /** A coluna que não sai (a do nome, que leva o link ou o nome da linha que abre). */
+  lockedId?: string;
 }) {
   const { messages, icons } = useKit();
+  const reasonId = useId();
   const hideable = hideableColumns(columns);
-  const visibleCount = hideable.filter((column) => !hidden.has(column.id)).length;
+  const visibleCount = hideable.filter(
+    (column) => column.id === lockedId || !hidden.has(column.id),
+  ).length;
 
   const toggle = (id: string, visible: boolean) => {
     const next = new Set(hidden);
@@ -52,18 +61,30 @@ export function ColumnMenu<R>({
       />
       <DropdownMenuContent align="end" className="w-auto max-w-80 min-w-52">
         {hideable.map((column) => {
-          const visible = !hidden.has(column.id);
+          const locked = column.id === lockedId;
+          const visible = locked || !hidden.has(column.id);
           return (
             <DropdownMenuCheckboxItem
               key={column.id}
               checked={visible}
-              disabled={visible && visibleCount === 1}
+              disabled={locked || (visible && visibleCount === 1)}
               onCheckedChange={(checked) => toggle(column.id, checked)}
+              aria-describedby={locked ? reasonId : undefined}
               // A mesma altura de toque do menu de ações; o item travado
               // fica legível (sem a opacidade do primitivo).
               className="min-h-11 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9"
             >
-              {column.header}
+              {locked ? (
+                <span className="flex flex-col py-1">
+                  {column.header}
+                  {/* Fora do nome acessível: entra como descrição do item. */}
+                  <span id={reasonId} aria-hidden className="text-meta">
+                    {messages.columnLockedName}
+                  </span>
+                </span>
+              ) : (
+                column.header
+              )}
             </DropdownMenuCheckboxItem>
           );
         })}

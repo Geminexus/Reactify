@@ -321,7 +321,7 @@ export function CardPageCheckbox(props: {
   return (
     <label className="hidden min-h-11 cursor-pointer items-center gap-3 ps-3.25 pe-2 text-ui @max-2xl:inline-flex">
       <Checkbox {...props} />
-      {messages.selectPageCards}
+      {messages.selectAllOnPage}
     </label>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 
 import { DataTable, type DataTableSelection, type TableState } from "./data-table";
@@ -123,6 +123,12 @@ const check = (id: string) =>
 /** O radio da seleção única. */
 const pick = (id: string) => user.click(screen.getByRole("radio", { name: `Selecionar ${id}` }));
 
+// O "marcar a página" do cabeçalho; o do cartão tem o mesmo nome e, sem CSS
+// no jsdom, também aparece: a busca fica no `<thead>`.
+const pageBox = () =>
+  within(screen.getAllByRole("rowgroup")[0]).getByRole("checkbox", {
+    name: "Selecionar todas desta página",
+  });
 const archiveNow = () => user.click(screen.getByRole("button", { name: "Arquivar" }));
 
 describe("DataTable: seleção persistente no modo cliente", () => {
@@ -206,7 +212,7 @@ describe("DataTable: seleção persistente no modo cliente", () => {
 
     await check("p01");
     await user.click(screen.getByRole("button", { name: "Página 2" }));
-    await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await user.click(pageBox());
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith([
@@ -432,12 +438,11 @@ describe("DataTable: seleção inicial, travada e dos filtrados", () => {
       "aria-disabled",
       "true",
     );
-    const pageBox = screen.getByRole("checkbox", { name: "Selecionar todas desta página" });
-    await user.click(pageBox);
+    await user.click(pageBox());
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith(["p02", "p04", "p06", "p08", "p10"]);
-    expect(screen.getByRole("checkbox", { name: "Selecionar todas desta página" })).toBeChecked();
+    expect(pageBox()).toBeChecked();
   });
 
   it("strategy filtered oferece marcar os N filtrados e marca todos", async () => {
@@ -456,7 +461,7 @@ describe("DataTable: seleção inicial, travada e dos filtrados", () => {
     );
 
     expect(screen.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await user.click(pageBox());
     // Pelo teclado: o botão some ao marcar, e o foco vai à contagem da faixa, não ao `body`.
     screen.getByRole("button", { name: "Selecionar os 11" }).focus();
     await user.keyboard("{Enter}");
@@ -474,7 +479,7 @@ describe("DataTable: seleção inicial, travada e dos filtrados", () => {
     render(<ServerTable selection={{ ...archiveSelection(archive), strategy: "filtered" }} />);
 
     expect(error).toHaveBeenCalledWith(expect.stringContaining('strategy: "filtered"'));
-    await user.click(screen.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await user.click(pageBox());
 
     expect(screen.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
     await archiveNow();

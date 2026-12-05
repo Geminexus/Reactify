@@ -189,8 +189,6 @@ export interface KitMessages {
   bulkActions: string;
   clearSelection: string;
   selectAllOnPage: string;
-  /** O "marcar a página" do cartão (celular), acima dos cartões, com rótulo à vista. */
-  selectPageCards: string;
   /** "Selecionar os N" da `DataTable` (`strategy: "filtered"`); `count` já formatado. */
   selectAllFiltered: (count: string) => string;
   selectRow: (label: string) => string;
@@ -205,6 +203,8 @@ export interface KitMessages {
   tableSummary: (total: number, filters: number) => string;
   /** Botão do menu de mostrar e esconder colunas. */
   columns: string;
+  /** Motivo da coluna do nome travada no menu "Colunas" (a linha abre por ela). */
+  columnLockedName: string;
   /** Nome acessível do botão que expande a linha; recebe o nome da linha. */
   rowDetails: (label: string) => string;
   /** Rótulo curto do mesmo botão (no cartão) e da coluna dele. */
@@ -451,7 +451,6 @@ export const defaultMessages: KitMessages = {
   bulkActions: "Ações em lote",
   clearSelection: "Limpar seleção",
   selectAllOnPage: "Selecionar todas desta página",
-  selectPageCards: "Selecionar esta página",
   selectAllFiltered: (count) => `Selecionar os ${count}`,
   selectRow: (label) => `Selecionar ${label}`,
   sortBy: "Ordenar por",
@@ -467,6 +466,7 @@ export const defaultMessages: KitMessages = {
     return `${items} · ${filters === 1 ? "1 filtro" : `${ptBR(filters)} filtros`}`;
   },
   columns: "Colunas",
+  columnLockedName: "Abre o item: fica sempre à vista.",
   rowDetails: (label) => `Detalhes de ${label}`,
   rowDetailsShort: "Detalhes",
   rowClickHint: "Pressione Enter para abrir.",

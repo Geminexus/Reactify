@@ -145,7 +145,6 @@ export const enUSMessages: KitMessages = {
   bulkActions: "Bulk actions",
   clearSelection: "Clear selection",
   selectAllOnPage: "Select all on this page",
-  selectPageCards: "Select this page",
   selectAllFiltered: (count) => `Select all ${count}`,
   selectRow: (label) => `Select ${label}`,
   sortBy: "Sort by",
@@ -161,6 +160,7 @@ export const enUSMessages: KitMessages = {
     return `${items} · ${filters === 1 ? "1 filter" : `${enUS(filters)} filters`}`;
   },
   columns: "Columns",
+  columnLockedName: "Opens the item: always shown.",
   rowDetails: (label) => `Details of ${label}`,
   rowDetailsShort: "Details",
   rowClickHint: "Press Enter to open.",
