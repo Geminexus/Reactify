@@ -23,6 +23,25 @@ describe("Breadcrumbs", () => {
     );
   });
 
+  it("nível do meio sem link, de rótulo curto, fica fora do Tab", async () => {
+    render(
+      <Breadcrumbs
+        items={[
+          { label: "Clientes", href: "/clientes" },
+          { label: "Mercado Central" },
+          { label: "Pedidos" },
+        ]}
+      />,
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole("link", { name: "Clientes" })).toHaveFocus();
+
+    // O próximo Tab sai da trilha: nem o nível do meio nem a página atual param o foco.
+    await userEvent.tab();
+    expect(document.body).toHaveFocus();
+  });
+
   it("nível do meio sem href não é página atual", () => {
     const { container } = render(
       <Breadcrumbs

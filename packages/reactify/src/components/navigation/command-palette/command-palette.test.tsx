@@ -428,6 +428,26 @@ describe("CommandPalette estado e busca", () => {
     expect(screen.queryByText("Nenhuma ação encontrada.")).not.toBeInTheDocument();
   });
 
+  it("busca no servidor: filter false com loading anuncia carregando e repassa o texto", async () => {
+    const onSearchChange = vi.fn();
+    render(
+      <CommandPalette
+        defaultOpen
+        filter={false}
+        loading
+        onSearchChange={onSearchChange}
+        groups={orderGroups()}
+      />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox"), "pedido");
+
+    expect(onSearchChange).toHaveBeenLastCalledWith("pedido");
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    expect(screen.queryByText("Nenhuma ação encontrada.")).not.toBeInTheDocument();
+  });
+
   it("closeOnSelect false mantém aberta depois da escolha", async () => {
     const onCreate = vi.fn();
     const onOpenChange = vi.fn();
