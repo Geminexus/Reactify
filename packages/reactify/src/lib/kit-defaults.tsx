@@ -111,9 +111,14 @@ export interface KitComponentDefaults {
    * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
    * padrão de tamanho não o alcança. O padrão vale para todo botão de texto
    * sem `size`, inclusive os de dentro das peças do kit (rodapé do diálogo,
-   * `SaveBar`, filtros); a instância com `size` vence.
+   * `SaveBar`, filtros); a instância com `size` vence. O mesmo vale para
+   * `block`: ponha-o num `KitDefaults` em volta da área (o rodapé de um
+   * formulário no celular), não no provider da raiz.
    */
-  Button: Pick<ButtonProps, "variant" | "color" | "rounded" | "className" | "classNames"> & {
+  Button: Pick<
+    ButtonProps,
+    "variant" | "color" | "rounded" | "block" | "className" | "classNames"
+  > & {
     size?: "sm" | "md" | "lg";
   };
   /**
@@ -344,7 +349,7 @@ const valueKeys: ValueKeys = {
   AutocompleteField: {},
   BottomNav: {},
   Breadcrumbs: { maxItems: false },
-  Button: { variant: true, color: false, rounded: true, size: false },
+  Button: { variant: true, color: false, rounded: true, size: false, block: false },
   Card: { variant: ["outlined", "flat", "tonal", "plain"], density: true, defaults: false },
   CheckboxField: {},
   Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },

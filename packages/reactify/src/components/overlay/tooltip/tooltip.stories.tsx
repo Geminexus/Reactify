@@ -68,11 +68,12 @@ const meta = preview.meta({
         component: `Dica ao passar o mouse ou focar com o teclado.
 
 **Quando usar**
-- Explicar um botão só de ícone ou o motivo de uma ação desabilitada.
+- Explicar um botão só de ícone.
 - Mostrar o atalho de teclado de uma ação.
 
 **Quando não usar**
-- Para informação essencial: no celular não há hover, então ela precisa estar visível.`,
+- Para informação essencial: no celular não há hover, então ela precisa estar visível.
+- Para o motivo de um botão desabilitado: passe o texto em \`disabled="…"\` do \`Button\`, que já abre a dica e o descreve ao leitor de tela.`,
       },
     },
   },
