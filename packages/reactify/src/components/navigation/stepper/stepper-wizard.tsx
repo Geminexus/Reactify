@@ -10,6 +10,7 @@ import {
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
+import { useVisited } from "../../../hooks/use-visited";
 import { Button } from "../../actions/button/button";
 import type { StepConfig, StepperControls, StepperLayout, StepperPart } from "./stepper";
 
@@ -41,20 +42,6 @@ interface StepperWizardProps {
 
 const missingFinish =
   "Stepper: assistente com a linha de ações e sem `onFinish`: o Concluir da última etapa não faz nada. Passe `onFinish`, ou `actions={false}` com o painel conduzindo.";
-
-/**
- * As etapas já atuais ao menos uma vez, para o `keepMounted="visited"`; estado
- * derivado no render, como nas abas.
- */
-function useVisited(value: string): ReadonlySet<string> {
-  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set([value]));
-  if (!visited.has(value)) {
-    const next = new Set(visited).add(value);
-    setVisited(next);
-    return next;
-  }
-  return visited;
-}
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof (value as PromiseLike<unknown> | null)?.then === "function";

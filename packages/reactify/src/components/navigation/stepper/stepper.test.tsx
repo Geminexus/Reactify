@@ -555,6 +555,15 @@ describe("Stepper assistente", () => {
     expect(screen.getByRole("textbox", { name: "Observação" })).toHaveValue("");
   });
 
+  it("keepMounted true monta desde o início o painel ainda não visitado, escondido", () => {
+    render(<Stepper steps={notesWizard} keepMounted onFinish={vi.fn()} />);
+
+    const review = screen.getByText("Revise o pedido").closest("[data-slot=stepper-panel]");
+    expect(review).toBeInTheDocument();
+    expect(review).not.toBeVisible();
+    expect(screen.getAllByRole("region")).toHaveLength(1);
+  });
+
   it("a resposta do canAdvance que chega depois de trocar pelo cabeçalho não age", async () => {
     const user = userEvent.setup();
     let answer!: (ok: boolean) => void;

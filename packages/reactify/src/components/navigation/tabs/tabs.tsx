@@ -14,6 +14,7 @@ import { renderSlot, type ClassNames, type Slots } from "../../../lib/customizat
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useContainerDisplay } from "../../../lib/use-container-display";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { useVisited } from "../../../hooks/use-visited";
 
 export interface TabConfig {
   value: string;
@@ -360,23 +361,6 @@ const alignClasses = {
   center: "justify-center-safe",
   end: "justify-end-safe",
 } as const;
-
-/**
- * Os valores de aba já ativos ao menos uma vez, para o `keepMounted="visited"`.
- * Cresce no render (estado derivado): a aba nova entra no mesmo render em que
- * fica ativa, sem um render a mais com o painel desmontado.
- */
-function useVisited(activeValue: string | undefined): ReadonlySet<string> {
-  const [visited, setVisited] = useState<ReadonlySet<string>>(
-    () => new Set(activeValue === undefined ? [] : [activeValue]),
-  );
-  if (activeValue !== undefined && !visited.has(activeValue)) {
-    const next = new Set(visited).add(activeValue);
-    setVisited(next);
-    return next;
-  }
-  return visited;
-}
 
 /**
  * A aba ativa, nesta ordem: `value` controlado; a aba de `href` que casa o
