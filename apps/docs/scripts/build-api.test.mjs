@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { extractApi } from "./build-api.mjs";
+import { extractApi, normalizeDefault } from "./build-api.mjs";
 
 // Um pacote mínimo em `.cache` (fora do git): dentro do app, o TypeScript acha
 // os tipos do React e do `class-variance-authority` subindo até o `node_modules`.
@@ -32,6 +32,8 @@ export interface WidgetProps extends ComponentProps<"div"> {
   tone?: "calm" | "loud";
   /** Rótulo do avanço. */
   label?: string;
+  /** Título do cartão. */
+  title?: string;
   /** Formata o número. Padrão: \`formatCount\`, do \`locale\`. */
   format?: (value: number) => string;
   /** Busca inicial. Padrão: \`status\` \`"pago"\`. */
@@ -47,7 +49,7 @@ export interface WidgetProps extends ComponentProps<"div"> {
 }
 
 /** Caixa de exemplo. */
-export function Widget({ heading, tone = "calm", label = labels.next, ...rest }: WidgetProps) {
+export function Widget({ heading, tone = "calm", label = labels.next, title = "Novo", ...rest }: WidgetProps) {
   return <div {...rest}>{heading}{tone}{label}</div>;
 }
 
@@ -167,6 +169,16 @@ describe("extractApi", () => {
 
   it("põe aspas no padrão de string que o docgen acha", () => {
     expect(propOf("Widget", "tone").default).toBe('"calm"');
+  });
+
+  it("põe aspas no padrão de string sem literais no tipo (string livre)", () => {
+    expect(propOf("Widget", "title").default).toBe('"Novo"');
+  });
+
+  it("não confunde identificador solto com string, nem quando a prop aceita string", () => {
+    const accepts = { literals: new Set() };
+    expect(normalizeDefault("defaultLabel", accepts)).toBeUndefined();
+    expect(normalizeDefault('"defaultLabel"', accepts)).toBe('"defaultLabel"');
   });
 
   it("descarta o padrão que não é literal (expressão, identificador, prosa)", () => {

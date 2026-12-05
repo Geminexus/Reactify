@@ -67,33 +67,56 @@ export function tsdocDefault(description) {
  * número, booleano, `null`, objeto ou array literal). Expressão interna
  * (`messages.x`, chamada, identificador) vira `undefined`.
  *
- * @param {string} raw o padrão como o TSDoc ou o docgen o escrevem.
- * @param {{ literals: Set<string>, admitsString: boolean }} type o que o tipo da prop aceita.
- * @param {"tsdoc" | "docgen"} source o docgen tira as aspas do literal de string.
+ * A palavra solta só vira string quando é um literal da união do tipo (o
+ * TSDoc escreve `outlined` por `"outlined"`); fora disso é um identificador,
+ * mesmo que a prop aceite `string`.
+ *
+ * @param {string} raw o padrão como o TSDoc o escreve, ou o texto do código.
+ * @param {{ literals: Set<string> }} type os literais que o tipo da prop aceita.
  */
-export function normalizeDefault(raw, type, source) {
+export function normalizeDefault(raw, type) {
   const value = String(raw).trim();
   if (/^(true|false|null|undefined|-?\d+(\.\d+)?)$/.test(value)) return value;
   const quoted = /^(["'])(.*)\1$/s.exec(value);
   if (quoted) return JSON.stringify(quoted[2]);
   if (type.literals.has(JSON.stringify(value))) return JSON.stringify(value);
-  if (source === "docgen" && type.admitsString && !/[.(){}[\]=<>]/.test(value)) {
-    return JSON.stringify(value);
-  }
   if (/^[[{]/.test(value) && !/[A-Za-z_$][\w$]*\s*[.(]/.test(value)) return value;
   return undefined;
 }
 
-// O que o tipo da prop aceita: os literais da união e se aceita `string`.
+// Os literais de string que o tipo da prop aceita (também atrás de um alias).
 function typeInfo(prop, type) {
   const members = [
     ...splitTopLevel(type),
     ...(prop.type.value ?? []).map((option) => String(option.value)),
   ];
-  return {
-    literals: new Set(members.filter((member) => /^"/.test(member))),
-    admitsString: members.some((member) => /\bstring\b/.test(member)),
+  return { literals: new Set(members.filter((member) => /^"/.test(member))) };
+}
+
+// O padrão escrito no código: o inicializador da prop na desestruturação do
+// 1º parâmetro do componente, como texto do código (o literal de string com
+// as aspas, que o docgen tira). `undefined` sem inicializador.
+function codeDefaultOf(symbol, name) {
+  const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
+  let found;
+  const visit = (node) => {
+    if (found !== undefined) return;
+    if (ts.isParameter(node) && ts.isObjectBindingPattern(node.name)) {
+      for (const element of node.name.elements) {
+        const key = (element.propertyName ?? element.name).getText();
+        if (key === name && element.initializer) found = element.initializer;
+      }
+      if (found === undefined) found = null;
+      return;
+    }
+    ts.forEachChild(node, visit);
   };
+  if (declaration) visit(declaration);
+  if (!found) return undefined;
+  if (ts.isStringLiteral(found) || ts.isNoSubstitutionTemplateLiteral(found)) {
+    return JSON.stringify(found.text);
+  }
+  return found.getText();
 }
 
 // Nome de componente: PascalCase (fora constantes como `SUCCESS_VISIBLE_MS`).
@@ -239,15 +262,19 @@ export function extractApi({ files, entries }) {
           events.push({ name: prop.name, type, description });
           continue;
         }
-        // O TSDoc vence (é o que o autor quis dizer); sem ele, o do docgen.
+        // O TSDoc vence (é o que o autor quis dizer); sem ele, o do código,
+        // lido do inicializador (o docgen tira as aspas e mistura a string
+        // com o identificador); por último o do docgen (`defaultProps`).
         const accepts = typeInfo(prop, type);
-        const fromTsdoc = tsdocDefault(description);
-        const fromDocgen = prop.defaultValue?.value;
-        const found =
-          (fromTsdoc === undefined ? undefined : normalizeDefault(fromTsdoc, accepts, "tsdoc")) ??
-          (fromDocgen === undefined || fromDocgen === null
-            ? undefined
-            : normalizeDefault(fromDocgen, accepts, "docgen"));
+        const candidates = [
+          tsdocDefault(description),
+          codeDefaultOf(target.symbol, prop.name),
+          prop.defaultValue?.value,
+        ];
+        const found = candidates
+          .filter((candidate) => candidate !== undefined && candidate !== null)
+          .map((candidate) => normalizeDefault(candidate, accepts))
+          .find((candidate) => candidate !== undefined);
         props.push({
           name: prop.name,
           type,
