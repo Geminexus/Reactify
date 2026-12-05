@@ -444,8 +444,9 @@ interface FieldFrameProps {
   error?: readonly string[];
   /**
    * `control`: `<label for>` aponta para o controle e tem id (`labelId`).
-   * `group`: o rótulo é um título com id (`labelId`), que o grupo (radio, slider) usa em
-   * `aria-labelledby`. `none`: o controle traz o próprio rótulo (checkbox, switch).
+   * `group`: o rótulo é um título com id (`labelId`), que o grupo (radio,
+   * slider) usa em `aria-labelledby`. `none`: o controle traz o próprio
+   * rótulo (checkbox, switch).
    */
   labelMode?: "control" | "group" | "none";
   children: ReactNode;
