@@ -66,6 +66,46 @@ describe("ChipGroup", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it("chip desabilitado com motivo descreve o motivo e não marca", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        onValueChange={onValueChange}
+        items={[
+          { value: "pago", label: "Pago" },
+          { value: "estornado", label: "Estornado", disabled: "Só para pedidos pagos no cartão" },
+        ]}
+      />,
+    );
+    const refunded = screen.getByRole("button", { name: "Estornado" });
+
+    expect(refunded).toHaveAccessibleDescription("Só para pedidos pagos no cartão");
+
+    await user.click(refunded);
+
+    expect(refunded).toHaveAttribute("aria-pressed", "false");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("disabled bloqueia o grupo todo", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={statuses}
+        disabled
+        onValueChange={onValueChange}
+      />,
+    );
+
+    for (const chip of screen.getAllByRole("button")) expect(chip).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Pago" }));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("sem multiple marcar outro troca a seleção", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

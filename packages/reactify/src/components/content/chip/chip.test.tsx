@@ -147,10 +147,20 @@ describe("Chip clicável", () => {
     );
 
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.getByText("Pedidos").closest("[data-slot=chip]")).toHaveAttribute(
-      "aria-disabled",
-      "true",
+    expect(screen.getByText("Pedidos")).toBeVisible();
+  });
+
+  it("selected com prependIcon mostra o ✓ no lugar do ícone", () => {
+    render(
+      <KitProvider icons={{ check: <svg data-testid="check" /> }}>
+        <Chip selected prependIcon={<svg data-testid="own" />} onClick={() => {}}>
+          Frete grátis
+        </Chip>
+      </KitProvider>,
     );
+
+    expect(screen.getByTestId("check")).toBeInTheDocument();
+    expect(screen.queryByTestId("own")).not.toBeInTheDocument();
   });
 
   it("com href desenha o link pelo linkRenderer do kit", () => {

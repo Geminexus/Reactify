@@ -97,6 +97,35 @@ export function ReasonTooltip({ reason, children }: { reason: string; children: 
 }
 
 /**
+ * Props do item com motivo num grupo com setas (`ButtonToggle`, `ChipGroup`):
+ * a descrição, a cara de desabilitado (`data-disabled`) e o `aria-disabled`
+ * só enquanto o item tem o foco. O composite do Base UI pula o item
+ * `aria-disabled` nas setas, e o item com motivo precisa seguir alcançável
+ * para o tooltip abrir no teclado. Quem usa recusa a mudança (o
+ * `onPressedChange` cancela) e desenha o item com `reasonItemClass`. Sem
+ * motivo, devolve nada.
+ */
+export function useReasonItemProps(reason: string | undefined, reasonId: string) {
+  const [focused, setFocused] = useState(false);
+  if (reason === undefined) return {};
+  return {
+    "aria-disabled": focused || undefined,
+    "aria-describedby": reasonId,
+    "data-disabled": "",
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
+  };
+}
+
+/**
+ * A cara do item com motivo num grupo: sem o `opacity-55` do desabilitado
+ * (sem `aria-disabled` fora do foco, o texto esmaecido reprovaria o AA), o
+ * rótulo vai para o `muted-foreground`, que passa AA.
+ */
+export const reasonItemClass =
+  "cursor-not-allowed text-muted-foreground data-disabled:not-aria-busy:opacity-100";
+
+/**
  * O botão com o que fica ao lado dele: o tooltip e a descrição do motivo do
  * desabilitado, e a região de anúncio do sucesso.
  */

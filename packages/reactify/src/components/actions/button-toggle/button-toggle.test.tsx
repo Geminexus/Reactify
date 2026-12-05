@@ -23,6 +23,67 @@ describe("ButtonToggle", () => {
     expect(screen.getByRole("button", { name: "Grade" })).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("setas chegam ao item com motivo e Tab sai do grupo", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ButtonToggle
+          label="Exibição"
+          iconOnly
+          defaultValue={["lista"]}
+          items={[
+            { value: "lista", label: "Lista", icon: <svg /> },
+            { value: "mapa", label: "Mapa", icon: <svg />, disabled: "Sem endereço cadastrado" },
+          ]}
+        />
+        <button type="button">Exportar</button>
+      </>,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Lista" })).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Mapa" })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Exportar" })).toHaveFocus();
+  });
+
+  it("mandatory sem valor inicial avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ButtonToggle
+        label="Ordem dos pedidos"
+        mandatory
+        items={[
+          { value: "recentes", label: "Recentes" },
+          { value: "antigos", label: "Antigos" },
+        ]}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("ButtonToggle.value"));
+    error.mockRestore();
+  });
+
+  it("valor fora dos items avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ButtonToggle
+        label="Período das entregas"
+        defaultValue={["60"]}
+        items={[
+          { value: "7", label: "7 dias" },
+          { value: "30", label: "30 dias" },
+        ]}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('"60"'));
+    error.mockRestore();
+  });
+
   it("item desabilitado com motivo descreve o motivo", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -40,10 +101,11 @@ describe("ButtonToggle", () => {
     const year = screen.getByRole("button", { name: "12 meses" });
 
     expect(year).toHaveAccessibleDescription("Disponível no plano anual");
-    expect(year).toHaveAttribute("aria-disabled", "true");
 
     await user.click(year);
 
+    // Com o foco, o item se anuncia desabilitado.
+    expect(year).toHaveAttribute("aria-disabled", "true");
     expect(year).toHaveAttribute("aria-pressed", "false");
     expect(onValueChange).not.toHaveBeenCalled();
   });

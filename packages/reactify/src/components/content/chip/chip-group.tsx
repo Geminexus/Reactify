@@ -1,11 +1,17 @@
-import type { ComponentProps, ReactNode } from "react";
-import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { Chip, type ChipVariant } from "./chip";
+import {
+  ButtonSiblings,
+  reasonItemClass,
+  useReasonItemProps,
+} from "../../actions/button/button-parts";
+import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
 
@@ -17,8 +23,12 @@ export interface ChipGroupItem {
   label: string;
   /** Ícone antes do rótulo (decorativo). */
   icon?: ReactNode;
-  /** Bloqueia o chip: fora das setas, não marca. */
-  disabled?: boolean;
+  /**
+   * Bloqueia o chip. `true` o tira das setas. Texto não vazio é o motivo: o
+   * chip segue alcançável pelas setas, o motivo abre num tooltip (mouse, foco
+   * e toque) e vira a descrição acessível, como no `Button`.
+   */
+  disabled?: boolean | string;
 }
 
 /** As partes do ChipGroup que aceitam classe em `classNames`. A raiz (o grupo) é o `className`. */
@@ -51,16 +61,82 @@ export interface ChipGroupProps extends Omit<
   color?: KitColor;
   /** Altura e espaçamento de cada chip. */
   density?: KitDensity;
+  /** Bloqueia o grupo todo. */
+  disabled?: boolean;
   /** Classes do grupo (a raiz). */
   className?: string;
   /** Classes por parte (`chipGroupParts`): `chip` (cada chip). */
   classNames?: ClassNames<ChipGroupPart>;
 }
 
-// No celular, o `after` leva a área de toque de cada chip a 44px de altura sem
-// mudar o desenho; a partir de `sm:` volta ao tamanho do chip.
+// No celular, o `after` leva a área de toque de cada chip a 44px de altura e
+// de largura (o chip curto, como "P", também) sem mudar o desenho; a partir de
+// `sm:` volta ao tamanho do chip.
 const touchTargetClass =
-  "relative after:absolute after:inset-x-0 after:inset-y-[min(0px,calc((100%_-_44px)/2))] sm:after:hidden";
+  "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2))] after:inset-y-[min(0px,calc((100%_-_44px)/2))] sm:after:hidden";
+
+interface ChipGroupChipProps {
+  item: ChipGroupItem;
+  groupDisabled: boolean;
+  filter: boolean;
+  variant: ChipVariant;
+  color: KitColor;
+  density: KitDensity | undefined;
+  className: string | undefined;
+}
+
+// Um chip: o `Toggle` do Base UI desenha o `Chip` clicável (as props dele vão
+// para o `<button>` do chip), com o motivo pelas peças do `Button`.
+function ChipGroupChip({
+  item,
+  groupDisabled,
+  filter,
+  variant,
+  color,
+  density,
+  className,
+}: ChipGroupChipProps) {
+  const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
+  const reasonId = useId();
+  const reasonProps = useReasonItemProps(reason, reasonId);
+  const toggle = (
+    <TogglePrimitive
+      value={item.value}
+      disabled={item.disabled === true}
+      {...reasonProps}
+      onPressedChange={(_next, details) => {
+        if (reason !== undefined) details.cancel();
+      }}
+      render={(props, state) => {
+        const { onClick, children: _children, color: _color, ...toggleProps } = props;
+        return (
+          <Chip
+            {...(toggleProps as ComponentProps<"button">)}
+            onClick={onClick ?? noop}
+            disabled={state.disabled}
+            selected={filter && state.pressed ? true : undefined}
+            variant={state.pressed ? "tonal" : variant}
+            color={state.pressed ? color : "neutral"}
+            density={density}
+            prependIcon={item.icon}
+            className={cn(
+              touchTargetClass,
+              // Com motivo, o chip só parece desabilitado: segue focável.
+              reason !== undefined && reasonItemClass,
+              className,
+            )}
+          >
+            {item.label}
+          </Chip>
+        );
+      }}
+    />
+  );
+  if (reason === undefined) return toggle;
+  return (
+    <ButtonSiblings button={toggle} reason={reason} reasonId={reasonId} announcement={undefined} />
+  );
+}
 
 /**
  * Grupo de chips que marcam: filtros de status, categorias, tamanhos. Uma
@@ -68,7 +144,8 @@ const touchTargetClass =
  * `aria-pressed` e a superfície `tonal` no `color`, e o solto fica no
  * `variant` em neutro. Com `filter`, o marcado ganha o ✓. Sem `multiple`,
  * marcar um desmarca o outro; com `mandatory`, o último marcado não desmarca.
- * Os chips quebram de linha quando não cabem.
+ * O chip com `disabled` em texto mostra o motivo, como o `Button`. Os chips
+ * quebram de linha quando não cabem.
  *
  * `variant`, `color`, `density` e `filter` aceitam padrão pelo `KitProvider`
  * e pelo `KitDefaults` (chave `ChipGroup`); `className` e `classNames` somam
@@ -90,6 +167,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
     variant = "outlined",
     color = "primary",
     density,
+    disabled = false,
     className,
     classNames,
     ...rest
@@ -99,48 +177,35 @@ export function ChipGroup(allProps: ChipGroupProps) {
     defaultValue,
     onValueChange,
     mandatory,
+    items,
     name: "ChipGroup.value",
   });
 
   return (
-    <ToggleGroupPrimitive
+    <ToggleGroup
       {...rest}
       aria-label={label}
       multiple={multiple}
+      disabled={disabled}
       value={selected}
       onValueChange={(next) => setSelected(next)}
       data-slot="chip-group"
-      className={cn("flex flex-wrap gap-x-2 gap-y-3 sm:gap-y-2", className)}
+      // `w-auto` vence o `w-fit` do primitivo: o grupo ocupa a linha e quebra.
+      className={cn("w-auto flex-wrap gap-x-2 gap-y-3 sm:gap-y-2", className)}
     >
       {items.map((item) => (
-        <TogglePrimitive
+        <ChipGroupChip
           key={item.value}
-          value={item.value}
-          disabled={item.disabled}
-          render={(props, state) => {
-            const { onClick, children: _children, color: _color, ...toggleProps } = props;
-            return (
-              <Chip
-                // As props do Base UI (ref, foco, teclado, `aria-pressed`)
-                // seguem para o botão do chip; o tipo delas é o de um
-                // elemento HTML qualquer, por isso o cast.
-                {...(toggleProps as object)}
-                onClick={onClick ?? noop}
-                disabled={state.disabled}
-                selected={filter && state.pressed ? true : undefined}
-                variant={state.pressed ? "tonal" : variant}
-                color={state.pressed ? color : "neutral"}
-                density={density}
-                prependIcon={item.icon}
-                className={cn(touchTargetClass, classNames?.chip)}
-              >
-                {item.label}
-              </Chip>
-            );
-          }}
+          item={item}
+          groupDisabled={disabled}
+          filter={filter}
+          variant={variant}
+          color={color}
+          density={density}
+          className={classNames?.chip}
         />
       ))}
-    </ToggleGroupPrimitive>
+    </ToggleGroup>
   );
 }
 

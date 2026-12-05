@@ -1,9 +1,9 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
-import { ReasonTooltip } from "../button/button-parts";
+import { ButtonSiblings, reasonItemClass, useReasonItemProps } from "../button/button-parts";
+import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -83,7 +83,7 @@ const sizeByDensity = { compact: "sm", default: "md", comfortable: "lg" } as con
 // O grupo: o fio em volta (os itens dividem o fio entre si), o trilho tonal
 // com o marcado em relevo, ou só os botões lado a lado.
 const groupClasses: Record<ButtonToggleVariant, string> = {
-  outlined: "rounded-md border border-input overflow-hidden",
+  outlined: "gap-0 rounded-md border border-input overflow-hidden",
   tonal: "gap-0.5 rounded-md bg-secondary p-0.5",
   text: "gap-1",
 };
@@ -92,9 +92,95 @@ const groupClasses: Record<ButtonToggleVariant, string> = {
 // item depois do primeiro desenha o divisor à esquerda.
 const itemClasses: Record<ButtonToggleVariant, string> = {
   outlined: "rounded-none focus-visible:focus-outline-inset not-first:border-s-input",
-  tonal: "rounded-[calc(var(--radius-md)-2px)]",
+  tonal: "",
   text: "",
 };
+
+// No trilho `tonal`, o item fica 2px para dentro (o `p-0.5`): o raio dele é o
+// do grupo menos 2px, para os cantos ficarem paralelos.
+const tonalItemRadius: Record<KitRounded, string> = {
+  none: "rounded-none",
+  xs: "rounded-[calc(var(--radius-xs)_-_2px)]",
+  sm: "rounded-[calc(var(--radius-sm)_-_2px)]",
+  md: "rounded-[calc(var(--radius-md)_-_2px)]",
+  lg: "rounded-[calc(var(--radius-lg)_-_2px)]",
+  xl: "rounded-[calc(var(--radius-xl)_-_2px)]",
+  full: "rounded-full",
+};
+
+interface ButtonToggleButtonProps {
+  item: ButtonToggleItem;
+  pressed: boolean;
+  groupDisabled: boolean;
+  iconOnly: boolean;
+  variant: ButtonToggleVariant;
+  color: KitColor;
+  rounded: KitRounded | undefined;
+  size: (typeof sizeByDensity)[KitDensity];
+  classNames: ClassNames<ButtonTogglePart> | undefined;
+}
+
+// Um item: o botão desenhado pelo `buttonStyle`, com o motivo (tooltip e
+// descrição, pelas peças do `Button`) ou, só ícone, a dica com o rótulo.
+function ButtonToggleButton({
+  item,
+  pressed,
+  groupDisabled,
+  iconOnly,
+  variant,
+  color,
+  rounded,
+  size,
+  classNames,
+}: ButtonToggleButtonProps) {
+  const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
+  const reasonId = useId();
+  const reasonProps = useReasonItemProps(reason, reasonId);
+  const look = buttonStyle({
+    variant: pressed && variant !== "tonal" ? "tonal" : "text",
+    color: pressed ? color : "neutral",
+    size,
+    rounded: variant === "text" ? rounded : undefined,
+  });
+  const toggle = (
+    <TogglePrimitive
+      value={item.value}
+      // Com motivo, o item fica fora do `disabled` nativo para seguir
+      // focável pelas setas; a mudança é recusada no `onPressedChange`.
+      disabled={item.disabled === true}
+      aria-label={iconOnly ? item.label : undefined}
+      {...reasonProps}
+      onPressedChange={(_next, details) => {
+        if (reason !== undefined) details.cancel();
+      }}
+      data-slot="button-toggle-item"
+      className={cn(
+        look.className,
+        itemClasses[variant],
+        variant === "tonal" && tonalItemRadius[rounded ?? "md"],
+        iconOnly && "aspect-square px-0",
+        reason !== undefined && reasonItemClass,
+        pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+        classNames?.item,
+      )}
+      style={look.style}
+    >
+      {item.icon ? <IconSlot className={classNames?.icon}>{item.icon}</IconSlot> : null}
+      {iconOnly ? null : item.label}
+    </TogglePrimitive>
+  );
+  if (reason !== undefined) {
+    return (
+      <ButtonSiblings
+        button={toggle}
+        reason={reason}
+        reasonId={reasonId}
+        announcement={undefined}
+      />
+    );
+  }
+  return iconOnly ? <Tooltip content={item.label}>{toggle}</Tooltip> : toggle;
+}
 
 /**
  * Grupo de botões de alternância: a exibição em lista ou grade, o período de
@@ -138,82 +224,19 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     defaultValue,
     onValueChange,
     mandatory,
+    items,
     name: "ButtonToggle.value",
   });
-  const reasonBaseId = useId();
-  const size = sizeByDensity[density];
-  const descriptions: ReactNode[] = [];
-
-  const toggles = items.map((item, index) => {
+  for (const item of items) {
     if (iconOnly && !item.icon) {
       warnOnce(
         `ButtonToggle: o item "${item.value}" não tem \`icon\` e o grupo é \`iconOnly\`; passe o ícone do item ou tire o \`iconOnly\`.`,
       );
     }
-    const pressed = selected.includes(item.value);
-    const reason = disabled ? undefined : disabledReasonText(item.disabled);
-    const reasonId = `${reasonBaseId}-${index}`;
-    const look = buttonStyle({
-      variant: pressed && variant !== "tonal" ? "tonal" : "text",
-      color: pressed ? color : "neutral",
-      size,
-      rounded: variant === "text" ? rounded : undefined,
-    });
-    if (reason !== undefined) {
-      descriptions.push(
-        <span key={item.value} id={reasonId} className="sr-only">
-          {reason}
-        </span>,
-      );
-    }
-    const toggle = (
-      <TogglePrimitive
-        key={item.value}
-        value={item.value}
-        // Com motivo, o item fica fora do `disabled` nativo para seguir
-        // focável pelas setas; o clique e as teclas são recusados abaixo.
-        disabled={item.disabled === true}
-        aria-label={iconOnly ? item.label : undefined}
-        aria-disabled={reason === undefined ? undefined : true}
-        aria-describedby={reason === undefined ? undefined : reasonId}
-        data-disabled={reason === undefined ? undefined : ""}
-        onPressedChange={(_next, details) => {
-          if (reason !== undefined) details.cancel();
-        }}
-        data-slot="button-toggle-item"
-        className={cn(
-          look.className,
-          itemClasses[variant],
-          rounded && variant === "tonal" && roundedClass(rounded),
-          iconOnly && "aspect-square px-0",
-          pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
-          classNames?.item,
-        )}
-        style={look.style}
-      >
-        {item.icon ? <IconSlot className={classNames?.icon}>{item.icon}</IconSlot> : null}
-        {iconOnly ? null : item.label}
-      </TogglePrimitive>
-    );
-    if (reason !== undefined) {
-      return (
-        <ReasonTooltip key={item.value} reason={reason}>
-          {toggle}
-        </ReasonTooltip>
-      );
-    }
-    if (iconOnly) {
-      return (
-        <Tooltip key={item.value} content={item.label}>
-          {toggle}
-        </Tooltip>
-      );
-    }
-    return toggle;
-  });
+  }
 
   return (
-    <ToggleGroupPrimitive
+    <ToggleGroup
       {...rest}
       aria-label={label}
       multiple={multiple}
@@ -229,8 +252,20 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
         className,
       )}
     >
-      {toggles}
-      {descriptions}
-    </ToggleGroupPrimitive>
+      {items.map((item) => (
+        <ButtonToggleButton
+          key={item.value}
+          item={item}
+          pressed={selected.includes(item.value)}
+          groupDisabled={disabled}
+          iconOnly={iconOnly}
+          variant={variant}
+          color={color}
+          rounded={rounded}
+          size={sizeByDensity[density]}
+          classNames={classNames}
+        />
+      ))}
+    </ToggleGroup>
   );
 }

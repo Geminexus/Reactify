@@ -200,12 +200,12 @@ export function Chip(allProps: ChipProps) {
   );
   const content = (
     <>
+      {/* Marcado, o ✓ toma a casa do `prependIcon` (um ícone só à frente). */}
       {selected ? (
-        <IconSlot className="h-lh">
+        <IconSlot className={cn("h-lh", classNames?.prependIcon)}>
           <KitIcon name="check" />
         </IconSlot>
-      ) : null}
-      {prependIcon || loading ? (
+      ) : prependIcon || loading ? (
         <IconSlot
           className={cn(
             "h-lh",
