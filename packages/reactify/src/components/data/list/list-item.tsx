@@ -17,13 +17,17 @@ export interface ListItemProps {
   media?: ReactNode;
   /** Título do item, em UI; quebra linha inteiro, sem corte. */
   title: ReactNode;
-  /** Texto de apoio sob o título. Quebra inteiro: nunca é cortado. */
+  /**
+   * Texto de apoio na linha de baixo: começa na coluna do título e vai até a
+   * borda direita, por baixo do `details` e das ações. Quebra inteiro: nunca
+   * é cortado.
+   */
   description?: ReactNode;
-  /** Dado curto à direita do texto (data, contagem, indicador). */
-  meta?: ReactNode;
+  /** Dado curto à direita do título (data, contagem, indicador), antes das ações. */
+  details?: ReactNode;
   /** Botões do item, na ponta direita. */
   actions?: ReactNode;
-  /** Conteúdo extra sob a descrição (linha de dados, carimbo). */
+  /** Conteúdo extra sob a descrição, na mesma largura dela (linha de dados, carimbo). */
   children?: ReactNode;
   /**
    * Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
@@ -39,30 +43,41 @@ export interface ListItemProps {
    * do papel.
    */
   selected?: boolean;
-  /** Item indisponível: esmaece. O bloqueio da interação também é do pai. */
+  /**
+   * Item indisponível: esmaece a mídia, o título e as ações. A descrição e o
+   * conteúdo extra (onde vai o motivo) ficam com o contraste normal, legíveis.
+   * O bloqueio da interação também é do pai.
+   */
   disabled?: boolean;
   /** Classes extras na raiz do item. */
   className?: string;
   /**
    * Classes por parte (`listItemParts`): `media` (a casa da mídia ou do
-   * ícone), `title`, `description`, `meta` e `actions`. A parte que não
+   * ícone), `title`, `description`, `details` e `actions`. A parte que não
    * aparece não recebe classe.
    */
   classNames?: ClassNames<ListItemPart>;
 }
 
 /** As partes do ListItem que aceitam classe em `classNames`. */
-export const listItemParts = ["media", "title", "description", "meta", "actions"] as const;
+export const listItemParts = ["media", "title", "description", "details", "actions"] as const;
 export type ListItemPart = (typeof listItemParts)[number];
 
 /**
- * Conteúdo de um item de lista: ícone ou mídia, título, descrição, meta e
- * ações. É só apresentação, sem papel ARIA: a peça que o usa (opção do
+ * Conteúdo de um item de lista: ícone ou mídia, título, descrição, `details`
+ * e ações. É só apresentação, sem papel ARIA: a peça que o usa (opção do
  * Autocomplete, linha da List, comando da CommandPalette) dá o papel e o
  * comportamento.
  *
- * O ícone e a mídia ficam no topo, na altura da primeira linha do título, em
- * qualquer largura, e a descrição longa quebra quantas linhas precisar.
+ * Duas linhas numa grade de três colunas (mídia | título | ponta). Na
+ * primeira, a mídia, o título e, na ponta, o `details` e as ações. Na
+ * segunda, a descrição e o conteúdo extra, da coluna do título até a borda
+ * direita, por baixo da ponta. O ícone e a mídia ficam no topo, na altura da
+ * primeira linha do título, em qualquer largura, e a descrição longa quebra
+ * quantas linhas precisar.
+ *
+ * Desabilitado (`disabled`) esmaece a mídia, o título e as ações; a
+ * descrição, onde costuma ir o motivo, fica legível.
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do
@@ -70,7 +85,7 @@ export type ListItemPart = (typeof listItemParts)[number];
  * instância.
  *
  * Partes (`listItemParts`): `media` (a casa da mídia ou, sem ela, do ícone),
- * `title`, `description`, `meta` e `actions`. A raiz segue no `className`.
+ * `title`, `description`, `details` e `actions`. A raiz segue no `className`.
  */
 export function ListItem(allProps: ListItemProps) {
   const {
@@ -78,7 +93,7 @@ export function ListItem(allProps: ListItemProps) {
     media,
     title,
     description,
-    meta,
+    details,
     actions,
     children,
     density,
@@ -87,75 +102,99 @@ export function ListItem(allProps: ListItemProps) {
     className,
     classNames,
   } = useKitDefaults("ListItem", allProps);
+  // Desabilitado esmaece só estas partes: o motivo (na descrição) fica legível (AA).
+  const faded = disabled && "opacity-50";
   return (
+    // Sem `gap-x`: coluna vazia (sem mídia, sem ponta) não deixa vão. O
+    // espaço entre as colunas é margem da mídia e da ponta.
     <div
       data-slot="list-item"
       data-selected={selected || undefined}
       data-disabled={disabled || undefined}
       className={cn(
-        "flex w-full min-w-0 items-start gap-3",
+        "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start",
         densityClass(density, "row"),
-        disabled && "opacity-50",
         className,
       )}
     >
+      {/* A mídia ocupa as duas linhas: a altura dela não empurra a descrição. */}
       {media ? (
-        <div data-slot="list-item-media" className={cn("shrink-0", classNames?.media)}>
+        <div
+          data-slot="list-item-media"
+          className={cn("col-start-1 row-span-2 row-start-1 mr-3", faded, classNames?.media)}
+        >
           {media}
         </div>
       ) : icon ? (
         <IconSlot
           className={cn(
-            "h-lh text-ui",
+            "col-start-1 row-span-2 row-start-1 mr-3 h-lh text-ui",
             selected ? "text-foreground" : "text-muted-foreground",
+            faded,
             classNames?.media,
           )}
         >
           {icon}
         </IconSlot>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {/* Escolhido: o título vai ao peso 600, na cor do texto (vermelho num
-            título leria como erro). O fundo é do pai, que também pinta o
-            destaque do teclado e não deve brigar com ele. */}
-        <span
-          data-slot="list-item-title"
-          className={cn(
-            "text-ui text-foreground [overflow-wrap:anywhere]",
-            selected && "font-semibold",
-            classNames?.title,
-          )}
-        >
-          {title}
-        </span>
-        {description ? (
-          <span
-            className={cn(
-              "text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground",
-              classNames?.description,
-            )}
-          >
-            {description}
-          </span>
-        ) : null}
-        {children}
-      </div>
-      {meta ? (
-        <span
-          className={cn(
-            "flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums",
-            classNames?.meta,
-          )}
-        >
-          {meta}
-        </span>
-      ) : null}
-      {actions ? (
+      {/* Escolhido: o título vai ao peso 600, na cor do texto (vermelho num
+          título leria como erro). O fundo é do pai, que também pinta o
+          destaque do teclado e não deve brigar com ele. */}
+      <span
+        data-slot="list-item-title"
+        className={cn(
+          "col-start-2 row-start-1 text-ui text-foreground [overflow-wrap:anywhere]",
+          selected && "font-semibold",
+          faded,
+          classNames?.title,
+        )}
+      >
+        {title}
+      </span>
+      {/* A ponta tem a altura de uma linha do título e centra nela o
+          `details` e as ações: o botão mais alto que a linha transborda para
+          cima e para baixo, sem empurrar a descrição para longe do título. */}
+      {details || actions ? (
         <div
-          data-slot="list-item-actions"
-          className={cn("flex shrink-0 items-center gap-1", classNames?.actions)}
+          data-slot="list-item-end"
+          className="col-start-3 row-start-1 ml-3 flex h-lh items-center gap-3 text-ui"
         >
-          {actions}
+          {details ? (
+            <span
+              data-slot="list-item-details"
+              className={cn(
+                "flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums",
+                classNames?.details,
+              )}
+            >
+              {details}
+            </span>
+          ) : null}
+          {actions ? (
+            <div
+              data-slot="list-item-actions"
+              className={cn("flex shrink-0 items-center gap-1", faded, classNames?.actions)}
+            >
+              {actions}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {/* A linha de baixo: da coluna do título até a borda direita, por baixo da ponta. */}
+      {description || children ? (
+        <div className="col-span-2 col-start-2 row-start-2 mt-0.5 flex min-w-0 flex-col gap-0.5">
+          {description ? (
+            <span
+              data-slot="list-item-description"
+              className={cn(
+                "text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground",
+                classNames?.description,
+              )}
+            >
+              {description}
+            </span>
+          ) : null}
+          {children}
         </div>
       ) : null}
     </div>

@@ -196,7 +196,7 @@ export const AutocompleteRenderItem = meta.story({
                   density="compact"
                   icon={channelIcons[option.value]}
                   title={option.label}
-                  meta={selected ? <CheckIcon className="size-4" aria-hidden /> : undefined}
+                  details={selected ? <CheckIcon className="size-4" aria-hidden /> : undefined}
                   selected={selected}
                 />
               ),

@@ -13,6 +13,11 @@ import {
 } from "lucide-react";
 
 import { Button } from "../../actions/button/button";
+import { AppBar } from "../../shell/app-bar/app-bar";
+import { AppShell } from "../../shell/app-shell/app-shell";
+import { Brand, Routed, UserCard, flatNav } from "../../shell/app-shell/app-shell-layouts.fixtures";
+import { Drawer } from "../../shell/drawer/drawer";
+import { Page } from "../../shell/page/page";
 import type { ChipAppearance } from "../../content/chip/chip";
 import { List, type ListItemContent, type ListProps } from "./list";
 import { StatusStamp } from "../../../docs/status-stamp";
@@ -93,7 +98,7 @@ function toItem(order: OrderRow): ListItemContent {
     title: order.number,
     description: order.summary,
     media: <PackageIcon aria-hidden />,
-    meta: (
+    details: (
       <>
         <span>{order.customer}</span>
         <span>{order.placedAt}</span>
@@ -148,28 +153,56 @@ const meta = preview.meta({
     render: {
       control: false,
       description:
-        "Converte o registro no conteúdo do item (`ListItemContent`): título, descrição, mídia, meta, carimbo de situação, ações, link e `selected`.",
+        "Converte o registro no conteúdo do item (`ListItemContent`): título, descrição, mídia, `details`, carimbo de situação, ações, link (`href`), clique (`onClick`), `selected` e `disabled`.",
     },
-    query: { control: "object", description: "Estado da busca: carregando, erro, atualizando." },
-    empty: { control: "object", description: "O que a lista vazia mostra e a ação que resolve." },
+    query: {
+      control: "object",
+      description: "Estado da busca, parcial: `status`, `error`, `isFetching`, `refetch`.",
+    },
+    loading: {
+      control: "boolean",
+      description: "Carregando: sem itens, o esqueleto; com itens, a marca “Atualizando”.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    empty: {
+      control: "object",
+      description: "O que a lista vazia mostra e a ação que resolve.",
+      table: { defaultValue: { summary: "{ title: messages.emptyTitle }" } },
+    },
     label: { control: "text", description: "Nome acessível da lista." },
+    onItemClick: {
+      control: false,
+      description:
+        "Abre o item na mesma tela: o título vira um botão esticado. Vale para o item sem `href` nem `onClick`, e nunca para o desabilitado.",
+    },
+    density: {
+      control: "inline-radio",
+      options: ["compact", "default", "comfortable"],
+      description: "Respiro vertical dos itens.",
+      table: { defaultValue: { summary: "comfortable nas linhas, default na grade" } },
+    },
+    columns: {
+      control: "object",
+      description: "Colunas da grade por corte do contêiner (a largura da lista, não a da tela).",
+      table: { defaultValue: { summary: "{ base: 1, sm: 2, md: 3 }" } },
+    },
     className: { control: false, description: "Classe extra na lista (e no esqueleto)." },
     classNames: {
       control: false,
-      description: "Classes por parte: `item`, `media`, `actions` e `meta` (`listParts`).",
+      description: "Classes por parte: `item`, `media`, `actions` e `details` (`listParts`).",
     },
   },
   parameters: {
     layout: "padded",
     docs: {
       description: {
-        component: `Lista de registros por configuração, em três layouts sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`.
+        component: `Lista de registros por configuração, em três layouts sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`, com padrão: sem \`empty\`, o vazio diz "Nenhum item"; \`loading\` sem itens mostra o esqueleto. A busca, a ordem e a página ficam fora: componha com o \`useCollection\` e a \`Pagination\` (Fundamentos/Utilitários, "Motor de dados").
 
-O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título, em qualquer largura: com descrição longa, a mídia não desce para o meio.
+O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título; a descrição desce para a linha de baixo, da coluna do título até a borda direita.
 
-**No celular (abaixo de \`sm\`, 640px)**
-- O carimbo de situação sai da ponta direita e desce para baixo do texto; a ponta fica só com o menu de ações.
-- A grade vira uma coluna (duas a partir de \`sm\`, três a partir de \`xl\`, 1280px).
+**Pela largura da lista (o contêiner), não da tela**
+- Abaixo de \`sm\` (640px de contêiner) o carimbo de situação sai da ponta direita e desce para baixo do texto; a ponta fica só com o menu de ações.
+- A grade tem uma coluna, duas a partir de \`sm\` e três a partir de \`md\` (768px de contêiner); \`columns\` troca.
 
 **Quando usar**
 - \`simple\` para listas curtas sem imagem (anexos de uma fatura, versões de um documento).
@@ -219,7 +252,7 @@ export const Grade = meta.story({
     docs: {
       description: {
         story:
-          "O segundo cartão está escolhido: fundo de destaque neutro (`accent`), borda mais escura e título no peso 600. Abaixo de 640px a grade tem uma coluna; de 640px, duas; de 1280px, três.",
+          "O segundo cartão está escolhido: fundo de destaque neutro (`accent`), borda mais escura e título no peso 600. As colunas seguem a largura da lista: uma abaixo de 640px, duas a partir de 640px e três a partir de 768px.",
       },
     },
   },
@@ -252,6 +285,26 @@ function initials(name: string) {
     .slice(0, 2);
 }
 
+const moreCustomers: CustomerRow[] = [
+  { id: "cl_5", name: "Elisa Martins", email: "elisa@exemplo.com", city: "Goiânia", orders: 8 },
+  { id: "cl_6", name: "Fábio Nogueira", email: "fabio@exemplo.com", city: "Manaus", orders: 41 },
+];
+
+function toCustomerItem(customer: CustomerRow): ListItemContent {
+  return {
+    id: customer.id,
+    title: customer.name,
+    description: `${customer.email} · ${customer.city}`,
+    media: (
+      <span className="flex size-full items-center justify-center bg-secondary text-meta font-semibold text-secondary-foreground">
+        {initials(customer.name)}
+      </span>
+    ),
+    details: <span>{customer.orders} pedidos</span>,
+    href: `#/clientes/${customer.id}`,
+  };
+}
+
 /** Clientes com avatar de iniciais: a mídia é qualquer `ReactNode`. */
 export const ComAvatar = meta.type<{ args: ListProps<CustomerRow> }>().story({
   name: "Com avatar",
@@ -270,19 +323,7 @@ export const ComAvatar = meta.type<{ args: ListProps<CustomerRow> }>().story({
       items={customers}
       query={success}
       empty={{ title: "Nenhum cliente ainda" }}
-      render={(customer) => ({
-        id: customer.id,
-        title: customer.name,
-        description: `${customer.email} · ${customer.city}`,
-        media: (
-          <span className="flex size-full items-center justify-center bg-secondary text-meta font-semibold text-secondary-foreground">
-            {initials(customer.name)}
-          </span>
-        ),
-        meta: <span>{customer.orders} pedidos</span>,
-        href: `#/clientes/${customer.id}`,
-        selected: customer.id === "cl_2",
-      })}
+      render={(customer) => ({ ...toCustomerItem(customer), selected: customer.id === "cl_2" })}
     />
   ),
 });
@@ -330,7 +371,7 @@ export const ComImagem = meta.type<{ args: ListProps<ProductRow> }>().story({
         title: product.name,
         description: product.sku,
         media: <img src={thumbnail(product.hue)} alt="" className="size-full object-cover" />,
-        meta: <span>{currency.format(product.price)}</span>,
+        details: <span>{currency.format(product.price)}</span>,
         actions: orderActions,
       })}
     />
@@ -367,7 +408,7 @@ export const MuitosItens = meta.type<{ args: ListProps<DocumentRow> }>().story({
       render={(document) => ({
         id: document.id,
         title: document.name,
-        meta: <span>{document.size}</span>,
+        details: <span>{document.size}</span>,
         href: `#/anexos/${document.id}`,
       })}
     />
@@ -389,8 +430,89 @@ export const ItemEscolhido = meta.story({
   },
 });
 
+const onOpenOrder = fn();
+
+export const AbrirNaMesmaTela = meta.story({
+  name: "Abrir na mesma tela",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`onItemClick` abre o item sem trocar de página (um painel ao lado, um diálogo): o título vira um botão esticado, o item todo é a área de clique e Enter ou Espaço no título abrem. O menu de ações segue à parte. Para ir a outra página, use `href` no item.",
+      },
+    },
+  },
+  args: {
+    render: (order) => ({ ...toItem(order), href: undefined }),
+    onItemClick: onOpenOrder,
+  },
+  play: async ({ canvas, userEvent }) => {
+    onOpenOrder.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Pedido 1043" }));
+    await expect(onOpenOrder).toHaveBeenCalledWith(orders[1]);
+  },
+});
+
+export const ItemDesabilitado = meta.story({
+  name: "Item desabilitado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`disabled` no item: sem link nem clique, a mídia, o título e as ações esmaecem, e a descrição com o motivo fica com o contraste normal (AA).",
+      },
+    },
+    // O título e a ponta esmaecidos ficam fora do contraste (o WCAG 1.4.3
+    // isenta componente inativo); a descrição com o motivo continua medida.
+    a11y: {
+      context: {
+        exclude: [
+          "[data-disabled] [data-slot=list-item-title]",
+          "[data-disabled] [data-slot=list-item-actions]",
+        ],
+      },
+    },
+  },
+  args: {
+    render: (order) =>
+      order.status === "canceled"
+        ? {
+            ...toItem(order),
+            description: "Indisponível: o pedido foi cancelado e saiu do faturamento.",
+            disabled: true,
+          }
+        : toItem(order),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("link", { name: "Pedido 1045" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "Pedido 1044" })).toBeInTheDocument();
+  },
+});
+
+export const PadroesSemQuery = meta.story({
+  name: "Padrões sem query",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sem `query` nem `empty`: a lista vazia diz “Nenhum item”, e `loading` sem itens mostra o esqueleto. Basta `label`, `items` e `render`.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex flex-col gap-6">
+      <List label="Pedidos sem nada" items={[]} render={args.render} />
+      <List label="Pedidos carregando" items={[]} render={args.render} loading />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Nenhum item")).toBeInTheDocument();
+    await expect(canvas.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+  },
+});
+
 export const Carregando = meta.story({
-  args: { query: { ...success, status: "pending" }, items: [] },
+  args: { loading: true, items: [] },
 });
 
 export const CarregandoComClasse = meta.story({
@@ -453,7 +575,7 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a mídia continua no topo do item.",
+          "Abaixo de 640px de lista (`sm`), o carimbo desce para baixo do texto; a mídia continua no topo do item.",
       },
     },
   },
@@ -562,13 +684,94 @@ export const ItensQueEntramESaem = meta.story({
   render: (args) => <ListWithPresence {...args} />,
 });
 
+/** Quantas colunas a grade da lista tem agora (a trilha computada do `ul`). */
+function gridColumns(list: HTMLElement) {
+  return getComputedStyle(list).gridTemplateColumns.split(" ").length;
+}
+
+export const NaColunaEstreita = meta.story({
+  name: "Na coluna estreita",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  args: { layout: "grid" },
+  render: (args) => (
+    <div className="grid grid-cols-[22.5rem_minmax(0,1fr)] gap-6">
+      <List {...args} label="Pedidos da coluna" />
+      <p className="text-ui text-muted-foreground">O pedido aberto aparece aqui.</p>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A grade numa coluna de 360px, numa tela de 1440px: as colunas seguem o contêiner, não a tela, e ficam em uma só. O carimbo também desce para baixo do texto, como no celular.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(gridColumns(canvas.getByRole("list", { name: "Pedidos da coluna" }))).toBe(1);
+  },
+});
+
+/** A tela de clientes com a drawer fixa e a lista em grade dentro da `Page`. */
+function CustomersWithDrawer() {
+  return (
+    <Routed nav={flatNav}>
+      {() => (
+        <AppShell
+          nav={flatNav}
+          appBar={<AppBar title="Vendas" />}
+          start={<Drawer header={<Brand />} footer={<UserCard />} />}
+        >
+          <Page title="Clientes" description="Clientes ativos, com o total de pedidos do ano.">
+            <List
+              layout="grid"
+              label="Clientes"
+              items={[...customers, ...moreCustomers]}
+              render={toCustomerItem}
+            />
+          </Page>
+        </AppShell>
+      )}
+    </Routed>
+  );
+}
+
+const drawerParameters = (story: string) => ({
+  layout: "fullscreen" as const,
+  docs: { description: { story } },
+});
+
+export const ComDrawer = meta.story({
+  name: "Com drawer em 1440",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  render: () => <CustomersWithDrawer />,
+  parameters: drawerParameters(
+    "Em 1440px, com a drawer fixa, a `Page` dá cerca de 1105px à lista: o contêiner passa de 768px (`md`) e a grade tem três colunas.",
+  ),
+  play: async ({ canvas }) => {
+    await expect(gridColumns(canvas.getByRole("list", { name: "Clientes" }))).toBe(3);
+  },
+});
+
+export const ComDrawerEm1280 = meta.story({
+  name: "Com drawer em 1280",
+  globals: { viewport: { value: "xl", isRotated: false } },
+  render: () => <CustomersWithDrawer />,
+  parameters: drawerParameters(
+    "A mesma tela em 1280px: cerca de 945px de contêiner, ainda três colunas.",
+  ),
+  play: async ({ canvas }) => {
+    await expect(gridColumns(canvas.getByRole("list", { name: "Clientes" }))).toBe(3);
+  },
+});
+
 export const SoComCarimbo = meta.story({
   name: "Só com carimbo",
   parameters: {
     docs: {
       description: {
         story:
-          "Itens com carimbo de situação (`stamp`) e sem ações. Abaixo de 640px (`sm`) o carimbo desce para baixo do texto e a ponta direita some, sem deixar vão.",
+          "Itens com carimbo de situação (`stamp`) e sem ações. Abaixo de 640px de lista (`sm`) o carimbo desce para baixo do texto e a ponta direita some, sem deixar vão.",
       },
     },
   },

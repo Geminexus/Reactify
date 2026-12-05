@@ -188,7 +188,7 @@ export interface KitComponentDefaults {
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
-  List: Pick<ListProps<never>, "className" | "classNames">;
+  List: Pick<ListProps<never>, "density" | "columns" | "empty" | "className" | "classNames">;
   ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
   Markdown: Pick<MarkdownProps, "className" | "classNames" | "slots">;
   Metric: Pick<MetricProps, "className" | "classNames">;
@@ -351,7 +351,7 @@ const valueKeys: ValueKeys = {
   FileField: {},
   FormBuilder: { validateOn: false },
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
-  List: {},
+  List: { density: true, columns: false, empty: false },
   ListItem: { density: true },
   Markdown: {},
   Metric: {},

@@ -4,10 +4,14 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
-import type { DataState } from "../../../lib/data-state";
+import type { KitDensity } from "../../../foundations/vocabulary";
+import { responsiveEntries, type Responsive } from "../../../lib/breakpoints";
+import type { DataStateInput } from "../../../lib/data-state";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { listItemPresence } from "../../../lib/presence";
+import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -25,11 +29,15 @@ export type ListDivider = "none" | "line" | "inset";
 /** Via de cor da placa da mídia. */
 export type ListAccent = "progress" | "warning" | "success" | "danger";
 
+/** Colunas da grade (`layout="grid"`) por corte do contêiner. */
+export type ListColumns = 1 | 2 | 3 | 4;
+
 /** O que um item mostra; a tela converte o registro nisto no `render`. */
 export interface ListItemContent {
   /** Chave estável do item. */
   id: string;
   title: string;
+  /** Texto de apoio na linha de baixo, da coluna do título até a borda direita. */
   description?: string;
   /** Ícone, avatar ou miniatura (formas `media` e `grid`). */
   media?: ReactNode;
@@ -39,16 +47,23 @@ export interface ListItemContent {
    * a borda do item não muda.
    */
   accent?: ListAccent;
-  /** Linha discreta com dados secundários (cliente, data, valor). */
-  meta?: ReactNode;
+  /** Linha discreta com dados secundários (cliente, data, valor), sob a descrição. */
+  details?: ReactNode;
   /**
    * Situação do registro: em geral um `Chip` (`variant="stamp"` na vitrine).
-   * Na tela larga fica ao lado das ações; no celular, abaixo do título.
+   * No contêiner largo fica ao lado das ações; abaixo de `sm` (640px de
+   * contêiner), abaixo do texto.
    */
   status?: ReactNode;
   actions?: ReadonlyArray<ActionConfig>;
   /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */
   href?: string;
+  /**
+   * Abre o item na mesma tela: o título vira um botão esticado, como o link
+   * (o item todo é a área de clique; Enter e Espaço no título abrem). Vence o
+   * `onItemClick` da lista. Com `href` junto, vale o `href` (aviso em dev).
+   */
+  onClick?: () => void;
   /**
    * Item atual (o aberto ao lado, o escolhido): o fundo de destaque neutro
    * (`accent`), fio interno no raio do item, título no peso 600 e
@@ -57,49 +72,107 @@ export interface ListItemContent {
    * `accent` + fio.
    */
   selected?: boolean;
+  /**
+   * Item indisponível: esmaece a mídia, o título e as ações, sem link nem
+   * clique. Diga o motivo na `description`, que fica legível.
+   */
+  disabled?: boolean;
 }
 
 export interface ListProps<R> {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
-   * miniatura. `grid`: grade de cartões (uma coluna, duas a partir de 640px e
-   * três a partir de 1280px). Padrão: `simple`.
+   * miniatura. `grid`: grade de cartões, com as colunas de `columns`.
+   * Padrão: `simple`.
    */
   layout?: ListLayout;
   /** Registros a listar, na ordem em que aparecem. */
   items: ReadonlyArray<R>;
   /** Converte um registro no conteúdo do item (título, mídia, carimbo, ações). */
   render: (item: R) => ListItemContent;
-  /** Estado da busca dos itens (carregando, erro, atualizando). */
-  query: Omit<DataState<unknown>, "data">;
-  /** Lista vazia: o que falta e a ação que resolve. */
-  empty: EmptyConfig;
+  /**
+   * Estado da busca dos itens, parcial (`status`, `error`, `isFetching`,
+   * `refetch`). Sem ela, a lista mostra os `items` (ou o vazio).
+   */
+  query?: Partial<Omit<DataStateInput<unknown>, "data">>;
+  /**
+   * Carregando: sem itens, o esqueleto; com itens, eles ficam e aparece a
+   * marca “Atualizando”. O `status: "error"` da `query` vence.
+   */
+  loading?: boolean;
+  /** Lista vazia: o que falta e a ação que resolve. Padrão: `{ title: messages.emptyTitle }`. */
+  empty?: EmptyConfig;
   /** Nome acessível da lista ("Clientes", "Faturas do mês"). */
   label: string;
+  /**
+   * Abre o item na mesma tela (o título vira um botão esticado). Vale para o
+   * item sem `href` nem `onClick` próprios, e nunca para o desabilitado.
+   */
+  onItemClick?: (item: R) => void;
+  /** Respiro vertical dos itens. Padrão: `comfortable` nas linhas, `default` na grade. */
+  density?: KitDensity;
+  /**
+   * Colunas da grade (`layout="grid"`), pela largura da própria lista (o
+   * contêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a
+   * partir de 640px de contêiner, três a partir de 768px).
+   */
+  columns?: Responsive<ListColumns>;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */
   divider?: ListDivider;
   /**
-   * Classes extras na lista (e no esqueleto do carregamento). As colunas da
-   * grade do kit são responsivas (`sm:grid-cols-2`, `xl:grid-cols-3`): para
-   * trocá-las, use o mesmo prefixo, porque o merge só resolve o conflito
-   * dentro da mesma variante.
+   * Classes extras na lista (`ul`) e no esqueleto do carregamento. Para trocar
+   * as colunas da grade, prefira `columns`.
    */
   className?: string;
   /**
    * Classes por parte (`listParts`): `item` (cada `li`, a linha ou o
    * cartão), `media` (a placa da mídia), `actions` (a ponta com o carimbo e
-   * o menu) e `meta` (a linha de dados secundários). A parte que não aparece
-   * não recebe classe.
+   * o menu) e `details` (a linha de dados secundários). A parte que não
+   * aparece não recebe classe.
    */
   classNames?: ClassNames<ListPart>;
 }
 
 /** As partes da List que aceitam classe em `classNames`. */
-export const listParts = ["item", "media", "actions", "meta"] as const;
+export const listParts = ["item", "media", "actions", "details"] as const;
 export type ListPart = (typeof listParts)[number];
 
+// Colunas da grade por corte do contêiner, em tabela literal (o Tailwind só
+// gera o que está escrito inteiro no fonte), pelas variantes de contêiner do
+// kit (`@kit-md:`), que seguem o `--container-kit-*` do app. Só CSS: sem
+// salto na primeira pintura.
+const columnClass = {
+  base: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" },
+  sm: {
+    1: "@kit-sm:grid-cols-1",
+    2: "@kit-sm:grid-cols-2",
+    3: "@kit-sm:grid-cols-3",
+    4: "@kit-sm:grid-cols-4",
+  },
+  md: {
+    1: "@kit-md:grid-cols-1",
+    2: "@kit-md:grid-cols-2",
+    3: "@kit-md:grid-cols-3",
+    4: "@kit-md:grid-cols-4",
+  },
+  lg: {
+    1: "@kit-lg:grid-cols-1",
+    2: "@kit-lg:grid-cols-2",
+    3: "@kit-lg:grid-cols-3",
+    4: "@kit-lg:grid-cols-4",
+  },
+  xl: {
+    1: "@kit-xl:grid-cols-1",
+    2: "@kit-xl:grid-cols-2",
+    3: "@kit-xl:grid-cols-3",
+    4: "@kit-xl:grid-cols-4",
+  },
+} as const;
+
+const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
+
 // A grade separa por cartão; as linhas, pelo `divider`.
-const gridClass = "grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3";
+const gridClass = "grid w-full min-w-0 gap-3";
 const rowsClass: Record<ListDivider, string> = {
   none: "flex w-full min-w-0 flex-col gap-1",
   // Fio só entre os itens, como entre as linhas da tabela: nada acima do
@@ -125,12 +198,12 @@ const mediaVariants = cva(
   },
 );
 
-// O foco do link esticado do título aparece como contorno do item inteiro. Só
-// o link do título: um link dentro de `meta` ou do conteúdo extra tem o
-// próprio anel e não acende o item. Para dentro (`-inset`): as linhas se
+// O foco do link ou do botão esticado do título aparece como contorno do item
+// inteiro. Só o do título: um link dentro de `details` ou do conteúdo extra
+// tem o próprio anel e não acende o item. Para dentro (`-inset`): as linhas se
 // encostam, e o contorno afastado passaria por cima da vizinha.
 const itemVariants = cva(
-  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline-inset",
+  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline-inset has-[[data-slot=list-item-title]_button:focus-visible]:focus-outline-inset",
   {
     variants: {
       layout: {
@@ -173,22 +246,35 @@ const itemVariants = cva(
 );
 
 // O `after` cobre o item: a área de clique é a linha toda, mas o único
-// elemento focável é o link, e as ações (acima dele no z) seguem clicáveis.
+// elemento focável é o link (ou o botão), e as ações (acima dele no z) seguem
+// clicáveis.
 const stretchedLink =
   "rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline";
+// O botão herda a fonte e o alinhamento do título, sem o estilo de botão.
+const stretchedButton = cn(stretchedLink, "cursor-pointer text-left");
 
 /**
  * Lista de registros a partir de uma config por item: linhas simples, linhas
  * com mídia ou grade de cartões, sobre a mesma base, o `ListItem`. Carregando
- * (o `Skeleton` de lista), vazio e erro vêm do `QueryState`; o link do título
- * vem do `KitProvider`.
+ * (o `Skeleton` de lista), vazio e erro vêm do `QueryState`, com padrão: sem
+ * `query` nem `empty`, a lista vazia mostra `messages.emptyTitle`, e
+ * `loading` sem itens mostra o esqueleto. O link do título vem do
+ * `KitProvider`.
  *
- * Partes (`listParts`): `item`, `media`, `actions` e `meta`; a lista (`ul`)
- * segue no `className`. Na grade, as colunas mudam em `sm` (640px) e `xl`
- * (1280px) da tela; abaixo de `sm`, o carimbo desce para baixo do texto.
+ * A busca, a ordem e a página ficam fora da lista: componha com o
+ * `useCollection` (de `helpers`) e a `Pagination`.
+ *
+ * Tudo segue a largura da própria lista (o contêiner), não a da tela: as
+ * colunas da grade (`columns`, padrão uma, duas a partir de 640px e três a
+ * partir de 768px) e o carimbo, que desce para baixo do texto abaixo de
+ * 640px. Partes (`listParts`): `item`, `media`, `actions` e `details`; a
+ * lista (`ul`) segue no `className`. `density`, `columns`, `empty`,
  * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `List`) e somam às da instância. O conteúdo de cada
- * item é um `ListItem`, que segue a chave `ListItem`.
+ * `KitDefaults` (chave `List`). O conteúdo de cada item é um `ListItem`, que
+ * segue a chave `ListItem`.
+ *
+ * @example
+ * <List label="Clientes" items={customers} render={(c) => ({ id: c.id, title: c.name, href: `/clientes/${c.id}` })} />
  */
 export function List<R>(allProps: ListProps<R>) {
   const {
@@ -196,71 +282,111 @@ export function List<R>(allProps: ListProps<R>) {
     items,
     render,
     query,
+    loading,
     empty,
     label,
+    onItemClick,
+    density,
+    columns = defaultColumns,
     divider = "none",
     className,
     classNames,
   } = useKitDefaults("List", allProps);
   const { linkRenderer: renderLink, messages } = useKit();
+  const listClass =
+    layout === "grid"
+      ? cn(
+          gridClass,
+          responsiveEntries(columns).map(([breakpoint, count]) => columnClass[breakpoint][count]),
+        )
+      : rowsClass[divider];
   return (
-    <QueryState
-      query={{
-        ...query,
-        // Erro sem nada carregado mostra o erro; com itens, eles ficam e o aviso aparece em cima.
-        data: query.status === "error" && items.length === 0 ? undefined : items,
-      }}
-      isEmpty={() => items.length === 0}
-      empty={empty}
-      skeleton={{
-        preset: "list",
-        rows: layout === "grid" ? 6 : 4,
-        avatar: layout !== "simple",
-        className,
-      }}
-    >
-      {() => (
-        <ul
-          aria-label={label}
-          className={cn(layout === "grid" ? gridClass : rowsClass[divider], className)}
-        >
-          {/* Item novo entra e item removido sai; a primeira renderização não anima. */}
-          <AnimatePresence initial={false}>
-            {items.map(render).map((content) => (
-              <ListRow
-                key={content.id}
-                content={content}
-                layout={layout}
-                divider={divider}
-                renderLink={renderLink}
-                messages={messages}
-                classNames={classNames}
-              />
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
-    </QueryState>
+    // O contêiner das colunas e do carimbo; o `className` continua no `ul`.
+    <div className="@container w-full min-w-0">
+      <QueryState
+        query={resolveDataState({
+          query,
+          loading,
+          data: items,
+          hasData: items.length > 0,
+        })}
+        isEmpty={() => items.length === 0}
+        empty={empty ?? { title: messages.emptyTitle }}
+        skeleton={{
+          preset: "list",
+          rows: layout === "grid" ? 6 : 4,
+          avatar: layout !== "simple",
+          className,
+        }}
+      >
+        {() => (
+          <ul aria-label={label} className={cn(listClass, className)}>
+            {/* Item novo entra e item removido sai; a primeira renderização não anima. */}
+            <AnimatePresence initial={false}>
+              {items.map((item) => {
+                const content = render(item);
+                return (
+                  <ListRow
+                    key={content.id}
+                    content={content}
+                    onOpen={content.onClick ?? (onItemClick && (() => onItemClick(item)))}
+                    layout={layout}
+                    divider={divider}
+                    density={density ?? (layout === "grid" ? "default" : "comfortable")}
+                    renderLink={renderLink}
+                    messages={messages}
+                    classNames={classNames}
+                  />
+                );
+              })}
+            </AnimatePresence>
+          </ul>
+        )}
+      </QueryState>
+    </div>
   );
 }
 
 function ListRow({
   content,
+  onOpen,
   layout,
   divider,
+  density,
   renderLink,
   messages,
   classNames,
 }: {
   content: ListItemContent;
+  onOpen: (() => void) | undefined;
   layout: ListLayout;
   divider: ListDivider;
+  density: KitDensity;
   renderLink: LinkRenderer;
   messages: KitMessages;
   classNames?: ClassNames<ListPart>;
 }) {
-  const { title, description, media, accent, meta, status, actions, href, selected } = content;
+  const { title, description, media, accent, details, status, actions, href, selected, disabled } =
+    content;
+  if (href !== undefined && content.onClick !== undefined) {
+    warnOnce(
+      "List: item com `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
+    );
+  }
+  // Desabilitado não navega nem abre: o título fica só texto.
+  const link = disabled ? undefined : href;
+  const open = disabled || link !== undefined ? undefined : onOpen;
   const titleNode = <span className="[overflow-wrap:anywhere]">{title}</span>;
+  const titleContent =
+    link !== undefined ? (
+      renderLink(link, titleNode, { className: stretchedLink })
+    ) : open ? (
+      <button type="button" className={stretchedButton} onClick={open}>
+        {titleNode}
+      </button>
+    ) : (
+      titleNode
+    );
   const mediaBox = layout !== "simple" && media !== undefined && (
     <div className={cn(mediaVariants({ accent: accent ?? "none" }), classNames?.media)}>
       {media}
@@ -270,9 +396,9 @@ function ListRow({
   // Carimbo e ações ficam acima do link esticado, para seguirem clicáveis.
   const trailing = (status || hasActions) && (
     <div className={cn("relative z-10 flex shrink-0 items-center gap-1", classNames?.actions)}>
-      {/* Abaixo de `sm` (640px) o carimbo desce para baixo do texto, e a linha
-          fica para o título. */}
-      {status && <div className="max-sm:hidden">{status}</div>}
+      {/* Abaixo de `sm` (640px de contêiner) o carimbo desce para baixo do
+          texto, e a linha fica para o título. */}
+      {status && <div className="@max-kit-sm:hidden">{status}</div>}
       {hasActions && <ActionMenu actions={actions} label={messages.actionsOf(title)} />}
     </div>
   );
@@ -286,7 +412,7 @@ function ListRow({
         itemVariants({
           layout,
           divider,
-          interactive: href !== undefined,
+          interactive: link !== undefined || open !== undefined,
           selected: Boolean(selected),
         }),
         classNames?.item,
@@ -294,28 +420,29 @@ function ListRow({
     >
       <ListItem
         // Só com carimbo, abaixo de `sm` a ponta fica vazia (o carimbo desceu): some
-        // com ela, para o texto não perder o vão do `gap`.
+        // com ela, para o título não perder a margem da ponta.
         className={
-          status && !hasActions ? "max-sm:[&>[data-slot=list-item-actions]]:hidden" : undefined
+          status && !hasActions ? "@max-kit-sm:[&>[data-slot=list-item-end]]:hidden" : undefined
         }
-        density={layout === "grid" ? "default" : "comfortable"}
+        density={density}
         media={mediaBox || undefined}
-        title={href ? renderLink(href, titleNode, { className: stretchedLink }) : titleNode}
+        title={titleContent}
         description={description}
         actions={trailing || undefined}
         selected={selected}
+        disabled={disabled}
       >
-        {meta && (
+        {details && (
           <div
             className={cn(
               "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground",
-              classNames?.meta,
+              classNames?.details,
             )}
           >
-            {meta}
+            {details}
           </div>
         )}
-        {status && <div className="mt-1 w-fit sm:hidden">{status}</div>}
+        {status && <div className="mt-1 w-fit @kit-sm:hidden">{status}</div>}
       </ListItem>
     </motion.li>
   );

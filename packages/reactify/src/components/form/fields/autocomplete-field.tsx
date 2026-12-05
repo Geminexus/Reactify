@@ -77,7 +77,7 @@ function defaultRenderItem(option: FieldOption, { selected }: AutocompleteItemSt
       density="compact"
       title={option.label}
       description={option.description}
-      meta={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
+      details={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
       selected={selected}
     />
   );
