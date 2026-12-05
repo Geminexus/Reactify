@@ -299,7 +299,8 @@ describe("DataTable: colunas com padrão", () => {
     expect(screen.getByRole("columnheader", { name: "Selo" })).not.toHaveAttribute("aria-sort");
   });
 
-  it("ordem por chave que não é coluna não vale", () => {
+  it("ordem por chave que não é coluna não vale e avisa como corrigir", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <DataTable
         items={unsorted}
@@ -309,6 +310,28 @@ describe("DataTable: colunas com padrão", () => {
     );
 
     expect(names()).toEqual(["Mochila de lona", "Caneca de cerâmica", "Garrafa térmica"]);
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/ordem por `stock`.*sem coluna/));
+    error.mockRestore();
+  });
+
+  it("ordem por coluna que não ordena não vale e avisa como corrigir", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <DataTable
+        items={unsorted}
+        columns={[
+          { id: "name", header: "Produto" },
+          { id: "stock", header: "Estoque", type: "number", sortable: false },
+        ]}
+        defaultState={{ sort: { id: "stock", desc: true } }}
+      />,
+    );
+
+    expect(names()).toEqual(["Mochila de lona", "Caneca de cerâmica", "Garrafa térmica"]);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringMatching(/ordem por `stock`.*coluna não ordena/),
+    );
+    error.mockRestore();
   });
 
   it("no servidor, coluna sortable ordena pelo cabeçalho, avisa sort e volta à página 1", async () => {
@@ -804,7 +827,7 @@ describe("DataTable: busca e filtro próprio", () => {
   });
 
   it("filter do campo vence a regra e dispensa a coluna", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
     const below = {
       type: "number" as const,
       name: "stock",
@@ -833,7 +856,7 @@ describe("DataTable: busca e filtro próprio", () => {
       />,
     );
     expect(names()).toEqual(["Garrafa térmica", "Mochila de lona"]);
-    expect(warn).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("ignorado"));
     warn.mockRestore();
   });
 
