@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
-import { isByBreakpoint } from "./breakpoints";
+import { isByBreakpoint, type Responsive } from "./breakpoints";
 import type { ClassNames } from "./customization";
 import { warnOnce } from "./dev-warning";
 import {
@@ -127,12 +127,17 @@ export interface KitComponentDefaults {
    * `SaveBar`, filtros); a instância com `size` vence. O mesmo vale para
    * `block`: ponha-o num `KitDefaults` em volta da área (o rodapé de um
    * formulário no celular), não no provider da raiz.
+   *
+   * `size` e `block` aceitam valor por breakpoint, como na instância
+   * (`block: { mobile: true }`, `size: { base: "md", lg: "sm" }`). A instância
+   * por breakpoint compõe com o padrão por breakpoint: onde ela define, vale
+   * ela; onde não, o padrão.
    */
   Button: Pick<
     ButtonProps,
     "variant" | "color" | "rounded" | "block" | "className" | "classNames"
   > & {
-    size?: "sm" | "md" | "lg";
+    size?: Responsive<"sm" | "md" | "lg">;
   };
   /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal` e `text`. */
   ButtonToggle: Pick<
