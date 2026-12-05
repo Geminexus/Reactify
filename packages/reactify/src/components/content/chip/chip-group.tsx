@@ -21,8 +21,9 @@ export interface ChipGroupItem {
   icon?: ReactNode;
   /**
    * Bloqueia o chip. `true` o tira das setas. Texto não vazio é o motivo: o
-   * chip segue alcançável pelas setas, o motivo abre num tooltip (mouse, foco
-   * e toque) e vira a descrição acessível, como no `Button`.
+   * chip segue nas setas e não tem `aria-disabled` (o grupo o pularia); o
+   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível
+   * anuncia "Indisponível: <motivo>" (`unavailableReason` das mensagens).
    */
   disabled?: boolean | string;
 }

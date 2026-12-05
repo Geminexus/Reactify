@@ -28,9 +28,10 @@ export interface ButtonToggleItem {
   /** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */
   icon?: ReactNode;
   /**
-   * Bloqueia o item. Texto não vazio é o motivo: o item segue focável pelas
-   * setas, o motivo abre num tooltip (mouse, foco e toque) e vira a descrição
-   * acessível, como no `Button`.
+   * Bloqueia o item. `true` o tira das setas. Texto não vazio é o motivo: o
+   * item segue nas setas e não tem `aria-disabled` (o grupo o pularia); o
+   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível
+   * anuncia "Indisponível: <motivo>" (`unavailableReason` das mensagens).
    */
   disabled?: boolean | string;
 }

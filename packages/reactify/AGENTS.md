@@ -541,9 +541,10 @@ cartões ficam estreitos.
 - `ActionConfig` é o formato de ação da barra, do menu e da paleta:
   `{ id, label, onSelect }` ou `{ id, label, href }`, e mais `icon`, `show`,
   `disabled` (texto vira o motivo), `destructive`, `loading` (desabilita e
-  mostra o indicador) e `confirm` (`{ title, description?, confirmLabel }`:
-  pergunta pelo `confirm()` do kit antes do `onSelect`; o tom destrutivo vem
-  do `destructive`). Ação com `href` não aceita `confirm`: o tipo barra, e em
+  mostra o indicador) e `confirm` (`{ title, description?, confirmLabel? }`:
+  pergunta pelo `confirm()` do kit antes do `onSelect`; sem `confirmLabel`,
+  o botão de confirmar se chama como a ação; o tom destrutivo vem do
+  `destructive`). Ação com `href` não aceita `confirm`: o tipo barra, e em
   JS ele é ignorado com aviso em dev.
 - `ActionBar`: `children` no início (`"3 selecionados"`; texto solto corta com
   tooltip, texto dentro de um elemento vai num `TruncatedText`),
@@ -560,6 +561,8 @@ cartões ficam estreitos.
   um novo sucesso, passe `success` de `false` a `true` de novo.
 - `ActionMenu`: o `trigger` troca as reticências por qualquer botão
   (`<Button>Exportar</Button>`). O `label` nomeia um `trigger` só de ícone.
+  `variant`, `color` e `disabled` do `ActionMenu` valem só nas reticências:
+  com `trigger`, passe-os ao próprio elemento.
   `ContextMenu` abre as mesmas ações no clique direito ou no toque longo
   sobre o `children`. Como o leitor de tela e o macOS não têm esse caminho,
   deixe as ações também à vista (um `ActionMenu` na linha).
@@ -580,7 +583,7 @@ cartões ficam estreitos.
       id: "cancel",
       label: "Cancelar pedidos",
       destructive: true,
-      confirm: { title: "Cancelar 3 pedidos?", confirmLabel: "Cancelar pedidos" },
+      confirm: { title: "Cancelar 3 pedidos?" },
       onSelect: cancel,
     },
   ]}
