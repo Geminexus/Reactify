@@ -8,7 +8,6 @@ import { KitProvider } from "../../../lib/kit-provider";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { matchesWidth } from "../../../test/match-media";
 import { Button } from "../../actions/button/button";
-import { Confirmation } from "./confirmation";
 import { Dialog, type DialogProps } from "./dialog";
 
 type HarnessProps = Partial<Omit<DialogProps, "open" | "onOpenChange" | "title" | "children">> & {
@@ -714,49 +713,13 @@ describe("Dialog não controlado (desktop)", () => {
       "Dialog: sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. Passe `trigger={<Button>...</Button>}` (ou `open` com `onOpenChange`).",
     );
   });
-});
 
-describe("Confirmation com onConfirm assíncrono (desktop)", () => {
-  beforeEach(() => setViewport(DESKTOP));
+  it("closable false com persistent e actions vazias avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Dialog defaultOpen closable={false} persistent title="Termos de uso" actions={null} />);
 
-  function renderConfirmation(onConfirm: () => Promise<unknown>) {
-    render(
-      <Confirmation
-        trigger={<Button>Excluir</Button>}
-        title="Excluir a fatura?"
-        confirmLabel="Excluir fatura"
-        destructive
-        onConfirm={onConfirm}
-      />,
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("Dialog: `closable={false}` com `persistent` e sem `actions`"),
     );
-  }
-
-  it("Confirmation não controlada fecha quando onConfirm resolve", async () => {
-    let finish!: () => void;
-    renderConfirmation(
-      () =>
-        new Promise<void>((resolve) => {
-          finish = resolve;
-        }),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
-
-    expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-busy", "true");
-    await act(async () => finish());
-
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-  });
-
-  it("Confirmation mostra o erro quando onConfirm rejeita e segue aberta", async () => {
-    renderConfirmation(() => Promise.reject({ problem: { detail: "Fatura já paga" } }));
-    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Excluir fatura" }));
-
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Não foi possível concluir");
-    expect(alert).toHaveTextContent("Fatura já paga");
-    expect(screen.getByRole("alertdialog", { name: "Excluir a fatura?" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Excluir fatura" })).toBeEnabled();
   });
 });

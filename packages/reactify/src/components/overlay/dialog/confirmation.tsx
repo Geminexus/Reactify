@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import { Alert } from "../../feedback/alert/alert";
@@ -13,6 +13,7 @@ import { useControllableState } from "../../../lib/use-controllable-state";
 // Import circular (dialog → confirmation → dialog): seguro porque `Dialog` só
 // é lido no render; nunca no topo do módulo.
 import { Dialog } from "./dialog";
+import { ConfirmationSession } from "./confirmation-session";
 
 /**
  * Os pedidos de confirmação do kit: `confirm` é o do `confirm()`; `discard`, o
@@ -264,27 +265,64 @@ function useConfirmRun(open: boolean, setOpen: (open: boolean) => void) {
   const [running, setRunning] = useState(false);
   const [failure, setFailure] = useState<ReactNode>(null);
   const [closeRequested, setCloseRequested] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  // O pedido do host do `confirm()` (interno); fora dele, sempre 0.
+  const session = useContext(ConfirmationSession);
+  const [seenSession, setSeenSession] = useState(session);
+  // Rodada do confirmar: o desfecho de uma rodada encerrada (a caixa fechou
+  // ou trocou de pedido no meio dela) não age na seguinte.
+  const round = useRef(0);
 
-  if (closeRequested && open) {
-    setCloseRequested(false);
-    setRunning(false);
-    setFailure(null);
+  // Reabriu (inclusive fechada pelo app, sem pedido daqui), trocou de pedido
+  // ou o pedido de fechar não fechou: começa limpo.
+  const changedSession = session !== seenSession;
+  if (open !== wasOpen || changedSession || (closeRequested && open)) {
+    setWasOpen(open);
+    setSeenSession(session);
+    if (open || changedSession) {
+      setCloseRequested(false);
+      setRunning(false);
+      setFailure(null);
+    }
   }
+
+  useEffect(() => {
+    round.current += 1;
+  }, [session]);
+  useEffect(() => {
+    if (!open) round.current += 1;
+  }, [open]);
 
   const requestClose = () => {
     setCloseRequested(true);
     setOpen(false);
   };
 
+  const fail = (reason: unknown) => {
+    setRunning(false);
+    setFailure(errorDetail(reason) ?? true);
+  };
+
   const confirm = (onConfirm: () => void | Promise<unknown>) => {
-    const result = onConfirm();
+    let result: void | Promise<unknown>;
+    try {
+      result = onConfirm();
+    } catch (reason) {
+      // Lançou antes de devolver a `Promise`: é uma rejeição como outra.
+      return fail(reason);
+    }
     if (!isPromiseLike(result)) return requestClose();
+    const current = ++round.current;
     setFailure(null);
     setRunning(true);
-    result.then(requestClose, (reason: unknown) => {
-      setRunning(false);
-      setFailure(errorDetail(reason) ?? true);
-    });
+    result.then(
+      () => {
+        if (round.current === current) requestClose();
+      },
+      (reason: unknown) => {
+        if (round.current === current) fail(reason);
+      },
+    );
   };
 
   return { running, failure, requestClose, confirm };
