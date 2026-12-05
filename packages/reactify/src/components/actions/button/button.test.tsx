@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CheckIcon, SaveIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -29,6 +29,14 @@ describe("Button carregando", () => {
       renderButton: (onClick: () => void) => (
         <Button variant="flat" color="primary" loading onClick={onClick}>
           <SaveIcon aria-hidden />
+          Salvando
+        </Button>
+      ),
+    },
+    {
+      name: "com prependIcon",
+      renderButton: (onClick: () => void) => (
+        <Button variant="flat" color="primary" loading prependIcon={<SaveIcon />} onClick={onClick}>
           Salvando
         </Button>
       ),
@@ -82,18 +90,6 @@ describe("Button carregando", () => {
       "aria-busy",
       "true",
     );
-  });
-
-  it("loading com prependIcon troca só o ícone", () => {
-    render(
-      <Button loading prependIcon={<SaveIcon data-testid="icone" />}>
-        Salvar pedido
-      </Button>,
-    );
-
-    const button = screen.getByRole("button", { name: "Salvar pedido" });
-    expect(screen.queryByTestId("icone")).toBeNull();
-    expect(button.querySelector("[data-slot=button-spinner]")).not.toBeNull();
   });
 
   it("volta a disparar o clique quando termina de carregar", async () => {
@@ -180,6 +176,63 @@ describe("Button em sucesso", () => {
     }
   });
 
+  it("sucesso que chega durante o loading só conta o tempo quando o loading acaba", () => {
+    vi.useFakeTimers();
+    try {
+      const onSuccessEnd = vi.fn();
+      const { rerender } = render(
+        <Button loading success onSuccessEnd={onSuccessEnd}>
+          Salvar
+        </Button>,
+      );
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(onSuccessEnd).not.toHaveBeenCalled();
+
+      rerender(
+        <Button success onSuccessEnd={onSuccessEnd}>
+          Salvar
+        </Button>,
+      );
+      expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
+
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("cada novo true mostra o sucesso de novo; outro render com true não", () => {
+    vi.useFakeTimers();
+    try {
+      const onSuccessEnd = vi.fn();
+      const renderWith = (success: boolean) => (
+        <Button success={success} onSuccessEnd={onSuccessEnd}>
+          Salvar
+        </Button>
+      );
+      const { rerender } = render(renderWith(false));
+      rerender(renderWith(true));
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+
+      // Mesmo `true` num render novo: o sucesso não volta nem termina de novo.
+      rerender(renderWith(true));
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+      expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+
+      rerender(renderWith(false));
+      rerender(renderWith(true));
+      expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
+      expect(onSuccessEnd).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('com size="icon", mantém o aria-label e anuncia o sucesso', () => {
     render(
       <Button size="icon" aria-label="Salvar rascunho" success>
@@ -245,6 +298,26 @@ describe("Button com variant, color e ícones", () => {
     expect(button).toHaveAccessibleDescription("Sem estoque no depósito");
 
     await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("disabled com motivo abre o motivo no toque, sem chamar o onClick", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const reason = "Sem estoque no depósito";
+    render(
+      <Button disabled={reason} onClick={onClick}>
+        Reservar produto
+      </Button>,
+    );
+
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Reservar produto" }),
+    });
+
+    // O balão aberto soma o texto ao da descrição `sr-only`, que fica sempre.
+    await waitFor(() => expect(screen.getAllByText(reason)).toHaveLength(2));
     expect(onClick).not.toHaveBeenCalled();
   });
 

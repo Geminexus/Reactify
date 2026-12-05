@@ -396,7 +396,7 @@ export const Desabilitado = meta.story({
       <Button {...args} size="md" prependIcon={<PlayIcon />}>
         {children}
       </Button>
-      <Button variant="outlined" color="neutral" disabled>
+      <Button variant="outlined" color="neutral" disabled="O pedido já foi faturado.">
         Duplicar
       </Button>
     </div>

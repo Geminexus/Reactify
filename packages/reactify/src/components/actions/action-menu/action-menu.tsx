@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "../../../primitives/dropdown-menu";
 import { useKit } from "../../../lib/kit-provider";
+import { disabledReasonText } from "../../../lib/disabled-reason";
 import type { KitIcons } from "../../../lib/icons";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -57,9 +58,9 @@ export function visibleActions(actions: ReadonlyArray<ActionConfig>): ActionConf
   return actions.filter((action) => action.show !== false);
 }
 
-/** Motivo de uma ação desabilitada, quando `disabled` é texto. */
+/** Motivo de uma ação desabilitada, quando `disabled` é texto não vazio. */
 export function disabledReason(action: Omit<ActionConfig, "id">): string | undefined {
-  return typeof action.disabled === "string" ? action.disabled : undefined;
+  return disabledReasonText(action.disabled);
 }
 
 /** Ícone a desenhar: a destrutiva nunca fica só no texto (ganha o `warning` do kit). */
