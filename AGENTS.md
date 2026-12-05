@@ -270,7 +270,9 @@ sempre apontando para o `dist`:
   `./foundations/*.css`), `./styles/*.css`, `./storybook/*`;
 - `./helpers`: único ponto dos utilitários públicos (`src/helpers.ts`, só
   reexport nomeado). Helper novo público entra lá e no `helpers.test.ts`; o que
-  não está lá é interno;
+  não está lá é interno. Exceção: as funções do formato de customização
+  (`renderSlot`, `resolvePartClass`) moram em `lib/customization`, ao lado dos
+  tipos (`ClassNames`, `Slots`), e saem pela raiz e por `./lib/customization`;
 - os `./lib/…` de setup: `kit-provider`, `kit-defaults`, `theme`, `messages`,
   `messages/en-US`, `icons`, `customization`, `data-state`, `highlighter`.
 

@@ -305,8 +305,8 @@ export type KitComponentName = keyof KitComponentDefaults;
  * instância. No conflito (`p-2` e `p-6`), vence o nível mais interno. Na peça
  * que declara estado nas classes (`ClassNames<P, S>`), cada parte aceita aqui
  * também uma função do estado, como na instância; a soma avalia cada nível
- * com o estado. Valor por breakpoint numa prop vai como veio (`Button: {
- * block: { mobile: true } }`), e a peça o resolve; na `global`, a prop que a
+ * com o estado. Valor por breakpoint numa prop vai como veio (`Stack: {
+ * gap: { base: "sm", md: "lg" } }`), e a peça o resolve; na `global`, a prop que a
  * peça só aceita em parte recebe o objeto só se todo valor dele couber. Os
  * `slots` substituem parte a parte, como as props de valor: vence o nível mais
  * específico que define a parte (`undefined` conta como não passado; `null`
@@ -512,6 +512,15 @@ const valueKeys: ValueKeys = {
   TruncatedText: {},
 };
 
+/**
+ * Os componentes cujas `classNames` declaram estado (`ClassNames<P, S>`) e
+ * aceitam função por parte. Componente novo com estado entra aqui; nos outros,
+ * a função que chega por cast ou JS é ignorada com aviso em dev.
+ *
+ * @internal
+ */
+export const classStateComponents = new Set<KitComponentName>();
+
 // Do nível mais externo (os `defaults` do `KitProvider`) ao mais interno.
 const KitDefaultsContext = createContext<readonly KitDefaults[]>([]);
 
@@ -645,26 +654,34 @@ function resolveClassName(
 // com strings sai string; parte com função (na peça que declara estado) sai
 // função, que avalia cada nível com o estado e soma na mesma ordem (de fora
 // para dentro, a instância por último). A peça a lê pelo `resolvePartClass`.
+// Na peça sem estado (fora de `classStateComponents`), a função que chegou por
+// cast ou JS sai com aviso em dev, e a parte junta só as strings.
+type PartClasses = Record<string, ClassNameValue<unknown>>;
 function resolveClassNames(
   levels: readonly KitDefaults[],
   component: KitComponentName,
   given: unknown,
-): Record<string, ClassNameValue<unknown>> | undefined {
+): PartClasses | undefined {
   const maps = [...ownValues(levels, component, "classNames"), given].filter(
-    (value): value is Record<string, ClassNameValue<unknown> | undefined> =>
-      typeof value === "object" && value !== null,
+    (value): value is Partial<PartClasses> => typeof value === "object" && value !== null,
   );
   if (maps.length === 0) return undefined;
-  if (maps.length === 1 && maps[0] === given) {
-    return given as Record<string, ClassNameValue<unknown>>;
-  }
+  if (maps.length === 1 && maps[0] === given) return given as PartClasses;
   const parts = new Set(maps.flatMap((map) => Object.keys(map)));
-  const merged: Record<string, ClassNameValue<unknown>> = {};
+  const merged: PartClasses = {};
   for (const part of parts) {
     const values = maps.map((map) => map[part]);
-    merged[part] = values.some((value) => typeof value === "function")
-      ? (state) => cn(...values.map((value) => resolvePartClass(value, state)))
-      : cn(...(values as Array<string | undefined>));
+    const strings = values.filter((value): value is string => typeof value === "string");
+    if (!values.some((value) => typeof value === "function")) {
+      merged[part] = cn(...strings);
+    } else if (classStateComponents.has(component)) {
+      merged[part] = (state) => cn(...values.map((value) => resolvePartClass(value, state)));
+    } else {
+      warnOnce(
+        `${component}.classNames.${part}: função só vale em peça com estado; usando só as strings.`,
+      );
+      merged[part] = cn(...strings);
+    }
   }
   return merged;
 }
@@ -725,9 +742,9 @@ function defaultFor(
       return undefined;
     }
     if (access.includes(shared)) return shared;
-    warnOnce(
-      `${component} não aceita ${key} "${String(shared)}" do global; usando o padrão da peça.`,
-    );
+    // Objeto que não é por breakpoint (vazio, chave desconhecida) vai como JSON.
+    const shown = typeof shared === "object" ? JSON.stringify(shared) : `"${String(shared)}"`;
+    warnOnce(`${component} não aceita ${key} ${shown} do global; usando o padrão da peça.`);
     return undefined;
   }
   return undefined;
