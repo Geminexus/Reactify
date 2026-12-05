@@ -234,7 +234,8 @@ export const CliqueNaLinha = meta.story({
     const canvas = within(canvasElement);
     // Com seleção, a descrição soma "Espaço seleciona.".
     const firstRow = canvas.getAllByRole("row", {
-      description: "Pressione Enter para abrir. Espaço seleciona.",
+      description:
+        "Pressione Enter para abrir. Espaço seleciona. Use as setas para mudar de linha.",
     })[0];
     firstRow.focus();
 
@@ -248,7 +249,7 @@ export const CliqueNaLinha = meta.story({
     docs: {
       description: {
         story:
-          "`onItemClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, Tab chega na linha e Enter abre. Com linha marcada, o clique marca em vez de abrir (ver Dados/DataTable/Seleção).",
+          "`onItemClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, as linhas são uma parada de Tab só (as setas, Home e End andam entre elas), Enter abre e Espaço marca; a caixa fica fora do Tab. Para ir a outra página, prefira `itemHref` (ver Dados/DataTable). Com linha marcada, o clique marca em vez de abrir (ver Dados/DataTable/Seleção).",
       },
     },
   },
@@ -379,7 +380,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`summary`, `bulkBar`, `table`, `headerCell`, `row`, `cell`, `card`, `expanded` e `footer`, listadas em `dataTableParts`), somadas às do kit: aqui a faixa do total ganha fundo, o cabeçalho fica tonal, as linhas pares se destacam e o rodapé tem fio mais grosso. A raiz segue no `className`. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: `card` é o mesmo `<tr>` de `row`, e a classe que vale só no cartão leva o prefixo `@max-2xl:` (o merge só resolve o conflito dentro da mesma variante, então `@max-2xl:rounded-md` vence o `@max-2xl:rounded-xl` do kit). Os filtros seguem a chave `TableFilters` dos padrões. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `DataTable`); no conflito, vence a da instância.",
+          "Classes por parte com `classNames` (`summary`, `bulkBar`, `table`, `headerCell`, `row`, `cell`, `card`, `expanded`, `bottom` e `footer`, listadas em `dataTableParts`), somadas às do kit: aqui a faixa do total ganha fundo, o cabeçalho fica tonal, as linhas pares se destacam e o rodapé tem fio mais grosso. A raiz segue no `className`. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: `card` é o mesmo `<tr>` de `row`, e a classe que vale só no cartão leva o prefixo `@max-2xl:` (o merge só resolve o conflito dentro da mesma variante, então `@max-2xl:rounded-md` vence o `@max-2xl:rounded-xl` do kit). Os filtros seguem a chave `TableFilters` dos padrões. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `DataTable`); no conflito, vence a da instância.",
       },
     },
   },

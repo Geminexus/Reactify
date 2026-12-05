@@ -39,27 +39,42 @@ const interactiveSelector = [
  * `selectOnRowClick` não é `false`), o clique marca ou desmarca; senão, abre
  * (sem `onOpen`, o clique não faz nada).
  *
- * O equivalente de teclado é a linha focável: Tab chega nela, Enter abre (como
- * um link) e Espaço marca ou desmarca. Com seleção, cada linha é uma parada de
- * Tab a mais, antes da caixa (ou do radio) dela. `hintId` é o texto da tabela
- * que diz isso ao leitor de tela (`aria-describedby`, ver `RowClickHint`).
+ * O equivalente de teclado é a linha focável: as linhas da página são uma
+ * parada de Tab só (a última focada; ver `useRowFocus`), as setas, Home e End
+ * andam entre elas, Enter abre (como um link) e Espaço marca ou desmarca. A
+ * caixa (ou o radio) fica fora do Tab: quem marca pelo teclado é a linha.
+ * `hintId` é o texto da tabela que diz isso ao leitor de tela
+ * (`aria-describedby`, ver `RowClickHint`).
+ *
+ * `onOpen` recebe o evento que abriu, para o link do item (`itemHref`) seguir
+ * com as teclas de modificação (Ctrl ou ⌘ abrem em nova aba).
  */
 export function rowInteractionProps({
   onOpen,
   onToggle,
   selecting,
   hintId,
+  tabIndex = 0,
+  onFocus,
+  onNavigate,
 }: {
-  onOpen?: () => void;
+  onOpen?: (event: MouseEvent | KeyboardEvent) => void;
   onToggle?: () => void;
   selecting: boolean;
   hintId?: string;
+  /** A parada de Tab do foco itinerante (`useRowFocus`): `0` só na linha ativa. */
+  tabIndex?: 0 | -1;
+  /** Foco na linha (ou num controle dela): ela passa a ser a parada. */
+  onFocus?: () => void;
+  /** As setas, Home e End (`useRowFocus`). */
+  onNavigate?: (event: KeyboardEvent<HTMLTableRowElement>) => void;
 }) {
   if (!onOpen && !onToggle) return {};
-  const onClick = selecting ? onToggle : onOpen;
+  const onClick = selecting ? () => onToggle?.() : onOpen;
   return {
-    tabIndex: 0,
+    tabIndex,
     "aria-describedby": hintId,
+    onFocus,
     onClick: (event: MouseEvent<HTMLTableRowElement>) => {
       const row = event.currentTarget;
       const target = event.target as Element;
@@ -68,11 +83,18 @@ export function rowInteractionProps({
       const control = target.closest(interactiveSelector);
       if (control && row.contains(control)) return;
       if (window.getSelection()?.toString()) return;
-      onClick?.();
+      onClick?.(event);
     },
     onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) => {
       if (event.target !== event.currentTarget) return;
-      const action = event.key === "Enter" ? onOpen : event.key === " " ? onToggle : undefined;
+      onNavigate?.(event);
+      if (event.defaultPrevented) return;
+      const action =
+        event.key === "Enter" && onOpen
+          ? () => onOpen(event)
+          : event.key === " "
+            ? onToggle
+            : undefined;
       if (!action) return;
       // O Espaço não rola a página; o Enter não envia formulário em volta.
       event.preventDefault();
@@ -84,14 +106,38 @@ export function rowInteractionProps({
 }
 
 /**
+ * Segue o link do item (`itemHref`) desenhado na célula do nome
+ * (`data-item-link`), com as teclas de modificação do evento que abriu: o
+ * link continua real (nova aba com Ctrl ou ⌘, o destino à vista). O clique
+ * dele sobe à linha, mas cai no próprio link e não abre de novo.
+ */
+export function followItemLink(row: Element, event: MouseEvent | KeyboardEvent) {
+  const link = row.querySelector<HTMLElement>("[data-item-link] a[href]");
+  link?.dispatchEvent(
+    new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+    }),
+  );
+}
+
+/**
  * A pista das linhas focáveis, uma vez por tabela: "Enter abre" (com
- * `onItemClick`) e "Espaço seleciona." (com seleção). Cada linha a aponta por
- * `aria-describedby`. Fica `hidden` (fora da leitura corrida); a descrição lê
- * o texto mesmo assim.
+ * `onItemClick` ou `itemHref`), "Espaço seleciona." (com seleção) e as setas
+ * para mudar de linha. Cada linha a aponta por `aria-describedby`. Fica
+ * `hidden` (fora da leitura corrida); a descrição lê o texto mesmo assim.
  */
 export function RowClickHint({ id, open, select }: { id: string; open: boolean; select: boolean }) {
   const { messages } = useKit();
-  const parts = [open && messages.rowClickHint, select && messages.rowSelectHint];
+  const parts = [
+    open && messages.rowClickHint,
+    select && messages.rowSelectHint,
+    messages.rowNavigateHint,
+  ];
   return (
     <span id={id} hidden>
       {parts.filter(Boolean).join(" ")}

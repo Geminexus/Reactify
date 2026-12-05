@@ -406,7 +406,7 @@ describe("DataTable: clique na linha", () => {
     render(<Products onItemClick={vi.fn()} />);
 
     expect(bodyRow("Caneca de cerâmica")).toHaveAccessibleDescription(
-      "Pressione Enter para abrir.",
+      "Pressione Enter para abrir. Use as setas para mudar de linha.",
     );
   });
 
@@ -553,7 +553,7 @@ describe("DataTable: seleção pela linha", () => {
     render(<Products onItemClick={vi.fn()} selection={multiple} />);
 
     expect(bodyRow("Caneca de cerâmica")).toHaveAccessibleDescription(
-      "Pressione Enter para abrir. Espaço seleciona.",
+      "Pressione Enter para abrir. Espaço seleciona. Use as setas para mudar de linha.",
     );
   });
 

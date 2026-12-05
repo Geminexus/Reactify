@@ -284,6 +284,7 @@ const meta = preview.meta({
     },
     // A descrição destas (e de `renderExpanded` e `onItemClick`, funções sem
     // controle) vem do TSDoc (docgen); os exemplos estão em Recursos.
+    itemHref: { control: false },
     stickyHeader: { control: "boolean", table: { defaultValue: { summary: "false" } } },
     columnVisibility: { control: "boolean", table: { defaultValue: { summary: "false" } } },
     className: { control: false },
@@ -467,6 +468,40 @@ export const SelecaoELote = meta.story({
       },
     },
   },
+});
+
+export const LinkDoItem = meta.story({
+  name: "Link do item",
+  args: { itemHref: (row: InvoiceRow) => `#faturas/${row.id}` },
+  // Pelo teclado: as linhas são uma parada de Tab só, e as setas andam entre elas.
+  play: async ({ canvas, userEvent }) => {
+    const rows = canvas.getAllByRole("row", {
+      description: "Pressione Enter para abrir. Use as setas para mudar de linha.",
+    });
+    await expect(rows.filter((row) => row.tabIndex === 0)).toEqual([rows[0]]);
+    const [link] = canvas.getAllByRole("link", { name: "Mercado Bom Preço" });
+    await expect(link).toHaveAttribute("href", `#faturas/${invoices[0].id}`);
+    rows[0].focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(rows[1]).toHaveFocus();
+    await userEvent.keyboard("{End}");
+    await expect(rows[rows.length - 1]).toHaveFocus();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`itemHref` faz o nome do cliente (a coluna de `priority` 1) virar link pelo `linkRenderer`: o clique fora dos controles e o Enter na linha seguem esse link, que mostra o destino e abre em nova aba com Ctrl ou ⌘. As linhas são uma parada de Tab só; as setas, Home e End andam entre elas.",
+      },
+    },
+  },
+});
+
+export const LinkDoItemCelular = meta.story({
+  ...LinkDoItem.input,
+  name: "Link do item no celular",
+  play: undefined,
+  globals: { viewport: { value: "celular", isRotated: false } },
 });
 
 export const Filtros = meta.story({

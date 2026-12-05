@@ -189,6 +189,8 @@ export interface KitMessages {
   bulkActions: string;
   clearSelection: string;
   selectAllOnPage: string;
+  /** O "marcar a página" do cartão (celular), acima dos cartões, com rótulo à vista. */
+  selectPageCards: string;
   /** "Selecionar os N" da `DataTable` (`strategy: "filtered"`); `count` já formatado. */
   selectAllFiltered: (count: string) => string;
   selectRow: (label: string) => string;
@@ -211,6 +213,8 @@ export interface KitMessages {
   rowClickHint: string;
   /** Soma à descrição da linha quando a tabela tem seleção: o Espaço marca ou desmarca. */
   rowSelectHint: string;
+  /** Soma à descrição da linha focável: as setas mudam de linha. */
+  rowNavigateHint: string;
   /** Nome da coluna da seleção única (só para leitor de tela). */
   selectionColumn: string;
   metricIncrease: (amount: string) => string;
@@ -447,6 +451,7 @@ export const defaultMessages: KitMessages = {
   bulkActions: "Ações em lote",
   clearSelection: "Limpar seleção",
   selectAllOnPage: "Selecionar todas desta página",
+  selectPageCards: "Selecionar esta página",
   selectAllFiltered: (count) => `Selecionar os ${count}`,
   selectRow: (label) => `Selecionar ${label}`,
   sortBy: "Ordenar por",
@@ -466,6 +471,7 @@ export const defaultMessages: KitMessages = {
   rowDetailsShort: "Detalhes",
   rowClickHint: "Pressione Enter para abrir.",
   rowSelectHint: "Espaço seleciona.",
+  rowNavigateHint: "Use as setas para mudar de linha.",
   selectionColumn: "Seleção",
   metricIncrease: (amount) => `aumento de ${amount}`,
   metricDecrease: (amount) => `queda de ${amount}`,

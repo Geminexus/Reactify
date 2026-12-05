@@ -305,6 +305,27 @@ export function SelectionHeader({ className }: { className?: string }) {
   );
 }
 
+/**
+ * O "marcar a página" do cartão (abaixo de `@2xl`, onde não há cabeçalho):
+ * caixa com rótulo à vista no começo do resumo, alinhada às caixas dos
+ * cartões (fio de 1px + recuo de 12px) e com alvo de 44px. Marcada a página,
+ * o "Selecionar os N" (`strategy: "filtered"`) aparece ao lado, como na
+ * tabela larga.
+ */
+export function CardPageCheckbox(props: {
+  checked: boolean;
+  indeterminate: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const { messages } = useKit();
+  return (
+    <label className="hidden min-h-11 cursor-pointer items-center gap-3 ps-3.25 pe-2 text-ui @max-2xl:inline-flex">
+      <Checkbox {...props} />
+      {messages.selectPageCards}
+    </label>
+  );
+}
+
 /** Marca ou desmarca as linhas da página atual. */
 export function SelectAllHeader({
   className,

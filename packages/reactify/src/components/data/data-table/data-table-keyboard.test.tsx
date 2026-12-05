@@ -1,0 +1,169 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { DataTable, type DataTableProps } from "./data-table";
+import type { ColumnConfig } from "./columns";
+import { KitProvider } from "../../../lib/kit-provider";
+
+// Linhas pelo teclado (uma parada de Tab, setas) e o link do item (`itemHref`).
+
+interface TaskRow {
+  id: string;
+  title: string;
+  owner: string;
+}
+
+const tasks: TaskRow[] = Array.from({ length: 12 }, (_, index) => ({
+  id: `t${index + 1}`,
+  title: `Tarefa ${index + 1}`,
+  owner: index % 2 === 0 ? "Ana Souza" : "Bruno Lima",
+}));
+
+const columns: ColumnConfig<TaskRow>[] = [
+  { id: "title", header: "Tarefa", priority: 1 },
+  { id: "owner", header: "Responsável" },
+];
+
+function Tasks(props: Partial<DataTableProps<TaskRow>>) {
+  const tableProps = { items: tasks, columns, ...props } as DataTableProps<TaskRow>;
+  return <DataTable<TaskRow> {...tableProps} />;
+}
+
+function bodyRows(): HTMLElement[] {
+  const [, body] = screen.getAllByRole("rowgroup");
+  return within(body).getAllByRole("row");
+}
+
+function row(name: string): HTMLElement {
+  const found = bodyRows().find((candidate) => within(candidate).queryByText(name));
+  if (!found) throw new Error(`Linha "${name}" não encontrada.`);
+  return found;
+}
+
+describe("DataTable: linhas pelo teclado", () => {
+  it("as linhas são uma parada de Tab só e setas, Home e End movem o foco", async () => {
+    const user = userEvent.setup();
+    render(<Tasks onItemClick={vi.fn()} />);
+    const rows = bodyRows();
+    expect(rows.filter((candidate) => candidate.tabIndex === 0)).toEqual([rows[0]]);
+
+    // Do último cabeçalho, o Tab cai na primeira linha.
+    screen.getByRole("button", { name: "Responsável" }).focus();
+    await user.tab();
+    expect(rows[0]).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(rows[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(rows[9]).toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(rows[8]).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(rows[0]).toHaveFocus();
+
+    // A parada é a última linha focada: sair pelo Tab passa das linhas, e o
+    // Shift+Tab volta a ela.
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    await user.tab();
+    expect(rows.some((candidate) => candidate === document.activeElement)).toBe(false);
+    await user.tab({ shift: true });
+    expect(rows[2]).toHaveFocus();
+  });
+
+  it("Espaço marca a linha focada e a caixa não é parada de Tab", async () => {
+    const user = userEvent.setup();
+    render(<Tasks selection={{ bulkActions: () => [] }} />);
+    const box = screen.getByRole("checkbox", { name: "Selecionar Tarefa 2" });
+    expect(box).toHaveAttribute("tabindex", "-1");
+
+    row("Tarefa 1").focus();
+    await user.keyboard("{ArrowDown} ");
+
+    expect(row("Tarefa 2")).toHaveFocus();
+    expect(row("Tarefa 2")).toHaveAttribute("aria-selected", "true");
+    expect(box).toBeChecked();
+  });
+
+  it("depois de trocar de página ainda há uma linha focável", async () => {
+    const user = userEvent.setup();
+    render(<Tasks onItemClick={vi.fn()} />);
+    row("Tarefa 1").focus();
+    await user.keyboard("{End}");
+    expect(row("Tarefa 10")).toHaveAttribute("tabindex", "0");
+
+    await user.click(screen.getByRole("button", { name: "Próxima página" }));
+
+    expect(bodyRows().filter((candidate) => candidate.tabIndex === 0)).toEqual([row("Tarefa 11")]);
+  });
+});
+
+describe("DataTable: itemHref", () => {
+  it("itemHref faz o nome virar link e o Enter na linha segue o link", async () => {
+    const user = userEvent.setup();
+    const followed = vi.fn();
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a
+            href={href}
+            {...props}
+            onClick={(event) => {
+              event.preventDefault();
+              followed(href);
+            }}
+          >
+            {children}
+          </a>
+        )}
+      >
+        <Tasks itemHref={(task) => `/tarefas/${task.id}`} />
+      </KitProvider>,
+    );
+
+    const link = screen.getByRole("link", { name: "Tarefa 3" });
+    expect(link).toHaveAttribute("href", "/tarefas/t3");
+    // A linha é a parada de Tab; o link dela fica fora.
+    expect(link).toHaveAttribute("tabindex", "-1");
+    row("Tarefa 3").focus();
+    await user.keyboard("{Enter}");
+    expect(followed).toHaveBeenCalledWith("/tarefas/t3");
+
+    // O clique fora do link também o segue, uma vez só (o clique do link não volta à linha).
+    followed.mockClear();
+    await user.click(within(row("Tarefa 4")).getByText("Bruno Lima"));
+    expect(followed).toHaveBeenCalledTimes(1);
+    expect(followed).toHaveBeenCalledWith("/tarefas/t4");
+  });
+
+  it("itemHref com onItemClick avisa em dev e o link vence", async () => {
+    const user = userEvent.setup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onItemClick = vi.fn();
+    const followed = vi.fn();
+    render(
+      <KitProvider
+        linkRenderer={(href, children, props) => (
+          <a
+            href={href}
+            {...props}
+            onClick={(event) => {
+              event.preventDefault();
+              followed(href);
+            }}
+          >
+            {children}
+          </a>
+        )}
+      >
+        <Tasks itemHref={(task) => `/tarefas/${task.id}`} onItemClick={onItemClick} />
+      </KitProvider>,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("itemHref"));
+    row("Tarefa 1").focus();
+    await user.keyboard("{Enter}");
+    expect(followed).toHaveBeenCalledWith("/tarefas/t1");
+    expect(onItemClick).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+});

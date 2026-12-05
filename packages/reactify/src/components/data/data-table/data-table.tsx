@@ -8,7 +8,8 @@ import { isColumnSortable } from "./column-rules";
 import { useDataTableModel } from "./use-data-table-model";
 import { useTableSource } from "./use-table-source";
 import { CardSortSelect } from "./row-card";
-import { TableView } from "./table-view";
+import { TableView, nameColumnOf } from "./table-view";
+import { warnOnce } from "../../../lib/dev-warning";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
@@ -74,11 +75,14 @@ type SelectionIds =
  * a seleção (controlada: o kit chama `onSelectedChange([])`). No `server` a
  * tabela não sabe que uma linha foi apagada: a ação que apaga chama `helpers.clear()`.
  *
- * Na linha: com alguma linha marcada (ou sem `onItemClick`), clicar nela marca
- * ou desmarca; sem nenhuma marcada, o clique abre (`onItemClick`).
+ * Na linha: com alguma linha marcada (ou sem `onItemClick` nem `itemHref`),
+ * clicar nela marca ou desmarca; sem nenhuma marcada, o clique abre
+ * (`onItemClick`, ou segue o `itemHref`).
  * Pelo teclado, a linha focada marca ou desmarca com Espaço e abre com Enter.
- * Toda linha vira parada de Tab (a linha e a caixa, ou o radio: duas por
- * linha), e cada `<tr>` tem `aria-selected`. A linha marcada no `multiple`
+ * As linhas da página são uma parada de Tab só (a última focada; as setas,
+ * Home e End andam entre elas), a caixa e o radio ficam fora do Tab, e cada
+ * `<tr>` tem `aria-selected`. No cartão (abaixo de `@2xl`), onde não há
+ * cabeçalho, "Selecionar esta página" fica no começo do resumo. A linha marcada no `multiple`
  * ganha o fundo do `tonal` da primária e um fio à esquerda
  * (`--data-table-selected-rail`, 3px); no `single`, contorno da primária e
  * elevação leve. A barra de lote é uma ilha do tema oposto, presa embaixo
@@ -278,10 +282,25 @@ interface DataTableBaseProps<R> {
   /**
    * Clique na linha (no celular, no cartão inteiro). Não dispara em botão,
    * link, caixa de seleção ou outro controle dentro dela, nem quando há
-   * linha marcada (o clique marca; ver `DataTableSelection`). Pelo teclado, a
-   * linha recebe foco (Tab) e abre com Enter.
+   * linha marcada (o clique marca; ver `DataTableSelection`). Pelo teclado,
+   * as linhas são uma parada de Tab só (as setas, Home e End andam entre
+   * elas) e a focada abre com Enter. Para levar a outra página, prefira
+   * `itemHref`.
    */
   onItemClick?: (item: R) => void;
+  /**
+   * Destino do item: o nome da linha (a coluna de prioridade 1 ou, sem ela, a
+   * primeira de texto, sem `cell`) vira link pelo `linkRenderer`, e o clique
+   * fora de controle e o Enter na linha seguem esse link. O link continua
+   * real: mostra o destino e abre em nova aba com Ctrl ou ⌘. O item sem
+   * destino (`undefined`) não abre. Com `href` na coluna do nome, o link
+   * dela vence. Junto com `onItemClick` é uso inválido: avisa em dev e o
+   * `itemHref` vence. Para o `selectOnRowClick`, conta como linha que abre.
+   *
+   * @example
+   * <DataTable items={orders} columns={orderColumns} itemHref={(order) => `/pedidos/${order.id}`} />
+   */
+  itemHref?: (item: R) => string | undefined;
   /** Classes da raiz (margem, largura, `--data-table-max-height`). */
   className?: string;
   /**
@@ -437,12 +456,20 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     stickyHeader = false,
     columnVisibility = false,
     renderExpanded,
-    onItemClick,
+    itemHref,
     rowClassName,
     className,
     classNames,
     slots,
   } = props;
+  // Os dois abrem a linha: o link vence, para o destino continuar real.
+  if (itemHref && props.onItemClick) {
+    warnOnce(
+      "DataTable: `itemHref` e `onItemClick` juntos; vale o `itemHref`. Use um só: `itemHref` para ir a outra página, `onItemClick` para abrir algo na mesma tela.",
+    );
+  }
+  const onItemClick = itemHref ? undefined : props.onItemClick;
+  if (itemHref) warnItemLinkColumn(columns);
   const { messages, icons, locale } = useKit();
   const isClient = mode === "client";
   const empty = props.empty ?? { title: messages.emptyTitle };
@@ -565,6 +592,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     columnVisibility,
     renderExpanded,
     onItemClick,
+    itemHref,
     rowClassName,
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
@@ -678,6 +706,15 @@ function filterByOf<R>(
     field.filter ? [[field.name, field.filter] as const] : [],
   );
   return own.length > 0 ? Object.fromEntries(own) : undefined;
+}
+
+/** O link do item mora na coluna do nome: ela precisa desenhar texto. */
+function warnItemLinkColumn<R>(columns: readonly ColumnConfig<R>[]) {
+  const column = nameColumnOf(columns);
+  if (column && (column.type ?? "text") === "text" && !column.cell) return;
+  warnOnce(
+    "DataTable: `itemHref` precisa de uma coluna de nome de texto sem `cell` (a de `priority: 1` ou a primeira de texto): é nela que o link do item aparece. Sem ela, a linha não abre.",
+  );
 }
 
 function assertPageSizeOption(pageSize: number, options: readonly number[]) {

@@ -1,9 +1,10 @@
-import { useId, type ReactNode } from "react";
+import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import { CellContent, type ColumnConfig } from "./columns";
 import { alignClass, columnAlign } from "./column-rules";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
 import { RowRadio } from "./row-radio";
+import { rowIdAttribute, type useRowFocus } from "./use-row-focus";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -178,6 +179,54 @@ const selectedRailCellClass =
   "shadow-[inset_var(--data-table-selected-rail)_0_0_0_var(--color-primary)] @max-2xl:shadow-none";
 
 /**
+ * A célula da seleção: a caixa (múltipla) ou o radio (única), fora do Tab
+ * (pelo teclado, quem marca é a linha, com Espaço).
+ */
+function SelectionCell({
+  mode,
+  label,
+  selected,
+  locked,
+  onToggle,
+  className,
+}: {
+  mode: "single" | "multiple";
+  label: string;
+  selected: boolean;
+  locked: boolean;
+  onToggle: () => void;
+  /** O respiro da densidade e a parte `cell`. */
+  className?: string;
+}) {
+  const { messages } = useKit();
+  return (
+    <td
+      data-row-click="ignore"
+      className={cn(
+        "w-10 px-3 align-middle",
+        cardSelectCellClass,
+        selected && mode === "multiple" && selectedRailCellClass,
+        className,
+      )}
+    >
+      {mode === "single" ? (
+        <RowRadio checked={selected} label={label} onToggle={onToggle} disabled={locked} />
+      ) : (
+        <Checkbox
+          aria-label={messages.selectRow(label)}
+          tabIndex={-1}
+          // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
+          className="@max-2xl:after:-inset-3.5"
+          checked={selected}
+          disabled={locked}
+          onCheckedChange={onToggle}
+        />
+      )}
+    </td>
+  );
+}
+
+/**
  * Uma linha da tabela; abaixo de `@2xl` do contêiner, o mesmo `<tr>` vira o cartão
  * (classes acima).
  */
@@ -196,6 +245,10 @@ export function RowCard<R>({
   expanded,
   onExpandedChange,
   onOpen,
+  itemHref,
+  nameColumnId,
+  rowId,
+  focus,
   clickHintId,
   fixedLayout,
   classNames,
@@ -221,8 +274,16 @@ export function RowCard<R>({
   renderExpanded?: (row: R) => ReactNode;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  /** Abrir a linha (`onItemClick`); ver `rowInteractionProps`. */
-  onOpen?: () => void;
+  /** Abrir a linha (`onItemClick` ou o link do item); ver `rowInteractionProps`. */
+  onOpen?: (event: MouseEvent | KeyboardEvent) => void;
+  /** O destino do item (`itemHref`), desenhado como link na célula do nome. */
+  itemHref?: string;
+  /** A coluna do nome (a que leva o link do item). */
+  nameColumnId?: string;
+  /** Id da linha (`data-row-id`), para as setas acharem a vizinha. */
+  rowId: string;
+  /** O foco itinerante das linhas (`useRowFocus`). */
+  focus: Pick<ReturnType<typeof useRowFocus>, "tabIndexOf" | "onRowFocus" | "onRowKeyDown">;
   /** Id da pista de teclado da tabela (`RowClickHint`). */
   clickHintId?: string;
   /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
@@ -230,7 +291,6 @@ export function RowCard<R>({
   /** As partes `row`, `card`, `cell` e `expanded` da `DataTable`. */
   classNames?: ClassNames<DataTablePart>;
 }) {
-  const { messages } = useKit();
   const panelId = useId();
   const colSpan = columns.length + (selectionMode ? 1 : 0) + (renderExpanded ? 1 : 0);
   const menuColumn = cardMenuColumn(columns);
@@ -239,6 +299,7 @@ export function RowCard<R>({
   return (
     <>
       <tr
+        {...{ [rowIdAttribute]: rowId }}
         aria-selected={selectionMode ? selected : undefined}
         data-selected={isSelected || undefined}
         data-expanded={isExpanded || undefined}
@@ -248,6 +309,9 @@ export function RowCard<R>({
           // Travada, o clique na linha só abre.
           selecting: selecting && !locked,
           hintId: clickHintId,
+          tabIndex: focus.tabIndexOf(rowId),
+          onFocus: () => focus.onRowFocus(rowId),
+          onNavigate: (event) => focus.onRowKeyDown(event, rowId),
         })}
         className={cn(
           "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50",
@@ -267,34 +331,14 @@ export function RowCard<R>({
         )}
       >
         {selectionMode && (
-          <td
-            data-row-click="ignore"
-            className={cn(
-              "w-10 px-3 align-middle",
-              cellDensityClass[density],
-              cardSelectCellClass,
-              isSelected && selectionMode === "multiple" && selectedRailCellClass,
-              classNames?.cell,
-            )}
-          >
-            {selectionMode === "single" ? (
-              <RowRadio
-                checked={selected}
-                label={label}
-                onToggle={onToggleSelected}
-                disabled={locked}
-              />
-            ) : (
-              <Checkbox
-                aria-label={messages.selectRow(label)}
-                // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-                className="@max-2xl:after:-inset-3.5"
-                checked={selected}
-                disabled={locked}
-                onCheckedChange={onToggleSelected}
-              />
-            )}
-          </td>
+          <SelectionCell
+            mode={selectionMode}
+            label={label}
+            selected={selected}
+            locked={locked}
+            onToggle={onToggleSelected}
+            className={cn(cellDensityClass[density], classNames?.cell)}
+          />
         )}
         {renderExpanded && (
           <ExpandCell
@@ -309,6 +353,8 @@ export function RowCard<R>({
           <td
             key={column.id}
             data-row-click={column.type === "actions" ? "ignore" : undefined}
+            // A célula do nome leva o link do item: o clique na linha e o Enter o seguem.
+            data-item-link={itemHref !== undefined && column.id === nameColumnId ? "" : undefined}
             className={cn(
               "px-3 align-middle",
               alignClass[columnAlign(column)],
@@ -331,7 +377,12 @@ export function RowCard<R>({
             {(column.priority ?? 3) === 2 && column.type !== "actions" && (
               <CardLabel header={column.header} />
             )}
-            <CellContent column={column} row={row} rowLabel={label} />
+            <CellContent
+              column={column}
+              row={row}
+              rowLabel={label}
+              itemHref={column.id === nameColumnId ? itemHref : undefined}
+            />
           </td>
         ))}
       </tr>
