@@ -324,8 +324,9 @@ export interface KitCommonProps {
    * sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima;
    * `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto
    * por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a
-   * peça fica com o display dela. Dentro de um cartão, painel, drawer ou
-   * diálogo, os breakpoints são os do contêiner (ver `breakpointsOf`). Valor
+   * peça fica com o display dela. Num cartão com `breakpointsOf="container"`,
+   * painel, drawer ou diálogo, os breakpoints são os do contêiner (ver
+   * `breakpointsOf`). Valor
    * inválido gera `console.error` em dev e não esconde.
    */
   hide?: HideValue;

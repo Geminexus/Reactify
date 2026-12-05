@@ -26,7 +26,39 @@ describe("escopo de contêiner nas peças", () => {
     expect(exportButton()).not.toHaveClass("md:hidden");
   });
 
-  it("sem o opt-in, o conteúdo do Card segue a tela", () => {
+  it("sem o opt-in, o Card herda o escopo do painel em volta", () => {
+    render(
+      <SplitLayout
+        asideLabel="Resumo"
+        aside={
+          <Card title="Resumo do pedido">
+            <Button hide="md">Exportar pedidos</Button>
+          </Card>
+        }
+      >
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
+  });
+
+  it('`breakpointsOf="screen"` no Card escapa do painel em volta', () => {
+    render(
+      <SplitLayout
+        asideLabel="Resumo"
+        aside={
+          <Card title="Resumo do pedido" breakpointsOf="screen">
+            <Button hide="md">Exportar pedidos</Button>
+          </Card>
+        }
+      >
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    expect(exportButton()).toHaveClass("md:hidden");
+  });
+
+  it("sem o opt-in e fora de contêiner, o conteúdo do Card segue a tela", () => {
     render(
       <Card title="Pedidos">
         <Button hide="md">Exportar pedidos</Button>

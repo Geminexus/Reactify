@@ -11,7 +11,11 @@ import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail, errorStatus } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
-import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import {
+  useHideFromDefaults,
+  useKitDefaults,
+  type KitCommonProps,
+} from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -232,9 +236,15 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     skeleton,
     slots,
     children,
-    className,
+    className: ownClassName,
     classNames,
-  } = useKitDefaults("QueryState", allProps);
+  } = useKitDefaults("QueryState", { ...allProps, hide: false });
+  // O `hide` à parte: vai à raiz de cada estado e, no estado desenhado por
+  // slot (que não recebe `className`), a um invólucro.
+  const hidden = useHideFromDefaults("QueryState", allProps.hide);
+  const className = cn(ownClassName, hidden) || undefined;
+  const bySlot = (slot: unknown, node: ReactNode) =>
+    slot !== undefined && hidden && node != null ? <div className={hidden}>{node}</div> : node;
   const { status, data, error, isFetching = false, refetch } = query;
   const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;
@@ -255,7 +265,8 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
         </LoadingRegion>
       ) : null;
     }
-    return (
+    return bySlot(
+      loadingSlot,
       <>
         {renderSlot(loadingSlot, {}, () => {
           if (skeleton === undefined) return <DefaultSkeleton className={className} />;
@@ -276,7 +287,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             </LoadingRegion>
           );
         })}
-      </>
+      </>,
     );
   }
 
@@ -302,46 +313,55 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
       );
     }
     if (forbidden) {
-      return renderSlot(slots?.forbidden, { error }, () => (
+      return bySlot(
+        slots?.forbidden,
+        renderSlot(slots?.forbidden, { error }, () => (
+          <Empty className={cn("border", className)} role="alert">
+            <EmptyHeader>
+              <EmptyMedia variant="icon" className={classNames?.icon}>
+                {icons.forbidden}
+              </EmptyMedia>
+              <EmptyTitle className={classNames?.title}>{messages.noAccessTitle}</EmptyTitle>
+              <EmptyDescription className={classNames?.description}>
+                {messages.noAccessDescription}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )),
+      );
+    }
+    return bySlot(
+      slots?.error,
+      renderSlot(slots?.error, { error, detail, refetch }, () => (
         <Empty className={cn("border", className)} role="alert">
           <EmptyHeader>
-            <EmptyMedia variant="icon" className={classNames?.icon}>
-              {icons.forbidden}
+            <EmptyMedia variant="icon" className={cn("text-destructive", classNames?.icon)}>
+              {icons.danger}
             </EmptyMedia>
-            <EmptyTitle className={classNames?.title}>{messages.noAccessTitle}</EmptyTitle>
-            <EmptyDescription className={classNames?.description}>
-              {messages.noAccessDescription}
-            </EmptyDescription>
+            <EmptyTitle className={classNames?.title}>{errorTitle}</EmptyTitle>
+            {detail && (
+              <EmptyDescription className={classNames?.description}>{detail}</EmptyDescription>
+            )}
           </EmptyHeader>
-        </Empty>
-      ));
-    }
-    return renderSlot(slots?.error, { error, detail, refetch }, () => (
-      <Empty className={cn("border", className)} role="alert">
-        <EmptyHeader>
-          <EmptyMedia variant="icon" className={cn("text-destructive", classNames?.icon)}>
-            {icons.danger}
-          </EmptyMedia>
-          <EmptyTitle className={classNames?.title}>{errorTitle}</EmptyTitle>
-          {detail && (
-            <EmptyDescription className={classNames?.description}>{detail}</EmptyDescription>
+          {refetch && (
+            <EmptyContent>
+              <RetryButton refetch={refetch} className={classNames?.action} />
+            </EmptyContent>
           )}
-        </EmptyHeader>
-        {refetch && (
-          <EmptyContent>
-            <RetryButton refetch={refetch} className={classNames?.action} />
-          </EmptyContent>
-        )}
-      </Empty>
-    ));
+        </Empty>
+      )),
+    );
   }
 
   const value = data as T;
   if (isEmpty(value)) {
     const config = empty ?? { title: messages.emptyTitle };
-    return renderSlot(slots?.empty, { config }, () => (
-      <EmptyView config={config} className={className} classNames={classNames} />
-    ));
+    return bySlot(
+      slots?.empty,
+      renderSlot(slots?.empty, { config }, () => (
+        <EmptyView config={config} className={className} classNames={classNames} />
+      )),
+    );
   }
 
   // Montar aqui é a troca do esqueleto pelo conteúdo: entra com fade curto.
