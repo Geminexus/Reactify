@@ -30,8 +30,18 @@ describe("Chip com fechar", () => {
     expect(screen.getByRole("button", { name: "Remover filtro Status" })).toBeInTheDocument();
   });
 
-  it("sem closable não há botão", () => {
+  it("onClose sozinho mostra o fechar", () => {
     render(<Chip onClose={() => {}}>Status: ativo</Chip>);
+
+    expect(screen.getByRole("button", { name: "Remover" })).toBeInTheDocument();
+  });
+
+  it("closable={false} esconde o fechar mesmo com onClose", () => {
+    render(
+      <Chip closable={false} onClose={() => {}}>
+        Status: ativo
+      </Chip>,
+    );
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
@@ -95,6 +105,52 @@ describe("Chip clicável", () => {
     await userEvent.click(screen.getByRole("button", { name: "Pedidos" }));
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("onClick recebe o evento", async () => {
+    const onClick = vi.fn();
+    render(<Chip onClick={onClick}>Pedidos</Chip>);
+
+    await userEvent.click(screen.getByRole("button", { name: "Pedidos" }));
+
+    expect(onClick).toHaveBeenCalledWith(expect.objectContaining({ type: "click" }));
+  });
+
+  it("clicável disabled não chama onClick", async () => {
+    const onClick = vi.fn();
+    render(
+      <Chip disabled onClick={onClick}>
+        Pedidos
+      </Chip>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Pedidos" }));
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("selected marca o botão com aria-pressed", () => {
+    render(
+      <Chip selected onClick={() => {}}>
+        Pago
+      </Chip>,
+    );
+
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("link disabled vira texto com aria-disabled, sem href", () => {
+    render(
+      <Chip href="/pedidos" disabled>
+        Pedidos
+      </Chip>,
+    );
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByText("Pedidos").closest("[data-slot=chip]")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("com href desenha o link pelo linkRenderer do kit", () => {

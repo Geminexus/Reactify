@@ -15,10 +15,12 @@ export * from "./components/actions/button/button";
 export * from "./components/actions/action-menu/action-menu";
 export * from "./components/actions/action-bar/action-bar";
 export * from "./components/actions/context-menu/context-menu";
+export * from "./components/actions/button-toggle/button-toggle";
 
 // Conteúdo
 export * from "./components/content/card/card";
 export * from "./components/content/chip/chip";
+export * from "./components/content/chip/chip-group";
 export * from "./components/content/code-block/code-block";
 export * from "./components/content/markdown/markdown";
 export * from "./components/content/truncated-text/truncated-text";

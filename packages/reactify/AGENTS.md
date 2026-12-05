@@ -174,8 +174,10 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | ActionMenu                 | menu de ações a partir de uma lista de configs           | `actions/action-menu/action-menu`            |
 | ActionBar                  | barra de ações de uma página, painel ou seleção          | `actions/action-bar/action-bar`              |
 | ContextMenu                | menu de ações no clique direito ou toque longo numa área | `actions/context-menu/context-menu`          |
+| ButtonToggle               | alternar entre opções (lista ou grade, período)          | `actions/button-toggle/button-toggle`        |
 | Card                       | agrupar conteúdo numa superfície                         | `content/card/card`                          |
 | Chip                       | estado ou etiqueta curta (inclui `stamp`)                | `content/chip/chip`                          |
+| ChipGroup                  | chips que marcam: filtros de status, categorias          | `content/chip/chip-group`                    |
 | CodeBlock                  | trecho de código com destaque                            | `content/code-block/code-block`              |
 | Markdown                   | renderizar texto Markdown                                | `content/markdown/markdown`                  |
 | TruncatedText              | texto de uma linha que pode não caber (tooltip)          | `content/truncated-text/truncated-text`      |

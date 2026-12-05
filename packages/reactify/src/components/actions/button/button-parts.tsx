@@ -77,9 +77,10 @@ type ButtonElement = ReactElement<{ onPointerUp?: PointerEventHandler<HTMLElemen
  * O tooltip do motivo, controlado. Abre no mouse e no foco (como todo
  * tooltip) e também no toque, onde não há hover: o Base UI barra o
  * `click`, o `pointerdown` e as teclas do botão desabilitado, mas deixa
- * passar o `pointerup`. O toque fora fecha.
+ * passar o `pointerup`. O toque fora fecha. Serve também ao item com motivo
+ * do `ButtonToggle`.
  */
-function ReasonTooltip({ reason, children }: { reason: string; children: ButtonElement }) {
+export function ReasonTooltip({ reason, children }: { reason: string; children: ButtonElement }) {
   const [open, setOpen] = useState(false);
   const trigger = cloneElement(children, {
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
