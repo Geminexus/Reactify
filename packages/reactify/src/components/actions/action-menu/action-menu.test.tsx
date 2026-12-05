@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ActionMenu } from "./action-menu";
+import { ActionMenu, type ActionConfig } from "./action-menu";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 
@@ -76,6 +76,47 @@ describe("ActionMenu", () => {
     expect(onDelete).not.toHaveBeenCalled();
     await user.click(within(again).getByRole("button", { name: "Excluir fatura" }));
     await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+  });
+
+  it("ação em andamento fica ocupada e desabilitada", async () => {
+    const user = userEvent.setup();
+    render(
+      <ActionMenu
+        actions={[{ id: "export", label: "Exportar CSV", loading: true, onSelect: vi.fn() }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    const item = await screen.findByRole("menuitem", { name: "Exportar CSV" });
+    expect(item).toHaveAttribute("aria-busy", "true");
+    expect(item).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("ação com href e confirm avisa em dev e segue o link sem perguntar", async () => {
+    const user = userEvent.setup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onSelect = vi.fn();
+    // Fora do tipo de propósito: em JS, a combinação chega.
+    const action = {
+      id: "open",
+      label: "Abrir fatura",
+      href: "#fatura",
+      confirm: { title: "Abrir?", confirmLabel: "Abrir" },
+      onSelect,
+    } as unknown as ActionConfig;
+    render(
+      <KitProvider>
+        <ActionMenu actions={[action]} />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Abrir fatura" }));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("ação com href não aceita confirm"));
+    error.mockRestore();
   });
 
   it("sem ação visível não desenha o menu", () => {

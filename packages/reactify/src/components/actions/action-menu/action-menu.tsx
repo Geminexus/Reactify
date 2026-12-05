@@ -14,6 +14,7 @@ import { disabledReasonText } from "../../../lib/disabled-reason";
 import type { KitIcons } from "../../../lib/icons";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
+import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
@@ -165,7 +166,13 @@ function ActionMenuItem({
   const labelId = useId();
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
-  const icon = actionIcon(action, icons);
+  // Em andamento, o indicador do kit (girando; parado com movimento reduzido)
+  // ocupa a casa do ícone.
+  const icon = action.loading ? (
+    <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
+  ) : (
+    actionIcon(action, icons)
+  );
   const reason = disabledReason(action);
   const content = (
     <>
@@ -201,7 +208,8 @@ function ActionMenuItem({
         // elemento devolvido vencem as do item.
         render={renderLink(action.href, content, {})}
         closeOnClick
-        onClick={action.onSelect}
+        // Link não pergunta: o `runAction` avisa em dev se vier `confirm`.
+        onClick={() => void runAction(action)}
         aria-labelledby={labelId}
         className={className}
       >
@@ -216,6 +224,7 @@ function ActionMenuItem({
       disabled={Boolean(action.disabled) || action.loading === true}
       // O menu fecha no clique; a confirmação, se houver, abre em seguida.
       onClick={() => void runAction(action)}
+      aria-busy={action.loading || undefined}
       aria-labelledby={labelId}
       aria-describedby={reason ? reasonId : undefined}
       className={className}
