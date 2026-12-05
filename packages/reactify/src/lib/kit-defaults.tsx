@@ -532,7 +532,7 @@ export function useKitDefaults<
   }
   const hide = (given.hide ?? defaultFor(levels, component, "hide", false)) as
     HideValue | undefined;
-  const hidden = hideClass(hide, { scope, mobileBreakpoint });
+  const hidden = hideClass(hide, { scope, mobileBreakpoint, label: `${component}.hide` });
   if (hidden) {
     resolved.className = cn(resolved.className as string | undefined, hidden);
   }

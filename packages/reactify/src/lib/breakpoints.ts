@@ -17,6 +17,13 @@ export type KitBreakpointName = "base" | KitBreakpoint;
  * vale o padrão da peça. Use `mobile` sozinho: misturado a `base`, `sm`… gera
  * `console.error` em dev e é ignorado.
  *
+ * Quem resolve sem saber o padrão da peça (sem `fallback`) trata `mobile` de
+ * dois jeitos: por JS (`resolveResponsive`, `useResponsiveValue`) acima do
+ * breakpoint de celular dá `undefined`, e a peça aplica o próprio padrão; por
+ * CSS (`responsiveEntries`, `responsiveClasses`) não há como "voltar ao
+ * padrão", então avisa em dev e o valor vale em todo breakpoint. As peças do
+ * kit passam o fallback; passe-o também ao usar os helpers.
+ *
  * @example
  * const block: Responsive<boolean> = { mobile: true }; // largura toda só no celular
  */
@@ -142,6 +149,7 @@ function isByBreakpoint<T>(value: Responsive<T>): value is ByBreakpoint<T> {
  * `mobile` misturado a outro breakpoint (`{ mobile: 1, sm: 2 }`) gera
  * `console.error` em dev e é ignorado. Sem `fallback`, não há o que valer acima
  * do breakpoint: também avisa em dev, e o valor vale em todo breakpoint.
+ * `label` (`"Stack.direction"`) abre o aviso, para dizer de onde veio o valor.
  *
  * @example
  * normalizeResponsive({ mobile: true }, "md", false); // { base: true, md: false }
@@ -150,14 +158,16 @@ export function normalizeResponsive<T>(
   value: Responsive<T>,
   mobileBreakpoint: KitBreakpoint,
   fallback?: T,
+  label?: string,
 ): Responsive<T> {
   if (!isByBreakpoint(value) || !("mobile" in value)) return value;
   const { mobile, ...rest } = value;
   if (mobile === undefined) return rest;
+  const origin = label ? `${label}: ` : "";
   const others = Object.keys(rest).filter((key) => rest[key as KitBreakpointName] !== undefined);
   if (others.length > 0) {
     warnOnce(
-      `Valor responsivo com \`mobile\` e ${others.map((key) => `\`${key}\``).join(", ")}: ` +
+      `${origin}valor responsivo com \`mobile\` e ${others.map((key) => `\`${key}\``).join(", ")}: ` +
         "`mobile` é atalho do breakpoint de celular e vai sozinho; foi ignorado. " +
         "Use só `mobile` ou só os breakpoints (`base`, `sm`, `md`, `lg`, `xl`).",
     );
@@ -165,29 +175,40 @@ export function normalizeResponsive<T>(
   }
   if (fallback === undefined) {
     warnOnce(
-      "Valor responsivo com `mobile` sem fallback (o padrão da peça acima do breakpoint " +
-        "de celular): o valor vale em todo breakpoint. Passe o fallback a quem normaliza.",
+      `${origin}valor responsivo com \`mobile\` sem fallback (o padrão da peça acima do ` +
+        "breakpoint de celular): o valor vale em todo breakpoint. Passe o fallback a quem normaliza.",
     );
     return { base: mobile };
   }
   return { base: mobile, [mobileBreakpoint]: fallback };
 }
 
+/** Opções de quem resolve um valor responsivo. */
+export interface ResponsiveOptions<T> {
+  /** O breakpoint de celular do atalho `mobile` (padrão `md`). */
+  mobileBreakpoint?: KitBreakpoint;
+  /** O padrão da peça, que vale do breakpoint de celular para cima com `mobile`. */
+  fallback?: T;
+  /** A origem do valor nos avisos de dev (`"Stack.direction"`). */
+  label?: string;
+}
+
 /**
  * Normaliza um valor responsivo em pares `[breakpoint, valor]` na ordem
  * `base, sm, md, lg, xl`. Valor simples vira só `base`; `undefined`, lista vazia.
- * O atalho `mobile` passa pelo `normalizeResponsive`, com o `mobileBreakpoint`
- * e o `fallback` dados (padrão `md`, sem fallback).
+ * O atalho `mobile` passa pelo `normalizeResponsive`, com o `mobileBreakpoint`,
+ * o `fallback` e o `label` dados (padrão `md`, sem fallback).
  */
 export function responsiveEntries<T>(
   value: Responsive<T> | undefined,
-  options: { mobileBreakpoint?: KitBreakpoint; fallback?: T } = {},
+  options: ResponsiveOptions<T> = {},
 ): Array<[KitBreakpointName, T]> {
   if (value === undefined) return [];
   const normalized = normalizeResponsive(
     value,
     options.mobileBreakpoint ?? DEFAULT_MOBILE_BREAKPOINT,
     options.fallback,
+    options.label,
   );
   if (!isByBreakpoint(normalized)) return [["base", normalized as T]];
   const entries: Array<[KitBreakpointName, T]> = [];
@@ -209,15 +230,19 @@ export function responsiveEntries<T>(
 export function resolveResponsive<T>(
   value: Responsive<T>,
   name: KitBreakpointName,
-  options: { mobileBreakpoint?: KitBreakpoint; fallback?: T } = {},
+  options: ResponsiveOptions<T> = {},
 ): T | undefined {
-  const { mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT, fallback } = options;
+  const { mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT, fallback, label } = options;
   const limit = ENTRY_ORDER.indexOf(name);
   if (isMobileOnly(value)) {
     return limit < ENTRY_ORDER.indexOf(mobileBreakpoint) ? value.mobile : fallback;
   }
   let resolved: T | undefined;
-  for (const [breakpoint, item] of responsiveEntries(value, { mobileBreakpoint, fallback })) {
+  for (const [breakpoint, item] of responsiveEntries(value, {
+    mobileBreakpoint,
+    fallback,
+    label,
+  })) {
     if (ENTRY_ORDER.indexOf(breakpoint) <= limit) resolved = item;
   }
   return resolved;

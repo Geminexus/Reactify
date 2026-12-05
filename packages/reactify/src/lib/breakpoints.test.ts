@@ -91,6 +91,12 @@ describe("normalizeResponsive", () => {
     expect(normalizeResponsive({ mobile: "x" }, "md")).toEqual({ base: "x" });
     expect(error).toHaveBeenCalledWith(expect.stringContaining("fallback"));
   });
+
+  it("o aviso começa pela origem dada em `label`", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    responsiveEntries({ mobile: "a", lg: "b" }, { label: "Stack.direction" });
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^Stack\.direction: /));
+  });
 });
 
 describe("responsiveEntries", () => {

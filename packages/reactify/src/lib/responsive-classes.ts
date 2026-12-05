@@ -7,6 +7,7 @@ import {
   type KitBreakpointName,
   type Responsive,
 } from "./breakpoints";
+import { warnOnce } from "./dev-warning";
 import { useKit } from "./kit-provider";
 import { useResponsiveScope, type ResponsiveScope } from "./responsive-scope";
 
@@ -34,6 +35,8 @@ export interface ResponsiveClassesOptions<V> {
   mobileBreakpoint?: KitBreakpoint;
   /** O padrão da peça, que vale do breakpoint de celular para cima com `mobile`. */
   fallback?: V;
+  /** A origem do valor nos avisos de dev (`"Button.block"`). */
+  label?: string;
 }
 
 /**
@@ -52,9 +55,14 @@ export function responsiveClasses<V extends string | number | boolean>(
   options: ResponsiveClassesOptions<V> = {},
 ): string {
   if (value === undefined) return "";
-  const { scope = "screen", mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT, fallback } = options;
+  const {
+    scope = "screen",
+    mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT,
+    fallback,
+    label,
+  } = options;
   const table = tables[scope];
-  return responsiveEntries(value, { mobileBreakpoint, fallback })
+  return responsiveEntries(value, { mobileBreakpoint, fallback, label })
     .map(([breakpoint, item]) => table[breakpoint][`${item}`])
     .filter(Boolean)
     .join(" ");
@@ -62,19 +70,21 @@ export function responsiveClasses<V extends string | number | boolean>(
 
 /**
  * O `responsiveClasses` com o escopo (`ResponsiveScopeProvider`) e o breakpoint
- * de celular (`display.mobileBreakpoint` do `KitProvider`) em vigor.
+ * de celular (`display.mobileBreakpoint` do `KitProvider`) em vigor. `label`
+ * (`"Button.block"`) abre os avisos de dev.
  *
  * @example
- * const width = useResponsiveClasses(block, blockTables, false);
+ * const width = useResponsiveClasses(block, blockTables, false, "Button.block");
  */
 export function useResponsiveClasses<V extends string | number | boolean>(
   value: Responsive<V> | undefined,
   tables: ResponsiveTables<V>,
   fallback?: V,
+  label?: string,
 ): string {
   const scope = useResponsiveScope();
   const { mobileBreakpoint } = useKit().display;
-  return responsiveClasses(value, tables, { scope, mobileBreakpoint, fallback });
+  return responsiveClasses(value, tables, { scope, mobileBreakpoint, fallback, label });
 }
 
 /**
@@ -90,7 +100,11 @@ export interface HideClassOptions {
   scope?: ResponsiveScope;
   /** O breakpoint de celular de `"mobile"` (padrão `md`). */
   mobileBreakpoint?: KitBreakpoint;
+  /** A origem do valor nos avisos de dev (`"Card.hide"`). */
+  label?: string;
 }
+
+const HIDE_NAMES: readonly string[] = ["base", ...kitBreakpoints, "mobile"];
 
 // Fim de uma faixa escondida: o breakpoint onde ela para, ou `end` (vai até o fim).
 type RangeEnd = KitBreakpoint | "end";
@@ -137,28 +151,37 @@ const containerHide: Record<KitBreakpointName, Partial<Record<RangeEnd, string>>
  * vira variantes de mínimo e máximo (`{ sm: true, lg: false }` dá
  * `sm:max-lg:hidden`), e fora dela o elemento fica com o display dele. No
  * escopo de contêiner, as variantes `@kit-`/`@max-kit-` (o contêiner precisa
- * de `@container`). Breakpoint antes do primeiro citado mostra.
+ * de `@container`). Breakpoint antes do primeiro citado mostra; só `true`
+ * esconde (objeto vazio não esconde). Texto fora de `base`, `sm`…`xl` e
+ * `mobile` gera `console.error` em dev e não esconde.
  *
  * @example
  * <span className={hideClass("mobile")}>Exportar pedidos</span> // some no celular
  */
 export function hideClass(value: HideValue | undefined, options: HideClassOptions = {}): string {
   if (value === undefined || value === false) return "";
-  const { scope = "screen", mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT } = options;
+  const { scope = "screen", mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT, label } = options;
+  if (typeof value === "string" && !HIDE_NAMES.includes(value)) {
+    warnOnce(
+      `${label ? `${label}: ` : ""}hide "${value}" não é um breakpoint; nada foi escondido. ` +
+        "Use `true`, `base`, `sm`, `md`, `lg`, `xl`, `mobile` ou um objeto por breakpoint.",
+    );
+    return "";
+  }
   const byBreakpoint: Responsive<boolean> = typeof value === "string" ? { [value]: true } : value;
-  const normalized = normalizeResponsive(byBreakpoint, mobileBreakpoint, false);
+  const normalized = normalizeResponsive(byBreakpoint, mobileBreakpoint, false, label);
   const table = scope === "container" ? containerHide : screenHide;
   const at = Object.fromEntries(responsiveEntries(normalized)) as Partial<
-    Record<KitBreakpointName, boolean>
+    Record<KitBreakpointName, unknown>
   >;
 
   // Percorre os breakpoints de baixo para cima e fecha uma faixa a cada vez
-  // que o valor volta a `false`.
+  // que o valor volta a `false`. Só `true` esconde.
   const classes: Array<string | undefined> = [];
   let start: KitBreakpointName = "base";
-  let hidden = at.base ?? false;
+  let hidden = at.base === true;
   for (const breakpoint of kitBreakpoints) {
-    const next = at[breakpoint] ?? hidden;
+    const next = at[breakpoint] === undefined ? hidden : at[breakpoint] === true;
     if (next && !hidden) start = breakpoint;
     if (!next && hidden) classes.push(table[start][breakpoint]);
     hidden = next;

@@ -79,7 +79,9 @@ const noSubscribe = () => () => {};
 /**
  * O valor do breakpoint em vigor: da tela ou, com `container`, do contêiner.
  * Dentro de um escopo de contêiner (`ResponsiveScopeProvider` com o elemento),
- * mede esse contêiner sem precisar do `container`. Renderiza de novo só quando o
+ * mede esse contêiner sem precisar do `container`; para seguir a tela ali dentro,
+ * envolva o trecho em `<ResponsiveScopeProvider scope="screen">` (ou repasse
+ * `breakpointsOf="screen"`). Renderiza de novo só quando o
  * breakpoint muda. No servidor (e antes de medir o contêiner) vale o breakpoint
  * `server`, `xl` por padrão.
  *
@@ -93,9 +95,15 @@ const noSubscribe = () => () => {};
  */
 export function useResponsiveValue<T>(
   value: Responsive<T>,
-  options: { container?: ElementTarget; server?: KitBreakpointName; fallback?: T } = {},
+  options: {
+    container?: ElementTarget;
+    server?: KitBreakpointName;
+    fallback?: T;
+    /** A origem do valor nos avisos de dev (`"Tabs.direction"`). */
+    label?: string;
+  } = {},
 ): T | undefined {
-  const { server = "xl", fallback } = options;
+  const { server = "xl", fallback, label } = options;
   const { mobileBreakpoint } = useKit().display;
   const scoped = useResponsiveScopeContainer();
   const container = options.container ?? scoped;
@@ -118,5 +126,6 @@ export function useResponsiveValue<T>(
   return resolveResponsive(value, byContainer ? (measured ?? server) : screen, {
     mobileBreakpoint,
     fallback,
+    label,
   });
 }
