@@ -2,8 +2,8 @@
 name: UI Kit
 description: Kit de interface para ferramentas de trabalho diário — papel frio, tinta azul-marinho, o azul da marca como única cor de ação e o teal só nos detalhes.
 colors:
-  brand: "oklch(0.6 0.19 255)"
-  primary: "oklch(0.56 0.19 255)"
+  brand: "oklch(0.5965 0.1962 255.42)"
+  primary: "oklch(0.56 0.1962 255.42)"
   primary-foreground: "oklch(1 0 0)"
   brand-accent: "oklch(0.757 0.134 184)"
   brand-accent-foreground: "oklch(0.5 0.1 185)"
@@ -25,17 +25,17 @@ colors:
   state-warning-foreground: "oklch(0.38 0.08 75)"
   state-info: "oklch(0.91 0.06 355)"
   state-info-foreground: "oklch(0.4 0.12 355)"
-  state-progress: "oklch(0.91 0.05 245)"
-  state-progress-foreground: "oklch(0.4 0.11 250)"
+  state-progress: "oklch(0.91 0.05 287)"
+  state-progress-foreground: "oklch(0.4 0.11 287)"
   state-success: "oklch(0.91 0.07 155)"
   state-success-foreground: "oklch(0.38 0.08 155)"
   state-danger: "oklch(0.92 0.05 40)"
   state-danger-foreground: "oklch(0.44 0.15 38)"
-  primary-outline: "oklch(0.48 0.19 255)"
+  primary-outline: "oklch(0.48 0.1962 255.42)"
   state-warning-solid: "oklch(0.84 0.15 92)"
   state-warning-solid-foreground: "oklch(0.3 0.06 75)"
   state-info-solid: "oklch(0.5 0.16 355)"
-  state-progress-solid: "oklch(0.5 0.14 250)"
+  state-progress-solid: "oklch(0.5 0.14 287)"
   state-success-solid: "oklch(0.48 0.11 155)"
   state-danger-solid: "oklch(0.52 0.18 32)"
   background-dark: "oklch(0.19 0.035 258)"
@@ -56,17 +56,17 @@ colors:
   state-warning-foreground-dark: "oklch(0.92 0.1 95)"
   state-info-dark: "oklch(0.32 0.07 355)"
   state-info-foreground-dark: "oklch(0.91 0.06 355)"
-  state-progress-dark: "oklch(0.32 0.07 250)"
-  state-progress-foreground-dark: "oklch(0.9 0.06 245)"
+  state-progress-dark: "oklch(0.32 0.07 287)"
+  state-progress-foreground-dark: "oklch(0.9 0.06 287)"
   state-success-dark: "oklch(0.32 0.06 155)"
   state-success-foreground-dark: "oklch(0.9 0.08 155)"
   state-danger-dark: "oklch(0.32 0.08 35)"
   state-danger-foreground-dark: "oklch(0.88 0.08 40)"
-  primary-outline-dark: "oklch(0.74 0.15 255)"
+  primary-outline-dark: "oklch(0.74 0.15 255.42)"
   brand-accent-foreground-dark: "oklch(0.82 0.12 180)"
   state-warning-solid-dark: "oklch(0.84 0.13 92)"
   state-info-solid-dark: "oklch(0.78 0.11 355)"
-  state-progress-solid-dark: "oklch(0.78 0.1 245)"
+  state-progress-solid-dark: "oklch(0.78 0.1 287)"
   state-success-solid-dark: "oklch(0.78 0.12 155)"
   state-danger-solid-dark: "oklch(0.74 0.14 38)"
 typography:
@@ -290,7 +290,7 @@ Papel frio e tinta azul-marinho em OKLCH, com um único azul de ação, um teal 
 ### Primary
 
 - **Azul da Marca** (brand; `#087CF0` no tema padrão): anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas (o feriado no calendário). Nunca é fundo de botão nem cor de erro.
-- **Azul de Ação** (primary): fundo do botão principal. É a marca escurecida o bastante para texto branco passar AA (perto do azul profundo `#0050CF`); no hover escurece mais 12% em direção ao preto.
+- **Azul de Ação** (primary): fundo do botão principal. É a marca escurecida o bastante para texto branco passar AA (`#0070E3` no tema padrão); no hover escurece mais 12% em direção ao preto.
 - **Azul de Contorno** (primary-outline): texto e contorno da primária nas variantes sem fundo sólido (`tonal`, `outlined`, `text`, `plain`) e a etapa atual do Stepper; no escuro clareia para ler sobre o azul-noite.
 
 ### Secondary
@@ -313,7 +313,7 @@ Papel frio e tinta azul-marinho em OKLCH, com um único azul de ação, um teal 
 
 ### Vias de estado
 
-- **Via Azul-Clara** (state-progress): em andamento. Azul claro e calmo, de croma baixo: lê como processo, não como ação; nunca se confunde com o erro.
+- **Via Índigo** (state-progress): em andamento. Índigo, a cerca de 30° do azul da ação e longe do rosa da informação: lê como processo, não como ação, e nunca se confunde com o erro.
 - **Via Amarela** (state-warning): aguardando a pessoa (pergunta, aprovação).
 - **Via Verde** (state-success): concluído, dado baixa.
 - **Via Salmão** (state-danger): falhou. Fundo claro de tom tijolo, tinta tijolo escura.
@@ -464,7 +464,7 @@ O carimbo e o selo de estado são o próprio Chip: não há mapa padrão de esta
 - **Selo** (qualquer outra variante, `tonal` por padrão): mesmo par de cores em meta peso 500, sem fio; para atributos.
 - **Apagado** (`muted`): a tinta apagada sobre ela mesma a 14% (fundo tingido, não chapado); o par passa AA sobre o fundo e sobre o cartão, nos dois temas.
 - **Chip de filtro:** Chip tonal neutro (papel batido `secondary`, sem fio) na densidade padrão (4px por 10px), rótulo em UI e botão de remover redondo no fim; entra e sai da lista com presença (ver Movimento).
-- **Tons:** neutro, em andamento (azul), aguardando (amarela), concluído (verde), falhou (salmão), apagado.
+- **Tons:** neutro, em andamento (índigo), aguardando (amarela), concluído (verde), falhou (salmão), apagado.
 
 ### Cards / Containers
 
@@ -496,7 +496,7 @@ O `Card` é o quadro do kit, com título (title), descrição (meta, tinta apaga
 
 ### Tabela de dados
 
-Pautada como talão: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em meta peso 600 caixa alta com tracking largo e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido (`muted`) a 50%; linha selecionada com o destaque da primária (abaixo).
+Pautada por fios: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em meta peso 600 caixa alta com tracking largo e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido (`muted`) a 50%; linha selecionada com o destaque da primária (abaixo).
 
 - **Densidade:** a linha mede 45px (`compact`, 8px de respiro), 53px (`default`, o padrão, 12px) ou 61px (`comfortable`, 16px): 28px de conteúdo, o respiro em cima e embaixo e o fio. Com coluna de ações, o botão de 36px leva um degrau a menos de respiro e a linha mede o mesmo.
 - **Total e por página:** "1–10 de 64" em meta tabular no topo (à esquerda do menu "Colunas", quando ligado) e no rodapé. O rodapé traz o total, "Itens por página" (só quando há mais linhas que a menor opção; a lista abre alinhada à borda inicial do seletor) e a paginação; fica preso à base da tela (`bg-surface`, fio em cima) enquanto a tabela passa dela.
@@ -593,7 +593,7 @@ Sutil, mas perceptível: toda peça que abre, fecha, entra, sai ou muda de estad
 - **Troca no lugar** (painel de aba, esqueleto para conteúdo, faixa de alterações não salvas, sucesso do botão): fade com 4px de subida.
 - **Esqueleto para conteúdo** (List, DataTable): a região que chega entra com o fade de 4px de subida na duração base; numa nova busca o nó fica o mesmo e o conteúdo não pisca de novo. Na DataTable o cabeçalho e as colunas da carga são os da tabela pronta, mas a região inteira (cabeçalho incluso) entra com o fade.
 - **Barra de recarga** (DataTable com dado na tela): uma barra linear indeterminada de 4px corre centrada no fio de baixo do cabeçalho (no cartão, no vão entre o total e o primeiro cartão), em ciclo contínuo; sobreposta, aparece e some sem mudar a altura de nada, e as linhas seguem à vista. Com movimento reduzido, fica cheia, esmaecida e parada.
-- **Progresso** (`Progress`, barra ou anel): a cor padrão é o azul claro de andamento, nunca o azul saturado da primária. Com valor, o preenchimento anda até o valor novo na duração base, com a curva de entrada; sem valor, a barra tem um traço de 40% que percorre a trilha e o anel, um arco de um quarto que gira, os dois no ciclo contínuo. Com movimento reduzido, o valor troca direto e o indeterminado fica cheio, esmaecido e parado. A trilha é o fio (`border`), que se lê em fundo e cartão nos dois temas; o traço passa 3:1 contra a trilha e as superfícies (a `primary` usa `primary-outline`). O número dentro do anel usa espaçamento normal, com algarismos tabulares.
+- **Progresso** (`Progress`, barra ou anel): a cor padrão é o índigo de andamento, nunca o azul da primária. Com valor, o preenchimento anda até o valor novo na duração base, com a curva de entrada; sem valor, a barra tem um traço de 40% que percorre a trilha e o anel, um arco de um quarto que gira, os dois no ciclo contínuo. Com movimento reduzido, o valor troca direto e o indeterminado fica cheio, esmaecido e parado. A trilha é o fio (`border`), que se lê em fundo e cartão nos dois temas; o traço passa 3:1 contra a trilha e as superfícies (a `primary` usa `primary-outline`). O número dentro do anel usa espaçamento normal, com algarismos tabulares.
 - **Listas que ganham ou perdem item** (List, chips de filtro, arquivos do campo de arquivo, campos que aparecem no FormBuilder): o item entra com fade e 4px de subida, sai com fade, e os vizinhos deslizam para a posição nova. A primeira renderização não anima.
 - **Borda de carregamento** (Button com `loadingVariant="border"`, campo com `loading`): um traço de 2px na cor do texto dá voltas pela borda, por dentro dela, no raio da peça (papel, `rounded`, pílula). O traço anda por comprimento de borda, não por ângulo: mesma velocidade e mesmo tamanho em toda a volta, também em campo largo. No campo `filled`, o traço corre só no fio de baixo. Uma volta dura o ciclo contínuo (1600ms, ritmo constante).
 - **Indicador do radio:** a marca cresce de 50% com fade na duração rápida e na curva de entrada; sai na duração de toque e na curva de saída.

@@ -16,14 +16,17 @@ A cor de referência é o azul `#087CF0`. Ela aparece no foco, no link e em
 marcas pequenas, e é a única cor de ação. O fundo do botão principal usa um
 tom derivado do mesmo azul, um pouco mais escuro, para passar 4,5:1 com texto
 branco. O teal `#00CBB9` (`brand-accent`) é só marca pequena decorativa,
-nunca texto; texto teal usa `brand-accent-foreground`.
+nunca texto; texto teal usa `brand-accent-foreground`, que passa AA sobre
+fundo e cartão nos dois temas (5,4:1 e 5,6:1 no claro; 11,1:1 e 10,4:1 no
+escuro, conferidos por `contrast.test.ts`). Por ser opcional num tema
+próprio, ele fica fora da tabela de contraste abaixo.
 
 ## Estados
 
 Cada estado tem um par fundo e texto (`state-*` e `state-*-foreground`) e um
 sólido com o texto próprio dele (`state-*-solid`), para a variante `flat`.
-O andamento é um azul claro e calmo, de croma baixo, para nunca se
-confundir com o erro nem com o azul saturado da primária. Erro e ação destrutiva usam sempre ícone e texto, num tom distinto da
+O andamento é índigo, para nunca se confundir com o erro nem com o azul
+da primária. Erro e ação destrutiva usam sempre ícone e texto, num tom distinto da
 primária.
 
 ## Tokens por papel

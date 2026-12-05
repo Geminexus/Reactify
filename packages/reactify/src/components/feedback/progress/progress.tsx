@@ -67,7 +67,7 @@ export interface ProgressProps {
   hideLabel?: boolean;
   /**
    * Cor do traço: um tom do kit ou uma cor CSS livre. Padrão `progress`, o
-   * azul de andamento (a primária da marca fica só no botão principal). Todo
+   * índigo de andamento (a primária da marca fica só no botão principal). Todo
    * tom passa 3:1 contra o trilho e as superfícies (`warning` usa a cor de
    * texto do tom, mais escura que o amarelo sólido). Com cor livre, o
    * contraste fica com quem passa a cor.
