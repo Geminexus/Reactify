@@ -4,9 +4,9 @@ import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 
-export interface ListItemProps {
+export interface ListItemProps extends KitCommonProps {
   /** Ícone antes do texto, alinhado à primeira linha do título. Decorativo. */
   icon?: ReactNode;
   /**

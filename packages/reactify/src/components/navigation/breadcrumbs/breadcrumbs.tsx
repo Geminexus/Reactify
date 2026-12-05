@@ -19,7 +19,7 @@ import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { cn } from "../../../lib/utils";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 
 export interface BreadcrumbConfig {
@@ -37,7 +37,7 @@ export interface BreadcrumbConfig {
   icon?: ReactNode;
 }
 
-export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"> {
+export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children">, KitCommonProps {
   /** Os níveis da trilha, da raiz à página atual (o último item). */
   items: ReadonlyArray<BreadcrumbConfig>;
   /**

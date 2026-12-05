@@ -13,7 +13,7 @@ import { closePartialMarkdown } from "./close-partial-markdown";
 import { warnOnce } from "../../../lib/dev-warning";
 import type { MarkdownCustomization } from "./markdown-elements";
 import type { ClassNames, Slots } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
@@ -99,7 +99,7 @@ export interface MarkdownSlotVars {
   taskCheckbox: { checked: boolean };
 }
 
-export interface MarkdownProps {
+export interface MarkdownProps extends KitCommonProps {
   /** O texto em Markdown (com GFM: tabelas, listas de tarefas, riscado). */
   children: string;
   /**

@@ -11,7 +11,7 @@ import {
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useElementMeasure } from "../../../lib/resize-store";
 import {
   Tooltip,
@@ -51,7 +51,8 @@ export function useIsClipped(element: HTMLElement | null, content: unknown): boo
 const measureClipped = (element: Element) =>
   element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
 
-export interface TruncatedTextProps extends Omit<ComponentProps<"span">, "children"> {
+export interface TruncatedTextProps
+  extends Omit<ComponentProps<"span">, "children">, KitCommonProps {
   /**
    * O texto inteiro: é o que aparece no tooltip e, sem `children`, o que se
    * desenha e se mede.

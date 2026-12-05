@@ -9,9 +9,9 @@ import { useExternalFormController } from "./use-form-controller";
 import type { FormBuilderPart } from "./form-builder";
 import type { ClassNames } from "../../lib/customization";
 import { cn } from "../../lib/utils";
-import { useKitDefaults } from "../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 
-export interface FormSectionsProps<V extends FieldValues> {
+export interface FormSectionsProps<V extends FieldValues> extends KitCommonProps {
   /**
    * O formulário do app (o retorno do `useForm` dele, com o resolver dele):
    * os campos leem e escrevem nele. Precisa ser a mesma cópia do
@@ -81,6 +81,7 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
   const { className, classNames } = useKitDefaults("FormBuilder", {
     className: props.className,
     classNames: props.classNames,
+    hide: props.hide,
   });
   const appForm = form as unknown as UseFormReturn<FieldValues>;
   const sections = useMemo(

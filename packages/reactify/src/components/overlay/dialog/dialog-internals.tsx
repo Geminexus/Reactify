@@ -1,12 +1,11 @@
 // Peças internas do `Dialog` (fora do `src/index.ts`): o formulário do
-// `onSubmit`, o aviso de recusa, a ligação do `ref` e os avisos de dev.
+// `onSubmit`, o aviso de recusa e os avisos de dev.
 import {
   useState,
   type ComponentProps,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
-  type Ref,
 } from "react";
 
 import { hasContent } from "../../../lib/customization";
@@ -110,12 +109,6 @@ export function withRefusalProps(
       popupRest.onKeyDownCapture?.(event);
     },
   };
-}
-
-/** Liga o nó do popup ao `ref` do app, em objeto ou função. */
-export function assignRef(ref: Ref<HTMLDivElement> | undefined, node: HTMLDivElement | null) {
-  if (typeof ref === "function") ref(node);
-  else if (ref) ref.current = node;
 }
 
 /** Os avisos de dev do uso que deixa a pessoa sem saída (Regra 5). */

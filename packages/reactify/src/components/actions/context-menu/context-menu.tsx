@@ -5,7 +5,7 @@ import {
   ContextMenuContent,
   ContextMenuTrigger,
 } from "../../../primitives/context-menu";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { visibleActions, type ActionConfig } from "../action-menu/action-config";
@@ -21,7 +21,7 @@ import { ActionMenuItems } from "../action-menu/action-menu-items";
 export const contextMenuParts = ["popup", "item", "icon", "reason", "separator"] as const;
 export type ContextMenuPart = (typeof contextMenuParts)[number];
 
-export interface ContextMenuProps {
+export interface ContextMenuProps extends KitCommonProps {
   /**
    * Ações do menu, no mesmo formato do `ActionMenu` (`ActionConfig`): `show`,
    * `disabled` com motivo, `destructive` (no fim, separada), `loading`,

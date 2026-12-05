@@ -22,7 +22,7 @@ import {
 } from "../overlay/dialog/dialog";
 import type { ClassNames } from "../../lib/customization";
 import { warnOnce } from "../../lib/dev-warning";
-import { useKitDefaults } from "../../lib/kit-defaults";
+import { useKitDefaults, type ContainerScopeProps } from "../../lib/kit-defaults";
 import { useKit } from "../../lib/kit-provider";
 import { withOpenOnClick, type TriggerElement } from "../../lib/trigger";
 import { useControllableState } from "../../lib/use-controllable-state";
@@ -33,10 +33,14 @@ export interface FormDialogStep {
   sectionIds: string[];
 }
 
-export interface FormDialogProps<S extends z.ZodObject> extends Omit<
-  FormBuilderProps<S>,
-  "submitLabel" | "className" | "classNames" | "saveBar" | "actions"
-> {
+// Sem `hide`: o FormDialog é aberto e fechado, como o `Dialog`.
+export interface FormDialogProps<S extends z.ZodObject>
+  extends
+    Omit<
+      FormBuilderProps<S>,
+      "submitLabel" | "className" | "classNames" | "saveBar" | "actions" | "hide"
+    >,
+    ContainerScopeProps {
   /** Classes extras no popup do `Dialog` (repassadas a ele). */
   className?: string;
   /**
@@ -173,8 +177,6 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     title,
     description,
     size = "lg",
-    fullscreen,
-    mobile,
     actions,
     formClassNames,
     submitLabel,
@@ -191,11 +193,12 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     onDirtyChange,
     id,
     confirmOnClose = true,
-    className,
-    classNames,
     disabled = false,
     readonly = false,
     validateOn: givenValidateOn,
+    // O resto vai inteiro ao `Dialog`: `fullscreen`, `mobile`, `className`,
+    // `classNames` (já somados aos padrões) e `breakpointsOf`.
+    ...dialogProps
   } = useKitDefaults("FormDialog", allProps);
   const { validateOn, classNames: formParts } = useInnerFormDefaults(
     givenValidateOn,
@@ -302,11 +305,8 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
         title={title}
         description={description}
         size={size}
-        fullscreen={fullscreen}
-        mobile={mobile}
         actions={footer}
-        className={className}
-        classNames={classNames}
+        {...dialogProps}
       >
         <div className="flex flex-col gap-6">
           {steps && (

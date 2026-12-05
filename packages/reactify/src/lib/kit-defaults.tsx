@@ -3,11 +3,9 @@ import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { warnOnce } from "./dev-warning";
-// Ciclo de import com o `kit-provider` (que monta o `KitDefaults`): só em
-// tempo de render, quando os dois módulos já carregaram.
-import { useKit } from "./kit-provider";
-import { hideClass, type HideValue } from "./responsive-classes";
-import { useResponsiveScope } from "./responsive-scope";
+// Ciclo de import com o `kit-provider` (que monta o `KitDefaults`), pelo
+// `useHideClass`: só em tempo de render, quando os dois módulos já carregaram.
+import { useHideClass, type HideValue } from "./responsive-classes";
 import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
 import type { ActionBarProps } from "../components/actions/action-bar/action-bar";
@@ -311,17 +309,70 @@ export type KitComponentName = keyof KitComponentDefaults;
 export type KitDefaults = {
   global?: Partial<VocabularyDefaults>;
 } & {
-  [C in KitComponentName]?: Partial<KitComponentDefaults[C]> & HideDefault;
+  [C in KitComponentName]?: Partial<KitComponentDefaults[C]> &
+    (C extends KitComponentWithoutHide ? unknown : KitCommonProps);
 };
 
 /**
- * O `hide` vale como padrão em toda chave de componente (`Button: { hide:
- * "mobile" }`), com a precedência das props de valor; não vale na `global`.
+ * As props que toda peça visível do kit aceita. O `hide` vale também como
+ * padrão na chave do componente (`Button: { hide: "mobile" }`), com a
+ * precedência das props de valor; não vale na `global`.
  */
-export interface HideDefault {
-  /** Quando esconder a peça (ver `HideValue`); vira classe somada ao `className`. */
+export interface KitCommonProps {
+  /**
+   * Quando esconder a peça, só por CSS (segura na pré-renderização): `true`
+   * sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima;
+   * `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto
+   * por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a
+   * peça fica com o display dela. Dentro de um cartão, painel, drawer ou
+   * diálogo, os breakpoints são os do contêiner (ver `breakpointsOf`). Valor
+   * inválido gera `console.error` em dev e não esconde.
+   */
   hide?: HideValue;
 }
+
+/**
+ * As props das peças que são contêiner de breakpoint (`Card`, os painéis do
+ * `SplitLayout`, `Drawer` e `Dialog`): o conteúdo delas segue a largura da
+ * peça, não a da tela.
+ */
+export interface ContainerScopeProps {
+  /**
+   * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
+   * Sem a prop, da largura desta peça (o elemento ganha `@container`, e as
+   * variantes `@kit-md:` do conteúdo a consultam); `"screen"` faz o conteúdo
+   * seguir a tela, como fora dela. O `hide` da própria peça segue o escopo de
+   * fora. O `Card` com a largura do conteúdo (item de `flex` sem largura) não
+   * vira contêiner, para não encolher, e o conteúdo dele segue a tela.
+   */
+  breakpointsOf?: "screen";
+}
+
+/**
+ * As chaves de `KitComponentDefaults` sem `hide`: as que não são peça visível
+ * (`Collection`, a moldura `Field` e as partes dos campos, que leem só
+ * `classNames`) e as de portal, cujo `className` vai à caixa flutuante (esconder
+ * a caixa deixaria o fundo e o foco preso sem ela).
+ */
+type KitComponentWithoutHide =
+  | "AutocompleteField"
+  | "CheckboxField"
+  | "Collection"
+  | "CommandPalette"
+  | "Confirmation"
+  | "DateField"
+  | "Dialog"
+  | "Field"
+  | "FileField"
+  | "FormDialog"
+  | "OtpField"
+  | "Popover"
+  | "RadioField"
+  | "SelectField"
+  | "SliderField"
+  | "SwitchField"
+  | "Toast"
+  | "Tooltip";
 
 // O que a `global` pode dar à prop `K` do componente `C`: os valores do
 // vocabulário comum que o tipo da prop também aceita.
@@ -510,9 +561,8 @@ export function useKitDefaults<
 >(component: C, props: P): P {
   // Lidos sempre, na mesma ordem (regra dos hooks), com ou sem `hide`.
   const levels = useContext(KitDefaultsContext);
-  const scope = useResponsiveScope();
-  const { mobileBreakpoint } = useKit().display;
   const given = props as Record<string, unknown>;
+  const hidden = useResolvedHide(component, given.hide as HideValue | undefined, levels);
   if (levels.length === 0 && !("hide" in given)) return props;
   const resolved: Record<string, unknown> = { ...given };
   delete resolved.hide;
@@ -530,15 +580,34 @@ export function useKitDefaults<
     const slots = resolveSlots(levels, component, given.slots);
     if (slots !== undefined) resolved.slots = slots;
   }
-  const hide = (given.hide ?? defaultFor(levels, component, "hide", false)) as
-    HideValue | undefined;
-  const hidden = hideClass(hide, { scope, mobileBreakpoint, label: `${component}.hide` });
   if (hidden) {
     resolved.className = cn(resolved.className as string | undefined, hidden);
   }
   // Só chaves de `KitComponentDefaults[C]` foram preenchidas, com valores
   // desse tipo, e a restrição de `P` garante que as props os aceitam.
   return resolved as P;
+}
+
+/**
+ * A classe do `hide` da peça: o da instância ou, sem ele, o do nível mais
+ * interno que o define, pelo escopo e o breakpoint de celular em vigor. Para a
+ * peça que aplica o `hide` só em parte dos modos (a `Drawer` temporária não se
+ * esconde): ela passa `hide: false` ao `useKitDefaults` e usa esta classe onde
+ * vale.
+ *
+ * @internal
+ */
+export function useHideFromDefaults(component: KitComponentName, hide: HideValue | undefined) {
+  return useResolvedHide(component, hide, useContext(KitDefaultsContext));
+}
+
+function useResolvedHide(
+  component: KitComponentName,
+  given: HideValue | undefined,
+  levels: readonly KitDefaults[],
+): string {
+  const hide = (given ?? defaultFor(levels, component, "hide", false)) as HideValue | undefined;
+  return useHideClass(hide, `${component}.hide`);
 }
 
 // O valor da chave `key` do componente em cada nível, de fora para dentro.

@@ -16,7 +16,7 @@ import { Container, type ContainerWidth } from "../row/row";
 import { cn } from "../../../lib/utils";
 import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
 import { warnRenamedProp } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { observeResize } from "../../../lib/resize-store";
 
 /** Um aviso fixo no topo da página; `id` é a chave estável na lista. */
@@ -48,7 +48,8 @@ export const pageParts = [
 ] as const;
 export type PagePart = (typeof pageParts)[number];
 
-export interface PageProps extends Omit<ComponentProps<"div">, "title" | "children"> {
+export interface PageProps
+  extends Omit<ComponentProps<"div">, "title" | "children">, KitCommonProps {
   /**
    * Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com
    * `breadcrumbsPlacement="bottom"`, dentro dele.

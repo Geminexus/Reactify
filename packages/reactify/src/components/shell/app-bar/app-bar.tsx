@@ -3,7 +3,7 @@ import { useEffect, type ComponentProps, type ReactNode } from "react";
 import { useAppShell } from "../app-shell/app-shell-context";
 import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -36,7 +36,7 @@ export interface AppBarMenuButtonVars {
  */
 export type AppBarVariant = "docked" | "floating";
 
-export interface AppBarProps extends Omit<ComponentProps<"header">, "title"> {
+export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, KitCommonProps {
   /**
    * Acabamento da barra. Padrão: `docked`; dentro de um `AppShell` `inset`
    * (no desktop), a barra vira um painel com borda e raio.

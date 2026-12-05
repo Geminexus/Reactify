@@ -153,7 +153,8 @@ const containerHide: Record<KitBreakpointName, Partial<Record<RangeEnd, string>>
  * escopo de contêiner, as variantes `@kit-`/`@max-kit-` (o contêiner precisa
  * de `@container`). Breakpoint antes do primeiro citado mostra; só `true`
  * esconde (objeto vazio não esconde). Texto fora de `base`, `sm`…`xl` e
- * `mobile` gera `console.error` em dev e não esconde.
+ * `mobile` gera `console.error` em dev e não esconde; num objeto, a chave fora
+ * deles (`{ tablet: true }`) gera o mesmo aviso e é ignorada.
  *
  * @example
  * <span className={hideClass("mobile")}>Exportar pedidos</span> // some no celular
@@ -168,7 +169,8 @@ export function hideClass(value: HideValue | undefined, options: HideClassOption
     );
     return "";
   }
-  const byBreakpoint: Responsive<boolean> = typeof value === "string" ? { [value]: true } : value;
+  const byBreakpoint: Responsive<boolean> =
+    typeof value === "string" ? { [value]: true } : knownKeys(value, label);
   const normalized = normalizeResponsive(byBreakpoint, mobileBreakpoint, false, label);
   const table = scope === "container" ? containerHide : screenHide;
   const at = Object.fromEntries(responsiveEntries(normalized)) as Partial<
@@ -188,4 +190,30 @@ export function hideClass(value: HideValue | undefined, options: HideClassOption
   }
   if (hidden) classes.push(table[start].end);
   return classes.filter(Boolean).join(" ");
+}
+
+// O objeto sem as chaves que não são breakpoint (`{ tablet: true }`), com o
+// aviso de dev que diz quais ficaram de fora; o resto do objeto segue valendo.
+function knownKeys(value: boolean | Responsive<boolean>, label: string | undefined) {
+  if (typeof value !== "object" || value === null) return value;
+  const unknown = Object.keys(value).filter((key) => !HIDE_NAMES.includes(key));
+  if (unknown.length === 0) return value;
+  warnOnce(
+    `${label ? `${label}: ` : ""}hide com ${unknown.map((key) => `\`${key}\``).join(", ")}, ` +
+      "que não é breakpoint; a chave foi ignorada. Use `base`, `sm`, `md`, `lg`, `xl` ou `mobile`.",
+  );
+  return Object.fromEntries(
+    Object.entries(value).filter(([key]) => HIDE_NAMES.includes(key)),
+  ) as Responsive<boolean>;
+}
+
+/**
+ * A classe do `hide` com o escopo (`ResponsiveScopeProvider`) e o breakpoint
+ * de celular (`display.mobileBreakpoint`) em vigor (interno: as peças a usam
+ * pela prop `hide`).
+ */
+export function useHideClass(value: HideValue | undefined, label: string): string {
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
+  return hideClass(value, { scope, mobileBreakpoint, label });
 }

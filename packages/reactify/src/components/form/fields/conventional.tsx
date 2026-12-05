@@ -1,7 +1,10 @@
 import { useId, type Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps, FieldType, FieldUploads } from "../field-types";
+import type { KitCommonProps } from "../../../lib/kit-defaults";
+import { useHideClass } from "../../../lib/responsive-classes";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { cn } from "../../../lib/utils";
 import { useUploadStore } from "../use-upload-store";
 
 /**
@@ -32,33 +35,34 @@ type ChangeValue<V> = null extends V ? NonNullable<V> | undefined : V;
  * `defaultValue`. O `onChange` recebe o valor, não o evento, como o
  * `field.onChange` do react-hook-form.
  */
-export type ConventionalProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> & {
-  /** `id` do controle; sem ele, um gerado (`useId`). */
-  id?: string;
-  /** `name` do controle; sem ele, o `id`. */
-  name?: string;
-  /** Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. */
-  value?: V | null;
-  /** Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. */
-  defaultValue?: V | null;
-  /**
-   * Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos
-   * que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,
-   * como o `FormBuilder` e o `.optional()` do schema esperam.
-   */
-  onChange?: (value: ChangeValue<V>) => void;
-  onBlur?: () => void;
-  /** Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". */
-  error?: string | readonly string[];
-  disabled?: boolean;
-  readonly?: boolean;
-  /** Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. */
-  required?: boolean;
-  /** Classes da raiz do campo. */
-  className?: string;
-  /** Chega ao controle: o foco no primeiro erro (`Controller`) usa. */
-  ref?: Ref<HTMLElement>;
-};
+export type ConventionalProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> &
+  KitCommonProps & {
+    /** `id` do controle; sem ele, um gerado (`useId`). */
+    id?: string;
+    /** `name` do controle; sem ele, o `id`. */
+    name?: string;
+    /** Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. */
+    value?: V | null;
+    /** Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. */
+    defaultValue?: V | null;
+    /**
+     * Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos
+     * que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,
+     * como o `FormBuilder` e o `.optional()` do schema esperam.
+     */
+    onChange?: (value: ChangeValue<V>) => void;
+    onBlur?: () => void;
+    /** Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". */
+    error?: string | readonly string[];
+    disabled?: boolean;
+    readonly?: boolean;
+    /** Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. */
+    required?: boolean;
+    /** Classes da raiz do campo. */
+    className?: string;
+    /** Chega ao controle: o foco no primeiro erro (`Controller`) usa. */
+    ref?: Ref<HTMLElement>;
+  };
 
 // Nome de cada componente convencional, para o aviso de troca de modo.
 const componentNames: Record<FieldType, string> = {
@@ -132,8 +136,11 @@ export function useConventionalField<C extends FieldConfig, V>(
     required,
     className,
     ref,
+    hide,
     ...rest
   } = props;
+  // O campo convencional não lê `KitDefaults` na raiz: o `hide` é só o da instância.
+  const hidden = useHideClass(hide, `${componentNames[type]}.hide`);
   const generatedId = useId();
   const id = givenId ?? generatedId;
   // Controlado pela presença da prop: `value={undefined}` já é controlado.
@@ -159,7 +166,7 @@ export function useConventionalField<C extends FieldConfig, V>(
     disabled: disabled ?? false,
     readonly: readonly ?? false,
     required: required ?? false,
-    className,
+    className: hidden ? cn(className, hidden) : className,
     error: errorList(error),
     uploads: noUploads,
   };

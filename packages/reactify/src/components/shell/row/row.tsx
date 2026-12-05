@@ -9,7 +9,7 @@ import {
   type Responsive,
 } from "../../../lib/breakpoints";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { spaceScale, type SpaceToken } from "../../../lib/space";
 
@@ -35,7 +35,7 @@ const containerWidthClass = {
   narrow: "mx-auto w-full max-w-3xl",
 } as const;
 
-export interface ContainerProps extends useRender.ComponentProps<"div"> {
+export interface ContainerProps extends useRender.ComponentProps<"div">, KitCommonProps {
   /** Largura máxima: toda, até `max-w-6xl` ou até `max-w-3xl`. Padrão: `contained`. */
   width?: ContainerWidth;
   /** Calhas laterais `px-4 md:px-8`. Padrão: `true`. */
@@ -222,7 +222,7 @@ const rowGapClasses = {
   xl: "xl:[--row-gap-x:var(--rgx-xl)] xl:[--row-gap-y:var(--rgy-xl)]",
 } as const;
 
-export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align"> {
+export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">, KitCommonProps {
   /**
    * Espaço entre as colunas, na escala do kit (`none` a `xl`). Um token vale
    * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint.
@@ -387,7 +387,7 @@ const selfClass = {
   },
 } as const;
 
-export interface ColProps extends useRender.ComponentProps<"div"> {
+export interface ColProps extends useRender.ComponentProps<"div">, KitCommonProps {
   /**
    * Largura a partir do menor breakpoint (celular): 1 a 12 doze avos, `"auto"` pelo
    * conteúdo, `true` para ocupar o que sobra. Sem nenhum span, vale `true`; só

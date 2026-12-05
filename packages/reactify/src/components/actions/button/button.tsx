@@ -13,7 +13,7 @@ import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import type { ClassNames } from "../../../lib/customization";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
@@ -112,7 +112,8 @@ export function buttonStyle({
 export const buttonParts = ["prependIcon", "appendIcon", "spinner", "success"] as const;
 export type ButtonPart = (typeof buttonParts)[number];
 
-interface ButtonOwnProps extends Omit<ButtonPrimitive.Props, "className" | "color" | "disabled"> {
+interface ButtonOwnProps
+  extends Omit<ButtonPrimitive.Props, "className" | "color" | "disabled">, KitCommonProps {
   /**
    * Bloqueia a ação. Texto não vazio é o motivo: o botão segue desabilitado,
    * mas focável, e o motivo abre num tooltip (mouse, foco e toque) e vira a

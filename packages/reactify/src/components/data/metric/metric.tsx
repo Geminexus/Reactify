@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { splitAtNumberSeparators, type NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useFormat } from "../../../lib/use-format";
@@ -33,7 +33,7 @@ export interface MetricDelta {
   fractionDigits?: number;
 }
 
-export interface MetricProps {
+export interface MetricProps extends KitCommonProps {
   /** O que o número mede ("Receita no mês", "Pedidos em aberto"). */
   label: string;
   /**

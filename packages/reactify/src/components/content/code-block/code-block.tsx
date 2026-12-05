@@ -3,7 +3,7 @@ import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { useHighlightedCode } from "../../../hooks/use-highlighted-code";
 import type { ClassNames } from "../../../lib/customization";
 import type { CodeTheme } from "../../../lib/highlighter";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import {
@@ -20,7 +20,8 @@ import {
 export const codeBlockParts = ["header", "title", "actions", "copy", "content", "line"] as const;
 export type CodeBlockPart = (typeof codeBlockParts)[number];
 
-export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
+export interface CodeBlockProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children">, KitCommonProps {
   /** O código a mostrar, como texto puro; o botão de copiar copia este valor. */
   code: string;
   /** Linguagem para o destaque ("ts", "json", "bash"…); fora da lista, sai sem cor. */

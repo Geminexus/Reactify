@@ -19,7 +19,7 @@ import { listItemPresence } from "../../../lib/presence";
 import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { ListItem } from "./list-item";
 
 export type ListLayout = "simple" | "media" | "grid";
@@ -86,7 +86,7 @@ export interface ListItemContent {
   disabled?: boolean;
 }
 
-export interface ListProps<R> {
+export interface ListProps<R> extends KitCommonProps {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
    * miniatura. `grid`: grade de cartões, com as colunas de `columns`.

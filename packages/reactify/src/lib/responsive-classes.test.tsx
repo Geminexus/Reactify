@@ -77,6 +77,17 @@ describe("hideClass", () => {
     error.mockRestore();
   });
 
+  it("chave fora dos breakpoints no objeto avisa em dev com a origem e é ignorada", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(hideClass({ tablet: true } as never, { label: "Chip.hide" })).toBe("");
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^Chip\.hide: .*`tablet`/));
+    // As chaves válidas do mesmo objeto seguem valendo.
+    expect(hideClass({ tablet: true, lg: true } as never, { label: "Chip.hide" })).toBe(
+      "lg:hidden",
+    );
+    error.mockRestore();
+  });
+
   it("o aviso de `mobile` misturado diz a origem", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(hideClass({ mobile: true, lg: true }, { label: "Button.hide" })).toBe("lg:hidden");

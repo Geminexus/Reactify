@@ -4,7 +4,7 @@ import { ActionButton } from "./action-button";
 import { buttonHeights } from "../button/button-parts";
 import { ActionMenu, visibleActions, type ActionConfig } from "../action-menu/action-menu";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
@@ -31,7 +31,7 @@ const noButtonSize: { size?: keyof typeof buttonHeights } = {};
 /** Largura da barra, em px, abaixo da qual ela recolhe quando `overflowBelow` não vem. */
 const defaultOverflowBelow = 360;
 
-export interface ActionBarProps extends HTMLAttributes<HTMLDivElement> {
+export interface ActionBarProps extends HTMLAttributes<HTMLDivElement>, KitCommonProps {
   /**
    * Conteúdo do início da barra, à esquerda ("3 selecionados", um filtro).
    * Encolhe antes das ações. Texto solto (string ou número) corta com o texto

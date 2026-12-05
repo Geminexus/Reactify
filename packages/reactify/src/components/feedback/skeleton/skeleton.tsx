@@ -4,7 +4,7 @@ import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { LoadingRegion } from "./loading-region";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
@@ -33,18 +33,19 @@ export interface SkeletonColumn {
 }
 
 /** Props nativas de `div` vão para a região que anuncia (`aria-label` troca o "Carregando"). */
-type PresetBase = Omit<ComponentProps<"div">, "children"> & {
-  /** Classes por parte (`skeletonParts`); ver o `classNames` do bloco simples. */
-  classNames?: ClassNames<SkeletonPart>;
-  /**
-   * `false` desenha só os `children`, sem a região que anuncia "Carregando";
-   * `true` (padrão) desenha o preset no lugar deles. Com `children`, o
-   * esqueleto vira o envoltório do conteúdo: `loading={query.isPending}`.
-   */
-  loading?: boolean;
-  /** O conteúdo que o preset guarda o lugar; aparece quando `loading` é `false`. */
-  children?: ReactNode;
-};
+type PresetBase = Omit<ComponentProps<"div">, "children"> &
+  KitCommonProps & {
+    /** Classes por parte (`skeletonParts`); ver o `classNames` do bloco simples. */
+    classNames?: ClassNames<SkeletonPart>;
+    /**
+     * `false` desenha só os `children`, sem a região que anuncia "Carregando";
+     * `true` (padrão) desenha o preset no lugar deles. Com `children`, o
+     * esqueleto vira o envoltório do conteúdo: `loading={query.isPending}`.
+     */
+    loading?: boolean;
+    /** O conteúdo que o preset guarda o lugar; aparece quando `loading` é `false`. */
+    children?: ReactNode;
+  };
 
 /** As partes do Skeleton que aceitam classe em `classNames`. */
 export const skeletonParts = ["block"] as const;
@@ -58,15 +59,16 @@ export type SkeletonPart = (typeof skeletonParts)[number];
  * tela.
  */
 export type SkeletonProps =
-  | (ComponentProps<"div"> & {
-      preset?: undefined;
-      /**
-       * Classes por parte: `block` é cada forma que pulsa (as do preset e o
-       * próprio bloco simples). `className` é a região (no bloco simples, o
-       * próprio bloco).
-       */
-      classNames?: ClassNames<SkeletonPart>;
-    })
+  | (ComponentProps<"div"> &
+      KitCommonProps & {
+        preset?: undefined;
+        /**
+         * Classes por parte: `block` é cada forma que pulsa (as do preset e o
+         * próprio bloco simples). `className` é a região (no bloco simples, o
+         * próprio bloco).
+         */
+        classNames?: ClassNames<SkeletonPart>;
+      })
   | (PresetBase & {
       /** Parágrafo: `lines` linhas, a última mais curta. */
       preset: "text";
@@ -132,7 +134,9 @@ export type SkeletonProps =
  * Partes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a
  * região; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).
  */
-export function Skeleton(props: SkeletonProps) {
+export function Skeleton(allProps: SkeletonProps) {
+  // O `hide` vira classe pelo `useKitDefaults` e não segue para o DOM.
+  const { hide, ...props } = allProps;
   // Só `table`, `list` e `card` têm densidade; os demais ignoram o valor resolvido.
   const {
     density = "default",
@@ -145,6 +149,7 @@ export function Skeleton(props: SkeletonProps) {
         : undefined,
     className: props.className,
     classNames: props.classNames,
+    hide,
   });
   const block = classNames?.block;
   if (props.preset !== undefined && props.loading === undefined && hasContent(props.children)) {

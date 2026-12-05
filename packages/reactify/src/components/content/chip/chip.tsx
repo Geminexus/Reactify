@@ -3,7 +3,7 @@ import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
@@ -28,10 +28,8 @@ export interface ChipAppearance {
   loading?: boolean;
 }
 
-interface ChipBaseProps extends Omit<
-  ComponentProps<"span">,
-  "children" | "color" | "onClick" | "ref"
-> {
+interface ChipBaseProps
+  extends Omit<ComponentProps<"span">, "children" | "color" | "onClick" | "ref">, KitCommonProps {
   /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */
   color?: KitColor;
   /** Altura e espaçamento. */

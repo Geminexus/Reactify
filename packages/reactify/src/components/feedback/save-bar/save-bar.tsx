@@ -3,7 +3,7 @@ import { useState, type ComponentProps, type CSSProperties } from "react";
 import { Button } from "../../actions/button/button";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
@@ -38,7 +38,7 @@ const offsetStyles: Record<SaveBarPlacement, CSSProperties> = {
   top: { top: "calc(var(--shell-sticky-top, 0px) + var(--spacing) * 4)" },
 };
 
-export interface SaveBarProps extends Omit<ComponentProps<"div">, "children"> {
+export interface SaveBarProps extends Omit<ComponentProps<"div">, "children">, KitCommonProps {
   /** Há alteração não salva. Sem ela, a barra não desenha nada. */
   dirty: boolean;
   /**

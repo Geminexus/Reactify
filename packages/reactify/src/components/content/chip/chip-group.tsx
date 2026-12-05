@@ -6,7 +6,7 @@ import { ReasonItem, reasonItemClass, reasonItemProps } from "../../actions/butt
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
@@ -32,10 +32,8 @@ export interface ChipGroupItem {
 export const chipGroupParts = ["chip"] as const;
 export type ChipGroupPart = (typeof chipGroupParts)[number];
 
-export interface ChipGroupProps extends Omit<
-  ComponentProps<"div">,
-  "defaultValue" | "onChange" | "color"
-> {
+export interface ChipGroupProps
+  extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
   /** Os chips, na ordem em que aparecem. */
   items: ReadonlyArray<ChipGroupItem>;
   /** Valores marcados (controlado). */

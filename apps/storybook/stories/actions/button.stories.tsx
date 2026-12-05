@@ -15,8 +15,10 @@ import type { ReactNode } from "react";
 import { expect, within } from "storybook/test";
 import {
   ArrowRightIcon,
+  DownloadIcon,
   PlayIcon,
   PlusIcon,
+  PrinterIcon,
   RefreshCwIcon,
   SaveIcon,
   Settings2Icon,
@@ -29,6 +31,7 @@ import {
   type KitVariant,
 } from "@geminexus/reactify/foundations/vocabulary";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
+import { Card } from "@geminexus/reactify/components/content/card/card";
 import preview from "../../.storybook/preview";
 
 const meta = preview.meta({
@@ -88,6 +91,11 @@ const meta = preview.meta({
       control: "boolean",
       description: "Ocupa a largura toda do contêiner.",
       table: { defaultValue: { summary: "false" } },
+    },
+    hide: {
+      control: "object",
+      description:
+        'Esconde o botão por breakpoint, só por CSS: `true`, `"md"` (dele para cima), `"mobile"` (abaixo do breakpoint de celular) ou um objeto (`{ base: true, lg: false }`). Dentro de um cartão, segue a largura dele.',
     },
     onSuccessEnd: { action: "onSuccessEnd" },
     classNames: {
@@ -351,6 +359,63 @@ export const Celular = meta.story({
       </Button>
     </div>
   ),
+});
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Dentro de um cartão, o mesmo `hide="mobile"` segue a largura do cartão: o "Rastrear entrega" aparece no cartão largo e some no estreito, na mesma tela.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex w-[52rem] max-w-[calc(100vw-2rem)] flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="flat" color="primary" prependIcon={<PlusIcon />}>
+          Novo pedido
+        </Button>
+        <Button hide="mobile" prependIcon={<DownloadIcon />}>
+          Exportar pedidos
+        </Button>
+        <Button hide={{ base: true, lg: false }} prependIcon={<PrinterIcon />}>
+          Imprimir etiquetas
+        </Button>
+      </div>
+      {[
+        { id: "1042", width: "w-full", items: "3 itens · Transportadora Rápida · BR4831" },
+        { id: "1043", width: "w-80 max-w-full", items: "1 item · Retirada na loja" },
+      ].map((order) => (
+        <Card
+          key={order.id}
+          className={order.width}
+          headingLevel={3}
+          title={`Pedido ${order.id}`}
+          subtitle="Entrega prevista para 12 de dezembro"
+          actions={
+            <>
+              <Button hide="mobile" variant="text">
+                Rastrear entrega
+              </Button>
+              <Button variant="tonal" color="primary">
+                Ver pedido
+              </Button>
+            </>
+          }
+        >
+          <p className="text-body text-muted-foreground">{order.items}</p>
+        </Card>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // O cartão de 320px fica abaixo do `md` do contêiner em qualquer tela.
+    const narrow = canvas.getByRole("region", { name: "Pedido 1043" });
+    await expect(within(narrow).getByRole("button", { name: "Ver pedido" })).toBeVisible();
+    await expect(within(narrow).queryByRole("button", { name: "Rastrear entrega" })).toBeNull();
+  },
 });
 
 export const Desabilitado = meta.story({

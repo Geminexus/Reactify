@@ -9,9 +9,14 @@ import {
 import type { KitBreakpoint } from "../../../lib/breakpoints";
 import { resolveCssLength } from "../../../lib/css-length";
 import type { ClassNames } from "../../../lib/customization";
-import { useKitDefaults } from "../../../lib/kit-defaults";
+import {
+  useKitDefaults,
+  type ContainerScopeProps,
+  type KitCommonProps,
+} from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { observeResize } from "../../../lib/resize-store";
+import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
 
 /** Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral. */
@@ -25,7 +30,8 @@ export const splitLayoutParts = ["main", "aside"] as const;
 
 export type SplitLayoutPart = (typeof splitLayoutParts)[number];
 
-export interface SplitLayoutProps extends Omit<ComponentProps<"div">, "children"> {
+export interface SplitLayoutProps
+  extends Omit<ComponentProps<"div">, "children">, KitCommonProps, ContainerScopeProps {
   /** Coluna lateral: detalhes, metadados, resumo do pedido. */
   aside: ReactNode;
   /** Nome acessível da coluna lateral ("Resumo do pedido"). */
@@ -194,6 +200,10 @@ const SCROLL_FOCUS = "focus-visible:focus-outline-inset";
  * dele empilham, com a lateral depois do conteúdo. `asideWidth`, `asideSide`,
  * `stackBelow`, `stickyOffset`, `className` e `classNames` aceitam padrão pelo
  * `KitDefaults` (chave `SplitLayout`).
+ *
+ * Cada painel é contêiner de breakpoint: o `hide` e os valores por breakpoint
+ * do conteúdo seguem a largura do painel (`breakpointsOf="screen"` volta à
+ * tela).
  */
 export function SplitLayout(allProps: SplitLayoutProps) {
   const {
@@ -209,6 +219,7 @@ export function SplitLayout(allProps: SplitLayoutProps) {
     className,
     classNames,
     style: styleProp,
+    breakpointsOf,
     children,
     ...rest
   } = useKitDefaults("SplitLayout", allProps);
@@ -227,12 +238,14 @@ export function SplitLayout(allProps: SplitLayoutProps) {
             : resolveCssLength(stickyOffset, "SplitLayout: stickyOffset"),
       } as CSSProperties)
     : undefined;
-  const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
-  const [asideElement, setAsideElement] = useState<HTMLElement | null>(null);
-  const mainScrolls = useScrollsBlock(mainElement);
-  const asideScrolls = useScrollsBlock(asideElement);
+  // Cada painel é o contêiner dos breakpoints do conteúdo dele.
+  const [mainElement, setMainElement] = useScopeElement<HTMLDivElement>();
+  const [asideElement, setAsideElement] = useScopeElement<HTMLElement>();
   const mainScrolling = sticky === "start" || fill;
   const asideScrolling = sticky === "end" || fill;
+  const mainScrolls = useScrollsBlock(mainScrolling ? mainElement : null);
+  const asideScrolls = useScrollsBlock(asideScrolling ? asideElement : null);
+  const panelContainer = breakpointsOf !== "screen" && "@container";
 
   return (
     <div
@@ -249,13 +262,14 @@ export function SplitLayout(allProps: SplitLayoutProps) {
       {/* Focável, o conteúdo vira uma região com nome: o foco não cai num
           genérico mudo. */}
       <div
-        ref={mainScrolling ? setMainElement : undefined}
+        ref={setMainElement}
         data-slot="split-layout-main"
         tabIndex={mainScrolls ? 0 : undefined}
         role={mainScrolls ? "region" : undefined}
         aria-label={mainScrolls ? (mainLabel ?? messages.splitLayoutMain) : undefined}
         className={cn(
           "min-w-0",
+          panelContainer,
           mainScrolling && SCROLL_FOCUS,
           sticky === "start" && stickyClass[stackBelow],
           fill && fillPanelClass[stackBelow],
@@ -263,15 +277,22 @@ export function SplitLayout(allProps: SplitLayoutProps) {
         )}
         style={sticky === "start" ? stickyStyle : undefined}
       >
-        {children}
+        <ResponsiveScopeProvider
+          scope="container"
+          breakpointsOf={breakpointsOf}
+          container={mainElement}
+        >
+          {children}
+        </ResponsiveScopeProvider>
       </div>
       <aside
-        ref={asideScrolling ? setAsideElement : undefined}
+        ref={setAsideElement}
         data-slot="split-layout-aside"
         aria-label={asideLabel}
         tabIndex={asideScrolls ? 0 : undefined}
         className={cn(
           "min-w-0",
+          panelContainer,
           asideScrolling && SCROLL_FOCUS,
           asideSide === "start" && asideStartClass[stackBelow],
           sticky === "end" && stickyClass[stackBelow],
@@ -280,7 +301,13 @@ export function SplitLayout(allProps: SplitLayoutProps) {
         )}
         style={sticky === "end" ? stickyStyle : undefined}
       >
-        {aside}
+        <ResponsiveScopeProvider
+          scope="container"
+          breakpointsOf={breakpointsOf}
+          container={asideElement}
+        >
+          {aside}
+        </ResponsiveScopeProvider>
       </aside>
     </div>
   );
