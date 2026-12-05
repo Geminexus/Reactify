@@ -3,15 +3,32 @@ import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, CSSProperties } from "react";
 
 import {
+  isByBreakpoint,
   kitBreakpoints,
   responsiveEntries,
   type KitBreakpoint,
+  type KitBreakpointName,
   type Responsive,
+  type ResponsiveOptions,
 } from "../../../lib/breakpoints";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { useKit } from "../../../lib/kit-provider";
+import {
+  responsiveClasses,
+  useResponsiveClasses,
+  type ResponsiveTables,
+} from "../../../lib/responsive-classes";
+import { useResponsiveScope } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
 import { spaceScale, type SpaceToken } from "../../../lib/space";
+import {
+  flexAlignTables,
+  flexJustifyTables,
+  type BreakpointClassTables,
+  type FlexAlign,
+  type FlexJustify,
+} from "./flex-tables";
 
 /**
  * Largura de uma `Col` num breakpoint: de 1 a 12 doze avos da `Row`, `"auto"` pela
@@ -69,11 +86,8 @@ export function Container(allProps: ContainerProps) {
   });
 }
 
-/** Alinhamento no eixo cruzado de um contêiner flex. */
-export type FlexAlign = "start" | "center" | "end" | "stretch" | "baseline";
-
-/** Distribuição no eixo principal de um contêiner flex. */
-export type FlexJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
+export { alignClasses, justifyClasses, type FlexAlign, type FlexJustify } from "./flex-tables";
+export { flexAlignTables, flexJustifyTables, type BreakpointClassTables } from "./flex-tables";
 
 /**
  * Espaço entre os itens: um token vale para os dois eixos; `{ x, y }` dá um por
@@ -87,92 +101,6 @@ export type RowAlign = FlexAlign;
 /** Alias de `FlexJustify`, mantido para quem já importava `RowJustify`. */
 export type RowJustify = FlexJustify;
 
-/**
- * Classes de `align-items` por breakpoint, em tabela literal (o Tailwind só gera o
- * que está escrito inteiro no fonte).
- */
-export const alignClasses: Record<"base" | KitBreakpoint, Record<FlexAlign, string>> = {
-  base: {
-    start: "items-start",
-    center: "items-center",
-    end: "items-end",
-    stretch: "items-stretch",
-    baseline: "items-baseline",
-  },
-  sm: {
-    start: "sm:items-start",
-    center: "sm:items-center",
-    end: "sm:items-end",
-    stretch: "sm:items-stretch",
-    baseline: "sm:items-baseline",
-  },
-  md: {
-    start: "md:items-start",
-    center: "md:items-center",
-    end: "md:items-end",
-    stretch: "md:items-stretch",
-    baseline: "md:items-baseline",
-  },
-  lg: {
-    start: "lg:items-start",
-    center: "lg:items-center",
-    end: "lg:items-end",
-    stretch: "lg:items-stretch",
-    baseline: "lg:items-baseline",
-  },
-  xl: {
-    start: "xl:items-start",
-    center: "xl:items-center",
-    end: "xl:items-end",
-    stretch: "xl:items-stretch",
-    baseline: "xl:items-baseline",
-  },
-};
-
-/** Classes de `justify-content` por breakpoint, em tabela literal. */
-export const justifyClasses: Record<"base" | KitBreakpoint, Record<FlexJustify, string>> = {
-  base: {
-    start: "justify-start",
-    center: "justify-center",
-    end: "justify-end",
-    between: "justify-between",
-    around: "justify-around",
-    evenly: "justify-evenly",
-  },
-  sm: {
-    start: "sm:justify-start",
-    center: "sm:justify-center",
-    end: "sm:justify-end",
-    between: "sm:justify-between",
-    around: "sm:justify-around",
-    evenly: "sm:justify-evenly",
-  },
-  md: {
-    start: "md:justify-start",
-    center: "md:justify-center",
-    end: "md:justify-end",
-    between: "md:justify-between",
-    around: "md:justify-around",
-    evenly: "md:justify-evenly",
-  },
-  lg: {
-    start: "lg:justify-start",
-    center: "lg:justify-center",
-    end: "lg:justify-end",
-    between: "lg:justify-between",
-    around: "lg:justify-around",
-    evenly: "lg:justify-evenly",
-  },
-  xl: {
-    start: "xl:justify-start",
-    center: "xl:justify-center",
-    end: "xl:justify-end",
-    between: "xl:justify-between",
-    around: "xl:justify-around",
-    evenly: "xl:justify-evenly",
-  },
-};
-
 const spaceLength = (token: SpaceToken) => `calc(var(--spacing) * ${spaceScale[token]})`;
 
 /**
@@ -180,7 +108,9 @@ const spaceLength = (token: SpaceToken) => `calc(var(--spacing) * ${spaceScale[t
  * e `--<prefixo>y-<breakpoint>`. O breakpoint `base` sempre sai (parte de `fallback`);
  * os demais só saem se vierem em `gap`. Um token vale para x e y; o lado
  * omitido herda o do breakpoint anterior. Cada componente liga as variáveis às
- * suas classes literais.
+ * suas classes literais. `{ mobile: v }` vale `v` abaixo do breakpoint de
+ * celular (`options.mobileBreakpoint`, padrão `md`) e, dele para cima, o
+ * `fallback`.
  *
  * @example
  * gapStyle({ base: "sm", md: { x: "xl" } }, "rg");
@@ -190,8 +120,9 @@ export function gapStyle(
   gap: Responsive<FlexGap> | undefined,
   prefix: string,
   fallback: SpaceToken = "md",
+  options: Pick<ResponsiveOptions<FlexGap>, "mobileBreakpoint" | "label"> = {},
 ): CSSProperties {
-  const entries = responsiveEntries(gap);
+  const entries = gapEntries(gap, fallback, options);
   const vars: Record<string, string> = {};
   let x = fallback;
   let y = fallback;
@@ -213,20 +144,66 @@ export function gapStyle(
   return vars as CSSProperties;
 }
 
+// Os breakpoints do `gap`, com o `mobile` já trocado pelo padrão acima do celular.
+function gapEntries(
+  gap: Responsive<FlexGap> | undefined,
+  fallback: SpaceToken,
+  options: Pick<ResponsiveOptions<FlexGap>, "mobileBreakpoint" | "label">,
+) {
+  return responsiveEntries<FlexGap>(gap, { ...options, fallback });
+}
+
+/**
+ * O `gap` de uma peça flex: as variáveis por breakpoint (`gapStyle`, com o
+ * prefixo dado) e as classes de `tables` no escopo em vigor, do `base`
+ * (sempre) e dos breakpoints em que o `gap` tem valor. `{ mobile: v }` volta,
+ * acima do breakpoint de celular do provider, ao padrão `md`.
+ *
+ * @internal
+ */
+export function useFlexGap(
+  gap: Responsive<FlexGap>,
+  prefix: string,
+  tables: BreakpointClassTables,
+  label: string,
+): { classes: string[]; style: CSSProperties } {
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
+  const options = { mobileBreakpoint, label };
+  const names = new Set<KitBreakpointName>([
+    "base",
+    ...gapEntries(gap, "md", options).map(([breakpoint]) => breakpoint),
+  ]);
+  return {
+    classes: [...names].map((breakpoint) => tables[scope][breakpoint]),
+    style: gapStyle(gap, prefix, "md", options),
+  };
+}
+
 // Liga as variáveis do `gap` por breakpoint às duas variáveis que a raiz e as `Col` leem.
-const rowGapClasses = {
-  base: "[--row-gap-x:var(--rgx-base)] [--row-gap-y:var(--rgy-base)]",
-  sm: "sm:[--row-gap-x:var(--rgx-sm)] sm:[--row-gap-y:var(--rgy-sm)]",
-  md: "md:[--row-gap-x:var(--rgx-md)] md:[--row-gap-y:var(--rgy-md)]",
-  lg: "lg:[--row-gap-x:var(--rgx-lg)] lg:[--row-gap-y:var(--rgy-lg)]",
-  xl: "xl:[--row-gap-x:var(--rgx-xl)] xl:[--row-gap-y:var(--rgy-xl)]",
-} as const;
+const rowGapClasses: BreakpointClassTables = {
+  screen: {
+    base: "[--row-gap-x:var(--rgx-base)] [--row-gap-y:var(--rgy-base)]",
+    sm: "sm:[--row-gap-x:var(--rgx-sm)] sm:[--row-gap-y:var(--rgy-sm)]",
+    md: "md:[--row-gap-x:var(--rgx-md)] md:[--row-gap-y:var(--rgy-md)]",
+    lg: "lg:[--row-gap-x:var(--rgx-lg)] lg:[--row-gap-y:var(--rgy-lg)]",
+    xl: "xl:[--row-gap-x:var(--rgx-xl)] xl:[--row-gap-y:var(--rgy-xl)]",
+  },
+  container: {
+    base: "[--row-gap-x:var(--rgx-base)] [--row-gap-y:var(--rgy-base)]",
+    sm: "@kit-sm:[--row-gap-x:var(--rgx-sm)] @kit-sm:[--row-gap-y:var(--rgy-sm)]",
+    md: "@kit-md:[--row-gap-x:var(--rgx-md)] @kit-md:[--row-gap-y:var(--rgy-md)]",
+    lg: "@kit-lg:[--row-gap-x:var(--rgx-lg)] @kit-lg:[--row-gap-y:var(--rgy-lg)]",
+    xl: "@kit-xl:[--row-gap-x:var(--rgx-xl)] @kit-xl:[--row-gap-y:var(--rgy-xl)]",
+  },
+};
 
 export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">, KitCommonProps {
   /**
    * Espaço entre as colunas, na escala do kit (`none` a `xl`). Um token vale
-   * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint.
-   * Padrão: `md` (16px).
+   * para os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint,
+   * resolvido por CSS. Com `{ mobile: v }`, acima do celular volta ao padrão
+   * (o do `KitDefaults` ou `md`). Padrão: `md` (16px).
    *
    * @example
    * <Row gap={{ x: "lg", y: "xs" }} />
@@ -234,16 +211,16 @@ export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">
    */
   gap?: Responsive<FlexGap>;
   /**
-   * Alinhamento das colunas no eixo vertical; aceita um valor por breakpoint.
-   * Padrão: `stretch`.
+   * Alinhamento das colunas no eixo vertical; aceita um valor por breakpoint
+   * (`{ mobile: v }` volta a `stretch` acima do celular). Padrão: `stretch`.
    *
    * @example
    * <Row align={{ base: "start", md: "center" }} />
    */
   align?: Responsive<FlexAlign>;
   /**
-   * Distribuição das colunas na linha; aceita um valor por breakpoint.
-   * Padrão: `start`.
+   * Distribuição das colunas na linha; aceita um valor por breakpoint
+   * (`{ mobile: v }` volta a `start` acima do celular). Padrão: `start`.
    *
    * @example
    * <Row justify={{ base: "start", lg: "between" }} />
@@ -251,11 +228,17 @@ export interface RowProps extends Omit<useRender.ComponentProps<"div">, "align">
   justify?: Responsive<FlexJustify>;
 }
 
+/** As props da Row que aceitam valor por breakpoint. */
+export const rowResponsiveProps = ["gap", "align", "justify"] as const;
+
 /**
  * Linha de 12 colunas que quebra quando falta largura; os filhos são `Col`.
- * `gap`, `align` e `justify` aceitam um valor por breakpoint. `gap` e `className`
- * aceitam padrão pelo `KitDefaults` (chave `Row`); o `className` soma ao do
- * padrão. `render` troca a tag (uma lista vira `render={<ul />}`).
+ * `gap`, `align` e `justify` aceitam um valor por breakpoint
+ * (`rowResponsiveProps`), resolvido por CSS: da tela (`md:`) ou, dentro de um
+ * escopo de contêiner (painel do `SplitLayout`, `Drawer`, `Dialog`), do
+ * contêiner (`@kit-md:`). `gap` e `className` aceitam padrão pelo
+ * `KitDefaults` (chave `Row`); o `className` soma ao do padrão. `render` troca
+ * a tag (uma lista vira `render={<ul />}`).
  */
 export function Row(allProps: RowProps) {
   const {
@@ -266,23 +249,20 @@ export function Row(allProps: RowProps) {
     style,
     render,
     ...rest
-  } = useKitDefaults("Row", allProps);
-  const rowStyle = { ...gapStyle(gap, "rg"), ...style };
-  const gapBreakpoints = ["base", ...responsiveEntries(gap).map(([breakpoint]) => breakpoint)];
+  } = useKitDefaults("Row", allProps, { gap: "md" });
+  const gapParts = useFlexGap(gap, "rg", rowGapClasses, "Row.gap");
+  const alignClass = useResponsiveClasses(align, flexAlignTables, "stretch", "Row.align");
+  const justifyClass = useResponsiveClasses(justify, flexJustifyTables, "start", "Row.justify");
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        style: rowStyle as CSSProperties,
+        style: { ...gapParts.style, ...style } as CSSProperties,
         className: cn(
           "flex min-w-0 flex-wrap gap-x-(--row-gap-x) gap-y-(--row-gap-y)",
-          [...new Set(gapBreakpoints)].map(
-            (breakpoint) => rowGapClasses[breakpoint as keyof typeof rowGapClasses],
-          ),
-          responsiveEntries(align).map(([breakpoint, value]) => alignClasses[breakpoint][value]),
-          responsiveEntries(justify).map(
-            ([breakpoint, value]) => justifyClasses[breakpoint][value],
-          ),
+          gapParts.classes,
+          alignClass,
+          justifyClass,
           className,
         ),
       },
@@ -293,47 +273,93 @@ export function Row(allProps: RowProps) {
   });
 }
 
-// Classes por breakpoint, em tabelas literais (o Tailwind só gera o que está
-// escrito inteiro no fonte). A largura em doze avos vem da variável do breakpoint.
-const spanClass = {
-  base: "basis-(--col-base) max-w-(--col-base) grow-0 shrink-0",
-  sm: "sm:basis-(--col-sm) sm:max-w-(--col-sm) sm:grow-0 sm:shrink-0",
-  md: "md:basis-(--col-md) md:max-w-(--col-md) md:grow-0 md:shrink-0",
-  lg: "lg:basis-(--col-lg) lg:max-w-(--col-lg) lg:grow-0 lg:shrink-0",
-  xl: "xl:basis-(--col-xl) xl:max-w-(--col-xl) xl:grow-0 xl:shrink-0",
-} as const;
+// Classes por breakpoint, da tela e do contêiner, em tabelas literais (o
+// Tailwind só gera o que está escrito inteiro no fonte). A largura em doze
+// avos vem da variável do breakpoint.
+const spanClass: BreakpointClassTables = {
+  screen: {
+    base: "basis-(--col-base) max-w-(--col-base) grow-0 shrink-0",
+    sm: "sm:basis-(--col-sm) sm:max-w-(--col-sm) sm:grow-0 sm:shrink-0",
+    md: "md:basis-(--col-md) md:max-w-(--col-md) md:grow-0 md:shrink-0",
+    lg: "lg:basis-(--col-lg) lg:max-w-(--col-lg) lg:grow-0 lg:shrink-0",
+    xl: "xl:basis-(--col-xl) xl:max-w-(--col-xl) xl:grow-0 xl:shrink-0",
+  },
+  container: {
+    base: "basis-(--col-base) max-w-(--col-base) grow-0 shrink-0",
+    sm: "@kit-sm:basis-(--col-sm) @kit-sm:max-w-(--col-sm) @kit-sm:grow-0 @kit-sm:shrink-0",
+    md: "@kit-md:basis-(--col-md) @kit-md:max-w-(--col-md) @kit-md:grow-0 @kit-md:shrink-0",
+    lg: "@kit-lg:basis-(--col-lg) @kit-lg:max-w-(--col-lg) @kit-lg:grow-0 @kit-lg:shrink-0",
+    xl: "@kit-xl:basis-(--col-xl) @kit-xl:max-w-(--col-xl) @kit-xl:grow-0 @kit-xl:shrink-0",
+  },
+};
 
-const autoClass = {
-  base: "basis-auto max-w-full grow-0 shrink-0 w-auto",
-  sm: "sm:basis-auto sm:max-w-full sm:grow-0 sm:shrink-0 sm:w-auto",
-  md: "md:basis-auto md:max-w-full md:grow-0 md:shrink-0 md:w-auto",
-  lg: "lg:basis-auto lg:max-w-full lg:grow-0 lg:shrink-0 lg:w-auto",
-  xl: "xl:basis-auto xl:max-w-full xl:grow-0 xl:shrink-0 xl:w-auto",
-} as const;
+const autoClass: BreakpointClassTables = {
+  screen: {
+    base: "basis-auto max-w-full grow-0 shrink-0 w-auto",
+    sm: "sm:basis-auto sm:max-w-full sm:grow-0 sm:shrink-0 sm:w-auto",
+    md: "md:basis-auto md:max-w-full md:grow-0 md:shrink-0 md:w-auto",
+    lg: "lg:basis-auto lg:max-w-full lg:grow-0 lg:shrink-0 lg:w-auto",
+    xl: "xl:basis-auto xl:max-w-full xl:grow-0 xl:shrink-0 xl:w-auto",
+  },
+  container: {
+    base: "basis-auto max-w-full grow-0 shrink-0 w-auto",
+    sm: "@kit-sm:basis-auto @kit-sm:max-w-full @kit-sm:grow-0 @kit-sm:shrink-0 @kit-sm:w-auto",
+    md: "@kit-md:basis-auto @kit-md:max-w-full @kit-md:grow-0 @kit-md:shrink-0 @kit-md:w-auto",
+    lg: "@kit-lg:basis-auto @kit-lg:max-w-full @kit-lg:grow-0 @kit-lg:shrink-0 @kit-lg:w-auto",
+    xl: "@kit-xl:basis-auto @kit-xl:max-w-full @kit-xl:grow-0 @kit-xl:shrink-0 @kit-xl:w-auto",
+  },
+};
 
-const fillClass = {
-  base: "basis-0 max-w-full grow shrink",
-  sm: "sm:basis-0 sm:max-w-full sm:grow sm:shrink",
-  md: "md:basis-0 md:max-w-full md:grow md:shrink",
-  lg: "lg:basis-0 lg:max-w-full lg:grow lg:shrink",
-  xl: "xl:basis-0 xl:max-w-full xl:grow xl:shrink",
-} as const;
+const fillClass: BreakpointClassTables = {
+  screen: {
+    base: "basis-0 max-w-full grow shrink",
+    sm: "sm:basis-0 sm:max-w-full sm:grow sm:shrink",
+    md: "md:basis-0 md:max-w-full md:grow md:shrink",
+    lg: "lg:basis-0 lg:max-w-full lg:grow lg:shrink",
+    xl: "xl:basis-0 xl:max-w-full xl:grow xl:shrink",
+  },
+  container: {
+    base: "basis-0 max-w-full grow shrink",
+    sm: "@kit-sm:basis-0 @kit-sm:max-w-full @kit-sm:grow @kit-sm:shrink",
+    md: "@kit-md:basis-0 @kit-md:max-w-full @kit-md:grow @kit-md:shrink",
+    lg: "@kit-lg:basis-0 @kit-lg:max-w-full @kit-lg:grow @kit-lg:shrink",
+    xl: "@kit-xl:basis-0 @kit-xl:max-w-full @kit-xl:grow @kit-xl:shrink",
+  },
+};
 
-const offsetClass = {
-  base: "ms-(--col-offset-base)",
-  sm: "sm:ms-(--col-offset-sm)",
-  md: "md:ms-(--col-offset-md)",
-  lg: "lg:ms-(--col-offset-lg)",
-  xl: "xl:ms-(--col-offset-xl)",
-} as const;
+const offsetClass: BreakpointClassTables = {
+  screen: {
+    base: "ms-(--col-offset-base)",
+    sm: "sm:ms-(--col-offset-sm)",
+    md: "md:ms-(--col-offset-md)",
+    lg: "lg:ms-(--col-offset-lg)",
+    xl: "xl:ms-(--col-offset-xl)",
+  },
+  container: {
+    base: "ms-(--col-offset-base)",
+    sm: "@kit-sm:ms-(--col-offset-sm)",
+    md: "@kit-md:ms-(--col-offset-md)",
+    lg: "@kit-lg:ms-(--col-offset-lg)",
+    xl: "@kit-xl:ms-(--col-offset-xl)",
+  },
+};
 
-const orderClass = {
-  base: "order-(--col-order-base)",
-  sm: "sm:order-(--col-order-sm)",
-  md: "md:order-(--col-order-md)",
-  lg: "lg:order-(--col-order-lg)",
-  xl: "xl:order-(--col-order-xl)",
-} as const;
+const orderClass: BreakpointClassTables = {
+  screen: {
+    base: "order-(--col-order-base)",
+    sm: "sm:order-(--col-order-sm)",
+    md: "md:order-(--col-order-md)",
+    lg: "lg:order-(--col-order-lg)",
+    xl: "xl:order-(--col-order-xl)",
+  },
+  container: {
+    base: "order-(--col-order-base)",
+    sm: "@kit-sm:order-(--col-order-sm)",
+    md: "@kit-md:order-(--col-order-md)",
+    lg: "@kit-lg:order-(--col-order-lg)",
+    xl: "@kit-xl:order-(--col-order-xl)",
+  },
+};
 
 const firstOrder = -9999;
 const lastOrder = 9999;
@@ -344,48 +370,90 @@ function spanWidth(span: number) {
   return `calc((100% + var(--row-gap-x, 0px)) * ${span} / 12 - var(--row-gap-x, 0px))`;
 }
 
-const selfClass = {
-  base: {
-    auto: "self-auto",
-    start: "self-start",
-    center: "self-center",
-    end: "self-end",
-    stretch: "self-stretch",
-    baseline: "self-baseline",
-  },
-  sm: {
-    auto: "sm:self-auto",
-    start: "sm:self-start",
-    center: "sm:self-center",
-    end: "sm:self-end",
-    stretch: "sm:self-stretch",
-    baseline: "sm:self-baseline",
-  },
-  md: {
-    auto: "md:self-auto",
-    start: "md:self-start",
-    center: "md:self-center",
-    end: "md:self-end",
-    stretch: "md:self-stretch",
-    baseline: "md:self-baseline",
-  },
-  lg: {
-    auto: "lg:self-auto",
-    start: "lg:self-start",
-    center: "lg:self-center",
-    end: "lg:self-end",
-    stretch: "lg:self-stretch",
-    baseline: "lg:self-baseline",
-  },
-  xl: {
-    auto: "xl:self-auto",
-    start: "xl:self-start",
-    center: "xl:self-center",
-    end: "xl:self-end",
-    stretch: "xl:self-stretch",
-    baseline: "xl:self-baseline",
-  },
+const selfBase = {
+  auto: "self-auto",
+  start: "self-start",
+  center: "self-center",
+  end: "self-end",
+  stretch: "self-stretch",
+  baseline: "self-baseline",
 } as const;
+
+const selfTables: ResponsiveTables<FlexAlign | "auto"> = {
+  screen: {
+    base: selfBase,
+    sm: {
+      auto: "sm:self-auto",
+      start: "sm:self-start",
+      center: "sm:self-center",
+      end: "sm:self-end",
+      stretch: "sm:self-stretch",
+      baseline: "sm:self-baseline",
+    },
+    md: {
+      auto: "md:self-auto",
+      start: "md:self-start",
+      center: "md:self-center",
+      end: "md:self-end",
+      stretch: "md:self-stretch",
+      baseline: "md:self-baseline",
+    },
+    lg: {
+      auto: "lg:self-auto",
+      start: "lg:self-start",
+      center: "lg:self-center",
+      end: "lg:self-end",
+      stretch: "lg:self-stretch",
+      baseline: "lg:self-baseline",
+    },
+    xl: {
+      auto: "xl:self-auto",
+      start: "xl:self-start",
+      center: "xl:self-center",
+      end: "xl:self-end",
+      stretch: "xl:self-stretch",
+      baseline: "xl:self-baseline",
+    },
+  },
+  container: {
+    base: selfBase,
+    sm: {
+      auto: "@kit-sm:self-auto",
+      start: "@kit-sm:self-start",
+      center: "@kit-sm:self-center",
+      end: "@kit-sm:self-end",
+      stretch: "@kit-sm:self-stretch",
+      baseline: "@kit-sm:self-baseline",
+    },
+    md: {
+      auto: "@kit-md:self-auto",
+      start: "@kit-md:self-start",
+      center: "@kit-md:self-center",
+      end: "@kit-md:self-end",
+      stretch: "@kit-md:self-stretch",
+      baseline: "@kit-md:self-baseline",
+    },
+    lg: {
+      auto: "@kit-lg:self-auto",
+      start: "@kit-lg:self-start",
+      center: "@kit-lg:self-center",
+      end: "@kit-lg:self-end",
+      stretch: "@kit-lg:self-stretch",
+      baseline: "@kit-lg:self-baseline",
+    },
+    xl: {
+      auto: "@kit-xl:self-auto",
+      start: "@kit-xl:self-start",
+      center: "@kit-xl:self-center",
+      end: "@kit-xl:self-end",
+      stretch: "@kit-xl:self-stretch",
+      baseline: "@kit-xl:self-baseline",
+    },
+  },
+};
+
+/** As props da Col que aceitam valor por breakpoint. */
+export const colResponsiveProps = ["cols", "offset", "order", "alignSelf"] as const;
 
 export interface ColProps extends useRender.ComponentProps<"div">, KitCommonProps {
   /**
@@ -394,7 +462,8 @@ export interface ColProps extends useRender.ComponentProps<"div">, KitCommonProp
    * com `sm`, `md`, `lg` ou `xl`, vale 12 (linha inteira abaixo do primeiro breakpoint).
    * Aceita um valor por breakpoint: `cols={{ base: 12, md: 6 }}` equivale a
    * `cols={12} md={6}`. Se o atalho e o objeto dizem o mesmo breakpoint, o atalho
-   * vence e o desenvolvimento avisa.
+   * vence e o desenvolvimento avisa. Com `{ mobile: v }`, acima do celular a
+   * coluna volta a ocupar o que sobra (`true`), ou ao atalho que vier.
    */
   cols?: Responsive<ColSpan>;
   /** Largura a partir de 640px (`sm`). */
@@ -405,13 +474,20 @@ export interface ColProps extends useRender.ComponentProps<"div">, KitCommonProp
   lg?: ColSpan;
   /** Largura a partir de 1280px (`xl`). */
   xl?: ColSpan;
-  /** Deslocamento à esquerda em doze avos; aceita um valor por breakpoint. */
+  /**
+   * Deslocamento à esquerda em doze avos; aceita um valor por breakpoint
+   * (`{ mobile: v }` volta a 0 acima do celular).
+   */
   offset?: Responsive<ColOffset>;
-  /** Ordem visual (número, `first` ou `last`); aceita um valor por breakpoint. */
+  /**
+   * Ordem visual (número, `first` ou `last`); aceita um valor por breakpoint
+   * (`{ mobile: v }` volta a 0, a ordem do fonte, acima do celular).
+   */
   order?: Responsive<ColOrder>;
   /**
    * Alinhamento desta coluna no eixo vertical, sobre o `align` da `Row`;
-   * `"auto"` volta ao da `Row`. Aceita um valor por breakpoint.
+   * `"auto"` volta ao da `Row`. Aceita um valor por breakpoint
+   * (`{ mobile: v }` volta a `auto` acima do celular).
    *
    * @example
    * <Col alignSelf={{ base: "stretch", lg: "end" }} />
@@ -423,19 +499,30 @@ export interface ColProps extends useRender.ComponentProps<"div">, KitCommonProp
  * Coluna de uma `Row`. A largura vale do breakpoint dela para cima: `cols={12}
  * md={6} lg={4}` ocupa a linha no celular, metade a partir de 768px e um
  * terço a partir de 1024px. Para sobrescrever pelo `className` uma classe de
- * um breakpoint, use o mesmo prefixo (`md:basis-auto`). `className` aceita padrão
- * pelo `KitDefaults` (chave `Col`).
+ * um breakpoint, use o mesmo prefixo (`md:basis-auto`; no escopo de contêiner,
+ * `@kit-md:basis-auto`). `cols`, os atalhos, `offset`, `order` e `alignSelf`
+ * aceitam valor por breakpoint (`colResponsiveProps`), resolvido por CSS: da
+ * tela ou, dentro de um escopo de contêiner (painel do `SplitLayout`,
+ * `Drawer`, `Dialog`), do contêiner. `className` aceita padrão pelo
+ * `KitDefaults` (chave `Col`).
  */
 export function Col(allProps: ColProps) {
   const { cols, sm, md, lg, xl, offset, order, alignSelf, className, style, render, ...rest } =
     useKitDefaults("Col", allProps);
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
+  const entriesOf = <T,>(value: Responsive<T> | undefined, fallback: T, prop: string) =>
+    responsiveEntries(value, { mobileBreakpoint, fallback, label: `Col.${prop}` });
   const shortcuts = { sm, md, lg, xl };
-  const colsByBreakpoint = Object.fromEntries(responsiveEntries(cols)) as Partial<
+  const colsByBreakpoint = Object.fromEntries(entriesOf<ColSpan>(cols, true, "cols")) as Partial<
     Record<"base" | KitBreakpoint, ColSpan>
   >;
+  // Só o breakpoint escrito no objeto conflita com o atalho: o que o `mobile`
+  // preenche acima do celular cede ao atalho sem aviso.
+  const written = (isByBreakpoint(cols) ? cols : {}) as Partial<Record<KitBreakpoint, ColSpan>>;
   if (process.env.NODE_ENV !== "production") {
     for (const breakpoint of kitBreakpoints) {
-      if (shortcuts[breakpoint] !== undefined && colsByBreakpoint[breakpoint] !== undefined) {
+      if (shortcuts[breakpoint] !== undefined && written[breakpoint] !== undefined) {
         warnOnce(
           `Col: \`${breakpoint}\` aparece em \`cols\` e como atalho; o atalho \`${breakpoint}\` vence.`,
         );
@@ -459,25 +546,30 @@ export function Col(allProps: ColProps) {
     ColSpan | undefined,
   ][]) {
     if (span === undefined) continue;
-    if (span === true) classes.push(fillClass[breakpoint]);
-    else if (span === "auto") classes.push(autoClass[breakpoint]);
+    if (span === true) classes.push(fillClass[scope][breakpoint]);
+    else if (span === "auto") classes.push(autoClass[scope][breakpoint]);
     else {
       vars[`--col-${breakpoint}`] = spanWidth(span);
-      classes.push(spanClass[breakpoint]);
+      classes.push(spanClass[scope][breakpoint]);
     }
   }
-  for (const [breakpoint, value] of responsiveEntries(offset)) {
+  for (const [breakpoint, value] of entriesOf<ColOffset>(offset, 0, "offset")) {
     vars[`--col-offset-${breakpoint}`] = `calc((100% + var(--row-gap-x, 0px)) * ${value} / 12)`;
-    classes.push(offsetClass[breakpoint]);
+    classes.push(offsetClass[scope][breakpoint]);
   }
-  for (const [breakpoint, value] of responsiveEntries(order)) {
+  for (const [breakpoint, value] of entriesOf<ColOrder>(order, 0, "order")) {
     const position = value === "first" ? firstOrder : value === "last" ? lastOrder : value;
     vars[`--col-order-${breakpoint}`] = String(position);
-    classes.push(orderClass[breakpoint]);
+    classes.push(orderClass[scope][breakpoint]);
   }
-  for (const [breakpoint, value] of responsiveEntries(alignSelf)) {
-    classes.push(selfClass[breakpoint][value]);
-  }
+  classes.push(
+    responsiveClasses(alignSelf, selfTables, {
+      scope,
+      mobileBreakpoint,
+      fallback: "auto",
+      label: "Col.alignSelf",
+    }),
+  );
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(

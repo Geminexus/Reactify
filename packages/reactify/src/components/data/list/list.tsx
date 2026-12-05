@@ -10,7 +10,8 @@ import {
 import { Button } from "../../actions/button/button";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { KitDensity } from "../../../foundations/vocabulary";
-import { normalizeResponsive, responsiveEntries, type Responsive } from "../../../lib/breakpoints";
+import { normalizeResponsive, type Responsive } from "../../../lib/breakpoints";
+import { columnsAtMobile, gridColumnsClass } from "../../../lib/grid-columns";
 import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
@@ -133,7 +134,9 @@ export interface ListProps<R> extends KitCommonProps {
    * Colunas da grade (`layout="grid"`), pela largura da própria lista (o
    * contêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a
    * partir de 640px de contêiner, três a partir de 768px). Fora da grade é
-   * ignorada, com aviso em dev.
+   * ignorada, com aviso em dev. Aceita valor por breakpoint, sempre da largura
+   * da lista, em qualquer escopo; com `{ mobile: v }` (o breakpoint de celular
+   * do provider, medido na lista), acima dele volta ao padrão.
    */
   columns?: Responsive<ListColumns>;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */
@@ -156,38 +159,8 @@ export interface ListProps<R> extends KitCommonProps {
 export const listParts = ["item", "media", "actions", "details"] as const;
 export type ListPart = (typeof listParts)[number];
 
-// Colunas da grade por breakpoint do contêiner, em tabela literal (o Tailwind só
-// gera o que está escrito inteiro no fonte), pelas variantes de contêiner do
-// kit (`@kit-md:`), que seguem o `--container-kit-*` do app. Só CSS: sem
-// salto na primeira pintura.
-const columnClass = {
-  base: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" },
-  sm: {
-    1: "@kit-sm:grid-cols-1",
-    2: "@kit-sm:grid-cols-2",
-    3: "@kit-sm:grid-cols-3",
-    4: "@kit-sm:grid-cols-4",
-  },
-  md: {
-    1: "@kit-md:grid-cols-1",
-    2: "@kit-md:grid-cols-2",
-    3: "@kit-md:grid-cols-3",
-    4: "@kit-md:grid-cols-4",
-  },
-  lg: {
-    1: "@kit-lg:grid-cols-1",
-    2: "@kit-lg:grid-cols-2",
-    3: "@kit-lg:grid-cols-3",
-    4: "@kit-lg:grid-cols-4",
-  },
-  xl: {
-    1: "@kit-xl:grid-cols-1",
-    2: "@kit-xl:grid-cols-2",
-    3: "@kit-xl:grid-cols-3",
-    4: "@kit-xl:grid-cols-4",
-  },
-} as const;
-
+// As colunas da grade seguem a largura da própria lista (`gridColumnsClass`,
+// variantes `@kit-md:`). Só CSS: sem salto na primeira pintura.
 const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
 
 /** As props da List que aceitam valor por breakpoint. */
@@ -311,6 +284,7 @@ export function List<R>(allProps: ListProps<R>) {
       fallback: "simple",
       label: "List.layout",
     }) ?? "simple";
+  const { linkRenderer: renderLink, messages, display } = useKit();
   const {
     items,
     render,
@@ -324,8 +298,10 @@ export function List<R>(allProps: ListProps<R>) {
     divider = "none",
     className,
     classNames,
-  } = useKitDefaults("List", allProps, { density: layoutDensity(layout) });
-  const { linkRenderer: renderLink, messages, display } = useKit();
+  } = useKitDefaults("List", allProps, {
+    density: layoutDensity(layout),
+    columns: columnsAtMobile(defaultColumns, display.mobileBreakpoint),
+  });
   // O `{ mobile: v }` sai daqui já resolvido com o padrão da forma: o item
   // sozinho voltaria, acima do celular, à densidade da subárvore.
   const itemDensity = normalizeResponsive(
@@ -349,7 +325,7 @@ export function List<R>(allProps: ListProps<R>) {
     layout === "grid"
       ? cn(
           gridClass,
-          responsiveEntries(columns).map(([breakpoint, count]) => columnClass[breakpoint][count]),
+          gridColumnsClass(columns, defaultColumns, display.mobileBreakpoint, "List.columns"),
         )
       : rowsClass[divider];
   return (
