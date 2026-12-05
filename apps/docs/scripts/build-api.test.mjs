@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { extractApi, normalizeDefault } from "./build-api.mjs";
+import { extractApi, normalizeDefault, writeApi } from "./build-api.mjs";
 
 // Um pacote mínimo em `.cache` (fora do git): dentro do app, o TypeScript acha
 // os tipos do React e do `class-variance-authority` subindo até o `node_modules`.
@@ -223,5 +223,18 @@ describe("extractApi", () => {
 
   it("tira os slots das chaves do tipo de slots", () => {
     expect(docOf("Widget").slots).toEqual(["header", "empty"]);
+  });
+});
+
+describe("writeApi", () => {
+  const outDir = path.join(fixtureDir, "out/api");
+
+  it("troca a pasta inteira: some o que não existe mais e não sobra pasta de troca", () => {
+    fs.rmSync(path.dirname(outDir), { recursive: true, force: true });
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "Antigo.json"), "{}\n");
+    writeApi([{ path: "Widget", doc: { name: "Widget" } }], [outDir]);
+    expect(fs.readdirSync(outDir).sort()).toEqual(["Widget.json", "index.json"]);
+    expect(fs.readdirSync(path.dirname(outDir))).toEqual(["api"]);
   });
 });

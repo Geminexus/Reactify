@@ -287,9 +287,12 @@ export function Search() {
         />
       </KitProvider>
       {/* O cmdk anuncia só a opção ativa: o total (ou "Nada encontrado") vai
-          por esta região. Fora do diálogo, porque a paleta não tem lugar para
-          ela; a região no kit fica para a Entrega 10. */}
-      <span role="status" className="sr-only">
+          por esta região, fora do diálogo (a paleta não tem lugar para ela).
+          O `aria-live` explícito a mantém fora do `aria-hidden` que o Base UI
+          põe no resto da página com a paleta aberta (ele poupa `[aria-live]`;
+          o live implícito do `role="status"` não conta). A região dentro da
+          paleta do kit segue como melhoria da Entrega 10. */}
+      <span role="status" aria-live="polite" className="sr-only">
         {open && state.status === "done" ? announcement(state.results.length, state.query) : ""}
       </span>
     </>

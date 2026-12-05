@@ -38,12 +38,14 @@ A revisão barra:
 | Stories como testes | render, `play` e a11y de cada story, no tema claro (o escuro fica no `contrast.test.ts` dos tokens) | `make test:stories` |
 | Fronteira do pacote | subcaminhos do `exports` importáveis, tarball sem fonte nem stories, consumidor de tipos | `make test:exports`, `make test:pack`, `make test:types-consumer` |
 | Playground (e2e) | o pacote consumido só pelo `dist`, com estilo computado medido | `make test:playground` |
+| Site (e2e) | as 5 jornadas críticas (navegação, componente, busca, tema, idioma) sobre o build pré-renderizado na base do Pages | `make test:docs` |
 
 `make gate:full` roda tudo, sem seleção, antes do push.
 
 A story não substitui o teste unitário de um componente com lógica. O e2e do
 playground não cresce além de provar que o consumo pelo `dist` funciona e que o
-estilo chega; comportamento de componente se prova nas camadas de baixo.
+estilo chega; comportamento de componente se prova nas camadas de baixo. O e2e
+do site não cresce além das jornadas críticas (V22).
 
 ## Esteira
 
