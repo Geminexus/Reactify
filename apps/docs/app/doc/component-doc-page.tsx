@@ -64,8 +64,8 @@ function ImportLine({ name, from }: { name: string; from: string }) {
   );
 }
 
-// O exemplo do doc, carregado pelo `ExampleRef` (já pronto quando o loader o esperou).
-function LoadedExample({ example }: { example: DocSection["example"] }) {
+/** O exemplo do doc, carregado pelo `ExampleRef` (já pronto quando o loader o esperou). */
+export function LoadedExample({ example }: { example: DocSection["example"] }) {
   const { default: Demo } = use(loadExampleRef(example));
   return <Demo />;
 }

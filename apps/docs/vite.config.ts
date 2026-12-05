@@ -7,6 +7,7 @@ import remarkFrontmatter from "remark-frontmatter";
 import { defineConfig } from "vite";
 
 import { kitAlias } from "../storybook/.storybook/kit-alias.ts";
+import { apiCatalog } from "./app/lib/catalog-plugin.ts";
 import { contentIndex } from "./app/lib/content-plugin.ts";
 import { rehypeToc } from "./app/lib/mdx-toc.ts";
 import { docsBase } from "./react-router.config.ts";
@@ -29,6 +30,7 @@ export default defineConfig({
       }),
     },
     contentIndex(contentDir, path.resolve(import.meta.dirname, "examples")),
+    apiCatalog(path.resolve(import.meta.dirname, "generated/api")),
     tailwindcss(),
     reactRouter(),
   ],

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ApiDoc } from "../api/api-doc";
 import type { ComponentDoc, ExampleRef } from "../doc/define";
+import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import { ptBR } from "../i18n/pt-BR";
 import {
   componentDocMarkdown,
@@ -9,6 +10,7 @@ import {
   llmsFull,
   llmsIndex,
   mdxMarkdown,
+  primitiveFamilyMarkdown,
   type LlmsPage,
 } from "./markdown";
 
@@ -177,6 +179,15 @@ describe("mdxMarkdown", () => {
     );
   });
 
+  it("troca um bloco com texto próprio (`blocks`) pelo Markdown dele", async () => {
+    const markdown = await mdxMarkdown(
+      "---\ntitle: Todos\ndescription: x\nsection: componentes\n---\n\n<ComponentCatalog />\n",
+      { ...context, loadApi: () => chipApi, blocks: { ComponentCatalog: "## Casca\n\n- AppBar" } },
+    );
+    expect(markdown).toContain("## Casca\n\n- AppBar");
+    expect(markdown).not.toContain("ComponentCatalog");
+  });
+
   it("lança quando o <ApiTable> pede uma API que não existe", async () => {
     await expect(mdxMarkdown(source, { ...context, loadApi: () => undefined })).rejects.toThrow(
       /ApiTable.*Chip/,
@@ -266,7 +277,46 @@ describe("intro do llms.txt", () => {
 
   it("dá o exemplo de endereço com a base do build, como os outros links", () => {
     const text = llmsIndex(pages, context);
-    expect(text).toContain("`/Reactify/componentes/chip.md`");
-    expect(text).not.toMatch(/[^y]\/componentes\/chip\.md`/);
+    expect(text).toContain("`/Reactify/componentes/button.md`");
+    expect(text).not.toMatch(/[^y]\/componentes\/button\.md`/);
+  });
+});
+
+describe("primitiveFamilyMarkdown", () => {
+  const inputApi: ApiDoc = {
+    ...chipApi,
+    name: "Input",
+    description: "Campo de texto cru.",
+    import: "@geminexus/reactify/primitives",
+  };
+  const family: PrimitiveFamilyDoc = {
+    name: "Entradas",
+    slug: "entradas",
+    summary: "Os campos crus; veja [Formulário](/componentes/text-field).",
+    sections: [
+      {
+        title: "Input",
+        text: "Uma linha de texto.",
+        api: ["Input"],
+        example: example("entradas-input", [
+          { name: "input.tsx", source: "function Busca() {\n  return <Input />;\n}" },
+        ]),
+      },
+    ],
+  };
+  const markdown = primitiveFamilyMarkdown(family, [inputApi], context);
+
+  it("abre com o título e o resumo, com os links para o .md", () => {
+    expect(markdown).toMatch(
+      /^# Entradas\n\nOs campos crus; veja \[Formulário\]\(\/Reactify\/componentes\/text-field\.md\)\./,
+    );
+  });
+
+  it("dá a cada primitivo o texto, o import, o exemplo e a API", () => {
+    expect(markdown).toContain("## Input\n\nUma linha de texto.");
+    expect(markdown).toContain('import { Input } from "@geminexus/reactify/primitives";');
+    expect(markdown).toContain('```tsx title="input.tsx"\nfunction Busca()');
+    expect(markdown).toContain("### Props");
+    expect(markdown.indexOf("## Input")).toBeLessThan(markdown.indexOf("### Props"));
   });
 });

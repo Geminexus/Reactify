@@ -59,6 +59,13 @@ describe("entryFromMdx", () => {
     expect(() => entryFromMdx("pt-BR/componentes/button.mdx", source)).toThrow(/group/);
   });
 
+  it("aceita a página de entrada de Componentes (`componentes.mdx`) sem categoria", () => {
+    const source = mdx("title: Todos os componentes\ndescription: x\nsection: componentes");
+    const entry = entryFromMdx("pt-BR/componentes.mdx", source);
+    expect(entry.slug).toBe("componentes");
+    expect(entry.group).toBeUndefined();
+  });
+
   it("recusa arquivo sem frontmatter ou sem título", () => {
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", "# Só texto\n")).toThrow(/frontmatter/);
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", mdx("section: comecar"))).toThrow(/title/);
@@ -105,7 +112,7 @@ describe("entryFromDoc", () => {
     expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", wrongGroup)).toThrow(/category/);
   });
 
-  it("recusa `.doc` fora de `<idioma>/componentes/`", () => {
+  it("recusa `.doc` fora de `<idioma>/componentes/` e de `<idioma>/primitivos/`", () => {
     const source = docSource(
       '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: "x",',
     );
@@ -115,6 +122,36 @@ describe("entryFromDoc", () => {
   it("recusa arquivo sem `defineComponentDoc`", () => {
     expect(() => entryFromDoc("pt-BR/componentes/chip.doc.ts", "export default {};")).toThrow(
       /defineComponentDoc/,
+    );
+  });
+
+  const familySource = (fields: string) =>
+    `import { definePrimitiveFamily } from "../../../app/doc/primitive-family";\n\nexport default definePrimitiveFamily({\n${fields}\n  sections: [],\n});\n`;
+
+  it("tira a entrada de uma família de primitivos (`primitivos/<slug>.doc.ts`)", () => {
+    const source = familySource(
+      '  name: "Entradas",\n  slug: "entradas",\n  summary: "Os campos crus.",',
+    );
+    expect(entryFromDoc("pt-BR/primitivos/entradas.doc.tsx", source)).toEqual({
+      locale: "pt-BR",
+      slug: "primitivos/entradas",
+      title: "Entradas",
+      description: "Os campos crus.",
+      section: "primitivos",
+      order: 0,
+    });
+  });
+
+  it("recusa a família em `componentes/` e o componente em `primitivos/`", () => {
+    const family = familySource('  name: "Entradas",\n  slug: "entradas",\n  summary: "x",');
+    expect(() => entryFromDoc("pt-BR/componentes/entradas.doc.ts", family)).toThrow(
+      /defineComponentDoc/,
+    );
+    const component = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: "x",',
+    );
+    expect(() => entryFromDoc("pt-BR/primitivos/chip.doc.ts", component)).toThrow(
+      /definePrimitiveFamily/,
     );
   });
 });

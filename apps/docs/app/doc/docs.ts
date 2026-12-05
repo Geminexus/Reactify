@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { defaultLocale } from "../lib/locale";
 import { track } from "../lib/track";
 import type { ComponentDoc, ExampleRef } from "./define";
+import type { PrimitiveFamilyDoc } from "./primitive-family";
 
 // As páginas de componente de todos os idiomas, um módulo por arquivo,
 // carregado só quando a página abre.
@@ -44,6 +45,38 @@ export function loadComponentDoc(locale: string, slug: string): Promise<Componen
   return pending;
 }
 
+// As páginas de família de primitivos (V13b), do mesmo jeito.
+const familyModules = import.meta.glob<{ default: PrimitiveFamilyDoc }>(
+  "../../content/*/primitivos/*.doc.{ts,tsx}",
+);
+
+function familyKey(locale: string, slug: string): string | undefined {
+  const base = `../../content/${locale}/primitivos/${slug}.doc`;
+  return [`${base}.ts`, `${base}.tsx`].find((key) => key in familyModules);
+}
+
+/** O idioma de onde vem a página de uma família de primitivos (como `componentDocLocale`). */
+export function primitiveFamilyLocale(locale: string, slug: string): string | undefined {
+  if (familyKey(locale, slug)) return locale;
+  return familyKey(defaultLocale, slug) ? defaultLocale : undefined;
+}
+
+const families = new Map<string, Promise<PrimitiveFamilyDoc>>();
+
+/** O doc de uma família de primitivos num idioma que o tem, em cache e marcado. */
+export function loadPrimitiveFamily(locale: string, slug: string): Promise<PrimitiveFamilyDoc> {
+  const id = `${locale}:${slug}`;
+  let pending = families.get(id);
+  if (!pending) {
+    const key = familyKey(locale, slug);
+    if (!key)
+      throw new Error(`Sem página de primitivos em content/${locale}/primitivos/${slug}.doc.ts.`);
+    pending = track(familyModules[key]().then((module) => module.default));
+    families.set(id, pending);
+  }
+  return pending;
+}
+
 const examples = new Map<string, Promise<{ default: ComponentType }>>();
 
 /** O módulo de um exemplo do doc, em cache e marcado como o do doc. */
@@ -57,9 +90,15 @@ export function loadExampleRef(example: ExampleRef): Promise<{ default: Componen
 }
 
 /** Todos os exemplos do doc, antes de desenhar (a página sai inteira no HTML). */
-export async function preloadExamples(doc: ComponentDoc): Promise<void> {
-  const { props, events = [], slots = [], examples: own } = doc.guide;
-  await Promise.all(
-    [...props, ...events, ...slots, ...own].map((section) => loadExampleRef(section.example)),
-  );
+export async function preloadExamples(doc: ComponentDoc | PrimitiveFamilyDoc): Promise<void> {
+  const sections =
+    "guide" in doc
+      ? [
+          ...doc.guide.props,
+          ...(doc.guide.events ?? []),
+          ...(doc.guide.slots ?? []),
+          ...doc.guide.examples,
+        ]
+      : doc.sections;
+  await Promise.all(sections.map((section) => loadExampleRef(section.example)));
 }

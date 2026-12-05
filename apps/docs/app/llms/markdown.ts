@@ -7,7 +7,9 @@ import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
 import type { ApiDoc } from "../api/api-doc";
+import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
+import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import type { SiteMessages } from "../i18n/pt-BR";
 import { sectionIds, type SectionId } from "../lib/sections";
 import { markdownHref } from "./href";
@@ -237,6 +239,52 @@ export function componentDocMarkdown(
   return `${blocks.join("\n\n")}\n`;
 }
 
+/**
+ * A página de uma família de primitivos em Markdown: título, resumo e, por
+ * primitivo, o texto, o import das exportações, o fonte do exemplo e a API
+ * de cada exportação (`apis`, na ordem de `section.api`).
+ */
+export function primitiveFamilyMarkdown(
+  doc: PrimitiveFamilyDoc,
+  apis: readonly ApiDoc[],
+  context: MarkdownContext,
+): string {
+  const { base } = context;
+  const byName = new Map(apis.map((api) => [api.name, api]));
+  const blocks: string[] = [heading(1, doc.name), rewriteLinks(doc.summary, base)];
+  for (const section of doc.sections) {
+    const own = section.api.flatMap((name) => byName.get(name) ?? []);
+    blocks.push(heading(2, section.title), rewriteLinks(section.text, base));
+    if (own.length > 0)
+      blocks.push(importBlock(own.map((api) => ({ name: api.name, from: api.import }))));
+    blocks.push(...section.example.files.map((file) => codeBlock(file.source, file.name)));
+    for (const api of own) {
+      if (own.length > 1) blocks.push(heading(3, api.name));
+      blocks.push(apiMarkdown(api, context, own.length > 1 ? 4 : 3));
+    }
+  }
+  return `${blocks.join("\n\n")}\n`;
+}
+
+/**
+ * A lista "Todos os componentes" em Markdown: um título por categoria e um
+ * link `.md` por peça (a página do componente ou a de API), com a frase.
+ */
+export function catalogMarkdown(groups: readonly CatalogGroup[], context: MarkdownContext): string {
+  return groups
+    .flatMap((group) => [
+      heading(2, context.messages.groups[group.id]),
+      group.items
+        .map((item) => {
+          const link = `[${item.name}](${markdownHref(item.href, context.base)})`;
+          const description = cell(item.description);
+          return description ? `- ${link}: ${description}` : `- ${link}`;
+        })
+        .join("\n"),
+    ])
+    .join("\n\n");
+}
+
 /** A página de API de uma peça em Markdown: título, TSDoc, import, a API e o link do JSON. */
 export function apiPageMarkdown(doc: ApiDoc, context: MarkdownContext): string {
   const json = `${context.base}api/${doc.name}.json`;
@@ -294,15 +342,24 @@ function collectApiTables(node: MdNode, names: Set<string>): Set<string> {
 }
 
 // Tira o que é MDX: import/export, expressões e JSX. O elemento JSX dá lugar
-// ao conteúdo dele (o texto de um aviso fica); o `<ApiTable>` vira a tabela.
-function stripMdx(node: MdNode, tables: Map<string, string>, base: string): MdNode[] {
+// ao conteúdo dele (o texto de um aviso fica); o `<ApiTable>` vira a tabela,
+// e um bloco de `blocks` (`<ComponentCatalog />`), o Markdown dele.
+function stripMdx(
+  node: MdNode,
+  tables: Map<string, string>,
+  blocks: Readonly<Record<string, string>>,
+  base: string,
+): MdNode[] {
   if (dropped.has(node.type)) return [];
   const table = apiTableName(node);
   if (table !== undefined) return [{ type: "html", value: tables.get(table) ?? "" }];
+  if (jsx.has(node.type) && node.name && Object.hasOwn(blocks, node.name)) {
+    return [{ type: "html", value: blocks[node.name] }];
+  }
   if ((node.type === "link" || node.type === "definition") && node.url) {
     node.url = markdownHref(node.url, base);
   }
-  const children = node.children?.flatMap((child) => stripMdx(child, tables, base));
+  const children = node.children?.flatMap((child) => stripMdx(child, tables, blocks, base));
   if (jsx.has(node.type)) return children ?? [];
   if (children) node.children = children;
   return [node];
@@ -312,12 +369,15 @@ function stripMdx(node: MdNode, tables: Map<string, string>, base: string): MdNo
  * Uma página `.mdx` em Markdown: o título e a frase do frontmatter no topo,
  * o texto corrido como está, sem o JSX (o conteúdo de um bloco fica), sem
  * import/export e sem expressões; `<ApiTable name="X">` vira a tabela do
- * `ApiDoc` de X. Os links do site apontam para o `.md`.
+ * `ApiDoc` de X, e um bloco sem texto próprio no MDX (a lista de peças) vira
+ * o Markdown dado em `blocks`, pelo nome do elemento. Os links do site
+ * apontam para o `.md`.
  */
 export async function mdxMarkdown(
   source: string,
   context: MarkdownContext & {
     loadApi: (name: string) => ApiDoc | undefined | Promise<ApiDoc | undefined>;
+    blocks?: Readonly<Record<string, string>>;
   },
 ): Promise<string> {
   const tree = processor.parse(source) as MdNode;
@@ -336,7 +396,7 @@ export async function mdxMarkdown(
     }
     tables.set(name, apiMarkdown(doc, context, 3));
   }
-  const [clean] = stripMdx(tree, tables, context.base);
+  const [clean] = stripMdx(tree, tables, context.blocks ?? {}, context.base);
   const body = processor.stringify(clean as never).trim();
   const header = [
     fields.title ? heading(1, fields.title) : "",
@@ -362,7 +422,7 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
     messages.llms.intro({
       full: `${base}llms-full.txt`,
       components: `${base}llms-components.txt`,
-      example: markdownHref("/componentes/chip", base),
+      example: markdownHref("/componentes/button", base),
     }),
   ];
   const listed = pages.filter((page) => !page.internal);
