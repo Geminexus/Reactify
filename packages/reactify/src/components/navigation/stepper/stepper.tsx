@@ -1,4 +1,11 @@
-import { useId, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames, Slots } from "../../../lib/customization";
@@ -123,6 +130,13 @@ export interface StepperProps extends Omit<
   nextLabel?: string;
   /** Rótulo do Concluir. Padrão: `messages.stepperFinish` ("Concluir"). */
   finishLabel?: string;
+  /**
+   * Painéis do assistente que ficam montados ao trocar de etapa (o digitado
+   * num campo não controlado volta com o Voltar). `"visited"` (padrão): os já
+   * abertos; `true`: todos desde o início; `false`: só o da etapa atual. O
+   * painel guardado fica `hidden`.
+   */
+  keepMounted?: boolean | "visited";
   /** Nome acessível da lista de etapas. */
   label?: string;
   /**
@@ -264,6 +278,36 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string) {
 const scrollerClass =
   "md:-m-2 md:overflow-x-auto md:overscroll-x-contain md:p-2 md:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
 
+/** Props que só valem no assistente (com `panel` em alguma etapa). */
+const wizardOnlyProps = [
+  "canAdvance",
+  "onFinish",
+  "actions",
+  "keepMounted",
+  "backLabel",
+  "nextLabel",
+  "finishLabel",
+] as const satisfies ReadonlyArray<keyof StepperProps>;
+
+/**
+ * Avisos de uso inválido, só em dev. Lê as props da instância, não as dos
+ * padrões: `actions` posto no `KitDefaults` não avisa em todo Stepper só
+ * cabeçalho.
+ */
+function warnInvalidUse(props: StepperProps, wizard: boolean, anyClickable: boolean) {
+  if (props.value !== undefined && !props.onValueChange && (wizard || anyClickable)) {
+    warnOnce(
+      "Stepper: `value` sem `onValueChange` congela a etapa: o clique e as ações não trocam nada. Passe `onValueChange` ou use `defaultValue`.",
+    );
+  }
+  const ignored = wizard ? [] : wizardOnlyProps.filter((key) => props[key] !== undefined);
+  if (ignored.length > 0) {
+    warnOnce(
+      `Stepper: ${ignored.map((key) => `\`${key}\``).join(", ")} só vale no assistente, e nenhuma etapa tem \`panel\` (sem \`panel\`, o Stepper é só o cabeçalho). Ponha \`panel\` nas etapas ou tire essas props.`,
+    );
+  }
+}
+
 /** A primeira etapa habilitada: o padrão do `defaultValue`. */
 function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string {
   return (steps.find((step) => !step.disabled) ?? steps[0])?.id ?? "";
@@ -277,7 +321,7 @@ function firstEnabledStep(steps: ReadonlyArray<StepConfig>): string {
  * @example
  * <Stepper steps={[{ id: "cart", title: "Carrinho", panel: <Cart /> }, …]} onFinish={placeOrder} />
  *
- * `layout`, `clickable`, `actions`, `className`, `classNames` e `slots`
+ * `layout`, `clickable`, `actions`, `keepMounted`, `className`, `classNames` e `slots`
  * aceitam padrão pelo `KitProvider` e pelo `KitDefaults` (chave `Stepper`); as
  * classes somam às da instância. Props nativas vão para a raiz.
  */
@@ -299,6 +343,7 @@ export function Stepper(allProps: StepperProps) {
     backLabel,
     nextLabel,
     finishLabel,
+    keepMounted = "visited",
     ...rest
   } = useKitDefaults("Stepper", allProps);
   const { messages } = useKit();
@@ -316,17 +361,21 @@ export function Stepper(allProps: StepperProps) {
   const clickables = steps.map((step, index) =>
     isStepClickable(step, index, currentIndex, clickable),
   );
-  if (valueProp !== undefined && !onValueChange && (wizard || clickables.includes(true))) {
-    warnOnce(
-      "Stepper: `value` sem `onValueChange` congela a etapa: o clique e as ações não trocam nada. Passe `onValueChange` ou use `defaultValue`.",
-    );
-  }
+  warnInvalidUse(allProps, wizard, clickables.includes(true));
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(scroller, steps);
   useRevealCurrentStep(scroller, value);
+  const focusTarget = useRef<string | null>(null);
   // Clicar na própria etapa atual não troca nada (o `setValue` ignora o igual).
+  // O clique no cabeçalho não leva o foco ao painel: desarma o pedido de foco
+  // de uma ação anterior que o pai controlado recusou.
   const handleClick = (index: number) =>
-    clickables[index] ? () => setValue(steps[index].id) : undefined;
+    clickables[index]
+      ? () => {
+          focusTarget.current = null;
+          setValue(steps[index].id);
+        }
+      : undefined;
   const listLabel = label ?? messages.steps;
   // No assistente, a raiz (com as props nativas) envolve cabeçalho e painel.
   const headerRoot: ComponentProps<"div"> & { "data-slot": string } = wizard
@@ -348,7 +397,9 @@ export function Stepper(allProps: StepperProps) {
           finish: finishLabel ?? messages.stepperFinish,
         }}
         layout={layout}
-        titleId={titleId(currentIndex)}
+        keepMounted={keepMounted}
+        titleId={titleId}
+        focusTarget={focusTarget}
         header={header}
         className={className}
         classNames={classNames}

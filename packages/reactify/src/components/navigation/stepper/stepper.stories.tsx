@@ -112,6 +112,13 @@ const meta = preview.meta({
       description: "Rótulo do Concluir, na última etapa.",
       table: { defaultValue: { summary: "Concluir" } },
     },
+    keepMounted: {
+      control: "inline-radio",
+      options: ["visited", true, false],
+      description:
+        "Painéis que ficam montados (escondidos) ao trocar de etapa: `visited` os já abertos, `true` todos, `false` só o atual.",
+      table: { defaultValue: { summary: "visited" } },
+    },
     slots: {
       control: false,
       description:
@@ -153,7 +160,7 @@ const meta = preview.meta({
 - \`vertical\`: coluna, com a linha de ligação entre as bolinhas; boa para descrições longas e barras laterais.
 
 **Assistente**
-- \`panel\` em alguma etapa liga o modo: o painel da etapa atual é uma região com o nome da etapa, e o foco vai a ele quando a pessoa troca de etapa pelas ações (nunca ao abrir).
+- \`panel\` em alguma etapa liga o modo: o painel da etapa atual é uma região com o nome da etapa, e o foco vai a ele quando a pessoa troca de etapa pelas ações (nunca ao abrir nem no clique do cabeçalho). O painel já aberto fica montado e escondido (\`keepMounted\`, padrão \`"visited"\`): o digitado volta com o Voltar.
 - Continuar pula as etapas \`disabled\`; \`canAdvance\` segura a etapa, e em \`Promise\` o botão carrega sem aceitar outro clique. \`onFinish\` em \`Promise\` faz o mesmo no Concluir.
 - \`panel\` em função recebe \`{ next, back, goTo, finish, isFirst, isLast }\`; com \`actions={false}\`, o painel conduz sozinho.
 - \`done\` na etapa vence a posição: voltar a uma etapa anterior mantém o ✓ das que o app marcou.
@@ -163,9 +170,10 @@ const meta = preview.meta({
 - A barra de ligação, em tinta, enche ao avançar (duração base, curva de entrada) e esvazia ao voltar (duração rápida, curva de saída); com movimento reduzido a troca é direta.
 
 **Responsividade**
-- \`default\`: abaixo de 768px (\`md\`) empilha como o \`vertical\`; a partir de 768px fica em linha, com o texto de cada etapa limitado a 240px e o conjunto fio e seta entre elas partindo de 64px (fio de 44px, vão de 4px e seta de 16px) e dividindo o aperto com os títulos. Em linha, se as etapas não cabem nem com os fios no mínimo (24px, fora a seta), a linha rola na horizontal: a etapa atual entra na vista ao abrir, a cada troca e quando a largura da linha muda (a rolagem feita à mão fica onde está), e a ponta com etapas escondidas esmaece.
+- \`horizontal\`: abaixo de 768px (\`md\`) empilha como o \`vertical\`; a partir de 768px fica em linha, com o texto de cada etapa limitado a 240px e o conjunto fio e seta entre elas partindo de 64px (fio de 44px, vão de 4px e seta de 16px) e dividindo o aperto com os títulos. Em linha, se as etapas não cabem nem com os fios no mínimo (24px, fora a seta), a linha rola na horizontal: a etapa atual entra na vista ao abrir, a cada troca e quando a largura da linha muda (a rolagem feita à mão fica onde está), e a ponta com etapas escondidas esmaece.
 - \`compact\`: abaixo de 768px vira lista em coluna sem o fio; a partir de 768px, lado a lado com o fio no topo (e rola na horizontal se não couber, do mesmo jeito).
-- \`vertical\`: igual em todo tamanho.`,
+- \`vertical\`: igual em todo tamanho; no assistente, as etapas ficam ao lado do painel quando o contêiner do Stepper passa de 768px (\`@kit-md\`) e empilham acima dele abaixo disso.
+- Assistente: abaixo de 640px (\`sm\`, tela), Voltar e Continuar dividem a linha, com 44px de altura.`,
       },
     },
   },
@@ -280,7 +288,7 @@ export const MuitasEtapas = meta.story({
     docs: {
       description: {
         story:
-          "Com muitas etapas, prefira títulos curtos e sem descrição: no `default`, cada fio encolhe até 24px (fora a seta) e o título nunca fica mais estreito que a palavra mais longa dele. Se ainda faltar espaço (oito etapas em 768px, por exemplo), a linha rola na horizontal, a etapa atual entra na vista e a ponta com etapas escondidas esmaece.",
+          "Com muitas etapas, prefira títulos curtos e sem descrição: no `horizontal`, cada fio encolhe até 24px (fora a seta) e o título nunca fica mais estreito que a palavra mais longa dele. Se ainda faltar espaço (oito etapas em 768px, por exemplo), a linha rola na horizontal, a etapa atual entra na vista e a ponta com etapas escondidas esmaece.",
       },
     },
   },

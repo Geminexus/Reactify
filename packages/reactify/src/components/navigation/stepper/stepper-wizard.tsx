@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
@@ -16,13 +23,37 @@ interface StepperWizardProps {
   actions: boolean;
   labels: { back: string; next: string; finish: string };
   layout: StepperLayout;
-  /** `id` do título da etapa atual: dá o nome à região do painel. */
-  titleId: string;
+  keepMounted: boolean | "visited";
+  /** `id` do título de cada etapa: dá o nome à região do painel dela. */
+  titleId: (index: number) => string;
+  /**
+   * A etapa pedida por uma ação da pessoa: quando ela vira a atual, o foco vai
+   * ao painel novo. Mora no Stepper, que a zera no clique do cabeçalho (a troca
+   * recusada pelo pai controlado não deixa o foco armado).
+   */
+  focusTarget: MutableRefObject<string | null>;
   /** O cabeçalho (a lista de etapas), já montado. */
   header: ReactNode;
   className?: string;
   classNames?: ClassNames<StepperPart>;
   rest: ComponentProps<"div">;
+}
+
+const missingFinish =
+  "Stepper: assistente com a linha de ações e sem `onFinish`: o Concluir da última etapa não faz nada. Passe `onFinish`, ou `actions={false}` com o painel conduzindo.";
+
+/**
+ * As etapas já atuais ao menos uma vez, para o `keepMounted="visited"`; estado
+ * derivado no render, como nas abas.
+ */
+function useVisited(value: string): ReadonlySet<string> {
+  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set([value]));
+  if (!visited.has(value)) {
+    const next = new Set(visited).add(value);
+    setVisited(next);
+    return next;
+  }
+  return visited;
 }
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
@@ -51,7 +82,9 @@ export function StepperWizard({
   actions,
   labels,
   layout,
+  keepMounted,
   titleId,
+  focusTarget,
   header,
   className,
   classNames,
@@ -63,15 +96,16 @@ export function StepperWizard({
   const valueRef = useRef(value);
   valueRef.current = value;
   const panelRef = useRef<HTMLDivElement>(null);
-  // A etapa pedida por uma ação da pessoa: quando ela vira a atual, o foco vai
-  // ao painel novo. Na montagem e no clique do cabeçalho, o foco fica onde está.
-  const focusTarget = useRef<string | null>(null);
+  const visited = useVisited(value);
 
   useEffect(() => {
     const target = focusTarget.current;
     focusTarget.current = null;
     if (target === value) panelRef.current?.focus();
-  }, [value]);
+  }, [value, focusTarget]);
+
+  // O Concluir da linha de ações sem `onFinish` não teria o que fazer.
+  if (actions && !onFinish) warnOnce(missingFinish);
 
   const previous = enabledFrom(steps, currentIndex, -1);
   const following = enabledFrom(steps, currentIndex, 1);
@@ -132,17 +166,13 @@ export function StepperWizard({
       if (!busy.current) move(id);
     },
     finish: () => {
-      if (!onFinish) {
-        warnOnce("Stepper: Concluir sem `onFinish` não faz nada. Passe `onFinish` ao Stepper.");
-        return;
-      }
-      guarded(() => onFinish());
+      if (onFinish) guarded(() => onFinish());
+      else warnOnce(missingFinish);
     },
     isFirst,
     isLast,
   };
 
-  const panel = steps[currentIndex].panel;
   const vertical = layout === "vertical";
   return (
     // O vertical põe as etapas ao lado do painel quando o contêiner passa de
@@ -157,53 +187,84 @@ export function StepperWizard({
       >
         {header}
         <div className="flex min-w-0 flex-col gap-5">
-          <div
-            ref={panelRef}
-            role="region"
-            aria-labelledby={titleId}
-            tabIndex={-1}
-            data-slot="stepper-panel"
-            // Alvo do foco programático, fora da ordem do Tab: sem contorno.
-            className={cn(
-              "min-w-0 border-t border-border pt-4 outline-none",
-              vertical && "@kit-md:border-t-0 @kit-md:pt-0",
-              classNames?.panel,
-            )}
-          >
-            {typeof panel === "function" ? panel(controls) : panel}
-          </div>
-          {actions && (
-            <div
-              data-slot="stepper-actions"
-              className={cn(
-                "flex items-center gap-2 border-t border-border pt-4",
-                classNames?.actions,
-              )}
-            >
-              {/* Rótulos em texto: o Button carregando mantém o texto no nome. */}
-              {!isFirst && (
-                <Button
-                  variant="outlined"
-                  disabled={pending}
-                  onClick={controls.back}
-                  className="max-sm:flex-1"
-                >
-                  {labels.back}
-                </Button>
-              )}
-              <Button
-                variant="flat"
-                color="primary"
-                loading={pending}
-                onClick={isLast ? controls.finish : controls.next}
-                className="ms-auto max-sm:flex-1"
+          {steps.map((step, index) => {
+            const current = index === currentIndex;
+            const mounted =
+              current || (keepMounted === "visited" ? visited.has(step.id) : keepMounted);
+            if (!mounted) return null;
+            // Os painéis guardados ficam `hidden`: fora da tela e da árvore
+            // acessível, com o estado (campo digitado, rolagem) preservado.
+            return (
+              <div
+                key={step.id}
+                ref={current ? panelRef : undefined}
+                role="region"
+                aria-labelledby={titleId(index)}
+                tabIndex={-1}
+                hidden={!current}
+                data-slot="stepper-panel"
+                // Alvo do foco programático, fora da ordem do Tab: sem contorno.
+                className={cn(
+                  "min-w-0 border-t border-border pt-4 outline-none",
+                  vertical && "@kit-md:border-t-0 @kit-md:pt-0",
+                  classNames?.panel,
+                )}
               >
-                {isLast ? labels.finish : labels.next}
-              </Button>
-            </div>
+                {typeof step.panel === "function" ? step.panel(controls) : step.panel}
+              </div>
+            );
+          })}
+          {actions && (
+            <WizardActions
+              controls={controls}
+              pending={pending}
+              labels={labels}
+              className={classNames?.actions}
+            />
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A linha de ações: Voltar (fora da primeira etapa) e Continuar, que vira Concluir na última. */
+function WizardActions({
+  controls,
+  pending,
+  labels,
+  className,
+}: {
+  controls: StepperControls;
+  pending: boolean;
+  labels: StepperWizardProps["labels"];
+  className?: string;
+}) {
+  return (
+    <div
+      data-slot="stepper-actions"
+      className={cn("flex items-center gap-2 border-t border-border pt-4", className)}
+    >
+      {/* Rótulos em texto: o Button carregando mantém o texto no nome. */}
+      {!controls.isFirst && (
+        <Button
+          variant="outlined"
+          disabled={pending}
+          onClick={controls.back}
+          className="max-sm:flex-1"
+        >
+          {labels.back}
+        </Button>
+      )}
+      <Button
+        variant="flat"
+        color="primary"
+        loading={pending}
+        onClick={controls.isLast ? controls.finish : controls.next}
+        className="ms-auto max-sm:flex-1"
+      >
+        {controls.isLast ? labels.finish : labels.next}
+      </Button>
     </div>
   );
 }
