@@ -21,7 +21,9 @@ export type PaginationLayout = "numbers" | "arrows" | "edges" | "compact";
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "children"> {
   /**
    * Página atual, a partir de 1 (controlado: quem passa `page` a troca no
-   * `onPageChange`). Sem ela, a paginação guarda a página sozinha.
+   * `onPageChange`). Sem ela, a paginação guarda a página sozinha. Acima de
+   * `pageCount`, desenha a última página, sem chamar o `onPageChange`: quem
+   * controla corrige o próprio estado quando o total diminui.
    */
   page?: number;
   /** Página inicial sem controlar (padrão 1). */

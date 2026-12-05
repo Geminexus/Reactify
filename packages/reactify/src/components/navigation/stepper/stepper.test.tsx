@@ -166,6 +166,25 @@ describe("Stepper", () => {
     expect(onValueChange).toHaveBeenLastCalledWith("payment");
   });
 
+  it("com clickable, clicar na etapa desenhada no lugar de um valor inválido não chama onValueChange", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const onValueChange = vi.fn();
+    render(<Stepper steps={steps} value="estorno" clickable onValueChange={onValueChange} />);
+
+    await userEvent.click(screen.getByRole("button", { name: /Carrinho/ }));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("não controlado montado sem etapas não avisa de etapa atual vazia quando elas chegam", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { rerender } = render(<Stepper steps={[]} />);
+
+    rerender(<Stepper steps={steps} />);
+
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Carrinho");
+    expect(error).not.toHaveBeenCalledWith(expect.stringContaining('atual "" não existe'));
+  });
+
   it("com clickable, clicar na etapa atual não chama onValueChange", async () => {
     const onValueChange = vi.fn();
     render(<Stepper steps={steps} value="shipping" clickable onValueChange={onValueChange} />);
