@@ -24,7 +24,10 @@ import { useKit } from "../../../lib/kit-provider";
 
 export interface BreadcrumbConfig {
   label: string;
-  /** Link pronto. O último item é a página atual e ignora o `href`. */
+  /**
+   * Link pronto. O último item é a página atual e ignora o `href`; um nível do
+   * meio sem `href` (seção sem página própria) vira texto, sem link.
+   */
   href?: string;
   /**
    * Ícone antes do rótulo (elemento de qualquer biblioteca). Fica
@@ -149,7 +152,7 @@ function Level({ item, isLast, classNames }: LevelProps) {
   const icon = item.icon && (
     <IconSlot className={cn("me-1.5 align-middle", classNames?.icon)}>{item.icon}</IconSlot>
   );
-  if (isLast || !item.href) {
+  if (isLast) {
     // Sem teto próprio: a página atual só corta quando não cabe na linha
     // (a trilha quebra antes de cortar).
     return (
@@ -161,6 +164,22 @@ function Level({ item, isLast, classNames }: LevelProps) {
             {icon}
             {item.label}
           </BreadcrumbPage>
+        }
+      />
+    );
+  }
+  if (!item.href) {
+    // Nível do meio sem link (uma seção sem página própria): texto simples, sem
+    // `aria-current` nem papel; só a última posição é a página atual.
+    return (
+      <TruncatedText
+        text={item.label}
+        className="max-w-48 rounded-sm focus-visible:focus-outline"
+        render={
+          <span>
+            {icon}
+            {item.label}
+          </span>
         }
       />
     );
