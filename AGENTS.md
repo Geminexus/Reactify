@@ -141,6 +141,16 @@ Scripts da raiz (`scripts/`):
   - Formatos de número: `integer`, `currency` (a moeda dada, com as casas
     dela; sem moeda, lança erro), `duration` (milissegundos) e `compact`
     (contagem exata abaixo de 10 mil e compacta acima, como "48,2 mil").
+- **Família de dados.** As peças de dados usam os mesmos nomes: `items`,
+  `getItemId` e `onItemClick` (e `itemHref` para outra página); "row" fica só
+  na parte visual (`row`, `rowClassName`). Peça com busca, ordem ou página no
+  cliente usa o motor de dados (`useCollection`, `lib/use-collection.ts`),
+  nunca um filtro ou paginação na mão.
+- **Cortes.** Medida de largura de tela ou de tamanho de elemento usa a
+  engine de cortes (`useDisplay`, `useBreakpoint`, `useContainerDisplay`,
+  `useElementSize`, `useResponsiveValue`; internos: `observeResize` e
+  `useElementMeasure`), sem `matchMedia` de `min-width` nem `ResizeObserver`
+  próprios. No CSS, `md:` para a tela e `@kit-md:` para o contêiner.
 - **Texto cortado** usa `TruncatedText`, que abre o texto inteiro num tooltip
   no mouse e no foco; nunca `title` nativo, que não abre no teclado nem no
   toque.

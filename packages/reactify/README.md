@@ -190,6 +190,15 @@ Sem `isEmpty`, lista vazia (ou `null` e `undefined`) mostra o vazio; sem
 </QueryState>
 ```
 
+A `DataTable` e a `List` aceitam o mesmo `query` (ou só `loading`) e falam a
+mesma língua: `items` e `onItemClick` (a `DataTable` também `getItemId`). A
+`DataTable` cabe numa linha (`<DataTable items={orders} columns={columns} />`):
+no modo cliente, o padrão, ela ordena, filtra, busca e pagina em memória, com
+o estado guardado nela ou no app (`state` + `onStateChange`). Para uma
+lista ou grade própria, o `useCollection` de `helpers` é o mesmo motor. O
+guia `AGENTS.md` (seção "Dados") traz a busca, os filtros, a seleção, os
+totais e o modo servidor.
+
 ## Formulário
 
 `FormBuilder` e `FormDialog` validam com o schema Zod do app. Dois casos
@@ -263,8 +272,13 @@ cima para baixo e pare na primeira que resolve.
   à `currency` do provider (as funções puras recebem o locale como argumento);
   dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
   `dateInputFormat`, `formatDateInput` e `parseDateInput`;
-- largura de tela: `kitBreakpoints`, `breakpointQuery`, `useMediaQuery` e
-  `useDisplay`;
+- cortes de tela e de contêiner: `useDisplay` (com `*AndUp` e `*AndDown`),
+  `useBreakpoint`, `useContainerDisplay`, `useElementSize`,
+  `useResponsiveValue`, `resolveResponsive`, `useMediaQuery`,
+  `breakpointQuery` e `kitBreakpoints`. Os cortes saem de `--breakpoint-*`
+  (tela) e `--container-kit-*` (contêiner, `@kit-md:`); para trocá-los, o app
+  redefine as duas escalas no próprio CSS com `@theme static` (sem o
+  `static`, o JS do kit não vê o valor novo);
 - `findActiveNavId` (o item de navegação da página aberta) e
   `useControllableState` (estado controlado ou não, para peça própria);
 - `useDraft(valorSalvo)`: rascunho de um valor salvo, com `dirty`, `reset` e

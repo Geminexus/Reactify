@@ -110,8 +110,9 @@ rejeita. Props:
   vence;
 - `display.mobileBreakpoint`: o corte do celular do app (`sm`, `md`, `lg` ou
   `xl`; padrão `md`), lido pelo `Dialog` (sheet), pelo `Sidebar` e pelo
-  `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name` e
-  `smAndUp`…`xlAndUp`;
+  `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name`,
+  `smAndUp`…`xlAndUp` e `smAndDown`…`lgAndDown` (ver "Cortes", em
+  "Helpers");
 - `toaster`: config do `Toaster` que o provider monta; `false` não monta, e
   aí o app monta o dele;
 - `defaults`: `KitDefaults` (abaixo); `icons`: ícones por papel (abaixo);
@@ -179,7 +180,7 @@ Todos saem da raiz (`@geminexus/reactify`). Subcaminho =
 | TruncatedText              | texto de uma linha que pode não caber (tooltip)          | `content/truncated-text/truncated-text`      |
 | DataTable                  | tabela de dados com ordenação, filtro, seleção           | `data/data-table/data-table`                 |
 | TableFilters               | filtros de uma tabela                                    | `data/table-filters`                         |
-| List                       | lista de `items`; `query`/`loading` opcionais            | `data/list/list`                             |
+| List                       | lista de itens com carregando, vazio e erro              | `data/list/list`                             |
 | ListItem                   | item de lista (mídia, título, descrição, details, ações) | `data/list/list-item`                        |
 | Metric                     | número com rótulo e tendência                            | `data/metric/metric`                         |
 | Alert                      | aviso fixo no conteúdo                                   | `feedback/alert/alert`                       |
@@ -399,6 +400,136 @@ muda) para desabilitar o botão de enviar enquanto algum arquivo sobe ou falhou.
 <Button disabled={uploadState.uploading || uploadState.failed}>Enviar</Button>
 ```
 
+## Dados
+
+A família de dados fala a mesma língua: `items` (os registros), `getItemId`
+(o id estável, padrão `String(item.id)`) e `onItemClick` (abrir na mesma
+tela); `itemHref` leva a outra página. Busca, ordem e página no cliente saem
+do motor de dados (`useCollection`, em "Helpers"), o mesmo da `DataTable`.
+
+### `DataTable`
+
+O caso comum cabe numa linha: `<DataTable items={orders} columns={orderColumns} />`.
+Sem `mode`, ela é `client`: ordena, filtra, busca e pagina em memória e guarda
+o estado (página, tamanho, ordem, filtros e busca); `defaultState` dá o
+começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
+`getItemId` só é obrigatório quando o item não tem `id`.
+
+```tsx
+<DataTable
+  items={orders}
+  columns={orderColumns}
+  defaultState={{ pageSize: 25, sort: { id: "createdAt", desc: true } }}
+  itemHref={(order) => `/pedidos/${order.id}`}
+/>
+```
+
+- Colunas (`ColumnConfig`): sem `type`, texto. Os outros tipos são `number`
+  (`format`, `fractionDigits`), `date`, `status` (`statuses`), `actions` e
+  `custom`. O `accessor` é o valor que ordena, filtra e busca; o `cell` só
+  troca o desenho. No cliente, as colunas de dado ordenam por padrão
+  (`sortable: false` desliga). Filtro ou ordem no estado com chave que não é
+  o `id` de uma coluna é ignorado (o filtro avisa em dev): na tabela, a
+  coluna é o contrato.
+- Servidor: `mode="server"` pede `state`, `onStateChange` e `total`, e
+  `items` é só a página. Só a coluna com `sortable: true` ordena: a troca
+  chega em `state.sort` e volta à página 1. A tabela não corrige a página
+  fora do intervalo: quem liga o estado à URL traz a página para
+  `Math.ceil(total / pageSize)` quando o servidor responde vazio além do fim.
+- Busca: `search` (`true`, ou `{ placeholder, keys, match }`) põe o campo
+  com a lupa na faixa dos filtros. O texto vai a `state.search`; no cliente,
+  a tabela busca nas colunas de texto ou nas `keys` (o `id` de uma coluna ou
+  uma propriedade do item). No servidor, a busca e os filtros só vão ao
+  estado.
+- Filtros: `filterFields`, com o `name` de cada campo como chave em
+  `state.filters`. Sem `filter`, a chave é o `id` de uma coluna e vale a
+  regra do tipo dela; com `filter: (item, valor) => boolean`, a chave não
+  precisa de coluna. `filterOptions` repassa `collapse` (padrão `480`, em px
+  do contêiner), `fieldColumns` e `slots` ao `TableFilters`.
+- Seleção: `selection={{ bulkActions: (ids, { clear }) => [...] }}` liga as
+  caixas e a faixa de lote. `defaultSelected` dá o começo; `selected` +
+  `onSelectedChange` controla. `isSelectable(item)` trava linhas, e
+  `strategy: "filtered"` (só no cliente) oferece "Selecionar os N" depois de
+  marcar a página. `mode: "single"` marca uma por vez, sem faixa. Pelo
+  teclado, as linhas são uma parada de Tab (setas, Home e End andam entre
+  elas): Espaço marca e Enter abre. A caixa fica fora do Tab.
+- Abrir o item: `itemHref(item)` para outra página (o nome da linha vira link
+  pelo `linkRenderer`) ou `onItemClick(item)` na mesma tela. Os dois juntos
+  avisam em dev, e vale o `itemHref`.
+- Totais: `footer: (itens) => valor` na coluna dá a linha de total. No
+  cliente, ela recebe os itens filtrados de todas as páginas; no servidor, só
+  a página. No celular, a linha vira o cartão "Totais".
+- Colunas escondidas: `columnVisibility` liga o menu "Colunas", e
+  `defaultHiddenColumns` dá o começo. `hiddenColumns` +
+  `onHiddenColumnsChange` guardam a escolha no app. Com `itemHref` ou
+  `onItemClick`, a coluna do nome não se esconde.
+- Partes: a faixa de lote e o rodapé ficam presos juntos na parte `bottom`
+  (`classNames={{ bottom: "static" }}` desprende); `totals` é a linha de
+  total, e `footer`, o rodapé da paginação. Abaixo de 672 px de contêiner
+  (`@2xl`), cada linha vira cartão.
+
+```tsx
+<DataTable
+  mode="server"
+  items={page.items}
+  total={page.total}
+  state={state}
+  onStateChange={setState}
+  columns={[{ id: "number", header: "Pedido", sortable: true }, ...orderColumns]}
+  search={{ keys: ["number", "customer"] }}
+  filterFields={[{ type: "select", name: "status", label: "Situação", options: statusOptions }]}
+/>
+```
+
+### `List`
+
+```tsx
+<List
+  label="Clientes"
+  items={customers}
+  render={(c) => ({ id: c.id, title: c.name, href: `/clientes/${c.id}` })}
+/>
+```
+
+O `render` converte o registro no item: `title`, `description`, `media`,
+`details` (a linha de dados sob a descrição), `status` (o carimbo),
+`actions`, `href` ou `onClick`, `selected` e `disabled`. O item desabilitado
+não abre e tem as ações inertes; diga o motivo na `description`.
+
+- `onItemClick(item)` abre na mesma tela o item sem `href` nem `onClick`
+  próprios.
+- `layout`: `simple`, `media` ou `grid`. `columns` vale só na grade e segue a
+  largura da lista, não a tela (padrão `{ base: 1, sm: 2, md: 3 }`).
+- `density`: padrão `comfortable` nas linhas e `default` na grade.
+- `loading`, `query` e `empty` dão o carregando, o erro e o vazio, com
+  padrão do idioma.
+- Busca, ordem e página ficam fora: componha com o `useCollection` e a
+  `Pagination`.
+
+### `Metric`
+
+`<Metric label="Receita no mês" value={48200} format="currency" href="/faturas" />`.
+`format` (padrão `integer`) e `fractionDigits` (em `decimal` e `percent`)
+seguem o `locale` e a `currency` do provider. `delta` dá a variação, com
+`format` e `fractionDigits` próprios (receita em moeda, variação em
+porcentagem). `href` torna a métrica inteira um link, e `loading` põe o
+esqueleto no número. `prependIcon` vai antes do rótulo.
+
+Para um painel, a grade segue o contêiner: uma coluna, duas a partir de
+640 px e quatro a partir de 1024 px. O invólucro `@container` precisa de
+largura definida (`w-full`, ou um pai em bloco ou grade que o estique). Num
+pai que centraliza (`items-center`, `justify-center`), ele encolhe, e os
+cartões ficam estreitos.
+
+```tsx
+<div className="@container w-full">
+  <div className="grid gap-4 @kit-sm:grid-cols-2 @kit-lg:grid-cols-4">
+    <Metric label="Pedidos em aberto" value={128} />
+    <Metric label="Receita no mês" value={48200} format="currency" />
+  </div>
+</div>
+```
+
 ## Feedback
 
 - `QueryState`: recebe o resultado do TanStack Query direto (`DataStateInput`:
@@ -458,11 +589,15 @@ const ok = await confirm({
 - `rules`, `applyMask`, `unmask`, `maskPresets`, `createKitErrorMap`;
 - formatadores: `formatNumber`, `formatDate`, `formatBytes`, `formatCount`,
   `formatMoney`, `compareText`; `useFormat` (já ligado ao `locale` e à
-  `currency` do provider);
+  `currency` do provider). `toLocalDate(valor)` aceita `Date`, timestamp ou
+  texto ISO 8601: `yyyy-MM-dd` vira a meia-noite local (não UTC), e outro
+  texto dá `undefined`;
 - dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
   `dateInputFormat`, `formatDateInput`, `parseDateInput`;
-- tela: `kitBreakpoints`, `breakpointQuery`, `useMediaQuery` e `useDisplay`
-  (usa o `display.mobileBreakpoint` do provider);
+- cortes de tela e de contêiner: `useDisplay`, `useBreakpoint`,
+  `useContainerDisplay`, `useElementSize`, `useResponsiveValue`,
+  `resolveResponsive`, `useMediaQuery`, `breakpointQuery` e `kitBreakpoints`
+  (ver "Cortes", abaixo);
 - `findActiveNavId(nav, path)`: o `id` do item da config cujo `href` casa o
   caminho (o mesmo cálculo da navegação), para peça própria que precisa saber
   a página aberta;
@@ -506,23 +641,88 @@ const ok = await confirm({
   `type`, `statuses`, `sort`, `filter`, `searchable`, `sortable`; por
   chamada: `filterBy`, `sortBy` e `search: { keys, match }`. Data filtra pelo
   dia local (intervalo `{ from, to }` inclusivo); texto, por trecho sem caixa
-  nem acento. `manual: true` só guarda o estado (página do servidor, com
-  `total`). Declare `fields` fora do render. O tamanho padrão vem do
+  nem acento. Filtro ou ordem por uma chave que não é campo lê `item[chave]`
+  (na `DataTable`, ao contrário, a chave sem coluna é ignorada).
+  `manual: true` só guarda o estado (página do servidor, com `total`), sem
+  corrigir a página. Declare `fields` e as opções fora do render. O tamanho padrão vem do
   `KitDefaults` (`Collection: { pageSize }`, padrão 10). Sem React, as
   funções puras `filterItems`, `searchItems`, `sortItems`, `paginateItems` e
   `queryItems` recebem o `locale`;
 
   ```tsx
-  const orders = useCollection(items, { fields: orderFields });
-  // orders.items é a página: passe-a à lista; orders.setSearch("ana") busca.
-  <Pagination page={orders.page} pageCount={orders.pageCount} onPageChange={orders.setPage} />;
+  // Fora do render: o mesmo objeto a cada render.
+  const catalogOptions = {
+    sortBy: { bestSellers: (a: Product, b: Product) => b.sold - a.sold },
+    search: { keys: ["name", "category"] },
+    defaultState: { pageSize: 6, sort: { id: "bestSellers", desc: false } },
+  } as const;
+
+  const products = useCollection(catalog, catalogOptions);
+  <TextField
+    label="Buscar produto"
+    value={products.state.search ?? ""}
+    onChange={(text) => products.setSearch(text ?? "")}
+  />;
+  <List layout="grid" label="Produtos" items={products.items} render={toListItem} />;
+  <Pagination
+    page={products.page}
+    pageCount={products.pageCount}
+    onPageChange={products.setPage}
+  />;
   ```
 
-- `toLocalDate(valor)`: `Date`, timestamp ou texto ISO 8601; `yyyy-MM-dd`
-  vira a meia-noite local (não UTC), e outro texto dá `undefined`;
 - `listItemPresence`.
 
 O resto do pacote que não está nos subcaminhos acima é interno.
+
+### Cortes
+
+Prefira o CSS: `md:` (tela) e `@kit-md:` (contêiner, dentro de um
+`@container`) não saltam na primeira pintura. Use o JS quando o que muda é a
+árvore ou um valor (quantas colunas, qual modo). Peça que vive dentro de
+colunas (cartão, painel, lateral) mede o contêiner, não a tela.
+
+- `useDisplay()`: a tela inteira, com `mobile`, `name`, `smAndUp`…`xlAndUp`
+  e `smAndDown`, `mdAndDown`, `lgAndDown`. Renderiza só quando um corte vira.
+- `useBreakpoint("md")`: um corte só (tela no `md` ou acima); renderiza
+  menos que o `useDisplay`.
+- `useContainerDisplay(elemento)`: os mesmos nomes para a largura de um
+  elemento (a content box, como o `@kit-md:`), com `measured`.
+- `useElementSize(elemento)`: a largura e a altura em px. Renderiza a cada
+  mudança de tamanho: use-o só quando precisa do número.
+- `useResponsiveValue({ base: 1, md: 3 }, { container?, server? })`: o valor
+  do corte em vigor, da tela ou, com `container`, do elemento.
+- `resolveResponsive(valor, nome)`: o mesmo cálculo, puro.
+
+Nada disso abre `matchMedia` de `min-width` nem `ResizeObserver` próprio: o
+kit tem uma consulta por corte e um observer só, divididos entre as peças.
+
+Para trocar os cortes, redefina as duas escalas juntas no CSS do app, depois
+do `theme.css`, com `@theme static`:
+
+```css
+@theme static {
+  --breakpoint-md: 50rem;
+  --container-kit-md: 50rem;
+}
+```
+
+Sem o `static`, o Tailwind tira a variável do `:root`: as classes `md:` e
+`@kit-md:` mudam, mas o JS do kit não vê o valor novo e fica no padrão. O JS
+lê os cortes do `:root` uma vez, na primeira medida; trocar a variável com o
+app rodando só vale ao recarregar. Um app que monta o tema peça por peça, sem
+o `theme.css`, importa também `@geminexus/reactify/foundations/breakpoints.css`.
+A troca de tabela para cartão da `DataTable` (672 px de contêiner, o `@2xl`
+do Tailwind) não segue essa troca.
+
+No servidor, sem `matchMedia`, vale o desktop: o `useDisplay` dá
+`name: "xl"` e `mobile: false`, o `useBreakpoint` dá o `server` (padrão
+`true`) e o `useResponsiveValue`, o corte `server` (padrão `xl`). Antes da
+primeira medida, o `useContainerDisplay` dá `name: "xl"` com
+`measured: false`, e o `useElementSize`, `undefined`. No jsdom sem dublê de
+`matchMedia` vale o mesmo, e sem `ResizeObserver` o elemento nunca é medido.
+O dublê de `matchMedia` do teste precisa de `matches` vivo (um getter) que
+dispara `change` e responde a `(min-width: …)` como o navegador.
 
 ## Tons, formas e padrões
 
