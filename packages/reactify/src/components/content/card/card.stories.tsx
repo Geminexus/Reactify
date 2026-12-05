@@ -1,4 +1,5 @@
 import { ImageOffIcon, PackageOpenIcon } from "lucide-react";
+import { expect } from "storybook/test";
 
 import { Button } from "../../actions/button/button";
 import { cn } from "../../../lib/utils";
@@ -276,6 +277,36 @@ export const MidiaNoTopo = meta.story({
       <ProductCard product={products[0]} variant={args.variant} density={args.density} />
     </div>
   ),
+});
+
+export const MidiaCompacta = meta.story({
+  name: "Mídia compacta",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `density="compact"`, a mídia acompanha o padding menor do cartão e continua de ponta a ponta, sem passar da borda.',
+      },
+    },
+  },
+  args: { density: "compact" },
+  render: (args) => (
+    <div className="w-full max-w-72">
+      <ProductCard product={products[3]} variant={args.variant} density={args.density} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const image = await canvas.findByRole("img", { name: products[3].alt });
+    const card = image.closest<HTMLElement>("[data-slot=card]");
+    if (!card) throw new Error("A imagem não está dentro de um cartão.");
+    // A mídia encosta na borda interna (dentro do fio de 1px), dos dois lados e no topo.
+    const frame = card.getBoundingClientRect();
+    const border = parseFloat(getComputedStyle(card).borderLeftWidth);
+    const media = image.getBoundingClientRect();
+    await expect(Math.round(media.left - frame.left)).toBe(border);
+    await expect(Math.round(frame.right - media.right)).toBe(border);
+    await expect(Math.round(media.top - frame.top)).toBe(border);
+  },
 });
 
 export const SemImagem = meta.story({
