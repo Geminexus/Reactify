@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { List, type ListProps } from "./list";
@@ -87,10 +88,10 @@ describe("List classNames", () => {
           layout="simple"
           label="Clientes"
           items={[padaria, livraria]}
-          render={(row) => ({ id: row.id, title: row.name, meta: `Cliente ${row.id}` })}
+          render={(row) => ({ id: row.id, title: row.name, details: `Cliente ${row.id}` })}
           query={query}
           empty={{ title: "Nenhum cliente ainda" }}
-          classNames={{ item: "custom-item-instance", meta: "custom-meta" }}
+          classNames={{ item: "custom-item-instance", details: "custom-details" }}
         />
       </KitDefaults>,
     );
@@ -98,6 +99,88 @@ describe("List classNames", () => {
     for (const item of items()) {
       expect(item).toHaveClass("custom-item-instance", "custom-item-defaults");
     }
-    expect(screen.getByText("Cliente cl_1")).toHaveClass("custom-meta");
+    expect(screen.getByText("Cliente cl_1")).toHaveClass("custom-details");
+  });
+});
+
+describe("List estados com padrão", () => {
+  it("sem query nem empty, lista vazia mostra o vazio padrão", () => {
+    render(
+      <List label="Clientes" items={[]} render={(row: Row) => ({ id: row.id, title: row.name })} />,
+    );
+
+    expect(screen.getByText("Nenhum item")).toBeInTheDocument();
+  });
+
+  it("loading sem itens mostra o esqueleto", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[]}
+        loading
+        render={(row: Row) => ({ id: row.id, title: row.name })}
+      />,
+    );
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(screen.queryByText("Nenhum item")).not.toBeInTheDocument();
+  });
+});
+
+describe("List com clique no item", () => {
+  it("onItemClick abre pelo clique e pelo teclado no título", async () => {
+    const onItemClick = vi.fn();
+    render(
+      <List
+        label="Clientes"
+        items={[padaria, livraria]}
+        render={(row) => ({ id: row.id, title: row.name })}
+        onItemClick={onItemClick}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Padaria Central" }));
+    expect(onItemClick).toHaveBeenLastCalledWith(padaria);
+
+    screen.getByRole("button", { name: "Livraria do Bairro" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onItemClick).toHaveBeenLastCalledWith(livraria);
+    expect(onItemClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("item desabilitado não navega nem dispara o clique", async () => {
+    const onItemClick = vi.fn();
+    render(
+      <List
+        label="Clientes"
+        items={[padaria, livraria]}
+        render={(row) => ({
+          id: row.id,
+          title: row.name,
+          href: row.id === padaria.id ? `#/clientes/${row.id}` : undefined,
+          disabled: true,
+        })}
+        onItemClick={onItemClick}
+      />,
+    );
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText("Livraria do Bairro"));
+    expect(onItemClick).not.toHaveBeenCalled();
+  });
+
+  it("item com href e onClick avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <List
+        label="Clientes"
+        items={[oficina]}
+        render={(row) => ({ id: row.id, title: row.name, href: "#/clientes", onClick: () => {} })}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`href` e `onClick`"));
+    error.mockRestore();
   });
 });

@@ -23,7 +23,7 @@ Os cortes são os do Tailwind. Há dois tipos:
 | `sm`   | 640px   | tela      | botões e itens de menu voltam a 36px; cabeçalhos ficam em linha   |
 | `md`   | 768px   | tela      | o celular do kit (`useIsMobile`): casca, diálogo e campos de mesa |
 | `lg`   | 1024px  | tela      | `SplitLayout` lado a lado; `Col` com a largura do corte `lg`      |
-| `xl`   | 1280px  | tela      | terceira coluna da grade da `List`                                |
+| `xl`   | 1280px  | tela      | o maior corte da escala                                           |
 | `@md`  | 448px   | contêiner | duas colunas de filtros                                           |
 | `@2xl` | 672px   | contêiner | a `DataTable` deixa de ser cartões e vira tabela                  |
 | `@3xl` | 768px   | contêiner | quatro colunas de filtros                                         |
@@ -62,8 +62,8 @@ No celular, o alvo de toque é de 44px: em botões e itens de menu, abaixo de
 | -------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | `DataTable`    | 672px de contêiner         | abaixo, cada linha vira cartão; a ordenação vai para um seletor; o rodapé segue o fim da lista |
 | `TableFilters` | 448px e 768px de contêiner | uma coluna, duas a partir de 448px e quatro a partir de 768px                                  |
-| `List`         | 640px de tela              | abaixo, o carimbo desce para baixo do texto; grade com duas colunas a partir dele              |
-| `List`         | 1280px de tela             | grade com três colunas                                                                         |
+| `List`         | 640px de contêiner         | abaixo, o carimbo desce para baixo do texto; grade com duas colunas a partir dele              |
+| `List`         | 768px de contêiner         | grade com três colunas (`columns` troca)                                                       |
 
 ## Feedback
 

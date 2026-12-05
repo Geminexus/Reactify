@@ -39,7 +39,7 @@ const meta = preview.meta({
       subtitle: "Listas completas em domínios diferentes. As props estão em Dados/List.",
       description: {
         component:
-          "Abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 1280px (`xl`).",
+          "Tudo pela largura da lista: abaixo de 640px (`sm`), o carimbo desce para baixo do texto; a grade tem uma coluna, duas a partir de 640px e três a partir de 768px (`md`).",
       },
     },
   },
@@ -106,7 +106,7 @@ export const Tarefas = meta.story({
         id: task.id,
         title: task.title,
         description: task.notes,
-        meta: (
+        details: (
           <>
             <span>{task.assignee ?? "Sem responsável"}</span>
             <span>Prazo: {task.due}</span>
@@ -131,7 +131,7 @@ export const Tarefas = meta.story({
     docs: {
       description: {
         story:
-          "Layout `simple` com fio entre as linhas: título, nota opcional, responsável e prazo na meta, carimbo de situação (`stamp`, como em toda a vitrine para o estado de um registro) e ações. A ação indisponível diz o motivo.",
+          "Layout `simple` com fio entre as linhas: título, nota opcional, responsável e prazo no `details`, carimbo de situação (`stamp`, como em toda a vitrine para o estado de um registro) e ações. A ação indisponível diz o motivo.",
       },
     },
   },
@@ -184,7 +184,7 @@ function deliveryItem(delivery: DeliveryRow): ListItemContent {
     description: delivery.address,
     media: <MapPinIcon aria-hidden />,
     accent: deliveryAccent[delivery.status],
-    meta: <span>Janela {delivery.window}</span>,
+    details: <span>Janela {delivery.window}</span>,
     status: <StatusStamp appearance={deliveryStatuses[delivery.status]} />,
     href: `#/entregas/${delivery.id}`,
     actions:
@@ -261,7 +261,7 @@ export const Planos = meta.story({
         title: plan.name,
         description: plan.summary,
         media: plan.highlight ? <StarIcon aria-hidden /> : undefined,
-        meta: <span>{plan.price}</span>,
+        details: <span>{plan.price}</span>,
         href: `#/planos/${plan.id}`,
         selected: plan.id === "pro",
       })}
@@ -271,7 +271,7 @@ export const Planos = meta.story({
     docs: {
       description: {
         story:
-          "Layout `grid` para escolher entre poucos itens: o plano atual fica escolhido (`selected`). A grade tem uma coluna abaixo de 640px, duas a partir de 640px e três a partir de 1280px.",
+          "Layout `grid` para escolher entre poucos itens: o plano atual fica escolhido (`selected`). A grade tem uma coluna abaixo de 640px de lista, duas a partir de 640px e três a partir de 768px.",
       },
     },
   },
@@ -298,7 +298,7 @@ export const Customizado = meta.story({
         item: "border-l-4 border-l-primary",
         media: "rounded-full",
         actions: "pl-2",
-        meta: "font-medium",
+        details: "font-medium",
       }}
     />
   ),
@@ -306,7 +306,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`item`, `media`, `actions` e `meta`, listadas em `listParts`), somadas às do kit: aqui cada entrega ganha um fio à esquerda, a placa da mídia fica redonda, a janela de entrega vai ao peso 500 e a ponta do carimbo e das ações ganha respiro. A lista (`ul`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `List`); no conflito, vence a da instância. O texto do item segue a chave `ListItem`. Abaixo de `sm` (640px) o carimbo desce para baixo do texto; as colunas da grade (`sm:` e `xl:`) só se trocam com o mesmo prefixo.",
+          "Classes por parte com `classNames` (`item`, `media`, `actions` e `details`, listadas em `listParts`), somadas às do kit: aqui cada entrega ganha um fio à esquerda, a placa da mídia fica redonda, a janela de entrega vai ao peso 500 e a ponta do carimbo e das ações ganha respiro. A lista (`ul`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `List`); no conflito, vence a da instância. O texto do item segue a chave `ListItem`. Abaixo de `sm` (640px de lista) o carimbo desce para baixo do texto; as colunas da grade se trocam por `columns`.",
       },
     },
   },
