@@ -344,6 +344,7 @@ describe("tipos do kit no Markdown", () => {
       { path: "primitives/Badge", members: ["variant"] },
     ],
     usedByTypes: ["ChipAppearance"],
+    types: [],
     lines: [],
   };
 
@@ -372,8 +373,19 @@ describe("tipos do kit no Markdown", () => {
     expect(markdown).toContain("/Reactify/api/types/ColSpan-field-types.json");
   });
 
-  it("a página de API e o llms.txt dizem onde fica o JSON de cada tipo", () => {
-    const where = "/Reactify/api/types/<Nome>.json";
+  it("a página do tipo lista os tipos que a definição cita, pela chave", () => {
+    const markdown = typePageMarkdown(
+      { ...variant, types: ["ColSpan-components-form-field-types"] },
+      context,
+      {},
+    );
+    expect(markdown).toContain(
+      "Tipos do kit citados: [ColSpan-components-form-field-types](/Reactify/api/tipos/ColSpan-components-form-field-types.md).",
+    );
+  });
+
+  it("a página de API e o llms.txt dizem onde fica o JSON de cada tipo, pela chave", () => {
+    const where = "/Reactify/api/types/<chave>.json";
     expect(apiPageMarkdown(chipApi, context)).toContain(where);
     expect(llmsIndex([], context)).toContain(where);
   });

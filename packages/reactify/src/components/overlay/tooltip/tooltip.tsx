@@ -109,7 +109,9 @@ export function Tooltip(allProps: TooltipProps) {
       disabled={disabled}
       open={open}
       onOpenChange={(next, details) => {
-        if (!next && details.reason === "trigger-hover" && pointer.current === "touch") return;
+        // Só com `openOnClick`, o único caso em que o toque abre a dica.
+        const touchHover = details.reason === "trigger-hover" && pointer.current === "touch";
+        if (openOnClick && !next && touchHover) return;
         setOpen(next);
       }}
     >

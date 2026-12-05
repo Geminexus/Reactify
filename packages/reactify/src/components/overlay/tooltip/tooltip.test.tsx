@@ -182,6 +182,25 @@ describe("Tooltip em grupo e com estado", () => {
     expect(screen.getByText(CONTENT)).toBeInTheDocument();
   });
 
+  it("sem openOnClick, o toque não muda nada: a dica controlada fecha como antes", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Tooltip content={CONTENT} open onOpenChange={onOpenChange}>
+        <button type="button">Baixar</button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button", { name: "Baixar" });
+    fireEvent.pointerEnter(button, { pointerType: "touch" });
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.mouseEnter(button);
+    fireEvent.mouseMove(button);
+    await advance(400);
+    fireEvent.pointerLeave(button, { pointerType: "touch" });
+    fireEvent.mouseLeave(button);
+    await advance(500);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("controlado segue o open", async () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(

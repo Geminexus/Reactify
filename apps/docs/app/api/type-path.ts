@@ -11,5 +11,8 @@ export function typeJsonPath(id: string): string {
   return `api/types/${id}.json`;
 }
 
-/** O molde do JSON de tipo, para os textos que explicam onde ele fica. */
-export const typeJsonPattern = typeJsonPath("<Nome>");
+/**
+ * O molde do JSON de tipo, para os textos que explicam onde ele fica: pela
+ * chave (a de `types` no JSON), não pelo nome escrito no tipo.
+ */
+export const typeJsonPattern = typeJsonPath("<chave>");

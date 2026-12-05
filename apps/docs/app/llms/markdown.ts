@@ -173,6 +173,8 @@ export function typePageMarkdown(
     doc.description.trim(),
     doc.import ? codeBlock(`import type { ${doc.name} } from "${doc.import}";`) : text.internal,
     `${heading(2, text.definition)}\n\n${codeBlock(doc.definition, undefined, "ts")}`,
+    // A chave de cada tipo citado: o nome escrito não diz qual homônimo é.
+    doc.types.length > 0 ? messages.llms.typesCited(typeLinks(doc.types, base)) : "",
     usedIn.length > 0 ? `${heading(2, text.usedIn)}\n\n${usedIn.join("\n")}` : "",
     doc.usedByTypes.length > 0
       ? `${heading(2, text.usedByTypes)}\n\n${typeLinks(doc.usedByTypes, base)}`

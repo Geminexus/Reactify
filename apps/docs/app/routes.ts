@@ -11,6 +11,7 @@ import {
   readExampleIds,
   readTypeNames,
 } from "./lib/content-source";
+import { typeSlug } from "./api/type-path";
 import { defaultLocale, locales } from "./lib/locale";
 
 // Uma rota por página MDX do conteúdo (`content/<idioma>/<seção>/<slug>.mdx`),
@@ -60,9 +61,9 @@ export default [
     ...pages.map((page) =>
       route(page.path, path.posix.join("../content", page.file), { id: page.id }),
     ),
-    // A página de cada tipo do kit (`/api/tipos/<Nome>`), aberta pelos links da tabela.
+    // A página de cada tipo do kit (`/api/tipos/<chave>`), aberta pelos links da tabela.
     ...(typeNames.length > 0
-      ? perLocale("api/tipos/:name", "routes/api-type.tsx", "api-type")
+      ? perLocale(typeSlug(":name"), "routes/api-type.tsx", "api-type")
       : []),
     ...perLocale("api/:name", "routes/api.tsx", "api"),
     ...(hasDocs ? perLocale("componentes/:slug", "routes/component.tsx", "component") : []),

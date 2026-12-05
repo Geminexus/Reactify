@@ -81,6 +81,10 @@ function TypeLink({ token }: { token: CodeToken & { ref: string } }) {
         onPointerDown={(event) => {
           touch.current = event.pointerType === "touch";
         }}
+        // O teclado não é toque: o Enter depois de um toque navega.
+        onKeyDown={() => {
+          touch.current = false;
+        }}
         onClick={(event) => {
           // O 1º toque só abre a prévia (o `Tooltip` do kit a mantém aberta).
           if (touch.current && !open) {
