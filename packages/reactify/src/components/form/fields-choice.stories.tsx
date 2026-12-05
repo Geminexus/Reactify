@@ -121,6 +121,58 @@ export const SelectMultiploComGrupos = meta.story({
   },
 });
 
+/** A opacidade efetiva de um elemento: o produto da dele com a dos ancestrais. */
+function renderedOpacity(element: HTMLElement) {
+  let opacity = 1;
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    opacity *= Number(getComputedStyle(node).opacity);
+  }
+  return opacity;
+}
+
+export const AutocompleteOpcaoIndisponivel = meta.story({
+  name: "Autocomplete com opção indisponível",
+  render: () => (
+    <FormBuilder
+      schema={z.object({ produto: z.number().nullable() })}
+      sections={[
+        {
+          fields: [
+            {
+              type: "autocomplete",
+              name: "produto",
+              label: "Produto",
+              options: productOptions,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ produto: null }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.type(canvas.getByRole("combobox", { name: /Produto/ }), "facas");
+    const option = await page.findByRole("option", { name: /Jogo de facas inox/ });
+    await expect(option).toHaveAttribute("aria-disabled", "true");
+    // O título esmaece; a descrição, com o motivo, fica com o contraste normal.
+    await expect(renderedOpacity(within(option).getByText("Jogo de facas inox"))).toBe(0.5);
+    await expect(renderedOpacity(within(option).getByText(/sem estoque/))).toBe(1);
+    await userEvent.keyboard("{Escape}");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A opção sem estoque aparece, mas não se escolhe: o título esmaece e a descrição, com o motivo, fica legível.",
+      },
+    },
+  },
+});
+
 export const Autocomplete = meta.story({
   args: oneField("autocomplete"),
   parameters: {

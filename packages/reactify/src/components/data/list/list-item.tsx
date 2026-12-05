@@ -44,9 +44,10 @@ export interface ListItemProps {
    */
   selected?: boolean;
   /**
-   * Item indisponível: esmaece a mídia, o título e as ações. A descrição e o
-   * conteúdo extra (onde vai o motivo) ficam com o contraste normal, legíveis.
-   * O bloqueio da interação também é do pai.
+   * Item indisponível: esmaece a mídia, o título e as ações, e as ações ficam
+   * inertes (fora do Tab e do ponteiro). A descrição, o `details` e o
+   * conteúdo extra (onde vai o motivo) ficam com o contraste normal,
+   * legíveis. O bloqueio do resto da interação (link, clique, opção) é do pai.
    */
   disabled?: boolean;
   /** Classes extras na raiz do item. */
@@ -76,8 +77,8 @@ export type ListItemPart = (typeof listItemParts)[number];
  * primeira linha do título, em qualquer largura, e a descrição longa quebra
  * quantas linhas precisar.
  *
- * Desabilitado (`disabled`) esmaece a mídia, o título e as ações; a
- * descrição, onde costuma ir o motivo, fica legível.
+ * Desabilitado (`disabled`) esmaece a mídia, o título e as ações, que ficam
+ * inertes; a descrição, onde costuma ir o motivo, fica legível.
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do
@@ -173,7 +174,15 @@ export function ListItem(allProps: ListItemProps) {
           {actions ? (
             <div
               data-slot="list-item-actions"
-              className={cn("flex shrink-0 items-center gap-1", faded, classNames?.actions)}
+              // Desabilitado: as ações ficam inertes (fora do Tab e do ponteiro)
+              // e esmaecem uma vez só: o botão do kit já desabilitado não soma
+              // a própria opacidade à da ponta.
+              inert={disabled || undefined}
+              className={cn(
+                "flex shrink-0 items-center gap-1",
+                disabled && "opacity-50 [&_[data-disabled]]:opacity-100!",
+                classNames?.actions,
+              )}
             >
               {actions}
             </div>

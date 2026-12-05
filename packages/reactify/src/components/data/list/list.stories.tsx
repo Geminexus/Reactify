@@ -459,19 +459,13 @@ export const ItemDesabilitado = meta.story({
     docs: {
       description: {
         story:
-          "`disabled` no item: sem link nem clique, a mídia, o título e as ações esmaecem, e a descrição com o motivo fica com o contraste normal (AA).",
+          "`disabled` no item: sem link nem clique, e o menu de ações fica inerte (desabilitado, fora do Tab). A mídia, o título e o menu esmaecem; o carimbo e a descrição com o motivo ficam com o contraste normal (AA).",
       },
     },
-    // O título e a ponta esmaecidos ficam fora do contraste (o WCAG 1.4.3
-    // isenta componente inativo); a descrição com o motivo continua medida.
-    a11y: {
-      context: {
-        exclude: [
-          "[data-disabled] [data-slot=list-item-title]",
-          "[data-disabled] [data-slot=list-item-actions]",
-        ],
-      },
-    },
+    // O título esmaecido fica fora do contraste (o WCAG 1.4.3 isenta
+    // componente inativo); o carimbo e a descrição com o motivo continuam
+    // medidos. O menu inerte é um botão `disabled`, que o axe já isenta.
+    a11y: { context: { exclude: ["[data-disabled] [data-slot=list-item-title]"] } },
   },
   args: {
     render: (order) =>
@@ -486,8 +480,21 @@ export const ItemDesabilitado = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link", { name: "Pedido 1045" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Pedido 1044" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Ações de Pedido 1045" })).toBeDisabled();
+    // O carimbo de situação não esmaece: é informação, não controle.
+    // O primeiro é o da ponta (o segundo, o do contêiner estreito, está oculto).
+    await expect(renderedOpacity(canvas.getAllByText("Cancelado")[0])).toBe(1);
   },
 });
+
+/** A opacidade efetiva de um elemento: o produto da dele com a dos ancestrais. */
+function renderedOpacity(element: HTMLElement) {
+  let opacity = 1;
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    opacity *= Number(getComputedStyle(node).opacity);
+  }
+  return opacity;
+}
 
 export const PadroesSemQuery = meta.story({
   name: "Padrões sem query",

@@ -2,7 +2,12 @@ import type { ReactNode } from "react";
 import { cva } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
 
-import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
+import {
+  ActionMenu,
+  visibleActions,
+  type ActionConfig,
+} from "../../actions/action-menu/action-menu";
+import { Button } from "../../actions/button/button";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { responsiveEntries, type Responsive } from "../../../lib/breakpoints";
@@ -73,8 +78,10 @@ export interface ListItemContent {
    */
   selected?: boolean;
   /**
-   * Item indisponível: esmaece a mídia, o título e as ações, sem link nem
-   * clique. Diga o motivo na `description`, que fica legível.
+   * Item indisponível: sem link nem clique, e o menu de ações fica inerte
+   * (desabilitado, fora do Tab). A mídia, o título e o menu esmaecem; o
+   * carimbo (`status`) e a `description` ficam com o contraste normal. Diga
+   * o motivo na `description` (sem ela, aviso em dev).
    */
   disabled?: boolean;
 }
@@ -114,7 +121,8 @@ export interface ListProps<R> {
   /**
    * Colunas da grade (`layout="grid"`), pela largura da própria lista (o
    * contêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a
-   * partir de 640px de contêiner, três a partir de 768px).
+   * partir de 640px de contêiner, três a partir de 768px). Fora da grade é
+   * ignorada, com aviso em dev.
    */
   columns?: Responsive<ListColumns>;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */
@@ -126,8 +134,8 @@ export interface ListProps<R> {
   className?: string;
   /**
    * Classes por parte (`listParts`): `item` (cada `li`, a linha ou o
-   * cartão), `media` (a placa da mídia), `actions` (a ponta com o carimbo e
-   * o menu) e `details` (a linha de dados secundários). A parte que não
+   * cartão), `media` (a placa da mídia), `actions` (a casa do menu de
+   * ações, na ponta) e `details` (a linha de dados secundários). A parte que não
    * aparece não recebe classe.
    */
   classNames?: ClassNames<ListPart>;
@@ -293,6 +301,12 @@ export function List<R>(allProps: ListProps<R>) {
     classNames,
   } = useKitDefaults("List", allProps);
   const { linkRenderer: renderLink, messages } = useKit();
+  // Só a prop da instância: um padrão do `KitDefaults` vale para as grades do app.
+  if (allProps.columns !== undefined && layout !== "grid") {
+    warnOnce(
+      `List: \`columns\` só vale com \`layout="grid"\`; com \`layout="${layout}"\` ela é ignorada. Use \`layout="grid"\` ou tire \`columns\`.`,
+    );
+  }
   const listClass =
     layout === "grid"
       ? cn(
@@ -368,9 +382,15 @@ function ListRow({
 }) {
   const { title, description, media, accent, details, status, actions, href, selected, disabled } =
     content;
+  const { icons } = useKit();
   if (href !== undefined && content.onClick !== undefined) {
     warnOnce(
       "List: item com `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
+    );
+  }
+  if (disabled && !description) {
+    warnOnce(
+      "List: item com `disabled` sem `description`; diga o motivo na `description` (ex.: “Indisponível: sem estoque”), que fica legível e é lida pelo leitor de tela.",
     );
   }
   // Desabilitado não navega nem abre: o título fica só texto.
@@ -392,14 +412,25 @@ function ListRow({
       {media}
     </div>
   );
-  const hasActions = actions !== undefined && actions.length > 0;
-  // Carimbo e ações ficam acima do link esticado, para seguirem clicáveis.
-  const trailing = (status || hasActions) && (
+  const hasActions = actions !== undefined && visibleActions(actions).length > 0;
+  // O menu fica acima do link esticado, para seguir clicável. No item
+  // desabilitado ele é só o botão desabilitado (não abre, fora do Tab); o
+  // `ListItem` ainda o deixa inerte e esmaecido.
+  const menu = hasActions && (
     <div className={cn("relative z-10 flex shrink-0 items-center gap-1", classNames?.actions)}>
-      {/* Abaixo de `sm` (640px de contêiner) o carimbo desce para baixo do
-          texto, e a linha fica para o título. */}
-      {status && <div className="@max-kit-sm:hidden">{status}</div>}
-      {hasActions && <ActionMenu actions={actions} label={messages.actionsOf(title)} />}
+      {disabled ? (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          disabled
+          aria-label={messages.actionsOf(title)}
+        >
+          {icons.more}
+        </Button>
+      ) : (
+        <ActionMenu actions={actions} label={messages.actionsOf(title)} />
+      )}
     </div>
   );
 
@@ -424,11 +455,16 @@ function ListRow({
         className={
           status && !hasActions ? "@max-kit-sm:[&>[data-slot=list-item-end]]:hidden" : undefined
         }
+        // O carimbo vai no `details` da ponta, que não esmaece no desabilitado
+        // (é informação, não controle). Abaixo de `sm` (640px de contêiner) ele
+        // desce para baixo do texto, e a linha fica para o título.
+        classNames={{ details: "@max-kit-sm:hidden" }}
         density={density}
         media={mediaBox || undefined}
         title={titleContent}
         description={description}
-        actions={trailing || undefined}
+        details={status}
+        actions={menu || undefined}
         selected={selected}
         disabled={disabled}
       >

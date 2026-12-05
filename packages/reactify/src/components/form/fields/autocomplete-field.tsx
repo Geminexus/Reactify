@@ -79,6 +79,8 @@ function defaultRenderItem(option: FieldOption, { selected }: AutocompleteItemSt
       description={option.description}
       details={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
       selected={selected}
+      // O `ListItem` esmaece só o título: a descrição (o motivo) fica legível.
+      disabled={option.disabled}
     />
   );
 }
@@ -381,7 +383,10 @@ function OptionItem({
       value={option}
       disabled={option.disabled}
       className={cn(
-        "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
+        "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
+        // O item padrão (`ListItem` com `disabled`) esmaece só o título e
+        // deixa o motivo legível; um `renderItem` próprio esmaece inteiro.
+        renderItem !== defaultRenderItem && "data-disabled:opacity-50",
         className,
       )}
       render={(props, state) => (
