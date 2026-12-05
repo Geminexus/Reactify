@@ -16,7 +16,7 @@ import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { Fragment, use } from "react";
 import { Link } from "react-router";
 
-import { apiDefaults, type ApiDoc } from "../api/api-doc";
+import type { ApiSummary } from "../api/api-doc";
 import { useSiteLocale } from "../i18n";
 import { pathFor } from "../lib/locale";
 import { Anatomy } from "../page/anatomy";
@@ -91,13 +91,7 @@ function Section({ section }: { section: DocSection }) {
   );
 }
 
-// A primeira frase da descrição da peça (o TSDoc), para a linha da API.
-function firstSentence(text: string): string {
-  const paragraph = text.split(/\n\s*\n/)[0].replace(/\s*\n\s*/g, " ");
-  return paragraph.split(/(?<=[.!?])\s/)[0] ?? paragraph;
-}
-
-function ApiLinks({ names, apis }: { names: string[]; apis: readonly ApiDoc[] }) {
+function ApiLinks({ names, apis }: { names: string[]; apis: readonly ApiSummary[] }) {
   const { locale, messages } = useSiteLocale();
   return (
     <ul className="m-0 flex list-none flex-col border-t border-border p-0">
@@ -114,11 +108,7 @@ function ApiLinks({ names, apis }: { names: string[]; apis: readonly ApiDoc[] })
                 <ChevronRightIcon aria-hidden className="size-3.5 text-muted-foreground" />
               </code>
               <span className="text-ui text-muted-foreground">
-                <InlineMarkdown
-                  text={
-                    description ? firstSentence(description) : messages.componentDoc.apiFallback
-                  }
-                />
+                <InlineMarkdown text={description || messages.componentDoc.apiFallback} />
               </span>
             </Link>
           </li>
@@ -208,10 +198,11 @@ function WhenToUse({ text }: { text: string }) {
 export interface ComponentDocPageProps {
   doc: ComponentDoc;
   /**
-   * As APIs do `doc.api` já carregadas (o loader da rota): a linha de cada
-   * uma e os padrões do playground. Sem elas, o playground carrega o JSON.
+   * O recorte das APIs do `doc.api` (`apiSummary`, do loader da rota): a
+   * linha de cada uma e os padrões do playground. Sem ele, o playground
+   * carrega o JSON.
    */
-  apis?: readonly ApiDoc[];
+  apis?: readonly ApiSummary[];
 }
 
 /**
@@ -238,7 +229,7 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
         component={doc.usage.component}
         name={doc.name}
         controls={doc.usage.controls}
-        defaults={main ? apiDefaults(main) : undefined}
+        defaults={main?.defaults}
       >
         {doc.usage.children}
       </UsagePlayground>
@@ -249,7 +240,12 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
       {doc.anatomy && (
         <>
           <Heading section="anatomy" level={2} />
-          <Anatomy name={doc.name} parts={doc.anatomy.parts} render={doc.anatomy.render} />
+          <Anatomy
+            name={doc.name}
+            parts={doc.anatomy.parts}
+            labels={doc.anatomy.labels}
+            render={doc.anatomy.render}
+          />
         </>
       )}
 

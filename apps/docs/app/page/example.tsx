@@ -1,8 +1,7 @@
 import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { ButtonToggle } from "@geminexus/reactify/components/actions/button-toggle/button-toggle";
 import { Tooltip } from "@geminexus/reactify/components/overlay/tooltip/tooltip";
 import { cn } from "@geminexus/reactify/helpers";
-import { ThemeScope, useTheme } from "@geminexus/reactify/lib/theme";
+import { useTheme } from "@geminexus/reactify/lib/theme";
 import { CodeBlockCopyButton } from "@geminexus/reactify/primitives/code-block";
 import {
   CodeIcon,
@@ -17,13 +16,24 @@ import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "re
 import type { ExampleRef } from "../doc/define";
 import { useSiteLocale } from "../i18n";
 import type { ExampleWidth } from "../i18n/pt-BR";
+import { useRovingToolbar } from "../lib/roving";
 import { CodeView, type CodeFile } from "./code-view";
 
 type Theme = "light" | "dark";
 type Layout = NonNullable<ExampleRef["layout"]>;
 
-/** A largura do `iframe` em cada opção; `desktop` desenha na própria página. */
-const frameWidths: Record<Exclude<ExampleWidth, "desktop">, number> = { mobile: 390, tablet: 820 };
+/** A largura do `iframe` em cada opção; `desktop` ocupa a largura da moldura. */
+const frameWidths: Record<ExampleWidth, number | "100%"> = {
+  mobile: 390,
+  tablet: 820,
+  desktop: "100%",
+};
+
+const widthIcons: Record<ExampleWidth, ReactNode> = {
+  mobile: <SmartphoneIcon aria-hidden />,
+  tablet: <TabletIcon aria-hidden />,
+  desktop: <MonitorIcon aria-hidden />,
+};
 
 /** Altura de app da moldura de casca (`layout: "app"`). */
 export const APP_HEIGHT = 640;
@@ -42,33 +52,45 @@ export interface ExampleHeightMessage {
   height: number;
 }
 
-/** O endereço do exemplo sozinho, no tema e no layout dados. */
-export function exampleHref(id: string, theme: Theme, layout: Layout): string {
-  return `${import.meta.env.BASE_URL}_exemplo/${id}?tema=${theme}&layout=${layout}`;
+/** O endereço do exemplo sozinho, no tema, no layout e no idioma da página. */
+export function exampleHref(id: string, theme: Theme, layout: Layout, lang: string): string {
+  const query = new URLSearchParams({ tema: theme, layout, lang });
+  return `${import.meta.env.BASE_URL}_exemplo/${id}?${query}`;
 }
 
+// Um botão só de ícone da barra: dica no foco e no mouse, item do tabindex móvel.
 function ToolbarIconButton({
   label,
   onClick,
   children,
-  ...props
+  pressed,
 }: {
   label: string;
   onClick: () => void;
   children: ReactNode;
-  "aria-pressed"?: boolean;
+  pressed?: boolean;
 }) {
   return (
     <Tooltip content={label}>
-      <Button variant="text" size="icon" aria-label={label} onClick={onClick} {...props}>
+      <Button
+        variant={pressed ? "tonal" : "text"}
+        color={pressed ? "primary" : undefined}
+        size="icon"
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={onClick}
+        data-toolbar-item=""
+      >
         {children}
       </Button>
     </Tooltip>
   );
 }
 
-// O exemplo noutra largura: o `iframe` da rota `/_exemplo/<id>`, que pede a
-// própria altura; as media queries do exemplo valem na largura do quadro.
+// O exemplo no `iframe` da rota `/_exemplo/<id>`, que pede a própria altura.
+// Na largura do quadro valem as media queries do exemplo; com o tema do
+// `iframe`, valem também os portais (menu, dica, diálogo, confirmação), que o
+// kit põe no `<body>` do documento.
 function ExampleFrame({
   id,
   title,
@@ -79,12 +101,12 @@ function ExampleFrame({
 }: {
   id: string;
   title: string;
-  width: Exclude<ExampleWidth, "desktop">;
+  width: ExampleWidth;
   theme: Theme;
   layout: Layout;
   height?: number;
 }) {
-  const { messages } = useSiteLocale();
+  const { locale, messages } = useSiteLocale();
   const frame = useRef<HTMLIFrameElement>(null);
   const [measured, setMeasured] = useState<number>();
   useEffect(() => {
@@ -98,11 +120,12 @@ function ExampleFrame({
     return () => window.removeEventListener("message", onMessage);
   }, [id]);
   const frameHeight = layout === "app" ? APP_HEIGHT : (height ?? measured ?? 160);
+  const full = width === "desktop";
   return (
-    <div className="flex overflow-x-auto bg-muted p-4">
+    <div className={cn("flex overflow-x-auto", !full && "bg-muted p-4")}>
       <iframe
         ref={frame}
-        src={exampleHref(id, theme, layout)}
+        src={exampleHref(id, theme, layout, locale)}
         title={messages.componentDoc.example.frame(
           title,
           messages.componentDoc.example.widths[width],
@@ -110,7 +133,10 @@ function ExampleFrame({
         width={frameWidths[width]}
         height={frameHeight}
         // `box-content`: a largura do quadro é a da tela simulada, sem a borda.
-        className="mx-auto box-content shrink-0 rounded-lg border border-border bg-background"
+        className={cn(
+          "mx-auto block shrink-0 bg-background",
+          full ? "w-full" : "box-content rounded-lg border border-border",
+        )}
       />
     </div>
   );
@@ -128,15 +154,20 @@ export interface ExampleProps {
   /** Altura fixa do quadro nas larguras de celular e tablet; sem ela, a do conteúdo. */
   height?: number;
   layout?: Layout;
-  /** O exemplo, desenhado na própria página (largura Desktop). */
+  /** O exemplo, desenhado na própria página (largura Desktop, no tema do site). */
   children: ReactNode;
 }
 
 /**
- * A moldura de um exemplo: o exemplo ao vivo e a barra com o tema só dele
- * (subárvore `.light`/`.dark`), a largura (Celular 390 e Tablet 820 trocam
- * para o `iframe` de `/_exemplo/<id>`), ver o código, copiar e restaurar
- * (remonta o exemplo do zero).
+ * A moldura de um exemplo: o exemplo ao vivo e a barra com o tema só dele, a
+ * largura (Celular 390, Tablet 820, Desktop), ver o código, copiar e
+ * restaurar (remonta o exemplo do zero). A barra é uma parada de Tab, com
+ * setas, Home e End entre os botões.
+ *
+ * No tema do site e na largura Desktop, o exemplo desenha na própria página.
+ * Noutra largura, ou num tema diferente do site, desenha no `iframe` de
+ * `/_exemplo/<id>`: lá o tema vale também para o que abre em portal, que o
+ * kit põe no `<body>` (o `ThemeScope` não alcança).
  *
  * @example
  * <Example id="button-acoes-do-pedido" title="Ações do pedido" files={[source]}>
@@ -160,32 +191,29 @@ export function Example({
   const [codeOpen, setCodeOpen] = useState(false);
   const [version, setVersion] = useState(0);
   const codeId = useId();
+  const toolbar = useRovingToolbar();
   // Sem escolha, o exemplo segue o site; escolhido, fica no tema dele.
   const theme = chosen ?? site;
   const nextTheme: Theme = theme === "dark" ? "light" : "dark";
-
-  const live = (
-    <div key={version} className={exampleLayoutClass[layout]}>
-      <Suspense
-        fallback={
-          <p role="status" className="m-0 text-ui text-muted-foreground">
-            {text.loading}
-          </p>
-        }
-      >
-        {children}
-      </Suspense>
-    </div>
-  );
+  const inPage = width === "desktop" && theme === site;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      {width === "desktop" ? (
-        chosen ? (
-          <ThemeScope theme={chosen}>{live}</ThemeScope>
-        ) : (
-          <div className="bg-background text-foreground">{live}</div>
-        )
+      {inPage ? (
+        <div
+          key={version}
+          className={cn("bg-background text-foreground", exampleLayoutClass[layout])}
+        >
+          <Suspense
+            fallback={
+              <p role="status" className="m-0 text-ui text-muted-foreground">
+                {text.loading}
+              </p>
+            }
+          >
+            {children}
+          </Suspense>
+        </div>
       ) : (
         <ExampleFrame
           key={version}
@@ -200,26 +228,30 @@ export function Example({
       <div
         role="toolbar"
         aria-label={text.toolbar(title)}
+        aria-orientation="horizontal"
+        {...toolbar}
         className="flex items-center gap-1 border-t border-border px-2 py-1 text-muted-foreground"
       >
         <ToolbarIconButton label={text.themeTo[nextTheme]} onClick={() => setChosen(nextTheme)}>
           <ContrastIcon aria-hidden />
         </ToolbarIconButton>
-        <span aria-hidden className="mx-1 h-5 w-px bg-border max-md:hidden" />
-        <ButtonToggle
-          label={text.width}
-          variant="text"
-          iconOnly
-          mandatory
-          value={[width]}
-          onValueChange={([next]) => next && setWidth(next as ExampleWidth)}
-          className="max-md:hidden"
-          items={[
-            { value: "mobile", label: text.widths.mobile, icon: <SmartphoneIcon aria-hidden /> },
-            { value: "tablet", label: text.widths.tablet, icon: <TabletIcon aria-hidden /> },
-            { value: "desktop", label: text.widths.desktop, icon: <MonitorIcon aria-hidden /> },
-          ]}
-        />
+        {/* As larguras: no celular, a página já é a largura estreita. */}
+        <div
+          role="group"
+          aria-label={text.width}
+          className="flex items-center gap-1 border-s border-border ps-2 max-md:hidden"
+        >
+          {(["mobile", "tablet", "desktop"] as const).map((option) => (
+            <ToolbarIconButton
+              key={option}
+              label={text.widths[option]}
+              pressed={width === option}
+              onClick={() => setWidth(option)}
+            >
+              {widthIcons[option]}
+            </ToolbarIconButton>
+          ))}
+        </div>
         <Button
           variant="text"
           size="sm"
@@ -228,12 +260,14 @@ export function Example({
           aria-expanded={codeOpen}
           aria-controls={codeId}
           onClick={() => setCodeOpen((open) => !open)}
+          data-toolbar-item=""
         >
           {codeOpen ? text.hideCode : text.showCode}
         </Button>
         <CodeBlockCopyButton
           value={files[0]?.source ?? ""}
           className="size-11 text-muted-foreground sm:size-9"
+          data-toolbar-item=""
         />
         <ToolbarIconButton label={text.restore} onClick={() => setVersion((at) => at + 1)}>
           <RotateCcwIcon aria-hidden />

@@ -1,7 +1,6 @@
 import { CodeBlock } from "@geminexus/reactify/components/content/code-block/code-block";
 import { Tabs } from "@geminexus/reactify/components/navigation/tabs/tabs";
 import { cn } from "@geminexus/reactify/helpers";
-import { useState } from "react";
 
 import { useSiteLocale } from "../i18n";
 
@@ -32,7 +31,6 @@ export interface CodeViewProps {
  */
 export function CodeView({ files, className }: CodeViewProps) {
   const { messages } = useSiteLocale();
-  const [open, setOpen] = useState(files[0]?.name ?? "");
   if (files.length === 1) {
     const [file] = files;
     return (
@@ -47,8 +45,7 @@ export function CodeView({ files, className }: CodeViewProps) {
   return (
     <Tabs
       label={messages.componentDoc.example.files}
-      value={open}
-      onValueChange={setOpen}
+      defaultValue={files[0]?.name}
       className={className}
       classNames={{ list: "px-2", tab: "font-mono text-meta", panel: "pt-0" }}
       tabs={files.map((file) => ({

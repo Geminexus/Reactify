@@ -28,7 +28,7 @@ export default defineConfig({
         rehypePlugins: [rehypeSlug, rehypeToc],
       }),
     },
-    contentIndex(contentDir),
+    contentIndex(contentDir, path.resolve(import.meta.dirname, "examples")),
     tailwindcss(),
     reactRouter(),
   ],

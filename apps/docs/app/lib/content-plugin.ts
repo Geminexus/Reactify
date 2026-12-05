@@ -11,11 +11,14 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
  * (`ContentEntry[]`), o frontmatter de todas as páginas, lido no Node. O menu
  * e o anterior/próxima leem o índice sem carregar o corpo de cada página.
  * Mudar uma página no dev invalida o índice e recarrega; criar ou apagar uma
- * reinicia o servidor (as rotas mudam).
+ * reinicia o servidor (as rotas mudam). Criar ou apagar um exemplo de
+ * `examplesDir` também reinicia: a rota `/_exemplo/<id>` só existe com algum.
  */
-export function contentIndex(contentDir: string): Plugin {
+export function contentIndex(contentDir: string, examplesDir: string): Plugin {
   const inContent = (file: string) =>
     file.startsWith(contentDir + path.sep) && (file.endsWith(".mdx") || DOC_FILE.test(file));
+  const isExample = (file: string) =>
+    file.startsWith(examplesDir + path.sep) && file.endsWith(".example.tsx");
   return {
     name: "docs-content-index",
     resolveId(id) {
@@ -38,7 +41,7 @@ export function contentIndex(contentDir: string): Plugin {
       // Página nova ou apagada muda as rotas, que o `app/routes.ts` lê do
       // disco ao subir: o servidor reinicia para relê-las.
       const restart = (file: string) => {
-        if (inContent(file)) void server.restart();
+        if (inContent(file) || isExample(file)) void server.restart();
       };
       server.watcher.on("add", restart);
       server.watcher.on("change", reload);

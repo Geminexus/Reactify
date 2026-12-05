@@ -138,6 +138,10 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
   const object = docLiteral(tree);
   if (!object) fail(file, "o arquivo deve exportar `defineComponentDoc({ … })`.");
   const [locale, ...rest] = file.replace(DOC_FILE, "").split("/");
+  // A rota e o carregamento (`app/doc/docs.ts`) só cobrem `componentes/`.
+  if (rest.length !== 2 || rest[0] !== "componentes") {
+    fail(file, "a página de componente fica em `<idioma>/componentes/<slug>.doc.ts`.");
+  }
   const slug = literal(file, object, "slug");
   const fileSlug = rest[rest.length - 1];
   if (slug !== fileSlug) {
@@ -169,7 +173,7 @@ function listFiles(dir: string, accept: (file: string) => boolean): string[] {
  * páginas de componente (`componentes/<slug>.doc.ts`).
  */
 export function readContent(contentDir: string): SourcePage[] {
-  return listFiles(contentDir, (file) => file.endsWith(".mdx") || DOC_FILE.test(file)).map(
+  const pages = listFiles(contentDir, (file) => file.endsWith(".mdx") || DOC_FILE.test(file)).map(
     (file) => {
       const source = readFileSync(path.join(contentDir, file), "utf8");
       return file.endsWith(".mdx")
@@ -177,6 +181,22 @@ export function readContent(contentDir: string): SourcePage[] {
         : { file, kind: "doc" as const, entry: entryFromDoc(file, source) };
     },
   );
+  assertUniqueSlugs(pages);
+  return pages;
+}
+
+/**
+ * Lança quando dois arquivos do mesmo idioma dão o mesmo endereço (um `.mdx`
+ * e um `.doc.ts`, ou `.doc.ts` e `.doc.tsx`): só um viraria a página.
+ */
+export function assertUniqueSlugs(pages: readonly SourcePage[]): void {
+  const seen = new Map<string, string>();
+  for (const page of pages) {
+    const key = `${page.entry.locale}:${page.entry.slug}`;
+    const other = seen.get(key);
+    if (other) fail(page.file, `o endereço já é de content/${other}. Apague um dos dois.`);
+    seen.set(key, page.file);
+  }
 }
 
 export { EXAMPLE_FILE, exampleIds };

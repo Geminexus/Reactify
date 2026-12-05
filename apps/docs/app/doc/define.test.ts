@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { createDocRegistry, docToc, type ComponentDoc, type ExampleRef } from "./define";
 
@@ -29,6 +29,19 @@ const registry = () =>
 describe("defineComponentDoc", () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   afterEach(() => error.mockClear());
+  afterAll(() => error.mockRestore());
+
+  it("avisa quando um ExampleRef feito à mão traz import que o leitor não copia", () => {
+    const handmade: ExampleRef = {
+      ...example("chip-status"),
+      files: [{ name: "status.tsx", source: 'import { pedidos } from "../fixtures/pedidos";' }],
+    };
+    registry().define(
+      doc({ guide: { props: [], examples: [{ title: "x", text: "", example: handmade }] } }),
+    );
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toMatch(/status\.tsx.*\.\.\/fixtures\/pedidos/s);
+  });
 
   it("devolve o doc sem aviso quando tudo existe", () => {
     const given = doc({ api: ["Chip", "ChipGroup"] });

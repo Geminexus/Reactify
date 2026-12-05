@@ -108,6 +108,8 @@ export interface ComponentDocMessages {
     figure: (name: string) => string;
     /** Partes que o estado desenhado não mostra. */
     otherStates: string;
+    /** Nome da raiz na legenda (a parte de `className`). */
+    root: string;
   };
 }
 
@@ -227,6 +229,7 @@ export const ptBR: SiteMessages = {
     anatomy: {
       figure: (name) => `${name} com as partes numeradas`,
       otherStates: "Em outros estados:",
+      root: "Raiz",
     },
   },
 };
