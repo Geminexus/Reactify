@@ -244,4 +244,24 @@ describe("List com columns", () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining("`columns` só vale"));
     error.mockRestore();
   });
+
+  it.each([
+    ["com a grade em algum breakpoint, não avisa", { base: "media", lg: "grid" } as const, false],
+    ["sem a grade em breakpoint nenhum, avisa", { base: "simple", lg: "media" } as const, true],
+  ])("columns com layout por breakpoint: %s", (_, layout, warns) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <List
+        layout={layout}
+        label="Clientes"
+        items={[padaria]}
+        columns={2}
+        render={(row) => ({ id: row.id, title: row.name })}
+      />,
+    );
+
+    const warned = error.mock.calls.some(([message]) => String(message).includes("`columns`"));
+    expect(warned).toBe(warns);
+    error.mockRestore();
+  });
 });

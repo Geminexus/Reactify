@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CheckIcon, DownloadIcon, SaveIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 
 import { Button, SUCCESS_VISIBLE_MS, type ButtonProps } from "./button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
@@ -610,6 +611,20 @@ describe("Button por breakpoint", () => {
       </ResponsiveScopeProvider>,
     );
     expect(screen.getByRole("button")).toHaveClass(...classes);
+  });
+
+  it("só ícone no celular: no servidor sai o da base, sem o rótulo", () => {
+    const html = renderToString(
+      <Button
+        size={{ mobile: "icon" }}
+        aria-label="Exportar pedidos"
+        prependIcon={<DownloadIcon />}
+      >
+        Baixar planilha
+      </Button>,
+    );
+    expect(html).toContain('aria-label="Exportar pedidos"');
+    expect(html).not.toContain("Baixar planilha");
   });
 
   // O padrão por breakpoint do `KitDefaults` compõe com a instância: onde a

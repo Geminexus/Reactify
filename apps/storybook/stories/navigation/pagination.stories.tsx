@@ -279,6 +279,7 @@ export const PorBreakpoint = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Primeira página" })).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Página 5" })).toBeNull();
+    // Só o `edges` mostra o resumo curto; o `numbers` diria "Página 5 de 12".
+    await expect(canvas.getByText("5 de 12")).toBeVisible();
   },
 });

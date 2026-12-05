@@ -144,10 +144,10 @@ describe("store de medida", () => {
       return <div ref={setPanel}>{`colunas ${columns}`}</div>;
     }
     render(<Grid />);
-    expect(screen.getByText("colunas 3")).toBeInTheDocument();
-
-    resize(500);
     expect(screen.getByText("colunas 1")).toBeInTheDocument();
+
+    resize(900);
+    expect(screen.getByText("colunas 3")).toBeInTheDocument();
   });
 
   it("no StrictMode, o observer compartilhado termina sem nada observado", () => {

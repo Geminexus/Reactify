@@ -84,7 +84,8 @@ const noSubscribe = () => () => {};
  * envolva o trecho em `<ResponsiveScopeProvider scope="screen">` (ou repasse
  * `breakpointsOf="screen"`). Renderiza de novo só quando o
  * breakpoint muda. No servidor (e antes de medir o contêiner) vale o breakpoint
- * `server`, `xl` por padrão. Com valor simples (não objeto por breakpoint),
+ * `server`, `base` por padrão (o mesmo do CSS mobile-first: a troca acontece na
+ * hidratação). Com valor simples (não objeto por breakpoint),
  * nada é assinado nem medido: devolve o valor e não renderiza de novo quando a
  * tela cruza um breakpoint.
  *
@@ -100,13 +101,14 @@ export function useResponsiveValue<T>(
   value: Responsive<T>,
   options: {
     container?: ElementTarget;
+    /** O breakpoint no servidor e antes de medir o contêiner. Padrão `base`. */
     server?: KitBreakpointName;
     fallback?: T;
     /** A origem do valor nos avisos de dev (`"Tabs.direction"`). */
     label?: string;
   } = {},
 ): T | undefined {
-  const { server = "xl", fallback, label } = options;
+  const { server = "base", fallback, label } = options;
   const { mobileBreakpoint } = useKit().display;
   const scoped = useResponsiveScopeContainer();
   // Valor simples não depende do breakpoint: nada é assinado nem medido, e a

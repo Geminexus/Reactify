@@ -904,7 +904,8 @@ do Tailwind) não segue essa troca.
 
 No servidor, sem `matchMedia`, vale o desktop: o `useDisplay` dá
 `name: "xl"` e `mobile: false`, o `useBreakpoint` dá o `server` (padrão
-`true`) e o `useResponsiveValue`, o breakpoint `server` (padrão `xl`). Antes da
+`true`) e o `useResponsiveValue`, o breakpoint `server` (padrão `base`, o mesmo
+do CSS mobile-first; a peça troca na hidratação). Antes da
 primeira medida, o `useContainerDisplay` dá `name: "xl"` com
 `measured: false`, e o `useElementSize`, `undefined`. No jsdom sem dublê de
 `matchMedia` vale o mesmo, e sem `ResizeObserver` o elemento nunca é medido.

@@ -451,10 +451,7 @@ export function Drawer(allProps: DrawerProps) {
 // cria para o conteúdo. No servidor, o modo `base`: o HTML sai como antes da
 // engine de breakpoints.
 function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
-  return (
-    useResponsiveValue(value, { server: "base", fallback: "permanent", label: "Drawer.mode" }) ??
-    "permanent"
-  );
+  return useResponsiveValue(value, { fallback: "permanent", label: "Drawer.mode" }) ?? "permanent";
 }
 
 /**

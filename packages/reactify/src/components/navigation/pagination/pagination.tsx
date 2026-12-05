@@ -8,7 +8,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { warnOnce } from "../../../lib/dev-warning";
-import type { Responsive } from "../../../lib/breakpoints";
+import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import {
@@ -255,9 +255,9 @@ export function Pagination(allProps: PaginationProps) {
     defaultPage = 1,
     pageCount,
     onPageChange,
-    disabled = false,
+    disabled: disabledProp,
     density = "default",
-    rounded,
+    rounded: roundedProp,
     layout: layoutProp,
     showEdges = false,
     siblings,
@@ -267,10 +267,13 @@ export function Pagination(allProps: PaginationProps) {
     slots,
     ...rest
   } = useKitDefaults("Pagination", allProps, { density: "default", layout: "numbers" });
+  // As de valor sem breakpoint: objeto avisa em dev e fica no padrão.
+  const accepted = paginationResponsiveProps;
+  const disabled = withoutBreakpoints(disabledProp, "Pagination.disabled", accepted) ?? false;
+  const rounded = withoutBreakpoints(roundedProp, "Pagination.rounded", accepted);
   // Troca os botões que existem: por JS, com o da `base` no servidor.
   const layout =
     useResponsiveValue(layoutProp ?? "numbers", {
-      server: "base",
       fallback: "numbers",
       label: "Pagination.layout",
     }) ?? "numbers";

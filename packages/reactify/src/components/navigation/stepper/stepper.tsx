@@ -331,7 +331,6 @@ function warnInvalidUse(props: StepperProps, wizard: boolean, anyClickable: bool
 function useStepperLayout(value: Responsive<StepperLayout>): StepperLayout {
   return (
     useResponsiveValue<StepperLayout>(value, {
-      server: "base",
       fallback: "horizontal",
       label: "Stepper.layout",
     }) ?? "horizontal"

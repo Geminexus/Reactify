@@ -1,4 +1,5 @@
 import { StrictMode, type ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,6 +10,11 @@ import { stubMatchMedia } from "../test/match-media";
 import { getScreenSnapshot, subscribeScreen } from "./display-store";
 import { useResponsiveValue } from "./use-container-display";
 import { useBreakpoint, useDisplay } from "./use-display";
+
+function Columns() {
+  const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 });
+  return <span>{`colunas ${columns}`}</span>;
+}
 
 /** Casa as consultas `min-width` até os breakpoints dados (a tela tem esta largura). */
 function upTo(...rems: number[]) {
@@ -108,8 +114,13 @@ describe("store da tela", () => {
     unmount();
 
     vi.stubGlobal("matchMedia", undefined);
-    const fallback = renderHook(() => useResponsiveValue(columns, { server: "base" }));
-    expect(fallback.result.current).toBe(1);
+    const fallback = renderHook(() => useResponsiveValue(columns, { server: "lg" }));
+    expect(fallback.result.current).toBe(3);
+  });
+
+  it("useResponsiveValue sem `server` vale a `base` no servidor", () => {
+    const html = renderToString(<Columns />);
+    expect(html).toContain("colunas 1");
   });
 
   it("useResponsiveValue aceita `mobile`, pelo mobileBreakpoint do provider", () => {
@@ -137,8 +148,8 @@ describe("store da tela", () => {
       );
     }
     const columns = { base: 1, sm: 2, md: 3 };
-    // Sem caixa (jsdom), o contêiner não é medido: vale o `server` (`xl`), não o `sm` da tela.
+    // Sem caixa (jsdom), o contêiner não é medido: vale o `server` (`base`), não o `sm` da tela.
     const { result } = renderHook(() => useResponsiveValue(columns), { wrapper: Wrapper });
-    expect(result.current).toBe(3);
+    expect(result.current).toBe(1);
   });
 });
