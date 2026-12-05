@@ -71,6 +71,31 @@ describe("Button carregando", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("loading com filho elemento mantém o rótulo no nome acessível", () => {
+    render(
+      <Button loading>
+        <span>Salvar pedido</span>
+      </Button>,
+    );
+
+    expect(screen.getByRole("button", { name: "Salvar pedido" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
+
+  it("loading com prependIcon troca só o ícone", () => {
+    render(
+      <Button loading prependIcon={<SaveIcon data-testid="icone" />}>
+        Salvar pedido
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Salvar pedido" });
+    expect(screen.queryByTestId("icone")).toBeNull();
+    expect(button.querySelector("[data-slot=button-spinner]")).not.toBeNull();
+  });
+
   it("volta a disparar o clique quando termina de carregar", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
