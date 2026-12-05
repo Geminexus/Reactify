@@ -314,7 +314,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
             <Stepper
               layout="compact"
               steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
-              current={String(stepIndex)}
+              value={String(stepIndex)}
             />
           )}
           {load === "loading" && <LoadingFields />}

@@ -156,7 +156,7 @@ function Showcase() {
           Gerando
         </Chip>
       </div>
-      <Stepper steps={orderSteps} current="payment" label="Etapas do pedido" />
+      <Stepper steps={orderSteps} value="payment" label="Etapas do pedido" />
       <Pagination page={2} pageCount={4} onPageChange={() => {}} />
     </div>
   );
