@@ -38,6 +38,9 @@ const widthIcons: Record<ExampleWidth, ReactNode> = {
 /** Altura de app da moldura de casca (`layout: "app"`). */
 export const APP_HEIGHT = 640;
 
+/** Altura mínima do `iframe`: um menu de alguns itens ou uma confirmação cabem inteiros. */
+export const FRAME_MIN_HEIGHT = 420;
+
 /** O quadro do exemplo em cada layout: centrado, na largura do conteúdo ou em altura de app. */
 export const exampleLayoutClass: Record<Layout, string> = {
   inline: "flex min-h-32 flex-wrap items-center justify-center gap-3 p-6 md:px-6 md:py-9",
@@ -119,7 +122,10 @@ function ExampleFrame({
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [id]);
-  const frameHeight = layout === "app" ? APP_HEIGHT : (height ?? measured ?? 160);
+  // O piso deixa caber o que o exemplo abre por cima (menu, confirmação,
+  // diálogo): no `iframe`, a sobreposição não passa da altura do quadro.
+  const frameHeight =
+    layout === "app" ? APP_HEIGHT : (height ?? Math.max(measured ?? 0, FRAME_MIN_HEIGHT));
   const full = width === "desktop";
   return (
     <div className={cn("flex overflow-x-auto", !full && "bg-muted p-4")}>
@@ -151,7 +157,12 @@ export interface ExampleProps {
   files: readonly CodeFile[];
   /** O tema com que o exemplo abre; sem ele, o do site no momento. */
   theme?: Theme;
-  /** Altura fixa do quadro nas larguras de celular e tablet; sem ela, a do conteúdo. */
+  /**
+   * Altura fixa do `iframe` (Celular, Tablet, e Desktop num tema diferente do
+   * site); sem ela, a do conteúdo, com piso de `FRAME_MIN_HEIGHT` para caber
+   * menu e diálogo abertos. Não vale para `layout: "app"` (640) nem para o
+   * exemplo desenhado na própria página.
+   */
   height?: number;
   layout?: Layout;
   /** O exemplo, desenhado na própria página (largura Desktop, no tema do site). */

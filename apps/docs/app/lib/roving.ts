@@ -1,3 +1,4 @@
+import { useElementSize } from "@geminexus/reactify/helpers";
 import { useCallback, useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent } from "react";
 
 /**
@@ -21,14 +22,28 @@ function itemsOf(bar: HTMLElement): HTMLElement[] {
   );
 }
 
+/**
+ * Qual item é a parada de Tab da barra: o da vez, se está à vista; senão o
+ * primeiro à vista (o da vez sumiu ou o corte o escondeu). -1 sem item à vista.
+ */
+export function rovingStop(items: readonly { visible: boolean; current: boolean }[]): number {
+  const current = items.findIndex((item) => item.current && item.visible);
+  return current >= 0 ? current : items.findIndex((item) => item.visible);
+}
+
 // Uma parada de Tab: o item da vez fica com `tabIndex` 0 e os outros com -1.
 function settle(bar: HTMLElement, active?: HTMLElement): void {
-  const items = itemsOf(bar);
-  const current = active && items.includes(active) ? active : items.find((i) => i.tabIndex === 0);
-  const chosen = current ?? items[0];
-  for (const item of bar.querySelectorAll<HTMLElement>("[data-toolbar-item]")) {
-    item.tabIndex = item === chosen ? 0 : -1;
-  }
+  const all = [...bar.querySelectorAll<HTMLElement>("[data-toolbar-item]")];
+  const visible = new Set(itemsOf(bar));
+  const stop = rovingStop(
+    all.map((item) => ({
+      visible: visible.has(item),
+      current: active ? item === active : item.tabIndex === 0,
+    })),
+  );
+  all.forEach((item, index) => {
+    item.tabIndex = index === stop ? 0 : -1;
+  });
 }
 
 /**
@@ -42,7 +57,11 @@ function settle(bar: HTMLElement, active?: HTMLElement): void {
  */
 export function useRovingToolbar() {
   const ref = useRef<HTMLDivElement>(null);
-  // A cada render: item novo, item que sumiu ou que o corte escondeu.
+  // A largura da barra muda quando o corte esconde ou mostra itens (as
+  // larguras somem abaixo de `md`): medir a barra faz um novo render, e a
+  // parada se reacomoda nele.
+  useElementSize(ref);
+  // A cada render: item novo, que sumiu ou que o corte escondeu.
   useLayoutEffect(() => {
     if (ref.current) settle(ref.current);
   });

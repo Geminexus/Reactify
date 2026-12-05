@@ -1,6 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { rovingTarget } from "./roving";
+import { rovingStop, rovingTarget } from "./roving";
+
+describe("rovingStop", () => {
+  it("mantém a parada no item da vez quando ele está à vista", () => {
+    expect(
+      rovingStop([
+        { visible: true, current: false },
+        { visible: true, current: true },
+      ]),
+    ).toBe(1);
+  });
+
+  it("passa a parada ao primeiro item à vista quando o da vez some (corte abaixo de md)", () => {
+    expect(
+      rovingStop([
+        { visible: false, current: false },
+        { visible: false, current: true },
+        { visible: true, current: false },
+        { visible: true, current: false },
+      ]),
+    ).toBe(2);
+  });
+
+  it("dá -1 sem nenhum item à vista", () => {
+    expect(rovingStop([{ visible: false, current: true }])).toBe(-1);
+  });
+});
 
 describe("rovingTarget", () => {
   it("anda com as setas e dá a volta nas pontas", () => {
