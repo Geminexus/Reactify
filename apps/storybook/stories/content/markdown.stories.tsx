@@ -214,11 +214,9 @@ export const TabelaLarga = meta.story({
     range.selectNodeContents(canvas.getByText("R$ 1.345,60"));
     const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
     await expect(lines.size).toBe(1);
-    // A ponta que esconde coluna esmaece (degradê na máscara) e se marca, como no ButtonToggle.
+    // A ponta que esconde coluna se marca em `data-scroll-*`, como no ButtonToggle.
     await waitFor(() => expect(frame).toHaveAttribute("data-scroll-end"));
     await expect(frame).not.toHaveAttribute("data-scroll-start");
-    await expect(getComputedStyle(frame).maskImage).toContain("linear-gradient");
-    await expect(getComputedStyle(frame).getPropertyValue("--fade-end")).not.toBe("0px");
     frame.scrollLeft = frame.scrollWidth;
     await waitFor(() => expect(frame).toHaveAttribute("data-scroll-start"));
     await expect(frame).not.toHaveAttribute("data-scroll-end");

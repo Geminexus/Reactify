@@ -1,5 +1,7 @@
 import {
   useCallback,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -31,7 +33,7 @@ import {
 } from "../../../primitives/drawer";
 import { matchesMobile } from "../../../hooks/use-mobile";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import type { Responsive } from "../../../lib/breakpoints";
@@ -197,6 +199,20 @@ export const dialogParts = [
 ] as const;
 export type DialogPart = (typeof dialogParts)[number];
 
+/** Os atributos `data-*` estáveis do Dialog (`StateAttribute`). */
+export const dialogStates = [
+  {
+    part: "body",
+    attr: "data-scroll-start",
+    when: "O corpo rola e há conteúdo escondido acima da vista.",
+  },
+  {
+    part: "body",
+    attr: "data-scroll-end",
+    when: "O corpo rola e há conteúdo escondido abaixo da vista.",
+  },
+] as const satisfies readonly StateAttribute<DialogPart>[];
+
 type ChangeReason = DialogPrimitive.Root.ChangeEventReason | DrawerPrimitive.Root.ChangeEventReason;
 
 interface ChangeDetails {
@@ -354,6 +370,7 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * </Dialog>
  */
 export function Dialog(allProps: DialogProps) {
+  const titleId = useId();
   const {
     open: givenOpen,
     defaultOpen,
@@ -519,6 +536,7 @@ export function Dialog(allProps: DialogProps) {
             />
             <SheetHeader
               title={title}
+              titleId={titleId}
               description={description}
               closable={closable}
               loading={loading}
@@ -528,6 +546,7 @@ export function Dialog(allProps: DialogProps) {
               withForm(
                 <>
                   <DialogBody
+                    labelledBy={titleId}
                     className={cn(
                       "min-h-0 flex-1 px-4 py-2",
                       // Sem rodapé, o corpo é que sobe da barra de gestos.
@@ -581,7 +600,10 @@ export function Dialog(allProps: DialogProps) {
         >
           {/* Sem o X, o título usa a largura que ele reservava. */}
           <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
-            <DialogTitle className={cn("text-title leading-snug text-balance", classNames?.title)}>
+            <DialogTitle
+              id={titleId}
+              className={cn("text-title leading-snug text-balance", classNames?.title)}
+            >
               {title}
             </DialogTitle>
             {hasContent(description) && (
@@ -593,7 +615,10 @@ export function Dialog(allProps: DialogProps) {
           {scoped(
             withForm(
               <>
-                <DialogBody className={cn("min-h-0 px-6 py-1", classNames?.body)}>
+                <DialogBody
+                  labelledBy={titleId}
+                  className={cn("min-h-0 px-6 py-1", classNames?.body)}
+                >
                   {body}
                 </DialogBody>
                 {footer && (
@@ -620,17 +645,33 @@ export function Dialog(allProps: DialogProps) {
  * ButtonToggle, no eixo vertical) e se marca em `data-scroll-start` e
  * `data-scroll-end`: a linha não é cortada seca por trás do cabeçalho ou do rodapé.
  */
-function DialogBody({ className, children }: { className?: string; children: ReactNode }) {
+function DialogBody({
+  className,
+  children,
+  labelledBy,
+}: {
+  className?: string;
+  children: ReactNode;
+  /** O id do título do diálogo: dá nome à região quando o corpo vira parada de Tab. */
+  labelledBy: string;
+}) {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(element, children, "block");
+  const [needsStop, setNeedsStop] = useState(false);
+  const scrolls = edges.start || edges.end;
   // Corpo que rola e sem nada focável dentro: sem uma parada de Tab, o teclado
-  // não alcança o que passa da caixa (as setas rolam).
-  const needsStop =
-    (edges.start || edges.end) && element !== null && tabbable(element).length === 0;
+  // não alcança o que passa da caixa (as setas rolam). A varredura roda depois
+  // do commit, no DOM já atualizado, e a cada troca de conteúdo: etapa nova de
+  // mesmas pontas não herda a decisão da anterior.
+  useLayoutEffect(() => {
+    setNeedsStop(scrolls && element !== null && tabbable(element).length === 0);
+  }, [element, scrolls, children]);
   return (
     <div
       ref={setElement}
       tabIndex={needsStop ? 0 : undefined}
+      role={needsStop ? "region" : undefined}
+      aria-labelledby={needsStop ? labelledBy : undefined}
       onScroll={measure}
       data-slot="dialog-body"
       data-scroll-start={edges.start || undefined}
@@ -647,6 +688,7 @@ function DialogBody({ className, children }: { className?: string; children: Rea
 
 interface SheetHeaderProps {
   title: ReactNode;
+  titleId: string;
   description?: ReactNode;
   closable: boolean;
   loading: boolean;
@@ -654,7 +696,14 @@ interface SheetHeaderProps {
 }
 
 /** Cabeçalho do sheet: título, descrição e o X no canto (com `closable`). */
-function SheetHeader({ title, description, closable, loading, classNames }: SheetHeaderProps) {
+function SheetHeader({
+  title,
+  titleId,
+  description,
+  closable,
+  loading,
+  classNames,
+}: SheetHeaderProps) {
   return (
     <DrawerHeader
       className={cn("relative pb-2 text-left", closable && "pr-14", classNames?.header)}
@@ -662,6 +711,7 @@ function SheetHeader({ title, description, closable, loading, classNames }: Shee
       {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
           à esquerda, como a descrição. */}
       <DrawerTitle
+        id={titleId}
         className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
       >
         {title}

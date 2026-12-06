@@ -717,6 +717,94 @@ export const TextosLongos = meta.story({
   ),
 });
 
+/** Etapa 1 com campo e etapa 2 de resumo longo: as duas rolam com a mesma ponta. */
+function StepSwap() {
+  const [step, setStep] = useState(1);
+  return (
+    <Dialog
+      trigger={renameTrigger}
+      title="Conferir pedido"
+      actions={() => (
+        <Button variant="flat" color="primary" onClick={() => setStep(2)}>
+          Avançar
+        </Button>
+      )}
+    >
+      {step === 1 ? (
+        <div className="flex flex-col gap-3">
+          <input aria-label="Nota da conferência" className={fieldClass} />
+          {Array.from({ length: 24 }, (_, index) => (
+            <p key={index} className="text-body">
+              Volume {index + 1} do pedido 2026-0457, conferido na doca.
+            </p>
+          ))}
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-3 text-body">
+          {Array.from({ length: 24 }, (_, index) => (
+            <li key={index}>Resumo do volume {index + 1}, somente leitura.</li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
+  );
+}
+
+export const CorpoLongoComCampo = meta.story({
+  name: "Corpo longo com campo",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O corpo rola, mas o campo dentro já é uma parada de Tab: o corpo não ganha outra. Na troca para um resumo sem campo, com as mesmas pontas, o corpo passa a ser a parada.",
+      },
+    },
+  },
+  render: () => <StepSwap />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Conferir pedido" });
+    const body = dialog.querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    if (!body) throw new Error("O corpo do diálogo não foi renderizado.");
+    await waitFor(() => expect(body).toHaveAttribute("data-scroll-end"));
+    await expect(body).not.toHaveAttribute("tabindex");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Avançar" }));
+    await expect(within(dialog).queryByLabelText("Nota da conferência")).toBeNull();
+    await waitFor(() => expect(body).toHaveAttribute("tabindex", "0"));
+    await expect(body).toHaveAttribute("data-scroll-end");
+  },
+});
+
+export const CorpoCurtoSemParada = meta.story({
+  name: "Corpo curto sem parada",
+  parameters: {
+    docs: {
+      description: {
+        story: "O corpo que não rola não ganha parada de Tab nem papel.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger} actions={renameActions}>
+      <p className="text-body">Nome curto, cabe na caixa.</p>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const body = dialog.querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    if (!body) throw new Error("O corpo do diálogo não foi renderizado.");
+    await expect(body).not.toHaveAttribute("data-scroll-end");
+    await expect(body).not.toHaveAttribute("tabindex");
+    await expect(body).not.toHaveAttribute("role");
+  },
+});
+
 export const CorpoLongoNoCelular = meta.story({
   name: "Corpo longo no celular",
   globals: phone,
@@ -746,7 +834,10 @@ export const CorpoLongoNoCelular = meta.story({
     if (!body) throw new Error("O corpo do diálogo não foi renderizado.");
     await waitFor(() => expect(body).toHaveAttribute("data-scroll-end"));
     await expect(body).not.toHaveAttribute("data-scroll-start");
-    await expect(getComputedStyle(body).maskImage).toContain("linear-gradient");
+    // Sem nada focável dentro, o corpo vira a parada de Tab, com papel e nome.
+    await expect(body).toHaveAttribute("tabindex", "0");
+    await expect(body).toHaveAttribute("role", "region");
+    await expect(within(dialog).getByRole("region", { name: "Renomear projeto" })).toBe(body);
     body.scrollTop = body.scrollHeight;
     await waitFor(() => expect(body).toHaveAttribute("data-scroll-start"));
     await expect(body).not.toHaveAttribute("data-scroll-end");
