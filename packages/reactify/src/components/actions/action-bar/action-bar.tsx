@@ -155,7 +155,7 @@ export function ActionBar(allProps: ActionBarProps) {
   // O início, pelo observer compartilhado do kit. O texto entra nos deps: cortado,
   // ele cresce sem mudar a caixa do início.
   const startSize = useElementMeasure(start, startWidth, 0, [text]);
-  const { icons } = useKit();
+  const { icons, messages } = useKit();
   const visible = visibleActions(actions);
   const resolved = visible.map((action) => ({ action, overflow: resolveOverflow(action) }));
   const showPrimary = primaryAction && primaryAction.show !== false;
@@ -220,7 +220,8 @@ export function ActionBar(allProps: ActionBarProps) {
   const hasActions = showPrimary || visible.length > 0;
   // Recolhida só com a primária, ela e "Mais ações" ficam na mesma linha; com
   // `never` à vista, a linha pode quebrar.
-  const wrap = collapsed && inline.length === 0 ? "flex-nowrap" : "flex-wrap";
+  const onlyPrimary = collapsed && inline.length === 0;
+  const wrap = onlyPrimary ? "flex-nowrap" : "flex-wrap";
 
   // Combinações que a barra não segue: avisa como corrigir.
   const destructiveShown = resolved
@@ -326,7 +327,7 @@ export function ActionBar(allProps: ActionBarProps) {
               className={classNames?.action}
             />
           ))}
-          {!collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
+          {!onlyPrimary && <ActionMenu actions={overflow} rounded={innerRounded} />}
           {showPrimary && (
             <ActionButton
               action={primaryAction}
@@ -337,18 +338,21 @@ export function ActionBar(allProps: ActionBarProps) {
               className={cn(collapsed && "max-sm:flex-1", classNames?.primary)}
             />
           )}
-          {/* Recolhida, "Mais ações" vai ao fim, na mesma linha da primária. */}
-          {collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
+          {/* Recolhida só com a primária, "Mais ações" vai ao fim, na mesma linha
+              dela. Com `never` à vista, fica antes dela: sem lugar, a primária
+              desce sozinha e ocupa a linha. */}
+          {onlyPrimary && <ActionMenu actions={overflow} rounded={innerRounded} />}
         </div>
       )}
       {withGhost && (
         // O molde: cada botão na largura natural, invisível, inerte e fora da
-        // leitura, recortado na largura da barra (não cria rolagem). A medida
-        // sai dele, nunca dos botões à vista, então não depende do resultado.
+        // leitura, numa caixa de tamanho 0 que recorta tudo (não cria rolagem
+        // nem conta como texto cortado). A medida sai dele, nunca dos botões à
+        // vista, então não depende do resultado.
         <div
           aria-hidden
           inert
-          className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden"
+          className="pointer-events-none invisible absolute start-0 top-0 size-0 overflow-hidden"
         >
           <div ref={setGhost} className="flex w-max items-center">
             {candidates.map(({ action }) => (
@@ -370,7 +374,13 @@ export function ActionBar(allProps: ActionBarProps) {
                 className={classNames?.primary}
               />
             )}
-            <Button variant="text" color="neutral" size="icon" rounded={innerRounded}>
+            <Button
+              variant="text"
+              color="neutral"
+              size="icon"
+              rounded={innerRounded}
+              aria-label={messages.moreActions}
+            >
               {icons.more}
             </Button>
           </div>

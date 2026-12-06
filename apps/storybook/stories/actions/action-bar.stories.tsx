@@ -536,7 +536,7 @@ export const RecolherPorPrioridade = meta.story({
     await expectPanel(
       canvasElement,
       "Painel de 320px",
-      ["Imprimir", "Enviar fatura", "Mais ações"],
+      ["Imprimir", "Mais ações", "Enviar fatura"],
       "collapsed",
     );
     // O menu guarda a ordem de `actions`, com a destrutiva no fim.
