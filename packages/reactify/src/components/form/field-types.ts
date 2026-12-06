@@ -247,11 +247,19 @@ export type FieldVariant = (typeof fieldVariants)[number];
  * marcar (checkbox, switch, radio) e o slider não têm moldura e não a aceitam.
  */
 export interface FieldBoxStyle {
+  /**
+   * Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido
+   * e o fio só embaixo.
+   *
+   * @default "outlined"
+   */
   variant?: FieldVariant;
   /**
    * Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem
    * a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`
    * do ancestral (`default` sem nenhum).
+   *
+   * @default "default"
    */
   density?: KitDensity;
   /** Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. */
