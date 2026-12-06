@@ -686,7 +686,7 @@ describe("hide nos padrões", () => {
     });
   });
 
-  it("`mobile` segue o mobileBreakpoint do provider, e o escopo de contêiner usa `@kit-`", () => {
+  it("`mobile` segue o mobileBreakpoint do provider e a tela, mesmo no escopo de contêiner", () => {
     function Wrapper({ children }: { children: ReactNode }) {
       return (
         <KitProvider display={{ mobileBreakpoint: "lg" }}>
@@ -698,7 +698,7 @@ describe("hide nos padrões", () => {
     const resolved = renderHook(() => useKitDefaults("Button", props), {
       wrapper: Wrapper,
     }).result.current;
-    expect(resolved).toEqual({ className: "@max-kit-lg:hidden" });
+    expect(resolved).toEqual({ className: "max-lg:hidden" });
   });
 });
 

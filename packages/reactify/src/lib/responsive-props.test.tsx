@@ -275,8 +275,9 @@ describe("props responsivas existentes", () => {
     it("colSpan", () => {
       const error = vi.spyOn(console, "error").mockImplementation(() => {});
       expect(colSpanClass({ mobile: 6 })).toBe("col-span-6 md:col-span-12");
+      // No contêiner, `mobile` segue a tela (o aparelho).
       expect(colSpanClass({ mobile: 6 }, { scope: "container", mobileBreakpoint: "lg" })).toBe(
-        "col-span-6 @kit-lg:col-span-12",
+        "col-span-6 lg:col-span-12",
       );
       expect(error).not.toHaveBeenCalled();
     });

@@ -378,7 +378,8 @@ export interface DensityClassOptions {
  * Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido
  * por CSS: uma classe por breakpoint, lida de tabelas estáticas (`md:` na tela,
  * `@kit-md:` com `scope: "container"`). `{ mobile: v }` vale `v` abaixo do
- * breakpoint de celular e, acima, o `fallback`; num objeto sem `base`, o
+ * breakpoint de celular e, acima, o `fallback`, sempre pela tela (`mobile` é
+ * o aparelho, mesmo no contêiner); num objeto sem `base`, o
  * `fallback` vale abaixo do primeiro breakpoint dado. Nas peças, as opções vêm do
  * escopo e do provider em vigor.
  *
@@ -400,17 +401,18 @@ export function densityClass(
     );
     fallback = "default";
   }
-  const table = densityTables[scale][scope];
-  if (density === undefined) return table.base[fallback] ?? "";
+  const tables = densityTables[scale];
+  if (density === undefined) return tables[scope].base[fallback] ?? "";
   // O mesmo laço do `responsiveClasses`, sem trazer o módulo dele (que lê o
-  // provider) para as fundações.
+  // provider) para as fundações. O que vem de `mobile` usa a tabela da tela.
   const entries = cssEntries<DensityStep>(density, {
+    scope,
     mobileBreakpoint: options.mobileBreakpoint,
     fallback,
     label: options.label,
   });
   return entries
-    .map(([breakpoint, step]) => table[breakpoint][step])
+    .map(([breakpoint, step, at]) => tables[at][breakpoint][step])
     .filter(Boolean)
     .join(" ");
 }

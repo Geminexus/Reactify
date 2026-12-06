@@ -8,8 +8,8 @@ export default function AcoesDoPedido() {
   const [aprovado, setAprovado] = useState(false);
   const { formatNumber } = useFormat();
   return (
-    // O cartão é o contêiner dos breakpoints: o `md` e o `mobile` de dentro
-    // seguem a largura dele, não a da tela.
+    // O cartão é o contêiner dos breakpoints: o `md` de dentro segue a
+    // largura dele; o `mobile` é o aparelho e segue sempre a tela.
     <Card breakpointsOf="container" className="w-full">
       <Stack
         direction={{ base: "vertical", md: "horizontal" }}

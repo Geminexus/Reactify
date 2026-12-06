@@ -3,6 +3,8 @@ import { useMemo, useSyncExternalStore } from "react";
 import {
   containerBreakpointName,
   isByBreakpoint,
+  mobileOrigin,
+  resolveFromMobile,
   resolveResponsive,
   type KitBreakpointName,
   type Responsive,
@@ -91,7 +93,9 @@ const noSubscribe = () => () => {};
  *
  * Aceita o atalho `mobile`, pelo `display.mobileBreakpoint` do `KitProvider`:
  * `{ mobile: v }` dá `v` abaixo dele e, acima, o `fallback` (sem ele,
- * `undefined`, e vale o padrão da peça).
+ * `undefined`, e vale o padrão da peça). `mobile` é o aparelho: segue sempre
+ * a tela, mesmo dentro de um contêiner (lá, a tela é assinada também); só os
+ * outros breakpoints seguem o contêiner.
  *
  * @example
  * const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel });
@@ -116,11 +120,14 @@ export function useResponsiveValue<T>(
   const responsive = isByBreakpoint(value);
   const container = responsive ? (options.container ?? scoped) : undefined;
   const byContainer = container !== undefined;
-  // Pelo contêiner, a tela não é assinada.
+  // `mobile` é o aparelho: o valor que vem dele lê a tela mesmo no contêiner.
+  const origin = responsive ? mobileOrigin(value, mobileBreakpoint) : undefined;
+  const followsScreen = responsive && (!byContainer || origin !== undefined);
+  // Pelo contêiner, sem `mobile`, a tela não é assinada.
   const screen = useSyncExternalStore(
-    byContainer || !responsive ? noSubscribe : subscribeScreen,
+    followsScreen ? subscribeScreen : noSubscribe,
     () => {
-      if (byContainer || !responsive) return server;
+      if (!followsScreen) return server;
       const snapshot = getScreenSnapshot();
       return snapshot ? screenName(snapshot) : server;
     },
@@ -131,9 +138,9 @@ export function useResponsiveValue<T>(
     measureName,
     null,
   );
-  return resolveResponsive(value, byContainer ? (measured ?? server) : screen, {
-    mobileBreakpoint,
-    fallback,
-    label,
-  });
+  const resolveOptions = { mobileBreakpoint, fallback, label };
+  if (byContainer && origin !== undefined) {
+    return resolveFromMobile(value, origin, screen, measured ?? server, resolveOptions);
+  }
+  return resolveResponsive(value, byContainer ? (measured ?? server) : screen, resolveOptions);
 }
