@@ -151,7 +151,9 @@ describe("AppBar", () => {
       ),
     );
     expect(screen.getByTestId("bar")).toHaveClass("custom-root");
-    expect(screen.getByText("Pedidos")).toHaveClass("custom-title");
+    expect(screen.getByText("Pedidos").closest("[data-slot=app-bar-title]")).toHaveClass(
+      "custom-title",
+    );
     expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveClass("custom-menu");
   });
 

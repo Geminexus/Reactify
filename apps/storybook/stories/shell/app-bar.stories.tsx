@@ -249,3 +249,27 @@ export const MenuSempre = meta.story({
     },
   },
 });
+
+export const TituloLongoNoCelular = meta.story({
+  name: "Título longo no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: {
+    title: "Pedidos aguardando conferência e separação da transportadora",
+    actions: <Button variant="text">Filtrar</Button>,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvasElement.querySelector<HTMLElement>("[data-slot=app-bar-title]")!;
+    // Cortado, o título vira parada de Tab e abre o texto inteiro (TruncatedText).
+    const clipped = title.querySelector<HTMLElement>("[tabindex]");
+    await expect(clipped).not.toBeNull();
+    await expect(canvas.getByText(/Pedidos aguardando conferência/)).toBeInTheDocument();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "Título que não cabe: corta com reticências e abre o texto inteiro no foco.",
+      },
+    },
+  },
+});
