@@ -24,6 +24,7 @@ import modoPorBreakpoint from "../../../examples/drawer/modo-por-breakpoint.exam
 import navIconBadge from "../../../examples/drawer/nav-icon-badge.example.tsx?raw";
 import navItemLabel from "../../../examples/drawer/nav-item-label.example.tsx?raw";
 import navList from "../../../examples/drawer/nav-list.example.tsx?raw";
+import railComFlyout from "../../../examples/drawer/rail-com-flyout.example.tsx?raw";
 import railComMarca from "../../../examples/drawer/rail-com-marca.example.tsx?raw";
 
 // Abre e fecha a drawer `end`, que não tem o botão de menu da AppBar.
@@ -159,6 +160,15 @@ export default defineComponentDoc({
           "app",
         ),
       },
+      {
+        title: "Submenus em três níveis",
+        text: 'Um grupo aceita, entre os filhos, outro grupo de links (`NavChildGroup`): o terceiro nível. Com `submenu="flyout"`, ele abre outro menu ao lado; no acordeão, abre embaixo. O caminho até a página aberta fica marcado nos dois. No rail, o ponteiro no submenu mantém o painel aberto, e sair dos dois o recolhe.',
+        example: exampleRef(
+          "drawer-rail-com-flyout",
+          { "rail-com-flyout.tsx": railComFlyout, "loja.tsx": loja },
+          "app",
+        ),
+      },
     ],
     examples: [],
   },
@@ -169,12 +179,21 @@ export default defineComponentDoc({
         action: "Percorre os itens; no rail, o foco expande o painel como o hover.",
       },
       { keys: ["Enter", "Espaço"], action: "Abre ou fecha o grupo; no flyout, abre o submenu." },
-      { keys: ["Esc"], action: "Fecha o flyout ou a drawer temporária e devolve o foco." },
+      {
+        keys: ["→", "←"],
+        action: "No flyout, abrem e fecham o submenu do terceiro nível.",
+      },
+      {
+        keys: ["Esc"],
+        action:
+          "Fecha um nível do flyout (ou a drawer temporária) e devolve o foco ao item que o abriu.",
+      },
     ],
     notes: [
       "Permanente e rail são `aside` com o nome de `label`; a temporária é um diálogo.",
       'O item ativo traz `aria-current="page"`; a contagem entra no nome (“Pedidos, 3 pendentes”).',
       "No rail recolhido, o rótulo vira o nome do link e uma dica no hover e no foco.",
+      'O botão "Fixar menu" do rail é uma alternância: o estado vai no `aria-pressed`, e o nome não muda.',
     ],
   },
   related: ["AppShell", "BottomNav", "AppBar"],
