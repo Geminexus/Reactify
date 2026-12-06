@@ -3,7 +3,8 @@
 Guia sob demanda do `AGENTS.md` da raiz: leia ao mexer em stories, na
 bancada ou ao criar a página de revisão de UI.
 
-As 4 skills ficam em `.claude/skills/`. Cada uma manda imprimir o texto
+As 4 skills do Storybook (`component-docs`, `write-stories`, `test-stories` e
+`ui-review`) ficam em `.claude/skills/`. Cada uma manda imprimir o texto
 completo com `make storybook:skills ARGS="<skill>"`. Esse texto escreve os comandos como
 `npx storybook tools <args>`: rode-os como `make storybook:tools ARGS="<args>"`. Caminho
 absoluto vai como o container o vê: `/repo/packages/reactify/src/...` para

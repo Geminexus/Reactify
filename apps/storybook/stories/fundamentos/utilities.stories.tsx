@@ -21,7 +21,15 @@ import preview from "../../.storybook/preview";
 const meta = preview.meta({
   title: "Fundamentos/Utilitários",
   tags: ["!manifest"],
-  parameters: { layout: "padded" },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        component:
+          "A engine de breakpoints por contêiner num navegador: o `@kit-md:` e o `useContainerDisplay` concordam na mesma largura.",
+      },
+    },
+  },
 });
 
 const products = [

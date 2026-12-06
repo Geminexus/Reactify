@@ -201,7 +201,7 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Lista de registros por configuração, em três layouts sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`, com padrão: sem \`empty\`, o vazio diz "Nenhum item"; \`loading\` sem itens mostra o esqueleto. A busca, a ordem e a página ficam fora: componha com o \`useCollection\` e a \`Pagination\` (Fundamentos/Utilitários, "Motor de dados").
+        component: `Lista de registros por configuração, em três layouts sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`, com padrão: sem \`empty\`, o vazio diz "Nenhum item"; \`loading\` sem itens mostra o esqueleto. A busca, a ordem e a página ficam fora: componha com o \`useCollection\` e a \`Pagination\` (no site, Recursos, "Utilitários").
 
 O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título; a descrição desce para a linha de baixo, da coluna do título até a borda direita.
 
