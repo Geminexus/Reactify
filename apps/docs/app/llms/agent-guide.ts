@@ -149,9 +149,12 @@ function missingRequired(code: string, api: GuideApi): { missing: string[]; spre
 
 // O Uso do guia é o código com os controles nos valores iniciais, então a prop
 // de opção que só repete esse valor é ruído (`rounded="sm"`, `density="default"`).
-// Quando a API não traz padrão (ele vem do `KitProvider`), o valor inicial faz
-// as vezes dele e o `toJsx` omite a prop. O interruptor fica: ligado, ele é o
-// que o exemplo quer mostrar.
+// Quando a API não traz padrão, só as props do vocabulário resolvidas pelo
+// `KitProvider` (`variant`, `density`, `rounded`, `color` e as `*Variant`)
+// tratam o valor inicial como padrão e o `toJsx` omite a prop. Nas demais
+// (`preset`, `defaultValue`…) o inicial é escolha do exemplo e a prop fica.
+// O interruptor fica: ligado, ele é o que o exemplo quer mostrar.
+const KIT_RESOLVED_PROP = /^(?:variant|density|rounded|color|[a-z]\w*Variant)$/;
 function withInitialAsDefault(
   controls: GuideDoc["usage"]["controls"],
   defaults: Record<string, unknown>,
@@ -160,6 +163,7 @@ function withInitialAsDefault(
   const initial = initialValues(controls, defaults);
   for (const control of controls) {
     if (control.kind === "switch" || merged[control.prop] !== undefined) continue;
+    if (!KIT_RESOLVED_PROP.test(control.prop)) continue;
     merged[control.prop] = initial[control.prop];
   }
   return merged;

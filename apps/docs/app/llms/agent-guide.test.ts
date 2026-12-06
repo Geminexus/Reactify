@@ -175,6 +175,32 @@ describe("agentGuideEntries", () => {
     expect(text).toContain("loading");
   });
 
+  // Fora do vocabulário do `KitProvider`, o valor inicial é escolha do exemplo
+  // e não o padrão da peça: a prop fica no código a copiar.
+  it("o exemplo de uso mantém a prop cujo inicial difere do padrão real", () => {
+    const page: GuideDoc = {
+      name: "Page",
+      slug: "page",
+      summary: "A página.",
+      usage: {
+        controls: [
+          { prop: "preset", kind: "segment", options: ["text", "list"], initial: "list" },
+          {
+            prop: "defaultValue",
+            kind: "segment",
+            options: ["dados", "pagamento"],
+            initial: "pagamento",
+          },
+          { prop: "variant", kind: "segment", options: ["flat", "outlined"], initial: "outlined" },
+        ],
+      },
+    };
+    const text = entries([page])[0].usage;
+    expect(text).toContain('preset="list"');
+    expect(text).toContain('defaultValue="pagamento"');
+    expect(text).not.toContain('variant="outlined"');
+  });
+
   // O Uso do Toaster desenha um cartão parado; o código a copiar é o `toast()`.
   it("o uso próprio do guia vence o Uso; `false` tira o exemplo; os extras entram", () => {
     const toaster: GuideDoc = {
