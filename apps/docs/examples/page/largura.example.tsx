@@ -10,7 +10,7 @@ import { useState } from "react";
 export default function Largura() {
   const [largura, setLargura] = useState<ContainerWidth>("narrow");
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-4 p-4">
       <ButtonToggle
         label="Largura da página"
         mandatory

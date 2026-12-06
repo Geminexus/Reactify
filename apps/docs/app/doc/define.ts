@@ -50,8 +50,9 @@ export interface ExampleRef {
    */
   layout?: "inline" | "wide" | "app";
   /**
-   * A largura com que a moldura abre (`mobile` 390, `tablet` 820, `desktop`
-   * a da coluna); a barra continua trocando. Padrão `desktop`.
+   * A largura com que a moldura abre: `"mobile"` (Celular, 390 px),
+   * `"tablet"` (Tablet, 820 px) ou `"desktop"` (Desktop, a largura da
+   * coluna). São os nomes da barra, que continua trocando. Padrão `"desktop"`.
    */
   width?: ExampleWidth;
 }
