@@ -1,8 +1,10 @@
 import { useElementSize } from "@geminexus/reactify/helpers";
+import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import { Suspense, use, useEffect, useState } from "react";
 import { data, useLoaderData, useSearchParams, type LoaderFunctionArgs } from "react-router";
 
 import type { ExampleRef } from "../doc/define";
+import { assertExampleRenders } from "../doc/example-render-check.server";
 import { hasExample, loadExample } from "../doc/examples";
 import { useSiteLocale } from "../i18n";
 import { exampleBoxClass, type ExampleHeightMessage } from "../page/example";
@@ -13,10 +15,14 @@ type LoaderData = Awaited<ReturnType<typeof loader>>;
 
 // O exemplo sozinho, para o `iframe` da moldura (Celular, Tablet, outro tema
 // e toda casca): as media queries do exemplo valem na largura do quadro. Uma rota
-// pré-renderizada por exemplo (`react-router.config.ts`).
+// pré-renderizada por exemplo (`react-router.config.ts`). A página desenha
+// só no navegador; o loader, que roda na pré-renderização, desenha o exemplo
+// uma vez no servidor: o que quebra ao desenhar reprova o build.
 export async function loader({ params }: LoaderFunctionArgs) {
   const id = params.id ?? "";
   if (!hasExample(id)) throw data(null, { status: 404 });
+  const { default: Demo } = await loadExample(id);
+  await assertExampleRenders(id, Demo, (node) => <KitProvider toaster={false}>{node}</KitProvider>);
   return { id };
 }
 

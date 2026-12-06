@@ -3,7 +3,7 @@ import { DateField, type FieldVariant, type KitDensity } from "@geminexus/reacti
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import agendamento from "../../../examples/campos-de-data/agendamento.example.tsx?raw";
 import entrega from "../../../examples/campos-de-data/entrega.example.tsx?raw";
-import entregaFormulario from "../../../examples/campos-de-data/entrega-formulario.tsx?raw";
+import entregaFormulario from "../../../examples/campos-de-data/entrega-formulario.example.tsx?raw";
 import estados from "../../../examples/campos-de-data/estados.example.tsx?raw";
 import feriados from "../../../examples/campos-de-data/feriados.example.tsx?raw";
 import periodo from "../../../examples/campos-de-data/periodo.example.tsx?raw";
