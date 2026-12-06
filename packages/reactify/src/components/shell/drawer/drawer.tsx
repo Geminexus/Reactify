@@ -65,7 +65,11 @@ export const drawerStates = [
     when: "O modo em uso (`mode`, já resolvido por breakpoint).",
   },
   { part: "root", attr: "data-expanded", when: "Rail aberto: fixado ou com o ponteiro em cima." },
-  { part: "root", attr: "data-pinned", when: "Rail fixado aberto (o botão `railToggle`)." },
+  {
+    part: ["root", "railToggle"],
+    attr: "data-pinned",
+    when: "Rail fixado aberto; o botão `railToggle` leva o mesmo atributo.",
+  },
 ] as const satisfies readonly StateAttribute<DrawerPart>[];
 
 /** As props da Drawer que aceitam valor por breakpoint. */
@@ -632,9 +636,9 @@ function DrawerRail({
         className={cn(
           "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
           "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
-          // Fixado, o alfinete fica cheio e o rótulo, em peso: o estado não
-          // se confunde com o hover, que só dá o fundo.
-          "data-[pinned]:bg-sidebar-accent data-[pinned]:font-semibold data-[pinned]:text-foreground data-[pinned]:[&_svg]:fill-current",
+          // Fixado, o alfinete fica cheio e o texto sobe de tom: sem o fundo
+          // nem o peso do link ativo, para não disputar com a rota aberta.
+          "data-pinned:text-foreground data-pinned:[&_svg]:fill-current",
           !expanded && "justify-center px-0",
           toggleClassName,
         )}
