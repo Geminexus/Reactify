@@ -1,0 +1,57 @@
+# Scripts, hooks, release e extração
+
+Guia sob demanda do `AGENTS.md` da raiz: leia ao mexer nos scripts da raiz,
+nos hooks de git, na publicação ou na reextração do histórico.
+
+## Scripts da raiz
+
+| Script                      | O que faz                                                                                                          | Alvo                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `check-forbidden.sh`        | Gate de termos proibidos no repo ou numa mensagem de commit                                                        | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
+| `check-staged-format.sh`    | Confere o prettier do conteúdo staged, sem reescrever                                                              | `make fmt-check-staged` (hook `pre-commit`)                           |
+| `release-guard.mjs`         | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                                     | `pnpm ci:publish` (no `release.yml`)                                  |
+| `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host                                         | `make release:npm-bootstrap`                                          |
+| `extract-from-monorepo.sh`  | Reextrai o histórico do pacote do monorepo de origem                                                               | à mão (seção abaixo)                                                  |
+| `check-changeset.mjs`       | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                             | `make gate:changeset` (fora do `gate:full` até a publicação)          |
+| `test-durations.mjs`        | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                              | `make test-durations`                                                 |
+| `*.test.mjs`                | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts`                                                   |
+
+## Commits, changesets e release
+
+- Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres,
+  sem atribuição de coautoria. `git add` por caminho; nunca `--no-verify`.
+- Depois da primeira publicação, todo PR que muda `packages/reactify` leva um
+  changeset (Changesets). Sem node no host, crie-o com `make release:changeset`
+  (interativo, em container). Até lá não há versão a contar: o
+  `gate:changeset` fica fora do `gate:full` e se religa na publicação.
+- `make setup:hooks` liga os hooks: o `pre-commit` confere a formatação dos staged
+  (sem reescrever: se algum precisar, aborta e pede `make fmt-file FILE=…` e um
+  novo stage) e roda o lint; o `commit-msg` passa a mensagem pelo gate de
+  termos; o `pre-push` roda `make gate:full`.
+- Não há CI: o `ci.yml` e o `changeset-check.yml` só rodam com a variável
+  `CI_ENABLED` em `true` (desligada; o dono não tem orçamento de Actions). O
+  gate é o `make gate:full` local, no `pre-push`.
+- A publicação inicial no npm é manual, do dono, uma vez:
+  `NPM_TOKEN=<token> make release:npm-bootstrap` (em container, sem `~/.ssh`). O script
+  não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele
+  imprime os comandos da tag para o host no fim. Depois o `release.yml` assume.
+  Ao publicar pela primeira vez, volte `gate:changeset` ao `GATE_STEPS` do
+  `Makefile`. Os 15 changesets em `.changeset/` são de antes da pausa da
+  regra: o primeiro CHANGELOG não lista o que veio depois (como a saída do
+  `FormBody` da API pública).
+- O `release.yml` e o `pages.yml` só rodam com as variáveis do repositório
+  `RELEASE_ENABLED` e `PAGES_ENABLED` em `true`: o dono liga cada uma quando
+  publicar.
+- Termo proibido em texto público é barrado por `make gate:forbidden` (e, na
+  mensagem de commit, pelo hook `commit-msg`).
+
+## Extração do monorepo de origem
+
+O histórico do pacote vem do monorepo de origem, extraído por
+`scripts/extract-from-monorepo.sh <ref> <destino> --source <caminho>`: clone
+novo, `git filter-repo` (versão fixa) num container descartável, limpeza dos
+termos proibidos e das linhas `Co-authored-by:` das mensagens. O trabalho fica
+num diretório temporário, apagado na saída; com `--force`, o destino só é
+trocado depois de o filtro dar certo. É reaplicável: depois de o monorepo de origem mudar, rode de novo e
+reaplique os commits daqui com `git rebase --onto <base-nova> <base-velha>`.
+A origem nunca é alterada pelo script.
