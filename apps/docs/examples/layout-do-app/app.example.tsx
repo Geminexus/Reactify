@@ -118,7 +118,7 @@ function HomePage() {
               {recentOrders.map((order) => (
                 <li key={order.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
                   <span className="flex min-w-0 flex-1 basis-40 flex-col">
-                    <span className="truncate text-body">{order.customer}</span>
+                    <span className="break-words text-body">{order.customer}</span>
                     <span className="text-meta text-muted-foreground tabular-nums">
                       #{order.id}
                     </span>
@@ -139,7 +139,7 @@ function HomePage() {
             <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
               {lateDeliveries.map((delivery) => (
                 <li key={delivery.id} className="flex items-center gap-3 py-3 text-body">
-                  <span className="min-w-0 flex-1 truncate">{delivery.customer}</span>
+                  <span className="min-w-0 flex-1 break-words">{delivery.customer}</span>
                   <Chip variant="tonal" color="warning" density="compact">
                     {delivery.delay}
                   </Chip>

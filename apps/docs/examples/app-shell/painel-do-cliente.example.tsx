@@ -37,7 +37,7 @@ function ListaDePedidos({
               className="flex w-full items-center gap-4 px-4 py-3 text-start hover:bg-muted focus-visible:focus-outline-inset aria-pressed:bg-accent"
             >
               <span className="font-mono text-meta">#{pedido.codigo}</span>
-              <span className="min-w-0 flex-1 truncate text-body">{pedido.cliente.nome}</span>
+              <span className="min-w-0 flex-1 break-words text-body">{pedido.cliente.nome}</span>
               <span className="text-body tabular-nums">
                 {formatNumber("currency", pedido.total)}
               </span>

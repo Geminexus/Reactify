@@ -93,8 +93,8 @@ export function Conta({ compacta = false }: { compacta?: boolean }) {
         MA
       </span>
       <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="truncate text-ui text-foreground">Marina Alves</span>
-        <span className="truncate text-meta text-muted-foreground">Gerente</span>
+        <span className="break-words text-ui text-foreground">Marina Alves</span>
+        <span className="break-words text-meta text-muted-foreground">Gerente</span>
       </span>
     </span>
   );
@@ -335,7 +335,7 @@ export function Tela({ caminho }: { caminho: string }) {
           <li key={linha.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
             {/* `basis-44`: sem espaço, o selo e o valor descem para a linha de baixo. */}
             <span className="flex min-w-0 flex-1 basis-44 flex-col">
-              <span className="truncate text-body text-foreground">{linha.titulo}</span>
+              <span className="break-words text-body text-foreground">{linha.titulo}</span>
               <span className="text-meta text-muted-foreground tabular-nums">{linha.detalhe}</span>
             </span>
             {linha.status && (
