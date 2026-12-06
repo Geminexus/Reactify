@@ -5,6 +5,7 @@ import type { ClassNames } from "../lib/customization";
 import { useKit } from "../lib/kit-provider";
 
 import { Button } from "../components/actions/button/button";
+import { PortalScope } from "../lib/responsive-scope";
 
 /**
  * Primitivo: diálogo modal do Base UI por partes (`DialogTrigger`,
@@ -22,8 +23,12 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+function DialogPortal({ children, ...props }: DialogPrimitive.Portal.Props) {
+  return (
+    <DialogPrimitive.Portal data-slot="dialog-portal" {...props}>
+      <PortalScope>{children}</PortalScope>
+    </DialogPrimitive.Portal>
+  );
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {

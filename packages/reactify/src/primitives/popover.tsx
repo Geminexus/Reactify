@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "../lib/utils";
+import { PortalScope } from "../lib/responsive-scope";
 
 /**
  * Primitivo: popover do Base UI (`PopoverTrigger`, `PopoverContent`,
@@ -34,23 +35,25 @@ function PopoverContent({
   >) {
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner
-        anchor={anchor}
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="isolate z-50"
-      >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          className={cn(
-            "motion-pop z-50 flex w-72 flex-col gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
-            className,
-          )}
-          {...props}
-        />
-      </PopoverPrimitive.Positioner>
+      <PortalScope>
+        <PopoverPrimitive.Positioner
+          anchor={anchor}
+          align={align}
+          alignOffset={alignOffset}
+          side={side}
+          sideOffset={sideOffset}
+          className="isolate z-50"
+        >
+          <PopoverPrimitive.Popup
+            data-slot="popover-content"
+            className={cn(
+              "motion-pop z-50 flex w-72 flex-col gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+              className,
+            )}
+            {...props}
+          />
+        </PopoverPrimitive.Positioner>
+      </PortalScope>
     </PopoverPrimitive.Portal>
   );
 }

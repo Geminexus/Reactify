@@ -286,11 +286,15 @@ export function resolveResponsive<T>(
  * local vence inteiro. A exceção é o atalho `{ mobile: v }`: `v` abaixo do
  * breakpoint de celular e, dele para cima, o padrão dado (texto ou objeto,
  * resolvido por breakpoint); onde o padrão não tem valor, o da peça
- * (`pieceDefault`). Sem padrão dado, ou sem valor nenhum no breakpoint de
- * celular, o local volta como veio (a peça resolve o `mobile` sozinha).
+ * (`pieceDefault`, valor simples ou por breakpoint, como `{ base: 1, sm: 2,
+ * md: 3 }`: cada degrau dele vale onde o padrão dado não diz nada). Sem padrão
+ * dado, ou sem valor nenhum no breakpoint de celular, o local volta como veio
+ * (a peça resolve o `mobile` sozinha).
  *
  * @example
  * composeMobile({ mobile: true }, { lg: true }, "md", false); // { base: true, md: false, lg: true }
+ * composeMobile({ mobile: 1 }, { lg: 4 }, "sm", { base: 1, sm: 2, md: 3 });
+ * // { base: 1, sm: 2, md: 3, lg: 4 }
  *
  * @internal
  */
@@ -298,17 +302,34 @@ export function composeMobile<T>(
   value: Responsive<T>,
   fallback: Responsive<T> | undefined,
   mobileBreakpoint: KitBreakpoint,
-  pieceDefault?: T,
+  pieceDefault?: Responsive<T>,
 ): Responsive<T> {
   if (fallback === undefined || !isMobileOnly(value)) return value;
-  const options = { mobileBreakpoint, fallback: pieceDefault };
-  const atMobile = resolveResponsive(fallback, mobileBreakpoint, options) ?? pieceDefault;
-  if (atMobile === undefined) return value;
   const start = ENTRY_ORDER.indexOf(mobileBreakpoint);
-  const above =
-    isByBreakpoint(fallback) && !isMobileOnly(fallback)
-      ? responsiveEntries(fallback, options).filter(([name]) => ENTRY_ORDER.indexOf(name) > start)
+  const pieceAt = (name: KitBreakpointName) =>
+    pieceDefault === undefined
+      ? undefined
+      : resolveResponsive(pieceDefault, name, { mobileBreakpoint });
+  // O padrão dado num breakpoint; `{ mobile: v }` nele não diz nada acima do celular.
+  const givenAt = (name: KitBreakpointName) =>
+    isMobileOnly(fallback)
+      ? ENTRY_ORDER.indexOf(name) < start
+        ? fallback.mobile
+        : undefined
+      : resolveResponsive(fallback, name, { mobileBreakpoint });
+  const at = (name: KitBreakpointName) => givenAt(name) ?? pieceAt(name);
+  const atMobile = at(mobileBreakpoint);
+  if (atMobile === undefined) return value;
+  // Os degraus acima do celular: os do padrão dado e os da peça.
+  const named = (source: Responsive<T> | undefined) =>
+    source !== undefined && isByBreakpoint(source) && !isMobileOnly(source)
+      ? responsiveEntries(source).map(([name]) => name)
       : [];
+  const above = ENTRY_ORDER.filter(
+    (name) =>
+      ENTRY_ORDER.indexOf(name) > start &&
+      (named(fallback).includes(name) || named(pieceDefault).includes(name)),
+  ).map((name) => [name, at(name)] as const);
   return { base: value.mobile, [mobileBreakpoint]: atMobile, ...Object.fromEntries(above) };
 }
 

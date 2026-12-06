@@ -70,6 +70,13 @@ const meta = preview.meta({
       options: ["sheet", "dialog"],
       description: "Forma no celular: bottom sheet com alça ou caixa centrada.",
     },
+    breakpointsOf: {
+      control: "inline-radio",
+      options: ["screen", "container"],
+      table: { defaultValue: { summary: "screen" } },
+      description:
+        'De onde vêm os breakpoints do `colSpan`: a tela (`screen`) ou, com `"container"`, a largura da caixa (no `lg`, até 672px, nunca chega ao `md`).',
+    },
     actions: {
       control: false,
       description:

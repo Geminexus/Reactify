@@ -11,7 +11,7 @@ import { Button } from "../../actions/button/button";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { normalizeResponsive, type Responsive } from "../../../lib/breakpoints";
-import { columnsAtMobile, gridColumnsClass } from "../../../lib/grid-columns";
+import { gridColumnsClass } from "../../../lib/grid-columns";
 import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
@@ -300,7 +300,7 @@ export function List<R>(allProps: ListProps<R>) {
     classNames,
   } = useKitDefaults("List", allProps, {
     density: layoutDensity(layout),
-    columns: columnsAtMobile(defaultColumns, display.mobileBreakpoint),
+    columns: defaultColumns,
   });
   // O `{ mobile: v }` sai daqui já resolvido com o padrão da forma: o item
   // sozinho voltaria, acima do celular, à densidade da subárvore.

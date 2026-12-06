@@ -296,6 +296,22 @@ describe("props responsivas existentes", () => {
       expect(error).not.toHaveBeenCalled();
     });
 
+    it("List.columns: onde o KitDefaults não tem valor, vale o degrau do padrão da peça", () => {
+      render(
+        <KitProvider display={{ mobileBreakpoint: "sm" }}>
+          <KitDefaults value={{ List: { columns: { lg: 4 } } }}>
+            {productGrid({ mobile: 1 })}
+          </KitDefaults>
+        </KitProvider>,
+      );
+      expect(screen.getByRole("list", { name: "Produtos" })).toHaveClass(
+        "grid-cols-1",
+        "@kit-sm:grid-cols-2",
+        "@kit-md:grid-cols-3",
+        "@kit-lg:grid-cols-4",
+      );
+    });
+
     it("List.columns acima do celular segue o padrão do KitDefaults", () => {
       render(
         <KitDefaults value={{ List: { columns: { base: 2, lg: 4 } } }}>

@@ -599,6 +599,8 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * @param pieceDefaults O padrão da peça por chave (`{ size: "md" }`), o que vale
  *   acima do breakpoint de celular no `{ mobile: v }` onde o `KitDefaults` não
  *   tem valor. Obrigatório na prática para toda chave que aceita breakpoint.
+ *   Aceita valor por breakpoint (`{ columns: { base: 1, sm: 2, md: 3 } }`):
+ *   cada degrau vale onde o `KitDefaults` não diz nada.
  */
 export function useKitDefaults<
   C extends KitComponentName,

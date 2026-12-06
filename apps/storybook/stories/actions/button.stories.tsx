@@ -97,7 +97,7 @@ const meta = preview.meta({
     hide: {
       control: "object",
       description:
-        'Esconde o botão por breakpoint, só por CSS: `true`, `"md"` (dele para cima), `"mobile"` (abaixo do breakpoint de celular) ou um objeto (`{ base: true, lg: false }`). Dentro de um painel, drawer, diálogo ou cartão com `breakpointsOf="container"`, segue a largura dele.',
+        'Esconde o botão por breakpoint, só por CSS: `true`, `"md"` (dele para cima), `"mobile"` (abaixo do breakpoint de celular) ou um objeto (`{ base: true, lg: false }`). Dentro de um painel ou drawer, ou de um diálogo ou cartão com `breakpointsOf="container"`, segue a largura dele.',
     },
     onSuccessEnd: { action: "onSuccessEnd" },
     classNames: {

@@ -69,8 +69,8 @@ export interface DialogProps extends Omit<
 > {
   /**
    * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
-   * Sem a prop, da tela: os limites `@kit-*` são os da tela, e uma caixa de
-   * 672px nunca chegaria ao `md` (um formulário de duas colunas viraria uma).
+   * Sem a prop, os breakpoints são os da tela (`md:`); uma caixa de 672px
+   * nunca chegaria ao `@kit-md` (um formulário de duas colunas viraria uma).
    * O diálogo abre em portal, fora de qualquer painel, então não herda o
    * contêiner de onde foi aberto. `"container"` (opt-in) faz o conteúdo seguir
    * a largura da caixa (ou do sheet), que ganha `@container`; `"screen"` é o
