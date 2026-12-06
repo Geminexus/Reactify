@@ -255,6 +255,17 @@ describe("fronteira do pacote (dist)", () => {
     ];
     const root = (await import("@geminexus/reactify")) as Record<string, unknown>;
     expect(internalNames.filter((name) => name in root)).toEqual([]);
+    // Renderizador de campo novo não vaza por esquecimento: nenhuma chave da
+    // raiz termina em `FieldRenderer`.
+    expect(Object.keys(root).filter((key) => /FieldRenderer$/.test(key))).toEqual([]);
+    // Os tipos também ficam de fora: o `.d.ts` da raiz não cita nome interno
+    // nem o `ToastCardProps` (o `\b` evita casar `TextField` em `TextFieldRenderer`).
+    const rootTypes = readFileSync(path.join(distDir, "index.d.ts"), "utf8");
+    expect(
+      [...internalNames, "ToastCardProps"].filter((name) =>
+        new RegExp(`\\b${name}\\b`).test(rootTypes),
+      ),
+    ).toEqual([]);
     // O que é público dos mesmos arquivos segue na raiz.
     expect(typeof root.TextField).toBe("function");
     expect(typeof root.confirm).toBe("function");
