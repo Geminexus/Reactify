@@ -34,7 +34,7 @@ function PickupTime({
         onBlur={onBlur}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="h-11 w-36 rounded-sm border border-input bg-transparent px-2.5 text-body text-foreground tabular-nums aria-invalid:border-destructive md:h-9"
+        className="h-11 w-36 rounded-sm border border-input bg-transparent px-2.5 text-body text-foreground tabular-nums aria-invalid:border-destructive"
       />
       <div className="flex flex-wrap gap-2">
         {presets.map((preset) => (
