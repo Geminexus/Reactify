@@ -121,6 +121,15 @@ code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do p
 code\:lint: tools-image ## ESLint do pacote e dos apps
 	$(PNPM) $(APPS_FILTER) run lint
 
+# O ciclo de cada edição, num container só: formata o que mudou e roda em
+# paralelo lint, tipos, `docs:check` e os testes do que não foi commitado
+# (REF=HEAD; REF=origin/main cobre a branch inteira).
+check\:fast: tools-image ## Ciclo rápido: formata o que mudou, lint, tipos, conteúdo do site e testes do afetado
+	$(RUN) -e REF $(TOOLS_IMAGE) bash scripts/check-fast.sh
+
+fmt\:changed: tools-image ## Formata só os arquivos que mudaram desde REF (origin/main)
+	$(RUN) -e REF=$(or $(REF),origin/main) $(TOOLS_IMAGE) bash scripts/check-fast.sh fmt
+
 code\:format: tools-image ## Prettier --write no pacote e nos apps
 	$(PNPM) $(APPS_FILTER) run format
 
