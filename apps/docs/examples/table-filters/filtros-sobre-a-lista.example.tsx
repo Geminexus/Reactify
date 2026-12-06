@@ -11,7 +11,7 @@ interface DeliveryFilters {
 }
 
 const fields: FilterFieldConfig<DeliveryFilters>[] = [
-  { type: "text", name: "q", label: "Buscar entrega", placeholder: "Código ou destinatário" },
+  { type: "text", name: "q", label: "Buscar entrega", placeholder: "Código ou cliente" },
   {
     type: "select",
     name: "status",

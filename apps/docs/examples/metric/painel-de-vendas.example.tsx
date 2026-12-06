@@ -7,8 +7,8 @@ const card = "rounded-lg border border-border bg-card p-4";
 export default function SalesDashboard() {
   return (
     // #region grade
-    // Cada cartão tem ao menos 13rem; cabem quantos a largura deixar.
-    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
+    // Cada cartão tem ao menos 12rem: os quatro cabem numa linha da coluna larga.
+    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
       <Metric
         label="Receita no mês"
         value={48_200}
