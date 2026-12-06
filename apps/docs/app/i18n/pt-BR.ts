@@ -241,6 +241,8 @@ export interface FoundationsMessages {
     /** Onde cada papel de `KitIcons` aparece. */
     roles: Record<KitIconName, string>;
   };
+  /** As colunas da tabela de tokens da página de Movimento (`estilos/motion.mdx`). */
+  motion: { token: string; value: string };
   /** O quadro de props da página de Vocabulário (`conceitos/vocabulario.mdx`). */
   vocabulary: {
     /** O nome de cada grupo de escolha do quadro. */
@@ -496,6 +498,7 @@ export const ptBR: SiteMessages = {
         forbidden: "Sem acesso (QueryState).",
       },
     },
+    motion: { token: "Token", value: "Valor" },
     vocabulary: {
       pickers: {
         variant: "Variante",
