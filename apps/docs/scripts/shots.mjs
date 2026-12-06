@@ -20,7 +20,7 @@
 // (capturas em paralelo, padrão 4), WAIT (segundos de espera pelo site,
 // padrão 90) e STATIC_DIR (serve esta pasta de build estático, num servidor
 // próprio, em vez de usar o BASE: o `make docs:shots STATIC=1`).
-import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { chromium } from "@playwright/test";
@@ -35,6 +35,19 @@ const MAX_HEIGHT = 16_000;
 export function shotName(page, width, theme, part) {
   const slug = page.replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9]+/gi, "-") || "inicio";
   return `${slug}--${width}-${theme}${part ? `-p${part}` : ""}.png`;
+}
+
+/**
+ * As telas (`-pN`) de uma captura anterior da mesma página, largura e tema,
+ * entre os arquivos de `files`. Saem antes da nova captura: a página que
+ * encolheu deixaria as telas do fim de uma versão antiga na pasta, e quem a lê
+ * tomaria a imagem velha por defeito atual.
+ */
+export function staleTilesOf(files, page, width, theme) {
+  const prefix = shotName(page, width, theme).replace(/\.png$/, "-p");
+  return files.filter(
+    (file) => file.startsWith(prefix) && /^\d+\.png$/.test(file.slice(prefix.length)),
+  );
 }
 
 /**
@@ -329,6 +342,9 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       MAX_HEIGHT,
     );
     const file = path.join(outDir, shotName(page, width, theme));
+    for (const stale of staleTilesOf(readdirSync(outDir), page, width, theme)) {
+      rmSync(path.join(outDir, stale), { force: true });
+    }
     await tab.screenshot({ path: file, fullPage });
     const tiles = fullPage ? tilesOf(total, screen) : [];
     for (const [index, tile] of tiles.entries()) {

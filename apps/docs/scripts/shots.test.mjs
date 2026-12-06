@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { emptyReason, isStable, notesOf, shotName, staticFileOf, tilesOf } from "./shots.mjs";
+import {
+  emptyReason,
+  isStable,
+  notesOf,
+  shotName,
+  staleTilesOf,
+  staticFileOf,
+  tilesOf,
+} from "./shots.mjs";
 
 describe("shotName", () => {
   it("vira o caminho da página em slug, com largura e tema", () => {
@@ -15,6 +23,24 @@ describe("shotName", () => {
   it("chama a raiz de inicio e numera os cortes", () => {
     expect(shotName("/", 820, "light")).toBe("inicio--820-light.png");
     expect(shotName("/estilos/cor", 390, "dark", 2)).toBe("estilos-cor--390-dark-p2.png");
+  });
+});
+
+describe("staleTilesOf", () => {
+  it("acha as telas antigas da mesma página, largura e tema, e só elas", () => {
+    const files = [
+      "componentes-card--390-light.png",
+      "componentes-card--390-light-p1.png",
+      "componentes-card--390-light-p12.png",
+      "componentes-card--390-dark-p1.png",
+      "componentes-card--820-light-p1.png",
+      "componentes-card-grid--390-light-p1.png",
+      "x-componentes-card--390-light-p1.png",
+    ];
+    expect(staleTilesOf(files, "/componentes/card", 390, "light")).toEqual([
+      "componentes-card--390-light-p1.png",
+      "componentes-card--390-light-p12.png",
+    ]);
   });
 });
 
