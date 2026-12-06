@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { notesOf, shotName, tilesOf } from "./shots.mjs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { emptyReason, isStable, notesOf, shotName, staticFileOf, tilesOf } from "./shots.mjs";
 
 describe("shotName", () => {
   it("vira o caminho da página em slug, com largura e tema", () => {
@@ -71,5 +74,72 @@ describe("notesOf com contêiner sem largura", () => {
       collapses: ['div "Pedido #1042" (0px)'],
     });
     expect(notes).toEqual(['1 contêiner(es) sem largura: div "Pedido #1042" (0px)']);
+  });
+});
+
+describe("notesOf com página vazia", () => {
+  const clean = { status: 200, overflowX: 0, doubleScroll: 0, errors: [] };
+
+  it("acusa a página vazia com o motivo", () => {
+    const notes = notesOf({
+      ...clean,
+      empty: "0 caractere(s) de texto e 0px de altura no conteúdo (mínimo 80 e 200px)",
+    });
+    expect(notes).toEqual([
+      "página vazia: 0 caractere(s) de texto e 0px de altura no conteúdo (mínimo 80 e 200px)",
+    ]);
+  });
+});
+
+describe("emptyReason", () => {
+  it("reprova a página do site sem texto ou sem altura", () => {
+    expect(emptyReason("/componentes/card", { text: 0, height: 0, visible: 0 })).toMatch(
+      /^0 caractere\(s\) de texto e 0px/,
+    );
+    expect(emptyReason("/componentes/card", { text: 5000, height: 120, visible: 9 })).toMatch(
+      /120px de altura/,
+    );
+    expect(emptyReason("/componentes/card", { text: 5000, height: 3000, visible: 9 })).toBe(
+      undefined,
+    );
+  });
+
+  it("no exemplo isolado, basta um elemento visível", () => {
+    expect(emptyReason("/_exemplo/card-vazio", { text: 0, height: 40, visible: 1 })).toBe(
+      undefined,
+    );
+    expect(emptyReason("/_exemplo/card-vazio", { text: 0, height: 0, visible: 0 })).toMatch(
+      /nenhum elemento visível/,
+    );
+  });
+});
+
+describe("isStable", () => {
+  it("pede duas respostas 200 seguidas; o 504 zera", () => {
+    expect(isStable([200])).toBe(false);
+    expect(isStable([504, 200])).toBe(false);
+    expect(isStable([200, 504, 200, 200])).toBe(true);
+    expect(isStable([200, 200, 504])).toBe(false);
+  });
+});
+
+describe("staticFileOf", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "shots-static-"));
+  mkdirSync(path.join(dir, "componentes", "card"), { recursive: true });
+  writeFileSync(path.join(dir, "index.html"), "<html></html>");
+  writeFileSync(path.join(dir, "componentes", "card", "index.html"), "<html></html>");
+  writeFileSync(path.join(dir, "componentes.data"), "x");
+
+  it("acha o arquivo ou o index.html da rota", () => {
+    expect(staticFileOf(dir, "/")).toBe(path.join(dir, "index.html"));
+    expect(staticFileOf(dir, "/componentes/card")).toBe(
+      path.join(dir, "componentes", "card", "index.html"),
+    );
+    expect(staticFileOf(dir, "/componentes.data")).toBe(path.join(dir, "componentes.data"));
+  });
+
+  it("não sai da pasta nem inventa arquivo", () => {
+    expect(staticFileOf(dir, "/../../etc/passwd")).toBe(undefined);
+    expect(staticFileOf(dir, "/nada")).toBe(undefined);
   });
 });

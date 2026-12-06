@@ -151,6 +151,8 @@ Para dar página a um componente:
    agente ou a página ensina uma função sem página, o `agent`.
 4. Rode `make check:fast` a cada edição (inclui o `make docs:check`) e veja
    com `make docs:shots PAGES="/componentes/<slug>"` (390, 820 e 1440, claro e
-   escuro; o resumo acusa corte, rolagem e erro de console). O
-   `make docs:build` (cerca de 30 s) fica para o fim da task; mexeu numa
-   jornada, também `make test:docs`.
+   escuro; o resumo acusa página vazia, corte, rolagem e erro de console). O
+   `make docs:build` (cerca de 30 s) fica para o fim da task, junto da
+   captura sobre o build estático (`make docs:shots STATIC=1 PAGES="…"`, que
+   não depende do dev estar estável); mexeu numa jornada, também
+   `make test:docs`.

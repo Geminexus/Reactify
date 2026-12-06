@@ -331,13 +331,27 @@ docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build
 
 # Captura canônica das páginas do site (o `docs:up` de pé): cada página em cada
 # largura e tema, em `.cache/shots/` (com os exemplos em iframe carregados e a
-# página longa também cortada em telas), e no fim a rolagem lateral, a rolagem
-# dupla e o erro de console. PAGES é obrigatório; WIDTHS, THEMES, BASE, FULL e
-# JOBS (capturas em paralelo, padrão 4) têm padrão.
-docs\:shots: tools-image ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar")
+# página longa também cortada em telas), e no fim a página vazia, a rolagem
+# lateral, a rolagem dupla, o corte, a rolagem sem sinal, a miniatura que
+# estoura o quadro e o erro de console. Antes, espera o site responder estável
+# (WAIT segundos, padrão 90). PAGES é obrigatório; WIDTHS, THEMES, BASE, FULL
+# e JOBS (capturas em paralelo, padrão 4) têm padrão.
+#
+# `STATIC=1` captura sobre o build estático, sem o dev: gera o site em
+# `apps/docs/build-shots` (pasta própria, sob trava: não pisa no `docs:build`)
+# e o serve numa porta livre do container. É a verificação de fim de task
+# (~1 min a mais), imune ao dev compilando sob carga.
+SHOTS_ENV = -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" -e BASE="$(BASE)" \
+	-e FULL="$(FULL)" -e JOBS="$(JOBS)" -e WAIT="$(WAIT)"
+docs\:shots: tools-image ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar"; STATIC=1 sobre o build)
 	@test -n "$(PAGES)" || { echo 'uso: make docs:shots PAGES="/componentes/page /comecar"'; exit 1; }
-	$(HRUN) --network host -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" \
-	  -e BASE="$(BASE)" -e FULL="$(FULL)" -e JOBS="$(JOBS)" $(TOOLS_IMAGE) node apps/docs/scripts/shots.mjs
+ifeq ($(STATIC),1)
+	flock /tmp/reactify-docs-shots-build.lock $(HRUN) $(SHOTS_ENV) -e STATIC_DIR=apps/docs/build-shots/client \
+	  $(TOOLS_IMAGE) bash -c 'DOCS_BUILD_DIR=build-shots pnpm --filter $(DOCS) run build > .cache/shots-build.log 2>&1 || \
+	  { tail -n 40 .cache/shots-build.log; exit 1; }; node apps/docs/scripts/shots.mjs'
+else
+	$(HRUN) --network host $(SHOTS_ENV) $(TOOLS_IMAGE) node apps/docs/scripts/shots.mjs
+endif
 
 # ── browser ─────────────────────────────────────────────────────────────────
 # Navegador de agente: o `playwright cli` (skill em .claude/skills/playwright-cli)

@@ -82,9 +82,11 @@ dia:
 - **Ver a tela** (sem escrever script): `make docs:shots PAGES="/componentes/page"`
   captura cada página em 390/820/1440, claro e escuro, em `.cache/shots/`,
   com os exemplos em iframe carregados e a página longa também cortada em
-  telas (`…-p1.png`), e lista rolagem lateral, rolagem dupla, conteúdo
-  cortado em silêncio, contêiner (`@container`) encolhido sem largura (também
-  dentro dos exemplos) e erro de console; `make browser:cli ARGS="…"` é o
+  telas (`…-p1.png`), e lista página vazia, rolagem lateral, rolagem dupla,
+  conteúdo cortado em silêncio, contêiner (`@container`) encolhido sem largura
+  (também dentro dos exemplos) e erro de console. Antes, espera o site
+  responder estável (`WAIT`, padrão 90 s); `STATIC=1` captura sobre o build
+  estático, sem o dev (a verificação de fim de task, ~1 min); `make browser:cli ARGS="…"` é o
   navegador de agente para clicar, ler o snapshot e o console (skill
   `playwright-cli`; `make browser:down` no fim).
 - `make gate:forbidden` (termo proibido), `make gate:plays` (story com `play`
