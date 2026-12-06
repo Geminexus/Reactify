@@ -592,6 +592,8 @@ describe("Button por breakpoint", () => {
   it.each<[string, Partial<ButtonProps>, "screen" | "container", string[]]>([
     ["block só no celular", { block: { mobile: true } }, "screen", ["w-full", "md:w-auto"]],
     ["tamanho por breakpoint", { size: { base: "sm", md: "lg" } }, "screen", ["h-8", "md:h-10"]],
+    // Sem `base`, abaixo do primeiro breakpoint vale o padrão `md`, não nada.
+    ["tamanho sem base", { size: { md: "lg" } }, "screen", ["h-11", "px-4", "md:h-10"]],
     [
       "tamanho no contêiner",
       { size: { base: "sm", md: "lg" } },

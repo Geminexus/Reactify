@@ -2,7 +2,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { CSSProperties, ReactNode } from "react";
 
-import { isByBreakpoint, type Responsive } from "../../../lib/breakpoints";
+import type { Responsive } from "../../../lib/breakpoints";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { cn } from "../../../lib/utils";
@@ -169,14 +169,10 @@ export function Stack(allProps: StackProps) {
     render,
     ...rest
   } = useKitDefaults("Stack", allProps, { gap: "md" });
-  // Objeto sem `base` (nem `mobile`): abaixo do primeiro breakpoint vale o
-  // padrão, `vertical` (sem classe, o `flex` cairia em fileira).
-  const withBase =
-    isByBreakpoint(direction) && direction.base === undefined && direction.mobile === undefined
-      ? { ...direction, base: "vertical" as const }
-      : direction;
+  // Objeto sem `base`: abaixo do primeiro breakpoint vale o fallback,
+  // `vertical` (sem classe, o `flex` cairia em fileira).
   const directionClasses = useResponsiveClasses(
-    withBase,
+    direction,
     wrap ? directionWrapTables : directionNoWrapTables,
     "vertical",
     "Stack.direction",

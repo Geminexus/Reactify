@@ -1,4 +1,5 @@
 import {
+  cssEntries,
   DEFAULT_MOBILE_BREAKPOINT,
   kitBreakpoints,
   normalizeResponsive,
@@ -33,7 +34,10 @@ export interface ResponsiveClassesOptions<V> {
   scope?: ResponsiveScope;
   /** O breakpoint de celular do atalho `mobile` (padrão `md`); o hook lê do provider. */
   mobileBreakpoint?: KitBreakpoint;
-  /** O padrão da peça, que vale do breakpoint de celular para cima com `mobile`. */
+  /**
+   * O padrão da peça: vale do breakpoint de celular para cima com `mobile` e,
+   * num objeto sem `base`, abaixo do primeiro breakpoint dado.
+   */
   fallback?: V;
   /** A origem do valor nos avisos de dev (`"Button.block"`). */
   label?: string;
@@ -43,7 +47,8 @@ export interface ResponsiveClassesOptions<V> {
  * As classes de um valor responsivo, lidas das tabelas estáticas da peça: a da
  * tela ou, com `scope: "container"`, a do contêiner. Valor simples dá só a
  * classe da base; `undefined`, `""`. O atalho `mobile` vira a base e o
- * `fallback` no `mobileBreakpoint`. Dentro de componente, prefira o
+ * `fallback` no `mobileBreakpoint`; num objeto sem `base`, o `fallback` vale
+ * abaixo do primeiro breakpoint dado. Dentro de componente, prefira o
  * `useResponsiveClasses`, que lê o escopo e o breakpoint de celular sozinho.
  *
  * @example
@@ -62,7 +67,7 @@ export function responsiveClasses<V extends string | number | boolean>(
     label,
   } = options;
   const table = tables[scope];
-  return responsiveEntries(value, { mobileBreakpoint, fallback, label })
+  return cssEntries(value, { mobileBreakpoint, fallback, label })
     .map(([breakpoint, item]) => table[breakpoint][`${item}`])
     .filter(Boolean)
     .join(" ");

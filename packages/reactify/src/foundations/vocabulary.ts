@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { responsiveEntries, type KitBreakpoint, type Responsive } from "../lib/breakpoints";
+import { cssEntries, type KitBreakpoint, type Responsive } from "../lib/breakpoints";
 import { warnOnce } from "../lib/dev-warning";
 import { densityTables } from "../lib/density-tables";
 import type { ResponsiveScope } from "../lib/responsive-scope";
@@ -357,9 +357,10 @@ export interface DensityClassOptions {
   /** O breakpoint de celular do atalho `mobile` (padrão `md`). */
   mobileBreakpoint?: KitBreakpoint;
   /**
-   * O que vale acima do breakpoint de celular com `{ mobile: v }`: o padrão da
-   * peça. Padrão: a densidade da subárvore (`inherit`); na escala `control`,
-   * `default` (lá o `inherit` avisa em dev e vira `default`).
+   * O padrão da peça: vale acima do breakpoint de celular com `{ mobile: v }`
+   * e, num objeto sem `base`, abaixo do primeiro breakpoint dado. Padrão: a
+   * densidade da subárvore (`inherit`); na escala `control`, `default` (lá o
+   * `inherit` avisa em dev e vira `default`).
    */
   fallback?: DensityStep;
   /** A origem do valor nos avisos de dev (`"Card.density"`). */
@@ -377,7 +378,8 @@ export interface DensityClassOptions {
  * Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido
  * por CSS: uma classe por breakpoint, lida de tabelas estáticas (`md:` na tela,
  * `@kit-md:` com `scope: "container"`). `{ mobile: v }` vale `v` abaixo do
- * breakpoint de celular e, acima, o `fallback`. Nas peças, as opções vêm do
+ * breakpoint de celular e, acima, o `fallback`; num objeto sem `base`, o
+ * `fallback` vale abaixo do primeiro breakpoint dado. Nas peças, as opções vêm do
  * escopo e do provider em vigor.
  *
  * @example
@@ -402,7 +404,7 @@ export function densityClass(
   if (density === undefined) return table.base[fallback] ?? "";
   // O mesmo laço do `responsiveClasses`, sem trazer o módulo dele (que lê o
   // provider) para as fundações.
-  const entries = responsiveEntries<DensityStep>(density, {
+  const entries = cssEntries<DensityStep>(density, {
     mobileBreakpoint: options.mobileBreakpoint,
     fallback,
     label: options.label,

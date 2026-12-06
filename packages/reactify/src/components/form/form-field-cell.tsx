@@ -3,7 +3,7 @@ import { motion, type MotionProps } from "motion/react";
 import { Controller, useWatch } from "react-hook-form";
 
 import type { ColSpan, FieldConfig } from "./field-types";
-import { responsiveEntries, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
+import type { KitBreakpoint, Responsive } from "../../lib/breakpoints";
 import { useKit } from "../../lib/kit-provider";
 import { responsiveClasses, type ResponsiveTables } from "../../lib/responsive-classes";
 import { useResponsiveScope, type ResponsiveScope } from "../../lib/responsive-scope";
@@ -177,14 +177,13 @@ export function colSpanClass(
   const table = colSpanTables[scope];
   if (colSpan === undefined) return table.base[12] ?? "";
   const normalized = typeof colSpan === "number" ? { md: colSpan } : colSpan;
-  const resolveOptions = { scope, mobileBreakpoint, fallback: 12 as const, label: "colSpan" };
-  const hasBase = responsiveEntries(normalized, resolveOptions).some(
-    ([breakpoint]) => breakpoint === "base",
-  );
-  return cn(
-    !hasBase && table.base[12],
-    responsiveClasses(normalized, colSpanTables, resolveOptions),
-  );
+  // Sem `base`, o fallback (a linha inteira) vale abaixo do primeiro breakpoint.
+  return responsiveClasses(normalized, colSpanTables, {
+    scope,
+    mobileBreakpoint,
+    fallback: 12,
+    label: "colSpan",
+  });
 }
 
 /**
