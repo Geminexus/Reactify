@@ -326,6 +326,37 @@ export const RailComFlyout = meta.story({
   },
 });
 
+export const RailComAPaginaNumGrupo = meta.story({
+  name: "Rail com a página num grupo",
+  decorators: beside,
+  args: { mode: "rail", submenu: "flyout", activeId: "contracts" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A página aberta está no terceiro nível (Entregas › Transportadoras › Contratos): recolhido, o ícone do grupo ganha o fundo do item ativo, e o flyout marca o caminho.",
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const transparent = "rgba(0, 0, 0, 0)";
+    const background = (element: Element) => getComputedStyle(element).backgroundColor;
+    const group = canvas.getByRole("button", { name: /^Entregas/ });
+    const other = canvas.getByRole("button", { name: /^Cadastros/ });
+    // Recolhido, sem rótulo: o grupo do caminho se distingue pelo fundo.
+    await expect(background(group)).not.toBe(transparent);
+    await expect(background(other)).toBe(transparent);
+
+    // No flyout, o subgrupo do caminho e a página aberta também têm fundo.
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(group);
+    const menu = await page.findByRole("menu");
+    const carriers = within(menu).getByRole("menuitem", { name: "Transportadoras" });
+    await expect(background(carriers)).not.toBe(transparent);
+    await userEvent.keyboard("{Escape}");
+  },
+});
+
 export const RailFixado = meta.story({
   name: "Rail fixado",
   decorators: beside,
