@@ -1,0 +1,83 @@
+---
+title: Estados de dados
+description: Carregando, vazio, erro e sem acesso a partir do estado da busca, com o QueryState, a List e a DataTable.
+section: conceitos
+order: 4
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { DocExample } from "../../../app/site/doc-example";
+import adaptador from "../../../examples/estados-de-dados/adaptador.example.tsx?raw";
+import busca from "../../../examples/estados-de-dados/busca.ts?raw";
+import pedidos from "../../../examples/estados-de-dados/pedidos.ts?raw";
+import queryState from "../../../examples/estados-de-dados/query-state.example.tsx?raw";
+import tabela from "../../../examples/estados-de-dados/tabela.example.tsx?raw";
+
+Toda tela que busca dados tem os mesmos estados. O kit os desenha a partir do estado da busca, num formato só (`DataStateInput`): o resultado do TanStack Query serve direto.
+
+## `QueryState`
+
+O `QueryState` decide o que a tela mostra: o esqueleto enquanto carrega, o erro com "Tentar de novo", o vazio com a ação que resolve, o "sem acesso" no 403 ou o conteúdo. Troque o estado da busca no exemplo.
+
+<DocExample
+  title="Os estados de uma busca"
+  example={exampleRef(
+    "estados-de-dados-query-state",
+    { "query-state.tsx": queryState, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+- **Carregando:** `skeleton` aceita um preset (`{ preset: "list", rows: 3 }`) ou um nó, numa região que anuncia "Carregando".
+- **Vazio:** sem `isEmpty`, lista vazia, `null` ou `undefined`. A ação do `empty` é um `ActionConfig`.
+- **Erro:** o kit lê do erro só o `status` (403 vira "sem acesso", sem tentar de novo) e o `detail`; a `message` crua nunca aparece. Sem `refetch`, não há "Tentar de novo".
+- **Conteúdo:** `children` é uma função que recebe o dado já carregado e não vazio.
+
+`slots` troca o desenho de cada estado (`loading`, `empty`, `error`, `forbidden`), e `classNames` estiliza as partes do vazio e do erro.
+
+## Na tabela e na lista
+
+A `DataTable` e a `List` aceitam o mesmo `query` (sem o `data`: os itens vêm em `items`) ou só `loading`. Com itens em tela, a nova busca não os tira: aparece a marca "Atualizando". Clique em "Atualizar".
+
+<DocExample
+  title="Atualizando sem tirar os pedidos"
+  example={exampleRef(
+    "estados-de-dados-tabela",
+    { "tabela.tsx": tabela, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+No `QueryState`, se a nova busca falhar com o dado em tela, o dado fica e o aviso de erro aparece acima dele.
+
+## Outra biblioteca
+
+Para um hook que não segue o formato, mapeie os campos. Só `status` é obrigatório; `data`, `error`, `isFetching` e `refetch` são opcionais. A primeira busca do exemplo falha de propósito: "Tentar de novo" chama o `refetch`.
+
+<DocExample
+  title="Hook próprio no QueryState"
+  example={exampleRef(
+    "estados-de-dados-adaptador",
+    { "adaptador.tsx": adaptador, "busca.ts": busca, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+```tsx
+query={{
+  status: request.loading ? "pending" : request.error ? "error" : "success",
+  data: request.data,
+  error: request.error,
+  refetch: request.reload,
+}}
+```
+
+| Campo        | Tipo                                | O que o kit faz                                 |
+| ------------ | ----------------------------------- | ----------------------------------------------- |
+| `status`     | `"pending"`, `"error"`, `"success"` | Escolhe o estado                                |
+| `data`       | o dado                              | Vai para o `children`; com erro, fica em tela   |
+| `error`      | `unknown`                           | Lê só `status` e `detail` (também em `problem`) |
+| `isFetching` | `boolean`                           | Com dado em tela, mostra "Atualizando"          |
+| `refetch`    | `() => unknown`                     | Liga o "Tentar de novo"                         |
+
+O tipo de entrada é o `DataStateInput`; o `DataState` é o mesmo formato completo, com todos os campos, para quem monta o estado à mão. Os dois vêm de `@geminexus/reactify`.
