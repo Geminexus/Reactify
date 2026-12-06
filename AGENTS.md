@@ -402,13 +402,16 @@ os testes das stories; o site é onde mora o guia.
 - **Molde da página** (`app/doc/define.ts`). Toda página de componente leva
   `thumbnail` (e `thumbnailScale`, opcional): a peça viva que o catálogo
   desenha em HTML estático no build, inerte; página sem ela, ou com um `<a>`
-  ou um `<h1>` nela, reprova o build (sem `href`; título por `slots.title`). `members` são as
-  peças agrupadas, um `###` cada e também listadas em `api`, com `thumbnail`
-  própria ou a da página; `related` é o "Veja também". Casca no Uso usa
+  ou um `<h1>` nela, reprova o build (sem `href`; título por
+  `slots.title`). `members` são as peças agrupadas, um `###` cada e também
+  listadas em `api`, com `thumbnail` própria ou a da página; `related` é o
+  "Veja também". Casca no Uso usa `usage` em objeto literal, com
   `usage.layout: "app"` (texto literal) e `usage.codeProps` (as props fixas
   do preview, em código); esse Uso desenha no iframe de `/_uso/<slug>`, com
-  os valores dos controles por `postMessage`. Nenhum Uso ou Anatomia desenha um segundo `<h1>`: a `Page` ali
-  também usa `slots.title`.
+  os valores dos controles por `postMessage`. Nenhum Uso ou Anatomia
+  desenha um segundo `<h1>`, e a Anatomia da casca não desenha um segundo
+  `main` nem link de pular: a `Page` ali usa `slots.title`, e a casca vira
+  uma grade de regiões em `div`.
 - **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
   de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e
   os monta com `exampleRef(id, arquivos, { layout, width, height })`:
@@ -422,7 +425,10 @@ os testes das stories; o site é onde mora o guia.
   o arquivo mostrado como outro modo da mesma tela (o `schema.tsx` dos
   campos) também é `.example.tsx`, para ter a rota dele. O loader de
   `/_exemplo/<id>` desenha cada exemplo uma vez no build: o que quebra ao
-  desenhar reprova o build, com o id.
+  desenhar, ou suspende e não resolve em 5 s, reprova o build, com o id e o
+  arquivo. Por isso o exemplo desenha no servidor: nada de `window`,
+  `localStorage` ou `matchMedia` no corpo do render (só em efeito). A prova
+  cobre o render, não os efeitos nem os eventos.
 - **Textos da interface** em `app/i18n/<idioma>.ts`; nada fixo no componente
   do site.
 - **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça
