@@ -1,7 +1,7 @@
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { Tooltip } from "@geminexus/reactify/components/overlay/tooltip/tooltip";
 import { AppShellContext } from "@geminexus/reactify/components/shell/app-shell/app-shell-context";
-import { cn } from "@geminexus/reactify/helpers";
+import { cn, useElementSize } from "@geminexus/reactify/helpers";
 import { useTheme } from "@geminexus/reactify/lib/theme";
 import { CodeBlockCopyButton } from "@geminexus/reactify/primitives/code-block";
 import {
@@ -140,13 +140,29 @@ function ExampleFrame({
     title,
     messages.componentDoc.example.widthNames[width],
   );
+  // Em Celular ou Tablet o quadro pode passar da coluna e rolar de lado: só
+  // então a faixa vira região com nome próprio e entra no Tab, para rolar pelo
+  // teclado. A medida segue a largura da faixa e a do quadro escolhido.
+  const [strip, setStrip] = useState<HTMLDivElement | null>(null);
+  const stripSize = useElementSize(strip);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    setScrolls(strip !== null && strip.scrollWidth > strip.clientWidth);
+  }, [strip, stripSize, width]);
   // Abaixo de `md` a barra não tem as larguras e a página já é estreita: o
   // quadro ocupa a coluna, mesmo quando o exemplo abre em Celular ou Tablet.
-  // Em Celular ou Tablet o quadro pode passar da coluna e rolar de lado: a
-  // faixa entra no Tab (com nome) para rolar pelo teclado também.
   return (
     <div
-      {...(full ? {} : { role: "group", "aria-label": frameTitle, tabIndex: 0 })}
+      ref={setStrip}
+      {...(scrolls
+        ? {
+            role: "region",
+            "aria-label": messages.componentDoc.example.frameStrip(
+              messages.componentDoc.example.widthNames[width],
+            ),
+            tabIndex: 0,
+          }
+        : {})}
       className={cn(
         "flex overflow-x-auto",
         !full && "bg-muted p-4 focus-visible:focus-outline-inset max-md:bg-transparent max-md:p-0",
