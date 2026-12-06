@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { DateField } from "./date-field";
-import { FormBody, FormBuilder } from "../form-builder";
+import { FormBody } from "../form-body";
+import { FormBuilder } from "../form-builder";
 import { FormDialog } from "../form-dialog";
 import { useFormController } from "../use-form-controller";
 import { KitProvider } from "../../../lib/kit-provider";

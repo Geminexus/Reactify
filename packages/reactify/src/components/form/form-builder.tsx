@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -8,27 +7,18 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { FormProvider, useWatch } from "react-hook-form";
 import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
-import { Alert } from "../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
-import { FormStateContext } from "./form-field-cell";
+import { FormBody } from "./form-body";
 import type { FormEntry, FormSection } from "./form-sections";
-import { dependsOnValues, resolveSections } from "./form-visibility";
-import { FormSectionView } from "./form-grid";
-import {
-  useFormController,
-  type FormBuilderHandle,
-  type FormController,
-  type ValidateOn,
-} from "./use-form-controller";
+import { resolveSections } from "./form-visibility";
+import { useFormController, type FormBuilderHandle, type ValidateOn } from "./use-form-controller";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import type { ClassNames } from "../../lib/customization";
 import { cn } from "../../lib/utils";
-import { useKit } from "../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 
 /**
@@ -103,7 +93,7 @@ export interface FormBuilderProps<S extends z.ZodObject> extends KitCommonProps 
    * Quando o campo valida: `"submit"` (padrão) no envio, e depois a cada
    * mudança; `"blur"` ao sair do campo; `"change"` a cada mudança. Campo com
    * erro sempre revalida quando o valor muda. Aceita padrão pelo
-   * `KitDefaults` (chave `FormBuilder`).
+   * `KitDefaults` (chave `FormBuilder`). Padrão `"submit"`.
    */
   validateOn?: ValidateOn;
   /**
@@ -318,107 +308,5 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       )}
       {saveBarPlacement !== "top" && bar}
     </FormBody>
-  );
-}
-
-interface FormBodyProps<S extends z.ZodObject> {
-  controller: FormController;
-  /** Ref do `<form>`, para quem precisa chamar `requestSubmit()`. */
-  formElementRef?: Ref<HTMLFormElement>;
-  /** Conteúdo antes de tudo no formulário (a barra de salvar no topo). */
-  before?: ReactNode;
-  /** As seções desenhadas agora (no wizard, as da etapa atual). */
-  sections: FormSection<z.infer<S>>[];
-  id?: string;
-  /** Troca o envio padrão (o `FormDialog` decide entre avançar de etapa e enviar). */
-  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
-  children?: ReactNode;
-  className?: string;
-  /** Aqui entram `section` e `error`; `actions` e `submit` são do `FormBuilder`. */
-  classNames?: ClassNames<FormBuilderPart>;
-  /** O `disabled` do formulário, para todo campo (ver `FormBuilderProps`). */
-  disabled?: boolean;
-  /** O `readonly` do formulário, para todo campo (ver `FormBuilderProps`). */
-  readonly?: boolean;
-  /** Nível do título das seções (ver `FormBuilderProps.headingLevel`). */
-  headingLevel?: 2 | 3;
-}
-
-/**
- * O `<form>` em si: erro geral no topo, seções em grade de 12 colunas. Os
- * valores de todo o formulário só são acompanhados (e o corpo só redesenha a
- * cada tecla) quando alguma entrada tem `show` ou é conteúdo. Uso interno do kit.
- */
-export function FormBody<S extends z.ZodObject>({
-  controller,
-  formElementRef,
-  before,
-  sections,
-  id,
-  onSubmit,
-  children,
-  className,
-  classNames,
-  disabled = false,
-  readonly = false,
-  headingLevel = 3,
-}: FormBodyProps<S>) {
-  const generatedId = useId();
-  const formId = id ?? generatedId;
-  const { formErrors, submit } = controller;
-  const { messages } = useKit();
-  const values = useWatch({
-    control: controller.form.control,
-    disabled: !dependsOnValues(sections as FormSection[]),
-  });
-  const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
-  const repeatClassNames = {
-    item: classNames?.repeatItem,
-    title: classNames?.repeatItemTitle,
-    add: classNames?.repeatAdd,
-  };
-
-  return (
-    // O `FormProvider` deixa o `component` de um campo ler e escrever os
-    // vizinhos pelo `useFormContext` do react-hook-form.
-    <FormProvider {...controller.form}>
-      <FormStateContext.Provider value={state}>
-        <form
-          ref={formElementRef}
-          id={formId}
-          noValidate
-          onSubmit={onSubmit ?? submit}
-          className={cn("flex flex-col gap-6", className)}
-        >
-          {before}
-          {formErrors.length > 0 && (
-            <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
-              {formErrors.length === 1 ? (
-                formErrors[0]
-              ) : (
-                <ul className="ml-4 list-disc">
-                  {formErrors.map((message, index) => (
-                    <li key={index}>{message}</li>
-                  ))}
-                </ul>
-              )}
-            </Alert>
-          )}
-          {(sections as FormSection[]).map((section, index) => (
-            <FormSectionView
-              key={section.id ?? index}
-              controller={controller}
-              section={section}
-              formId={formId}
-              values={values}
-              level={headingLevel}
-              sectionClassName={classNames?.section}
-              repeatClassNames={repeatClassNames}
-            />
-          ))}
-          {children}
-        </form>
-      </FormStateContext.Provider>
-    </FormProvider>
   );
 }

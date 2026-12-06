@@ -42,7 +42,6 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   CommandPalette: "navegacao",
   // Formulário: o schema-driven e os campos convencionais.
   FormBuilder: "formulario",
-  FormBody: "formulario",
   FormDialog: "formulario",
   FormSections: "formulario",
   SaveBar: "formulario",
