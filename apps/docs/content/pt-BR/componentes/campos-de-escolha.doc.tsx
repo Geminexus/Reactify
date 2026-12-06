@@ -32,8 +32,12 @@ import somenteLeitura from "../../../examples/campos-de-escolha/somente-leitura.
 import statusDoPedido from "../../../examples/campos-de-escolha/status-do-pedido.example.tsx?raw";
 import statusDoPedidoFormulario from "../../../examples/campos-de-escolha/status-do-pedido-formulario.tsx?raw";
 import transportadora from "../../../examples/campos-de-escolha/transportadora.example.tsx?raw";
+import type { CSSProperties } from "react";
 
 const hint = "O cliente recebe um aviso a cada troca.";
+
+// A faixa e o valor da miniatura do SliderField: a posição do polegar sai daqui.
+const sliderThumb = { min: 0, max: 30, value: 12 };
 
 // O Uso desenha o status do pedido; o código traz as props fixas e as dos controles.
 function OrderStatus(props: {
@@ -182,20 +186,32 @@ export default defineComponentDoc({
         "schema.tsx": descontoMaximoFormulario,
       }),
       // O Base UI posiciona a faixa e o polegar por um script antes de
-      // hidratar; a miniatura é HTML estático, sem script: as classes põem
-      // os dois em 40% (12 de 30) e os mostram.
+      // hidratar; a miniatura é HTML estático, sem script. Aqui a posição sai
+      // do valor (`--thumb-at`) e as classes mostram os dois nela. Frágil de
+      // propósito: `--position` e o `visibility` inline são internos do Base
+      // UI; se ele mudar, só a miniatura sai do lugar. O trilho ganha a cor da
+      // borda, que o fundo do quadro (o mesmo `bg-muted` dele) esconderia.
       thumbnail: (
-        <SliderField
-          className="w-72 [&_[data-slot=slider-range]]:visible! [&_[data-slot=slider-range]]:w-[40%]! [&_[data-slot=slider-thumb]]:visible! [&_[data-slot=slider-thumb]]:[--position:40%]!"
-          label="Desconto máximo no pedido"
-          min={0}
-          max={30}
-          defaultValue={12}
-          marks={[
-            { value: 0, label: "0%" },
-            { value: 30, label: "30%" },
-          ]}
-        />
+        <div
+          style={
+            {
+              "--thumb-at": `${(100 * (sliderThumb.value - sliderThumb.min)) / (sliderThumb.max - sliderThumb.min)}%`,
+            } as CSSProperties
+          }
+          className="[&_[data-slot=slider-range]]:visible! [&_[data-slot=slider-range]]:w-(--thumb-at)! [&_[data-slot=slider-thumb]]:visible! [&_[data-slot=slider-thumb]]:[--position:var(--thumb-at)]! [&_[data-slot=slider-track]]:bg-border!"
+        >
+          <SliderField
+            className="w-72"
+            label="Desconto máximo no pedido"
+            min={sliderThumb.min}
+            max={sliderThumb.max}
+            defaultValue={sliderThumb.value}
+            marks={[
+              { value: sliderThumb.min, label: "0%" },
+              { value: sliderThumb.max, label: "30%" },
+            ]}
+          />
+        </div>
       ),
       thumbnailScale: 0.75,
     },
