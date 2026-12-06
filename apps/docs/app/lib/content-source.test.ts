@@ -10,6 +10,7 @@ import {
   homeRoutes,
   pageFromDoc,
   pageRoutes,
+  routeSignature,
   usageFrameSlugs,
   type SourcePage,
 } from "./content-source";
@@ -417,5 +418,25 @@ describe("pageRoutes", () => {
   it("ignora o conteúdo de um idioma que não está ativo", () => {
     const pages = [page("pt-BR", "comecar/temas"), page("en", "comecar/temas")];
     expect(pageRoutes(pages, ["pt-BR"]).map((route) => route.path)).toEqual(["/comecar/temas"]);
+  });
+});
+
+describe("routeSignature", () => {
+  const page = (slug: string, usageFrame?: boolean): SourcePage => ({
+    file: `pt-BR/componentes/${slug}.doc.tsx`,
+    kind: "doc",
+    entry: { slug, title: slug, section: "componentes", order: 0 } as SourcePage["entry"],
+    ...(usageFrame ? { usageFrame } : {}),
+  });
+
+  // No dev, a página que ganha `usage.layout: "app"` depois de subir dava
+  // 404 no `/_uso/<slug>`: a lista pré-renderizada do servidor era a da partida.
+  it("muda quando uma página ganha o Uso de casca", () => {
+    expect(routeSignature([page("tabela")])).not.toBe(routeSignature([page("tabela", true)]));
+  });
+
+  it("não muda com o texto da página (só o endereço e o Uso de casca contam)", () => {
+    const edited = { ...page("tabela"), entry: { ...page("tabela").entry, title: "Outra" } };
+    expect(routeSignature([page("tabela")])).toBe(routeSignature([edited]));
   });
 });
