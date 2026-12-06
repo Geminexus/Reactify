@@ -60,3 +60,16 @@ describe("notesOf com cortes", () => {
     expect(notes).toEqual(['4 corte(s): a "1" (2px); b "2" (3px); c "3" (4px)…']);
   });
 });
+
+describe("notesOf com contêiner sem largura", () => {
+  it("acusa o contêiner encolhido, que não corta nem rola", () => {
+    const notes = notesOf({
+      status: 200,
+      overflowX: 0,
+      doubleScroll: 0,
+      errors: [],
+      collapses: ['div "Pedido #1042" (0px)'],
+    });
+    expect(notes).toEqual(['1 contêiner(es) sem largura: div "Pedido #1042" (0px)']);
+  });
+});

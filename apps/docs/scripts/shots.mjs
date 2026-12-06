@@ -41,7 +41,7 @@ export function tilesOf(total, screen) {
 }
 
 /** O que a captura achou de errado, em texto; lista vazia é captura limpa. */
-export function notesOf({ status, overflowX, doubleScroll, errors, clips = [] }) {
+export function notesOf({ status, overflowX, doubleScroll, errors, clips = [], collapses = [] }) {
   const notes = [];
   if (status >= 400) notes.push(`HTTP ${status}`);
   if (overflowX > 0) notes.push(`rolagem lateral de ${overflowX}px`);
@@ -53,6 +53,11 @@ export function notesOf({ status, overflowX, doubleScroll, errors, clips = [] })
   if (clips.length > 0) {
     notes.push(
       `${clips.length} corte(s): ${clips.slice(0, 3).join("; ")}${clips.length > 3 ? "…" : ""}`,
+    );
+  }
+  if (collapses.length > 0) {
+    notes.push(
+      `${collapses.length} contêiner(es) sem largura: ${collapses.slice(0, 3).join("; ")}${collapses.length > 3 ? "…" : ""}`,
     );
   }
   if (errors.length > 0) notes.push(`${errors.length} erro(s) no console: ${errors[0]}`);
@@ -103,6 +108,28 @@ function clipped() {
   return found;
 }
 
+// Contêiner de largura (`@container`) encolhido a quase nada com conteúdo
+// dentro: num pai que se ajusta ao conteúdo, ele não tem largura própria e o
+// texto vira uma coluna de uma letra, sem corte nem rolagem que o `clipped`
+// acuse. O filtro barato (largura e texto) vem antes do estilo computado.
+function collapsed() {
+  const found = [];
+  for (const element of globalThis.document.querySelectorAll("body *")) {
+    if (element.getBoundingClientRect().width >= 16) continue;
+    const text = (element.textContent ?? "").trim().replace(/\s+/g, " ");
+    if (text === "" || element.getClientRects().length === 0) continue;
+    const style = globalThis.getComputedStyle(element);
+    if (!["inline-size", "size"].includes(style.containerType)) continue;
+    // Escondido até o foco (o `sr-only`): o recorte o some inteiro.
+    if (style.clip.startsWith("rect(0") || style.clipPath.startsWith("inset(50%")) continue;
+    const name = element.getAttribute("data-slot") ?? element.tagName.toLowerCase();
+    found.push(
+      `${name} "${text.slice(0, 40)}" (${Math.round(element.getBoundingClientRect().width)}px)`,
+    );
+  }
+  return found;
+}
+
 // Espera cada iframe da página (os exemplos) terminar de carregar e hidratar.
 async function waitForFrames(tab) {
   for (const frame of tab.frames().slice(1)) {
@@ -148,12 +175,16 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
     await waitForFrames(tab);
     await tab.waitForTimeout(300);
     const last = await tab.evaluate(measure);
-    // O corte se procura na página e dentro de cada exemplo em iframe.
+    // O corte e o contêiner sem largura se procuram na página e dentro de cada
+    // exemplo em iframe.
     const clips = [];
+    const collapses = [];
     for (const frame of tab.frames()) {
       const found = await frame.evaluate(clipped).catch(() => []);
       const where = frame === tab.mainFrame() ? "" : `[${new URL(frame.url()).pathname}] `;
       clips.push(...found.map((item) => `${where}${item}`));
+      const narrow = await frame.evaluate(collapsed).catch(() => []);
+      collapses.push(...narrow.map((item) => `${where}${item}`));
     }
     total = Math.min(
       Math.max(total, await tab.evaluate(() => globalThis.document.documentElement.scrollHeight)),
@@ -175,6 +206,7 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       doubleScroll,
       errors,
       clips,
+      collapses,
     });
     return { file, tiles: tiles.length, notes };
   } finally {
