@@ -259,6 +259,7 @@ export function CommandPalette(allProps: CommandPaletteProps) {
               esqueleto anuncia "Carregando" logo abaixo do campo. */}
           {loading && <Skeleton preset="list" density="compact" rows={4} className="px-4 py-2" />}
           <CommandList
+            label={messages.commandPaletteSuggestions}
             aria-busy={loading || undefined}
             // Vazia enquanto carrega: sem o recuo, o fundo da caixa fica no do esqueleto.
             className={cn(loading && "p-0", classNames?.list)}

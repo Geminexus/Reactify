@@ -214,6 +214,7 @@ export const enUSMessages: KitMessages = {
   commandPalettePlaceholder: "Search actions…",
   commandPaletteEmpty: "No actions found.",
   commandPaletteRecent: "Recent",
+  commandPaletteSuggestions: "Suggestions",
 
   mainNavigation: "Main navigation",
   openMenu: "Open menu",
@@ -225,6 +226,7 @@ export const enUSMessages: KitMessages = {
   navMore: "More",
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
   pinNavigation: "Pin menu",
+  unpinNavigation: "Unpin menu",
 
   scrollableTable: "Horizontally scrollable table",
 

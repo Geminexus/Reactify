@@ -365,7 +365,7 @@ export const RailFixado = meta.story({
     docs: {
       description: {
         story:
-          'O botão "Fixar menu" (alternância, `aria-pressed`) fixa a expansão: a drawer cresce e empurra o conteúdo.',
+          'O botão "Fixar menu" (vira "Soltar menu" depois de fixado) fixa a expansão: a drawer cresce e empurra o conteúdo.',
       },
     },
   },
@@ -374,9 +374,8 @@ export const RailFixado = meta.story({
     const content = canvas.getByTestId("conteudo");
     await userEvent.click(canvas.getByRole("button", { name: "Fixar menu" }));
 
-    await expect(canvas.getByRole("button", { name: "Fixar menu" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    await expect(canvas.getByRole("button", { name: "Soltar menu" })).toHaveAttribute(
+      "data-pinned",
     );
     await waitFor(() => expect(rect(drawer).width).toBeCloseTo(remToPx(16), 0));
     await expect(rect(content).left).toBeGreaterThanOrEqual(rect(drawer).right);

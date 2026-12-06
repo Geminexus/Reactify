@@ -200,7 +200,7 @@ describe("Drawer temporária", () => {
 });
 
 describe("Drawer rail", () => {
-  it("o botão fixa a expansão: aria-pressed acompanha, o nome fica", async () => {
+  it("o botão alterna o nome entre Fixar menu e Soltar menu, sem aria-pressed", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(<Drawer mode="rail" nav={nav} onOpenChange={onOpenChange} />, {
@@ -208,14 +208,15 @@ describe("Drawer rail", () => {
     });
 
     const toggle = screen.getByRole("button", { name: "Fixar menu" });
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(toggle).not.toHaveAttribute("aria-pressed");
+    expect(toggle).not.toHaveAttribute("data-pinned");
     await user.click(toggle);
 
     expect(onOpenChange).toHaveBeenCalledWith(true);
-    expect(screen.getByRole("button", { name: "Fixar menu" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const unpin = screen.getByRole("button", { name: "Soltar menu" });
+    expect(unpin).toHaveFocus();
+    expect(unpin).not.toHaveAttribute("aria-pressed");
+    expect(unpin).toHaveAttribute("data-pinned");
   });
 
   it("recolhido mostra só os ícones; o hover traz os rótulos e a saída os tira", () => {
@@ -583,10 +584,9 @@ describe("Drawer rail com expandOnHover", () => {
 
     await user.click(screen.getByRole("button", { name: "Fixar menu" }));
 
-    expect(screen.getByRole("button", { name: "Fixar menu" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const unpin = screen.getByRole("button", { name: "Soltar menu" });
+    expect(unpin).not.toHaveAttribute("aria-pressed");
+    expect(unpin).toHaveAttribute("data-pinned");
   });
 });
 

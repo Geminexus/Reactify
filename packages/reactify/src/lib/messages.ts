@@ -281,6 +281,8 @@ export interface KitMessages {
   commandPalettePlaceholder: string;
   commandPaletteEmpty: string;
   commandPaletteRecent: string;
+  /** Nome da lista de ações da paleta, lido pelo leitor de tela. */
+  commandPaletteSuggestions: string;
 
   // Moldura do app.
   mainNavigation: string;
@@ -301,11 +303,10 @@ export interface KitMessages {
    * pendências; recebe o rótulo e a contagem (maior que zero).
    */
   navItemWithCount: (label: string, count: number) => string;
-  /**
-   * Botão do rail que fixa o menu aberto. É um botão de alternância
-   * (`aria-pressed`): o nome não muda com o estado, só o `pressed`.
-   */
+  /** Nome do botão do rail que fixa o menu aberto, enquanto o menu está solto. */
   pinNavigation: string;
+  /** Nome do botão do rail que solta o menu, enquanto ele está fixado aberto. */
+  unpinNavigation: string;
 
   /** Nome da moldura de uma tabela do `Markdown` larga demais, que rola na horizontal. */
   scrollableTable: string;
@@ -547,6 +548,7 @@ export const defaultMessages: KitMessages = {
   commandPalettePlaceholder: "Buscar ação…",
   commandPaletteEmpty: "Nenhuma ação encontrada.",
   commandPaletteRecent: "Recentes",
+  commandPaletteSuggestions: "Sugestões",
 
   mainNavigation: "Navegação principal",
   openMenu: "Abrir menu",
@@ -559,6 +561,7 @@ export const defaultMessages: KitMessages = {
   navItemWithCount: (label, count) =>
     count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
   pinNavigation: "Fixar menu",
+  unpinNavigation: "Soltar menu",
 
   scrollableTable: "Tabela com rolagem lateral",
 
