@@ -107,8 +107,10 @@ export interface ToastCardProps {
 }
 
 /**
- * O cartão do toast, sem o host: o `Toaster` o desenha por `toast.*`, e as
- * stories o desenham parado, para mostrar os tons lado a lado.
+ * O cartão do toast, sem o host: o `Toaster` o desenha por `toast.*`. Fora
+ * do kit, só a bancada (stories) e o site de docs (miniatura, Uso e Anatomia
+ * do Toaster) o usam, para desenhar o cartão parado sem montar um segundo
+ * host. Sai pela raiz só por isso: não é API para o app, que usa `toast.*`.
  *
  * @internal
  */
