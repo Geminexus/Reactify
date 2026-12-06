@@ -24,13 +24,15 @@ passa ao `useForm` o `zodResolver` com o mapa de erros do kit, para que as
 mensagens do zod saiam no idioma do `KitProvider` (sem ele, saem em inglês):
 
 ```tsx
+import { useMemo } from "react";
 import { useKit } from "@geminexus/reactify";
 import { createKitErrorMap } from "@geminexus/reactify/helpers";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const { messages, locale } = useKit();
+const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
 const form = useForm({
-  resolver: zodResolver(schema, { error: createKitErrorMap(messages, locale) }),
+  resolver: zodResolver(schema, { error: errorMap }),
 });
 ```
 
