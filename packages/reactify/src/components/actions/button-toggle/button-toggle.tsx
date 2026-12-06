@@ -1,4 +1,11 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
@@ -15,6 +22,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
+import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import {
   roundedClass,
   type KitColor,
@@ -47,6 +55,16 @@ export type ButtonTogglePart = (typeof buttonToggleParts)[number];
 export const buttonToggleStates = [
   { part: "item", attr: "data-pressed", when: "Item escolhido." },
   { part: "item", attr: "data-disabled", when: "Item bloqueado (`disabled` do item ou do grupo)." },
+  {
+    part: "root",
+    attr: "data-overflow-start",
+    when: "Os itens não cabem e há item escondido antes da vista (o grupo rola).",
+  },
+  {
+    part: "root",
+    attr: "data-overflow-end",
+    when: "Os itens não cabem e há item escondido depois da vista (o grupo rola).",
+  },
 ] as const satisfies readonly StateAttribute<ButtonTogglePart>[];
 
 /** Estilo do grupo: fio em volta, trilho tonal ou só os botões. */
@@ -106,18 +124,39 @@ const sizeByDensity = { compact: "sm", default: "md", comfortable: "lg" } as con
 // O grupo: o fio em volta (os itens dividem o fio entre si), o trilho tonal
 // com o marcado em relevo, ou só os botões lado a lado.
 const groupClasses: Record<ButtonToggleVariant, string> = {
-  outlined: "gap-0 rounded-md border border-input overflow-hidden",
+  outlined: "gap-0 rounded-md border border-input",
   tonal: "gap-0.5 rounded-md bg-secondary p-0.5",
   text: "gap-1",
 };
 
-// O fio em volta corta o canto dos itens: o foco entra para dentro, e cada
-// item depois do primeiro desenha o divisor à esquerda.
+// Quando os itens não cabem, o grupo rola na horizontal (como as Tabs e a
+// Stepper), sem barra, e esmaece a ponta que esconde itens: nada some em
+// silêncio. A faixa que rola corta o que passa dela, então o foco de todo
+// item entra para dentro.
+const scrollClass =
+  "no-scrollbar overflow-x-auto overscroll-x-contain [--fade-end:0px] [--fade-start:0px] data-overflow-start:[--fade-start:--spacing(6)] data-overflow-end:[--fade-end:--spacing(6)] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]";
+
+// O fio em volta corta o canto dos itens; cada item depois do primeiro
+// desenha o divisor à esquerda.
 const itemClasses: Record<ButtonToggleVariant, string> = {
-  outlined: "rounded-none focus-visible:focus-outline-inset not-first:border-s-input",
+  outlined: "rounded-none not-first:border-s-input",
   tonal: "",
   text: "",
 };
+
+/**
+ * Traz o item marcado à vista dentro do grupo que rola, sem rolar a página
+ * (o `scrollIntoView` rolaria a página na montagem).
+ */
+function revealPressed(group: HTMLElement) {
+  if (!overflowsInline(group)) return;
+  const pressed = group.querySelector("[data-pressed]");
+  if (!pressed) return;
+  const view = group.getBoundingClientRect();
+  const item = pressed.getBoundingClientRect();
+  if (item.left < view.left) group.scrollBy({ left: item.left - view.left });
+  else if (item.right > view.right) group.scrollBy({ left: item.right - view.right });
+}
 
 // No trilho `tonal`, o item fica 2px para dentro (o `p-0.5`): o raio dele é o
 // do grupo menos 2px, para os cantos ficarem paralelos.
@@ -183,6 +222,7 @@ function ButtonToggleButton({
       data-slot="button-toggle-item"
       className={cn(
         look.className,
+        "focus-visible:focus-outline-inset",
         itemClasses[variant],
         variant === "tonal" && tonalItemRadius[rounded ?? "md"],
         // Com a densidade por breakpoint, o respiro e a proporção de cada
@@ -219,6 +259,10 @@ function ButtonToggleButton({
  * `Button`. `iconOnly` mostra só os ícones, com o `label` de cada item como
  * nome e dica.
  *
+ * Quando os itens não cabem na largura, o grupo rola na horizontal e esmaece
+ * a ponta que esconde itens (`data-overflow-start`, `data-overflow-end`); o
+ * item marcado entra à vista ao montar e a cada troca.
+ *
  * `variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`
  * e pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`
  * somam às da instância. `density` e `iconOnly` aceitam valor por breakpoint
@@ -244,8 +288,21 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     disabled: disabledProp,
     className,
     classNames,
+    ref,
+    onScroll,
     ...rest
   } = useKitDefaults("ButtonToggle", allProps, { density: "default" });
+  // O ref de quem usa e o da medida do estouro, no mesmo elemento.
+  const [group, setGroup] = useState<HTMLDivElement | null>(null);
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setGroup(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  const { edges, measure } = useOverflowEdges(group, items);
   // As de forma sem breakpoint: objeto avisa em dev e fica no padrão.
   const accepted = buttonToggleResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ButtonToggle.variant", accepted) ?? "outlined";
@@ -278,9 +335,21 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     }
   }
 
+  const pressedKey = selected.join("\n");
+  useLayoutEffect(() => {
+    if (group) revealPressed(group);
+  }, [group, pressedKey]);
+
   return (
     <ToggleGroup
       {...rest}
+      ref={setRef}
+      onScroll={(event) => {
+        measure();
+        onScroll?.(event);
+      }}
+      data-overflow-start={edges.start || undefined}
+      data-overflow-end={edges.end || undefined}
       aria-label={label}
       multiple={multiple}
       disabled={disabled}
@@ -290,6 +359,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
       data-variant={variant}
       className={cn(
         "inline-flex max-w-full items-center",
+        scrollClass,
         groupClasses[variant],
         rounded && variant !== "text" && roundedClass(rounded),
         className,

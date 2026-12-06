@@ -1,4 +1,4 @@
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import {
   AlignCenterIcon,
   AlignLeftIcon,
@@ -274,6 +274,44 @@ export const PorBreakpoint = meta.story({
       "aria-pressed",
       "true",
     );
+  },
+});
+
+const deliveryModes: ButtonToggleItem[] = [
+  { value: "entrega", label: "Entrega em casa", icon: <TruckIcon aria-hidden /> },
+  { value: "agendada", label: "Entrega agendada", icon: <PackageIcon aria-hidden /> },
+  { value: "retirada", label: "Retirada na loja", icon: <ReceiptIcon aria-hidden /> },
+];
+
+export const RotulosLongosNoCelular = meta.story({
+  name: "Rótulos longos no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: {
+    label: "Forma de entrega",
+    items: deliveryModes,
+    defaultValue: ["entrega"],
+  },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "Quando os itens não cabem, o grupo rola na horizontal e esmaece a ponta com itens escondidos (`data-overflow-start` e `data-overflow-end`); as setas trazem o item à vista.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Forma de entrega" });
+    const last = canvas.getByRole("button", { name: "Retirada na loja" });
+    // Não cabe em 390px: o fim do grupo sinaliza o que está escondido.
+    await expect(group).toHaveAttribute("data-overflow-end");
+    // Rolado até o fim, o último item aparece inteiro e o sinal passa ao início.
+    group.scrollLeft = group.scrollWidth;
+    await waitFor(() => expect(group).toHaveAttribute("data-overflow-start"));
+    const box = group.getBoundingClientRect();
+    const item = last.getBoundingClientRect();
+    await expect(item.right).toBeLessThanOrEqual(box.right + 1);
+    await expect(item.left).toBeGreaterThanOrEqual(box.left - 1);
   },
 });
 
