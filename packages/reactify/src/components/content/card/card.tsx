@@ -385,62 +385,62 @@ const cardMediaTables: ResponsiveTables<CardLayout> = {
 
 // As ações: no `vertical`, a linha do rodapé alinhada ao fim; no
 // `horizontal`, a coluna à direita, um botão embaixo do outro, com a largura do
-// maior e centrada na altura do cartão. A coluna inverte a ordem (como o
-// rodapé empilhado do diálogo): a última ação, a principal na ponta da linha,
-// fica no topo, e a mesma lista serve aos dois layouts. No `horizontal`, a
+// maior e centrada na altura do cartão. A coluna não inverte a ordem: a ordem
+// do DOM é a da tela (WCAG 2.4.3), então a última ação, a principal, fica
+// embaixo, e a mesma lista serve aos dois layouts. No `horizontal`, a
 // coluna cresce (`grow`): quando desce para baixo do centro, por falta de
 // largura, ocupa a linha toda.
 const cardActionsTables: ResponsiveTables<CardLayout> = {
   screen: {
     base: {
       vertical: "flex-row flex-wrap items-center justify-end grow-0",
-      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center grow",
+      horizontal: "flex-col flex-nowrap items-stretch justify-center grow",
     },
     sm: {
       vertical: "sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:grow-0",
-      horizontal: "sm:flex-col-reverse sm:flex-nowrap sm:items-stretch sm:justify-center sm:grow",
+      horizontal: "sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-center sm:grow",
     },
     md: {
       vertical: "md:flex-row md:flex-wrap md:items-center md:justify-end md:grow-0",
-      horizontal: "md:flex-col-reverse md:flex-nowrap md:items-stretch md:justify-center md:grow",
+      horizontal: "md:flex-col md:flex-nowrap md:items-stretch md:justify-center md:grow",
     },
     lg: {
       vertical: "lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:grow-0",
-      horizontal: "lg:flex-col-reverse lg:flex-nowrap lg:items-stretch lg:justify-center lg:grow",
+      horizontal: "lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-center lg:grow",
     },
     xl: {
       vertical: "xl:flex-row xl:flex-wrap xl:items-center xl:justify-end xl:grow-0",
-      horizontal: "xl:flex-col-reverse xl:flex-nowrap xl:items-stretch xl:justify-center xl:grow",
+      horizontal: "xl:flex-col xl:flex-nowrap xl:items-stretch xl:justify-center xl:grow",
     },
   },
   container: {
     base: {
       vertical: "flex-row flex-wrap items-center justify-end grow-0",
-      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center grow",
+      horizontal: "flex-col flex-nowrap items-stretch justify-center grow",
     },
     sm: {
       vertical:
         "@kit-sm:flex-row @kit-sm:flex-wrap @kit-sm:items-center @kit-sm:justify-end @kit-sm:grow-0",
       horizontal:
-        "@kit-sm:flex-col-reverse @kit-sm:flex-nowrap @kit-sm:items-stretch @kit-sm:justify-center @kit-sm:grow",
+        "@kit-sm:flex-col @kit-sm:flex-nowrap @kit-sm:items-stretch @kit-sm:justify-center @kit-sm:grow",
     },
     md: {
       vertical:
         "@kit-md:flex-row @kit-md:flex-wrap @kit-md:items-center @kit-md:justify-end @kit-md:grow-0",
       horizontal:
-        "@kit-md:flex-col-reverse @kit-md:flex-nowrap @kit-md:items-stretch @kit-md:justify-center @kit-md:grow",
+        "@kit-md:flex-col @kit-md:flex-nowrap @kit-md:items-stretch @kit-md:justify-center @kit-md:grow",
     },
     lg: {
       vertical:
         "@kit-lg:flex-row @kit-lg:flex-wrap @kit-lg:items-center @kit-lg:justify-end @kit-lg:grow-0",
       horizontal:
-        "@kit-lg:flex-col-reverse @kit-lg:flex-nowrap @kit-lg:items-stretch @kit-lg:justify-center @kit-lg:grow",
+        "@kit-lg:flex-col @kit-lg:flex-nowrap @kit-lg:items-stretch @kit-lg:justify-center @kit-lg:grow",
     },
     xl: {
       vertical:
         "@kit-xl:flex-row @kit-xl:flex-wrap @kit-xl:items-center @kit-xl:justify-end @kit-xl:grow-0",
       horizontal:
-        "@kit-xl:flex-col-reverse @kit-xl:flex-nowrap @kit-xl:items-stretch @kit-xl:justify-center @kit-xl:grow",
+        "@kit-xl:flex-col @kit-xl:flex-nowrap @kit-xl:items-stretch @kit-xl:justify-center @kit-xl:grow",
     },
   },
 };
