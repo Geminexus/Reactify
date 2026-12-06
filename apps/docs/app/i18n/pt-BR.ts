@@ -269,6 +269,11 @@ export interface ComponentDocMessages {
     frame: (title: string, width: string) => string;
     /** Nome do quadro de app quando ele rola (parada de Tab para rolar pelo teclado). */
     scrollRegion: string;
+    /**
+     * Nome da faixa que rola de lado quando o quadro (Celular, Tablet) passa da
+     * coluna: diferente do título do `iframe`, que é o do exemplo.
+     */
+    frameStrip: (width: string) => string;
     loading: string;
   };
   anatomy: {
@@ -495,6 +500,7 @@ export const ptBR: SiteMessages = {
       files: "Arquivos do exemplo",
       frame: (title, width) => `${title}, na largura ${width}`,
       scrollRegion: "Conteúdo do exemplo",
+      frameStrip: (width) => `Quadro na largura ${width}, role para os lados`,
       loading: "Carregando o exemplo",
     },
     anatomy: {
