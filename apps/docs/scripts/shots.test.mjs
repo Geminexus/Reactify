@@ -47,3 +47,16 @@ describe("notesOf", () => {
     ]);
   });
 });
+
+describe("notesOf com cortes", () => {
+  it("lista até três cortes e conta o resto", () => {
+    const notes = notesOf({
+      status: 200,
+      overflowX: 0,
+      doubleScroll: 0,
+      errors: [],
+      clips: ['a "1" (2px)', 'b "2" (3px)', 'c "3" (4px)', 'd "4" (5px)'],
+    });
+    expect(notes).toEqual(['4 corte(s): a "1" (2px); b "2" (3px); c "3" (4px)…']);
+  });
+});

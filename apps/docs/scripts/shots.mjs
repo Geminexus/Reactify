@@ -41,13 +41,18 @@ export function tilesOf(total, screen) {
 }
 
 /** O que a captura achou de errado, em texto; lista vazia é captura limpa. */
-export function notesOf({ status, overflowX, doubleScroll, errors }) {
+export function notesOf({ status, overflowX, doubleScroll, errors, clips = [] }) {
   const notes = [];
   if (status >= 400) notes.push(`HTTP ${status}`);
   if (overflowX > 0) notes.push(`rolagem lateral de ${overflowX}px`);
   if (doubleScroll > 0) {
     notes.push(
       `o documento rola ${doubleScroll}px além da janela junto com o main (rolagem dupla)`,
+    );
+  }
+  if (clips.length > 0) {
+    notes.push(
+      `${clips.length} corte(s): ${clips.slice(0, 3).join("; ")}${clips.length > 3 ? "…" : ""}`,
     );
   }
   if (errors.length > 0) notes.push(`${errors.length} erro(s) no console: ${errors[0]}`);
@@ -73,6 +78,29 @@ function measure() {
     mainExtra: mainScrolls ? main.scrollHeight - main.clientHeight : 0,
     docExtra: doc.scrollHeight - doc.clientHeight,
   };
+}
+
+// Conteúdo cortado em silêncio: elemento com `overflow` escondido cujo conteúdo
+// passa da largura dele (o botão cortado num grupo, o texto com `truncate`).
+// Fica de fora o que mostra o texto inteiro no foco (o `TruncatedText` do kit)
+// e o que é só para leitor de tela (o `sr-only`, de 1px). Roda no navegador.
+function clipped() {
+  const found = [];
+  for (const element of globalThis.document.querySelectorAll("body *")) {
+    if (element.clientWidth <= 2 || element.scrollWidth <= element.clientWidth + 1) continue;
+    const style = globalThis.getComputedStyle(element);
+    if (!["hidden", "clip"].includes(style.overflowX)) continue;
+    if (element.closest("[data-slot=truncated-text]")) continue;
+    if (element.getClientRects().length === 0) continue;
+    // Escondido até o foco (o link de pular, o `sr-only`): o recorte o some inteiro.
+    if (style.clip.startsWith("rect(0") || style.clipPath.startsWith("inset(50%")) continue;
+    // Campo de texto rola por dentro: o texto longo não está perdido.
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)) continue;
+    const text = (element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+    const name = element.getAttribute("data-slot") ?? element.tagName.toLowerCase();
+    found.push(`${name} "${text}" (${element.scrollWidth - element.clientWidth}px)`);
+  }
+  return found;
 }
 
 // Espera cada iframe da página (os exemplos) terminar de carregar e hidratar.
@@ -120,6 +148,13 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
     await waitForFrames(tab);
     await tab.waitForTimeout(300);
     const last = await tab.evaluate(measure);
+    // O corte se procura na página e dentro de cada exemplo em iframe.
+    const clips = [];
+    for (const frame of tab.frames()) {
+      const found = await frame.evaluate(clipped).catch(() => []);
+      const where = frame === tab.mainFrame() ? "" : `[${new URL(frame.url()).pathname}] `;
+      clips.push(...found.map((item) => `${where}${item}`));
+    }
     total = Math.min(
       Math.max(total, await tab.evaluate(() => globalThis.document.documentElement.scrollHeight)),
       MAX_HEIGHT,
@@ -139,6 +174,7 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       overflowX: Math.max(first.overflowX, last.overflowX),
       doubleScroll,
       errors,
+      clips,
     });
     return { file, tiles: tiles.length, notes };
   } finally {
@@ -196,7 +232,7 @@ async function main() {
     for (const problem of problems) console.log(`- ${problem}`);
     process.exit(1);
   }
-  console.log("\nNenhuma rolagem lateral, rolagem dupla nem erro de console.");
+  console.log("\nNenhuma rolagem lateral, rolagem dupla, corte nem erro de console.");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();
