@@ -82,4 +82,16 @@ describe("checkPage com fato da API", () => {
     expect(problems[1]).toMatch(/:3: <ApiValues of="Pagina.width">: sem API gerada/);
     expect(problems[2]).toMatch(/:4: <ApiSlots of="Page">: .*não tem slots/);
   });
+
+  it("confere a marcação no texto do .doc.tsx, também com as aspas escapadas", () => {
+    const text = [
+      "  text: 'O padrão é <ApiDefault of=\"Page.width\" />.',",
+      '  text: "Errado: <ApiDefault of=\\"Page.largura\\" />.",',
+    ].join("\n");
+    const problems = checkPage("pt-BR/componentes/x.doc.tsx", text, new Map(), new Set(), load);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(
+      /:2: <ApiDefault of="Page.largura">: .*a prop "largura" não existe/,
+    );
+  });
 });

@@ -152,3 +152,47 @@ export function remarkApiFacts(options: {
 }) {
   return (tree: FactNode) => fillApiFacts(tree, options.load);
 }
+
+// A marcação dentro de uma string do `.doc.tsx`: as mesmas tags do MDX, com o
+// `of` entre aspas (escapadas, numa string de aspas duplas).
+const factTag = /<(ApiDefault|ApiValues|ApiSlots|ApiParts)\s+of=\\?"([^"\\]+)\\?"\s*\/>/g;
+
+// O fato em Markdown (cada item em código, separados por vírgula), escapado
+// para valer dentro de qualquer string do JS: aspas simples, duplas ou crase.
+function escapedFact(items: readonly string[]): string {
+  return items
+    .map((item) => `\`${item}\``)
+    .join(", ")
+    .replace(/[\\'"`$]/g, (char) => `\\${char}`);
+}
+
+/**
+ * Troca, no fonte de um `.doc.tsx`, cada `<ApiDefault of="Peça.prop" />` (e
+ * `<ApiValues>`, `<ApiSlots>`, `<ApiParts>`) escrito dentro do texto pelo
+ * fato lido da API gerada, em código Markdown. É o mesmo fato do MDX, para o
+ * `text` do guia, as notas e o resto do texto corrido da página. Nome que não
+ * existe lança com o que fazer (o build reprova; o `docs:check` também).
+ *
+ * @example fillApiFactTags(`text: 'Padrão: <ApiDefault of="Card.variant" />.'`, readApi)
+ */
+export function fillApiFactTags(
+  source: string,
+  load: (name: string) => ApiDoc | undefined,
+): string {
+  if (!source.includes("<Api")) return source;
+  return source.replace(factTag, (_, tag: ApiFactTag, of: string) => {
+    const kind = apiFactKinds[tag];
+    const ref = parseApiFactRef(of, kind);
+    const doc = load(ref.component);
+    if (!doc) {
+      throw new Error(
+        `<${tag} of="${of}">: sem API gerada para "${ref.component}". Use o nome exportado pelo kit (/api/<Nome>).`,
+      );
+    }
+    try {
+      return escapedFact(apiFact(doc, kind, ref));
+    } catch (error) {
+      throw new Error(`<${tag} of="${of}">: ${(error as Error).message}`, { cause: error });
+    }
+  });
+}

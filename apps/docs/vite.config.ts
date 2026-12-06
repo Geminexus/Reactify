@@ -11,7 +11,7 @@ import { defineConfig } from "vite";
 import { kitAlias } from "../storybook/.storybook/kit-alias.ts";
 import { apiCatalog } from "./app/lib/catalog-plugin.ts";
 import { contentIndex } from "./app/lib/content-plugin.ts";
-import { remarkApiFacts } from "./app/api/api-facts.ts";
+import { fillApiFactTags, remarkApiFacts } from "./app/api/api-facts.ts";
 import { regionFilesOf, remarkCodeRegion } from "./app/lib/code-region.ts";
 import { rehypeToc } from "./app/lib/mdx-toc.ts";
 import { docsBase } from "./react-router.config.ts";
@@ -48,6 +48,17 @@ export default defineConfig({
       transform(code, id) {
         if (!id.split("?")[0].endsWith(".mdx")) return;
         for (const file of regionFilesOf(code)) this.addWatchFile(path.join(examplesDir, file));
+      },
+    },
+    // O fato da API no texto do `.doc.tsx` (`text: '… <ApiDefault of="Card.variant" />'`):
+    // a mesma marcação do MDX, trocada no fonte pelo fato da API gerada.
+    {
+      name: "docs-api-fact-tags",
+      enforce: "pre",
+      transform(code, id) {
+        if (!/\.doc\.tsx?$/.test(id.split("?")[0])) return;
+        const next = fillApiFactTags(code, readApi);
+        return next === code ? undefined : { code: next, map: null };
       },
     },
     // O MDX vem antes do React Router: a página `.mdx` é um módulo de rota, e o
