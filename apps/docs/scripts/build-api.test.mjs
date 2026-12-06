@@ -2,7 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { extractApi, highlightApi, normalizeDefault, themes, writeApi } from "./build-api.mjs";
+import {
+  apiSourceFiles,
+  extractApi,
+  highlightApi,
+  normalizeDefault,
+  themes,
+  writeApi,
+} from "./build-api.mjs";
 
 // Um pacote mínimo em `.cache` (fora do git): dentro do app, o TypeScript acha
 // os tipos do React e do `class-variance-authority` subindo até o `node_modules`.
@@ -214,6 +221,29 @@ export function Box(props: ComponentProps<"div"> & VariantProps<typeof boxVarian
 }
 `;
 
+// Um provider em `lib/`, fora de `components/`: o nome é tipo e função ao
+// mesmo tempo, como o `KitDefaults` do kit.
+const provider = `
+import type { ReactNode } from "react";
+
+/** Os padrões da subárvore. */
+export type Defaults = { tone?: "calm" | "loud" };
+
+/** Padrões de props para uma subárvore. */
+export function Defaults({ value, children }: { value: Defaults; children: ReactNode }) {
+  return <div data-tone={value.tone}>{children}</div>;
+}
+
+/** A fronteira do kit com o app. */
+export function Provider({ locale = "pt-BR", children }: {
+  /** Locale da formatação. */
+  locale?: string;
+  children: ReactNode;
+}) {
+  return <div lang={locale}>{children}</div>;
+}
+`;
+
 const hidden = `
 /** Peça interna: o índice não a exporta. */
 export function Hidden({ label }: { label: string }) {
@@ -230,6 +260,8 @@ beforeAll(async () => {
   fs.writeFileSync(path.join(fixtureDir, "widget.tsx"), widget);
   fs.writeFileSync(path.join(fixtureDir, "box.tsx"), box);
   fs.writeFileSync(path.join(fixtureDir, "hidden.tsx"), hidden);
+  fs.mkdirSync(path.join(fixtureDir, "lib"), { recursive: true });
+  fs.writeFileSync(path.join(fixtureDir, "lib/provider.tsx"), provider);
   // Dois `Span` exportados de arquivos diferentes; só o da grade sai pelo índice.
   fs.writeFileSync(path.join(fixtureDir, "form.ts"), "export type Span = 1 | 2;\n");
   // Um terceiro `Span`, num arquivo de mesmo nome em outra pasta.
@@ -241,11 +273,13 @@ beforeAll(async () => {
   );
   fs.writeFileSync(
     path.join(fixtureDir, "index.ts"),
-    'export * from "./widget";\nexport * from "./box";\nexport * from "./grid";\n',
+    'export * from "./widget";\nexport * from "./box";\nexport * from "./grid";\nexport * from "./lib/provider";\n',
   );
   ({ docs, types } = await highlightApi(
     extractApi({
-      files: ["widget.tsx", "box.tsx", "hidden.tsx"].map((file) => path.join(fixtureDir, file)),
+      files: ["widget.tsx", "box.tsx", "hidden.tsx", "lib/provider.tsx"].map((file) =>
+        path.join(fixtureDir, file),
+      ),
       entries: [{ index: path.join(fixtureDir, "index.ts"), import: "@exemplo/kit", dir: "" }],
     }),
   ));
@@ -270,9 +304,11 @@ describe("extractApi", () => {
     expect(docs.map((item) => item.path)).toEqual([
       "Box",
       "Chooser",
+      "Defaults",
       "OtherWidget",
       "Panel",
       "Picker",
+      "Provider",
       "Secret",
       "WideWidget",
       "Widget",
@@ -281,6 +317,21 @@ describe("extractApi", () => {
       name: "Widget",
       import: "@exemplo/kit",
       description: "Caixa de exemplo.",
+    });
+  });
+
+  it("gera a peça de um arquivo de `lib/` exportada pela raiz, também com nome de tipo e função", () => {
+    expect(docOf("Provider")).toMatchObject({
+      name: "Provider",
+      import: "@exemplo/kit",
+      description: "A fronteira do kit com o app.",
+      props: [expect.objectContaining({ name: "locale", default: '"pt-BR"' })],
+    });
+    // O `value` é a função (as props dela), não o tipo homônimo.
+    expect(docOf("Defaults")).toMatchObject({
+      import: "@exemplo/kit",
+      description: "Padrões de props para uma subárvore.",
+      props: [expect.objectContaining({ name: "value", type: "Defaults", required: true })],
     });
   });
 
@@ -407,6 +458,26 @@ function extractAlone(name, source) {
       entries: [{ index: path.join(dir, "index.ts"), import: "@exemplo/kit", dir: "" }],
     });
 }
+
+describe("apiSourceFiles", () => {
+  const srcDir = path.join(import.meta.dirname, "../../../packages/reactify/src");
+  const relative = () => apiSourceFiles(srcDir).map((file) => path.relative(srcDir, file));
+
+  it("lê os provedores de `lib/` (KitProvider e KitDefaults), e nenhum outro arquivo de `lib/`", () => {
+    const fromLib = relative().filter((file) => file.startsWith(`lib${path.sep}`));
+    expect(fromLib.sort()).toEqual([
+      path.join("lib", "kit-defaults.tsx"),
+      path.join("lib", "kit-provider.tsx"),
+    ]);
+  });
+
+  it("continua lendo componentes e primitivos, sem stories nem testes", () => {
+    const files = relative();
+    expect(files).toContain(path.join("components", "actions", "button", "button.tsx"));
+    expect(files.some((file) => file.startsWith(`primitives${path.sep}`))).toBe(true);
+    expect(files.some((file) => /\.(test|stories)\./.test(file))).toBe(false);
+  });
+});
 
 describe("contrato dos estados quebrado: erro no build, nunca em silêncio", () => {
   it("estado numa parte que a peça não tem, com o nome da lista", () => {
