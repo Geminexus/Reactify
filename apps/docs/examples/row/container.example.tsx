@@ -14,7 +14,7 @@ const larguras: Record<ContainerWidth, string> = {
 };
 
 export default function LargurasDoContainer() {
-  const [largura, setLargura] = useState<ContainerWidth>("contained");
+  const [largura, setLargura] = useState<ContainerWidth>("narrow");
   return (
     <div className="flex w-full flex-col gap-4">
       <ButtonToggle
