@@ -30,6 +30,7 @@ import {
   DrawerTitle,
 } from "../../../primitives/drawer";
 import { matchesMobile } from "../../../hooks/use-mobile";
+import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -526,17 +527,16 @@ export function Dialog(allProps: DialogProps) {
             {scoped(
               withForm(
                 <>
-                  <div
-                    data-slot="dialog-body"
+                  <DialogBody
                     className={cn(
-                      "min-h-0 flex-1 overflow-y-auto px-4 py-2",
+                      "min-h-0 flex-1 px-4 py-2",
                       // Sem rodapé, o corpo é que sobe da barra de gestos.
                       !footer && "pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
                       classNames?.body,
                     )}
                   >
                     {body}
-                  </div>
+                  </DialogBody>
                   {footer && (
                     <DrawerFooter className={cn("pt-2", classNames?.footer)}>{footer}</DrawerFooter>
                   )}
@@ -593,12 +593,9 @@ export function Dialog(allProps: DialogProps) {
           {scoped(
             withForm(
               <>
-                <div
-                  data-slot="dialog-body"
-                  className={cn("min-h-0 overflow-y-auto px-6 py-1", classNames?.body)}
-                >
+                <DialogBody className={cn("min-h-0 px-6 py-1", classNames?.body)}>
                   {body}
-                </div>
+                </DialogBody>
                 {footer && (
                   // Quebra a linha quando os rótulos não cabem (rótulo longo ou
                   // alongado por slot), em vez de vazar da caixa.
@@ -615,6 +612,36 @@ export function Dialog(allProps: DialogProps) {
         </DialogPopup>
       </DialogRoot>
     </>
+  );
+}
+
+/**
+ * O corpo que rola. A ponta que esconde conteúdo esmaece (a máscara do
+ * ButtonToggle, no eixo vertical) e se marca em `data-scroll-start` e
+ * `data-scroll-end`: a linha não é cortada seca por trás do cabeçalho ou do rodapé.
+ */
+function DialogBody({ className, children }: { className?: string; children: ReactNode }) {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const { edges, measure } = useOverflowEdges(element, children, "block");
+  // Corpo que rola e sem nada focável dentro: sem uma parada de Tab, o teclado
+  // não alcança o que passa da caixa (as setas rolam).
+  const needsStop =
+    (edges.start || edges.end) && element !== null && tabbable(element).length === 0;
+  return (
+    <div
+      ref={setElement}
+      tabIndex={needsStop ? 0 : undefined}
+      onScroll={measure}
+      data-slot="dialog-body"
+      data-scroll-start={edges.start || undefined}
+      data-scroll-end={edges.end || undefined}
+      className={cn(
+        "overflow-y-auto focus-visible:focus-outline-inset [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
