@@ -23,36 +23,84 @@ A página de um pedido: quem comprou, para onde vai, quanto custa e o que já ac
   )}
 />
 
-**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece, a ação principal ocupa a largura e os cartões Cliente e Entrega ficam um embaixo do outro. A partir de `md`, os dois dividem a linha. As ações que não cabem ao lado do título vão para o menu "Mais ações".
+**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece, a ação principal ocupa a largura e os cartões Cliente e Entrega ficam um embaixo do outro. A partir de `md`, os dois dividem a linha. Imprimir e Cancelar ficam no menu "Mais ações", ao lado da ação principal. Numa janela larga (`xl`, a partir de 1280px) nada mais muda; para conferir, use **Abrir em nova aba**, na barra do exemplo.
 
 ## 1. A casca
 
-A mesma casca das outras receitas (`loja.tsx`). Com `currentPath="/pedidos/4821"`, o item Pedidos fica ativo: o kit casa o caminho por segmento.
-
-## 2. O cabeçalho
-
-A `Page` monta o cabeçalho inteiro: a trilha em `breadcrumbs`, o código e o carimbo em `meta`, a ação principal e as outras ações. A ação desabilitada diz o motivo; a destrutiva confirma antes.
+A mesma casca das outras receitas (`loja.tsx`). Com o caminho `/pedidos/4821`, o item Pedidos fica ativo: o kit casa o caminho por segmento. A trilha leva de volta à lista.
 
 ```tsx
-<Page
-  breadcrumbs={<Breadcrumbs items={[{ label: "Pedidos", href: "/pedidos" }, { label: "#4821" }]} />}
-  title={order.customer}
-  meta={<Chip variant="stamp" density="compact" color={stamp.color}>{stamp.label}</Chip>}
-  primaryAction={{ id: "avancar", label: step.label, onSelect: advance }}
-  actions={[{ id: "cancelar", label: "Cancelar pedido", destructive: true, confirm: { … } }]}
-/>
+breadcrumbs={
+  <Breadcrumbs items={[{ label: "Pedidos", href: "/pedidos" }, { label: `#${order.id}` }]} />
+}
 ```
 
-## 3. As abas e o histórico
+## 2. Os dados
 
-As abas vão na prop `tabs` da `Page`, cada uma com o próprio conteúdo e, quando há, a contagem. O histórico é uma `List` do mais novo ao mais antigo: cada evento tem título, autor e hora formatada pelo `useFormat`.
+O pedido, os itens e o histórico vêm de `pedido.ts`. O código e o carimbo vão em `meta`; as abas, na prop `tabs` da `Page`, cada uma com o próprio conteúdo e a contagem. O histórico é uma `List` do mais novo ao mais antigo, com autor e hora formatada pelo `useFormat`.
 
 ```tsx
-tabs={{
-  label: "Seções do pedido",
-  tabs: [
-    { value: "resumo", label: "Resumo", content: <Summary order={order} /> },
-    { value: "historico", label: "Histórico", count: order.history.length, content: <History /> },
-  ],
-}}
+meta={
+  <>
+    <span className="font-mono text-foreground">#{order.id}</span>
+    <Chip variant="stamp" density="compact" color={stamp.color}>
+      {stamp.label}
+    </Chip>
+    <span className="tabular-nums">{formatDate(order.createdAt, "datetime")}</span>
+  </>
+}
+```
+
+```tsx
+{
+  value: "historico",
+  label: "Histórico",
+  count: order.history.length,
+  // O histórico é uma lista do mais novo ao mais antigo.
+  content: (
+    <List
+      label="Histórico do pedido"
+      divider="line"
+      items={order.history}
+      render={(event) => ({
+        id: event.id,
+        title: event.title,
+        description: `${event.author} · ${formatDate(event.at, "datetime")}`,
+      })}
+    />
+  ),
+},
+```
+
+## 3. As ações
+
+A ação principal avança a situação e grava o evento no topo do histórico (`record`); entregue ou cancelado, o pedido não tem próximo passo, e a ação some. Cancelar é destrutiva: fica desabilitada com o motivo depois do envio e confirma antes de rodar.
+
+```tsx
+primaryAction={
+  step && {
+    id: "avancar",
+    label: step.label,
+    icon: <CircleCheckIcon aria-hidden />,
+    onSelect: () => {
+      record(step.event, step.status);
+      toast.success(`Pedido #${order.id}: ${step.event.toLowerCase()}`);
+    },
+  }
+}
+```
+
+```tsx
+{
+  id: "cancelar",
+  label: "Cancelar pedido",
+  icon: <BanIcon aria-hidden />,
+  destructive: true,
+  disabled: open ? false : "Pedido enviado, entregue ou cancelado não se cancela.",
+  confirm: {
+    title: `Cancelar o pedido #${order.id}?`,
+    description: "Os itens voltam ao estoque e o cliente recebe um e-mail.",
+  },
+  onSelect: () => record("Pedido cancelado", "cancelled"),
+},
 ```

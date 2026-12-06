@@ -1,3 +1,5 @@
+// A casca da loja, cópia idêntica nas 5 receitas (cada exemplo só importa da
+// própria pasta): mude todas juntas. Um teste do site compara as cópias.
 import {
   AppBar,
   AppShell,
@@ -126,8 +128,8 @@ const otherPages: Record<string, { title: string; empty: string; description: st
   },
   "/pedidos": {
     title: "Pedidos",
-    empty: "Nenhum pedido aberto",
-    description: "Os pedidos novos aparecem aqui assim que são criados.",
+    empty: "Nenhum pedido esperando separação",
+    description: "Os pedidos do período já foram separados e enviados.",
   },
   "/produtos": {
     title: "Produtos",

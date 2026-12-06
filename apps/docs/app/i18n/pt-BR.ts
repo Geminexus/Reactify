@@ -266,6 +266,8 @@ export interface ComponentDocMessages {
     showCode: string;
     hideCode: string;
     restore: string;
+    /** O link que abre o exemplo sozinho numa aba, na largura da janela. */
+    openInNewTab: string;
     /** Nome das abas dos arquivos. */
     files: string;
     /** Título do `iframe` na largura escolhida. */
@@ -502,6 +504,7 @@ export const ptBR: SiteMessages = {
       showCode: "Ver código",
       hideCode: "Esconder código",
       restore: "Restaurar o exemplo",
+      openInNewTab: "Abrir em nova aba",
       files: "Arquivos do exemplo",
       frame: (title, width) => `${title}, na largura ${width}`,
       scrollRegion: "Conteúdo do exemplo",

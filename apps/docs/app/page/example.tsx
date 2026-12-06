@@ -7,6 +7,7 @@ import { CodeBlockCopyButton } from "@geminexus/reactify/primitives/code-block";
 import {
   CodeIcon,
   ContrastIcon,
+  ExternalLinkIcon,
   MonitorIcon,
   RotateCcwIcon,
   SmartphoneIcon,
@@ -245,8 +246,9 @@ export interface ExampleProps {
 
 /**
  * A moldura de um exemplo: o exemplo ao vivo e a barra com o tema só dele, a
- * largura (Celular 390, Tablet 820, Desktop), ver o código, copiar e
- * restaurar (remonta o exemplo do zero). A barra é uma parada de Tab, com
+ * largura (Celular 390, Tablet 820, Desktop), ver o código, copiar,
+ * restaurar (remonta o exemplo do zero) e abrir o exemplo sozinho numa aba
+ * (`/_exemplo/<id>/`, no tema, no layout e no idioma atuais). A barra é uma parada de Tab, com
  * setas, Home e End entre os botões.
  *
  * No tema do site e na largura Desktop, o exemplo desenha na própria página.
@@ -271,13 +273,15 @@ export function Example({
   width: initialWidth = "desktop",
   children,
 }: ExampleProps) {
-  const { messages } = useSiteLocale();
+  const { locale, messages } = useSiteLocale();
   const text = messages.componentDoc.example;
   const site = useTheme().resolvedTheme;
   const [chosen, setChosen] = useState<Theme | undefined>(initialTheme);
   const [width, setWidth] = useState<ExampleWidth>(initialWidth);
   const [codeOpen, setCodeOpen] = useState(false);
   const [version, setVersion] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const codeId = useId();
   const toolbar = useRovingToolbar();
   // Sem escolha, o exemplo segue o site; escolhido, fica no tema dele.
@@ -365,6 +369,32 @@ export function Example({
         <ToolbarIconButton label={text.restore} onClick={() => setVersion((at) => at + 1)}>
           <RotateCcwIcon aria-hidden />
         </ToolbarIconButton>
+        {/* O exemplo sozinho, na largura da janela: o quadro fica preso à
+            coluna, e o layout largo (`xl`) só aparece assim. */}
+        <Tooltip content={text.openInNewTab}>
+          <Button
+            variant="text"
+            size="icon"
+            aria-label={text.openInNewTab}
+            nativeButton={false}
+            // Um link de verdade (sem o `role="button"` do Base UI): abre em
+            // nova aba também pelo menu do navegador.
+            render={(props) => (
+              <a
+                {...props}
+                role={undefined}
+                // Como o `src` do quadro, só depois de montar: o HTML
+                // pré-renderizado não sabe o tema do visitante.
+                href={mounted ? exampleHref(id, theme, layout, locale, appHeight) : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            )}
+            data-toolbar-item=""
+          >
+            <ExternalLinkIcon aria-hidden />
+          </Button>
+        </Tooltip>
       </div>
       <div id={codeId} hidden={!codeOpen} className={cn(codeOpen && "border-t border-border")}>
         {codeOpen && <CodeView files={files} />}

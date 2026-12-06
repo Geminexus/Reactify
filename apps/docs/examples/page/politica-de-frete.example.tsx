@@ -37,7 +37,7 @@ export default function PoliticaDeFrete() {
         },
       }}
     >
-      <div className="flex flex-col gap-4 pb-20">
+      <div className="flex flex-col gap-4">
         <CurrencyField
           label="Frete grátis acima de"
           value={rascunho.freteGratisAcima}

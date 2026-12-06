@@ -108,17 +108,18 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
           <span className="tabular-nums">{formatDate(order.createdAt, "datetime")}</span>
         </>
       }
-      primaryAction={{
-        id: "avancar",
-        label: step?.label ?? "Concluído",
-        icon: <CircleCheckIcon aria-hidden />,
-        disabled: step ? false : "Este pedido não tem próximo passo.",
-        onSelect: () => {
-          if (!step) return;
-          record(step.event, step.status);
-          toast.success(`Pedido #${order.id}: ${step.event.toLowerCase()}`);
-        },
-      }}
+      // Entregue ou cancelado, o pedido não tem próximo passo: sem ação principal.
+      primaryAction={
+        step && {
+          id: "avancar",
+          label: step.label,
+          icon: <CircleCheckIcon aria-hidden />,
+          onSelect: () => {
+            record(step.event, step.status);
+            toast.success(`Pedido #${order.id}: ${step.event.toLowerCase()}`);
+          },
+        }
+      }
       actions={[
         {
           id: "imprimir",

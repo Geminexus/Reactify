@@ -48,8 +48,7 @@ function SettingsPage() {
         },
       }}
     >
-      {/* O `pb-20` deixa o último campo livre da barra de salvar. */}
-      <form noValidate onSubmit={form.handleSubmit(save)} className="pb-20">
+      <form noValidate onSubmit={form.handleSubmit(save)}>
         <FormSections form={form} sections={settingsSections} headingLevel={2} />
       </form>
     </Page>
