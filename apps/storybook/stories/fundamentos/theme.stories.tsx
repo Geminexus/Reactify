@@ -17,7 +17,15 @@ import preview from "../../.storybook/preview";
 const meta = preview.meta({
   title: "Fundamentos/Tema",
   tags: ["!manifest"],
-  parameters: { layout: "padded" },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        component:
+          'A troca de tema, o `ThemeScope` numa subárvore, o tema próprio e a marca do app. O guia está no site, em Recursos, "Tema".',
+      },
+    },
+  },
 });
 
 export const Troca = meta.story({ render: () => <ThemeSwitcher /> });

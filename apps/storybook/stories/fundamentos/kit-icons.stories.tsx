@@ -181,7 +181,15 @@ function Frame({ title, icons }: { title: string; icons?: Partial<KitIcons> }) {
 
 const meta = preview.meta({
   title: "Fundamentos/Ícones do kit",
-  parameters: { layout: "padded" },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        component:
+          'Os papéis de `KitIcons` e a troca pelo `icons` do `KitProvider`. O guia está no site, em Recursos, "Ícones".',
+      },
+    },
+  },
 });
 
 export const Chaves = meta.story({
