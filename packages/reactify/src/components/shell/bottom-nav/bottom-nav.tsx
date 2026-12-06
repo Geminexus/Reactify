@@ -6,7 +6,6 @@ import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { renderNavLink } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
-import { KitIcon } from "../../../lib/kit-icon";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useNavActive } from "../nav/use-nav-active";
@@ -77,7 +76,7 @@ export function BottomNav(allProps: BottomNavProps) {
     classNames,
     ...rest
   } = useKitDefaults("BottomNav", allProps);
-  const { messages, linkRenderer: renderLink } = useKit();
+  const { messages, icons, linkRenderer: renderLink } = useKit();
   const shell = useAppShell();
   const { nav, activeId } = useNavActive(ownNav, ownActiveId);
   if (nav === undefined) {
@@ -133,7 +132,9 @@ export function BottomNav(allProps: BottomNavProps) {
           onClick={() => shell.setOpen(true)}
           className={cn(itemClass, classNames?.more)}
         >
-          <KitIcon name="menu" />
+          {/* A mesma casa de ícone dos links (20px): com a casa do `KitIcon`, o
+              ícone saía no tamanho da biblioteca e o rótulo descia ~2px. */}
+          <NavIconBadge icon={icons.menu} label={messages.navMore} badge={undefined} />
           <BottomNavLabel label={messages.navMore} badge={undefined} />
         </button>
       )}
