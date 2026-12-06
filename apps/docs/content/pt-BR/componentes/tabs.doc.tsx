@@ -30,11 +30,11 @@ export default defineComponentDoc({
   summary:
     "Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`.",
   thumbnail: (
-    <div className="w-80">
+    <div className="w-[30rem]">
       <Tabs label="Seções do pedido" tabs={orderTabs.map(({ content, ...tab }) => tab)} />
     </div>
   ),
-  thumbnailScale: 0.55,
+  thumbnailScale: 0.5,
   usage: {
     component: AbasDoUso,
     codeProps: { label: '"Seções do pedido"', tabs: "orderTabs" },
