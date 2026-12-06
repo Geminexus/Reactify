@@ -46,6 +46,14 @@ describe("responsiveClasses", () => {
     expect(responsiveClasses(undefined, blockTables)).toBe("");
   });
 
+  it("valor fora da tabela avisa em dev com a origem e não dá classe", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const value = { base: true, md: "talvez" } as never;
+    expect(responsiveClasses(value, blockTables, { label: "Button.block" })).toBe("w-full");
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^Button\.block: "talvez" .*`md`/));
+    error.mockRestore();
+  });
+
   it("`mobile` segue o mobileBreakpoint, com o fallback acima dele", () => {
     expect(
       responsiveClasses({ mobile: true }, blockTables, { mobileBreakpoint: "lg", fallback: false }),

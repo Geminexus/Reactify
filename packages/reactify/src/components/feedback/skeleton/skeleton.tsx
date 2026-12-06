@@ -4,11 +4,8 @@ import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { LoadingRegion } from "./loading-region";
-import {
-  useHideFromDefaults,
-  useKitDefaults,
-  type KitCommonProps,
-} from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
 import { cn } from "../../../lib/utils";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";

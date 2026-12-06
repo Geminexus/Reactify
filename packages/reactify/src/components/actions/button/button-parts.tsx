@@ -188,14 +188,14 @@ export const buttonPillRadiusTables: ResponsiveTables<ButtonSizeName> = {
 /** As classes do `block` por breakpoint: largura toda ou a do conteúdo. */
 export const buttonBlockTables: ResponsiveTables<boolean> = {
   screen: {
-    base: { true: "w-full" },
+    base: { true: "w-full", false: "" },
     sm: { true: "sm:w-full", false: "sm:w-auto" },
     md: { true: "md:w-full", false: "md:w-auto" },
     lg: { true: "lg:w-full", false: "lg:w-auto" },
     xl: { true: "xl:w-full", false: "xl:w-auto" },
   },
   container: {
-    base: { true: "w-full" },
+    base: { true: "w-full", false: "" },
     sm: { true: "@kit-sm:w-full", false: "@kit-sm:w-auto" },
     md: { true: "@kit-md:w-full", false: "@kit-md:w-auto" },
     lg: { true: "@kit-lg:w-full", false: "@kit-lg:w-auto" },

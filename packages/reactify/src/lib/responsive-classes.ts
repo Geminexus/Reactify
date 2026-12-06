@@ -17,7 +17,9 @@ import { useResponsiveScope, type ResponsiveScope } from "./responsive-scope";
  * Classes de um valor por breakpoint: para cada breakpoint (`base`, `sm`…), a
  * classe de cada valor, pela chave em texto (`true`, `"row"`, `2`). Escreva a
  * tabela com as classes inteiras no fonte (`"md:w-full"`, nunca montada por
- * texto): o Tailwind só gera a classe que lê.
+ * texto): o Tailwind só gera a classe que lê. Valor que não leva classe de
+ * propósito fica com `""`: a chave ausente é valor fora das opções e avisa em
+ * dev.
  */
 export type ResponsiveTable<V extends string | number | boolean> = Record<
   KitBreakpointName,
@@ -69,7 +71,17 @@ export function responsiveClasses<V extends string | number | boolean>(
     label,
   } = options;
   return cssEntries(value, { scope, mobileBreakpoint, fallback, label })
-    .map(([breakpoint, item, at]) => tables[at][breakpoint][`${item}`])
+    .map(([breakpoint, item, at]) => {
+      const found = tables[at][breakpoint][`${item}`];
+      // Valor fora da tabela (por cast ou JS) não falha calado.
+      if (found === undefined) {
+        warnOnce(
+          `${label ? `${label}: ` : ""}"${String(item)}" não é um valor aceito; ` +
+            `o breakpoint \`${breakpoint}\` ficou sem classe. Use um dos valores do tipo da prop.`,
+        );
+      }
+      return found;
+    })
     .filter(Boolean)
     .join(" ");
 }

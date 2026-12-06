@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { useContext, useMemo, type ReactNode } from "react";
 import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
@@ -11,11 +11,12 @@ import {
   resolveClassName,
   resolveClassNames,
 } from "./kit-defaults-classes";
+import { KitDefaultsContext, useResolvedHide } from "./kit-defaults-context";
 // Ciclo de import com o `kit-provider` (que monta o `KitDefaults`), pelo
-// `useKit` e pelo `useHideClass`: só em tempo de render, quando os dois
+// `useKit` e pelo `useHideClass` do `hide`: só em tempo de render, quando os
 // módulos já carregaram.
 import { useKit } from "./kit-provider";
-import { useHideClass, type HideValue } from "./responsive-classes";
+import type { HideValue } from "./responsive-classes";
 import { cn } from "./utils";
 import type { KitDensity, KitRounded, KitVariant } from "../foundations/vocabulary";
 import type { ActionBarProps } from "../components/actions/action-bar/action-bar";
@@ -350,8 +351,9 @@ export interface KitCommonProps {
    * por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a
    * peça fica com o display dela. Num cartão ou diálogo com
    * `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver
-   * `breakpointsOf`). Valor
-   * inválido gera `console.error` em dev e não esconde.
+   * `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera
+   * `console.error` em dev e não esconde. É só visual: o campo escondido
+   * segue validando no formulário; para tirá-lo, não o renderize.
    */
   hide?: HideValue;
 }
@@ -359,18 +361,18 @@ export interface KitCommonProps {
 /**
  * As props das peças que são contêiner de breakpoint (os painéis do
  * `SplitLayout` e `Drawer`): o conteúdo delas segue a largura da peça, não a
- * da tela. O `Card` e o `Dialog` são contêiner só por opt-in
- * (`breakpointsOf="container"`, prop deles).
+ * da tela. O `Card` e o `Dialog` aceitam os mesmos dois valores, mas são
+ * contêiner só por opt-in (padrão da tela ou do escopo de fora).
  */
 export interface ContainerScopeProps {
   /**
    * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
-   * Sem a prop, da largura desta peça (o elemento ganha `@container`, e as
-   * variantes `@kit-md:` do conteúdo a consultam); `"screen"` faz o conteúdo
-   * seguir a tela, como fora dela. O `hide` da própria peça segue o escopo de
-   * fora.
+   * `"container"` (o padrão aqui) é a largura desta peça: o elemento ganha
+   * `@container`, e as variantes `@kit-md:` do conteúdo a consultam;
+   * `"screen"` faz o conteúdo seguir a tela, como fora dela. O `mobile` segue
+   * sempre a tela. O `hide` da própria peça segue o escopo de fora.
    */
-  breakpointsOf?: "screen";
+  breakpointsOf?: "screen" | "container";
 }
 
 /**
@@ -532,12 +534,6 @@ const valueKeys: ValueKeys = {
   TruncatedText: {},
 };
 
-// O conjunto das peças com estado nas classes mora com a soma das classes.
-export { classStateComponents } from "./kit-defaults-classes";
-
-// Do nível mais externo (os `defaults` do `KitProvider`) ao mais interno.
-const KitDefaultsContext = createContext<readonly KitDefaults[]>([]);
-
 export interface KitDefaultsProps {
   /**
    * Padrões desta subárvore, por cima dos de fora (ver `KitDefaults`, o tipo).
@@ -643,28 +639,6 @@ export function useKitDefaults<
   // Só chaves de `KitComponentDefaults[C]` foram preenchidas, com valores
   // desse tipo, e a restrição de `P` garante que as props os aceitam.
   return resolved as P;
-}
-
-/**
- * A classe do `hide` da peça: o da instância ou, sem ele, o do nível mais
- * interno que o define, pelo escopo e o breakpoint de celular em vigor. Para a
- * peça que aplica o `hide` só em parte dos modos (a `Drawer` temporária não se
- * esconde): ela passa `hide: false` ao `useKitDefaults` e usa esta classe onde
- * vale.
- *
- * @internal
- */
-export function useHideFromDefaults(component: KitComponentName, hide: HideValue | undefined) {
-  return useResolvedHide(component, hide, useContext(KitDefaultsContext));
-}
-
-function useResolvedHide(
-  component: KitComponentName,
-  given: HideValue | undefined,
-  levels: readonly KitDefaults[],
-): string {
-  const hide = (given ?? defaultFor(levels, component, "hide", false)) as HideValue | undefined;
-  return useHideClass(hide, `${component}.hide`);
 }
 
 // Os `slots` dos níveis e da instância, parte a parte: vence o mais específico

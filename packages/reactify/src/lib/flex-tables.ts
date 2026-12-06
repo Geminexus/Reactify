@@ -1,9 +1,21 @@
-import type { KitBreakpoint, KitBreakpointName } from "../../../lib/breakpoints";
-import type { ResponsiveTables } from "../../../lib/responsive-classes";
-import type { ResponsiveScope } from "../../../lib/responsive-scope";
+import type { CSSProperties } from "react";
 
-// As tabelas de classes das peças flex (`Row`, `Col`, `Stack`), da tela e do
-// contêiner. A `row.tsx` reexporta o que já era público.
+import {
+  cssEntries,
+  responsiveEntries,
+  type KitBreakpoint,
+  type KitBreakpointName,
+  type Responsive,
+  type ResponsiveOptions,
+} from "./breakpoints";
+import { useKit } from "./kit-provider";
+import type { ResponsiveTables } from "./responsive-classes";
+import { useResponsiveScope, type ResponsiveScope } from "./responsive-scope";
+import { spaceScale, type SpaceToken } from "./space";
+
+// As tabelas de classes e o `gap` das peças flex (`Row`, `Col`, `Stack`), da
+// tela e do contêiner. Interno: a `row.tsx` reexporta só o que já era público
+// (`alignClasses`, `justifyClasses`, `gapStyle` e os tipos).
 
 /** Alinhamento no eixo cruzado de um contêiner flex. */
 export type FlexAlign = "start" | "center" | "end" | "stretch" | "baseline";
@@ -194,3 +206,75 @@ export const flexJustifyTables: ResponsiveTables<FlexJustify> = {
     },
   },
 };
+
+/**
+ * Espaço entre os itens: um token vale para os dois eixos; `{ x, y }` dá um por
+ * eixo e o lado omitido herda o do breakpoint anterior.
+ */
+export type FlexGap = SpaceToken | { x?: SpaceToken; y?: SpaceToken };
+
+const spaceLength = (token: SpaceToken) => `calc(var(--spacing) * ${spaceScale[token]})`;
+
+/**
+ * Traduz um `gap` responsivo em variáveis CSS por breakpoint: `--<prefixo>x-<breakpoint>`
+ * e `--<prefixo>y-<breakpoint>`. O breakpoint `base` sempre sai (parte de `fallback`);
+ * os demais só saem se vierem em `gap`. Um token vale para x e y; o lado
+ * omitido herda o do breakpoint anterior. Cada componente liga as variáveis às
+ * suas classes literais. `{ mobile: v }` vale `v` abaixo do breakpoint de
+ * celular (`options.mobileBreakpoint`, padrão `md`) e, dele para cima, o
+ * `fallback`.
+ *
+ * @example
+ * gapStyle({ base: "sm", md: { x: "xl" } }, "rg");
+ * // { "--rgx-base": ..2.., "--rgy-base": ..2.., "--rgx-md": ..10.., "--rgy-md": ..2.. }
+ */
+export function gapStyle(
+  gap: Responsive<FlexGap> | undefined,
+  prefix: string,
+  fallback: SpaceToken = "md",
+  options: Pick<ResponsiveOptions<FlexGap>, "mobileBreakpoint" | "label"> = {},
+): CSSProperties {
+  const entries = responsiveEntries<FlexGap>(gap, { ...options, fallback });
+  const vars: Record<string, string> = {};
+  let x = fallback;
+  let y = fallback;
+  if (entries[0]?.[0] !== "base") {
+    vars[`--${prefix}x-base`] = spaceLength(x);
+    vars[`--${prefix}y-base`] = spaceLength(y);
+  }
+  for (const [breakpoint, value] of entries) {
+    if (typeof value === "string") {
+      x = value;
+      y = value;
+    } else {
+      x = value.x ?? x;
+      y = value.y ?? y;
+    }
+    vars[`--${prefix}x-${breakpoint}`] = spaceLength(x);
+    vars[`--${prefix}y-${breakpoint}`] = spaceLength(y);
+  }
+  return vars as CSSProperties;
+}
+
+/**
+ * O `gap` de uma peça flex: as variáveis por breakpoint (`gapStyle`, com o
+ * prefixo dado) e as classes de `tables` no escopo em vigor, do `base`
+ * (sempre) e dos breakpoints em que o `gap` tem valor. `{ mobile: v }` volta,
+ * acima do breakpoint de celular do provider, ao padrão `md`.
+ */
+export function useFlexGap(
+  gap: Responsive<FlexGap>,
+  prefix: string,
+  tables: BreakpointClassTables,
+  label: string,
+): { classes: string[]; style: CSSProperties } {
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
+  const options = { mobileBreakpoint, label };
+  // A `base` sempre sai (o fallback a preenche); o que vem de `mobile` segue a tela.
+  const entries = cssEntries<FlexGap>(gap, { ...options, fallback: "md", scope });
+  return {
+    classes: entries.map(([breakpoint, , at]) => tables[at][breakpoint]),
+    style: gapStyle(gap, prefix, "md", options),
+  };
+}

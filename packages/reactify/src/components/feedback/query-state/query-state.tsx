@@ -11,11 +11,8 @@ import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail, errorStatus } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
-import {
-  useHideFromDefaults,
-  useKitDefaults,
-  type KitCommonProps,
-} from "../../../lib/kit-defaults";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
 import { cn } from "../../../lib/utils";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
