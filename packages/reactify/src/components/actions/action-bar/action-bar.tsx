@@ -1,11 +1,20 @@
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { ActionButton } from "./action-button";
+import { fitActions, type FitItem } from "./fit-actions";
+import { Button } from "../button/button";
 import { buttonHeights } from "../button/button-parts";
-import { ActionMenu, visibleActions, type ActionConfig } from "../action-menu/action-menu";
+import {
+  ActionMenu,
+  visibleActions,
+  type ActionConfig,
+  type ActionOverflow,
+} from "../action-menu/action-menu";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { useKit } from "../../../lib/kit-provider";
+import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
 
@@ -24,6 +33,35 @@ export type ActionBarVariant = "plain" | "bar";
  */
 export const actionBarParts = ["start", "action", "primary"] as const;
 export type ActionBarPart = (typeof actionBarParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis da barra (`StateAttribute`), na raiz: o
+ * quanto ela recolheu.
+ */
+export const actionBarStates = [
+  {
+    part: "root",
+    attr: "data-overflow",
+    values: ["none", "partial", "collapsed"],
+    when: "`none`: toda ação `auto` à vista (também no servidor e antes de medir); `partial`: parte delas foi para “Mais ações” por falta de largura; `collapsed`: abaixo de `overflowBelow`, só a primária e as `never` à vista.",
+  },
+] as const satisfies readonly StateAttribute<ActionBarPart>[];
+
+/** O `overflow` em vigor: a destrutiva vai sempre para o menu. */
+function resolveOverflow(action: ActionConfig): ActionOverflow {
+  return action.destructive ? "always" : (action.overflow ?? "auto");
+}
+
+/**
+ * Larguras naturais, em px, dos botões do molde: os das ações à vista ou
+ * recolhíveis, a primária e "Mais ações", nessa ordem. Em texto, para a
+ * medida só mudar o estado quando uma largura muda.
+ */
+function ghostWidths(ghost: Element): string {
+  return Array.from(ghost.children, (child) => Math.ceil(child.getBoundingClientRect().width)).join(
+    ",",
+  );
+}
 
 /** Sem `size` próprio: o dos padrões do `Button`, o mesmo que os botões da barra recebem. */
 const noButtonSize: { size?: keyof typeof buttonHeights } = {};
@@ -50,9 +88,12 @@ export interface ActionBarProps extends HTMLAttributes<HTMLDivElement>, KitCommo
   actions?: ReadonlyArray<ActionConfig>;
   /**
    * Largura, em px, que sobra para as ações (a barra menos o início) abaixo
-   * da qual só a primária fica à vista e as demais vão para "Mais ações". A
-   * barra ocupa a largura do contêiner, então recolhe igual num painel
-   * estreito, num diálogo ou no celular. Padrão: 360. `false` nunca recolhe.
+   * da qual só a primária e as ações `overflow: "never"` ficam à vista e as
+   * demais vão para "Mais ações". Acima dela, a barra recolhe ação por ação o
+   * que não cabe, pela `priority` de cada uma (sem ela, de trás para frente).
+   * A barra ocupa a largura do contêiner, então recolhe igual num painel
+   * estreito, num diálogo ou no celular. Padrão: 360. `false` nunca recolhe
+   * pela largura (as `always` e as destrutivas seguem no menu).
    * A barra mede a própria largura; num contêiner do tamanho do conteúdo
    * (ações num cabeçalho em linha), passe `false`. No `headerActions` do
    * `Card`, o `false` já vem por padrão.
@@ -77,7 +118,11 @@ function startWidth(start: Element): number {
  * Barra de ações de uma página, painel ou seleção: o `children` no início e
  * as ações no fim. A ação destrutiva nunca fica lado a lado com a primária:
  * vai sempre para "Mais ações", no fim do menu. Se a destrutiva precisa ficar
- * à vista, ela é a `primaryAction` (com `destructive`). Ação com `confirm`
+ * à vista, ela é a `primaryAction` (com `destructive`). Sem largura para
+ * tudo, as ações vão para "Mais ações" uma a uma, a de menor `priority`
+ * primeiro; `overflow: "never"` deixa uma ação sempre à vista e `"always"`,
+ * sempre no menu. O menu guarda a ordem de `actions`. No servidor e antes de
+ * medir, toda ação `auto` fica à vista (`data-overflow="none"`). Ação com `confirm`
  * pergunta antes de rodar; com `loading`, fica desabilitada com o indicador.
  * Com `aria-label`, a barra é um `group` com esse nome.
  *
@@ -110,28 +155,92 @@ export function ActionBar(allProps: ActionBarProps) {
   // O início, pelo observer compartilhado do kit. O texto entra nos deps: cortado,
   // ele cresce sem mudar a caixa do início.
   const startSize = useElementMeasure(start, startWidth, 0, [text]);
+  const { icons } = useKit();
+  const visible = visibleActions(actions);
+  const resolved = visible.map((action) => ({ action, overflow: resolveOverflow(action) }));
+  const showPrimary = primaryAction && primaryAction.show !== false;
+  // As que disputam a linha: as `never` e as `auto`, na ordem de `actions`.
+  const candidates = resolved.filter(({ overflow }) => overflow !== "always");
+  // O molde só existe quando há o que recolher ação por ação.
+  const withGhost = overflowBelow !== false && candidates.some((item) => item.overflow === "auto");
+  const [ghost, setGhost] = useState<HTMLDivElement | null>(null);
+  // O que muda a largura dos botões sem mudar a caixa do molde: refaz a medida.
+  const ghostKey = [...candidates.map(({ action }) => action.label), primaryAction?.label].join(
+    "\u0000",
+  );
+  const widths = useElementMeasure(ghost, ghostWidths, "", [ghostKey, buttonSize, variant]);
   // A content box da barra, pelo mesmo observer, menos o início e o vão.
-  const collapsed = useElementMeasure(
+  // Devolve texto (estável): `null` sem medida, `collapsed` ou `fit:` com os
+  // ids recolhidos. As larguras do molde são naturais e não dependem do
+  // resultado: a medida não oscila.
+  const fit = useElementMeasure<string | null>(
     bar,
     // Sem caixa (jsdom, `display: none`) não há medida: a barra não recolhe.
     (element, entry) => {
-      if (overflowBelow === false || !hasBox(element, entry)) return false;
-      const gap = startSize > 0 ? Number.parseFloat(getComputedStyle(element).columnGap) || 0 : 0;
-      return contentWidth(element, entry) - startSize - gap < overflowBelow;
+      if (overflowBelow === false || !hasBox(element, entry)) return null;
+      const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
+      const available = contentWidth(element, entry) - startSize - (startSize > 0 ? gap : 0);
+      const measured = withGhost && widths !== "" ? widths.split(",").map(Number) : null;
+      // Sem molde (ou antes dele), só o limite de `overflowBelow` decide.
+      if (!measured) return available < overflowBelow ? "collapsed" : "fit:";
+      // O molde tem só as candidatas, na ordem; as `always` não ocupam a linha.
+      let next = 0;
+      const items: FitItem[] = resolved.map(({ action, overflow }) => ({
+        id: action.id,
+        width: overflow === "always" ? 0 : (measured[next++] ?? 0),
+        overflow,
+        priority: action.priority,
+      }));
+      const result = fitActions({
+        items,
+        available,
+        primaryWidth: showPrimary ? (measured[candidates.length] ?? 0) : 0,
+        menuWidth: measured.at(-1) ?? 0,
+        gap,
+        collapseBelow: overflowBelow,
+      });
+      return result.collapsed ? "collapsed" : `fit:${result.overflowed.join("\u0000")}`;
     },
-    false,
-    [overflowBelow, startSize],
+    null,
+    [overflowBelow, startSize, widths, withGhost, ghostKey],
   );
-  const visible = visibleActions(actions);
-  const inline = collapsed ? [] : visible.filter((action) => !action.destructive);
-  const overflow = collapsed ? visible : visible.filter((action) => action.destructive);
-  const showPrimary = primaryAction && primaryAction.show !== false;
+  const collapsed = fit === "collapsed";
+  const overflowed = new Set(
+    fit?.startsWith("fit:") && fit.length > 4 ? fit.slice(4).split("\u0000") : [],
+  );
+  const isInline = ({ action, overflow }: (typeof resolved)[number]) =>
+    overflow === "never" || (overflow === "auto" && !collapsed && !overflowed.has(action.id));
+  const inline = resolved.filter(isInline).map(({ action }) => action);
+  // O menu guarda a ordem de `actions` (o `ActionMenu` leva as destrutivas ao fim).
+  const overflow = resolved.filter((item) => !isInline(item)).map(({ action }) => action);
+  const overflowState = collapsed ? "collapsed" : overflowed.size > 0 ? "partial" : "none";
   // Raio aninhado: dentro da barra (`lg`, 14px, com `p-1`), os botões ficam
   // com 14 − 4 = 10px (`sm`); a borda de carregamento acompanha o raio.
   const innerRounded = variant === "bar" ? "sm" : undefined;
   const hasActions = showPrimary || visible.length > 0;
-  // Recolhida, a primária e "Mais ações" ficam na mesma linha.
-  const wrap = collapsed ? "flex-nowrap" : "flex-wrap";
+  // Recolhida só com a primária, ela e "Mais ações" ficam na mesma linha; com
+  // `never` à vista, a linha pode quebrar.
+  const wrap = collapsed && inline.length === 0 ? "flex-nowrap" : "flex-wrap";
+
+  // Combinações que a barra não segue: avisa como corrigir.
+  const destructiveShown = resolved
+    .filter(({ action }) => action.destructive && action.overflow && action.overflow !== "always")
+    .map(({ action }) => action.id)
+    .join(", ");
+  const primaryOverflow =
+    primaryAction && (primaryAction.overflow !== undefined || primaryAction.priority !== undefined);
+  useEffect(() => {
+    if (destructiveShown) {
+      warnOnce(
+        `ActionBar: a ação destrutiva (${destructiveShown}) vai sempre para "Mais ações"; \`overflow\` nela é ignorado. Para deixá-la à vista, passe-a como \`primaryAction\`.`,
+      );
+    }
+    if (primaryOverflow) {
+      warnOnce(
+        "ActionBar: a `primaryAction` fica sempre à vista; `overflow` e `priority` nela são ignorados. Tire-os, ou passe a ação em `actions`.",
+      );
+    }
+  }, [destructiveShown, primaryOverflow]);
 
   if (!hasActions && !hasStart) return null;
 
@@ -143,13 +252,15 @@ export function ActionBar(allProps: ActionBarProps) {
       ref={setBar}
       data-slot="action-bar"
       data-variant={variant}
+      data-overflow={overflowState}
       // Na largura do contêiner: num contêiner de largura dada (página,
       // painel), a medida não depende das ações e o recolher não oscila. Num
       // contêiner do tamanho do conteúdo, a barra se vê estreita: lá, use
       // `overflowBelow={false}`. Como barra, a medida é a da área de dentro
       // (sem fio nem padding), a mesma que os botões disputam.
       className={cn(
-        "flex w-full items-center gap-2",
+        // `relative`: o molde de medida, absoluto, fica preso à barra.
+        "relative flex w-full items-center gap-2",
         // Sem início, a raiz é que alinha as ações (o `className` do app,
         // como `justify-start`, continua valendo).
         !hasStart && ["justify-end", wrap],
@@ -228,6 +339,41 @@ export function ActionBar(allProps: ActionBarProps) {
           )}
           {/* Recolhida, "Mais ações" vai ao fim, na mesma linha da primária. */}
           {collapsed && <ActionMenu actions={overflow} rounded={innerRounded} />}
+        </div>
+      )}
+      {withGhost && (
+        // O molde: cada botão na largura natural, invisível, inerte e fora da
+        // leitura, recortado na largura da barra (não cria rolagem). A medida
+        // sai dele, nunca dos botões à vista, então não depende do resultado.
+        <div
+          aria-hidden
+          inert
+          className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden"
+        >
+          <div ref={setGhost} className="flex w-max items-center">
+            {candidates.map(({ action }) => (
+              <ActionButton
+                key={action.id}
+                action={action}
+                variant="outlined"
+                color="neutral"
+                rounded={innerRounded}
+                className={classNames?.action}
+              />
+            ))}
+            {showPrimary && (
+              <ActionButton
+                action={primaryAction}
+                variant="flat"
+                color={primaryAction.destructive ? "destructive" : "primary"}
+                rounded={innerRounded}
+                className={classNames?.primary}
+              />
+            )}
+            <Button variant="text" color="neutral" size="icon" rounded={innerRounded}>
+              {icons.more}
+            </Button>
+          </div>
         </div>
       )}
     </div>

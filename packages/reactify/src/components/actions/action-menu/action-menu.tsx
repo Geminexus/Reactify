@@ -27,7 +27,14 @@ import { ActionMenuItems } from "./action-menu-items";
 
 // A forma da ação mora em `action-config.ts` (sem ciclo com os itens); a API
 // pública segue saindo daqui com os mesmos nomes.
-export { actionIcon, disabledReason, visibleActions, type ActionConfig } from "./action-config";
+export {
+  actionIcon,
+  disabledReason,
+  visibleActions,
+  type ActionConfig,
+  type ActionOverflow,
+  type ActionPriority,
+} from "./action-config";
 
 /**
  * As partes internas do menu, para `classNames`: `popup` (a caixa do menu

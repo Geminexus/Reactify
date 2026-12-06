@@ -12,6 +12,7 @@ import {
   Share2Icon,
   Trash2Icon,
   UploadIcon,
+  XCircleIcon,
 } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -377,7 +378,7 @@ export const AcoesMaioresQueABarra = meta.story({
     docs: {
       description: {
         story:
-          "Sobra espaço para não recolher (padrão 360), mas as ações à vista passam da barra: elas descem juntas para a linha de baixo, alinhadas ao fim, e o início fica inteiro na primeira.",
+          "Sobra espaço para não recolher tudo (padrão 360), mas as ações não cabem ao lado do início: as de trás vão para “Mais ações” uma a uma, as primeiras ficam e o início segue inteiro na mesma linha.",
       },
     },
   },
@@ -390,7 +391,7 @@ export const AcoesMaioresQueABarra = meta.story({
     actions: manyActions,
   },
   play: async ({ canvasElement }) => {
-    // Sobra bem mais que 360px: as ações ficam à vista, sem "Mais ações".
+    // Sobra bem mais que 360px: a primeira ação fica à vista; as de trás recolhem.
     await expect(
       within(canvasElement).getByRole("button", { name: "Exportar CSV" }),
     ).toBeInTheDocument();
@@ -440,4 +441,150 @@ export const BotoesPequenosPelosPadroes = meta.story({
       button.getBoundingClientRect().height,
     );
   },
+});
+
+const sendOrderInvoice: ActionConfig = {
+  id: "send",
+  label: "Enviar fatura",
+  icon: <SendIcon />,
+  onSelect: fn(),
+};
+
+const cancelOrder: ActionConfig = {
+  id: "cancel",
+  label: "Cancelar pedido",
+  icon: <XCircleIcon />,
+  destructive: true,
+  onSelect: fn(),
+};
+
+/** Duplicar sem `priority` (sai primeiro), Imprimir `never` e Exportar com `priority: 1`. */
+const prioritizedOrderActions: ActionConfig[] = [
+  { id: "duplicate", label: "Duplicar", icon: <CopyIcon />, onSelect: fn() },
+  { id: "print", label: "Imprimir", icon: <PrinterIcon />, overflow: "never", onSelect: fn() },
+  { id: "export", label: "Exportar", icon: <DownloadIcon />, priority: 1, onSelect: fn() },
+  cancelOrder,
+];
+
+const panelWidths = [
+  { name: "Painel de 720px", className: "w-[720px]" },
+  { name: "Painel de 480px", className: "w-[480px]" },
+  { name: "Painel de 400px", className: "w-[400px]" },
+  { name: "Painel de 320px", className: "w-[320px]" },
+];
+
+/** A barra de cada painel e o que ela mostra: os nomes à vista e o `data-overflow`. */
+async function expectPanel(
+  canvasElement: HTMLElement,
+  name: string,
+  visibleNames: string[],
+  state: "none" | "partial" | "collapsed",
+) {
+  const panel = within(canvasElement).getByRole("region", { name });
+  const bar = panel.querySelector('[data-slot="action-bar"]');
+  await waitFor(() => expect(bar).toHaveAttribute("data-overflow", state));
+  const shown = within(panel)
+    .getAllByRole("button")
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+  await expect(shown).toEqual(visibleNames);
+}
+
+export const RecolherPorPrioridade = meta.story({
+  name: "Recolher por prioridade",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A mesma barra em quatro larguras. Sem espaço, sai primeiro a ação sem `priority` (Duplicar), depois a de `priority: 1` (Exportar); Imprimir, `overflow: "never"`, fica sempre. Abaixo de `overflowBelow` (padrão 360), só a primária e as `never`.',
+      },
+    },
+  },
+  args: { overflowBelow: 360 },
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {panelWidths.map(({ name, className }) => (
+        <section key={name} aria-label={name} className={className}>
+          <ActionBar
+            {...args}
+            variant="bar"
+            primaryAction={sendOrderInvoice}
+            actions={prioritizedOrderActions}
+          />
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectPanel(
+      canvasElement,
+      "Painel de 720px",
+      ["Duplicar", "Imprimir", "Exportar", "Mais ações", "Enviar fatura"],
+      "none",
+    );
+    await expectPanel(
+      canvasElement,
+      "Painel de 480px",
+      ["Imprimir", "Exportar", "Mais ações", "Enviar fatura"],
+      "partial",
+    );
+    await expectPanel(
+      canvasElement,
+      "Painel de 400px",
+      ["Imprimir", "Mais ações", "Enviar fatura"],
+      "partial",
+    );
+    await expectPanel(
+      canvasElement,
+      "Painel de 320px",
+      ["Imprimir", "Enviar fatura", "Mais ações"],
+      "collapsed",
+    );
+    // O menu guarda a ordem de `actions`, com a destrutiva no fim.
+    const narrow = within(canvasElement).getByRole("region", { name: "Painel de 400px" });
+    await userEvent.click(within(narrow).getByRole("button", { name: "Mais ações" }));
+    const menu = await within(canvasElement.ownerDocument.body).findByRole("menu");
+    await expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Duplicar", "Exportar", "Cancelar pedido"]);
+    await userEvent.keyboard("{Escape}");
+  },
+});
+
+export const RecolherSemPrioridade = meta.story({
+  name: "Recolher sem prioridade",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sem `priority`, a barra recolhe de trás para frente: num painel de 480px, as últimas ações vão para “Mais ações” e as primeiras ficam.",
+      },
+    },
+  },
+  decorators: [
+    (Story) => (
+      <section aria-label="Painel de 480px" className="w-[480px]">
+        <Story />
+      </section>
+    ),
+  ],
+  args: {
+    variant: "bar",
+    overflowBelow: 360,
+    primaryAction: sendOrderInvoice,
+    actions: [
+      { id: "duplicate", label: "Duplicar", icon: <CopyIcon />, onSelect: fn() },
+      { id: "print", label: "Imprimir", icon: <PrinterIcon />, onSelect: fn() },
+      { id: "export", label: "Exportar", icon: <DownloadIcon />, onSelect: fn() },
+      cancelOrder,
+    ],
+  },
+  play: async ({ canvasElement }) =>
+    expectPanel(
+      canvasElement,
+      "Painel de 480px",
+      ["Duplicar", "Imprimir", "Mais ações", "Enviar fatura"],
+      "partial",
+    ),
 });
