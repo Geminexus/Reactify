@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import mdx from "@mdx-js/rollup";
 import { reactRouter } from "@react-router/dev/vite";
@@ -10,10 +11,18 @@ import { defineConfig } from "vite";
 import { kitAlias } from "../storybook/.storybook/kit-alias.ts";
 import { apiCatalog } from "./app/lib/catalog-plugin.ts";
 import { contentIndex } from "./app/lib/content-plugin.ts";
+import { remarkCodeRegion } from "./app/lib/code-region.ts";
 import { rehypeToc } from "./app/lib/mdx-toc.ts";
 import { docsBase } from "./react-router.config.ts";
 
 const contentDir = path.resolve(import.meta.dirname, "content");
+const examplesDir = path.resolve(import.meta.dirname, "examples");
+
+// O texto de um arquivo de `examples/` para a cerca que pede uma região.
+const readExample = (file: string) => {
+  const full = path.join(examplesDir, file);
+  return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+};
 
 export default defineConfig({
   // O mesmo prefixo do `basename` do React Router: os assets saem dele.
@@ -29,12 +38,13 @@ export default defineConfig({
       enforce: "pre",
       ...mdx({
         providerImportSource: "@mdx-js/react",
-        // O GFM dá as tabelas do texto corrido, como no `.md` da página.
-        remarkPlugins: [remarkFrontmatter, remarkGfm],
+        // O GFM dá as tabelas do texto corrido, como no `.md` da página; a
+        // cerca `file=examples/…#região` sai com o trecho do exemplo real.
+        remarkPlugins: [remarkFrontmatter, remarkGfm, [remarkCodeRegion, { read: readExample }]],
         rehypePlugins: [rehypeSlug, rehypeToc],
       }),
     },
-    contentIndex(contentDir, path.resolve(import.meta.dirname, "examples")),
+    contentIndex(contentDir, examplesDir),
     apiCatalog(path.resolve(import.meta.dirname, "generated/api")),
     tailwindcss(),
     reactRouter(),

@@ -369,6 +369,26 @@ describe("mdxMarkdown", () => {
     expect(markdown).not.toMatch(/DocExample|exampleRef|\?raw/);
   });
 
+  it("preenche a cerca `file=examples/…#região` com o trecho do exemplo", async () => {
+    const source = [
+      "---",
+      "title: Trecho",
+      "---",
+      "",
+      "```tsx file=examples/x/tela.example.tsx#total",
+      "```",
+      "",
+    ].join("\n");
+    const tela =
+      "export default function Tela() {\n  // #region total\n  return <p>{total}</p>;\n  // #endregion\n}\n";
+    const markdown = await mdxMarkdown(source, {
+      ...context,
+      loadApi: () => undefined,
+      loadExampleFile: (file) => (file === "x/tela.example.tsx" ? tela : undefined),
+    });
+    expect(markdown).toContain("```tsx\nreturn <p>{total}</p>;\n```");
+  });
+
   it("dá a cada <DocExample> o próprio título, mesmo com o id repetido", async () => {
     const twice = withExample.concat(
       '\n<DocExample title="Lista no celular" example={exampleRef("x-lista", { "lista.tsx": lista, "dados.ts": dados }, "app")} />\n',

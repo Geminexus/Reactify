@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { fillCodeRegions, parseRegionMeta, regionOf, stripRegionMarkers } from "./code-region";
+
+const tela = [
+  "export function Tela() {",
+  "  // #region cancelar",
+  "  const cancellable = toCancel.filter(canCancel);",
+  "  // #region confirmar",
+  "  confirm(count(cancellable));",
+  "  // #endregion",
+  "  // #endregion",
+  "  return (",
+  "    <Page>",
+  "      {/* #region acoes */}",
+  "      <Button>Cancelar</Button>",
+  "      {/* #endregion */}",
+  "    </Page>",
+  "  );",
+  "}",
+].join("\n");
+
+describe("parseRegionMeta", () => {
+  it("lê o caminho dentro de examples/ e a região", () => {
+    expect(parseRegionMeta("file=examples/receita/tela.example.tsx#cancelar")).toEqual({
+      path: "receita/tela.example.tsx",
+      region: "cancelar",
+    });
+  });
+
+  it("cerca sem file= não pede região", () => {
+    expect(parseRegionMeta(undefined)).toBeUndefined();
+    expect(parseRegionMeta("title=x")).toBeUndefined();
+  });
+
+  it("lança com caminho fora de examples/ ou sem região", () => {
+    expect(() => parseRegionMeta("file=app/x.ts#a")).toThrow(/examples\/<pasta>/);
+    expect(() => parseRegionMeta("file=examples/x/y.tsx")).toThrow(/#<região>/);
+    expect(() => parseRegionMeta("file=examples/../x.tsx#a")).toThrow(/dentro de examples/);
+  });
+});
+
+describe("regionOf", () => {
+  it("tira o trecho sem marcações nem recuo comum, com regiões aninhadas", () => {
+    expect(regionOf(tela, "cancelar", "receita/tela.example.tsx")).toBe(
+      "const cancellable = toCancel.filter(canCancel);\nconfirm(count(cancellable));",
+    );
+  });
+
+  it("aceita a marcação em comentário de JSX", () => {
+    expect(regionOf(tela, "acoes", "receita/tela.example.tsx")).toBe("<Button>Cancelar</Button>");
+  });
+
+  it("lança dizendo o que marcar quando a região não existe, repete ou não fecha", () => {
+    expect(() => regionOf(tela, "envio", "receita/tela.example.tsx")).toThrow(
+      /região "envio" não existe em examples\/receita\/tela\.example\.tsx.*#region envio/,
+    );
+    expect(() =>
+      regionOf("// #region a\n// #endregion\n// #region a\n// #endregion", "a", "x"),
+    ).toThrow(/aparece 2 vezes/);
+    expect(() => regionOf("// #region a\nconst x = 1;", "a", "x")).toThrow(/não fecha/);
+  });
+});
+
+describe("stripRegionMarkers", () => {
+  it("tira as linhas de marcação e mantém o resto", () => {
+    expect(stripRegionMarkers(tela)).not.toMatch(/#region|#endregion/);
+    expect(stripRegionMarkers(tela)).toContain("<Button>Cancelar</Button>");
+  });
+});
+
+describe("fillCodeRegions", () => {
+  it("preenche a cerca que pede região e tira a meta", async () => {
+    const code = { type: "code", meta: "file=examples/receita/tela.example.tsx#acoes", value: "" };
+    const plain = { type: "code", meta: null, value: "pnpm add x" };
+    await fillCodeRegions({ type: "root", children: [code, plain] }, (path) =>
+      path === "receita/tela.example.tsx" ? tela : undefined,
+    );
+    expect(code).toEqual({ type: "code", meta: null, value: "<Button>Cancelar</Button>" });
+    expect(plain.value).toBe("pnpm add x");
+  });
+
+  it("lança quando o arquivo não existe", async () => {
+    const tree = { type: "root", children: [{ type: "code", meta: "file=examples/x/y.tsx#a" }] };
+    await expect(fillCodeRegions(tree, () => undefined)).rejects.toThrow(/o arquivo não existe/);
+  });
+});

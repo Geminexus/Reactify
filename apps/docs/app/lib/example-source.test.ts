@@ -12,6 +12,14 @@ describe("exampleSource", () => {
     );
   });
 
+  it("tira as marcações de região do código que o leitor copia", () => {
+    const marked =
+      'import { Button } from "@geminexus/reactify";\n\nexport default function A() {\n  // #region acao\n  return <Button>Imprimir</Button>;\n  // #endregion\n}\n';
+    expect(exampleSource(marked)).toBe(
+      'import { Button } from "@geminexus/reactify";\n\nfunction A() {\n  return <Button>Imprimir</Button>;\n}',
+    );
+  });
+
   it("mantém o `export default` de um arquivo que não é o exemplo (dados)", () => {
     const source = "const pedidos = [];\n\nexport default pedidos;\n";
     expect(exampleSource(source, { entry: false })).toBe(
