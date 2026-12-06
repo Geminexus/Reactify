@@ -12,7 +12,7 @@ export default function CabecalhoDaFatura() {
   const { formatDate, formatNumber } = useFormat();
   return (
     // O cabeçalho da `Page` sozinho, sobre uma tela que monta o próprio corpo.
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-4 p-4">
       <PageHeader
         headerVariant="surface"
         breadcrumbsPlacement="bottom"
