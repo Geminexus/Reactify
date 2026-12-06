@@ -1,4 +1,4 @@
-import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from "react";
 
 import { ActionButton } from "./action-button";
 import { fitActions, type FitItem } from "./fit-actions";
@@ -6,6 +6,7 @@ import { Button } from "../button/button";
 import { buttonHeights } from "../button/button-parts";
 import {
   ActionMenu,
+  actionIcon,
   visibleActions,
   type ActionConfig,
   type ActionOverflow,
@@ -17,6 +18,7 @@ import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/c
 import { warnOnce } from "../../../lib/dev-warning";
 import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
+import type { KitRounded } from "../../../foundations/vocabulary";
 
 /**
  * Superfície da barra. `plain`: solta, sem fundo, para o cabeçalho de uma
@@ -164,10 +166,16 @@ export function ActionBar(allProps: ActionBarProps) {
   // O molde só existe quando há o que recolher ação por ação.
   const withGhost = overflowBelow !== false && candidates.some((item) => item.overflow === "auto");
   const [ghost, setGhost] = useState<HTMLDivElement | null>(null);
+  const ghostId = useId();
   // O que muda a largura dos botões sem mudar a caixa do molde: refaz a medida.
-  const ghostKey = [...candidates.map(({ action }) => action.label), primaryAction?.label].join(
-    "\u0000",
-  );
+  const ghostKey = [
+    ...candidates.map(({ action }) => `${action.label}:${String(action.loading ?? false)}`),
+    primaryAction?.label,
+  ].join("\u0000");
+  // O que muda o recolher sem mudar largura nenhuma: refaz a conta.
+  const fitKey = resolved
+    .map(({ action, overflow }) => `${action.id}:${overflow}:${action.priority ?? ""}`)
+    .join("\u0000");
   const widths = useElementMeasure(ghost, ghostWidths, "", [ghostKey, buttonSize, variant]);
   // A content box da barra, pelo mesmo observer, menos o início e o vão.
   // Devolve texto (estável): `null` sem medida, `collapsed` ou `fit:` com os
@@ -202,8 +210,11 @@ export function ActionBar(allProps: ActionBarProps) {
       return result.collapsed ? "collapsed" : `fit:${result.overflowed.join("\u0000")}`;
     },
     null,
-    [overflowBelow, startSize, widths, withGhost, ghostKey],
+    [overflowBelow, startSize, widths, withGhost, ghostKey, fitKey, showPrimary],
   );
+  // E só no cliente, com a barra já medida (o `fit` sai de `null` quando ela
+  // tem caixa): o HTML do servidor e o jsdom sem layout não levam o molde.
+  const showGhost = withGhost && fit !== null;
   const collapsed = fit === "collapsed";
   const overflowed = new Set(
     fit?.startsWith("fit:") && fit.length > 4 ? fit.slice(4).split("\u0000") : [],
@@ -344,11 +355,17 @@ export function ActionBar(allProps: ActionBarProps) {
           {onlyPrimary && <ActionMenu actions={overflow} rounded={innerRounded} />}
         </div>
       )}
-      {withGhost && (
+      {showGhost && (
         // O molde: cada botão na largura natural, invisível, inerte e fora da
         // leitura, numa caixa de tamanho 0 que recorta tudo (não cria rolagem
         // nem conta como texto cortado). A medida sai dele, nunca dos botões à
-        // vista, então não depende do resultado.
+        // vista, então não depende do resultado. Fica montado (o observer
+        // acompanha fonte que carrega e breakpoint de tela ou de contêiner que
+        // muda o tamanho do botão), mas sem texto nem nome no DOM: o rótulo é
+        // conteúdo gerado pelo CSS (`attr(data-label)`), que o `getByText` do
+        // Testing Library e do Playwright não leem, e o "Mais ações" do molde
+        // não tem `aria-label`. Assim o teste do app que consulta por texto ou
+        // por rótulo acha só o botão à vista.
         <div
           aria-hidden
           inert
@@ -356,7 +373,7 @@ export function ActionBar(allProps: ActionBarProps) {
         >
           <div ref={setGhost} className="flex w-max items-center">
             {candidates.map(({ action }) => (
-              <ActionButton
+              <GhostButton
                 key={action.id}
                 action={action}
                 variant="outlined"
@@ -366,7 +383,7 @@ export function ActionBar(allProps: ActionBarProps) {
               />
             ))}
             {showPrimary && (
-              <ActionButton
+              <GhostButton
                 action={primaryAction}
                 variant="flat"
                 color={primaryAction.destructive ? "destructive" : "primary"}
@@ -379,13 +396,51 @@ export function ActionBar(allProps: ActionBarProps) {
               color="neutral"
               size="icon"
               rounded={innerRounded}
-              aria-label={messages.moreActions}
+              // Nome vazio, que aponta para uma caixa vazia: o botão fica sem
+              // nome a consultar (e o `Button` não avisa da falta dele).
+              aria-label=""
+              aria-labelledby={ghostId}
             >
               {icons.more}
             </Button>
           </div>
+          <span id={ghostId} />
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * O botão de uma ação no molde de medida: a mesma caixa do `ActionButton`
+ * (ícone, carregando, variante, raio e classes), com o rótulo só em conteúdo
+ * gerado pelo CSS. Sem texto no DOM, nenhuma consulta por texto o acha; sem
+ * motivo do desabilitado, não há a descrição duplicada.
+ */
+function GhostButton({
+  action,
+  variant,
+  color,
+  rounded,
+  className,
+}: {
+  action: ActionConfig;
+  variant: "flat" | "outlined";
+  color: "primary" | "neutral" | "destructive";
+  rounded?: KitRounded;
+  className?: string;
+}) {
+  const { icons } = useKit();
+  return (
+    <Button
+      variant={variant}
+      color={color}
+      rounded={rounded}
+      loading={action.loading}
+      prependIcon={actionIcon(action, icons)}
+      className={className}
+    >
+      <span data-label={action.label} className="before:content-[attr(data-label)]" />
+    </Button>
   );
 }
