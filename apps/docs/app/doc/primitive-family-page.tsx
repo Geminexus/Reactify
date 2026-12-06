@@ -4,7 +4,7 @@ import { useSiteLocale } from "../i18n";
 import { ApiTable } from "../page/api-table";
 import { Example } from "../page/example";
 import { InlineMarkdown } from "../page/markdown-text";
-import { LoadedExample } from "./component-doc-page";
+import { LoadedExample } from "./loaded-example";
 import { primitiveAnchor, type PrimitiveFamilyDoc } from "./primitive-family";
 
 // A API de uma exportação. A `ApiTable` com pouca coisa (como o `Input`, que

@@ -1,0 +1,48 @@
+import type { Root } from "hast";
+import { describe, expect, it } from "vitest";
+
+import { collectToc } from "./mdx-toc";
+
+const heading = (tagName: "h2" | "h3", id: string, text: string) => ({
+  type: "element" as const,
+  tagName,
+  properties: { id },
+  children: [{ type: "text" as const, value: text }],
+});
+
+const docExample = (title: string) => ({
+  type: "mdxJsxFlowElement",
+  name: "DocExample",
+  attributes: [{ type: "mdxJsxAttribute", name: "title", value: title }],
+  children: [],
+});
+
+describe("collectToc", () => {
+  it("põe o título de cada <DocExample> no sumário como h3, na ordem, com âncora própria", () => {
+    const example = docExample("Lista de pedidos");
+    const repeated = docExample("Lista de pedidos");
+    const tree = {
+      type: "root",
+      children: [heading("h2", "monte-a-lista", "Monte a lista"), example, repeated],
+    } as unknown as Root;
+    expect(collectToc(tree)).toEqual([
+      { id: "monte-a-lista", title: "Monte a lista", level: 2 },
+      { id: "lista-de-pedidos", title: "Lista de pedidos", level: 3 },
+      { id: "lista-de-pedidos-1", title: "Lista de pedidos", level: 3 },
+    ]);
+    // O id vai ao componente, que o põe no `h3`.
+    expect(example.attributes).toContainEqual({
+      type: "mdxJsxAttribute",
+      name: "id",
+      value: "lista-de-pedidos",
+    });
+  });
+
+  it("não repete a âncora de um título que já existe na página", () => {
+    const tree = {
+      type: "root",
+      children: [heading("h2", "pedidos", "Pedidos"), docExample("Pedidos")],
+    } as unknown as Root;
+    expect(collectToc(tree).map((item) => item.id)).toEqual(["pedidos", "pedidos-1"]);
+  });
+});

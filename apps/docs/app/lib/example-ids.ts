@@ -5,6 +5,33 @@
 export const EXAMPLE_FILE = /^([^/]+)\/([^/]+)\.example\.tsx$/;
 
 /**
+ * O id de um `exampleRef("<id>", …)`: o 1º texto literal da chamada (quem lê
+ * o MDX sem executá-lo, como o índice do conteúdo, acha os exemplos por ele).
+ */
+export const EXAMPLE_REF_ID = /\bexampleRef\(\s*(["'`])([^"'`]+)\1/g;
+
+/** Os ids dos `exampleRef("<id>", …)` de um texto, sem repetir, na ordem. */
+export function exampleRefIds(source: string): string[] {
+  return [...new Set([...source.matchAll(EXAMPLE_REF_ID)].map((match) => match[2]))];
+}
+
+/**
+ * O caminho de um arquivo dentro de `examples/` (`button/dados.ts`), a partir
+ * de um import do MDX (`../../../examples/button/dados.ts?raw`) ou de uma
+ * chave do `import.meta.glob` (`../../examples/button/dados.ts`), sem a
+ * consulta. `undefined` quando o caminho não passa por `examples/`.
+ */
+export function examplePath(specifier: string): string | undefined {
+  return /(?:^|\/)examples\/([^?]+)/.exec(specifier)?.[1];
+}
+
+/** O id do arquivo de exemplo (`button/acoes.example.tsx` → `button-acoes`), ou `undefined`. */
+export function exampleIdOf(file: string): string | undefined {
+  const match = EXAMPLE_FILE.exec(file);
+  return match ? `${match[1]}-${match[2]}` : undefined;
+}
+
+/**
  * Os ids dos exemplos (`button-acoes-do-pedido`) a partir dos arquivos de
  * `examples/` (`button/acoes-do-pedido.example.tsx`); outros arquivos da
  * pasta (dados, peças do exemplo) ficam de fora. Dois arquivos com o mesmo

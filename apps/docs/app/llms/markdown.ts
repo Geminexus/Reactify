@@ -12,6 +12,8 @@ import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
 import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import type { SiteMessages } from "../i18n/pt-BR";
+import { exampleIdOf, examplePath } from "../lib/example-ids";
+import { exampleSource } from "../lib/example-source";
 import { importLines, type ImportItem } from "../lib/import-lines";
 import { sectionIds, type SectionId } from "../lib/sections";
 import { markdownHref } from "./href";
@@ -420,12 +422,28 @@ export function apiPageMarkdown(doc: ApiDoc, context: MarkdownContext): string {
 interface MdNode {
   type: string;
   value?: string;
-  depth?: number;
-  lang?: string;
   url?: string;
   name?: string | null;
   attributes?: { type: string; name?: string; value?: unknown }[];
   children?: MdNode[];
+  /** O código de um `import` ou de uma expressão do MDX, já lido pelo `remark-mdx`. */
+  data?: { estree?: EsNode };
+}
+
+// Um nó do estree (o JavaScript de dentro do MDX), só com o que a conversão olha.
+interface EsNode {
+  type: string;
+  body?: EsNode[];
+  expression?: EsNode;
+  callee?: EsNode;
+  arguments?: EsNode[];
+  properties?: EsNode[];
+  specifiers?: EsNode[];
+  key?: EsNode;
+  value?: unknown;
+  local?: EsNode;
+  source?: EsNode;
+  name?: string;
 }
 
 const processor = unified()
@@ -457,59 +475,114 @@ function collectApiTables(node: MdNode, names: Set<string>): Set<string> {
   return names;
 }
 
-// O `example={exampleRef("<id>", …)}` de um `<DocExample>`: o id é o 1º
-// texto literal da chamada (o `.md` lê o MDX sem executá-lo).
-const EXAMPLE_ID = /\bexampleRef\(\s*(["'`])([^"'`]+)\1/;
+// Os imports `?raw` de `examples/` do MDX: o nome local de cada um e o
+// caminho do arquivo dentro de `examples/` (`lista` → `x/lista.example.tsx`).
+function rawImports(tree: MdNode): Map<string, string> {
+  const imports = new Map<string, string>();
+  for (const node of tree.children ?? []) {
+    if (node.type !== "mdxjsEsm") continue;
+    for (const statement of node.data?.estree?.body ?? []) {
+      const from = statement.source?.value;
+      if (statement.type !== "ImportDeclaration" || typeof from !== "string") continue;
+      const file = from.includes("?raw") ? examplePath(from) : undefined;
+      const local = statement.specifiers?.find((item) => item.type === "ImportDefaultSpecifier");
+      if (file && local?.local?.name) imports.set(local.local.name, file);
+    }
+  }
+  return imports;
+}
 
+/** Um `<DocExample>` lido do MDX: o título, o id e os arquivos do `exampleRef`, na ordem. */
 interface DocExampleNode {
   id: string;
   title: string;
+  /** O nome mostrado (`lista.tsx`) e o caminho em `examples/` (`x/lista.example.tsx`). */
+  files: { name: string; path: string }[];
 }
 
-// O `<DocExample title example>` de um nó, ou `undefined`; uso que o `.md`
-// não lê lança dizendo como escrever.
-function docExample(node: MdNode): DocExampleNode | undefined {
+// O nome de uma chave do objeto (`"lista.tsx": …` ou `lista: …`).
+function keyName(key: EsNode | undefined): string | undefined {
+  if (key?.type === "Identifier") return key.name;
+  return typeof key?.value === "string" ? key.value : undefined;
+}
+
+// O `<DocExample title example>` de um nó, ou `undefined`. O `exampleRef` é
+// lido do código, sem executá-lo: o id em texto literal e cada arquivo como
+// um import `?raw` de `examples/` do próprio MDX. Uso fora disso lança
+// dizendo como escrever.
+function docExample(
+  node: MdNode,
+  imports: ReadonlyMap<string, string>,
+): DocExampleNode | undefined {
   if (!jsx.has(node.type) || node.name !== "DocExample") return undefined;
   const title = attribute(node, "title");
-  const expression = node.attributes?.find(
+  const value = node.attributes?.find(
     (item) => item.type === "mdxJsxAttribute" && item.name === "example",
-  )?.value as { value?: string } | undefined;
-  const id = EXAMPLE_ID.exec(expression?.value ?? "")?.[2];
-  if (!title || !id) {
+  )?.value as MdNode | undefined;
+  const call = value?.data?.estree?.body?.[0]?.expression;
+  const [first, object] = call?.arguments ?? [];
+  const id = typeof first?.value === "string" ? first.value : undefined;
+  if (
+    !title ||
+    call?.type !== "CallExpression" ||
+    call.callee?.name !== "exampleRef" ||
+    first?.type !== "Literal" ||
+    !id ||
+    object?.type !== "ObjectExpression"
+  ) {
     throw new Error(
-      `<DocExample>: escreva title="…" em texto e example={exampleRef("<slug>-<nome>", { … })}, com o id em texto literal (o .md lê o MDX sem executá-lo).`,
+      `<DocExample>: escreva title="…" em texto e example={exampleRef("<slug>-<nome>", { "<arquivo>": <import ?raw> })}, com o id em texto literal (o .md lê o MDX sem executá-lo).`,
     );
   }
-  return { id, title };
+  const files = (object.properties ?? []).map((property) => {
+    const name = keyName(property.key);
+    const local = (property.value as EsNode | undefined)?.name;
+    const path = local === undefined ? undefined : imports.get(local);
+    if (!name || !path) {
+      throw new Error(
+        `<DocExample "${id}">: o arquivo "${name ?? "?"}" do exampleRef deve ser um import \`?raw\` de examples/ no próprio MDX (import x from "…/examples/<slug>/<arquivo>?raw").`,
+      );
+    }
+    return { name, path };
+  });
+  const entry = files[0]?.path;
+  const entryId = entry === undefined ? undefined : exampleIdOf(entry);
+  if (entryId !== id) {
+    throw new Error(
+      `<DocExample "${id}">: o 1º arquivo do exampleRef (${entry ? `examples/${entry}` : "nenhum"}) não é o exemplo "${id}". Ponha primeiro o import de examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>").`,
+    );
+  }
+  return { id, title, files };
 }
 
-function collectDocExamples(node: MdNode, ids: Set<string>): Set<string> {
-  const example = docExample(node);
-  if (example) ids.add(example.id);
-  for (const child of node.children ?? []) collectDocExamples(child, ids);
-  return ids;
+function collectDocExamples(
+  node: MdNode,
+  imports: ReadonlyMap<string, string>,
+  found: DocExampleNode[],
+): DocExampleNode[] {
+  const example = docExample(node, imports);
+  if (example) found.push(example);
+  for (const child of node.children ?? []) collectDocExamples(child, imports, found);
+  return found;
 }
 
 // Tira o que é MDX: import/export, expressões e JSX. O elemento JSX dá lugar
 // ao conteúdo dele (o texto de um aviso fica); o `<ApiTable>` vira a tabela,
-// o `<DocExample>` vira o título e o fonte do exemplo, e um bloco de `blocks`
-// (`<ComponentCatalog />`), o Markdown dele.
+// o `<DocExample>` vira o título e o código de cada arquivo (`examples`, pelo
+// id), e um bloco de `blocks` (`<ComponentCatalog />`), o Markdown dele.
 function stripMdx(
   node: MdNode,
   tables: Map<string, string>,
-  examples: Map<string, string>,
+  examples: { imports: ReadonlyMap<string, string>; code: ReadonlyMap<string, string> },
   blocks: Readonly<Record<string, string>>,
   base: string,
 ): MdNode[] {
   if (dropped.has(node.type)) return [];
   const table = apiTableName(node);
   if (table !== undefined) return [{ type: "html", value: tables.get(table) ?? "" }];
-  const example = docExample(node);
+  const example = docExample(node, examples.imports);
   if (example) {
-    return [
-      { type: "heading", depth: 3, children: [{ type: "text", value: example.title }] },
-      { type: "code", lang: "tsx", value: examples.get(example.id) ?? "" },
-    ];
+    return [{ type: "html", value: examples.code.get(example.id) ?? "" }];
   }
   if (jsx.has(node.type) && node.name && Object.hasOwn(blocks, node.name)) {
     return [{ type: "html", value: blocks[node.name] }];
@@ -529,17 +602,21 @@ function stripMdx(
  * Uma página `.mdx` em Markdown: o título e a frase do frontmatter no topo,
  * o texto corrido como está, sem o JSX (o conteúdo de um bloco fica), sem
  * import/export e sem expressões; `<ApiTable name="X">` vira a tabela do
- * `ApiDoc` de X, `<DocExample title="T" example={exampleRef("id", …)} />`
- * vira `### T` e o fonte do exemplo num bloco `tsx` (de `loadExample`), e um
- * bloco sem texto próprio no MDX (a lista de peças) vira o Markdown dado em
- * `blocks`, pelo nome do elemento. Os links do site apontam para o `.md`.
+ * `ApiDoc` de X, `<DocExample title="T" example={exampleRef("id", { … })} />`
+ * vira `### T` e um bloco por arquivo do `exampleRef`, com o nome (como nas
+ * páginas de componente), e um bloco sem texto próprio no MDX (a lista de
+ * peças) vira o Markdown dado em `blocks`, pelo nome do elemento. Os links do
+ * site apontam para o `.md`.
  */
 export async function mdxMarkdown(
   source: string,
   context: MarkdownContext & {
     loadApi: (name: string) => ApiDoc | undefined | Promise<ApiDoc | undefined>;
-    /** O fonte do exemplo (como o leitor o copia) pelo id; `undefined` quando não há arquivo. */
-    loadExample?: (id: string) => string | undefined | Promise<string | undefined>;
+    /**
+     * O texto de um arquivo de `examples/` pelo caminho dentro dela
+     * (`x/lista.example.tsx`, `x/dados.ts`); `undefined` quando não existe.
+     */
+    loadExampleFile: (path: string) => string | undefined | Promise<string | undefined>;
     blocks?: Readonly<Record<string, string>>;
   },
 ): Promise<string> {
@@ -559,17 +636,24 @@ export async function mdxMarkdown(
     }
     tables.set(name, apiMarkdown(doc, context, 3));
   }
-  const examples = new Map<string, string>();
-  for (const id of collectDocExamples(tree, new Set())) {
-    const code = await context.loadExample?.(id);
-    if (code === undefined) {
-      throw new Error(
-        `<DocExample>: o exemplo "${id}" não tem arquivo. Crie examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>").`,
-      );
+  const imports = rawImports(tree);
+  const code = new Map<string, string>();
+  for (const example of collectDocExamples(tree, imports, [])) {
+    if (code.has(example.id)) continue;
+    const blocks = [heading(3, example.title)];
+    for (const [index, file] of example.files.entries()) {
+      const raw = await context.loadExampleFile(file.path);
+      if (raw === undefined) {
+        throw new Error(
+          `<DocExample "${example.id}">: falta examples/${file.path}. Crie examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>") e os arquivos que ele importa.`,
+        );
+      }
+      // O de entrada sem o `export default`, como o leitor o cola no app.
+      blocks.push(codeBlock(exampleSource(raw, { entry: index === 0 }), file.name));
     }
-    examples.set(id, code.trimEnd());
+    code.set(example.id, blocks.join("\n\n"));
   }
-  const [clean] = stripMdx(tree, tables, examples, context.blocks ?? {}, context.base);
+  const [clean] = stripMdx(tree, tables, { imports, code }, context.blocks ?? {}, context.base);
   const body = processor.stringify(clean as never).trim();
   const header = [
     fields.title ? heading(1, fields.title) : "",

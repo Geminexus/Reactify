@@ -37,6 +37,8 @@ export interface ContentEntry {
   component?: string;
   /** As peças a mais da página de componente (os `members[].name`), lidas sem executar o arquivo. */
   covers?: string[];
+  /** Os ids dos exemplos de uma página `.mdx` (os `exampleRef("<id>")`), carregados antes de desenhar. */
+  examples?: string[];
 }
 
 export interface NavLink {
