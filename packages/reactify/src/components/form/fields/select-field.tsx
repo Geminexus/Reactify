@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactElement, type ReactNode, type Ref } from "react";
+import { useEffect, useMemo, useState, type ReactElement, type ReactNode, type Ref } from "react";
 
 import type {
   FieldConfig,
@@ -33,6 +33,31 @@ import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useFormat } from "../../../lib/use-format";
+import { useIsClipped } from "../../content/truncated-text/truncated-text";
+
+/**
+ * O texto do gatilho. Com reticências quando não cabe; no `multiple`, se os
+ * rótulos não cabem, a contagem ("3 selecionadas") toma o lugar deles. O
+ * texto inteiro fica no layout, invisível, para a medida não oscilar entre
+ * os dois.
+ */
+function SelectSummary({ text, fallback }: { text: ReactNode; fallback?: string }) {
+  const [element, setElement] = useState<HTMLSpanElement | null>(null);
+  const clipped = useIsClipped(element, text);
+  const swap = clipped && fallback !== undefined;
+  return (
+    <span className="relative flex min-w-0 flex-1">
+      <span
+        ref={setElement}
+        aria-hidden={swap || undefined}
+        className={cn("truncate", swap && "invisible")}
+      >
+        {text}
+      </span>
+      {swap ? <span className="absolute inset-0 truncate">{fallback}</span> : null}
+    </span>
+  );
+}
 
 export type SelectFieldConfig = Extract<FieldConfig, { type: "select" }>;
 
@@ -174,7 +199,16 @@ export function SelectFieldRenderer({
       // moldura. Sem o `py-2` do primitivo, a altura é a da densidade.
       className={cn(fieldControlClass, "py-0 data-[size=default]:h-auto", classNames?.control)}
     >
-      <SelectValue>{() => summary}</SelectValue>
+      <SelectValue className="min-w-0">
+        {() => (
+          <SelectSummary
+            text={summary}
+            fallback={
+              multiple && labels.length > 1 ? messages.selectedCount(labels.length) : undefined
+            }
+          />
+        )}
+      </SelectValue>
     </SelectTrigger>
   );
 

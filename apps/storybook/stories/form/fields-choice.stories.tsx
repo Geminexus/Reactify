@@ -108,6 +108,51 @@ export const SelectMultiploComGrupos = meta.story({
   },
 });
 
+export const SelectMultiploNoCelular = meta.story({
+  name: "Select múltiplo no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: () => (
+    <FormBuilder
+      schema={z.object({ produtos: z.array(z.number()) })}
+      sections={[
+        {
+          fields: [
+            {
+              type: "select",
+              name: "produtos",
+              label: "Produtos do pedido",
+              multiple: true,
+              options: productOptions,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ produtos: [101, 204, 301] }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // Os rótulos não cabem em 390px: o gatilho resume em contagem, sem
+    // cortar o texto em silêncio.
+    await waitFor(() => expect(canvas.getByText("3 selecionadas")).toBeVisible());
+    const value = canvasElement.querySelector<HTMLElement>("[data-slot=select-value]");
+    for (const node of value?.querySelectorAll<HTMLElement>("span") ?? []) {
+      if (getComputedStyle(node).visibility === "hidden") continue;
+      await expect(node.scrollWidth).toBeLessThanOrEqual(node.clientWidth + 1);
+    }
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Quando os rótulos escolhidos não cabem no gatilho, ele mostra a contagem (“3 selecionadas”) no lugar de cortar o texto.",
+      },
+    },
+  },
+});
+
 /** A opacidade efetiva de um elemento: o produto da dele com a dos ancestrais. */
 function renderedOpacity(element: HTMLElement) {
   let opacity = 1;
