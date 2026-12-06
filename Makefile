@@ -182,8 +182,13 @@ test\:changed: tools-image ## Unit, só o que o diff não commitado afeta (REF=o
 # tokens). O `timeout` (10 min) faz o gate falhar em vez de pendurar.
 # Estourou? Quase sempre é o cache de deps do Vite velho depois de dependência
 # nova: apague `apps/storybook/node_modules/.vite/vitest` e rode de novo.
+# Teto próprio (`STORIES_MEMORY`, padrão 10g): medido em 2026-12-06, o passo
+# chega a ~7,5 GB com qualquer número de workers (4, 6 ou 11) e com teto de
+# 12g, então os 8g do `TOOLS_MEMORY` deixavam meio GB de folga. A última
+# `--memory` da linha do `docker run` vale.
+STORIES_MEMORY ?= 10g
 test\:stories: tools-image ## Stories como testes (play + a11y) no tema claro
-	$(HRUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(STORYBOOK) run test:stories
+	$(HRUN) --memory=$(STORIES_MEMORY) --memory-swap=$(STORIES_MEMORY) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(STORYBOOK) run test:stories
 
 # Testes de fronteira: leem `dist` e o tarball (`pnpm pack --dry-run`), por
 # isso cada um builda antes. Ficam fora do `test:unit`, que não depende do build.
