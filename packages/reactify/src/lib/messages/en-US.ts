@@ -226,6 +226,8 @@ export const enUSMessages: KitMessages = {
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
   pinNavigation: "Pin menu",
 
+  scrollableTable: "Horizontally scrollable table",
+
   questionnaireProgressLabel: "Questionnaire progress",
   questionnaireProgress: (current, total) => `Question ${enUS(current)} of ${enUS(total)}`,
   questionnaireAnswerRequired: "Choose an answer to continue.",

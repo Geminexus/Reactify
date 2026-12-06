@@ -1,4 +1,6 @@
 import { Markdown } from "@geminexus/reactify/components/content/markdown/markdown";
+import { expect, userEvent } from "storybook/test";
+
 import preview from "../../.storybook/preview";
 
 const report = `## Resumo da conciliação
@@ -179,4 +181,38 @@ export const TextosLongos = meta.story({
       <Markdown {...args} />
     </div>
   ),
+});
+
+const wideTable = `| Pedido | Cliente | Transportadora | Previsão | Volumes | Valor |
+| --- | --- | --- | --- | ---: | ---: |
+| 2026-0457 | Mercado Central | Rápido Sul Logística | 12/12/2026 | 42 | R$ 1.345,60 |
+| 2026-0458 | Distribuidora Horizonte | Translago Cargas | 13/12/2026 | 8 | R$ 957,60 |`;
+
+export const TabelaLarga = meta.story({
+  name: "Tabela larga",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A tabela que não cabe rola na moldura: a moldura vira uma parada de Tab, com nome, e as setas rolam. Valor alinhado à direita não quebra linha.",
+      },
+    },
+  },
+  args: { children: wideTable },
+  render: (args) => (
+    <div className="w-80">
+      <Markdown {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Sem a parada de Tab, quem usa o teclado não alcança o que passa da moldura.
+    const frame = await canvas.findByRole("region", { name: "Tabela com rolagem lateral" });
+    await userEvent.tab();
+    await expect(frame).toHaveFocus();
+    // O texto do valor ocupa uma linha só (a célula estica com a linha toda).
+    const range = document.createRange();
+    range.selectNodeContents(canvas.getByText("R$ 1.345,60"));
+    const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
+    await expect(lines.size).toBe(1);
+  },
 });
