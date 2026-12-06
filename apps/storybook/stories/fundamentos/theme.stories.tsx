@@ -36,14 +36,6 @@ export const TemaProprio = meta.story({
 
 export const MarcaPropria = meta.story({
   name: "Marca própria",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A marca do app (`--brand`, aqui no wrapper) vale no tema claro e no escuro: o `ThemeScope` dentro dele segue o verde do app, não volta ao azul do kit. O terceiro botão, fora do wrapper, mostra a marca padrão.",
-      },
-    },
-  },
   render: () => (
     <div className="not-prose flex flex-col gap-4">
       <div

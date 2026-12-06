@@ -181,20 +181,7 @@ function Frame({ title, icons }: { title: string; icons?: Partial<KitIcons> }) {
 
 const meta = preview.meta({
   title: "Fundamentos/Ícones do kit",
-  parameters: {
-    layout: "padded",
-    docs: {
-      description: {
-        component: `Os ícones que o kit desenha por conta própria (fechar, setas, ✓, carregando, tons) têm um papel cada um (\`KitIcons\`, em \`lib/icons\`). O \`icons\` do \`KitProvider\` troca qualquer papel; os que faltam ficam no padrão (lucide). Chave desconhecida não compila.
-
-\`\`\`tsx
-<KitProvider icons={{ close: <MyCloseIcon />, success: <MyCheckIcon /> }}>
-\`\`\`
-
-O valor é um elemento de qualquer biblioteca. O kit dimensiona o \`<svg>\` por CSS no lugar onde o desenha: passe o ícone sem tamanho, decorativo (\`aria-hidden\`) e com \`currentColor\`. Os ícones que a tela passa por prop (\`prependIcon\`, \`icon\` de uma ação) não passam por aqui. Abaixo de 1024px os dois quadros ficam um sobre o outro.`,
-      },
-    },
-  },
+  parameters: { layout: "padded" },
 });
 
 export const Chaves = meta.story({
