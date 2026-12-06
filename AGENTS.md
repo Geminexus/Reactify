@@ -34,7 +34,9 @@ demanda: **leia o guia antes de mexer na área dele**.
   rodam `make check:fast` ao encerrar o turno, se a sessão alterou código) e
   as skills (lista gerada de `.claude/skills/` pelo `make docs:refs`):
 <!-- gerado:skills -->
+
   `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+
 <!-- /gerado -->
 - `docs/`: `testing-policy.md` e os guias de `docs/agents/`.
 - `CONTRIBUTING.md`, `.github/`, `docker/` (imagem de ferramentas),

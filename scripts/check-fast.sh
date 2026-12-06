@@ -18,7 +18,7 @@ changed=$(
     git diff --name-only --diff-filter=d "$ref"...HEAD 2>/dev/null
     git diff --name-only --diff-filter=d
     git ls-files --others --exclude-standard
-  } | sort -u | grep -E '^(packages/reactify|apps)/.*\.(ts|tsx|js|mjs|json|css|mdx)$' || true
+  } | sort -u | grep -E '^(packages/reactify|apps)/.*\.(ts|tsx|js|mjs|json|css|mdx|md)$' || true
 )
 
 if [ -n "$changed" ]; then
