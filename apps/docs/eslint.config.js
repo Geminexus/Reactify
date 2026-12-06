@@ -58,6 +58,38 @@ export default tseslint.config(
       "no-restricted-imports": ["error", { patterns: [internalKitImport, relativeKitImport] }],
     },
   },
+  // Os exemplos são o código que quem lê copia: as regras do kit valem aqui
+  // como erro, não como texto do guia (`docs/agents/site-de-docs.md`).
+  {
+    files: ["examples/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='className'] Literal[value=/(^|\\s)truncate(\\s|$)/]",
+          message:
+            "Texto cortado em silêncio: use o TruncatedText do kit (abre o texto inteiro no foco) ou deixe quebrar (break-words).",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] TemplateElement[value.raw=/(^|\\s)truncate(\\s|$)/]",
+          message:
+            "Texto cortado em silêncio: use o TruncatedText do kit (abre o texto inteiro no foco) ou deixe quebrar (break-words).",
+        },
+        {
+          selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='title']",
+          message:
+            "O title nativo não abre no teclado nem no toque: use o Tooltip ou o TruncatedText do kit.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/(^|\\s)(max-)?(sm|md|lg|xl|@kit-(sm|md|lg|xl)|@max-kit-(sm|md|lg|xl)):/]",
+          message:
+            "Classe de breakpoint no uso de uma peça: use a prop por breakpoint (cols, direction, hide, block…) ou o hideClass/useResponsiveClasses.",
+        },
+      ],
+    },
+  },
   // Os scripts do build (o gerador da API e o corte do Pagefind) rodam no Node.
   {
     extends: [js.configs.recommended],

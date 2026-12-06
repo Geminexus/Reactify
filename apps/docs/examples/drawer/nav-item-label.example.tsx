@@ -13,7 +13,11 @@ export default function RotuloComContagem() {
         className="flex h-11 w-56 items-center gap-3 rounded-sm bg-sidebar-accent px-3 text-start text-ui font-semibold text-foreground focus-visible:focus-outline-inset"
       >
         <ClipboardCheckIcon aria-hidden className="size-4 shrink-0" />
-        <NavItemLabel label="Aprovações" badge={aprovacoes} className="min-w-0 flex-1 truncate" />
+        <NavItemLabel
+          label="Aprovações"
+          badge={aprovacoes}
+          className="min-w-0 flex-1 break-words"
+        />
         <span
           aria-hidden
           className="rounded-full bg-muted px-1.5 text-meta tabular-nums text-foreground"
