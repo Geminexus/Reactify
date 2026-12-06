@@ -631,7 +631,9 @@ function DrawerRail({
         className={cn(
           "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
           "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
-          "aria-pressed:bg-sidebar-accent aria-pressed:text-foreground",
+          // Fixado, o alfinete fica cheio e o rótulo, em peso: o estado não
+          // se confunde com o hover, que só dá o fundo.
+          "aria-pressed:bg-sidebar-accent aria-pressed:font-semibold aria-pressed:text-foreground aria-pressed:[&_svg]:fill-current",
           !expanded && "justify-center px-0",
           toggleClassName,
         )}
