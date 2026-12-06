@@ -3,10 +3,12 @@ import {
   AppShell,
   appShellParts,
   Drawer,
+  KitDefaults,
   Page,
   type AppShellProps,
 } from "@geminexus/reactify";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { pageTitleAsTextDefaults } from "../../../app/doc/page-title-as-text";
 import acabamento from "../../../examples/app-shell/acabamento.example.tsx?raw";
 import celular from "../../../examples/app-shell/celular.example.tsx?raw";
 import {
@@ -33,7 +35,10 @@ function CascaDoUso(props: Pick<AppShellProps, "variant" | "layout">) {
           appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
           start={<Drawer footer={<Conta />} />}
         >
-          <Tela caminho={caminho} />
+          {/* O título da tela em texto: a página do site já tem o `h1`. */}
+          <KitDefaults value={pageTitleAsTextDefaults}>
+            <Tela caminho={caminho} />
+          </KitDefaults>
         </AppShell>
       )}
     </AppDeExemplo>

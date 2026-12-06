@@ -3,12 +3,14 @@ import {
   AppShell,
   Button,
   Drawer,
+  KitDefaults,
   useAppShell,
   type DrawerProps,
 } from "@geminexus/reactify";
 import { PanelRightIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { pageTitleAsTextDefaults } from "../../../app/doc/page-title-as-text";
 import {
   AcoesDaBarra,
   AppDeExemplo,
@@ -72,7 +74,10 @@ function DrawerDoUso({
           start={location === "start" ? drawer : undefined}
           end={location === "end" ? drawer : undefined}
         >
-          <Tela caminho={caminho} />
+          {/* O título da tela em texto: a página do site já tem o `h1`. */}
+          <KitDefaults value={pageTitleAsTextDefaults}>
+            <Tela caminho={caminho} />
+          </KitDefaults>
         </AppShell>
       )}
     </AppDeExemplo>

@@ -2,6 +2,7 @@ import { Breadcrumbs, Chip, Page, pageParts, type PageProps } from "@geminexus/r
 import { DownloadIcon, PlusIcon, ShoppingCartIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { pageTitleAsText } from "../../../app/doc/page-title-as-text";
 import atendimento from "../../../examples/page/atendimento.example.tsx?raw";
 import cabecalhoDaFatura from "../../../examples/page/cabecalho-da-fatura.example.tsx?raw";
 import cabecalhoPreso from "../../../examples/page/cabecalho-preso.example.tsx?raw";
@@ -39,7 +40,8 @@ const pedidosDaMiniatura = [
 
 const trilha = <Breadcrumbs items={[{ label: "Vendas", href: "#vendas" }, { label: "Pedidos" }]} />;
 
-// O Uso desenha uma página de pedidos; o código mostra só as props dos controles.
+// O Uso desenha uma página de pedidos; o código mostra só as props dos
+// controles (o título em texto, de `slots.title`, fica fora dele).
 function PaginaDePedidos(
   props: Pick<PageProps, "headerVariant" | "actionsPlacement" | "breadcrumbsPlacement">,
 ) {
@@ -47,6 +49,7 @@ function PaginaDePedidos(
     <div className="w-full rounded-lg bg-background">
       <Page
         {...props}
+        slots={{ title: pageTitleAsText() }}
         breadcrumbs={trilha}
         title="Pedidos"
         icon={<ShoppingCartIcon aria-hidden />}
@@ -147,6 +150,7 @@ export default defineComponentDoc({
     render: (classNames) => (
       <Page
         classNames={classNames}
+        slots={{ title: pageTitleAsText(classNames.title) }}
         breadcrumbs={trilha}
         icon={<ShoppingCartIcon aria-hidden />}
         title="Pedido 4F2A9C"
