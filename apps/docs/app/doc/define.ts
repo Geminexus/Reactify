@@ -111,6 +111,12 @@ export interface ComponentDoc {
     controls: PlaygroundControl[];
     children?: string;
     layout?: "app";
+    /**
+     * As props fixas do preview, em código, antes das dos controles
+     * (`{ nav: "navegacao", appBar: "<AppBar brand={<Marca />} />" }`): o
+     * código copiado desenha o mesmo que o preview.
+     */
+    codeProps?: Record<string, string>;
   };
   /**
    * Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página

@@ -167,7 +167,7 @@ interface Linha {
 const telas: Record<string, { titulo: string; resumo: string; linhas: Linha[] }> = {
   "/inicio": {
     titulo: "Início",
-    resumo: "Terça, 9 de dezembro · loja Centro",
+    resumo: "Quarta, 9 de dezembro · loja Centro",
     linhas: [
       { id: "a", titulo: "Pedidos para aprovar", detalhe: "Desde ontem às 18h", valor: "3" },
       { id: "b", titulo: "Entregas na rua", detalhe: "4 rotas saíram às 8h30", valor: "17" },
