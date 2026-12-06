@@ -1,0 +1,63 @@
+---
+title: Layout do app
+description: AppShell, Page, Container, Row e Col juntos, da casca do app à grade de cada tela.
+section: recursos
+order: 1
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { DocExample } from "../../../app/site/doc-example";
+import app from "../../../examples/layout-do-app/app.example.tsx?raw";
+import orders from "../../../examples/layout-do-app/orders.ts?raw";
+import portal from "../../../examples/layout-do-app/portal.example.tsx?raw";
+
+Quatro peças montam o layout, cada uma num nível: a casca do app, a página, a largura e a grade.
+
+| Peça                                 | Nível      | O que resolve                                                    |
+| ------------------------------------ | ---------- | ---------------------------------------------------------------- |
+| [`AppShell`](/componentes/app-shell) | o app      | barra do topo, navegação lateral, navegação de baixo no celular  |
+| [`Page`](/componentes/page)          | cada tela  | título, descrição, ações, abas e avisos; a largura do conteúdo   |
+| [`Container`](/componentes/row)      | um trecho  | limita e centra a largura, com as calhas laterais                |
+| [`Row` e `Col`](/componentes/row)    | o conteúdo | grade de 12 colunas, com a largura de cada coluna por breakpoint |
+
+## A tela inteira
+
+O `KitProvider` e o `AppShell` ficam na raiz e não mudam entre as rotas; o router troca só o que vai dentro do `AppShell`. Abaixo de `md` (768px), a navegação lateral vira gaveta, aberta pelo botão da barra, e a navegação de baixo aparece com os itens `mobile: true`. Troque a largura na barra do exemplo.
+
+<DocExample
+  title="Painel da loja"
+  example={exampleRef(
+    "layout-do-app-app",
+    { "app.tsx": app, "orders.ts": orders },
+    { layout: "app" },
+  )}
+/>
+
+A casca lê a navegação de um lugar só: a `nav` do `AppShell` alimenta a `Drawer` e a `BottomNav`, e o item ativo sai do `currentPath` do provider.
+
+```tsx file=examples/layout-do-app/app.example.tsx#shell
+
+```
+
+Cada rota devolve uma `Page`. Ela dá as calhas laterais e, com `width`, limita a largura do conteúdo (`contained` até 1152px, `narrow` até 768px; o padrão, `full`, usa toda); dentro dela, a `Row` reparte o espaço e cada `Col` diz quantos doze avos ocupa em cada breakpoint.
+
+```tsx file=examples/layout-do-app/app.example.tsx#page
+
+```
+
+A largura das colunas segue a tela por padrão. Dentro de um painel do `SplitLayout` ou de uma `Drawer`, segue a largura do painel: o detalhe está em [Row e Col](/componentes/row).
+
+## Fora da casca
+
+Uma tela sem navegação (o portal do cliente, um link público, a tela de entrada) usa o `Container` direto, sem `AppShell` nem `Page`. `width="narrow"` limita a 768px, bom para leitura e formulários curtos.
+
+<DocExample
+  title="Portal do cliente"
+  example={exampleRef(
+    "layout-do-app-portal",
+    { "portal.tsx": portal, "orders.ts": orders },
+    { layout: "app", height: "content" },
+  )}
+/>
+
+Para uma tela de duas colunas que rolam separadas (lista e detalhe, conversa e contexto), use o [`SplitLayout`](/componentes/split-layout); para empilhar com espaço regular, o [`Stack`](/componentes/stack).
