@@ -1,4 +1,12 @@
-import { mkdtempSync, utimesSync, writeFileSync, existsSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -29,6 +37,21 @@ describe("clearStaleLock", () => {
     const message = clearStaleLock(file);
     expect(existsSync(file)).toBe(false);
     expect(message).toContain("4242");
+  });
+
+  // Vários `make check:fast` veem o mesmo lock órfão: A o apaga e o typegen de
+  // A cria um novo; B, que leu a idade do velho, não pode apagar o novo.
+  it("não apaga o lock novo que outro processo criou depois da checagem", () => {
+    const file = lockAged(600);
+    const message = clearStaleLock(file, Date.now(), {
+      afterCheck: () => {
+        rmSync(file);
+        writeFileSync(file, "9999");
+      },
+    });
+    expect(message).toBeUndefined();
+    expect(readFileSync(file, "utf8")).toBe("9999");
+    expect(readdirSync(path.dirname(file))).toEqual([".typegen.lock"]);
   });
 
   it("não toca no lock de um typegen em curso nem acusa lock ausente", () => {
