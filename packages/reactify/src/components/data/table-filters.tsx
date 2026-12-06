@@ -87,8 +87,10 @@ export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps
    * kit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:
    * `{ base: 1, sm: 2, md: 4 }` (uma coluna, duas a partir de 640px e quatro
    * a partir de 768px de contêiner). Sempre da largura dos filtros, em
-   * qualquer escopo; com `{ mobile: v }` (o breakpoint de celular do provider,
-   * medido nos filtros), acima dele volta ao padrão.
+   * qualquer escopo. `{ mobile: v }` é o aparelho: vale com a tela abaixo do
+   * breakpoint de celular do provider (`max-md:`); fora dele, o padrão em
+   * vigor pela largura dos filtros, com os degraus presos à tela
+   * (`md:@kit-sm:`). Para trocar por `className`, use a mesma variante.
    */
   fieldColumns?: Responsive<1 | 2 | 3 | 4>;
   /**

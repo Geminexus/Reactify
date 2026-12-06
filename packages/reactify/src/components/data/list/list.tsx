@@ -135,8 +135,11 @@ export interface ListProps<R> extends KitCommonProps {
    * contêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a
    * partir de 640px de contêiner, três a partir de 768px). Fora da grade é
    * ignorada, com aviso em dev. Aceita valor por breakpoint, sempre da largura
-   * da lista, em qualquer escopo; com `{ mobile: v }` (o breakpoint de celular
-   * do provider, medido na lista), acima dele volta ao padrão.
+   * da lista, em qualquer escopo. `{ mobile: v }` é o aparelho: vale com a
+   * tela abaixo do breakpoint de celular do provider (`max-md:`); fora dele, o
+   * padrão em vigor pela largura da lista, com os degraus presos à tela
+   * (`md:@kit-sm:`). Para trocar por `className`, use a mesma variante
+   * (`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`).
    */
   columns?: Responsive<ListColumns>;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */

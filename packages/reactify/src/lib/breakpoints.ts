@@ -187,6 +187,12 @@ export function withoutBreakpoints<T>(
  * do breakpoint: também avisa em dev, e o valor vale em todo breakpoint.
  * `label` (`"Stack.direction"`) abre o aviso, para dizer de onde veio o valor.
  *
+ * O objeto devolvido leva, fora das chaves, a marca de que veio de `mobile`:
+ * no escopo de contêiner, a `base` e o breakpoint de celular dele seguem a
+ * tela (`responsiveClasses`, `useResponsiveValue`). Passe-o como veio:
+ * espalhar ou copiar (`{ ...valor }`) perde a marca, e a cópia passa a seguir
+ * o contêiner inteira.
+ *
  * @example
  * normalizeResponsive({ mobile: true }, "md", false); // { base: true, md: false }
  */
@@ -216,18 +222,35 @@ export function normalizeResponsive<T>(
     );
     return markFromMobile({ base: mobile }, mobileBreakpoint);
   }
-  return markFromMobile({ base: mobile, [mobileBreakpoint]: fallback }, mobileBreakpoint);
+  return markFromMobile({ base: mobile, [mobileBreakpoint]: fallback }, mobileBreakpoint, fallback);
 }
 
 // Os objetos que o kit montou a partir de `{ mobile: v }` (`normalizeResponsive`,
 // `composeMobile`), com o breakpoint de celular usado: a `base` e esse
 // breakpoint vêm do atalho e seguem sempre a tela, mesmo num escopo de
-// contêiner. Fica fora do objeto (nada muda nas chaves dele).
-const fromMobile = new WeakMap<object, KitBreakpoint>();
+// contêiner. `inForce` é o padrão em vigor inteiro (com `base`), o que vale
+// fora do celular. Fica fora do objeto (nada muda nas chaves dele).
+const fromMobile = new WeakMap<object, { breakpoint: KitBreakpoint; inForce?: unknown }>();
 
-function markFromMobile<T extends object>(value: T, mobileBreakpoint: KitBreakpoint): T {
-  fromMobile.set(value, mobileBreakpoint);
+function markFromMobile<T extends object>(
+  value: T,
+  mobileBreakpoint: KitBreakpoint,
+  inForce?: unknown,
+): T {
+  fromMobile.set(value, { breakpoint: mobileBreakpoint, inForce });
   return value;
+}
+
+/**
+ * O padrão em vigor fora do celular de um valor que o kit montou de
+ * `{ mobile: v }` (`composeMobile`, `normalizeResponsive` com fallback), com
+ * `base` e um degrau por breakpoint; `undefined` nos outros valores.
+ *
+ * @internal
+ */
+export function mobileInForce<T>(value: Responsive<T> | undefined): Responsive<T> | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  return fromMobile.get(value)?.inForce as Responsive<T> | undefined;
 }
 
 /**
@@ -245,7 +268,7 @@ export function mobileOrigin<T>(
 ): KitBreakpoint | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   if (isMobileOnly(value as Responsive<T>)) return mobileBreakpoint;
-  return fromMobile.get(value);
+  return fromMobile.get(value)?.breakpoint;
 }
 
 /**
@@ -342,6 +365,10 @@ export function resolveFromMobile<T>(
     return resolveResponsive(value, "base", options);
   }
   if (isMobileOnly(value)) return options.fallback;
+  // Fora do celular, o padrão em vigor guardado na marca; sem ele, o valor do
+  // celular para cima.
+  const inForce = mobileInForce(value);
+  if (inForce !== undefined) return resolveResponsive(inForce, containerName, options);
   const byBreakpoint = value as ByBreakpoint<T>;
   return resolveResponsive({ ...byBreakpoint, base: byBreakpoint[origin] }, containerName, options);
 }
@@ -424,10 +451,23 @@ export function composeMobile<T>(
       ENTRY_ORDER.indexOf(name) > start &&
       (named(fallback).includes(name) || named(pieceDefault).includes(name)),
   ).map((name) => [name, at(name)] as const);
+  // O padrão em vigor inteiro, fora do celular (a grade o lê pela largura
+  // dela): em cada degrau, o dado ou, onde ele não diz nada, o da peça. O
+  // `{ mobile: v }` do padrão dado não vale fora do celular.
+  const inForceAt = (name: KitBreakpointName) =>
+    (isMobileOnly(fallback) ? undefined : givenAt(name)) ?? pieceAt(name);
+  const inForce: ByBreakpoint<T> = {};
+  let previous: T | undefined;
+  for (const name of ENTRY_ORDER) {
+    const item = inForceAt(name);
+    if (item !== undefined && item !== previous) inForce[name] = item;
+    previous = item ?? previous;
+  }
   // A base e o breakpoint de celular vêm do `mobile` e seguem a tela (`mobileOrigin`).
   return markFromMobile(
     { base: value.mobile, [mobileBreakpoint]: atMobile, ...Object.fromEntries(above) },
     mobileBreakpoint,
+    inForce,
   );
 }
 
