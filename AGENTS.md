@@ -12,7 +12,7 @@ npm, nunca de rota, API ou domínio de quem o usa.
 
 | Caminho                                   | O que é                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`; e, fora do tarball, `DESIGN.md` (o sistema visual) e `PRODUCT.md` (o produto)          |
+| `packages/reactify/`                      | O pacote publicado: `src/`, `package.json`, `README.md`, `AGENTS.md` (guia do consumidor), `LICENSE`, `CHANGELOG.md`; e, fora do tarball, `DESIGN.md` (o sistema visual) e `PRODUCT.md` (o produto)           |
 | `apps/docs/`                              | O site de docs (React Router com pré-renderização): `content/<idioma>/` (páginas), `examples/` (exemplos vivos), `app/` (casca, i18n, catálogo, API), `scripts/` (geração da API) e `e2e/` (jornadas)         |
 | `apps/storybook/`                         | A bancada de estados (Storybook 11): `.storybook/` (config, alias do kit), `stories/<seção>/` (stories, exemplos e fixtures) e `legacy/` (MDX antigas, matéria-prima do site, fora do build)                  |
 | `apps/playground/`                        | App consumidor que resolve o pacote só pelo `exports` do `dist`; o e2e mede estilo computado                                                                                                                  |
@@ -162,6 +162,19 @@ Scripts da raiz (`scripts/`):
   `useElementSize`, `useResponsiveValue`; internos: `observeResize` e
   `useElementMeasure`), sem `matchMedia` de `min-width` nem `ResizeObserver`
   próprios. No CSS, `md:` para a tela e `@kit-md:` para o contêiner.
+  - Prop por breakpoint resolve por CSS, com tabelas estáticas de tela e de
+    contêiner (`useResponsiveClasses`, `responsiveClasses`; `hideClass` para
+    o `hide`); por JS (`useResponsiveValue`) só o que muda a árvore. No
+    servidor vale a `base`.
+  - Escopo: os painéis do `SplitLayout` e a `Drawer` são contêiner sozinhos;
+    `Card` e `Dialog`, só com `breakpointsOf="container"`; o conteúdo em
+    portal segue a tela. A peça lê o escopo, nunca a tela direto.
+  - Precedência única: o valor local vence o padrão inteiro; só
+    `{ mobile: v }` compõe com o padrão em vigor. Peça com chave por
+    breakpoint passa `pieceDefaults` ao `useKitDefaults`.
+  - A peça lista as props que aceitam breakpoint em
+    `<peça>ResponsiveProps` e os `data-*` em `<nome>States`, ao lado de
+    `<nome>Parts`.
 - **Texto cortado** usa `TruncatedText`, que abre o texto inteiro num tooltip
   no mouse e no foco; nunca `title` nativo, que não abre no teclado nem no
   toque.
@@ -251,6 +264,11 @@ abaixo existem: use-os.
     hierarquia, alinhamento, espaço sobrando, densidade, AA, toque e corte em 390. Defeito de layout se corrige no componente, não só no exemplo; os
     refinamentos pequenos contam. Captura feita para avaliar não fica no
     repositório.
+14. **Condição por três portas.** Toda condição que a peça avalia (largura,
+    estado) sai por prop ou padrão declarativo, por helper público e por
+    `data-*` estável. O formato é único: `T | { base, sm, md, lg, xl, mobile }`.
+    Para comportamento básico (esconder, só ícone, largura toda), prefira
+    prop comum a componente invólucro.
 
 ## Fronteira pública
 
@@ -309,6 +327,10 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    e declara o estado das classes (`ClassNames<<Nome>Part, <Nome>ClassState>`,
    com os nomes dos `data-*`): toda parte passa por `resolvePartClass` e a
    chave entra em `classStateComponents` (`lib/kit-defaults-classes.ts`).
+   Prop de forma que aceita breakpoint (`Responsive<T>`) entra em
+   `export const <nome>ResponsiveProps = [...] as const`, também ao lado de
+   `<nome>Parts`, e o padrão dela vai no `pieceDefaults`. As duas listas
+   alimentam a página de API.
 4. Escreva a story em `apps/storybook/stories/<seção>/` pelo padrão abaixo,
    importando o kit por `@geminexus/reactify…`, com uma story `Customizado`
    que usa `classNames` em pelo menos duas partes. Exemplo e fixture que só a

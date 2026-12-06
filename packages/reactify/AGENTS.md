@@ -137,7 +137,12 @@ lista na Drawer), cada parte de
 O estado usa os nomes dos atributos `data-*` estáveis da peça, listados em
 `<nome>States` (`chipStates`, `tabsStates`…): para estilizar só por CSS, use
 `data-selected:` no Tailwind ou `[data-selected]`. Booleano é presente só
-quando verdadeiro.
+quando verdadeiro; o enumerado (`data-orientation` das `Tabs`, `data-status`
+do `Stepper`, `data-mode` da `Drawer`) traz o valor. Esses atributos são
+contrato: não mudam de nome entre versões menores. Numa peça própria que
+repassa `classNames` com função, `resolvePartClass(valor, estado)` (de
+`lib/customization`) dá a classe da parte; o tipo é
+`ClassNames<Parte, Estado>`.
 
 ### Ícones
 
@@ -777,6 +782,106 @@ abre por um `trigger` (o elemento que abre ao clicar).
 />
 ```
 
+## Valor por breakpoint
+
+Toda condição de largura sai por três portas: a prop (ou o `KitDefaults`), um
+helper para elemento próprio e o atributo `data-*` para CSS. Não escreva
+classe de breakpoint do Tailwind (`w-full md:w-auto`) no uso de uma peça: use
+a prop.
+
+O formato é um só, `T | { base, sm, md, lg, xl, mobile }`. Valor simples vale
+em todo breakpoint; `base` é o celular; breakpoint não citado herda do menor
+citado; sem `base`, vale o padrão da peça. `mobile` é atalho do
+`display.mobileBreakpoint` do provider: vale abaixo dele e, acima, volta ao
+padrão. Misturar `mobile` com `sm`…`xl` no mesmo objeto gera `console.error`
+em dev.
+
+```tsx
+<Button block={{ mobile: true }}>Salvar endereço</Button>
+<Button size={{ mobile: "icon" }} aria-label="Imprimir pedido" prependIcon={<PrinterIcon aria-hidden />}>
+  Imprimir
+</Button>
+<Tabs direction={{ base: "horizontal", lg: "vertical" }} tabs={sections} />
+<Stack direction={{ base: "vertical", md: "horizontal" }} gap={{ base: "sm", md: "lg" }}>…</Stack>
+<DataTable density={{ mobile: "compact" }} items={orders} columns={columns} />
+```
+
+Só as props de forma aceitam objeto; cada peça as lista em
+`<peça>ResponsiveProps` (`buttonResponsiveProps`, `tabsResponsiveProps`…) e a
+página de API marca "aceita breakpoint". Hoje: `size` e `block` (Button),
+`density` e `iconOnly` (ButtonToggle), `density` (Card, Chip, ChipGroup,
+Alert, DataTable, List, ListItem, Pagination, TableFilters), `direction`
+(Tabs, Stack), `layout` (Stepper, List, Pagination), `size` (Dialog,
+FormDialog), `mode` (Drawer), `gap`/`align`/`justify` (Row, Stack),
+`cols`/`offset`/`order`/`alignSelf` (Col), `columns` (List), `fieldColumns`
+(TableFilters) e `colSpan` dos campos. `variant`, `color`, `disabled` e
+`loading` não: objeto neles avisa em dev e fica no padrão. Só-ícone por
+breakpoint (`size={{ mobile: "icon" }}`, `iconOnly`) exige `aria-label`.
+
+**Esconder.** Toda peça do kit aceita `hide`, resolvido por CSS:
+`hide` (sempre), `hide={semPermissao}`, `hide="md"` (do `md` para cima, o
+mesmo que `{ md: true }`), `hide="mobile"` (só no celular) ou um objeto
+(`{ base: true, lg: false }`). Ficam de fora as peças em portal (Dialog,
+FormDialog, Confirmation, CommandPalette, Popover, Tooltip, Toast), e a
+Drawer temporária aberta nunca se esconde. Num elemento nativo, use
+`hideClass`:
+
+```tsx
+<span className={hideClass("mobile")}>Exportar pedidos</span>
+```
+
+**Padrões por breakpoint.** O `KitDefaults` aceita o mesmo formato nas mesmas
+props: `{ Button: { block: { mobile: true } }, Stack: { gap: { base: "sm", md: "lg" } }, global: { density: { base: "compact", lg: "default" } } }`.
+A precedência é uma só: o valor da instância vence o padrão inteiro; só
+`{ mobile: v }` compõe com o padrão em vigor (vale `v` no celular e, acima, o
+padrão do `KitDefaults` ou da peça).
+
+**Tela ou contêiner.** Fora de qualquer escopo, os breakpoints são os da tela
+(`md:`). Dentro dos painéis do `SplitLayout` e da `Drawer`, são os do
+contêiner (`@kit-md:`): um `Stack` com `direction={{ md: "horizontal" }}`
+numa drawer de 320 px fica em pilha. `Card` e `Dialog` viram contêiner só com
+`breakpointsOf="container"`; sem a prop, o `Card` segue o escopo de fora e o
+`Dialog`, a tela. `breakpointsOf="screen"` volta à tela em qualquer um. O
+conteúdo em portal (popover, menu, tooltip, select) segue sempre a tela. As
+colunas da `List` e o `fieldColumns` da `TableFilters` seguem a largura da
+própria grade.
+
+**No servidor** vale a `base`: as props resolvidas por CSS não piscam; as que
+mudam a árvore por JS (`Tabs.direction`, `layout` do `Stepper`, da `List` e
+da `Pagination`, `Drawer.mode`, só-ícone do `Button` e do `ButtonToggle`)
+trocam na hidratação.
+
+**Peça própria.** `useResponsiveClasses(valor, tabelas)` dá as classes do
+breakpoint em vigor, já no escopo da tela ou do contêiner; `responsiveClasses`
+é a versão pura, com `{ scope, mobileBreakpoint }` nas opções. As tabelas
+trazem as classes escritas por inteiro, para o Tailwind vê-las:
+
+```tsx
+const directionTables = {
+  screen: {
+    base: { row: "flex-row", column: "flex-col" },
+    sm: { row: "sm:flex-row", column: "sm:flex-col" },
+    md: { row: "md:flex-row", column: "md:flex-col" },
+    lg: { row: "lg:flex-row", column: "lg:flex-col" },
+    xl: { row: "xl:flex-row", column: "xl:flex-col" },
+  },
+  container: {
+    base: { row: "flex-row", column: "flex-col" },
+    sm: { row: "@kit-sm:flex-row", column: "@kit-sm:flex-col" },
+    md: { row: "@kit-md:flex-row", column: "@kit-md:flex-col" },
+    lg: { row: "@kit-lg:flex-row", column: "@kit-lg:flex-col" },
+    xl: { row: "@kit-xl:flex-row", column: "@kit-xl:flex-col" },
+  },
+} satisfies ResponsiveTables<"row" | "column">;
+
+const classes = useResponsiveClasses(direction, directionTables, "column");
+```
+
+O `hideClass` segue a tela e o `mobile` no `md`; dentro de um escopo de
+contêiner ou com outro breakpoint de celular, passe
+`{ scope: useResponsiveScope(), mobileBreakpoint }`. `ResponsiveScopeProvider` (`scope`,
+`container`) cria o escopo numa peça própria que é contêiner.
+
 ## Helpers
 
 `@geminexus/reactify/helpers` (e a raiz) traz:
@@ -792,8 +897,11 @@ abre por um `trigger` (o elemento que abre ao clicar).
   `dateInputFormat`, `formatDateInput`, `parseDateInput`;
 - breakpoints de tela e de contêiner: `useDisplay`, `useBreakpoint`,
   `useContainerDisplay`, `useElementSize`, `useResponsiveValue`,
-  `resolveResponsive`, `useMediaQuery`, `breakpointQuery` e `kitBreakpoints`
-  (ver "Breakpoints", abaixo);
+  `resolveResponsive`, `normalizeResponsive`, `useMediaQuery`,
+  `breakpointQuery` e `kitBreakpoints` (ver "Breakpoints", abaixo);
+- classes por breakpoint e escopo: `responsiveClasses`,
+  `useResponsiveClasses`, `hideClass`, `ResponsiveScopeProvider` e
+  `useResponsiveScope` (ver "Valor por breakpoint");
 - `findActiveNavId(nav, path)`: o `id` do item da config cujo `href` casa o
   caminho (o mesmo cálculo da navegação), para peça própria que precisa saber
   a página aberta;
@@ -886,9 +994,12 @@ colunas (cartão, painel, lateral) mede o contêiner, não a tela.
   elemento (a content box, como o `@kit-md:`), com `measured`.
 - `useElementSize(elemento)`: a largura e a altura em px. Renderiza a cada
   mudança de tamanho: use-o só quando precisa do número.
-- `useResponsiveValue({ base: 1, md: 3 }, { container?, server? })`: o valor
-  do breakpoint em vigor, da tela ou, com `container`, do elemento.
-- `resolveResponsive(valor, nome)`: o mesmo cálculo, puro.
+- `useResponsiveValue({ base: 1, md: 3 }, { container?, server?, fallback?, label? })`:
+  o valor do breakpoint em vigor, da tela ou, com `container`, do elemento.
+  Dentro de um escopo de contêiner (ver "Valor por breakpoint"), mede o
+  contêiner sozinho.
+- `resolveResponsive(valor, nome, opções?)` e `normalizeResponsive`: o mesmo
+  cálculo, puro (`ResponsiveOptions`: `mobileBreakpoint`, `fallback`, `label`).
 
 Nada disso abre `matchMedia` de `min-width` nem `ResizeObserver` próprio: o
 kit tem uma consulta por breakpoint e um observer só, divididos entre as peças.
@@ -911,10 +1022,11 @@ o `theme.css`, importa também `@geminexus/reactify/foundations/breakpoints.css`
 A troca de tabela para cartão da `DataTable` (672 px de contêiner, o `@2xl`
 do Tailwind) não segue essa troca.
 
-No servidor, sem `matchMedia`, vale o desktop: o `useDisplay` dá
-`name: "xl"` e `mobile: false`, o `useBreakpoint` dá o `server` (padrão
-`true`) e o `useResponsiveValue`, o breakpoint `server` (padrão `base`, o mesmo
-do CSS mobile-first; a peça troca na hidratação). Antes da
+No servidor, sem `matchMedia`, os hooks de medida seguem o desktop: o
+`useDisplay` dá `name: "xl"` e `mobile: false`, e o `useBreakpoint` dá o
+`server` (padrão `true`). Já o `useResponsiveValue` e as props por breakpoint
+das peças valem a `base` (a opção `server` troca), o mesmo do CSS
+mobile-first; a peça troca na hidratação. Antes da
 primeira medida, o `useContainerDisplay` dá `name: "xl"` com
 `measured: false`, e o `useElementSize`, `undefined`. No jsdom sem dublê de
 `matchMedia` vale o mesmo, e sem `ResizeObserver` o elemento nunca é medido.
@@ -932,9 +1044,10 @@ dispara `change` e responde a `(min-width: …)` como o navegador.
 - `KitDefaults.global.variant` vale por peça: o primeiro nível que traz a
   `global` decide, e o valor que a peça não suporta (como `text` no `Card`) faz a peça usar o padrão dela, com um aviso em
   desenvolvimento. A chave do componente vence a `global` no mesmo nível.
-- `KitDefaults.Button.size` (`sm`, `md`, `lg`; não inclui `icon`) vale para
-  todo botão de texto sem `size`, inclusive os de dentro de peças do kit
-  (rodapé do diálogo, `SaveBar`, filtros); a instância com `size` vence.
+- `KitDefaults.Button.size` (`sm`, `md`, `lg`, ou um objeto por breakpoint;
+  não inclui `icon`) vale para todo botão de texto sem `size`, inclusive os
+  de dentro de peças do kit (rodapé do diálogo, `SaveBar`, filtros); a
+  instância com `size` vence.
 - `KitDefaults.Card.defaults` são padrões só para o conteúdo do cartão
   (um `KitDefaults` em volta dos filhos); o que vem da instância vence.
 
