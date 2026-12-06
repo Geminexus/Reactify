@@ -58,3 +58,28 @@ describe("checkPage", () => {
     expect(problems[3]).toMatch(/:8: A região "meio" .* corta o código/);
   });
 });
+
+describe("checkPage com fato da API", () => {
+  const page = {
+    props: [{ name: "width", type: "W", resolvedType: '"full" | "narrow"', default: '"full"' }],
+    slots: [],
+    parts: [],
+  };
+  const load = (name) => (name === "Page" ? page : undefined);
+
+  it("aceita fato que existe e acusa prop, peça e padrão que não existem", () => {
+    const text = [
+      'O padrão é <ApiDefault of="Page.width" />.',
+      'Errado: <ApiDefault of="Page.largura" />.',
+      'Sem API: <ApiValues of="Pagina.width" />.',
+      'Sem slots: <ApiSlots of="Page" />.',
+    ].join("\n");
+    const problems = checkPage("pt-BR/x.mdx", text, new Map(), new Set(), load);
+    expect(problems).toHaveLength(3);
+    expect(problems[0]).toMatch(
+      /:2: <ApiDefault of="Page.largura">: .*a prop "largura" não existe/,
+    );
+    expect(problems[1]).toMatch(/:3: <ApiValues of="Pagina.width">: sem API gerada/);
+    expect(problems[2]).toMatch(/:4: <ApiSlots of="Page">: .*não tem slots/);
+  });
+});

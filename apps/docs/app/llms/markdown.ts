@@ -12,6 +12,7 @@ import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
 import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import type { SiteMessages } from "../i18n/pt-BR";
+import { fillApiFacts } from "../api/api-facts";
 import { fillCodeRegions } from "../lib/code-region";
 import { exampleIdOf, examplePath } from "../lib/example-ids";
 import { exampleSource } from "../lib/example-source";
@@ -632,6 +633,8 @@ export async function mdxMarkdown(
   const tree = processor.parse(source) as MdNode;
   // A cerca `file=examples/…#região` leva o trecho do exemplo real, como na página.
   await fillCodeRegions(tree, context.loadExampleFile);
+  // O fato da API citado no texto, como na página.
+  await fillApiFacts(tree, context.loadApi);
   const front = tree.children?.find((node) => node.type === "yaml");
   const fields = (front?.value ? parseYaml(front.value) : {}) as {
     title?: string;

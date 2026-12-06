@@ -57,9 +57,15 @@ os testes das stories; o site é onde mora o guia.
   um esboço com `…` (a forma de uma grade, por exemplo) fica escrito. No
   `make docs:up`, mudar só a região no exemplo não atualiza a página: toque
   o MDX ou reinicie.
-- **Afirmação sobre a API** (o que uma prop faz, o padrão, quais peças têm
-  `slots`) se confere no código do kit antes de ir para o texto; lista que
-  não é completa diz "por exemplo" e aponta a página de API (`/api/<Nome>`).
+- **Afirmação sobre a API** nunca é escrita de memória. O padrão, os valores
+  e os slots ou partes de uma peça saem da API gerada, no MDX:
+  `<ApiDefault of="Page.width" />`, `<ApiValues of="Page.width" />`,
+  `<ApiSlots of="DataTable" />` e `<ApiParts of="Card" />` viram o texto em
+  código na página e no `.md`, e nome que não existe reprova o
+  `make docs:check` e o build (`app/api/api-facts.ts`). O que não cabe
+  neles (o que uma prop faz) se confere no código do kit antes de ir para o
+  texto; lista que não é completa diz "por exemplo" e aponta a página de API
+  (`/api/<Nome>`).
 - **Textos da interface** em `app/i18n/<idioma>.ts`; nada fixo no componente
   do site.
 - **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça

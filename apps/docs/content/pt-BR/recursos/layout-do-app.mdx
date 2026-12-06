@@ -39,7 +39,7 @@ A casca lê a navegação de um lugar só: a `nav` do `AppShell` alimenta a `Dra
 
 ```
 
-Cada rota devolve uma `Page`. Ela dá as calhas laterais e, com `width`, limita a largura do conteúdo (`contained` até 1152px, `narrow` até 768px; o padrão, `full`, usa toda); dentro dela, a `Row` reparte o espaço e cada `Col` diz quantos doze avos ocupa em cada breakpoint.
+Cada rota devolve uma `Page`. Ela dá as calhas laterais e, com `width`, limita a largura do conteúdo (`contained` até 1152px, `narrow` até 768px; o padrão, <ApiDefault of="Page.width" />, usa toda); dentro dela, a `Row` reparte o espaço e cada `Col` diz quantos doze avos ocupa em cada breakpoint.
 
 ```tsx file=examples/layout-do-app/app.example.tsx#page
 

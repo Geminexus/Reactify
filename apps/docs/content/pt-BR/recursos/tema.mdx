@@ -18,13 +18,13 @@ O tema é uma classe no `<html>`: `.light` ou `.dark`. Os tokens de cor mudam co
 
 ## Trocar o tema
 
-O `KitProvider` aplica a classe e guarda a escolha. `theme` é o tema de partida (`"light"`, `"dark"` ou `"system"`, o padrão, que segue o sistema e acompanha a troca dele). `useTheme()` lê e troca:
+O `KitProvider` aplica a classe e guarda a escolha. `theme` é o tema de partida (<ApiValues of="KitProvider.theme" />; o padrão, <ApiDefault of="KitProvider.theme" />, segue o sistema e acompanha a troca dele). `useTheme()` lê e troca:
 
 ```tsx file=examples/tema/troca.example.tsx#use-theme
 
 ```
 
-`theme` é a escolha; `resolvedTheme`, o tema em vigor (`light` ou `dark`); `toggleTheme()` alterna os dois. A escolha feita por `setTheme` fica gravada no `localStorage` (chave `themeStorageKey`, padrão `"kit-theme"`) e vence a prop `theme` ao recarregar.
+`theme` é a escolha; `resolvedTheme`, o tema em vigor (`light` ou `dark`); `toggleTheme()` alterna os dois. A escolha feita por `setTheme` fica gravada no `localStorage` (chave `themeStorageKey`, padrão <ApiDefault of="KitProvider.themeStorageKey" />) e vence a prop `theme` ao recarregar.
 
 <DocExample
   title="Claro, escuro e sistema"
