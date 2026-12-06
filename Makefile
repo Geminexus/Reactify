@@ -265,12 +265,14 @@ docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/b
 	$(RUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
 # Captura canônica das páginas do site (o `docs:up` de pé): cada página em cada
-# largura e tema, em `.cache/shots/`, com rolagem lateral e erro de console
-# listados no fim. PAGES é obrigatório; WIDTHS, THEMES, BASE e FULL têm padrão.
+# largura e tema, em `.cache/shots/` (com os exemplos em iframe carregados e a
+# página longa também cortada em telas), e no fim a rolagem lateral, a rolagem
+# dupla e o erro de console. PAGES é obrigatório; WIDTHS, THEMES, BASE, FULL e
+# JOBS (capturas em paralelo, padrão 4) têm padrão.
 docs\:shots: tools-image ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar")
 	@test -n "$(PAGES)" || { echo 'uso: make docs:shots PAGES="/componentes/page /comecar"'; exit 1; }
 	$(RUN) --network host -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" \
-	  -e BASE="$(BASE)" -e FULL="$(FULL)" $(TOOLS_IMAGE) node apps/docs/scripts/shots.mjs
+	  -e BASE="$(BASE)" -e FULL="$(FULL)" -e JOBS="$(JOBS)" $(TOOLS_IMAGE) node apps/docs/scripts/shots.mjs
 
 # ── browser ─────────────────────────────────────────────────────────────────
 # Navegador de agente: o `playwright cli` (skill em .claude/skills/playwright-cli)
