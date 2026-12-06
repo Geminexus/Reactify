@@ -21,9 +21,7 @@ function AbasDoUso(props: {
   align?: "start" | "center" | "end";
 }) {
   return (
-    <div className="w-full min-w-0 max-w-xl">
-      <Tabs {...props} label="Seções do pedido" tabs={abasDoPedido} />
-    </div>
+    <Tabs {...props} label="Seções do pedido" tabs={abasDoPedido} className="w-full max-w-xl" />
   );
 }
 

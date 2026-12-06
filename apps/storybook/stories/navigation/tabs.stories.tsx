@@ -591,3 +591,35 @@ export const CelularPilula = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { label: "Seções do pedido", variant: "pill", tabs: orderTabs },
 });
+
+export const NoPaiFlexEGrade = meta.story({
+  name: "Num pai flex e numa grade",
+  args: { label: "Seções do cliente", tabs: customerTabs },
+  render: (args) => (
+    <div className="flex max-w-sm flex-col gap-6">
+      <div data-testid="pai-flex" className="flex gap-3 rounded-lg border border-border p-3">
+        <Tabs {...args} className="flex-1" />
+      </div>
+      <div
+        data-testid="pai-grade"
+        className="grid place-items-center rounded-lg border border-border p-3"
+      >
+        <Tabs {...args} />
+      </div>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Num pai flex ou numa grade, sem `min-w-0` no app, a lista rola por dentro e as Tabs não empurram o pai.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    for (const id of ["pai-flex", "pai-grade"]) {
+      const frame = canvas.getByTestId(id);
+      await expect(frame.scrollWidth).toBeLessThanOrEqual(frame.clientWidth);
+    }
+  },
+});
