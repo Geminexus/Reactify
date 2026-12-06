@@ -182,6 +182,18 @@ export interface ComponentDoc {
   a11y: { keys?: { keys: string[]; action: string }[]; notes: string[] };
   /** Markdown; sempre recolhido. */
   whenToUse?: string;
+  /**
+   * O que a página dá ao guia do agente (`/guia-do-agente.md` e o `AGENTS.md`
+   * do pacote) além do Uso. `usage`: o código do exemplo mínimo no lugar do
+   * Uso, quando o Uso desenha outra coisa; `false` tira o exemplo (o host
+   * que o `KitProvider` já monta). `extras`: as funções e classes públicas
+   * sem página que esta página ensina (`toast`, `confirm`), cada uma com a
+   * frase e o exemplo; o nome tem de sair da raiz do kit (o build confere).
+   */
+  agent?: {
+    usage?: string | false;
+    extras?: { name: string; text: string; usage: string }[];
+  };
 }
 
 /**

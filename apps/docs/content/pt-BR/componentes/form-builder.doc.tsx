@@ -168,6 +168,16 @@ export default defineComponentDoc({
       "A `saveBar` é uma região com nome (“Alterações não salvas”).",
     ],
   },
+  agent: {
+    extras: [
+      {
+        name: "FormSubmitError",
+        text: "O erro do envio: lançado no `onSubmit`, mostra a falha do servidor no campo de mesmo `name` ou no topo do formulário.",
+        usage:
+          'throw new FormSubmitError({ fieldErrors: { sku: "SKU já cadastrado" }, formError: "Revise o produto." });',
+      },
+    ],
+  },
   related: ["FormSections", "FormDialog", "SaveBar"],
   whenToUse:
     "Use quando o formulário cabe numa config e o schema zod é a fonte da validação.\n\n- Para pôr campos do kit num `useForm` que o app já tem, use o **FormSections**.\n- Para o formulário num diálogo, com etapas, use o **FormDialog**.",

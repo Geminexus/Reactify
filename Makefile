@@ -284,10 +284,11 @@ docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/b
 # O guia do agente (qual peça usar para quê, com o import e o exemplo mínimo)
 # sai das páginas de componente: o build grava o `guia-do-agente.md`, e o
 # script o põe no `AGENTS.md` do pacote, entre os marcadores. O `test:docs`
-# reprova o `AGENTS.md` fora de sincronia. Usa a pasta do `docs:build`.
+# reprova o `AGENTS.md` fora de sincronia. Pasta própria (`build-agent-guide`):
+# não pisa no `docs:build` nem no `test:docs` que rodem ao mesmo tempo.
 docs\:agent-guide: tools-image ## Regrava o guia do agente do AGENTS.md do pacote a partir das páginas do site
-	$(RUN) $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build && \
-	  pnpm --filter $(DOCS) exec node scripts/sync-agent-guide.mjs --write build/client/guia-do-agente.md'
+	$(RUN) $(TOOLS_IMAGE) bash -c 'DOCS_BUILD_DIR=build-agent-guide pnpm --filter $(DOCS) run build && \
+	  pnpm --filter $(DOCS) exec node scripts/sync-agent-guide.mjs --write build-agent-guide/client/guia-do-agente.md'
 
 # Checagem rápida do conteúdo do site (segundos): imports do MDX, exemplos,
 # cercas de região. O que o build reprovaria, sem esperar o build.

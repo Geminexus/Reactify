@@ -204,6 +204,16 @@ export default defineComponentDoc({
       "No sheet, o foco abre no primeiro campo do corpo, nunca na alça nem no Fechar; aberto pelo toque, fica no sheet, para o teclado virtual não subir sozinho.",
     ],
   },
+  agent: {
+    extras: [
+      {
+        name: "confirm",
+        text: "Pergunta de sim ou não sem estado no app: `await confirm({ … })` abre a confirmação do kit e resolve `true` ou `false`.",
+        usage:
+          'const ok = await confirm({\n  title: "Excluir a fatura #1093?",\n  confirmLabel: "Excluir fatura",\n  destructive: true,\n});',
+      },
+    ],
+  },
   related: ["FormDialog", "Popover"],
   whenToUse:
     "Use para uma tarefa curta que pede foco: editar, escolher, conferir um detalhe.\n\n- Para criar ou editar um registro com validação, use o **FormDialog**.\n- Para uma pergunta de sim ou não, use o `confirm()` ou a **Confirmation**.\n- Para conteúdo longo ou navegável, faça uma página.",

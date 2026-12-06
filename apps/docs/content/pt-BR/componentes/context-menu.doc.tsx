@@ -39,6 +39,8 @@ export default defineComponentDoc({
   thumbnailScale: 0.8,
   usage: {
     component: AreaDoUso,
+    // `children` é obrigatória: a área que abre o menu (o preview desenha a dele).
+    children: "<LinhaDoPedido />",
     codeProps: { actions: "acoesDoPedido" },
     controls: [{ prop: "disabled", kind: "switch" }],
   },

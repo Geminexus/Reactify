@@ -472,6 +472,8 @@ describe("llmsIndex", () => {
     const text = llmsIndex(pages, context);
     expect(text).toMatch(/^# Reactify\n\n> /);
     expect(text).toContain("/Reactify/llms-full.txt");
+    // O guia do agente, com a base: o agente acha "qual peça usar" pelo índice.
+    expect(text).toContain("(/Reactify/guia-do-agente.md)");
     expect(text).toContain(
       "## Começar\n\n- [Instalação](/Reactify/comecar/instalacao.md): Instale o pacote.",
     );

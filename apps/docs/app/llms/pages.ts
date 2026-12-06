@@ -1,9 +1,9 @@
+import * as kit from "@geminexus/reactify";
 import { compareText } from "@geminexus/reactify/helpers";
 import tokensCss from "@geminexus/reactify/foundations/tokens.css?raw";
 import { sources } from "virtual:docs-mdx-sources";
 
 import {
-  apiDefaults,
   apiDocNames,
   apiSummary,
   loadApiDoc,
@@ -20,9 +20,8 @@ import { siteMessages, uiLocaleOf } from "../i18n";
 import { examplePath } from "../lib/example-ids";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
-import { initialValues, usageJsx } from "../page/usage-values";
 import { contentEntries } from "../site/content";
-import { agentGuide, type AgentGuideEntry } from "./agent-guide";
+import { agentGuide, agentGuideEntries, type AgentGuideEntry } from "./agent-guide";
 import { AGENT_GUIDE_FILE } from "./href";
 import {
   apiPageMarkdown,
@@ -207,11 +206,10 @@ function llmsSite(locale: Locale): Promise<LlmsSite> {
   return pending;
 }
 
-// As peças do guia do agente, das páginas de componente do pt-BR: a peça da
-// página, com o Uso no estado inicial (o código que o playground abre), e
-// cada membro, só com a frase. Peça interna fica de fora; o nome repetido
-// (membro que também tem página) fica com a página.
-async function agentGuideEntries(): Promise<AgentGuideEntry[]> {
+// As páginas de componente do pt-BR, carregadas, e a API de cada peça delas,
+// para o guia do agente (`agentGuideEntries`). O nome de cada `agent.extras`
+// tem de sair da raiz do kit: o import do exemplo é esse.
+async function agentGuideEntriesOfSite(): Promise<AgentGuideEntry[]> {
   const locale = defaultLocale;
   const docs = await Promise.all(
     contentEntries
@@ -223,47 +221,27 @@ async function agentGuideEntries(): Promise<AgentGuideEntry[]> {
       )
       .map((entry) => loadComponentDoc(locale, entry.slug.split("/").pop() ?? "")),
   );
-  const fromOf = (api: ApiDoc | undefined) => api?.import ?? "@geminexus/reactify";
-  const pages = await Promise.all(
-    docs.map(async (doc): Promise<AgentGuideEntry> => {
-      const api = await loadApiDoc(doc.name);
-      const defaults = api ? apiDefaults(api) : {};
-      const values = initialValues(doc.usage.controls, defaults);
-      return {
-        name: doc.name,
-        purpose: doc.summary,
-        from: fromOf(api),
-        usage: usageJsx(doc.name, doc.usage, values, defaults),
-      };
-    }),
-  );
-  const members = await Promise.all(
-    docs.flatMap((doc) =>
-      (doc.members ?? []).map(async (member) => {
-        const api = await loadApiDoc(member.name);
-        if (api?.internal) return undefined;
-        const entry: AgentGuideEntry = {
-          name: member.name,
-          purpose: firstSentence(member.text),
-          from: fromOf(api),
-          usage: "",
-        };
-        return entry;
-      }),
-    ),
-  );
-  const byName = new Map<string, AgentGuideEntry>();
-  for (const entry of [...pages, ...members]) {
-    if (entry && !byName.has(entry.name)) byName.set(entry.name, entry);
+  for (const doc of docs) {
+    for (const extra of doc.agent?.extras ?? []) {
+      if (!(extra.name in kit)) {
+        throw new Error(
+          `guia do agente: \`${extra.name}\` (agent.extras de content/pt-BR/componentes/${doc.slug}.doc.tsx) não sai de @geminexus/reactify.`,
+        );
+      }
+    }
   }
-  return [...byName.values()];
+  const names = docs.flatMap((doc) => [doc.name, ...(doc.members ?? []).map((item) => item.name)]);
+  const apis = new Map(
+    await Promise.all(names.map(async (name) => [name, await loadApiDoc(name)] as const)),
+  );
+  return agentGuideEntries(docs, (name) => apis.get(name));
 }
 
 let guideCache: Promise<string> | undefined;
 
 // Como o `llmsSite`: no build, uma montagem; no dev, cada pedido relê.
 function agentGuideText(): Promise<string> {
-  const build = async () => agentGuide(await agentGuideEntries());
+  const build = async () => agentGuide(await agentGuideEntriesOfSite());
   if (import.meta.env.DEV) return build();
   guideCache ??= build();
   return guideCache;

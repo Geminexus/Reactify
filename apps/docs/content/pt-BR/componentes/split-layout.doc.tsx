@@ -58,6 +58,8 @@ export default defineComponentDoc({
   usage: {
     component: PedidoDoUso,
     children: "<ItensDoPedido />",
+    // `aside` é obrigatória: o código copiado desenha a lateral do preview.
+    codeProps: { aside: "<ResumoDoPedido />", asideLabel: '"Resumo do pedido"' },
     controls: [
       { prop: "asideSide", kind: "segment", options: ["end", "start"] },
       { prop: "asideWidth", kind: "segment", options: ["64", "80", "30%"], initial: "64" },
