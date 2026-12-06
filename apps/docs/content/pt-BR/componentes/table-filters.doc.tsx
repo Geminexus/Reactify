@@ -17,7 +17,7 @@ const deliveryFields: FilterFieldConfig[] = [
     type: "text",
     name: "q",
     label: "Buscar entrega",
-    placeholder: "Código ou destinatário",
+    placeholder: "Código ou cliente",
     inline: true,
   },
   {

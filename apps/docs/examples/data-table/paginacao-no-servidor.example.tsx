@@ -7,7 +7,12 @@ import { fetchOrders } from "./servidor";
 
 // No servidor, só ordena a coluna com `sortable: true`: a que o backend ordena.
 const columns: ColumnConfig<Order>[] = [
-  { id: "id", header: "Pedido", priority: 2 },
+  {
+    id: "id",
+    header: "Pedido",
+    priority: 2,
+    cell: (order) => <span className="font-mono">#{order.id}</span>,
+  },
   { id: "customer", header: "Cliente", priority: 1 },
   {
     id: "createdAt",
