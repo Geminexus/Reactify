@@ -20,7 +20,21 @@ tipos servem `moduleResolution` `bundler` e `nodenext`.
 
 O `FormSections` usa o `useForm` do app; para validar esse formulário com o
 schema zod, o app instala o resolver dele (`pnpm add @hookform/resolvers`) e
-passa `zodResolver(schema)` ao `useForm`.
+passa ao `useForm` o `zodResolver` com o mapa de erros do kit, para que as
+mensagens do zod saiam no idioma do `KitProvider` (sem ele, saem em inglês):
+
+```tsx
+import { useKit } from "@geminexus/reactify";
+import { createKitErrorMap } from "@geminexus/reactify/helpers";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const { messages, locale } = useKit();
+const form = useForm({
+  resolver: zodResolver(schema, { error: createKitErrorMap(messages, locale) }),
+});
+```
+
+Dentro do `FormBuilder` o mapa já vem ligado.
 
 ## Setup do app
 
@@ -286,11 +300,7 @@ import { ActionBar } from "@geminexus/reactify";
 ```tsx
 import { ActionMenu } from "@geminexus/reactify";
 
-<ActionMenu
-  label={"Ações do pedido PED-1042"}
-  actions={acoesDoPedido}
-  rounded="sm"
-/>
+<ActionMenu label={"Ações do pedido PED-1042"} actions={acoesDoPedido} />
 ```
 
 #### Alert
@@ -374,7 +384,6 @@ import { Button, Card } from "@geminexus/reactify";
   title={"Estoque de canecas"}
   subtitle={"Atualizado há 2 horas"}
   actions={<><Button variant="text">Ver movimentações</Button><Button variant="flat" color="primary">Repor estoque</Button></>}
-  density="default"
 >
   <p className="text-ui tabular-nums">1.248 unidades no Depósito Sul</p>
 </Card>
@@ -401,7 +410,6 @@ import { ChipGroup } from "@geminexus/reactify";
   defaultValue={["separacao"]}
   filter
   multiple
-  density="compact"
 />
 ```
 
@@ -451,12 +459,7 @@ import { ContextMenu } from "@geminexus/reactify";
 ```tsx
 import { DataTable } from "@geminexus/reactify";
 
-<DataTable
-  items={orders}
-  columns={orderColumns}
-  density="default"
-  columnVisibility
-/>
+<DataTable items={orders} columns={orderColumns} columnVisibility />
 ```
 
 #### DateField
@@ -505,7 +508,6 @@ import { FileField } from "@geminexus/reactify";
   accept={".pdf,image/*"}
   maxSize={5_000_000}
   hint={"PDF ou imagem, até 5 MB."}
-  layout="dropzone"
 />
 ```
 
@@ -559,7 +561,7 @@ throw new FormSubmitError({ fieldErrors: { sku: "SKU já cadastrado" }, formErro
 ```tsx
 import { KitProvider } from "@geminexus/reactify";
 
-<KitProvider locale="pt-BR" currency="BRL">
+<KitProvider>
   <App />
 </KitProvider>
 ```
@@ -575,7 +577,6 @@ import { List } from "@geminexus/reactify";
   render={taskItem}
   layout="media"
   divider="line"
-  density="compact"
 />
 ```
 
@@ -608,7 +609,7 @@ import { Metric } from "@geminexus/reactify";
 ```tsx
 import { Page } from "@geminexus/reactify";
 
-<Page title={"Pedidos"} headerVariant="plain">
+<Page title={"Pedidos"}>
   <ListaDePedidos />
 </Page>
 ```
@@ -618,7 +619,7 @@ import { Page } from "@geminexus/reactify";
 ```tsx
 import { Pagination } from "@geminexus/reactify";
 
-<Pagination pageCount={24} defaultPage={7} layout="numbers" />
+<Pagination pageCount={24} defaultPage={7} />
 ```
 
 #### Popover
@@ -691,7 +692,7 @@ import { SelectField } from "@geminexus/reactify";
 ```tsx
 import { Skeleton } from "@geminexus/reactify";
 
-<Skeleton preset="list" />
+<Skeleton />
 ```
 
 #### SplitLayout
@@ -726,11 +727,7 @@ import { Stack } from "@geminexus/reactify";
 ```tsx
 import { Stepper } from "@geminexus/reactify";
 
-<Stepper
-  label={"Etapas do pedido"}
-  steps={orderSteps}
-  defaultValue="pagamento"
-/>
+<Stepper label={"Etapas do pedido"} steps={orderSteps} />
 ```
 
 #### TableFilters
@@ -738,11 +735,7 @@ import { Stepper } from "@geminexus/reactify";
 ```tsx
 import { TableFilters } from "@geminexus/reactify";
 
-<TableFilters
-  fields={deliveryFields}
-  defaultValues={applied}
-  variant="outlined"
-/>
+<TableFilters fields={deliveryFields} defaultValues={applied} />
 ```
 
 #### Tabs
