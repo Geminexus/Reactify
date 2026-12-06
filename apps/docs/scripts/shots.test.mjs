@@ -130,6 +130,7 @@ describe("hiddenScrolls", () => {
       parentElement: null,
       hasAttribute: (name) => rootAttrs.includes(name),
       style: { maskImage: "none", getPropertyValue: () => "" },
+      appendChild: () => {},
     };
     const track = {
       parentElement: root,
@@ -140,6 +141,9 @@ describe("hiddenScrolls", () => {
       hasAttribute: () => false,
       getClientRects: () => [{}],
       getAttribute: () => "button-toggle-track",
+      appendChild(probe) {
+        probe.owner = this;
+      },
       style: {
         maskImage: mask,
         overflowX: "auto",
@@ -148,7 +152,24 @@ describe("hiddenScrolls", () => {
       },
     };
     const saved = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle };
-    globalThis.document = { scrollingElement: root, querySelectorAll: () => [track] };
+    // A sonda resolve o `var(--fade-*)` do dono: "0px" mede 0 e o `calc`, 24.
+    const createElement = () => {
+      const probe = {
+        style: {},
+        remove: () => {},
+        getBoundingClientRect: () => {
+          const name = /var\((--[\w-]+)\)/.exec(probe.style.cssText)?.[1];
+          const raw = probe.owner?.style.getPropertyValue(name) ?? "";
+          return { width: raw.startsWith("calc") ? 24 : Number.parseFloat(raw) || 0 };
+        },
+      };
+      return probe;
+    };
+    globalThis.document = {
+      scrollingElement: root,
+      querySelectorAll: () => [track],
+      createElement,
+    };
     globalThis.getComputedStyle = (node) => node.style;
     try {
       return hiddenScrolls();
@@ -172,7 +193,7 @@ describe("hiddenScrolls", () => {
     const found = run({
       rootAttrs: ["data-scroll-end"],
       mask: gradient,
-      fades: { "--fade-start": "0px", "--fade-end": "24px" },
+      fades: { "--fade-start": "0px", "--fade-end": "calc(var(--spacing) * 6)" },
     });
     expect(found).toEqual([]);
   });
