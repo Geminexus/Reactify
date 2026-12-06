@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SliderField } from "@geminexus/reactify";
 
 const marks = [
@@ -7,16 +8,24 @@ const marks = [
 ];
 
 export default function MaxDiscount() {
+  // O `onChange` recebe o número a cada passo do polegar.
+  const [discount, setDiscount] = useState<number | undefined>(12);
   return (
-    <SliderField
-      className="w-full max-w-sm"
-      label="Desconto máximo no pedido"
-      min={0}
-      max={30}
-      marks={marks}
-      defaultValue={12}
-      formatValue={(value) => `${value}%`}
-      hint="Acima disso, o pedido vai para aprovação."
-    />
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <SliderField
+        label="Desconto máximo no pedido"
+        min={0}
+        max={30}
+        marks={marks}
+        value={discount}
+        onChange={setDiscount}
+        formatValue={(value) => `${value}%`}
+        hint="Acima disso, o pedido vai para aprovação."
+      />
+      <p className="m-0 text-meta text-muted-foreground">
+        O <code className="font-mono">onChange</code> recebeu{" "}
+        <code className="font-mono tabular-nums">{discount ?? "undefined"}</code>
+      </p>
+    </div>
   );
 }
