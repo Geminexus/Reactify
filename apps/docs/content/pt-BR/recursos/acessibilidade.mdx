@@ -1,0 +1,60 @@
+---
+title: Acessibilidade
+description: O que o kit já resolve no teclado, no leitor de tela, no contraste e no toque, e o que fica com quem monta a tela.
+section: recursos
+order: 8
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { DocExample } from "../../../app/site/doc-example";
+import fechamento from "../../../examples/acessibilidade/fechamento.example.tsx?raw";
+
+As peças do kit saem com papel, estado e foco certos. A tela continua sendo de quem a monta: o nome de cada ação, o texto ao lado de cada ícone e a ordem do conteúdo vêm do app.
+
+<DocExample
+  title="Fechar o pedido"
+  example={exampleRef("acessibilidade-fechamento", { "fechamento.tsx": fechamento })}
+/>
+
+Pelo teclado: Tab chega ao grupo das transportadoras e as setas trocam a opção. "Fechar pedido" continua focável e diz por que está bloqueado.
+
+## Teclado
+
+- **Uma parada de Tab por grupo, setas dentro:** grupos de botões, abas, menus, listas de opções e o calendário.
+- **Foco previsível:** o diálogo prende o foco e o devolve a quem o abriu; o menu volta ao botão que o abriu; no envio com erro, o foco vai ao primeiro campo inválido.
+- **Anel de foco** em toda peça interativa, com 3:1 sobre o fundo em qualquer marca.
+- **Painel que rola por dentro** (o do `SplitLayout`) entra no Tab para rolar pelas setas.
+
+## O motivo do desabilitado
+
+Um botão cinza sem explicação trava a pessoa. No `Button`, `disabled` aceita o motivo em texto: o botão fica bloqueado, mas continua focável, mostra a dica no foco e no toque e leva o motivo na descrição acessível.
+
+```tsx file=examples/acessibilidade/fechamento.example.tsx#reason
+
+```
+
+Item de menu, opção do `ButtonToggle` e ação de barra (`ActionConfig`) aceitam o motivo do mesmo jeito. Use `disabled` sem texto só quando o motivo já está à vista na tela.
+
+## Nome e ícone
+
+Ícone nunca é a única pista: erro, sucesso e andamento vêm com texto. O botão só de ícone leva `aria-label`, que vira o nome dele (sem ele, o tipo não compila); o ícone vai com `aria-hidden`.
+
+```tsx file=examples/acessibilidade/fechamento.example.tsx#buttons
+
+```
+
+Quando o botão vira só ícone num breakpoint, o `aria-label` contém o rótulo visível ("Imprimir" e "Imprimir pedido"): quem fala o que vê acha o botão. Veja [Breakpoints e responsividade](/recursos/breakpoints-e-responsividade).
+
+## Leitor de tela
+
+- **Estados anunciados:** carregando (`aria-busy`), sucesso do `Button` e os toasts saem em região viva.
+- **Erro de campo** ligado ao controle como descrição; o erro geral do formulário fica no topo.
+- **Texto cortado** pelo `TruncatedText` abre inteiro no foco e no mouse, nunca por `title` nativo.
+- **Idioma:** num trecho em outra língua, ponha `lang` no elemento em volta.
+
+## Contraste, toque e movimento
+
+- **Contraste:** todo par de texto e fundo dos temas passa AA, no claro e no escuro; para um tema próprio, confira com `checkThemeContrast` ([Tema](/recursos/tema)).
+- **Toque:** no celular, botões, campos, opções, abas e itens de navegação têm 44px de altura.
+- **Movimento:** com o movimento reduzido do sistema, as transições do kit viram troca direta.
+- **Zoom:** o texto usa `rem` e a tela não corta em 390px.

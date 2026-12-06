@@ -1,0 +1,71 @@
+---
+title: Validação
+description: O schema Zod diz o que vale, as regras do kit cobrem documento, telefone e CEP, validateOn diz quando, e o erro do servidor volta ao campo certo.
+section: recursos
+order: 7
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
+import { DocExample } from "../../../app/site/doc-example";
+import cadastro from "../../../examples/validacao/cadastro.example.tsx?raw";
+import foraDoFormulario from "../../../examples/validacao/fora-do-formulario.example.tsx?raw";
+
+O formulário valida por um schema Zod. As mensagens saem do kit, no idioma do `KitProvider`: o schema diz a regra, não o texto.
+
+## O schema
+
+```tsx file=examples/validacao/cadastro.example.tsx#schema
+
+```
+
+`rules.cpf()`, `rules.cnpj()`, `rules.phone()` e `rules.cep()` (de `helpers`) conferem o formato e os dígitos verificadores. Elas aceitam a forma crua (`"11222333000181"`) e a mascarada completa (`"11.222.333/0001-81"`); o CNPJ aceita letras nas 12 primeiras posições.
+
+- **Obrigatório por padrão:** o vazio mostra só "Preencha este campo.".
+- **`required: false`:** a regra aceita o vazio (`""` e `undefined`).
+- **`message`:** a mensagem própria vence a do kit.
+
+Para e-mail, use `z.email()`; o mapa de erros do kit traduz a falha, como as de `min`, `max` e tipo. A máscara do campo (`mask: "cnpj"`) usa o mesmo preset da regra e entrega o valor sem a máscara (com `preserveMask`, mascarado).
+
+## Quando validar
+
+`validateOn` decide o momento: `"submit"` (padrão) valida no envio e, depois dele, a cada mudança; `"blur"`, ao sair do campo; `"change"`, a cada mudança. Campo com erro sempre revalida quando o valor muda. O padrão do app vai no `KitDefaults` (`FormBuilder: { validateOn: "blur" }`).
+
+<DocExample
+  title="Cadastro de cliente"
+  example={exampleRef("validacao-cadastro", { "cadastro.tsx": cadastro })}
+/>
+
+No envio com erro, o foco vai ao primeiro campo inválido, e cada campo anuncia o erro como descrição acessível. O CNPJ do exemplo já está cadastrado: preencha o resto e envie para ver o erro do servidor.
+
+## Erro do servidor
+
+O `onSubmit` lança `FormSubmitError` para mostrar a falha do envio. `fieldErrors` vai para o campo de mesmo `name`; o `formError`, e o que não tem campo visível, vai para o erro geral, no topo. O kit não conhece o formato de erro da sua API: o app converte o dele neste.
+
+```tsx file=examples/validacao/cadastro.example.tsx#submit
+
+```
+
+Outro erro lançado no `onSubmit` vai ao console em dev, e o topo mostra a mensagem do `onSubmitError` (ou a do kit). Nunca a `message` crua do erro.
+
+## Fora do formulário
+
+Para validar sem `FormBuilder`, crie o mesmo mapa de erros com `createKitErrorMap(messages, locale)` e passe-o ao `safeParse`. Em componente, `messages` e `locale` vêm do `useKit()`.
+
+```tsx file=examples/validacao/fora-do-formulario.example.tsx#check
+
+```
+
+<DocExample
+  title="CNPJ do fornecedor"
+  example={exampleRef("validacao-fora-do-formulario", {
+    "fora-do-formulario.tsx": foraDoFormulario,
+  })}
+/>
+
+<Details>
+<Summary>Campos sem o FormBuilder</Summary>
+
+Os campos convencionais (`TextField`, `SelectField`…) recebem `error` e `required` por prop: a validação fica com o app, com o mesmo `createKitErrorMap` ou com o `react-hook-form` e o `zodResolver`. O que muda entre os dois jeitos está em [Schema ou convencional](/comecar/schema-ou-convencional).
+
+</Details>
