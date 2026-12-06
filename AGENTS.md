@@ -405,8 +405,9 @@ os testes das stories; o site é onde mora o guia.
   ou um `<h1>` nela, reprova o build (sem `href`; título por `slots.title`). `members` são as
   peças agrupadas, um `###` cada e também listadas em `api`, com `thumbnail`
   própria ou a da página; `related` é o "Veja também". Casca no Uso usa
-  `usage.layout: "app"` e `usage.codeProps` (as props fixas do preview, em
-  código). Nenhum Uso ou Anatomia desenha um segundo `<h1>`: a `Page` ali
+  `usage.layout: "app"` (texto literal) e `usage.codeProps` (as props fixas
+  do preview, em código); esse Uso desenha no iframe de `/_uso/<slug>`, com
+  os valores dos controles por `postMessage`. Nenhum Uso ou Anatomia desenha um segundo `<h1>`: a `Page` ali
   também usa `slots.title`.
 - **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
   de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e

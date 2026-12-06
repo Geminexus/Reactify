@@ -1,6 +1,6 @@
 import { MDXProvider } from "@mdx-js/react";
 import { KitProvider, type LinkRenderer } from "@geminexus/reactify/lib/kit-provider";
-import { themeScript, type KitResolvedTheme } from "@geminexus/reactify/lib/theme";
+import { themeScript } from "@geminexus/reactify/lib/theme";
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -16,7 +16,7 @@ import {
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
 import { kitLocaleOf, siteMessages, SiteLocaleContext, uiLocaleOf } from "./i18n";
-import { locales, type Locale } from "./lib/locale";
+import { frameQuery } from "./page/frame-query";
 import { mdxComponents } from "./site/mdx-components";
 import { NotFound } from "./site/not-found";
 
@@ -40,26 +40,11 @@ const linkRenderer: LinkRenderer = (href, children, props) => (
   </Link>
 );
 
-// A rota `/_exemplo/<id>?tema=dark&lang=en` (o `iframe` das molduras de
-// exemplo) tem o tema e o idioma da página que a abriu, não o tema gravado do
-// site nem o idioma do endereço (a rota não tem prefixo de idioma).
-function exampleFrame(
-  pathname: string,
-  search: string,
-): { theme?: KitResolvedTheme; locale?: Locale } {
-  if (!pathname.startsWith("/_exemplo/")) return {};
-  const query = new URLSearchParams(search);
-  const theme = query.get("tema");
-  const lang = query.get("lang") ?? "";
-  return {
-    theme: theme === "light" || theme === "dark" ? theme : undefined,
-    locale: (locales as readonly string[]).includes(lang) ? (lang as Locale) : undefined,
-  };
-}
-
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
-  const frame = exampleFrame(pathname, search);
+  // As rotas de iframe (`/_exemplo/<id>`, `/_uso/<slug>`) seguem o tema e o
+  // idioma da página que as abriu.
+  const frame = frameQuery(pathname, search);
   const frameTheme = frame.theme;
   const locale = frame.locale ?? uiLocaleOf(pathname);
   const site = useMemo(() => ({ locale, messages: siteMessages(locale) }), [locale]);

@@ -11,6 +11,7 @@ import {
   readContent,
   readExampleIds,
   readTypeNames,
+  usageFrameSlugs,
 } from "./lib/content-source";
 import { typeSlug } from "./api/type-path";
 import { defaultLocale, locales } from "./lib/locale";
@@ -23,7 +24,9 @@ import { defaultLocale, locales } from "./lib/locale";
 // a de cada família de primitivos (`/primitivos/<slug>`, de
 // `content/<idioma>/primitivos/<slug>.doc.ts`) são rotas com parâmetro, por
 // idioma, na mesma casca. O exemplo sozinho
-// (`/_exemplo/<id>`, o `iframe` das molduras) fica fora da casca.
+// (`/_exemplo/<id>`, o `iframe` das molduras) e o Uso de casca
+// (`/_uso/<slug>`, o `iframe` do playground com `usage.layout: "app"`)
+// ficam fora da casca.
 const contentDir = fileURLToPath(new URL("../content", import.meta.url));
 const examplesDir = fileURLToPath(new URL("../examples", import.meta.url));
 const content = readContent(contentDir);
@@ -62,6 +65,9 @@ export default [
   ...homeRoutes(locales).map((home) => route(home.path, "routes/home.tsx", { id: home.id })),
   ...markdown.map((item) => route(item.path, "routes/llms.ts", { id: item.id })),
   ...(hasExamples ? [route("_exemplo/:id", "routes/example.tsx", { id: "example" })] : []),
+  ...(usageFrameSlugs(content).length > 0
+    ? [route("_uso/:slug", "routes/usage.tsx", { id: "usage" })]
+    : []),
   layout("site/doc-layout.tsx", [
     ...pages.map((page) =>
       route(page.path, path.posix.join("../content", page.file), { id: page.id }),

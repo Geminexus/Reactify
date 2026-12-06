@@ -9,6 +9,7 @@ import { hasExample, loadExample } from "../doc/examples";
 import { useSiteLocale } from "../i18n";
 import { exampleBoxClass, type ExampleHeightMessage } from "../page/example";
 import type { AppHeight } from "../page/example-target";
+import { themeFromQuery } from "../page/frame-query";
 // Tipos à mão, sem o `./+types/example`: a rota só existe quando há um
 // exemplo em `examples/` (`routes.ts`), e o typegen não gera o de rota ausente.
 type LoaderData = Awaited<ReturnType<typeof loader>>;
@@ -31,10 +32,6 @@ type Layout = NonNullable<ExampleRef["layout"]>;
 function layoutOf(value: string | null): Layout {
   return value === "wide" || value === "app" ? value : "inline";
 }
-
-// Antes da pintura: o `<html>` no tema pedido (`?tema=dark`), não no gravado
-// do site; o `KitProvider` (em `root.tsx`) mantém o mesmo depois de montar.
-const themeFromQuery = `(function(){var t=new URLSearchParams(location.search).get("tema");if(t==="light"||t==="dark"){var c=document.documentElement.classList;c.remove("light","dark");c.add(t);}})();`;
 
 function appHeightOf(value: string | null): AppHeight {
   return value === "content" ? value : "fill";
