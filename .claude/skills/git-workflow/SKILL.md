@@ -28,7 +28,9 @@ Merge direto em `main` também não existe: toda mudança vai por PR.
 
 ## 2. Changeset quando o pacote muda
 
-Todo PR que muda `packages/reactify` leva um changeset em `.changeset/`. O
+Até a primeira publicação não há changeset; o `gate:changeset` fica fora do
+`gate:full` e se religa na publicação. Depois dela, todo PR que muda
+`packages/reactify` leva um changeset em `.changeset/`. O
 `make release:changeset` é interativo (precisa de TTY); sem TTY, escreva o arquivo à
 mão, no formato do Changesets:
 
