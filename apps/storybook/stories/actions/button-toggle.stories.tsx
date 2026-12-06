@@ -244,7 +244,7 @@ export const RotulosLongosNoCelular = meta.story({
     docs: {
       description: {
         story:
-          "Quando os itens não cabem, o grupo rola na horizontal e esmaece a ponta com itens escondidos (`data-overflow-start` e `data-overflow-end`); as setas trazem o item à vista.",
+          "Quando os itens não cabem, o grupo rola na horizontal e esmaece a ponta com itens escondidos (`data-scroll-start` e `data-scroll-end`); as setas trazem o item à vista.",
       },
     },
   },
@@ -252,11 +252,13 @@ export const RotulosLongosNoCelular = meta.story({
     const group = canvas.getByRole("group", { name: "Forma de entrega" });
     const last = canvas.getByRole("button", { name: "Retirada na loja" });
     // Não cabe em 390px: o fim do grupo sinaliza o que está escondido.
-    await expect(group).toHaveAttribute("data-overflow-end");
+    await expect(group).toHaveAttribute("data-scroll-end");
     // Rolado até o fim, o último item aparece inteiro e o sinal passa ao início.
-    group.scrollLeft = group.scrollWidth;
-    await waitFor(() => expect(group).toHaveAttribute("data-overflow-start"));
-    const box = group.getBoundingClientRect();
+    // Quem rola é o trilho de dentro; a moldura (com a borda) fica parada.
+    const track = group.querySelector<HTMLElement>('[data-slot="button-toggle-track"]')!;
+    track.scrollLeft = track.scrollWidth;
+    await waitFor(() => expect(group).toHaveAttribute("data-scroll-start"));
+    const box = track.getBoundingClientRect();
     const item = last.getBoundingClientRect();
     await expect(item.right).toBeLessThanOrEqual(box.right + 1);
     await expect(item.left).toBeGreaterThanOrEqual(box.left - 1);

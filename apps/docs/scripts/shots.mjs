@@ -244,7 +244,7 @@ function overflowingThumbnails() {
 // Área que rola na horizontal com conteúdo escondido e nenhum sinal de que há
 // mais: sem barra de rolagem (`scrollbar-width: none`), sem esmaecimento
 // (`mask-image` nela ou num ancestral próximo) e sem marca de ponta
-// (`data-overflow-start`/`-end`, o que liga o esmaecimento e os botões). Quem
+// (`data-scroll-start`/`-end`, o que liga o esmaecimento e os botões). Quem
 // sinaliza (Tabs, ButtonToggle, Stepper compact, a tabela com barra) passa.
 function hiddenScrolls() {
   const found = [];
@@ -253,7 +253,7 @@ function hiddenScrolls() {
       const style = globalThis.getComputedStyle(node);
       const mask = style.maskImage || style.webkitMaskImage || "none";
       if (mask !== "none") return true;
-      if (node.hasAttribute("data-overflow-start") || node.hasAttribute("data-overflow-end")) {
+      if (node.hasAttribute("data-scroll-start") || node.hasAttribute("data-scroll-end")) {
         return true;
       }
     }

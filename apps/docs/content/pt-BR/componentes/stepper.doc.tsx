@@ -112,7 +112,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Layout",
-        text: 'O padrão, <ApiDefault of="Stepper.layout" />, põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando o `horizontal` não cabe na largura do Stepper (não da tela), ele vira o `compact`; o `compact` sem espaço rola na horizontal, com a ponta esmaecida e a etapa atual à vista. `vertical` é a coluna com a linha entre as bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`',
+        text: 'O padrão, <ApiDefault of="Stepper.layout" />, põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando o `horizontal` não cabe na largura do Stepper (não da tela), ele vira o `compact`; o `compact` sem espaço rola na horizontal, com a ponta esmaecida e a etapa atual à vista. `vertical` é a coluna com a linha entre as bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`, e `data-overflow="collapsed"` marca o `horizontal` que virou `compact` por falta de largura',
         example: exampleRef(
           "stepper-layouts",
           { "layouts.tsx": layouts, "etapas.ts": etapas },
