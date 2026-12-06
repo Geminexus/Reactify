@@ -4,9 +4,11 @@ import {
   BarChart3Icon,
   BoxesIcon,
   FileTextIcon,
+  LogOutIcon,
   PlusIcon,
   ShoppingCartIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 
@@ -25,6 +27,7 @@ import {
 } from "@geminexus/reactify/components/shell/nav/nav";
 import { Page, type PageProps } from "@geminexus/reactify/components/shell/page/page";
 import { Routed } from "./app-shell-layouts.fixtures";
+import { ActionMenu } from "@geminexus/reactify/components/actions/action-menu/action-menu";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { KitProvider, type LinkRenderProps } from "@geminexus/reactify/lib/kit-provider";
 import preview from "../../.storybook/preview";
@@ -170,6 +173,13 @@ function ShellDemo({ page, ...props }: DemoProps) {
                   <PlusIcon aria-hidden /> Novo pedido
                 </Button>
                 <UserChip />
+                <ActionMenu
+                  label="Menu da conta"
+                  actions={[
+                    { id: "profile", label: "Meu perfil", icon: <UserIcon />, onSelect: () => {} },
+                    { id: "logout", label: "Sair", icon: <LogOutIcon />, onSelect: () => {} },
+                  ]}
+                />
               </>
             }
           />
@@ -287,6 +297,18 @@ export const AppBarPrimeiro = meta.story({
     const shellRoot = canvasElement.querySelector("[data-slot=app-shell]") as HTMLElement;
     await expect(getComputedStyle(shellRoot).paddingBottom).toBe("0px");
     await expectOnlyMainScrolls(canvasElement);
+    // O menu da conta fica à direita da barra, abre e fecha com Esc.
+    const userMenu = canvas.getByRole("button", { name: "Menu da conta" });
+    await expect(rect(userMenu).left).toBeGreaterThan(bar.left + bar.width / 2);
+    await expect(rect(userMenu).right).toBeLessThanOrEqual(root.right);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(userMenu);
+    const item = await body.findByRole("menuitem", { name: "Sair" });
+    await waitFor(() => expect(item).toBeVisible());
+    // Aberto, o menu cabe dentro da casca, sem passar da borda direita.
+    await expect(rect(body.getByRole("menu")).right).toBeLessThanOrEqual(root.right + 1);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
   },
 });
 

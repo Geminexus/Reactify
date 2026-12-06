@@ -336,6 +336,42 @@ export const Customizado = meta.story({
   },
 });
 
+export const LateralMaisAltaQueOMain = meta.story({
+  name: "Lateral mais alta que o main",
+  globals: desktop,
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story:
+          "Dentro do `AppShell`, a lateral presa mais alta que o `main` rola por dentro e para no pé dele (`--shell-main-height`), não no da tela.",
+      },
+    },
+  },
+  args: { asideLabel: "Histórico da fatura", aside: <InvoiceHistory />, stickyOffset: undefined },
+  render: (args) => (
+    <AppShell>
+      <div className="p-4">
+        <SplitLayout {...args}>
+          <div className="flex flex-col gap-6">
+            <ItemList />
+            <div aria-hidden className="h-[1200px] rounded-lg bg-muted/40" />
+          </div>
+        </SplitLayout>
+      </div>
+    </AppShell>
+  ),
+  // Com o `main` rolado até o meio, o pé da lateral presa fica dentro dele.
+  play: async ({ canvas }) => {
+    const main = canvas.getByRole("main");
+    const aside = canvas.getByRole("complementary", { name: "Histórico da fatura" });
+    await expect(aside.scrollHeight).toBeGreaterThan(aside.clientHeight);
+    main.scrollTop = (main.scrollHeight - main.clientHeight) / 2;
+    await waitFor(() => expect(main.scrollTop).toBeGreaterThan(0));
+    await waitFor(() => expect(rect(aside).bottom).toBeLessThanOrEqual(rect(main).bottom + 1));
+  },
+});
+
 export const SplitLayoutComCabecalhoPreso = meta.story({
   name: "Com cabeçalho da página preso",
   globals: desktop,
