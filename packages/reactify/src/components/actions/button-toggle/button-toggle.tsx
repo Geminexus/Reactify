@@ -1,4 +1,12 @@
-import { useId, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+  type UIEventHandler,
+} from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
@@ -69,9 +77,17 @@ export type ButtonToggleVariant = "outlined" | "tonal" | "text";
 
 export interface ButtonToggleProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
-  // `ref`, `className` e as demais props nativas vão para a moldura. Quem rola
-  // é o trilho de dentro (`[data-slot=button-toggle-track]`): `scrollLeft` e o
-  // `currentTarget` do `onScroll` são dele, não do `ref`.
+  /**
+   * Ref da moldura do grupo, junto de `className` e das demais props nativas.
+   * Quem rola é o trilho de dentro (`[data-slot=button-toggle-track]`), não a
+   * moldura.
+   */
+  ref?: Ref<HTMLDivElement>;
+  /**
+   * Chamado quando o trilho rola. O `scrollLeft` e o `currentTarget` do evento
+   * são do trilho (`[data-slot=button-toggle-track]`), não do `ref`.
+   */
+  onScroll?: UIEventHandler<HTMLDivElement>;
   /** Os itens, na ordem em que aparecem. */
   items: ReadonlyArray<ButtonToggleItem>;
   /** Valores marcados (controlado). */
