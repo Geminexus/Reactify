@@ -74,17 +74,34 @@ function Brand() {
   );
 }
 
-function UserChip() {
+/**
+ * O menu da conta, aberto pelo chip do usuário: um controle só na barra. O
+ * nome sai do conteúdo ("Menu da conta de Marina Alves"), com o texto visível
+ * dentro dele, para quem comanda pela voz.
+ */
+function UserMenu() {
   return (
-    <span className="flex items-center gap-2 text-ui text-foreground">
-      <span
-        aria-hidden
-        className="flex size-7 items-center justify-center rounded-full bg-muted text-meta font-semibold"
-      >
-        MA
-      </span>
-      <span className="truncate max-md:sr-only">Marina Alves</span>
-    </span>
+    <ActionMenu
+      trigger={
+        <button
+          type="button"
+          className="flex min-h-9 items-center gap-2 rounded-full px-1 text-ui text-foreground hover:bg-muted focus-visible:focus-outline"
+        >
+          <span className="sr-only">Menu da conta de </span>
+          <span
+            aria-hidden
+            className="flex size-7 items-center justify-center rounded-full bg-muted text-meta font-semibold"
+          >
+            MA
+          </span>
+          <span className="truncate pe-2 max-md:sr-only">Marina Alves</span>
+        </button>
+      }
+      actions={[
+        { id: "profile", label: "Meu perfil", icon: <UserIcon aria-hidden />, onSelect: () => {} },
+        { id: "logout", label: "Sair", icon: <LogOutIcon aria-hidden />, onSelect: () => {} },
+      ]}
+    />
   );
 }
 
@@ -172,14 +189,7 @@ function ShellDemo({ page, ...props }: DemoProps) {
                 <Button size="sm">
                   <PlusIcon aria-hidden /> Novo pedido
                 </Button>
-                <UserChip />
-                <ActionMenu
-                  label="Menu da conta"
-                  actions={[
-                    { id: "profile", label: "Meu perfil", icon: <UserIcon />, onSelect: () => {} },
-                    { id: "logout", label: "Sair", icon: <LogOutIcon />, onSelect: () => {} },
-                  ]}
-                />
+                <UserMenu />
               </>
             }
           />
@@ -298,7 +308,7 @@ export const AppBarPrimeiro = meta.story({
     await expect(getComputedStyle(shellRoot).paddingBottom).toBe("0px");
     await expectOnlyMainScrolls(canvasElement);
     // O menu da conta fica à direita da barra, abre e fecha com Esc.
-    const userMenu = canvas.getByRole("button", { name: "Menu da conta" });
+    const userMenu = canvas.getByRole("button", { name: /^Menu da conta/ });
     await expect(rect(userMenu).left).toBeGreaterThan(bar.left + bar.width / 2);
     await expect(rect(userMenu).right).toBeLessThanOrEqual(root.right);
     const body = within(canvasElement.ownerDocument.body);
