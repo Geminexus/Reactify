@@ -1,11 +1,11 @@
 import { Tabs } from "@geminexus/reactify";
 
-import { abasDoPedido } from "./pedido";
+import { orderTabs } from "./pedido";
 
-export default function Variantes() {
+export default function Variants() {
   return (
     <div className="flex w-full flex-col gap-8">
-      <Tabs label="Seções do pedido" tabs={abasDoPedido} />
+      <Tabs label="Seções do pedido" tabs={orderTabs} />
       <Tabs
         variant="pill"
         label="Visões das faturas"

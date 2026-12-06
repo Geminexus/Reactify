@@ -1,6 +1,6 @@
 import { Breadcrumbs } from "@geminexus/reactify";
 
-export default function TextosLongos() {
+export default function LongTexts() {
   return (
     <div className="w-full max-w-md">
       <Breadcrumbs

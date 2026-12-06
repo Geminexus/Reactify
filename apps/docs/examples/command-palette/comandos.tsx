@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 // Os comandos da loja, em grupos. O atalho só aparece: quem o escuta é o app.
-export const comandos: CommandGroupConfig[] = [
+export const commands: CommandGroupConfig[] = [
   {
     id: "pedidos",
     label: "Pedidos",

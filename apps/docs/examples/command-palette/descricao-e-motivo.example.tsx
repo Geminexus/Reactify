@@ -1,7 +1,7 @@
 import { Button, CommandPalette, toast } from "@geminexus/reactify";
 import { CopyIcon, FileTextIcon, ReceiptIcon, Trash2Icon } from "lucide-react";
 
-export default function DescricaoEMotivo() {
+export default function DescriptionAndReason() {
   return (
     <CommandPalette
       shortcut={false}

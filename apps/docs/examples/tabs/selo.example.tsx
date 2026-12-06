@@ -1,14 +1,14 @@
 import { Chip, Tabs } from "@geminexus/reactify";
 import { RotateCcwIcon } from "lucide-react";
 
-import { abasDoPedido } from "./pedido";
+import { orderTabs } from "./pedido";
 
-export default function Selo() {
+export default function WithBadge() {
   return (
     <Tabs
       label="Seções do pedido"
       tabs={[
-        ...abasDoPedido.slice(0, 3),
+        ...orderTabs.slice(0, 3),
         {
           value: "devolucoes",
           label: "Devoluções",

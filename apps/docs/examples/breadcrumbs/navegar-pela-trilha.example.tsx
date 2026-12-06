@@ -8,55 +8,57 @@ import {
 import { ChevronRightIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 
-import { secoes, trilhaAte } from "./catalogo";
+import { sections, trailTo } from "./catalogo";
 
-export default function NavegarPelaTrilha() {
-  const [caminho, setCaminho] = useState("/catalogo/casa/utensilios");
+export default function NavigateByTrail() {
+  const [path, setPath] = useState("/catalogo/casa/utensilios");
   const { formatCount } = useFormat();
   // #region link
   // O link do app: aqui ele troca o caminho; no seu app, é o `Link` do router.
   const linkRenderer = useCallback<LinkRenderer>(
-    (href, conteudo, props) => (
+    (href, content, props) => (
       <a
         href={href}
         {...props}
         onClick={(event) => {
           event.preventDefault();
-          setCaminho(href);
+          setPath(href);
         }}
       >
-        {conteudo}
+        {content}
       </a>
     ),
     [],
   );
   // #endregion
-  const trilha = trilhaAte(caminho);
-  const aberta = secoes[caminho];
+  const trail = trailTo(path);
+  const current = sections[path];
   return (
-    <KitProvider currentPath={caminho} linkRenderer={linkRenderer}>
+    <KitProvider currentPath={path} linkRenderer={linkRenderer}>
       <div className="flex w-full flex-col gap-4">
         {/* #region trilha */}
-        <Breadcrumbs items={trilha.map((secao) => ({ label: secao.nome, href: secao.caminho }))} />
+        <Breadcrumbs
+          items={trail.map((section) => ({ label: section.name, href: section.path }))}
+        />
         {/* #endregion */}
-        <h3 className="text-heading">{aberta.nome}</h3>
-        {aberta.filhas.length > 0 ? (
+        <h3 className="text-heading">{current.name}</h3>
+        {current.subsections.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            {aberta.filhas.map((filha) => (
+            {current.subsections.map((subsection) => (
               <Button
-                key={filha}
+                key={subsection}
                 variant="outlined"
                 appendIcon={<ChevronRightIcon aria-hidden />}
-                onClick={() => setCaminho(filha)}
+                onClick={() => setPath(subsection)}
               >
-                {secoes[filha].nome}
+                {sections[subsection].name}
               </Button>
             ))}
           </div>
         ) : (
           <p className="text-body text-muted-foreground">
-            <span className="tabular-nums">{formatCount(aberta.produtos ?? 0)}</span> produtos nesta
-            seção. Volte pela trilha.
+            <span className="tabular-nums">{formatCount(current.productCount ?? 0)}</span> produtos
+            nesta seção. Volte pela trilha.
           </p>
         )}
       </div>

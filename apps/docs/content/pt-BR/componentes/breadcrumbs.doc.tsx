@@ -9,12 +9,12 @@ import nivelSemLink from "../../../examples/breadcrumbs/nivel-sem-link.example.t
 import recolhida from "../../../examples/breadcrumbs/recolhida.example.tsx?raw";
 import separador from "../../../examples/breadcrumbs/separador.example.tsx?raw";
 import textosLongos from "../../../examples/breadcrumbs/textos-longos.example.tsx?raw";
-import { trilhaDoProduto } from "../../../examples/breadcrumbs/trilhas";
+import { productTrail } from "../../../examples/breadcrumbs/trilhas";
 import trilhas from "../../../examples/breadcrumbs/trilhas.ts?raw";
 
 // O Uso desenha a trilha do produto; o código traz as props fixas e as dos controles.
-function TrilhaDoUso(props: { maxItems?: number }) {
-  return <Breadcrumbs {...props} items={trilhaDoProduto} />;
+function UsageTrail(props: { maxItems?: number }) {
+  return <Breadcrumbs {...props} items={productTrail} />;
 }
 
 export default defineComponentDoc({
@@ -34,8 +34,8 @@ export default defineComponentDoc({
   ),
   thumbnailScale: 0.8,
   usage: {
-    component: TrilhaDoUso,
-    codeProps: { items: "trilhaDoProduto" },
+    component: UsageTrail,
+    codeProps: { items: "productTrail" },
     controls: [
       {
         prop: "maxItems",

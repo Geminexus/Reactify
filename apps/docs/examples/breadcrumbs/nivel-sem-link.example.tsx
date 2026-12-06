@@ -1,6 +1,6 @@
 import { Breadcrumbs } from "@geminexus/reactify";
 
-export default function NivelSemLink() {
+export default function LevelWithoutLink() {
   return (
     <Breadcrumbs
       items={[

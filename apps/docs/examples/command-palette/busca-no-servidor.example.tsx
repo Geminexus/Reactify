@@ -2,21 +2,21 @@ import { Button, CommandPalette, toast } from "@geminexus/reactify";
 import { UserIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { buscarClientes, clientes } from "./clientes";
+import { searchCustomers, customers } from "./clientes";
 
-export default function BuscaNoServidor() {
-  const [achados, setAchados] = useState(clientes);
-  const [buscando, setBuscando] = useState(false);
+export default function ServerSearch() {
+  const [matches, setMatches] = useState(customers);
+  const [searching, setSearching] = useState(false);
   // Só a última busca vale: a resposta de uma busca antiga é ignorada.
-  const ultima = useRef("");
+  const latest = useRef("");
   // #region servidor
-  const buscar = async (busca: string) => {
-    ultima.current = busca;
-    setBuscando(true);
-    const resultado = await buscarClientes(busca);
-    if (ultima.current !== busca) return;
-    setAchados(resultado);
-    setBuscando(false);
+  const search = async (query: string) => {
+    latest.current = query;
+    setSearching(true);
+    const result = await searchCustomers(query);
+    if (latest.current !== query) return;
+    setMatches(result);
+    setSearching(false);
   };
   // #endregion
   return (
@@ -26,19 +26,19 @@ export default function BuscaNoServidor() {
       trigger={<Button variant="outlined">Buscar cliente</Button>}
       // #region props
       filter={false}
-      loading={buscando}
-      onSearchChange={buscar}
+      loading={searching}
+      onSearchChange={search}
       // #endregion
       groups={[
         {
           id: "clientes",
           label: "Clientes",
-          items: achados.map((cliente) => ({
-            id: cliente.id,
-            label: cliente.nome,
-            description: cliente.cidade,
+          items: matches.map((customer) => ({
+            id: customer.id,
+            label: customer.name,
+            description: customer.city,
             icon: <UserIcon aria-hidden />,
-            onSelect: () => toast(`Ficha de ${cliente.nome}`),
+            onSelect: () => toast(`Ficha de ${customer.name}`),
           })),
         },
       ]}

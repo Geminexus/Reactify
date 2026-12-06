@@ -9,14 +9,14 @@ import { FileTextIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 
 // Um painel por rota: o conteúdo de cada seção do pedido.
-const paineis: Record<string, string> = {
+const panels: Record<string, string> = {
   "/pedidos/4821": "Mercado Bom Preço · R$ 1.249,90 · pago no Pix em 03/12.",
   "/pedidos/4821/itens": "12 itens em 3 volumes, 18,4 kg no total.",
   "/pedidos/4821/entrega": "Transportadora Rota Sul · previsão para 09/12.",
 };
 
 // #region abas
-const abas: TabConfig[] = [
+const routeTabs: TabConfig[] = [
   // `exact`: o Resumo só casa /pedidos/4821, não as páginas dentro dele.
   {
     value: "resumo",
@@ -41,38 +41,38 @@ const abas: TabConfig[] = [
 ];
 // #endregion
 
-export default function DetalheDoPedido() {
+export default function OrderDetail() {
   // A rota do app; no seu app, ela vem do router.
-  const [caminho, setCaminho] = useState("/pedidos/4821/itens");
+  const [path, setPath] = useState("/pedidos/4821/itens");
   const linkRenderer = useCallback<LinkRenderer>(
-    (href, conteudo, props) => (
+    (href, content, props) => (
       <a
         href={href}
         {...props}
         onClick={(event) => {
           props.onClick?.(event);
           event.preventDefault();
-          setCaminho(href);
+          setPath(href);
         }}
       >
-        {conteudo}
+        {content}
       </a>
     ),
     [],
   );
   return (
-    <KitProvider currentPath={caminho} linkRenderer={linkRenderer}>
+    <KitProvider currentPath={path} linkRenderer={linkRenderer}>
       <Page
         breadcrumbs={
           <Breadcrumbs items={[{ label: "Pedidos", href: "/pedidos" }, { label: "#4821" }]} />
         }
         title="Pedido #4821"
         description="Mercado Bom Preço · Campinas, SP"
-        tabs={{ label: "Seções do pedido", tabs: abas }}
+        tabs={{ label: "Seções do pedido", tabs: routeTabs }}
       >
-        <p className="pt-4 text-body">{paineis[caminho] ?? "Volte ao pedido pelas abas."}</p>
+        <p className="pt-4 text-body">{panels[path] ?? "Volte ao pedido pelas abas."}</p>
         <p className="pt-2 text-meta text-muted-foreground">
-          Rota: <code className="font-mono">{caminho}</code>
+          Rota: <code className="font-mono">{path}</code>
         </p>
       </Page>
     </KitProvider>

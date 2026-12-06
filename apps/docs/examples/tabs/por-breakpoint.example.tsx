@@ -1,15 +1,15 @@
 import { Tabs } from "@geminexus/reactify";
 
-import { abasDaLoja } from "./configuracoes";
+import { storeTabs } from "./configuracoes";
 
-export default function PorBreakpoint() {
+export default function ByBreakpoint() {
   return (
     <div className="p-4">
       {/* #region direction */}
       <Tabs
         label="Configurações da loja"
         direction={{ base: "horizontal", lg: "vertical" }}
-        tabs={abasDaLoja}
+        tabs={storeTabs}
       />
       {/* #endregion */}
     </div>

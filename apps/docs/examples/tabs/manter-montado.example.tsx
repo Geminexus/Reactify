@@ -1,6 +1,6 @@
 import { Tabs, TextField } from "@geminexus/reactify";
 
-export default function ManterMontado() {
+export default function KeepMounted() {
   return (
     <div className="w-full max-w-md">
       <Tabs

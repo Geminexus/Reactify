@@ -1,7 +1,7 @@
 import { Tabs } from "@geminexus/reactify";
 import { StoreIcon, TruckIcon } from "lucide-react";
 
-export default function LarguraToda() {
+export default function FullWidth() {
   return (
     <div className="w-full max-w-md">
       <Tabs
