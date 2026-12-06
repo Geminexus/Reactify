@@ -94,20 +94,26 @@ export function IconRoles() {
         </tr>
       </thead>
       <tbody>
-        {kitIconNames.map((key) => (
-          <tr key={key} className="align-top">
-            <td className="px-3 py-2 font-mono text-meta">{key}</td>
-            <td className="px-3 py-2">
-              <span className="inline-flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
-                {defaultIcons[key]}
-                <code className="font-mono text-meta text-muted-foreground">
-                  {iconComponentName(defaultIcons[key])}
-                </code>
-              </span>
-            </td>
-            <td className="px-3 py-2">{text.roles[key]}</td>
-          </tr>
-        ))}
+        {kitIconNames.map((key) => {
+          // Ícone sem `displayName` fica só com o desenho, sem `<code>` vazio.
+          const componentName = iconComponentName(defaultIcons[key]);
+          return (
+            <tr key={key} className="align-top">
+              <td className="px-3 py-2 font-mono text-meta">{key}</td>
+              <td className="px-3 py-2">
+                <span className="inline-flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+                  {defaultIcons[key]}
+                  {componentName && (
+                    <code className="font-mono text-meta text-muted-foreground">
+                      {componentName}
+                    </code>
+                  )}
+                </span>
+              </td>
+              <td className="px-3 py-2">{text.roles[key]}</td>
+            </tr>
+          );
+        })}
       </tbody>
     </ScrollTable>
   );
