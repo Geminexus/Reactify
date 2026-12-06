@@ -50,11 +50,12 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
   classNames?: ClassNames<BottomNavPart>;
 }
 
-// `flex-auto` (e não `flex-1`): cada item parte da largura do próprio rótulo e
-// divide o que sobra; com cinco itens em 390px, o rótulo curto (Início, Mais)
-// cede espaço ao longo (Entregas) em vez de cortá-lo com reticências.
+// Colunas iguais (`flex-1`, base 0): a largura não depende do rótulo nem do
+// negrito do ativo, e nada pula ao navegar. O recuo curto (`px-1`) e o vão de
+// 2px deixam os cinco rótulos comuns (Entregas, Pedidos) inteiros em 390px;
+// mais estreito que isso, o rótulo corta com reticências.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-meta text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-meta text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
@@ -96,7 +97,7 @@ export function BottomNav(allProps: BottomNavProps) {
       aria-label={label ?? messages.mainNavigation}
       {...rest}
       className={cn(
-        "fixed inset-x-2 bottom-[calc(var(--spacing)*2+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-1",
+        "fixed inset-x-2 bottom-[calc(var(--spacing)*2+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-0.5",
         "rounded-full border border-border bg-card p-1.5 text-card-foreground shadow-lg",
         className,
       )}

@@ -1,4 +1,12 @@
-import { FileTextIcon, PackageIcon, ShoppingCartIcon, TruckIcon, UsersIcon } from "lucide-react";
+import {
+  FileTextIcon,
+  HouseIcon,
+  PackageIcon,
+  ShoppingCartIcon,
+  TruckIcon,
+  UsersIcon,
+} from "lucide-react";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { BottomNav } from "@geminexus/reactify/components/shell/bottom-nav/bottom-nav";
@@ -67,6 +75,73 @@ const meta = preview.meta({
       </AppShellContext.Provider>
     ),
   ],
+});
+
+const fiveItems: NavConfig = [
+  {
+    id: "main",
+    items: [
+      { id: "home", label: "Início", icon: <HouseIcon />, href: "#inicio", mobile: true },
+      ...nav[0]!.items,
+    ],
+  },
+];
+
+/** Os itens da barra (links e o Mais), na ordem. */
+const barItems = (canvasElement: HTMLElement) => [
+  ...canvasElement.querySelectorAll<HTMLElement>("[data-slot=bottom-nav] > *"),
+];
+
+export const CincoItens = meta.story({
+  name: "Cinco itens no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Quatro links e o Mais em 390px: colunas iguais, rótulos inteiros, e nada pula quando o ativo (em negrito) muda. Toque em Entregas.",
+      },
+    },
+  },
+  render: function Render(args) {
+    const [active, setActive] = useState("orders");
+    return (
+      <div
+        onClickCapture={(event) => {
+          const link = (event.target as HTMLElement).closest("a");
+          const item = fiveItems[0]!.items.find(
+            (entry) => "href" in entry && entry.href === link?.getAttribute("href"),
+          );
+          if (item) {
+            event.preventDefault();
+            setActive(item.id);
+          }
+        }}
+      >
+        <BottomNav {...args} nav={fiveItems} activeId={active} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const widths = () => barItems(canvasElement).map((item) => item.getBoundingClientRect().width);
+    const before = widths();
+    await expect(before).toHaveLength(5);
+    // Colunas iguais, e nenhum rótulo cortado em 390px.
+    for (const width of before) await expect(width).toBeCloseTo(before[0]!, 0);
+    for (const label of canvasElement.querySelectorAll<HTMLElement>(
+      "[data-slot=bottom-nav] .truncate",
+    )) {
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+    // O ativo muda e as colunas não pulam.
+    await userEvent.click(canvas.getByRole("link", { name: "Entregas" }));
+    await expect(canvas.getByRole("link", { name: "Entregas" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(widths()).toEqual(before);
+  },
 });
 
 export const Customizado = meta.story({
