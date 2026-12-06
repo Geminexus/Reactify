@@ -237,8 +237,11 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # O `gate:changeset` fica fora até a primeira publicação do pacote: antes
 # dela não há versão a contar, e a primeira sai da publicação oficial. Para
 # religá-lo, volte-o à lista abaixo.
-GATE_STEPS := code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:plays docs\:refs \
-	test\:stories code\:build test\:exports test\:pack test\:types-consumer \
+# O `code:build` vem primeiro: o typecheck do pacote (no `code:verify`) lê o
+# `dist` pelo nome do pacote (`src/exports.test.ts`), e num clone ou worktree
+# novo, sem `dist`, o gate reprovava com TS2307 antes de chegar ao build.
+GATE_STEPS := code\:build code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:plays \
+	docs\:refs test\:stories test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
 gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
