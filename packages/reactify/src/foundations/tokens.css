@@ -40,6 +40,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-skeleton: var(--skeleton);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -229,6 +230,9 @@
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.962 0.01 240);
   --muted-foreground: oklch(0.48 0.035 255);
+  /* Bloco do esqueleto: o texto translúcido, para aparecer sobre o cartão e
+     sobre o `muted` (o palco ou painel cinza), nos dois temas. */
+  --skeleton: color-mix(in oklch, var(--foreground) 10%, transparent);
   --accent: oklch(0.925 0.02 245);
   --accent-foreground: var(--foreground);
   /* Erro e ação destrutiva: tijolo, outro tom que não o da primária; sempre
@@ -316,6 +320,7 @@
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.25 0.038 258);
   --muted-foreground: oklch(0.76 0.03 245);
+  --skeleton: color-mix(in oklch, var(--foreground) 12%, transparent);
   --accent: oklch(0.3 0.045 258);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.72 0.15 40);
