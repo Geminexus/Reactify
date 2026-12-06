@@ -17,7 +17,7 @@ import { Fragment, use, useMemo } from "react";
 import { Link } from "react-router";
 
 import type { ApiSummary } from "../api/api-doc";
-import { siteCatalog } from "../catalog/site-catalog";
+import { pageHrefOf } from "../catalog/site-catalog";
 import { useSiteLocale } from "../i18n";
 import { pathFor } from "../lib/locale";
 import { Anatomy } from "../page/anatomy";
@@ -136,22 +136,11 @@ function MemberSection({ member }: { member: MemberDoc }) {
 // "Veja também": cada peça leva à página dela (ou à âncora na página que a
 // cobre); sem página, à API.
 function Related({ names }: { names: string[] }) {
-  const { locale, messages } = useSiteLocale();
-  const pages = useMemo(
-    () =>
-      new Map(
-        siteCatalog(locale)
-          .flatMap((group) => group.items)
-          .filter((item) => item.hasPage)
-          .map((item) => [item.name, item.href]),
-      ),
-    [locale],
-  );
+  const { locale } = useSiteLocale();
+  const pages = useMemo(() => pageHrefOf(locale), [locale]);
   return (
     <>
-      <h2 id="related" className={h2}>
-        {messages.componentDoc.related}
-      </h2>
+      <Heading section="related" level={2} />
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {names.map((name) => (
           <li key={name}>

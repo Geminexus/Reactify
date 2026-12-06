@@ -50,15 +50,23 @@ export interface BuildCatalogOptions {
 // páginas para a mesma peça lançam, citando as duas.
 function coveredHrefs(pages: BuildCatalogOptions["pages"]): Map<string, string> {
   const own = new Map(pages.map((page) => [page.component, page.href]));
+  // A página que cobre cada peça (sem a âncora), para citar no erro.
+  const coveredBy = new Map<string, string>();
   const covered = new Map<string, string>();
   for (const page of pages) {
     for (const name of page.covers ?? []) {
-      const other = own.get(name) ?? covered.get(name)?.split("#")[0];
+      if (name === page.component) {
+        throw new Error(
+          `Todos os componentes: "${name}" já é o name da página ${page.href}. Tire-o dos \`members\` dela.`,
+        );
+      }
+      const other = own.get(name) ?? coveredBy.get(name);
       if (other !== undefined) {
         throw new Error(
           `Todos os componentes: "${name}" está em duas páginas, ${other} e ${page.href}. Deixe-o numa só (no \`name\` ou nos \`members\` dela).`,
         );
       }
+      coveredBy.set(name, page.href);
       covered.set(name, `${page.href}#${primitiveAnchor(name)}`);
     }
   }

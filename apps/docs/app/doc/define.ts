@@ -145,6 +145,46 @@ function examplesOf(doc: ComponentDoc): ExampleRef[] {
   );
 }
 
+// Os membros e o "Veja também": nome sem `ApiDoc` (o link iria a uma API que
+// não existe), membro fora de `doc.api` (some da lista de APIs e do import do
+// `.md`) e membro repetido ou igual ao `name` (duas seções na mesma âncora).
+function checkMembersAndRelated(
+  doc: ComponentDoc,
+  where: string,
+  apiNames: ReadonlySet<string>,
+): void {
+  const members = doc.members ?? [];
+  if (apiNames.size > 0) {
+    for (const member of members) {
+      if (!apiNames.has(member.name)) {
+        console.error(
+          `${where}: o membro "${member.name}" não é uma peça do kit. Use o nome que o kit exporta, como em /api/<Nome>.`,
+        );
+      }
+    }
+    for (const name of doc.related ?? []) {
+      if (!apiNames.has(name)) {
+        console.error(
+          `${where}: o related "${name}" não é uma peça do kit. Use o nome que o kit exporta, como em /api/<Nome>.`,
+        );
+      }
+    }
+  }
+  const seen = new Set([doc.name]);
+  for (const member of members) {
+    if (seen.has(member.name)) {
+      console.error(
+        `${where}: o membro "${member.name}" está repetido na página. Deixe uma entrada só por peça (e não repita o \`name\`).`,
+      );
+    } else if (!doc.api.includes(member.name)) {
+      console.error(
+        `${where}: o membro "${member.name}" não está em \`api\`. Ponha-o na lista \`api\` da página, junto das outras peças.`,
+      );
+    }
+    seen.add(member.name);
+  }
+}
+
 export interface DocRegistrySources {
   /** Os nomes com `ApiDoc` gerado; vazio quando a API ainda não foi gerada. */
   apiNames: () => ReadonlySet<string>;
@@ -179,24 +219,8 @@ export function createDocRegistry(sources: DocRegistrySources) {
           );
         }
       }
-      for (const member of doc.members ?? []) {
-        if (!apiNames.has(member.name)) {
-          console.error(
-            `${where}: o membro "${member.name}" não é uma peça do kit. Use o nome que o kit exporta, como em /api/<Nome>.`,
-          );
-        }
-      }
     }
-    // Membro repetido (ou igual ao `name`) daria duas seções na mesma âncora.
-    const seen = new Set([doc.name]);
-    for (const member of doc.members ?? []) {
-      if (seen.has(member.name)) {
-        console.error(
-          `${where}: o membro "${member.name}" está repetido na página. Deixe uma entrada só por peça (e não repita o \`name\`).`,
-        );
-      }
-      seen.add(member.name);
-    }
+    checkMembersAndRelated(doc, where, apiNames);
     const exampleIds = sources.exampleIds();
     for (const example of examplesOf(doc)) {
       if (!exampleIds.has(example.id)) {
@@ -251,14 +275,15 @@ export const docSectionIds = {
   slots: "slots",
   examples: "examples",
   a11y: "accessibility",
+  related: "related",
 } as const;
 
 export type DocSectionKey = keyof typeof docSectionIds;
 
 /**
  * O sumário da página, na ordem fixa: a Anatomia só quando o doc a tem, as
- * Peças (com um item por membro) só quando há membros, e cada grupo do Guia
- * só quando tem seção.
+ * Peças (com um item por membro) só quando há membros, cada grupo do Guia
+ * só quando tem seção e o Veja também só quando há `related`.
  */
 export function docToc(doc: ComponentDoc, titles: Record<DocSectionKey, string>): TocItem[] {
   const item = (key: DocSectionKey, level: 2 | 3): TocItem => ({
@@ -287,5 +312,6 @@ export function docToc(doc: ComponentDoc, titles: Record<DocSectionKey, string>)
     item("guide", 2),
     ...groups.map((key) => item(key, 3)),
     item("a11y", 2),
+    ...((doc.related?.length ?? 0) > 0 ? [item("related", 2)] : []),
   ];
 }

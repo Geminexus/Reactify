@@ -128,6 +128,17 @@ describe("buildCatalog", () => {
     ).toThrow(/Button.*componentes\/button.*componentes\/tabs/s);
   });
 
+  it("lança quando a página põe o próprio `name` nos membros", () => {
+    expect(() =>
+      buildCatalog({
+        apis,
+        categories,
+        pages: [{ component: "Button", href: "/componentes/button", covers: ["Button"] }],
+        locale: "pt-BR",
+      }),
+    ).toThrow(/"Button" já é o name da página \/componentes\/button/);
+  });
+
   it("lança quando uma peça pública não tem categoria, dizendo onde pôr", () => {
     expect(() =>
       buildCatalog({

@@ -88,20 +88,38 @@ describe("defineComponentDoc", () => {
 
   it("avisa membro sem ApiDoc e membro repetido na página", () => {
     const member = (name: string) => ({ name, text: "x", example: example("chip-status") });
+    // Fora do `api` também: o primeiro aviso é o de peça que não existe.
     registry().define(doc({ members: [member("Chipz")] }));
-    expect(error).toHaveBeenCalledTimes(1);
-    expect(error.mock.calls[0][0]).toMatch(/membro "Chipz"/);
+    expect(error.mock.calls[0][0]).toMatch(/membro "Chipz" não é uma peça do kit/);
     error.mockClear();
-    registry().define(doc({ members: [member("ChipGroup"), member("ChipGroup")] }));
+    registry().define(
+      doc({ api: ["Chip", "ChipGroup"], members: [member("ChipGroup"), member("ChipGroup")] }),
+    );
     registry().define(doc({ members: [member("Chip")] }));
     expect(error).toHaveBeenCalledTimes(2);
     expect(error.mock.calls[0][0]).toMatch(/"ChipGroup".*repetido/s);
     expect(error.mock.calls[1][0]).toMatch(/"Chip".*repetido/s);
   });
 
+  it("avisa membro fora de `api` e `related` sem ApiDoc", () => {
+    registry().define(
+      doc({
+        api: ["Chip"],
+        members: [{ name: "ChipGroup", text: "x", example: example("chip-status") }],
+      }),
+    );
+    registry().define(doc({ related: ["ChipGroup", "Botao"] }));
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(error.mock.calls[0][0]).toMatch(/membro "ChipGroup".*`api`/s);
+    expect(error.mock.calls[1][0]).toMatch(/related "Botao"/);
+  });
+
   it("avisa exemplo de membro sem arquivo", () => {
     registry().define(
-      doc({ members: [{ name: "ChipGroup", text: "x", example: example("chip-grupo") }] }),
+      doc({
+        api: ["Chip", "ChipGroup"],
+        members: [{ name: "ChipGroup", text: "x", example: example("chip-grupo") }],
+      }),
     );
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0][0]).toMatch(/"chip-grupo"/);
@@ -120,6 +138,7 @@ describe("docToc", () => {
     slots: "Slots",
     examples: "Exemplos",
     a11y: "Acessibilidade",
+    related: "Veja também",
   };
 
   it("segue a ordem fixa e deixa fora a Anatomia e os grupos do Guia sem seção", () => {
@@ -153,9 +172,10 @@ describe("docToc", () => {
     ]);
   });
 
-  it("põe as Peças depois da Anatomia, com um item por membro na âncora dele", () => {
+  it("põe as Peças depois da Anatomia (um item por membro) e o Veja também no fim", () => {
     const given = doc({
       members: [{ name: "ChipGroup", text: "x", example: example("chip-status") }],
+      related: ["Button"],
     });
     expect(docToc(given, titles).map((item) => `${item.level}:${item.id}:${item.title}`)).toEqual([
       "2:usage:Uso",
@@ -165,6 +185,7 @@ describe("docToc", () => {
       "2:guide:Guia",
       "3:examples:Exemplos",
       "2:accessibility:Acessibilidade",
+      "2:related:Veja também",
     ]);
   });
 });

@@ -146,7 +146,7 @@ describe("componentDocMarkdown", () => {
     expect(text).toContain(
       '```tsx title="observacao.tsx"\nfunction Observacao() {\n  return <TextareaField label="Observação" />;\n}\n```',
     );
-    expect(text).toContain("[TextareaField](/Reactify/api/TextareaField.md)");
+    expect(text).toContain("[API do TextareaField](/Reactify/api/TextareaField.md)");
     expect(text.indexOf("## Peças")).toBeLessThan(text.indexOf("## Guia"));
   });
 

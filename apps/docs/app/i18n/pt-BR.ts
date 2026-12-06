@@ -236,8 +236,6 @@ export interface ComponentDocMessages {
   apiFallback: string;
   /** O resumo recolhido no fim da página. */
   whenToUse: string;
-  /** O título da lista de peças que valem a visita, no fim da página. */
-  related: string;
   /** O link de um membro (seção Peças) para a página de API dele. */
   apiOf: (name: string) => string;
   a11y: { keys: string; action: string };
@@ -465,11 +463,11 @@ export const ptBR: SiteMessages = {
       slots: "Slots",
       examples: "Exemplos",
       a11y: "Acessibilidade",
+      related: "Veja também",
     },
     copyImport: "Copiar o import",
     apiFallback: "Props, eventos, slots e partes.",
     whenToUse: "Quando usar e quando não usar",
-    related: "Veja também",
     apiOf: (name) => `API do ${name}`,
     a11y: { keys: "Teclas", action: "O que faz" },
     playground: {
