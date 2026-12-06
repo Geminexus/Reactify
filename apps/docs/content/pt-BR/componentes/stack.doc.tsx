@@ -35,6 +35,12 @@ export default defineComponentDoc({
   category: "casca",
   summary:
     "Pilha ou fileira com o espaço da escala do kit; a direção, o espaço e o alinhamento podem mudar por breakpoint.",
+  thumbnail: (
+    <div className="w-[22rem]">
+      <EtapasDoPedido gap="sm" />
+    </div>
+  ),
+  thumbnailScale: 0.55,
   usage: {
     component: EtapasDoPedido,
     children: "<Etapa />\n  <Etapa />\n  <Etapa />",

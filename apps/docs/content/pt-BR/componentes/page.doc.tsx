@@ -12,6 +12,31 @@ import pedido from "../../../examples/page/pedido.ts?raw";
 import politicaDeFrete from "../../../examples/page/politica-de-frete.example.tsx?raw";
 import registroDoPedido from "../../../examples/page/registro-do-pedido.example.tsx?raw";
 
+// Os pedidos da miniatura em "Todos os componentes".
+const pedidosDaMiniatura = [
+  {
+    codigo: "#4821",
+    cliente: "Mercado Bom Preço",
+    status: "Aguardando",
+    cor: "warning",
+    total: "R$ 1.249,90",
+  },
+  {
+    codigo: "#4820",
+    cliente: "Padaria Trigo Fino",
+    status: "Em separação",
+    cor: "progress",
+    total: "R$ 386,00",
+  },
+  {
+    codigo: "#4819",
+    cliente: "Café Serra Azul",
+    status: "Entregue",
+    cor: "success",
+    total: "R$ 2.180,50",
+  },
+] as const;
+
 const trilha = <Breadcrumbs items={[{ label: "Vendas", href: "#vendas" }, { label: "Pedidos" }]} />;
 
 // O Uso desenha uma página de pedidos; o código mostra só as props dos controles.
@@ -53,6 +78,48 @@ export default defineComponentDoc({
   category: "casca",
   summary:
     "A estrutura de uma página do app: trilha, cabeçalho com título e ações, avisos, abas, conteúdo e a barra de salvar.",
+  // Sem link na trilha e com o título em texto: a miniatura mora dentro do
+  // cartão (um link) de uma página que já tem o `h1` dela.
+  thumbnail: (
+    <div className="w-[34rem] rounded-xl border border-border bg-background py-4">
+      <Page
+        breadcrumbs={<Breadcrumbs items={[{ label: "Vendas" }, { label: "Pedidos" }]} />}
+        title="Pedidos"
+        icon={<ShoppingCartIcon aria-hidden />}
+        primaryAction={{
+          id: "novo",
+          label: "Novo pedido",
+          icon: <PlusIcon aria-hidden />,
+          onSelect: () => {},
+        }}
+        actions={[
+          {
+            id: "exportar",
+            label: "Exportar",
+            icon: <DownloadIcon aria-hidden />,
+            onSelect: () => {},
+          },
+        ]}
+        slots={{
+          title: ({ title }) => <p className="m-0 text-heading text-foreground">{title}</p>,
+        }}
+      >
+        <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border bg-card p-0 text-ui">
+          {pedidosDaMiniatura.map((linha) => (
+            <li key={linha.codigo} className="flex items-center gap-3 px-3 py-2">
+              <span className="font-mono text-meta">{linha.codigo}</span>
+              <span className="flex-1">{linha.cliente}</span>
+              <Chip density="compact" color={linha.cor}>
+                {linha.status}
+              </Chip>
+              <span className="tabular-nums">{linha.total}</span>
+            </li>
+          ))}
+        </ul>
+      </Page>
+    </div>
+  ),
+  thumbnailScale: 0.38,
   usage: {
     component: PaginaDePedidos,
     children: "<ListaDePedidos />",

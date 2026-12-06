@@ -55,6 +55,14 @@ export default defineComponentDoc({
   category: "provedores",
   summary:
     "A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz.",
+  // O mesmo pedido em dois providers: a data e a moeda mudam com o locale.
+  thumbnail: (
+    <div className="flex gap-4">
+      <ProviderComPedido locale="pt-BR" currency="BRL" />
+      <ProviderComPedido locale="en-US" currency="USD" />
+    </div>
+  ),
+  thumbnailScale: 0.4,
   usage: {
     component: ProviderComPedido,
     children: "<App />",
