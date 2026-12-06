@@ -135,6 +135,12 @@ export const CincoItens = meta.story({
     )) {
       await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     }
+    // Ícones e rótulos na mesma linha, o Mais também: o ícone dele tem o
+    // tamanho dos ícones dos links.
+    const labelTops = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-slot=bottom-nav] .truncate"),
+    ].map((label) => label.getBoundingClientRect().top);
+    await expect(new Set(labelTops).size).toBe(1);
     // O ativo muda e as colunas não pulam.
     await userEvent.click(canvas.getByRole("link", { name: "Entregas" }));
     await expect(canvas.getByRole("link", { name: "Entregas" })).toHaveAttribute(
