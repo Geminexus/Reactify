@@ -1,6 +1,7 @@
 import { Card, KitProvider, useFormat } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { pedido as pedidoDoExemplo } from "../../../examples/kit-provider/pedido";
 import faturaEmOutroIdioma from "../../../examples/kit-provider/fatura-em-outro-idioma.example.tsx?raw";
 import idioma from "../../../examples/kit-provider/idioma.example.tsx?raw";
 import linkDoRouter from "../../../examples/kit-provider/link-do-router.example.tsx?raw";
@@ -11,14 +12,27 @@ import rotaAtiva from "../../../examples/kit-provider/rota-ativa.example.tsx?raw
 import setupDoApp from "../../../examples/kit-provider/setup-do-app.example.tsx?raw";
 import telaDoCelular from "../../../examples/kit-provider/tela-do-celular.example.tsx?raw";
 
+// O texto do app no quadro segue o `lang` dele; os números e a data vêm do provider.
+const rotulos: Record<string, { pedido: string; itens: string }> = {
+  "pt-BR": { pedido: "Pedido", itens: "itens" },
+  "en-US": { pedido: "Order", itens: "items" },
+};
+
 // O pedido do Uso: o provider troca a data e a moeda de tudo que está dentro.
-function ResumoDoPedido() {
+function ResumoDoPedido({ locale }: { locale: string }) {
   const { formatDate, formatNumber } = useFormat();
+  const texto = rotulos[locale] ?? rotulos["pt-BR"];
   return (
-    <Card title="Pedido 4F2A9C" subtitle="Mercado Bom Preço · 6 itens" className="w-72 max-w-full">
-      <p className="m-0 text-body tabular-nums">{formatDate("2026-03-09T14:30:00", "datetime")}</p>
+    <Card
+      title={`${texto.pedido} ${pedidoDoExemplo.codigo}`}
+      subtitle={`${pedidoDoExemplo.cliente} · ${pedidoDoExemplo.itens} ${texto.itens}`}
+      className="w-72 max-w-full"
+    >
+      <p className="m-0 text-body tabular-nums">
+        {formatDate(pedidoDoExemplo.criadoEm, "datetime")}
+      </p>
       <p className="m-0 text-title font-semibold tabular-nums">
-        {formatNumber("currency", 1284.9)}
+        {formatNumber("currency", pedidoDoExemplo.total)}
       </p>
     </Card>
   );
@@ -29,7 +43,7 @@ function ProviderComPedido({ locale, currency }: { locale: string; currency: str
   return (
     <div lang={locale}>
       <KitProvider locale={locale} currency={currency}>
-        <ResumoDoPedido />
+        <ResumoDoPedido locale={locale} />
       </KitProvider>
     </div>
   );
@@ -64,7 +78,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Setup do app",
-        text: "Monte um `KitProvider` na raiz, em volta do app todo, com o `locale`, a `currency`, o `linkRenderer` e o `currentPath` do router. Ele monta sozinho o `Toaster`, o host do `confirm()` e o tema.",
+        text: "Monte um `KitProvider` na raiz, em volta do app todo, com o `locale`, a `currency`, o `linkRenderer` e o `currentPath` do router. Clique nos links: a tela troca e a aba ativa segue a rota. Ele monta sozinho o `Toaster`, o host do `confirm()` e o tema.",
         example: exampleRef(
           "kit-provider-setup-do-app",
           { "setup-do-app.tsx": setupDoApp, "pedido.ts": pedido },
@@ -103,7 +117,7 @@ export default defineComponentDoc({
       },
       {
         title: "Padrões globais",
-        text: "`defaults` dá padrões ao app inteiro: `global` para o vocabulário comum e uma chave por peça, também por breakpoint. A prop escrita no uso vence; para uma área só, use o `KitDefaults`.",
+        text: "`defaults` dá padrões ao app inteiro: `global` para o vocabulário comum e uma chave por peça, também por breakpoint. Aqui, `block: { mobile: true }` faz o `Button` ocupar a linha toda abaixo de 768px (`md`, o breakpoint do celular). A prop escrita no uso vence; para uma área só, use o `KitDefaults`.",
         example: exampleRef(
           "kit-provider-padroes-globais",
           { "padroes-globais.tsx": padroesGlobais, "pedido.ts": pedido },
@@ -114,7 +128,7 @@ export default defineComponentDoc({
     examples: [
       {
         title: "Fatura em outro idioma",
-        text: "Um `KitProvider` aninhado herda o de fora e troca só o que recebe: aqui, uma fatura de exportação em inglês e dólar no meio da tela em pt-BR. O tema continua o do app.",
+        text: "Um `KitProvider` aninhado herda o de fora e troca só o que recebe: aqui, uma fatura de exportação em inglês e dólar ao lado da fatura em pt-BR. Abaixo de 768px (`md`), as duas ficam uma embaixo da outra; dele para cima, lado a lado. O tema continua o do app.",
         example: exampleRef(
           "kit-provider-fatura-em-outro-idioma",
           { "fatura-em-outro-idioma.tsx": faturaEmOutroIdioma },

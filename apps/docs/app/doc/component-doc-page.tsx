@@ -19,6 +19,7 @@ import { Link } from "react-router";
 import type { ApiSummary } from "../api/api-doc";
 import { pageHrefOf } from "../catalog/site-catalog";
 import { useSiteLocale } from "../i18n";
+import { docImports, importLines, type ImportItem } from "../lib/import-lines";
 import { pathFor } from "../lib/locale";
 import { Anatomy } from "../page/anatomy";
 import { Example } from "../page/example";
@@ -53,17 +54,26 @@ function Heading({ section, level }: { section: DocSectionKey; level: 2 | 3 }) {
 }
 
 // O import da peça, com o botão de copiar, logo abaixo da frase.
-function ImportLine({ name, from }: { name: string; from: string }) {
+// O import de todas as peças da página (`KitProvider` e `KitDefaults`), uma
+// linha por módulo, como no `.md`.
+function ImportLine({ items }: { items: readonly ImportItem[] }) {
   const { messages } = useSiteLocale();
-  const code = `import { ${name} } from "${from}";`;
+  const lines = importLines(items);
+  const code = lines
+    .map(({ from, names }) => `import { ${names.join(", ")} } from "${from}";`)
+    .join("\n");
   return (
     // No estreito, o import quebra em vez de rolar: uma faixa que rola sem
     // foco o teclado não alcança.
     <div className="flex min-h-11 max-w-xl min-w-0 items-center gap-2 rounded-lg border border-border bg-card py-1 ps-3.5 pe-1">
-      <code className="min-w-0 flex-1 font-mono text-meta [overflow-wrap:anywhere] text-foreground">
-        <span className="text-primary-outline">import</span> {`{ ${name} }`}{" "}
-        <span className="text-primary-outline">from</span>{" "}
-        <span className="text-muted-foreground">{`"${from}"`}</span>
+      <code className="flex min-w-0 flex-1 flex-col font-mono text-meta [overflow-wrap:anywhere] text-foreground">
+        {lines.map(({ from, names }) => (
+          <span key={from}>
+            <span className="text-primary-outline">import</span> {`{ ${names.join(", ")} }`}{" "}
+            <span className="text-primary-outline">from</span>{" "}
+            <span className="text-muted-foreground">{`"${from}"`}</span>
+          </span>
+        ))}
       </code>
       <CodeBlockCopyButton
         value={code}
@@ -292,7 +302,7 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
 
   return (
     <div className="flex flex-col">
-      <ImportLine name={doc.name} from={main?.import ?? "@geminexus/reactify"} />
+      <ImportLine items={docImports(doc.name, doc.api, apis ?? [])} />
 
       <Heading section="usage" level={2} />
       <UsagePlayground

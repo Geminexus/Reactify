@@ -12,6 +12,7 @@ import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
 import type { PrimitiveFamilyDoc } from "../doc/primitive-family";
 import type { SiteMessages } from "../i18n/pt-BR";
+import { importLines, type ImportItem } from "../lib/import-lines";
 import { sectionIds, type SectionId } from "../lib/sections";
 import { markdownHref } from "./href";
 
@@ -229,13 +230,10 @@ function codeBlock(source: string, name?: string, fallback = "tsx"): string {
 }
 
 // Uma linha de import por módulo, com as peças dele na ordem dada.
-function importBlock(items: readonly { name: string; from: string }[]): string {
-  const byModule = new Map<string, string[]>();
-  for (const item of items)
-    byModule.set(item.from, [...(byModule.get(item.from) ?? []), item.name]);
+function importBlock(items: readonly ImportItem[]): string {
   return codeBlock(
-    [...byModule]
-      .map(([from, names]) => `import { ${names.join(", ")} } from "${from}";`)
+    importLines(items)
+      .map(({ from, names }) => `import { ${names.join(", ")} } from "${from}";`)
       .join("\n"),
   );
 }
