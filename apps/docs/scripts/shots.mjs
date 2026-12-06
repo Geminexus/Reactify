@@ -258,12 +258,21 @@ export function hiddenScrolls() {
       const style = globalThis.getComputedStyle(node);
       const mask = style.maskImage || style.webkitMaskImage || "none";
       if (mask !== "none") {
-        const fades = ["--fade-start", "--fade-end"].map((name) =>
-          style.getPropertyValue(name).trim(),
-        );
+        // Propriedade customizada não registrada volta sem resolver
+        // (`calc(var(--spacing) * 6)`): o comprimento sai de uma sonda
+        // dentro do próprio elemento, com `width: var(--fade-*)`.
+        const names = ["--fade-start", "--fade-end"];
         // Máscara sem as variáveis do kit: não dá para medir, vale como sinal.
-        if (fades.every((value) => value === "")) return true;
-        if (fades.some((value) => Number.parseFloat(value) > 0)) return true;
+        if (names.every((name) => style.getPropertyValue(name).trim() === "")) return true;
+        const widths = names.map((name) => {
+          const probe = globalThis.document.createElement("div");
+          probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`;
+          node.appendChild(probe);
+          const width = probe.getBoundingClientRect().width;
+          probe.remove();
+          return width;
+        });
+        if (widths.some((width) => width > 0)) return true;
         sawMask = true;
         continue;
       }
