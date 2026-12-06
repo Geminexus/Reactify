@@ -77,7 +77,9 @@ pública do `AGENTS.md` valem junto.
    exemplo ensina algo.
 7. Cubra variantes, carregando, desabilitado (com o motivo), destrutivo com
    confirmação e celular (`globals: { viewport: { value: "celular", isRotated: false } }`);
-   componente com dados cobre também vazio e erro.
+   componente com dados cobre também vazio e erro. Ao enxugar stories, uma
+   story com `play` só sai quando outro teste prova o mesmo comportamento:
+   cite o unitário (arquivo e caso) no commit ou no PR.
 8. Ícones do `lucide-react` com `aria-hidden`; rótulo com um verbo; dados
    fictícios, sem métrica inventada.
 9. Callback dentro de objeto de config não sobrevive à edição pelo painel de

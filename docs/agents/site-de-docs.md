@@ -43,7 +43,18 @@ os testes das stories; o site é onde mora o guia.
   desenhar, ou suspende e não resolve em 5 s, reprova o build, com o id e o
   arquivo. Por isso o exemplo desenha no servidor: nada de `window`,
   `localStorage` ou `matchMedia` no corpo do render (só em efeito). A prova
-  cobre o render, não os efeitos nem os eventos.
+  cobre o render, não os efeitos nem os eventos. Datas, preços e contagens
+  ficam coerentes entre os arquivos do exemplo e com o texto da página.
+- **Trecho de código no texto** nunca é colado à mão: marque o trecho no
+  exemplo com `// #region nome` e `// #endregion` (em JSX,
+  `{/* #region nome */}`) e escreva no MDX a cerca vazia
+  ` ```tsx file=examples/<pasta>/<arquivo>#nome `. O build a preenche com o
+  código real, na página e no `.md`, e reprova região que não existe; a aba
+  do exemplo mostra o arquivo sem as marcações (`app/lib/code-region.ts`).
+  Só um esboço com `…` (a forma de uma grade, por exemplo) fica escrito.
+- **Afirmação sobre a API** (o que uma prop faz, o padrão, quais peças têm
+  `slots`) se confere no código do kit antes de ir para o texto; lista que
+  não é completa diz "por exemplo" e aponta a página de API (`/api/<Nome>`).
 - **Textos da interface** em `app/i18n/<idioma>.ts`; nada fixo no componente
   do site.
 - **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça
