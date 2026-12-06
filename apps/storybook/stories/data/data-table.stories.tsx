@@ -414,7 +414,7 @@ export const LinkDoItem = meta.story({
   play: async ({ canvas, userEvent }) => {
     const rows = canvas.getAllByRole("row", {
       description:
-        "Pressione Enter para abrir. Use as setas para mudar de linha. Seta para a direita abre as ações da linha.",
+        "Pressione Enter para abrir. Use as setas para mudar de linha. Seta para a direita leva ao menu de ações da linha.",
     });
     await expect(rows.filter((row) => row.tabIndex === 0)).toEqual([rows[0]]);
     const [link] = canvas.getAllByRole("link", { name: "Mercado Bom Preço" });
