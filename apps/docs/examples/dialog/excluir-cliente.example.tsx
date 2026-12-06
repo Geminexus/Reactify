@@ -19,7 +19,10 @@ const initialCustomers: Customer[] = [
 async function deleteCustomer(customer: Customer) {
   await new Promise((resolve) => setTimeout(resolve, 800));
   if (customer.openInvoices > 0) {
-    throw { detail: `${customer.name} tem ${customer.openInvoices} faturas em aberto.` };
+    // O `detail` vai num `Error` (com pilha): o `errorDetail` do kit o lê do mesmo jeito.
+    throw Object.assign(new Error("Cliente com faturas em aberto"), {
+      detail: `${customer.name} tem ${customer.openInvoices} faturas em aberto.`,
+    });
   }
 }
 
