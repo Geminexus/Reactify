@@ -18,7 +18,7 @@ import { exampleIdOf, examplePath } from "../lib/example-ids";
 import { exampleSource } from "../lib/example-source";
 import { importLines, type ImportItem } from "../lib/import-lines";
 import { sectionIds, type SectionId } from "../lib/sections";
-import { markdownHref } from "./href";
+import { AGENT_GUIDE_FILE, markdownHref } from "./href";
 
 // A doc em Markdown para agentes de IA: o `.md` de cada página, o
 // `llms.txt` (o índice) e os arquivos que juntam as páginas. Funções puras:
@@ -688,9 +688,10 @@ const sectionTitle = (section: LlmsPage["section"], messages: SiteMessages) =>
       : messages.sections[section];
 
 /**
- * O `llms.txt`: o nome do site, a frase, o parágrafo dos arquivos e, por
- * seção na ordem do menu (a API por último), um link `.md` por página com a
- * frase dela. As páginas entram na ordem dada; a de peça interna fica de fora.
+ * O `llms.txt`: o nome do site, a frase, o parágrafo dos arquivos, o link do
+ * guia do agente e, por seção na ordem do menu (a API por último), um link
+ * `.md` por página com a frase dela. As páginas entram na ordem dada; a de
+ * peça interna fica de fora.
  */
 export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext): string {
   const { messages, base } = context;
@@ -702,6 +703,7 @@ export function llmsIndex(pages: readonly LlmsPage[], context: MarkdownContext):
       components: `${base}llms-components.txt`,
       example: markdownHref("/componentes/button", base),
     }),
+    messages.llms.agentGuide(`${base}${AGENT_GUIDE_FILE}`),
     messages.llms.apiJsonFiles({
       component: `${base}api/<Nome>.json`,
       primitive: `${base}api/primitives/<Nome>.json`,

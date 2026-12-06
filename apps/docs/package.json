@@ -12,7 +12,7 @@
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",
     "test": "vitest run",
-    "build:e2e": "DOCS_BASE=/Reactify/ DOCS_TEST_LOCALE=1 DOCS_BUILD_DIR=build-e2e pnpm run build",
+    "build:e2e": "DOCS_BASE=/Reactify/ DOCS_TEST_LOCALE=1 DOCS_BUILD_DIR=build-e2e pnpm run build && node scripts/sync-agent-guide.mjs --check build-e2e/client/guia-do-agente.md",
     "preview:e2e": "DOCS_BASE=/Reactify/ DOCS_TEST_LOCALE=1 DOCS_BUILD_DIR=build-e2e vite preview --port 16108 --strictPort",
     "test:e2e": "playwright test"
   },

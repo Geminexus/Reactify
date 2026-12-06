@@ -7,6 +7,7 @@ import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
 import { typeSlug } from "../api/type-path.ts";
+import { AGENT_GUIDE_FILE } from "../llms/href.ts";
 import { EXAMPLE_FILE, exampleIds } from "./example-ids.ts";
 import { defaultLocale, pathFor } from "./locale.ts";
 import type { ContentEntry } from "./nav.ts";
@@ -491,11 +492,11 @@ export function readTypeNames(generatedDir: string): string[] {
 
 /**
  * As rotas dos textos para agentes (rotas de recurso, pré-renderizadas como
- * arquivo): `llms.txt`, `llms-full.txt` e `llms-components.txt` na raiz, o
- * `.md` de cada página (o endereço dela com `.md`, nos mesmos idiomas das
- * páginas), o de cada página de API (`/api/<Nome>.md`, em cada idioma ativo,
- * como a página HTML) e o de cada tipo (`/api/tipos/<Nome>.md`). Os
- * `llms*.txt` são só do pt-BR.
+ * arquivo): `llms.txt`, `llms-full.txt`, `llms-components.txt` e o guia do
+ * agente (`guia-do-agente.md`) na raiz, o `.md` de cada página (o endereço
+ * dela com `.md`, nos mesmos idiomas das páginas), o de cada página de API
+ * (`/api/<Nome>.md`, em cada idioma ativo, como a página HTML) e o de cada
+ * tipo (`/api/tipos/<Nome>.md`). Os `llms*.txt` e o guia são só do pt-BR.
  */
 export function markdownRoutes(
   pages: SourcePage[],
@@ -507,6 +508,7 @@ export function markdownRoutes(
     { id: "llms", path: "/llms.txt" },
     { id: "llms-full", path: "/llms-full.txt" },
     { id: "llms-components", path: "/llms-components.txt" },
+    { id: "agent-guide", path: `/${AGENT_GUIDE_FILE}` },
     ...pageRoutes(pages, active).map((page) => ({ id: `md:${page.id}`, path: `${page.path}.md` })),
     // Por idioma, como a página HTML de API (`/en/api/Button`).
     ...active.flatMap((locale) =>

@@ -3,6 +3,7 @@ import tokensCss from "@geminexus/reactify/foundations/tokens.css?raw";
 import { sources } from "virtual:docs-mdx-sources";
 
 import {
+  apiDefaults,
   apiDocNames,
   apiSummary,
   loadApiDoc,
@@ -19,7 +20,10 @@ import { siteMessages, uiLocaleOf } from "../i18n";
 import { examplePath } from "../lib/example-ids";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
+import { initialValues, usageJsx } from "../page/usage-values";
 import { contentEntries } from "../site/content";
+import { agentGuide, type AgentGuideEntry } from "./agent-guide";
+import { AGENT_GUIDE_FILE } from "./href";
 import {
   apiPageMarkdown,
   catalogMarkdown,
@@ -203,6 +207,68 @@ function llmsSite(locale: Locale): Promise<LlmsSite> {
   return pending;
 }
 
+// As peças do guia do agente, das páginas de componente do pt-BR: a peça da
+// página, com o Uso no estado inicial (o código que o playground abre), e
+// cada membro, só com a frase. Peça interna fica de fora; o nome repetido
+// (membro que também tem página) fica com a página.
+async function agentGuideEntries(): Promise<AgentGuideEntry[]> {
+  const locale = defaultLocale;
+  const docs = await Promise.all(
+    contentEntries
+      .filter(
+        (entry) =>
+          entry.locale === locale &&
+          entry.section === "componentes" &&
+          sources[`${locale}/${entry.slug}.mdx`] === undefined,
+      )
+      .map((entry) => loadComponentDoc(locale, entry.slug.split("/").pop() ?? "")),
+  );
+  const fromOf = (api: ApiDoc | undefined) => api?.import ?? "@geminexus/reactify";
+  const pages = await Promise.all(
+    docs.map(async (doc): Promise<AgentGuideEntry> => {
+      const api = await loadApiDoc(doc.name);
+      const defaults = api ? apiDefaults(api) : {};
+      const values = initialValues(doc.usage.controls, defaults);
+      return {
+        name: doc.name,
+        purpose: doc.summary,
+        from: fromOf(api),
+        usage: usageJsx(doc.name, doc.usage, values, defaults),
+      };
+    }),
+  );
+  const members = await Promise.all(
+    docs.flatMap((doc) =>
+      (doc.members ?? []).map(async (member) => {
+        const api = await loadApiDoc(member.name);
+        if (api?.internal) return undefined;
+        const entry: AgentGuideEntry = {
+          name: member.name,
+          purpose: firstSentence(member.text),
+          from: fromOf(api),
+          usage: "",
+        };
+        return entry;
+      }),
+    ),
+  );
+  const byName = new Map<string, AgentGuideEntry>();
+  for (const entry of [...pages, ...members]) {
+    if (entry && !byName.has(entry.name)) byName.set(entry.name, entry);
+  }
+  return [...byName.values()];
+}
+
+let guideCache: Promise<string> | undefined;
+
+// Como o `llmsSite`: no build, uma montagem; no dev, cada pedido relê.
+function agentGuideText(): Promise<string> {
+  const build = async () => agentGuide(await agentGuideEntries());
+  if (import.meta.env.DEV) return build();
+  guideCache ??= build();
+  return guideCache;
+}
+
 /** Um arquivo de texto para agentes: o conteúdo e o tipo. */
 export interface LlmsFile {
   text: string;
@@ -211,7 +277,8 @@ export interface LlmsFile {
 
 /**
  * O arquivo de um endereço (sem a base): `/llms.txt`, `/llms-full.txt`,
- * `/llms-components.txt` (do pt-BR) ou o `.md` de uma página ou de uma API.
+ * `/llms-components.txt`, `/guia-do-agente.md` (do pt-BR) ou o `.md` de uma
+ * página ou de uma API.
  * Os arquivos juntos levam a API só das peças sem página de componente, que
  * já traz a tabela, e nunca a de peça interna (`markdown.ts` a pula); o `.md`
  * dela existe. `undefined` quando o endereço não é de nenhum.
@@ -232,6 +299,9 @@ export async function llmsFile(pathname: string): Promise<LlmsFile | undefined> 
     ];
     const context = { messages: siteMessages(defaultLocale), base: siteBase() };
     return { text: joined(pages, context), type: "text/plain" };
+  }
+  if (pathname === `/${AGENT_GUIDE_FILE}`) {
+    return { text: await agentGuideText(), type: "text/markdown" };
   }
   if (!pathname.endsWith(".md")) return undefined;
   const path = pathname.slice(0, -".md".length);

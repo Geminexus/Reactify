@@ -71,7 +71,9 @@ dia:
 - `make storybook:up` (bancada em http://localhost:16106),
   `make storybook:tools ARGS="test run --changed"`, `make test:stories`.
 - `make docs:up` (site em http://localhost:16108), `make docs:build`,
-  `make test:docs` (build do site e as jornadas e2e).
+  `make test:docs` (build do site e as jornadas e2e; reprova o guia do
+  agente fora de sincronia), `make docs:agent-guide` (regrava o guia do
+  agente, gerado das páginas de componente, no `AGENTS.md` do pacote).
 - `make code:build`, `make test:exports`, `make test:pack`,
   `make test:types-consumer` (a fronteira do pacote).
 - **Ver a tela** (sem escrever script): `make docs:shots PAGES="/componentes/page"`

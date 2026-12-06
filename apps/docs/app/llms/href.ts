@@ -16,3 +16,10 @@ export function markdownHref(href: string, base: string): string {
   const file = last.includes(".") ? pathname : `${pathname}.md`;
   return `${base}${file.slice(1)}${rest}`;
 }
+
+/**
+ * O guia do agente na raiz do site (`/guia-do-agente.md`), sem a base: a
+ * rota (`content-source.ts`), o arquivo (`pages.ts`) e o `llms.txt` o citam
+ * por aqui, e o `build:e2e` o lê do build com este nome.
+ */
+export const AGENT_GUIDE_FILE = "guia-do-agente.md";
