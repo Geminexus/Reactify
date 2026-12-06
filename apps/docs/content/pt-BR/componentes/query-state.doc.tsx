@@ -1,5 +1,4 @@
 import {
-  ChipGroup,
   QueryState,
   queryStateParts,
   type DataStateInput,
@@ -7,7 +6,6 @@ import {
   type QueryStateProps,
 } from "@geminexus/reactify";
 import { FileTextIcon, PlusIcon } from "lucide-react";
-import { useState } from "react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import atualizando from "../../../examples/query-state/atualizando.example.tsx?raw";
@@ -29,12 +27,9 @@ const emptyInvoices: EmptyConfig = {
   action: { label: "Emitir fatura", icon: <PlusIcon aria-hidden />, onSelect: () => {} },
 };
 
-const responses = [
-  { value: "success", label: "Com faturas" },
-  { value: "pending", label: "Carregando" },
-  { value: "empty", label: "Vazio" },
-  { value: "error", label: "Erro" },
-];
+// A resposta da busca vem de `query`, que não cabe num controle: o controle
+// `query` vale só no preview (`code: false`) e o código segue `invoicesQuery`.
+const responses = ["success", "pending", "empty", "error", "forbidden"];
 
 function queryOf(response: string): DataStateInput<Invoice[]> {
   if (response === "pending") return { status: "pending" };
@@ -42,25 +37,18 @@ function queryOf(response: string): DataStateInput<Invoice[]> {
   if (response === "error") {
     return { status: "error", error: { status: 503, detail: "O servidor não respondeu." } };
   }
+  if (response === "forbidden") return { status: "error", error: { status: 403 } };
   return { status: "success", data: invoices };
 }
 
-type UsageProps = Pick<QueryStateProps<Invoice[]>, "skeleton" | "errorMessage">;
+type UsageProps = Pick<QueryStateProps<Invoice[]>, "skeleton" | "errorMessage"> & {
+  response?: string;
+};
 
-// O Uso troca a resposta da busca por fichas acima da peça; os controles
-// mudam as props que o código mostra.
-function FaturasEmAberto(props: UsageProps) {
-  const [response, setResponse] = useState(["success"]);
+function FaturasEmAberto({ response = "success", ...props }: UsageProps) {
   return (
-    <div className="flex w-80 max-w-full flex-col gap-4">
-      <ChipGroup
-        label="Resposta da busca"
-        items={responses}
-        value={response}
-        onValueChange={setResponse}
-        mandatory
-      />
-      <QueryState {...props} query={queryOf(response[0] ?? "success")} empty={emptyInvoices}>
+    <div className="w-full max-w-md">
+      <QueryState {...props} query={queryOf(response)} empty={emptyInvoices}>
         {(data) => <InvoiceList invoices={data} />}
       </QueryState>
     </div>
@@ -86,6 +74,14 @@ export default defineComponentDoc({
     children: "{(invoices) => <InvoiceList invoices={invoices} />}",
     codeProps: { query: "invoicesQuery", empty: "emptyInvoices" },
     controls: [
+      {
+        prop: "response",
+        kind: "segment",
+        label: "query",
+        options: responses,
+        initial: "success",
+        code: false,
+      },
       {
         prop: "skeleton",
         kind: "switch",

@@ -17,8 +17,19 @@ export type Category = ComponentGroupId;
  * mostra só o que difere do padrão da API.
  */
 export type PlaygroundControl =
-  /** Segmentos, um por opção (`variant`, `density`). */
-  | { prop: string; kind: "segment"; options: readonly string[]; initial?: string; label?: string }
+  /**
+   * Segmentos, um por opção (`variant`, `density`). `code: false`: o controle
+   * vale só no preview e o código não escreve a prop (o estado de uma busca,
+   * que no app vem de `query` e não cabe num controle).
+   */
+  | {
+      prop: string;
+      kind: "segment";
+      options: readonly string[];
+      initial?: string;
+      label?: string;
+      code?: false;
+    }
   /** Segmentos com a amostra da cor (`color`): tom do kit ou cor CSS. */
   | { prop: string; kind: "color"; options: readonly string[]; initial?: string; label?: string }
   /**
