@@ -1,14 +1,14 @@
 import { Stepper } from "@geminexus/reactify";
 
-import { etapasDoCheckout } from "./etapas";
+import { checkoutSteps } from "./etapas";
 
-export default function Clicavel() {
+export default function Clickable() {
   // Só as concluídas e a atual viram botão: dá para voltar, não para pular.
   return (
     <Stepper
       clickable="visited"
       label="Etapas do pedido"
-      steps={etapasDoCheckout}
+      steps={checkoutSteps}
       defaultValue="pagamento"
     />
   );

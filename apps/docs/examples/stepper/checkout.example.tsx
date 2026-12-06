@@ -1,32 +1,32 @@
 import { Button, Card, Stepper, type StepConfig } from "@geminexus/reactify";
 import { useState } from "react";
 
-import { Carrinho, Pagamento } from "./paineis";
+import { CartPanel, PaymentPanel } from "./paineis";
 
 /** Fechar o pedido leva 1 s, como uma chamada ao servidor. */
-const fecharPedido = () => new Promise<void>((resolve) => setTimeout(resolve, 1000));
+const placeOrder = () => new Promise<void>((resolve) => setTimeout(resolve, 1000));
 
 export default function Checkout() {
-  const [recusado, setRecusado] = useState(true);
-  const [fechado, setFechado] = useState(false);
-  const etapas: StepConfig[] = [
-    { id: "carrinho", title: "Carrinho", panel: <Carrinho /> },
+  const [declined, setDeclined] = useState(true);
+  const [placed, setPlaced] = useState(false);
+  const steps: StepConfig[] = [
+    { id: "carrinho", title: "Carrinho", panel: <CartPanel /> },
     {
       id: "pagamento",
       title: "Pagamento",
-      error: recusado,
-      description: recusado ? "Cartão recusado" : undefined,
-      panel: recusado ? (
+      error: declined,
+      description: declined ? "Cartão recusado" : undefined,
+      panel: declined ? (
         <div className="flex flex-col items-start gap-3">
           <p className="text-body">
             O banco recusou o cartão final 4821. Pague com Pix para seguir com o pedido.
           </p>
-          <Button variant="outlined" onClick={() => setRecusado(false)}>
+          <Button variant="outlined" onClick={() => setDeclined(false)}>
             Pagar com Pix
           </Button>
         </div>
       ) : (
-        <Pagamento />
+        <PaymentPanel />
       ),
     },
     {
@@ -38,24 +38,24 @@ export default function Checkout() {
   return (
     <Card
       className="w-full"
-      title={fechado ? "Pedido confirmado" : "Finalize o pedido"}
+      title={placed ? "Pedido confirmado" : "Finalize o pedido"}
       subtitle="Pedido #4821 · 3 itens"
     >
-      {fechado ? (
+      {placed ? (
         <p role="status" className="text-body">
           O QR Code do Pix chegou no e-mail do cliente; o pedido sai assim que o pagamento cair.
         </p>
       ) : (
         <Stepper
           label="Etapas do checkout"
-          steps={etapas}
+          steps={steps}
           defaultValue="pagamento"
           // O pagamento recusado segura a etapa até a pessoa trocar a forma.
-          canAdvance={(id) => id !== "pagamento" || !recusado}
+          canAdvance={(id) => id !== "pagamento" || !declined}
           finishLabel="Confirmar pedido"
           onFinish={async () => {
-            await fecharPedido();
-            setFechado(true);
+            await placeOrder();
+            setPlaced(true);
           }}
         />
       )}

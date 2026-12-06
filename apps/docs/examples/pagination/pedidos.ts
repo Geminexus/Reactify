@@ -1,5 +1,5 @@
 // 47 pedidos da loja, do mais novo ao mais antigo.
-const clientes = [
+const customers = [
   "Mercado Bom Preço",
   "Padaria Pão Quente",
   "Ana Beatriz Costa",
@@ -8,18 +8,18 @@ const clientes = [
   "Empório do Centro",
   "Carla Mendes Ribeiro",
 ];
-const situacoes = ["Em separação", "Despachado", "Entregue"] as const;
+const statuses = ["Em separação", "Despachado", "Entregue"] as const;
 
-export interface Pedido {
+export interface Order {
   id: string;
-  cliente: string;
+  customer: string;
   total: number;
-  situacao: (typeof situacoes)[number];
+  status: (typeof statuses)[number];
 }
 
-export const pedidos: Pedido[] = Array.from({ length: 47 }, (_, indice) => ({
-  id: `#${4821 - indice}`,
-  cliente: clientes[indice % clientes.length],
-  total: 89.9 + ((indice * 137) % 1200),
-  situacao: situacoes[indice % situacoes.length],
+export const orders: Order[] = Array.from({ length: 47 }, (_, index) => ({
+  id: `#${4821 - index}`,
+  customer: customers[index % customers.length],
+  total: 89.9 + ((index * 137) % 1200),
+  status: statuses[index % statuses.length],
 }));

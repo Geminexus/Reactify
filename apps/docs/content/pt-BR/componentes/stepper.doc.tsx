@@ -5,7 +5,7 @@ import assistente from "../../../examples/stepper/assistente.example.tsx?raw";
 import checkout from "../../../examples/stepper/checkout.example.tsx?raw";
 import clicavel from "../../../examples/stepper/clicavel.example.tsx?raw";
 import estados from "../../../examples/stepper/estados.example.tsx?raw";
-import { etapasDoCheckout } from "../../../examples/stepper/etapas";
+import { checkoutSteps } from "../../../examples/stepper/etapas";
 import etapas from "../../../examples/stepper/etapas.ts?raw";
 import indicador from "../../../examples/stepper/indicador.example.tsx?raw";
 import layouts from "../../../examples/stepper/layouts.example.tsx?raw";
@@ -20,7 +20,7 @@ function EtapasDoUso(props: { layout?: StepperLayout; clickable?: boolean | "vis
     <Stepper
       {...props}
       label="Etapas do pedido"
-      steps={etapasDoCheckout}
+      steps={checkoutSteps}
       defaultValue="pagamento"
       className="w-full"
     />
@@ -35,7 +35,7 @@ export default defineComponentDoc({
     "As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir.",
   thumbnail: (
     <div className="w-[30rem]">
-      <Stepper label="Etapas do pedido" steps={etapasDoCheckout} defaultValue="pagamento" />
+      <Stepper label="Etapas do pedido" steps={checkoutSteps} defaultValue="pagamento" />
     </div>
   ),
   thumbnailScale: 0.5,
@@ -43,7 +43,7 @@ export default defineComponentDoc({
     component: EtapasDoUso,
     codeProps: {
       label: '"Etapas do pedido"',
-      steps: "etapasDoCheckout",
+      steps: "checkoutSteps",
       defaultValue: '"pagamento"',
     },
     controls: [
@@ -80,13 +80,13 @@ export default defineComponentDoc({
           classNames={classNames}
           defaultValue="entrega"
           onFinish={() => {}}
-          steps={etapasDoCheckout.slice(0, 3).map((etapa) =>
-            etapa.id === "entrega"
+          steps={checkoutSteps.slice(0, 3).map((step) =>
+            step.id === "entrega"
               ? {
-                  ...etapa,
+                  ...step,
                   panel: <p className="text-body">Rua das Acácias, 128 · Campinas, SP.</p>,
                 }
-              : etapa,
+              : step,
           )}
         />
       </div>

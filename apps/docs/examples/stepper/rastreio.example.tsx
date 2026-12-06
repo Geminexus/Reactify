@@ -1,7 +1,7 @@
 import { Stepper } from "@geminexus/reactify";
 import { ClipboardCheckIcon, HouseIcon, PackageIcon, TruckIcon } from "lucide-react";
 
-export default function Rastreio() {
+export default function Tracking() {
   return (
     <div className="w-full max-w-sm">
       <Stepper
