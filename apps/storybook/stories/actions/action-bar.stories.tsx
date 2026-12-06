@@ -552,6 +552,46 @@ export const RecolherPorPrioridade = meta.story({
   },
 });
 
+export const RecolhidaComAcaoAVista = meta.story({
+  name: "Recolhida com ação à vista",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  // A largura do celular também no modo Docs, onde o viewport não vale.
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-[358px]">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'No celular, com uma ação `overflow: "never"` à vista, o grupo desce inteiro para a própria linha: a ação, "Mais ações" e a primária ficam lado a lado, e a primária cresce.',
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    children: "PED-1044",
+    overflowBelow: 480,
+    primaryAction: sendOrderInvoice,
+    actions: prioritizedOrderActions,
+  },
+  play: async ({ canvasElement }) => {
+    const bar = canvasElement.querySelector<HTMLElement>('[data-slot="action-bar"]');
+    await waitFor(() => expect(bar).toHaveAttribute("data-overflow", "collapsed"));
+    const canvas = within(canvasElement);
+    const tops = ["Imprimir", "Mais ações", "Enviar fatura"].map(
+      (name) => canvas.getByRole("button", { name }).getBoundingClientRect().top,
+    );
+    // As três ações dividem a mesma linha, abaixo do início.
+    await expect(new Set(tops.map(Math.round)).size).toBe(1);
+    const start = bar?.querySelector('[data-slot="action-bar-start"]');
+    await expect(tops[0]).toBeGreaterThanOrEqual(start?.getBoundingClientRect().bottom ?? 0);
+  },
+});
+
 export const RecolherSemPrioridade = meta.story({
   name: "Recolher sem prioridade",
   parameters: {
