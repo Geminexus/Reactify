@@ -338,6 +338,21 @@ function ordered(keys, preferred) {
   return [...keys].sort((a, b) => rank(a) - rank(b));
 }
 
+// A descrição da peça. Quando o nome é também um tipo (o `KitDefaults` é a
+// função e o tipo dos padrões), o docgen junta o TSDoc dos dois: vale só o da
+// função.
+function componentDescription(symbol, fallback) {
+  if (!(symbol.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface))) return fallback;
+  const declaration = symbol.valueDeclaration;
+  const jsDoc = declaration
+    ? ts
+        .getJSDocCommentsAndTags(declaration)
+        .filter((node) => ts.isJSDoc(node))
+        .at(-1)
+    : undefined;
+  return jsDoc ? (ts.getTextOfJSDocComment(jsDoc.comment) ?? "").trim() : fallback;
+}
+
 // A peça tem `@internal` no TSDoc (a tag fica fora da descrição).
 function isInternal(checker, symbol) {
   const own = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
@@ -906,7 +921,7 @@ export function extractApi({ files, entries }) {
       );
       const doc = {
         name,
-        description: component.description,
+        description: componentDescription(target.symbol, component.description),
         import: entry.import,
         props,
         events,
@@ -1058,6 +1073,24 @@ function sourceFiles(dir) {
     .filter((file) => !/\.(stories|test|fixture|fixtures)\.|-examples\./.test(path.basename(file)));
 }
 
+// Os provedores de `lib/` que têm página e API: os outros arquivos de `lib/`
+// são internos ou ficam de fora de propósito (o `ThemeScope`, por ora).
+const providerFiles = ["lib/kit-provider.tsx", "lib/kit-defaults.tsx"];
+
+/**
+ * Os `.tsx` onde o docgen procura peças: os componentes, os primitivos e os
+ * provedores de `lib/` (`KitProvider`, `KitDefaults`).
+ *
+ * @param {string} srcDir o `src` do pacote.
+ */
+export function apiSourceFiles(srcDir) {
+  return [
+    ...sourceFiles(path.join(srcDir, "components")),
+    ...sourceFiles(path.join(srcDir, "primitives")),
+    ...providerFiles.map((file) => path.join(srcDir, file)),
+  ];
+}
+
 // O JSON com recuo, mas cada trecho realçado numa linha só (`highlight` de
 // uma peça, `lines` de um tipo): os tokens, um objeto por linha, triplicariam
 // o arquivo sem ajudar quem o lê.
@@ -1185,10 +1218,7 @@ async function main() {
   const appDir = path.resolve(import.meta.dirname, "..");
   const srcDir = path.resolve(appDir, "../../packages/reactify/src");
   const extracted = extractApi({
-    files: [
-      ...sourceFiles(path.join(srcDir, "components")),
-      ...sourceFiles(path.join(srcDir, "primitives")),
-    ],
+    files: apiSourceFiles(srcDir),
     entries: [
       { index: path.join(srcDir, "index.ts"), import: "@geminexus/reactify", dir: "" },
       {
