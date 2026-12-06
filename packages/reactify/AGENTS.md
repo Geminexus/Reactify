@@ -794,7 +794,9 @@ em todo breakpoint; `base` é o celular; breakpoint não citado herda do menor
 citado; sem `base`, vale o padrão da peça. `mobile` é atalho do
 `display.mobileBreakpoint` do provider: vale abaixo dele e, acima, volta ao
 padrão. Misturar `mobile` com `sm`…`xl` no mesmo objeto gera `console.error`
-em dev.
+em dev. `mobile` é o aparelho: segue sempre a tela, mesmo dentro de um painel,
+de uma drawer ou de um cartão contêiner (`hide="mobile"` numa drawer estreita
+numa tela de 1440 px não esconde); só `base` e `sm`…`xl` seguem o contêiner.
 
 ```tsx
 <Button block={{ mobile: true }}>Salvar endereço</Button>
@@ -816,7 +818,10 @@ FormDialog), `mode` (Drawer), `gap`/`align`/`justify` (Row, Stack),
 `cols`/`offset`/`order`/`alignSelf` (Col), `columns` (List), `fieldColumns`
 (TableFilters) e `colSpan` dos campos. `variant`, `color`, `disabled` e
 `loading` não: objeto neles avisa em dev e fica no padrão. Só-ícone por
-breakpoint (`size={{ mobile: "icon" }}`, `iconOnly`) exige `aria-label`.
+breakpoint (`size={{ mobile: "icon" }}`) exige `aria-label`, e ele contém o
+texto do rótulo visível (rótulo "Imprimir", `aria-label="Imprimir pedido"`):
+quem fala o que vê acha o botão (WCAG 2.5.3). No `iconOnly` do ButtonToggle, o
+nome já é o `label` do item.
 
 **Esconder.** Toda peça do kit aceita `hide`, resolvido por CSS:
 `hide` (sempre), `hide={semPermissao}`, `hide="md"` (do `md` para cima, o
@@ -829,6 +834,10 @@ Drawer temporária aberta nunca se esconde. Num elemento nativo, use
 ```tsx
 <span className={hideClass("mobile")}>Exportar pedidos</span>
 ```
+
+`hide` é visual: o campo escondido segue no formulário, valida no envio, e o
+foco de erro iria a um elemento com `display: none`. Para tirar um campo do
+formulário, não o renderize.
 
 **Padrões por breakpoint.** O `KitDefaults` aceita o mesmo formato nas mesmas
 props: `{ Button: { block: { mobile: true } }, Stack: { gap: { base: "sm", md: "lg" } }, global: { density: { base: "compact", lg: "default" } } }`.
@@ -844,7 +853,15 @@ numa drawer de 320 px fica em pilha. `Card` e `Dialog` viram contêiner só com
 `Dialog`, a tela. `breakpointsOf="screen"` volta à tela em qualquer um. O
 conteúdo em portal (popover, menu, tooltip, select) segue sempre a tela. As
 colunas da `List` e o `fieldColumns` da `TableFilters` seguem a largura da
-própria grade.
+própria grade (lá, também o `mobile`).
+
+O contêiner é CSS de verdade: os painéis do `SplitLayout` e a `Drawer` (e o
+`Card` e o `Dialog` com `breakpointsOf="container"`) ganham `@container`
+(`container-type: inline-size`). Ali dentro, a variante `@md:` do app passa a
+consultar o painel, não um contêiner de fora; e, nos motores que aplicam a
+contenção, um `position: fixed` interno ancora no painel e nasce um contexto
+de empilhamento. Se isso atrapalhar, `breakpointsOf="screen"` tira o
+contêiner.
 
 **No servidor** vale a `base`: as props resolvidas por CSS não piscam; as que
 mudam a árvore por JS (`Tabs.direction`, `layout` do `Stepper`, da `List` e
@@ -877,8 +894,9 @@ const directionTables = {
 const classes = useResponsiveClasses(direction, directionTables, "column");
 ```
 
-O `hideClass` segue a tela e o `mobile` no `md`; dentro de um escopo de
-contêiner ou com outro breakpoint de celular, passe
+O `hideClass` segue a tela e o `mobile` no `md` (o `mobile` segue a tela em
+qualquer escopo); dentro de um escopo de contêiner ou com outro breakpoint de
+celular, passe
 `{ scope: useResponsiveScope(), mobileBreakpoint }`. `ResponsiveScopeProvider` (`scope`,
 `container`) cria o escopo numa peça própria que é contêiner.
 
