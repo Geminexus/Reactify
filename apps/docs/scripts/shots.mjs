@@ -9,11 +9,18 @@
 // iframe carregam antes da captura. Página mais alta que três telas sai
 // também cortada em telas (`…-p1.png`, `…-p2.png`), legíveis uma a uma.
 //
+// Antes de abrir o navegador, espera o site responder estável (duas respostas
+// 200 seguidas, sem 5xx) por até WAIT segundos. Depois de capturar, reprova a
+// página vazia.
+//
 // Variáveis: PAGES (obrigatória, caminhos separados por espaço), WIDTHS
 // (padrão "390 820 1440"), THEMES (padrão "light dark"), BASE (padrão
-// http://localhost:16108), FULL ("0" captura só a primeira tela) e JOBS
-// (capturas em paralelo, padrão 4).
-import { mkdirSync } from "node:fs";
+// http://localhost:16108), FULL ("0" captura só a primeira tela), JOBS
+// (capturas em paralelo, padrão 4), WAIT (segundos de espera pelo site,
+// padrão 90) e STATIC_DIR (serve esta pasta de build estático, num servidor
+// próprio, em vez de usar o BASE: o `make docs:shots STATIC=1`).
+import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
+import { createServer } from "node:http";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
@@ -41,9 +48,18 @@ export function tilesOf(total, screen) {
 }
 
 /** O que a captura achou de errado, em texto; lista vazia é captura limpa. */
-export function notesOf({ status, overflowX, doubleScroll, errors, clips = [], collapses = [] }) {
+export function notesOf({
+  status,
+  overflowX,
+  doubleScroll,
+  errors,
+  clips = [],
+  collapses = [],
+  empty,
+}) {
   const notes = [];
   if (status >= 400) notes.push(`HTTP ${status}`);
+  if (empty) notes.push(`página vazia: ${empty}`);
   if (overflowX > 0) notes.push(`rolagem lateral de ${overflowX}px`);
   if (doubleScroll > 0) {
     notes.push(
@@ -62,6 +78,34 @@ export function notesOf({ status, overflowX, doubleScroll, errors, clips = [], c
   }
   if (errors.length > 0) notes.push(`${errors.length} erro(s) no console: ${errors[0]}`);
   return notes;
+}
+
+/**
+ * Se a página saiu vazia, o motivo; `undefined` se tem conteúdo. A página do
+ * site precisa de texto e altura mínimos no `main`; o exemplo isolado
+ * (`/_exemplo/…`, `/_uso/…`), de ao menos um elemento visível com tamanho.
+ */
+export function emptyReason(page, { text, height, visible }) {
+  if (/^\/?_(exemplo|uso)\//.test(page)) {
+    return visible > 0 ? undefined : "o exemplo não desenhou nenhum elemento visível";
+  }
+  if (text < MIN_TEXT || height < MIN_HEIGHT) {
+    return `${text} caractere(s) de texto e ${height}px de altura no conteúdo (mínimo ${MIN_TEXT} e ${MIN_HEIGHT}px)`;
+  }
+  return undefined;
+}
+
+/** Texto e altura mínimos do conteúdo de uma página do site (a 404 tem mais). */
+const MIN_TEXT = 80;
+const MIN_HEIGHT = 200;
+
+/**
+ * Se a sequência de respostas do site já está estável: as `needed` últimas
+ * são 200. Um 5xx (o 504 do dev ainda compilando) zera a contagem.
+ */
+export function isStable(statuses, needed = 2) {
+  if (statuses.length < needed) return false;
+  return statuses.slice(-needed).every((status) => status === 200);
 }
 
 function list(value, fallback) {
@@ -130,6 +174,22 @@ function collapsed() {
   return found;
 }
 
+// O conteúdo da página, para o teste de página vazia: texto e altura do
+// `main` (ou do `body`, sem ele) e quantos elementos visíveis com tamanho há.
+function contentOf() {
+  const root = globalThis.document.querySelector("main") ?? globalThis.document.body;
+  const text = (root?.innerText ?? "").replace(/\s+/g, " ").trim().length;
+  const height = Math.round(root?.scrollHeight ?? 0);
+  let visible = 0;
+  for (const element of globalThis.document.body?.querySelectorAll("*") ?? []) {
+    if (["SCRIPT", "STYLE", "LINK", "META", "TEMPLATE"].includes(element.tagName)) continue;
+    const rect = element.getBoundingClientRect();
+    if (rect.width >= 4 && rect.height >= 4) visible += 1;
+    if (visible > 0) break;
+  }
+  return { text, height, visible };
+}
+
 // Espera cada iframe da página (os exemplos) terminar de carregar e hidratar.
 async function waitForFrames(tab) {
   for (const frame of tab.frames().slice(1)) {
@@ -186,6 +246,7 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       const narrow = await frame.evaluate(collapsed).catch(() => []);
       collapses.push(...narrow.map((item) => `${where}${item}`));
     }
+    const empty = emptyReason(page, await tab.evaluate(contentOf));
     total = Math.min(
       Math.max(total, await tab.evaluate(() => globalThis.document.documentElement.scrollHeight)),
       MAX_HEIGHT,
@@ -207,6 +268,7 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       errors,
       clips,
       collapses,
+      empty,
     });
     return { file, tiles: tiles.length, notes };
   } finally {
@@ -222,18 +284,38 @@ async function main() {
   }
   const widths = list(process.env.WIDTHS, ["390", "820", "1440"]).map(Number);
   const themes = list(process.env.THEMES, ["light", "dark"]);
-  const base = (process.env.BASE || "http://localhost:16108").replace(/\/$/, "");
+  let base = (process.env.BASE || "http://localhost:16108").replace(/\/$/, "");
   const fullPage = process.env.FULL !== "0";
   const jobs = Math.max(1, Number(process.env.JOBS) || 4);
   const outDir = path.resolve(".cache/shots");
   mkdirSync(outDir, { recursive: true });
 
-  // O site de pé antes de abrir o navegador: sem ele, a mensagem diz o que fazer.
-  try {
-    await fetch(base, { method: "HEAD" });
-  } catch {
-    console.error(`O site não responde em ${base}. Suba com \`make docs:up\` e rode de novo.`);
-    process.exit(1);
+  const server = process.env.STATIC_DIR ? await serveStatic(process.env.STATIC_DIR) : undefined;
+  if (server) base = server.base;
+
+  // O site de pé e estável antes de abrir o navegador: o dev sob carga
+  // responde 504 (ou uma página em branco) enquanto compila, e a captura
+  // sairia vazia. Sem resposta no prazo, a mensagem diz o que fazer.
+  const wait = Math.max(1, Number(process.env.WAIT) || 90);
+  const probe = `${base}${pages[0].startsWith("/") ? pages[0] : `/${pages[0]}`}`;
+  const statuses = [];
+  const deadline = Date.now() + wait * 1000;
+  while (!isStable(statuses)) {
+    if (Date.now() > deadline) {
+      const last = statuses.at(-1);
+      console.error(
+        last === undefined
+          ? `O site não responde em ${base} depois de ${wait}s. Suba com \`make docs:up\` e rode de novo.`
+          : `O site em ${base} não estabilizou em ${wait}s (últimas respostas: ${statuses.slice(-4).join(", ")}). Veja o log do \`make docs:up\`; com a máquina carregada, tente WAIT=180.`,
+      );
+      process.exit(1);
+    }
+    const status = await fetch(probe, { signal: AbortSignal.timeout(30_000) })
+      .then((response) => response.status)
+      .catch(() => undefined);
+    if (status === undefined) statuses.length = 0;
+    else statuses.push(status);
+    if (!isStable(statuses)) await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 
   const queue = pages.flatMap((page) =>
@@ -257,14 +339,85 @@ async function main() {
     await Promise.all(Array.from({ length: jobs }, worker));
   } finally {
     await browser.close();
+    server?.close();
   }
 
   if (problems.length > 0) {
     console.log(`\n${problems.length} captura(s) com problema:`);
     for (const problem of problems) console.log(`- ${problem}`);
+    // O dev reotimizou as dependências no meio da captura (logo depois de
+    // subir ou de mudar o config): a página não hidrata, e o resto da lista
+    // é efeito disso.
+    if (problems.some((problem) => problem.includes("Outdated Optimize Dep"))) {
+      console.log(
+        "\nO site de dev reotimizou as dependências durante a captura (504 Outdated Optimize Dep): rode de novo, ou capture sobre o build com STATIC=1.",
+      );
+    }
     process.exit(1);
   }
-  console.log("\nNenhuma rolagem lateral, rolagem dupla, corte nem erro de console.");
+  console.log("\nNenhuma página vazia, rolagem lateral, rolagem dupla, corte nem erro de console.");
+}
+
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".data": "text/x-script",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+};
+
+/**
+ * O arquivo do build estático para um caminho da URL: o próprio arquivo ou o
+ * `index.html` da pasta da rota (a pré-renderização grava assim).
+ */
+export function staticFileOf(dir, pathname) {
+  const clean = path.normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, "");
+  const full = path.join(dir, clean);
+  if (!full.startsWith(path.resolve(dir))) return undefined;
+  if (existsSync(full) && statSync(full).isFile()) return full;
+  const index = path.join(full, "index.html");
+  return existsSync(index) ? index : undefined;
+}
+
+// Serve a pasta do build estático (o `client` do `docs:build`) numa porta
+// livre, só para as capturas: sem `vite preview` nem porta fixa que brigue
+// com o site de dev.
+function serveStatic(dir) {
+  const root = path.resolve(dir);
+  if (!existsSync(path.join(root, "index.html"))) {
+    console.error(
+      `STATIC_DIR=${dir}: sem index.html; gere o build antes (make docs:shots STATIC=1).`,
+    );
+    process.exit(1);
+  }
+  const server = createServer((request, response) => {
+    const { pathname } = new URL(request.url ?? "/", "http://localhost");
+    const file = staticFileOf(root, pathname);
+    const notFound = path.join(root, "404.html");
+    const target = file ?? (existsSync(notFound) ? notFound : undefined);
+    if (!target) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(file ? 200 : 404, {
+      "content-type": contentTypes[path.extname(target)] ?? "application/octet-stream",
+    });
+    createReadStream(target).pipe(response);
+  });
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      console.log(`build estático de ${dir} em http://127.0.0.1:${port}`);
+      resolve({ base: `http://127.0.0.1:${port}`, close: () => server.close() });
+    });
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();

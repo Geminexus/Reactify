@@ -107,6 +107,14 @@ export default defineConfig({
   // pacote: uma cópia só do kit e HMR sem build (o `tsconfig.json` tem os
   // `paths` equivalentes).
   resolve: { alias: kitAlias(path.resolve(import.meta.dirname, "../../packages/reactify/src")) },
-  // Docker com bind mount: sem polling o dev não vê edição do host.
-  server: { watch: { usePolling: true, interval: 300 } },
+  // Docker com bind mount: sem polling o dev não vê edição do host. As pastas
+  // de build (`build`, `build-e2e`, `build-agent-guide`, `build-shots`) ficam
+  // fora: milhares de arquivos lidos a cada 300 ms, sem nada que o dev use.
+  server: {
+    watch: {
+      usePolling: true,
+      interval: 300,
+      ignored: [path.join(import.meta.dirname, "build*/**")],
+    },
+  },
 });

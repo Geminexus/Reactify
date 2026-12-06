@@ -39,6 +39,7 @@ export default tseslint.config(
       "build",
       "build-e2e",
       "build-agent-guide",
+      "build-shots",
       ".react-router",
       "test-results",
       "playwright-report",
