@@ -26,8 +26,8 @@ demanda: **leia o guia antes de mexer na área dele**.
   tarball, `DESIGN.md` (sistema visual) e `PRODUCT.md` (produto).
 - `apps/docs/`: o site de docs (React Router com pré-renderização):
   `content/<idioma>/`, `examples/`, `app/`, `scripts/` (API) e `e2e/`.
-- `apps/storybook/`: a bancada de estados (Storybook 11): `.storybook/`,
-  `stories/<seção>/` e `legacy/` (MDX antigas, fora do build).
+- `apps/storybook/`: a bancada de estados (Storybook 11): `.storybook/` e
+  `stories/<seção>/`.
 - `apps/playground/`: app consumidor que resolve o pacote só pelo `exports`
   do `dist`.
 - `.claude/`: agentes `impeccable-*`, hooks (formatam o arquivo editado e
