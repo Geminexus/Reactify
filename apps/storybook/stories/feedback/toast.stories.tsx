@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { PackageIcon } from "lucide-react";
 
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import {
@@ -61,27 +60,8 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `Notificação passageira de algo que acabou de acontecer.
-
-O \`KitProvider\` da raiz já monta o host; chame \`toast("Pedido arquivado")\` (neutro, sem ícone) ou
-\`toast.success\`, \`toast.info\`, \`toast.warning\` e \`toast.error\` (título, \`description\`, \`action\`,
-\`duration\`, \`id\`, \`onClose\`). \`toast.loading\` fica até um toast de mesmo \`id\` o trocar, e
-\`toast.promise\` acompanha uma promessa: carregando, depois sucesso ou erro.
-Sem o provider na raiz, monte um \`<Toaster />\` uma vez.
-
-**Quando usar**
-- Confirmar uma ação ("Pedido salvo") ou avisar uma falha que não bloqueia a tela.
-
-**Fechar**
-- O X fica visível e arrastar para o lado também dispensa; \`dismissible: false\` tira os dois.
-
-**Responsividade**
-- A partir de 600px, o toast tem largura fixa no canto escolhido em \`position\`.
-- Abaixo de 600px, ocupa a largura da tela (menos a margem) e só vale o lado de cima ou de baixo de \`position\`.
-
-**Quando não usar**
-- Aviso que precisa continuar visível: use \`Alert\`.
-- Decisão que exige resposta: use \`confirm()\`.`,
+        component:
+          "Notificação passageira, disparada por `toast()` no host que o `KitProvider` monta.",
       },
     },
   },
@@ -129,50 +109,6 @@ export const Playground = meta.story({
   ),
 });
 
-/** `icon` troca o ícone do tom por outro; `icon={false}` o tira. */
-export const Icone = meta.story({
-  name: "Ícone",
-  render: () => (
-    <Example
-      fire={() => toast.success("Fatura #1093 emitida", { icon: <PackageIcon aria-hidden /> })}
-    >
-      <Frame>
-        <ToastCard
-          tone="success"
-          title="Pedido enviado"
-          icon={<PackageIcon aria-hidden />}
-          onDismiss={noop}
-        />
-      </Frame>
-      <Frame>
-        <ToastCard tone="warning" title="Estoque baixo" icon={false} onDismiss={noop} />
-      </Frame>
-    </Example>
-  ),
-});
-
-/** Sem ícone e com as cores do popover: o aviso que não é bom nem ruim. */
-export const Neutro = meta.story({
-  render: () => (
-    <Example
-      fire={() =>
-        toast("Pedido arquivado", {
-          action: { label: "Desfazer", onSelect: () => toast.success("Pedido restaurado") },
-        })
-      }
-    >
-      <Frame>
-        <ToastCard
-          tone="neutral"
-          title="Pedido arquivado"
-          action={{ label: "Desfazer", onSelect: noop }}
-          onDismiss={noop}
-        />
-      </Frame>
-    </Example>
-  ),
-});
-
 /** Os seis tons: cada um tem texto, e os com significado têm ícone; a cor nunca é a única pista. */
 export const Tons = meta.story({
   render: () => (
@@ -204,39 +140,6 @@ export const Tons = meta.story({
       </Frame>
       <Frame>
         <ToastCard tone="loading" title="Exportando clientes" onDismiss={noop} />
-      </Frame>
-    </Example>
-  ),
-});
-
-/** A ação roda o callback e dispensa o toast. */
-export const ComAcao = meta.story({
-  name: "Com ação",
-  render: () => (
-    <Example
-      fire={() =>
-        toast.info("Pedido arquivado", {
-          description: "Ele sai da lista de pedidos abertos.",
-          action: { label: "Desfazer", onSelect: () => toast.success("Pedido restaurado") },
-        })
-      }
-    >
-      <Frame>
-        <ToastCard
-          tone="info"
-          title="Pedido arquivado"
-          description="Ele sai da lista de pedidos abertos."
-          action={{ label: "Desfazer", onSelect: noop }}
-          onDismiss={noop}
-        />
-      </Frame>
-      <Frame>
-        <ToastCard
-          tone="success"
-          title="Fatura #1093 emitida"
-          action={{ label: "Ver fatura", onSelect: noop }}
-          onDismiss={noop}
-        />
       </Frame>
     </Example>
   ),

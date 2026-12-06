@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { expect } from "storybook/test";
-import { BellRingIcon, TruckIcon } from "lucide-react";
 
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import {
@@ -94,25 +93,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Aviso fixo dentro da página.
-
-**Quando usar**
-- Para algo que a pessoa precisa saber e que continua valendo enquanto ela está na tela.
-- \`danger\` e \`warning\` são anunciados na hora pelo leitor de tela.
-- Com \`closable\`, a pessoa dispensa o aviso no X ou arrastando para o lado (além de 80px); o aviso some sozinho, sem estado no app. \`onExited\` avisa o fim da saída, para tirar o aviso da lista.
-
-**Customização**
-- \`variant\`: \`tonal\` (padrão), \`outlined\` ou \`flat\`; \`color\` troca a cor do tom por outro tom do kit ou por uma cor livre.
-- \`icon\` troca o ícone do tom; \`icon={false}\` tira o ícone.
-- \`actions\` recebe botões; com \`color="currentColor"\` no Button, a ação herda a cor do aviso em qualquer variante.
-
-**Responsividade**
-- O aviso ocupa a largura do contêiner em toda tela; o texto quebra em linhas e as ações quebram para a linha de baixo quando não cabem.
-- Abaixo de 640px (\`sm\`), o X do dispensável ganha a área de toque de 44px.
-
-**Quando não usar**
-- Para confirmar uma ação que acabou de acontecer: use \`toast\`.
-- Para erro de carregamento de lista: use \`QueryState\`.`,
+        component: "Aviso fixo na página, em quatro tons; dispensável com `closable`.",
       },
     },
   },
@@ -146,8 +127,7 @@ const toneExamples: ReadonlyArray<{ tone: AlertTone; title: string; detail: stri
 const variants: ReadonlyArray<AlertVariant> = ["tonal", "outlined", "flat"];
 
 /** Os quatro tons em cada variante; o ícone e o texto dizem o tom, não só a cor. */
-export const TonsEVariantes = meta.story({
-  name: "Tons e variantes",
+export const Variantes = meta.story({
   parameters: { layout: "padded" },
   render: () => (
     <div className="grid gap-6 lg:grid-cols-3">
@@ -161,100 +141,6 @@ export const TonsEVariantes = meta.story({
           ))}
         </div>
       ))}
-    </div>
-  ),
-});
-
-/** `color` troca a cor do tom: outro tom do kit ou uma cor livre (o AA fica com quem passa a cor). */
-export const Cores = meta.story({
-  parameters: { layout: "padded" },
-  render: () => (
-    <div className="flex max-w-xl flex-col gap-3">
-      <Alert tone="info" color="primary" title="Nova versão do catálogo">
-        Os preços de dezembro já valem para os pedidos novos.
-      </Alert>
-      <Alert tone="info" color="neutral" variant="outlined" title="Manutenção programada">
-        O painel de faturas fica fora do ar domingo, das 2h às 4h.
-      </Alert>
-      <Alert tone="info" color="progress" variant="flat" title="Importação em andamento">
-        1.240 de 3.000 produtos importados.
-      </Alert>
-      {/* Cor livre no `flat`: texto branco sobre a cor, que passa AA nos dois
-          temas. No `tonal` e no `outlined` o texto é a própria cor, sobre o
-          fundo da página: uma cor só raramente passa AA no claro e no escuro. */}
-      <Alert tone="success" color="#0f766e" variant="flat" title="Cor livre">
-        Fundo na cor passada, texto branco; o ícone segue o tom de sucesso.
-      </Alert>
-    </div>
-  ),
-});
-
-/** Ícone próprio de qualquer biblioteca, ou nenhum com `icon={false}`. */
-export const Icones = meta.story({
-  name: "Ícones",
-  parameters: { layout: "padded" },
-  render: () => (
-    <div className="flex max-w-xl flex-col gap-3">
-      <Alert tone="info" icon={<TruckIcon />} title="Entrega a caminho">
-        O pedido #4821 saiu para entrega com a transportadora.
-      </Alert>
-      <Alert tone="warning" icon={<BellRingIcon />} variant="outlined" title="Lembrete de cobrança">
-        A fatura de novembro vence em 2 dias.
-      </Alert>
-      <Alert tone="success" icon={false} title="Sem ícone">
-        O título carrega o tom sozinho: escreva-o sem depender da cor.
-      </Alert>
-      <Alert tone="info" icon={false}>
-        Aviso só com texto, sem título nem ícone, para uma nota curta dentro de um formulário.
-      </Alert>
-    </div>
-  ),
-});
-
-/** Ações abaixo do texto. `color="currentColor"` faz o botão herdar a cor do aviso. */
-export const ComAcoes = meta.story({
-  name: "Com ações",
-  parameters: { layout: "padded" },
-  render: () => (
-    <div className="flex max-w-xl flex-col gap-3">
-      <Alert
-        tone="danger"
-        title="Pagamento recusado"
-        actions={
-          <>
-            <Button size="sm" variant="outlined" color="currentColor">
-              Trocar cartão
-            </Button>
-            <Button size="sm" variant="text" color="currentColor">
-              Falar com o suporte
-            </Button>
-          </>
-        }
-      >
-        O banco recusou o cartão final 4242 na fatura #1093.
-      </Alert>
-      <Alert
-        tone="warning"
-        variant="flat"
-        title="Assinatura vence em 3 dias"
-        actions={
-          <Button size="sm" variant="outlined" color="currentColor">
-            Renovar agora
-          </Button>
-        }
-      >
-        Renove para não perder o acesso ao histórico de pedidos.
-      </Alert>
-      <Alert
-        tone="info"
-        variant="outlined"
-        title="Novo cliente aguardando aprovação"
-        actions={
-          <Button size="sm" variant="outlined" color="currentColor">
-            Revisar cadastro
-          </Button>
-        }
-      />
     </div>
   ),
 });
@@ -349,51 +235,6 @@ function DismissibleDemo() {
     </div>
   );
 }
-
-/** `actions` em função recebe `close`: a ação fecha o aviso sem estado no app. */
-export const FechaPelaAcao = meta.story({
-  name: "Fecha pela ação",
-  parameters: { layout: "padded" },
-  render: () => (
-    <div className="flex max-w-xl flex-col gap-3">
-      <Alert
-        tone="info"
-        title="Pedido em separação"
-        actions={({ close }) => (
-          <Button size="sm" variant="outlined" color="currentColor" onClick={close}>
-            Entendi
-          </Button>
-        )}
-      >
-        O pedido #4821 sai do estoque amanhã às 9h.
-      </Alert>
-    </div>
-  ),
-});
-
-/** `density` compacta e a faixa lateral `border="start"` na cor sólida do tom. */
-export const DensidadeEFaixa = meta.story({
-  name: "Densidade e faixa lateral",
-  parameters: { layout: "padded" },
-  render: () => (
-    <div className="flex max-w-xl flex-col gap-3">
-      {toneExamples.map((example) => (
-        <Alert
-          key={example.tone}
-          tone={example.tone}
-          density="compact"
-          border="start"
-          title={example.title}
-        >
-          {example.detail}
-        </Alert>
-      ))}
-      <Alert tone="info" density="comfortable" rounded="lg" title="Confortável">
-        Mais respiro, com o raio menor.
-      </Alert>
-    </div>
-  ),
-});
 
 /** A faixa lateral vence o fio do `tonal` e do `outlined`: a borda inicial sai na cor do tom. */
 export const FaixaVenceOFio = meta.story({

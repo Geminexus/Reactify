@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { expect } from "storybook/test";
 
 import { ListItem } from "@geminexus/reactify/components/data/list/list-item";
@@ -64,23 +63,8 @@ const meta = preview.type<{ args: PresetControls }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `Lugar do conteúdo enquanto ele carrega.
-
-Sem \`preset\` é o bloco simples: só a forma, decorativo, e quem o usa anuncia o carregamento. Com \`preset\` é o lugar inteiro de uma região: anuncia "Carregando" para o leitor de tela e esconde as formas.
-
-- \`text\`: \`lines\` linhas, a última mais curta.
-- \`table\`: cabeçalho e \`rows\` linhas × \`columns\` colunas. Abaixo de 672px de contêiner vira cartões, como a \`DataTable\`.
-- \`list\`: \`rows\` itens, com ou sem \`avatar\`.
-- \`card\`: título e \`lines\` linhas, com ou sem \`avatar\`.
-- \`avatar\`: o círculo de 40px.
-
-**Quando usar**
-- Quando se conhece a forma do conteúdo (tabela, lista, cartão): o esqueleto copia essa forma.
-
-**Quando não usar**
-- Para ação em andamento: use \`Button loading\`.
-- Para tarefa longa com porcentagem: use \`Progress\`.
-- Para recarga com dado na tela: mantenha o dado e mostre uma barra (\`Progress\` indeterminado), como a \`DataTable\`.`,
+        component:
+          "Lugar do conteúdo enquanto ele carrega: o bloco simples ou um preset que anuncia o carregamento.",
       },
     },
   },
@@ -98,30 +82,17 @@ export const Playground = meta.story({
   ],
 });
 
-export const Bloco = meta.story({
-  name: "Bloco simples",
-  args: { className: "h-6 w-64" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Sem `preset`: só a forma, no tamanho que `className` der. Decorativo; quem o usa anuncia o carregamento.",
-      },
-    },
-  },
-});
-
-export const Texto = meta.story({
+/** Os presets e o bloco simples, lado a lado. */
+export const Variantes = meta.story({
   render: () => (
-    <div className="grid w-3xl max-w-full gap-8 sm:grid-cols-2">
-      <section className="flex flex-col gap-2">
-        <h3 className="text-meta font-semibold text-muted-foreground">Descrição do produto</h3>
-        <Skeleton preset="text" lines={4} />
-      </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-meta font-semibold text-muted-foreground">Observação da fatura</h3>
-        <Skeleton preset="text" lines={1} />
-      </section>
+    <div className="grid w-4xl max-w-full gap-8 sm:grid-cols-2">
+      <Skeleton preset="text" lines={4} />
+      <Skeleton preset="list" rows={3} avatar />
+      <Skeleton preset="card" lines={2} avatar />
+      <div className="flex items-center gap-3">
+        <Skeleton preset="avatar" />
+        <Skeleton className="h-4 w-40" />
+      </div>
     </div>
   ),
 });
@@ -193,93 +164,6 @@ export const TabelaCelular = meta.story({
     docs: {
       description: {
         story: "No contêiner abaixo de 672px a tabela vira cartões: título e duas linhas.",
-      },
-    },
-  },
-});
-
-export const Lista = meta.story({
-  render: () => (
-    <div className="grid w-3xl max-w-full gap-8 sm:grid-cols-2">
-      <section className="flex flex-col gap-2">
-        <h3 className="text-meta font-semibold text-muted-foreground">Clientes (com avatar)</h3>
-        <Skeleton preset="list" rows={4} avatar />
-      </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-meta font-semibold text-muted-foreground">Tarefas (sem avatar)</h3>
-        <Skeleton preset="list" rows={6} />
-      </section>
-    </div>
-  ),
-});
-
-export const Cartao = meta.story({
-  name: "Cartão",
-  render: () => (
-    <div className="grid w-4xl max-w-full gap-4 sm:grid-cols-3">
-      <Skeleton preset="card" avatar lines={2} />
-      <Skeleton preset="card" lines={4} />
-      <Skeleton preset="card" lines={0} />
-    </div>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Perfil de cliente (com avatar), resumo de pedido (quatro linhas) e cartão só de título (`lines={0}`).",
-      },
-    },
-  },
-});
-
-export const Avatar = meta.story({
-  render: () => (
-    <div className="flex items-center gap-3">
-      <Skeleton preset="avatar" />
-      <Skeleton className="h-4 w-40" />
-    </div>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O preset `avatar` anuncia o carregamento; o traço ao lado é o bloco simples, decorativo.",
-      },
-    },
-  },
-});
-
-function Wrapper() {
-  const [loading, setLoading] = useState(true);
-  return (
-    <div className="flex w-80 max-w-full flex-col gap-3">
-      <button
-        type="button"
-        className="self-start rounded-md border border-border px-3 py-1 text-ui"
-        onClick={() => setLoading((current) => !current)}
-      >
-        {loading ? "Mostrar o pedido" : "Voltar a carregar"}
-      </button>
-      <Skeleton preset="card" lines={2} loading={loading}>
-        <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3">
-          <h3 className="text-ui font-semibold">Pedido 1042</h3>
-          <p className="text-ui text-muted-foreground">
-            3 itens, entrega prevista para sexta-feira.
-          </p>
-        </div>
-      </Skeleton>
-    </div>
-  );
-}
-
-export const Envoltorio = meta.story({
-  name: "Envoltório",
-  render: () => <Wrapper />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O esqueleto guarda o lugar dos `children`: com `loading` ele desenha o preset; sem, só o conteúdo, sem a região “Carregando”.",
       },
     },
   },

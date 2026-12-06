@@ -1,9 +1,6 @@
-import { useEffect, useState } from "react";
 import { expect, within } from "storybook/test";
 
 import { Progress } from "@geminexus/reactify/components/feedback/progress/progress";
-import { Card } from "@geminexus/reactify/components/content/card/card";
-import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import preview from "../../.storybook/preview";
 
 const meta = preview.meta({
@@ -62,24 +59,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Progresso de uma tarefa longa: barra (\`linear\`) ou anel (\`circular\`), com valor conhecido ou indeterminado.
-
-**Quando usar**
-- Importação, envio de arquivo ou geração de relatório com porcentagem conhecida.
-- Sem saber quanto falta, omita \`value\`: a barra mostra um traço que percorre a trilha e o anel, um arco que gira.
-- O anel cabe onde não há largura (ao lado de um título, dentro de um item de lista).
-
-**Quando não usar**
-- Carregar uma tela: use \`Skeleton\`.
-- Ação curta de botão: use \`Button loading\`.
-
-**Comportamento**
-- A cor padrão é o índigo de andamento (\`progress\`), nunca o azul da marca; \`color\` aceita outro tom ou uma cor livre.
-- A mudança de valor anima com a duração base; com movimento reduzido, troca direto. O indeterminado fica parado, cheio e esmaecido.
-- O leitor de tela ouve o rótulo e o valor (\`aria-valuenow\`); sem valor, nenhum número.
-- Não muda de layout por tamanho de tela: a barra ocupa a largura do contêiner e o anel tem o diâmetro de \`size\` (56px no padrão) em qualquer tela. \`--progress-size\` segue valendo como sobrescrita do diâmetro por \`className\`.
-- Sem \`label\`, o nome é “Carregando” e o rótulo fica oculto. Com \`max\` diferente de 100, o valor mostrado é a porcentagem de \`value/max\`, ou o texto de \`formatValue\`.
-- Anel abaixo de 56px não mostra o valor: a porcentagem não cabe.`,
+        component:
+          "Progresso de uma tarefa longa, em barra ou em anel, com valor ou indeterminado.",
       },
     },
   },
@@ -155,120 +136,6 @@ export const Tamanhos = meta.story({
       description: {
         story:
           "Anel de 32, 56 e 80px e trilho de 4, 6 e 10px; um número vale em px. O traço do anel cresce junto com o diâmetro. O anel abaixo de 56px não mostra o valor.",
-      },
-    },
-  },
-});
-
-export const Maximo = meta.story({
-  name: "Máximo e texto do valor",
-  render: () => (
-    <div className="flex w-full max-w-md flex-col gap-4">
-      <Progress
-        label="Enviando arquivos"
-        value={3}
-        max={18}
-        formatValue={(value, max) => `${value} de ${max} arquivos`}
-      />
-      <Progress label="Conferindo itens do pedido" value={9} max={18} />
-      <Progress value={65} />
-    </div>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`formatValue` troca o texto mostrado e anunciado. Sem ele, `max` diferente de 100 mostra a porcentagem. O último não tem `label`: o nome é “Carregando” e o rótulo fica oculto.",
-      },
-    },
-  },
-});
-
-export const Cores = meta.story({
-  render: () => (
-    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
-      {kitTones.map((tone) => (
-        <Progress key={tone} label={`Tom ${tone}`} value={60} color={tone} />
-      ))}
-      <Progress label="Cor livre #2f6f5e" value={60} color="#2f6f5e" />
-      <Progress label="Cor livre no anel" value={60} color="#2f6f5e" type="circular" />
-    </div>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Todos os tons do kit e uma cor livre. Use a cor para o significado (sucesso, aviso), não para enfeitar: o padrão serve para quase tudo.",
-      },
-    },
-  },
-});
-
-// Valor que sobe sozinho, para ver o preenchimento animar entre os passos.
-function useClimbingValue(): number {
-  const [value, setValue] = useState(10);
-  useEffect(() => {
-    const id = window.setInterval(() => setValue((v) => (v >= 100 ? 10 : v + 15)), 1200);
-    return () => window.clearInterval(id);
-  }, []);
-  return Math.min(100, value);
-}
-
-function Animated() {
-  const value = useClimbingValue();
-  return (
-    <div className="flex w-full max-w-md flex-col gap-4">
-      <Progress label="Processando pagamentos" value={value} />
-      <Progress type="circular" label="Processando pagamentos" value={value} />
-    </div>
-  );
-}
-
-export const Animado = meta.story({
-  render: () => <Animated />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O valor muda a cada 1,2s e o preenchimento anda com a duração base. Com movimento reduzido, salta direto.",
-      },
-    },
-  },
-});
-
-const uploads = [
-  { name: "contrato-fornecedor-2026.pdf", value: 82 },
-  { name: "fotos-do-produto-lote-14-com-nome-de-arquivo-bem-longo.zip", value: 37 },
-  { name: "planilha-de-precos.xlsx", value: undefined },
-];
-
-export const EmContexto = meta.story({
-  name: "Em contexto",
-  render: () => (
-    <Card title="Anexos do pedido 1042" className="w-full max-w-md">
-      <ul className="flex flex-col gap-3">
-        {uploads.map((file) => (
-          <li key={file.name} className="flex items-center gap-3">
-            <Progress
-              type="circular"
-              label={`Enviando ${file.name}`}
-              value={file.value}
-              size={40}
-              showValue={false}
-              hideLabel
-              className="shrink-0"
-            />
-            <span className="min-w-0 text-ui break-all">{file.name}</span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Anel de 40px (`size={40}`) sem porcentagem ao lado de cada arquivo, nome longo quebrando; o terceiro ainda não sabe o tamanho e fica indeterminado.",
       },
     },
   },
