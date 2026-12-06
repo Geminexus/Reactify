@@ -252,6 +252,13 @@ function literal(
 ): string {
   const value = fieldValue(object, field);
   if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
+    // O menu lê o texto cru, sem a API: a marcação sairia literal no cartão.
+    if (/<Api(?:Default|Values|Slots|Parts)\b/.test(value.text)) {
+      return fail(
+        file,
+        `\`${label}\` não aceita <ApiDefault>, <ApiValues>, <ApiSlots> nem <ApiParts> (o menu o lê sem a API): cite o fato no texto do guia.`,
+      );
+    }
     return text(file, label, value.text);
   }
   return fail(

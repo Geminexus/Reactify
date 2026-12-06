@@ -36,7 +36,10 @@ export function checkPage(file, text, examples, ids, loadApi = () => undefined) 
     if (raw && !examples.has(raw[1])) {
       at(n, `importa examples/${raw[1]}, que não existe.`);
     }
-    for (const match of line.matchAll(/<(Api(?:Default|Values|Slots|Parts))\s+of="([^"]+)"/g)) {
+    // No `.doc.tsx`, a marcação mora numa string: o `of` pode vir com aspas escapadas.
+    for (const match of line.matchAll(
+      /<(Api(?:Default|Values|Slots|Parts))\s+of=\\?"([^"\\]+)\\?"/g,
+    )) {
       try {
         const kind = apiFactKinds[match[1]];
         const ref = parseApiFactRef(match[2], kind);

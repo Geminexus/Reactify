@@ -153,7 +153,7 @@ export default defineComponentDoc({
       },
       {
         title: "Variante",
-        text: "`outlined` (o padrão) é a folha com fio; `flat`, a folha sem fio; `tonal`, o papel batido; `plain` tira superfície, fio e padding.",
+        text: 'O padrão é <ApiDefault of="Card.variant" />, a folha com fio; `flat` é a folha sem fio; `tonal`, o papel batido; `plain` tira superfície, fio e padding.',
         example: exampleRef("card-variantes", { "variantes.tsx": variantes }, "wide"),
       },
       {
@@ -167,7 +167,7 @@ export default defineComponentDoc({
       },
       {
         title: "Horizontal",
-        text: '`layout="horizontal"` põe a mídia à esquerda, com a altura do cartão, o cabeçalho e o conteúdo no centro e as ações à direita, uma embaixo da outra, com a última (a principal) no topo. Aqui ele vale a partir de 640px de tela (`{ base: "vertical", sm: "horizontal" }`): no celular, a coluna do meio ficaria estreita demais. Na imagem, só `object-cover`; a largura da mídia vem de `--card-media-width`.',
+        text: 'O padrão, <ApiDefault of="Card.layout" />, empilha as regiões; `layout="horizontal"` põe a mídia à esquerda, com a altura do cartão, o cabeçalho e o conteúdo no centro e as ações à direita, uma embaixo da outra, com a última (a principal) no topo. Aqui ele vale a partir de 640px de tela (`{ base: "vertical", sm: "horizontal" }`): no celular, a coluna do meio ficaria estreita demais. Na imagem, só `object-cover`; a largura da mídia vem de `--card-media-width`.',
         example: exampleRef(
           "card-horizontal",
           { "horizontal.tsx": horizontal, "products.ts": productsData },
@@ -215,7 +215,7 @@ export default defineComponentDoc({
     slots: [
       {
         title: "Trocar uma região",
-        text: "O cartão é um esqueleto: `slots` troca o conteúdo de `media`, `header`, `title`, `body` ou `actions` e mantém a caixa da região, com o lugar dela no layout. Em função, o slot recebe a prop da região e o padrão (`renderDefault`), para embrulhá-lo; aqui, o título ganha o estado e o rodapé, o total. Com `null`, a região sai.",
+        text: 'O cartão é um esqueleto: `slots` troca o conteúdo de uma região (<ApiSlots of="Card" />) e mantém a caixa dela, com o lugar dela no layout. Em função, o slot recebe a prop da região e o padrão (`renderDefault`), para embrulhá-lo; aqui, o título ganha o estado e o rodapé, o total. Com `null`, a região sai.',
         example: exampleRef("card-slots", { "slots.tsx": slotsExample }),
       },
     ],

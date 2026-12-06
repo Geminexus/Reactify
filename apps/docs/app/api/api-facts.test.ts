@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ApiDoc } from "./api-doc";
-import { apiFact, fillApiFacts, parseApiFactRef } from "./api-facts";
+import { apiFact, fillApiFacts, fillApiFactTags, parseApiFactRef } from "./api-facts";
 
 const page = {
   name: "Page",
@@ -94,5 +94,33 @@ describe("fillApiFacts", () => {
       ],
     };
     await expect(fillApiFacts(tree, () => undefined)).rejects.toThrow(/sem API gerada para "Nada"/);
+  });
+});
+
+describe("fillApiFactTags", () => {
+  // O valor da string depois da troca, como o módulo o veria.
+  const valueOf = (source: string) => Function(`return ${source}`)() as string;
+
+  it("troca a marcação no texto do .doc.tsx pelo fato, em qualquer aspas", () => {
+    const single = fillApiFactTags(`'O padrão é <ApiDefault of="Page.width" />.'`, () => page);
+    expect(valueOf(single)).toBe('O padrão é `"full"`.');
+    const double = fillApiFactTags(`"Slots: <ApiSlots of=\\"Page\\" />."`, () => page);
+    expect(valueOf(double)).toBe("Slots: `title`.");
+    const template = fillApiFactTags('`Valores: <ApiValues of="Page.width" />.`', () => page);
+    expect(valueOf(template)).toBe('Valores: `"full"`, `"contained"`, `"narrow"`.');
+  });
+
+  it("deixa o código sem marcação como está", () => {
+    const source = 'const text = "Sem fato da API.";';
+    expect(fillApiFactTags(source, () => page)).toBe(source);
+  });
+
+  it("lança com o nome que não existe", () => {
+    expect(() => fillApiFactTags(`'<ApiDefault of="Page.largura" />'`, () => page)).toThrow(
+      /a prop "largura" não existe/,
+    );
+    expect(() => fillApiFactTags(`'<ApiSlots of="Nada" />'`, () => undefined)).toThrow(
+      /sem API gerada para "Nada"/,
+    );
   });
 });

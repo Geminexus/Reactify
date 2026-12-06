@@ -204,6 +204,15 @@ describe("entryFromDoc", () => {
     );
   });
 
+  it("recusa fato da API no `summary`, que o menu lê sem a API", () => {
+    const source = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: \'Padrão <ApiDefault of="Chip.color" />.\',',
+    );
+    expect(() => entryFromDoc("pt-BR/componentes/chip.doc.tsx", source)).toThrow(
+      /chip\.doc\.tsx: `summary` não aceita <ApiDefault>/,
+    );
+  });
+
   it("lê o `title` da família e cobre o nome de cada membro", () => {
     const source = docSource(
       '  name: "TextField",\n  title: "Campos de texto",\n  slug: "campos-de-texto",\n  category: "formulario",\n  summary: "Texto curto e longo.",\n  members: [{ name: "TextareaField", text: "Texto longo.", example: textarea }],',

@@ -95,6 +95,8 @@ export interface CardProps
    * Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,
    * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.
    * `plain`: sem superfície, sem fio e sem padding (seção solta na página).
+   *
+   * @default "outlined"
    */
   variant?: CardVariant;
   /**

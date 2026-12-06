@@ -70,7 +70,12 @@ os testes das stories; o site é onde mora o guia.
   `<ApiDefault of="Page.width" />`, `<ApiValues of="Page.width" />`,
   `<ApiSlots of="DataTable" />` e `<ApiParts of="Card" />` viram o texto em
   código na página e no `.md`, e nome que não existe reprova o
-  `make docs:check` e o build (`app/api/api-facts.ts`). O que não cabe
+  `make docs:check` e o build (`app/api/api-facts.ts`). No `.doc.tsx`, a
+  mesma marcação vai dentro do texto (`text: 'O padrão é <ApiDefault
+  of="Card.variant" />.'`, nas notas, no `whenToUse`): o build a troca no
+  fonte pelo fato, em código Markdown. Em string de aspas duplas, escape as
+  do `of` (`of=\"Card\"`). Fora do `summary`, que o menu lê sem a API (o
+  build o reprova). Prop sem padrão literal na API ganha `@default` no TSDoc. O que não cabe
   neles (o que uma prop faz) se confere no código do kit antes de ir para o
   texto; lista que não é completa diz "por exemplo" e aponta a página de API
   (`/api/<Nome>`).
