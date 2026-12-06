@@ -136,9 +136,19 @@ export interface CardProps
    * segue a largura do próprio cartão. O layout em vigor sai em `data-layout`.
    * No `horizontal`, a largura da mídia vem de `--card-media-width` (padrão
    * `min(35%, 14rem)`), que o app troca no `className` ou em `classNames.media`.
+   * O centro pede ao menos 14rem: sem largura para ele e as ações lado a lado,
+   * as ações descem para baixo do conteúdo, na largura dele. Num cartão que
+   * vive em colunas, prefira `breakpointsOf="container"` com o `layout` por
+   * breakpoint: a troca segue a largura do cartão, não a da tela.
    */
   layout?: Responsive<CardLayout>;
-  /** Conteúdo do cartão, entre o cabeçalho e as ações. */
+  /**
+   * Conteúdo do cartão, entre o cabeçalho e as ações, dentro da caixa `body`
+   * (coluna com `gap-4`; vazia, some). Classe de item da raiz (`flex-1`,
+   * `mt-auto`) não age no conteúdo: empurrar as ações para o pé vai em
+   * `classNames.actions` (`"mt-auto"`), e o espaço do conteúdo, em
+   * `classNames.body`.
+   */
   children?: ReactNode;
   /**
    * Mídia de ponta a ponta, acima do cabeçalho (`<img>`, `<video>`, um quadro).
@@ -377,54 +387,60 @@ const cardMediaTables: ResponsiveTables<CardLayout> = {
 // `horizontal`, a coluna à direita, um botão embaixo do outro, com a largura do
 // maior e centrada na altura do cartão. A coluna inverte a ordem (como o
 // rodapé empilhado do diálogo): a última ação, a principal na ponta da linha,
-// fica no topo, e a mesma lista serve aos dois layouts.
+// fica no topo, e a mesma lista serve aos dois layouts. No `horizontal`, a
+// coluna cresce (`grow`): quando desce para baixo do centro, por falta de
+// largura, ocupa a linha toda.
 const cardActionsTables: ResponsiveTables<CardLayout> = {
   screen: {
     base: {
-      vertical: "flex-row flex-wrap items-center justify-end",
-      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center",
+      vertical: "flex-row flex-wrap items-center justify-end grow-0",
+      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center grow",
     },
     sm: {
-      vertical: "sm:flex-row sm:flex-wrap sm:items-center sm:justify-end",
-      horizontal: "sm:flex-col-reverse sm:flex-nowrap sm:items-stretch sm:justify-center",
+      vertical: "sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:grow-0",
+      horizontal: "sm:flex-col-reverse sm:flex-nowrap sm:items-stretch sm:justify-center sm:grow",
     },
     md: {
-      vertical: "md:flex-row md:flex-wrap md:items-center md:justify-end",
-      horizontal: "md:flex-col-reverse md:flex-nowrap md:items-stretch md:justify-center",
+      vertical: "md:flex-row md:flex-wrap md:items-center md:justify-end md:grow-0",
+      horizontal: "md:flex-col-reverse md:flex-nowrap md:items-stretch md:justify-center md:grow",
     },
     lg: {
-      vertical: "lg:flex-row lg:flex-wrap lg:items-center lg:justify-end",
-      horizontal: "lg:flex-col-reverse lg:flex-nowrap lg:items-stretch lg:justify-center",
+      vertical: "lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:grow-0",
+      horizontal: "lg:flex-col-reverse lg:flex-nowrap lg:items-stretch lg:justify-center lg:grow",
     },
     xl: {
-      vertical: "xl:flex-row xl:flex-wrap xl:items-center xl:justify-end",
-      horizontal: "xl:flex-col-reverse xl:flex-nowrap xl:items-stretch xl:justify-center",
+      vertical: "xl:flex-row xl:flex-wrap xl:items-center xl:justify-end xl:grow-0",
+      horizontal: "xl:flex-col-reverse xl:flex-nowrap xl:items-stretch xl:justify-center xl:grow",
     },
   },
   container: {
     base: {
-      vertical: "flex-row flex-wrap items-center justify-end",
-      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center",
+      vertical: "flex-row flex-wrap items-center justify-end grow-0",
+      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center grow",
     },
     sm: {
-      vertical: "@kit-sm:flex-row @kit-sm:flex-wrap @kit-sm:items-center @kit-sm:justify-end",
+      vertical:
+        "@kit-sm:flex-row @kit-sm:flex-wrap @kit-sm:items-center @kit-sm:justify-end @kit-sm:grow-0",
       horizontal:
-        "@kit-sm:flex-col-reverse @kit-sm:flex-nowrap @kit-sm:items-stretch @kit-sm:justify-center",
+        "@kit-sm:flex-col-reverse @kit-sm:flex-nowrap @kit-sm:items-stretch @kit-sm:justify-center @kit-sm:grow",
     },
     md: {
-      vertical: "@kit-md:flex-row @kit-md:flex-wrap @kit-md:items-center @kit-md:justify-end",
+      vertical:
+        "@kit-md:flex-row @kit-md:flex-wrap @kit-md:items-center @kit-md:justify-end @kit-md:grow-0",
       horizontal:
-        "@kit-md:flex-col-reverse @kit-md:flex-nowrap @kit-md:items-stretch @kit-md:justify-center",
+        "@kit-md:flex-col-reverse @kit-md:flex-nowrap @kit-md:items-stretch @kit-md:justify-center @kit-md:grow",
     },
     lg: {
-      vertical: "@kit-lg:flex-row @kit-lg:flex-wrap @kit-lg:items-center @kit-lg:justify-end",
+      vertical:
+        "@kit-lg:flex-row @kit-lg:flex-wrap @kit-lg:items-center @kit-lg:justify-end @kit-lg:grow-0",
       horizontal:
-        "@kit-lg:flex-col-reverse @kit-lg:flex-nowrap @kit-lg:items-stretch @kit-lg:justify-center",
+        "@kit-lg:flex-col-reverse @kit-lg:flex-nowrap @kit-lg:items-stretch @kit-lg:justify-center @kit-lg:grow",
     },
     xl: {
-      vertical: "@kit-xl:flex-row @kit-xl:flex-wrap @kit-xl:items-center @kit-xl:justify-end",
+      vertical:
+        "@kit-xl:flex-row @kit-xl:flex-wrap @kit-xl:items-center @kit-xl:justify-end @kit-xl:grow-0",
       horizontal:
-        "@kit-xl:flex-col-reverse @kit-xl:flex-nowrap @kit-xl:items-stretch @kit-xl:justify-center",
+        "@kit-xl:flex-col-reverse @kit-xl:flex-nowrap @kit-xl:items-stretch @kit-xl:justify-center @kit-xl:grow",
     },
   },
 };
@@ -732,42 +748,51 @@ export function Card(allProps: CardProps) {
                   {mediaContent}
                 </div>
               )}
-              <div className={cn("min-w-0 flex-1 flex-col gap-4", resolved.flow)}>
-                {drawsSomething(header) && (
+              {/* No `horizontal`, o centro e as ações dividem uma caixa que
+                  quebra linha: o centro pede ao menos 14rem e, sem largura
+                  para ele e as ações lado a lado, as ações descem para baixo
+                  dele, e a mídia segue com a altura do cartão. */}
+              <div className={cn("min-w-0 flex-1 flex-wrap items-stretch gap-4", resolved.flow)}>
+                <div className={cn("min-w-0 flex-[999_1_14rem] flex-col gap-4", resolved.flow)}>
+                  {drawsSomething(header) && (
+                    <div
+                      className={cn(
+                        headerRow
+                          ? "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                          : "flex min-w-0 flex-col gap-1",
+                        classNames?.header,
+                      )}
+                    >
+                      {header}
+                    </div>
+                  )}
+                  {drawsSomething(body) && (
+                    // A caixa vazia (filho que devolve `null`) some: não abre o vão do `gap`.
+                    <div
+                      className={cn("flex min-w-0 flex-col gap-4 empty:hidden", classNames?.body)}
+                    >
+                      {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
+                      {framed ? (
+                        <InsideCardContext.Provider value>{body}</InsideCardContext.Provider>
+                      ) : (
+                        body
+                      )}
+                    </div>
+                  )}
+                </div>
+                {drawsSomething(footer) && (
                   <div
                     className={cn(
-                      headerRow
-                        ? "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
-                        : "flex min-w-0 flex-col gap-1",
-                      classNames?.header,
+                      "flex shrink-0 gap-2",
+                      resolved.actions,
+                      linked && "relative z-1",
+                      classNames?.actions,
                     )}
                   >
-                    {header}
-                  </div>
-                )}
-                {drawsSomething(body) && (
-                  <div className={cn("flex min-w-0 flex-col gap-4", classNames?.body)}>
-                    {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
-                    {framed ? (
-                      <InsideCardContext.Provider value>{body}</InsideCardContext.Provider>
-                    ) : (
-                      body
-                    )}
+                    {footer}
                   </div>
                 )}
               </div>
-              {drawsSomething(footer) && (
-                <div
-                  className={cn(
-                    "flex shrink-0 gap-2",
-                    resolved.actions,
-                    linked && "relative z-1",
-                    classNames?.actions,
-                  )}
-                >
-                  {footer}
-                </div>
-              )}
             </div>
             {loading && (
               // A camada recorta a barra na curva do quadro e não toma o clique.

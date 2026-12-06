@@ -8,7 +8,9 @@ export default function HorizontalProduct() {
   return (
     <Card
       className="w-full max-w-3xl"
-      // Lado a lado a partir de 640px de tela (`sm`); no celular, empilhado.
+      // O layout segue a largura do cartão, não a da tela: lado a lado a
+      // partir de 640px de cartão (`sm`); numa coluna estreita, empilhado.
+      breakpointsOf="container"
       layout={{ base: "vertical", sm: "horizontal" }}
       // No horizontal, a foto ganha a altura do cartão e corta pelo `object-cover`.
       media={<img src={lamp.image} alt={lamp.alt} className="object-cover" />}

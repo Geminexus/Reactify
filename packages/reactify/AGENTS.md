@@ -1165,7 +1165,16 @@ cartões ficam estreitos.
     de `title`. As `actions` e o `headerActions` ficam acima do link e não
     navegam;
   - `loading` põe uma barra no topo e `aria-busy`;
-  - `prependIcon` põe um ícone no cabeçalho.
+  - `prependIcon` põe um ícone no cabeçalho;
+  - os `children` ficam numa caixa própria (`body`, coluna com `gap-4`), não
+    direto na raiz: classe de item da raiz no filho (`flex-1`, `mt-auto`) e
+    `gap-…` no `className` não agem mais no conteúdo. Para levar as ações ao
+    pé num cartão de altura esticada, `classNames={{ actions: "mt-auto" }}`; o
+    espaço do conteúdo vai em `classNames.body`;
+  - `layout="horizontal"` pede ao menos 14rem para o centro e, sem largura,
+    desce as ações para baixo do conteúdo. Num cartão em colunas, use o
+    `layout` por breakpoint com `breakpointsOf="container"`, para a troca
+    seguir a largura do cartão.
 - `Markdown`: link relativo ou da mesma origem vai pelo `linkRenderer`, na mesma
   aba. O externo abre em nova aba (`externalLinks="same-tab"` muda isso). `h5`,
   `h6`, `em` e `del` têm parte em `classNames`.
