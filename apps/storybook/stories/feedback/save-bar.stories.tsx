@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { BoxesIcon, FileTextIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
 import { z } from "zod";
 
+import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import {
   SaveBar,
   type SaveBarPlacement,
@@ -389,6 +390,47 @@ export const NoCelular = meta.story({
     // Colada à BottomNav, não boiando longe dela (a folga não conta em dobro).
     const gap = bottomNav.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
     await expect(gap).toBeLessThan(40);
+  },
+});
+
+export const TextoLongoNoCelular = meta.story({
+  name: "Texto longo no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Mensagem longa (outro idioma, fonte ampliada): o indicador fica ao lado da primeira linha do texto, nunca sozinho em cima, e os botões descem para a linha de baixo.",
+      },
+    },
+  },
+  render: (args) => (
+    <KitProvider
+      messages={{
+        unsavedChanges:
+          "Há alterações neste pedido que ainda não foram salvas no cadastro de entregas e de estoque.",
+      }}
+    >
+      <div className="p-4">
+        <SaveBar {...args} />
+      </div>
+    </KitProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = await canvas.findByRole("region", { name: "Alterações não salvas" });
+    const text = canvas.getByText(/Há alterações neste pedido/);
+    const indicator = bar.querySelector<HTMLElement>("span[aria-hidden]");
+    if (!indicator) throw new Error("O indicador não foi renderizado.");
+    await waitFor(() => {
+      // O indicador divide a linha com o texto, não fica órfão acima dele.
+      const dot = indicator.getBoundingClientRect();
+      const first = text.getBoundingClientRect();
+      expect(Math.abs(dot.top - first.top)).toBeLessThan(first.height / 2);
+      // O texto ocupa mais de uma linha dentro da coluna, sem vazar da barra.
+      expect(first.height).toBeGreaterThan(30);
+      expect(first.right).toBeLessThanOrEqual(bar.getBoundingClientRect().right);
+    });
   },
 });
 

@@ -181,8 +181,10 @@ export function SaveBar(allProps: SaveBarProps) {
       ))}
       {renderSlot(slots?.text, vars, () => (
         // Sem espaço para o texto e os botões na mesma linha, os botões descem
-        // (`flex-wrap`): o texto fica inteiro, nunca uma palavra por linha.
-        <p className={cn("w-max max-w-full text-ui text-foreground", classNames?.text)}>
+        // (`flex-wrap`). O texto parte de uma base de 10rem e cresce: o
+        // indicador fica ao lado da primeira linha, nunca órfão, e o texto
+        // longo quebra dentro da própria coluna.
+        <p className={cn("min-w-0 flex-1 basis-40 text-ui text-foreground", classNames?.text)}>
           {messages.unsavedChanges}
         </p>
       ))}
