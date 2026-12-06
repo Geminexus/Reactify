@@ -264,6 +264,11 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
 	$(RUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
+# Checagem rápida do conteúdo do site (segundos): imports do MDX, exemplos,
+# cercas de região. O que o build reprovaria, sem esperar o build.
+docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build
+	$(RUN) $(TOOLS_IMAGE) node apps/docs/scripts/check-content.mjs
+
 # Captura canônica das páginas do site (o `docs:up` de pé): cada página em cada
 # largura e tema, em `.cache/shots/` (com os exemplos em iframe carregados e a
 # página longa também cortada em telas), e no fim a rolagem lateral, a rolagem
