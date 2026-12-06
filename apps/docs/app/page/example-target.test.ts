@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { exampleTarget } from "./example-target";
+import { APP_HEIGHT, exampleFrameHeight, exampleTarget, FRAME_MIN_HEIGHT } from "./example-target";
+
+describe("exampleFrameHeight", () => {
+  it("a casca abre na altura de app e segue a medida, com teto de app e piso", () => {
+    expect(exampleFrameHeight({ layout: "app" })).toBe(APP_HEIGHT);
+    expect(exampleFrameHeight({ layout: "app", measured: 300 })).toBe(FRAME_MIN_HEIGHT);
+    expect(exampleFrameHeight({ layout: "app", measured: 520 })).toBe(520);
+    expect(exampleFrameHeight({ layout: "app", measured: 1800 })).toBe(APP_HEIGHT);
+    expect(exampleFrameHeight({ layout: "app", measured: 520, height: 900 })).toBe(520);
+  });
+
+  it("os outros layouts seguem a medida, com piso, ou a altura fixa", () => {
+    expect(exampleFrameHeight({ layout: "wide" })).toBe(FRAME_MIN_HEIGHT);
+    expect(exampleFrameHeight({ layout: "inline", measured: 1200 })).toBe(1200);
+    expect(exampleFrameHeight({ layout: "inline", measured: 1200, height: 500 })).toBe(500);
+  });
+});
 
 describe("exampleTarget", () => {
   it("desenha na página na largura Desktop e no tema do site", () => {

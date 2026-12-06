@@ -85,7 +85,7 @@ export default defineComponentDoc({
     },
     {
       name: "Container",
-      text: "Limita e centra o conteúdo: `full` ocupa tudo, `contained` (padrão) vai até 1152px e `narrow` até 768px, com as calhas laterais do kit (16px abaixo de `md`, 32px dele para cima). `gutters={false}` tira as calhas. Num quadro mais estreito que 1152px, `contained` ocupa o mesmo que `full`. A `Page` já usa um por dentro.",
+      text: "Limita e centra o conteúdo: `full` ocupa tudo, `contained` (padrão) vai até 1152px e `narrow` até 768px, com as calhas laterais do kit (16px abaixo de `md`, 32px dele para cima). `gutters={false}` tira as calhas. O exemplo abre em `narrow`: num quadro mais estreito que 1152px, `contained` ocupa o mesmo que `full`. A `Page` já usa um por dentro.",
       example: exampleRef("row-container", { "container.tsx": container }, "wide"),
     },
   ],
