@@ -201,6 +201,35 @@ describe("agentGuideEntries", () => {
     expect(text).not.toContain('variant="outlined"');
   });
 
+  // O padrão real nem sempre é extraível da API (vem do contexto ou de um
+  // `config`): o controle declara que o inicial é o padrão e a prop sai do Uso.
+  it("o exemplo de uso omite a prop do controle marcado com `initialIsDefault`", () => {
+    const page: GuideDoc = {
+      name: "Page",
+      slug: "page",
+      summary: "A página.",
+      usage: {
+        controls: [
+          {
+            prop: "layout",
+            kind: "segment",
+            options: ["dropzone", "input"],
+            initialIsDefault: true,
+          },
+          {
+            prop: "preset",
+            kind: "segment",
+            options: ["text", "list"],
+            initial: "list",
+          },
+        ],
+      },
+    };
+    const text = entries([page])[0].usage;
+    expect(text).not.toContain("layout=");
+    expect(text).toContain('preset="list"');
+  });
+
   // O Uso do Toaster desenha um cartão parado; o código a copiar é o `toast()`.
   it("o uso próprio do guia vence o Uso; `false` tira o exemplo; os extras entram", () => {
     const toaster: GuideDoc = {

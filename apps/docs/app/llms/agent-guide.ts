@@ -163,7 +163,9 @@ function withInitialAsDefault(
   const initial = initialValues(controls, defaults);
   for (const control of controls) {
     if (control.kind === "switch" || merged[control.prop] !== undefined) continue;
-    if (!KIT_RESOLVED_PROP.test(control.prop)) continue;
+    // Marca explícita: o inicial é o padrão que a API não traz.
+    const marked = control.kind === "segment" && control.initialIsDefault;
+    if (!marked && !KIT_RESOLVED_PROP.test(control.prop)) continue;
     merged[control.prop] = initial[control.prop];
   }
   return merged;

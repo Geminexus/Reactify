@@ -57,7 +57,12 @@ export default defineComponentDoc({
       hint: `"${hint}"`,
     },
     controls: [
-      { prop: "layout", kind: "segment", options: ["dropzone", "input"] },
+      {
+        prop: "layout",
+        kind: "segment",
+        options: ["dropzone", "input"],
+        initialIsDefault: true,
+      },
       { prop: "multiple", kind: "switch" },
       { prop: "required", kind: "switch" },
       { prop: "readonly", kind: "switch" },
