@@ -1,0 +1,83 @@
+---
+title: Lista com filtros
+description: Os pedidos numa DataTable com busca, filtros, total e ações em massa, dentro da casca do app.
+section: comecar
+group: receitas
+order: 1
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import loja from "../../../../examples/receita-lista-com-filtros/loja.tsx?raw";
+import pedidos from "../../../../examples/receita-lista-com-filtros/pedidos.ts?raw";
+import tela from "../../../../examples/receita-lista-com-filtros/tela.example.tsx?raw";
+
+A tela de pedidos de uma loja: busca, filtros por situação e canal, o total do que está filtrado e ações em lote. Marque alguns pedidos para ver a barra de lote.
+
+<DocExample
+  title="Pedidos com filtros e ações em massa"
+  example={exampleRef(
+    "receita-lista-com-filtros-tela",
+    { "tela.tsx": tela, "pedidos.ts": pedidos, "loja.tsx": loja },
+    { layout: "app" },
+  )}
+/>
+
+**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu e a `BottomNav` aparece. A tabela segue o espaço que tem: abaixo de 672px de contêiner, cada linha vira um cartão, com a coluna de `priority: 1` como título, as de `2` com rótulo e a de `3` (canal) fora.
+
+## 1. A casca
+
+O `StoreShell` (em `loja.tsx`) junta o `KitProvider`, o `AppShell`, a `Drawer` e a `BottomNav`, com a navegação numa config só. O item ativo sai do `currentPath`; no app, o caminho e o link vêm do router.
+
+```tsx
+<StoreShell path={path} linkRenderer={linkRenderer}>
+  {path === "/pedidos" ? <OrdersPage /> : <OtherPage path={path} />}
+</StoreShell>
+```
+
+## 2. Os dados
+
+Cada coluna diz o tipo, e o tipo dá o desenho, a ordem e o filtro. O `footer` soma o que passa nos filtros, de todas as páginas; a busca procura nas chaves que você der.
+
+```tsx
+const columns: ColumnConfig<Order>[] = [
+  { id: "customer", header: "Cliente", priority: 1 },
+  { id: "createdAt", header: "Feito em", type: "date", format: "date" },
+  { id: "status", header: "Situação", type: "status", statuses: { … } },
+  {
+    id: "total",
+    header: "Valor",
+    type: "number",
+    format: "currency",
+    footer: (orders) => orders.reduce((sum, order) => sum + order.total, 0),
+  },
+];
+
+<DataTable
+  items={orders}
+  columns={columns}
+  search={{ placeholder: "Cliente, cidade ou número", keys: ["customer", "city", "id"] }}
+  filterFields={[{ type: "select", name: "status", label: "Situação", options }]}
+/>
+```
+
+## 3. As ações
+
+A ação de uma linha vai na coluna `actions`; a de várias, em `selection.bulkActions`, que recebe os ids marcados. Ação que não se aplica fica desabilitada com o motivo, e a destrutiva pede confirmação antes de rodar.
+
+```tsx
+selection={{
+  bulkActions: (ids, { clear }) => [
+    {
+      id: "cancelar",
+      label: "Cancelar",
+      destructive: true,
+      confirm: { title: `Cancelar ${ids.length} pedidos?` },
+      onSelect: () => {
+        cancel(ids);
+        clear();
+      },
+    },
+  ],
+}}
+```

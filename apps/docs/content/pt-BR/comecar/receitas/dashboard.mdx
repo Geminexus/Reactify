@@ -1,0 +1,62 @@
+---
+title: Dashboard
+description: O painel de vendas com métricas, mais vendidos e canais numa grade Row e Col que muda por breakpoint.
+section: comecar
+group: receitas
+order: 4
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import loja from "../../../../examples/receita-dashboard/loja.tsx?raw";
+import tela from "../../../../examples/receita-dashboard/tela.example.tsx?raw";
+import vendas from "../../../../examples/receita-dashboard/vendas.ts?raw";
+
+O painel de vendas da loja: quatro métricas com a variação contra o período anterior, os produtos mais vendidos e a fatia de cada canal. Troque o período para ver os números mudarem.
+
+<DocExample
+  title="Painel de vendas"
+  example={exampleRef(
+    "receita-dashboard-tela",
+    { "tela.tsx": tela, "vendas.ts": vendas, "loja.tsx": loja },
+    { layout: "app" },
+  )}
+/>
+
+**Onde a tela muda.** No celular, uma métrica por linha; a partir do breakpoint `sm` (640px), duas; a partir de `xl` (1280px), as quatro numa linha, e Mais vendidos e Faturamento por canal dividem a linha de baixo. Abaixo de `md` (768px), a lateral vira menu e a `BottomNav` aparece.
+
+## 1. A casca
+
+A mesma casca das outras receitas (`loja.tsx`). A métrica de Pedidos tem `href`: o cartão vira link para a lista.
+
+## 2. A grade
+
+A `Row` reparte a linha em 12 colunas e cada `Col` diz quantas ocupa por breakpoint. Tudo por props, resolvido por CSS: nenhuma classe de breakpoint na tela.
+
+```tsx
+<Row gap="md">
+  {metrics.map((metric) => (
+    <Col key={metric.label} cols={12} sm={6} xl={3}>
+      <Card className="h-full">
+        <Metric label={metric.label} value={metric.value} format={metric.format} delta={…} />
+      </Card>
+    </Col>
+  ))}
+  <Col cols={12} xl={7}>…</Col>
+  <Col cols={12} xl={5}>…</Col>
+</Row>
+```
+
+## 3. Os dados
+
+O `Metric` formata o valor no idioma e na moeda do provider e desenha a variação. Em Cancelamentos, cair é bom: `goodWhen: "down"` pinta a queda de verde.
+
+```tsx
+<Metric
+  label="Cancelamentos"
+  value={0.034}
+  format="percent"
+  fractionDigits={1}
+  delta={{ value: -0.05, format: "percent", label: "vs. 30 dias anteriores", goodWhen: "down" }}
+/>
+```

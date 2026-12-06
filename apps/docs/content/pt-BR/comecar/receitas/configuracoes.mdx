@@ -1,0 +1,63 @@
+---
+title: Configurações
+description: As configurações da loja em seções, com a barra de salvar que aparece só quando algo muda.
+section: comecar
+group: receitas
+order: 5
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import configuracoes from "../../../../examples/receita-configuracoes/configuracoes.ts?raw";
+import loja from "../../../../examples/receita-configuracoes/loja.tsx?raw";
+import tela from "../../../../examples/receita-configuracoes/tela.example.tsx?raw";
+
+As configurações da loja: dados, entrega, pagamento e avisos. Mude um campo: a barra de salvar aparece no pé, e Descartar pede confirmação antes de voltar ao salvo.
+
+<DocExample
+  title="Configurações da loja"
+  example={exampleRef(
+    "receita-configuracoes-tela",
+    { "tela.tsx": tela, "configuracoes.ts": configuracoes, "loja.tsx": loja },
+    { layout: "app" },
+  )}
+/>
+
+**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece (e a barra de salvar fica acima dela) e os campos ficam um por linha. A partir de `md`, os pares (e-mail e telefone, frete e prazo) dividem a linha e as formas de pagamento ficam em linha.
+
+## 1. A casca
+
+A mesma casca das outras receitas (`loja.tsx`), com a página em `width="narrow"`.
+
+## 2. Os dados
+
+O formulário é do app: `useForm` com o resolver do schema. O `FormSections` só desenha as seções e os campos. Um campo pode depender de outro: sem cartão, o parcelamento fica desabilitado.
+
+```tsx
+const form = useForm<StoreSettings>({
+  resolver: zodResolver(settingsSchema, { error: createKitErrorMap(messages, locale) }),
+  defaultValues: savedSettings,
+});
+```
+
+```tsx
+<form noValidate onSubmit={form.handleSubmit(save)}>
+  <FormSections form={form} sections={settingsSections} headingLevel={2} />
+</form>
+```
+
+## 3. As ações
+
+A `saveBar` da `Page` aparece com `dirty`. Salvar passa pelo `handleSubmit` (valida e, com erro, leva o foco ao primeiro campo); o `reset` com os valores salvos faz deles a nova base, e a barra some.
+
+```tsx
+<Page
+  saveBar={{
+    dirty: form.formState.isDirty,
+    onSave: () => form.handleSubmit(save)(),
+    onDiscard: async () => {
+      if (await confirm({ title: "Descartar as alterações?", destructive: true })) form.reset();
+    },
+  }}
+/>
+```
