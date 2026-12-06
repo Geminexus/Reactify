@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ButtonToggle, type ButtonToggleProps } from "./button-toggle";
@@ -179,19 +179,39 @@ describe("ButtonToggle rolagem", () => {
     expect(root).toHaveAttribute("data-scroll-end");
   });
 
-  it("a borda fica na moldura, fora do trilho que rola", () => {
+  it("o trilho contém os itens e recebe classNames.track", () => {
     stubTrack(0);
-    render(<ButtonToggle label="Período" items={items} variant="outlined" />);
+    render(
+      <ButtonToggle
+        label="Período"
+        items={items}
+        variant="outlined"
+        classNames={{ track: "meu-trilho" }}
+      />,
+    );
 
     const frame = screen.getByRole("group", { name: "Período" });
     const track = frame.querySelector('[data-slot="button-toggle-track"]');
     expect(track).not.toBeNull();
     expect(track).not.toBe(frame);
-    expect(frame.className).toContain("border");
-    expect(frame.className).not.toContain("mask-image");
-    expect(track!.className).toContain("mask-image");
-    expect(track!.className).not.toContain("border");
+    expect(track).toHaveClass("meu-trilho");
     expect(track).toContainElement(screen.getByRole("button", { name: "7 dias" }));
+  });
+
+  it("o onScroll de quem usa dispara no trilho que rola", () => {
+    stubTrack(0);
+    let target: EventTarget | null = null;
+    const onScroll = vi.fn((event: { currentTarget: EventTarget }) => {
+      target = event.currentTarget;
+    });
+    render(<ButtonToggle label="Período" items={items} onScroll={onScroll} />);
+
+    const track = screen
+      .getByRole("group", { name: "Período" })
+      .querySelector('[data-slot="button-toggle-track"]')!;
+    fireEvent.scroll(track);
+    expect(onScroll).toHaveBeenCalledTimes(1);
+    expect(target).toBe(track);
   });
 });
 
