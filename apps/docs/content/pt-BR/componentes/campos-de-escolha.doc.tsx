@@ -181,9 +181,12 @@ export default defineComponentDoc({
         "convencional.tsx": descontoMaximo,
         "schema.tsx": descontoMaximoFormulario,
       }),
+      // O Base UI posiciona a faixa e o polegar por um script antes de
+      // hidratar; a miniatura é HTML estático, sem script: as classes põem
+      // os dois em 40% (12 de 30) e os mostram.
       thumbnail: (
         <SliderField
-          className="w-72"
+          className="w-72 [&_[data-slot=slider-range]]:visible! [&_[data-slot=slider-range]]:w-[40%]! [&_[data-slot=slider-thumb]]:visible! [&_[data-slot=slider-thumb]]:[--position:40%]!"
           label="Desconto máximo no pedido"
           min={0}
           max={30}

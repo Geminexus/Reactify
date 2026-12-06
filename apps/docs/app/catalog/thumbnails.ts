@@ -30,7 +30,12 @@ export function catalogThumbnails(
   const render = (name: string, node: ReactNode, scale = 1): CatalogThumbnail => {
     // Sem id no HTML (`idAttributes`): a mesma miniatura pode aparecer em
     // dois cartões, e o id de uma peça não colide com o da página.
-    const html = renderToStaticMarkup(wrap(node)).replace(idAttributes, "");
+    // Sem `<script>`: peça que se ajusta antes de hidratar (o Slider do Base UI
+    // posiciona o polegar assim) mudaria o DOM no carregamento, e a hidratação
+    // acusaria diferença; numa navegação no cliente o script nem roda.
+    const html = renderToStaticMarkup(wrap(node))
+      .replace(idAttributes, "")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
     // O cartão já é um link: um `<a>` dentro dele o navegador fecha antes da
     // hora, e o cartão sai quebrado.
     if (/<a[\s>]/.test(html)) {

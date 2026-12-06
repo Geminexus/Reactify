@@ -42,7 +42,7 @@ export default defineComponentDoc({
       </AppBar>
     </div>
   ),
-  thumbnailScale: 0.38,
+  thumbnailScale: 0.35,
   usage: {
     component: BarraDoUso,
     controls: [{ prop: "variant", kind: "segment", options: ["docked", "floating"] }],

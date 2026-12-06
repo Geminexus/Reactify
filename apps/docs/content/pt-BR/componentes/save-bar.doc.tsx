@@ -30,7 +30,7 @@ export default defineComponentDoc({
   summary:
     "A pílula de alterações não salvas, com Descartar e Salvar, presa ao pé (ou ao topo) da área que rola.",
   thumbnail: <SaveBar dirty onSave={() => {}} onDiscard={() => {}} />,
-  thumbnailScale: 0.8,
+  thumbnailScale: 0.55,
   usage: {
     component: PendingSaveBar,
     codeProps: { dirty: "dirty", onSave: "save", onDiscard: "reset" },
