@@ -71,6 +71,20 @@ export function ResponsiveScopeProvider({
   );
 }
 
+/**
+ * O escopo do conteúdo em portal (popover, menu, tooltip, diálogos, sheet): a
+ * tela. O portal leva o conteúdo ao `body`, fora do painel de onde abriu, e um
+ * escopo de contêiner herdado pelo contexto geraria `@kit-*` sem `@container`
+ * acima (nunca casariam). Quem cria contêiner dentro do portal (o `Dialog` com
+ * opt-in, a `Drawer` temporária) monta o próprio provider mais para dentro.
+ * Interno: cada primitivo com portal o põe logo dentro do `Portal`.
+ */
+export function PortalScope({ children }: { children: ReactNode }) {
+  return (
+    <ResponsiveScopeContext.Provider value={SCREEN}>{children}</ResponsiveScopeContext.Provider>
+  );
+}
+
 /** O escopo dos breakpoints em vigor: `container` dentro de um contêiner, `screen` fora. */
 export function useResponsiveScope(): ResponsiveScope {
   return useContext(ResponsiveScopeContext).scope;

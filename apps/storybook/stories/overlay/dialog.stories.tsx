@@ -77,6 +77,13 @@ const meta = preview.meta({
       description:
         "Forma abaixo de `md`: bottom sheet com alça (`sheet`) ou a caixa centrada (`dialog`).",
     },
+    breakpointsOf: {
+      control: "inline-radio",
+      options: ["screen", "container"],
+      table: { defaultValue: { summary: "screen" } },
+      description:
+        'De onde vêm os breakpoints do conteúdo: a tela (`screen`) ou, com `"container"`, a largura da caixa (ou do sheet).',
+    },
     closable: {
       control: "boolean",
       table: { defaultValue: { summary: "true" } },

@@ -4,6 +4,7 @@ import { cn } from "../lib/utils";
 
 import { Button } from "./button";
 import { useKit } from "../lib/kit-provider";
+import { PortalScope } from "../lib/responsive-scope";
 
 /**
  * Primitivo: painel que desliza de uma borda (`SheetTrigger`, `SheetContent`
@@ -24,8 +25,12 @@ function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
-function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
+function SheetPortal({ children, ...props }: SheetPrimitive.Portal.Props) {
+  return (
+    <SheetPrimitive.Portal data-slot="sheet-portal" {...props}>
+      <PortalScope>{children}</PortalScope>
+    </SheetPrimitive.Portal>
+  );
 }
 
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {

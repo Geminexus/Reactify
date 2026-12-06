@@ -1,9 +1,4 @@
-import {
-  composeMobile,
-  resolveResponsive,
-  type KitBreakpoint,
-  type Responsive,
-} from "./breakpoints";
+import { composeMobile, type KitBreakpoint, type Responsive } from "./breakpoints";
 import { responsiveClasses, type ResponsiveTables } from "./responsive-classes";
 
 /** Número de colunas de uma grade que segue a própria largura. */
@@ -47,18 +42,6 @@ const gridColumnsTables: ResponsiveTables<GridColumns> = {
   screen: containerColumns,
   container: containerColumns,
 };
-
-/**
- * O padrão da peça no breakpoint de celular: o que vai em `pieceDefaults` do
- * `useKitDefaults`, para o `{ mobile: v }` da instância compor com um
- * `KitDefaults` que não tenha valor ali.
- */
-export function columnsAtMobile(
-  pieceDefault: Responsive<GridColumns>,
-  mobileBreakpoint: KitBreakpoint,
-): GridColumns | undefined {
-  return resolveResponsive(pieceDefault, mobileBreakpoint);
-}
 
 /**
  * As classes das colunas de uma grade que segue a própria largura. `{ mobile: v }`

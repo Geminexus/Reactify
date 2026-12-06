@@ -7,6 +7,18 @@ import { Card } from "../components/content/card/card";
 import { Dialog } from "../components/overlay/dialog/dialog";
 import { Drawer } from "../components/shell/drawer/drawer";
 import { SplitLayout } from "../components/shell/split-layout/split-layout";
+import { AlertDialog, AlertDialogContent, AlertDialogTitle } from "../primitives/alert-dialog";
+import { Dialog as DialogPrimitive, DialogContent, DialogTitle } from "../primitives/dialog";
+import { Drawer as DrawerPrimitive, DrawerContent, DrawerTitle } from "../primitives/drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "../primitives/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
+import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
+import type { ReactElement } from "react";
 
 // As peças que fornecem o escopo de contêiner (painéis, drawer, diálogo e, por
 // opt-in, o cartão): o `hide` de dentro resolve pelo contêiner (`@kit-`), o
@@ -166,6 +178,76 @@ describe("escopo de contêiner nas peças", () => {
           </Dialog>
         }
       >
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    expect(exportButton()).toHaveClass("md:hidden");
+  });
+
+  // O conteúdo em portal vai para o `body`, fora do painel: as classes `@kit-*`
+  // não teriam `@container` acima e nunca casariam. O portal volta à tela.
+  const exportOrders = <Button hide="md">Exportar pedidos</Button>;
+  it.each<[string, ReactElement]>([
+    [
+      "Popover",
+      <Popover defaultOpen>
+        <PopoverTrigger>Opções</PopoverTrigger>
+        <PopoverContent>{exportOrders}</PopoverContent>
+      </Popover>,
+    ],
+    [
+      "DropdownMenu",
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Ações</DropdownMenuTrigger>
+        <DropdownMenuContent>{exportOrders}</DropdownMenuContent>
+      </DropdownMenu>,
+    ],
+    [
+      "Tooltip",
+      <Tooltip defaultOpen>
+        <TooltipTrigger>Ajuda</TooltipTrigger>
+        <TooltipContent>{exportOrders}</TooltipContent>
+      </Tooltip>,
+    ],
+    [
+      "AlertDialog",
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogTitle>Exportar</AlertDialogTitle>
+          {exportOrders}
+        </AlertDialogContent>
+      </AlertDialog>,
+    ],
+    [
+      "Dialog (primitivo)",
+      <DialogPrimitive defaultOpen>
+        <DialogContent>
+          <DialogTitle>Exportar</DialogTitle>
+          {exportOrders}
+        </DialogContent>
+      </DialogPrimitive>,
+    ],
+    [
+      "Drawer (primitivo)",
+      <DrawerPrimitive defaultOpen>
+        <DrawerContent>
+          <DrawerTitle>Exportar</DrawerTitle>
+          {exportOrders}
+        </DrawerContent>
+      </DrawerPrimitive>,
+    ],
+    [
+      "Sheet",
+      <Sheet defaultOpen>
+        <SheetContent>
+          <SheetTitle>Exportar</SheetTitle>
+          {exportOrders}
+        </SheetContent>
+      </Sheet>,
+    ],
+  ])("o conteúdo em portal do %s aberto num painel segue a tela", (_, overlay) => {
+    render(
+      <SplitLayout asideLabel="Resumo" aside={overlay}>
         <p>Itens do pedido</p>
       </SplitLayout>,
     );

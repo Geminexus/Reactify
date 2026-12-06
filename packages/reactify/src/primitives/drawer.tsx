@@ -4,6 +4,7 @@ import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn } from "../lib/utils";
 import type { ClassNames } from "../lib/customization";
+import { PortalScope } from "../lib/responsive-scope";
 
 type DrawerContextProps = {
   hasSnapPoints: boolean;
@@ -63,8 +64,12 @@ function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />;
 }
 
-function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />;
+function DrawerPortal({ children, ...props }: DrawerPrimitive.Portal.Props) {
+  return (
+    <DrawerPrimitive.Portal data-slot="drawer-portal" {...props}>
+      <PortalScope>{children}</PortalScope>
+    </DrawerPrimitive.Portal>
+  );
 }
 
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {

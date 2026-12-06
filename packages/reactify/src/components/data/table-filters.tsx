@@ -20,7 +20,7 @@ import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 import { SUBTREE_DENSITY } from "../../lib/use-density-class";
 import type { ClassNames } from "../../lib/customization";
 import { containerBreakpointPx, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
-import { columnsAtMobile, gridColumnsClass } from "../../lib/grid-columns";
+import { gridColumnsClass } from "../../lib/grid-columns";
 import { contentWidth, hasBox, useElementMeasure } from "../../lib/resize-store";
 import { useControllableState } from "../../lib/use-controllable-state";
 import { TableFiltersPanel, type TableFiltersPanelSlots } from "./table-filters-panel";
@@ -325,7 +325,7 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
     className,
     classNames,
   } = useKitDefaults("TableFilters", allProps, {
-    fieldColumns: columnsAtMobile(defaultFieldColumns, display.mobileBreakpoint),
+    fieldColumns: defaultFieldColumns,
   });
   // A superfície efetiva do cartão decide a pílula abaixo: resolvida aqui, e
   // não só no `Card`, para a pílula saber quando o quadro é tonal.
