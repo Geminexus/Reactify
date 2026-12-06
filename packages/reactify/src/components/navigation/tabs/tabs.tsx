@@ -249,7 +249,10 @@ export function Tabs(allProps: TabsProps) {
       value={activeValue}
       onValueChange={(next) => setValue(String(next))}
       orientation={listState.orientation}
-      className={cn(vertical && "items-start gap-6", className)}
+      // `min-w-0 max-w-full`: a lista que rola não dá às Tabs a largura de
+      // todas as abas; num pai flex ou numa grade, sem `min-w-0` do app, a
+      // peça encolhe e a lista rola por dentro.
+      className={cn("min-w-0 max-w-full", vertical && "items-start gap-6", className)}
     >
       <div className={cn("flex min-w-0 items-center gap-1", vertical && "shrink-0")}>
         {edges.start && (
