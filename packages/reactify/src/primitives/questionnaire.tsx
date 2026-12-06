@@ -25,10 +25,25 @@ function Questionnaire({
   );
 }
 
+// O estado que o pacote de base entrega ao `render` do progresso.
+interface ProgressState {
+  current: number;
+  total: number;
+}
+
+/**
+ * O progresso ("Pergunta 1 de 2"), com o texto, o nome acessível e o
+ * `aria-valuetext` das `messages` do `KitProvider`, não do pacote de base (que
+ * os fixa em inglês). `children`, `aria-label` e `aria-valuetext` passados
+ * vencem as mensagens.
+ */
 function QuestionnaireProgress({
   className,
+  children,
+  render,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Progress>) {
+  const { messages } = useKit();
   return (
     <QuestionnairePrimitive.Progress
       data-slot="questionnaire-progress"
@@ -37,20 +52,40 @@ function QuestionnaireProgress({
         className,
       )}
       {...props}
+      render={(merged, state) => {
+        const { current, total } = state as unknown as ProgressState;
+        const text = total ? messages.questionnaireProgress(current, total) : undefined;
+        const localized = {
+          ...merged,
+          "aria-label": props["aria-label"] ?? messages.questionnaireProgressLabel,
+          "aria-valuetext": props["aria-valuetext"] ?? text,
+          children: children ?? text,
+        };
+        if (typeof render === "function") return render(localized, state);
+        if (React.isValidElement<Record<string, unknown>>(render)) {
+          return React.cloneElement(render, { ...localized, ...render.props });
+        }
+        return <div {...localized} />;
+      }}
     />
   );
 }
+
+// Se a pergunta em volta é obrigatória: o erro padrão muda o texto por ela.
+const ItemRequiredContext = React.createContext(false);
 
 function QuestionnaireItem({
   className,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Item>) {
   return (
-    <QuestionnairePrimitive.Item
-      data-slot="questionnaire-item"
-      className={cn("flex min-w-0 flex-col gap-5 border-0 p-0 outline-none", className)}
-      {...props}
-    />
+    <ItemRequiredContext.Provider value={props.required ?? false}>
+      <QuestionnairePrimitive.Item
+        data-slot="questionnaire-item"
+        className={cn("flex min-w-0 flex-col gap-5 border-0 p-0 outline-none", className)}
+        {...props}
+      />
+    </ItemRequiredContext.Provider>
   );
 }
 
@@ -176,16 +211,23 @@ function QuestionnaireInput({
   );
 }
 
+/** O erro da pergunta; sem `children`, o texto sai das `messages` (obrigatória ou não). */
 function QuestionnaireError({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Error>) {
+  const { messages } = useKit();
+  const required = React.useContext(ItemRequiredContext);
   return (
     <QuestionnairePrimitive.Error
       data-slot="questionnaire-error"
       className={cn("text-sm text-destructive", className)}
       {...props}
-    />
+    >
+      {children ??
+        (required ? messages.questionnaireAnswerRequired : messages.questionnaireAnswerOrSkip)}
+    </QuestionnairePrimitive.Error>
   );
 }
 

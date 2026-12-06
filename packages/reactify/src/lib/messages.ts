@@ -307,6 +307,16 @@ export interface KitMessages {
    */
   pinNavigation: string;
 
+  // Questionário (primitivo `Questionnaire`).
+  /** Nome acessível da barra de progresso do questionário. */
+  questionnaireProgressLabel: string;
+  /** Texto do progresso: a pergunta atual e o total ("Pergunta 1 de 2"). */
+  questionnaireProgress: (current: number, total: number) => string;
+  /** Erro da pergunta obrigatória sem resposta. */
+  questionnaireAnswerRequired: string;
+  /** Erro da pergunta opcional sem resposta, que pode ser pulada. */
+  questionnaireAnswerOrSkip: string;
+
   // Validação: o que o mapa de erros do kit não trata.
   /**
    * Mapa de erros do Zod do idioma das mensagens: o `createKitErrorMap` cai nele
@@ -546,6 +556,11 @@ export const defaultMessages: KitMessages = {
   navItemWithCount: (label, count) =>
     count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
   pinNavigation: "Fixar menu",
+
+  questionnaireProgressLabel: "Progresso do questionário",
+  questionnaireProgress: (current, total) => `Pergunta ${ptBR(current)} de ${ptBR(total)}`,
+  questionnaireAnswerRequired: "Escolha uma resposta para continuar.",
+  questionnaireAnswerOrSkip: "Escolha uma resposta ou pule a pergunta.",
 
   // O mapa do Zod em português só carrega com o `createKitErrorMap`: página
   // que não valida não paga pelos locales do Zod.
