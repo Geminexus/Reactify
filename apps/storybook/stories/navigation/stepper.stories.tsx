@@ -1,12 +1,14 @@
+import { useState } from "react";
 import { CreditCardIcon, PackageIcon, TruckIcon } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 
+import { TextField } from "@geminexus/reactify/components/form/fields/text-field";
 import {
   Stepper,
   type StepConfig,
   type StepperLayout,
+  type StepperProps,
 } from "@geminexus/reactify/components/navigation/stepper/stepper";
-import { CheckoutWizard, ValidatedCheckout } from "./stepper-examples";
 import preview from "../../.storybook/preview";
 
 const checkout = [
@@ -150,39 +152,65 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Mostra em que etapa de um fluxo a pessoa está e, com \`panel\` nas etapas, conduz o fluxo como assistente.
-
-**Quando usar**
-- Fluxo com ordem fixa (checkout, cadastro em etapas, emissão de fatura).
-- Assistente: cada etapa tem um painel, e a linha de ações (Voltar, Continuar e, na última, Concluir) leva de uma à outra sem estado no app.
-
-**Quando não usar**
-- Para seções que se alternam livremente: use \`Tabs\`.
-
-**Layouts**
-- \`horizontal\` (padrão): com bolinha, título, descrição opcional e seta entre as etapas.
-- \`compact\`: etapas lado a lado com um fio no topo, para espaço apertado (o \`FormDialog\` com \`steps\` usa esta).
-- \`vertical\`: coluna, com a linha de ligação entre as bolinhas; boa para descrições longas e barras laterais.
-
-**Assistente**
-- \`panel\` em alguma etapa liga o modo: o painel da etapa atual é uma região com o nome da etapa, e o foco vai a ele quando a pessoa troca de etapa pelas ações (nunca ao abrir nem no clique do cabeçalho). O painel já aberto fica montado e escondido (\`keepMounted\`, padrão \`"visited"\`): o digitado volta com o Voltar.
-- Continuar pula as etapas \`disabled\`; \`canAdvance\` segura a etapa, e em \`Promise\` o botão carrega sem aceitar outro clique. \`onFinish\` em \`Promise\` faz o mesmo no Concluir.
-- \`panel\` em função recebe \`{ next, back, goTo, finish, isFirst, isLast }\`; com \`actions={false}\`, o painel conduz sozinho.
-- \`done\` na etapa vence a posição: voltar a uma etapa anterior mantém o ✓ das que o app marcou.
-
-**Clicável**
-- Com \`clickable\`, cada etapa é um botão nativo (Tab e Enter) e o clique troca a etapa, para frente ou para trás (no controlado, pede por \`onValueChange\`). \`"visited"\` aceita só as concluídas e a atual; \`clickable\` na etapa vence. Sem ele, nenhuma etapa é botão.
-- A barra de ligação, em tinta, enche ao avançar (duração base, curva de entrada) e esvazia ao voltar (duração rápida, curva de saída); com movimento reduzido a troca é direta.
-
-**Responsividade**
-- \`horizontal\`: abaixo de 768px (\`md\`) empilha como o \`vertical\`; a partir de 768px fica em linha, com o texto de cada etapa limitado a 240px e o conjunto fio e seta entre elas partindo de 64px (fio de 44px, vão de 4px e seta de 16px) e dividindo o aperto com os títulos. Em linha, se as etapas não cabem nem com os fios no mínimo (24px, fora a seta), a linha rola na horizontal: a etapa atual entra na vista ao abrir, a cada troca e quando a largura da linha muda (a rolagem feita à mão fica onde está), e a ponta com etapas escondidas esmaece.
-- \`compact\`: abaixo de 768px vira lista em coluna sem o fio; a partir de 768px, lado a lado com o fio no topo (e rola na horizontal se não couber, do mesmo jeito).
-- \`vertical\`: igual em todo tamanho; no assistente, as etapas ficam ao lado do painel quando o contêiner do Stepper passa de 768px (\`@kit-md\`) e empilham acima dele abaixo disso.
-- Assistente: abaixo de 640px (\`sm\`, tela), Voltar e Continuar dividem a linha, com 44px de altura.`,
+        component:
+          "Etapas de um fluxo e onde a pessoa está; com `panel` nas etapas, vira assistente (Voltar, Continuar, Concluir).",
       },
     },
   },
 });
+
+/** O CEP no formato 00000-000. */
+const CEP = /^\d{5}-?\d{3}$/;
+
+/** Assistente de checkout com painéis curtos; com `validateCep`, confere o CEP antes de sair da Entrega. */
+function CheckoutWizard({
+  validateCep = false,
+  ...props
+}: { validateCep?: boolean } & Omit<StepperProps, "steps">) {
+  const [cep, setCep] = useState("");
+  const [cepError, setCepError] = useState<string>();
+  // A consulta do CEP leva 600 ms, como uma chamada ao serviço de CEP.
+  const canAdvance = async (id: string) => {
+    if (id !== "shipping") return true;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const ok = CEP.test(cep);
+    setCepError(ok ? undefined : "Informe o CEP com 8 dígitos, como 01310-100.");
+    return ok;
+  };
+  return (
+    <Stepper
+      label="Etapas do pedido"
+      finishLabel="Concluir pedido"
+      canAdvance={validateCep ? canAdvance : undefined}
+      steps={[
+        { id: "cart", title: "Carrinho", panel: <p className="text-ui">3 itens · R$ 203,20</p> },
+        {
+          id: "shipping",
+          title: "Entrega",
+          panel: (
+            <TextField
+              label="CEP"
+              value={cep}
+              onChange={(next) => setCep(next ?? "")}
+              error={cepError}
+            />
+          ),
+        },
+        {
+          id: "payment",
+          title: "Pagamento",
+          panel: <p className="text-ui">Pix · aprovação na hora</p>,
+        },
+        {
+          id: "confirm",
+          title: "Confirmação",
+          panel: <p className="text-ui">Revise e feche o pedido.</p>,
+        },
+      ]}
+      {...props}
+    />
+  );
+}
 
 export const Playground = meta.story({});
 
@@ -255,7 +283,7 @@ export const AssistenteCelular = meta.story({
 
 export const ValidacaoAntesDeAvancar = meta.story({
   name: "Validação antes de avançar",
-  render: () => <ValidatedCheckout onFinish={placeOrder} />,
+  render: () => <CheckoutWizard validateCep defaultValue="shipping" onFinish={placeOrder} />,
   // O CEP vazio é recusado: o Continuar carrega, a etapa fica e o erro aparece.
   play: async ({ canvas }) => {
     const next = canvas.getByRole("button", { name: "Continuar" });

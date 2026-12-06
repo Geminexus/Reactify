@@ -75,22 +75,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Troca de página, em quatro desenhos (\`layout\`): \`numbers\` (padrão), \`arrows\`, \`edges\` e \`compact\`.
-
-**Responsividade**
-- Só \`numbers\` muda com a largura. Abaixo de 640px de tela (\`sm\`), a janela de números some: ficam as setas de anterior e próxima e o texto "Página X de Y" entre elas.
-- A partir de 640px, aparecem os números da janela, com reticências nos saltos. Com \`showEdges\`, a primeira e a última página (« e ») seguem os números: também só aparecem a partir de 640px.
-- \`arrows\`, \`edges\` e \`compact\` têm o mesmo desenho em toda largura.
-- \`layout\` por breakpoint troca o desenho pela largura (\`{ mobile: "edges" }\`).
-
-**Quando usar**
-- Lista que o servidor entrega por página (pedidos, faturas, arquivos).
-- \`edges\` para listas longas em que ir ao início e ao fim importa; \`compact\` ou \`arrows\` onde falta espaço.
-
-**Quando não usar**
-- Feed que carrega mais ao rolar.
-
-O rodapé da DataTable usa esta peça sem prop própria: o desenho dele vem dos padrões (\`KitDefaults\`, chave \`Pagination\`).`,
+        component:
+          "Troca de página em quatro desenhos (`layout`): `numbers` (padrão), `arrows`, `edges` e `compact`.",
       },
     },
   },

@@ -1,5 +1,18 @@
 import { useState } from "react";
-import { PackageIcon, RotateCcwIcon, TruckIcon } from "lucide-react";
+import {
+  BellIcon,
+  CreditCardIcon,
+  FileTextIcon,
+  HistoryIcon,
+  MessageSquareIcon,
+  PackageIcon,
+  ReceiptIcon,
+  RotateCcwIcon,
+  StoreIcon,
+  TruckIcon,
+  UserIcon,
+  UsersIcon,
+} from "lucide-react";
 
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
@@ -7,8 +20,108 @@ import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { Chip } from "@geminexus/reactify/components/content/chip/chip";
 import { Tabs, type TabConfig } from "@geminexus/reactify/components/navigation/tabs/tabs";
-import { customerTabs, orderTabs, Panel, storeSettingsTabs } from "./tabs-examples";
 import preview from "../../.storybook/preview";
+
+/** Painel simples de exemplo: um parágrafo. */
+function Panel({ children }: { children: string }) {
+  return <p className="py-4 text-body">{children}</p>;
+}
+
+/** As seções de um pedido, com ícone e contagem. */
+const orderTabs: TabConfig[] = [
+  {
+    value: "summary",
+    label: "Resumo",
+    icon: <FileTextIcon />,
+    content: <Panel>Pedido feito em 12/03, pago no cartão, entrega prevista para 18/03.</Panel>,
+  },
+  {
+    value: "items",
+    label: "Itens",
+    icon: <PackageIcon />,
+    count: 12,
+    content: <Panel>12 itens em 3 volumes.</Panel>,
+  },
+  {
+    value: "payment",
+    label: "Pagamento",
+    icon: <CreditCardIcon />,
+    content: <Panel>Cartão final 4021, em 3 parcelas sem juros.</Panel>,
+  },
+  {
+    value: "shipping",
+    label: "Entrega",
+    icon: <TruckIcon />,
+    content: <Panel>Saiu do centro de distribuição; chega em 2 dias úteis.</Panel>,
+  },
+  {
+    value: "history",
+    label: "Histórico",
+    icon: <HistoryIcon />,
+    count: 1284,
+    content: <Panel>1.284 eventos desde a criação do pedido.</Panel>,
+  },
+];
+
+/** Muitas seções de um cliente: a lista não cabe e rola, com os botões nas pontas. */
+const customerTabs: TabConfig[] = [
+  { value: "profile", label: "Perfil", icon: <UserIcon /> },
+  { value: "orders", label: "Pedidos", icon: <PackageIcon />, count: 48 },
+  { value: "invoices", label: "Faturas", icon: <ReceiptIcon />, count: 7 },
+  { value: "returns", label: "Devoluções", icon: <RotateCcwIcon />, count: 2 },
+  { value: "messages", label: "Mensagens", icon: <MessageSquareIcon />, count: 135 },
+  { value: "addresses", label: "Endereços de entrega" },
+  { value: "payment", label: "Formas de pagamento" },
+  { value: "notes", label: "Anotações internas" },
+  { value: "history", label: "Histórico de alterações", icon: <HistoryIcon /> },
+].map((tab) => ({ ...tab, content: <Panel>{`Seção ${tab.label} do cliente.`}</Panel> }));
+
+/** Seção de configuração: título e texto de apoio. */
+function Section({ title, children }: { title: string; children: string }) {
+  return (
+    <div className="flex flex-col gap-1 py-1">
+      <h3 className="text-title">{title}</h3>
+      <p className="max-w-prose text-body text-muted-foreground">{children}</p>
+    </div>
+  );
+}
+
+/** Configurações de uma loja: seções longas, que pedem a lista ao lado. */
+const storeSettingsTabs: TabConfig[] = [
+  {
+    value: "store",
+    label: "Dados da loja",
+    icon: <StoreIcon />,
+    text: "Nome fantasia, CNPJ e endereço que aparecem nas faturas e nos e-mails enviados aos clientes.",
+  },
+  {
+    value: "shipping",
+    label: "Entregas",
+    icon: <TruckIcon />,
+    count: 3,
+    text: "Três transportadoras ativas. O prazo mostrado no carrinho soma o tempo de separação do estoque.",
+  },
+  {
+    value: "payments",
+    label: "Pagamentos",
+    icon: <CreditCardIcon />,
+    text: "Cartão em até 6 parcelas sem juros, boleto com vencimento em 3 dias e Pix com baixa automática.",
+  },
+  {
+    value: "notifications",
+    label: "Notificações",
+    icon: <BellIcon />,
+    text: "Avisos de pedido novo, estoque baixo e fatura vencida, por e-mail ou no painel.",
+  },
+  {
+    value: "team",
+    label: "Equipe",
+    icon: <UsersIcon />,
+    count: 8,
+    disabled: true,
+    text: "Oito pessoas com acesso ao painel da loja.",
+  },
+].map(({ text, ...tab }) => ({ ...tab, content: <Section title={tab.label}>{text}</Section> }));
 
 const meta = preview.meta({
   title: "Navegação/Tabs",
@@ -91,33 +204,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Abas a partir de uma lista de configuração.
-
-**Quando usar**
-- Seções irmãs da mesma entidade, que a pessoa alterna sem perder o contexto.
-
-**Quando não usar**
-- Para etapas em sequência: use \`Stepper\`.
-- Para destinos diferentes do app: use a navegação principal.
-
-**Largura e tela**
-- A rolagem não depende de breakpoint: sempre que as abas não cabem na
-  largura (muitas abas ou tela estreita), a lista rola na horizontal, com o
-  gesto de arrastar ou rolar e com os botões "Abas anteriores" e "Próximas
-  abas" nas pontas. Cada botão aparece só enquanto há abas escondidas do seu
-  lado: no início, só "Próximas"; no fim, só "Anteriores".
-- Trocar de aba traz a ativa para a vista rolando só a lista, sem mover a
-  página.
-- Abaixo de \`md\` (768px), cada aba tem 44px de altura (alvo de toque); a
-  partir de \`md\`, 36px.
-- \`direction="vertical"\` põe a lista à esquerda do painel com o contêiner
-  (a largura da raiz) a partir de \`md\`; num contêiner abaixo disso, ela
-  volta para cima do painel, mesmo em tela larga.
-
-**Painéis**
-- O painel já aberto fica montado ao trocar de aba (\`keepMounted\`, padrão
-  \`"visited"\`): o que a pessoa digitou nele não se perde, e o painel nunca
-  aberto não monta.`,
+        component:
+          "Abas a partir de uma lista de configuração; a lista rola quando não cabe, e o painel aberto fica montado.",
       },
     },
   },
