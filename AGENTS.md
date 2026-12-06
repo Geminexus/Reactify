@@ -107,7 +107,8 @@ dia:
   avisa a causa e roda sem fila. Travas de uma pasta da árvore ficam na
   árvore, não no /tmp (o `docs:build` usa `.cache/docs-build.lock`: dois ao
   mesmo tempo esperam um pelo outro). Todo container tem teto de memória
-  (`TOOLS_MEMORY`, padrão 8g), inclusive a bancada e o site de dev (o teto
+  (`TOOLS_MEMORY`, padrão 8g; o `test:stories`, que chega a ~7,5 GB, tem
+  `STORIES_MEMORY`, padrão 10g), inclusive a bancada e o site de dev (o teto
   vale a partir do próximo `make storybook:up`/`docs:up`); o
   `storybook:tools ARGS="test …"` roda sem a bancada e leva o Chromium junto
   ao terminar. Vários agentes na mesma árvore podem rodar
