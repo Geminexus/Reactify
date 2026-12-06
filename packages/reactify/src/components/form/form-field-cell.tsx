@@ -244,7 +244,7 @@ export function fieldPresence(): MotionProps {
  * A largura vem do `colSpan` (`colSpanClass`): o número vale a partir de
  * `md` (768px; abaixo, a linha inteira), e para trocá-la pelo `className`
  * use o mesmo prefixo `md:`; o objeto dá uma largura por breakpoint. Dentro
- * de um escopo de contêiner (`Dialog`, `Drawer`, painel do `SplitLayout`), os
+ * de um escopo de contêiner (`Drawer`, painel do `SplitLayout`; `Card` e `Dialog` por opt-in), os
  * breakpoints são os do contêiner (`@kit-md:`).
  *
  * Em `memo`: digitar num campo não redesenha a célula dos outros. Todas as

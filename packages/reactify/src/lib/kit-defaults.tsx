@@ -348,8 +348,8 @@ export interface KitCommonProps {
    * sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima;
    * `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto
    * por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a
-   * peça fica com o display dela. Num cartão com `breakpointsOf="container"`,
-   * painel, drawer ou diálogo, os breakpoints são os do contêiner (ver
+   * peça fica com o display dela. Num cartão ou diálogo com
+   * `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver
    * `breakpointsOf`). Valor
    * inválido gera `console.error` em dev e não esconde.
    */
@@ -358,9 +358,9 @@ export interface KitCommonProps {
 
 /**
  * As props das peças que são contêiner de breakpoint (os painéis do
- * `SplitLayout`, `Drawer` e `Dialog`): o conteúdo delas segue a largura da
- * peça, não a da tela. O `Card` é contêiner só por opt-in
- * (`breakpointsOf="container"`).
+ * `SplitLayout` e `Drawer`): o conteúdo delas segue a largura da peça, não a
+ * da tela. O `Card` e o `Dialog` são contêiner só por opt-in
+ * (`breakpointsOf="container"`, prop deles).
  */
 export interface ContainerScopeProps {
   /**

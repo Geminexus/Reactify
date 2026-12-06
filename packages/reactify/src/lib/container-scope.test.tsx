@@ -136,12 +136,52 @@ describe("escopo de contêiner nas peças", () => {
     expect(exportButton()).toHaveClass("@kit-md:hidden");
   });
 
-  it("dentro do Dialog, o conteúdo resolve pelo contêiner", () => {
+  it('com `breakpointsOf="container"`, o conteúdo do Dialog resolve pela caixa', () => {
+    render(
+      <Dialog title="Exportar" defaultOpen breakpointsOf="container">
+        <Button hide="md">Exportar pedidos</Button>
+      </Dialog>,
+    );
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
+    expect(screen.getByRole("dialog", { name: "Exportar" })).toHaveClass("@container");
+  });
+
+  it("sem o opt-in, o conteúdo do Dialog segue a tela", () => {
     render(
       <Dialog title="Exportar" defaultOpen>
         <Button hide="md">Exportar pedidos</Button>
       </Dialog>,
     );
-    expect(exportButton()).toHaveClass("@kit-md:hidden");
+    expect(exportButton()).toHaveClass("md:hidden");
+    expect(screen.getByRole("dialog", { name: "Exportar" })).not.toHaveClass("@container");
+  });
+
+  it("sem o opt-in, o Dialog aberto de um painel segue a tela (o portal sai do painel)", () => {
+    render(
+      <SplitLayout
+        asideLabel="Resumo"
+        aside={
+          <Dialog title="Exportar" defaultOpen>
+            <Button hide="md">Exportar pedidos</Button>
+          </Dialog>
+        }
+      >
+        <p>Itens do pedido</p>
+      </SplitLayout>,
+    );
+    expect(exportButton()).toHaveClass("md:hidden");
+  });
+
+  it("trocar o `breakpointsOf` do Dialog não remonta o conteúdo", async () => {
+    const dialog = (breakpointsOf?: "container") => (
+      <Dialog title="Observação" defaultOpen breakpointsOf={breakpointsOf}>
+        <input aria-label="Observação do pedido" />
+      </Dialog>
+    );
+    const { rerender } = render(dialog());
+    const field = () => screen.getByRole("textbox", { name: "Observação do pedido" });
+    await userEvent.type(field(), "Entregar à tarde");
+    rerender(dialog("container"));
+    expect(field()).toHaveValue("Entregar à tarde");
   });
 });

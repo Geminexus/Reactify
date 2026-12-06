@@ -83,7 +83,7 @@ export type SwitchFieldPart = (typeof switchFieldParts)[number];
  * (`{ base: 12, sm: 6, lg: 4 }`), e sem `base` o campo ocupa a linha abaixo
  * do primeiro breakpoint dado; `{ mobile: 6 }` vale abaixo do breakpoint de
  * celular, e acima o campo volta à linha inteira. Dentro de um escopo de
- * contêiner (`Dialog`, `Drawer`, painel do `SplitLayout`), os breakpoints são
+ * contêiner (`Drawer`, painel do `SplitLayout`; `Card` e `Dialog` por opt-in), os breakpoints são
  * os do contêiner.
  */
 export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;

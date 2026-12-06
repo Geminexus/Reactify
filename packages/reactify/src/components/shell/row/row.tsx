@@ -235,7 +235,7 @@ export const rowResponsiveProps = ["gap", "align", "justify"] as const;
  * Linha de 12 colunas que quebra quando falta largura; os filhos são `Col`.
  * `gap`, `align` e `justify` aceitam um valor por breakpoint
  * (`rowResponsiveProps`), resolvido por CSS: da tela (`md:`) ou, dentro de um
- * escopo de contêiner (painel do `SplitLayout`, `Drawer`, `Dialog`), do
+ * escopo de contêiner (painel do `SplitLayout`, `Drawer`; `Card` e `Dialog` por opt-in), do
  * contêiner (`@kit-md:`). `gap` e `className` aceitam padrão pelo
  * `KitDefaults` (chave `Row`); o `className` soma ao do padrão. `render` troca
  * a tag (uma lista vira `render={<ul />}`).
@@ -503,7 +503,7 @@ export interface ColProps extends useRender.ComponentProps<"div">, KitCommonProp
  * `@kit-md:basis-auto`). `cols`, os atalhos, `offset`, `order` e `alignSelf`
  * aceitam valor por breakpoint (`colResponsiveProps`), resolvido por CSS: da
  * tela ou, dentro de um escopo de contêiner (painel do `SplitLayout`,
- * `Drawer`, `Dialog`), do contêiner. `className` aceita padrão pelo
+ * `Drawer`; `Card` e `Dialog` por opt-in), do contêiner. `className` aceita padrão pelo
  * `KitDefaults` (chave `Col`).
  */
 export function Col(allProps: ColProps) {

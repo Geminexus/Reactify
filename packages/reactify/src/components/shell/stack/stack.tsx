@@ -152,7 +152,7 @@ export interface StackProps
  * Pilha vertical ou fileira com espaço da escala; a direção, o `gap`, o
  * `align` e o `justify` podem mudar por breakpoint (`stackResponsiveProps`),
  * resolvidos por CSS: da tela (`md:`) ou, dentro de um escopo de contêiner
- * (painel do `SplitLayout`, `Drawer`, `Dialog`), do contêiner (`@kit-md:`).
+ * (painel do `SplitLayout`, `Drawer`; `Card` e `Dialog` por opt-in), do contêiner (`@kit-md:`).
  * `gap` e `className` aceitam padrão pelo `KitDefaults` (chave `Stack`); o
  * `className` soma ao do padrão. `render` troca a tag (uma lista vira
  * `render={<ul />}`).
