@@ -73,8 +73,18 @@ export interface SiteMessages {
     filter: string;
     /** O rótulo do filtro, com a peça. */
     filterOf: (name: string) => string;
-    columns: { name: string; type: string; default: string; description: string; usage: string };
+    columns: {
+      name: string;
+      type: string;
+      default: string;
+      description: string;
+      usage: string;
+      /** Os `data-*` da parte (aba Partes). */
+      states: string;
+    };
     required: string;
+    /** A prop aceita valor por breakpoint (`responsive` do `ApiDoc`). */
+    responsive: string;
     /** Seção sem nenhum item. */
     empty: Record<ApiSection, string>;
     /** O filtro não achou nada na seção aberta. */
@@ -259,6 +269,8 @@ export interface ComponentDocMessages {
     otherStates: string;
     /** Nome da raiz na legenda (a parte de `className`). */
     root: string;
+    /** O rótulo dos `data-*` de cada parte na legenda. */
+    states: string;
   };
 }
 
@@ -409,8 +421,10 @@ export const ptBR: SiteMessages = {
       default: "Padrão",
       description: "Descrição",
       usage: "Uso",
+      states: "Estados",
     },
     required: "obrigatória",
+    responsive: "aceita breakpoint",
     empty: {
       props: "Sem props próprias.",
       events: "Sem eventos próprios.",
@@ -473,6 +487,7 @@ export const ptBR: SiteMessages = {
       figure: (name) => `${name} com as partes numeradas`,
       otherStates: "Em outros estados:",
       root: "Raiz",
+      states: "Estados:",
     },
   },
 };

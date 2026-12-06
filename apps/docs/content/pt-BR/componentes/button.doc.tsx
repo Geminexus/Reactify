@@ -122,7 +122,7 @@ export default defineComponentDoc({
     examples: [
       {
         title: "Ações do pedido",
-        text: "A principal ao lado das secundárias e a destrutiva no menu, com confirmação. Abaixo de 640px (`sm`), as ações descem para baixo do resumo.",
+        text: 'A principal ao lado das secundárias e a destrutiva no menu, com confirmação. Com o cartão abaixo de 768px (`md`, medido nele por `breakpointsOf="container"`), a `Stack` põe as ações embaixo do resumo e o Imprimir fica só com o ícone (`size={{ mobile: "icon" }}`).',
         example: exampleRef(
           "button-acoes-do-pedido",
           { "acoes-do-pedido.tsx": acoesDoPedido, "pedido.ts": pedido },
@@ -145,7 +145,7 @@ export default defineComponentDoc({
       },
       {
         title: "Alternar a visualização",
-        text: "O `ButtonToggle` com `mandatory` troca entre lista e cartões; só ícone, cada item tem a dica com o rótulo. Em cartões, a grade passa a duas colunas a partir de 640px (`sm`).",
+        text: "O `ButtonToggle` com `mandatory` troca entre lista e cartões; só ícone, cada item tem a dica com o rótulo. A `List` troca o `layout`; em cartões, `columns` dá duas colunas a partir de 640px de lista (`sm`).",
         example: exampleRef(
           "button-alternar-visualizacao",
           { "alternar-visualizacao.tsx": alternarVisualizacao, "entregas.ts": entregas },
@@ -154,7 +154,7 @@ export default defineComponentDoc({
       },
       {
         title: "Rodapé no celular",
-        text: "Abaixo de 640px (`sm`), os botões ocupam a largura toda e a ação principal fica por cima; acima, ficam à direita, lado a lado. No celular, `md` tem 44px de altura (alvo de toque).",
+        text: "Com `block={{ mobile: true }}`, abaixo de 768px (`md`) cada botão ocupa a linha toda e a ação principal fica por cima; acima, ficam à direita, lado a lado. No celular, `md` tem 44px de altura (alvo de toque).",
         example: exampleRef("button-rodape-celular", { "rodape-celular.tsx": rodapeCelular }),
       },
     ],

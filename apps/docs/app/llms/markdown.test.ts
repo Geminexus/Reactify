@@ -131,6 +131,54 @@ describe("componentDocMarkdown", () => {
     expect(markdown).toContain("`classNames.label`");
   });
 
+  it("marca a prop que aceita breakpoint, junto da obrigatória", () => {
+    const text = apiMarkdown(
+      {
+        ...chipApi,
+        props: [
+          { ...chipApi.props[0], responsive: true },
+          { ...chipApi.props[1], responsive: true },
+        ],
+      },
+      context,
+    );
+    expect(text).toContain('| `variant` (aceita breakpoint) | `"tonal" \\| "flat"` |');
+    expect(text).toContain("| `label` (obrigatória, aceita breakpoint) | `string` |");
+  });
+
+  it("lista os data-* de cada parte, com a raiz e os valores do enumerado", () => {
+    const text = apiMarkdown(
+      {
+        ...chipApi,
+        states: [
+          { part: "root", attr: "data-selected", when: "Marcado." },
+          {
+            part: ["root", "close"],
+            attr: "data-tone",
+            values: ["calm", "loud"],
+            when: "O tom.",
+          },
+        ],
+      },
+      context,
+    );
+    expect(text).toContain(
+      [
+        "- `className`",
+        "  - `data-selected`: Marcado.",
+        '  - `data-tone` (`"calm" | "loud"`): O tom.',
+        "- `classNames.label`",
+        "- `classNames.close`",
+        '  - `data-tone` (`"calm" | "loud"`): O tom.',
+      ].join("\n"),
+    );
+  });
+
+  it("sem estado na raiz, a lista de partes fica só com as partes", () => {
+    expect(apiMarkdown(chipApi, context)).toContain("- `classNames.label`\n- `classNames.close`");
+    expect(apiMarkdown(chipApi, context)).not.toContain("- `className`");
+  });
+
   it("fecha com a acessibilidade: teclas e notas", () => {
     expect(markdown).toContain("| `Enter` `Espaço` | Marca o filtro. |");
     expect(markdown).toContain("- O chip só de leitura é texto.");

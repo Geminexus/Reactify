@@ -1,6 +1,7 @@
 import { useElementSize } from "@geminexus/reactify/helpers";
 import { Fragment, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
+import { statePartsOf, type ApiState } from "../api/api-doc";
 import { useSiteLocale } from "../i18n";
 import { GAP, MARKER, placeMarkers, ROOT, type Box, type PlacedMarker } from "./anatomy-layout";
 
@@ -54,10 +55,49 @@ export interface AnatomyProps {
   render: (classNames: Record<string, string>) => ReactNode;
   /** O nome de cada parte em palavras (`root` é a raiz); sem ele, só a chave. */
   labels?: Partial<Record<string, string>>;
+  /** Os `data-*` da peça (`ApiDoc.states`): cada parte na legenda diz os seus. */
+  states?: readonly ApiState[];
 }
 
 // A chave de customização da parte: `className` na raiz.
 const keyOf = (part: string) => (part === ROOT ? "className" : `classNames.${part}`);
+
+// Os `data-*` de uma parte da linha "Em outros estados", entre parênteses.
+function hiddenStates(part: string, states: readonly ApiState[]): ReactNode {
+  const own = states.filter((state) => statePartsOf(state).includes(part));
+  if (own.length === 0) return null;
+  return (
+    <>
+      {" ("}
+      {own.map((state, index) => (
+        <Fragment key={state.attr}>
+          {index > 0 && ", "}
+          <code className="font-mono">{state.attr}</code>
+        </Fragment>
+      ))}
+      {")"}
+    </>
+  );
+}
+
+// Os `data-*` que a parte leva, em linha, com o rótulo "Estados".
+function PartStates({ part, states }: { part: string; states: readonly ApiState[] }) {
+  const { messages } = useSiteLocale();
+  const own = states.filter((state) => statePartsOf(state).includes(part));
+  if (own.length === 0) return null;
+  return (
+    <span className="text-meta text-muted-foreground">
+      {messages.componentDoc.anatomy.states}{" "}
+      {own.map((state, index) => (
+        <Fragment key={state.attr}>
+          {index > 0 && ", "}
+          {/* Sem quebra no hífen: `data-` sozinho no fim da linha não diz nada. */}
+          <code className="font-mono whitespace-nowrap text-foreground">{state.attr}</code>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 /**
  * A Anatomia: a peça desenhada com cada parte de `classNames` contornada e
@@ -69,7 +109,7 @@ const keyOf = (part: string) => (part === ROOT ? "className" : `classNames.${par
  * <Anatomy name="Button" parts={buttonParts}
  *   render={(classNames) => <Button classNames={classNames}>Salvar</Button>} />
  */
-export function Anatomy({ name, parts, render, labels }: AnatomyProps) {
+export function Anatomy({ name, parts, render, labels, states = [] }: AnatomyProps) {
   const { messages } = useSiteLocale();
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
@@ -174,6 +214,7 @@ export function Anatomy({ name, parts, render, labels }: AnatomyProps) {
                     <code className="font-mono text-meta [overflow-wrap:anywhere] text-muted-foreground">
                       {keyOf(part)}
                     </code>
+                    <PartStates part={part} states={states} />
                   </span>
                 </li>
               );
@@ -186,6 +227,8 @@ export function Anatomy({ name, parts, render, labels }: AnatomyProps) {
                 <Fragment key={part}>
                   {index > 0 && ", "}
                   <code className="font-mono">{keyOf(part)}</code>
+                  {/* Os `data-*` da parte que o desenho não mostra, entre parênteses. */}
+                  {hiddenStates(part, states)}
                 </Fragment>
               ))}
             </p>

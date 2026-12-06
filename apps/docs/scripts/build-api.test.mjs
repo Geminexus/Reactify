@@ -123,6 +123,8 @@ export interface WidgetProps extends ComponentProps<"div"> {
   scale?: WidgetSize | null;
   /** Campo extra. */
   extraField?: WidgetExtra;
+  /** Quando esconder (como o \`hide\` de toda peça do kit). */
+  hide?: boolean | "md";
 }
 
 /** Caixa de exemplo. */
@@ -133,6 +135,33 @@ export function Widget({ heading, tone = "calm", label = labels.next, title = "N
 /** Painel que reusa as partes do Widget, sem lista própria. */
 export function Panel(props: { classNames?: ClassNames<WidgetPart> }) {
   return <div className={props.classNames?.root} />;
+}
+
+/** Os \`data-*\` do Widget. */
+export const widgetStates = [
+  { part: "root", attr: "data-loading", when: "Carregando (\`loading\`)." },
+  {
+    part: ["header", "footer"],
+    attr: "data-tone",
+    values: ["calm", "loud"],
+    when: "O tom em uso.",
+  },
+] as const satisfies readonly { part: unknown; attr: string; when: string }[];
+
+/** As props do Widget que aceitam valor por breakpoint. */
+export const widgetResponsiveProps = ["variant", "tone"] as const;
+
+/** Widget largo: da família do Widget, herda os estados dele. */
+export function WideWidget(props: { classNames?: ClassNames<WidgetPart> }) {
+  return <div className={props.classNames?.header} />;
+}
+
+/**
+ * Outro widget, sem todas as partes do Widget (como o \`ToastCard\` não é um
+ * \`Card\`): não herda os estados, mesmo cobrindo as partes que eles citam.
+ */
+export function OtherWidget(props: { classNames?: ClassNames<"header" | "footer"> }) {
+  return <div className={props.classNames?.header} />;
 }
 
 type PickerProps =
@@ -234,9 +263,11 @@ describe("extractApi", () => {
     expect(docs.map((item) => item.path)).toEqual([
       "Box",
       "Chooser",
+      "OtherWidget",
       "Panel",
       "Picker",
       "Secret",
+      "WideWidget",
       "Widget",
     ]);
     expect(docOf("Widget")).toMatchObject({
@@ -323,6 +354,32 @@ describe("extractApi", () => {
 
   it("tira os slots das chaves do tipo de slots", () => {
     expect(docOf("Widget").slots).toEqual(["header", "empty"]);
+  });
+
+  it("lê os estados de `<nome>States`, com a parte como o autor a escreveu", () => {
+    expect(docOf("Widget").states).toEqual([
+      { part: "root", attr: "data-loading", when: "Carregando (`loading`)." },
+      {
+        part: ["header", "footer"],
+        attr: "data-tone",
+        values: ["calm", "loud"],
+        when: "O tom em uso.",
+      },
+    ]);
+  });
+
+  it("a peça da família (`WideWidget`) herda os estados só com todas as partes dela", () => {
+    expect(docOf("WideWidget").states).toEqual(docOf("Widget").states);
+    expect(docOf("OtherWidget").states).toEqual([]);
+    expect(docOf("Panel").states).toEqual([]);
+  });
+
+  it("marca `responsive: true` nas props de `<nome>ResponsiveProps` e no `hide`, e só nelas", () => {
+    const responsive = docOf("Widget")
+      .props.filter((prop) => prop.responsive)
+      .map((prop) => prop.name);
+    expect(responsive).toEqual(["variant", "tone", "hide"]);
+    expect(propOf("Widget", "heading")).not.toHaveProperty("responsive");
   });
 });
 

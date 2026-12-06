@@ -19,6 +19,48 @@ export interface CodeToken {
 export type CodeLines = CodeToken[][];
 
 /**
+ * Um atributo `data-*` estável da peça, como o `StateAttribute` do kit: o
+ * elemento (`root` ou uma parte de `classNames`, ou a lista delas), o nome,
+ * os valores quando é enumerado (sem eles, é booleano: presente ou ausente) e
+ * quando aparece.
+ */
+export interface ApiState {
+  part: string | string[];
+  attr: string;
+  values?: string[];
+  when: string;
+}
+
+/** As partes de um `ApiState`, sempre em lista. */
+export function statePartsOf(state: ApiState): string[] {
+  return typeof state.part === "string" ? [state.part] : state.part;
+}
+
+/** Uma linha da aba Partes: a parte, a chave de customização e os `data-*` dela. */
+export interface PartRow {
+  /** `root` ou a chave de `classNames`. */
+  name: string;
+  /** `className` na raiz, `classNames.<parte>` nas outras. */
+  usage: string;
+  states: ApiState[];
+}
+
+/**
+ * As partes da peça com os `data-*` de cada uma, na ordem de `parts`. A raiz
+ * (`className`) abre a lista só quando tem estado: sem ele, a aba diz só o
+ * que `classNames` aceita.
+ */
+export function partRows(doc: Pick<ApiDoc, "parts" | "states">): PartRow[] {
+  const states = doc.states ?? [];
+  const of = (part: string) => states.filter((state) => statePartsOf(state).includes(part));
+  const root = of("root");
+  return [
+    ...(root.length > 0 ? [{ name: "root", usage: "className", states: root }] : []),
+    ...doc.parts.map((name) => ({ name, usage: `classNames.${name}`, states: of(name) })),
+  ];
+}
+
+/**
  * A API de uma peça, gerada dos tipos do kit por `scripts/build-api.mjs`
  * (antes do `dev` e do `build`). O mesmo JSON alimenta a tabela e sai em
  * `/api/<Nome>.json` (primitivos em `/api/primitives/<Nome>.json`); o público
@@ -42,6 +84,9 @@ export interface ApiDoc {
    *   e falta quando só cita parâmetro de tipo (`V`).
    * - `default`: um literal de JS (string com aspas duplas, número, booleano,
    *   objeto); falta quando o padrão não é um literal.
+   * - `responsive`: a prop aceita valor por breakpoint (`{ base, sm, md, lg,
+   *   xl }` ou `{ mobile }`): está no `<nome>ResponsiveProps` da peça, ou é o
+   *   `hide`. Falta nas outras.
    */
   props: {
     name: string;
@@ -50,6 +95,7 @@ export interface ApiDoc {
     default?: string;
     description: string;
     required: boolean;
+    responsive?: true;
   }[];
   /** As props `on*`, com `type` e `resolvedType` como em `props`. */
   events: { name: string; type: string; resolvedType?: string; description: string }[];
@@ -59,6 +105,12 @@ export interface ApiDoc {
   slotTypes?: Record<string, string>;
   /** As chaves do tipo de `classNames`, na ordem de `<nome>Parts` quando a lista existe. */
   parts: string[];
+  /**
+   * Os atributos `data-*` estáveis da peça (o `<nome>States` do kit, ou o da
+   * família, como o `fieldStates` dos campos), para o CSS e os testes de quem
+   * usa. Opcional só no JSON gerado antes dele.
+   */
+  states?: ApiState[];
   /**
    * Os pacotes cujas props a peça também aceita e repassa (`react` para as
    * nativas do elemento, `@base-ui/react`); elas não entram em `props`.
@@ -208,6 +260,8 @@ export interface ApiSummary {
   import: string;
   description: string;
   defaults: Record<string, unknown>;
+  /** Os `data-*` da peça, para a Anatomia. */
+  states: ApiState[];
 }
 
 export function apiSummary(doc: ApiDoc): ApiSummary {
@@ -216,6 +270,7 @@ export function apiSummary(doc: ApiDoc): ApiSummary {
     import: doc.import,
     description: firstSentence(doc.description),
     defaults: apiDefaults(doc),
+    states: doc.states ?? [],
   };
 }
 
