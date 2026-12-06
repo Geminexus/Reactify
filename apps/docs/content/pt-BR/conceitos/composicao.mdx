@@ -17,7 +17,7 @@ As peças feitas sobre o Base UI aceitam `render`: ele troca o elemento que a pe
 
 ## O que vai para o DOM
 
-O mesmo Button em três elementos. O visual não muda; no `<span>`, o Base UI põe o papel e o foco de botão.
+O mesmo Button pode virar três elementos: `<button>` sem nada, `<a>` com `href` e qualquer outro com `render` (`render={<span />}` desenha um `<span role="button" tabindex="0">`). O visual não muda, e no `<span>` o Base UI põe o papel e o foco de botão.
 
 <RenderInspector />
 
@@ -38,15 +38,6 @@ O mesmo Button em três elementos. O visual não muda; no `<span>`, o Base UI p�
   title="Fixar no topo"
   example={exampleRef("composicao-funcao", { "funcao.tsx": funcao })}
 />
-
-```tsx
-render={(props, state) => (
-  <button {...props} type="button">
-    <PinIcon aria-hidden className={state.pressed ? "fill-current" : undefined} />
-    {state.pressed ? "Fixado no topo" : "Fixar no topo"}
-  </button>
-)}
-```
 
 ## Peça dentro de peça
 

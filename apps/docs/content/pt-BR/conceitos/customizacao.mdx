@@ -87,14 +87,6 @@ Os padrões aceitam o mesmo formato das props: `T | { base, sm, md, lg, xl, mobi
   )}
 />
 
-```tsx
-const responsiveDefaults: KitDefaults = {
-  Card: { density: { mobile: "compact" } },
-  ChipGroup: { density: { mobile: "compact" } },
-  List: { density: { base: "compact", lg: "comfortable" } },
-};
-```
-
 O valor escrito no uso vence o padrão inteiro; só `{ mobile: v }` compõe com o padrão em vigor (vale `v` no celular e, acima, o padrão).
 
 ## 3. Props
@@ -110,48 +102,41 @@ A prop escrita no uso vence o padrão; o que ela não diz continua vindo dele. A
   )}
 />
 
-`hide` vale em toda peça do kit (`hide`, `hide="md"`, `hide="mobile"` ou um objeto por breakpoint) e é visual: o elemento segue montado. Num elemento seu, use o `hideClass` de `helpers`.
+`hide` vale em toda peça do kit: `hide` esconde sempre, `hide="md"` do `md` para cima, `hide="mobile"` só no celular, e um objeto (`{ base: true, lg: false }`) por breakpoint. É visual: o elemento segue montado. Num elemento seu, use o `hideClass` de `helpers`.
 
 ## 4. `className` e `classNames`
 
-`className` vai na raiz; `classNames`, nas partes de dentro, uma chave por parte. As classes somam às do kit e, no conflito, a sua vence. Nas peças com estado, a parte aceita uma função do estado; e o estado sai também em `data-*` estáveis, para estilizar só por CSS. Clique em "A despachar" e num pedido.
+`className` vai na raiz; `classNames`, nas partes de dentro, uma chave por parte. As classes somam às do kit e, no conflito, a sua vence. Nas peças com estado, a parte aceita uma função do estado; e o estado sai também em `data-*` estáveis, para estilizar só por CSS. Clique num pedido e em "Exportar".
 
 <DocExample
   title="Classes por parte e por estado"
   example={exampleRef(
     "customizacao-partes",
-    { "partes.tsx": partes, "pedidos.ts": pedidos },
+    { "partes.tsx": partes, "tela.tsx": tela, "pedidos.ts": pedidos },
     { layout: "wide" },
   )}
 />
 
 ```tsx
-classNames={{ label: ({ selected }) => (selected ? "font-semibold" : undefined) }}
+classNames={{ spinner: ({ loading: busy }) => (busy ? "text-primary" : undefined) }}
 ```
 
-```tsx
-classNames={{
-  item: "data-selected:ring-2 data-selected:ring-primary",
-  details: "font-medium text-foreground",
-}}
-```
-
-Cada peça exporta as partes (`cardParts`, `listParts`) e os `data-*` (`chipStates`, `listStates`); a aba Partes da página de API de cada uma os lista. Os `data-*` são contrato: não mudam de nome entre versões menores. Use tokens (`border-border`, `text-primary`), não valor solto.
+Cada peça exporta as partes (`cardParts`, `listParts`) e os `data-*` (`buttonStates`, `listStates`); a aba Partes da página de API de cada uma os lista. Os `data-*` são contrato: não mudam de nome entre versões menores. Use tokens (`border-border`, `text-primary`), não valor solto.
 
 ## 5. `slots`
 
-`slots` troca o conteúdo de uma parte; o elemento em volta, o papel e o foco ficam com o kit. Em função, o slot recebe as variáveis da parte e o `renderDefault`, que desenha o padrão. Aqui o resumo da paginação conta pedidos em vez de páginas.
+`slots` troca o conteúdo de uma parte; o elemento em volta, o papel e o foco ficam com o kit. Em função, o slot recebe as variáveis da parte e o `renderDefault`, que desenha o padrão. Aqui a lista pagina, e o resumo da paginação embrulha o padrão com quantos pedidos cabem por página.
 
 <DocExample
   title="Resumo da paginação"
   example={exampleRef(
     "customizacao-slots",
-    { "slots.tsx": resumo, "pedidos.ts": pedidos },
+    { "slots.tsx": resumo, "tela.tsx": tela, "pedidos.ts": pedidos },
     { layout: "wide" },
   )}
 />
 
-`null` deixa a parte sem conteúdo e `undefined` conta como não passado. Têm slots a confirmação, o `Markdown`, a `DataTable`, a `Pagination`, o `Stepper` e o `QueryState`: a aba Slots da API diz quais.
+`null` deixa a parte sem conteúdo e `undefined` conta como não passado. Muitas peças têm slots, por exemplo a confirmação, o `Markdown`, a `DataTable`, as `Tabs`, a `Page` e o `QueryState`; a aba Slots da página de API de cada uma lista os dela.
 
 ## 6. Primitivos
 

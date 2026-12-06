@@ -1,29 +1,61 @@
-import { Button, Card, Chip, ChipGroup, List, toast, useFormat } from "@geminexus/reactify";
+import {
+  Button,
+  Card,
+  Chip,
+  ChipGroup,
+  List,
+  Pagination,
+  toast,
+  useFormat,
+  type CardProps,
+  type ListProps,
+  type PaginationProps,
+} from "@geminexus/reactify";
 import { DownloadIcon, PackageIcon, PlusIcon, PrinterIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { orders, statusColors, statusLabels } from "./pedidos";
+import { orders, statusColors, statusLabels, type Order } from "./pedidos";
 
 const filters = [
   { value: "all", label: "Todos" },
   ...Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
 ];
 
+export interface OrdersScreenProps {
+  /** Os botões do pé do cartão. */
+  actions?: ReactNode;
+  /** Repassado ao `classNames` do cartão. */
+  cardClassNames?: CardProps["classNames"];
+  /** Repassado ao `classNames` da lista. */
+  listClassNames?: ListProps<Order>["classNames"];
+  /** Pagina a lista; os `slots` vão para a `Pagination`. */
+  pagination?: { pageSize: number; slots?: PaginationProps["slots"] };
+}
+
 /**
  * A tela de pedidos do dia, escrita como no app: nenhuma customização aqui.
- * `actions` troca os botões do pé do cartão.
+ * As props só repassam o que cada camada da página muda.
  */
-export function OrdersScreen({ actions }: { actions?: ReactNode }) {
+export function OrdersScreen({
+  actions,
+  cardClassNames,
+  listClassNames,
+  pagination,
+}: OrdersScreenProps) {
   const { formatNumber } = useFormat();
   const [status, setStatus] = useState(["all"]);
   const [openId, setOpenId] = useState("4820");
-  const visible =
+  const [page, setPage] = useState(1);
+  const filtered =
     status[0] === "all" ? orders : orders.filter((order) => order.status === status[0]);
+  const pageSize = pagination?.pageSize ?? filtered.length;
+  const visible = pagination ? filtered.slice((page - 1) * pageSize, page * pageSize) : filtered;
   return (
     <Card
       title="Pedidos de hoje"
       subtitle={`Loja Centro · ${orders.length} pedidos`}
       className="w-full"
+      classNames={cardClassNames}
       actions={
         actions ?? (
           <>
@@ -40,7 +72,10 @@ export function OrdersScreen({ actions }: { actions?: ReactNode }) {
           label="Situação"
           items={filters}
           value={status}
-          onValueChange={setStatus}
+          onValueChange={(next) => {
+            setStatus(next);
+            setPage(1);
+          }}
           mandatory
         />
         <List
@@ -50,6 +85,7 @@ export function OrdersScreen({ actions }: { actions?: ReactNode }) {
           items={visible}
           onItemClick={(order) => setOpenId(order.id)}
           empty={{ title: "Nenhum pedido nesta situação" }}
+          classNames={listClassNames}
           render={(order) => ({
             id: order.id,
             title: order.customer,
@@ -73,6 +109,16 @@ export function OrdersScreen({ actions }: { actions?: ReactNode }) {
             ],
           })}
         />
+        {pagination && filtered.length > pageSize && (
+          <Pagination
+            layout="compact"
+            page={page}
+            pageCount={Math.ceil(filtered.length / pageSize)}
+            onPageChange={setPage}
+            slots={pagination.slots}
+            className="self-center"
+          />
+        )}
       </div>
     </Card>
   );
