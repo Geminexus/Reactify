@@ -385,7 +385,7 @@ export const Customizado = meta.story({
     },
   },
   args: {
-    className: "ring-2 ring-primary-outline md:top-1/4",
+    className: "ring-2 ring-primary-outline",
     classNames: {
       input: "font-semibold",
       list: "max-h-96",

@@ -108,7 +108,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` põe classes nas partes do menu (`popup`, `item`, `icon`, `reason` e `separator`, listadas em `actionMenuParts`), somadas às do kit: aqui a caixa fica mais larga, o ícone do item ganha a cor da marca e o motivo da ação desabilitada vira itálico. A raiz, o botão de reticências, segue no `className`. As mesmas chaves valem nos padrões (chave `ActionMenu`).",
+          "`classNames` nas partes (`actionMenuParts`): caixa mais larga, ícone na cor da marca e motivo em itálico; o botão de reticências segue no `className`.",
       },
     },
   },

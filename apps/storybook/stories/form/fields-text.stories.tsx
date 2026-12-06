@@ -274,7 +274,7 @@ export const Customizado = meta.story({
               name: "pickupCode",
               label: "Código de retirada",
               length: 4,
-              classNames: { cell: "md:w-11", control: "font-medium" },
+              classNames: { cell: "rounded-lg", control: "font-medium" },
             },
             {
               type: "textarea",

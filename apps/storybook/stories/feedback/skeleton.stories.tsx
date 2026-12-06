@@ -85,7 +85,7 @@ export const Playground = meta.story({
 /** Os presets e o bloco simples, lado a lado. */
 export const Variantes = meta.story({
   render: () => (
-    <div className="grid w-4xl max-w-full gap-8 sm:grid-cols-2">
+    <div className="grid w-4xl max-w-full grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-8">
       <Skeleton preset="text" lines={4} />
       <Skeleton preset="list" rows={3} avatar />
       <Skeleton preset="card" lines={2} avatar />
@@ -145,7 +145,7 @@ export const Tabela = meta.story({
     docs: {
       description: {
         story:
-          'Com a descrição das colunas, o cabeçalho é o texto real e cada coluna tem a largura do seu traço; `align: "end"` encosta à direita e não varia por linha (número, ações); `height` dá a altura de um controle (o botão de ações) e `density` o respiro da linha, como na `DataTable`. Um `aria-label` próprio (“Carregando tarefas”) troca o nome do carregamento. Abaixo de 672px de contêiner, a tabela vira cartões.',
+          "Com a descrição das colunas, o cabeçalho é o texto real e cada coluna tem a largura do seu traço; abaixo de 672px de contêiner, vira cartões.",
       },
     },
   },
@@ -223,7 +223,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames.block` (`skeletonParts`) vai em cada forma que pulsa, somado às classes do kit: aqui as formas ficam mais claras e sem pulsar. O `className` é a região, que ganha um contorno. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Skeleton`); no conflito, vence a da instância.",
+          "`classNames.block` (`skeletonParts`) em cada forma: mais claras e sem pulsar; o `className` dá contorno à região.",
       },
     },
   },

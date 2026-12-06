@@ -70,7 +70,7 @@ export const Painel = meta.story({
   },
   render: () => (
     <div className="@container w-full">
-      <div className="grid gap-4 @kit-sm:grid-cols-2 @kit-lg:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
         <Metric
           label="Receita no mês"
           value={48_200}
@@ -118,7 +118,7 @@ export const Painel = meta.story({
 
 export const Variantes = meta.story({
   render: () => (
-    <div className="grid w-[48rem] max-w-full grid-cols-2 gap-6 border-y border-border py-4 sm:grid-cols-4">
+    <div className="grid w-[48rem] max-w-full grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-6 border-y border-border py-4">
       <Metric
         label="Pedidos"
         value={1284}

@@ -420,7 +420,7 @@ const meta = preview.meta({
     className: {
       control: false,
       description:
-        "Classes extras no popup (a caixa ou o sheet). A largura da caixa vem com `sm:`: troque-a com o mesmo prefixo (`sm:max-w-xl`).",
+        "Classes extras no popup (a caixa ou o sheet). A largura da caixa já vem com prefixo de breakpoint: troque-a com o mesmo prefixo.",
     },
     classNames: {
       control: false,

@@ -6,8 +6,6 @@
     "stories/**/*.tsx",
     "vitest.config.ts"
   ],
-  // `legacy/` é matéria-prima das páginas do site: não compila.
-  "exclude": ["legacy"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

@@ -177,7 +177,7 @@ export const Customizado = meta.story({
     ),
     className: "rounded-md border border-border px-3 py-2",
     classNames: {
-      list: "sm:gap-4",
+      list: "tracking-wide",
       link: "underline underline-offset-4",
       current: "font-semibold",
       separator: "opacity-50",
