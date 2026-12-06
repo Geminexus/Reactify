@@ -38,6 +38,7 @@ export function DocExample({ example, title, id }: DocExampleProps) {
         title={title}
         files={example.files}
         layout={example.layout}
+        appHeight={example.height}
         width={example.width}
       >
         <LoadedExample example={example} />

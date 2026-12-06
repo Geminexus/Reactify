@@ -3,12 +3,21 @@ import { describe, expect, it } from "vitest";
 import { APP_HEIGHT, exampleFrameHeight, exampleTarget, FRAME_MIN_HEIGHT } from "./example-target";
 
 describe("exampleFrameHeight", () => {
-  it("a casca abre na altura de app e segue a medida, com teto de app e piso", () => {
-    expect(exampleFrameHeight({ layout: "app" })).toBe(APP_HEIGHT);
-    expect(exampleFrameHeight({ layout: "app", measured: 300 })).toBe(FRAME_MIN_HEIGHT);
-    expect(exampleFrameHeight({ layout: "app", measured: 520 })).toBe(520);
-    expect(exampleFrameHeight({ layout: "app", measured: 1800 })).toBe(APP_HEIGHT);
-    expect(exampleFrameHeight({ layout: "app", measured: 520, height: 900 })).toBe(520);
+  it("o app na altura do conteúdo abre na de app e segue a medida, com teto e piso", () => {
+    const content = { layout: "app", appHeight: "content" } as const;
+    expect(exampleFrameHeight(content)).toBe(APP_HEIGHT);
+    expect(exampleFrameHeight({ ...content, measured: 300 })).toBe(FRAME_MIN_HEIGHT);
+    expect(exampleFrameHeight({ ...content, measured: 520 })).toBe(520);
+    expect(exampleFrameHeight({ ...content, measured: 1800 })).toBe(APP_HEIGHT);
+    expect(exampleFrameHeight({ ...content, measured: 520, height: 900 })).toBe(520);
+  });
+
+  it("o app que enche a tela fica na altura de app, qualquer que seja a medida", () => {
+    expect(exampleFrameHeight({ layout: "app", appHeight: "fill" })).toBe(APP_HEIGHT);
+    expect(exampleFrameHeight({ layout: "app", appHeight: "fill", measured: 300 })).toBe(
+      APP_HEIGHT,
+    );
+    expect(exampleFrameHeight({ layout: "app", measured: 300 })).toBe(APP_HEIGHT);
   });
 
   it("os outros layouts seguem a medida, com piso, ou a altura fixa", () => {

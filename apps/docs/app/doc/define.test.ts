@@ -218,4 +218,12 @@ describe("exampleRef", () => {
       width: "tablet",
     });
   });
+
+  it("dá ao quadro de app a altura de tela, ou a do conteúdo quando pedida", () => {
+    expect(exampleRef("chip-status", files, "app").height).toBe("fill");
+    expect(exampleRef("chip-status", files, { layout: "app", height: "content" }).height).toBe(
+      "content",
+    );
+    expect(exampleRef("chip-status", files, "wide").height).toBeUndefined();
+  });
 });

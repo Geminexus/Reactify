@@ -18,7 +18,12 @@ import type { ExampleRef } from "../doc/define";
 import { useSiteLocale } from "../i18n";
 import { useRovingToolbar } from "../lib/roving";
 import { CodeView, type CodeFile } from "./code-view";
-import { exampleFrameHeight, exampleTarget, type ExampleWidth } from "./example-target";
+import {
+  exampleFrameHeight,
+  exampleTarget,
+  type AppHeight,
+  type ExampleWidth,
+} from "./example-target";
 
 type Theme = "light" | "dark";
 type Layout = NonNullable<ExampleRef["layout"]>;
@@ -40,16 +45,31 @@ const widthIcons: Record<ExampleWidth, ReactNode> = {
  * O quadro do exemplo em cada layout: centrado, na largura do conteúdo ou em
  * altura de app. No `app`, o quadro faz o papel da tela: `contain-layout`
  * prende nele o que é `fixed` (a `BottomNav`, o link de pular) e o `AppShell`
- * de dentro ocupa a altura do quadro, não a `h-dvh` da janela. Com `AppShell`,
- * ou com a raiz `h-full` (a tela que se declara cheia: `Page fill`, um
- * contêiner que rola), o quadro tem os 640 px; sem eles, vai até o conteúdo,
- * com teto de 640 px, e rola o que passar (uma aba maior, a barra de salvar).
+ * de dentro ocupa a altura do quadro, não a `h-dvh` da janela. A altura do
+ * quadro de app vem de `appHeightClass`.
  */
 export const exampleLayoutClass: Record<Layout, string> = {
   inline: "flex min-h-32 flex-wrap items-center justify-center gap-3 p-6 md:px-6 md:py-9",
   wide: "p-4 md:p-6",
-  app: "max-h-[640px] overflow-y-auto contain-layout has-[[data-slot=app-shell]]:h-[640px] has-[>.h-full]:h-[640px] [&_[data-slot=app-shell]]:h-full focus-visible:focus-outline-inset",
+  app: "overflow-y-auto contain-layout [&_[data-slot=app-shell]]:h-full focus-visible:focus-outline-inset",
 };
+
+/**
+ * A altura do quadro de app (`ExampleRef.height`): a tela cheia, 640 px, para
+ * a casca e a raiz `h-full`; ou a do conteúdo, com teto de 640 px, rolando o
+ * que passar.
+ */
+export const appHeightClass: Record<AppHeight, string> = {
+  fill: "h-[640px]",
+  content: "max-h-[640px]",
+};
+
+/** As classes do quadro: as do layout e, no `app`, as da altura. */
+export function exampleBoxClass(layout: Layout, appHeight: AppHeight = "fill"): string {
+  return layout === "app"
+    ? cn(exampleLayoutClass.app, appHeightClass[appHeight])
+    : exampleLayoutClass[layout];
+}
 
 /** Mensagem que a rota `/_exemplo/<id>` manda ao site com a altura do conteúdo. */
 export interface ExampleHeightMessage {
@@ -59,12 +79,20 @@ export interface ExampleHeightMessage {
 }
 
 /**
- * O endereço do exemplo sozinho, no tema, no layout e no idioma da página.
- * Com a barra no fim: é a pasta que o build grava (`_exemplo/<id>/index.html`);
- * sem ela, o servidor estático redireciona (Pages) ou serve outra página.
+ * O endereço do exemplo sozinho, no tema, no layout (e na altura do app) e no
+ * idioma da página. Com a barra no fim: é a pasta que o build grava
+ * (`_exemplo/<id>/index.html`); sem ela, o servidor estático redireciona
+ * (Pages) ou serve outra página.
  */
-export function exampleHref(id: string, theme: Theme, layout: Layout, lang: string): string {
+export function exampleHref(
+  id: string,
+  theme: Theme,
+  layout: Layout,
+  lang: string,
+  appHeight: AppHeight = "fill",
+): string {
   const query = new URLSearchParams({ tema: theme, layout, lang });
+  if (layout === "app") query.set("altura", appHeight);
   return `${import.meta.env.BASE_URL}_exemplo/${id}/?${query}`;
 }
 
@@ -107,6 +135,7 @@ function ExampleFrame({
   width,
   theme,
   layout,
+  appHeight,
   height,
 }: {
   id: string;
@@ -114,6 +143,7 @@ function ExampleFrame({
   width: ExampleWidth;
   theme: Theme;
   layout: Layout;
+  appHeight?: AppHeight;
   height?: number;
 }) {
   const { locale, messages } = useSiteLocale();
@@ -134,7 +164,7 @@ function ExampleFrame({
   // A altura já vale no servidor, então nada pula.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const frameHeight = exampleFrameHeight({ layout, measured, height });
+  const frameHeight = exampleFrameHeight({ layout, appHeight, measured, height });
   const full = width === "desktop";
   const frameTitle = messages.componentDoc.example.frame(
     title,
@@ -170,7 +200,7 @@ function ExampleFrame({
     >
       <iframe
         ref={frame}
-        src={mounted ? exampleHref(id, theme, layout, locale) : undefined}
+        src={mounted ? exampleHref(id, theme, layout, locale, appHeight) : undefined}
         // Cada quadro sobe um app inteiro: só os perto da vista carregam.
         loading="lazy"
         title={frameTitle}
@@ -205,6 +235,8 @@ export interface ExampleProps {
    */
   height?: number;
   layout?: Layout;
+  /** A altura do quadro de app (`ExampleRef.height`); padrão `fill`. */
+  appHeight?: AppHeight;
   /** A largura com que a moldura abre; padrão `desktop`. A barra continua trocando. */
   width?: ExampleWidth;
   /** O exemplo, desenhado na própria página (largura Desktop, no tema do site). */
@@ -235,6 +267,7 @@ export function Example({
   theme: initialTheme,
   height,
   layout = "inline",
+  appHeight,
   width: initialWidth = "desktop",
   children,
 }: ExampleProps) {
@@ -257,7 +290,7 @@ export function Example({
       {inPage ? (
         <div
           key={version}
-          className={cn("bg-background text-foreground", exampleLayoutClass[layout])}
+          className={cn("bg-background text-foreground", exampleBoxClass(layout, appHeight))}
         >
           <Suspense
             fallback={
@@ -279,6 +312,7 @@ export function Example({
           width={width}
           theme={theme}
           layout={layout}
+          appHeight={appHeight}
           height={height}
         />
       )}

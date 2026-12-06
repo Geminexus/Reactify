@@ -86,7 +86,7 @@ export default defineComponentDoc({
         example: exampleRef(
           "form-builder-cadastro-de-cliente",
           { "cadastro-de-cliente.tsx": cadastroDeCliente, "cliente.ts": cliente },
-          { layout: "app", width: "tablet" },
+          { layout: "app", width: "tablet", height: "content" },
         ),
       },
       {
@@ -152,7 +152,7 @@ export default defineComponentDoc({
         example: exampleRef(
           "form-builder-edicao-de-produto",
           { "edicao-de-produto.tsx": edicaoDeProduto },
-          "app",
+          { layout: "app", height: "content" },
         ),
       },
     ],

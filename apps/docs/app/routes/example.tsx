@@ -5,7 +5,8 @@ import { data, useLoaderData, useSearchParams, type LoaderFunctionArgs } from "r
 import type { ExampleRef } from "../doc/define";
 import { hasExample, loadExample } from "../doc/examples";
 import { useSiteLocale } from "../i18n";
-import { exampleLayoutClass, type ExampleHeightMessage } from "../page/example";
+import { exampleBoxClass, type ExampleHeightMessage } from "../page/example";
+import type { AppHeight } from "../page/example-target";
 // Tipos à mão, sem o `./+types/example`: a rota só existe quando há um
 // exemplo em `examples/` (`routes.ts`), e o typegen não gera o de rota ausente.
 type LoaderData = Awaited<ReturnType<typeof loader>>;
@@ -29,7 +30,19 @@ function layoutOf(value: string | null): Layout {
 // do site; o `KitProvider` (em `root.tsx`) mantém o mesmo depois de montar.
 const themeFromQuery = `(function(){var t=new URLSearchParams(location.search).get("tema");if(t==="light"||t==="dark"){var c=document.documentElement.classList;c.remove("light","dark");c.add(t);}})();`;
 
-function ExampleBody({ id, layout }: { id: string; layout: Layout }) {
+function appHeightOf(value: string | null): AppHeight {
+  return value === "content" ? value : "fill";
+}
+
+function ExampleBody({
+  id,
+  layout,
+  appHeight,
+}: {
+  id: string;
+  layout: Layout;
+  appHeight: AppHeight;
+}) {
   const { default: Demo } = use(loadExample(id));
   const { messages } = useSiteLocale();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -58,7 +71,7 @@ function ExampleBody({ id, layout }: { id: string; layout: Layout }) {
           no conteúdo, a rolagem fica alcançável pelo teclado. */}
       <div
         ref={setBox}
-        className={exampleLayoutClass[layout]}
+        className={exampleBoxClass(layout, appHeight)}
         {...(scrolls && {
           tabIndex: 0,
           role: "region",
@@ -72,7 +85,7 @@ function ExampleBody({ id, layout }: { id: string; layout: Layout }) {
 }
 
 /**
- * `/_exemplo/<id>?tema=dark&layout=app`. Desenha só no navegador: o tema e
+ * `/_exemplo/<id>?tema=dark&layout=app&altura=content`. Desenha só no navegador: o tema e
  * o layout vêm do endereço, que a página pré-renderizada não conhece.
  */
 export default function ExampleRoute() {
@@ -87,7 +100,11 @@ export default function ExampleRoute() {
       <script dangerouslySetInnerHTML={{ __html: themeFromQuery }} />
       {mounted && (
         <Suspense>
-          <ExampleBody id={loaderData.id} layout={layoutOf(search.get("layout"))} />
+          <ExampleBody
+            id={loaderData.id}
+            layout={layoutOf(search.get("layout"))}
+            appHeight={appHeightOf(search.get("altura"))}
+          />
         </Suspense>
       )}
     </>

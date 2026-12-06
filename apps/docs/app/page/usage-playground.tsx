@@ -12,7 +12,7 @@ import type { PlaygroundControl } from "../doc/define";
 import { useSiteLocale } from "../i18n";
 import { jsxCode, toJsx } from "../lib/to-jsx";
 import { flush } from "./code-view";
-import { exampleLayoutClass } from "./example";
+import { exampleBoxClass } from "./example";
 
 type Values = Record<string, string | boolean>;
 
@@ -207,7 +207,7 @@ export function UsagePlayground({
           role="group"
           aria-label={text.preview}
           // Altura fixa: o preview não muda de altura quando um controle muda.
-          className={cn("bg-background text-foreground", exampleLayoutClass.app, "h-[640px]")}
+          className={cn("bg-background text-foreground", exampleBoxClass("app", "fill"))}
         >
           {preview}
         </div>
