@@ -503,7 +503,7 @@ export const defaultMessages: KitMessages = {
   rowClickHint: "Pressione Enter para abrir.",
   rowSelectHint: "Espaço seleciona.",
   rowNavigateHint: "Use as setas para mudar de linha.",
-  rowActionsHint: "Seta para a direita abre as ações da linha.",
+  rowActionsHint: "Seta para a direita leva ao menu de ações da linha.",
   selectionColumn: "Seleção",
   metricIncrease: (amount) => `aumento de ${amount}`,
   metricDecrease: (amount) => `queda de ${amount}`,

@@ -167,7 +167,7 @@ export const enUSMessages: KitMessages = {
   rowClickHint: "Press Enter to open.",
   rowSelectHint: "Space selects.",
   rowNavigateHint: "Use the arrow keys to move between rows.",
-  rowActionsHint: "Right arrow opens the row actions.",
+  rowActionsHint: "Right arrow moves to the row's actions menu.",
   selectionColumn: "Selection",
   metricIncrease: (amount) => `increase of ${amount}`,
   metricDecrease: (amount) => `decrease of ${amount}`,
