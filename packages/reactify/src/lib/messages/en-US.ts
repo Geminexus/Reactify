@@ -226,6 +226,11 @@ export const enUSMessages: KitMessages = {
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
   pinNavigation: "Pin menu",
 
+  questionnaireProgressLabel: "Questionnaire progress",
+  questionnaireProgress: (current, total) => `Question ${enUS(current)} of ${enUS(total)}`,
+  questionnaireAnswerRequired: "Choose an answer to continue.",
+  questionnaireAnswerOrSkip: "Choose an answer or skip this question.",
+
   // Como no pt-BR: o mapa do Zod em inglês só carrega com o `createKitErrorMap`.
   zodFallback: builtInZodFallback("en"),
 };
