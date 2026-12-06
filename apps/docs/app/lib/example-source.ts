@@ -1,3 +1,5 @@
+import { stripRegionMarkers } from "./code-region";
+
 // O kit que o leitor copia: a raiz e os primitivos, os dois pontos do
 // `exports` que um exemplo usa. Outro subcaminho é interno ao site.
 const kitImports = new Set(["@geminexus/reactify", "@geminexus/reactify/primitives"]);
@@ -42,7 +44,9 @@ function check(specifier: string): void {
  * import source from "../../examples/button/acoes-do-pedido.example.tsx?raw";
  * const code = exampleSource(source);
  */
-export function exampleSource(raw: string, { entry = true }: { entry?: boolean } = {}): string {
+export function exampleSource(marked: string, { entry = true }: { entry?: boolean } = {}): string {
+  // As marcações de região (os trechos do texto corrido) não vão para quem copia.
+  const raw = stripRegionMarkers(marked);
   for (const pattern of SPECIFIERS) {
     for (const match of raw.matchAll(pattern)) check(match[1]);
   }
