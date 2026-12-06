@@ -1,10 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
 import ts from "typescript";
+import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
 import { typeSlug } from "../api/type-path.ts";
-import { EXAMPLE_FILE, exampleIds, exampleRefIds } from "./example-ids.ts";
+import { EXAMPLE_FILE, exampleIds } from "./example-ids.ts";
 import { defaultLocale, pathFor } from "./locale.ts";
 import type { ContentEntry } from "./nav.ts";
 import { componentGroupIds, groupsOfSection, sectionGroupIds, sectionIds } from "./sections.ts";
@@ -50,6 +53,78 @@ function oneOf<T extends string>(
 function text(file: string, field: string, value: unknown): string {
   if (typeof value === "string" && value.trim() !== "") return value;
   return fail(file, `\`${field}\` é obrigatório e deve ser texto.`);
+}
+
+// Os nós do MDX que a busca dos exemplos olha: o JSX e o estree da expressão.
+interface MdxNode {
+  type: string;
+  name?: string | null;
+  attributes?: { type: string; name?: string; value?: unknown }[];
+  children?: MdxNode[];
+}
+interface EsNode {
+  type: string;
+  body?: EsNode[];
+  expression?: EsNode;
+  callee?: EsNode;
+  arguments?: EsNode[];
+  name?: string;
+  value?: unknown;
+}
+
+const mdxParser = unified().use(remarkParse).use(remarkMdx);
+
+/**
+ * Os ids dos `<DocExample example={exampleRef("<id>", …)} />` de um corpo MDX,
+ * sem repetir, na ordem: só o JSX de verdade, lido pelo estree (como o `.md`
+ * o lê). O `exampleRef` mostrado numa cerca de código ou na prosa não conta;
+ * o id que não é texto literal fica para o `.md`, que lança dizendo como
+ * escrever.
+ */
+export function docExampleIds(body: string): string[] {
+  const ids = new Set<string>();
+  const visit = (node: MdxNode) => {
+    const isJsx = node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement";
+    if (isJsx && node.name === "DocExample") {
+      const value = node.attributes?.find((item) => item.name === "example")?.value as
+        { data?: { estree?: EsNode } } | undefined;
+      const call = value?.data?.estree?.body?.[0]?.expression;
+      const first = call?.arguments?.[0];
+      if (
+        call?.type === "CallExpression" &&
+        call.callee?.name === "exampleRef" &&
+        first?.type === "Literal" &&
+        typeof first.value === "string"
+      ) {
+        ids.add(first.value);
+      }
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(mdxParser.parse(body) as MdxNode);
+  return [...ids];
+}
+
+/**
+ * Lança quando uma página `.mdx` pede um exemplo (`ContentEntry.examples`)
+ * sem arquivo em `examples/`: a casca o carregaria e a página inteira
+ * quebraria. `exampleIds` são os ids existentes (`readExampleIds`).
+ */
+export function assertExamplesExist(
+  pages: readonly SourcePage[],
+  exampleIds: readonly string[],
+): void {
+  const existing = new Set(exampleIds);
+  for (const page of pages) {
+    for (const id of page.entry.examples ?? []) {
+      if (!existing.has(id)) {
+        fail(
+          page.file,
+          `o exemplo "${id}" do <DocExample> não tem arquivo. Crie examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>") ou corrija o id do exampleRef.`,
+        );
+      }
+    }
+  }
 }
 
 /**
@@ -101,7 +176,7 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
   if (fields.component !== undefined) entry.component = text(file, "component", fields.component);
   // Os exemplos do `<DocExample>`: a casca os carrega antes de desenhar a
   // página, e a navegação não mostra o "carregando" de cada um.
-  const examples = exampleRefIds(source.slice(match[0].length));
+  const examples = docExampleIds(source.slice(match[0].length));
   if (examples.length > 0) entry.examples = examples;
   return entry;
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  assertExamplesExist,
   assertUniqueSlugs,
+  docExampleIds,
   entryFromDoc,
   entryFromMdx,
   exampleIds,
@@ -85,9 +87,66 @@ describe("entryFromMdx", () => {
     expect(entryFromMdx("pt-BR/estilos/cor.mdx", plain)).not.toHaveProperty("examples");
   });
 
+  it("ignora o `exampleRef` mostrado numa cerca de código ou na prosa", () => {
+    const source = [
+      mdx("title: Exemplos\ndescription: x\nsection: comecar"),
+      'Chame `exampleRef("inline-x", {})` na página.',
+      "",
+      "```tsx",
+      '<DocExample title="Lista" example={exampleRef("cerca-lista", { "lista.tsx": lista })} />',
+      "```",
+      "",
+      '<DocExample title="Lista" example={exampleRef("pedidos-lista", { "lista.tsx": lista })} />',
+      "",
+    ].join("\n");
+    expect(entryFromMdx("pt-BR/comecar/exemplos.mdx", source).examples).toEqual(["pedidos-lista"]);
+  });
+
   it("recusa arquivo sem frontmatter ou sem título", () => {
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", "# Só texto\n")).toThrow(/frontmatter/);
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", mdx("section: comecar"))).toThrow(/title/);
+  });
+});
+
+describe("docExampleIds", () => {
+  it("acha o id literal de cada <DocExample>, sem repetir; o não literal fica de fora", () => {
+    const source = [
+      '<DocExample title="Lista" example={exampleRef("pedidos-lista", { "lista.tsx": lista }, "app")} />',
+      "",
+      "<DocExample title=\"Filtro\" example={exampleRef('pedidos-filtro', {})} />",
+      "",
+      '<DocExample title="Lista de novo" example={exampleRef("pedidos-lista", {})} />',
+      "",
+      '<DocExample title="Sem literal" example={exampleRef(id, {})} />',
+      "",
+    ].join("\n");
+    expect(docExampleIds(source)).toEqual(["pedidos-lista", "pedidos-filtro"]);
+  });
+});
+
+describe("assertExamplesExist", () => {
+  const page = (examples: string[]): SourcePage => ({
+    file: "pt-BR/comecar/lista.mdx",
+    kind: "mdx",
+    entry: {
+      locale: "pt-BR",
+      slug: "comecar/lista",
+      title: "Lista",
+      description: "x",
+      section: "comecar",
+      order: 0,
+      examples,
+    },
+  });
+
+  it("aceita exemplos que têm arquivo", () => {
+    expect(() => assertExamplesExist([page(["pedidos-lista"])], ["pedidos-lista"])).not.toThrow();
+  });
+
+  it("lança dizendo a página, o id e o arquivo a criar", () => {
+    expect(() => assertExamplesExist([page(["pedidos-filtro"])], ["pedidos-lista"])).toThrow(
+      /comecar\/lista\.mdx.*pedidos-filtro.*examples\/<slug>\/<nome>\.example\.tsx/,
+    );
   });
 });
 

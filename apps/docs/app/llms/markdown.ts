@@ -555,6 +555,14 @@ function docExample(
   return { id, title, files };
 }
 
+// A chave do Markdown de um `<DocExample>`: o mesmo id pode voltar com outro
+// título ou outros arquivos (a lista e a lista no celular), e cada um sai como
+// foi escrito.
+function exampleKey(example: DocExampleNode): string {
+  const files = example.files.map((file) => `${file.name}=${file.path}`).join(",");
+  return `${example.id}\n${example.title}\n${files}`;
+}
+
 function collectDocExamples(
   node: MdNode,
   imports: ReadonlyMap<string, string>,
@@ -582,7 +590,7 @@ function stripMdx(
   if (table !== undefined) return [{ type: "html", value: tables.get(table) ?? "" }];
   const example = docExample(node, examples.imports);
   if (example) {
-    return [{ type: "html", value: examples.code.get(example.id) ?? "" }];
+    return [{ type: "html", value: examples.code.get(exampleKey(example)) ?? "" }];
   }
   if (jsx.has(node.type) && node.name && Object.hasOwn(blocks, node.name)) {
     return [{ type: "html", value: blocks[node.name] }];
@@ -639,7 +647,7 @@ export async function mdxMarkdown(
   const imports = rawImports(tree);
   const code = new Map<string, string>();
   for (const example of collectDocExamples(tree, imports, [])) {
-    if (code.has(example.id)) continue;
+    if (code.has(exampleKey(example))) continue;
     const blocks = [heading(3, example.title)];
     for (const [index, file] of example.files.entries()) {
       const raw = await context.loadExampleFile(file.path);
@@ -651,7 +659,7 @@ export async function mdxMarkdown(
       // O de entrada sem o `export default`, como o leitor o cola no app.
       blocks.push(codeBlock(exampleSource(raw, { entry: index === 0 }), file.name));
     }
-    code.set(example.id, blocks.join("\n\n"));
+    code.set(exampleKey(example), blocks.join("\n\n"));
   }
   const [clean] = stripMdx(tree, tables, { imports, code }, context.blocks ?? {}, context.base);
   const body = processor.stringify(clean as never).trim();

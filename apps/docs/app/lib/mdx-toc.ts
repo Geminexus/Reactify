@@ -12,9 +12,22 @@ export interface TocItem {
 
 // O elemento JSX do MDX como chega ao hast (`mdx-jsx`), só com o que o sumário lê.
 interface JsxNode {
-  type: "mdxJsxFlowElement";
+  type: "mdxJsxFlowElement" | "mdxJsxTextElement";
   name: string | null;
   attributes: { type: string; name?: string; value?: unknown }[];
+}
+
+// O `<DocExample>` de um nó, ou `undefined`. No meio de um parágrafo ele
+// lança: a moldura e o `h3` são bloco, e o `<p>` em volta seria HTML inválido.
+function docExampleOf(node: unknown): JsxNode | undefined {
+  const jsx = node as JsxNode;
+  if (jsx.name !== "DocExample") return undefined;
+  if (jsx.type === "mdxJsxTextElement") {
+    throw new Error(
+      "<DocExample> é bloco: deixe-o sozinho na linha, com uma linha em branco antes e depois (no meio de um parágrafo, o MDX o põe dentro de um <p>).",
+    );
+  }
+  return jsx.type === "mdxJsxFlowElement" ? jsx : undefined;
 }
 
 // A âncora de um título, como a do `rehype-slug`: minúsculas, sem pontuação
@@ -34,9 +47,15 @@ function slug(text: string): string {
  * repetir nenhum `id` da página.
  */
 export function collectToc(tree: Root): TocItem[] {
+  // Os `id` da página, os dos títulos e os escritos à mão num `DocExample`,
+  // reservados antes de gerar qualquer âncora.
   const used = new Set<string>();
-  visit(tree, "element", (node) => {
-    if (typeof node.properties.id === "string") used.add(node.properties.id);
+  visit(tree, (node) => {
+    if (node.type === "element" && typeof node.properties.id === "string") {
+      used.add(node.properties.id);
+    }
+    const own = docExampleOf(node)?.attributes.find((item) => item.name === "id")?.value;
+    if (typeof own === "string") used.add(own);
   });
   const toc: TocItem[] = [];
   visit(tree, (node) => {
@@ -47,14 +66,19 @@ export function collectToc(tree: Root): TocItem[] {
       toc.push({ id, title: toString(node), level: node.tagName === "h2" ? 2 : 3 });
       return;
     }
-    const jsx = node as unknown as JsxNode;
-    if (jsx.type !== "mdxJsxFlowElement" || jsx.name !== "DocExample") return;
+    const jsx = docExampleOf(node);
+    if (!jsx) return;
     const title = jsx.attributes.find((item) => item.name === "title")?.value;
     if (typeof title !== "string") return;
     // Âncora escrita à mão (`id="…"`) vale como veio.
-    const own = jsx.attributes.find((item) => item.name === "id")?.value;
-    if (typeof own === "string") {
-      toc.push({ id: own, title, level: 3 });
+    const own = jsx.attributes.find((item) => item.name === "id");
+    if (own !== undefined && typeof own.value !== "string") {
+      throw new Error(
+        `<DocExample title="${title}">: escreva a âncora em texto, id="…" (o sumário a lê sem executar o MDX), ou tire-a para gerar uma do título.`,
+      );
+    }
+    if (typeof own?.value === "string") {
+      toc.push({ id: own.value, title, level: 3 });
       return;
     }
     const base = slug(title);

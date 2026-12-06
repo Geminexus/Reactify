@@ -368,6 +368,19 @@ describe("mdxMarkdown", () => {
     expect(markdown).not.toMatch(/DocExample|exampleRef|\?raw/);
   });
 
+  it("dá a cada <DocExample> o próprio título, mesmo com o id repetido", async () => {
+    const twice = withExample.concat(
+      '\n<DocExample title="Lista no celular" example={exampleRef("x-lista", { "lista.tsx": lista, "dados.ts": dados }, "app")} />\n',
+    );
+    const markdown = await mdxMarkdown(twice, {
+      ...context,
+      loadApi: () => undefined,
+      loadExampleFile: read,
+    });
+    expect(markdown).toContain("### Lista de pedidos");
+    expect(markdown).toContain("### Lista no celular");
+  });
+
   it("lança quando o <DocExample> pede um exemplo sem arquivo", async () => {
     await expect(
       mdxMarkdown(withExample, {

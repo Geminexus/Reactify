@@ -38,6 +38,33 @@ describe("collectToc", () => {
     });
   });
 
+  it("reserva a âncora escrita à mão num <DocExample> que vem depois", () => {
+    const own = docExample("Pedidos");
+    own.attributes.push({ type: "mdxJsxAttribute", name: "id", value: "pedidos" });
+    const tree = { type: "root", children: [docExample("Pedidos"), own] } as unknown as Root;
+    expect(collectToc(tree).map((item) => item.id)).toEqual(["pedidos-1", "pedidos"]);
+  });
+
+  it("lança quando o `id` do <DocExample> não é texto literal", () => {
+    const example = docExample("Pedidos");
+    example.attributes.push({
+      type: "mdxJsxAttribute",
+      name: "id",
+      value: { type: "mdxJsxAttributeValueExpression", value: '"pedidos"' },
+    } as never);
+    const tree = { type: "root", children: [example] } as unknown as Root;
+    expect(() => collectToc(tree)).toThrow(/DocExample.*id="…"/);
+  });
+
+  it("lança quando o <DocExample> está no meio de um parágrafo", () => {
+    const inline = { ...docExample("Pedidos"), type: "mdxJsxTextElement" };
+    const tree = {
+      type: "root",
+      children: [{ type: "element", tagName: "p", properties: {}, children: [inline] }],
+    } as unknown as Root;
+    expect(() => collectToc(tree)).toThrow(/DocExample.*bloco/);
+  });
+
   it("não repete a âncora de um título que já existe na página", () => {
     const tree = {
       type: "root",
