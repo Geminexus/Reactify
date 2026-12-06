@@ -318,7 +318,9 @@ export function Pagination(allProps: PaginationProps) {
 
   return (
     <PaginationRoot aria-label={messages.pagination} {...rest} className={className}>
-      <PaginationContent>
+      {/* Janela larga numa coluna estreita quebra em linhas centralizadas, em
+          vez de vazar da coluna (o `min-w-0` deixa a lista encolher no `nav`). */}
+      <PaginationContent className="min-w-0 flex-wrap justify-center">
         {hasEdges && (
           <PaginationItem className={edgeItemClass}>
             <StepButton

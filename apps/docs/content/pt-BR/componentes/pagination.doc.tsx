@@ -77,7 +77,7 @@ export default defineComponentDoc({
       },
       {
         title: "Janela de números",
-        text: "`siblings` é quantas páginas aparecem de cada lado da atual, e `boundaries`, quantas ficam coladas em cada ponta (as duas valem 1). As reticências nunca escondem uma página só. `showEdges` põe « e » nas pontas (ligue no Uso).",
+        text: "`siblings` é quantas páginas aparecem de cada lado da atual, e `boundaries`, quantas ficam coladas em cada ponta (as duas valem 1). As reticências nunca escondem uma página só. `showEdges` põe « e » nas pontas. Numa coluna estreita, a janela larga quebra em linhas centralizadas.",
         example: exampleRef("pagination-janela", { "janela.tsx": janela }, "wide"),
       },
       {

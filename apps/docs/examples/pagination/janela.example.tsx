@@ -5,7 +5,7 @@ export default function Janela() {
     <div className="flex w-full flex-col gap-5">
       <Pagination pageCount={48} defaultPage={20} />
       {/* #region janela */}
-      <Pagination pageCount={48} defaultPage={20} siblings={2} />
+      <Pagination pageCount={48} defaultPage={20} siblings={2} boundaries={2} showEdges />
       {/* #endregion */}
     </div>
   );
