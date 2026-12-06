@@ -5,7 +5,7 @@ import { data, useLoaderData, useSearchParams, type LoaderFunctionArgs } from "r
 
 import type { ExampleRef } from "../doc/define";
 import { assertExampleRenders } from "../doc/example-render-check.server";
-import { hasExample, loadExample } from "../doc/examples";
+import { exampleFile, hasExample, loadExample } from "../doc/examples";
 import { useSiteLocale } from "../i18n";
 import { exampleBoxClass, type ExampleHeightMessage } from "../page/example";
 import type { AppHeight } from "../page/example-target";
@@ -18,12 +18,17 @@ type LoaderData = Awaited<ReturnType<typeof loader>>;
 // e toda casca): as media queries do exemplo valem na largura do quadro. Uma rota
 // pré-renderizada por exemplo (`react-router.config.ts`). A página desenha
 // só no navegador; o loader, que roda na pré-renderização, desenha o exemplo
-// uma vez no servidor: o que quebra ao desenhar reprova o build.
+// uma vez no servidor: o que quebra ao desenhar reprova o build. O loader
+// roda uma vez por rota na pré-renderização (no `.data`; o HTML reusa os
+// dados), então o exemplo desenha uma vez só.
 export async function loader({ params }: LoaderFunctionArgs) {
   const id = params.id ?? "";
-  if (!hasExample(id)) throw data(null, { status: 404 });
+  const file = exampleFile(id);
+  if (!hasExample(id) || !file) throw data(null, { status: 404 });
   const { default: Demo } = await loadExample(id);
-  await assertExampleRenders(id, Demo, (node) => <KitProvider toaster={false}>{node}</KitProvider>);
+  await assertExampleRenders({ id, file }, Demo, {
+    wrap: (node) => <KitProvider toaster={false}>{node}</KitProvider>,
+  });
   return { id };
 }
 

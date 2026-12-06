@@ -10,9 +10,18 @@ const modules = import.meta.glob<ExampleModule>("../../examples/*/*.example.tsx"
 
 const prefix = "../../examples/";
 const byId = new Map<string, () => Promise<ExampleModule>>();
+const files = new Map<string, string>();
 for (const [file, load] of Object.entries(modules)) {
   const match = EXAMPLE_FILE.exec(file.slice(prefix.length));
-  if (match) byId.set(`${match[1]}-${match[2]}`, load);
+  if (!match) continue;
+  const id = `${match[1]}-${match[2]}`;
+  byId.set(id, load);
+  files.set(id, file.slice("../../".length));
+}
+
+/** O arquivo do exemplo, relativo a `apps/docs` (`examples/button/acoes-do-pedido.example.tsx`). */
+export function exampleFile(id: string): string | undefined {
+  return files.get(id);
 }
 
 /** Os ids dos exemplos de `examples/`. */
