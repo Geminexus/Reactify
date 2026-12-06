@@ -23,6 +23,38 @@ export interface CatalogItem {
   memberOf?: string;
 }
 
+/** A miniatura de uma peça, já em HTML, e a escala com que o quadro a reduz. */
+export interface CatalogThumbnail {
+  html: string;
+  scale: number;
+}
+
+/**
+ * A miniatura do membro sem a própria: o nome da peça da página, cuja
+ * miniatura o catálogo reusa (o HTML vai uma vez só no `.data`).
+ */
+export interface CatalogThumbnailRef {
+  ref: string;
+}
+
+export type CatalogThumbnailEntry = CatalogThumbnail | CatalogThumbnailRef;
+
+/**
+ * A miniatura de uma peça no catálogo: a própria ou, no membro, a da página
+ * referida. Sem miniatura, `undefined`.
+ */
+export function resolveThumbnail(
+  thumbnails: Readonly<Record<string, CatalogThumbnailEntry>>,
+  name: string,
+): CatalogThumbnail | undefined {
+  const entry = thumbnails[name];
+  if (entry && "ref" in entry) {
+    const page = thumbnails[entry.ref];
+    return page && !("ref" in page) ? page : undefined;
+  }
+  return entry;
+}
+
 export interface CatalogGroup {
   id: ComponentGroupId;
   items: CatalogItem[];

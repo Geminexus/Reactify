@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { ComponentDoc } from "../doc/define";
+import { resolveThumbnail } from "./catalog";
 import { catalogThumbnails } from "./thumbnails";
 
 type ThumbnailDoc = Parameters<typeof catalogThumbnails>[0][number];
@@ -38,8 +39,22 @@ describe("catalogThumbnails", () => {
     expect(thumbnails.NumberField).toEqual({ html: "<span>Campo de número</span>", scale: 0.75 });
   });
 
-  it("usa a da página no membro sem miniatura própria", () => {
-    expect(thumbnails.TextareaField).toEqual(thumbnails.TextField);
+  it("manda ao membro sem miniatura própria uma referência à da página, sem repetir o HTML", () => {
+    expect(thumbnails.TextareaField).toEqual({ ref: "TextField" });
+  });
+
+  it("tira os ids e as referências a eles: a miniatura repetida não duplica id na página", () => {
+    const { Card } = catalogThumbnails([
+      {
+        name: "Card",
+        thumbnail: createElement(
+          "label",
+          { id: "rotulo", htmlFor: "campo" },
+          createElement("input", { id: "campo", "aria-describedby": "dica" }),
+        ),
+      },
+    ]);
+    expect(Card).toEqual({ html: "<label><input/></label>", scale: 1 });
   });
 
   it("deixa de fora a página sem miniatura (o cartão mostra o nome)", () => {
@@ -61,9 +76,25 @@ describe("catalogThumbnails", () => {
   });
 
   it("usa a escala 1 quando a página não diz outra", () => {
-    const [thumbnail] = Object.values(
+    const thumbnail = resolveThumbnail(
       catalogThumbnails([{ name: "Button", thumbnail: createElement("b", null, "Salvar") }]),
+      "Button",
     );
-    expect(thumbnail.scale).toBe(1);
+    expect(thumbnail?.scale).toBe(1);
+  });
+});
+
+describe("resolveThumbnail", () => {
+  const thumbnails = catalogThumbnails([fields, { name: "Chip" }]);
+
+  it("dá ao membro referido a miniatura da página", () => {
+    expect(resolveThumbnail(thumbnails, "TextareaField")).toEqual({
+      html: "<span>Página de campos</span>",
+      scale: 0.5,
+    });
+  });
+
+  it("devolve undefined à peça sem miniatura", () => {
+    expect(resolveThumbnail(thumbnails, "Chip")).toBeUndefined();
   });
 });

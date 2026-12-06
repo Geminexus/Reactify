@@ -4,6 +4,7 @@ import { Link, useLoaderData } from "react-router";
 
 import { useSiteLocale } from "../i18n";
 import { InlineMarkdown } from "../page/markdown-text";
+import { resolveThumbnail } from "./catalog";
 import type { CatalogLoaderData } from "./catalog-loader.server";
 import { siteCatalog } from "./site-catalog";
 import { ThumbnailFrame, ThumbnailPlaceholder } from "./thumbnail-frame";
@@ -39,7 +40,7 @@ export function ComponentCatalog() {
               820 px; 3 a partir dele (a lista mede a seção, não a tela). */}
           <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 @min-[30rem]:grid-cols-2 @min-[51.25rem]:grid-cols-3">
             {group.items.map((item) => {
-              const thumbnail = item.hasPage ? thumbnails[item.name] : undefined;
+              const thumbnail = item.hasPage ? resolveThumbnail(thumbnails, item.name) : undefined;
               return (
                 <li key={item.name} className="flex">
                   <Link

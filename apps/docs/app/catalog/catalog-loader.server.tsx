@@ -5,12 +5,16 @@ import { componentDocLocale, loadComponentDoc } from "../doc/docs";
 import { kitLocaleOf, uiLocaleOf } from "../i18n";
 import { withoutBase } from "../lib/locale";
 import { contentEntries } from "../site/content";
-import { catalogThumbnails, type CatalogThumbnail } from "./thumbnails";
+import type { CatalogThumbnailEntry } from "./catalog";
+import { catalogThumbnails } from "./thumbnails";
 
 /** O que a página de "Todos os componentes" recebe do loader. */
 export interface CatalogLoaderData {
-  /** A miniatura de cada peça com página (ou coberta por uma), em HTML. */
-  thumbnails: Record<string, CatalogThumbnail>;
+  /**
+   * A miniatura de cada peça com página, em HTML; a do membro sem a própria
+   * é uma referência à da página (`resolveThumbnail`).
+   */
+  thumbnails: Record<string, CatalogThumbnailEntry>;
 }
 
 /**
