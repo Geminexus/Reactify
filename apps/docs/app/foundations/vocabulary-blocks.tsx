@@ -77,8 +77,10 @@ export function VocabularyBoard() {
     `<Card density="${density}">`,
   ].join("\n");
   return (
-    <div className="my-4 overflow-hidden rounded-lg border border-border bg-card">
-      <div className="grid gap-4 border-b border-border p-4 md:grid-cols-2 md:p-5">
+    // As duas colunas de escolhas seguem a largura do próprio quadro (a coluna
+    // de texto), não a da tela: com a lateral aberta, 820 de tela é pouco.
+    <div className="@container my-4 overflow-hidden rounded-lg border border-border bg-card">
+      <div className="grid gap-4 border-b border-border p-4 @xl:grid-cols-2 @lg:p-5">
         <Picker
           label={text.pickers.variant}
           values={VARIANTS}
@@ -99,7 +101,7 @@ export function VocabularyBoard() {
           onChange={setRounded}
         />
       </div>
-      <section aria-label={text.preview} className="flex flex-col gap-4 bg-background p-4 md:p-5">
+      <section aria-label={text.preview} className="flex flex-col gap-4 bg-background p-4 @lg:p-5">
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant={variant}
@@ -197,7 +199,7 @@ export function SurfaceGrid({ colors }: { colors: "tones" | "free" }) {
 /** As três densidades lado a lado, em cada escala (`field`, `row`, `block`). */
 export function DensityScales() {
   return (
-    <div className="my-4 flex flex-col gap-6 rounded-lg border border-border bg-background p-4 md:p-5">
+    <div className="my-4 flex flex-col gap-6 rounded-lg border border-border bg-background p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         {DENSITIES.map((density) => (
           <span

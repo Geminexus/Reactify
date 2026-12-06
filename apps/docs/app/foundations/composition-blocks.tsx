@@ -54,7 +54,8 @@ function Row({ code, element }: { code: string; element: ReactElement }) {
 /**
  * O Button padrão (`<button>`), com `href` (o link do app) e com `render`
  * num `<span>`: o visual é o mesmo, e o Base UI dá ao `<span>` o papel e o
- * foco de botão. O link aponta para uma âncora da própria página.
+ * foco de botão. O link aponta para o título da própria seção
+ * (`#o-que-vai-para-o-dom`, a âncora do `h2` em `composicao.mdx`).
  */
 export function RenderInspector() {
   const { messages } = useSiteLocale();
@@ -90,9 +91,9 @@ export function RenderInspector() {
         <tbody>
           <Row code="<Button>" element={<Button prependIcon={icon}>{text.sample}</Button>} />
           <Row
-            code={'<Button href="#pedido-4821">'}
+            code={'<Button href="#o-que-vai-para-o-dom">'}
             element={
-              <Button href="#pedido-4821" prependIcon={icon}>
+              <Button href="#o-que-vai-para-o-dom" prependIcon={icon}>
                 {text.sample}
               </Button>
             }

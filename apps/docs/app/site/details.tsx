@@ -1,3 +1,4 @@
+import { cn } from "@geminexus/reactify/helpers";
 import { ChevronDownIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
@@ -17,7 +18,10 @@ import type { ComponentProps } from "react";
 export function Details({ className, ...props }: ComponentProps<"details">) {
   return (
     <details
-      className={`group my-4 rounded-lg border border-border [&>:not(summary)]:mx-3.5 [&>:last-child]:mb-3 ${className ?? ""}`}
+      className={cn(
+        "group my-4 rounded-lg border border-border [&>:not(summary)]:mx-3.5 [&>:last-child]:mb-3",
+        className,
+      )}
       {...props}
     />
   );
@@ -27,7 +31,10 @@ export function Details({ className, ...props }: ComponentProps<"details">) {
 export function Summary({ children, className, ...props }: ComponentProps<"summary">) {
   return (
     <summary
-      className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3.5 text-ui font-semibold focus-visible:focus-outline [&::-webkit-details-marker]:hidden ${className ?? ""}`}
+      className={cn(
+        "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3.5 text-ui font-semibold focus-visible:focus-outline [&::-webkit-details-marker]:hidden",
+        className,
+      )}
       {...props}
     >
       {children}
