@@ -54,16 +54,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Um número com nome, em algarismos tabulares, com a variação opcional.
-
-**Quando usar**
-- Resumo de uma área: pedidos no período, receita, visitas, tempo médio de atendimento.
-- Num painel, em grade que segue o contêiner (uma, duas ou quatro colunas), cada métrica num cartão; com \`href\`, o cartão inteiro leva ao detalhe.
-
-**Quando não usar**
-- Para série no tempo: use um gráfico.
-- Para número dentro de uma tabela: use a coluna \`number\` da \`DataTable\`.
-- Sem dado real: não invente métrica para encher a tela.`,
+        component: "Um número com nome, em algarismos tabulares, com a variação opcional.",
       },
     },
   },
@@ -76,12 +67,6 @@ export const Painel = meta.story({
   parameters: {
     // A grade mede o contêiner: no layout centrado ele não teria largura própria.
     layout: "padded",
-    docs: {
-      description: {
-        story:
-          "A grade segue o contêiner (`@container` com `grid @kit-sm:grid-cols-2 @kit-lg:grid-cols-4`): uma coluna, duas a partir de 640px, quatro a partir de 1024px. A receita leva às faturas (o cartão inteiro é o link); a variação dela vem em porcentagem, num formato diferente do valor.",
-      },
-    },
   },
   render: () => (
     <div className="@container w-full">
@@ -131,16 +116,7 @@ export const Painel = meta.story({
   },
 });
 
-export const Fileira = meta.story({
-  name: "Fileira de métricas",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Pedidos e receita melhoram para cima; o tempo de atendimento, para baixo. A moeda é a do `KitProvider` (real sem ela).",
-      },
-    },
-  },
+export const Variantes = meta.story({
   render: () => (
     <div className="grid w-[48rem] max-w-full grid-cols-2 gap-6 border-y border-border py-4 sm:grid-cols-4">
       <Metric
@@ -181,16 +157,32 @@ export const Carregando = meta.story({
   args: { label: "Pedidos em aberto", value: undefined, loading: true },
 });
 
+export const EmLinha = meta.story({
+  name: "Em linha",
+  render: () => (
+    // Sem largura dada: cada métrica tem a largura do próprio conteúdo.
+    <div className="flex flex-wrap items-start gap-8">
+      <Metric label="Pedidos" value={1284} delta={{ value: 96, goodWhen: "up" }} />
+      <Metric label="Receita" value={48_210.5} format="currency" />
+      <div className="inline-flex rounded-lg border border-border p-4">
+        <Metric label="Visitas" value={1_482_310} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // Na largura intrínseca, o número cabe inteiro: nada cortado, e ele não
+    // vira parada de Tab.
+    for (const number of canvasElement.querySelectorAll<HTMLElement>(
+      "[data-slot=truncated-text]",
+    )) {
+      await expect(number.scrollWidth).toBeLessThanOrEqual(number.clientWidth);
+      await expect(number).not.toHaveAttribute("tabindex");
+    }
+  },
+});
+
 export const ValorLongo = meta.story({
   name: "Valor longo",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Em cartões de 160px: a moeda desce de linha e o número fica inteiro; se nem o número cabe, ele corta com reticências e abre inteiro na dica, no mouse e no foco.",
-      },
-    },
-  },
   args: {
     label: "Faturamento do mês",
     value: 182_430,
@@ -280,14 +272,6 @@ export const TextosLongos = meta.story({
 });
 
 export const Customizado = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Classes por parte com `classNames` (`label`, `value` e `trend`, listadas em `metricParts`), somadas às do kit: aqui o rótulo vira caixa alta, o número cresce e o selo da variação fica quadrado. A raiz (o `dl`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Metric`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
-      },
-    },
-  },
   args: {
     label: "Faturas emitidas no trimestre, todas as filiais",
     value: 1_284,

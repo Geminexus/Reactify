@@ -73,14 +73,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Conteúdo de um item de lista: ícone, título, descrição, \`meta\` e ações. Só apresentação, sem papel ARIA: quem o usa (opção do Autocomplete, linha da List, comando da CommandPalette) dá o papel e o comportamento.
-
-**Quando usar**
-- Dentro de uma peça que já é lista: o \`renderItem\` do Autocomplete, a linha de uma lista.
-
-**Quando não usar**
-- Solto como lista: use a \`List\`, que dá papel, estados de carregamento e vazio.
-- Para um rótulo curto num tom: use o \`Chip\`.`,
+        component:
+          "Conteúdo de um item de lista (ícone, título, descrição, meta e ações), sem papel ARIA.",
       },
     },
   },
@@ -101,14 +95,6 @@ export const Densidades = meta.story({
 export const DescricaoLonga = meta.story({
   name: "Descrição longa",
   args: { description: longDescription },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A descrição quebra quantas linhas precisar, sem corte; o ícone fica no topo, na altura da primeira linha do título.",
-      },
-    },
-  },
 });
 
 export const ComAcoes = meta.story({
@@ -132,12 +118,6 @@ export const Desabilitado = meta.story({
     description: "Indisponível: a fatura foi cancelada pelo financeiro.",
   },
   parameters: {
-    docs: {
-      description: {
-        story:
-          "Esmaece o ícone, o título e as ações; a descrição, onde vai o motivo, fica com o contraste normal.",
-      },
-    },
     // O título esmaecido fica fora do contraste (o WCAG 1.4.3 isenta
     // componente inativo); a descrição com o motivo continua medida.
     a11y: { context: { exclude: ["[data-slot=list-item-title]"] } },
@@ -153,14 +133,6 @@ export const ComMidia = meta.story({
       </span>
     ),
     description: longDescription,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A mídia (aqui, um avatar de iniciais) fica no topo do item, também com descrição longa e no celular.",
-      },
-    },
   },
 });
 
@@ -181,14 +153,6 @@ export const DescricaoNaLinhaDeBaixo = meta.story({
       </Button>
     ),
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A primeira linha é mídia, título, `meta` e ações; a descrição desce para a linha de baixo, alinhada ao título e indo até a borda direita, por baixo do `meta` e das ações.",
-      },
-    },
-  },
   play: async ({ canvas, canvasElement }) => {
     const root = canvasElement.querySelector<HTMLElement>("[data-slot=list-item]")!;
     const title = canvas.getByText("Contrato 0318 · Papelaria Modelo");
@@ -202,14 +166,6 @@ export const DescricaoNaLinhaDeBaixo = meta.story({
 });
 
 export const Customizado = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Classes por parte com `classNames` (`media`, `title`, `description`, `meta` e `actions`, listadas em `listItemParts`), somadas às do kit: aqui o título ganha peso, a descrição longa fica em itálico e quebra inteira, o `meta` vira um selo e as ações ganham um fio à esquerda. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `ListItem`); no conflito, vence a da instância. O item não muda por largura: o texto quebra e a mídia, o `meta` e as ações ficam no topo.",
-      },
-    },
-  },
   args: {
     title: "Pedido 1042 · Mercado Bom Preço",
     description: longDescription,
