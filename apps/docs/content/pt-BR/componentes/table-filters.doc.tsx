@@ -74,12 +74,17 @@ export default defineComponentDoc({
         options: ["outlined", "flat", "tonal"],
         initial: "outlined",
       },
-      { prop: "collapse", kind: "segment", options: ["md", "always"], initial: "md" },
+      // Desligado, vale o padrão (painel abaixo de 480px de contêiner) e o código
+      // não escreve a prop.
+      { prop: "collapse", kind: "switch", label: 'collapse="always"', on: { value: "always" } },
       { prop: "showClearAll", kind: "switch", initial: true },
     ],
   },
   api: ["TableFilters"],
   anatomy: {
+    // O TableFilters é `@container`: com largura fixa, o HTML pré-renderizado
+    // já sai na largura certa (sem ela, a peça só ganha largura ao hidratar).
+    width: 480,
     parts: tableFiltersParts,
     labels: {
       field: "Casa de cada campo",
