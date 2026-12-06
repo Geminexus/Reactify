@@ -207,6 +207,22 @@ export function Secret({ label }: { label: string }) {
 export function Picker(props: PickerProps) {
   return <ul>{String(props.getId)}</ul>;
 }
+
+declare function useKitDefaults<P>(key: string, props: P): P;
+
+/** Barra com padrões lidos pelo \`useKitDefaults\` (como a \`SaveBar\`). */
+export function Kitted(allProps: {
+  /** Onde a barra fica. */
+  placement?: "bottom" | "top";
+  /** Quantas linhas. */
+  rows?: number;
+  /** Rótulo do botão. */
+  label?: string;
+}) {
+  const { placement = "bottom", rows = 2, label } = useKitDefaults("Kitted", allProps);
+  const other = { tone: "loud" };
+  return <span>{placement}{rows}{label}{other.tone}</span>;
+}
 `;
 
 const box = `
@@ -313,6 +329,7 @@ describe("extractApi", () => {
       "Box",
       "Chooser",
       "Defaults",
+      "Kitted",
       "OtherWidget",
       "Panel",
       "Picker",
@@ -387,6 +404,12 @@ describe("extractApi", () => {
 
   it("põe aspas no padrão de string que o docgen acha", () => {
     expect(propOf("Widget", "tone").default).toBe('"calm"');
+  });
+
+  it("lê o padrão da desestruturação do `useKitDefaults` no corpo da peça", () => {
+    expect(propOf("Kitted", "placement").default).toBe('"bottom"');
+    expect(propOf("Kitted", "rows").default).toBe("2");
+    expect(propOf("Kitted", "label").default).toBeUndefined();
   });
 
   it("põe aspas no padrão de string sem literais no tipo (string livre)", () => {
