@@ -77,16 +77,20 @@ describe("notesOf com contêiner sem largura", () => {
   });
 });
 
-describe("notesOf com página vazia", () => {
+describe("notesOf com página vazia, miniatura e rolagem sem sinal", () => {
   const clean = { status: 200, overflowX: 0, doubleScroll: 0, errors: [] };
 
-  it("acusa a página vazia com o motivo", () => {
+  it("acusa cada um com o motivo", () => {
     const notes = notesOf({
       ...clean,
       empty: "0 caractere(s) de texto e 0px de altura no conteúdo (mínimo 80 e 200px)",
+      thumbnails: ["Tabs (21px)"],
+      hiddenScrolls: ['div "Pedido Cliente Total" (120px)'],
     });
     expect(notes).toEqual([
       "página vazia: 0 caractere(s) de texto e 0px de altura no conteúdo (mínimo 80 e 200px)",
+      "1 miniatura(s) estouram o quadro: Tabs (21px)",
+      '1 rolagem(ns) lateral(is) sem sinal (conteúdo escondido sem esmaecimento, barra nem botão): div "Pedido Cliente Total" (120px)',
     ]);
   });
 });

@@ -83,8 +83,10 @@ dia:
   captura cada página em 390/820/1440, claro e escuro, em `.cache/shots/`,
   com os exemplos em iframe carregados e a página longa também cortada em
   telas (`…-p1.png`), e lista página vazia, rolagem lateral, rolagem dupla,
-  conteúdo cortado em silêncio, contêiner (`@container`) encolhido sem largura
-  (também dentro dos exemplos) e erro de console. Antes, espera o site
+  conteúdo cortado em silêncio, área que rola na horizontal sem sinal
+  (sem esmaecimento, barra nem botão), miniatura do catálogo que estoura o
+  quadro, contêiner (`@container`) encolhido sem largura (também dentro dos
+  exemplos) e erro de console. Antes, espera o site
   responder estável (`WAIT`, padrão 90 s); `STATIC=1` captura sobre o build
   estático, sem o dev (a verificação de fim de task, ~1 min); `make browser:cli ARGS="…"` é o
   navegador de agente para clicar, ler o snapshot e o console (skill

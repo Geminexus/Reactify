@@ -104,7 +104,7 @@ export interface MemberDoc {
    * sem ela, o cartão do membro usa a da página.
    */
   thumbnail?: ReactNode;
-  /** A escala da miniatura própria; padrão 1. */
+  /** O teto da escala da miniatura própria (ela encolhe até caber no quadro); padrão 1. */
   thumbnailScale?: number;
 }
 
@@ -124,15 +124,18 @@ export interface ComponentDoc {
   summary: string;
   /**
    * A miniatura do cartão em "Todos os componentes": a peça viva, em tamanho
-   * real e com dados plausíveis, que o catálogo reduz por `thumbnailScale` num
-   * quadro de 132 px de altura, inerte e no tema do site. Sai em HTML na
-   * pré-renderização: o doc não vai para o navegador do catálogo. Sem link
+   * real e com dados plausíveis, que o catálogo reduz até caber num quadro
+   * de 132 px de altura (com `thumbnailScale` de teto), inerte e no tema do
+   * site. Sai em HTML na pré-renderização: o doc não vai para o navegador do
+   * catálogo. Sem link
    * (`href`): o cartão já é um. Obrigatória: o build reprova a página sem ela.
    */
   thumbnail: ReactNode;
   /**
-   * A escala fixa da miniatura: a peça cabe no quadro sem rolar (cerca de
-   * 240 × 132 px no cartão em coluna; no celular, a metade). Padrão 1.
+   * O teto da escala da miniatura. O catálogo mede a peça e o quadro (cerca de
+   * 240 × 132 px no cartão em coluna; no celular, metade do teto) e reduz a
+   * peça até caber; o teto só impede que a peça pequena cresça demais.
+   * Padrão 1.
    */
   thumbnailScale?: number;
   /**
