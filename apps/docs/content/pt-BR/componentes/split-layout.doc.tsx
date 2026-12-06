@@ -42,6 +42,19 @@ export default defineComponentDoc({
   category: "casca",
   summary:
     "Conteúdo e uma lateral de largura fixa, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar.",
+  // Abaixo de 640px (`sm`) de tela, a miniatura também empilha: é o que a peça faz.
+  thumbnail: (
+    <SplitLayout
+      stackBelow="sm"
+      asideWidth="48"
+      asideLabel="Resumo do pedido"
+      aside={<Resumo />}
+      className="w-[32rem]"
+    >
+      <Itens />
+    </SplitLayout>
+  ),
+  thumbnailScale: 0.45,
   usage: {
     component: PedidoDoUso,
     children: "<ItensDoPedido />",

@@ -45,6 +45,20 @@ export default defineComponentDoc({
   category: "casca",
   summary:
     "Grade de 12 colunas: a `Row` é a linha, cada `Col` diz a largura por breakpoint, e o `Container` limita e centra a página.",
+  thumbnail: (
+    <Row gap="md" className="w-[22rem]">
+      <Col cols={4}>
+        <Bloco titulo="Pedidos" linhas={["32 abertos"]} />
+      </Col>
+      <Col cols={4}>
+        <Bloco titulo="Entregas" linhas={["18 em rota"]} />
+      </Col>
+      <Col cols={4}>
+        <Bloco titulo="Faturas" linhas={["9 a vencer"]} />
+      </Col>
+    </Row>
+  ),
+  thumbnailScale: 0.58,
   usage: {
     component: GradeDoUso,
     children: "<Col cols={4}>…</Col>\n  <Col cols={3}>…</Col>\n  <Col cols={3}>…</Col>",
