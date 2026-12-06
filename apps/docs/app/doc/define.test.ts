@@ -19,6 +19,7 @@ const doc = (fields: Partial<ComponentDoc> = {}): ComponentDoc => ({
   slug: "chip",
   category: "contencao",
   summary: "Marca um estado.",
+  thumbnail: null,
   usage: { component: () => null, controls: [] },
   api: ["Chip"],
   guide: { props: [], examples: [{ title: "Status", text: "", example: example("chip-status") }] },

@@ -162,10 +162,20 @@ describe("assertExamplesExist", () => {
   });
 });
 
-const docSource = (fields: string) =>
-  `import { Chip } from "@geminexus/reactify";\nimport { defineComponentDoc } from "../../../app/doc/define";\n\nexport default defineComponentDoc({\n${fields}\n  usage: { component: Chip, controls: [] },\n});\n`;
+const docSource = (fields: string, thumbnail = '  thumbnail: <Chip label="Pago" />,') =>
+  `import { Chip } from "@geminexus/reactify";\nimport { defineComponentDoc } from "../../../app/doc/define";\n\nexport default defineComponentDoc({\n${fields}\n${thumbnail}\n  usage: { component: Chip, controls: [] },\n});\n`;
 
 describe("entryFromDoc", () => {
+  it("recusa página de componente sem `thumbnail`, dizendo o arquivo e o que fazer", () => {
+    const source = docSource(
+      '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: "x",',
+      "",
+    );
+    expect(() => entryFromDoc("pt-BR/componentes/chip.doc.tsx", source)).toThrow(
+      /content\/pt-BR\/componentes\/chip\.doc\.tsx: falta `thumbnail`.*Todos os componentes/s,
+    );
+  });
+
   it("tira a entrada do menu dos campos literais do `defineComponentDoc`", () => {
     const source = docSource(
       '  name: "Chip",\n  slug: "chip",\n  category: "contencao",\n  summary: "Marca um `status` curto.",',

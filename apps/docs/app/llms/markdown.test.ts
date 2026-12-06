@@ -50,6 +50,7 @@ const chipDoc: ComponentDoc = {
   slug: "chip",
   category: "contencao",
   summary: "Marca um estado curto, como o `status` de um pedido.",
+  thumbnail: null,
   usage: { component: () => null, controls: [] },
   api: ["Chip"],
   guide: {
