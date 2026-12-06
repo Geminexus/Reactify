@@ -3,15 +3,11 @@ import { CheckIcon, ChevronDownIcon, PrinterIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import acoesDoPedido from "../../../examples/button/acoes-do-pedido.example.tsx?raw";
-import alternarVisualizacao from "../../../examples/button/alternar-visualizacao.example.tsx?raw";
 import cores from "../../../examples/button/cores.example.tsx?raw";
 import desabilitado from "../../../examples/button/desabilitado-com-motivo.example.tsx?raw";
-import entregas from "../../../examples/button/entregas.ts?raw";
 import excluirFatura from "../../../examples/button/excluir-fatura.example.tsx?raw";
-import faturas from "../../../examples/button/faturas.ts?raw";
 import gerarEtiqueta from "../../../examples/button/gerar-etiqueta.example.tsx?raw";
 import link from "../../../examples/button/link.example.tsx?raw";
-import menuPorLinha from "../../../examples/button/menu-por-linha.example.tsx?raw";
 import pedido from "../../../examples/button/pedido.ts?raw";
 import rodapeCelular from "../../../examples/button/rodape-celular.example.tsx?raw";
 import salvar from "../../../examples/button/salvar.example.tsx?raw";
@@ -67,7 +63,7 @@ export default defineComponentDoc({
       },
     ],
   },
-  api: ["Button", "ButtonToggle"],
+  api: ["Button"],
   anatomy: {
     parts: buttonParts,
     labels: {
@@ -146,24 +142,6 @@ export default defineComponentDoc({
         example: exampleRef("button-excluir-fatura", { "excluir-fatura.tsx": excluirFatura }),
       },
       {
-        title: "Menu de ações por linha",
-        text: "Cada fatura com o `ActionMenu`: a ação bloqueada diz o porquê abaixo do rótulo, e a exclusão confirma antes.",
-        example: exampleRef(
-          "button-menu-por-linha",
-          { "menu-por-linha.tsx": menuPorLinha, "faturas.ts": faturas },
-          "wide",
-        ),
-      },
-      {
-        title: "Alternar a visualização",
-        text: "O `ButtonToggle` com `mandatory` troca entre lista e cartões; só ícone, cada item tem a dica com o rótulo. A `List` troca o `layout`; em cartões, `columns` dá duas colunas a partir de 640px de lista (`sm`).",
-        example: exampleRef(
-          "button-alternar-visualizacao",
-          { "alternar-visualizacao.tsx": alternarVisualizacao, "entregas.ts": entregas },
-          "wide",
-        ),
-      },
-      {
         title: "Rodapé no celular",
         text: "Com `block={{ mobile: true }}`, abaixo de 768px (`md`) cada botão ocupa a linha toda e a ação principal fica por cima; acima, ficam à direita, lado a lado. No celular, `md` tem 44px de altura (alvo de toque).",
         example: exampleRef("button-rodape-celular", { "rodape-celular.tsx": rodapeCelular }),
@@ -185,6 +163,7 @@ export default defineComponentDoc({
       "Os ícones de `prependIcon` e `appendIcon` são decorativos e ficam fora do nome.",
     ],
   },
+  related: ["ButtonToggle", "ActionBar", "ActionMenu"],
   whenToUse:
-    'Use para disparar uma ação ou ir a outra página com cara de ação.\n\n- Para navegar dentro de um texto, prefira `variant="plain"` ou um link.\n- Para escolher entre opções que ficam marcadas, use o **ButtonToggle**.\n- Para várias ações de uma linha ou cartão, use o **ActionMenu**.',
+    'Use para disparar uma ação ou ir a outra página com cara de ação.\n\n- Para navegar dentro de um texto, prefira `variant="plain"` ou um link.\n- Para escolher entre opções que ficam marcadas, use o **ButtonToggle**.\n- Para várias ações de uma linha ou cartão, use o **ActionMenu**.\n- Para o grupo de ações de uma página ou de uma seleção, use a **ActionBar**.',
 });
