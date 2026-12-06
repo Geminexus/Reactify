@@ -104,8 +104,10 @@ export interface NavListProps extends KitCommonProps {
   classNames?: ClassNames<NavListPart, NavListClassState>;
 }
 
+// Altura mínima, não fixa: o rótulo longo quebra em linhas (nunca corta em
+// silêncio), e a linha única segue com 44px no celular e 36px na tela larga.
 const itemClass = cn(
-  "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
+  "flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-ui text-muted-foreground md:min-h-9",
   "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
   "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
 );
@@ -463,7 +465,7 @@ function ItemContent({
   return (
     <>
       {icon != null && <IconSlot>{icon}</IconSlot>}
-      <NavItemLabel label={label} badge={badge} className="min-w-0 flex-1 truncate" />
+      <NavItemLabel label={label} badge={badge} className="min-w-0 flex-1 break-words" />
       {count !== undefined && <Count value={count} hidden />}
     </>
   );
@@ -472,7 +474,7 @@ function ItemContent({
 function ChildContent({ child }: { child: NavChildLink }) {
   return (
     <>
-      <span className="min-w-0 flex-1 truncate">{child.label}</span>
+      <span className="min-w-0 flex-1 break-words">{child.label}</span>
       {child.badge !== undefined && child.badge > 0 && <Count value={child.badge} />}
     </>
   );
