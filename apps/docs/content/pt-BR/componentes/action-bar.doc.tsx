@@ -74,7 +74,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Superfície",
-        text: "`plain` (o padrão) fica solta, no cabeçalho da página ou no rodapé de um painel. `bar` é a barra de ferramentas, com fundo de folha, fio e raio, sobre a lista ou o editor que ela comanda.",
+        text: 'O padrão é <ApiDefault of="ActionBar.variant" />, solta, no cabeçalho da página ou no rodapé de um painel. `bar` é a barra de ferramentas, com fundo de folha, fio e raio, sobre a lista ou o editor que ela comanda.',
         example: exampleRef(
           "action-bar-superficie",
           { "superficie.tsx": superficie, "acoes.tsx": acoes },

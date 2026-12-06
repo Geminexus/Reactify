@@ -74,7 +74,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Variante",
-        text: "`outlined` (o padrão) junta os itens num fio só; `tonal` põe o marcado em relevo sobre um trilho, para a barra de filtros; `text` deixa só os botões.",
+        text: 'O padrão, <ApiDefault of="ButtonToggle.variant" />, junta os itens num fio só; `tonal` põe o marcado em relevo sobre um trilho, para a barra de filtros; `text` deixa só os botões.',
         example: exampleRef("button-toggle-variantes", {
           "variantes.tsx": variantes,
           "periodos.ts": periodosSource,
