@@ -3,7 +3,12 @@ import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } fro
 import { Button } from "../../actions/button/button";
 import type { KitDensity, KitRounded } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
-import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  renderSlot,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useControllableState } from "../../../lib/use-controllable-state";
@@ -107,6 +112,15 @@ export const paginationParts = [
   "summary",
 ] as const;
 export type PaginationPart = (typeof paginationParts)[number];
+
+/** Os atributos `data-*` estáveis da Pagination (`StateAttribute`). */
+export const paginationStates = [
+  {
+    part: "root",
+    attr: "data-collapsed",
+    when: "Em `numbers`, medida a peça, a janela de números não cabe na largura dela e vira o resumo (abaixo de `sm` de tela, o resumo vem pelo CSS, sem o atributo).",
+  },
+] as const satisfies readonly StateAttribute<PaginationPart>[];
 
 export type PageSlot = number | "gap-start" | "gap-end";
 
@@ -237,9 +251,11 @@ function StepButton({ label, icon, disabled, rounded, className, onClick }: Step
 /**
  * Se a janela de `numbers` cabe na `nav`: conta os itens (setas, bordas,
  * números e reticências, todos da largura de um botão de ícone) pela largura
- * medida da seta anterior e pelo `gap` da lista. A `nav` tem a largura do pai
- * (`w-full min-w-0`), não a do conteúdo, então trocar a janela pelo resumo não
- * muda a medida e não oscila. Antes da medida (e no servidor), cabe.
+ * medida da seta anterior e pelo `gap` da lista. A `nav` (`w-full min-w-0`)
+ * tem a largura que o pai lhe dá: num bloco ou num flex item que pode encolher
+ * (como o rodapé da DataTable), a medida é o espaço disponível e trocar a
+ * janela pelo resumo não oscila. Num pai do tamanho do conteúdo, a janela
+ * sempre cabe. Antes da medida (e no servidor), cabe.
  */
 function useWindowFits(nav: HTMLElement | null, item: HTMLElement | null, slots: number) {
   const navSize = useElementSize(nav);
@@ -349,7 +365,12 @@ export function Pagination(allProps: PaginationProps) {
       : cn("min-w-0 px-2 text-center text-ui tabular-nums", isNumbers && fits && "sm:hidden");
 
   return (
-    <PaginationRoot aria-label={messages.pagination} {...rest} className={cn("min-w-0", className)}>
+    <PaginationRoot
+      aria-label={messages.pagination}
+      {...rest}
+      data-collapsed={(isNumbers && !fits) || undefined}
+      className={cn("min-w-0", className)}
+    >
       {/* As setas ficam sempre nas pontas, na mesma linha: a janela que não cabe
           vira o resumo, e o resumo longo quebra em linhas entre elas. */}
       <PaginationContent className="min-w-0 justify-center">

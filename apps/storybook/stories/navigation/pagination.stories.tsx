@@ -157,8 +157,7 @@ export const PaginacaoCarregando = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`disabled` enquanto a página nova carrega: nenhum botão responde, e a página atual segue marcada e anunciada. Sem `page`, a paginação guarda a página sozinha (`defaultPage`).",
+        story: "`disabled` enquanto a página carrega; a atual segue marcada.",
       },
     },
   },
@@ -262,8 +261,7 @@ export const PorBreakpoint = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'Abre em 390px. `layout={{ mobile: "edges" }}`: no celular, primeira, anterior, "5 de 12", próxima e última; a partir de 768px (`md`), a janela de números. A troca é JS, na hidratação (no servidor, a da `base`).',
+        story: '`layout={{ mobile: "edges" }}` em 390px; acima do celular, `numbers`.',
       },
     },
   },

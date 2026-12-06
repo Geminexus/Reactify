@@ -277,10 +277,17 @@ export function PageFooter({
         )}
         <div className="text-meta text-muted-foreground tabular-nums">{pageInfo}</div>
       </div>
-      {/* A `nav` da paginação ocupa a largura toda; o invólucro a deixa do
-          tamanho do conteúdo, na mesma linha do intervalo quando cabe. */}
-      <div className="ml-auto flex items-center">
-        <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} />
+      {/* O invólucro parte da largura do conteúdo (fica na linha do intervalo
+          quando cabe), cresce até o fim da linha e encolhe abaixo do conteúdo
+          (`min-w-0`): a `nav` mede o espaço que sobra e, se a janela de números
+          não cabe, a Pagination cai no resumo. A paginação fica à direita. */}
+      <div className="ml-auto flex min-w-0 grow items-center">
+        <Pagination
+          page={page}
+          pageCount={pageCount}
+          onPageChange={onPageChange}
+          className="justify-end"
+        />
       </div>
     </div>
   );
