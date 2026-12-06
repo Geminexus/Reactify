@@ -23,10 +23,14 @@ os testes das stories; o site é onde mora o guia.
   "Veja também". Casca no Uso usa `usage` em objeto literal, com
   `usage.layout: "app"` (texto literal) e `usage.codeProps` (as props fixas
   do preview, em código); esse Uso desenha no iframe de `/_uso/<slug>`, com
-  os valores dos controles por `postMessage`. Nenhum Uso ou Anatomia
+  os valores dos controles por `postMessage`. No `make docs:up`, a página que
+  ganha ou perde esse Uso reinicia o servidor sozinha (a lista de rotas muda). Nenhum Uso ou Anatomia
   desenha um segundo `<h1>`, e a Anatomia da casca não desenha um segundo
   `main` nem link de pular: a `Page` ali usa `slots.title`, e a casca vira
-  uma grade de regiões em `div`.
+  uma grade de regiões em `div`. Na Anatomia, a peça com contêiner de largura
+  (`@container`, na raiz ou dentro) ganha a largura do quadro, e
+  `anatomy.width` (px) fixa outra (a da tabela, não a do cartão, na
+  DataTable); não embrulhe a peça num `div` de largura fixa.
 - **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
   de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e
   os monta com `exampleRef(id, arquivos, { layout, width, height })`:
@@ -55,8 +59,8 @@ os testes das stories; o site é onde mora o guia.
   (`app/lib/code-region.ts`). A região fecha o que abre: um pedaço de JSX
   com tag aberta, ou um lado só de um ternário, sai quebrado na página. Só
   um esboço com `…` (a forma de uma grade, por exemplo) fica escrito. No
-  `make docs:up`, mudar só a região no exemplo não atualiza a página: toque
-  o MDX ou reinicie.
+  `make docs:up`, o MDX depende dos arquivos que as cercas citam: mudar só a
+  região no exemplo atualiza a página.
 - **Afirmação sobre a API** nunca é escrita de memória. O padrão, os valores
   e os slots ou partes de uma peça saem da API gerada, no MDX:
   `<ApiDefault of="Page.width" />`, `<ApiValues of="Page.width" />`,

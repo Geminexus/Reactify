@@ -3,6 +3,7 @@ import {
   fillCodeRegions,
   parseRegionMeta,
   regionBalance,
+  regionFilesOf,
   regionOf,
   stripRegionMarkers,
 } from "./code-region";
@@ -131,5 +132,28 @@ describe("regionOf com trecho desbalanceado", () => {
     expect(() => regionOf(source, "meio", "x/y.example.tsx")).toThrow(
       /região "meio" em examples\/x\/y\.example\.tsx corta o código/,
     );
+  });
+});
+
+describe("regionFilesOf", () => {
+  it("lista uma vez cada arquivo de examples/ que as cercas do MDX citam", () => {
+    const mdx = [
+      "# Estoque",
+      "```tsx file=examples/estoque/tela.example.tsx#filtro",
+      "```",
+      "Texto.",
+      "````tsx file=examples/estoque/tela.example.tsx#total",
+      "````",
+      "```css file=examples/estoque/tela.css#cor",
+      "```",
+      "```tsx",
+      "const solto = 1;",
+      "```",
+    ].join("\n");
+    expect(regionFilesOf(mdx)).toEqual(["estoque/tela.example.tsx", "estoque/tela.css"]);
+  });
+
+  it("ignora a cerca mal escrita (o build a reprova com a mensagem dela)", () => {
+    expect(regionFilesOf("```tsx file=../fora.tsx#x\n```")).toEqual([]);
   });
 });
