@@ -27,3 +27,4 @@ apps/docs/public/api/
 # um `kill` o parar antes do `rename`; a execução seguinte as apaga.
 apps/docs/public/api.*/
 .react-router/
+.playwright-cli/

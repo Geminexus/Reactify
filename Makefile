@@ -46,7 +46,7 @@ REF ?= origin/main
         test\:playground test\:docs test\:scripts \
         gate\:full gate\:forbidden gate\:changeset \
         storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
-        docs\:up docs\:build \
+        docs\:up docs\:build docs\:shots browser\:up browser\:cli browser\:down \
         release\:changeset release\:status release\:npm-bootstrap \
         repo\:status repo\:sync repo\:shell repo\:clean
 
@@ -263,6 +263,33 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 # `llms.txt` e dos `.md` (absolutos, como o llmstxt.org pede); sem ela, relativos.
 docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
 	$(RUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
+
+# Captura canônica das páginas do site (o `docs:up` de pé): cada página em cada
+# largura e tema, em `.cache/shots/`, com rolagem lateral e erro de console
+# listados no fim. PAGES é obrigatório; WIDTHS, THEMES, BASE e FULL têm padrão.
+docs\:shots: tools-image ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar")
+	@test -n "$(PAGES)" || { echo 'uso: make docs:shots PAGES="/componentes/page /comecar"'; exit 1; }
+	$(RUN) --network host -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" \
+	  -e BASE="$(BASE)" -e FULL="$(FULL)" $(TOOLS_IMAGE) node apps/docs/scripts/shots.mjs
+
+# ── browser ─────────────────────────────────────────────────────────────────
+# Navegador de agente: o `playwright cli` (skill em .claude/skills/playwright-cli)
+# num container que fica de pé, para a sessão do navegador durar entre um
+# comando e outro. Config em `.playwright/cli.config.json`; saída (snapshot,
+# console, captura sem caminho) em `.cache/playwright-cli/`.
+BROWSER_CONTAINER := reactify-browser
+
+browser\:up: tools-image ## Sobe o container do navegador de agente (o browser:cli sobe sozinho)
+	@docker inspect -f '{{.State.Running}}' $(BROWSER_CONTAINER) 2>/dev/null | grep -q true || \
+	  docker run -d --rm --name $(BROWSER_CONTAINER) --network host -v $(CURDIR):/repo -w /repo \
+	  $(TOOLS_IMAGE) sleep infinity >/dev/null
+
+browser\:cli: browser\:up ## Comando do navegador de agente (ARGS="open http://localhost:16108/componentes")
+	@docker exec $(BROWSER_CONTAINER) node_modules/.bin/playwright cli $(ARGS)
+
+browser\:down: ## Fecha o navegador de agente e o container dele
+	-@docker exec $(BROWSER_CONTAINER) node_modules/.bin/playwright cli close-all >/dev/null 2>&1
+	-@docker stop $(BROWSER_CONTAINER) >/dev/null 2>&1
 
 # ── release ─────────────────────────────────────────────────────────────────
 # Interativo (precisa de TTY): cria o .changeset/*.md da mudança.
