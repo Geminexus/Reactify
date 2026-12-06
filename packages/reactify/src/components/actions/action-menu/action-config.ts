@@ -33,7 +33,28 @@ interface ActionBase {
    * roda nada. Só em ação sem `href`.
    */
   confirm?: Omit<ConfirmOptions, "destructive" | "confirmLabel"> & { confirmLabel?: string };
+  /**
+   * Quando a ação vai para "Mais ações" na `ActionBar`: `auto` (o padrão)
+   * recolhe se falta largura; `never` fica sempre à vista, ao lado da
+   * primária; `always` fica sempre no menu. A destrutiva é sempre `always`:
+   * outro valor nela é ignorado, com aviso em dev. Só a barra lê este campo;
+   * no menu, na paleta e na lista, ele não muda nada.
+   */
+  overflow?: ActionOverflow;
+  /**
+   * A ordem de recolher das ações `auto` na `ActionBar`, como o `priority`
+   * da coluna da `DataTable`: `1` é a mais importante e sai por último. Sem
+   * `priority`, a ação recolhe antes de qualquer uma com número; empate sai
+   * de trás para frente (a ordem de `actions`).
+   */
+  priority?: ActionPriority;
 }
+
+/** Quando a ação vai para "Mais ações" na `ActionBar` (`ActionConfig.overflow`). */
+export type ActionOverflow = "never" | "auto" | "always";
+
+/** A importância da ação ao recolher na `ActionBar`: `1` fica à vista por mais tempo. */
+export type ActionPriority = 1 | 2 | 3;
 
 /**
  * Uma ação descrita por configuração; a mesma forma serve ao menu, à barra e à

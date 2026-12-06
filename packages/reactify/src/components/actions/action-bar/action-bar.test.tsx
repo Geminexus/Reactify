@@ -246,6 +246,71 @@ describe("ActionBar", () => {
   });
 });
 
+describe("ActionBar recolher por ação", () => {
+  it("destrutiva com overflow never segue no menu e avisa como deixá-la à vista", async () => {
+    stubBarWidth(1280);
+    const user = userEvent.setup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <ActionBar
+        primaryAction={{ id: "send", label: "Enviar fatura", onSelect: vi.fn() }}
+        actions={[
+          { id: "print", label: "Imprimir", overflow: "never", onSelect: vi.fn() },
+          {
+            id: "cancel-order",
+            label: "Cancelar pedido",
+            destructive: true,
+            overflow: "never",
+            onSelect: vi.fn(),
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Imprimir" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancelar pedido" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(await screen.findByRole("menuitem", { name: "Cancelar pedido" })).toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("(cancel-order)"));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("passe-a como `primaryAction`"));
+    error.mockRestore();
+  });
+
+  it("abaixo de overflowBelow, a ação never fica à vista ao lado da primária", () => {
+    stubBarWidth(300);
+    const { primary, actions } = buildActions();
+
+    const { container } = render(
+      <ActionBar
+        primaryAction={primary}
+        actions={[{ ...actions[1]!, overflow: "never" }, actions[0]!]}
+        overflowBelow={360}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Exportar itens" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Duplicar" })).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveAttribute("data-overflow", "collapsed");
+  });
+
+  it("primária com overflow ou priority avisa que eles não valem nela", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <ActionBar
+        primaryAction={{ id: "send-x", label: "Enviar", overflow: "always", onSelect: vi.fn() }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("a `primaryAction` fica sempre à vista"),
+    );
+    error.mockRestore();
+  });
+});
+
 describe("ActionBar customização", () => {
   it("classNames.action e classNames.primary chegam em cada botão", () => {
     render(
