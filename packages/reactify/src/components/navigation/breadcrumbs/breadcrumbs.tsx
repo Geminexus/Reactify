@@ -149,8 +149,10 @@ interface LevelProps {
 // padding): dentro do `li` em `inline-flex`, o Chromium mede o nível mais
 // estreito que o texto, e um rótulo curto ("Caixa 0458") cortava sozinho na
 // linha. É uma troca consciente: sem o recuo, o anel de foco perde 0,125em
-// à esquerda e a cauda de uma letra inicial como "j" pode cortar.
-const levelClass = "ms-0 ps-0 rounded-sm focus-visible:focus-outline";
+// à esquerda e a cauda de uma letra inicial como "j" pode cortar. O `pe-px`
+// dá folga ao fim: com o nível numa posição fracionária, o recorte do
+// `overflow` arredonda para o pixel e comia a última letra ("AppShell").
+const levelClass = "ms-0 ps-0 pe-px rounded-sm focus-visible:focus-outline";
 
 /** Um nível da trilha: ícone e o rótulo, como link ou como página atual. */
 function Level({ item, isLast, classNames }: LevelProps) {
