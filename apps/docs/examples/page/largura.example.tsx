@@ -1,17 +1,21 @@
-import { ButtonToggle, Page, SwitchField, TextField } from "@geminexus/reactify";
+import {
+  ButtonToggle,
+  Page,
+  SwitchField,
+  TextField,
+  type ContainerWidth,
+} from "@geminexus/reactify";
 import { useState } from "react";
 
-type Largura = "full" | "contained" | "narrow";
-
 export default function Largura() {
-  const [largura, setLargura] = useState<Largura>("narrow");
+  const [largura, setLargura] = useState<ContainerWidth>("narrow");
   return (
     <div className="flex w-full flex-col gap-4">
       <ButtonToggle
         label="Largura da página"
         mandatory
         value={[largura]}
-        onValueChange={([proxima]) => proxima && setLargura(proxima as Largura)}
+        onValueChange={([proxima]) => proxima && setLargura(proxima as ContainerWidth)}
         items={[
           { value: "full", label: "full" },
           { value: "contained", label: "contained" },
