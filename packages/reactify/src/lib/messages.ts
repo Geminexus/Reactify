@@ -301,10 +301,11 @@ export interface KitMessages {
    * pendências; recebe o rótulo e a contagem (maior que zero).
    */
   navItemWithCount: (label: string, count: number) => string;
-  /** Botão do rail recolhido que fixa o menu aberto (com `aria-expanded`). */
-  expandNavigation: string;
-  /** O mesmo botão com o menu fixo aberto: solta e recolhe. */
-  collapseNavigation: string;
+  /**
+   * Botão do rail que fixa o menu aberto. É um botão de alternância
+   * (`aria-pressed`): o nome não muda com o estado, só o `pressed`.
+   */
+  pinNavigation: string;
 
   // Validação: o que o mapa de erros do kit não trata.
   /**
@@ -544,8 +545,7 @@ export const defaultMessages: KitMessages = {
   navMore: "Mais",
   navItemWithCount: (label, count) =>
     count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
-  expandNavigation: "Expandir menu",
-  collapseNavigation: "Recolher menu",
+  pinNavigation: "Fixar menu",
 
   // O mapa do Zod em português só carrega com o `createKitErrorMap`: página
   // que não valida não paga pelos locales do Zod.

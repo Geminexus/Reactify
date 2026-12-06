@@ -36,6 +36,15 @@ const nav: NavConfig = [
         children: [
           { id: "products", label: "Produtos", href: "#produtos" },
           { id: "stock", label: "Estoque", href: "#estoque" },
+          {
+            // Terceiro nível: um grupo de links dentro do grupo.
+            id: "prices",
+            label: "Preços",
+            children: [
+              { id: "price-lists", label: "Tabelas de preço", href: "#tabelas-de-preco" },
+              { id: "promotions", label: "Promoções", href: "#promocoes" },
+            ],
+          },
         ],
       },
       {
@@ -46,6 +55,14 @@ const nav: NavConfig = [
         children: [
           { id: "on-route", label: "Em rota", href: "#em-rota" },
           { id: "late", label: "Atrasadas", href: "#atrasadas", badge: 2 },
+          {
+            id: "carriers",
+            label: "Transportadoras",
+            children: [
+              { id: "contracts", label: "Contratos", href: "#contratos" },
+              { id: "freight", label: "Tabela de frete", href: "#frete" },
+            ],
+          },
         ],
       },
       { id: "tasks", label: "Tarefas", icon: <ClipboardListIcon />, href: "#tarefas" },
@@ -260,6 +277,55 @@ export const Rail = meta.story({
   },
 });
 
+export const RailComFlyout = meta.story({
+  name: "Rail com flyout",
+  decorators: beside,
+  args: { mode: "rail", submenu: "flyout" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O submenu abre ao lado no hover, também no terceiro nível; com o ponteiro nele o rail segue aberto, e sair de tudo recolhe.",
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const panel = canvas.getByRole("complementary").firstElementChild as HTMLElement;
+    const group = canvas.getByRole("button", { name: /^Entregas/ });
+    await userEvent.hover(group);
+    await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(16), 0));
+
+    const menu = await page.findByRole("menu");
+    const late = await within(menu).findByRole("menuitem", { name: /Atrasadas/ });
+    await userEvent.hover(late);
+    await expect(rect(panel).width).toBeCloseTo(remToPx(16), 0);
+
+    // Sai do flyout para o conteúdo: o submenu fecha e o rail recolhe.
+    await userEvent.unhover(late);
+    await userEvent.hover(canvas.getByTestId("conteudo"));
+    await waitFor(() => expect(page.queryByRole("menu")).not.toBeInTheDocument());
+    await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(3.5), 0));
+
+    // Com o terceiro nível aberto, sair dos dois menus fecha a árvore inteira
+    // e o rail recolhe do mesmo jeito.
+    await userEvent.hover(canvas.getByRole("button", { name: /^Entregas/ }));
+    const carriers = await within(await page.findByRole("menu")).findByRole("menuitem", {
+      name: "Transportadoras",
+    });
+    await userEvent.hover(carriers);
+    await waitFor(() => expect(page.getAllByRole("menu")).toHaveLength(2));
+    const contracts = within(page.getAllByRole("menu")[1]).getByRole("menuitem", {
+      name: "Contratos",
+    });
+    await userEvent.hover(contracts);
+    await userEvent.unhover(contracts);
+    await userEvent.hover(canvas.getByTestId("conteudo"));
+    await waitFor(() => expect(page.queryByRole("menu")).not.toBeInTheDocument());
+    await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(3.5), 0));
+  },
+});
+
 export const RailFixado = meta.story({
   name: "Rail fixado",
   decorators: beside,
@@ -267,17 +333,18 @@ export const RailFixado = meta.story({
   parameters: {
     docs: {
       description: {
-        story: 'O botão "Expandir menu" fixa a expansão: a drawer cresce e empurra o conteúdo.',
+        story:
+          'O botão "Fixar menu" (alternância, `aria-pressed`) fixa a expansão: a drawer cresce e empurra o conteúdo.',
       },
     },
   },
   play: async ({ canvas }) => {
     const drawer = canvas.getByRole("complementary");
     const content = canvas.getByTestId("conteudo");
-    await userEvent.click(canvas.getByRole("button", { name: "Expandir menu" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Fixar menu" }));
 
-    await expect(canvas.getByRole("button", { name: "Recolher menu" })).toHaveAttribute(
-      "aria-expanded",
+    await expect(canvas.getByRole("button", { name: "Fixar menu" })).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
     await waitFor(() => expect(rect(drawer).width).toBeCloseTo(remToPx(16), 0));
@@ -306,6 +373,41 @@ export const RailComAcordeao = meta.story({
     await waitFor(() => expect(rect(panel).width).toBeCloseTo(remToPx(16), 0));
     await expect(canvas.getByRole("link", { name: "Estoque" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: /^Entregas/ })).toHaveFocus();
+  },
+});
+
+export const Rolagem = meta.story({
+  name: "Rolagem",
+  args: { mode: "permanent", activeId: "orders" },
+  render: (args) => (
+    <div className="flex h-[460px] border border-border">
+      <Drawer {...args} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Abrir grupos passa a lista da altura: a barra fina aparece no espaço já reservado, sem mover os itens.",
+      },
+    },
+  },
+  // A largura dos itens é a mesma antes e depois de a lista passar da altura.
+  // O Chromium sem janela dos testes esconde as barras (largura 0): a calha
+  // reservada (`scrollbar-gutter: stable`) é o que garante o mesmo no
+  // navegador com barra clássica.
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: /^Pedidos/ });
+    const content = link.closest("nav")?.parentElement as HTMLElement;
+    await expect(getComputedStyle(content).scrollbarGutter).toBe("stable");
+    const before = rect(link).width;
+    await expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight);
+
+    await userEvent.click(canvas.getByRole("button", { name: /^Cadastros/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Entregas/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Transportadoras/ }));
+    await waitFor(() => expect(content.scrollHeight).toBeGreaterThan(content.clientHeight));
+    await expect(rect(link).width).toBe(before);
   },
 });
 
@@ -464,12 +566,12 @@ export const Submenus = meta.story({
       <Drawer {...args} submenu="accordion" label="Menu com acordeão" aria-label="Acordeão (D2)" />
     </div>
   ),
-  args: { activeId: "stock" },
+  args: { activeId: "promotions" },
   parameters: {
     docs: {
       description: {
         story:
-          "D1 (`flyout`): o grupo abre ao lado no hover, no clique e no Enter. D2 (`accordion`): abre embaixo, já aberto quando contém a página.",
+          "D1 (`flyout`): o grupo abre ao lado no hover, no clique e no Enter; o grupo de dentro (terceiro nível) abre outro submenu. D2 (`accordion`): abre embaixo, já aberto até o neto que é a página.",
       },
     },
   },
@@ -493,6 +595,7 @@ export const Submenus = meta.story({
 
     const accordion = within(canvas.getByRole("navigation", { name: "Menu com acordeão" }));
     await expect(accordion.getByRole("link", { name: "Estoque" })).toBeVisible();
+    await expect(accordion.getByRole("link", { name: "Promoções" })).toBeVisible();
   },
 });
 
