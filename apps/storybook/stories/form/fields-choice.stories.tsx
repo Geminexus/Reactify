@@ -1,21 +1,9 @@
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import type { ReactNode } from "react";
-import {
-  CheckIcon,
-  GlobeIcon,
-  PackageIcon,
-  PhoneIcon,
-  ShoppingBagIcon,
-  StoreIcon,
-} from "lucide-react";
 import { z } from "zod";
 
 import { fieldsSchema, oneField } from "./field-stories.fixtures";
-import type { FormSection } from "@geminexus/reactify/components/form/form-sections";
 import { FormBuilder } from "@geminexus/reactify/components/form/form-builder";
 import { categoryOptions, channelOptions } from "./product-form.fixtures";
-import { ListItem } from "@geminexus/reactify/components/data/list/list-item";
-import { cn } from "@geminexus/reactify/helpers";
 import preview from "../../.storybook/preview";
 
 const meta = preview.meta({
@@ -166,116 +154,6 @@ export const AutocompleteOpcaoIndisponivel = meta.story({
     docs: {
       description: {
         story: "A opção desabilitada esmaece o título; a descrição, com o motivo, fica legível.",
-      },
-    },
-  },
-});
-
-export const Autocomplete = meta.story({
-  args: oneField("autocomplete"),
-  parameters: {
-    docs: {
-      description: {
-        story: "Com `loadOptions` (400ms de rede fictícia): a moldura carrega a cada busca.",
-      },
-    },
-  },
-});
-
-export const AutocompleteMultiplo = meta.story({
-  name: "Autocomplete múltiplo",
-  args: {
-    ...oneField("channels"),
-    defaultValues: { channels: ["online-store", "marketplace"] },
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "`multiple`: cada escolha vira um Chip com fechar.",
-      },
-    },
-  },
-});
-
-const channelIcons: Record<string, ReactNode> = {
-  "online-store": <GlobeIcon />,
-  marketplace: <ShoppingBagIcon />,
-  "physical-store": <StoreIcon />,
-  wholesale: <PackageIcon />,
-  "phone-sales": <PhoneIcon />,
-};
-
-/** Caixa de marcar só visual: a escolha quem diz é a opção (`aria-selected`). */
-function CheckboxMark({ checked }: { checked: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "flex size-4 items-center justify-center rounded-xs border border-input",
-        checked && "border-primary bg-primary text-primary-foreground",
-      )}
-    >
-      {checked && <CheckIcon className="size-3" />}
-    </span>
-  );
-}
-
-const renderItemSchema = z.object({
-  withIcon: z.array(z.string()).optional(),
-  withCheckbox: z.array(z.string()).optional(),
-});
-
-export const AutocompleteRenderItem = meta.story({
-  name: "Autocomplete com renderItem",
-  render: () => (
-    <FormBuilder
-      schema={renderItemSchema}
-      sections={[
-        {
-          fields: [
-            {
-              type: "autocomplete",
-              name: "withIcon",
-              label: "Canais (com ícone)",
-              multiple: true,
-              options: channelOptions,
-              renderItem: (option, { selected }) => (
-                <ListItem
-                  density="compact"
-                  icon={channelIcons[option.value]}
-                  title={option.label}
-                  meta={selected ? <CheckIcon className="size-4" aria-hidden /> : undefined}
-                  selected={selected}
-                />
-              ),
-            },
-            {
-              type: "autocomplete",
-              name: "withCheckbox",
-              label: "Canais (com caixa de marcar)",
-              multiple: true,
-              options: channelOptions,
-              renderItem: (option, { selected }) => (
-                <ListItem
-                  density="compact"
-                  icon={<CheckboxMark checked={selected} />}
-                  title={option.label}
-                  selected={selected}
-                />
-              ),
-            },
-          ],
-        },
-      ]}
-      defaultValues={{ withIcon: ["online-store"], withCheckbox: ["wholesale"] }}
-      onSubmit={fn(async () => {})}
-      submitLabel="Validar"
-    />
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story: "`renderItem` desenha a opção: com ícone ou com uma caixa de marcar visual.",
       },
     },
   },
@@ -461,81 +339,6 @@ export const ClientesComLimite = meta.story({
     docs: {
       description: {
         story: "Muitas escolhas: `maxChips` junta o resto num botão “+N”.",
-      },
-    },
-  },
-});
-
-// Slider: marcas, snap, intervalo e valor sempre à vista.
-const levelMarks = [
-  { value: 0, label: "Baixa" },
-  { value: 25, label: "25" },
-  { value: 50, label: "Média" },
-  { value: 75, label: "75" },
-  { value: 100, label: "Alta" },
-];
-
-const sliderSchema = z.object({
-  plain: z.number(),
-  snap: z.number(),
-  window: z.tuple([z.number(), z.number()]).refine(([from, to]) => from <= to),
-  always: z.number(),
-});
-type SliderValues = z.infer<typeof sliderSchema>;
-
-const sliderSections: FormSection<SliderValues>[] = [
-  {
-    fields: [
-      {
-        type: "slider",
-        name: "plain",
-        label: "Prioridade (marcas)",
-        hint: "As marcas só orientam; o valor é livre.",
-        marks: levelMarks,
-      },
-      {
-        type: "slider",
-        name: "snap",
-        label: "Nível de reposição (snap)",
-        hint: "As setas e o arraste ficam nas marcas.",
-        marks: levelMarks,
-        snap: true,
-      },
-      {
-        type: "slider",
-        name: "window",
-        label: "Faixa de preço (intervalo)",
-        range: true,
-        marks: [
-          { value: 0, label: "0" },
-          { value: 100, label: "100" },
-        ],
-      },
-      {
-        type: "slider",
-        name: "always",
-        label: "Limite (valor sempre à vista)",
-        showValue: "always",
-      },
-    ],
-  },
-];
-
-export const SliderMarcas = meta.story({
-  name: "Slider com marcas, snap e intervalo",
-  render: () => (
-    <FormBuilder
-      schema={sliderSchema}
-      sections={sliderSections}
-      defaultValues={{ plain: 40, snap: 50, window: [20, 70], always: 30 }}
-      onSubmit={fn(async () => {})}
-      submitLabel="Validar"
-    />
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story: "As variantes do slider: `marks`, `snap`, `range` e `showValue`.",
       },
     },
   },
