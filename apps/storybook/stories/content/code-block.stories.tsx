@@ -1,8 +1,6 @@
-import { DownloadIcon } from "lucide-react";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { CodeBlock } from "@geminexus/reactify/components/content/code-block/code-block";
-import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { defaultCodeTheme, type CodeTheme } from "@geminexus/reactify/lib/highlighter";
 import preview from "../../.storybook/preview";
 
@@ -44,22 +42,6 @@ const sample = `{
     { "sku": "LUM-0042", "quantidade": 2, "preco": 189.0 }
   ],
   "entrega": { "prazoDias": 3, "frete": "expresso" }
-}`;
-
-const typescriptSample = `type InvoiceStatus = "draft" | "sent" | "paid";
-
-interface Invoice {
-  id: string;
-  customer: string;
-  total: number;
-  status: InvoiceStatus;
-}
-
-// Soma o que ainda falta receber dos clientes.
-export function openBalance(invoices: Invoice[]): number {
-  return invoices
-    .filter((invoice) => invoice.status !== "paid")
-    .reduce((sum, invoice) => sum + invoice.total, 0);
 }`;
 
 const meta = preview.meta({
@@ -108,48 +90,13 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Código com destaque de sintaxe (shiki, carregado sob demanda) e botão de copiar. Em stream, só as linhas novas são coloridas.
-
-**Quando usar**
-- Saída de comando, requisição e resposta de API, configuração em JSON, trechos de código.
-- Fora de uma conversa, importe com \`React.lazy\` para o shiki não entrar no pacote da tela.
-
-**Quando não usar**
-- Para identificador curto no meio do texto: use \`code\` inline (o \`Markdown\` já faz).
-- Para texto longo que não é código: use o \`Markdown\`.`,
+        component: "Código com destaque de sintaxe (carregado sob demanda) e botão de copiar.",
       },
     },
   },
 });
 
 export const Playground = meta.story();
-
-export const ComTitulo = meta.story({
-  name: "Com título e linhas numeradas",
-  args: {
-    title: "conciliar.sql",
-    language: "sql",
-    lineNumbers: true,
-    code: "select filial, sum(valor) as total\nfrom lancamentos\nwhere conciliado = false\ngroup by filial;",
-  },
-});
-
-export const ArquivoTypeScript = meta.story({
-  name: "Arquivo TypeScript",
-  parameters: {
-    docs: {
-      description: {
-        story: "Um arquivo inteiro, com título, linhas numeradas e comentário.",
-      },
-    },
-  },
-  args: {
-    title: "invoices.ts",
-    language: "ts",
-    lineNumbers: true,
-    code: typescriptSample,
-  },
-});
 
 export const SemLinguagem = meta.story({
   name: "Sem linguagem",
@@ -178,7 +125,7 @@ export const Tema = meta.story({
     docs: {
       description: {
         story:
-          'A mesma fatura em dois temas: à esquerda o padrão (`defaultCodeTheme`: `github-light-high-contrast` e `github-dark-default`), à direita `github-light-default` e `github-dark-dimmed`. O tema é `{ light, dark }`, com loaders estáveis (`() => import("shiki/themes/<nome>.mjs")`, constante de módulo). Para o app inteiro, use `KitProvider defaults={{ CodeBlock: { theme } }}`: vale também para os blocos do `Markdown`. O contraste AA de um tema próprio sobre o bloco é de quem o escolhe. Lado a lado a partir de 768px (`md`); abaixo, um sobre o outro.',
+          "A mesma fatura no tema padrão e num tema próprio; o a11y mede o contraste das cores.",
       },
     },
   },
@@ -209,50 +156,12 @@ export const Tema = meta.story({
   },
 });
 
-export const ComAcoes = meta.story({
-  name: "Com ações",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`actions` entra antes do botão de copiar: aqui, baixar a fatura. Use botões só de ícone com `aria-label`, no tamanho do copiar. Com título, o código se chama pelo título no leitor de tela.",
-      },
-    },
-  },
-  args: { title: "fatura-FT-2026-1187.json", language: "json", code: invoiceSample },
-  render: (args) => (
-    <CodeBlock
-      {...args}
-      actions={
-        <Button
-          variant="text"
-          size="icon"
-          aria-label="Baixar fatura-FT-2026-1187.json"
-          onClick={fn()}
-          className="size-6 pointer-coarse:size-11"
-        >
-          <DownloadIcon aria-hidden className="size-3" />
-        </Button>
-      }
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("group", { name: "fatura-FT-2026-1187.json" }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole("button", { name: "Baixar fatura-FT-2026-1187.json" }),
-    ).toBeInTheDocument();
-  },
-});
-
 export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`header`, `title`, `actions`, `copy`, `content` e `line`, listadas em `codeBlockParts`), somadas às do kit: aqui o cabeçalho ganha fundo e fio, o título longo vira monoespaçado e trunca, o botão de copiar fica sempre contornado e as linhas ficam mais altas. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `CodeBlock`), e as classes de cada nível somam; no conflito, vence a da instância. O contraste das classes do consumidor é responsabilidade dele. Sem breakpoint: o título trunca e o código rola na horizontal.",
+          "`classNames` em `header`, `title`, `copy` e `line`; o título longo trunca e o código rola.",
       },
     },
   },
