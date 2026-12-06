@@ -51,6 +51,7 @@ import {
 } from "lucide-react";
 
 import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
 import { IconCatalog, IconRoles } from "../../../app/foundations/icon-blocks";
 import { DocExample } from "../../../app/site/doc-example";
 import iconProps from "../../../examples/icones/props.example.tsx?raw";
@@ -135,9 +136,14 @@ O `icons` do `KitProvider` troca qualquer papel; os que faltam ficam no padrão.
   example={exampleRef("icones-troca", { "troca.tsx": troca })}
 />
 
-Num provider aninhado, os ícones mesclam chave a chave com os de fora. Os papéis, o padrão e onde cada um aparece:
+Num provider aninhado, os ícones mesclam chave a chave com os de fora.
+
+<Details>
+<Summary>Os papéis, o padrão e onde cada um aparece</Summary>
 
 <IconRoles />
+
+</Details>
 
 ## Catálogo
 
