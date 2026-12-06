@@ -315,7 +315,8 @@ export const MuitasEtapas = meta.story({
   parameters: {
     docs: {
       description: {
-        story: "Oito etapas: em linha quando cabem; sem espaço, empilham.",
+        story:
+          "Oito etapas: em linha quando cabem; sem espaço, o desenho `compact` com a faixa rolando.",
       },
     },
   },
@@ -329,15 +330,22 @@ export const ColunaEstreita = meta.story({
       <Stepper {...args} />
     </div>
   ),
-  // O desenho em linha segue a largura do Stepper, não a da tela: numa coluna
-  // de 448px as etapas empilham, sem rolar nem cortar.
+  // O desenho segue a largura do Stepper, não a da tela: numa coluna de 448px
+  // nem o `compact` cabe, então a faixa rola por dentro (sem empurrar a
+  // coluna), em linha, com a etapa atual à vista.
   play: async ({ canvas }) => {
-    const items = within(canvas.getByRole("list", { name: "Etapas do pedido" })).getAllByRole(
-      "listitem",
+    const list = canvas.getByRole("list", { name: "Etapas do pedido" });
+    const items = within(list).getAllByRole("listitem");
+    const rows = () => new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    await waitFor(() => expect(rows().size).toBe(1));
+    await expect(list.closest("[data-slot=stepper]")).toHaveAttribute("data-layout", "compact");
+    const strip = list.parentElement!;
+    await expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+    const view = strip.getBoundingClientRect();
+    const current = items.find((item) => item.getAttribute("aria-current") === "step")!;
+    await waitFor(() =>
+      expect(current.getBoundingClientRect().right).toBeLessThanOrEqual(view.right),
     );
-    const first = items[0].getBoundingClientRect();
-    const last = items[items.length - 1].getBoundingClientRect();
-    await expect(last.top).toBeGreaterThan(first.bottom);
     const column = canvas.getByTestId("coluna");
     await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
   },
@@ -367,6 +375,35 @@ export const ColunaMedia = meta.story({
       const rows = () => new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
       await waitFor(() => expect(rows().size).toBe(1));
     }
+    const column = canvas.getByTestId("coluna");
+    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
+  },
+});
+
+export const HorizontalSemEspaco = meta.story({
+  name: "Horizontal sem espaço",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  render: (args) => (
+    <div data-testid="coluna" className="w-[560px] max-w-full rounded-lg border border-border p-3">
+      <Stepper {...args} />
+      <Stepper {...args} layout="vertical" label="Etapas do pedido, vertical" className="mt-8" />
+    </div>
+  ),
+  // Num cartão de 560px as quatro etapas do `horizontal` não cabem com as
+  // setas: ele vira o desenho `compact`, ainda em linha, e nunca a coluna do
+  // `vertical` (o único layout que empilha).
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Etapas do pedido" });
+    const items = within(list).getAllByRole("listitem");
+    const rows = () => new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    await waitFor(() => expect(rows().size).toBe(1));
+    const root = list.closest("[data-slot=stepper]");
+    await expect(root).toHaveAttribute("data-layout", "compact");
+    const vertical = canvas.getByRole("list", { name: "Etapas do pedido, vertical" });
+    await expect(vertical.closest("[data-slot=stepper]")).toHaveAttribute(
+      "data-layout",
+      "vertical",
+    );
     const column = canvas.getByTestId("coluna");
     await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
   },

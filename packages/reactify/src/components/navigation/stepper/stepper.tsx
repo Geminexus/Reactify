@@ -148,11 +148,13 @@ export interface StepperProps
   /** Nome acessível da lista de etapas. */
   label?: string;
   /**
-   * `horizontal` (padrão): em linha, com bolinha, título e seta entre as etapas (quando as etapas não
-   * cabem na largura da peça, empilha como o `vertical`; antes da medida e no
-   * servidor, empilha abaixo de `md`, 768px, de tela). `compact`: etapas lado a
-   * lado com um fio no topo, para espaço apertado (empilha pela mesma regra). `vertical`: coluna com a linha
-   * de ligação entre as bolinhas.
+   * `horizontal` (padrão): em linha, com bolinha, título e seta entre as
+   * etapas; quando elas não cabem na largura da peça, vira o desenho do
+   * `compact` (no servidor e antes da medida, vale o `horizontal`).
+   * `compact`: etapas lado a lado com um fio no topo, para espaço apertado;
+   * sem espaço, a faixa rola na horizontal, com a ponta esmaecida, e a etapa
+   * atual fica à vista. `vertical`: coluna com a linha de ligação entre as
+   * bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`.
    *
    * Aceita valor por breakpoint (`{ base: "compact", lg: "vertical" }`), pela
    * tela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque
@@ -167,10 +169,9 @@ export interface StepperProps
    * bolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título),
    * `description` (a descrição) e `connector` (o fio entre etapas, incluindo o
    * do topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o
-   * estado das etapas antes dela (também depois de uma com erro). O fio
-   * horizontal e o do topo só aparecem em linha (`data-flow="row"`); empilhado,
-   * o `horizontal` usa o fio vertical, que recebe a mesma classe: para vencer
-   * as classes do kit, use a mesma variante (`stepper-row:flex`). No
+   * estado das etapas antes dela (também depois de uma com erro): a seta do
+   * `horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem
+   * a mesma classe. No
    * assistente, `panel` é a região do painel e `actions`, a linha de botões.
    */
   classNames?: ClassNames<StepperPart>;
@@ -200,9 +201,9 @@ export type StepperPart = (typeof stepperParts)[number];
 export const stepperStates = [
   {
     part: "root",
-    attr: "data-flow",
-    values: ["auto", "row", "stack"],
-    when: "Só no `horizontal` e no `compact` (no assistente, no cabeçalho): `row` com as etapas em linha, `stack` empilhadas porque não cabem na largura da peça, `auto` antes da medida (no servidor), quando vale a tela a partir de `md`.",
+    attr: "data-layout",
+    values: ["horizontal", "compact", "vertical"],
+    when: "O desenho em vigor (no assistente, no cabeçalho): o `layout` resolvido pelo breakpoint, com o `horizontal` que não cabe na largura da peça desenhado como `compact`. No servidor e antes da medida, vale o `layout` pedido.",
   },
   {
     part: "step",
@@ -299,27 +300,29 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string | un
   }, [scroller, current]);
 }
 
-/** Como a lista linear está desenhada: `auto` antes da medida, `row` em linha, `stack` empilhada. */
-type StepperFlow = "auto" | "row" | "stack";
-
 /**
- * Em linha só quando as etapas cabem na largura da peça (não da tela): o
- * Stepper vive em diálogos, cartões e colunas. Mede pela faixa: em linha, se
- * ela estoura, guarda a largura que faltou e empilha; empilhado, volta a
- * tentar a linha quando a raiz cresce até essa largura (ou quando as etapas
- * mudam). A troca acontece no `useLayoutEffect`, antes de pintar. Antes da
- * primeira medida (e no servidor), `auto`: vale a tela a partir de `md`.
+ * O `horizontal` cabe na largura da peça (não na da tela: o Stepper vive em
+ * diálogos, cartões e colunas)? Mede pela faixa: em linha, se ela estoura,
+ * guarda a largura que faltou e responde `false` (a peça vira `compact`); no
+ * `compact`, volta a tentar o `horizontal` só quando a raiz cresce até essa
+ * largura (ou quando as etapas mudam), sem laço de medida. A troca acontece
+ * no `useLayoutEffect`, antes de pintar. Antes da primeira medida (e no
+ * servidor), `true`: vale o layout pedido. Fora do `horizontal`, não mede.
  */
-function useStepperFlow(scroller: HTMLElement | null, stepsKey: string): StepperFlow {
-  const size = useElementSize(scroller?.parentElement ?? null);
-  const [flow, setFlow] = useState<StepperFlow>("auto");
+function useHorizontalFits(
+  scroller: HTMLElement | null,
+  stepsKey: string,
+  enabled: boolean,
+): boolean {
+  const size = useElementSize(enabled ? (scroller?.parentElement ?? null) : null);
+  const [fits, setFits] = useState(true);
   const needed = useRef<{ key: string; width: number } | undefined>(undefined);
   useLayoutEffect(() => {
-    if (!scroller || !size) return;
-    const width = needed.current?.key === stepsKey ? needed.current.width : undefined;
-    if (flow !== "row") {
-      // Empilhada: tenta a linha se ainda não se sabe quanto ela pede, ou se agora cabe.
-      if (flow === "auto" || width === undefined || size.width >= width) setFlow("row");
+    if (!enabled || !scroller || !size) return;
+    if (!fits) {
+      const width = needed.current?.key === stepsKey ? needed.current.width : undefined;
+      // No `compact`: tenta a linha se não se sabe quanto ela pede, ou se agora cabe.
+      if (width === undefined || size.width >= width) setFits(true);
       return;
     }
     if (overflowsInline(scroller)) {
@@ -327,23 +330,23 @@ function useStepperFlow(scroller: HTMLElement | null, stepsKey: string): Stepper
         key: stepsKey,
         width: size.width + scroller.scrollWidth - scroller.clientWidth,
       };
-      setFlow("stack");
+      setFits(false);
     }
-  }, [scroller, size, flow, stepsKey]);
-  return flow;
+  }, [enabled, scroller, size, fits, stepsKey]);
+  return fits;
 }
 
-// Em linha, cada fio parte de 64px e divide o aperto com o
-// título (os dois encolhem); o título nunca fica mais estreito que a palavra
-// mais longa dele, o fio não fica abaixo de 24px e, se faltar espaço, a peça empilha
-// (`useStepperFlow`); até a medida, a faixa interna rola na horizontal em vez
-// de sobrepor texto e fio. O `p-2` com `-m-2` deixa à vista o contorno de foco da
-// etapa clicável, que a rolagem cortaria; fica na faixa, e não na raiz, para a
-// margem e o padding do consumidor valerem (a raiz é `flow-root`, então a
-// margem negativa da faixa não colapsa com a dela). A ponta com etapas
-// escondidas esmaece em 24px, como nas abas.
+// No `horizontal`, cada fio parte de 64px e divide o aperto com o título (os
+// dois encolhem); o título nunca fica mais estreito que a palavra mais longa
+// dele e o fio não fica abaixo de 24px. Se ainda faltar espaço, a peça vira
+// `compact` (`useHorizontalFits`), e o `compact` que não cabe rola a faixa em
+// vez de sobrepor texto e fio. O `p-2` com `-m-2` deixa à vista o contorno de
+// foco da etapa clicável, que a rolagem cortaria; fica na faixa, e não na
+// raiz, para a margem e o padding do consumidor valerem (a raiz é
+// `flow-root`, então a margem negativa da faixa não colapsa com a dela). A
+// ponta com etapas escondidas esmaece em 24px, como nas abas.
 const scrollerClass =
-  "stepper-row:-m-2 stepper-row:overflow-x-auto stepper-row:overscroll-x-contain stepper-row:p-2 stepper-row:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
+  "-m-2 overflow-x-auto overscroll-x-contain p-2 [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
 
 /** Props que só valem no assistente (com `panel` em alguma etapa). */
 const wizardOnlyProps = [
@@ -480,7 +483,13 @@ export function Stepper(allProps: StepperProps) {
   warnInvalidUse(allProps, wizard, clickables.includes(true));
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(scroller, steps);
-  const flow = useStepperFlow(scroller, `${layout}:${steps.map((step) => step.id).join("|")}`);
+  const horizontalFits = useHorizontalFits(
+    scroller,
+    steps.map((step) => step.id).join("|"),
+    layout === "horizontal",
+  );
+  // O `horizontal` sem espaço desenha o `compact`: só o `vertical` empilha.
+  const drawn: StepperLayout = layout === "horizontal" && !horizontalFits ? "compact" : layout;
   useRevealCurrentStep(scroller, current);
   const focusTarget = useRef<string | null>(null);
   // Sem etapa habilitada, já avisado: nada a desenhar (depois dos hooks).
@@ -499,9 +508,15 @@ export function Stepper(allProps: StepperProps) {
       : undefined;
   const listLabel = label ?? messages.steps;
   // No assistente, a raiz (com as props nativas) envolve cabeçalho e painel.
-  const headerRoot: ComponentProps<"div"> & { "data-slot": string } = wizard
-    ? { "data-slot": "stepper-header" }
-    : { ...rest, "data-slot": "stepper", className: cn(stepperRootClass, className) };
+  const headerRoot: ComponentProps<"div"> & { "data-slot": string; "data-layout": StepperLayout } =
+    wizard
+      ? { "data-slot": "stepper-header", "data-layout": drawn }
+      : {
+          ...rest,
+          "data-slot": "stepper",
+          "data-layout": drawn,
+          className: cn(stepperRootClass, className),
+        };
   const wrap = (header: ReactNode) =>
     wizard ? (
       <StepperWizard
@@ -546,13 +561,13 @@ export function Stepper(allProps: StepperProps) {
     );
   }
 
-  const compact = layout === "compact";
+  const compact = drawn === "compact";
   // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
   // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
   // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.
   const focusableStrip = !clickables.includes(true) && (edges.start || edges.end);
   return wrap(
-    <div {...headerRoot} data-flow={flow} className={cn("flow-root", headerRoot.className)}>
+    <div {...headerRoot} className={cn("flow-root", headerRoot.className)}>
       <div
         ref={setScroller}
         data-slot="stepper-scroll"
@@ -569,13 +584,7 @@ export function Stepper(allProps: StepperProps) {
       >
         {/* `min-w-min`: com estouro, a lista cresce até o mínimo das etapas e
             a faixa rola, em vez de as etapas vazarem da lista. */}
-        <ol
-          aria-label={listLabel}
-          className={cn(
-            "flex flex-col stepper-row:min-w-min stepper-row:flex-row",
-            compact ? "gap-4 stepper-row:gap-6" : "stepper-row:gap-3",
-          )}
-        >
+        <ol aria-label={listLabel} className={cn("flex min-w-min", compact ? "gap-6" : "gap-3")}>
           {steps.map((step, index) => (
             <LinearStep
               key={step.id}
