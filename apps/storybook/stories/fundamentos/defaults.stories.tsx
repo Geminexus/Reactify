@@ -120,7 +120,7 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Padrões trocam o que um componente usa quando a instância não diz, sem tocar em cada uso. A chave de cada componente aceita as props de vocabulário dele (\`variant\`, \`color\`, \`density\`, \`rounded\`, as que ele tiver), as configuráveis (\`Tooltip.delay\`, \`CodeBlock.theme\`), \`className\`, \`classNames\` e, onde há, \`slots\`: chave de componente desconhecida, parte desconhecida ou prop errada não compila. As histórias abaixo mostram o vocabulário; as classes por parte, os slots e o setup completo de um app estão nas stories de Fundamentos/Customização.
+        component: `Padrões trocam o que um componente usa quando a instância não diz, sem tocar em cada uso. A chave de cada componente aceita as props de vocabulário dele (\`variant\`, \`color\`, \`density\`, \`rounded\`, as que ele tiver), as configuráveis (\`Tooltip.delay\`, \`CodeBlock.theme\`), \`className\`, \`classNames\` e, onde há, \`slots\`: chave de componente desconhecida, parte desconhecida ou prop errada não compila. As histórias abaixo mostram o vocabulário; as classes por parte, os slots e as outras camadas estão na página Customização em camadas do site de docs.
 
 \`\`\`tsx
 // O app inteiro: na raiz.
