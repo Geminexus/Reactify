@@ -205,7 +205,7 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # O `gate:changeset` fica fora até a primeira publicação do pacote: antes
 # dela não há versão a contar, e a primeira sai da publicação oficial. Para
 # religá-lo, volte-o à lista abaixo.
-GATE_STEPS := code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden \
+GATE_STEPS := code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:plays \
 	test\:stories code\:build test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
@@ -223,6 +223,11 @@ gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push
 # Falha se algum arquivo versionável tiver termo proibido (lista em base64).
 gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público
 	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
+
+# Story com `play` removida só passa se o commit que a remove citar o teste que
+# cobre o mesmo comportamento (REF padrão: origin/main).
+gate\:plays: tools-image ## Falha se um commit tirar story com play sem citar o teste que cobre
+	$(RUN) $(TOOLS_IMAGE) node scripts/check-removed-plays.mjs $(or $(REF),origin/main)
 
 # Branch que muda packages/reactify sem `.changeset/*.md` novo reprova. Sem CI,
 # é o gate local que cobra o changeset.

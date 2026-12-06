@@ -74,7 +74,8 @@ dia:
   cortado em silêncio (também dentro dos exemplos) e erro de console; `make browser:cli ARGS="…"` é o
   navegador de agente para clicar, ler o snapshot e o console (skill
   `playwright-cli`; `make browser:down` no fim).
-- `make gate:forbidden` (termo proibido), `make gate:full` (o gate completo:
+- `make gate:forbidden` (termo proibido), `make gate:plays` (story com `play`
+  removida exige o teste que cobre citado no commit), `make gate:full` (o gate completo:
   só no fim do PR, antes do push, com a árvore limpa; não há CI, é este que
   vale). Entre commits, só o afetado (`make test:changed`).
 - `make fmt-file FILE=<caminho>`, `make repo:shell`, `make repo:status`.

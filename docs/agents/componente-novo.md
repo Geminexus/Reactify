@@ -79,7 +79,9 @@ pública do `AGENTS.md` valem junto.
    confirmação e celular (`globals: { viewport: { value: "celular", isRotated: false } }`);
    componente com dados cobre também vazio e erro. Ao enxugar stories, uma
    story com `play` só sai quando outro teste prova o mesmo comportamento:
-   cite o unitário (arquivo e caso) no commit ou no PR.
+   cite o unitário (arquivo e caso) no commit que a remove, ou num commit
+   depois com o hash curto dele (`Cobre abc1234: lib/masks.test.ts`). O
+   `make gate:plays` (dentro do `gate:full`) reprova a remoção sem citação.
 8. Ícones do `lucide-react` com `aria-hidden`; rótulo com um verbo; dados
    fictícios, sem métrica inventada.
 9. Callback dentro de objeto de config não sobrevive à edição pelo painel de
