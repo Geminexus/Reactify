@@ -1,0 +1,40 @@
+---
+title: Tipografia
+description: Uma sans de trabalho e uma mono só para código, numa escala por papel, com números tabulares em todo valor.
+section: estilos
+order: 2
+---
+
+import { FontFamilies, TypeScale } from "../../../app/foundations/type-blocks";
+
+export const roles = [
+  { role: "display", sample: "Display: reservado, sem uso nas peças" },
+  { role: "heading", sample: "Heading: o título da página" },
+  { role: "title", sample: "Title: o título de uma seção ou de um cartão" },
+  {
+    role: "body",
+    sample:
+      "Body: o texto corrido, como esta frase que explica o que a tela faz e o que vem a seguir.",
+  },
+  { role: "meta", sample: "Meta: dado secundário, como atualizado há 3 minutos" },
+  { role: "ui", sample: "UI: rótulo de botão, de campo e de item de menu" },
+  { role: "caption", sample: "Caption: carimbo" },
+];
+
+Duas famílias: a Inter para tudo e a JetBrains Mono só para código e identificadores (o número de um pedido, uma chave, um SKU).
+
+<FontFamilies sans="Fatura 2026-118 · R$ 4.380,00" mono="ped_8f3a21 · CAF-1KG" />
+
+## Escala por papel
+
+Escolha pelo que o texto é, não pelo tamanho: `text-title` é o título de uma seção em qualquer tela. Cada amostra está escrita no papel que descreve, com o tamanho, a linha e o peso lidos do CSS.
+
+<TypeScale roles={roles} />
+
+- Texto corrido tem 14px no mínimo (`text-meta` ou `text-body`).
+- `text-caption` é só para carimbo de estado e cabeçalho de coluna.
+- A escala não remapeia `text-xs` nem `text-sm` do Tailwind: use os papéis.
+
+## Números
+
+Valor, contagem, preço e duração usam `tabular-nums`: os dígitos têm a mesma largura, e uma coluna de valores alinha sem pular quando o número muda. As peças do kit já aplicam nos valores que mostram; no texto do app, ponha a classe onde há número que muda ou que se compara.
