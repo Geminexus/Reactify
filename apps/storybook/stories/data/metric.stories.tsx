@@ -186,36 +186,49 @@ export const ValorLongo = meta.story({
   parameters: {
     docs: {
       description: {
-        story: "Numa coluna de 160px, o valor quebra linha em vez de passar da borda do cartão.",
+        story:
+          "Em cartões de 160px: a moeda desce de linha e o número fica inteiro; se nem o número cabe, ele corta com reticências, sem passar da borda.",
       },
     },
   },
   args: {
-    label: "Faturamento acumulado",
-    value: 1_284_310_482.75,
+    label: "Faturamento do mês",
+    value: 182_430,
     format: "currency",
     delta: undefined,
     className: card,
   },
   render: (args) => (
-    <div className="w-40">
-      <Metric {...args} />
+    <div className="flex flex-wrap gap-4">
+      <div className="w-40">
+        <Metric {...args} />
+      </div>
+      <div className="w-40">
+        <Metric {...args} label="Faturamento acumulado" value={1_284_310_482.75} />
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const root = canvasElement.querySelector<HTMLElement>("[data-slot=metric]")!;
-    const value = root.querySelector<HTMLElement>("dd > span")!;
-    const box = root.getBoundingClientRect();
-    const valueBox = value.getBoundingClientRect();
-    await expect(valueBox.right).toBeLessThanOrEqual(box.right);
-    await expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
-    // Cada linha nova começa logo depois de um separador (milhar, decimal ou o
-    // espaço do símbolo), nunca no meio de um grupo de algarismos.
-    const lineStarts = linesOf(value);
-    await expect(lineStarts.length).toBeGreaterThan(0);
-    for (const previous of lineStarts) {
-      await expect([".", ",", " ", " "]).toContain(previous);
+    const [fits, cut] = [...canvasElement.querySelectorAll<HTMLElement>("[data-slot=metric]")];
+    for (const root of [fits!, cut!]) {
+      const value = root.querySelector<HTMLElement>("dd > span")!;
+      await expect(value.getBoundingClientRect().right).toBeLessThanOrEqual(
+        root.getBoundingClientRect().right,
+      );
+      // Cada linha nova começa logo depois do espaço da moeda, nunca entre os
+      // algarismos ("182.430," e "00" não se lê).
+      const lineStarts = linesOf(value);
+      for (const previous of lineStarts) {
+        await expect([" ", " "]).toContain(previous);
+      }
     }
+    // "R$ 182.430,00": a moeda numa linha e o número inteiro na outra, sem corte.
+    const fitsValue = fits!.querySelector<HTMLElement>("dd > span")!;
+    await expect(linesOf(fitsValue)).toHaveLength(1);
+    await expect(fitsValue.scrollWidth).toBeLessThanOrEqual(fitsValue.clientWidth);
+    // O número maior que o cartão corta com reticências, sem rolagem lateral.
+    const cutValue = cut!.querySelector<HTMLElement>("dd > span")!;
+    await expect(getComputedStyle(cutValue).textOverflow).toBe("ellipsis");
   },
 });
 
