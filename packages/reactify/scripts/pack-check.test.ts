@@ -11,6 +11,11 @@ const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 
 const packSchema = z.object({ files: z.array(z.object({ path: z.string() })) });
 
+// Caminhos que não podem ir ao tarball: fonte, source map, config e stories do
+// Storybook, testes, exemplos e fixtures (e a pasta `test/` do kit).
+const LEAK_PATTERN =
+  /^src\/|\.map$|\.storybook|stories|\.test\.|-examples\.|\.fixtures?\.|(^|\/)test\//;
+
 function packedFiles(): string[] {
   const output = execFileSync("pnpm", ["pack", "--dry-run", "--json"], {
     cwd: packageDir,
@@ -22,10 +27,30 @@ function packedFiles(): string[] {
 describe("pacote publicado (pnpm pack --dry-run)", () => {
   const files = packedFiles();
 
-  it("não leva fonte, source map, config do Storybook nem stories", () => {
-    const leaked = files.filter((file) => /^src\/|\.map$|\.storybook|stories/.test(file));
+  it("não leva fonte, source map, stories, testes, exemplos nem fixtures", () => {
+    const leaked = files.filter((file) => LEAK_PATTERN.test(file));
     expect(leaked).toEqual([]);
   });
+
+  // Prova da regra: cada caminho de exemplo tem de ser barrado pela mesma
+  // regex do teste acima; caminho que o consumidor usa passa.
+  it.each([
+    "dist/foo.test.js",
+    "dist/x-examples.js",
+    "dist/a.fixtures.js",
+    "dist/test/setup.js",
+    "dist/index.js.map",
+    "src/index.ts",
+  ])("barra %s", (file) => {
+    expect(LEAK_PATTERN.test(file)).toBe(true);
+  });
+
+  it.each(["dist/index.js", "dist/styles/theme.css", "README.md", "package.json"])(
+    "deixa passar %s",
+    (file) => {
+      expect(LEAK_PATTERN.test(file)).toBe(false);
+    },
+  );
 
   it("não leva CSS pré-compilado de utilitários", () => {
     expect(files).not.toContain("dist/styles.css");
