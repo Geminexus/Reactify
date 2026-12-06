@@ -1,0 +1,67 @@
+---
+title: Idioma e formatação
+description: O locale e a moeda do provider mudam números, datas, ordem de texto e os textos do kit juntos; useFormat entrega os mesmos formatadores ao app.
+section: recursos
+order: 5
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
+import { DocExample } from "../../../app/site/doc-example";
+import formatos from "../../../examples/idioma-e-formatacao/formatos.example.tsx?raw";
+import mensagens from "../../../examples/idioma-e-formatacao/mensagens.example.tsx?raw";
+
+Três props do `KitProvider` decidem o idioma do kit: `locale` (padrão `"pt-BR"`), `currency` (ISO 4217, padrão `"BRL"`) e `messages`. Trocar o `locale` muda tudo junto: os textos do kit, os números, as datas, o calendário, a validação e a ordem de texto da `DataTable`. Nenhuma peça cria o próprio `Intl`.
+
+## Números e datas
+
+`useFormat()` entrega os formatadores já ligados ao `locale` e à `currency` do provider, para o app formatar como o kit.
+
+```tsx file=examples/idioma-e-formatacao/formatos.example.tsx#use-format
+
+```
+
+<DocExample
+  title="Os formatos em dois locales"
+  example={exampleRef("idioma-e-formatacao-formatos", { "formatos.tsx": formatos })}
+/>
+
+| Formato    | O que mostra                                                  |
+| ---------- | ------------------------------------------------------------- |
+| `integer`  | número inteiro, com separador de milhar                       |
+| `decimal`  | número com casas (`fractionDigits` fixa quantas)              |
+| `percent`  | fração como porcentagem (`0.075` vira 7,5%)                   |
+| `currency` | a moeda do provider, com as casas dela                        |
+| `duration` | milissegundos como duração                                    |
+| `compact`  | contagem exata abaixo de 10 mil e compacta acima ("48,2 mil") |
+
+Os mesmos nomes valem no `format` das peças de dados (`Metric`, colunas da `DataTable`). `formatDate` aceita `"date"`, `"datetime"` (o padrão) e `"time"`; `compareText` ordena pelo `Intl.Collator`, sem caixa nem acento e com números na ordem natural.
+
+<Details>
+<Summary>Fora de um componente</Summary>
+
+As funções puras de `helpers` (`formatNumber`, `formatDate`, `formatCount`, `formatBytes`, `compareText`) recebem o locale como argumento, sem padrão: use-as num script, num teste ou no servidor, onde não há provider. `formatNumber("currency", …)` sem moeda lança erro.
+
+</Details>
+
+## Textos do kit
+
+Sem `messages`, o `locale` escolhe o catálogo que o kit traz: pt-BR ou en-US (`enUSMessages`). `messages` aceita duas formas:
+
+- **Objeto parcial** (`{ retry: "…" }`): troca só aqueles textos, por cima do catálogo do `locale`.
+- **Mapa por locale** (`{ es: { … } }`): a chave é o locale ou só a língua; a entrada do `locale` em vigor entra por cima do catálogo embutido dele. É o caminho para um idioma que o kit não traz: o que faltar cai no pt-BR.
+
+```tsx file=examples/idioma-e-formatacao/mensagens.example.tsx#messages
+
+```
+
+<DocExample
+  title="Troca parcial e outro idioma"
+  example={exampleRef("idioma-e-formatacao-mensagens", { "mensagens.tsx": mensagens })}
+/>
+
+As chaves são as do tipo `KitMessages`; chave desconhecida não compila no objeto parcial. Um `locale` sem catálogo e sem entrada no mapa cai no pt-BR, com um aviso no console. Para o calendário numa língua que o kit não traz, passe também `dateLocale` (de `react-day-picker/locale`).
+
+## Um trecho em outro idioma
+
+Um `KitProvider` dentro de outro herda o que não passa e vale só na subárvore: uma fatura em inglês dentro do app em português, por exemplo. Ponha `lang` no elemento em volta, para o leitor de tela ler na língua certa. O exemplo completo está em [KitProvider](/componentes/kit-provider).

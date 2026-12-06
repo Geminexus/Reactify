@@ -1,4 +1,5 @@
 import type { ContrastArea } from "@geminexus/reactify/foundations/contrast";
+import type { KitIconName } from "@geminexus/reactify/lib/icons";
 
 import type { DocSectionKey } from "../doc/define";
 import type { ComponentGroupId, SectionGroupId, SectionId } from "../lib/sections";
@@ -228,6 +229,18 @@ export interface FoundationsMessages {
       areas: Record<ContrastArea, string>;
     };
   };
+  /** Os blocos da página de Ícones (`recursos/icones.mdx`). */
+  icons: {
+    /** Rótulo da busca do catálogo. */
+    search: string;
+    searchPlaceholder: string;
+    /** Quantos ícones a busca achou. */
+    count: (count: number) => string;
+    /** As colunas da tabela de papéis. */
+    columns: { key: string; standard: string; where: string };
+    /** Onde cada papel de `KitIcons` aparece. */
+    roles: Record<KitIconName, string>;
+  };
   /** O quadro de props da página de Vocabulário (`conceitos/vocabulario.mdx`). */
   vocabulary: {
     /** O nome de cada grupo de escolha do quadro. */
@@ -426,6 +439,61 @@ export const ptBR: SiteMessages = {
           states: "Estados",
           tones: "Tons sólidos e contornos",
         },
+      },
+    },
+    icons: {
+      search: "Buscar ícone por nome ou uso",
+      searchPlaceholder: "Ex.: excluir, data, Chevron",
+      count: (count) => (count === 1 ? "1 ícone" : `${count} ícones`),
+      columns: { key: "Chave", standard: "Padrão", where: "Onde aparece" },
+      roles: {
+        close: "Fechar ou dispensar: Dialog, painel, Alert, Toast, Chip, arquivo.",
+        clear: "Limpar o valor ou a seleção: campos, Autocomplete, seleção da tabela.",
+        check: "Escolhido: Checkbox, opções, menus, passo concluído, sucesso do Button.",
+        loading: "Carregando (o kit gira): Button, Toast, QueryState, Spinner.",
+        dropdown: "Abrir a lista: Select, Autocomplete, mês e ano do calendário.",
+        expand: "Abrir e fechar um trecho (o kit gira): seção, linha da tabela.",
+        prev: "Anterior: Pagination, mês do calendário, rolar as abas.",
+        next: "Próximo: Pagination, mês do calendário, rolar as abas.",
+        first: "Primeira página: Pagination com bordas.",
+        last: "Última página: Pagination com bordas.",
+        scrollUp: "Rolar a lista do Select para cima.",
+        scrollDown: "Rolar a lista do Select para baixo.",
+        scrollToEnd: "Voltar ao fim da conversa.",
+        separator: "Entre itens de uma sequência: Breadcrumbs, Stepper.",
+        submenu: "Abrir o submenu.",
+        more: "Mais ações ou itens escondidos: ActionMenu, Breadcrumbs, Pagination.",
+        search: "Busca da CommandPalette.",
+        copy: "Copiar (CodeBlock).",
+        menu: "Abrir a navegação no celular (AppBar e o Mais da BottomNav).",
+        sidebar: "Abrir e fechar a barra lateral.",
+        info: "Tom informativo: Alert, Toast.",
+        success: "Tom de sucesso: Alert, Toast.",
+        warning: "Tom de atenção: Alert, Toast, ação destrutiva do menu.",
+        danger: "Tom de erro: Alert, Toast, erro do QueryState.",
+        fieldError: "Erro de um campo ou de um arquivo.",
+        file: "Arquivo sem miniatura.",
+        upload: "Área de soltar arquivos.",
+        retry: "Tentar de novo o envio de um arquivo.",
+        show: "Mostrar o segredo.",
+        hide: "Esconder o segredo.",
+        increment: "Somar um passo no campo de número.",
+        decrement: "Tirar um passo no campo de número.",
+        add: "Adicionar um item (seção repetível).",
+        delete: "Excluir ou descartar.",
+        moveUp: "Subir um item (seção repetível ordenável).",
+        moveDown: "Descer um item (seção repetível ordenável).",
+        calendar: "Abrir o calendário.",
+        sortAscending: "Coluna em ordem crescente.",
+        sortDescending: "Coluna em ordem decrescente.",
+        sortable: "Coluna que ordena, ainda sem ordem.",
+        columns: "Menu de colunas da tabela.",
+        clearFilters: "Limpar os filtros.",
+        filter: "Abrir o painel de filtros.",
+        trendUp: "Variação para cima (Metric).",
+        trendDown: "Variação para baixo (Metric).",
+        trendFlat: "Sem variação (Metric).",
+        forbidden: "Sem acesso (QueryState).",
       },
     },
     vocabulary: {
