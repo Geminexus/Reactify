@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import {
   ArchiveIcon,
   CircleCheckIcon,
@@ -466,6 +466,25 @@ export const Celular = meta.story({
     },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
+});
+
+export const ColunaEstreita = meta.story({
+  name: "Coluna estreita em tela larga",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  args: { pageSizeOptions: [5, 10] },
+  render: (args) => (
+    <div data-testid="coluna" className="w-72 border border-border p-2">
+      <DataTable<InvoiceRow> {...args} />
+    </div>
+  ),
+  // Num painel de 288px, a janela de números do rodapé não cabe: a paginação
+  // cai no resumo, com as setas na mesma linha, e nada vaza da coluna.
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText("Página 1 de 9")).toBeVisible());
+    await expect(canvas.queryByRole("button", { name: "Página 2" })).toBeNull();
+    const column = canvas.getByTestId("coluna");
+    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
+  },
 });
 
 /** A contagem do total, no formato do locale ("42 faturas"). */
