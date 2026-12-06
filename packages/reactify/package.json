@@ -11,13 +11,13 @@
     "base-ui"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/geminexus/Reactify#readme",
+  "homepage": "https://geminexus.github.io/Reactify/",
   "bugs": {
-    "url": "https://github.com/geminexus/Reactify/issues"
+    "url": "https://github.com/Geminexus/Reactify/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/geminexus/Reactify.git",
+    "url": "git+https://github.com/Geminexus/Reactify.git",
     "directory": "packages/reactify"
   },
   "publishConfig": {

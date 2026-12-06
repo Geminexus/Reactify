@@ -297,6 +297,13 @@ cima para baixo e pare na primeira que resolve.
 O que não está em `helpers` nem nos subcaminhos acima é interno e pode mudar
 sem aviso.
 
+## Documentação
+
+- Site com a documentação, exemplos e a API de cada componente:
+  https://geminexus.github.io/Reactify/
+- Textos para agentes de IA (o índice do site, em um arquivo):
+  https://geminexus.github.io/Reactify/llms.txt
+
 ## Licença
 
 MIT. Veja `LICENSE`.
