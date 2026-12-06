@@ -8,7 +8,7 @@ import {
   CodeBlockTitle,
 } from "@geminexus/reactify/primitives";
 
-const code = `const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);`;
+const code = `const total = sum(items, (item) => item.price * item.qty);`;
 
 export default function TotalDiff() {
   return (
@@ -21,7 +21,7 @@ export default function TotalDiff() {
       </CodeBlockHeader>
       <CodeBlockContent lineNumbers>
         <CodeBlockLine variant="removed">
-          {"const total = items.reduce((sum, item) => sum + item.price, 0);"}
+          {"const total = sum(items, (item) => item.price);"}
         </CodeBlockLine>
         <CodeBlockLine variant="added">{code}</CodeBlockLine>
       </CodeBlockContent>

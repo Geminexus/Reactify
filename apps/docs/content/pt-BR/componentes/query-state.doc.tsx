@@ -68,7 +68,7 @@ export default defineComponentDoc({
       </QueryState>
     </div>
   ),
-  thumbnailScale: 0.5,
+  thumbnailScale: 0.45,
   usage: {
     component: FaturasEmAberto,
     children: "{(invoices) => <InvoiceList invoices={invoices} />}",
