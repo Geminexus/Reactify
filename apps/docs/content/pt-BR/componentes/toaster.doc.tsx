@@ -1,4 +1,5 @@
-import { ToastCard, toastParts, type ToastPosition } from "@geminexus/reactify";
+import { toastParts, type ToastPosition } from "@geminexus/reactify";
+import { ToastCard } from "@geminexus/reactify/components/feedback/toast/toast";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import aoFechar from "../../../examples/toaster/ao-fechar.example.tsx?raw";

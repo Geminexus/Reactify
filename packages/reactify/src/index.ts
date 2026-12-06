@@ -27,7 +27,12 @@ export * from "./components/content/truncated-text/truncated-text";
 
 // Dados
 export * from "./components/data/data-table/data-table";
-export * from "./components/data/data-table/columns";
+// `CellContent` é interno (só o cartão de linha o usa): fica nos subcaminhos.
+export {
+  cellValue,
+  type ColumnConfig,
+  type ColumnType,
+} from "./components/data/data-table/columns";
 export * from "./components/data/table-filters";
 export * from "./components/data/list/list";
 export * from "./components/data/list/list-item";
@@ -35,12 +40,28 @@ export * from "./components/data/metric/metric";
 
 // Retorno
 export * from "./components/feedback/alert/alert";
-export * from "./components/feedback/confirm-dialog/confirm-dialog";
+// `ConfirmHost` é interno (o `KitProvider` o monta): fica nos subcaminhos.
+export { confirm, type ConfirmOptions } from "./components/feedback/confirm-dialog/confirm-dialog";
 export * from "./components/feedback/progress/progress";
 export * from "./components/feedback/query-state/query-state";
 export * from "./components/feedback/save-bar/save-bar";
 export * from "./components/feedback/skeleton/skeleton";
-export * from "./components/feedback/toast/toast";
+// `ToastCard` (e `ToastCardProps`) é interno (o `Toaster` o desenha): fica nos subcaminhos.
+export {
+  toast,
+  Toaster,
+  toastParts,
+  type ToastAction,
+  type ToastApi,
+  type ToastCloseReason,
+  type ToastId,
+  type ToastOptions,
+  type ToastPart,
+  type ToastPosition,
+  type ToasterProps,
+  type ToastPromiseMessages,
+  type ToastTone,
+} from "./components/feedback/toast/toast";
 
 // Formulário
 export * from "./components/form/form-builder";
@@ -48,20 +69,77 @@ export * from "./components/form/form-dialog";
 export * from "./components/form/form-submit-error";
 export * from "./components/form/form-sections";
 export * from "./components/form/field-types";
-export * from "./components/form/fields/text-field";
-export * from "./components/form/fields/textarea-field";
-export * from "./components/form/fields/number-field";
-export * from "./components/form/fields/currency-field";
-export * from "./components/form/fields/secret-field";
-export * from "./components/form/fields/otp-field";
-export * from "./components/form/fields/date-field";
-export * from "./components/form/fields/select-field";
-export * from "./components/form/fields/autocomplete-field";
-export * from "./components/form/fields/radio-field";
-export * from "./components/form/fields/checkbox-field";
-export * from "./components/form/fields/switch-field";
-export * from "./components/form/fields/slider-field";
-export * from "./components/form/fields/file-field";
+// Os `*FieldRenderer` são internos (o `FormBuilder` e o `TableFilters` os usam): ficam nos subcaminhos.
+export {
+  TextField,
+  type TextFieldConfig,
+  type TextFieldProps,
+} from "./components/form/fields/text-field";
+export {
+  TextareaField,
+  type TextareaFieldConfig,
+  type TextareaFieldProps,
+} from "./components/form/fields/textarea-field";
+export {
+  NumberField,
+  type NumberFieldConfig,
+  type NumberFieldProps,
+} from "./components/form/fields/number-field";
+export {
+  CurrencyField,
+  type CurrencyFieldConfig,
+  type CurrencyFieldProps,
+} from "./components/form/fields/currency-field";
+export {
+  SecretField,
+  type SecretFieldConfig,
+  type SecretFieldProps,
+} from "./components/form/fields/secret-field";
+export {
+  OtpField,
+  type OtpFieldConfig,
+  type OtpFieldProps,
+} from "./components/form/fields/otp-field";
+export {
+  DateField,
+  type DateFieldConfig,
+  type DateFieldProps,
+} from "./components/form/fields/date-field";
+export {
+  SelectField,
+  type SelectFieldConfig,
+  type SelectFieldProps,
+} from "./components/form/fields/select-field";
+export {
+  AutocompleteField,
+  type AutocompleteFieldConfig,
+  type AutocompleteFieldProps,
+} from "./components/form/fields/autocomplete-field";
+export {
+  RadioField,
+  type RadioFieldConfig,
+  type RadioFieldProps,
+} from "./components/form/fields/radio-field";
+export {
+  CheckboxField,
+  type CheckboxFieldConfig,
+  type CheckboxFieldProps,
+} from "./components/form/fields/checkbox-field";
+export {
+  SwitchField,
+  type SwitchFieldConfig,
+  type SwitchFieldProps,
+} from "./components/form/fields/switch-field";
+export {
+  SliderField,
+  type SliderFieldConfig,
+  type SliderFieldProps,
+} from "./components/form/fields/slider-field";
+export {
+  FileField,
+  type FileFieldConfig,
+  type FileFieldProps,
+} from "./components/form/fields/file-field";
 
 // Navegação
 export * from "./components/navigation/breadcrumbs/breadcrumbs";
