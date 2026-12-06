@@ -3,11 +3,13 @@ import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, CSSProperties } from "react";
 
 import {
+  cssEntries,
+  entryScope,
   isByBreakpoint,
   kitBreakpoints,
+  mobileOrigin,
   responsiveEntries,
   type KitBreakpoint,
-  type KitBreakpointName,
   type Responsive,
   type ResponsiveOptions,
 } from "../../../lib/breakpoints";
@@ -170,12 +172,10 @@ export function useFlexGap(
   const scope = useResponsiveScope();
   const { mobileBreakpoint } = useKit().display;
   const options = { mobileBreakpoint, label };
-  const names = new Set<KitBreakpointName>([
-    "base",
-    ...gapEntries(gap, "md", options).map(([breakpoint]) => breakpoint),
-  ]);
+  // A `base` sempre sai (o fallback a preenche); o que vem de `mobile` segue a tela.
+  const entries = cssEntries<FlexGap>(gap, { ...options, fallback: "md", scope });
   return {
-    classes: [...names].map((breakpoint) => tables[scope][breakpoint]),
+    classes: entries.map(([breakpoint, , at]) => tables[at][breakpoint]),
     style: gapStyle(gap, prefix, "md", options),
   };
 }
@@ -541,26 +541,36 @@ export function Col(allProps: ColProps) {
   };
   const vars: Record<string, string> = {};
   const classes: string[] = [];
+  // `mobile` é o aparelho: o que vem dele segue a tela mesmo no contêiner; o
+  // breakpoint de celular que um atalho (`md={6}`) reescreve segue o escopo.
+  const colsOrigin = mobileOrigin(cols, mobileBreakpoint);
+  const spanScope = (breakpoint: "base" | KitBreakpoint) =>
+    breakpoint !== "base" && shortcuts[breakpoint] !== undefined
+      ? scope
+      : entryScope(breakpoint, colsOrigin, scope);
   for (const [breakpoint, span] of Object.entries(spans) as [
     "base" | KitBreakpoint,
     ColSpan | undefined,
   ][]) {
     if (span === undefined) continue;
-    if (span === true) classes.push(fillClass[scope][breakpoint]);
-    else if (span === "auto") classes.push(autoClass[scope][breakpoint]);
+    const at = spanScope(breakpoint);
+    if (span === true) classes.push(fillClass[at][breakpoint]);
+    else if (span === "auto") classes.push(autoClass[at][breakpoint]);
     else {
       vars[`--col-${breakpoint}`] = spanWidth(span);
-      classes.push(spanClass[scope][breakpoint]);
+      classes.push(spanClass[at][breakpoint]);
     }
   }
+  const offsetOrigin = mobileOrigin(offset, mobileBreakpoint);
   for (const [breakpoint, value] of entriesOf<ColOffset>(offset, 0, "offset")) {
     vars[`--col-offset-${breakpoint}`] = `calc((100% + var(--row-gap-x, 0px)) * ${value} / 12)`;
-    classes.push(offsetClass[scope][breakpoint]);
+    classes.push(offsetClass[entryScope(breakpoint, offsetOrigin, scope)][breakpoint]);
   }
+  const orderOrigin = mobileOrigin(order, mobileBreakpoint);
   for (const [breakpoint, value] of entriesOf<ColOrder>(order, 0, "order")) {
     const position = value === "first" ? firstOrder : value === "last" ? lastOrder : value;
     vars[`--col-order-${breakpoint}`] = String(position);
-    classes.push(orderClass[scope][breakpoint]);
+    classes.push(orderClass[entryScope(breakpoint, orderOrigin, scope)][breakpoint]);
   }
   classes.push(
     responsiveClasses(alignSelf, selfTables, {

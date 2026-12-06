@@ -1,4 +1,5 @@
 import { warnOnce } from "./dev-warning";
+import type { ResponsiveScope } from "./responsive-scope";
 
 /** Breakpoints responsivos do kit, os mesmos do Tailwind 4: sm 40rem, md 48rem, lg 64rem, xl 80rem. */
 export const kitBreakpoints = ["sm", "md", "lg", "xl"] as const;
@@ -15,7 +16,9 @@ export type KitBreakpointName = "base" | KitBreakpoint;
  * `mobile` é o atalho do breakpoint de celular do app (`display.mobileBreakpoint`
  * do `KitProvider`, padrão `md`): `{ mobile: true }` vale abaixo dele, e acima
  * vale o padrão da peça. Use `mobile` sozinho: misturado a `base`, `sm`… gera
- * `console.error` em dev e é ignorado.
+ * `console.error` em dev e é ignorado. `mobile` é o aparelho: segue sempre a
+ * tela, mesmo dentro de um escopo de contêiner (painel, drawer); só `base`,
+ * `sm`…`xl` seguem o escopo.
  *
  * Quem resolve sem saber o padrão da peça (sem `fallback`) trata `mobile` de
  * dois jeitos: por JS (`resolveResponsive`, `useResponsiveValue`) acima do
@@ -211,9 +214,53 @@ export function normalizeResponsive<T>(
       `${origin}valor responsivo com \`mobile\` sem fallback (o padrão da peça acima do ` +
         "breakpoint de celular): o valor vale em todo breakpoint. Passe o fallback a quem normaliza.",
     );
-    return { base: mobile };
+    return markFromMobile({ base: mobile }, mobileBreakpoint);
   }
-  return { base: mobile, [mobileBreakpoint]: fallback };
+  return markFromMobile({ base: mobile, [mobileBreakpoint]: fallback }, mobileBreakpoint);
+}
+
+// Os objetos que o kit montou a partir de `{ mobile: v }` (`normalizeResponsive`,
+// `composeMobile`), com o breakpoint de celular usado: a `base` e esse
+// breakpoint vêm do atalho e seguem sempre a tela, mesmo num escopo de
+// contêiner. Fica fora do objeto (nada muda nas chaves dele).
+const fromMobile = new WeakMap<object, KitBreakpoint>();
+
+function markFromMobile<T extends object>(value: T, mobileBreakpoint: KitBreakpoint): T {
+  fromMobile.set(value, mobileBreakpoint);
+  return value;
+}
+
+/**
+ * O breakpoint de celular de um valor que vem do atalho `mobile`: o próprio
+ * `{ mobile: v }` ou o objeto que o kit montou dele (`normalizeResponsive`,
+ * `composeMobile`). Nesse valor, a `base` e esse breakpoint seguem sempre a
+ * tela (o aparelho), mesmo num escopo de contêiner; os outros breakpoints
+ * seguem o escopo. `undefined` no valor que não veio de `mobile`.
+ *
+ * @internal
+ */
+export function mobileOrigin<T>(
+  value: Responsive<T> | undefined,
+  mobileBreakpoint: KitBreakpoint,
+): KitBreakpoint | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  if (isMobileOnly(value as Responsive<T>)) return mobileBreakpoint;
+  return fromMobile.get(value);
+}
+
+/**
+ * O escopo de um breakpoint de um valor: `screen` na `base` e no breakpoint de
+ * celular de um valor vindo de `mobile` (`mobileOrigin`); o `scope` dado no
+ * resto.
+ *
+ * @internal
+ */
+export function entryScope(
+  name: KitBreakpointName,
+  origin: KitBreakpoint | undefined,
+  scope: ResponsiveScope,
+): ResponsiveScope {
+  return origin !== undefined && (name === "base" || name === origin) ? "screen" : scope;
 }
 
 /** Opções de quem resolve um valor responsivo. */
@@ -253,21 +300,50 @@ export function responsiveEntries<T>(
 }
 
 /**
- * Os pares de quem resolve por CSS numa tabela por breakpoint: os do
- * `responsiveEntries` e, com `fallback` e um objeto sem `base`, o `fallback`
- * na base. Abaixo do primeiro breakpoint dado vale o padrão da peça, nunca
- * "nada" (`{ lg: "compact" }` não tira o espaçamento abaixo de `lg`).
+ * Os pares de quem resolve por CSS numa tabela por breakpoint, cada um com o
+ * escopo da tabela: os do `responsiveEntries` e, com `fallback` e um objeto
+ * sem `base`, o `fallback` na base. Abaixo do primeiro breakpoint dado vale o
+ * padrão da peça, nunca "nada" (`{ lg: "compact" }` não tira o espaçamento
+ * abaixo de `lg`). O que vem do atalho `mobile` segue a tela em qualquer
+ * escopo (`entryScope`); o resto, o `scope` dado (padrão `screen`).
  *
  * @internal
  */
 export function cssEntries<T>(
   value: Responsive<T> | undefined,
-  options: ResponsiveOptions<T> = {},
-): Array<[KitBreakpointName, T]> {
+  options: ResponsiveOptions<T> & { scope?: ResponsiveScope } = {},
+): Array<[KitBreakpointName, T, ResponsiveScope]> {
+  const { fallback, scope = "screen", mobileBreakpoint = DEFAULT_MOBILE_BREAKPOINT } = options;
+  const origin = mobileOrigin(value, mobileBreakpoint);
   const entries = responsiveEntries(value, options);
-  const { fallback } = options;
-  if (fallback === undefined || entries.length === 0 || entries[0][0] === "base") return entries;
-  return [["base", fallback], ...entries];
+  const filled: Array<[KitBreakpointName, T]> =
+    fallback === undefined || entries.length === 0 || entries[0][0] === "base"
+      ? entries
+      : [["base", fallback], ...entries];
+  return filled.map(([name, item]) => [name, item, entryScope(name, origin, scope)]);
+}
+
+/**
+ * O valor de um `{ mobile: v }` (ou do que o kit montou dele) num escopo de
+ * contêiner: `mobile` é o aparelho, então abaixo do breakpoint de celular da
+ * tela (`screenName`) vale o do celular; acima, o resto do valor pelo
+ * contêiner (`containerName`), e no `{ mobile: v }` sozinho, o `fallback`.
+ *
+ * @internal
+ */
+export function resolveFromMobile<T>(
+  value: Responsive<T>,
+  origin: KitBreakpoint,
+  screenName: KitBreakpointName,
+  containerName: KitBreakpointName,
+  options: ResponsiveOptions<T> = {},
+): T | undefined {
+  if (ENTRY_ORDER.indexOf(screenName) < ENTRY_ORDER.indexOf(origin)) {
+    return resolveResponsive(value, "base", options);
+  }
+  if (isMobileOnly(value)) return options.fallback;
+  const byBreakpoint = value as ByBreakpoint<T>;
+  return resolveResponsive({ ...byBreakpoint, base: byBreakpoint[origin] }, containerName, options);
 }
 
 /**
@@ -348,7 +424,11 @@ export function composeMobile<T>(
       ENTRY_ORDER.indexOf(name) > start &&
       (named(fallback).includes(name) || named(pieceDefault).includes(name)),
   ).map((name) => [name, at(name)] as const);
-  return { base: value.mobile, [mobileBreakpoint]: atMobile, ...Object.fromEntries(above) };
+  // A base e o breakpoint de celular vêm do `mobile` e seguem a tela (`mobileOrigin`).
+  return markFromMobile(
+    { base: value.mobile, [mobileBreakpoint]: atMobile, ...Object.fromEntries(above) },
+    mobileBreakpoint,
+  );
 }
 
 // `{ mobile: v }` sem outro breakpoint definido.

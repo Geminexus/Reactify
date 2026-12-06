@@ -2,6 +2,7 @@ import {
   cssEntries,
   DEFAULT_MOBILE_BREAKPOINT,
   kitBreakpoints,
+  mobileOrigin,
   normalizeResponsive,
   responsiveEntries,
   type KitBreakpoint,
@@ -47,7 +48,8 @@ export interface ResponsiveClassesOptions<V> {
  * As classes de um valor responsivo, lidas das tabelas estáticas da peça: a da
  * tela ou, com `scope: "container"`, a do contêiner. Valor simples dá só a
  * classe da base; `undefined`, `""`. O atalho `mobile` vira a base e o
- * `fallback` no `mobileBreakpoint`; num objeto sem `base`, o `fallback` vale
+ * `fallback` no `mobileBreakpoint`, sempre pela tabela da tela (`mobile` é o
+ * aparelho, mesmo no contêiner); num objeto sem `base`, o `fallback` vale
  * abaixo do primeiro breakpoint dado. Dentro de componente, prefira o
  * `useResponsiveClasses`, que lê o escopo e o breakpoint de celular sozinho.
  *
@@ -66,9 +68,8 @@ export function responsiveClasses<V extends string | number | boolean>(
     fallback,
     label,
   } = options;
-  const table = tables[scope];
-  return cssEntries(value, { mobileBreakpoint, fallback, label })
-    .map(([breakpoint, item]) => table[breakpoint][`${item}`])
+  return cssEntries(value, { scope, mobileBreakpoint, fallback, label })
+    .map(([breakpoint, item, at]) => tables[at][breakpoint][`${item}`])
     .filter(Boolean)
     .join(" ");
 }
@@ -156,7 +157,8 @@ const containerHide: Record<KitBreakpointName, Partial<Record<RangeEnd, string>>
  * vira variantes de mínimo e máximo (`{ sm: true, lg: false }` dá
  * `sm:max-lg:hidden`), e fora dela o elemento fica com o display dele. No
  * escopo de contêiner, as variantes `@kit-`/`@max-kit-` (o contêiner precisa
- * de `@container`). Breakpoint antes do primeiro citado mostra; só `true`
+ * de `@container`); `"mobile"` é o aparelho e segue a tela em qualquer escopo
+ * (`max-md:hidden`). Breakpoint antes do primeiro citado mostra; só `true`
  * esconde (objeto vazio não esconde). Texto fora de `base`, `sm`…`xl` e
  * `mobile` gera `console.error` em dev e não esconde; num objeto, a chave fora
  * deles (`{ tablet: true }`) gera o mesmo aviso e é ignorada.
@@ -177,7 +179,9 @@ export function hideClass(value: HideValue | undefined, options: HideClassOption
   const byBreakpoint: Responsive<boolean> =
     typeof value === "string" ? { [value]: true } : knownKeys(value, label);
   const normalized = normalizeResponsive(byBreakpoint, mobileBreakpoint, false, label);
-  const table = scope === "container" ? containerHide : screenHide;
+  // `mobile` é o aparelho: segue a tela mesmo num escopo de contêiner.
+  const fromMobile = mobileOrigin(byBreakpoint, mobileBreakpoint) !== undefined;
+  const table = scope === "container" && !fromMobile ? containerHide : screenHide;
   const at = Object.fromEntries(responsiveEntries(normalized)) as Partial<
     Record<KitBreakpointName, unknown>
   >;

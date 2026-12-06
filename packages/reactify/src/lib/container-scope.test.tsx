@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { DownloadIcon } from "lucide-react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
@@ -18,6 +19,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
+import { matchesWidth, stubMatchMedia } from "../test/match-media";
 import type { ReactElement } from "react";
 
 // As peças que fornecem o escopo de contêiner (painéis, drawer, diálogo e, por
@@ -107,21 +109,72 @@ describe("escopo de contêiner nas peças", () => {
 
   it("cada painel do SplitLayout é um contêiner, com o escape para a tela", () => {
     const { rerender } = render(
-      <SplitLayout asideLabel="Resumo" aside={<Button hide="mobile">Exportar pedidos</Button>}>
+      <SplitLayout asideLabel="Resumo" aside={<Button hide="md">Exportar pedidos</Button>}>
         <p>Itens do pedido</p>
       </SplitLayout>,
     );
-    expect(exportButton()).toHaveClass("@max-kit-md:hidden");
+    expect(exportButton()).toHaveClass("@kit-md:hidden");
     rerender(
       <SplitLayout
         asideLabel="Resumo"
         breakpointsOf="screen"
-        aside={<Button hide="mobile">Exportar pedidos</Button>}
+        aside={<Button hide="md">Exportar pedidos</Button>}
       >
         <p>Itens do pedido</p>
       </SplitLayout>,
     );
-    expect(exportButton()).toHaveClass("max-md:hidden");
+    expect(exportButton()).toHaveClass("md:hidden");
+  });
+
+  // `mobile` é o aparelho: dentro de painel ou drawer segue a tela, e numa
+  // tela de 1440 px nada some nem vira só ícone, por estreito que seja o painel.
+  describe("`mobile` dentro de um contêiner segue a tela", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each<[string, (content: ReactElement) => ReactElement]>([
+      [
+        "painel do SplitLayout",
+        (content) => (
+          <SplitLayout asideLabel="Resumo" aside={content}>
+            <p>Itens do pedido</p>
+          </SplitLayout>
+        ),
+      ],
+      ["Drawer permanente", (content) => <Drawer label="Filtros de pedidos">{content}</Drawer>],
+    ])('no %s, `hide="mobile"` esconde só abaixo do celular da tela', (_, wrap) => {
+      render(wrap(<Button hide="mobile">Exportar pedidos</Button>));
+      expect(exportButton()).toHaveClass("max-md:hidden");
+      expect(exportButton()).not.toHaveClass("@max-kit-md:hidden");
+    });
+
+    it.each<[string, (content: ReactElement) => ReactElement]>([
+      [
+        "painel do SplitLayout",
+        (content) => (
+          <SplitLayout asideLabel="Resumo" aside={content}>
+            <p>Itens do pedido</p>
+          </SplitLayout>
+        ),
+      ],
+      ["Drawer permanente", (content) => <Drawer label="Filtros de pedidos">{content}</Drawer>],
+    ])('no %s a 1440 px, `size={{ mobile: "icon" }}` mostra o rótulo', (_, wrap) => {
+      stubMatchMedia((query) => matchesWidth(query, 1440));
+      render(
+        wrap(
+          <Button
+            size={{ mobile: "icon" }}
+            aria-label="Exportar pedidos"
+            prependIcon={<DownloadIcon aria-hidden />}
+          >
+            Exportar
+          </Button>,
+        ),
+      );
+      const button = exportButton();
+      expect(button.textContent).toContain("Exportar");
+      expect(button).toHaveClass("md:aspect-auto");
+      expect(button).not.toHaveClass("@kit-md:aspect-auto");
+    });
   });
 
   it("a Drawer permanente é um contêiner; o `hide` dela segue o pai", () => {

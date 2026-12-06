@@ -100,6 +100,10 @@ describe("densityClass por breakpoint", () => {
         "o `fallback` `inherit` virou `default`.",
     ]);
     warn.mockRestore();
+    // No contêiner, `mobile` segue a tela (o aparelho), não o contêiner.
+    expect(densityClass({ mobile: "compact" }, "row", { scope: "container" })).toBe(
+      "py-(--density-compact-row-padding-y) md:py-(--density-row-padding-y)",
+    );
     // Com o padrão da peça dado, ele vale acima do breakpoint de celular.
     expect(densityClass({ mobile: "compact" }, "row", { fallback: "comfortable" })).toBe(
       "py-(--density-compact-row-padding-y) md:py-(--density-comfortable-row-padding-y)",

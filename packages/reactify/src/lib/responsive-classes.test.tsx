@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { composeMobile } from "./breakpoints";
 import { KitProvider } from "./kit-provider";
 import {
   hideClass,
@@ -121,10 +122,14 @@ describe("hideClass", () => {
     expect(hideClass({ sm: true, md: true, xl: false })).toBe("sm:max-xl:hidden");
   });
 
-  it("no escopo de contêiner, usa as variantes `@kit-` e `@max-kit-`", () => {
+  it("no escopo de contêiner, usa as variantes `@kit-` e `@max-kit-`; `mobile` segue a tela", () => {
     const container = { scope: "container" } as const;
     expect(hideClass("md", container)).toBe("@kit-md:hidden");
-    expect(hideClass("mobile", container)).toBe("@max-kit-md:hidden");
+    // `mobile` é o aparelho: segue a tela em qualquer escopo.
+    expect(hideClass("mobile", container)).toBe("max-md:hidden");
+    expect(hideClass({ mobile: true }, { ...container, mobileBreakpoint: "lg" })).toBe(
+      "max-lg:hidden",
+    );
     expect(hideClass({ sm: true, lg: false }, container)).toBe("@kit-sm:@max-kit-lg:hidden");
     expect(hideClass(true, container)).toBe("hidden");
   });
@@ -157,9 +162,24 @@ describe("escopo de breakpoint", () => {
 
   it("useResponsiveClasses lê o escopo e o mobileBreakpoint do contexto", () => {
     const { result } = renderHook(
+      () => useResponsiveClasses({ base: true, sm: false }, blockTables),
+      {
+        wrapper: wrapper("container"),
+      },
+    );
+    expect(result.current).toBe("w-full @kit-sm:w-auto");
+  });
+
+  it("no contêiner, `mobile` segue a tela; os outros breakpoints, o contêiner", () => {
+    const { result } = renderHook(
       () => useResponsiveClasses({ mobile: true }, blockTables, false),
       { wrapper: wrapper("container") },
     );
-    expect(result.current).toBe("w-full @kit-lg:w-auto");
+    expect(result.current).toBe("w-full lg:w-auto");
+    // Composto com um padrão por breakpoint: a base e o celular pela tela, o resto pelo contêiner.
+    const composed = composeMobile({ mobile: true }, { xl: true }, "lg", false);
+    expect(responsiveClasses(composed, blockTables, { scope: "container", fallback: false })).toBe(
+      "w-full lg:w-auto @kit-xl:w-full",
+    );
   });
 });
