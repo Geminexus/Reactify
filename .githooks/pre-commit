@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# pre-commit: confere a formatação dos arquivos staged do pacote e dos apps e roda o lint,
-# via `make`. Não formata nem faz stage: se algum arquivo precisar de
-# formatação, aborta e diz o `make fmt-file` de cada um.
+# pre-commit: confere a formatação dos arquivos staged do pacote e dos apps e roda o lint
+# só neles (cada um com o config do pacote dele), via `make`. Não formata nem
+# faz stage: se algum arquivo precisar de formatação, aborta e diz o
+# `make fmt-file` de cada um. Só os staged: com vários agentes na mesma árvore,
+# o lint do repo inteiro reprovava pelo arquivo pela metade de outro.
 # Ativar uma vez por clone: `make setup:hooks`.
 set -euo pipefail
 
@@ -20,4 +22,4 @@ if [ "${#files[@]}" -eq 0 ]; then
 fi
 
 printf '%s\0' "${files[@]}" | make fmt-check-staged
-make code:lint
+printf '%s\0' "${files[@]}" | make lint-files

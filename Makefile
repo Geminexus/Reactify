@@ -51,7 +51,7 @@ SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
 
 .DEFAULT_GOAL := help
 
-.PHONY: help tools-image tools-image-rebuild fmt-file fmt-check-staged check-forbidden-msg test-durations \
+.PHONY: help tools-image tools-image-rebuild fmt-file fmt-check-staged lint-files check-forbidden-msg test-durations \
         setup\:init setup\:hooks deps\:install \
         code\:verify code\:lint code\:format code\:typecheck code\:build code\:lint-workflows \
         test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
@@ -99,6 +99,11 @@ fmt-file: tools-image
 fmt-check-staged: tools-image
 	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-staged-format.sh
 
+# ESLint só nos arquivos da lista separada por NUL na entrada padrão, cada um
+# com o config do pacote dele (hook pre-commit).
+lint-files: tools-image
+	$(RUN) -i $(TOOLS_IMAGE) bash scripts/lint-files.sh
+
 # Termo proibido na mensagem lida da entrada padrão (hook commit-msg).
 check-forbidden-msg: tools-image
 	$(RUN) -i $(TOOLS_IMAGE) bash scripts/check-forbidden.sh -
@@ -135,9 +140,11 @@ code\:lint: tools-image ## ESLint do pacote e dos apps
 
 # O ciclo de cada edição, num container só: formata o que mudou e roda em
 # paralelo lint, tipos, `docs:check` e os testes do que não foi commitado
-# (REF=HEAD; REF=origin/main cobre a branch inteira).
-check\:fast: tools-image ## Ciclo rápido: formata o que mudou, lint, tipos, conteúdo do site e testes do afetado
-	$(HRUN) -e REF $(TOOLS_IMAGE) bash scripts/check-fast.sh
+# (REF=HEAD; REF=origin/main cobre a branch inteira). `PATHS="a b/"` restringe
+# formato, lint, erros de tipo e testes aos seus caminhos: o modo de quem
+# divide a árvore com outro agente.
+check\:fast: tools-image ## Ciclo rápido: formata o que mudou, lint, tipos, conteúdo do site e testes do afetado (PATHS="…" restringe)
+	$(HRUN) -e REF -e PATHS="$(PATHS)" $(TOOLS_IMAGE) bash scripts/check-fast.sh
 
 fmt\:changed: tools-image ## Formata só os arquivos que mudaram desde REF (origin/main)
 	$(RUN) -e REF=$(or $(REF),origin/main) $(TOOLS_IMAGE) bash scripts/check-fast.sh fmt
