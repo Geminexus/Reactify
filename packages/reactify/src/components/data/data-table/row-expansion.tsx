@@ -57,6 +57,7 @@ export function rowInteractionProps({
   tabIndex = 0,
   onFocus,
   onNavigate,
+  navigable = false,
 }: {
   onOpen?: (event: MouseEvent | KeyboardEvent) => void;
   onToggle?: () => void;
@@ -68,8 +69,10 @@ export function rowInteractionProps({
   onFocus?: () => void;
   /** As setas, Home e End (`useRowFocus`). */
   onNavigate?: (event: KeyboardEvent<HTMLTableRowElement>) => void;
+  /** Linha sem `onOpen` nem `onToggle` que ainda é focável (leva o menu de ações). */
+  navigable?: boolean;
 }) {
-  if (!onOpen && !onToggle) return {};
+  if (!onOpen && !onToggle && !navigable) return {};
   const onClick = selecting ? () => onToggle?.() : onOpen;
   return {
     tabIndex,

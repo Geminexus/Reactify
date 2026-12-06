@@ -226,3 +226,65 @@ describe("DataTable: itemHref", () => {
     expect(row("Tarefa 2")).toHaveAttribute("aria-selected", "true");
   });
 });
+
+describe("DataTable: menu de ações da linha", () => {
+  const actionColumns: ColumnConfig<TaskRow>[] = [
+    ...columns,
+    {
+      id: "actions",
+      header: "Ações",
+      type: "actions",
+      actions: () => [{ id: "edit", label: "Editar", onSelect: vi.fn() }],
+    },
+  ];
+  const manyTasks: TaskRow[] = Array.from({ length: 50 }, (_, index) => ({
+    id: `m${index + 1}`,
+    title: `Pedido ${index + 1}`,
+    owner: "Ana Souza",
+  }));
+
+  function tabStops(): HTMLElement[] {
+    const body = document.querySelector("tbody");
+    return Array.from(body?.querySelectorAll<HTMLElement>("*") ?? []).filter(
+      (element) => element.tabIndex >= 0,
+    );
+  }
+
+  it("50 linhas com ações dão uma parada de Tab no corpo", () => {
+    render(<Tasks items={manyTasks} columns={actionColumns} pageSizeOptions={[50]} />);
+    expect(bodyRows()).toHaveLength(50);
+    expect(tabStops()).toEqual([bodyRows()[0]]);
+  });
+
+  it("→ na linha leva ao menu e ← volta", async () => {
+    const user = userEvent.setup();
+    render(<Tasks columns={actionColumns} />);
+    const first = bodyRows()[0];
+    first.focus();
+    await user.keyboard("{ArrowRight}");
+    const trigger = within(first).getByRole("button", { name: /ações/i });
+    expect(trigger).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(first).toHaveFocus();
+  });
+
+  it("Esc no gatilho com o menu fechado volta à linha; aberto, só fecha o menu", async () => {
+    const user = userEvent.setup();
+    render(<Tasks columns={actionColumns} />);
+    const first = bodyRows()[0];
+    first.focus();
+    await user.keyboard("{ArrowRight}");
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("menuitem", { name: "Editar" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menuitem", { name: "Editar" })).not.toBeInTheDocument();
+    expect(first).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(first).toHaveFocus();
+  });
+
+  it("tabela vazia sem parada no corpo", () => {
+    render(<Tasks items={[]} columns={actionColumns} />);
+    expect(tabStops()).toEqual([]);
+  });
+});

@@ -5,6 +5,9 @@ import { useState, type KeyboardEvent } from "react";
 /** Atributo do `<tr>` com o id da linha: é por ele que as setas acham a vizinha. */
 export const rowIdAttribute = "data-row-id";
 
+/** Atributo do gatilho do menu de ações da linha: o → na linha leva o foco até ele. */
+export const rowActionsAttribute = "data-row-actions";
+
 /**
  * As linhas focáveis da página como uma parada de Tab só: a parada é a
  * última linha focada que ainda está na página (senão, a primeira), e ↑ ↓
@@ -26,6 +29,14 @@ export function useRowFocus(rowIds: readonly string[]) {
     if (event.target !== event.currentTarget) return;
     const index = rowIds.indexOf(id);
     if (index === -1) return;
+    if (event.key === "ArrowRight") {
+      // O gatilho do menu fica fora do Tab: a seta para a direita leva até ele.
+      const trigger = event.currentTarget.querySelector<HTMLElement>(`[${rowActionsAttribute}]`);
+      if (!trigger) return;
+      event.preventDefault();
+      trigger.focus();
+      return;
+    }
     const target =
       event.key === "ArrowDown"
         ? rowIds[Math.min(index + 1, rowIds.length - 1)]
