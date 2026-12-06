@@ -417,7 +417,11 @@ os testes das stories; o site é onde mora o guia.
   `"tablet"` ou `"desktop"`, o padrão) é a largura com que a moldura abre. O
   kit entra só por `@geminexus/reactify` (ou `/primitives`), como no app de
   quem copia o código, sem classe de breakpoint do Tailwind (use as props
-  `Responsive`). Os outros arquivos da pasta são dados e peças do exemplo.
+  `Responsive`). Os outros arquivos da pasta são dados e peças do exemplo;
+  o arquivo mostrado como outro modo da mesma tela (o `schema.tsx` dos
+  campos) também é `.example.tsx`, para ter a rota dele. O loader de
+  `/_exemplo/<id>` desenha cada exemplo uma vez no build: o que quebra ao
+  desenhar reprova o build, com o id.
 - **Textos da interface** em `app/i18n/<idioma>.ts`; nada fixo no componente
   do site.
 - **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça

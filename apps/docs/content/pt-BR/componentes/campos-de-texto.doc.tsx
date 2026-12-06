@@ -11,20 +11,20 @@ import {
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import codigoDeEntrega from "../../../examples/campos-de-texto/codigo-de-entrega.example.tsx?raw";
-import codigoDeEntregaFormulario from "../../../examples/campos-de-texto/codigo-de-entrega-formulario.tsx?raw";
+import codigoDeEntregaFormulario from "../../../examples/campos-de-texto/codigo-de-entrega-formulario.example.tsx?raw";
 import desabilitado from "../../../examples/campos-de-texto/desabilitado.example.tsx?raw";
 import endereco from "../../../examples/campos-de-texto/endereco.example.tsx?raw";
-import enderecoFormulario from "../../../examples/campos-de-texto/endereco-formulario.tsx?raw";
+import enderecoFormulario from "../../../examples/campos-de-texto/endereco-formulario.example.tsx?raw";
 import erro from "../../../examples/campos-de-texto/erro.example.tsx?raw";
 import limiteDeCredito from "../../../examples/campos-de-texto/limite-de-credito.example.tsx?raw";
-import limiteDeCreditoFormulario from "../../../examples/campos-de-texto/limite-de-credito-formulario.tsx?raw";
+import limiteDeCreditoFormulario from "../../../examples/campos-de-texto/limite-de-credito-formulario.example.tsx?raw";
 import mascaras from "../../../examples/campos-de-texto/mascaras.example.tsx?raw";
 import observacoes from "../../../examples/campos-de-texto/observacoes.example.tsx?raw";
-import observacoesFormulario from "../../../examples/campos-de-texto/observacoes-formulario.tsx?raw";
+import observacoesFormulario from "../../../examples/campos-de-texto/observacoes-formulario.example.tsx?raw";
 import quantidade from "../../../examples/campos-de-texto/quantidade.example.tsx?raw";
-import quantidadeFormulario from "../../../examples/campos-de-texto/quantidade-formulario.tsx?raw";
+import quantidadeFormulario from "../../../examples/campos-de-texto/quantidade-formulario.example.tsx?raw";
 import senha from "../../../examples/campos-de-texto/senha.example.tsx?raw";
-import senhaFormulario from "../../../examples/campos-de-texto/senha-formulario.tsx?raw";
+import senhaFormulario from "../../../examples/campos-de-texto/senha-formulario.example.tsx?raw";
 import somenteLeitura from "../../../examples/campos-de-texto/somente-leitura.example.tsx?raw";
 
 const companyName = "Mercado Bom Preço Ltda.";

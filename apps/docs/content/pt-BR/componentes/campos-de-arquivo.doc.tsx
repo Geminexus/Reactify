@@ -3,7 +3,7 @@ import { FileField } from "@geminexus/reactify";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import anexoCompacto from "../../../examples/campos-de-arquivo/anexo-compacto.example.tsx?raw";
 import comprovante from "../../../examples/campos-de-arquivo/comprovante.example.tsx?raw";
-import comprovanteFormulario from "../../../examples/campos-de-arquivo/comprovante-formulario.tsx?raw";
+import comprovanteFormulario from "../../../examples/campos-de-arquivo/comprovante-formulario.example.tsx?raw";
 import contrato from "../../../examples/campos-de-arquivo/contrato.example.tsx?raw";
 import estados from "../../../examples/campos-de-arquivo/estados.example.tsx?raw";
 import fotosDaAvaria from "../../../examples/campos-de-arquivo/fotos-da-avaria.example.tsx?raw";
