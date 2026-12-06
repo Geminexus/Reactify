@@ -78,6 +78,17 @@ const meta = preview.meta({
       description: "Superfície: `outlined`, `flat`, `tonal` ou `plain` (sem superfície).",
       table: { defaultValue: { summary: "outlined" } },
     },
+    layout: {
+      control: "inline-radio",
+      options: ["vertical", "horizontal"],
+      description:
+        "Forma: `vertical` (empilhado) ou `horizontal` (mídia à esquerda, ações à direita). Aceita valor por breakpoint.",
+      table: { defaultValue: { summary: "vertical" } },
+    },
+    slots: {
+      control: false,
+      description: "Conteúdo das partes: `media`, `header`, `title`, `body` e `actions`.",
+    },
     density: {
       control: "inline-radio",
       options: ["compact", "default", "comfortable"],
@@ -386,4 +397,187 @@ export const Customizado = meta.story({
       <Card {...args} />
     </div>
   ),
+});
+
+// O pedido no cartão horizontal: a foto à esquerda, o resumo no centro e as
+// duas ações empilhadas à direita.
+const orderSummary = (
+  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-meta">
+    <dt className="text-muted-foreground">Cliente</dt>
+    <dd>Mercado Central</dd>
+    <dt className="text-muted-foreground">Total</dt>
+    <dd className="tabular-nums">R$ 1.345,60</dd>
+  </dl>
+);
+
+// Na ordem do rodapé: a principal por último. Na coluna, ela sobe ao topo.
+const orderActions = (
+  <>
+    <Button variant="outlined" color="neutral">
+      Imprimir
+    </Button>
+    <Button variant="flat" color="primary">
+      Faturar pedido
+    </Button>
+  </>
+);
+
+// As caixas das três regiões do cartão horizontal, a partir do título.
+function horizontalRegions(card: HTMLElement) {
+  const image = card.querySelector("img");
+  const title = card.querySelector<HTMLElement>("[data-slot=card] [class*='text-title']");
+  const buttons = Array.from(card.querySelectorAll("button"));
+  if (!image || !title || buttons.length < 2) throw new Error("O cartão não tem as três regiões.");
+  return {
+    frame: card.getBoundingClientRect(),
+    media: image.getBoundingClientRect(),
+    title: title.getBoundingClientRect(),
+    secondary: buttons[0].getBoundingClientRect(),
+    primary: buttons[1].getBoundingClientRect(),
+  };
+}
+
+export const Horizontal = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Mídia à esquerda com a altura do cartão, conteúdo no centro e ações empilhadas à direita. Clicável, o link do título segue cobrindo o cartão.",
+      },
+    },
+  },
+  args: {
+    layout: "horizontal",
+    title: "Pedido 2026-0457",
+    subtitle: "42 itens em 3 volumes",
+    href: "#pedido-2026-0457",
+    children: orderSummary,
+    actions: orderActions,
+  },
+  render: (args) => (
+    <div className="w-full max-w-2xl">
+      <Card {...args} media={media(lamp)} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const image = await canvas.findByRole("img", { name: lamp.alt });
+    const card = image.closest<HTMLElement>("[data-slot=card]");
+    if (!card) throw new Error("A imagem não está dentro de um cartão.");
+    await expect(card).toHaveAttribute("data-layout", "horizontal");
+    const box = horizontalRegions(card);
+    const border = parseFloat(getComputedStyle(card).borderLeftWidth);
+    // A mídia encosta no início, no topo e embaixo, com a altura do cartão.
+    await expect(Math.round(box.media.left - box.frame.left)).toBe(border);
+    await expect(Math.round(box.media.top - box.frame.top)).toBe(border);
+    await expect(Math.round(box.frame.bottom - box.media.bottom)).toBe(border);
+    // O título fica à direita da mídia, e as ações à direita do título.
+    await expect(box.title.left).toBeGreaterThanOrEqual(box.media.right);
+    await expect(box.primary.left).toBeGreaterThanOrEqual(box.title.right);
+    // Um botão embaixo do outro, a principal (a última) no topo, com a mesma largura.
+    await expect(box.secondary.top).toBeGreaterThanOrEqual(box.primary.bottom);
+    await expect(Math.round(box.secondary.width)).toBe(Math.round(box.primary.width));
+    // O clique na mídia cai no link do título; o do botão, nele.
+    const link = canvas.getByRole("link", { name: "Pedido 2026-0457" });
+    const hitAt = (rect: DOMRect) =>
+      document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    await expect(link.contains(hitAt(box.media))).toBe(true);
+    const primary = canvas.getByRole("button", { name: "Faturar pedido" });
+    await expect(primary.contains(hitAt(box.primary))).toBe(true);
+  },
+});
+
+export const LayoutPorConteiner = meta.story({
+  name: "Layout por contêiner",
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          'Com `breakpointsOf="container"`, `{ base: "vertical", md: "horizontal" }` segue a largura do cartão: horizontal a partir de 768px de cartão, empilhado abaixo.',
+      },
+    },
+  },
+  args: {
+    layout: { base: "vertical", md: "horizontal" },
+    breakpointsOf: "container",
+    title: "Pedido 2026-0457",
+    subtitle: "42 itens em 3 volumes",
+    children: orderSummary,
+    actions: orderActions,
+  },
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      <div data-testid="largo" className="w-[52rem] max-w-full">
+        <Card {...args} className="w-full" media={media(lamp)} />
+      </div>
+      <div data-testid="estreito" className="w-80 max-w-full">
+        <Card {...args} className="w-full" media={media(notebook)} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const wide = (await canvas.findByTestId("largo")).querySelector<HTMLElement>(
+      "[data-slot=card]",
+    );
+    const narrow = canvas.getByTestId("estreito").querySelector<HTMLElement>("[data-slot=card]");
+    if (!wide || !narrow) throw new Error("Faltam os dois cartões.");
+    // O `data-layout` sai da medida do cartão, depois do primeiro desenho.
+    await waitFor(() => expect(wide).toHaveAttribute("data-layout", "horizontal"));
+    await expect(narrow).toHaveAttribute("data-layout", "vertical");
+    // No largo, a mídia fica ao lado do título; no estreito, acima dele.
+    const wideBox = horizontalRegions(wide);
+    await expect(wideBox.title.left).toBeGreaterThanOrEqual(wideBox.media.right);
+    const narrowBox = horizontalRegions(narrow);
+    await expect(narrowBox.title.top).toBeGreaterThanOrEqual(narrowBox.media.bottom);
+    await expect(Math.round(narrowBox.media.width)).toBeGreaterThan(
+      Math.round(narrowBox.title.width),
+    );
+  },
+});
+
+export const SlotNoRodape = meta.story({
+  name: "Slot no rodapé",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`slots.actions` troca o conteúdo do rodapé e mantém a caixa dele: aqui, o total ao lado do padrão (`renderDefault`).",
+      },
+    },
+  },
+  args: {
+    title: "Fatura 2026-11-0457",
+    subtitle: "Vence em 15 de dezembro",
+    children: undefined,
+    actions: (
+      <Button variant="flat" color="primary">
+        Pagar fatura
+      </Button>
+    ),
+    slots: {
+      actions: (_vars, renderDefault) => (
+        <>
+          <span className="me-auto text-title tabular-nums">R$ 2.480,00</span>
+          {renderDefault()}
+        </>
+      ),
+    },
+  },
+  render: (args) => (
+    <div className="w-full max-w-96">
+      <Card {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Pagar fatura" });
+    const total = canvas.getByText("R$ 2.480,00");
+    // O total e o botão dividem a caixa do rodapé, na mesma linha.
+    await expect(total.parentElement).toBe(button.parentElement);
+    const totalBox = total.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    await expect(buttonBox.left).toBeGreaterThan(totalBox.right);
+    await expect(
+      Math.abs(totalBox.top + totalBox.height / 2 - (buttonBox.top + buttonBox.height / 2)),
+    ).toBeLessThan(2);
+  },
 });

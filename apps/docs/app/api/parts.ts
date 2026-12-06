@@ -103,7 +103,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     where: "Card e os cartões internos (filtros)",
     parts: cardParts,
     root: true,
-    slots: false,
+    slots: true,
   },
   CheckboxField: { where: "campo checkbox", parts: checkboxFieldParts, root: false, slots: false },
   Chip: { where: "Chip", parts: chipParts, root: true, slots: false },

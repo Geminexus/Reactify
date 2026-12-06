@@ -158,7 +158,10 @@ export interface KitComponentDefaults {
    * chave. A `global.variant` alcança o Card só com `outlined`, `flat`,
    * `tonal` e `plain`.
    */
-  Card: Pick<CardProps, "variant" | "density" | "className" | "classNames" | "defaults">;
+  Card: Pick<
+    CardProps,
+    "variant" | "density" | "layout" | "className" | "classNames" | "slots" | "defaults"
+  >;
   CheckboxField: { classNames?: ClassNames<CheckboxFieldPart> };
   /**
    * `variant` não inclui `plain` (só vale em chip clicável, e o chip estático
@@ -463,7 +466,12 @@ const valueKeys: ValueKeys = {
     rounded: true,
     density: true,
   },
-  Card: { variant: ["outlined", "flat", "tonal", "plain"], density: true, defaults: false },
+  Card: {
+    variant: ["outlined", "flat", "tonal", "plain"],
+    density: true,
+    layout: false,
+    defaults: false,
+  },
   CheckboxField: {},
   Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },
   ChipGroup: { variant: true, color: false, density: true, filter: false },
