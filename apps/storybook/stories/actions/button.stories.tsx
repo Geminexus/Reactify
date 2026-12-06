@@ -369,7 +369,7 @@ export const PorBreakpoint = meta.story({
     docs: {
       description: {
         story:
-          'Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Nos cartões com `breakpointsOf="container"` (largura vinda do pai), o mesmo `hide="mobile"` segue a largura do cartão: o "Rastrear entrega" aparece no cartão largo e some no estreito, na mesma tela.',
+          'Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Nos cartões com `breakpointsOf="container"`, `sm`…`xl` seguem a largura do cartão: `hide={{ base: true, sm: false }}` mostra o "Rastrear entrega" no cartão largo e o tira do estreito, na mesma tela. Já o `mobile` é o aparelho e segue a tela em qualquer escopo: o "Imprimir nota" com `hide="mobile"` fica nos dois cartões na mesa e some dos dois no celular.',
       },
     },
   },
@@ -399,8 +399,13 @@ export const PorBreakpoint = meta.story({
           subtitle="Entrega prevista para 12 de dezembro"
           actions={
             <>
-              <Button hide="mobile" variant="text">
+              {/* Pela largura do cartão: some abaixo de 640px dele (`sm`). */}
+              <Button hide={{ base: true, sm: false }} variant="text">
                 Rastrear entrega
+              </Button>
+              {/* Pelo aparelho: some só com a tela abaixo de 768px (`md`). */}
+              <Button hide="mobile" variant="text">
+                Imprimir nota
               </Button>
               <Button variant="tonal" color="primary">
                 Ver pedido
@@ -414,10 +419,14 @@ export const PorBreakpoint = meta.story({
     </div>
   ),
   play: async ({ canvas }) => {
-    // O cartão de 320px fica abaixo do `md` do contêiner em qualquer tela.
+    // O cartão de 320px fica abaixo do `sm` do contêiner em qualquer tela.
     const narrow = canvas.getByRole("region", { name: "Pedido 1043" });
     await expect(within(narrow).getByRole("button", { name: "Ver pedido" })).toBeVisible();
     await expect(within(narrow).queryByRole("button", { name: "Rastrear entrega" })).toBeNull();
+    // O `mobile` segue a tela: na mesa, fica mesmo no cartão estreito.
+    if (window.matchMedia("(min-width: 48rem)").matches) {
+      await expect(within(narrow).getByRole("button", { name: "Imprimir nota" })).toBeVisible();
+    }
   },
 });
 
