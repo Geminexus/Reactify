@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Stop: antes de encerrar o turno, roda `make code:verify` (formato, lint e tipos) se
-# a sessão principal editou código desde a última verificação que passou e há
+# Stop: antes de encerrar o turno, roda `make check:fast` (formato, lint,
+# tipos, conteúdo do site e testes do que não foi commitado) se a sessão
+# principal editou código desde a última verificação que passou e há
 # código alterado ainda não commitado, e devolve o erro ao agente em vez de
 # deixar passar. Subagente não dispara: ele verifica antes do próprio commit.
 #
@@ -60,7 +61,7 @@ if [ -f "$cache" ] && [ "$(cat "$cache" 2>/dev/null)" = "$resumo" ]; then
   exit 0
 fi
 
-if saida=$(make --no-print-directory code:verify 2>&1); then
+if saida=$(make --no-print-directory check:fast 2>&1); then
   printf '%s' "$resumo" > "$cache"
   rm -f "$anotacao"
   exit 0
@@ -68,8 +69,8 @@ fi
 
 if command -v jq >/dev/null; then
   printf '%s' "$saida" | tail -40 | jq -Rs \
-    '{decision:"block", reason:("`make code:verify` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
+    '{decision:"block", reason:("`make check:fast` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
 else
-  printf '{"decision":"block","reason":"`make code:verify` falhou; rode e corrija antes de encerrar."}\n'
+  printf '{"decision":"block","reason":"`make check:fast` falhou; rode e corrija antes de encerrar."}\n'
 fi
 exit 0

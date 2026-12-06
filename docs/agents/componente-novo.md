@@ -43,7 +43,7 @@ pública do `AGENTS.md` valem junto.
    reprova o build do site. A página com guia e exemplos segue o
    [Site de docs](site-de-docs.md); sem ela, a peça aparece em "Todos os
    componentes" só com a API.
-7. Rode `make code:verify`, `make test:unit`, `make test:stories`,
+7. Rode `make check:fast` a cada edição; no fim, `make test:unit`, `make test:stories`,
    `make storybook:build` e `make docs:build`; e atualize a tabela do guia do
    consumidor e o `export *` da raiz (`src/index.ts`).
 

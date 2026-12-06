@@ -33,7 +33,7 @@ demanda: **leia o guia antes de mexer na área dele**.
 - `.claude/`: skills (`component-docs`, `write-stories`, `test-stories`,
   `ui-review`, `tdd`, `diagnosticar`, `git-commit`, `git-workflow`,
   `impeccable`, `playwright-cli`), agentes `impeccable-*` e hooks (formatam o arquivo editado e
-  rodam `make code:verify` ao encerrar o turno, se a sessão alterou código).
+  rodam `make check:fast` ao encerrar o turno, se a sessão alterou código).
 - `docs/`: `testing-policy.md` e os guias de `docs/agents/`.
 - `CONTRIBUTING.md`, `.github/`, `docker/` (imagem de ferramentas),
   `scripts/` (scripts da raiz) e o `Makefile` (a porta única de trabalho).
@@ -59,7 +59,10 @@ de dentro de um pacote.
 Os alvos seguem o formato `escopo:ação`; `make help` lista todos. Os do dia a
 dia:
 
-- `make code:verify` (formatação, lint e tipos; o rápido), `make test:changed`
+- `make check:fast` (o ciclo de cada edição, ~10 s: formata o que mudou e roda
+  lint, tipos, `docs:check` e os testes do que não foi commitado; `REF=origin/main`
+  cobre a branch), `make fmt:changed`, `make code:verify` (formatação, lint e
+  tipos de tudo), `make test:changed`
   (unitários do que o diff afeta), `make test:unit`.
 - `make storybook:up` (bancada em http://localhost:16106),
   `make storybook:tools ARGS="test run --changed"`, `make test:stories`.
