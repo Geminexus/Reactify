@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
-import { Tabs, type TabConfig } from "./tabs";
+import { Tabs, type TabConfig, type TabsProps } from "./tabs";
 
 /**
  * O jsdom não faz layout: as medidas da lista (largura visível, largura do
@@ -560,5 +560,37 @@ describe("Tabs classNames", () => {
     expect(screen.getByText("12")).toHaveClass("custom-count");
     expect(screen.getByRole("tablist")).toHaveClass("custom-list");
     expect(screen.getByRole("tabpanel").parentElement).toHaveClass("custom-root");
+  });
+});
+
+describe("Tabs com estado nas classes", () => {
+  it("cada parte recebe { orientation, active, disabled } e a troca de aba move a classe", async () => {
+    const user = userEvent.setup();
+    Element.prototype.scrollIntoView = vi.fn();
+    const stateTabs: TabConfig[] = [
+      { value: "resumo", label: "Resumo", content: "Resumo do pedido" },
+      { value: "faturas", label: "Faturas", disabled: true, content: "Faturas do pedido" },
+      { value: "entregas", label: "Entregas", count: 2, content: "Entregas do pedido" },
+    ];
+    const classNames: TabsProps["classNames"] = {
+      list: ({ orientation }) => `lista-${orientation}`,
+      tab: ({ active, disabled }) =>
+        active ? "aba-ativa" : disabled ? "aba-bloqueada" : "aba-solta",
+      count: ({ active }) => (active ? "contagem-ativa" : "contagem-solta"),
+      panel: ({ active }) => (active ? "painel-ativo" : undefined),
+    };
+    render(<Tabs label="Seções do pedido" tabs={stateTabs} classNames={classNames} />);
+
+    expect(screen.getByRole("tablist")).toHaveClass("lista-horizontal");
+    expect(screen.getByRole("tab", { name: "Resumo" })).toHaveClass("aba-ativa");
+    expect(screen.getByRole("tab", { name: "Faturas" })).toHaveClass("aba-bloqueada");
+    expect(screen.getByText("2")).toHaveClass("contagem-solta");
+    expect(screen.getByRole("tabpanel")).toHaveClass("painel-ativo");
+
+    await user.click(screen.getByRole("tab", { name: /Entregas/ }));
+    expect(screen.getByRole("tab", { name: "Resumo" })).toHaveClass("aba-solta");
+    expect(screen.getByRole("tab", { name: /Entregas/ })).toHaveClass("aba-ativa");
+    expect(screen.getByText("2")).toHaveClass("contagem-ativa");
+    expect(screen.getByRole("tabpanel", { name: /Entregas/ })).toHaveClass("painel-ativo");
   });
 });

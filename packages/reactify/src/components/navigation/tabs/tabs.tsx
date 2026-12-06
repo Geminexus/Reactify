@@ -10,7 +10,13 @@ import { useFormat } from "../../../lib/use-format";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
-import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  renderSlot,
+  resolvePartClass,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { isByBreakpoint, resolveResponsive, type Responsive } from "../../../lib/breakpoints";
 import { useContainerDisplay, useResponsiveValue } from "../../../lib/use-container-display";
@@ -104,9 +110,10 @@ export interface TabsProps extends KitCommonProps {
    * aba), `count` (a contagem), `panel` (cada painel com `content`) e
    * `scrollButton` (os botões de rolar das pontas, só quando a lista estoura).
    * A altura da aba muda a partir de `md` (768px): para vencer, use a mesma
-   * variante (`md:h-12`).
+   * variante (`md:h-12`). Cada parte aceita texto ou função do estado
+   * (`TabsClassState`): `{ tab: ({ active }) => (active ? "text-primary" : undefined) }`.
    */
-  classNames?: ClassNames<TabsPart>;
+  classNames?: ClassNames<TabsPart, TabsClassState>;
   /**
    * Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,
    * rótulo e contagem), para embrulhá-lo, por exemplo com um selo "Novo". O
@@ -119,6 +126,35 @@ export interface TabsProps extends KitCommonProps {
 /** As partes das Tabs que aceitam classe em `classNames`. */
 export const tabsParts = ["list", "tab", "count", "panel", "scrollButton"] as const;
 export type TabsPart = (typeof tabsParts)[number];
+
+/**
+ * O estado que a função de cada parte em `classNames` recebe, com os mesmos
+ * nomes dos `data-*` do Base UI (`tabsStates`): a orientação em uso (a
+ * vertical cai para a horizontal num contêiner estreito) e, na `tab`, na
+ * `count` e no `panel`, se a aba é a ativa e se está desabilitada. Na `list`
+ * e no `scrollButton`, `active` e `disabled` são sempre `false`.
+ */
+export interface TabsClassState {
+  orientation: "horizontal" | "vertical";
+  active: boolean;
+  disabled: boolean;
+}
+
+/**
+ * Os atributos `data-*` estáveis das Tabs (`StateAttribute`). Todos vêm do
+ * Base UI.
+ */
+export const tabsStates = [
+  {
+    part: "root",
+    attr: "data-orientation",
+    values: ["horizontal", "vertical"],
+    when: "A orientação em uso (`direction`), também na `list`, na `tab` e no `panel`.",
+  },
+  { part: "tab", attr: "data-active", when: "A aba ativa (também `aria-selected`)." },
+  { part: "tab", attr: "data-disabled", when: "Aba desabilitada (`disabled` da `TabConfig`)." },
+  { part: "panel", attr: "data-hidden", when: "O painel de uma aba que não é a ativa." },
+] as const satisfies readonly StateAttribute<TabsPart>[];
 
 /** As props das Tabs que aceitam valor por breakpoint. */
 export const tabsResponsiveProps = ["direction"] as const;
@@ -200,6 +236,8 @@ export function Tabs(allProps: TabsProps) {
       ?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [activeValue, list]);
 
+  const { listState, tabState, scrollButtonClass } = classStates(vertical, activeValue, classNames);
+
   const scrollByStep = (direction: 1 | -1) => {
     if (!list) return;
     list.scrollBy({ left: direction * list.clientWidth * SCROLL_STEP_RATIO });
@@ -210,14 +248,14 @@ export function Tabs(allProps: TabsProps) {
       ref={setRoot}
       value={activeValue}
       onValueChange={(next) => setValue(String(next))}
-      orientation={vertical ? "vertical" : "horizontal"}
+      orientation={listState.orientation}
       className={cn(vertical && "items-start gap-6", className)}
     >
       <div className={cn("flex min-w-0 items-center gap-1", vertical && "shrink-0")}>
         {edges.start && (
           <ScrollButton
             label={messages.tabsScrollPrevious}
-            className={classNames?.scrollButton}
+            className={scrollButtonClass}
             onClick={() => scrollByStep(-1)}
           >
             {icons.prev}
@@ -245,7 +283,7 @@ export function Tabs(allProps: TabsProps) {
                   edges.start && "[--fade-start:--spacing(6)]",
                   edges.end && "[--fade-end:--spacing(6)]",
                 ],
-            classNames?.list,
+            resolvePartClass(classNames?.list, listState),
           )}
         >
           {tabs.map((tab) => {
@@ -283,11 +321,15 @@ export function Tabs(allProps: TabsProps) {
                 className={cn(
                   "h-11 px-3 text-ui md:h-9",
                   grow ? "flex-1" : "flex-none",
-                  classNames?.tab,
+                  resolvePartClass(classNames?.tab, tabState(tab)),
                 )}
               >
                 {renderSlot(slots?.tab, { tab, active: tab.value === activeValue }, () => (
-                  <TabLabel tab={tab} count={count} countClassName={classNames?.count} />
+                  <TabLabel
+                    tab={tab}
+                    count={count}
+                    countClassName={resolvePartClass(classNames?.count, tabState(tab))}
+                  />
                 ))}
               </TabsTrigger>
             );
@@ -296,7 +338,7 @@ export function Tabs(allProps: TabsProps) {
         {edges.end && (
           <ScrollButton
             label={messages.tabsScrollNext}
-            className={classNames?.scrollButton}
+            className={scrollButtonClass}
             onClick={() => scrollByStep(1)}
           >
             {icons.next}
@@ -310,7 +352,10 @@ export function Tabs(allProps: TabsProps) {
               key={tab.value}
               value={tab.value}
               keepMounted={panelKeepMounted(tab, keepMounted, visited)}
-              className={cn(vertical && "min-w-0", classNames?.panel)}
+              className={cn(
+                vertical && "min-w-0",
+                resolvePartClass(classNames?.panel, tabState(tab)),
+              )}
             >
               {tab.content}
             </TabsContent>
@@ -318,6 +363,27 @@ export function Tabs(allProps: TabsProps) {
       )}
     </TabsRoot>
   );
+}
+
+/**
+ * O estado das classes por função, com os nomes dos `data-*` do Base UI: o da
+ * lista inteira (`list`, `scrollButton`) e o de cada aba (`tab`, `count`,
+ * `panel`).
+ */
+function classStates(
+  vertical: boolean,
+  activeValue: string | undefined,
+  classNames: TabsProps["classNames"],
+) {
+  const orientation = vertical ? "vertical" : "horizontal";
+  const listState: TabsClassState = { orientation, active: false, disabled: false };
+  const tabState = (tab: TabConfig): TabsClassState => ({
+    orientation,
+    active: tab.value === activeValue,
+    disabled: tab.disabled === true,
+  });
+  const scrollButtonClass = resolvePartClass(classNames?.scrollButton, listState);
+  return { listState, tabState, scrollButtonClass };
 }
 
 /** O conteúdo padrão da aba: ícone, rótulo e contagem já formatada. */

@@ -1,7 +1,7 @@
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -53,9 +53,23 @@ interface ChipBaseProps
   children: ReactNode;
   /**
    * Classes por parte (`chipParts`): `prependIcon`, `appendIcon`, `label` e
-   * `close`. A parte que não aparece não recebe classe.
+   * `close`. A parte que não aparece não recebe classe. Cada parte aceita
+   * texto ou função do estado (`ChipClassState`):
+   * `{ label: ({ selected }) => (selected ? "font-semibold" : undefined) }`.
    */
-  classNames?: ClassNames<ChipPart>;
+  classNames?: ClassNames<ChipPart, ChipClassState>;
+}
+
+/**
+ * O estado que a função de cada parte em `classNames` recebe, com os mesmos
+ * nomes dos `data-*` da raiz (`chipStates`): marcado (`selected`),
+ * bloqueado (`disabled`) e em andamento (`loading`). Fora do chip clicável,
+ * `selected` e `disabled` são sempre `false`.
+ */
+export interface ChipClassState {
+  selected: boolean;
+  disabled: boolean;
+  loading: boolean;
 }
 
 /** Chip estático: superfície sem ação; só o fechar é interativo. */
@@ -117,6 +131,13 @@ export type ChipProps = ChipBaseProps & (ChipStatic | ChipClickable);
 /** As partes do Chip que aceitam classe em `classNames`. */
 export const chipParts = ["prependIcon", "appendIcon", "label", "close"] as const;
 export type ChipPart = (typeof chipParts)[number];
+
+/** Os atributos `data-*` estáveis do Chip (`StateAttribute`), na raiz. */
+export const chipStates = [
+  { part: "root", attr: "data-selected", when: "Marcado: o filtro ligado (`selected`)." },
+  { part: "root", attr: "data-disabled", when: "Bloqueado (`disabled`)." },
+  { part: "root", attr: "data-loading", when: "Em andamento (`loading`)." },
+] as const satisfies readonly StateAttribute<ChipPart>[];
 
 // A altura de uma linha fica sempre em até 32px, o dobro do `--radius-xl`
 // (16px). Com isso, o mesmo `rounded-xl` desenha a pílula numa linha (o
@@ -329,12 +350,15 @@ export function Chip(allProps: ChipProps) {
     disabled && "cursor-not-allowed opacity-55",
     className,
   );
+  // O estado das classes por função, com os nomes dos `data-*` da raiz.
+  const state: ChipClassState = { selected: selected === true, disabled, loading };
+  const part = (name: ChipPart) => resolvePartClass(classNames?.[name], state);
   const content = (
     <>
       {/* Marcado, o ✓ toma a casa do `prependIcon` (um ícone só à frente);
           carregando, o indicador vence o ✓. */}
       {selected && !loading ? (
-        <IconSlot className={cn("h-lh", classNames?.prependIcon)}>
+        <IconSlot className={cn("h-lh", part("prependIcon"))}>
           <KitIcon name="check" />
         </IconSlot>
       ) : prependIcon || loading ? (
@@ -342,15 +366,15 @@ export function Chip(allProps: ChipProps) {
           className={cn(
             "h-lh",
             loading && "animate-spin motion-reduce:animate-none",
-            classNames?.prependIcon,
+            part("prependIcon"),
           )}
         >
           {prependIcon ?? <KitIcon name="loading" />}
         </IconSlot>
       ) : null}
-      <span className={cn("min-w-0 [overflow-wrap:anywhere]", classNames?.label)}>{children}</span>
+      <span className={cn("min-w-0 [overflow-wrap:anywhere]", part("label"))}>{children}</span>
       {appendIcon ? (
-        <IconSlot className={cn("h-lh", classNames?.appendIcon)}>{appendIcon}</IconSlot>
+        <IconSlot className={cn("h-lh", part("appendIcon"))}>{appendIcon}</IconSlot>
       ) : null}
       {closable ? (
         <span className="inline-flex h-lh shrink-0 items-center">
@@ -365,7 +389,7 @@ export function Chip(allProps: ChipProps) {
             // cabe na linha; no celular, o `after` leva a área de toque a 44px.
             className={cn(
               "size-5 text-current after:absolute after:-inset-3 hover:not-data-disabled:bg-current/15 sm:size-5 sm:after:hidden",
-              classNames?.close,
+              part("close"),
             )}
           >
             <KitIcon name="close" className="[&_svg]:size-3.5!" />
@@ -379,6 +403,10 @@ export function Chip(allProps: ChipProps) {
     "data-slot": "chip",
     "data-variant": variant,
     "data-color": color,
+    // Os `data-*` de estado (`chipStates`): presentes só quando verdadeiros.
+    "data-selected": selected ? "" : undefined,
+    "data-disabled": disabled ? "" : undefined,
+    "data-loading": loading ? "" : undefined,
     className: rootClass,
     // A cor livre do kit (`--kit-color`) e o style de quem usa somam.
     style: { ...surface.style, ...rest.style },

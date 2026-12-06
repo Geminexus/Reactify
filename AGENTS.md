@@ -302,6 +302,13 @@ Os `files` do pacote são `dist` (sem `.map`), `README.md`, `AGENTS.md`,
    A lista de partes entra em `partsByKey` (`apps/docs/app/api/parts.ts`, no
    site); chave nova sem linha ali não compila (o `make code:typecheck` checa
    o site). A página de API (`/api/<Nome>`) sai sozinha dos tipos e do TSDoc.
+   Peça com estado (aberto, selecionado, ativo, carregando, desabilitado)
+   emite `data-*` estáveis (booleano presente só quando verdadeiro; não
+   renomeie o que o Base UI já emite), lista-os em
+   `export const <nome>States = [...] as const satisfies readonly StateAttribute<<Nome>Part>[]`
+   e declara o estado das classes (`ClassNames<<Nome>Part, <Nome>ClassState>`,
+   com os nomes dos `data-*`): toda parte passa por `resolvePartClass` e a
+   chave entra em `classStateComponents` (`lib/kit-defaults-classes.ts`).
 4. Escreva a story em `apps/storybook/stories/<seção>/` pelo padrão abaixo,
    importando o kit por `@geminexus/reactify…`, com uma story `Customizado`
    que usa `classNames` em pelo menos duas partes. Exemplo e fixture que só a

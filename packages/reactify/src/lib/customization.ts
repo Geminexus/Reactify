@@ -35,6 +35,32 @@ export type ClassNames<P extends string, S = never> = Partial<
 >;
 
 /**
+ * Um atributo `data-*` estável de uma peça, para o CSS e os testes de quem
+ * usa. Cada peça com estado lista os seus em `<nome>States` (`buttonStates`,
+ * `chipStates`…), ao lado de `<nome>Parts`.
+ *
+ * Sem `values`, o atributo é booleano: presente só quando o estado é
+ * verdadeiro e ausente quando é falso (o valor não importa: use `[data-x]`,
+ * ou `data-x:` no Tailwind). Com `values`, é enumerado e traz sempre um deles
+ * (`data-orientation="vertical"`).
+ *
+ * @example
+ * const states = [
+ *   { part: "root", attr: "data-loading", when: "Em andamento (`loading`)." },
+ * ] as const satisfies readonly StateAttribute<"label">[];
+ */
+export interface StateAttribute<P extends string = string> {
+  /** O elemento que leva o atributo: `root` (a raiz) ou uma das partes da peça. */
+  part: P | "root";
+  /** O nome do atributo, sempre `data-*`. */
+  attr: `data-${string}`;
+  /** Os valores do atributo enumerado. Sem eles, é booleano (presente ou ausente). */
+  values?: readonly string[];
+  /** Quando o atributo aparece (ou o que cada valor quer dizer), em uma frase. */
+  when: string;
+}
+
+/**
  * A classe de uma parte para o estado atual: a string como veio, a função
  * chamada com o estado, `undefined` sem valor. Para a peça própria que aceita
  * `ClassNames<P, S>`: `cn(base, resolvePartClass(classNames?.label, state))`.

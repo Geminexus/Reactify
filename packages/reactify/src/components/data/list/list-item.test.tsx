@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { ListItem } from "./list-item";
+import { ListItem, type ListItemProps } from "./list-item";
 
 const longDescription =
   "Concilia os contratos de manutenção predial de março com as notas fiscais recebidas, aponta divergências de valor e abre um chamado para cada fornecedor com pendência.";
@@ -50,5 +50,27 @@ describe("ListItem classNames", () => {
       "custom-title-defaults",
     );
     expect(screen.getByText("há 2 dias")).toHaveClass("custom-meta");
+  });
+});
+
+describe("ListItem com estado nas classes", () => {
+  it("cada parte recebe { selected, disabled } e o estado troca a classe", () => {
+    const classNames: ListItemProps["classNames"] = {
+      title: ({ selected }) => (selected ? "titulo-escolhido" : "titulo-comum"),
+      actions: ({ disabled }) => (disabled ? "acoes-inertes" : "acoes-livres"),
+    };
+    const actions = <button type="button">Abrir</button>;
+    const { rerender } = render(
+      <ListItem title="Pedido 1042" actions={actions} classNames={classNames} />,
+    );
+    const actionsBox = () => document.querySelector("[data-slot=list-item-actions]");
+    expect(screen.getByText("Pedido 1042")).toHaveClass("titulo-comum");
+    expect(actionsBox()).toHaveClass("acoes-livres");
+
+    rerender(
+      <ListItem title="Pedido 1042" actions={actions} selected disabled classNames={classNames} />,
+    );
+    expect(screen.getByText("Pedido 1042")).toHaveClass("titulo-escolhido");
+    expect(actionsBox()).toHaveClass("acoes-inertes");
   });
 });
