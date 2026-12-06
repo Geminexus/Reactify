@@ -281,6 +281,14 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
 	$(RUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
+# O guia do agente (qual peça usar para quê, com o import e o exemplo mínimo)
+# sai das páginas de componente: o build grava o `guia-do-agente.md`, e o
+# script o põe no `AGENTS.md` do pacote, entre os marcadores. O `test:docs`
+# reprova o `AGENTS.md` fora de sincronia. Usa a pasta do `docs:build`.
+docs\:agent-guide: tools-image ## Regrava o guia do agente do AGENTS.md do pacote a partir das páginas do site
+	$(RUN) $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build && \
+	  pnpm --filter $(DOCS) exec node scripts/sync-agent-guide.mjs --write build/client/guia-do-agente.md'
+
 # Checagem rápida do conteúdo do site (segundos): imports do MDX, exemplos,
 # cercas de região. O que o build reprovaria, sem esperar o build.
 docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build

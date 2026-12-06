@@ -1,5 +1,5 @@
 import type { PlaygroundControl } from "../doc/define";
-import { jsxCode } from "../lib/to-jsx";
+import { jsxCode, toJsx } from "../lib/to-jsx";
 import type { UsageValues } from "./frame-query";
 
 // Os valores e as props do Uso, à parte do playground: o iframe do Uso de
@@ -54,4 +54,26 @@ export function propsOf(
     code[control.prop] = on.code ? jsxCode(on.code) : on.value;
   }
   return { live, code };
+}
+
+/**
+ * O código do Uso para os valores dados: as props fixas (`codeProps`), as dos
+ * controles e o `children`, sem as props no padrão. O playground o mostra no
+ * estado atual; o guia do agente, no inicial (`initialValues`).
+ */
+export function usageJsx(
+  name: string,
+  usage: {
+    controls: readonly PlaygroundControl[];
+    children?: string;
+    codeProps?: Record<string, string>;
+  },
+  values: UsageValues,
+  defaults: Record<string, unknown>,
+): string {
+  const fixed = Object.fromEntries(
+    Object.entries(usage.codeProps ?? {}).map(([prop, value]) => [prop, jsxCode(value)]),
+  );
+  const { code } = propsOf(usage.controls, values, defaults);
+  return toJsx(name, { ...fixed, ...code }, defaults, usage.children);
 }

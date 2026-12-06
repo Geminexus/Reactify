@@ -11,11 +11,10 @@ import { use, useEffect, useId, useRef, useState, type ComponentType } from "rea
 import { apiDefaults, loadApiDoc } from "../api/api-doc";
 import type { PlaygroundControl } from "../doc/define";
 import { useSiteLocale } from "../i18n";
-import { jsxCode, toJsx } from "../lib/to-jsx";
 import { flush } from "./code-view";
 import { APP_HEIGHT } from "./example-target";
 import type { UsageReadyMessage, UsageValues, UsageValuesMessage } from "./frame-query";
-import { initialValues, propsOf } from "./usage-values";
+import { initialValues, propsOf, usageJsx } from "./usage-values";
 
 /** O endereço do Uso de casca no iframe, no tema e no idioma da página (barra no fim, como o `/_exemplo`). */
 export function usageHref(slug: string, theme: "light" | "dark", lang: string): string {
@@ -179,17 +178,14 @@ export function UsagePlayground({
   const [values, setValues] = useState(() => initialValues(controls, defaults));
   const [more, setMore] = useState(false);
   const moreId = useId();
-  const { live, code } = propsOf(controls, values, defaults);
+  const { live } = propsOf(controls, values, defaults);
   const Component = component as ComponentType<Record<string, unknown>>;
   const [first, ...rest] = controls;
   const set = (prop: string) => (value: string | boolean) =>
     setValues((current) => ({ ...current, [prop]: value }));
-  const fixed = Object.fromEntries(
-    Object.entries(codeProps ?? {}).map(([prop, value]) => [prop, jsxCode(value)]),
-  );
   const codeBlock = (
     <CodeBlock
-      code={toJsx(name, { ...fixed, ...code }, defaults, children)}
+      code={usageJsx(name, { controls, children, codeProps }, values, defaults)}
       language="tsx"
       title={text.code}
       wrap

@@ -100,6 +100,14 @@ os testes das stories; o site é onde mora o guia.
   `/api/types/<chave>.json` por tipo citado na API e o índice
   `/api/index.json` (`version`, que muda quando o formato quebra,
   `components`, `primitives` e `types`). O `llms.txt` anuncia os quatro.
+- **Guia do agente** (`/guia-do-agente.md`, citado no `llms.txt`): a tabela
+  "qual peça usar para quê" (peça, `summary` da página, import) e o exemplo
+  mínimo de cada peça (o código do Uso no estado inicial), gerados das
+  páginas de componente (`app/llms/agent-guide.ts`). O mesmo texto fica no
+  `AGENTS.md` do pacote, entre `<!-- guia-do-agente:inicio -->` e
+  `<!-- guia-do-agente:fim -->`: mudou `summary`, Uso ou `members` de uma
+  página, rode `make docs:agent-guide`; o `make test:docs` reprova o
+  `AGENTS.md` fora de sincronia.
 - **Idioma de teste.** O `test:docs` gera o `build-e2e` com
   `DOCS_TEST_LOCALE=1`, que liga o `en` de teste (`app/i18n/test-en.ts`) para
   as jornadas de idioma, e a base `/Reactify/`. Esse build não é o

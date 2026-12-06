@@ -161,6 +161,8 @@ export interface LlmsMessages {
    * uma página, para mostrar o formato) já vêm com a base do build.
    */
   intro: (links: { full: string; components: string; example: string }) => string;
+  /** A linha do guia do agente (qual peça usar para quê), com o link já com a base. */
+  agentGuide: (href: string) => string;
   /** A seção das páginas de API no `llms.txt`. */
   api: string;
   /** O link do JSON na página de API em Markdown. */
@@ -369,6 +371,8 @@ export const ptBR: SiteMessages = {
       "Kit de UI para React (@geminexus/reactify): casca, formulário, dados e feedback, com tema por tokens e customização em camadas.",
     intro: ({ full, components, example }) =>
       `Cada página tem a versão em Markdown no mesmo endereço, sem a barra final e com \`.md\` no fim (\`${example}\`). A doc inteira num arquivo: [llms-full.txt](${full}). Só os componentes: [llms-components.txt](${components}).`,
+    agentGuide: (href) =>
+      `Para escolher a peça: o [guia do agente](${href}) diz qual componente usar para quê, com o import e um exemplo mínimo de cada um.`,
     api: "API",
     apiJson: (href) => `A mesma API em JSON: [${href}](${href}).`,
     types: "Tipos",
