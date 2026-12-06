@@ -76,6 +76,22 @@ describe("agentGuide", () => {
     expect(shell).toContain('import { AppShell, Button } from "@geminexus/reactify";');
   });
 
+  // `Page` no meio de um texto não é a peça: só a tag `<Page` ou a chamada
+  // de função (nome minúsculo) entram no import.
+  it("o import não confunde o nome da peça com o mesmo nome num texto ou num prefixo", () => {
+    const text = agentGuide([
+      { name: "Page", purpose: "Página.", from: "@geminexus/reactify", usage: "" },
+      { name: "Chip", purpose: "Rótulo.", from: "@geminexus/reactify", usage: "" },
+      {
+        name: "Button",
+        purpose: "Ação.",
+        from: "@geminexus/reactify",
+        usage: '<Button label="Abrir Page (nova)" icon={<ChipGroupIcon />} />',
+      },
+    ]);
+    expect(text).toContain('import { Button } from "@geminexus/reactify";');
+  });
+
   it("não leva link Markdown: o guia vale fora do site", () => {
     expect(guide).not.toMatch(/\]\(/);
   });
@@ -110,6 +126,8 @@ describe("agentGuideEntries", () => {
     ["TextField", api("TextField")],
     ["TextareaField", api("TextareaField")],
     ["Interna", api("Interna", [], { internal: true })],
+    ["Chip", api("Chip", [{ name: "label", required: true }])],
+    ["Row", api("Row")],
   ]);
   const entries = (docs: GuideDoc[]) => agentGuideEntries(docs, (name) => apis.get(name));
 
@@ -156,6 +174,32 @@ describe("agentGuideEntries", () => {
     expect(entries([ok])[0].usage).toContain("aside={<Resumo />}");
   });
 
+  // O `<ChipGroup` vem antes do `<Chip` no código: a conferência lê a tag
+  // da peça, não a de outra com o mesmo prefixo.
+  it("confere a tag da própria peça, não a de outra com o mesmo prefixo", () => {
+    const chip: GuideDoc = {
+      name: "Chip",
+      slug: "chip",
+      summary: "Rótulo.",
+      usage: { controls: [] },
+      agent: { usage: '<ChipGroup>\n  <Chip label="Pago" />\n</ChipGroup>' },
+    };
+    expect(entries([chip])[0].usage).toContain('<Chip label="Pago" />');
+  });
+
+  // Com spread, o build não sabe o que o objeto leva: a mensagem diz que a
+  // prop obrigatória tem de estar escrita.
+  it("o Uso com spread sem a prop obrigatória lança dizendo para escrevê-la", () => {
+    const split: GuideDoc = {
+      name: "SplitLayout",
+      slug: "split-layout",
+      summary: "Conteúdo e lateral.",
+      usage: { controls: [] },
+      agent: { usage: "<SplitLayout {...props}>\n  <Itens />\n</SplitLayout>" },
+    };
+    expect(() => entries([split])).toThrow(/spread.*escreva/);
+  });
+
   it("a peça sem ApiDoc lança; a página de peça interna fica fora", () => {
     expect(() => entries([{ ...button, name: "Sumida" }])).toThrow(/Sumida.*ApiDoc/);
     expect(entries([{ ...button, name: "Interna" }])).toEqual([]);
@@ -163,9 +207,21 @@ describe("agentGuideEntries", () => {
 
   // A frase da página agrupada fala da família; a linha da peça principal
   // diz o que ela é, pela 1ª frase do TSDoc.
-  it("na página com membros, a peça principal usa a 1ª frase do TSDoc", () => {
+  // A página de família (título próprio, "Campos de texto") fala do grupo;
+  // a página de uma peça com membros (Row com Col e Container) fala da peça,
+  // e o summary dela segue.
+  it("na página de família, a peça principal usa a 1ª frase do TSDoc", () => {
+    const row: GuideDoc = {
+      name: "Row",
+      slug: "row",
+      summary: "Grade de 12 colunas, com Col e Container.",
+      usage: { controls: [] },
+      members: [{ name: "TextareaField", text: "Texto longo." }],
+    };
+    expect(entries([row])[0].purpose).toBe("Grade de 12 colunas, com Col e Container.");
     const family: GuideDoc = {
       name: "TextField",
+      title: "Campos de texto",
       slug: "campos-de-texto",
       summary: "Digitar texto, senha e dinheiro.",
       usage: { controls: [] },

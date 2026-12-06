@@ -103,11 +103,27 @@ os testes das stories; o site é onde mora o guia.
 - **Guia do agente** (`/guia-do-agente.md`, citado no `llms.txt`): a tabela
   "qual peça usar para quê" (peça, `summary` da página, import) e o exemplo
   mínimo de cada peça (o código do Uso no estado inicial), gerados das
-  páginas de componente (`app/llms/agent-guide.ts`). O mesmo texto fica no
-  `AGENTS.md` do pacote, entre `<!-- guia-do-agente:inicio -->` e
-  `<!-- guia-do-agente:fim -->`: mudou `summary`, Uso ou `members` de uma
-  página, rode `make docs:agent-guide`; o `make test:docs` reprova o
-  `AGENTS.md` fora de sincronia.
+  páginas de componente (`app/llms/agent-guide.ts`). Na página de família
+  (com `title` e `members`), a linha da peça principal sai da 1ª frase do
+  TSDoc dela. O mesmo texto fica no `AGENTS.md` do pacote, entre
+  `<!-- guia-do-agente:inicio -->` e `<!-- guia-do-agente:fim -->`: mudou
+  `summary`, Uso, `members` ou `agent` de uma página, rode
+  `make docs:agent-guide`; o `make test:docs` reprova o `AGENTS.md` fora de
+  sincronia.
+  - **O código do Uso tem de compilar no app de quem copia.** O build
+    reprova o Uso que não escreve uma prop obrigatória da peça (`required`
+    no `ApiDoc`; `children` conta pelo conteúdo entre as tags) e diz o
+    arquivo e a prop. A correção é pôr a prop em `usage.codeProps` (ou
+    `usage.children`): o preview desenha o mesmo, e o código mostrado no
+    site também melhora. Spread (`{...props}`) não conta como prop escrita,
+    porque o build não sabe o que o objeto leva: escreva a prop na tag.
+  - **`agent`** dá ao guia o que o Uso não dá. `agent.usage` é o código do
+    exemplo mínimo no lugar do Uso, quando o Uso desenha outra coisa;
+    `agent.usage: false` tira o exemplo (o host que o `KitProvider` já
+    monta, como o `Toaster`). `agent.extras` são as funções e classes
+    públicas sem página que a página ensina (`toast`, `confirm`,
+    `FormSubmitError`), cada uma com `name`, `text` (a frase da tabela) e
+    `usage` (o exemplo); o build reprova o `name` que não sai da raiz do kit.
 - **Idioma de teste.** O `test:docs` gera o `build-e2e` com
   `DOCS_TEST_LOCALE=1`, que liga o `en` de teste (`app/i18n/test-en.ts`) para
   as jornadas de idioma, e a base `/Reactify/`. Esse build não é o
@@ -121,8 +137,10 @@ Para dar página a um componente:
    genérico.
 3. Crie `content/pt-BR/componentes/<slug>.doc.tsx` com `defineComponentDoc`
    (modelo: `button.doc.tsx`): `name`, `slug`, `category`, `summary`, a
-   `thumbnail`, o playground (`usage`), as peças da `api` (e os `members`), a
-   anatomia, o guia com os exemplos e o `related`.
+   `thumbnail`, o playground (`usage`, com as props obrigatórias no código
+   por `codeProps`), as peças da `api` (e os `members`), a anatomia, o guia
+   com os exemplos, o `related` e, quando o Uso não serve de exemplo para o
+   agente ou a página ensina uma função sem página, o `agent`.
 4. Rode `make check:fast` a cada edição (inclui o `make docs:check`) e veja
    com `make docs:shots PAGES="/componentes/<slug>"` (390, 820 e 1440, claro e
    escuro; o resumo acusa corte, rolagem e erro de console). O
