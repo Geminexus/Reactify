@@ -61,18 +61,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Trilha até a página atual, a partir de links prontos.
-
-**Responsividade**
-- A trilha quebra linha quando não cabe; nenhum item some.
-- Cada item com link corta em 192px, com reticências; a página atual não tem teto e só corta quando não cabe na linha. A linha é a largura do contêiner: num pai que encolhe até o conteúdo (flex sem largura definida), dê largura à trilha (\`w-full\`). O nome inteiro abre num tooltip no mouse e no foco.
-- Abaixo de 640px de tela (\`sm\`), 6px entre item e separador; a partir de 640px, 8px.
-
-**Quando usar**
-- Hierarquia de dois ou mais níveis (cliente, pedido; projeto, documento).
-
-**Quando não usar**
-- Em página de primeiro nível: não há para onde voltar.`,
+        component:
+          "Trilha até a página atual, a partir de links prontos; o meio recolhe num menu com `maxItems`.",
       },
     },
   },

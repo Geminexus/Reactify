@@ -151,21 +151,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Busca e executa ações de qualquer ponto. Ctrl+K / ⌘K abre e fecha (também com o foco num campo), e o \`trigger\` abre por um botão, sem estado no app; o botão Fechar, Esc ou clique fora fecham, e o foco volta para onde estava. Enter executa o comando ativo e fecha (\`closeOnSelect={false}\` mantém aberta).
-
-A busca acha pelo rótulo, pelos sinônimos (\`keywords\`) e pela segunda linha (\`description\`), sem caixa nem acento. Para buscar no servidor, use \`filter={false}\`, \`onSearchChange\` e \`loading\`. Os comandos usados por último (\`recent\`) sobem para o grupo Recentes. O atalho de cada comando (\`shortcut\`) só aparece: quem o liga é o app.
-
-**Responsividade**
-- Abaixo de 768px de tela (\`md\`), a caixa fica a 16px do topo, longe do teclado virtual; a partir de 768px, desce para um terço da altura.
-- A partir de 640px (\`sm\`), a caixa tem no máximo 576px de largura; abaixo disso, ocupa a largura da tela menos a margem.
-- Os itens têm 44px de altura abaixo de 768px e 36px a partir de 768px.
-
-**Quando usar**
-- Muitas ações espalhadas pelo app que a pessoa conhece pelo nome.
-- Ir direto a um registro (cliente, pedido) buscado no servidor.
-
-**Quando não usar**
-- Para poucas ações de um item: use \`ActionMenu\`.`,
+        component: "Busca e executa ações de qualquer ponto, com Ctrl+K / ⌘K ou pelo `trigger`.",
       },
     },
   },
