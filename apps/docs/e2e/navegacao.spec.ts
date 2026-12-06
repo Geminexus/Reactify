@@ -53,6 +53,7 @@ test("celular: o menu abre pela barra do topo e leva à página", async ({ page 
 test("todos os componentes: o Tab passa só pelos cartões", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("componentes/");
+  // Seletor por marcação, não por papel: a conferência precisa de `closest("[inert]")`.
   const cardSelector = "section[aria-labelledby^='catalogo-'] li > a";
   const cards = page.locator(cardSelector);
   const count = await cards.count();

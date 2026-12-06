@@ -6,8 +6,8 @@ import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-she
 import { Drawer } from "@geminexus/reactify/components/shell/drawer/drawer";
 import { Page } from "@geminexus/reactify/components/shell/page/page";
 import { Container } from "@geminexus/reactify/components/shell/row/row";
-import { useMemo, type ReactNode } from "react";
-import { Outlet, useLocation, useMatches } from "react-router";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { Outlet, useLocation, useMatches, useNavigationType } from "react-router";
 
 import { pageTitle, useSiteLocale, type SiteMessages } from "../i18n";
 import { markdownHref } from "../llms/href";
@@ -77,12 +77,28 @@ function trail(entry: ContentEntry, nav: NavSection[], messages: SiteMessages): 
 }
 
 /**
+ * Leva à vista a âncora da URL ao chegar numa página por link (o cartão de um
+ * membro em "Todos os componentes" aponta para `/componentes/<slug>#<membro>`).
+ * O `ScrollRestoration` procura a âncora antes de a página nova terminar de
+ * desenhar e, sem achá-la, deixa a página no topo. Só na navegação PUSH: o
+ * voltar e o avançar mantêm a posição que o `ScrollRestoration` restaura.
+ */
+function useHashOnArrival(pathname: string) {
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== "PUSH" || window.location.hash === "") return;
+    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
+  }, [pathname, navigationType]);
+}
+
+/**
  * A casca das páginas da doc: barra do topo, menu lateral por seção, a
  * página (título, frase e aviso de fallback), o sumário à direita a partir de
  * `lg` e anterior/próxima no pé.
  */
 export default function DocLayout() {
   const { pathname } = useLocation();
+  useHashOnArrival(pathname);
   const { locale, messages } = useSiteLocale();
   const resolved = resolvePath(pathname, availablePages);
   const entry = findEntry(resolved.locale, resolved.slug);

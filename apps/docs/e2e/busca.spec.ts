@@ -30,6 +30,18 @@ test("acha o AutocompleteField na página dos campos de escolha", async ({ page 
   await expect(page.getByRole("heading", { name: "AutocompleteField" })).toBeVisible();
 });
 
+// Em "Todos os componentes", o cartão do campo leva à seção dele na página da família.
+test("o cartão do AutocompleteField leva à seção dele nos campos de escolha", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("componentes/");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^AutocompleteField\b/ })
+    .click();
+  await expect(page).toHaveURL(/\/Reactify\/componentes\/campos-de-escolha\/?#autocomplete-field$/);
+  await expect(page.getByRole("heading", { name: "AutocompleteField" })).toBeInViewport();
+});
+
 test("sem resultado, avisa e oferece todos os componentes", async ({ page }) => {
   await page.goto("comecar/instalacao/");
   await page.keyboard.press("Control+k");
