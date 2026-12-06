@@ -19,7 +19,7 @@ import type { KitMessages } from "../../../lib/messages";
 import { listItemPresence } from "../../../lib/presence";
 import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ListItem } from "./list-item";
@@ -158,6 +158,12 @@ export interface ListProps<R> extends KitCommonProps {
 /** As partes da List que aceitam classe em `classNames`. */
 export const listParts = ["item", "media", "actions", "details"] as const;
 export type ListPart = (typeof listParts)[number];
+
+/** Os atributos `data-*` estáveis da List (`StateAttribute`), em cada `item`. */
+export const listStates = [
+  { part: "item", attr: "data-selected", when: "O item atual (`selected`)." },
+  { part: "item", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+] as const satisfies readonly StateAttribute<ListPart>[];
 
 // As colunas da grade seguem a largura da própria lista (`gridColumnsClass`,
 // variantes `@kit-md:`). Só CSS: sem salto na primeira pintura.
@@ -453,6 +459,8 @@ function ListRow({
       {...listItemPresence()}
       aria-current={selected ? "true" : undefined}
       data-media={mediaBox ? "" : undefined}
+      data-selected={selected || undefined}
+      data-disabled={disabled || undefined}
       className={cn(
         itemVariants({
           layout,

@@ -15,7 +15,7 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from "../../../primitives/dropdown-menu";
-import type { ClassNames } from "../../../lib/customization";
+import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -45,6 +45,33 @@ import { useNavActive } from "./use-nav-active";
 export const navListParts = ["nav", "sectionLabel", "item", "submenu"] as const;
 export type NavListPart = (typeof navListParts)[number];
 
+/**
+ * O estado que a função de cada parte em `classNames` recebe, com os mesmos
+ * nomes dos `data-*` do item (`navListStates`). No `item`, o do próprio item
+ * (o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
+ * dono; no `nav` e no `sectionLabel`, os dois são sempre `false`.
+ */
+export interface NavListClassState {
+  active: boolean;
+  disabled: boolean;
+}
+
+/** Os atributos `data-*` estáveis da NavList (`StateAttribute`), no `item`. */
+export const navListStates = [
+  {
+    part: "item",
+    attr: "data-active",
+    when: "A página aberta, ou o grupo que a contém (o link também traz `aria-current`).",
+  },
+  {
+    part: "item",
+    attr: "data-disabled",
+    when: "Item indisponível (`disabled`), focável e sem navegar.",
+  },
+] as const satisfies readonly StateAttribute<NavListPart>[];
+
+const idle: NavListClassState = { active: false, disabled: false };
+
 export interface NavListProps extends KitCommonProps {
   /** As seções e os itens (`NavConfig`). */
   nav: NavConfig;
@@ -69,8 +96,12 @@ export interface NavListProps extends KitCommonProps {
   label?: string;
   /** Classes extras da raiz (o `<nav>`); somam às do kit e às da parte `nav`. */
   className?: string;
-  /** Classes por parte (`navListParts`); somam às do kit. */
-  classNames?: ClassNames<NavListPart>;
+  /**
+   * Classes por parte (`navListParts`); somam às do kit. Cada parte aceita
+   * texto ou função do estado (`NavListClassState`):
+   * `{ item: ({ active }) => (active ? "text-primary" : undefined) }`.
+   */
+  classNames?: ClassNames<NavListPart, NavListClassState>;
 }
 
 const itemClass = cn(
@@ -107,7 +138,7 @@ export function NavList(allProps: NavListProps) {
   return (
     <nav
       aria-label={label ?? messages.mainNavigation}
-      className={cn("flex flex-col", classNames?.nav, className)}
+      className={cn("flex flex-col", resolvePartClass(classNames?.nav, idle), className)}
     >
       {nav.map((section) => (
         <div key={section.id} className="flex flex-col gap-0.5 py-2 first:pt-0">
@@ -115,7 +146,7 @@ export function NavList(allProps: NavListProps) {
             <p
               className={cn(
                 "px-3 pb-1 text-caption uppercase text-muted-foreground",
-                classNames?.sectionLabel,
+                resolvePartClass(classNames?.sectionLabel, idle),
               )}
             >
               {section.label}
@@ -142,13 +173,22 @@ export function NavList(allProps: NavListProps) {
 interface EntryProps {
   activeId: string | undefined;
   collapsed: boolean;
-  classNames: ClassNames<NavListPart> | undefined;
+  classNames: NavListProps["classNames"];
+}
+
+// As marcas de estado do item (`navListStates`), presentes só quando verdadeiras.
+function stateMarks({ active, disabled }: NavListClassState) {
+  return {
+    ...(active ? { "data-active": "" } : {}),
+    ...(disabled ? { "data-disabled": "" } : {}),
+  };
 }
 
 function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { item: NavLink }) {
   const { linkRenderer: renderLink, messages } = useKit();
   // Desabilitado nunca é a página aberta, nem com o `activeId` apontando para ele.
   const active = item.id === activeId && !item.disabled;
+  const state = { active, disabled: Boolean(item.disabled) };
   const reason = disabledReason(item.disabled);
   const link = renderNavLink(
     renderLink,
@@ -160,8 +200,9 @@ function NavLinkEntry({ item, activeId, collapsed, classNames }: EntryProps & { 
         active && activeLinkClass,
         active && !collapsed && "ps-4",
         collapsed && collapsedClass,
-        classNames?.item,
+        resolvePartClass(classNames?.item, state),
       ),
+      ...stateMarks(state),
       ...(active ? { "aria-current": "page" as const } : {}),
       ...(collapsed ? { "aria-label": navItemName(item.label, item.badge, messages) } : {}),
       ...(item["data-testid"] ? { "data-testid": item["data-testid"] } : {}),
@@ -202,7 +243,11 @@ function NavActionEntry({ item, collapsed, classNames }: EntryProps & { item: Na
         onClick={item.onSelect}
         aria-label={collapsed ? item.label : undefined}
         data-testid={item["data-testid"]}
-        className={cn(itemClass, collapsed && collapsedClass, classNames?.item)}
+        className={cn(
+          itemClass,
+          collapsed && collapsedClass,
+          resolvePartClass(classNames?.item, idle),
+        )}
       >
         <ItemContent icon={item.icon} label={item.label} badge={undefined} collapsed={collapsed} />
       </button>
@@ -215,6 +260,7 @@ function NavActionEntry({ item, collapsed, classNames }: EntryProps & { item: Na
 // essa chave para devolver o foco.
 function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: NavGroup }) {
   const active = groupContains(group, activeId);
+  const state = { active, disabled: false };
   const [open, setOpen] = useState(active);
   // O ativo passou a ser filho deste grupo (navegação por fora da lista): abre,
   // sem impedir que a pessoa o feche depois (ajuste de estado no render).
@@ -229,7 +275,12 @@ function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: N
         data-nav-id={group.id}
         data-active={active || undefined}
         data-testid={group["data-testid"]}
-        className={cn("group/nav-group", itemClass, active && activeGroupClass, classNames?.item)}
+        className={cn(
+          "group/nav-group",
+          itemClass,
+          active && activeGroupClass,
+          resolvePartClass(classNames?.item, state),
+        )}
       >
         <ItemContent icon={group.icon} label={group.label} badge={group.badge} collapsed={false} />
         <KitIcon
@@ -237,7 +288,7 @@ function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: N
           className="transition-transform duration-(--duration-fast) group-data-panel-open/nav-group:rotate-180 motion-reduce:transition-none"
         />
       </CollapsibleTrigger>
-      <CollapsibleContent className={classNames?.submenu}>
+      <CollapsibleContent className={resolvePartClass(classNames?.submenu, state)}>
         <ul className="flex flex-col gap-0.5 pt-0.5 ps-7">
           {group.children.map((child) => (
             <li key={child.id}>
@@ -257,9 +308,11 @@ function ChildLink({
 }: Omit<EntryProps, "collapsed"> & { child: NavChildLink }) {
   const { linkRenderer: renderLink } = useKit();
   const active = child.id === activeId && !child.disabled;
+  const state = { active, disabled: Boolean(child.disabled) };
   const reason = disabledReason(child.disabled);
   const link = renderNavLink(renderLink, child, <ChildContent child={child} />, {
-    className: cn(itemClass, active && activeLinkClass, classNames?.item),
+    className: cn(itemClass, active && activeLinkClass, resolvePartClass(classNames?.item, state)),
+    ...stateMarks(state),
     ...(active ? { "aria-current": "page" as const } : {}),
     ...(child["data-testid"] ? { "data-testid": child["data-testid"] } : {}),
   });
@@ -273,17 +326,21 @@ function ChildLink({
 function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { group: NavGroup }) {
   const { linkRenderer: renderLink, messages } = useKit();
   const active = groupContains(group, activeId);
+  const state = { active, disabled: false };
   const items = group.children.map((child) => {
     const content = <ChildContent child={child} />;
     if (child.disabled) {
       // Sem `href`: o item do menu segue focável e descrito pelo motivo, mas
-      // não navega nem é ativo.
+      // não navega nem é ativo. O `data-disabled` vem do Base UI.
       return (
         <DisabledFlyoutItem
           key={child.id}
           child={child}
           content={content}
-          className={cn("min-h-11 text-ui md:min-h-9", classNames?.item)}
+          className={cn(
+            "min-h-11 text-ui md:min-h-9",
+            resolvePartClass(classNames?.item, { active: false, disabled: true }),
+          )}
         />
       );
     }
@@ -297,11 +354,15 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
           renderLink,
           child,
           content,
-          current ? { "aria-current": "page" } : {},
+          current ? { "aria-current": "page", "data-active": "" } : {},
         )}
         closeOnClick
         data-testid={child["data-testid"]}
-        className={cn("min-h-11 text-ui md:min-h-9", current && "font-semibold", classNames?.item)}
+        className={cn(
+          "min-h-11 text-ui md:min-h-9",
+          current && "font-semibold",
+          resolvePartClass(classNames?.item, { active: current, disabled: false }),
+        )}
       >
         {content}
       </DropdownMenuLinkItem>
@@ -324,7 +385,7 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
             "data-popup-open:bg-sidebar-accent data-popup-open:text-foreground",
             active && activeGroupClass,
             collapsed && collapsedClass,
-            classNames?.item,
+            resolvePartClass(classNames?.item, state),
           )}
         >
           <ItemContent
@@ -339,7 +400,7 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
       <DropdownMenuContent
         side="right"
         align="start"
-        className={cn("w-auto max-w-80 min-w-48", classNames?.submenu)}
+        className={cn("w-auto max-w-80 min-w-48", resolvePartClass(classNames?.submenu, state))}
       >
         {/* Recolhido, o botão não mostra o rótulo: ele vem no topo do menu. */}
         {collapsed ? (

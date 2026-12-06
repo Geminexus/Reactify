@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
-import { Chip } from "./chip";
+import { Chip, type ChipProps } from "./chip";
 
 describe("Chip com fechar", () => {
   it("o botão de fechar tem o nome das mensagens do kit e chama onClose uma vez", async () => {
@@ -298,5 +298,39 @@ describe("Chip repassa props nativas e style", () => {
       expect(root).toHaveStyle({ marginTop: "7px" });
       expect(root?.getAttribute("style")).toContain("--kit-color");
     }
+  });
+});
+
+describe("Chip com estado nas classes", () => {
+  it("cada parte recebe { selected, disabled, loading } e o estado troca a classe", () => {
+    const classNames: ChipProps["classNames"] = {
+      label: ({ selected, disabled }) =>
+        selected ? "rotulo-marcado" : disabled ? "rotulo-bloqueado" : "rotulo-solto",
+      prependIcon: ({ loading }) => (loading ? "icone-girando" : "icone-parado"),
+      close: ({ loading }) => (loading ? "fechar-ocupado" : "fechar-livre"),
+    };
+    const { rerender } = render(
+      <Chip onClick={() => {}} selected classNames={classNames}>
+        Pagos
+      </Chip>,
+    );
+    expect(screen.getByText("Pagos")).toHaveClass("rotulo-marcado");
+    expect(document.querySelector("[data-slot=icon-slot]")).toHaveClass("icone-parado");
+
+    rerender(
+      <Chip onClick={() => {}} disabled loading classNames={classNames}>
+        Pagos
+      </Chip>,
+    );
+    expect(screen.getByText("Pagos")).toHaveClass("rotulo-bloqueado");
+    expect(document.querySelector("[data-slot=icon-slot]")).toHaveClass("icone-girando");
+
+    rerender(
+      <Chip loading onClose={() => {}} classNames={classNames}>
+        Pagos
+      </Chip>,
+    );
+    expect(screen.getByText("Pagos")).toHaveClass("rotulo-solto");
+    expect(screen.getByRole("button", { name: "Remover" })).toHaveClass("fechar-ocupado");
   });
 });

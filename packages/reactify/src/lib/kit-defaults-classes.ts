@@ -15,7 +15,13 @@ import type { KitComponentName, KitDefaults } from "./kit-defaults";
  *
  * @internal
  */
-export const classStateComponents = new Set<KitComponentName>(["Button"]);
+export const classStateComponents = new Set<KitComponentName>([
+  "Button",
+  "Chip",
+  "ListItem",
+  "NavList",
+  "Tabs",
+]);
 
 type PartClasses = Record<string, ClassNameValue<unknown>>;
 

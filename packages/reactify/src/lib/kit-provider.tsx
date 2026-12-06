@@ -44,6 +44,14 @@ export interface LinkRenderProps extends Omit<ComponentProps<"a">, "href" | "chi
   "data-slot"?: string;
   "data-variant"?: string;
   "data-color"?: string;
+  /**
+   * Marcas de estado que o componente põe no link (`""` quando presentes): o
+   * item ativo da navegação, o desabilitado, o chip em andamento.
+   */
+  "data-active"?: string;
+  "data-disabled"?: string;
+  "data-loading"?: string;
+  "data-selected"?: string;
 }
 
 /**

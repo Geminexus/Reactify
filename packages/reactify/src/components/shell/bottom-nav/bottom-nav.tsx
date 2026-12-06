@@ -2,7 +2,7 @@ import { Fragment, type ComponentProps } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { renderNavLink } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
@@ -15,6 +15,16 @@ import { cn } from "../../../lib/utils";
 /** As partes da BottomNav, para `classNames`: `item` (cada link) e `more` (o botão Mais). */
 export const bottomNavParts = ["item", "more"] as const;
 export type BottomNavPart = (typeof bottomNavParts)[number];
+
+/** Os atributos `data-*` estáveis da BottomNav (`StateAttribute`), no `item`. */
+export const bottomNavStates = [
+  {
+    part: "item",
+    attr: "data-active",
+    when: "A página aberta (o link também traz `aria-current`).",
+  },
+  { part: "item", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+] as const satisfies readonly StateAttribute<BottomNavPart>[];
 
 /**
  * Folga que a barra inferior ocupa (altura da pílula, margem e a área segura
@@ -103,7 +113,8 @@ export function BottomNav(allProps: BottomNavProps) {
               active && "bg-accent font-semibold text-foreground",
               classNames?.item,
             ),
-            ...(active ? { "aria-current": "page" as const } : {}),
+            ...(active ? { "aria-current": "page" as const, "data-active": "" } : {}),
+            ...(link.disabled ? { "data-disabled": "" } : {}),
             ...(link["data-testid"] ? { "data-testid": link["data-testid"] } : {}),
           },
         );

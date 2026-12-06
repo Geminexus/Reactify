@@ -19,7 +19,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
-import { resolvePartClass, type ClassNames } from "../../../lib/customization";
+import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { resolveResponsive, withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
@@ -116,6 +116,20 @@ export function buttonStyle({
  */
 export const buttonParts = ["prependIcon", "appendIcon", "spinner", "success"] as const;
 export type ButtonPart = (typeof buttonParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do Button (`StateAttribute`), para o CSS e
+ * os testes de quem usa. `data-disabled` vem do Base UI.
+ */
+export const buttonStates = [
+  { part: "root", attr: "data-loading", when: "Em andamento (`loading`)." },
+  { part: "root", attr: "data-success", when: "O sucesso à vista (`success`)." },
+  {
+    part: "root",
+    attr: "data-disabled",
+    when: "Bloqueado: `disabled` (com ou sem motivo) ou carregando.",
+  },
+] as const satisfies readonly StateAttribute<ButtonPart>[];
 
 /**
  * As props do Button que aceitam valor por breakpoint (`{ base, sm, md, lg,

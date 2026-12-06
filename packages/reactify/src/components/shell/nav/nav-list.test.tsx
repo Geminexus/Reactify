@@ -5,7 +5,7 @@ import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { NavConfig } from "./nav";
-import { NavList } from "./nav-list";
+import { NavList, type NavListProps } from "./nav-list";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { enUSMessages } from "../../../lib/messages/en-US";
 
@@ -485,5 +485,41 @@ describe("NavList, item ativo pela rota", () => {
       "rel",
       "noopener noreferrer",
     );
+  });
+});
+
+describe("NavList com estado nas classes", () => {
+  it("o item recebe { active, disabled } em link, link desabilitado e grupo", () => {
+    const stateNav: NavConfig = [
+      {
+        id: "sales",
+        label: "Vendas",
+        items: [
+          { id: "orders", label: "Pedidos", href: "/pedidos" },
+          { id: "invoices", label: "Faturas", href: "/faturas", disabled: "Em manutenção" },
+          {
+            id: "catalog",
+            label: "Cadastros",
+            children: [{ id: "stock", label: "Estoque", href: "/estoque" }],
+          },
+        ],
+      },
+    ];
+    const classNames: NavListProps["classNames"] = {
+      item: ({ active, disabled }) =>
+        active ? "item-ativo" : disabled ? "item-bloqueado" : "item-comum",
+    };
+    const { rerender } = render(
+      <NavList nav={stateNav} activeId="orders" classNames={classNames} />,
+      { wrapper: RouterLinks },
+    );
+    expect(screen.getByRole("link", { name: "Pedidos" })).toHaveClass("item-ativo");
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveClass("item-bloqueado");
+    expect(screen.getByRole("button", { name: "Cadastros" })).toHaveClass("item-comum");
+
+    rerender(<NavList nav={stateNav} activeId="stock" classNames={classNames} />);
+    expect(screen.getByRole("link", { name: "Pedidos" })).toHaveClass("item-comum");
+    expect(screen.getByRole("button", { name: "Cadastros" })).toHaveClass("item-ativo");
+    expect(screen.getByRole("link", { name: "Estoque" })).toHaveClass("item-ativo");
   });
 });

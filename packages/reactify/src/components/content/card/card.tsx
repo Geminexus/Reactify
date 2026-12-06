@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { KitDefaults, useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -43,6 +43,15 @@ export const cardParts = [
   "loader",
 ] as const;
 export type CardPart = (typeof cardParts)[number];
+
+/** Os atributos `data-*` estáveis do Card (`StateAttribute`), na raiz. */
+export const cardStates = [
+  {
+    part: "root",
+    attr: "data-loading",
+    when: "Carregando (`loading`), com a barra no topo e `aria-busy`.",
+  },
+] as const satisfies readonly StateAttribute<CardPart>[];
 
 export interface CardProps
   extends Omit<ComponentProps<"div">, "title" | "className" | "children">, KitCommonProps {
@@ -445,6 +454,7 @@ export function Card(allProps: CardProps) {
       ref={breakpointsOf === "container" ? setElement : rest.ref}
       data-slot="card"
       data-variant={variant}
+      data-loading={loading || undefined}
       aria-labelledby={headingLevel && title != null ? headingId : rest["aria-labelledby"]}
       aria-busy={loading || rest["aria-busy"] || undefined}
       className={cn(

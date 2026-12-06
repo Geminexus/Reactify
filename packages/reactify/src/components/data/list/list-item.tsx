@@ -5,7 +5,7 @@ import type { Responsive } from "../../../lib/breakpoints";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 
 /** As props do ListItem que aceitam valor por breakpoint. */
@@ -62,14 +62,31 @@ export interface ListItemProps extends KitCommonProps {
   /**
    * Classes por parte (`listItemParts`): `media` (a casa da mídia ou do
    * ícone), `title`, `description`, `meta` e `actions`. A parte que não
-   * aparece não recebe classe.
+   * aparece não recebe classe. Cada parte aceita texto ou função do estado
+   * (`ListItemClassState`):
+   * `{ title: ({ selected }) => (selected ? "text-primary" : undefined) }`.
    */
-  classNames?: ClassNames<ListItemPart>;
+  classNames?: ClassNames<ListItemPart, ListItemClassState>;
+}
+
+/**
+ * O estado que a função de cada parte em `classNames` recebe, com os mesmos
+ * nomes dos `data-*` da raiz (`listItemStates`).
+ */
+export interface ListItemClassState {
+  selected: boolean;
+  disabled: boolean;
 }
 
 /** As partes do ListItem que aceitam classe em `classNames`. */
 export const listItemParts = ["media", "title", "description", "meta", "actions"] as const;
 export type ListItemPart = (typeof listItemParts)[number];
+
+/** Os atributos `data-*` estáveis do ListItem (`StateAttribute`), na raiz. */
+export const listItemStates = [
+  { part: "root", attr: "data-selected", when: "Item escolhido (`selected`)." },
+  { part: "root", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+] as const satisfies readonly StateAttribute<ListItemPart>[];
 
 /**
  * Conteúdo de um item de lista: ícone ou mídia, título, descrição, `meta`
@@ -113,6 +130,9 @@ export function ListItem(allProps: ListItemProps) {
   const densityClassName = useDensityClass(density, "row", "ListItem.density");
   // Desabilitado esmaece só estas partes: o motivo (na descrição) fica legível (AA).
   const faded = disabled && "opacity-50";
+  // O estado das classes por função, com os nomes dos `data-*` da raiz.
+  const state: ListItemClassState = { selected, disabled };
+  const part = (name: ListItemPart) => resolvePartClass(classNames?.[name], state);
   return (
     // Sem `gap-x`: coluna vazia (sem mídia, sem ponta) não deixa vão. O
     // espaço entre as colunas é margem da mídia e da ponta.
@@ -130,7 +150,7 @@ export function ListItem(allProps: ListItemProps) {
       {media ? (
         <div
           data-slot="list-item-media"
-          className={cn("col-start-1 row-span-2 row-start-1 mr-3", faded, classNames?.media)}
+          className={cn("col-start-1 row-span-2 row-start-1 mr-3", faded, part("media"))}
         >
           {media}
         </div>
@@ -140,7 +160,7 @@ export function ListItem(allProps: ListItemProps) {
             "col-start-1 row-span-2 row-start-1 mr-3 h-lh text-ui",
             selected ? "text-foreground" : "text-muted-foreground",
             faded,
-            classNames?.media,
+            part("media"),
           )}
         >
           {icon}
@@ -155,7 +175,7 @@ export function ListItem(allProps: ListItemProps) {
           "col-start-2 row-start-1 text-ui text-foreground [overflow-wrap:anywhere]",
           selected && "font-semibold",
           faded,
-          classNames?.title,
+          part("title"),
         )}
       >
         {title}
@@ -173,7 +193,7 @@ export function ListItem(allProps: ListItemProps) {
               data-slot="list-item-meta"
               className={cn(
                 "flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums",
-                classNames?.meta,
+                part("meta"),
               )}
             >
               {meta}
@@ -189,7 +209,7 @@ export function ListItem(allProps: ListItemProps) {
               className={cn(
                 "flex shrink-0 items-center gap-1",
                 disabled && "opacity-50 [&_[data-disabled]]:opacity-100!",
-                classNames?.actions,
+                part("actions"),
               )}
             >
               {actions}
@@ -205,7 +225,7 @@ export function ListItem(allProps: ListItemProps) {
               data-slot="list-item-description"
               className={cn(
                 "text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground",
-                classNames?.description,
+                part("description"),
               )}
             >
               {description}

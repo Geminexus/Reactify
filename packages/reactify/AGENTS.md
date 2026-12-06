@@ -130,6 +130,14 @@ Objetos inline e iguais não recriam o contexto; função inline sim (passe o
 `density`, `rounded`), `className`, `classNames` (por parte), `slots`
 (conteúdo por parte) e `icons`.
 
+Nas peças com estado (Button, Chip, ListItem, NavList, Tabs), cada parte de
+`classNames` aceita também uma função do estado:
+`classNames={{ label: ({ selected }) => (selected ? "font-semibold" : undefined) }}`.
+O estado usa os nomes dos atributos `data-*` estáveis da peça, listados em
+`<nome>States` (`chipStates`, `tabsStates`…): para estilizar só por CSS, use
+`data-selected:` no Tailwind ou `[data-selected]`. Booleano é presente só
+quando verdadeiro.
+
 ### Ícones
 
 `icons` troca os ícones que o kit desenha, por papel (`close`, `check`,
