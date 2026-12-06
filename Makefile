@@ -277,9 +277,15 @@ storybook\:build: tools-image ## Gera a bancada estática (apps/storybook/storyb
 
 # `storybook:tools` acha a bancada pelo registro de instâncias em
 # `.cache/storybook-state` e fala com ela pela rede do host.
-storybook\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
-	$(if $(findstring test,$(ARGS)),$(HRUN),$(RUN)) --network host $(SB_STATE) $(TOOLS_IMAGE) \
-	  pnpm --filter $(STORYBOOK) exec storybook tools $(ARGS)
+#
+# `test …` roda sem a bancada (`--no-attach`), no próprio container, que leva
+# o Chromium junto ao terminar. Ligado à bancada, o teste rodava no Vitest que
+# ela mantém vivo, e cada rodada deixava abas do Chromium lá dentro (10
+# processos e ~4 GB depois de um dia de agentes).
+SB_TEST := $(filter test,$(firstword $(ARGS)))
+storybook\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list"; "test run …" roda sem a bancada)
+	$(if $(SB_TEST),$(HRUN),$(RUN)) --network host $(SB_STATE) $(TOOLS_IMAGE) \
+	  pnpm --filter $(STORYBOOK) exec storybook tools $(if $(SB_TEST),--no-attach) $(ARGS)
 
 storybook\:skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
 	$(PNPM) --filter $(STORYBOOK) exec storybook skills $(ARGS)

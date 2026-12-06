@@ -98,7 +98,10 @@ dia:
   `check:fast`, `docs:shots`, `storybook:tools` com `test`) entram numa fila da
   máquina: no máximo `HEAVY_SLOTS` (padrão 2) ao mesmo tempo, os outros
   esperam (`scripts/heavy-slot.sh`). Todo container tem teto de memória
-  (`TOOLS_MEMORY`, padrão 8g). Vários agentes na mesma árvore podem rodar
+  (`TOOLS_MEMORY`, padrão 8g), inclusive a bancada e o site de dev (o teto
+  vale a partir do próximo `make storybook:up`/`docs:up`); o
+  `storybook:tools ARGS="test …"` roda sem a bancada e leva o Chromium junto
+  ao terminar. Vários agentes na mesma árvore podem rodar
   juntos sem derrubar o host.
 
 Portas: bancada **16106**, playground **16107**, site **16108**. Conflito de
