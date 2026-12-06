@@ -1,0 +1,275 @@
+import {
+  AutocompleteField,
+  CheckboxField,
+  RadioField,
+  SelectField,
+  SliderField,
+  SwitchField,
+  type FieldVariant,
+  type KitDensity,
+} from "@geminexus/reactify";
+
+import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { customers } from "../../../examples/campos-de-escolha/clientes";
+import { deliveryOptions, orderStatuses } from "../../../examples/campos-de-escolha/pedidos";
+import avisoAoCliente from "../../../examples/campos-de-escolha/aviso-ao-cliente.example.tsx?raw";
+import avisoAoClienteFormulario from "../../../examples/campos-de-escolha/aviso-ao-cliente-formulario.tsx?raw";
+import cliente from "../../../examples/campos-de-escolha/cliente.example.tsx?raw";
+import clienteFormulario from "../../../examples/campos-de-escolha/cliente-formulario.tsx?raw";
+import clientes from "../../../examples/campos-de-escolha/clientes.ts?raw";
+import desabilitado from "../../../examples/campos-de-escolha/desabilitado.example.tsx?raw";
+import descontoMaximo from "../../../examples/campos-de-escolha/desconto-maximo.example.tsx?raw";
+import descontoMaximoFormulario from "../../../examples/campos-de-escolha/desconto-maximo-formulario.tsx?raw";
+import erro from "../../../examples/campos-de-escolha/erro.example.tsx?raw";
+import formaDeEntrega from "../../../examples/campos-de-escolha/forma-de-entrega.example.tsx?raw";
+import formaDeEntregaFormulario from "../../../examples/campos-de-escolha/forma-de-entrega-formulario.tsx?raw";
+import notaPorEmail from "../../../examples/campos-de-escolha/nota-por-email.example.tsx?raw";
+import notaPorEmailFormulario from "../../../examples/campos-de-escolha/nota-por-email-formulario.tsx?raw";
+import pedidos from "../../../examples/campos-de-escolha/pedidos.ts?raw";
+import produtosDoKit from "../../../examples/campos-de-escolha/produtos-do-kit.example.tsx?raw";
+import somenteLeitura from "../../../examples/campos-de-escolha/somente-leitura.example.tsx?raw";
+import statusDoPedido from "../../../examples/campos-de-escolha/status-do-pedido.example.tsx?raw";
+import statusDoPedidoFormulario from "../../../examples/campos-de-escolha/status-do-pedido-formulario.tsx?raw";
+import transportadora from "../../../examples/campos-de-escolha/transportadora.example.tsx?raw";
+
+const hint = "O cliente recebe um aviso a cada troca.";
+
+// O Uso desenha o status do pedido; o código traz as props fixas e as dos controles.
+function OrderStatus(props: {
+  variant?: FieldVariant;
+  density?: KitDensity;
+  required?: boolean;
+  readonly?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  return (
+    <SelectField
+      {...props}
+      className="w-72 max-w-full"
+      label="Status do pedido"
+      options={orderStatuses}
+      defaultValue="picking"
+      hint={hint}
+    />
+  );
+}
+
+export default defineComponentDoc({
+  name: "SelectField",
+  title: "Campos de escolha",
+  slug: "campos-de-escolha",
+  category: "formulario",
+  summary:
+    "Escolher entre opções: lista, busca, botões de opção, caixa de marcar, chave e faixa. Cada campo serve solto, com `value` e `onChange`, ou no `FormBuilder`, pelo `type`.",
+  thumbnail: (
+    <SelectField
+      className="w-72"
+      label="Status do pedido"
+      options={orderStatuses}
+      defaultValue="picking"
+      hint={hint}
+    />
+  ),
+  thumbnailScale: 0.75,
+  usage: {
+    component: OrderStatus,
+    codeProps: {
+      label: '"Status do pedido"',
+      options: "orderStatuses",
+      defaultValue: '"picking"',
+      hint: `"${hint}"`,
+    },
+    controls: [
+      { prop: "variant", kind: "segment", options: ["outlined", "filled"] },
+      {
+        prop: "density",
+        kind: "segment",
+        options: ["compact", "default", "comfortable"],
+        initial: "default",
+      },
+      { prop: "required", kind: "switch" },
+      { prop: "readonly", kind: "switch" },
+      { prop: "disabled", kind: "switch" },
+      { prop: "loading", kind: "switch" },
+    ],
+  },
+  api: [
+    "SelectField",
+    "AutocompleteField",
+    "RadioField",
+    "CheckboxField",
+    "SwitchField",
+    "SliderField",
+  ],
+  members: [
+    {
+      name: "AutocompleteField",
+      text: "Busca entre muitas opções enquanto digita, sem caixa nem acento. Digite “bom”.",
+      example: exampleRef("campos-de-escolha-cliente", {
+        "convencional.tsx": cliente,
+        "schema.tsx": clienteFormulario,
+        "clientes.ts": clientes,
+      }),
+      thumbnail: (
+        <AutocompleteField
+          className="w-72"
+          label="Cliente"
+          options={customers}
+          defaultValue="c-104"
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "RadioField",
+      text: "Poucas opções, todas à vista, cada uma com uma linha de apoio. Uma parada de Tab; as setas trocam a marcada.",
+      example: exampleRef("campos-de-escolha-forma-de-entrega", {
+        "convencional.tsx": formaDeEntrega,
+        "schema.tsx": formaDeEntregaFormulario,
+        "pedidos.ts": pedidos,
+      }),
+      thumbnail: (
+        <RadioField
+          className="w-72"
+          label="Forma de entrega"
+          options={deliveryOptions}
+          defaultValue="standard"
+        />
+      ),
+      thumbnailScale: 0.6,
+    },
+    {
+      name: "CheckboxField",
+      text: "Um sim ou não que vale no envio, com a explicação ao lado. Com `options`, vira um grupo de caixas e o valor, a lista das marcadas.",
+      example: exampleRef("campos-de-escolha-nota-por-email", {
+        "convencional.tsx": notaPorEmail,
+        "schema.tsx": notaPorEmailFormulario,
+      }),
+      thumbnail: (
+        <CheckboxField
+          className="w-72"
+          label="Enviar a nota fiscal por e-mail"
+          hint="Vai para compras@bompreco.com.br."
+          defaultValue
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "SwitchField",
+      text: "Liga e desliga uma preferência que vale na hora: aqui, cada troca já salva.",
+      example: exampleRef("campos-de-escolha-aviso-ao-cliente", {
+        "convencional.tsx": avisoAoCliente,
+        "schema.tsx": avisoAoClienteFormulario,
+      }),
+      thumbnail: (
+        <SwitchField
+          className="w-72"
+          label="Avisar o cliente a cada mudança de status"
+          hint="Por e-mail e WhatsApp."
+          defaultValue
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "SliderField",
+      text: "Um número numa faixa, arrastando ou pelas setas, com marcas e o valor no balão. Com `range`, dois polegares e o valor `[de, até]`.",
+      example: exampleRef("campos-de-escolha-desconto-maximo", {
+        "convencional.tsx": descontoMaximo,
+        "schema.tsx": descontoMaximoFormulario,
+      }),
+      thumbnail: (
+        <SliderField
+          className="w-72"
+          label="Desconto máximo no pedido"
+          min={0}
+          max={30}
+          defaultValue={12}
+          marks={[
+            { value: 0, label: "0%" },
+            { value: 30, label: "30%" },
+          ]}
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+  ],
+  guide: {
+    props: [
+      {
+        title: "Solto ou no formulário",
+        text: 'O mesmo campo nos dois modos: solto, com `defaultValue` e `onChange` (que recebe o valor, nunca o evento); no `FormBuilder`, uma entrada `type: "select"`, com a validação do schema zod. Troque o status.',
+        example: exampleRef("campos-de-escolha-status-do-pedido", {
+          "convencional.tsx": statusDoPedido,
+          "schema.tsx": statusDoPedidoFormulario,
+          "pedidos.ts": pedidos,
+        }),
+      },
+      {
+        title: "Várias escolhas e grupos",
+        text: "Com `multiple`, o valor é a lista dos `value` e a lista segue aberta a cada escolha; o gatilho mostra dois rótulos e “+N”. A opção com `group` vai para o grupo dela; com `disabled`, aparece sem poder ser escolhida.",
+        example: exampleRef("campos-de-escolha-produtos-do-kit", {
+          "produtos-do-kit.tsx": produtosDoKit,
+          "pedidos.ts": pedidos,
+        }),
+      },
+      {
+        title: "Carregando as opções",
+        text: "Com `loading`, um traço anda pela borda enquanto as opções chegam da API; o campo segue focável. Use Restaurar para carregar de novo.",
+        example: exampleRef("campos-de-escolha-transportadora", {
+          "transportadora.tsx": transportadora,
+        }),
+      },
+      {
+        title: "Somente leitura",
+        text: "Com `readonly`, o valor fica visível e focável, sem edição: a moldura fica tracejada, a lista não abre e a chave não vira.",
+        example: exampleRef("campos-de-escolha-somente-leitura", {
+          "somente-leitura.tsx": somenteLeitura,
+          "clientes.ts": clientes,
+          "pedidos.ts": pedidos,
+        }),
+      },
+      {
+        title: "Desabilitado, com o motivo",
+        text: "Com `disabled`, o campo esmaece e sai do Tab. Diga o motivo na `hint`: ela segue legível e é a descrição acessível do controle.",
+        example: exampleRef("campos-de-escolha-desabilitado", {
+          "desabilitado.tsx": desabilitado,
+          "clientes.ts": clientes,
+          "pedidos.ts": pedidos,
+        }),
+      },
+      {
+        title: "Erro",
+        text: "`error` mostra a mensagem com ícone sob o campo e marca o controle como inválido. No `FormBuilder`, o erro sai do schema sozinho.",
+        example: exampleRef("campos-de-escolha-erro", {
+          "erro.tsx": erro,
+          "clientes.ts": clientes,
+          "pedidos.ts": pedidos,
+        }),
+      },
+    ],
+    examples: [],
+  },
+  a11y: {
+    keys: [
+      {
+        keys: ["↑", "↓"],
+        action: "Na lista aberta, anda entre as opções; no grupo de opção, troca a marcada.",
+      },
+      { keys: ["Enter"], action: "Escolhe a opção em destaque e fecha a lista." },
+      { keys: ["Espaço"], action: "Marca a caixa ou vira a chave." },
+      { keys: ["Esc"], action: "Fecha a lista sem trocar o valor." },
+      { keys: ["←", "→"], action: "Na faixa, move o polegar um passo." },
+    ],
+    notes: [
+      "Cada campo liga o rótulo, a ajuda e o erro ao controle; o erro entra na descrição acessível.",
+      "O grupo de opção é uma parada de Tab só; as setas andam dentro dele.",
+      "Com `required`, o controle leva `aria-required` e o rótulo, a marca; quem valida é o schema.",
+    ],
+  },
+  related: ["FormBuilder", "TextField", "DateField", "FileField"],
+  whenToUse:
+    "- Até 5 opções que cabem à vista: **RadioField**.\n- Mais que isso: **SelectField**; acima de 15, ou com busca no servidor, **AutocompleteField**.\n- Preferência que vale na hora: **SwitchField**; aceite que vale no envio: **CheckboxField**.\n- Um número numa faixa conhecida: **SliderField**; um número exato, o **NumberField**.",
+});
