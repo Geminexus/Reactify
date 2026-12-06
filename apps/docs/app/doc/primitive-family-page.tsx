@@ -45,6 +45,7 @@ export function PrimitiveFamilyPage({ doc }: { doc: PrimitiveFamilyDoc }) {
             title={section.title}
             files={section.example.files}
             layout={section.example.layout}
+            width={section.example.width}
           >
             <LoadedExample example={section.example} />
           </Example>

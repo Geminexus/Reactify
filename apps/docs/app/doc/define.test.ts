@@ -1,6 +1,12 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import { createDocRegistry, docToc, type ComponentDoc, type ExampleRef } from "./define";
+import {
+  createDocRegistry,
+  docToc,
+  exampleRef,
+  type ComponentDoc,
+  type ExampleRef,
+} from "./define";
 
 const example = (id: string): ExampleRef => ({
   id,
@@ -187,5 +193,28 @@ describe("docToc", () => {
       "2:accessibility:Acessibilidade",
       "2:related:Veja também",
     ]);
+  });
+});
+
+describe("exampleRef", () => {
+  const files = { "pedido.tsx": "export default function Pedido() {\n  return null;\n}" };
+
+  it("abre em Desktop quando não diz a largura", () => {
+    expect(exampleRef("chip-status", files, "wide")).toMatchObject({
+      layout: "wide",
+      width: "desktop",
+    });
+    expect(exampleRef("chip-status", files).width).toBe("desktop");
+  });
+
+  it("aceita o layout e a largura inicial juntos", () => {
+    expect(exampleRef("chip-status", files, { layout: "app", width: "mobile" })).toMatchObject({
+      layout: "app",
+      width: "mobile",
+    });
+    expect(exampleRef("chip-status", files, { width: "tablet" })).toMatchObject({
+      layout: undefined,
+      width: "tablet",
+    });
   });
 });

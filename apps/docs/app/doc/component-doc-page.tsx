@@ -104,6 +104,7 @@ function Section({ section }: { section: DocSection }) {
         title={section.title}
         files={section.example.files}
         layout={section.example.layout}
+        width={section.example.width}
       >
         <LoadedExample example={section.example} />
       </Example>
@@ -129,6 +130,7 @@ function MemberSection({ member }: { member: MemberDoc }) {
         title={member.name}
         files={member.example.files}
         layout={member.example.layout}
+        width={member.example.width}
       >
         <LoadedExample example={member.example} />
       </Example>

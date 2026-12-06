@@ -30,11 +30,11 @@ export default defineComponentDoc({
     props: [
       {
         title: "No AppShell, com o Mais",
-        text: "Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. Veja na largura Celular.",
+        text: "Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. O quadro abre na largura Celular.",
         example: exampleRef(
           "bottom-nav-mais-na-casca",
           { "mais-na-casca.tsx": maisNaCasca, "loja.tsx": loja },
-          "app",
+          { layout: "app", width: "mobile" },
         ),
       },
     ],
