@@ -12,7 +12,7 @@ import { kitAlias } from "../storybook/.storybook/kit-alias.ts";
 import { apiCatalog } from "./app/lib/catalog-plugin.ts";
 import { contentIndex } from "./app/lib/content-plugin.ts";
 import { remarkApiFacts } from "./app/api/api-facts.ts";
-import { remarkCodeRegion } from "./app/lib/code-region.ts";
+import { regionFilesOf, remarkCodeRegion } from "./app/lib/code-region.ts";
 import { rehypeToc } from "./app/lib/mdx-toc.ts";
 import { docsBase } from "./react-router.config.ts";
 
@@ -39,6 +39,17 @@ export default defineConfig({
   // `app/lib/locale.ts` lê esta constante.
   define: { __DOCS_TEST_LOCALE__: JSON.stringify(process.env.DOCS_TEST_LOCALE === "1") },
   plugins: [
+    // O MDX depende dos arquivos que as cercas de região citam: no dev, mudar
+    // só a região no exemplo atualiza a página (o `remark` lê o arquivo do
+    // disco, fora do grafo do Vite).
+    {
+      name: "docs-region-deps",
+      enforce: "pre",
+      transform(code, id) {
+        if (!id.split("?")[0].endsWith(".mdx")) return;
+        for (const file of regionFilesOf(code)) this.addWatchFile(path.join(examplesDir, file));
+      },
+    },
     // O MDX vem antes do React Router: a página `.mdx` é um módulo de rota, e o
     // plugin do React Router lê as exportações (como o `handle` do sumário)
     // do JS já compilado.

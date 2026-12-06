@@ -47,6 +47,26 @@ export function parseRegionMeta(meta: string | null | undefined): RegionRef | un
   return { path: match[1], region: match[2] };
 }
 
+/**
+ * Os arquivos de `examples/` que as cercas de região do MDX citam, cada um
+ * uma vez, na ordem: o MDX depende deles no `make docs:up` (mudar só a região
+ * atualiza a página). A cerca mal escrita fica de fora: o build a reprova.
+ *
+ * @example regionFilesOf("```tsx file=examples/x/tela.example.tsx#a\n```") // ["x/tela.example.tsx"]
+ */
+export function regionFilesOf(mdx: string): string[] {
+  const files = new Set<string>();
+  for (const match of mdx.matchAll(/^\s*(?:`{3,}|~{3,})\S*[ \t]+(.+)$/gm)) {
+    try {
+      const ref = parseRegionMeta(match[1]);
+      if (ref) files.add(ref.path);
+    } catch {
+      // A cerca mal escrita: o `fillCodeRegions` a reprova com a mensagem.
+    }
+  }
+  return [...files];
+}
+
 /** O nome da região que a linha abre, ou `undefined`. */
 function opens(line: string): string | undefined {
   const match = START.exec(line);
