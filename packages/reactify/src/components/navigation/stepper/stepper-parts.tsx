@@ -10,12 +10,10 @@ import type { StepConfig, StepperPart, StepperSlots, StepStatus } from "./steppe
 /**
  * Classe da raiz do Stepper (solto ou assistente): a faixa que rola não dá à
  * peça a largura de todas as etapas; num pai flex ou numa grade, sem
- * `min-w-0` do app, ela encolhe e a faixa rola por dentro. A raiz é o
- * contêiner (`@kit-md:`): o desenho em linha segue a largura dela, não a da
- * tela, porque o Stepper vive em cartões, colunas e diálogos; `w-full` não a
- * deixa encolher a zero num pai que se ajusta ao conteúdo.
+ * `min-w-0` do app, ela encolhe e a faixa rola por dentro. O desenho em linha
+ * segue a largura medida da peça (`useStepperFlow`), não a da tela.
  */
-export const stepperRootClass = "@container w-full min-w-0 max-w-full";
+export const stepperRootClass = "min-w-0 max-w-full";
 
 /** Chave da mensagem que diz o estado da etapa ao leitor de tela. */
 const statusMessage = {
@@ -262,16 +260,16 @@ export function LinearStep({
     <li
       aria-current={index === currentIndex ? "step" : undefined}
       className={cn(
-        "relative flex min-w-0 flex-1 @kit-md:min-w-auto @kit-md:pt-3.5",
+        "relative flex min-w-0 flex-1 stepper-row:min-w-auto stepper-row:pt-3.5",
         classNames?.step,
       )}
       data-status={status}
     >
-      {/* Fio do topo (só com a raiz a partir de md): cheio até a etapa atual. */}
+      {/* Fio do topo (só em linha): cheio até a etapa atual. */}
       <span
         aria-hidden
         className={cn(
-          "absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border @kit-md:block",
+          "absolute inset-x-0 top-0 hidden h-0.5 overflow-hidden bg-border stepper-row:block",
           classNames?.connector,
         )}
       >
@@ -283,23 +281,23 @@ export function LinearStep({
     <li
       aria-current={index === currentIndex ? "step" : undefined}
       className={cn(
-        "relative flex min-w-0 items-start gap-3 @kit-md:min-w-auto @kit-md:pb-0",
-        !last && "pb-6 @kit-md:flex-1",
+        "relative flex min-w-0 items-start gap-3 stepper-row:min-w-auto stepper-row:pb-0",
+        !last && "pb-6 stepper-row:flex-1",
         classNames?.step,
       )}
       data-status={status}
     >
       {/* Em linha, o texto para em 240px e quebra; o resto vai para o fio. */}
-      <StepHead {...part} onClick={onClick} titleId={titleId} className="@kit-md:max-w-60" />
+      <StepHead {...part} onClick={onClick} titleId={titleId} className="stepper-row:max-w-60" />
       {!last && (
         <>
           <HorizontalConnector
             filled={passed}
-            className={cn("hidden @kit-md:flex", classNames?.connector)}
+            className={cn("hidden stepper-row:flex", classNames?.connector)}
           />
           <VerticalConnector
             filled={passed}
-            className={cn("@kit-md:hidden", classNames?.connector)}
+            className={cn("stepper-row:hidden", classNames?.connector)}
           />
         </>
       )}
