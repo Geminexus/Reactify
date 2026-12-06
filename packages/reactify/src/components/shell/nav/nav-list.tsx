@@ -104,6 +104,13 @@ export interface NavListProps extends KitCommonProps {
   classNames?: ClassNames<NavListPart, NavListClassState>;
 }
 
+// O rótulo quebra em linhas (`whitespace-normal`: o painel do rail herda
+// `nowrap`). No rail, que anima a largura, a quebra faria a lista pular durante
+// a animação: ali o rótulo fica numa linha, com reticência, e o nome inteiro
+// segue no nome acessível do item.
+const labelClass =
+  "min-w-0 flex-1 whitespace-normal break-words group-data-[mode=rail]/drawer:truncate";
+
 // Altura mínima, não fixa: o rótulo longo quebra em linhas (nunca corta em
 // silêncio), e a linha única segue com 44px no celular e 36px na tela larga.
 const itemClass = cn(
@@ -465,7 +472,7 @@ function ItemContent({
   return (
     <>
       {icon != null && <IconSlot>{icon}</IconSlot>}
-      <NavItemLabel label={label} badge={badge} className="min-w-0 flex-1 break-words" />
+      <NavItemLabel label={label} badge={badge} className={labelClass} />
       {count !== undefined && <Count value={count} hidden />}
     </>
   );
@@ -474,7 +481,7 @@ function ItemContent({
 function ChildContent({ child }: { child: NavChildLink }) {
   return (
     <>
-      <span className="min-w-0 flex-1 break-words">{child.label}</span>
+      <span className={labelClass}>{child.label}</span>
       {child.badge !== undefined && child.badge > 0 && <Count value={child.badge} />}
     </>
   );
