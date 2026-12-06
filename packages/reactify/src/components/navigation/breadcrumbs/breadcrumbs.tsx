@@ -6,7 +6,6 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
-  BreadcrumbSeparator,
 } from "../../../primitives/breadcrumb";
 import {
   DropdownMenu,
@@ -119,18 +118,24 @@ export function Breadcrumbs(allProps: BreadcrumbsProps) {
           const isLast = index === entries.length - 1;
           return (
             <Fragment key={entry.kind === "item" ? `${index}-${entry.item.label}` : "hidden"}>
-              <BreadcrumbItem className={cn("min-w-0", classNames?.item)}>
+              {/* O separador fica dentro do nível que ele fecha: a trilha que quebra
+                  em linhas nunca começa uma linha com a seta. */}
+              <BreadcrumbItem className={cn("min-w-0 sm:gap-2", classNames?.item)}>
                 {entry.kind === "item" ? (
                   <Level item={entry.item} isLast={isLast} classNames={classNames} />
                 ) : (
                   <HiddenLevels items={entry.items} classNames={classNames} />
                 )}
+                {!isLast && (
+                  <span
+                    data-slot="breadcrumb-separator"
+                    aria-hidden
+                    className={cn("shrink-0 [&>svg]:size-3.5", classNames?.separator)}
+                  >
+                    {renderSlot(slots?.separator, { index }, () => icons.separator)}
+                  </span>
+                )}
               </BreadcrumbItem>
-              {!isLast && (
-                <BreadcrumbSeparator className={classNames?.separator}>
-                  {renderSlot(slots?.separator, { index }, () => icons.separator)}
-                </BreadcrumbSeparator>
-              )}
             </Fragment>
           );
         })}

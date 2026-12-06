@@ -190,4 +190,22 @@ export const Customizado = meta.story({
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { items: longTrail },
+  // A trilha quebra em linhas, e nenhuma linha começa com o separador, em
+  // qualquer largura (de 120 a 390px, de 2 em 2).
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector("ol");
+    if (!list) throw new Error("Lista da trilha não encontrada.");
+    const separators = [...canvasElement.querySelectorAll("[data-slot=breadcrumb-separator]")];
+    await expect(separators.length).toBeGreaterThan(0);
+    const startsLine = [];
+    for (let width = 120; width <= 390; width += 2) {
+      list.style.width = `${width}px`;
+      const lineStart = list.getBoundingClientRect().left + 1;
+      if (separators.some((item) => item.getBoundingClientRect().left < lineStart)) {
+        startsLine.push(width);
+      }
+    }
+    list.style.width = "";
+    await expect(startsLine).toEqual([]);
+  },
 });
