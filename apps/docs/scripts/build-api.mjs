@@ -101,22 +101,51 @@ function typeInfo(prop, type) {
   return { literals: new Set(members.filter((member) => /^"/.test(member))) };
 }
 
-// O padrão escrito no código: o inicializador da prop na desestruturação do
-// 1º parâmetro do componente, como texto do código (o literal de string com
-// as aspas, que o docgen tira). `undefined` sem inicializador.
+// O inicializador de `name` num padrão de desestruturação, ou `undefined`.
+function initializerIn(pattern, name) {
+  for (const element of pattern.elements) {
+    const key = (element.propertyName ?? element.name).getText();
+    if (key === name && element.initializer) return element.initializer;
+  }
+  return undefined;
+}
+
+// `const { … } = useKitDefaults(…)`: a peça que lê os padrões do kit e
+// escreve o padrão dela na desestruturação do retorno.
+function isKitDefaultsBinding(node) {
+  return (
+    ts.isVariableDeclaration(node) &&
+    ts.isObjectBindingPattern(node.name) &&
+    node.initializer !== undefined &&
+    ts.isCallExpression(node.initializer) &&
+    node.initializer.expression.getText() === "useKitDefaults"
+  );
+}
+
+// O padrão escrito no código, como texto do código (o literal de string com
+// as aspas, que o docgen tira): o inicializador da prop na desestruturação do
+// 1º parâmetro do componente ou, sem ele, na do retorno do `useKitDefaults`
+// no corpo. `undefined` sem inicializador.
 function codeDefaultOf(symbol, name) {
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
   let found;
+  let parameterSeen = false;
   const visit = (node) => {
     if (found !== undefined) return;
-    if (ts.isParameter(node) && ts.isObjectBindingPattern(node.name)) {
-      for (const element of node.name.elements) {
-        const key = (element.propertyName ?? element.name).getText();
-        if (key === name && element.initializer) found = element.initializer;
+    if (ts.isParameter(node)) {
+      // Só o 1º parâmetro desestruturado conta; tipos e padrões de dentro dele não.
+      if (!parameterSeen && ts.isObjectBindingPattern(node.name)) {
+        found = initializerIn(node.name, name);
       }
-      if (found === undefined) found = null;
+      parameterSeen = true;
       return;
     }
+    if (isKitDefaultsBinding(node)) {
+      found = initializerIn(node.name, name);
+      return;
+    }
+    // Uma função de dentro do componente tem os próprios parâmetros.
+    if (parameterSeen && ts.isFunctionLike(node)) return;
     ts.forEachChild(node, visit);
   };
   if (declaration) visit(declaration);
