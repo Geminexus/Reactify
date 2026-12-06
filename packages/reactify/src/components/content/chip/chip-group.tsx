@@ -79,12 +79,6 @@ export interface ChipGroupProps
   classNames?: ClassNames<ChipGroupPart>;
 }
 
-// No celular, o `after` leva a área de toque de cada chip a 44px de altura e
-// de largura (o chip curto, como "P", também) sem mudar o desenho; a partir de
-// `sm:` volta ao tamanho do chip.
-const touchTargetClass =
-  "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2))] after:inset-y-[min(0px,calc((100%_-_44px)/2))] sm:after:hidden";
-
 interface ChipGroupChipProps {
   item: ChipGroupItem;
   groupDisabled: boolean;
@@ -138,7 +132,6 @@ function ChipGroupChip({
             density={density}
             prependIcon={item.icon}
             className={cn(
-              touchTargetClass,
               // Com motivo, o chip só parece desabilitado: segue focável.
               reason !== undefined && reasonItemClass(state.pressed),
               className,

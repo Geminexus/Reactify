@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { CircleCheckIcon, TagIcon, TruckIcon } from "lucide-react";
 
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
@@ -228,6 +228,39 @@ export const Celular = meta.story({
       </Chip>
     </div>
   ),
+});
+
+export const ClicavelNoCelular = meta.story({
+  name: "Clicável no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "Em 390, o chip solto que clica (botão ou link) leva a área de toque a 44px, sem mudar o desenho, como o do ChipGroup.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Chip onClick={fn()}>Frete expresso</Chip>
+      <Chip href="/faturas" prependIcon={<TagIcon />}>
+        Faturas
+      </Chip>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const element of [
+      canvas.getByRole("button", { name: "Frete expresso" }),
+      canvas.getByRole("link", { name: "Faturas" }),
+    ]) {
+      const area = getComputedStyle(element, "::after");
+      await expect(Number.parseFloat(area.height)).toBeGreaterThanOrEqual(44);
+      await expect(Number.parseFloat(area.width)).toBeGreaterThanOrEqual(44);
+    }
+  },
 });
 
 export const Customizado = meta.story({
