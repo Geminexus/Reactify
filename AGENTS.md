@@ -91,6 +91,12 @@ dia:
   só no fim do PR, antes do push, com a árvore limpa; não há CI, é este que
   vale). Entre commits, só o afetado (`make test:changed`).
 - `make fmt-file FILE=<caminho>`, `make repo:shell`, `make repo:status`.
+- **Fila e teto de memória.** Os alvos pesados (testes, build, tipos,
+  `check:fast`, `docs:shots`, `storybook:tools` com `test`) entram numa fila da
+  máquina: no máximo `HEAVY_SLOTS` (padrão 2) ao mesmo tempo, os outros
+  esperam (`scripts/heavy-slot.sh`). Todo container tem teto de memória
+  (`TOOLS_MEMORY`, padrão 8g). Vários agentes na mesma árvore podem rodar
+  juntos sem derrubar o host.
 
 Portas: bancada **16106**, playground **16107**, site **16108**. Conflito de
 porta é erro: não mude uma em um arquivo só.
