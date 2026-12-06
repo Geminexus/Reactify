@@ -1,13 +1,4 @@
-import {
-  CopyIcon,
-  DownloadIcon,
-  ExternalLinkIcon,
-  FileTextIcon,
-  PencilIcon,
-  PrinterIcon,
-  Share2Icon,
-  Trash2Icon,
-} from "lucide-react";
+import { CopyIcon, ExternalLinkIcon, PrinterIcon, Trash2Icon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -121,15 +112,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Abre as ações de um registro no clique direito (mouse) ou no toque longo de meio segundo (toque). No Windows e no Linux, Shift+F10 e a tecla de menu abrem o menu quando a área tem foco; no macOS e no leitor de tela, o caminho é um \`ActionMenu\` à vista com as mesmas ações. Usa as mesmas \`ActionConfig\` do \`ActionMenu\`: a destrutiva vai para o fim, separada, e \`confirm\` pergunta antes de rodar.
-
-**Quando usar**
-- Como atalho nas linhas de uma lista ou nos cartões de uma grade, onde a pessoa já espera o clique direito.
-- Junto de um \`ActionMenu\` à vista, com as mesmas ações.
-
-**Quando não usar**
-- Como único caminho para uma ação: o clique direito não se descobre. Deixe as ações também num \`ActionMenu\` ou botão.
-- Sobre texto que a pessoa precisa copiar: o menu toma o lugar do menu do navegador.`,
+        component:
+          "Abre as ações de um registro no clique direito ou no toque longo, com as mesmas `ActionConfig` do `ActionMenu`; é atalho de um menu à vista.",
       },
     },
   },
@@ -146,80 +130,6 @@ export const Playground = meta.story({
     await userEvent.click(within(menu).getByRole("menuitem", { name: "Duplicar" }));
     await expect(args.actions[1].onSelect).toHaveBeenCalled();
     await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
-  },
-});
-
-export const LinhaDePedido = meta.story({
-  name: "Linha de pedido",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'O clique direito na linha abre as mesmas ações do botão de reticências, que é o caminho do teclado e do leitor de tela (a linha não é focável: uma parada de Tab por linha). "Excluir pedido" fica no fim, separada, e pede confirmação antes de rodar.',
-      },
-    },
-  },
-  render: (args) => <OrderList {...args} />,
-});
-
-const files = [
-  { name: "Contrato Café do Porto.pdf", size: "248 KB", updated: "hoje, 09:12" },
-  { name: "Nota fiscal 0042.xml", size: "12 KB", updated: "ontem" },
-  { name: "Tabela de preços dezembro.xlsx", size: "1,4 MB", updated: "2 de dez." },
-];
-
-export const CartaoDeArquivo = meta.story({
-  name: "Cartão de arquivo",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Numa grade de arquivos, o clique direito no cartão abre o menu, e no toque é segurar o cartão por meio segundo. As reticências levam as mesmas ações, para o teclado e o leitor de tela. "Compartilhar" segue desabilitado com o motivo à vista.',
-      },
-    },
-  },
-  render: (args) => (
-    <div className="grid w-full max-w-[40rem] grid-cols-1 gap-3 sm:grid-cols-3">
-      {files.map((file) => (
-        <ContextMenu key={file.name} {...args}>
-          <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 select-none data-popup-open:ring-2 data-popup-open:ring-ring">
-            <span className="flex items-start justify-between gap-2">
-              <span className="grid size-10 place-items-center rounded-md bg-muted text-muted-foreground">
-                <FileTextIcon aria-hidden className="size-5" />
-              </span>
-              <ActionMenu actions={args.actions} label={`Ações de ${file.name}`} />
-            </span>
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <TruncatedText className="text-ui font-semibold" text={file.name} />
-              <span className="text-meta text-muted-foreground">
-                <span className="tabular-nums">{file.size}</span> · {file.updated}
-              </span>
-            </span>
-          </div>
-        </ContextMenu>
-      ))}
-    </div>
-  ),
-  args: {
-    actions: [
-      { id: "download", label: "Baixar", icon: <DownloadIcon />, onSelect: fn() },
-      { id: "rename", label: "Renomear", icon: <PencilIcon />, onSelect: fn() },
-      {
-        id: "share",
-        label: "Compartilhar",
-        icon: <Share2Icon />,
-        disabled: "Arquivo de contrato só sai pelo setor jurídico.",
-        onSelect: fn(),
-      },
-      {
-        id: "delete",
-        label: "Excluir arquivo",
-        icon: <Trash2Icon />,
-        destructive: true,
-        confirm: { title: "Excluir o arquivo?", confirmLabel: "Excluir arquivo" },
-        onSelect: fn(),
-      },
-    ],
   },
 });
 

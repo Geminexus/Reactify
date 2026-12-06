@@ -5,15 +5,11 @@ import {
   DownloadIcon,
   FileTextIcon,
   HistoryIcon,
-  LogOutIcon,
-  MapPinIcon,
   PencilIcon,
   PrinterIcon,
-  SettingsIcon,
   SheetIcon,
   SquareIcon,
   Trash2Icon,
-  UserIcon,
 } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -22,7 +18,6 @@ import {
   type ActionConfig,
 } from "@geminexus/reactify/components/actions/action-menu/action-menu";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { Avatar, AvatarFallback } from "@geminexus/reactify/primitives/avatar";
 import preview from "../../.storybook/preview";
 
 const customerActions: ActionConfig[] = [
@@ -74,20 +69,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Reúne as ações de uma entidade atrás do botão de reticências. As ações vêm por configuração; \`show: false\` tira a ação, e \`disabled\` com texto explica por que ela não está disponível.
-
-**Responsividade**
-- Abaixo de 640px de tela (\`sm\`), cada item tem 44px de altura, alvo para o polegar; a partir de 640px, 36px.
-- O motivo de uma ação desabilitada fica sempre abaixo do rótulo, em qualquer tela, porque tooltip não abre no toque.
-
-**Quando usar**
-- Na linha de uma tabela ou no cartão de uma entidade, com três ou mais ações.
-- Para as ações que não cabem na \`ActionBar\` (ela usa este menu no "Mais ações").
-
-**Quando não usar**
-- Para a ação principal da tela: ela fica à vista, num \`Button\` \`primary\`.
-- Para uma ou duas ações: mostre os botões.
-- Para escolher um valor (filtro, ordenação): use um select.`,
+        component:
+          "Reúne as ações de uma entidade atrás do botão de reticências (ou de um `trigger`), com o motivo da ação desabilitada abaixo do rótulo.",
       },
     },
   },
@@ -137,70 +120,6 @@ export const Customizado = meta.story({
       reason: "italic",
       separator: "my-2",
     },
-  },
-});
-
-export const NaLinhaDaEntrega = meta.story({
-  name: "Na linha de uma entrega",
-  render: (args) => (
-    <div className="flex w-full max-w-[34rem] items-center justify-between gap-4 rounded-md border bg-card px-4 py-2">
-      <div className="flex min-w-0 flex-col">
-        <span className="text-ui text-foreground">Entrega ENT-2291 · Papelaria Aurora</span>
-        <span className="text-meta text-muted-foreground">
-          Em rota · 3 volumes · previsão 14h30
-        </span>
-      </div>
-      <ActionMenu {...args} />
-    </div>
-  ),
-  args: {
-    actions: [
-      { id: "open", label: "Abrir entrega", icon: <HistoryIcon />, onSelect: fn() },
-      { id: "track", label: "Ver no mapa", icon: <MapPinIcon />, onSelect: fn() },
-      { id: "label", label: "Baixar etiqueta", icon: <DownloadIcon />, onSelect: fn() },
-    ],
-  },
-});
-
-export const EmUmaListaDeContatos = meta.story({
-  name: "Em uma lista de contatos",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Cada linha leva o próprio menu; o rótulo acessível diz de quem são as ações, para o leitor de tela distinguir os botões.",
-      },
-    },
-  },
-  render: (args) => (
-    <ul className="flex w-full max-w-[30rem] flex-col divide-y divide-border rounded-md border bg-card">
-      {[
-        { name: "Ana Ribeiro", role: "Compras · Mercado Central" },
-        { name: "Bruno Tavares", role: "Financeiro · Café do Porto" },
-        { name: "Carla Nunes", role: "Diretoria · Papelaria Aurora" },
-      ].map((contact) => (
-        <li key={contact.name} className="flex items-center justify-between gap-4 px-4 py-2">
-          <div className="flex min-w-0 flex-col">
-            <span className="text-ui text-foreground">{contact.name}</span>
-            <span className="text-meta text-muted-foreground">{contact.role}</span>
-          </div>
-          <ActionMenu {...args} label={`Ações de ${contact.name}`} />
-        </li>
-      ))}
-    </ul>
-  ),
-  args: {
-    actions: [
-      { id: "edit", label: "Editar contato", icon: <PencilIcon />, onSelect: fn() },
-      { id: "copy", label: "Copiar e-mail", icon: <CopyIcon />, onSelect: fn() },
-      {
-        id: "remove",
-        label: "Remover contato",
-        icon: <Trash2Icon />,
-        destructive: true,
-        onSelect: fn(),
-      },
-    ],
   },
 });
 
@@ -291,46 +210,6 @@ export const Exportar = meta.story({
     await userEvent.click(await body.findByRole("menuitem", { name: "CSV" }));
     await expect(args.actions[1].onSelect).toHaveBeenCalled();
     await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
-  },
-});
-
-export const NoAvatar = meta.story({
-  name: "No avatar da conta",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O avatar e o nome da pessoa, na barra do topo, como ativador: qualquer elemento clicável serve de `trigger`, e o nome visível é o nome acessível.",
-      },
-    },
-  },
-  render: (args) => (
-    <div className="flex w-full max-w-[34rem] items-center justify-between gap-4 rounded-lg border bg-card px-4 py-2">
-      <span className="text-ui font-semibold">Painel de vendas</span>
-      <ActionMenu
-        {...args}
-        trigger={
-          <button
-            type="button"
-            className="flex min-h-11 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-ui outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
-          >
-            {/* As iniciais repetem o nome ao lado: ficam fora do nome acessível. */}
-            <Avatar aria-hidden>
-              <AvatarFallback>AR</AvatarFallback>
-            </Avatar>
-            Ana Ribeiro
-            <ChevronDownIcon aria-hidden className="size-4 text-muted-foreground" />
-          </button>
-        }
-      />
-    </div>
-  ),
-  args: {
-    actions: [
-      { id: "profile", label: "Meu perfil", icon: <UserIcon />, onSelect: fn() },
-      { id: "settings", label: "Preferências", icon: <SettingsIcon />, onSelect: fn() },
-      { id: "logout", label: "Sair", icon: <LogOutIcon />, destructive: true, onSelect: fn() },
-    ],
   },
 });
 

@@ -1,18 +1,5 @@
 import { expect, fn, waitFor, within } from "storybook/test";
-import {
-  AlignCenterIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  BoldIcon,
-  ItalicIcon,
-  LayoutGridIcon,
-  ListIcon,
-  PackageIcon,
-  ReceiptIcon,
-  StrikethroughIcon,
-  TruckIcon,
-  UnderlineIcon,
-} from "lucide-react";
+import { LayoutGridIcon, ListIcon, PackageIcon, ReceiptIcon, TruckIcon } from "lucide-react";
 
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import {
@@ -31,19 +18,6 @@ const periods: ButtonToggleItem[] = [
   { value: "30", label: "30 dias" },
   { value: "90", label: "90 dias" },
   { value: "365", label: "12 meses", disabled: "Disponível no plano anual" },
-];
-
-const formatting: ButtonToggleItem[] = [
-  { value: "negrito", label: "Negrito", icon: <BoldIcon aria-hidden /> },
-  { value: "italico", label: "Itálico", icon: <ItalicIcon aria-hidden /> },
-  { value: "sublinhado", label: "Sublinhado", icon: <UnderlineIcon aria-hidden /> },
-  { value: "riscado", label: "Riscado", icon: <StrikethroughIcon aria-hidden /> },
-];
-
-const alignment: ButtonToggleItem[] = [
-  { value: "esquerda", label: "Alinhar à esquerda", icon: <AlignLeftIcon aria-hidden /> },
-  { value: "centro", label: "Centralizar", icon: <AlignCenterIcon aria-hidden /> },
-  { value: "direita", label: "Alinhar à direita", icon: <AlignRightIcon aria-hidden /> },
 ];
 
 const meta = preview.meta({
@@ -139,69 +113,43 @@ const meta = preview.meta({
 
 export const Playground = meta.story();
 
-export const ListaOuGrade = meta.story({
-  name: "Lista ou grade",
-  args: {
-    label: "Exibição dos produtos",
-    items: views,
-    defaultValue: ["lista"],
-    iconOnly: true,
-  },
+export const Variantes = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`iconOnly` com `mandatory`: cada item mostra só o ícone; o `label` vira o nome acessível e a dica no mouse e no foco.",
-      },
-    },
-  },
-});
-
-export const Periodo = meta.story({
-  name: "Período",
-  args: { variant: "tonal" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`tonal` para a barra de filtros de um relatório. O item com `disabled` em texto segue focável e mostra o motivo.",
-      },
-    },
-  },
-});
-
-export const Multiplo = meta.story({
-  name: "Múltiplo",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Formatação com `multiple` (cada item liga e desliga sozinho) ao lado do alinhamento do texto, um por vez e sempre com um marcado.",
+        story: "`outlined` (padrão), `tonal` e `text`, com e sem `iconOnly`.",
       },
     },
   },
   render: (args) => (
-    <div className="flex flex-wrap items-center gap-3">
-      <ButtonToggle
-        {...args}
-        label="Formatação"
-        items={formatting}
-        defaultValue={["negrito"]}
-        multiple
-        mandatory={false}
-        iconOnly
-      />
-      <ButtonToggle
-        {...args}
-        label="Alinhamento do texto"
-        items={alignment}
-        defaultValue={["esquerda"]}
-        multiple={false}
-        mandatory
-        iconOnly
-      />
+    <div className="flex flex-col items-start gap-4">
+      {(["outlined", "tonal", "text"] as const).map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-3">
+          <ButtonToggle {...args} label={`Período (${variant})`} variant={variant} />
+          <ButtonToggle
+            {...args}
+            label={`Exibição (${variant})`}
+            variant={variant}
+            items={views}
+            defaultValue={["lista"]}
+            iconOnly
+          />
+        </div>
+      ))}
     </div>
   ),
+});
+
+export const DesabilitadoComMotivo = meta.story({
+  name: "Desabilitado com motivo",
+  args: { variant: "tonal" },
+  parameters: {
+    docs: {
+      description: {
+        story: "O item com `disabled` em texto segue focável pelas setas e mostra o motivo.",
+      },
+    },
+  },
 });
 
 export const Celular = meta.story({
