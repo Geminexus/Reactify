@@ -125,15 +125,19 @@ function main() {
     blocks["responsive-props"] = responsiveBlock(apis);
   }
   // Pasta gerada (fora do git) vale: a raiz ou um app a ignora no `.gitignore`.
+  // Também com a barra no fim: padrão de pasta (`.superpowers/`) só casa com
+  // pasta, e num clone novo, sem ela no disco, o git não sabe que é uma.
   const ignored = (path) =>
-    [".", "apps/docs", "apps/storybook", "packages/reactify"].some((base) => {
-      try {
-        execFileSync("git", ["check-ignore", "-q", "--no-index", `${base}/${path}`]);
-        return true;
-      } catch {
-        return false;
-      }
-    });
+    [".", "apps/docs", "apps/storybook", "packages/reactify"].some((base) =>
+      [`${base}/${path}`, `${base}/${path}/`].some((candidate) => {
+        try {
+          execFileSync("git", ["check-ignore", "-q", "--no-index", candidate]);
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+    );
 
   const problems = [];
   for (const name of guides) {
