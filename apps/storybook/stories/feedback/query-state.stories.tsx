@@ -100,25 +100,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Decide o que a tela de uma busca de dados mostra. Recebe o estado da busca (\`DataState\`: \`status\`, \`data\`, \`error\`, \`isFetching\`, \`refetch\`) e escolhe um destes cinco, sem que cada tela repita a mesma árvore de \`if\`:
-
-| Estado | Quando | O que mostra |
-| --- | --- | --- |
-| Carregando | \`status: "pending"\`, primeira busca | O \`skeleton\` passado (com o formato do conteúdo) ou um bloco genérico. |
-| Vazio | Busca concluída e \`isEmpty(data)\` verdadeiro | Ícone, título, descrição e a ação que resolve (\`empty\`). |
-| Sem acesso | Erro com status 403 | Cadeado e "sem acesso", sem "Tentar de novo": repetir não muda a resposta. |
-| Erro | Qualquer outro erro | O motivo (o \`detail\` do servidor, nunca a mensagem crua) e "Tentar de novo". |
-| Conteúdo | Busca concluída com dado | \`children(data)\`. Numa nova busca o conteúdo fica e aparece "Atualizando". |
-
-Se uma nova busca falha com dado já em tela, o dado fica e um aviso com "Tentar de novo" aparece acima dele.
-
-**Quando usar**
-- Em toda lista ou página que lê dados do servidor.
-- Quando o 403 precisa aparecer como "sem acesso", sem botão de tentar de novo.
-
-**Quando não usar**
-- Em ação que o usuário dispara (salvar, excluir): use \`Button loading\` e \`toast\`.
-- Para aviso fixo sem relação com carregamento: use \`Alert\`.`,
+        component:
+          "Decide o que a tela de uma busca mostra: carregando, vazio, erro, sem acesso ou o conteúdo.",
       },
     },
   },
