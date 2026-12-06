@@ -223,4 +223,26 @@ describe("Pagination classNames", () => {
     );
     expect(screen.getByRole("navigation")).toHaveClass("custom-root");
   });
+
+  it("sem caber, a raiz leva data-overflow=collapsed", () => {
+    // O jsdom não faz layout: a raiz mede 100px e cada botão, 40px.
+    vi.spyOn(Element.prototype, "getClientRects").mockReturnValue([new DOMRect()] as never);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.tagName === "NAV" ? 100 : 40;
+    });
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(40);
+    const { rerender } = render(<Pagination page={1} pageCount={20} />);
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-overflow", "collapsed");
+
+    rerender(<Pagination page={1} pageCount={20} layout="compact" />);
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-overflow", "none");
+    vi.restoreAllMocks();
+  });
+
+  it("com os números à vista, a raiz leva data-overflow=none", () => {
+    render(<Pagination page={1} pageCount={20} />);
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-overflow", "none");
+  });
 });

@@ -59,7 +59,7 @@ export default defineComponentDoc({
   api: ["ButtonToggle"],
   anatomy: {
     parts: buttonToggleParts,
-    labels: { item: "Item", icon: "Ícone do item" },
+    labels: { track: "Trilho que rola", item: "Item", icon: "Ícone do item" },
     render: (classNames) => (
       <ButtonToggle
         label="Período do relatório"
@@ -104,7 +104,7 @@ export default defineComponentDoc({
       },
       {
         title: "Quando os itens não cabem",
-        text: "O grupo nunca corta um item em silêncio: sem largura, ele rola na horizontal e esmaece a ponta que esconde itens (`data-overflow-start` e `data-overflow-end`). O item marcado entra à vista ao abrir. Veja no Celular.",
+        text: "O grupo nunca corta um item em silêncio: sem largura, ele rola na horizontal e esmaece a ponta que esconde itens (`data-scroll-start` e `data-scroll-end`). O item marcado entra à vista ao abrir. Veja no Celular.",
         example: exampleRef(
           "button-toggle-forma-de-entrega",
           { "forma-de-entrega.tsx": formaDeEntrega },

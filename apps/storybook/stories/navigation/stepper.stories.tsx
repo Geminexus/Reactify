@@ -338,7 +338,9 @@ export const ColunaEstreita = meta.story({
     const items = within(list).getAllByRole("listitem");
     const rows = () => new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
     await waitFor(() => expect(rows().size).toBe(1));
-    await expect(list.closest("[data-slot=stepper]")).toHaveAttribute("data-layout", "compact");
+    const root = list.closest("[data-slot=stepper]");
+    await expect(root).toHaveAttribute("data-layout", "compact");
+    await expect(root).toHaveAttribute("data-overflow", "collapsed");
     const strip = list.parentElement!;
     await expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
     const view = strip.getBoundingClientRect();

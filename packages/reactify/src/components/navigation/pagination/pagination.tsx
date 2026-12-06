@@ -117,8 +117,9 @@ export type PaginationPart = (typeof paginationParts)[number];
 export const paginationStates = [
   {
     part: "root",
-    attr: "data-collapsed",
-    when: "Em `numbers`, medida a peça, a janela de números não cabe na largura dela e vira o resumo (abaixo de `sm` de tela, o resumo vem pelo CSS, sem o atributo).",
+    attr: "data-overflow",
+    values: ["none", "collapsed"],
+    when: "`collapsed`: em `numbers`, medida a peça, a janela de números não cabe na largura dela e vira o resumo (abaixo de `sm` de tela, o resumo vem pelo CSS e o valor segue `none`). `none`: a janela cabe, ou o `layout` não tem janela.",
   },
 ] as const satisfies readonly StateAttribute<PaginationPart>[];
 
@@ -368,7 +369,7 @@ export function Pagination(allProps: PaginationProps) {
     <PaginationRoot
       aria-label={messages.pagination}
       {...rest}
-      data-collapsed={(isNumbers && !fits) || undefined}
+      data-overflow={isNumbers && !fits ? "collapsed" : "none"}
       className={cn("min-w-0", className)}
     >
       {/* As setas ficam sempre nas pontas, na mesma linha: a janela que não cabe

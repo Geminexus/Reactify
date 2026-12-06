@@ -206,6 +206,12 @@ export const stepperStates = [
     when: "O desenho em vigor (no assistente, no cabeçalho): o `layout` resolvido pelo breakpoint, com o `horizontal` que não cabe na largura da peça desenhado como `compact`. No servidor e antes da medida, vale o `layout` pedido.",
   },
   {
+    part: "root",
+    attr: "data-overflow",
+    values: ["none", "collapsed"],
+    when: "`collapsed`: o `horizontal` não cabe na largura da peça e é desenhado como `compact`. `none`: o desenho pedido cabe (ou o `layout` já é `compact` ou `vertical`).",
+  },
+  {
     part: "step",
     attr: "data-status",
     values: ["done", "current", "upcoming", "error", "disabled"],
@@ -508,15 +514,20 @@ export function Stepper(allProps: StepperProps) {
       : undefined;
   const listLabel = label ?? messages.steps;
   // No assistente, a raiz (com as props nativas) envolve cabeçalho e painel.
-  const headerRoot: ComponentProps<"div"> & { "data-slot": string; "data-layout": StepperLayout } =
-    wizard
-      ? { "data-slot": "stepper-header", "data-layout": drawn }
-      : {
-          ...rest,
-          "data-slot": "stepper",
-          "data-layout": drawn,
-          className: cn(stepperRootClass, className),
-        };
+  const overflow = drawn !== layout ? "collapsed" : "none";
+  const headerRoot: ComponentProps<"div"> & {
+    "data-slot": string;
+    "data-layout": StepperLayout;
+    "data-overflow": "none" | "collapsed";
+  } = wizard
+    ? { "data-slot": "stepper-header", "data-layout": drawn, "data-overflow": overflow }
+    : {
+        ...rest,
+        "data-slot": "stepper",
+        "data-layout": drawn,
+        "data-overflow": overflow,
+        className: cn(stepperRootClass, className),
+      };
   const wrap = (header: ReactNode) =>
     wizard ? (
       <StepperWizard

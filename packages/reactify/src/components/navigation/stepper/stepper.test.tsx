@@ -262,6 +262,21 @@ describe("Stepper", () => {
     resize({ width: VIEW_WIDTH - 100, height: 80 });
     expect(scrollBy).toHaveBeenCalledTimes(1);
   });
+
+  it("horizontal que não cabe leva data-overflow=collapsed e data-layout=compact", () => {
+    HTMLElement.prototype.scrollBy = vi.fn();
+    stubStepperLayout({ scrollWidth: 1000 });
+    const resize = stubResizeObserver();
+    const { container } = render(<Stepper steps={invoiceSteps} value="items" />);
+    const root = container.firstElementChild!;
+    expect(root).toHaveAttribute("data-overflow", "none");
+    expect(root).toHaveAttribute("data-layout", "horizontal");
+
+    resize({ width: VIEW_WIDTH, height: 40 });
+
+    expect(root).toHaveAttribute("data-overflow", "collapsed");
+    expect(root).toHaveAttribute("data-layout", "compact");
+  });
 });
 
 const flaggedSteps = [

@@ -145,6 +145,56 @@ describe("ButtonToggle", () => {
   });
 });
 
+describe("ButtonToggle rolagem", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const items = [
+    { value: "7", label: "7 dias" },
+    { value: "30", label: "30 dias" },
+    { value: "90", label: "90 dias" },
+  ];
+
+  // O jsdom não faz layout: o trilho tem 100px de vista e 300px de conteúdo.
+  function stubTrack(scrollLeft: number) {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, "scrollLeft", "get").mockReturnValue(scrollLeft);
+  }
+
+  it("com item escondido antes, a raiz leva data-scroll-start", () => {
+    stubTrack(100);
+    render(<ButtonToggle label="Período" items={items} defaultValue={["30"]} />);
+
+    const root = screen.getByRole("group", { name: "Período" });
+    expect(root).toHaveAttribute("data-scroll-start");
+    expect(root).toHaveAttribute("data-scroll-end");
+  });
+
+  it("no começo da rolagem, só há data-scroll-end", () => {
+    stubTrack(0);
+    render(<ButtonToggle label="Período" items={items} defaultValue={["7"]} />);
+
+    const root = screen.getByRole("group", { name: "Período" });
+    expect(root).not.toHaveAttribute("data-scroll-start");
+    expect(root).toHaveAttribute("data-scroll-end");
+  });
+
+  it("a borda fica na moldura, fora do trilho que rola", () => {
+    stubTrack(0);
+    render(<ButtonToggle label="Período" items={items} variant="outlined" />);
+
+    const frame = screen.getByRole("group", { name: "Período" });
+    const track = frame.querySelector('[data-slot="button-toggle-track"]');
+    expect(track).not.toBeNull();
+    expect(track).not.toBe(frame);
+    expect(frame.className).toContain("border");
+    expect(frame.className).not.toContain("mask-image");
+    expect(track!.className).toContain("mask-image");
+    expect(track!.className).not.toContain("border");
+    expect(track).toContainElement(screen.getByRole("button", { name: "7 dias" }));
+  });
+});
+
 describe("ButtonToggle por breakpoint", () => {
   afterEach(() => vi.unstubAllGlobals());
 
