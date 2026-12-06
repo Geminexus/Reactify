@@ -203,24 +203,23 @@ describe("fronteira do pacote (dist)", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("todo componente da tabela do guia do consumidor sai da raiz", () => {
-    // O guia promete: "Todos saem da raiz". A coluna Subcaminho da tabela é a
-    // fonte; o `src/index.ts`, o que a raiz entrega.
+  it("toda peça da tabela do guia do consumidor sai do import que ela promete", async () => {
+    // A tabela "Qual componente usar para quê" é gerada das páginas do site
+    // (`make docs:agent-guide`): cada linha diz a peça e o import. A raiz do
+    // `dist` é o que o consumidor recebe; a peça listada tem de estar lá.
     const guide = readFileSync(path.join(packageDir, "AGENTS.md"), "utf8");
-    const listed = [
-      ...new Set(
-        [...guide.matchAll(/^\|[^|\n]+\|[^|\n]+\|\s*`([a-z0-9/-]+)`\s*\|$/gm)].map(
-          ([, subpath]) => subpath,
-        ),
-      ),
-    ];
-    const barrel = readFileSync(path.join(packageDir, "src/index.ts"), "utf8");
-    const missing = listed.filter(
-      (subpath) => !barrel.includes(`export * from "./components/${subpath}";`),
-    );
+    const rows = [
+      ...guide.matchAll(/^\| `([A-Za-z][\w]*)` \|[^\n]*\| `(@geminexus\/reactify[^`]*)` \|$/gm),
+    ].map(([, name, from]) => ({ name, from }));
+    const modules = new Map<string, Record<string, unknown>>();
+    const missing: string[] = [];
+    for (const { name, from } of rows) {
+      if (!modules.has(from)) modules.set(from, await import(/* @vite-ignore */ from));
+      if (modules.get(from)?.[name] === undefined) missing.push(`${name} (${from})`);
+    }
 
     // Prova de que a tabela foi lida: ela tem dezenas de linhas.
-    expect(listed.length).toBeGreaterThan(40);
+    expect(rows.length).toBeGreaterThan(40);
     expect(missing).toEqual([]);
   });
 
