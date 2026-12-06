@@ -1,12 +1,11 @@
 import { fn } from "storybook/test";
 import { CircleCheckIcon, TagIcon, TruckIcon } from "lucide-react";
 
-import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import { Chip, type ChipVariant } from "@geminexus/reactify/components/content/chip/chip";
 import preview from "../../.storybook/preview";
 
-// `plain` fica de fora: só vale em chip clicável (story `Clicável`).
+// `plain` fica de fora: só vale em chip clicável.
 const variants: Exclude<ChipVariant, "plain">[] = ["flat", "tonal", "outlined", "text", "stamp"];
 
 const longLabel = "Conciliação dos contratos de manutenção predial de março";
@@ -73,16 +72,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Rótulo curto num tom: atributo, filtro aplicado, etiqueta. Superfície estática; só o fechar é interativo. Numa linha é pílula; sem espaço, o rótulo quebra e a pílula vira cantos de cartão, sem cortar o texto.
-
-**Quando usar**
-- Atributo de um recurso (modelo, ambiente, categoria).
-- Filtro aplicado, com \`closable\` para removê-lo.
-
-**Quando não usar**
-- Para o estado de um pedido: use \`variant="stamp"\`.
-- Para uma ação de verdade (enviar, salvar): use um \`Button\`; o chip clicável (\`onClick\` ou \`href\`) é para filtro e navegação leve.
-- Para contagem: use o texto tabular ou a \`Metric\`.`,
+        component:
+          "Rótulo curto num tom: atributo, filtro aplicado, etiqueta ou carimbo de estado.",
       },
     },
   },
@@ -90,8 +81,7 @@ const meta = preview.meta({
 
 export const Playground = meta.story();
 
-export const Matriz = meta.story({
-  name: "Variantes e cores",
+export const Variantes = meta.story({
   parameters: {
     docs: {
       description: { story: "Cada `variant` em cada tom do kit, mais uma cor livre." },
@@ -117,26 +107,6 @@ export const Matriz = meta.story({
   ),
 });
 
-export const IconesEFechar = meta.story({
-  name: "Ícones e fechar",
-  render: (args) => (
-    <div className="flex flex-wrap items-center gap-2">
-      <Chip {...args} prependIcon={<TruckIcon />}>
-        Frete expresso
-      </Chip>
-      <Chip {...args} color="success" appendIcon={<CircleCheckIcon />}>
-        Publicado
-      </Chip>
-      <Chip {...args} variant="outlined" prependIcon={<TagIcon />} closable>
-        Categoria: financeiro
-      </Chip>
-      <Chip {...args} variant="flat" color="primary" closable closeLabel="Remover filtro Modelo">
-        Modelo: rápido
-      </Chip>
-    </div>
-  ),
-});
-
 export const Densidades = meta.story({
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
@@ -155,7 +125,7 @@ export const TextoLongo = meta.story({
     docs: {
       description: {
         story:
-          "Sem espaço, o rótulo quebra e a pílula vira cantos de cartão; o texto nunca é cortado. O quadro tracejado é a largura disponível.",
+          "O rótulo quebra e a pílula vira cantos de cartão; o quadro tracejado é a largura disponível.",
       },
     },
   },
@@ -172,42 +142,11 @@ export const TextoLongo = meta.story({
   ),
 });
 
-export const Carimbo = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '`variant="stamp"`: tinta tonal, fio na cor do estado e letra menor em caixa alta, para o estado de um pedido. O ícone repete o estado sem depender da cor. O rótulo longo quebra em vez de cortar.',
-      },
-    },
-  },
-  render: (args) => (
-    <div className="flex w-80 flex-col items-start gap-3">
-      <Chip
-        {...args}
-        variant="stamp"
-        color="success"
-        density="compact"
-        prependIcon={<CircleCheckIcon />}
-      >
-        Pago
-      </Chip>
-      <Chip {...args} variant="stamp" color="warning" density="compact" prependIcon={<TruckIcon />}>
-        Pendente
-      </Chip>
-      <Chip {...args} variant="stamp" color="danger" density="compact" prependIcon={<TagIcon />}>
-        Cancelado: pedido devolvido pelo cliente após a conferência do estoque
-      </Chip>
-    </div>
-  ),
-});
-
 export const Carregando = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`loading` gira o `prependIcon`; sem ele, gira o ícone `loading` do `KitProvider`. Com movimento reduzido o ícone para (troca direta, sem giro).",
+        story: "`loading` gira o `prependIcon` ou, sem ele, o ícone `loading` do `KitProvider`.",
       },
     },
   },
@@ -230,48 +169,11 @@ export const Carregando = meta.story({
   ),
 });
 
-export const Clicavel = meta.story({
-  name: "Clicável",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`onClick` desenha um botão; `href`, o link do `linkRenderer` (aqui um `<a>` de teste). Ganha tinta no hover e anel de foco. Não aceita `closable`. `plain` só existe aqui.",
-      },
-    },
-  },
-  render: () => (
-    <KitProvider
-      linkRenderer={(href, children, props) => (
-        <a href={href} onClick={(event) => event.preventDefault()} {...props}>
-          {children}
-        </a>
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip variant="tonal" onClick={fn()}>
-          Pedidos
-        </Chip>
-        <Chip variant="outlined" onClick={fn()}>
-          Clientes
-        </Chip>
-        <Chip variant="plain" onClick={fn()}>
-          Produtos
-        </Chip>
-        <Chip variant="tonal" color="primary" href="/faturas" prependIcon={<TagIcon />}>
-          Faturas
-        </Chip>
-      </div>
-    </KitProvider>
-  ),
-});
-
 export const Selecionado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`selected` no chip com `onClick`: `aria-pressed`, o ✓ antes do rótulo e a superfície `tonal` no `color`. Para um grupo de filtros com o estado pronto, use o `ChipGroup`.",
+        story: "`selected` no chip com `onClick`: `aria-pressed`, o ✓ e a superfície `tonal`.",
       },
     },
   },
@@ -294,8 +196,7 @@ export const Desabilitado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`disabled` no clicável: o botão fica `disabled` e o link vira texto com `aria-disabled`, sem destino.",
+        story: "O botão fica `disabled` e o link vira texto com `aria-disabled`.",
       },
     },
   },
@@ -333,8 +234,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Classes por parte com `classNames` (`prependIcon`, `appendIcon`, `label` e `close`, listadas em `chipParts`), somadas às do kit: aqui o rótulo vira caixa alta com espaçamento, o ícone ganha cor e o fechar escurece no hover. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Chip`); no conflito, vence a da instância, e `classNames.close` vence o `className` dos padrões do `Button`.",
+        story: "`classNames` em `prependIcon`, `label` e `close`, somadas às do kit.",
       },
     },
   },
