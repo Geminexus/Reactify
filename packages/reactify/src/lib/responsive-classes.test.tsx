@@ -50,6 +50,18 @@ describe("responsiveClasses", () => {
       responsiveClasses({ mobile: true }, blockTables, { mobileBreakpoint: "lg", fallback: false }),
     ).toBe("w-full lg:w-auto");
   });
+
+  it.each([
+    ["screen", "w-auto lg:w-full"],
+    ["container", "w-auto @kit-lg:w-full"],
+  ] as const)(
+    "objeto sem `base` (%s): abaixo do primeiro breakpoint vale o fallback",
+    (scope, expected) => {
+      expect(responsiveClasses({ lg: true }, blockTables, { scope, fallback: false })).toBe(
+        expected,
+      );
+    },
+  );
 });
 
 describe("hideClass", () => {

@@ -98,7 +98,7 @@ describe("props responsivas existentes", () => {
           align={{ md: "center" }}
           justify={{ base: "start", xl: "between" }}
         />,
-        "flex min-w-0 flex-col flex-nowrap lg:flex-row lg:flex-nowrap gap-x-(--sgx-base) gap-y-(--sgy-base) lg:gap-x-(--sgx-lg) lg:gap-y-(--sgy-lg) md:items-center justify-start xl:justify-between",
+        "flex min-w-0 flex-col flex-nowrap lg:flex-row lg:flex-nowrap gap-x-(--sgx-base) gap-y-(--sgy-base) lg:gap-x-(--sgx-lg) lg:gap-y-(--sgy-lg) items-stretch md:items-center justify-start xl:justify-between",
       ],
     ])("%s", (_, ui, classes) => {
       inScope(ui);

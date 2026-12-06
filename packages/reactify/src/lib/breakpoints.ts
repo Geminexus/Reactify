@@ -253,6 +253,24 @@ export function responsiveEntries<T>(
 }
 
 /**
+ * Os pares de quem resolve por CSS numa tabela por breakpoint: os do
+ * `responsiveEntries` e, com `fallback` e um objeto sem `base`, o `fallback`
+ * na base. Abaixo do primeiro breakpoint dado vale o padrão da peça, nunca
+ * "nada" (`{ lg: "compact" }` não tira o espaçamento abaixo de `lg`).
+ *
+ * @internal
+ */
+export function cssEntries<T>(
+  value: Responsive<T> | undefined,
+  options: ResponsiveOptions<T> = {},
+): Array<[KitBreakpointName, T]> {
+  const entries = responsiveEntries(value, options);
+  const { fallback } = options;
+  if (fallback === undefined || entries.length === 0 || entries[0][0] === "base") return entries;
+  return [["base", fallback], ...entries];
+}
+
+/**
  * Valor do maior breakpoint definido até `name`; valor simples vale em todo breakpoint.
  * `{ mobile: v }` vale `v` abaixo do `mobileBreakpoint` (padrão `md`) e, acima,
  * o `fallback` (sem ele, `undefined`: vale o padrão da peça).

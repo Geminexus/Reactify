@@ -73,6 +73,16 @@ describe("densityClass por breakpoint", () => {
     );
   });
 
+  it("objeto sem `base`: abaixo do primeiro breakpoint vale o padrão", () => {
+    // Sem isso, `{ lg: "compact" }` tiraria o espaçamento abaixo de `lg`.
+    expect(densityClass({ lg: "compact" }, "row")).toBe(
+      "py-(--density-row-padding-y) lg:py-(--density-compact-row-padding-y)",
+    );
+    expect(densityClass({ md: "compact" }, "control", { scope: "container" })).toMatch(
+      /^h-11 .*@kit-md:h-8/,
+    );
+  });
+
   it("`mobile` vale abaixo do breakpoint de celular e, acima, a densidade da subárvore", () => {
     expect(densityClass({ mobile: "compact" }, "field")).toBe(
       "min-h-(--density-compact-field-height) md:min-h-(--density-field-height)",
