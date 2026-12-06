@@ -28,7 +28,7 @@ export default function EntregasDoDia() {
       {/* Em cartões, a grade passa a duas colunas quando a lista tem 640px. */}
       <List
         label="Entregas de hoje"
-        layout={emCartoes ? "grid" : "simple"}
+        layout={emCartoes ? "grid" : "media"}
         columns={emCartoes ? { base: 1, sm: 2 } : undefined}
         divider="line"
         items={entregas}

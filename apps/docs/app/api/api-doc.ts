@@ -85,8 +85,8 @@ export interface ApiDoc {
    * - `default`: um literal de JS (string com aspas duplas, número, booleano,
    *   objeto); falta quando o padrão não é um literal.
    * - `responsive`: a prop aceita valor por breakpoint (`{ base, sm, md, lg,
-   *   xl }` ou `{ mobile }`): está no `<nome>ResponsiveProps` da peça, ou é o
-   *   `hide`. Falta nas outras.
+   *   xl }` ou `{ mobile }`): está no `<nome>ResponsiveProps` da peça, ou o
+   *   tipo declarado é `HideValue` (o `hide`). Falta nas outras.
    */
   props: {
     name: string;
