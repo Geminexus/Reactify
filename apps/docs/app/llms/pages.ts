@@ -66,7 +66,10 @@ function siteBase(): string {
 // cada arquivo carrega só quando uma página o pede.
 const exampleFiles = new Map(
   Object.entries(
-    import.meta.glob<string>("../../examples/**/*.{ts,tsx}", { query: "?raw", import: "default" }),
+    import.meta.glob<string>("../../examples/**/*.{ts,tsx,css}", {
+      query: "?raw",
+      import: "default",
+    }),
   ).flatMap(([key, load]) => {
     const file = examplePath(key);
     return file ? [[file, load] as const] : [];

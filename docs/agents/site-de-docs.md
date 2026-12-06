@@ -47,11 +47,16 @@ os testes das stories; o site é onde mora o guia.
   ficam coerentes entre os arquivos do exemplo e com o texto da página.
 - **Trecho de código no texto** nunca é colado à mão: marque o trecho no
   exemplo com `// #region nome` e `// #endregion` (em JSX,
-  `{/* #region nome */}`) e escreva no MDX a cerca vazia
-  ` ```tsx file=examples/<pasta>/<arquivo>#nome `. O build a preenche com o
-  código real, na página e no `.md`, e reprova região que não existe; a aba
-  do exemplo mostra o arquivo sem as marcações (`app/lib/code-region.ts`).
-  Só um esboço com `…` (a forma de uma grade, por exemplo) fica escrito.
+  `{/* #region nome */}`; em CSS, `/* #region nome */`) e escreva no MDX a
+  cerca vazia ` ```tsx file=examples/<pasta>/<arquivo>#nome ` (` ```css ` para
+  um `.css` da pasta). O build a preenche com o código real, na página e no
+  `.md`, e reprova região que não existe e cerca com código escrito (ele seria
+  trocado sem aviso); a aba do exemplo mostra o arquivo sem as marcações
+  (`app/lib/code-region.ts`). A região fecha o que abre: um pedaço de JSX
+  com tag aberta, ou um lado só de um ternário, sai quebrado na página. Só
+  um esboço com `…` (a forma de uma grade, por exemplo) fica escrito. No
+  `make docs:up`, mudar só a região no exemplo não atualiza a página: toque
+  o MDX ou reinicie.
 - **Afirmação sobre a API** (o que uma prop faz, o padrão, quais peças têm
   `slots`) se confere no código do kit antes de ir para o texto; lista que
   não é completa diz "por exemplo" e aponta a página de API (`/api/<Nome>`).

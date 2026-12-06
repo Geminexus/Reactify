@@ -1,0 +1,17 @@
+/* O tema "ocean": só a ação muda (azul-petróleo); os outros tokens chegam do
+   tema de baixo. Os seletores compostos com a classe do tema vencem `.light` e
+   `.dark` do kit em qualquer ordem de CSS. */
+/* #region css */
+.light[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-outline: oklch(0.45 0.09 220);
+  --ring: oklch(0.55 0.09 220);
+}
+.dark[data-theme="ocean"] {
+  --primary: oklch(0.45 0.09 220);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-outline: oklch(0.78 0.09 220);
+  --ring: oklch(0.7 0.09 220);
+}
+/* #endregion */

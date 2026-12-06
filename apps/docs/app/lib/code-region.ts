@@ -13,8 +13,12 @@
 // A cerca vazia sai preenchida com o trecho, na página e no `.md`; arquivo ou
 // região que não existe reprova o build dizendo o que criar.
 
-const START = /^\s*(?:\/\/\s*#region\s+([\w-]+).*|\{\/\*\s*#region\s+([\w-]+).*\*\/\})\s*$/;
-const END = /^\s*(?:\/\/\s*#endregion\b.*|\{\/\*\s*#endregion\b.*\*\/\})\s*$/;
+// `// #region nome` no código, `{/* #region nome */}` no JSX e `/* #region nome */`
+// no CSS; o mesmo para o `#endregion`.
+const START =
+  /^\s*(?:\/\/\s*#region\s+([\w-]+).*|\{\/\*\s*#region\s+([\w-]+).*\*\/\}|\/\*\s*#region\s+([\w-]+).*\*\/)\s*$/;
+const END =
+  /^\s*(?:\/\/\s*#endregion\b.*|\{\/\*\s*#endregion\b.*\*\/\}|\/\*\s*#endregion\b.*\*\/)\s*$/;
 
 /** A cerca que pede uma região: o caminho dentro de `examples/` e o nome. */
 export interface RegionRef {
@@ -46,7 +50,7 @@ export function parseRegionMeta(meta: string | null | undefined): RegionRef | un
 /** O nome da região que a linha abre, ou `undefined`. */
 function opens(line: string): string | undefined {
   const match = START.exec(line);
-  return match ? (match[1] ?? match[2]) : undefined;
+  return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
 }
 
 /** O código sem as linhas de marcação de região (para mostrar o arquivo inteiro). */
@@ -136,6 +140,12 @@ export async function fillCodeRegions(
     const source = await read(ref.path);
     if (source === undefined) {
       throw new Error(`Cerca de código com file=examples/${ref.path}: o arquivo não existe.`);
+    }
+    if (node.value?.trim()) {
+      // O build trocaria o código escrito pelo da região sem ninguém ver.
+      throw new Error(
+        `A cerca de file=examples/${ref.path}#${ref.region} tem código escrito: deixe-a vazia, o build a preenche com a região.`,
+      );
     }
     node.value = regionOf(source, ref.region, ref.path);
     node.meta = null;

@@ -1,0 +1,8 @@
+/* Os breakpoints do app trocados no CSS dele, depois do `theme.css` do kit.
+   As duas escalas mudam juntas: a da tela (`md:`) e a do contêiner (`@kit-md:`). */
+/* #region theme */
+@theme static {
+  --breakpoint-md: 50rem;
+  --container-kit-md: 50rem;
+}
+/* #endregion */

@@ -1,28 +1,13 @@
 import { Button, ThemeScope, useTheme } from "@geminexus/reactify";
 
-// No app, este CSS vai num arquivo carregado depois do CSS do kit (ou em
-// qualquer ordem: os seletores compostos vencem `.light` e `.dark` do kit).
-// #region css
-const oceanTheme = `
-.light[data-theme="ocean"] {
-  --primary: oklch(0.45 0.09 220);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-outline: oklch(0.45 0.09 220);
-  --ring: oklch(0.55 0.09 220);
-}
-.dark[data-theme="ocean"] {
-  --primary: oklch(0.45 0.09 220);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-outline: oklch(0.78 0.09 220);
-  --ring: oklch(0.7 0.09 220);
-}`;
-// #endregion
+// No app, o CSS do tema entra junto com o do app: os seletores compostos
+// vencem os do kit em qualquer ordem.
+import "./ocean.css";
 
 export default function CustomTheme() {
   const { resolvedTheme } = useTheme();
   return (
     <div className="flex w-full flex-col gap-3">
-      <style>{oceanTheme}</style>
       <div className="flex flex-wrap items-center gap-2 p-2">
         <Button variant="flat" color="primary">
           Emitir fatura
