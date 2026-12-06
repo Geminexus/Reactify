@@ -322,8 +322,10 @@ export function ActionBar(allProps: ActionBarProps) {
                   // quebra linha dentro dela.
                   "ms-auto flex max-w-full shrink-0 items-center justify-end gap-2",
                   wrap,
-                  // Recolhido no celular, o grupo cresce e a primária ocupa o que sobra.
-                  collapsed && "max-sm:flex-1",
+                  // Recolhido no celular, o grupo cresce e a primária ocupa o que sobra;
+                  // com ação à vista, ele ocupa a linha toda (base 100%) e desce inteiro,
+                  // em vez de se espalhar ao lado do início.
+                  collapsed && (onlyPrimary ? "max-sm:flex-1" : "max-sm:flex-[1_1_100%]"),
                 )
               : "contents"
           }
