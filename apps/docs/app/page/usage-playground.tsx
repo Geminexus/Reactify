@@ -187,13 +187,6 @@ export function UsagePlayground({
   const fixed = Object.fromEntries(
     Object.entries(codeProps ?? {}).map(([prop, value]) => [prop, jsxCode(value)]),
   );
-  // Fora da casca do site: a AppBar e a BottomNav soltas não leem o estado
-  // dela (o botão de menu, o Mais), como no app de quem copia o código.
-  const preview = (
-    <AppShellContext.Provider value={null}>
-      <Component {...live}>{children}</Component>
-    </AppShellContext.Provider>
-  );
   const codeBlock = (
     <CodeBlock
       code={toJsx(name, { ...fixed, ...code }, defaults, children)}
@@ -238,7 +231,12 @@ export function UsagePlayground({
           aria-label={text.preview}
           className="grid min-h-40 min-w-0 flex-1 place-items-center bg-muted p-8 @kit-sm:min-h-64"
         >
-          {preview}
+          {/* Fora da casca do site: a AppBar e a BottomNav soltas não leem o
+              estado dela (o botão de menu, o Mais), como no app de quem copia
+              o código. */}
+          <AppShellContext.Provider value={null}>
+            <Component {...live}>{children}</Component>
+          </AppShellContext.Provider>
         </div>
         {first && (
           <div
