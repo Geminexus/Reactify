@@ -117,8 +117,8 @@ A prop escrita no uso vence o padrão; o que ela não diz continua vindo dele. A
   )}
 />
 
-```tsx
-classNames={{ spinner: ({ loading: busy }) => (busy ? "text-primary" : undefined) }}
+```tsx file=examples/customizacao/partes.example.tsx#spinner
+
 ```
 
 Cada peça exporta as partes (`cardParts`, `listParts`) e os `data-*` (`buttonStates`, `listStates`); a aba Partes da página de API de cada uma os lista. Os `data-*` são contrato: não mudam de nome entre versões menores. Use tokens (`border-border`, `text-primary`), não valor solto.

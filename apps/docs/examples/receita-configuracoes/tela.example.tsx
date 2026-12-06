@@ -13,6 +13,7 @@ import {
 import { OtherPage, StoreShell, useFakeRouter } from "./loja";
 
 function SettingsPage() {
+  // #region formulario
   // O mapa de erros do kit dá as mensagens no idioma do provider.
   const { messages, locale } = useKit();
   const error = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
@@ -20,6 +21,7 @@ function SettingsPage() {
     resolver: zodResolver(settingsSchema, { error }),
     defaultValues: savedSettings,
   });
+  // #endregion
   const save = async (settings: StoreSettings) => {
     // No app, a chamada à API.
     await new Promise((resolve) => setTimeout(resolve, 800));
@@ -33,6 +35,7 @@ function SettingsPage() {
       icon={<SettingsIcon aria-hidden />}
       description="Mude um campo: a barra de salvar aparece no pé da tela."
       width="narrow"
+      // #region barra-de-salvar
       saveBar={{
         dirty: form.formState.isDirty,
         // Salvar valida pelo schema; com erro, o foco vai ao primeiro campo.
@@ -47,10 +50,13 @@ function SettingsPage() {
           if (discard) form.reset();
         },
       }}
+      // #endregion
     >
+      {/* #region secoes */}
       <form noValidate onSubmit={form.handleSubmit(save)}>
         <FormSections form={form} sections={settingsSections} headingLevel={2} />
       </form>
+      {/* #endregion */}
     </Page>
   );
 }

@@ -95,10 +95,13 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
 
   return (
     <Page
+      // #region trilha
       breadcrumbs={
         <Breadcrumbs items={[{ label: "Pedidos", href: "/pedidos" }, { label: `#${order.id}` }]} />
       }
+      // #endregion
       title={order.customer}
+      // #region meta
       meta={
         <>
           <span className="font-mono text-foreground">#{order.id}</span>
@@ -108,7 +111,9 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
           <span className="tabular-nums">{formatDate(order.createdAt, "datetime")}</span>
         </>
       }
+      // #endregion
       // Entregue ou cancelado, o pedido não tem próximo passo: sem ação principal.
+      // #region acao-principal
       primaryAction={
         step && {
           id: "avancar",
@@ -120,6 +125,7 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
           },
         }
       }
+      // #endregion
       actions={[
         {
           id: "imprimir",
@@ -127,6 +133,7 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
           icon: <PrinterIcon aria-hidden />,
           onSelect: () => toast("Etiqueta na fila da impressora"),
         },
+        // #region cancelar
         {
           id: "cancelar",
           label: "Cancelar pedido",
@@ -139,6 +146,7 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
           },
           onSelect: () => record("Pedido cancelado", "cancelled"),
         },
+        // #endregion
       ]}
       tabs={{
         label: "Seções do pedido",
@@ -166,6 +174,7 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
               />
             ),
           },
+          // #region historico
           {
             value: "historico",
             label: "Histórico",
@@ -184,6 +193,7 @@ function OrderPage({ order, onChange }: { order: Order; onChange: (order: Order)
               />
             ),
           },
+          // #endregion
         ],
       }}
     />

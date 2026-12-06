@@ -50,41 +50,20 @@ A mesma casca das outras receitas (`loja.tsx`), e dentro dela a grade. A `Row` r
 
 Os números de cada período ficam em `vendas.ts`. O `Metric` formata o valor no idioma e na moeda do provider e desenha a variação; em Cancelamentos, subir é ruim, e `goodWhen: "down"` pinta a alta de vermelho.
 
-```ts
-"30d": {
-  revenue: { value: 182430, delta: 0.12 },
-  orders: { value: 1248, delta: 0.08 },
-  averageTicket: { value: 146.18, delta: 0.03 },
-  cancelRate: { value: 0.034, delta: 0.09 },
+Os números dos últimos 30 dias:
+
+```ts file=examples/receita-dashboard/vendas.ts#numeros-30d
+
 ```
 
-```tsx
-<Metric
-  label={metric.label}
-  prependIcon={metric.icon}
-  value={metric.value}
-  format={metric.format}
-  fractionDigits={metric.format === "percent" ? 1 : undefined}
-  href={metric.href}
-  delta={{
-    value: metric.delta,
-    format: "percent",
-    label: comparison,
-    goodWhen: metric.goodWhen ?? "up",
-  }}
-/>
+```tsx file=examples/receita-dashboard/tela.example.tsx#metrica
+
 ```
 
 ## 3. As ações
 
 O `ButtonToggle` troca o período, e a tela inteira lê o conjunto dele. A métrica de Pedidos tem `href`: o cartão vira link para a lista, pelo `linkRenderer` do provider.
 
-```tsx
-<ButtonToggle
-  label="Período"
-  mandatory
-  value={[period]}
-  onValueChange={([value]) => value && setPeriod(value as Period)}
-  items={periods.map(({ value, label }) => ({ value, label }))}
-/>
+```tsx file=examples/receita-dashboard/tela.example.tsx#periodo
+
 ```

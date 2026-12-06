@@ -15,7 +15,9 @@ function ExportButton() {
         setTimeout(() => setLoading(false), 1500);
       }}
       // Função do estado: os nomes são os dos `data-*` do Button (`buttonStates`).
+      // #region spinner
       classNames={{ spinner: ({ loading: busy }) => (busy ? "text-primary" : undefined) }}
+      // #endregion
     >
       Exportar
     </Button>

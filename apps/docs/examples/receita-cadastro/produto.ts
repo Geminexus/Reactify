@@ -49,6 +49,7 @@ export const productSections: FormSection<NewProduct>[] = [
       { name: "description", type: "textarea", label: "Descrição", counter: 280, rows: 3 },
     ],
   },
+  // #region preco-e-estoque
   {
     title: "Preço e estoque",
     fields: [
@@ -72,6 +73,7 @@ export const productSections: FormSection<NewProduct>[] = [
       },
     ],
   },
+  // #endregion
   {
     title: "Venda",
     fields: [

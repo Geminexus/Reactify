@@ -41,6 +41,7 @@ function NewProductPage({
       description="O produto entra no catálogo assim que for cadastrado."
       width="narrow"
     >
+      {/* #region formulario */}
       <FormBuilder
         schema={productSchema}
         headingLevel={2}
@@ -66,6 +67,7 @@ function NewProductPage({
           toast.success(`${product.name} cadastrado`);
         }}
       />
+      {/* #endregion */}
     </Page>
   );
 }

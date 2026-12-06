@@ -9,12 +9,14 @@ export default function FetchAdapter() {
     <Card title="Pedidos de hoje" className="w-full">
       {/* O resultado do TanStack Query entra direto; outro formato, campo a campo. */}
       <QueryState
+        // #region adaptador
         query={{
           status: request.loading ? "pending" : request.error ? "error" : "success",
           data: request.data,
           error: request.error,
           refetch: request.reload,
         }}
+        // #endregion
         skeleton={{ preset: "list", rows: 3 }}
       >
         {(orders) => (
