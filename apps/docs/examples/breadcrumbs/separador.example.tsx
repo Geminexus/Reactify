@@ -1,6 +1,6 @@
 import { Breadcrumbs } from "@geminexus/reactify";
 
-export default function Separador() {
+export default function CustomSeparator() {
   return (
     <Breadcrumbs
       items={[

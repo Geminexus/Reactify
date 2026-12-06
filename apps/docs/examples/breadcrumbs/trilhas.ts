@@ -1,7 +1,7 @@
 import type { BreadcrumbConfig } from "@geminexus/reactify";
 
 // O caminho de um produto no catálogo, da raiz ao produto aberto.
-export const trilhaDoProduto: BreadcrumbConfig[] = [
+export const productTrail: BreadcrumbConfig[] = [
   { label: "Catálogo", href: "/catalogo" },
   { label: "Casa e cozinha", href: "/catalogo/casa" },
   { label: "Utensílios", href: "/catalogo/casa/utensilios" },

@@ -3,25 +3,25 @@ import { SelectField, SwitchField, TextField, type TabConfig } from "@geminexus/
 import { BellIcon, CreditCardIcon, StoreIcon, TruckIcon } from "lucide-react";
 
 // Cada seção das configurações da loja, com o título e os campos dela.
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="text-title">{titulo}</h3>
+      <h3 className="text-title">{title}</h3>
       {children}
     </section>
   );
 }
 
-export const abasDaLoja: TabConfig[] = [
+export const storeTabs: TabConfig[] = [
   {
     value: "loja",
     label: "Loja",
     icon: <StoreIcon aria-hidden />,
     content: (
-      <Secao titulo="Dados da loja">
+      <SettingsSection title="Dados da loja">
         <TextField label="Nome fantasia" defaultValue="Loja Aurora" />
         <TextField label="CNPJ" defaultValue="12.345.678/0001-90" />
-      </Secao>
+      </SettingsSection>
     ),
   },
   {
@@ -29,7 +29,7 @@ export const abasDaLoja: TabConfig[] = [
     label: "Entrega",
     icon: <TruckIcon aria-hidden />,
     content: (
-      <Secao titulo="Entrega">
+      <SettingsSection title="Entrega">
         <SelectField
           label="Transportadora padrão"
           defaultValue="rota-sul"
@@ -39,7 +39,7 @@ export const abasDaLoja: TabConfig[] = [
           ]}
         />
         <SwitchField label="Retirada na loja" defaultValue />
-      </Secao>
+      </SettingsSection>
     ),
   },
   {
@@ -47,10 +47,10 @@ export const abasDaLoja: TabConfig[] = [
     label: "Pagamento",
     icon: <CreditCardIcon aria-hidden />,
     content: (
-      <Secao titulo="Pagamento">
+      <SettingsSection title="Pagamento">
         <SwitchField label="Aceitar Pix" defaultValue />
         <SwitchField label="Aceitar boleto" />
-      </Secao>
+      </SettingsSection>
     ),
   },
   {
@@ -59,10 +59,10 @@ export const abasDaLoja: TabConfig[] = [
     icon: <BellIcon aria-hidden />,
     count: 2,
     content: (
-      <Secao titulo="Avisos">
+      <SettingsSection title="Avisos">
         <SwitchField label="E-mail a cada pedido novo" defaultValue />
         <SwitchField label="Resumo diário de estoque baixo" defaultValue />
-      </Secao>
+      </SettingsSection>
     ),
   },
 ];

@@ -6,8 +6,8 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import buscaGlobal from "../../../examples/command-palette/busca-global.example.tsx?raw";
 import buscaNoServidor from "../../../examples/command-palette/busca-no-servidor.example.tsx?raw";
 import clientes from "../../../examples/command-palette/clientes.ts?raw";
-import { comandos } from "../../../examples/command-palette/comandos";
-import comandosRaw from "../../../examples/command-palette/comandos.tsx?raw";
+import { commands } from "../../../examples/command-palette/comandos";
+import commandsSource from "../../../examples/command-palette/comandos.tsx?raw";
 import descricaoEMotivo from "../../../examples/command-palette/descricao-e-motivo.example.tsx?raw";
 import porBotao from "../../../examples/command-palette/por-botao.example.tsx?raw";
 import recentes from "../../../examples/command-palette/recentes.example.tsx?raw";
@@ -45,7 +45,7 @@ function PaletaDoUso(props: Pick<CommandPaletteProps, "closeOnSelect" | "loading
   return (
     <CommandPalette
       {...props}
-      groups={comandos}
+      groups={commands}
       shortcut={false}
       trigger={
         <Button variant="outlined" color="neutral" prependIcon={<SearchIcon aria-hidden />}>
@@ -87,7 +87,7 @@ export default defineComponentDoc({
   usage: {
     component: PaletaDoUso,
     codeProps: {
-      groups: "comandos",
+      groups: "commands",
       trigger: '<Button variant="outlined" color="neutral">Buscar ação</Button>',
     },
     controls: [
@@ -103,7 +103,7 @@ export default defineComponentDoc({
         text: "O `trigger` abre a paleta, e o foco volta a ele ao fechar. A paleta guarda o próprio estado (aberta e busca): o app não precisa de `useState`. O atalho Ctrl+K (⌘K) vem ligado; aqui ele fica com a busca do site (`shortcut={false}`).",
         example: exampleRef("command-palette-por-botao", {
           "por-botao.tsx": porBotao,
-          "comandos.tsx": comandosRaw,
+          "comandos.tsx": commandsSource,
         }),
       },
       {
@@ -118,7 +118,7 @@ export default defineComponentDoc({
         text: "`recent` recebe os ids do mais novo ao mais antigo: eles vão ao grupo Recentes, no topo, e saem do grupo de origem. Execute um comando e abra de novo.",
         example: exampleRef("command-palette-recentes", {
           "recentes.tsx": recentes,
-          "comandos.tsx": comandosRaw,
+          "comandos.tsx": commandsSource,
         }),
       },
     ],
@@ -138,7 +138,7 @@ export default defineComponentDoc({
         text: "A paleta na barra do app, com o atalho ligado: clique no quadro e aperte Ctrl+K. O grupo Ir para leva às páginas por `href`, pelo `linkRenderer` do `KitProvider`, e a página aberta sai da lista (`show`).",
         example: exampleRef(
           "command-palette-busca-global",
-          { "busca-global.tsx": buscaGlobal, "comandos.tsx": comandosRaw },
+          { "busca-global.tsx": buscaGlobal, "comandos.tsx": commandsSource },
           { layout: "app", height: "content" },
         ),
       },

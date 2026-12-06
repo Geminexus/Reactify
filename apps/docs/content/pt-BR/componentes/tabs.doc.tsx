@@ -8,7 +8,7 @@ import detalheDoPedido from "../../../examples/tabs/detalhe-do-pedido.example.ts
 import larguraToda from "../../../examples/tabs/largura-toda.example.tsx?raw";
 import manterMontado from "../../../examples/tabs/manter-montado.example.tsx?raw";
 import muitasAbas from "../../../examples/tabs/muitas-abas.example.tsx?raw";
-import { abasDoPedido } from "../../../examples/tabs/pedido";
+import { orderTabs } from "../../../examples/tabs/pedido";
 import pedido from "../../../examples/tabs/pedido.tsx?raw";
 import porBreakpoint from "../../../examples/tabs/por-breakpoint.example.tsx?raw";
 import selo from "../../../examples/tabs/selo.example.tsx?raw";
@@ -20,9 +20,7 @@ function AbasDoUso(props: {
   grow?: boolean;
   align?: "start" | "center" | "end";
 }) {
-  return (
-    <Tabs {...props} label="Seções do pedido" tabs={abasDoPedido} className="w-full max-w-xl" />
-  );
+  return <Tabs {...props} label="Seções do pedido" tabs={orderTabs} className="w-full max-w-xl" />;
 }
 
 export default defineComponentDoc({
@@ -33,13 +31,13 @@ export default defineComponentDoc({
     "Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`.",
   thumbnail: (
     <div className="w-[26rem]">
-      <Tabs label="Seções do pedido" tabs={abasDoPedido.map(({ content, ...aba }) => aba)} />
+      <Tabs label="Seções do pedido" tabs={orderTabs.map(({ content, ...tab }) => tab)} />
     </div>
   ),
   thumbnailScale: 0.65,
   usage: {
     component: AbasDoUso,
-    codeProps: { label: '"Seções do pedido"', tabs: "abasDoPedido" },
+    codeProps: { label: '"Seções do pedido"', tabs: "orderTabs" },
     controls: [
       { prop: "variant", kind: "segment", options: ["line", "pill"], initial: "line" },
       { prop: "align", kind: "segment", options: ["start", "center", "end"], initial: "start" },
@@ -58,7 +56,7 @@ export default defineComponentDoc({
     },
     render: (classNames) => (
       <div className="w-full max-w-[22rem]">
-        <Tabs label="Seções do pedido" tabs={abasDoPedido} classNames={classNames} />
+        <Tabs label="Seções do pedido" tabs={orderTabs} classNames={classNames} />
       </div>
     ),
   },

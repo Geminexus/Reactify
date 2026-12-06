@@ -1,6 +1,6 @@
 import { Tabs } from "@geminexus/reactify";
 
-export default function ContagemEDesabilitada() {
+export default function CountAndDisabled() {
   return (
     <Tabs
       label="Seções da tarefa"

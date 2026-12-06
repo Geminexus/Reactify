@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@geminexus/reactify";
 import { FileTextIcon, HouseIcon, TruckIcon } from "lucide-react";
 
-export default function ComIcones() {
+export default function WithIcons() {
   return (
     <Breadcrumbs
       items={[
