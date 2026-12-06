@@ -133,6 +133,9 @@ function OrderLines() {
             className="flex items-center justify-between rounded-sm px-2 py-3 text-ui hover:bg-muted focus-visible:focus-outline-inset"
           >
             <span>Pedido nº {1040 + index}</span>
+            {/* Texto só para leitor de tela (`absolute`): no fim da lista, prova que o
+                `main` contém o que é posicionado, sem esticar o documento. */}
+            <span className="sr-only">, aguardando separação</span>
             <span className="tabular-nums text-muted-foreground">R$ {(index + 1) * 37},00</span>
           </a>
         </li>

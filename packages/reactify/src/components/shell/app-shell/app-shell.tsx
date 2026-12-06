@@ -386,6 +386,11 @@ export function AppShell(allProps: AppShellProps) {
           tabIndex={documentScroll ? -1 : 0}
           className={cn(
             "flex min-h-0 min-w-0 flex-col outline-none focus-visible:focus-outline-inset [grid-area:main]",
+            // `relative`: o `main` contém o que é posicionado (o `sr-only` é
+            // `absolute`). Sem isso, um texto de leitor de tela no fim da página
+            // escapa do `main` que rola e estica o documento, com uma segunda
+            // barra de rolagem que só leva a espaço vazio.
+            "relative",
             !documentScroll && "overflow-auto",
             // A ida a `#conteudo` (link de pular) para abaixo da app bar presa;
             // `0px` quando o `main` rola.
