@@ -2,6 +2,7 @@ import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } 
 import type { RowData } from "@tanstack/react-table";
 
 import { cellValue, type ColumnConfig } from "./columns";
+import { visibleActions } from "../../actions/action-menu/action-config";
 import { ColumnMenu } from "./column-menu";
 import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
@@ -208,8 +209,10 @@ export function TableView<R extends RowData>({
   // Linha expandida é estado de tela, local: não vai para o `TableState` (nem
   // para a URL), porque não muda o dado buscado.
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const clickHintId = useId();
-  const selectHintId = useId();
+  const hintBaseId = useId();
+  // Uma pista por combinação (abre?, tem ação?): a linha aponta para a sua.
+  const hintIdOf = (rowOpens: boolean, rowActions: boolean) =>
+    `${hintBaseId}${rowOpens ? "o" : "n"}${rowActions ? "a" : "n"}`;
   const loading = loadingRows !== undefined;
   const selectable = selection.mode !== null;
   // A linha abre com `onItemClick` ou com o link do item (`itemHref`).
@@ -231,9 +234,14 @@ export function TableView<R extends RowData>({
   const rows = loading ? [] : table.getRowModel().rows;
   // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas); com
   // coluna de ações, todas, para o menu da linha não ser uma parada de Tab.
-  const hasActions = visibleColumns.some((column) => column.type === "actions");
+  const actionsColumn = visibleColumns.find((column) => column.type === "actions");
+  // Linha sem nenhuma ação visível não ganha parada por causa da coluna de ações.
+  const rowHasActions = (item: R) =>
+    actionsColumn?.type === "actions" && visibleActions(actionsColumn.actions(item)).length > 0;
+  const hasActions = !!actionsColumn;
   const focusable = rows.filter(
-    (row) => hasActions || !!openOf(row.original) || (selectable && row.getCanSelect()),
+    (row) =>
+      rowHasActions(row.original) || !!openOf(row.original) || (selectable && row.getCanSelect()),
   );
   const focus = useRowFocus(focusable.map((row) => row.id));
   const pageSelection = pageSelectionOf(table, selection);
@@ -248,11 +256,19 @@ export function TableView<R extends RowData>({
 
   return (
     <div className="flex flex-col gap-3">
-      {(opens || selectable || hasActions) && (
-        <RowClickHint id={clickHintId} open={opens} select={selectable} />
-      )}
-      {/* A linha que não abre (item sem destino) só marca: a pista sem o Enter. */}
-      {opens && selectable && <RowClickHint id={selectHintId} open={false} select />}
+      {(opens || selectable || hasActions) &&
+        // A linha que não abre (item sem destino) só marca: a pista sem o Enter.
+        (opens ? [true, false] : [false]).flatMap((rowOpens) =>
+          (hasActions ? [true, false] : [false]).map((rowActions) => (
+            <RowClickHint
+              key={hintIdOf(rowOpens, rowActions)}
+              id={hintIdOf(rowOpens, rowActions)}
+              open={rowOpens}
+              select={selectable}
+              actions={rowActions}
+            />
+          )),
+        )}
       {refreshing && (
         <span role="status" className="sr-only">
           {messages.refreshing}
@@ -361,7 +377,8 @@ export function TableView<R extends RowData>({
                       onOpen={onOpen}
                       itemHref={itemHref?.(row.original)}
                       nameColumnId={nameColumnId}
-                      clickHintId={onOpen || !opens ? clickHintId : selectHintId}
+                      clickHintId={hintIdOf(!!onOpen, rowHasActions(row.original))}
+                      hasActions={rowHasActions(row.original)}
                       fixedLayout={fixedLayout}
                       classNames={classNames}
                     />

@@ -152,7 +152,9 @@ function returnToRow(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== "ArrowLeft" && event.key !== "Escape") return;
   const row = trigger.closest<HTMLElement>(`[${rowIdAttribute}]`);
   if (!row) return;
-  event.preventDefault();
+  // O Esc só devolve o foco, sem `preventDefault`: uma sobreposição em volta
+  // (Dialog, Drawer) ainda o recebe e fecha. A seta, sim, é nossa.
+  if (event.key === "ArrowLeft") event.preventDefault();
   row.focus();
 }
 

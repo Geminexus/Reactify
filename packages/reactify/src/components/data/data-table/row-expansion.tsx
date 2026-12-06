@@ -132,14 +132,27 @@ export function followItemLink(row: Element, event: MouseEvent | KeyboardEvent) 
  * A pista das linhas focáveis, uma vez por tabela: "Enter abre" (com
  * `onItemClick` ou `itemHref`), "Espaço seleciona." (com seleção) e as setas
  * para mudar de linha. Cada linha a aponta por `aria-describedby`. Fica
- * `hidden` (fora da leitura corrida); a descrição lê o texto mesmo assim.
+ * `hidden` (fora da leitura corrida); a descrição lê o texto mesmo assim. Com
+ * `actions`, soma a pista do menu da linha (→).
  */
-export function RowClickHint({ id, open, select }: { id: string; open: boolean; select: boolean }) {
+export function RowClickHint({
+  id,
+  open,
+  select,
+  actions = false,
+}: {
+  id: string;
+  open: boolean;
+  select: boolean;
+  /** A linha leva menu de ações: a pista de que → chega a ele. */
+  actions?: boolean;
+}) {
   const { messages } = useKit();
   const parts = [
     open && messages.rowClickHint,
     select && messages.rowSelectHint,
     messages.rowNavigateHint,
+    actions && messages.rowActionsHint,
   ];
   return (
     <span id={id} hidden>

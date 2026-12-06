@@ -217,6 +217,8 @@ export interface KitMessages {
   rowSelectHint: string;
   /** Soma à descrição da linha focável: as setas mudam de linha. */
   rowNavigateHint: string;
+  /** Pista da linha com ações: a seta para a direita leva ao menu dela. */
+  rowActionsHint: string;
   /** Nome da coluna da seleção única (só para leitor de tela). */
   selectionColumn: string;
   metricIncrease: (amount: string) => string;
@@ -501,6 +503,7 @@ export const defaultMessages: KitMessages = {
   rowClickHint: "Pressione Enter para abrir.",
   rowSelectHint: "Espaço seleciona.",
   rowNavigateHint: "Use as setas para mudar de linha.",
+  rowActionsHint: "Seta para a direita abre as ações da linha.",
   selectionColumn: "Seleção",
   metricIncrease: (amount) => `aumento de ${amount}`,
   metricDecrease: (amount) => `queda de ${amount}`,
