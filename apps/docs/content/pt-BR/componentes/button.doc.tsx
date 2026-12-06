@@ -88,12 +88,12 @@ export default defineComponentDoc({
     props: [
       {
         title: "Variante",
-        text: 'Cinco estilos; o padrão é `outlined`. Um `flat` com `color="primary"` por área, para a ação principal; `text` e `plain` para as discretas.',
+        text: 'Cinco estilos; o padrão é <ApiDefault of="Button.variant" />. Um `flat` com `color="primary"` por área, para a ação principal; `text` e `plain` para as discretas.',
         example: exampleRef("button-variantes", { "variantes.tsx": variantes }),
       },
       {
         title: "Cor",
-        text: 'A cor diz o papel: `primary` para a ação principal, `success` para concluir e `destructive` para apagar ou recusar, sempre com ícone e texto. O padrão é `neutral`; `color` aceita também uma cor CSS (`color="#0F766E"`).',
+        text: 'A cor diz o papel: `primary` para a ação principal, `success` para concluir e `destructive` para apagar ou recusar, sempre com ícone e texto. O padrão é <ApiDefault of="Button.color" />; `color` aceita também uma cor CSS (`color="#0F766E"`).',
         example: exampleRef("button-cores", { "cores.tsx": cores }),
       },
       {

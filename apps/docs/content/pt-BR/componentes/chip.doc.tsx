@@ -90,7 +90,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Variante e cor",
-        text: "`tonal` é o padrão, e `stamp` é o carimbo de estado. A cor diz o papel: um tom do kit ou uma cor CSS livre, cujo contraste fica com quem a passa.",
+        text: 'O padrão é <ApiDefault of="Chip.variant" />, e `stamp` é o carimbo de estado. A cor diz o papel: um tom do kit ou uma cor CSS livre, cujo contraste fica com quem a passa.',
         example: exampleRef("chip-variantes", { "variantes.tsx": variantes }, "wide"),
       },
       {
