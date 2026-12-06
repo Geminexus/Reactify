@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { CommandPalette, type CommandGroupConfig } from "./command-palette";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
+import { defaultMessages } from "../../../lib/messages";
 
 beforeAll(() => {
   // O cmdk rola o item selecionado para a vista; o jsdom não implementa.
@@ -204,11 +205,15 @@ describe("CommandPalette", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("a lista tem o nome das messages", () => {
-    render(<CommandPalette open onOpenChange={vi.fn()} groups={orderGroups()} />);
+  it("o nome da lista vem das messages do KitProvider", () => {
+    render(
+      <KitProvider messages={{ ...defaultMessages, commandPaletteSuggestions: "Atalhos" }}>
+        <CommandPalette open onOpenChange={vi.fn()} groups={orderGroups()} />
+      </KitProvider>,
+    );
 
-    expect(screen.getByRole("listbox", { name: "Sugestões" })).toBeInTheDocument();
-    expect(screen.queryByRole("listbox", { name: "Suggestions" })).not.toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Atalhos" })).toBeInTheDocument();
+    expect(screen.queryByRole("listbox", { name: "Sugestões" })).not.toBeInTheDocument();
   });
 
   it("recentes vêm primeiro, na ordem dada, sem repetir no grupo de origem", () => {
