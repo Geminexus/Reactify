@@ -101,7 +101,17 @@ export interface ComponentDoc {
    * 240 × 132 px no cartão em coluna; no celular, a metade). Padrão 1.
    */
   thumbnailScale?: number;
-  usage: { component: ComponentType<never>; controls: PlaygroundControl[]; children?: string };
+  /**
+   * O playground de Uso. `layout: "app"` desenha a peça na moldura de app
+   * (640 px de altura, na largura toda) com os controles numa faixa embaixo:
+   * para a casca, que fica estreita demais ao lado do painel de opções.
+   */
+  usage: {
+    component: ComponentType<never>;
+    controls: PlaygroundControl[];
+    children?: string;
+    layout?: "app";
+  };
   /**
    * Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página
    * `/api/<Nome>`. Os membros entram aqui também.

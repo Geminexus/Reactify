@@ -1,0 +1,171 @@
+import {
+  AppBar,
+  AppShell,
+  Button,
+  Drawer,
+  useAppShell,
+  type DrawerProps,
+} from "@geminexus/reactify";
+import { PanelRightIcon } from "lucide-react";
+
+import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import {
+  AcoesDaBarra,
+  AppDeExemplo,
+  Conta,
+  Marca,
+  Tela,
+  navegacao,
+} from "../../../examples/drawer/loja";
+import loja from "../../../examples/drawer/loja.tsx?raw";
+import modoPorBreakpoint from "../../../examples/drawer/modo-por-breakpoint.example.tsx?raw";
+import navIconBadge from "../../../examples/drawer/nav-icon-badge.example.tsx?raw";
+import navItemLabel from "../../../examples/drawer/nav-item-label.example.tsx?raw";
+import navList from "../../../examples/drawer/nav-list.example.tsx?raw";
+import railComMarca from "../../../examples/drawer/rail-com-marca.example.tsx?raw";
+
+// Abre e fecha a drawer `end`, que não tem o botão de menu da AppBar.
+function BotaoDoFim() {
+  const shell = useAppShell();
+  return (
+    <Button
+      variant="text"
+      size="icon"
+      aria-label="Abrir a navegação"
+      onClick={() => shell?.setEndOpen(!shell.endOpen)}
+    >
+      <PanelRightIcon aria-hidden />
+    </Button>
+  );
+}
+
+// O Uso desenha a drawer na casca da loja; o código mostra só as props dos controles.
+function DrawerDoUso({
+  location = "start",
+  ...props
+}: Pick<DrawerProps, "mode" | "location" | "submenu" | "defaultOpen">) {
+  const drawer = (
+    <Drawer
+      {...props}
+      location={location}
+      nav={navegacao}
+      header={({ collapsed }) => <Marca compacta={collapsed} />}
+      footer={({ collapsed }) => <Conta compacta={collapsed} />}
+    />
+  );
+  return (
+    <AppDeExemplo>
+      {(caminho) => (
+        <AppShell
+          // Remonta ao trocar o modo, o lado ou o `defaultOpen`, que só vale na montagem.
+          key={`${String(props.mode)}-${location}-${String(props.defaultOpen)}`}
+          nav={navegacao}
+          appBar={
+            <AppBar
+              menuButton={location === "start" ? "always" : "mobile"}
+              actions={<AcoesDaBarra />}
+              endButton={location === "end" ? <BotaoDoFim /> : undefined}
+            />
+          }
+          start={location === "start" ? drawer : undefined}
+          end={location === "end" ? drawer : undefined}
+        >
+          <Tela caminho={caminho} />
+        </AppShell>
+      )}
+    </AppDeExemplo>
+  );
+}
+
+export default defineComponentDoc({
+  name: "Drawer",
+  slug: "drawer",
+  category: "casca",
+  summary:
+    "O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre.",
+  // Fora do AppShell, a drawer permanente com a altura fixa da miniatura.
+  thumbnail: (
+    <Drawer
+      className="h-[28rem] rounded-lg border border-sidebar-border"
+      nav={navegacao}
+      activeId="pedidos"
+      header={<Marca />}
+      footer={<Conta />}
+    />
+  ),
+  thumbnailScale: 0.29,
+  usage: {
+    component: DrawerDoUso,
+    layout: "app",
+    controls: [
+      {
+        prop: "mode",
+        kind: "segment",
+        options: ["permanent", "rail", "temporary"],
+        initial: "rail",
+      },
+      { prop: "location", kind: "segment", options: ["start", "end"] },
+      { prop: "submenu", kind: "segment", options: ["accordion", "flyout"] },
+      { prop: "defaultOpen", kind: "switch" },
+    ],
+  },
+  api: ["Drawer", "NavList", "NavItemLabel", "NavIconBadge"],
+  members: [
+    {
+      name: "NavList",
+      text: "A lista que a `Drawer` desenha, para pôr a mesma navegação noutro painel: seções com rótulo, grupos em acordeão ou flyout, contagem, item desabilitado com o motivo e o ativo pela rota.",
+      example: exampleRef("drawer-nav-list", { "nav-list.tsx": navList, "loja.tsx": loja }),
+    },
+    {
+      name: "NavItemLabel",
+      text: "O rótulo de um item próprio com a contagem: o número aparece, e o leitor de tela ouve o nome inteiro.",
+      example: exampleRef("drawer-nav-item-label", { "nav-item-label.tsx": navItemLabel }),
+    },
+    {
+      name: "NavIconBadge",
+      text: "O ícone com o selo da contagem no canto, como no rail e na `BottomNav`. Sem ícone, a inicial do rótulo ocupa o lugar.",
+      example: exampleRef("drawer-nav-icon-badge", { "nav-icon-badge.tsx": navIconBadge }),
+    },
+  ],
+  guide: {
+    props: [
+      {
+        title: "Modo por breakpoint",
+        text: '`mode` aceita um valor por breakpoint. Com `{ base: "temporary", md: "rail", xl: "permanent" }`, abaixo de 768px (`md`) a drawer é temporária e abre pelo menu; de 768px a 1279px é o rail, que expande no hover e no foco; a partir de 1280px (`xl`), fica aberta. Troque a largura do exemplo.',
+        example: exampleRef(
+          "drawer-modo-por-breakpoint",
+          { "modo-por-breakpoint.tsx": modoPorBreakpoint, "loja.tsx": loja },
+          "app",
+        ),
+      },
+      {
+        title: "Rail com marca e iniciais",
+        text: "`header` e `footer` recebem `{ collapsed }`: recolhido, a marca vira o símbolo e o pé mostra só as iniciais. O item sem ícone (as lojas) mostra a inicial do rótulo. Passe o mouse ou o foco para expandir.",
+        example: exampleRef(
+          "drawer-rail-com-marca",
+          { "rail-com-marca.tsx": railComMarca, "loja.tsx": loja },
+          "app",
+        ),
+      },
+    ],
+    examples: [],
+  },
+  a11y: {
+    keys: [
+      {
+        keys: ["Tab"],
+        action: "Percorre os itens; no rail, o foco expande o painel como o hover.",
+      },
+      { keys: ["Enter", "Espaço"], action: "Abre ou fecha o grupo; no flyout, abre o submenu." },
+      { keys: ["Esc"], action: "Fecha o flyout ou a drawer temporária e devolve o foco." },
+    ],
+    notes: [
+      "Permanente e rail são `aside` com o nome de `label`; a temporária é um diálogo.",
+      'O item ativo traz `aria-current="page"`; a contagem entra no nome (“Pedidos, 3 pendentes”).',
+      "No rail recolhido, o rótulo vira o nome do link e uma dica no hover e no foco.",
+    ],
+  },
+  related: ["AppShell", "BottomNav", "AppBar"],
+  whenToUse:
+    "Use dentro do **AppShell**, em `start` (a navegação) ou `end` (detalhes, filtros).\n\n- Para um painel de detalhe que abre e fecha numa tela só, prefira o **Dialog**.\n- Para a navegação do celular, some a **BottomNav**.",
+});

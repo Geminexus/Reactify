@@ -1,0 +1,196 @@
+import {
+  AppBar,
+  AppShell,
+  appShellParts,
+  Drawer,
+  Page,
+  type AppShellProps,
+} from "@geminexus/reactify";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@geminexus/reactify/primitives";
+import { SearchIcon } from "lucide-react";
+
+import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import acabamento from "../../../examples/app-shell/acabamento.example.tsx?raw";
+import celular from "../../../examples/app-shell/celular.example.tsx?raw";
+import {
+  AcoesDaBarra,
+  AppDeExemplo,
+  Conta,
+  Marca,
+  Tela,
+  navegacao,
+} from "../../../examples/app-shell/loja";
+import loja from "../../../examples/app-shell/loja.tsx?raw";
+import painelDoCliente from "../../../examples/app-shell/painel-do-cliente.example.tsx?raw";
+import pedidos from "../../../examples/app-shell/pedidos.ts?raw";
+
+function Busca() {
+  return (
+    <InputGroup className="max-w-80">
+      <InputGroupAddon>
+        <SearchIcon aria-hidden />
+      </InputGroupAddon>
+      <InputGroupInput aria-label="Buscar pedido, cliente ou produto" placeholder="Buscar" />
+    </InputGroup>
+  );
+}
+
+// O Uso desenha o app da loja; o código mostra só as props dos controles.
+function CascaDoUso(props: Pick<AppShellProps, "variant" | "layout">) {
+  return (
+    <AppDeExemplo>
+      {(caminho) => (
+        <AppShell
+          {...props}
+          nav={navegacao}
+          appBar={
+            <AppBar brand={<Marca />} actions={<AcoesDaBarra />}>
+              <Busca />
+            </AppBar>
+          }
+          start={<Drawer footer={<Conta />} />}
+        >
+          <Tela caminho={caminho} />
+        </AppShell>
+      )}
+    </AppDeExemplo>
+  );
+}
+
+// Cada região com um texto curto, para a Anatomia apontar a caixa dela.
+function Regiao({ children }: { children: string }) {
+  return (
+    <div className="grid h-full place-items-center p-3 text-meta text-muted-foreground">
+      {children}
+    </div>
+  );
+}
+
+const pedidosDaMiniatura = [
+  ["Mercado Bom Preço", "R$ 1.249,90"],
+  ["Padaria Trigo Fino", "R$ 386,00"],
+  ["Café Serra Azul", "R$ 2.180,50"],
+  ["Empório Vila Rica", "R$ 714,20"],
+] as const;
+
+export default defineComponentDoc({
+  name: "AppShell",
+  slug: "app-shell",
+  category: "casca",
+  summary:
+    "A casca da tela: barra do topo, painéis laterais, conteúdo e a navegação do celular, numa grade só.",
+  // As regiões da casca montadas numa grade igual à dela: o `AppShell` traz o
+  // link "Pular para o conteúdo" (um `<a>`), que o cartão não aceita. O
+  // título da página vai em texto (`slots.title`), sem um segundo `h1`.
+  thumbnail: (
+    <div className="grid h-[30rem] w-[60rem] grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl border border-border bg-background">
+      <AppBar className="col-span-2" brand={<Marca />} actions={<AcoesDaBarra />} />
+      <Drawer nav={navegacao} activeId="pedidos" footer={<Conta />} />
+      <Page
+        title="Pedidos"
+        description="128 pedidos · 3 aguardando pagamento"
+        slots={{
+          title: ({ title }) => <p className="m-0 text-heading text-foreground">{title}</p>,
+        }}
+      >
+        <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border bg-card p-0 text-ui">
+          {pedidosDaMiniatura.map(([cliente, total]) => (
+            <li key={cliente} className="flex justify-between px-4 py-3">
+              <span>{cliente}</span>
+              <span className="tabular-nums">{total}</span>
+            </li>
+          ))}
+        </ul>
+      </Page>
+    </div>
+  ),
+  thumbnailScale: 0.26,
+  usage: {
+    component: CascaDoUso,
+    children: "<TelaDePedidos />",
+    layout: "app",
+    controls: [
+      { prop: "variant", kind: "segment", options: ["flat", "inset"], initial: "inset" },
+      { prop: "layout", kind: "segment", options: ["appBarFirst", "drawerFirst"] },
+    ],
+  },
+  api: ["AppShell"],
+  anatomy: {
+    parts: appShellParts,
+    labels: {
+      appBar: "Barra do topo",
+      start: "Drawer do início",
+      end: "Drawer do fim",
+      main: "Conteúdo",
+      footer: "Rodapé",
+      mobileNav: "Navegação do celular",
+      skipLink: "Pular para o conteúdo",
+    },
+    render: (classNames) => (
+      <AppShell
+        classNames={classNames}
+        className="h-[22rem] w-[40rem] max-w-full rounded-lg border border-border"
+        appBar={<AppBar brand={<Marca />} />}
+        start={<Regiao>Navegação</Regiao>}
+        end={<Regiao>Detalhes</Regiao>}
+        footer={<Regiao>Sincronizado às 14h32</Regiao>}
+      >
+        <Regiao>A página aberta</Regiao>
+      </AppShell>
+    ),
+  },
+  guide: {
+    props: [
+      {
+        title: "Acabamento: flat e inset",
+        text: "`flat` (padrão) cola as regiões, separadas por filetes; `inset` solta a barra, as drawers e o conteúdo em painéis com borda e raio sobre o fundo da lateral. Troque no próprio exemplo.",
+        example: exampleRef(
+          "app-shell-acabamento",
+          { "acabamento.tsx": acabamento, "loja.tsx": loja },
+          "app",
+        ),
+      },
+      {
+        title: "Breakpoint do celular",
+        text: 'Abaixo de 768px (`md`, o `mobileBreakpoint` padrão), a drawer `start` vira painel temporário aberto pelo botão de menu da `AppBar`, o `inset` vale como `flat` e a `mobileNav` aparece fixa no pé. Veja na largura Celular; em Tablet, `mobileBreakpoint="lg"` já vale o celular.',
+        example: exampleRef(
+          "app-shell-celular",
+          { "celular.tsx": celular, "loja.tsx": loja },
+          "app",
+        ),
+      },
+    ],
+    examples: [
+      {
+        title: "Painel do cliente",
+        text: "A drawer `end` mostra o cliente do pedido escolhido ao lado da lista. No celular, ela vira painel temporário e o clique no pedido a abre por `useAppShell().setEndOpen(true)`.",
+        example: exampleRef(
+          "app-shell-painel-do-cliente",
+          {
+            "painel-do-cliente.tsx": painelDoCliente,
+            "pedidos.ts": pedidos,
+            "loja.tsx": loja,
+          },
+          "app",
+        ),
+      },
+    ],
+  },
+  a11y: {
+    keys: [
+      {
+        keys: ["Tab"],
+        action: "O primeiro Tab mostra “Pular para o conteúdo”, que leva o foco ao `main`.",
+      },
+      { keys: ["Esc"], action: "Fecha a drawer temporária e devolve o foco ao botão que a abriu." },
+    ],
+    notes: [
+      "O conteúdo é a região `main`, a única que rola; ele entra na ordem do Tab para rolar pelo teclado.",
+      "As drawers permanentes são `aside` com nome; dê à `end` um `label` próprio (“Cliente do pedido”).",
+      'No celular, a `BottomNav` é um `nav`, e o item da página aberta traz `aria-current="page"`.',
+    ],
+  },
+  related: ["AppBar", "Drawer", "BottomNav", "Page"],
+  whenToUse:
+    "Use uma vez, na raiz do app, em volta de todas as telas.\n\n- Para o layout de dentro da tela (colunas, painéis), use **Row**, **Stack** ou **SplitLayout**.\n- Para uma tela sem navegação (login), deixe o **AppShell** de fora.",
+});

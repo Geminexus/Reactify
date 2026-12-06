@@ -11,6 +11,7 @@ import type { PlaygroundControl } from "../doc/define";
 import { useSiteLocale } from "../i18n";
 import { jsxCode, toJsx } from "../lib/to-jsx";
 import { flush } from "./code-view";
+import { exampleLayoutClass } from "./example";
 
 type Values = Record<string, string | boolean>;
 
@@ -138,6 +139,12 @@ export interface UsagePlaygroundProps {
    * `name` (a peça suspende até o JSON chegar).
    */
   defaults?: Record<string, unknown>;
+  /**
+   * `app`: a peça na moldura de app (a do exemplo `layout: "app"`), na
+   * largura toda, com todos os controles numa faixa embaixo. Sem ele, o
+   * painel de opções fica ao lado.
+   */
+  layout?: "app";
 }
 
 /**
@@ -155,6 +162,7 @@ export function UsagePlayground({
   controls,
   children,
   defaults: given,
+  layout,
 }: UsagePlaygroundProps) {
   const { messages } = useSiteLocale();
   const text = messages.componentDoc.playground;
@@ -168,6 +176,47 @@ export function UsagePlayground({
   const [first, ...rest] = controls;
   const set = (prop: string) => (value: string | boolean) =>
     setValues((current) => ({ ...current, [prop]: value }));
+  const codeBlock = (
+    <CodeBlock
+      code={toJsx(name, code, defaults, children)}
+      language="tsx"
+      title={text.code}
+      wrap
+      className={cn(flush, "border-t border-border")}
+    />
+  );
+
+  if (layout === "app") {
+    return (
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div
+          role="group"
+          aria-label={text.preview}
+          className={cn("bg-background text-foreground", exampleLayoutClass.app)}
+        >
+          <Component {...live}>{children}</Component>
+        </div>
+        {controls.length > 0 && (
+          <div
+            role="group"
+            aria-label={text.options}
+            data-pagefind-ignore="all"
+            className="flex flex-wrap gap-x-8 gap-y-4 border-t border-border p-4"
+          >
+            {controls.map((control) => (
+              <Control
+                key={control.prop}
+                control={control}
+                value={values[control.prop]}
+                onChange={set(control.prop)}
+              />
+            ))}
+          </div>
+        )}
+        {codeBlock}
+      </div>
+    );
+  }
 
   return (
     <div className="@container overflow-hidden rounded-xl border border-border bg-card">
@@ -221,13 +270,7 @@ export function UsagePlayground({
           </div>
         )}
       </div>
-      <CodeBlock
-        code={toJsx(name, code, defaults, children)}
-        language="tsx"
-        title={text.code}
-        wrap
-        className={cn(flush, "border-t border-border")}
-      />
+      {codeBlock}
     </div>
   );
 }
