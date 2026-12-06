@@ -45,6 +45,7 @@ export default defineComponentDoc({
   thumbnailScale: 0.35,
   usage: {
     component: BarraDoUso,
+    codeProps: { brand: "<Marca />", title: '"Pedidos"', actions: "<AcoesDaBarra />" },
     controls: [{ prop: "variant", kind: "segment", options: ["docked", "floating"] }],
   },
   api: ["AppBar"],

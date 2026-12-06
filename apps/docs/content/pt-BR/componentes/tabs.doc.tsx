@@ -30,7 +30,7 @@ export default defineComponentDoc({
   summary:
     "Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`.",
   thumbnail: (
-    <div className="w-[26rem]">
+    <div className="w-80">
       <Tabs label="Seções do pedido" tabs={orderTabs.map(({ content, ...tab }) => tab)} />
     </div>
   ),

@@ -31,6 +31,13 @@ describe("toJsx", () => {
     ).toBe('<Chip label="Pago" max={3} prependIcon={<CheckIcon aria-hidden />} />');
   });
 
+  it("texto fixo de `codeProps` vira atributo com aspas, não string entre chaves", () => {
+    expect(toJsx("Alert", { title: jsxCode('"Pedidos"') }, {})).toBe('<Alert title="Pedidos" />');
+    expect(toJsx("Alert", { title: jsxCode('"O \\"x\\""') }, {})).toBe(
+      '<Alert title={"O \\"x\\""} />',
+    );
+  });
+
   it("usa a string do JS quando o texto tem aspas ou quebra de linha", () => {
     expect(toJsx("Alert", { title: 'O "pedido" saiu' }, {})).toBe(
       '<Alert title={"O \\"pedido\\" saiu"} />',

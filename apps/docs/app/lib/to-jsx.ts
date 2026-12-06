@@ -24,6 +24,8 @@ function attribute(prop: string, value: unknown, fallback: unknown): string | un
   // `false` sem padrão é o mesmo que não passar a prop.
   if (value === false && fallback === undefined) return undefined;
   if (value === true) return prop;
+  // Texto fixo de `codeProps` (`"Pedidos"`) sai como atributo com aspas.
+  if (value instanceof JsxCode && /^"[^"\\\n]*"$/.test(value.code)) return `${prop}=${value.code}`;
   if (value instanceof JsxCode) return `${prop}={${value.code}}`;
   if (typeof value === "string") {
     return /["\n\\]/.test(value) ? `${prop}={${JSON.stringify(value)}}` : `${prop}="${value}"`;

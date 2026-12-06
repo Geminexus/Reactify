@@ -114,8 +114,8 @@ function Control({
         mandatory
         value={[String(value)]}
         onValueChange={([next]) => next && onChange(next)}
-        className="max-w-full flex-wrap"
-        classNames={{ item: "font-mono text-meta" }}
+        className="max-w-full"
+        classNames={{ track: "flex-wrap", item: "font-mono text-meta" }}
         items={control.options.map((option) => ({
           value: option,
           label: option,

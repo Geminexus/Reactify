@@ -44,8 +44,10 @@ function Formats() {
       <tbody>
         {rows.map(([call, result]) => (
           <tr key={call} className="border-b border-border last:border-b-0">
-            <th scope="row" className="py-2 pr-4 text-left font-normal">
-              <code className="font-mono text-meta text-muted-foreground">{call}</code>
+            <th scope="row" className="py-2 pr-3 text-left font-normal">
+              <code className="font-mono text-meta text-muted-foreground [overflow-wrap:anywhere]">
+                {call}
+              </code>
             </th>
             <td className="py-2 text-right whitespace-nowrap tabular-nums">{result}</td>
           </tr>
