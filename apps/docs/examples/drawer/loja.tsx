@@ -393,6 +393,20 @@ const telas: Record<string, { titulo: string; resumo: string; linhas: Linha[] }>
         valor: "+2 un.",
         status: { texto: "Revisar", cor: "warning" },
       },
+      {
+        id: "c",
+        titulo: "Açúcar cristal 5 kg",
+        detalhe: "ACU-5KG · sistema 30, contado 27",
+        valor: "−3 un.",
+        status: { texto: "Revisar", cor: "warning" },
+      },
+      {
+        id: "d",
+        titulo: "Café torrado 1 kg",
+        detalhe: "CAF-1KG · sistema 18, contado 19",
+        valor: "+1 un.",
+        status: { texto: "Revisar", cor: "warning" },
+      },
     ],
   },
   "/entregas/ocorrencias": {

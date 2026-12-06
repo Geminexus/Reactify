@@ -5,7 +5,7 @@ export default function InvoiceWithSlots() {
   return (
     <Card
       className="w-full max-w-md"
-      title="Fatura 2026-11-0457"
+      title="Fatura 2026-0412"
       subtitle="Distribuidora Horizonte · 3 parcelas"
       actions={
         <Button variant="flat" color="primary">

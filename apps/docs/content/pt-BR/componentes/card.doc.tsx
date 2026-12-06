@@ -70,7 +70,7 @@ export default defineComponentDoc({
       }
     />
   ),
-  thumbnailScale: 0.5,
+  thumbnailScale: 0.45,
   usage: {
     component: StockCard,
     children: '<p className="text-ui tabular-nums">1.248 unidades no Depósito Sul</p>',

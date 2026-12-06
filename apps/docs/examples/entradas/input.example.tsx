@@ -1,10 +1,16 @@
 import { Input, Label } from "@geminexus/reactify/primitives";
 
-export default function EmailDaFatura() {
+export default function CouponCode() {
   return (
     <div className="flex w-full max-w-xs flex-col gap-2">
-      <Label htmlFor="email-da-fatura">E-mail para a fatura</Label>
-      <Input id="email-da-fatura" type="email" placeholder="financeiro@example.com" />
+      <Label htmlFor="codigo-do-cupom">Código do cupom</Label>
+      <Input
+        id="codigo-do-cupom"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="FRETEGRATIS"
+        className="uppercase"
+      />
     </div>
   );
 }
