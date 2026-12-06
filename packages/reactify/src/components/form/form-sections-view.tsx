@@ -4,7 +4,7 @@ import { FormProvider, useWatch, type FieldValues, type UseFormReturn } from "re
 import { FormStateContext } from "./form-field-cell";
 import { FormSectionView } from "./form-grid";
 import type { FormEntry, FormSection } from "./form-sections";
-import { dependsOnValues, resolveSections } from "./form-visibility";
+import { dependsOnValues, firstVisibleSection, resolveSections } from "./form-visibility";
 import { useExternalFormController } from "./use-form-controller";
 import type { FormBuilderPart } from "./form-builder";
 import type { ClassNames } from "../../lib/customization";
@@ -93,6 +93,7 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
   const values = useWatch({ control: appForm.control, disabled: !dependsOnValues(sections) });
   const disabled = props.disabled === true || appForm.formState.disabled === true;
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
+  const firstVisible = firstVisibleSection(sections, values);
   // Pelas strings, não pelo objeto `classNames` (que pode vir novo a cada render).
   const { repeatItem, repeatItemTitle, repeatAdd } = classNames ?? {};
   const repeatClassNames = useMemo(
@@ -115,6 +116,7 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
               values={values}
               level={headingLevel}
               sectionClassName={classNames?.section}
+              first={index === firstVisible}
               repeatClassNames={repeatClassNames}
             />
           ))}

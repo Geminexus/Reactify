@@ -12,8 +12,10 @@ import { cn } from "../../lib/utils";
 import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
 
-// Fio no topo que separa uma seção da anterior; a primeira fica sem fio.
-const sectionRuleClass = "border-t border-border pt-5 first:border-t-0 first:pt-0";
+// Fio no topo que separa uma seção da anterior. A primeira visível fica sem
+// ele por prop (`first`), não por `first:`: a variante venceria o `p-4` ou o
+// `border` que o app põe em `classNames.section` (o cartão perderia o topo).
+const sectionRuleClass = "border-t border-border pt-5";
 
 /** Nível do título da seção: o `headingLevel` do formulário e, nas de dentro, um a mais (até 4). */
 export type SectionLevel = 2 | 3 | 4;
@@ -31,6 +33,8 @@ interface SectionViewProps {
   level: SectionLevel;
   /** A parte `section` do `FormBuilder`, em toda seção (inclusive as de dentro). */
   sectionClassName?: string;
+  /** A primeira seção visível do formulário: sem o fio do topo. */
+  first?: boolean;
   /** As partes `repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`. */
   repeatClassNames?: RepeatClassNames;
 }
@@ -48,10 +52,11 @@ export function FormSectionView({
   values,
   level,
   sectionClassName,
+  first = false,
   repeatClassNames,
 }: SectionViewProps) {
   if (!isSectionVisible(section, values)) return null;
-  const className = cn(sectionRuleClass, sectionClassName, section.className);
+  const className = cn(!first && sectionRuleClass, sectionClassName, section.className);
   const content = (
     <>
       <EntryGrid
