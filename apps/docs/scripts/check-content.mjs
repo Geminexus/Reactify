@@ -11,6 +11,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { apiFact, apiFactKinds, parseApiFactRef } from "../app/api/api-facts.ts";
 import { parseRegionMeta, regionOf } from "../app/lib/code-region.ts";
 import { exampleIds } from "../app/lib/example-ids.ts";
 
@@ -21,7 +22,7 @@ const RESERVED = new Set(["props", "components"]);
  * Os problemas de uma página (`file`, relativo a `content/`), dado o texto e
  * os arquivos de `examples/` (caminho → texto). Lista vazia é página limpa.
  */
-export function checkPage(file, text, examples, ids) {
+export function checkPage(file, text, examples, ids, loadApi = () => undefined) {
   const problems = [];
   const at = (line, message) => problems.push(`content/${file}:${line}: ${message}`);
   const lines = text.split("\n");
@@ -34,6 +35,17 @@ export function checkPage(file, text, examples, ids) {
     const raw = /from\s+"[^"]*examples\/([^"?]+)\?raw"/.exec(line);
     if (raw && !examples.has(raw[1])) {
       at(n, `importa examples/${raw[1]}, que não existe.`);
+    }
+    for (const match of line.matchAll(/<(Api(?:Default|Values|Slots|Parts))\s+of="([^"]+)"/g)) {
+      try {
+        const kind = apiFactKinds[match[1]];
+        const ref = parseApiFactRef(match[2], kind);
+        const doc = loadApi(ref.component);
+        if (!doc) throw new Error(`sem API gerada para "${ref.component}" (/api/<Nome>).`);
+        apiFact(doc, kind, ref);
+      } catch (error) {
+        at(n, `<${match[1]} of="${match[2]}">: ${error.message}`);
+      }
     }
     for (const match of line.matchAll(/exampleRef\(\s*"([^"]+)"/g)) {
       if (!ids.has(match[1])) {
@@ -105,9 +117,14 @@ function main() {
     exampleFiles.map((file) => [file, readFileSync(path.join(examplesDir, file), "utf8")]),
   );
   const ids = new Set(exampleIds(exampleFiles));
+  const apiDir = path.join(root, "generated/api");
+  const loadApi = (name) => {
+    const full = path.join(apiDir, `${name}.json`);
+    return existsSync(full) ? JSON.parse(readFileSync(full, "utf8")) : undefined;
+  };
   const pages = walk(contentDir).filter((file) => /\.(mdx|doc\.tsx|doc\.ts)$/.test(file));
   const problems = pages.flatMap((file) =>
-    checkPage(file, readFileSync(path.join(contentDir, file), "utf8"), examples, ids),
+    checkPage(file, readFileSync(path.join(contentDir, file), "utf8"), examples, ids, loadApi),
   );
   if (problems.length > 0) {
     console.error(`docs:check: ${problems.length} problema(s):`);

@@ -29,7 +29,7 @@ Para e-mail, use `z.email()`; o mapa de erros do kit traduz a falha, como as de 
 
 ## Quando validar
 
-`validateOn` decide o momento: `"submit"` (padrão) valida no envio e, depois dele, a cada mudança; `"blur"`, ao sair do campo; `"change"`, a cada mudança. Campo com erro sempre revalida quando o valor muda. O padrão do app vai no `KitDefaults` (`FormBuilder: { validateOn: "blur" }`).
+`validateOn` decide o momento (padrão <ApiDefault of="FormBuilder.validateOn" />): `"submit"` valida no envio e, depois dele, a cada mudança; `"blur"`, ao sair do campo; `"change"`, a cada mudança. Campo com erro sempre revalida quando o valor muda. O padrão do app vai no `KitDefaults` (`FormBuilder: { validateOn: "blur" }`).
 
 <DocExample
   title="Cadastro de cliente"

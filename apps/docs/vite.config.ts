@@ -11,17 +11,25 @@ import { defineConfig } from "vite";
 import { kitAlias } from "../storybook/.storybook/kit-alias.ts";
 import { apiCatalog } from "./app/lib/catalog-plugin.ts";
 import { contentIndex } from "./app/lib/content-plugin.ts";
+import { remarkApiFacts } from "./app/api/api-facts.ts";
 import { remarkCodeRegion } from "./app/lib/code-region.ts";
 import { rehypeToc } from "./app/lib/mdx-toc.ts";
 import { docsBase } from "./react-router.config.ts";
 
 const contentDir = path.resolve(import.meta.dirname, "content");
 const examplesDir = path.resolve(import.meta.dirname, "examples");
+const apiDir = path.resolve(import.meta.dirname, "generated/api");
 
 // O texto de um arquivo de `examples/` para a cerca que pede uma região.
 const readExample = (file: string) => {
   const full = path.join(examplesDir, file);
   return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+};
+
+// A API gerada de uma peça, para o fato citado no texto (`<ApiDefault of="Page.width" />`).
+const readApi = (name: string) => {
+  const full = path.join(apiDir, `${name}.json`);
+  return existsSync(full) ? JSON.parse(readFileSync(full, "utf8")) : undefined;
 };
 
 export default defineConfig({
@@ -40,7 +48,13 @@ export default defineConfig({
         providerImportSource: "@mdx-js/react",
         // O GFM dá as tabelas do texto corrido, como no `.md` da página; a
         // cerca `file=examples/…#região` sai com o trecho do exemplo real.
-        remarkPlugins: [remarkFrontmatter, remarkGfm, [remarkCodeRegion, { read: readExample }]],
+        remarkPlugins: [
+          remarkFrontmatter,
+          remarkGfm,
+          [remarkCodeRegion, { read: readExample }],
+          // O fato da API no texto (`<ApiDefault of="Page.width" />`) sai da API gerada.
+          [remarkApiFacts, { load: readApi }],
+        ],
         rehypePlugins: [rehypeSlug, rehypeToc],
       }),
     },
