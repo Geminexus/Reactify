@@ -122,7 +122,7 @@ export default defineComponentDoc({
     examples: [
       {
         title: "Ações do pedido",
-        text: 'A principal ao lado das secundárias e a destrutiva no menu, com confirmação. Com o cartão abaixo de 768px (`md`, medido nele por `breakpointsOf="container"`), a `Stack` põe as ações embaixo do resumo e o Imprimir fica só com o ícone (`size={{ mobile: "icon" }}`).',
+        text: 'A principal ao lado das secundárias e a destrutiva no menu, com confirmação. Com o cartão abaixo de 768px (`md`, medido nele por `breakpointsOf="container"`), a `Stack` põe as ações embaixo do resumo. No celular (tela abaixo de 768px), o Imprimir fica só com o ícone (`size={{ mobile: "icon" }}`): o `mobile` é o aparelho e segue a tela mesmo dentro do cartão.',
         example: exampleRef(
           "button-acoes-do-pedido",
           { "acoes-do-pedido.tsx": acoesDoPedido, "pedido.ts": pedido },
@@ -168,7 +168,7 @@ export default defineComponentDoc({
       },
     ],
     notes: [
-      "O botão só de ícone exige `aria-label`, que vira o nome acessível.",
+      "O botão só de ícone exige `aria-label`, que vira o nome acessível. No só-ícone por breakpoint, ele contém o texto do rótulo visível (Imprimir → `Imprimir pedido`), para quem comanda pela voz o que vê (WCAG 2.5.3).",
       "O motivo do desabilitado é a descrição acessível; o leitor de tela o lê junto com o nome.",
       'O carregando marca `aria-busy`, e o sucesso é anunciado ("Salvo") numa região viva.',
       "Os ícones de `prependIcon` e `appendIcon` são decorativos e ficam fora do nome.",
