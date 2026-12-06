@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fillCodeRegions, parseRegionMeta, regionOf, stripRegionMarkers } from "./code-region";
+import {
+  fillCodeRegions,
+  parseRegionMeta,
+  regionBalance,
+  regionOf,
+  stripRegionMarkers,
+} from "./code-region";
 
 const tela = [
   "export function Tela() {",
@@ -101,5 +107,29 @@ describe("fillCodeRegions", () => {
         () => "// #region a\nconst x = 1;\n// #endregion",
       ),
     ).rejects.toThrow(/cerca de file=examples\/x\/y\.tsx#a tem código escrito/);
+  });
+});
+
+describe("regionBalance", () => {
+  it("aceita trecho que fecha o que abre", () => {
+    expect(regionBalance("<Page>\n  <Button>Salvar</Button>\n  <Chip />\n</Page>")).toBeUndefined();
+    expect(regionBalance("const x = { a: [1, 2], b: f(3) };")).toBeUndefined();
+    expect(regionBalance('const s = "texto com { e <b";\n// comentário com )')).toBeUndefined();
+    expect(regionBalance("@theme static {\n  --breakpoint-md: 50rem;\n}")).toBeUndefined();
+  });
+
+  it("acusa tag ou chave que abre e não fecha", () => {
+    expect(regionBalance("<Card>\n  <Stack>\n    <Button />\n  </Stack>")).toMatch(/<Card>/);
+    expect(regionBalance('{mode === "area" ? (\n  <KitDefaults value={x}>')).toMatch(/abre/);
+    expect(regionBalance("  </Stack>\n</Card>")).toMatch(/fecha/);
+  });
+});
+
+describe("regionOf com trecho desbalanceado", () => {
+  it("lança dizendo onde a região corta o código", () => {
+    const source = "// #region meio\n<Card>\n  <Stack>\n// #endregion\n  </Stack>\n</Card>";
+    expect(() => regionOf(source, "meio", "x/y.example.tsx")).toThrow(
+      /região "meio" em examples\/x\/y\.example\.tsx corta o código/,
+    );
   });
 });

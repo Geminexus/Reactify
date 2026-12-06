@@ -103,7 +103,16 @@ export function regionOf(source: string, name: string, file: string): string {
     }
     if (END.test(line)) {
       depth -= 1;
-      if (depth === 0) return dedent(body);
+      if (depth === 0) {
+        const snippet = dedent(body);
+        const problem = regionBalance(snippet);
+        if (problem) {
+          throw new Error(
+            `A região "${name}" em examples/${file} corta o código: ${problem}. Marque um trecho que feche o que abre (a tag, a chave, o parêntese).`,
+          );
+        }
+        return snippet;
+      }
       continue;
     }
     body.push(line);
@@ -161,4 +170,67 @@ export function remarkCodeRegion(options: {
   read: (path: string) => string | undefined | Promise<string | undefined>;
 }) {
   return (tree: CodeNode) => fillCodeRegions(tree, options.read);
+}
+
+// O código sem comentários nem textos entre aspas duplas ou crases, que podem
+// ter `{`, `<` e `)` soltos. Aspas simples ficam: o prettier do repo usa aspas
+// duplas, e o apóstrofo do texto em JSX ("d'água") não abre texto nenhum.
+function withoutLiterals(code: string): string {
+  return code
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|\s)\/\/.*$/gm, "$1")
+    .replace(/"(?:[^"\\\n]|\\.)*"/g, '""')
+    .replace(/`(?:[^`\\]|\\.)*`/g, "``");
+}
+
+/**
+ * O que o trecho deixa aberto ou fecha sem abrir (tag de JSX, chave,
+ * parêntese, colchete), em texto; `undefined` quando fecha tudo. Uma região
+ * que corta o código no meio sai quebrada na página: o build a reprova.
+ *
+ * @example regionBalance("<Card>\n  <Button />") // "abre <Card> e não fecha"
+ */
+export function regionBalance(snippet: string): string | undefined {
+  const code = withoutLiterals(snippet);
+  const stack: string[] = [];
+  const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+  for (let index = 0; index < code.length; index += 1) {
+    const char = code[index];
+    if (char === "<") {
+      const previous = code[index - 1] ?? "";
+      // `useState<string>` e `Record<A, B>` são tipos, não tags.
+      if (code[index + 1] !== "/" && /[\w$.]/.test(previous)) continue;
+      const tag = /^<(\/?)([A-Za-z][\w.]*)?/.exec(code.slice(index));
+      if (!tag || (tag[2] === undefined && code[index + 1] !== ">" && tag[1] === "")) continue;
+      const name = tag[2] ?? "";
+      // Fim da tag: o `>` fora de chaves (`onClick={() => …}` tem `>` dentro).
+      let depth = 0;
+      let end = index + tag[0].length;
+      for (; end < code.length; end += 1) {
+        if (code[end] === "{") depth += 1;
+        else if (code[end] === "}") depth -= 1;
+        else if (code[end] === ">" && depth === 0) break;
+      }
+      if (end >= code.length) return `abre <${name}> e não fecha`;
+      const selfClosing = code[end - 1] === "/";
+      if (tag[1] === "/") {
+        const open = stack.pop();
+        if (open !== `<${name}>`) return `fecha </${name}> sem abrir`;
+      } else if (!selfClosing) {
+        stack.push(`<${name}>`);
+      }
+      index = end;
+      continue;
+    }
+    if (char === "(" || char === "[" || char === "{") stack.push(char);
+    else if (char === ")" || char === "]" || char === "}") {
+      const open = stack.pop();
+      if (open !== pairs[char]) return `fecha "${char}" sem abrir`;
+    }
+  }
+  const left = stack.pop();
+  return left === undefined
+    ? undefined
+    : `abre ${left.startsWith("<") ? left : `"${left}"`} e não fecha`;
 }
