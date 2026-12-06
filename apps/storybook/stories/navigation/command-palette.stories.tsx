@@ -259,8 +259,7 @@ export const ComDescricao = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'A `description` aparece sob o rótulo e entra na busca; `keywords` são sinônimos que não aparecem: "remover" acha "Excluir pedido" e "faturas" acha "Abrir financeiro".',
+        story: "`description` aparece e entra na busca; `keywords` só entram na busca.",
       },
     },
   },
@@ -345,7 +344,7 @@ export const BuscaNoServidor = meta.story({
     docs: {
       description: {
         story:
-          "Com `filter={false}`, a paleta mostra os grupos como vieram; o app busca no `onSearchChange` e liga `loading` enquanto espera (aqui, 600 ms de um servidor de mentira).",
+          "`filter={false}`: o app busca no `onSearchChange` e liga `loading` enquanto espera.",
       },
     },
   },
@@ -381,8 +380,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Classes por parte com `classNames` (`input`, `close`, `list`, `group`, `item`, `empty` e `shortcut`, em `commandPaletteParts`), somadas às do kit: aqui o popup ganha moldura, a lista fica mais alta, o campo de busca em negrito e as teclas do atalho em caixa alta. O popup fica no `className`. A posição e a largura mudam em 768px (`md`) e 640px (`sm`): para vencer, use a mesma variante (`md:top-1/4`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `CommandPalette`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+        story: "`classNames` em quatro partes e o popup no `className`.",
       },
     },
   },
