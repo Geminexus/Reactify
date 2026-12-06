@@ -30,7 +30,11 @@ os testes das stories; o site é onde mora o guia.
   uma grade de regiões em `div`. Na Anatomia, a peça com contêiner de largura
   (`@container`, na raiz ou dentro) ganha a largura do quadro, e
   `anatomy.width` (px) fixa outra (a da tabela, não a do cartão, na
-  DataTable); não embrulhe a peça num `div` de largura fixa.
+  DataTable); não embrulhe a peça num `div` de largura fixa. Sem
+  `anatomy.width`, a largura do quadro só chega ao hidratar: dê a largura à
+  peça com `@container` para o HTML pré-renderizado não sair encolhido. No
+  Uso, o controle `segment` com `code: false` vale só no preview (o estado
+  de uma busca, que no app vem de `query`): o código não escreve a prop.
 - **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
   de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e
   os monta com `exampleRef(id, arquivos, { layout, width, height })`:
@@ -75,6 +79,11 @@ os testes das stories; o site é onde mora o guia.
 - **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça
   pública nova sem categoria reprova o build, e a categoria da página tem de
   ser a mesma do mapa.
+- **Lock do typegen.** O `react-router typegen` (no `dev` e no typecheck)
+  segura `.react-router/.typegen.lock` enquanto gera os tipos; quem espera
+  desiste em 30 s. O `apps/docs/scripts/typegen-lock.mjs` roda antes e apaga
+  o lock com mais de 60 s, de processo que caiu, tomando-o por `rename` para
+  não apagar o lock vivo de outro `make` ao mesmo tempo.
 - **API** gerada por `scripts/build-api.mjs` (antes do `dev` e do `build`), dos
   tipos e do TSDoc do pacote: `generated/api/` para o site e `public/api/`
   para agentes, ambos fora do git. `@internal` no TSDoc de uma peça exportada

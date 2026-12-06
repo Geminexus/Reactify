@@ -16,6 +16,10 @@ nos hooks de git, na publicação ou na reextração do histórico.
 | `test-durations.mjs`        | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                              | `make test-durations`                                                 |
 | `*.test.mjs`                | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts`                                                   |
 
+Fora da raiz, `apps/docs/scripts/typegen-lock.mjs` roda antes do typegen do
+site (`dev` e typecheck) e apaga o lock órfão de um processo que caiu (detalhes
+em [`site-de-docs.md`](site-de-docs.md)).
+
 ## Commits, changesets e release
 
 - Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres,
