@@ -1,21 +1,21 @@
 import { Stepper, toast } from "@geminexus/reactify";
 
-import { etapasDoCheckout } from "./etapas";
+import { checkoutSteps } from "./etapas";
 
 // Cada etapa com um painel curto: o layout vertical põe as etapas ao lado dele.
-const etapas = etapasDoCheckout.map((etapa) => ({
-  ...etapa,
-  panel: <p className="text-body">{etapa.description}.</p>,
+const stepsWithPanels = checkoutSteps.map((step) => ({
+  ...step,
+  panel: <p className="text-body">{step.description}.</p>,
 }));
 
-export default function PorBreakpoint() {
+export default function ByBreakpoint() {
   return (
     <div className="p-4">
       {/* #region layout */}
       <Stepper
         layout={{ base: "horizontal", lg: "vertical" }}
         label="Etapas do pedido"
-        steps={etapas}
+        steps={stepsWithPanels}
         defaultValue="entrega"
         onFinish={() => {
           toast.success("Pedido #4821 confirmado");

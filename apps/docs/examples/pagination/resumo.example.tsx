@@ -1,6 +1,6 @@
 import { Pagination } from "@geminexus/reactify";
 
-export default function Resumo() {
+export default function Summary() {
   return (
     <Pagination
       layout="compact"

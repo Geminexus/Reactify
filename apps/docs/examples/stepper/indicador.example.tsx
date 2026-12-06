@@ -1,12 +1,12 @@
 import { Stepper } from "@geminexus/reactify";
 
-import { etapasDoCheckout } from "./etapas";
+import { checkoutSteps } from "./etapas";
 
-export default function Indicador() {
+export default function Indicator() {
   return (
     <Stepper
       label="Etapas do pedido"
-      steps={etapasDoCheckout}
+      steps={checkoutSteps}
       defaultValue="entrega"
       // #region slot
       // A bolinha mostra uma letra; concluída, segue o ✓ do kit.

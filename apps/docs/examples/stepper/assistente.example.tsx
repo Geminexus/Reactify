@@ -1,11 +1,11 @@
 import { Button, Stepper, toast, useFormat } from "@geminexus/reactify";
 import { useState } from "react";
 
-import { Cabecalho, Carrinho, Entrega, Pagamento, total } from "./paineis";
+import { CartPanel, PanelHeader, PaymentPanel, ShippingPanel, total } from "./paineis";
 
-export default function Assistente() {
+export default function Wizard() {
   const { formatNumber } = useFormat();
-  const [cep, setCep] = useState("01310-100");
+  const [postalCode, setPostalCode] = useState("01310-100");
   return (
     <div className="w-full">
       <Stepper
@@ -15,9 +15,13 @@ export default function Assistente() {
           toast.success("Pedido #4821 confirmado");
         }}
         steps={[
-          { id: "carrinho", title: "Carrinho", panel: <Carrinho /> },
-          { id: "entrega", title: "Entrega", panel: <Entrega cep={cep} onCepChange={setCep} /> },
-          { id: "pagamento", title: "Pagamento", panel: <Pagamento /> },
+          { id: "carrinho", title: "Carrinho", panel: <CartPanel /> },
+          {
+            id: "entrega",
+            title: "Entrega",
+            panel: <ShippingPanel postalCode={postalCode} onPostalCodeChange={setPostalCode} />,
+          },
+          { id: "pagamento", title: "Pagamento", panel: <PaymentPanel /> },
           {
             id: "confirmacao",
             title: "Confirmação",
@@ -25,7 +29,10 @@ export default function Assistente() {
             // Em função, o painel recebe os controles e leva a outra etapa.
             panel: ({ goTo }) => (
               <div className="flex flex-col items-start gap-3">
-                <Cabecalho titulo="Revise e confirme" detalhe={`Entrega no CEP ${cep} · Pix`} />
+                <PanelHeader
+                  title="Revise e confirme"
+                  detail={`Entrega no CEP ${postalCode} · Pix`}
+                />
                 <p className="text-heading tabular-nums">{formatNumber("currency", total)}</p>
                 <Button variant="text" onClick={() => goTo("entrega")}>
                   Trocar o endereço
