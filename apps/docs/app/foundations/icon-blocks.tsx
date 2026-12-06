@@ -1,6 +1,6 @@
 import { defaultIcons, kitIconNames } from "@geminexus/reactify/lib/icons";
 import { Input } from "@geminexus/reactify/primitives/input";
-import { useId, useState, type ComponentType } from "react";
+import { isValidElement, useId, useState, type ComponentType, type ReactNode } from "react";
 
 import { useSiteLocale } from "../i18n";
 import { ScrollTable } from "../site/mdx-components";
@@ -66,6 +66,15 @@ export function IconCatalog({ icons }: { icons: readonly CatalogIcon[] }) {
   );
 }
 
+// O nome do componente do ícone padrão (o `displayName` do lucide, como
+// "ChevronDown"): dá à coluna "Padrão" um texto, visível e lido pelo leitor
+// de tela, além do desenho.
+function iconComponentName(node: ReactNode): string | undefined {
+  if (!isValidElement(node)) return undefined;
+  const type = node.type as { displayName?: unknown };
+  return typeof type.displayName === "string" ? type.displayName : undefined;
+}
+
 /** As chaves de `KitIcons`, o ícone padrão de cada uma e onde aparece. */
 export function IconRoles() {
   const text = useSiteLocale().messages.foundations.icons;
@@ -89,7 +98,12 @@ export function IconRoles() {
           <tr key={key} className="align-top">
             <td className="px-3 py-2 font-mono text-meta">{key}</td>
             <td className="px-3 py-2">
-              <span className="inline-flex [&_svg]:size-4">{defaultIcons[key]}</span>
+              <span className="inline-flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+                {defaultIcons[key]}
+                <code className="font-mono text-meta text-muted-foreground">
+                  {iconComponentName(defaultIcons[key])}
+                </code>
+              </span>
             </td>
             <td className="px-3 py-2">{text.roles[key]}</td>
           </tr>
