@@ -13,7 +13,7 @@ export default function ByBreakpoint() {
     <div className="p-4">
       {/* #region layout */}
       <Stepper
-        layout={{ base: "horizontal", lg: "vertical" }}
+        layout={{ base: "horizontal", md: "vertical" }}
         label="Etapas do pedido"
         steps={stepsWithPanels}
         defaultValue="entrega"

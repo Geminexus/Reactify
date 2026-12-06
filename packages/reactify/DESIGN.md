@@ -545,9 +545,9 @@ Cartão passageiro sobre a página: quadro (`xl`) em popover, fio de 1px, sombra
 Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor. Cada etapa tem uma bolinha de 28px com o número em meta tabular e o título em UI (descrição em meta, tinta apagada).
 
 - **Estados:** concluída é a bolinha cheia em tinta com o ✓ (`check` do kit); atual tem o contorno e o número no azul de contorno da primária (`primary-outline`); futura tem o fio e o texto apagados; indisponível (`disabled`) tem o mesmo tom, com a bolinha tracejada e o título riscado, para não depender só da cor. O leitor de tela ouve o estado junto do título (a com erro e indisponível ouve os dois), mesmo com o slot `content` trocando o texto, e a atual leva `aria-current="step"` (ver The Andamento Em Tinta Rule).
-- **`default`:** a partir de 768px (`md`) fica em linha, com um fio de 2px e a seta (`separator` do kit) entre as etapas: o conjunto parte de 64px, o fio nunca fica abaixo de 24px e o título para em 240px e quebra. Abaixo de 768px empilha como o `vertical`.
-- **`compact`:** etapas lado a lado com um fio de 2px no topo, cheio na concluída e na atual; abaixo de 768px empilha.
-- **`vertical`:** coluna, com a linha de ligação de 2px da bolinha até a próxima etapa e 24px entre etapas.
+- **`horizontal`:** em linha, com um fio de 2px e a seta (`separator` do kit) entre as etapas: o conjunto parte de 64px, o fio nunca fica abaixo de 24px e o título para em 240px e quebra. Quando as etapas não cabem na largura da peça, desenha como o `compact`; não empilha.
+- **`compact`:** etapas lado a lado com um fio de 2px no topo, cheio na concluída e na atual; sem espaço, a faixa rola (ver Estouro), sem empilhar.
+- **`vertical`:** coluna, com a linha de ligação de 2px da bolinha até a próxima etapa e 24px entre etapas; o único que empilha. No assistente, a coluna fica ao lado do painel quando o Stepper tem 768px (`@kit-md`) ou mais.
 - **Ligação:** enche em tinta na duração base com a curva de entrada e esvazia na rápida com a de saída.
 - **Estouro:** em linha, com etapas demais para a largura, a faixa rola na horizontal, a ponta com etapas escondidas esmaece em 24px e a etapa atual entra na vista sem rolar a página.
 - **Clicável** (`clickable`): cada etapa vira botão, com hover em papel batido (`muted`) e o foco afastado.

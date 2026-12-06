@@ -112,7 +112,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Layout",
-        text: "`horizontal` (o padrão) põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando o `horizontal` não cabe na largura do Stepper (não da tela), ele vira o `compact`; o `compact` sem espaço rola na horizontal, com a ponta esmaecida e a etapa atual à vista. `vertical` é a coluna com a linha entre as bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`.",
+        text: 'O padrão, <ApiDefault of="Stepper.layout" />, põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando o `horizontal` não cabe na largura do Stepper (não da tela), ele vira o `compact`; o `compact` sem espaço rola na horizontal, com a ponta esmaecida e a etapa atual à vista. `vertical` é a coluna com a linha entre as bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`',
         example: exampleRef(
           "stepper-layouts",
           { "layouts.tsx": layouts, "etapas.ts": etapas },
@@ -149,7 +149,7 @@ export default defineComponentDoc({
       },
       {
         title: "Layout por breakpoint",
-        text: 'Com `layout={{ base: "horizontal", lg: "vertical" }}`, abaixo de 1024px (`lg`) as etapas ficam sobre o painel e, acima, em coluna ao lado dele (quando o Stepper passa de 768px). A troca é por JS, porque muda a estrutura da lista: no servidor vale a `base`, e o layout muda na hidratação. Troque a largura na barra do quadro.',
+        text: 'Com `layout={{ base: "horizontal", md: "vertical" }}`, abaixo de 768px de tela (`md`) as etapas ficam numa faixa sobre o painel; acima, em coluna, ao lado do painel (quando o próprio Stepper tem 768px ou mais; mais estreito, a coluna fica sobre ele). A troca é por JS, porque muda a estrutura da lista: no servidor vale a `base`, e o layout muda na hidratação. Troque a largura na barra do quadro.',
         example: exampleRef(
           "stepper-por-breakpoint",
           { "por-breakpoint.tsx": porBreakpoint, "etapas.ts": etapas },
