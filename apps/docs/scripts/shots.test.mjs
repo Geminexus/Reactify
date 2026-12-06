@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   emptyReason,
+  hiddenScrolls,
   isStable,
   notesOf,
   shotName,
@@ -118,6 +119,66 @@ describe("notesOf com página vazia, miniatura e rolagem sem sinal", () => {
       "1 miniatura(s) estouram o quadro: Tabs (21px)",
       '1 rolagem(ns) lateral(is) sem sinal (conteúdo escondido sem esmaecimento, barra nem botão): div "Pedido Cliente Total" (120px)',
     ]);
+  });
+});
+
+describe("hiddenScrolls", () => {
+  // Monta o DOM mínimo que a função lê: a raiz (moldura) com os atributos de
+  // ponta e o trilho que rola, com a máscara e o `--fade-*` computados.
+  function run({ rootAttrs, mask, fades }) {
+    const root = {
+      parentElement: null,
+      hasAttribute: (name) => rootAttrs.includes(name),
+      style: { maskImage: "none", getPropertyValue: () => "" },
+    };
+    const track = {
+      parentElement: root,
+      clientWidth: 100,
+      scrollWidth: 300,
+      tagName: "DIV",
+      textContent: "Entrega agendada",
+      hasAttribute: () => false,
+      getClientRects: () => [{}],
+      getAttribute: () => "button-toggle-track",
+      style: {
+        maskImage: mask,
+        overflowX: "auto",
+        scrollbarWidth: "none",
+        getPropertyValue: (name) => fades[name] ?? "",
+      },
+    };
+    const saved = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle };
+    globalThis.document = { scrollingElement: root, querySelectorAll: () => [track] };
+    globalThis.getComputedStyle = (node) => node.style;
+    try {
+      return hiddenScrolls();
+    } finally {
+      globalThis.document = saved.document;
+      globalThis.getComputedStyle = saved.getComputedStyle;
+    }
+  }
+  const gradient = "linear-gradient(to right, transparent, black)";
+
+  it("acusa a máscara com esmaecimento de 0px, mesmo com o atributo na raiz", () => {
+    const found = run({
+      rootAttrs: ["data-scroll-end"],
+      mask: gradient,
+      fades: { "--fade-start": "0px", "--fade-end": "0px" },
+    });
+    expect(found).toHaveLength(1);
+  });
+
+  it("aceita a máscara com um dos esmaecimentos maior que 0", () => {
+    const found = run({
+      rootAttrs: ["data-scroll-end"],
+      mask: gradient,
+      fades: { "--fade-start": "0px", "--fade-end": "24px" },
+    });
+    expect(found).toEqual([]);
+  });
+
+  it("aceita a marca de ponta quando não há máscara", () => {
+    expect(run({ rootAttrs: ["data-scroll-end"], mask: "none", fades: {} })).toEqual([]);
   });
 });
 

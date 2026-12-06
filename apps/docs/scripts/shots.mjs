@@ -243,21 +243,37 @@ function overflowingThumbnails() {
 
 // Área que rola na horizontal com conteúdo escondido e nenhum sinal de que há
 // mais: sem barra de rolagem (`scrollbar-width: none`), sem esmaecimento
-// (`mask-image` nela ou num ancestral próximo) e sem marca de ponta
-// (`data-scroll-start`/`-end`, o que liga o esmaecimento e os botões). Quem
-// sinaliza (Tabs, ButtonToggle, Stepper compact, a tabela com barra) passa.
-function hiddenScrolls() {
+// (`mask-image` nela ou num ancestral próximo, com `--fade-start` ou
+// `--fade-end` maior que 0) e sem marca de ponta (`data-scroll-start`/`-end`
+// numa cadeia sem máscara, o que liga os botões). A máscara com os dois
+// esmaecimentos em 0px não sinaliza nada, mesmo com o atributo na raiz.
+// Quem sinaliza (Tabs, ButtonToggle, Stepper compact, a tabela com barra)
+// passa. Roda dentro da página (`frame.evaluate`): fica autocontida.
+export function hiddenScrolls() {
   const found = [];
   const masked = (element) => {
+    let sawMask = false;
+    let marked = false;
     for (let node = element, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
       const style = globalThis.getComputedStyle(node);
       const mask = style.maskImage || style.webkitMaskImage || "none";
-      if (mask !== "none") return true;
+      if (mask !== "none") {
+        const fades = ["--fade-start", "--fade-end"].map((name) =>
+          style.getPropertyValue(name).trim(),
+        );
+        // Máscara sem as variáveis do kit: não dá para medir, vale como sinal.
+        if (fades.every((value) => value === "")) return true;
+        if (fades.some((value) => Number.parseFloat(value) > 0)) return true;
+        sawMask = true;
+        continue;
+      }
       if (node.hasAttribute("data-scroll-start") || node.hasAttribute("data-scroll-end")) {
-        return true;
+        marked = true;
       }
     }
-    return false;
+    // Com máscara na cadeia, só o esmaecimento medido vale: a marca de ponta
+    // sozinha não prova que a máscara aparece.
+    return marked && !sawMask;
   };
   for (const element of globalThis.document.querySelectorAll("body *")) {
     if (element.clientWidth <= 2 || element.scrollWidth <= element.clientWidth + 1) continue;
