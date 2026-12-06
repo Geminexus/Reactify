@@ -57,6 +57,23 @@ describe("catalogThumbnails", () => {
     expect(Card).toEqual({ html: "<label><input/></label>", scale: 1 });
   });
 
+  it("tira os scripts da peça: a miniatura é estática e não muda depois de carregar", () => {
+    const { SliderField } = catalogThumbnails([
+      {
+        name: "SliderField",
+        thumbnail: createElement(
+          "div",
+          null,
+          createElement("input", { type: "range" }),
+          createElement("script", {
+            dangerouslySetInnerHTML: { __html: "document.currentScript.remove()" },
+          }),
+        ),
+      },
+    ]);
+    expect(SliderField).toEqual({ html: '<div><input type="range"/></div>', scale: 1 });
+  });
+
   it("deixa de fora a página sem miniatura (o cartão mostra o nome)", () => {
     expect(thumbnails).not.toHaveProperty("Chip");
   });

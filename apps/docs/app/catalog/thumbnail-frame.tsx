@@ -2,10 +2,12 @@ import type { CSSProperties, ReactNode } from "react";
 
 // O quadro do cartão de "Todos os componentes", medido pela seção da
 // categoria (`@container`): abaixo de 480 px de lista, o cartão fica em linha
-// e o quadro tem 120 × 92 com a peça na metade da escala; a partir dele, o
-// quadro ocupa o topo do cartão, com 132 px de altura e a escala inteira.
+// e o quadro tem 120 px de largura e no mínimo 92 de altura (estica até o pé
+// do cartão de texto longo, sem a faixa branca embaixo), com a peça na metade
+// da escala; a partir dele, o quadro ocupa o topo do cartão, com 132 px de
+// altura e a escala inteira.
 const frameClass =
-  "relative h-[92px] w-[120px] shrink-0 overflow-hidden border-r border-border bg-muted [--thumb-k:0.5] @min-[30rem]:h-[132px] @min-[30rem]:w-auto @min-[30rem]:border-r-0 @min-[30rem]:border-b @min-[30rem]:[--thumb-k:1]";
+  "relative min-h-[92px] w-[120px] shrink-0 overflow-hidden border-r border-border bg-muted [--thumb-k:0.5] @min-[30rem]:h-[132px] @min-[30rem]:w-auto @min-[30rem]:border-r-0 @min-[30rem]:border-b @min-[30rem]:[--thumb-k:1]";
 
 /**
  * A moldura da miniatura: `inert`, `aria-hidden`, escala fixa, tamanho fixo,

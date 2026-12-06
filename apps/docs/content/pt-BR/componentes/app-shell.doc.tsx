@@ -92,7 +92,7 @@ export default defineComponentDoc({
       </Page>
     </div>
   ),
-  thumbnailScale: 0.26,
+  thumbnailScale: 0.24,
   usage: {
     component: CascaDoUso,
     children: '<Tela caminho="/pedidos" />',

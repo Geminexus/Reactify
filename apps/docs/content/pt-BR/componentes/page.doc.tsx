@@ -122,7 +122,7 @@ export default defineComponentDoc({
       </Page>
     </div>
   ),
-  thumbnailScale: 0.38,
+  thumbnailScale: 0.33,
   usage: {
     component: PaginaDePedidos,
     children: "<ListaDePedidos />",
