@@ -818,6 +818,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 `make docs:refs`), além do `colSpan` dos campos:
 
 <!-- gerado:responsive-props -->
+
 - `align`: Row, Stack
 - `alignSelf`: Col
 - `block`: Button
@@ -834,6 +835,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `offset`: Col
 - `order`: Col
 - `size`: Button, Dialog, FormDialog
+
 <!-- /gerado -->
 
 `variant`, `color`, `disabled` e

@@ -52,7 +52,7 @@ describe("blocos gerados", () => {
     const filled = fillGenerated(text, { skills: skillsBlock(["tdd", "git-commit"]) });
     assert.equal(
       filled,
-      "a\n<!-- gerado:skills -->\n  `git-commit`, `tdd`\n<!-- /gerado -->\nb\n<!-- gerado:outro -->\nx\n<!-- /gerado -->",
+      "a\n<!-- gerado:skills -->\n\n  `git-commit`, `tdd`\n\n<!-- /gerado -->\nb\n<!-- gerado:outro -->\nx\n<!-- /gerado -->",
     );
     assert.equal(fillGenerated(filled, { skills: skillsBlock(["tdd", "git-commit"]) }), filled);
   });

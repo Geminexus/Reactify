@@ -74,8 +74,9 @@ export function checkGuide(name, text, files, targets, ignored = () => false) {
 /** Troca o miolo de cada bloco gerado pelo texto dado; devolve o texto novo. */
 export function fillGenerated(text, blocks) {
   return text.replace(
-    /(<!-- gerado:([\w-]+) -->)\n?[\s\S]*?\n?(<!-- \/gerado -->)/g,
-    (whole, open, name, close) => (name in blocks ? `${open}\n${blocks[name]}\n${close}` : whole),
+    /(<!-- gerado:([\w-]+) -->)\n*[\s\S]*?\n*(<!-- \/gerado -->)/g,
+    (whole, open, name, close) => (// Linha em branco em volta: o formato que o prettier dá ao Markdown.
+      name in blocks ? `${open}\n\n${blocks[name]}\n\n${close}` : whole),
   );
 }
 
