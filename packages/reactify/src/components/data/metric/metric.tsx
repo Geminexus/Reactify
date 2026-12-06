@@ -7,6 +7,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useFormat } from "../../../lib/use-format";
+import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { LoadingRegion } from "../../feedback/skeleton/loading-region";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 
@@ -161,22 +162,10 @@ export function Metric(allProps: MetricProps) {
         ) : (
           <>
             <span
-              className={cn(
-                "min-w-0 overflow-hidden text-ellipsis text-heading tabular-nums text-foreground",
-                classNames?.value,
-              )}
+              className={cn("min-w-0 text-heading tabular-nums text-foreground", classNames?.value)}
             >
               {text !== undefined ? (
-                // Ponto de quebra só nos espaços: a moeda ou a unidade desce de
-                // linha e o número fica inteiro. Se nem o número cabe, ele corta
-                // com reticências (sem rolagem lateral); o leitor de tela lê
-                // o valor inteiro.
-                splitAtSpaces(text).map((piece, i) => (
-                  <Fragment key={i}>
-                    {i > 0 && <wbr />}
-                    {piece}
-                  </Fragment>
-                ))
+                <ValueText text={text} />
               ) : (
                 <span aria-label={messages.noValue}>—</span>
               )}
@@ -194,6 +183,34 @@ export function Metric(allProps: MetricProps) {
       </dd>
     </dl>
   );
+}
+
+/**
+ * O valor formatado, com ponto de quebra só nos espaços: a moeda ou a unidade
+ * desce de linha e o número fica inteiro ("182.430," e "00" não se lê). O
+ * pedaço mais longo (o número) vai num `TruncatedText` em bloco na linha: se
+ * nem ele cabe na largura, corta com reticências e abre inteiro na dica, no
+ * mouse e no foco, em vez de virar outro número sem aviso.
+ */
+function ValueText({ text }: { text: string }) {
+  const pieces = splitAtSpaces(text);
+  const longest = pieces.reduce(
+    (best, piece, i) => (piece.length > pieces[best]!.length ? i : best),
+    0,
+  );
+  return pieces.map((piece, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {i === longest ? (
+        <TruncatedText
+          text={piece}
+          className="inline-block max-w-full align-bottom ms-0 ps-0 pe-px"
+        />
+      ) : (
+        piece
+      )}
+    </Fragment>
+  ));
 }
 
 function Delta({

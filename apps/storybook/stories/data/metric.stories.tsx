@@ -1,4 +1,4 @@
-import { expect } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { PackageXIcon, ShoppingCartIcon, StarIcon, WalletIcon } from "lucide-react";
 
 import { Metric } from "@geminexus/reactify/components/data/metric/metric";
@@ -187,7 +187,7 @@ export const ValorLongo = meta.story({
     docs: {
       description: {
         story:
-          "Em cartões de 160px: a moeda desce de linha e o número fica inteiro; se nem o número cabe, ele corta com reticências, sem passar da borda.",
+          "Em cartões de 160px: a moeda desce de linha e o número fica inteiro; se nem o número cabe, ele corta com reticências e abre inteiro na dica, no mouse e no foco.",
       },
     },
   },
@@ -226,9 +226,21 @@ export const ValorLongo = meta.story({
     const fitsValue = fits!.querySelector<HTMLElement>("dd > span")!;
     await expect(linesOf(fitsValue)).toHaveLength(1);
     await expect(fitsValue.scrollWidth).toBeLessThanOrEqual(fitsValue.clientWidth);
-    // O número maior que o cartão corta com reticências, sem rolagem lateral.
-    const cutValue = cut!.querySelector<HTMLElement>("dd > span")!;
-    await expect(getComputedStyle(cutValue).textOverflow).toBe("ellipsis");
+    // Inteiro, o número não vira parada de Tab.
+    await expect(within(fits!).getByText("182.430,00")).not.toHaveAttribute("tabindex");
+    // O número maior que o cartão corta, vira parada de Tab e abre inteiro na
+    // dica, no mouse e no foco.
+    const full = "1.284.310.482,75";
+    const number = within(cut!).getByText(full);
+    await waitFor(() => expect(number).toHaveAttribute("tabindex", "0"));
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.hover(number);
+    await waitFor(() => expect(body.getAllByText(full)).toHaveLength(2));
+    await userEvent.unhover(number);
+    await waitFor(() => expect(body.getAllByText(full)).toHaveLength(1));
+    number.focus();
+    await waitFor(() => expect(body.getAllByText(full)).toHaveLength(2));
+    number.blur();
   },
 });
 
