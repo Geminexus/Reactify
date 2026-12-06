@@ -294,13 +294,15 @@ describe("props responsivas existentes", () => {
         </>,
       );
       const grid = screen.getByRole("list", { name: "Produtos" });
-      expect(grid).toHaveClass("max-md:grid-cols-2!", "grid-cols-1", "@kit-sm:grid-cols-2");
-      expect(grid).toHaveClass("@kit-md:grid-cols-3");
+      // Os degraus da grade presos à tela a partir do celular (`md:@kit-sm:`):
+      // nunca casam junto do `max-md:` do `mobile`.
+      expect(grid).toHaveClass("max-md:grid-cols-2", "grid-cols-1", "md:@kit-sm:grid-cols-2");
+      expect(grid).toHaveClass("md:@kit-md:grid-cols-3");
       expect(grid).not.toHaveClass("grid-cols-2");
       expect(filtersGrid()).toHaveClass(
-        "max-md:grid-cols-3!",
+        "max-md:grid-cols-3",
         "grid-cols-1",
-        "@kit-md:grid-cols-4",
+        "md:@kit-md:grid-cols-4",
       );
       expect(filtersGrid()).not.toHaveClass("grid-cols-3");
       expect(error).not.toHaveBeenCalled();
@@ -314,12 +316,17 @@ describe("props responsivas existentes", () => {
           </KitDefaults>
         </KitProvider>,
       );
-      expect(screen.getByRole("list", { name: "Produtos" })).toHaveClass(
-        "max-sm:grid-cols-1!",
-        "grid-cols-2",
-        "@kit-md:grid-cols-3",
-        "@kit-lg:grid-cols-4",
+      // Fora do celular, o padrão em vigor em cada degrau: a base e o `sm` da
+      // peça (o KitDefaults não os diz) e o `lg` do KitDefaults.
+      const grid = screen.getByRole("list", { name: "Produtos" });
+      expect(grid).toHaveClass(
+        "max-sm:grid-cols-1",
+        "grid-cols-1",
+        "sm:@kit-sm:grid-cols-2",
+        "sm:@kit-md:grid-cols-3",
+        "sm:@kit-lg:grid-cols-4",
       );
+      expect(grid).not.toHaveClass("grid-cols-2");
     });
 
     it("List.columns acima do celular segue o padrão do KitDefaults", () => {
@@ -329,9 +336,9 @@ describe("props responsivas existentes", () => {
         </KitDefaults>,
       );
       expect(screen.getByRole("list", { name: "Produtos" })).toHaveClass(
-        "max-md:grid-cols-1!",
+        "max-md:grid-cols-1",
         "grid-cols-2",
-        "@kit-lg:grid-cols-4",
+        "md:@kit-lg:grid-cols-4",
       );
     });
   });
