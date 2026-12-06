@@ -14,12 +14,18 @@ import {
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
-import { NavList, navListParts, type NavListPart } from "../nav/nav-list";
+import {
+  NavList,
+  navListParts,
+  type NavListClassState,
+  type NavListPart,
+  type NavListProps,
+} from "../nav/nav-list";
 import { useNavActive } from "../nav/use-nav-active";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveValue } from "../../../lib/use-container-display";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import {
   useHideFromDefaults,
   useKitDefaults,
@@ -39,6 +45,28 @@ import { cn } from "../../../lib/utils";
  */
 export const drawerParts = ["header", "content", "footer", "railToggle", ...navListParts] as const;
 export type DrawerPart = (typeof drawerParts)[number];
+
+/**
+ * As `classNames` da Drawer: texto nas partes próprias e, nas da lista de
+ * navegação, texto ou função do estado do item (`NavListClassState`).
+ */
+export type DrawerClassNames = ClassNames<Exclude<DrawerPart, NavListPart>> &
+  ClassNames<NavListPart, NavListClassState>;
+
+/**
+ * Os atributos `data-*` estáveis da Drawer (`StateAttribute`); os do `item`
+ * e do `submenu` são os da `NavList` (`navListStates`).
+ */
+export const drawerStates = [
+  {
+    part: "root",
+    attr: "data-mode",
+    values: ["temporary", "permanent", "rail"],
+    when: "O modo em uso (`mode`, já resolvido por breakpoint).",
+  },
+  { part: "root", attr: "data-expanded", when: "Rail aberto: fixado ou com o ponteiro em cima." },
+  { part: "root", attr: "data-pinned", when: "Rail fixado aberto (o botão `railToggle`)." },
+] as const satisfies readonly StateAttribute<DrawerPart>[];
 
 /** As props da Drawer que aceitam valor por breakpoint. */
 export const drawerResponsiveProps = ["mode"] as const;
@@ -140,8 +168,13 @@ export interface DrawerProps
   label?: string;
   /** Classes extras da raiz (o `aside`, ou o painel da temporária). */
   className?: string;
-  /** Classes por parte (`drawerParts`); somam às do kit. */
-  classNames?: ClassNames<DrawerPart>;
+  /**
+   * Classes por parte (`drawerParts`); somam às do kit. As partes da lista
+   * (`nav`, `sectionLabel`, `item`, `submenu`) aceitam também função do
+   * estado (`NavListClassState`), como na `NavList`:
+   * `{ item: ({ active }) => (active ? "text-primary" : undefined) }`.
+   */
+  classNames?: DrawerClassNames;
   /** Conteúdo livre no lugar da `nav` (detalhes, filtros). */
   children?: ReactNode;
 }
@@ -478,11 +511,9 @@ function useNotifyOutsideChange(
   };
 }
 
-function pickNavClassNames(
-  classNames: ClassNames<DrawerPart> | undefined,
-): ClassNames<NavListPart> | undefined {
+function pickNavClassNames(classNames: DrawerClassNames | undefined): NavListProps["classNames"] {
   if (!classNames) return undefined;
-  const picked: ClassNames<NavListPart> = {};
+  const picked: NonNullable<NavListProps["classNames"]> = {};
   for (const part of navListParts) picked[part] = classNames[part];
   return picked;
 }

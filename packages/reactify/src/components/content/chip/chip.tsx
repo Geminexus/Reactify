@@ -132,7 +132,11 @@ export type ChipProps = ChipBaseProps & (ChipStatic | ChipClickable);
 export const chipParts = ["prependIcon", "appendIcon", "label", "close"] as const;
 export type ChipPart = (typeof chipParts)[number];
 
-/** Os atributos `data-*` estáveis do Chip (`StateAttribute`), na raiz. */
+/**
+ * Os atributos `data-*` estáveis do Chip (`StateAttribute`), na raiz. São do
+ * kit: o Chip os escreve por cima do `data-selected`, `data-disabled` ou
+ * `data-loading` que vier nas props.
+ */
 export const chipStates = [
   { part: "root", attr: "data-selected", when: "Marcado: o filtro ligado (`selected`)." },
   { part: "root", attr: "data-disabled", when: "Bloqueado (`disabled`)." },
@@ -403,13 +407,15 @@ export function Chip(allProps: ChipProps) {
     "data-slot": "chip",
     "data-variant": variant,
     "data-color": color,
-    // Os `data-*` de estado (`chipStates`): presentes só quando verdadeiros.
-    "data-selected": selected ? "" : undefined,
-    "data-disabled": disabled ? "" : undefined,
-    "data-loading": loading ? "" : undefined,
     className: rootClass,
     // A cor livre do kit (`--kit-color`) e o style de quem usa somam.
     style: { ...surface.style, ...rest.style },
+  };
+  // Os `data-*` de estado (`chipStates`): presentes só quando verdadeiros.
+  const marks = {
+    "data-selected": selected || undefined,
+    "data-disabled": disabled || undefined,
+    "data-loading": loading || undefined,
   };
   if (onClick !== undefined) {
     return (
@@ -418,6 +424,7 @@ export function Chip(allProps: ChipProps) {
         type="button"
         aria-pressed={selected}
         {...common}
+        {...marks}
         disabled={disabled}
         onClick={onClick}
       >
@@ -428,11 +435,19 @@ export function Chip(allProps: ChipProps) {
   if (href !== undefined && disabled) {
     // Link desabilitado: sem `href` (não navega), mas o papel fica (WAI-ARIA).
     return (
-      <span role="link" aria-disabled="true" {...common}>
+      <span role="link" aria-disabled="true" {...common} {...marks}>
         {content}
       </span>
     );
   }
-  if (href !== undefined) return renderLink(href, content, common);
-  return <span {...common}>{content}</span>;
+  // O link só pode estar em andamento (sem `selected`, e o desabilitado é o
+  // `span` acima); as props do `linkRenderer` levam a marca em texto.
+  if (href !== undefined) {
+    return renderLink(href, content, { ...common, "data-loading": loading ? "" : undefined });
+  }
+  return (
+    <span {...common} {...marks}>
+      {content}
+    </span>
+  );
 }

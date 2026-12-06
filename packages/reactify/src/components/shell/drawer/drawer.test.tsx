@@ -499,6 +499,27 @@ describe("Drawer customização", () => {
     expect(screen.getByRole("link", { name: "Faturas" })).toHaveClass("custom-item");
   });
 
+  it("o item da nav aceita função do estado, na instância e no padrão Drawer", () => {
+    render(
+      <KitDefaults
+        value={{
+          Drawer: { classNames: { item: ({ active }) => (active ? "padrao-ativo" : undefined) } },
+        }}
+      >
+        <Drawer
+          nav={nav}
+          activeId="orders"
+          classNames={{ item: ({ active }) => (active ? "item-ativo" : "item-comum") }}
+        />
+      </KitDefaults>,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByRole("link", { name: "Pedidos" })).toHaveClass("item-ativo", "padrao-ativo");
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveClass("item-comum");
+    expect(screen.getByRole("link", { name: "Faturas" })).not.toHaveClass("padrao-ativo");
+  });
+
   it("o padrão Drawer.mode do KitDefaults faz a Drawer sem mode virar rail", () => {
     render(
       <KitDefaults value={{ Drawer: { mode: "rail" } }}>

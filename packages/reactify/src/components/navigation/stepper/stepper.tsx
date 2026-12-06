@@ -8,7 +8,7 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames, Slots } from "../../../lib/customization";
+import type { ClassNames, Slots, StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -194,6 +194,16 @@ export const stepperParts = [
   "actions",
 ] as const;
 export type StepperPart = (typeof stepperParts)[number];
+
+/** Os atributos `data-*` estáveis do Stepper (`StateAttribute`), em cada `step`. */
+export const stepperStates = [
+  {
+    part: "step",
+    attr: "data-status",
+    values: ["done", "current", "upcoming", "error", "disabled"],
+    when: "O estado da etapa (`StepStatus`).",
+  },
+] as const satisfies readonly StateAttribute<StepperPart>[];
 
 /** As props do Stepper que aceitam valor por breakpoint. */
 export const stepperResponsiveProps = ["layout"] as const;

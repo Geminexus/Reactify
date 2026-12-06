@@ -315,6 +315,7 @@ describe("Chip com estado nas classes", () => {
       </Chip>,
     );
     expect(screen.getByText("Pagos")).toHaveClass("rotulo-marcado");
+    // A casa do ícone é decorativa (`aria-hidden`), sem papel nem nome: só o `data-slot` a acha.
     expect(document.querySelector("[data-slot=icon-slot]")).toHaveClass("icone-parado");
 
     rerender(

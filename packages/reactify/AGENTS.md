@@ -130,7 +130,8 @@ Objetos inline e iguais não recriam o contexto; função inline sim (passe o
 `density`, `rounded`), `className`, `classNames` (por parte), `slots`
 (conteúdo por parte) e `icons`.
 
-Nas peças com estado (Button, Chip, ListItem, NavList, Tabs), cada parte de
+Nas peças com estado (Button, Chip, ListItem, NavList, Tabs, e as partes da
+lista na Drawer), cada parte de
 `classNames` aceita também uma função do estado:
 `classNames={{ label: ({ selected }) => (selected ? "font-semibold" : undefined) }}`.
 O estado usa os nomes dos atributos `data-*` estáveis da peça, listados em

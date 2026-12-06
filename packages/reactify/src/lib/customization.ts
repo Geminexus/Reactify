@@ -40,8 +40,9 @@ export type ClassNames<P extends string, S = never> = Partial<
  * `chipStates`…), ao lado de `<nome>Parts`.
  *
  * Sem `values`, o atributo é booleano: presente só quando o estado é
- * verdadeiro e ausente quando é falso (o valor não importa: use `[data-x]`,
- * ou `data-x:` no Tailwind). Com `values`, é enumerado e traz sempre um deles
+ * verdadeiro e ausente quando é falso. O valor do booleano não faz parte do
+ * contrato (pode vir `"true"` ou `""`): use `[data-x]`, ou `data-x:` no
+ * Tailwind. Com `values`, é enumerado e traz sempre um deles
  * (`data-orientation="vertical"`).
  *
  * @example
@@ -50,8 +51,11 @@ export type ClassNames<P extends string, S = never> = Partial<
  * ] as const satisfies readonly StateAttribute<"label">[];
  */
 export interface StateAttribute<P extends string = string> {
-  /** O elemento que leva o atributo: `root` (a raiz) ou uma das partes da peça. */
-  part: P | "root";
+  /**
+   * O elemento que leva o atributo: `root` (a raiz), uma das partes da peça ou
+   * uma lista delas, quando o mesmo atributo aparece em mais de uma.
+   */
+  part: P | "root" | readonly (P | "root")[];
   /** O nome do atributo, sempre `data-*`. */
   attr: `data-${string}`;
   /** Os valores do atributo enumerado. Sem eles, é booleano (presente ou ausente). */

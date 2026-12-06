@@ -63,6 +63,7 @@ describe("ListItem com estado nas classes", () => {
     const { rerender } = render(
       <ListItem title="Pedido 1042" actions={actions} classNames={classNames} />,
     );
+    // A casa das ações é um `div` sem papel ARIA (o papel é do pai): só o `data-slot` a acha.
     const actionsBox = () => document.querySelector("[data-slot=list-item-actions]");
     expect(screen.getByText("Pedido 1042")).toHaveClass("titulo-comum");
     expect(actionsBox()).toHaveClass("acoes-livres");
