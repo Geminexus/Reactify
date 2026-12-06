@@ -15,6 +15,16 @@ describe("importLines", () => {
       { from: "@geminexus/reactify/primitives", names: ["Button"] },
     ]);
   });
+
+  it("não repete a peça que aparece duas vezes no mesmo módulo", () => {
+    expect(
+      importLines([
+        { name: "KitProvider", from: "@geminexus/reactify" },
+        { name: "KitDefaults", from: "@geminexus/reactify" },
+        { name: "KitProvider", from: "@geminexus/reactify" },
+      ]),
+    ).toEqual([{ from: "@geminexus/reactify", names: ["KitProvider", "KitDefaults"] }]);
+  });
 });
 
 describe("docImports", () => {
