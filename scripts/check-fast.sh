@@ -30,6 +30,12 @@ else
 fi
 [ "${1:-}" = "fmt" ] && exit 0
 
+# Teto de paralelismo dentro do ciclo: sem ele, o vitest abre um worker por
+# núcleo (11 numa máquina de 12) e lint e tipos sobem todos os pacotes de uma
+# vez; um `check:fast` chegava a ~6,6 GB. Com o teto, o ciclo cabe junto de
+# outro na fila do `heavy-slot.sh`. `CHECK_WORKERS=…` para mudar.
+workers=${CHECK_WORKERS:-3}
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 filters=(--filter @geminexus/reactify --filter @geminexus/reactify-storybook --filter @geminexus/reactify-playground --filter @geminexus/reactify-docs)
@@ -45,10 +51,10 @@ run() {
     echo "$? $(($(date +%s) - start))" >"$tmp/$name.status"
   ) &
 }
-run lint pnpm "${filters[@]}" run lint
-run tipos pnpm "${typecheck[@]}" run typecheck
+run lint pnpm --workspace-concurrency=2 "${filters[@]}" run lint
+run tipos pnpm --workspace-concurrency=2 "${typecheck[@]}" run typecheck
 run site bash -c "node apps/docs/scripts/check-content.mjs && node scripts/check-docs.mjs"
-run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref"
+run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref --maxWorkers=$workers && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref --maxWorkers=$workers"
 wait
 
 failed=0

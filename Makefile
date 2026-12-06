@@ -27,9 +27,19 @@ TOOLS_IMAGE := reactify-tools:$(UID)-$(GID)
 
 # Container descartável com o repo montado. O usuário vive na imagem.
 # GIT_CONFIG_* evita "dubious ownership" nos alvos que chamam git.
-RUN := docker run --rm -v $(CURDIR):/repo -w /repo \
+# Teto de memória de cada container (`TOOLS_MEMORY=12g make …` para mais):
+# um comando que estoura morre sozinho, sem levar a memória do host junto.
+TOOLS_MEMORY ?= 8g
+RUN := docker run --rm --memory=$(TOOLS_MEMORY) --memory-swap=$(TOOLS_MEMORY) -v $(CURDIR):/repo -w /repo \
 	-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
 PNPM := $(RUN) $(TOOLS_IMAGE) pnpm
+# Comando pesado (testes, build, tipos, capturas) entra na fila da máquina:
+# no máximo HEAVY_SLOTS (padrão 2) ao mesmo tempo, os outros esperam
+# (`scripts/heavy-slot.sh`). Vários agentes na mesma árvore não somam
+# containers de ~6 GB até derrubar o host.
+HEAVY := bash scripts/heavy-slot.sh
+HRUN := $(HEAVY) $(RUN)
+HPNPM := $(HEAVY) $(PNPM)
 # Estado do Storybook (registro de instâncias) em `.cache/`, fora do git.
 SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
 
@@ -114,18 +124,18 @@ APPS_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(PLAYGROUND) --fi
 TYPECHECK_FILTER := --filter $(PKG) --filter $(STORYBOOK) --filter $(DOCS)
 
 code\:verify: tools-image ## Verificação rápida (formato + lint + tipos) do pacote e dos apps
-	$(PNPM) $(APPS_FILTER) run format:check
-	$(PNPM) $(APPS_FILTER) run lint
-	$(PNPM) $(TYPECHECK_FILTER) run typecheck
+	$(HPNPM) $(APPS_FILTER) run format:check
+	$(HPNPM) $(APPS_FILTER) run lint
+	$(HPNPM) $(TYPECHECK_FILTER) run typecheck
 
 code\:lint: tools-image ## ESLint do pacote e dos apps
-	$(PNPM) $(APPS_FILTER) run lint
+	$(HPNPM) $(APPS_FILTER) run lint
 
 # O ciclo de cada edição, num container só: formata o que mudou e roda em
 # paralelo lint, tipos, `docs:check` e os testes do que não foi commitado
 # (REF=HEAD; REF=origin/main cobre a branch inteira).
 check\:fast: tools-image ## Ciclo rápido: formata o que mudou, lint, tipos, conteúdo do site e testes do afetado
-	$(RUN) -e REF $(TOOLS_IMAGE) bash scripts/check-fast.sh
+	$(HRUN) -e REF $(TOOLS_IMAGE) bash scripts/check-fast.sh
 
 fmt\:changed: tools-image ## Formata só os arquivos que mudaram desde REF (origin/main)
 	$(RUN) -e REF=$(or $(REF),origin/main) $(TOOLS_IMAGE) bash scripts/check-fast.sh fmt
@@ -134,10 +144,10 @@ code\:format: tools-image ## Prettier --write no pacote e nos apps
 	$(PNPM) $(APPS_FILTER) run format
 
 code\:typecheck: tools-image ## tsc --noEmit do pacote, da bancada e do site
-	$(PNPM) $(TYPECHECK_FILTER) run typecheck
+	$(HPNPM) $(TYPECHECK_FILTER) run typecheck
 
 code\:build: tools-image ## Builda o pacote em packages/reactify/dist (JS ESM, .d.ts e CSS)
-	$(PNPM) --filter $(PKG) run build
+	$(HPNPM) --filter $(PKG) run build
 
 # actionlint oficial em container, sobre .github/workflows (sem workflows ele
 # falha, de propósito). A tag é a mesma do `ci.yml`: mude as duas juntas.
@@ -147,12 +157,12 @@ code\:lint-workflows: ## actionlint nos workflows do GitHub
 
 # ── test ────────────────────────────────────────────────────────────────────
 test\:unit: tools-image ## Testes unitários (vitest: projeto unit do pacote e os do site)
-	$(PNPM) --filter $(PKG) run test
-	$(PNPM) --filter $(DOCS) run test
+	$(HPNPM) --filter $(PKG) run test
+	$(HPNPM) --filter $(DOCS) run test
 
 test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
-	$(PNPM) --filter $(PKG) run test:changed $(REF)
-	$(PNPM) --filter $(DOCS) exec vitest run --changed $(REF)
+	$(HPNPM) --filter $(PKG) run test:changed $(REF)
+	$(HPNPM) --filter $(DOCS) exec vitest run --changed $(REF)
 
 # Cada story vira teste (render, `play` e a11y) no Chromium da imagem de
 # ferramentas, só no tema claro (o escuro fica no `contrast.test.ts` dos
@@ -160,20 +170,20 @@ test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
 # Estourou? Quase sempre é o cache de deps do Vite velho depois de dependência
 # nova: apague `apps/storybook/node_modules/.vite/vitest` e rode de novo.
 test\:stories: tools-image ## Stories como testes (play + a11y) no tema claro
-	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(STORYBOOK) run test:stories
+	$(HRUN) $(SB_STATE) $(TOOLS_IMAGE) timeout 600 pnpm --filter $(STORYBOOK) run test:stories
 
 # Testes de fronteira: leem `dist` e o tarball (`pnpm pack --dry-run`), por
 # isso cada um builda antes. Ficam fora do `test:unit`, que não depende do build.
 test\:exports: code\:build ## Importa cada subcaminho público do dist pelo nome do pacote
-	$(PNPM) --filter $(PKG) run test:exports
+	$(HPNPM) --filter $(PKG) run test:exports
 
 test\:pack: code\:build ## Confere a lista de arquivos do pacote publicado
-	$(PNPM) --filter $(PKG) run test:pack
+	$(HPNPM) --filter $(PKG) run test:pack
 
 # Consumidor mínimo (scripts/consumer-types) compila contra o dist com
 # moduleResolution nodenext e bundler, sem skipLibCheck.
 test\:types-consumer: code\:build ## Compila um consumidor dos tipos publicados (nodenext e bundler)
-	$(PNPM) --filter $(PKG) run test:types-consumer
+	$(HPNPM) --filter $(PKG) run test:types-consumer
 
 # Playground: app consumidor que resolve o pacote só pelo `exports` (o `dist`).
 # O `vite preview` do teste sobe na 16107 dentro do container, sem publicar.
@@ -189,7 +199,7 @@ test\:playground: code\:build ## Build da lib, tsc e vite build do playground, e
 # `--init`: o `bash` não é o PID 1 do container, então o TERM que o
 # `gate:full` manda ao ser interrompido derruba o container de fato.
 test\:docs: tools-image ## Build do site para o e2e e as jornadas críticas (Playwright)
-	$(RUN) --init $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build:e2e && \
+	$(HRUN) --init $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build:e2e && \
 	  timeout 300 pnpm --filter $(DOCS) run test:e2e'
 
 # Os testes dos scripts da raiz (release-guard, bootstrap, gate de termos), sem
@@ -252,12 +262,12 @@ storybook\:up: tools-image ## Sobe a bancada (Storybook) em http://localhost:161
 	  $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook
 
 storybook\:build: tools-image ## Gera a bancada estática (apps/storybook/storybook-static)
-	$(RUN) $(SB_STATE) $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook:build
+	$(HRUN) $(SB_STATE) $(TOOLS_IMAGE) pnpm --filter $(STORYBOOK) run storybook:build
 
 # `storybook:tools` acha a bancada pelo registro de instâncias em
 # `.cache/storybook-state` e fala com ela pela rede do host.
 storybook\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list")
-	$(RUN) --network host $(SB_STATE) $(TOOLS_IMAGE) \
+	$(if $(findstring test,$(ARGS)),$(HRUN),$(RUN)) --network host $(SB_STATE) $(TOOLS_IMAGE) \
 	  pnpm --filter $(STORYBOOK) exec storybook tools $(ARGS)
 
 storybook\:skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
@@ -279,7 +289,7 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 # `DOCS_SITE_URL=https://…` (opcional) põe a origem publicada nos links do
 # `llms.txt` e dos `.md` (absolutos, como o llmstxt.org pede); sem ela, relativos.
 docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
-	$(RUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
+	$(HRUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
 # O guia do agente (qual peça usar para quê, com o import e o exemplo mínimo)
 # sai das páginas de componente: o build grava o `guia-do-agente.md`, e o
@@ -287,7 +297,7 @@ docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/b
 # reprova o `AGENTS.md` fora de sincronia. Pasta própria (`build-agent-guide`):
 # não pisa no `docs:build` nem no `test:docs` que rodem ao mesmo tempo.
 docs\:agent-guide: tools-image ## Regrava o guia do agente do AGENTS.md do pacote a partir das páginas do site
-	$(RUN) $(TOOLS_IMAGE) bash -c 'DOCS_BUILD_DIR=build-agent-guide pnpm --filter $(DOCS) run build && \
+	$(HRUN) $(TOOLS_IMAGE) bash -c 'DOCS_BUILD_DIR=build-agent-guide pnpm --filter $(DOCS) run build && \
 	  pnpm --filter $(DOCS) exec node scripts/sync-agent-guide.mjs --write build-agent-guide/client/guia-do-agente.md'
 
 # Checagem rápida do conteúdo do site (segundos): imports do MDX, exemplos,
@@ -302,7 +312,7 @@ docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build
 # JOBS (capturas em paralelo, padrão 4) têm padrão.
 docs\:shots: tools-image ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar")
 	@test -n "$(PAGES)" || { echo 'uso: make docs:shots PAGES="/componentes/page /comecar"'; exit 1; }
-	$(RUN) --network host -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" \
+	$(HRUN) --network host -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" \
 	  -e BASE="$(BASE)" -e FULL="$(FULL)" -e JOBS="$(JOBS)" $(TOOLS_IMAGE) node apps/docs/scripts/shots.mjs
 
 # ── browser ─────────────────────────────────────────────────────────────────
