@@ -1,7 +1,9 @@
 import type { MDXComponents } from "mdx/types";
-import type { ComponentProps } from "react";
+import { useElementSize } from "@geminexus/reactify/helpers";
+import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { Link } from "react-router";
 
+import { useSiteLocale } from "../i18n";
 import { codeFence } from "../lib/code-fence";
 import { CodeView } from "../page/code-view";
 
@@ -42,6 +44,33 @@ function Pre({ children, ...props }: ComponentProps<"pre">) {
   );
 }
 
+// A tabela do texto corrido rola dentro da moldura quando não cabe (celular),
+// sem empurrar a página. Só quando rola a moldura vira região com nome e
+// parada de Tab: o teclado rola com as setas; a que cabe não ganha parada à toa.
+function ScrollTable(props: ComponentProps<"table">) {
+  const { messages } = useSiteLocale();
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  const size = useElementSize(frame);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    if (frame) setOverflows(frame.scrollWidth > frame.clientWidth + 1);
+  }, [frame, size]);
+  return (
+    <div
+      ref={setFrame}
+      className="my-4 overflow-x-auto rounded-lg border border-border focus-visible:focus-outline"
+      {...(overflows
+        ? { role: "region", "aria-label": messages.tableRegion, tabIndex: 0 }
+        : undefined)}
+    >
+      <table
+        className="w-full border-collapse text-ui [&_tbody_tr]:border-t [&_tbody_tr]:border-border"
+        {...props}
+      />
+    </div>
+  );
+}
+
 /**
  * Os elementos do texto corrido das páginas MDX, com a tipografia do kit
  * (tokens de texto e cor) e o bloco de código com realce e copiar. O
@@ -63,15 +92,7 @@ export const mdxComponents: MDXComponents = {
     <code className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em]" {...props} />
   ),
   pre: Pre,
-  // A tabela rola dentro da moldura quando não cabe (celular), sem empurrar a página.
-  table: (props) => (
-    <div className="my-4 overflow-x-auto rounded-lg border border-border">
-      <table
-        className="w-full border-collapse text-ui [&_tbody_tr]:border-t [&_tbody_tr]:border-border"
-        {...props}
-      />
-    </div>
-  ),
+  table: ScrollTable,
   thead: (props) => <thead className="bg-muted text-meta text-muted-foreground" {...props} />,
   th: (props) => <th scope="col" className="px-3 py-2 text-start font-medium" {...props} />,
   td: (props) => <td className="px-3 py-2 align-top" {...props} />,

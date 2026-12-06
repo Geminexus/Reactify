@@ -61,7 +61,7 @@ export default function OrderListScreen() {
               empty={{
                 icon: <InboxIcon aria-hidden />,
                 title: page.empty,
-                description: "Esta tela fica para depois: comece pelos pedidos.",
+                description: page.emptyDescription,
               }}
             />
           )}

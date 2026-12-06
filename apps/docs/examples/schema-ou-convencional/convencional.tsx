@@ -1,6 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
+  Col,
+  Row,
   SelectField,
   TextField,
   createKitErrorMap,
@@ -56,36 +58,38 @@ export function ConventionalSignup() {
           />
         )}
       />
-      {/* Sem espaço para os dois, a UF desce para a linha de baixo. */}
-      <div className="flex flex-wrap gap-4">
-        <Controller
-          name="phone"
-          control={control}
-          render={({ field, fieldState }) => (
-            <TextField
-              className="min-w-0 flex-[2] basis-52"
-              label="Telefone"
-              mask="phone"
-              {...field}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-        <Controller
-          name="state"
-          control={control}
-          render={({ field, fieldState }) => (
-            <SelectField
-              className="min-w-0 flex-1 basis-32"
-              label="UF"
-              placeholder="Escolha"
-              options={states}
-              {...field}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-      </div>
+      {/* A mesma grade do FormBuilder: lado a lado a partir do `md`, empilhados abaixo. */}
+      <Row gap="md">
+        <Col cols={{ base: 12, md: 7 }}>
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field, fieldState }) => (
+              <TextField
+                label="Telefone"
+                mask="phone"
+                {...field}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+        </Col>
+        <Col cols={{ base: 12, md: 5 }}>
+          <Controller
+            name="state"
+            control={control}
+            render={({ field, fieldState }) => (
+              <SelectField
+                label="UF"
+                placeholder="Escolha"
+                options={states}
+                {...field}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+        </Col>
+      </Row>
       <div className="flex justify-end">
         <Button type="submit" variant="flat" color="primary" loading={formState.isSubmitting}>
           Cadastrar cliente
