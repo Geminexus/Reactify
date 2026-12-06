@@ -201,6 +201,9 @@ describe("Pagination layouts", () => {
 });
 
 describe("Pagination classNames", () => {
+  // Os espiões de medida saem mesmo se uma asserção falhar.
+  afterEach(() => vi.restoreAllMocks());
+
   it("classNames.current chega só na página atual e className no nav", () => {
     render(
       <KitDefaults value={{ Pagination: { classNames: { prev: "custom-prev-defaults" } } }}>
@@ -238,7 +241,6 @@ describe("Pagination classNames", () => {
 
     rerender(<Pagination page={1} pageCount={20} layout="compact" />);
     expect(screen.getByRole("navigation")).toHaveAttribute("data-overflow", "none");
-    vi.restoreAllMocks();
   });
 
   it("com os números à vista, a raiz leva data-overflow=none", () => {

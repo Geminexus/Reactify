@@ -209,7 +209,7 @@ export const stepperStates = [
     part: "root",
     attr: "data-overflow",
     values: ["none", "collapsed"],
-    when: "`collapsed`: o `horizontal` não cabe na largura da peça e é desenhado como `compact`. `none`: o desenho pedido cabe (ou o `layout` já é `compact` ou `vertical`).",
+    when: "No assistente, o atributo vai no cabeçalho (`stepper-header`), não na raiz. `collapsed`: o `horizontal` não cabe na largura da peça e é desenhado como `compact`. `none`: o desenho pedido cabe (ou o `layout` já é `compact` ou `vertical`).",
   },
   {
     part: "step",
