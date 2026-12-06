@@ -6,11 +6,14 @@ import { observeResize } from "../lib/resize-store";
 const EDGE_TOLERANCE_PX = 1;
 
 export interface OverflowEdges {
-  /** Há conteúdo escondido antes do início da vista. */
+  /** Há conteúdo escondido antes do início da vista (à esquerda, ou acima no eixo `block`). */
   start: boolean;
   /** Há conteúdo escondido depois do fim da vista. */
   end: boolean;
 }
+
+/** O eixo da rolagem: `inline` (horizontal, o padrão) ou `block` (vertical). */
+export type OverflowAxis = "inline" | "block";
 
 /** Se a faixa rola na horizontal: o conteúdo passa da largura visível. */
 export function overflowsInline(element: HTMLElement): boolean {
@@ -23,16 +26,24 @@ export function overflowsInline(element: HTMLElement): boolean {
  * cada troca de `content` e a cada rolagem (o `measure` devolvido vai no
  * `onScroll` da faixa).
  */
-export function useOverflowEdges(element: HTMLElement | null, content: unknown) {
+export function useOverflowEdges(
+  element: HTMLElement | null,
+  content: unknown,
+  axis: OverflowAxis = "inline",
+) {
   const [edges, setEdges] = useState<OverflowEdges>({ start: false, end: false });
   const measure = useCallback(() => {
     if (!element) return;
-    const start = element.scrollLeft > EDGE_TOLERANCE_PX;
-    const end = element.scrollLeft + element.clientWidth < element.scrollWidth - EDGE_TOLERANCE_PX;
+    const [offset, view, total] =
+      axis === "block"
+        ? [element.scrollTop, element.clientHeight, element.scrollHeight]
+        : [element.scrollLeft, element.clientWidth, element.scrollWidth];
+    const start = offset > EDGE_TOLERANCE_PX;
+    const end = offset + view < total - EDGE_TOLERANCE_PX;
     setEdges((current) =>
       current.start === start && current.end === end ? current : { start, end },
     );
-  }, [element]);
+  }, [element, axis]);
   useLayoutEffect(() => {
     if (!element) return;
     measure();

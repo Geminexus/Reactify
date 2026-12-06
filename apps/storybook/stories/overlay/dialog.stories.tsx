@@ -716,3 +716,39 @@ export const TextosLongos = meta.story({
     </Dialog>
   ),
 });
+
+export const CorpoLongoNoCelular = meta.story({
+  name: "Corpo longo no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O corpo que rola esmaece a ponta que esconde conteúdo (`data-scroll-start` e `data-scroll-end`): a linha não é cortada seca por trás do rodapé.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger} actions={renameActions}>
+      <ul className="flex flex-col gap-3 text-body">
+        {Array.from({ length: 24 }, (_, index) => (
+          <li key={index}>Volume {index + 1} do pedido 2026-0457, conferido na doca.</li>
+        ))}
+      </ul>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const body = dialog.querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    if (!body) throw new Error("O corpo do diálogo não foi renderizado.");
+    await waitFor(() => expect(body).toHaveAttribute("data-scroll-end"));
+    await expect(body).not.toHaveAttribute("data-scroll-start");
+    await expect(getComputedStyle(body).maskImage).toContain("linear-gradient");
+    body.scrollTop = body.scrollHeight;
+    await waitFor(() => expect(body).toHaveAttribute("data-scroll-start"));
+    await expect(body).not.toHaveAttribute("data-scroll-end");
+  },
+});
