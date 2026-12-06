@@ -3,6 +3,8 @@ import { FormBuilder, toast, type FormBuilderProps } from "@geminexus/reactify";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { taskFields, taskSchema } from "../../../examples/form-dialog/tarefa";
 import acoes from "../../../examples/form-builder/acoes.example.tsx?raw";
+import campoCondicional from "../../../examples/form-builder/campo-condicional.example.tsx?raw";
+import campoProprio from "../../../examples/form-builder/campo-proprio.example.tsx?raw";
 import cadastroDeCliente from "../../../examples/form-builder/cadastro-de-cliente.example.tsx?raw";
 import cliente from "../../../examples/form-builder/cliente.ts?raw";
 import comprovanteDeEntrega from "../../../examples/form-builder/comprovante-de-entrega.example.tsx?raw";
@@ -98,6 +100,18 @@ export default defineComponentDoc({
         title: "Validação",
         text: 'O schema zod valida e dá as mensagens; o que ele não diz sai das mensagens do kit. Com `validateOn="blur"`, o campo mostra o erro ao perder o foco; o envio com erro leva o foco ao primeiro campo marcado. Passe pelos campos com Tab.',
         example: exampleRef("form-builder-validacao", { "validacao.tsx": validacao }),
+      },
+      {
+        title: "Campo condicional",
+        text: "`show` é uma função pura dos valores: com `false`, o campo some e sai da validação e do envio. Por isso ele é `.optional()` no schema, e um `refine` o exige quando aparece: salve com a chave desligada e depois ligada, sem o e-mail.",
+        example: exampleRef("form-builder-campo-condicional", {
+          "campo-condicional.tsx": campoCondicional,
+        }),
+      },
+      {
+        title: "Campo próprio",
+        text: "`component` troca o controle do `type` por um seu, e o valor segue pelo formulário (validação, alterado, `show`). Ele recebe `CustomFieldProps`: ponha o `id` no controle focável e o `describedBy` na descrição; o rótulo, a ajuda e o erro ficam com o `FormBuilder`. Envie sem escolher o horário.",
+        example: exampleRef("form-builder-campo-proprio", { "campo-proprio.tsx": campoProprio }),
       },
       {
         title: "Ações ao lado do enviar",
