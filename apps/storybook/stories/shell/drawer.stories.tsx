@@ -185,21 +185,8 @@ const meta = preview.meta({
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Painel lateral do shell, com \`header\` (a logo), conteúdo (a \`nav\` ou \`children\`) e \`footer\` (o usuário).
-
-**Modos**
-- \`permanent\`: fica na tela, com \`--drawer-width\` (16rem).
-- \`rail\`: faixa de ícones (\`--drawer-rail-width\`, 3.5rem). Hover e foco dentro expandem o painel por cima do conteúdo, sem empurrar; o botão "Expandir menu" fixa a expansão, e aí ela empurra.
-- \`temporary\`: por cima, com foco preso; Esc, clique fora e clique num link de dentro fecham.
-
-**Responsivo**
-- A Drawer sozinha não muda pela largura. Dentro do \`AppShell\`, abaixo de \`md\` (768px), a drawer \`start\` vira temporária e abre pelo botão da app bar.
-
-**Quando usar**
-- A navegação principal do app (\`start\`) ou detalhes e filtros por cima (\`end\`, temporária).
-
-**Quando não usar**
-- Para uma coluna fixa de resumo dentro da página: use o \`SplitLayout\`.`,
+        component:
+          "Painel lateral do shell (`permanent`, `rail` ou `temporary`), com `header`, a `nav` ou `children`, e `footer`.",
       },
     },
   },
@@ -238,7 +225,7 @@ export const Rail = meta.story({
     docs: {
       description: {
         story:
-          "Recolhido, só os ícones (o nome e a contagem viram dica e nome acessível); `header` e `footer` como função trocam a marca e o usuário pelo ícone e pelo avatar. Hover ou foco dentro expandem por cima do conteúdo; sair recolhe.",
+          "Recolhido, só os ícones; hover ou foco dentro expandem por cima do conteúdo, e sair recolhe.",
       },
     },
   },
@@ -306,7 +293,7 @@ export const RailComAcordeao = meta.story({
     docs: {
       description: {
         story:
-          "No rail com `accordion` (o padrão), o grupo recolhido abre como flyout e expandido como acordeão. O foco que chega num grupo continua nele quando o rail expande, mesmo com o grupo ativo antes já aberto.",
+          "O foco que chega num grupo continua nele quando o rail expande, mesmo com o grupo ativo já aberto.",
       },
     },
   },
@@ -484,7 +471,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`className` na raiz e `classNames` no `header`, no `footer` e nas partes da lista (`item`, `sectionLabel`): fundo de cartão, divisória no topo e itens em pílula.",
+          "`className` na raiz e `classNames` no `header`, no `footer`, no `item` e no `sectionLabel`.",
       },
     },
   },

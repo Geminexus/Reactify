@@ -1,22 +1,9 @@
-import { useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
-import {
-  CopyIcon,
-  DownloadIcon,
-  LoaderCircleIcon,
-  PlusIcon,
-  StoreIcon,
-  Trash2Icon,
-  TruckIcon,
-  UserIcon,
-  XIcon,
-} from "lucide-react";
+import { CopyIcon, DownloadIcon, PlusIcon, StoreIcon, Trash2Icon } from "lucide-react";
 
 import { Page, type PageProps } from "@geminexus/reactify/components/shell/page/page";
-import { orderPage } from "./order-page.fixtures";
 import { Card } from "@geminexus/reactify/components/content/card/card";
 import { Breadcrumbs } from "@geminexus/reactify/components/navigation/breadcrumbs/breadcrumbs";
-import { Chip } from "@geminexus/reactify/components/content/chip/chip";
 import preview from "../../.storybook/preview";
 
 /**
@@ -118,82 +105,14 @@ const meta = preview.meta({
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Estrutura de uma página: cabeçalho com ícone, título, descrição e ações; avisos; abas; conteúdo; e a barra de salvar quando há pendência.
-
-**Responsividade**
-- Abaixo de 640px de tela (\`sm\`), o cabeçalho empilha: título em cima, ações embaixo. A partir de 640px, as ações ficam ao lado do título e ocupam no máximo metade da largura.
-- Abaixo de 768px (\`md\`), a página tem 16px de margem lateral; a partir de 768px, 32px.
-- A barra de salvar é a \`SaveBar\`: uma pílula presa ao pé (ou ao topo, com \`placement: "top"\`) do contêiner que rola; no celular, com a \`BottomNav\`, fica acima dela.
-
-**Quando usar**
-- Em toda página dentro do \`AppShell\`.
-- \`saveBar\` em página de edição sem diálogo (cadastro, ajustes).
-- \`fill\` quando o conteúdo ocupa a altura (mapa, editor, quadro de tarefas).
-
-**Quando não usar**
-- Dentro de diálogo ou painel lateral: use o título do próprio \`Dialog\`.
-- Para formulário curto: use o \`FormDialog\`, que já tem salvar e cancelar.`,
+        component:
+          "Estrutura de uma página: cabeçalho com ícone, título, descrição e ações; avisos; abas; conteúdo; e a barra de salvar quando há pendência.",
       },
     },
   },
 });
 
 export const Playground = meta.story();
-
-export const Registro = meta.story({
-  name: "Registro",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Página de um registro: a trilha no topo e, ao lado do título, o código curto (como o número de um pedido) e o carimbo de estado.",
-      },
-    },
-  },
-  args: {
-    breadcrumbs: (
-      <Breadcrumbs items={[{ label: "Pedidos", href: "#/pedidos" }, { label: "PED-1042" }]} />
-    ),
-    title: "Reposição de dezembro · Mercado Central",
-    meta: (
-      <>
-        <span className="font-mono text-foreground">PED-1042</span>
-        <Chip
-          variant="stamp"
-          density="compact"
-          color="progress"
-          prependIcon={<LoaderCircleIcon />}
-          loading
-        >
-          Em andamento
-        </Chip>
-        <span>Separação iniciada às 18:40</span>
-      </>
-    ),
-    description: undefined,
-    icon: undefined,
-    primaryAction: {
-      id: "cancel",
-      label: "Cancelar pedido",
-      icon: <XIcon />,
-      destructive: true,
-      onSelect: fn(),
-    },
-    actions: [
-      { id: "customer", label: "Abrir cliente", icon: <UserIcon />, href: "#/clientes/42" },
-    ],
-    children: (
-      <Card
-        variant="plain"
-        headingLevel={2}
-        title="Itens"
-        subtitle="O que já foi separado no depósito."
-      >
-        <p className="text-body text-muted-foreground">A lista de itens do pedido entra aqui.</p>
-      </Card>
-    ),
-  },
-});
 
 export const ComAbasEAvisos = meta.story({
   name: "Com abas e avisos",
@@ -217,116 +136,12 @@ export const ComAbasEAvisos = meta.story({
   },
 });
 
-export const Completa = meta.story({
-  name: "Página completa",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Tudo junto: trilha, código e carimbo, ações, abas, aviso e várias seções (uma em quadro). Veja no celular como o cabeçalho empilha.",
-      },
-    },
-  },
-  args: { ...orderPage, icon: undefined },
-});
-
-/** Edição com estado: alterar marca pendência; salvar e descartar a resolvem. */
-function EditingPage() {
-  const saved = "Frete grátis acima de R$ 299,90 para as regiões Sul e Sudeste.";
-  const [value, setValue] = useState(saved);
-  const [stored, setStored] = useState(saved);
-  const [saving, setSaving] = useState(false);
-  return (
-    <Page
-      title="Política de frete"
-      icon={<TruckIcon />}
-      description="Altere as regras para ver a barra de salvar."
-      saveBar={{
-        dirty: value !== stored,
-        saving,
-        onDiscard: () => setValue(stored),
-        onSave: () => {
-          setSaving(true);
-          setTimeout(() => {
-            setStored(value);
-            setSaving(false);
-          }, 900);
-        },
-      }}
-    >
-      <label className="flex max-w-xl flex-col gap-2 text-ui">
-        Regras
-        <textarea
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          rows={5}
-          className="rounded-md border border-input bg-card p-3 text-body outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush"
-        />
-      </label>
-    </Page>
-  );
-}
-
-export const BarraDeSalvar = meta.story({
-  name: "Barra de salvar",
-  parameters: {
-    docs: {
-      description: {
-        story: "Aparece só com alteração pendente; “Descartar” volta ao que estava salvo.",
-      },
-    },
-  },
-  render: () => <EditingPage />,
-});
-
-export const Preenchendo = meta.story({
-  name: "Preenchendo a altura",
-  parameters: {
-    docs: {
-      description: {
-        story: "`fill`: o conteúdo ocupa o espaço restante, como um mapa ou um quadro de tarefas.",
-      },
-    },
-  },
-  args: {
-    fill: true,
-    actions: [],
-    children: (
-      <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-border text-meta text-muted-foreground">
-        Mapa das entregas do dia
-      </div>
-    ),
-  },
-  render: (args) => (
-    <div className="h-[32rem]">
-      <Page {...args} />
-    </div>
-  ),
-});
-
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
 });
 
 const longTitle =
   "Relatório de conciliação bancária das filiais da região Centro-Oeste com integração ao ERP_financeiro_consolidado_2026";
-
-export const TextosLongos = meta.story({
-  name: "Textos longos",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Título longo quebra linha inteiro, inclusive palavra sem espaço; as ações não são empurradas para fora.",
-      },
-    },
-  },
-  args: {
-    title: longTitle,
-    description:
-      "Concilia os extratos de todas as contas das filiais, cruza com os lançamentos do ERP e aponta as divergências acima do limite configurado para a controladoria revisar.",
-  },
-});
 
 export const TextosLongosCelular = meta.story({
   name: "Textos longos no celular",
@@ -365,8 +180,7 @@ export const AcoesAbaixo = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`actionsPlacement="below"`: as ações saem do lado do título e ficam abaixo da descrição, à direita. Serve a títulos e descrições longos.',
+        story: '`actionsPlacement="below"`: as ações ficam abaixo da descrição, à direita.',
       },
     },
   },
@@ -392,8 +206,7 @@ export const Estreita = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`width="narrow"` limita a página a `max-w-3xl` (768px) e a centra: boa para configurações e formulários. `contained` limita a `max-w-6xl`.',
+        story: '`width="narrow"` limita a página a 768px (`max-w-3xl`) e a centra.',
       },
     },
   },
@@ -457,7 +270,7 @@ export const CabecalhoFixoComBarraNoTopo = meta.story({
     docs: {
       description: {
         story:
-          '`stickyHeader` com a `SaveBar` em `placement="top"`: as duas grudam no topo, e a barra fica por cima do cabeçalho (a pessoa vê que há alteração pendente em qualquer ponto da rolagem).',
+          '`stickyHeader` com a `SaveBar` em `placement="top"`: as duas grudam no topo, com a barra por cima.',
       },
     },
   },
