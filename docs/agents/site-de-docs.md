@@ -102,6 +102,8 @@ Para dar página a um componente:
    (modelo: `button.doc.tsx`): `name`, `slug`, `category`, `summary`, a
    `thumbnail`, o playground (`usage`), as peças da `api` (e os `members`), a
    anatomia, o guia com os exemplos e o `related`.
-4. Veja em `make docs:up` (claro e escuro, 390, 820 e 1440) e rode
-   `make code:verify` e `make docs:build`; mexeu numa jornada, também
-   `make test:docs`.
+4. Rode `make check:fast` a cada edição (inclui o `make docs:check`) e veja
+   com `make docs:shots PAGES="/componentes/<slug>"` (390, 820 e 1440, claro e
+   escuro; o resumo acusa corte, rolagem e erro de console). O
+   `make docs:build` (cerca de 30 s) fica para o fim da task; mexeu numa
+   jornada, também `make test:docs`.
