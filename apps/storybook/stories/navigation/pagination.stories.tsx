@@ -167,6 +167,37 @@ export const NoMeio = meta.story({
   args: { page: 10, pageCount: 40, onPageChange: fn() },
 });
 
+export const JanelaLargaColunaEstreita = meta.story({
+  name: "Janela larga numa coluna estreita",
+  args: {
+    siblings: 2,
+    boundaries: 2,
+    showEdges: true,
+    page: 20,
+    pageCount: 48,
+    onPageChange: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <div data-testid="coluna" className="max-w-sm rounded-lg border border-border p-3">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Numa coluna de 384px, a janela larga (`boundaries`, `siblings` e `showEdges`) quebra em linhas centralizadas em vez de vazar da coluna.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const column = canvas.getByTestId("coluna");
+    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
+  },
+});
+
 export const PaginacaoCarregando = meta.story({
   name: "Paginação carregando",
   args: { page: undefined, defaultPage: 3, pageCount: 18, disabled: true, onPageChange: fn() },
