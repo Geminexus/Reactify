@@ -52,7 +52,7 @@ export function collectToc(tree: Root): TocItem[] {
   const used = new Set<string>();
   // Dono de cada `id` escrito à mão: dois exemplos na mesma âncora fariam o
   // link do sumário levar sempre ao primeiro.
-  const handWritten = new Map<string, unknown>();
+  const handWritten = new Map<string, string>();
   visit(tree, (node) => {
     if (node.type === "element" && typeof node.properties.id === "string") {
       used.add(node.properties.id);
@@ -61,12 +61,14 @@ export function collectToc(tree: Root): TocItem[] {
     const own = jsx?.attributes.find((item) => item.name === "id")?.value;
     if (typeof own !== "string") return;
     const title = jsx?.attributes.find((item) => item.name === "title")?.value;
+    // O título que não é texto (uma expressão) vira um rótulo, não `[object Object]`.
+    const label = typeof title === "string" ? `title="${title}"` : "sem título literal";
     if (handWritten.has(own)) {
       throw new Error(
-        `<DocExample title="${String(title)}">: o id="${own}" já é do <DocExample title="${String(handWritten.get(own))}">. Dê outro id a um dos dois, ou tire-o para gerar um do título.`,
+        `<DocExample ${label}>: o id="${own}" já é do <DocExample ${handWritten.get(own)}>. Dê outro id a um dos dois, ou tire-o para gerar um do título.`,
       );
     }
-    handWritten.set(own, title);
+    handWritten.set(own, label);
     used.add(own);
   });
   const toc: TocItem[] = [];

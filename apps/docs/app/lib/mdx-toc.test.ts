@@ -54,6 +54,25 @@ describe("collectToc", () => {
     expect(() => collectToc(tree)).toThrow(/Pedidos atrasados.*id="pedidos".*title="Pedidos"/);
   });
 
+  it("no id repetido, cita o exemplo sem título literal sem `[object Object]`", () => {
+    const first = docExample("Pedidos");
+    first.attributes.push({ type: "mdxJsxAttribute", name: "id", value: "pedidos" });
+    const second = {
+      ...docExample("x"),
+      attributes: [
+        {
+          type: "mdxJsxAttribute",
+          name: "title",
+          value: { type: "mdxJsxAttributeValueExpression" },
+        },
+        { type: "mdxJsxAttribute", name: "id", value: "pedidos" },
+      ],
+    };
+    const tree = { type: "root", children: [first, second] } as unknown as Root;
+    expect(() => collectToc(tree)).toThrow(/sem título literal.*id="pedidos"/);
+    expect(() => collectToc(tree)).not.toThrow(/object Object/);
+  });
+
   it("lança quando o `id` do <DocExample> não é texto literal", () => {
     const example = docExample("Pedidos");
     example.attributes.push({
