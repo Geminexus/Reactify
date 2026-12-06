@@ -86,6 +86,16 @@ test("tema do exemplo isolado do tema do site", async ({ page }) => {
   await expect(html).toHaveClass(/\bdark\b/);
   expect(await stored()).toBe(before);
 
+  // "Abrir em nova aba" leva ao exemplo sozinho, no tema escolhido nele.
+  const open = orderActions.getByRole("link", { name: "Abrir em nova aba" });
+  await expect(open).toHaveAttribute("target", "_blank");
+  await expect(open).toHaveAttribute("href", /\/Reactify\/_exemplo\/[^/]+\/\?tema=light&/);
+  const [tab] = await Promise.all([page.waitForEvent("popup"), open.click()]);
+  await tab.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await expect(tab.locator("html")).toHaveClass(/\blight\b/);
+  await expect(tab.getByRole("button", { name: /^Mais ações do pedido/ })).toBeVisible();
+  await tab.close();
+
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
 });

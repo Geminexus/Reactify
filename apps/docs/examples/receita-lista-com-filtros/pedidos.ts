@@ -50,7 +50,7 @@ const statuses: OrderStatus[] = [
 const channels: Channel[] = ["site", "app", "site", "store", "app"];
 const totals = [1249.9, 386, 2180.5, 714.2, 96.4, 3420, 158.75, 642.3, 1890, 77.9, 512.6];
 
-// 36 pedidos da segunda quinzena de novembro, do mais novo ao mais antigo.
+// 36 pedidos de 13 a 30 de novembro, dois por dia, do mais novo ao mais antigo.
 export const initialOrders: Order[] = Array.from({ length: 36 }, (_, index) => {
   const [customer, city] = customers[index % customers.length];
   const day = 30 - Math.floor(index / 2);

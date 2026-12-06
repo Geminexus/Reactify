@@ -23,40 +23,68 @@ O painel de vendas da loja: quatro métricas com a variação contra o período 
   )}
 />
 
-**Onde a tela muda.** No celular, uma métrica por linha; a partir do breakpoint `sm` (640px), duas; a partir de `xl` (1280px), as quatro numa linha, e Mais vendidos e Faturamento por canal dividem a linha de baixo. Abaixo de `md` (768px), a lateral vira menu e a `BottomNav` aparece.
+**Onde a tela muda.** No celular, uma métrica por linha; a partir do breakpoint `sm` (640px), duas; a partir de `xl` (1280px), as quatro numa linha, e Mais vendidos e Faturamento por canal dividem a linha de baixo. Abaixo de `md` (768px), a lateral vira menu e a `BottomNav` aparece. O quadro fica na largura da coluna, abaixo de `xl`: o layout largo aparece em **Abrir em nova aba**, na barra do exemplo, numa janela a partir de 1280px.
 
 ## 1. A casca
 
-A mesma casca das outras receitas (`loja.tsx`). A métrica de Pedidos tem `href`: o cartão vira link para a lista.
-
-## 2. A grade
-
-A `Row` reparte a linha em 12 colunas e cada `Col` diz quantas ocupa por breakpoint. Tudo por props, resolvido por CSS: nenhuma classe de breakpoint na tela.
+A mesma casca das outras receitas (`loja.tsx`), e dentro dela a grade. A `Row` reparte a linha em 12 colunas e cada `Col` diz quantas ocupa por breakpoint. Tudo por props, resolvido por CSS: nenhuma classe de breakpoint na tela.
 
 ```tsx
 <Row gap="md">
   {metrics.map((metric) => (
     <Col key={metric.label} cols={12} sm={6} xl={3}>
-      <Card className="h-full">
-        <Metric label={metric.label} value={metric.value} format={metric.format} delta={…} />
-      </Card>
+      …
     </Col>
   ))}
-  <Col cols={12} xl={7}>…</Col>
-  <Col cols={12} xl={5}>…</Col>
+  {/* Os dois cartões dividem a linha a partir de `xl`; abaixo, um embaixo do outro. */}
+  <Col cols={12} xl={7}>
+    …
+  </Col>
+  <Col cols={12} xl={5}>
+    …
+  </Col>
 </Row>
 ```
 
-## 3. Os dados
+## 2. Os dados
 
-O `Metric` formata o valor no idioma e na moeda do provider e desenha a variação. Em Cancelamentos, cair é bom: `goodWhen: "down"` pinta a queda de verde.
+Os números de cada período ficam em `vendas.ts`. O `Metric` formata o valor no idioma e na moeda do provider e desenha a variação; em Cancelamentos, subir é ruim, e `goodWhen: "down"` pinta a alta de vermelho.
+
+```ts
+"30d": {
+  revenue: { value: 182430, delta: 0.12 },
+  orders: { value: 1248, delta: 0.08 },
+  averageTicket: { value: 146.18, delta: 0.03 },
+  cancelRate: { value: 0.034, delta: 0.09 },
+```
 
 ```tsx
 <Metric
-  label="Cancelamentos"
-  value={0.034}
-  format="percent"
-  fractionDigits={1}
-  delta={{ value: -0.05, format: "percent", label: "vs. 30 dias anteriores", goodWhen: "down" }}
+  label={metric.label}
+  prependIcon={metric.icon}
+  value={metric.value}
+  format={metric.format}
+  fractionDigits={metric.format === "percent" ? 1 : undefined}
+  href={metric.href}
+  delta={{
+    value: metric.delta,
+    format: "percent",
+    label: comparison,
+    goodWhen: metric.goodWhen ?? "up",
+  }}
+/>
+```
+
+## 3. As ações
+
+O `ButtonToggle` troca o período, e a tela inteira lê o conjunto dele. A métrica de Pedidos tem `href`: o cartão vira link para a lista, pelo `linkRenderer` do provider.
+
+```tsx
+<ButtonToggle
+  label="Período"
+  mandatory
+  value={[period]}
+  onValueChange={([value]) => value && setPeriod(value as Period)}
+  items={periods.map(({ value, label }) => ({ value, label }))}
 />
 ```

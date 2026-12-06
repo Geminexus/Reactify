@@ -43,11 +43,12 @@ const columns: ColumnConfig<Order>[] = [
     priority: 3,
     accessor: (order) => channelLabels[order.channel],
   },
-  { id: "createdAt", header: "Feito em", type: "date", format: "date" },
+  { id: "createdAt", header: "Feito em", type: "date", format: "date", priority: 2 },
   {
     id: "status",
     header: "Situação",
     type: "status",
+    priority: 2,
     statuses: {
       awaitingPayment: {
         label: statusLabels.awaitingPayment,
@@ -69,6 +70,7 @@ const columns: ColumnConfig<Order>[] = [
     header: "Valor",
     type: "number",
     format: "currency",
+    priority: 2,
     // O total do que passa nos filtros, de todas as páginas.
     footer: (orders) => orders.reduce((sum, order) => sum + order.total, 0),
   },
@@ -137,7 +139,7 @@ function OrdersPage() {
   return (
     <Page
       title="Pedidos"
-      description="Os pedidos da segunda quinzena de novembro, do mais novo ao mais antigo."
+      description="Os pedidos de 13 a 30 de novembro, do mais novo ao mais antigo."
       primaryAction={{
         id: "exportar",
         label: "Exportar",
@@ -173,7 +175,9 @@ function OrdersPage() {
                 disabled: toShip > 0 ? false : "Nenhum pedido marcado está em separação.",
                 onSelect: () => {
                   setStatus(ids, "shipped", shippable);
-                  toast.success(`${count(toShip)} saíram para entrega`);
+                  toast.success(
+                    `${count(toShip)} ${toShip === 1 ? "saiu" : "saíram"} para entrega`,
+                  );
                   clear();
                 },
               },

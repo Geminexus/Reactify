@@ -23,7 +23,7 @@ As configurações da loja: dados, entrega, pagamento e avisos. Mude um campo: a
   )}
 />
 
-**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece (e a barra de salvar fica acima dela) e os campos ficam um por linha. A partir de `md`, os pares (e-mail e telefone, frete e prazo) dividem a linha e as formas de pagamento ficam em linha.
+**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece (e a barra de salvar fica acima dela) e os campos ficam um por linha. A partir de `md`, os pares (e-mail e telefone, frete e prazo) dividem a linha e as formas de pagamento ficam em linha. A página é estreita (`width="narrow"`), então o layout é o mesmo numa janela larga (`xl`, a partir de 1280px); para conferir, use **Abrir em nova aba**, na barra do exemplo.
 
 ## 1. A casca
 
@@ -34,8 +34,11 @@ A mesma casca das outras receitas (`loja.tsx`), com a página em `width="narrow"
 O formulário é do app: `useForm` com o resolver do schema. O `FormSections` só desenha as seções e os campos. Um campo pode depender de outro: sem cartão, o parcelamento fica desabilitado.
 
 ```tsx
+// O mapa de erros do kit dá as mensagens no idioma do provider.
+const { messages, locale } = useKit();
+const error = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
 const form = useForm<StoreSettings>({
-  resolver: zodResolver(settingsSchema, { error: createKitErrorMap(messages, locale) }),
+  resolver: zodResolver(settingsSchema, { error }),
   defaultValues: savedSettings,
 });
 ```
@@ -51,13 +54,18 @@ const form = useForm<StoreSettings>({
 A `saveBar` da `Page` aparece com `dirty`. Salvar passa pelo `handleSubmit` (valida e, com erro, leva o foco ao primeiro campo); o `reset` com os valores salvos faz deles a nova base, e a barra some.
 
 ```tsx
-<Page
-  saveBar={{
-    dirty: form.formState.isDirty,
-    onSave: () => form.handleSubmit(save)(),
-    onDiscard: async () => {
-      if (await confirm({ title: "Descartar as alterações?", destructive: true })) form.reset();
-    },
-  }}
-/>
+saveBar={{
+  dirty: form.formState.isDirty,
+  // Salvar valida pelo schema; com erro, o foco vai ao primeiro campo.
+  onSave: () => form.handleSubmit(save)(),
+  onDiscard: async () => {
+    const discard = await confirm({
+      title: "Descartar as alterações?",
+      description: "As configurações voltam ao que estava salvo.",
+      confirmLabel: "Descartar",
+      destructive: true,
+    });
+    if (discard) form.reset();
+  },
+}}
 ```

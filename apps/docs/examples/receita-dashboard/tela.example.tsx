@@ -10,17 +10,28 @@ import {
   useFormat,
 } from "@geminexus/reactify";
 import { BanIcon, PackageIcon, ReceiptIcon, WalletIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { OtherPage, StoreShell, useFakeRouter } from "./loja";
 import { periods, salesByPeriod, type Period } from "./vendas";
+
+// Um cartão de métrica; `href` e `goodWhen` só onde valem.
+interface SalesMetric {
+  label: string;
+  icon: ReactNode;
+  value: number;
+  format: "currency" | "integer" | "percent";
+  delta: number;
+  href?: string;
+  goodWhen?: "up" | "down";
+}
 
 function SalesPage() {
   const [period, setPeriod] = useState<Period>("30d");
   const { formatCount, formatNumber } = useFormat();
   const sales = salesByPeriod[period];
   const comparison = periods.find((item) => item.value === period)?.comparison;
-  const metrics = [
+  const metrics: SalesMetric[] = [
     {
       label: "Faturamento",
       icon: <WalletIcon aria-hidden />,
@@ -52,7 +63,7 @@ function SalesPage() {
       // Cancelamento que cai é bom: a seta verde aponta para baixo.
       goodWhen: "down",
     },
-  ] as const;
+  ];
 
   return (
     <Page title="Painel de vendas" description="As vendas da loja, comparadas ao período anterior.">
@@ -75,12 +86,12 @@ function SalesPage() {
                   value={metric.value}
                   format={metric.format}
                   fractionDigits={metric.format === "percent" ? 1 : undefined}
-                  href={"href" in metric ? metric.href : undefined}
+                  href={metric.href}
                   delta={{
                     value: metric.delta,
                     format: "percent",
                     label: comparison,
-                    goodWhen: "goodWhen" in metric ? metric.goodWhen : "up",
+                    goodWhen: metric.goodWhen ?? "up",
                   }}
                 />
               </Card>
