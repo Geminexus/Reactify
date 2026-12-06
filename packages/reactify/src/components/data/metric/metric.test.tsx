@@ -66,7 +66,8 @@ describe("Metric — formato, carregando e link", () => {
       />,
     );
 
-    expect(screen.getByText(/^R\$\s48\.200,00$/)).toBeInTheDocument();
+    // A moeda e o número em pedaços (a quebra só no espaço): o valor é o do `dd`.
+    expect(screen.getByRole("definition")).toHaveTextContent(/^R\$\s48\.200,00/);
     expect(screen.getByText("+12%")).toBeInTheDocument();
     expect(screen.getByText("aumento de 12%")).toBeInTheDocument();
   });
@@ -136,7 +137,8 @@ describe("Metric classNames", () => {
       </KitDefaults>,
     );
 
-    expect(screen.getByText("128")).toHaveClass("custom-value");
+    // O número mora num `TruncatedText` dentro da parte `value`.
+    expect(screen.getByText("128").parentElement).toHaveClass("custom-value");
     expect(screen.getByText("Pedidos no mês")).toHaveClass("custom-label-defaults");
   });
 });
