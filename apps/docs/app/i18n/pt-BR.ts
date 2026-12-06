@@ -90,6 +90,8 @@ export interface SiteMessages {
       states: string;
     };
     required: string;
+    /** Aviso no topo das props quando nenhuma é obrigatória. */
+    allOptional: string;
     /** A prop aceita valor por breakpoint (`responsive` do `ApiDoc`). */
     responsive: string;
     /** Seção sem nenhum item. */
@@ -566,6 +568,7 @@ export const ptBR: SiteMessages = {
       states: "Estados",
     },
     required: "obrigatória",
+    allOptional: "Todas as props são opcionais.",
     responsive: "aceita breakpoint",
     empty: {
       props: "Sem props próprias.",
