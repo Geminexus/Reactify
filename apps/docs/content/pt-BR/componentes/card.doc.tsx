@@ -13,6 +13,7 @@ import productCard from "../../../examples/card/product-card.tsx?raw";
 import { products } from "../../../examples/card/products";
 import productsData from "../../../examples/card/products.ts?raw";
 import secao from "../../../examples/card/secao.example.tsx?raw";
+import soConteudo from "../../../examples/card/so-conteudo.example.tsx?raw";
 import vazio from "../../../examples/card/vazio.example.tsx?raw";
 import variantes from "../../../examples/card/variantes.example.tsx?raw";
 
@@ -133,6 +134,11 @@ export default defineComponentDoc({
   },
   guide: {
     props: [
+      {
+        title: "Só conteúdo",
+        text: "Toda prop do `Card` é opcional. Sem `title`, `subtitle`, `headerActions` nem `prependIcon`, o cabeçalho não aparece; sem `actions`, o rodapé também não. Fica a superfície em volta do `children`.",
+        example: exampleRef("card-so-conteudo", { "so-conteudo.tsx": soConteudo }),
+      },
       {
         title: "Variante",
         text: "`outlined` (o padrão) é a folha com fio; `flat`, a folha sem fio; `tonal`, o papel batido; `plain` tira superfície, fio e padding.",

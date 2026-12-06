@@ -202,8 +202,14 @@ function SectionView({
   const columns = columnsOf(section, all);
   const heading = (column: keyof ApiRow) =>
     messages.api.columns[column as keyof typeof messages.api.columns];
+  // Sem nenhuma obrigatória, a falta da marca não basta: diz em texto que a
+  // peça funciona sem nenhuma prop.
+  const allOptional = section === "props" && all.length > 0 && !all.some((row) => row.required);
   return (
     <>
+      {allOptional && (
+        <p className="m-0 mb-3 text-meta text-muted-foreground">{messages.api.allOptional}</p>
+      )}
       <div className="hidden @kit-md:block">
         <Table className="table-fixed text-ui">
           <TableHeader>
