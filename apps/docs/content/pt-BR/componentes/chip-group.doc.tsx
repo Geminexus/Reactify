@@ -36,7 +36,7 @@ export default defineComponentDoc({
       filter
     />
   ),
-  thumbnailScale: 0.75,
+  thumbnailScale: 0.6,
   usage: {
     component: StatusDoUso,
     codeProps: {
