@@ -1,175 +1,136 @@
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import { useId, useState } from "react";
+import { expect, fireEvent, waitFor } from "storybook/test";
 
+import { Chip } from "@geminexus/reactify/components/content/chip/chip";
 import {
-  CollectionEngine,
-  ContainerBreakpoints,
-  CustomerForm,
-  CustomerFormEnglish,
-  FormatPanel,
-  MaskPlayground,
-  MediaQueryBadge,
-  StandaloneCheck,
-} from "./utilities-examples";
+  useBreakpoint,
+  useContainerDisplay,
+  useDisplay,
+  useElementSize,
+  useFormat,
+  useResponsiveValue,
+} from "@geminexus/reactify/helpers";
+import { Label } from "@geminexus/reactify/primitives/label";
 import preview from "../../.storybook/preview";
 
-// Os quadros dos utilitários (o texto da página está em
-// `legacy/utilitarios.mdx`, a caminho do site). `!manifest`: não são peças
-// do kit.
+// A engine de breakpoints por contêiner num navegador de verdade: a única prova
+// de que o `@kit-md:` do CSS e o `useContainerDisplay` do JS concordam na mesma
+// largura (a área de dentro do painel). O guia dos utilitários mora no site
+// (`recursos/utilitarios`, `recursos/breakpoints-e-responsividade`).
+// `!manifest`: não é peça do kit.
 const meta = preview.meta({
   title: "Fundamentos/Utilitários",
   tags: ["!manifest"],
   parameters: { layout: "padded" },
 });
 
-export const Mascaras = meta.story({
-  name: "Máscaras",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Os quatro presets (`cpf`, `cnpj`, `phone`, `cep`) sobre o mesmo texto digitado. `applyMask` devolve a forma mascarada e `unmask` só o que caiu nos tokens. O CNPJ aceita letras nas 12 primeiras posições e as põe em maiúscula.",
-      },
-    },
-  },
-  render: () => <MaskPlayground />,
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "CNPJ" }));
-    const value = canvas.getByLabelText("Valor");
-    await userEvent.clear(value);
-    await userEvent.type(value, "12abc34501de35");
-    await expect(canvas.getByText("12.ABC.345/01DE-35")).toBeInTheDocument();
-    await expect(canvas.getByText("12ABC34501DE35")).toBeInTheDocument();
-  },
-});
+const products = [
+  { sku: "CAF-250", name: "Café torrado em grãos 250 g", price: 38.9, stock: 124 },
+  { sku: "CAN-350", name: "Caneca de cerâmica esmaltada 350 ml", price: 54, stock: 37 },
+  { sku: "FIL-102", name: "Filtro de papel nº 102, caixa com 40", price: 12.5, stock: 410 },
+  { sku: "PRE-600", name: "Prensa francesa de vidro 600 ml", price: 149, stock: 0 },
+  { sku: "MOE-MAN", name: "Moedor manual com regulagem de moagem", price: 219, stock: 12 },
+  { sku: "GAR-1L", name: "Garrafa térmica de inox 1 litro", price: 129.9, stock: 58 },
+];
 
-export const Regras = meta.story({
-  name: "Regras",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'O cadastro de cliente com `rules.cpf()`, `rules.cnpj()`, `rules.phone({ required: false })`, `rules.cep()` e `z.email()`. O CPF com dígito verificador errado mostra "Digite um CPF válido."; o telefone, opcional, aceita o vazio. O envio lança `FormSubmitError` com o erro do servidor no campo CNPJ. Abaixo de 768px (`md`) cada campo ocupa a linha inteira.',
-      },
-    },
-  },
-  render: () => <CustomerForm />,
-  play: async ({ canvas }) => {
-    const cpf = canvas.getByLabelText("CPF");
-    await userEvent.type(cpf, "52998224724");
-    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar cliente" }));
-    await waitFor(() => expect(cpf).toHaveAccessibleDescription("Digite um CPF válido."));
+/**
+ * A engine de breakpoints para o dev: um painel com largura ajustável, medido pelo
+ * `useContainerDisplay` e pelo `useElementSize`, com uma grade de produtos em
+ * `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`. Ao lado, o
+ * `useDisplay()` da tela, que não muda com o painel.
+ */
+function ContainerBreakpoints() {
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+  const [width, setWidth] = useState(860);
+  const sliderId = useId();
+  const { formatNumber } = useFormat();
+  const screen = useDisplay();
+  const screenFromMd = useBreakpoint("md");
+  const box = useContainerDisplay(panel);
+  const size = useElementSize(panel);
+  const columns = useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container: panel }) ?? 1;
 
-    await userEvent.clear(cpf);
-    await userEvent.type(cpf, "52998224725");
-    await userEvent.type(canvas.getByLabelText("CNPJ"), "11222333000181");
-    await userEvent.type(canvas.getByLabelText("CEP"), "01310100");
-    await userEvent.type(canvas.getByLabelText("E-mail"), "compras@exemplo.com");
-    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar cliente" }));
-    await waitFor(() =>
-      expect(canvas.getByLabelText("CNPJ")).toHaveAccessibleDescription(
-        "Já existe um cliente com este CNPJ.",
-      ),
-    );
-  },
-});
-
-export const RegrasEmIngles = meta.story({
-  name: "Regras em inglês",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O mesmo formulário sob um `KitProvider` com `enUSMessages`: as regras do kit trocam de idioma junto com o resto das mensagens.",
-      },
-    },
-  },
-  render: () => <CustomerFormEnglish />,
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar cliente" }));
-    const cpf = canvas.getByLabelText("CPF");
-    await waitFor(() => expect(cpf).toHaveAccessibleDescription("Fill in this field."));
-    await userEvent.type(cpf, "52998224724");
-    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar cliente" }));
-    await waitFor(() => expect(cpf).toHaveAccessibleDescription("Enter a valid CPF."));
-  },
-});
-
-export const ForaDoFormulario = meta.story({
-  name: "Fora do formulário",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`safeParse` com `{ error: createKitErrorMap(messages, locale) }` valida o CPF sem formulário e devolve a mesma mensagem traduzida. A regra aceita a forma crua e a mascarada completa.",
-      },
-    },
-  },
-  render: () => <StandaloneCheck />,
-  play: async ({ canvas }) => {
-    const cpf = canvas.getByLabelText("CPF");
-    await userEvent.clear(cpf);
-    await userEvent.type(cpf, "52998224724");
-    await userEvent.click(canvas.getByRole("button", { name: "Validar" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("Digite um CPF válido.");
-    await userEvent.clear(cpf);
-    await userEvent.type(cpf, "529.982.247-25");
-    await userEvent.click(canvas.getByRole("button", { name: "Validar" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("CPF válido.");
-  },
-});
-
-export const Formatacao = meta.story({
-  name: "Formatação",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Os formatadores do `useFormat` no `locale` e na `currency` do provider. Os botões trocam o provider do quadro; `parseMoney` lê de volta o texto de moeda do locale.",
-      },
-    },
-  },
-  render: () => <FormatPanel />,
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText(/R\$\s1\.234,50/)).toBeInTheDocument();
-    await expect(canvas.getByText("09/03/2026")).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "en-US · USD" }));
-    await expect(canvas.getByText("$1,234.50")).toBeInTheDocument();
-    await expect(canvas.getByText("3/9/26")).toBeInTheDocument();
-  },
-});
-
-export const Responsivo = meta.story({
-  name: "Responsivo",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'O `useMediaQuery(breakpointQuery("md"))` acompanha a largura da janela: a partir do breakpoint `md` (48rem = 768px) o selo diz "A partir de md (768px)"; abaixo, "Abaixo de md (768px)".',
-      },
-    },
-  },
-  render: () => <MediaQueryBadge />,
-});
-
-export const MotorDeDados = meta.story({
-  name: "Motor de dados",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'A `List` só mostra; a busca, a ordem e a página vêm do `useCollection`, composto pelo dev com um `TextField`, um `SelectField`, a `List` em `layout="grid"` e a `Pagination`. A busca ignora caixa e acento (“cafe” acha “Café”), e “Mais vendidos” é um `sortBy` próprio, fora dos campos.',
-      },
-    },
-  },
-  render: () => <CollectionEngine />,
-  play: async ({ canvas }) => {
-    const list = () => canvas.getByRole("list", { name: "Produtos" });
-    await expect(within(list()).getAllByRole("listitem")[0]).toHaveTextContent("Filtro de papel");
-    await userEvent.type(canvas.getByLabelText("Buscar produto"), "cafe");
-    await waitFor(() => expect(within(list()).getAllByRole("listitem")).toHaveLength(3));
-    await expect(within(list()).getByText("Café moído extraforte 500 g")).toBeInTheDocument();
-  },
-});
+  return (
+    <div className="flex flex-col gap-4">
+      <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body">
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Tela (useDisplay)</dt>
+          <dd className="m-0">
+            <Chip>{screen.name}</Chip>
+          </dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Tela ≥ md (useBreakpoint)</dt>
+          <dd className="m-0">
+            <Chip>{screenFromMd ? "sim" : "não"}</Chip>
+          </dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Contêiner (useContainerDisplay)</dt>
+          <dd className="m-0" data-testid="container-name">
+            <Chip color="primary">{box.measured ? box.name : "medindo"}</Chip>
+          </dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <dt className="text-muted-foreground">Largura medida (useElementSize)</dt>
+          <dd className="m-0 tabular-nums">
+            {size ? `${formatNumber("integer", Math.round(size.width))} px` : "—"}
+          </dd>
+        </div>
+      </dl>
+      <div className="flex max-w-md items-center gap-3">
+        <Label htmlFor={sliderId} className="shrink-0">
+          Largura do painel
+        </Label>
+        <input
+          id={sliderId}
+          type="range"
+          min={320}
+          max={1100}
+          step={10}
+          value={width}
+          onChange={(event) => setWidth(Number(event.target.value))}
+          className="w-full accent-primary"
+        />
+      </div>
+      <section
+        ref={setPanel}
+        aria-label="Catálogo de produtos"
+        style={{ width }}
+        className="@container flex max-w-full flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
+      >
+        {/* Só CSS, sem JS: a variante `@kit-md:` lê o mesmo breakpoint do contêiner. */}
+        <p className="m-0 text-caption text-muted-foreground">
+          <span className="@kit-md:hidden">Pelo CSS (@kit-md:): abaixo de md</span>
+          <span className="hidden @kit-md:inline">Pelo CSS (@kit-md:): md ou mais</span>
+        </p>
+        <ul
+          aria-label="Produtos"
+          className="m-0 grid list-none gap-3 p-0"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
+          {products.map((product) => (
+            <li
+              key={product.sku}
+              className="flex flex-col gap-1 rounded-md border border-border p-3 text-body"
+            >
+              <span className="font-medium">{product.name}</span>
+              <span className="font-mono text-caption text-muted-foreground">{product.sku}</span>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="tabular-nums">{formatNumber("currency", product.price)}</span>
+                <span className="text-caption text-muted-foreground tabular-nums">
+                  {product.stock === 0
+                    ? "Sem estoque"
+                    : `${formatNumber("integer", product.stock)} em estoque`}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
 
 export const Breakpoints = meta.story({
   name: "Breakpoints",

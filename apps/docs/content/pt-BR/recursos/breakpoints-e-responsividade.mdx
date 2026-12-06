@@ -1,0 +1,123 @@
+---
+title: Breakpoints e responsividade
+description: Um formato só para valor por largura, três portas para a mesma condição, tela ou contêiner, e o que resolve por CSS ou por JS.
+section: recursos
+order: 6
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
+import { DocExample } from "../../../app/site/doc-example";
+import acoes from "../../../examples/breakpoints/acoes.example.tsx?raw";
+import painel from "../../../examples/breakpoints/painel.example.tsx?raw";
+
+O kit tem quatro breakpoints, iguais para a tela e para o contêiner. Abaixo de `sm` vale a `base`, o celular.
+
+| Nome | A partir de | Tela  | Contêiner  |
+| ---- | ----------- | ----- | ---------- |
+| `sm` | 640px       | `sm:` | `@kit-sm:` |
+| `md` | 768px       | `md:` | `@kit-md:` |
+| `lg` | 1024px      | `lg:` | `@kit-lg:` |
+| `xl` | 1280px      | `xl:` | `@kit-xl:` |
+
+`mobile` é o aparelho: abaixo do `display.mobileBreakpoint` do `KitProvider` (padrão `md`). É ali que a casca troca a navegação lateral pela de baixo e o `Dialog` vira sheet.
+
+## Três portas
+
+Toda condição de largura sai por três portas, para a mesma regra servir à peça do kit, ao elemento do app e ao CSS:
+
+1. **A prop** (ou o padrão no `KitDefaults`): `block={{ mobile: true }}`, `hide="mobile"`.
+2. **O helper**, para elemento próprio: `hideClass("mobile")`, `useResponsiveClasses`, `useResponsiveValue`.
+3. **O `data-*`** estável da peça, para estilizar só por CSS; cada peça lista os dela em `<nome>States`.
+
+Não escreva classe de breakpoint do Tailwind (`w-full md:w-auto`) no uso de uma peça: use a prop. O exemplo abre no celular; troque a largura na barra para ver as ações mudarem.
+
+<DocExample
+  title="Ações do pedido"
+  example={exampleRef(
+    "breakpoints-acoes",
+    { "acoes.tsx": acoes },
+    { layout: "app", width: "mobile", height: "content" },
+  )}
+/>
+
+```tsx file=examples/breakpoints/acoes.example.tsx#actions
+
+```
+
+## O formato
+
+Toda prop de forma aceita `T | { base, sm, md, lg, xl, mobile }`:
+
+- Valor simples vale em todo breakpoint.
+- Breakpoint não citado herda do menor citado abaixo dele; sem `base`, vale o padrão da peça.
+- `{ mobile: v }` vale `v` abaixo do breakpoint de celular e, acima, o padrão. Misturar `mobile` com `sm`…`xl` no mesmo objeto gera `console.error` em dev.
+
+Só as props de forma aceitam objeto (por exemplo `size` e `block` do `Button`, `density`, `direction`, `layout`, `gap`, `cols`); cada peça as lista em `<peça>ResponsiveProps`, e a página de API marca "aceita breakpoint". `variant`, `color`, `disabled` e `loading` não aceitam: o objeto avisa em dev e fica no padrão.
+
+Só ícone por breakpoint (`size={{ mobile: "icon" }}`) exige `aria-label`, e ele contém o texto do rótulo visível: rótulo "Imprimir", `aria-label="Imprimir pedido"`. Quem fala o que vê acha o botão.
+
+## Esconder
+
+Toda peça visível do kit aceita `hide`, resolvido por CSS: `hide` (sempre), `hide={semPermissao}`, `hide="md"` (do `md` para cima), `hide="mobile"` (só no celular) ou um objeto (`{ base: true, lg: false }`). As peças em portal (`Dialog`, `Popover`, `Tooltip`, toast…) ficam de fora. Num elemento nativo, use `hideClass` com o mesmo valor.
+
+`hide` é visual: a peça continua montada. Um campo escondido segue no formulário, valida no envio, e o foco de erro iria a um elemento invisível. Para tirar algo da tela de verdade, não o renderize: `{podeEditar && <Campo />}`.
+
+## Tela ou contêiner
+
+Fora de qualquer escopo, os breakpoints são os da tela. Dentro de um painel do `SplitLayout` e de uma `Drawer`, são os do contêiner: um `Stack` com `direction={{ md: "horizontal" }}` numa drawer de 320px fica em pilha. `Card` e `Dialog` viram contêiner só com `breakpointsOf="container"`; `breakpointsOf="screen"` volta à tela em qualquer um. Veja o painel do `SplitLayout` em [Escopo do painel](/componentes/split-layout).
+
+- `mobile` segue sempre a tela, mesmo dentro de um painel: `hide="mobile"` numa drawer estreita numa tela de 1440px não esconde.
+- O que abre em portal (menu, popover, tooltip, a lista do select) segue a tela.
+- O contêiner é CSS de verdade (`@container`): ali dentro, um `position: fixed` ancora no painel. Se atrapalhar, `breakpointsOf="screen"` tira o contêiner.
+
+## Peça própria
+
+Prefira o CSS: ele não salta na primeira pintura. Use o JS quando o que muda é a árvore ou um valor (quantas colunas, qual modo). Neste exemplo, o painel é um contêiner: escolha a largura e veja a grade e o cabeçalho seguirem o painel, não a tela.
+
+<DocExample
+  title="Grade que segue o painel"
+  example={exampleRef("breakpoints-painel", { "painel.tsx": painel })}
+/>
+
+O elemento ganha `@container` e o `ResponsiveScopeProvider` diz às peças de dentro que os breakpoints são dele:
+
+```tsx file=examples/breakpoints/painel.example.tsx#scope
+
+```
+
+Lá dentro, `useResponsiveValue` dá o valor do breakpoint em vigor e `useResponsiveClasses` dá as classes, as duas já no escopo certo:
+
+```tsx file=examples/breakpoints/painel.example.tsx#value
+
+```
+
+As tabelas trazem as classes escritas por inteiro, para o Tailwind vê-las, uma para a tela e outra para o contêiner; `responsiveClasses` é a versão pura, com `{ scope, mobileBreakpoint }` nas opções.
+
+```tsx file=examples/breakpoints/painel.example.tsx#tables
+
+```
+
+<Details>
+<Summary>Os hooks de medida</Summary>
+
+- `useDisplay()`: a tela inteira, com `mobile`, `name` e `smAndUp`…`xlAndUp`. Renderiza só quando um breakpoint vira.
+- `useBreakpoint("md")`: um breakpoint só; renderiza menos que o `useDisplay`.
+- `useContainerDisplay(elemento)`: os mesmos nomes para a largura de um elemento (a área de dentro, como o `@kit-md:`), com `measured`.
+- `useElementSize(elemento)`: largura e altura em px, a cada mudança; use só quando precisa do número.
+- `resolveResponsive` e `normalizeResponsive`: o mesmo cálculo, puro.
+
+Nenhum abre `matchMedia` de `min-width` nem `ResizeObserver` próprio: o kit tem uma consulta por breakpoint e um observer só, divididos entre as peças.
+
+</Details>
+
+## No servidor
+
+No servidor não há largura: as props por breakpoint e o `useResponsiveValue` valem a `base`, como o CSS mobile-first. As resolvidas por CSS não piscam; as que mudam a árvore por JS (`direction` das `Tabs`, `layout` do `Stepper`, da `List` e da `Pagination`, `mode` da `Drawer`, só ícone do `Button`) trocam na hidratação. A opção `server` do `useResponsiveValue` muda o valor do servidor.
+
+<Details>
+<Summary>Trocar os breakpoints</Summary>
+
+Redefina as duas escalas juntas no CSS do app, depois do `theme.css`, num bloco `@theme static`: `--breakpoint-md` para a tela e `--container-kit-md` para o contêiner, com o mesmo valor. Sem o `static`, o Tailwind tira a variável do `:root` e o JS do kit fica no padrão. O JS lê os valores uma vez, na primeira medida: trocar com o app rodando só vale ao recarregar.
+
+</Details>

@@ -1,0 +1,74 @@
+---
+title: Utilitários
+description: Máscaras, regras, formatação, breakpoints, motor de dados e os hooks que o kit usa por dentro, públicos em helpers para a peça própria do app.
+section: recursos
+order: 9
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
+import { DocExample } from "../../../app/site/doc-example";
+import catalogo from "../../../examples/utilitarios/catalogo.example.tsx?raw";
+import mascaras from "../../../examples/utilitarios/mascaras.example.tsx?raw";
+import produtos from "../../../examples/utilitarios/produtos.ts?raw";
+
+O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/reactify/helpers` (e a raiz do pacote). O que não está lá é interno e pode mudar sem aviso.
+
+| Área                | O que tem                                                                                                           | Onde ler                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Máscaras            | `applyMask`, `unmask`, `maskPresets`                                                                                | abaixo                                                                 |
+| Validação           | `rules`, `createKitErrorMap`                                                                                        | [Validação](/recursos/validacao)                                       |
+| Formatação          | `useFormat`, `formatNumber`, `formatDate`, `formatCount`, `formatBytes`, `formatMoney`, `parseMoney`, `compareText` | [Idioma e formatação](/recursos/idioma-e-formatacao)                   |
+| Datas digitadas     | `dateInputFormat`, `formatDateInput`, `parseDateInput`, `toLocalDate`                                               | abaixo                                                                 |
+| Breakpoints         | `useDisplay`, `useBreakpoint`, `useContainerDisplay`, `useResponsiveValue`, `useResponsiveClasses`, `hideClass`…    | [Breakpoints e responsividade](/recursos/breakpoints-e-responsividade) |
+| Motor de dados      | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                     | abaixo                                                                 |
+| Estado e edição     | `useControllableState`, `useDraft`                                                                                  | abaixo                                                                 |
+| Erro e navegação    | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                     | abaixo                                                                 |
+| Classes e movimento | `cn`, `listItemPresence`                                                                                            | abaixo                                                                 |
+
+## Máscaras
+
+`applyMask(valor, preset)` formata e `unmask(valor, preset)` devolve só o que caiu nos tokens. Os presets são `cpf`, `cnpj`, `phone` e `cep`; o CNPJ aceita letras nas 12 primeiras posições e as põe em maiúscula. O campo de texto usa o mesmo preset em `mask`.
+
+<DocExample
+  title="Os quatro presets"
+  example={exampleRef("utilitarios-mascaras", { "mascaras.tsx": mascaras })}
+/>
+
+## Motor de dados
+
+`useCollection(itens, opções)` busca, ordena e pagina em memória: é o mesmo motor do modo cliente da `DataTable`. A `List` só mostra; o app compõe o motor com os campos, a `List` e a `Pagination`. A busca ignora caixa e acento ("cafe" acha "Café").
+
+<DocExample
+  title="Catálogo com busca, ordem e página"
+  example={exampleRef("utilitarios-catalogo", {
+    "catalogo.tsx": catalogo,
+    "produtos.ts": produtos,
+  })}
+/>
+
+```tsx file=examples/utilitarios/catalogo.example.tsx#options
+
+```
+
+Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items`), `filtered`, `total`, `page`, `pageCount`, o `state` e os setters (`setPage`, `setPageSize`, `setSort`, `setFilters`, `setSearch`; os quatro últimos voltam à página 1). `manual: true` só guarda o estado, para a página que vem do servidor (com `total`). O tamanho padrão da página vem do `KitDefaults` (`Collection: { pageSize }`, padrão 10).
+
+<Details>
+<Summary>Sem React</Summary>
+
+`filterItems`, `searchItems`, `sortItems`, `paginateItems` e `queryItems` fazem o mesmo, puras, e recebem o `locale`: para um script, um teste ou o servidor.
+
+</Details>
+
+## Estado e edição
+
+- **`useControllableState({ value, defaultValue, onChange, name })`**: o estado que aceita os dois modos, controlado por `value` ou não controlado por `defaultValue`. É o contrato de toda peça do kit; use na peça própria.
+- **`useDraft(valorSalvo)`**: o rascunho de um valor salvo para editar fora do `FormBuilder`, com a `SaveBar`. Devolve `draft`, `setDraft`, `dirty`, `reset()` e `commit(enviado)`; o valor salvo novo vira a base, e o rascunho o segue só sem alteração pendente.
+
+## Erro, navegação, classes
+
+- **`errorStatus(erro)` e `errorDetail(erro)`**: o status HTTP e o detalhe do servidor, lidos por estrutura (`status`, `problem.detail`, `detail`), nunca pela `message` crua. É o que o `QueryState` mostra.
+- **`findActiveNavId(nav, caminho)`**: o `id` do item da navegação cujo `href` casa o caminho, o mesmo cálculo da `Drawer` e da `BottomNav`.
+- **`toLocalDate(valor)`**: `Date`, timestamp ou texto ISO; `yyyy-MM-dd` vira a meia-noite local, não UTC.
+- **`cn(...)`**: junta classes e resolve os conflitos do Tailwind, ciente da escala do kit. Use este, nunca o pacote `cn` direto.
+- **`listItemPresence()`**: as props de `motion` para um item de lista que entra e sai com fade; no movimento reduzido, a troca é direta.
