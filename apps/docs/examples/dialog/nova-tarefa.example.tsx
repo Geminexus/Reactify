@@ -18,7 +18,7 @@ export default function NewTask() {
   const [title, setTitle] = useState<string | undefined>();
   const [assignee, setAssignee] = useState<string | undefined>();
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-body font-semibold">Tarefas da semana</p>
         <Dialog

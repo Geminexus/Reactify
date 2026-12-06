@@ -25,7 +25,7 @@ const invoices = [
 export default function RecentInvoices() {
   return (
     // O ListItem é só o desenho: a lista (`ul`) e o papel ficam com quem o usa.
-    <ul aria-label="Faturas recentes" className="m-0 flex w-full max-w-lg list-none flex-col p-0">
+    <ul aria-label="Faturas recentes" className="m-0 flex w-full list-none flex-col p-0">
       {invoices.map((invoice) => (
         <li key={invoice.id}>
           {/* #region item */}
