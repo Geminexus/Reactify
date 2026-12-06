@@ -474,7 +474,7 @@ export const Horizontal = meta.story({
     await expect(box.title.left).toBeGreaterThanOrEqual(box.media.right);
     await expect(box.primary.left).toBeGreaterThanOrEqual(box.title.right);
     // Um botão embaixo do outro, a principal (a última) embaixo, com a mesma largura.
-    await expect(box.secondary.top).toBeGreaterThanOrEqual(box.primary.bottom);
+    await expect(box.primary.top).toBeGreaterThanOrEqual(box.secondary.bottom);
     await expect(Math.round(box.secondary.width)).toBe(Math.round(box.primary.width));
     // O clique na mídia cai no link do título; o do botão, nele.
     const link = canvas.getByRole("link", { name: "Pedido 2026-0457" });

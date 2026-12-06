@@ -208,4 +208,21 @@ export const Celular = meta.story({
     ),
   ],
   render: Playground.input.render,
+  // No celular as ações empilham: a principal (a última no DOM) fica embaixo, e
+  // o Tab desce na mesma ordem da tela.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getAllByRole("button")[0]);
+    const dialog = await body.findByRole("alertdialog");
+    const secondary = within(dialog).getByRole("button", { name: "Cancelar" });
+    const primary = within(dialog).getByRole("button", { name: "Excluir fatura" });
+    // Cancelar vem antes de Excluir no DOM, e a tela segue a mesma ordem.
+    await expect(
+      Boolean(secondary.compareDocumentPosition(primary) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    await expect(primary.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      secondary.getBoundingClientRect().bottom,
+    );
+  },
 });
