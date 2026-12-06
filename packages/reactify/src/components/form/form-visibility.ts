@@ -32,6 +32,14 @@ export function isSectionVisible(section: FormSection, values: FieldValues): boo
 }
 
 /**
+ * O índice da primeira seção que aparece para os valores atuais (-1 se
+ * nenhuma): ela fica sem o fio que separa uma seção da anterior.
+ */
+export function firstVisibleSection(sections: readonly FormSection[], values: FieldValues) {
+  return sections.findIndex((section) => isSectionVisible(section, values));
+}
+
+/**
  * Os caminhos escondidos para os valores atuais: o campo e a repetível com
  * `show` falso, e tudo o que está numa seção com `show` falso. Saem da
  * validação e do envio.

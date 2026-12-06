@@ -7,7 +7,7 @@ import type { FormBuilderPart } from "./form-builder";
 import { FormStateContext } from "./form-field-cell";
 import { FormSectionView } from "./form-grid";
 import type { FormSection } from "./form-sections";
-import { dependsOnValues } from "./form-visibility";
+import { dependsOnValues, firstVisibleSection } from "./form-visibility";
 import type { FormController } from "./use-form-controller";
 import type { ClassNames } from "../../lib/customization";
 import { useKit } from "../../lib/kit-provider";
@@ -65,6 +65,7 @@ export function FormBody<S extends z.ZodObject>({
     disabled: !dependsOnValues(sections as FormSection[]),
   });
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
+  const firstVisible = firstVisibleSection(sections as FormSection[], values);
   const repeatClassNames = {
     item: classNames?.repeatItem,
     title: classNames?.repeatItemTitle,
@@ -106,6 +107,7 @@ export function FormBody<S extends z.ZodObject>({
               values={values}
               level={headingLevel}
               sectionClassName={classNames?.section}
+              first={index === firstVisible}
               repeatClassNames={repeatClassNames}
             />
           ))}
