@@ -510,7 +510,6 @@ import { FileField } from "@geminexus/reactify";
   accept={".pdf,image/*"}
   maxSize={5_000_000}
   hint={"PDF ou imagem, até 5 MB."}
-  layout="dropzone"
 />
 ```
 
@@ -564,7 +563,7 @@ throw new FormSubmitError({ fieldErrors: { sku: "SKU já cadastrado" }, formErro
 ```tsx
 import { KitProvider } from "@geminexus/reactify";
 
-<KitProvider locale="pt-BR" currency="BRL">
+<KitProvider>
   <App />
 </KitProvider>
 ```
@@ -622,7 +621,7 @@ import { Page } from "@geminexus/reactify";
 ```tsx
 import { Pagination } from "@geminexus/reactify";
 
-<Pagination pageCount={24} defaultPage={7} layout="numbers" />
+<Pagination pageCount={24} defaultPage={7} />
 ```
 
 #### Popover
