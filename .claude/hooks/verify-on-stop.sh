@@ -86,7 +86,7 @@ fi
 # conferindo o que este pulou.
 caminhos=$(paste -sd' ' <<< "$pendentes")
 codigo=0
-saida=$(HEAVY_WAIT=60 timeout 270 make --no-print-directory check:fast PATHS="$caminhos" 2>&1) || codigo=$?
+saida=$(HEAVY_WAIT=60 timeout -k 10 270 make --no-print-directory check:fast PATHS="$caminhos" 2>&1) || codigo=$?
 if [ "$codigo" -eq 0 ]; then
   printf '%s' "$resumo" > "$cache"
   rm -f "$anotacao"
