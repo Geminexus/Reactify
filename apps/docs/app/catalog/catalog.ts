@@ -19,6 +19,8 @@ export interface CatalogItem {
   /** A página do componente, quando existe; senão, a página de API. */
   href: string;
   hasPage: boolean;
+  /** O título da página que cobre a peça (`covers`); a peça com página própria não tem. */
+  memberOf?: string;
 }
 
 export interface CatalogGroup {
@@ -38,6 +40,8 @@ export interface BuildCatalogOptions {
    */
   pages: readonly {
     component: string;
+    /** O título da página ("Campos de texto"); padrão: `component`. */
+    title?: string;
     href: string;
     group?: ComponentGroupId;
     description?: string;
@@ -46,13 +50,15 @@ export interface BuildCatalogOptions {
   locale: string;
 }
 
-// A peça coberta por uma página (membro): o endereço da âncora dela. Duas
-// páginas para a mesma peça lançam, citando as duas.
-function coveredHrefs(pages: BuildCatalogOptions["pages"]): Map<string, string> {
+// A peça coberta por uma página (membro): o endereço da âncora dela e o
+// título da página. Duas páginas para a mesma peça lançam, citando as duas.
+function coveredHrefs(
+  pages: BuildCatalogOptions["pages"],
+): Map<string, { href: string; title: string }> {
   const own = new Map(pages.map((page) => [page.component, page.href]));
   // A página que cobre cada peça (sem a âncora), para citar no erro.
   const coveredBy = new Map<string, string>();
-  const covered = new Map<string, string>();
+  const covered = new Map<string, { href: string; title: string }>();
   for (const page of pages) {
     for (const name of page.covers ?? []) {
       if (name === page.component) {
@@ -67,7 +73,10 @@ function coveredHrefs(pages: BuildCatalogOptions["pages"]): Map<string, string> 
         );
       }
       coveredBy.set(name, page.href);
-      covered.set(name, `${page.href}#${primitiveAnchor(name)}`);
+      covered.set(name, {
+        href: `${page.href}#${primitiveAnchor(name)}`,
+        title: page.title ?? page.component,
+      });
     }
   }
   return covered;
@@ -110,8 +119,9 @@ export function buildCatalog({
     items.push({
       name: api.name,
       description: page?.description ?? api.description,
-      href: page?.href ?? covered ?? pathFor(`api/${api.name}`, locale),
+      href: page?.href ?? covered?.href ?? pathFor(`api/${api.name}`, locale),
       hasPage: page !== undefined || covered !== undefined,
+      ...(page === undefined && covered ? { memberOf: covered.title } : {}),
     });
     byGroup.set(group, items);
   }

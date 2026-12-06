@@ -1,5 +1,5 @@
 import { Button, buttonParts } from "@geminexus/reactify";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PrinterIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import acoesDoPedido from "../../../examples/button/acoes-do-pedido.example.tsx?raw";
@@ -24,6 +24,17 @@ export default defineComponentDoc({
   category: "contencao",
   summary:
     "Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir.",
+  thumbnail: (
+    <div className="flex gap-2.5">
+      <Button variant="flat" prependIcon={<CheckIcon aria-hidden />}>
+        Aprovar pedido
+      </Button>
+      <Button variant="outlined" color="neutral" prependIcon={<PrinterIcon aria-hidden />}>
+        Imprimir
+      </Button>
+    </div>
+  ),
+  thumbnailScale: 0.75,
   usage: {
     component: Button,
     children: "Aprovar pedido",
