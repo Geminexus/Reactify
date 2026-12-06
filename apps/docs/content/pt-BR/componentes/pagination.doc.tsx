@@ -72,12 +72,12 @@ export default defineComponentDoc({
     props: [
       {
         title: "Layout",
-        text: "`numbers` (o padrão) mostra a janela de números a partir de 640px (`sm`) e, abaixo, só anterior, “Página X de Y” e próxima. `edges` traz primeira e última; `compact`, o resumo entre as setas; `arrows`, só as setas, com o resumo lido pelo leitor de tela.",
+        text: "`numbers` (o padrão) mostra a janela de números a partir de 640px (`sm`) de tela, quando ela cabe na largura da peça; abaixo disso, ou numa coluna estreita, só anterior, “Página X de Y” e próxima. `edges` traz primeira e última; `compact`, o resumo entre as setas; `arrows`, só as setas, com o resumo lido pelo leitor de tela.",
         example: exampleRef("pagination-layouts", { "layouts.tsx": layouts }, "wide"),
       },
       {
         title: "Janela de números",
-        text: "`siblings` é quantas páginas aparecem de cada lado da atual, e `boundaries`, quantas ficam coladas em cada ponta (as duas valem 1). As reticências nunca escondem uma página só. `showEdges` põe « e » nas pontas. Numa coluna estreita, a janela larga quebra em linhas centralizadas.",
+        text: "`siblings` é quantas páginas aparecem de cada lado da atual, e `boundaries`, quantas ficam coladas em cada ponta (as duas valem 1). As reticências nunca escondem uma página só. `showEdges` põe « e » nas pontas.",
         example: exampleRef("pagination-janela", { "janela.tsx": janela }, "wide"),
       },
       {
