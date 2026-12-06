@@ -200,20 +200,20 @@ describe("Drawer temporária", () => {
 });
 
 describe("Drawer rail", () => {
-  it("o botão fixa a expansão: aria-expanded e o rótulo acompanham", async () => {
+  it("o botão fixa a expansão: aria-pressed acompanha, o nome fica", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(<Drawer mode="rail" nav={nav} onOpenChange={onOpenChange} />, {
       wrapper: RouterLinks,
     });
 
-    const toggle = screen.getByRole("button", { name: "Expandir menu" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const toggle = screen.getByRole("button", { name: "Fixar menu" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
     await user.click(toggle);
 
     expect(onOpenChange).toHaveBeenCalledWith(true);
-    expect(screen.getByRole("button", { name: "Recolher menu" })).toHaveAttribute(
-      "aria-expanded",
+    expect(screen.getByRole("button", { name: "Fixar menu" })).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
   });
@@ -299,7 +299,7 @@ describe("Drawer rail", () => {
   it("o botão controla o painel (aria-controls)", () => {
     render(<Drawer mode="rail" nav={nav} />, { wrapper: RouterLinks });
 
-    const toggle = screen.getByRole("button", { name: "Expandir menu" });
+    const toggle = screen.getByRole("button", { name: "Fixar menu" });
     const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
     expect(panel).not.toBeNull();
     expect(panel).toContainElement(screen.getByRole("navigation"));
@@ -528,7 +528,7 @@ describe("Drawer customização", () => {
       { wrapper: RouterLinks },
     );
 
-    expect(screen.getByRole("button", { name: "Expandir menu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fixar menu" })).toBeInTheDocument();
   });
 });
 
@@ -581,9 +581,12 @@ describe("Drawer rail com expandOnHover", () => {
     const user = userEvent.setup();
     render(<Drawer mode="rail" nav={nav} expandOnHover={false} />, { wrapper: RouterLinks });
 
-    await user.click(screen.getByRole("button", { name: "Expandir menu" }));
+    await user.click(screen.getByRole("button", { name: "Fixar menu" }));
 
-    expect(screen.getByRole("button", { name: "Recolher menu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fixar menu" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });
 

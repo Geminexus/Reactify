@@ -224,8 +224,7 @@ export const enUSMessages: KitMessages = {
   splitLayoutMain: "Main content",
   navMore: "More",
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
-  expandNavigation: "Expand menu",
-  collapseNavigation: "Collapse menu",
+  pinNavigation: "Pin menu",
 
   // Como no pt-BR: o mapa do Zod em inglês só carrega com o `createKitErrorMap`.
   zodFallback: builtInZodFallback("en"),

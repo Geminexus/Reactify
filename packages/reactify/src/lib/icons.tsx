@@ -30,6 +30,7 @@ import {
   MinusIcon,
   OctagonXIcon,
   PanelLeftIcon,
+  PinIcon,
   PlusIcon,
   RotateCcwIcon,
   SearchIcon,
@@ -90,8 +91,10 @@ export const kitIconNames = [
   "copy",
   /** Abre a navegação no celular (AppBar e o Mais da BottomNav). */
   "menu",
-  /** Abre e fecha a barra lateral (primitivo Sidebar) e fixa o rail da Drawer. */
+  /** Abre e fecha a barra lateral (primitivo Sidebar). */
   "sidebar",
+  /** Fixa o rail da Drawer aberto (botão de alternância). */
+  "pin",
   /** Tom informativo: Alert, Toast. */
   "info",
   /** Tom de sucesso: Alert, Toast. */
@@ -176,6 +179,7 @@ export const defaultIcons: KitIcons = {
   copy: <CopyIcon aria-hidden />,
   menu: <MenuIcon aria-hidden />,
   sidebar: <PanelLeftIcon aria-hidden />,
+  pin: <PinIcon aria-hidden />,
   info: <InfoIcon aria-hidden />,
   success: <CircleCheckIcon aria-hidden />,
   warning: <TriangleAlertIcon aria-hidden />,

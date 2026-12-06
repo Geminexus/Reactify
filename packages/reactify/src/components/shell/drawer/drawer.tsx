@@ -352,6 +352,13 @@ export function Drawer(allProps: DrawerProps) {
         <div
           className={cn(
             "min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2",
+            // Aberta, a barra fina tem o espaço reservado: quando a lista passa
+            // da altura (um grupo que abre), a barra aparece sem roubar largura
+            // dos itens. No rail recolhido a faixa é estreita demais para a
+            // calha: a lista rola sem barra (roda e teclado seguem valendo).
+            collapsed
+              ? "scrollbar-none"
+              : "scrollbar-thin scrollbar-gutter-stable scrollbar-thumb-sidebar-border scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/50",
             classNames?.content,
           )}
         >
@@ -571,6 +578,28 @@ function DrawerRail({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const expanded = pinned || (expandOnHover && hovered) || focused;
+  // O flyout mora num portal: o React leva o foco e o ponteiro dele até o
+  // `aside` (o ponteiro nele mantém o rail aberto), mas o submenu que fecha
+  // some do DOM com o foco dentro, sem `blur`, e o foco cai no `body`. Enquanto
+  // o foco está num portal, um observador confere a cada mudança do DOM se ele
+  // se perdeu e solta o rail.
+  const portalWatch = useRef<MutationObserver | null>(null);
+  const stopPortalWatch = useCallback(() => {
+    portalWatch.current?.disconnect();
+    portalWatch.current = null;
+  }, []);
+  const watchPortalFocus = () => {
+    if (portalWatch.current || typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(() => {
+      const active = document.activeElement;
+      if (active !== null && active !== document.body) return;
+      stopPortalWatch();
+      setFocused(false);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    portalWatch.current = observer;
+  };
+  useEffect(() => stopPortalWatch, [stopPortalWatch]);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const setPanelRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -591,24 +620,26 @@ function DrawerRail({
     if (id === null || !panel || panel.contains(document.activeElement)) return;
     navGroupButton(panel, id)?.focus();
   }, [expanded]);
-  const toggleLabel = pinned ? messages.collapseNavigation : messages.expandNavigation;
-
   const toggle = (
     <div className="shrink-0 p-2">
       <button
         type="button"
-        aria-expanded={pinned}
+        // Alternância: o nome fica, o estado vai no `aria-pressed`.
+        aria-pressed={pinned}
         aria-controls={panelId}
         onClick={() => onPinnedChange(!pinned)}
         className={cn(
           "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
           "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
+          "aria-pressed:bg-sidebar-accent aria-pressed:text-foreground",
           !expanded && "justify-center px-0",
           toggleClassName,
         )}
       >
-        <KitIcon name="sidebar" />
-        <span className={cn("min-w-0 flex-1 truncate", !expanded && "sr-only")}>{toggleLabel}</span>
+        <KitIcon name="pin" />
+        <span className={cn("min-w-0 flex-1 truncate", !expanded && "sr-only")}>
+          {messages.pinNavigation}
+        </span>
       </button>
     </div>
   );
@@ -634,6 +665,8 @@ function DrawerRail({
         if (!expanded && event.target instanceof HTMLElement) {
           focusedGroup.current = event.target.dataset.navId ?? null;
         }
+        // Foco que chega de um portal (o flyout): fora do `aside` no DOM.
+        if (!event.currentTarget.contains(event.target)) watchPortalFocus();
         setFocused(true);
       }}
       onBlur={(event: FocusEvent<HTMLElement>) => {
@@ -642,6 +675,7 @@ function DrawerRail({
         // Sem destino e com a janela sem foco (troca de janela ou aba): o foco
         // continua no item e volta para ele, então o rail fica aberto.
         if (event.relatedTarget === null && !document.hasFocus()) return;
+        stopPortalWatch();
         setFocused(false);
       }}
       className={cn(

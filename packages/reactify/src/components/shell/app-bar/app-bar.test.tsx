@@ -277,7 +277,7 @@ describe("AppBar: aria-expanded e o estado único do rail", () => {
 
   it("fixar pelo toggle do rail e depois clicar no menu recolhe o rail", async () => {
     railShell();
-    await userEvent.click(screen.getByRole("button", { name: "Expandir menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fixar menu" }));
     expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
     expect(screen.getByRole("button", { name: "Abrir menu" })).toHaveAttribute(
       "aria-expanded",
@@ -309,7 +309,7 @@ describe("AppBar: menuButton always e o modo da drawer start", () => {
   it("rail fixado pelo próprio botão e a tela crescendo para xl: a permanente segue à vista", async () => {
     const change = stubMatchMedia((query) => query !== xl);
     render(responsiveShell({ base: "rail", xl: "permanent" }));
-    await userEvent.click(screen.getByRole("button", { name: "Expandir menu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fixar menu" }));
     expect(screen.getByRole("complementary")).toHaveAttribute("data-pinned");
 
     act(() => change(true));

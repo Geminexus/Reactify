@@ -37,6 +37,7 @@ const roles = {
   copy: "Copiar (CodeBlock).",
   menu: "Abrir a navegação no celular (AppBar e o Mais da BottomNav).",
   sidebar: "Abrir e fechar a barra lateral.",
+  pin: "Fixar o rail da Drawer aberto.",
   info: "Tom informativo: Alert, Toast.",
   success: "Tom de sucesso: Alert, Toast.",
   warning: "Tom de atenção: Alert, Toast, ação destrutiva do menu.",
