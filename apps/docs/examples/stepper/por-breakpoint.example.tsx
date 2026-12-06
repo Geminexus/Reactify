@@ -10,7 +10,7 @@ const stepsWithPanels = checkoutSteps.map((step) => ({
 
 export default function ByBreakpoint() {
   return (
-    <div className="p-4">
+    <div className="w-full p-4">
       {/* #region layout */}
       <Stepper
         layout={{ base: "horizontal", md: "vertical" }}
