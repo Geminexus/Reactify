@@ -24,6 +24,7 @@ export default function HistoricoDaFatura() {
     <div className="h-full p-4">
       <SplitLayout
         fill
+        stackBelow="md"
         asideWidth="96"
         mainLabel="Itens da fatura"
         asideLabel="Histórico da fatura"

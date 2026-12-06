@@ -85,7 +85,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Lado preso",
-        text: '`sticky="end"` prende a lateral enquanto o conteúdo rola; `sticky="start"` prende o conteúdo. Vale a partir do `stackBelow` (padrão `lg`, 1024px): abaixo dele as colunas empilham, com a lateral depois do conteúdo, e nada fica preso. Role os itens.',
+        text: '`sticky="end"` prende a lateral enquanto o conteúdo rola; `sticky="start"` prende o conteúdo. Vale a partir do `stackBelow` (aqui `md`, 768px; o padrão é `lg`, 1024px): abaixo dele as colunas empilham, com a lateral depois do conteúdo, e nada fica preso. Role os itens.',
         example: exampleRef(
           "split-layout-pedido-com-resumo",
           { "pedido-com-resumo.tsx": pedidoComResumo, "pedido.ts": pedido },
@@ -112,7 +112,7 @@ export default defineComponentDoc({
       },
       {
         title: "Preencher a altura",
-        text: "`fill` ocupa a altura do pai e, a partir do `stackBelow`, cada painel rola sozinho: rolar o histórico não move os itens. Abaixo dele, empilha e quem rola é a página.",
+        text: "`fill` ocupa a altura do pai e, a partir do `stackBelow` (aqui `md`, 768px), cada painel rola sozinho: rolar o histórico não move os itens. Abaixo dele, empilha e quem rola é a página.",
         example: exampleRef(
           "split-layout-historico-da-fatura",
           { "historico-da-fatura.tsx": historicoDaFatura, "pedido.ts": pedido },
