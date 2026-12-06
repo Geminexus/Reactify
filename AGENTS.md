@@ -32,7 +32,7 @@ demanda: **leia o guia antes de mexer na área dele**.
   do `dist`.
 - `.claude/`: skills (`component-docs`, `write-stories`, `test-stories`,
   `ui-review`, `tdd`, `diagnosticar`, `git-commit`, `git-workflow`,
-  `impeccable`), agentes `impeccable-*` e hooks (formatam o arquivo editado e
+  `impeccable`, `playwright-cli`), agentes `impeccable-*` e hooks (formatam o arquivo editado e
   rodam `make code:verify` ao encerrar o turno, se a sessão alterou código).
 - `docs/`: `testing-policy.md` e os guias de `docs/agents/`.
 - `CONTRIBUTING.md`, `.github/`, `docker/` (imagem de ferramentas),
@@ -67,8 +67,14 @@ dia:
   `make test:docs` (build do site e as jornadas e2e).
 - `make code:build`, `make test:exports`, `make test:pack`,
   `make test:types-consumer` (a fronteira do pacote).
-- `make gate:forbidden` (termo proibido), `make gate:full` (o gate completo,
-  antes do push: não há CI, é este que vale).
+- **Ver a tela** (sem escrever script): `make docs:shots PAGES="/componentes/page"`
+  captura cada página em 390/820/1440, claro e escuro, em `.cache/shots/`, e
+  lista rolagem lateral e erro de console; `make browser:cli ARGS="…"` é o
+  navegador de agente para clicar, ler o snapshot e o console (skill
+  `playwright-cli`; `make browser:down` no fim).
+- `make gate:forbidden` (termo proibido), `make gate:full` (o gate completo:
+  só no fim do PR, antes do push, com a árvore limpa; não há CI, é este que
+  vale). Entre commits, só o afetado (`make test:changed`).
 - `make fmt-file FILE=<caminho>`, `make repo:shell`, `make repo:status`.
 
 Portas: bancada **16106**, playground **16107**, site **16108**. Conflito de
