@@ -206,7 +206,8 @@ export function UsagePlayground({
         <div
           role="group"
           aria-label={text.preview}
-          className={cn("bg-background text-foreground", exampleLayoutClass.app)}
+          // Altura fixa: o preview não muda de altura quando um controle muda.
+          className={cn("bg-background text-foreground", exampleLayoutClass.app, "h-[640px]")}
         >
           {preview}
         </div>

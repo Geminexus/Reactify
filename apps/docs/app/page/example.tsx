@@ -37,8 +37,6 @@ const widthIcons: Record<ExampleWidth, ReactNode> = {
   desktop: <MonitorIcon aria-hidden />,
 };
 
-export { APP_HEIGHT, FRAME_MIN_HEIGHT } from "./example-target";
-
 /**
  * O quadro do exemplo em cada layout: centrado, na largura do conteúdo ou em
  * altura de app. No `app`, o quadro faz o papel da tela: `contain-layout`
@@ -51,7 +49,7 @@ export { APP_HEIGHT, FRAME_MIN_HEIGHT } from "./example-target";
 export const exampleLayoutClass: Record<Layout, string> = {
   inline: "flex min-h-32 flex-wrap items-center justify-center gap-3 p-6 md:px-6 md:py-9",
   wide: "p-4 md:p-6",
-  app: "max-h-[640px] overflow-y-auto contain-layout has-[[data-slot=app-shell]]:h-[640px] has-[>.h-full]:h-[640px] [&_[data-slot=app-shell]]:h-full",
+  app: "max-h-[640px] overflow-y-auto contain-layout has-[[data-slot=app-shell]]:h-[640px] has-[>.h-full]:h-[640px] [&_[data-slot=app-shell]]:h-full focus-visible:focus-outline-inset",
 };
 
 /** Mensagem que a rota `/_exemplo/<id>` manda ao site com a altura do conteúdo. */
@@ -182,7 +180,7 @@ export interface ExampleProps {
   theme?: Theme;
   /**
    * Altura fixa do `iframe` (Celular, Tablet, e Desktop num tema diferente do
-   * site); sem ela, a do conteúdo, com piso de `FRAME_MIN_HEIGHT` para caber
+   * site); sem ela, a do conteúdo, com piso de `FRAME_MIN_HEIGHT` (`example-target.ts`) para caber
    * menu e diálogo abertos. Não vale para `layout: "app"` (a medida, até 640) nem para o
    * exemplo desenhado na própria página.
    */
