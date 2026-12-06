@@ -49,11 +49,12 @@ a tabela de partes (`partsByKey`) mora em `apps/docs/app/api/parts.ts`.
 
 ## Comandos
 
-**Todo comando de projeto roda em container, pelo `make`, na raiz.** Não há
-node, pnpm nem python no host, de propósito. No host rodam só `git`, `gh`,
-`curl`, `make` e o launcher da `impeccable`
-(`.claude/skills/impeccable/scripts/impeccable`, binário autocontido). Nunca
-rode `make` de dentro de um pacote.
+**O que roda o projeto vai em container, pelo `make`, na raiz**: node, pnpm,
+testes, build, lint, scripts. Não há node, pnpm nem python no host, de
+propósito. Comando de shell comum fica livre no host: ler e procurar (`cat`,
+`head`, `tail`, `grep`, `sed -n`, `awk`, `ls`, `find`, `wc`, `diff`), além de
+`git`, `gh`, `curl`, `docker` e o launcher da `impeccable`. Nunca rode `make`
+de dentro de um pacote.
 
 Os alvos seguem o formato `escopo:ação`; `make help` lista todos. Os do dia a
 dia:
