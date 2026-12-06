@@ -29,6 +29,11 @@ export type PlaygroundControl =
       initial?: string;
       label?: string;
       code?: false;
+      /**
+       * O valor inicial é o padrão real da peça, que a API não traz (vem do
+       * contexto ou de um `config`): o código do guia do agente omite a prop.
+       */
+      initialIsDefault?: true;
     }
   /** Segmentos com a amostra da cor (`color`): tom do kit ou cor CSS. */
   | { prop: string; kind: "color"; options: readonly string[]; initial?: string; label?: string }

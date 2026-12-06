@@ -67,8 +67,20 @@ export default defineComponentDoc({
     component: ProviderComPedido,
     children: "<App />",
     controls: [
-      { prop: "locale", kind: "segment", options: ["pt-BR", "en-US"], initial: "pt-BR" },
-      { prop: "currency", kind: "segment", options: ["BRL", "USD", "EUR"], initial: "BRL" },
+      {
+        prop: "locale",
+        kind: "segment",
+        options: ["pt-BR", "en-US"],
+        initial: "pt-BR",
+        initialIsDefault: true,
+      },
+      {
+        prop: "currency",
+        kind: "segment",
+        options: ["BRL", "USD", "EUR"],
+        initial: "BRL",
+        initialIsDefault: true,
+      },
     ],
   },
   api: ["KitProvider", "KitDefaults"],

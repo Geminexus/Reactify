@@ -40,6 +40,7 @@ export default defineComponentDoc({
         kind: "segment",
         options: ["numbers", "edges", "compact", "arrows"],
         initial: "numbers",
+        initialIsDefault: true,
       },
       {
         prop: "density",
