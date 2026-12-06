@@ -25,7 +25,7 @@ const MAX_ZOOM = 1.5;
 const STAGE_PAD = MARKER + GAP * 2 + 8;
 /** Largura mínima da peça fluida: abaixo disso ela encolhe em escala, como num celular. */
 const FLUID_MIN_WIDTH = 320;
-/** Quando medir de novo, depois da animação de entrada da peça. */
+/** Teto da espera pela entrada da peça, para a animação que `getAnimations` não vê. */
 const SETTLE_MS = 1000;
 
 // A peça tem um contêiner de largura (`@container`, na raiz ou dentro)? No
@@ -151,14 +151,26 @@ export function Anatomy({ name, parts, render, labels, states = [], width }: Ana
   const [fluid, setFluid] = useState(false);
   const [inner, setInner] = useState<number>();
   const stageSize = useElementSize(stage);
-  // Peça com entrada animada por JS (as pílulas do TableFilters, no `motion`)
-  // não dispara `animationend` nem muda de tamanho: medida na entrada, o fio
-  // sai do lugar de passagem. Uma medida a mais, depois da entrada, acerta.
-  const [settled, setSettled] = useState(false);
+  // Peça com entrada animada (as pílulas do TableFilters, no `motion`) não
+  // muda de tamanho ao fim da entrada: medida na entrada, o fio sai do lugar
+  // de passagem. Mede de novo quando as animações do palco terminam e, para a
+  // animação que não passa pela Web Animations API, também no teto de tempo.
+  const [settled, setSettled] = useState(0);
   useEffect(() => {
     if (!stage) return;
-    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
-    return () => clearTimeout(timer);
+    let alive = true;
+    const settle = () => {
+      if (alive) setSettled((count) => count + 1);
+    };
+    const running = stage.getAnimations?.({ subtree: true }) ?? [];
+    if (running.length > 0) {
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(settle);
+    }
+    const timer = setTimeout(settle, SETTLE_MS);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
   }, [stage]);
   // A largura útil do quadro (sem a folga dos números). Depende só do quadro,
   // nunca da peça: a escala sai dela sem realimentar a medida.
