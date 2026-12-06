@@ -201,22 +201,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Lista de registros por configuração, em três layouts sobre a mesma peça, o \`ListItem\`. Carregando (o \`Skeleton\` de lista), vazio e erro vêm do \`QueryState\`, com padrão: sem \`empty\`, o vazio diz "Nenhum item"; \`loading\` sem itens mostra o esqueleto. A busca, a ordem e a página ficam fora: componha com o \`useCollection\` e a \`Pagination\` (no site, Recursos, "Utilitários").
-
-O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título; a descrição desce para a linha de baixo, da coluna do título até a borda direita.
-
-**Pela largura da lista (o contêiner), não da tela**
-- Abaixo de \`sm\` (640px de contêiner) o carimbo de situação sai da ponta direita e desce para baixo do texto; a ponta fica só com o menu de ações.
-- A grade tem uma coluna, duas a partir de \`sm\` e três a partir de \`md\` (768px de contêiner); \`columns\` troca.
-
-**Quando usar**
-- \`simple\` para listas curtas sem imagem (anexos de uma fatura, versões de um documento).
-- \`media\` quando o ícone, o avatar ou a miniatura ajuda a reconhecer (clientes, produtos).
-- \`grid\` para escolher entre poucos itens visuais (modelos de documento, planos).
-
-**Quando não usar**
-- Para comparar colunas, ordenar ou filtrar: use a \`DataTable\`.
-- Para opções de um campo ou comandos: o Autocomplete e a CommandPalette já usam o \`ListItem\`.`,
+        component:
+          "Lista de registros por configuração, em linhas ou em grade, com carregando, vazio e erro.",
       },
     },
   },
@@ -225,14 +211,6 @@ O ícone ou a mídia fica no topo do item, alinhado à primeira linha do título
 export const Playground = meta.story();
 
 export const Divisores = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`none` (padrão): espaço entre os itens e cada item arredondado, com o fundo do hover e do escolhido no raio de item de menu. `line`: fio de borda a borda só entre os itens (nada acima do primeiro nem abaixo do último, como na tabela). `inset`: o fio começa onde começa o texto, depois da mídia.",
-      },
-    },
-  },
   render: (args) => (
     <div className="flex flex-col gap-8">
       {(["none", "line", "inset"] as const).map((divider) => (
@@ -253,14 +231,6 @@ export const ComMidia = meta.story({ name: "Com mídia", args: { layout: "media"
 
 export const Grade = meta.story({
   name: "Grade",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O segundo cartão está escolhido: fundo de destaque neutro (`accent`), borda mais escura e título no peso 600. As colunas seguem a largura da lista: uma abaixo de 640px, duas a partir de 640px e três a partir de 768px.",
-      },
-    },
-  },
   args: {
     layout: "grid",
     render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
@@ -271,14 +241,6 @@ export const PorBreakpoint = meta.story({
   name: "Por breakpoint",
   globals: { viewport: { value: "celular", isRotated: false } },
   args: { layout: { base: "media", lg: "grid" } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Abre em 390px. `layout={{ base: "media", lg: "grid" }}`: no celular e no tablet, linhas com a mídia; a partir de 1024px (`lg`), cartões em grade. A troca é JS, na hidratação (no servidor, a da `base`).',
-      },
-    },
-  },
 });
 
 interface CustomerRow {
@@ -327,14 +289,6 @@ function toCustomerItem(customer: CustomerRow): ListItemContent {
 /** Clientes com avatar de iniciais: a mídia é qualquer `ReactNode`. */
 export const ComAvatar = meta.type<{ args: ListProps<CustomerRow> }>().story({
   name: "Com avatar",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A mídia é qualquer conteúdo: aqui, um avatar de iniciais. O cliente do meio está escolhido (`selected`): fundo de destaque neutro (`accent`), fio interno, título no peso 600 e `aria-current`.",
-      },
-    },
-  },
   render: () => (
     <List
       layout="media"
@@ -369,14 +323,6 @@ function thumbnail(hue: number) {
 
 export const ComImagem = meta.type<{ args: ListProps<ProductRow> }>().story({
   name: "Com imagem",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Miniatura de produto como mídia: a imagem preenche a placa de 40px, recortada no raio dela.",
-      },
-    },
-  },
   render: () => (
     <List
       layout="media"
@@ -411,11 +357,6 @@ const documents: DocumentRow[] = Array.from({ length: 14 }, (_, index) => ({
 
 export const MuitosItens = meta.type<{ args: ListProps<DocumentRow> }>().story({
   name: "Muitos itens",
-  parameters: {
-    docs: {
-      description: { story: "Lista longa só de texto, com fio de borda a borda (`line`)." },
-    },
-  },
   render: () => (
     <List
       layout="simple"
@@ -436,14 +377,6 @@ export const MuitosItens = meta.type<{ args: ListProps<DocumentRow> }>().story({
 
 export const ItemEscolhido = meta.story({
   name: "Item escolhido",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`selected` marca o item atual (o aberto ao lado, por exemplo): fundo de destaque neutro (`accent`), fio interno no raio do item, título no peso 600 e `aria-current` para o leitor de tela. Marcada (caixa de seleção, várias, como na tabela) = `muted`; atual (`aria-current`, uma) = `accent` + fio. A cor da marca fica para a ação principal.",
-      },
-    },
-  },
   args: {
     render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
   },
@@ -453,14 +386,6 @@ const onOpenOrder = fn();
 
 export const AbrirNaMesmaTela = meta.story({
   name: "Abrir na mesma tela",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`onItemClick` abre o item sem trocar de página (um painel ao lado, um diálogo): o título vira um botão esticado, o item todo é a área de clique e Enter ou Espaço no título abrem. O menu de ações segue à parte. Para ir a outra página, use `href` no item.",
-      },
-    },
-  },
   args: {
     render: (order) => ({ ...toItem(order), href: undefined }),
     onItemClick: onOpenOrder,
@@ -475,12 +400,6 @@ export const AbrirNaMesmaTela = meta.story({
 export const ItemDesabilitado = meta.story({
   name: "Item desabilitado",
   parameters: {
-    docs: {
-      description: {
-        story:
-          "`disabled` no item: sem link nem clique, e o menu de ações fica inerte (desabilitado, fora do Tab). A mídia, o título e o menu esmaecem; o carimbo e a descrição com o motivo ficam com o contraste normal (AA).",
-      },
-    },
     // O título esmaecido fica fora do contraste (o WCAG 1.4.3 isenta
     // componente inativo); o carimbo e a descrição com o motivo continuam
     // medidos. O menu inerte é um botão `disabled`, que o axe já isenta.
@@ -517,14 +436,6 @@ function renderedOpacity(element: HTMLElement) {
 
 export const PadroesSemQuery = meta.story({
   name: "Padrões sem query",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Sem `query` nem `empty`: a lista vazia diz “Nenhum item”, e `loading` sem itens mostra o esqueleto. Basta `label`, `items` e `render`.",
-      },
-    },
-  },
   render: (args) => (
     <div className="flex flex-col gap-6">
       <List label="Pedidos sem nada" items={[]} render={args.render} />
@@ -544,14 +455,6 @@ export const Carregando = meta.story({
 export const CarregandoComClasse = meta.story({
   name: "Carregando com a classe da lista",
   args: { className: "mx-auto max-w-2xl border p-2" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O esqueleto leva o `className` da lista: a largura é a mesma antes e depois do dado chegar, sem salto de layout.",
-      },
-    },
-  },
   render: (args) => (
     <div className="flex w-full flex-col gap-4">
       <div data-testid="loading">
@@ -586,25 +489,10 @@ export const Erro = meta.story({
 });
 
 export const Atualizando = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story: "Nova busca com dado em tela: os itens ficam e aparece a marca “Atualizando”.",
-      },
-    },
-  },
   args: { query: { ...success, isFetching: true } },
 });
 
 export const Celular = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 640px de lista (`sm`), o carimbo desce para baixo do texto; a mídia continua no topo do item.",
-      },
-    },
-  },
   globals: { viewport: { value: "celular", isRotated: false } },
 });
 
@@ -625,13 +513,6 @@ const longOrders: OrderRow[] = [
 
 export const TextosLongos = meta.story({
   name: "Textos longos",
-  parameters: {
-    docs: {
-      description: {
-        story: "Título e descrição quebram linha inteiros, sem corte; a mídia fica no topo.",
-      },
-    },
-  },
   args: { items: longOrders },
 });
 
@@ -699,14 +580,6 @@ function ListWithPresence(args: ListProps<OrderRow>) {
 
 export const ItensQueEntramESaem = meta.story({
   name: "Itens que entram e saem",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O item novo entra com fade e 4px de subida; o removido sai com fade e os vizinhos se reacomodam. Os itens da primeira renderização não animam.",
-      },
-    },
-  },
   render: (args) => <ListWithPresence {...args} />,
 });
 
@@ -725,14 +598,6 @@ export const NaColunaEstreita = meta.story({
       <p className="text-ui text-muted-foreground">O pedido aberto aparece aqui.</p>
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A grade numa coluna de 360px, numa tela de 1440px: as colunas seguem o contêiner, não a tela, e ficam em uma só. O carimbo também desce para baixo do texto, como no celular.",
-      },
-    },
-  },
   play: async ({ canvas }) => {
     await expect(gridColumns(canvas.getByRole("list", { name: "Pedidos da coluna" }))).toBe(1);
   },
@@ -762,18 +627,11 @@ function CustomersWithDrawer() {
   );
 }
 
-const drawerParameters = (story: string) => ({
-  layout: "fullscreen" as const,
-  docs: { description: { story } },
-});
-
 export const ComDrawer = meta.story({
   name: "Com drawer em 1440",
   globals: { viewport: { value: "desktop", isRotated: false } },
   render: () => <CustomersWithDrawer />,
-  parameters: drawerParameters(
-    "Em 1440px, com a drawer fixa, a `Page` dá cerca de 1105px à lista: o contêiner passa de 768px (`md`) e a grade tem três colunas.",
-  ),
+  parameters: { layout: "fullscreen" },
   play: async ({ canvas }) => {
     await expect(gridColumns(canvas.getByRole("list", { name: "Clientes" }))).toBe(3);
   },
@@ -783,9 +641,7 @@ export const ComDrawerEm1280 = meta.story({
   name: "Com drawer em 1280",
   globals: { viewport: { value: "xl", isRotated: false } },
   render: () => <CustomersWithDrawer />,
-  parameters: drawerParameters(
-    "A mesma tela em 1280px: cerca de 945px de contêiner, ainda três colunas.",
-  ),
+  parameters: { layout: "fullscreen" },
   play: async ({ canvas }) => {
     await expect(gridColumns(canvas.getByRole("list", { name: "Clientes" }))).toBe(3);
   },
@@ -793,14 +649,6 @@ export const ComDrawerEm1280 = meta.story({
 
 export const SoComCarimbo = meta.story({
   name: "Só com carimbo",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Itens com carimbo de situação (`stamp`) e sem ações. Abaixo de 640px de lista (`sm`) o carimbo desce para baixo do texto e a ponta direita some, sem deixar vão.",
-      },
-    },
-  },
   args: {
     render: (order) => ({ ...toItem(order), actions: undefined }),
   },

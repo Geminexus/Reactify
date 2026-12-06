@@ -127,18 +127,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Filtros de uma lista com os campos do formulário e as pílulas do que está aplicado.
-
-**Quando usar**
-- Acima de uma \`DataTable\` (ela já monta os filtros pela prop \`filterFields\`, e a busca por \`search\`).
-- Sobre qualquer lista: com \`defaultValues\` o estado fica nos filtros; com \`values\` e \`onChange\`, no app (para ligar à URL).
-
-**Quando não usar**
-- Para uma busca única de texto: um campo de busca basta.
-- Para editar dados: use o \`FormBuilder\`.
-
-**Responsividade**
-Tudo segue a largura do contêiner, não a da tela. A grade dos campos (\`fieldColumns\`) tem uma coluna, duas a partir de 640px e quatro a partir de 768px de contêiner. Abaixo de 480px de contêiner (\`collapse\`, o padrão), os campos vão para um painel: a barra mostra os campos \`inline\` e o botão “Filtros” com o contador dos filtros do painel; o painel é um bottom sheet no celular e uma caixa centrada acima de 768px de tela. Por isso os filtros numa coluna estreita recolhem mesmo numa tela larga, e com a drawer fixa em 1024px ou 1280px seguem na grade. Mexer no painel não aplica nada até “Aplicar”; fechar sem aplicar descarta. As pílulas quebram linha, e remover uma aplica na hora.`,
+        component:
+          "Filtros de uma lista com os campos do formulário e as pílulas do que está aplicado.",
       },
     },
   },
@@ -171,14 +161,6 @@ async function closePanel(canvasElement: HTMLElement) {
 export const NoCelular = meta.story({
   name: "No celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Em 390px o contêiner fica abaixo de 480px (`collapse`): a busca (`inline`) fica na barra e os outros campos vão para o painel do botão “Filtros 2” (nome acessível “Filtros 2 ativos”), um bottom sheet. As pílulas seguem sob a barra.",
-      },
-    },
-  },
   // Layout no navegador: o painel é um sheet, encostado na borda de baixo da tela.
   play: async ({ canvasElement }) => {
     const dialog = await openPanel(canvasElement);
@@ -196,14 +178,6 @@ export const PainelNoDesktop = meta.story({
   name: "Painel no desktop",
   args: { collapse: "always" },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '`collapse="always"` usa o painel em qualquer largura; acima de 768px de tela ele é a caixa centrada do `Dialog`.',
-      },
-    },
-  },
   // Layout no navegador: a caixa fica no centro da tela.
   play: async ({ canvasElement }) => {
     const dialog = await openPanel(canvasElement);
@@ -220,14 +194,6 @@ export const PainelNoDesktop = meta.story({
 export const GradeConfiguravel = meta.story({
   name: "Grade configurável",
   args: { collapse: false, fieldColumns: { base: 1, sm: 3 } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`fieldColumns={{ base: 1, sm: 3 }}`: uma coluna abaixo de 640px de contêiner e três a partir de 640px (o quarto campo desce para a linha de baixo). Com `collapse={false}` a grade vale em qualquer largura.",
-      },
-    },
-  },
 });
 
 // Filtros que o botão "Adicionar" aplica, um por vez, na ordem.
@@ -285,14 +251,6 @@ function FiltersWithPresence(props: TableFiltersProps<DeliveryFilters>) {
 
 export const PilulasQueEntramESaem = meta.story({
   name: "Pílulas que entram e saem",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A pílula nova entra com fade e 4px de subida; a removida sai com fade e as vizinhas se reacomodam. A faixa entra com o primeiro filtro e sai com o último.",
-      },
-    },
-  },
   render: (args) => <FiltersWithPresence {...args} />,
 });
 
@@ -333,12 +291,6 @@ export const Superficies = meta.story({
     // Três filtros iguais lado a lado para comparar as superfícies, cada um
     // com a sua busca "Filtros": a repetição é da comparação, não da peça.
     a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
-    docs: {
-      description: {
-        story:
-          "`variant` escolhe a superfície do cartão próprio dos filtros: `outlined` (padrão, folha com fio), `tonal` (papel batido, sem fio; as pílulas aplicadas viram folha com fio, para não sumir no fundo) e `flat` (folha sem fio, sobre fundo que já a destaca). `density` muda o espaçamento interno.",
-      },
-    },
   },
 });
 
@@ -352,14 +304,6 @@ export const DentroDeUmCartao = meta.story({
       <p className="text-meta text-muted-foreground">A lista de faturas vem aqui.</p>
     </Card>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Dentro de um `Card` os filtros não abrem outro quadro: viram uma faixa separada do conteúdo por um fio, sem fundo, raio nem sombra próprios. `variant` e `density` não pesam aqui.",
-      },
-    },
-  },
 });
 
 export const Customizado = meta.story({
@@ -387,14 +331,6 @@ export const Customizado = meta.story({
       ),
     },
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Classes por parte com `classNames` (listadas em `tableFiltersParts`), somadas às do kit: a busca ganha uma placa, a barra centra o botão, o botão fica arredondado, a faixa das pílulas ganha um fio em cima, as pílulas vão ao peso 500 e o “Limpar filtros” fica sublinhado. O slot `button` troca o conteúdo do botão (sem o ícone, com o contador numa pílula larga); o nome acessível passa a vir desse conteúdo. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `TableFilters`, que também alcança os filtros da `DataTable`); no conflito, vence a da instância. Aqui o painel vale em qualquer tela (`collapse="always"`).',
-      },
-    },
-  },
 });
 
 export const ColunaEstreita = meta.story({
@@ -406,14 +342,6 @@ export const ColunaEstreita = meta.story({
       <p className="text-ui text-muted-foreground">As entregas filtradas aparecem aqui.</p>
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Os filtros numa coluna de 352px, numa tela de 1440px: o contêiner fica abaixo de 480px (`collapse`) e os campos vão para o painel, mesmo com a tela larga. Só a busca (`inline`) fica à vista.",
-      },
-    },
-  },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /^Filtros/ })).toBeVisible();
     await expect(canvas.queryByRole("combobox", { name: "Situação" })).not.toBeInTheDocument();
@@ -491,12 +419,6 @@ export const ComDrawer = meta.story({
   render: () => <OrdersWithDrawer />,
   parameters: {
     layout: "fullscreen",
-    docs: {
-      description: {
-        story:
-          "Em 1024px, com a drawer fixa e a tabela dentro de um `Card`, o contêiner dos filtros passa de 480px: a grade fica à vista, sem o botão “Filtros”. O último campo filtra por regra própria (`filter`: itens a partir do número dado).",
-      },
-    },
   },
   play: async ({ canvas }) => expectFiltersGrid(canvas),
 });
@@ -507,11 +429,6 @@ export const ComDrawerEm1280 = meta.story({
   render: () => <OrdersWithDrawer />,
   parameters: {
     layout: "fullscreen",
-    docs: {
-      description: {
-        story: "A mesma tela em 1280px: a grade dos filtros segue à vista.",
-      },
-    },
   },
   play: async ({ canvas }) => expectFiltersGrid(canvas),
 });

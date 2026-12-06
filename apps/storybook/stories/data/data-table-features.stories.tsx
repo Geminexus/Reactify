@@ -96,10 +96,8 @@ const meta = preview.meta({
     // A tabela ocupa a largura toda; cada story põe a própria moldura (`p-2`).
     layout: "fullscreen",
     docs: {
-      subtitle: "Recursos opcionais da DataTable, cada um ligado por uma prop.",
       description: {
-        component:
-          "Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: o cabeçalho some (o fixo também), o botão Detalhes desce para o pé do cartão e o conteúdo expandido continua o cartão; o cartão inteiro é clicável quando há `onItemClick`.",
+        component: "Os recursos opcionais da DataTable, cada um ligado por uma prop.",
       },
     },
   },
@@ -113,14 +111,6 @@ export const FiltrosEmCartao = meta.story({
       <OrdersTable filterFields={orderFilters} />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Os filtros ficam num cartão próprio acima da tabela; o filtro aplicado vira Chip com fechar. A grade de campos tem uma coluna, duas a partir de 448px e quatro a partir de 768px de largura do cartão. Com a tabela dentro de um `Card` (story Tudo junto), os filtros não abrem outro quadro: viram uma faixa com fio embaixo.",
-      },
-    },
-  },
 });
 
 export const CabecalhoFixo = meta.story({
@@ -132,14 +122,6 @@ export const CabecalhoFixo = meta.story({
       </Card>
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Com `stickyHeader`, a tabela rola por dentro até `--data-table-max-height` (aqui 24rem, pelo `className`) e o cabeçalho fica parado no topo. O fundo do cabeçalho e o do rodapé fixo são o do contêiner (`bg-surface`): dentro do Card, o do cartão.",
-      },
-    },
-  },
 });
 
 export const Colunas = meta.story({
@@ -149,14 +131,6 @@ export const Colunas = meta.story({
       <OrdersTable columnVisibility />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O menu Colunas lista as colunas de dados; a de ações e a seleção não saem, nem a última coluna visível. A escolha é estado local da tabela.",
-      },
-    },
-  },
 });
 
 // Fixa o par da barra (idioma e densidade) que a suíte não varia: assim o
@@ -169,14 +143,6 @@ export const EmInglesCompacta = meta.story({
       <OrdersTable columnVisibility />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A tabela com a barra em English (en-US) e densidade compacta: textos e formato de data e número trocam; a moeda continua a do provider.",
-      },
-    },
-  },
 });
 
 export const LinhaExpansivel = meta.story({
@@ -186,14 +152,6 @@ export const LinhaExpansivel = meta.story({
       <OrdersTable selectable renderExpanded={(row) => <OrderDetails row={row} />} />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`renderExpanded` liga o botão de expandir em cada linha (com `aria-expanded` e `aria-controls`); o conteúdo abre logo abaixo, na largura da tabela.",
-      },
-    },
-  },
 });
 
 export const LinhaExpansivelCelular = meta.story({
@@ -245,40 +203,12 @@ export const CliqueNaLinha = meta.story({
       /Abrindo o pedido PED-01204/,
     );
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`onItemClick` torna a linha clicável. Caixa de seleção, menu de ações, botões e links dentro dela não disparam o clique. Pelo teclado, as linhas são uma parada de Tab só (as setas, Home e End andam entre elas), Enter abre e Espaço marca; a caixa fica fora do Tab. Para ir a outra página, prefira `itemHref` (ver Dados/DataTable). Com linha marcada, o clique marca em vez de abrir (ver Dados/DataTable/Seleção).",
-      },
-    },
-  },
 });
 
 export const CliqueNaLinhaCelular = meta.story({
   ...CliqueNaLinha.input,
   name: "Clique na linha no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
-});
-
-export const TudoJunto = meta.story({
-  name: "Tudo junto",
-  render: () => (
-    <div className="p-2">
-      <Card title="Pedidos">
-        <OrdersTable
-          items={orders.slice(0, 40)}
-          pageSize={25}
-          filterFields={orderFilters}
-          stickyHeader
-          columnVisibility
-          renderExpanded={(row) => <OrderDetails row={row} />}
-          onItemClick={fn()}
-          className="[--data-table-max-height:28rem]"
-        />
-      </Card>
-    </div>
-  ),
 });
 
 /** Alterna a primeira carga e o dado, com larguras declaradas: as colunas não mudam. */
@@ -299,14 +229,6 @@ function DeclaredWidths() {
 export const LargurasDeclaradas = meta.story({
   name: "Larguras declaradas",
   render: () => <DeclaredWidths />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Cada coluna de dados declara `width` (Pedido 9rem, Cliente 12rem, Produto 14rem, Situação 9rem, Itens 5rem): a tabela usa layout fixo, e a troca da primeira carga pelos pedidos não mexe em nenhuma coluna. O texto maior que a coluna corta, com tooltip. Abaixo de 672px de contêiner as larguras não pesam: as linhas viram cartões.",
-      },
-    },
-  },
 });
 
 const shopNav: NavConfig = [
@@ -335,14 +257,6 @@ export const NoAppShellCelular = meta.story({
       </div>
     </AppShell>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 768px a casca (`AppShell`) troca a drawer pelo botão de menu da app bar e mostra a `BottomNav` flutuante; a casca reserva embaixo a folga dela (`--shell-bottom-inset`). Abaixo de 672px de contêiner a tabela vira cartões e o rodapé (total, itens por página e paginação) não fica preso à base da tela: ele segue o fim da lista, acima da barra, e não cobre os cartões ao rolar.",
-      },
-    },
-  },
   // O fim do conteúdo rolado até o fundo fica acima da barra inferior.
   play: async ({ canvas }) => {
     const main = canvas.getByRole("main");
@@ -376,14 +290,6 @@ export const Customizado = meta.story({
       />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Classes por parte com `classNames` (`summary`, `bulkBar`, `table`, `headerCell`, `row`, `cell`, `card`, `expanded`, `bottom` e `footer`, listadas em `dataTableParts`), somadas às do kit: aqui a faixa do total ganha fundo, o cabeçalho fica tonal, as linhas pares se destacam e o rodapé tem fio mais grosso. A raiz segue no `className`. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão: `card` é o mesmo `<tr>` de `row`, e a classe que vale só no cartão leva o prefixo `@max-2xl:` (o merge só resolve o conflito dentro da mesma variante, então `@max-2xl:rounded-md` vence o `@max-2xl:rounded-xl` do kit). Os filtros seguem a chave `TableFilters` dos padrões. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `DataTable`); no conflito, vence a da instância.",
-      },
-    },
-  },
 });
 
 export const CustomizadoCelular = meta.story({
@@ -414,14 +320,6 @@ export const RodapeAlinhado = meta.story({
     await expect(Math.abs(center(label) - center(range))).toBeLessThanOrEqual(1);
     await expect(Math.abs(center(pagination) - center(range))).toBeLessThanOrEqual(1);
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O rodapé numa linha, acima de `@2xl` (672px do contêiner): itens por página com o seletor, o intervalo e a paginação à direita, todos no mesmo centro vertical. Abaixo do breakpoint pode quebrar em duas linhas. A variante da paginação do rodapé vem só dos padrões (`KitDefaults.Pagination`).",
-      },
-    },
-  },
 });
 
 export const TopoComSlot = meta.story({
@@ -445,14 +343,6 @@ export const TopoComSlot = meta.story({
     await expect(canvas.getByText("40 pedidos")).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: "Cliente" }), "Ana");
     await expect(await canvas.findByText("8 pedidos · 1 filtro")).toBeVisible();
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'O slot `summary` da `DataTable` troca o resumo do topo (padrão: "40 itens · 2 filtros"); a função recebe `TableTextVars` (`total`, `filters`, `selected`, intervalo e página). O slot `pageInfo` faz o mesmo com o intervalo do rodapé.',
-      },
-    },
   },
 });
 
@@ -579,14 +469,6 @@ export const BuscaEFiltroProprio = meta.story({
       />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`search` põe o campo de busca na faixa dos filtros: aqui ele procura no nome e no SKU (`keys`), sem caixa nem acento. A busca conta como filtro no resumo, vira a pílula “Buscar: termo” e sai com “Limpar filtros”. “Estoque abaixo de” não é coluna: o `filter` do campo diz a regra.",
-      },
-    },
-  },
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Buscar" }), "can-");
     await expect(await canvas.findByText("2 itens · 1 filtro")).toBeVisible();

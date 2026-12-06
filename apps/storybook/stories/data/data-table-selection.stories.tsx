@@ -26,10 +26,8 @@ const meta = preview.meta({
     // A tabela ocupa a largura toda; cada story põe a própria moldura (`p-2`).
     layout: "fullscreen",
     docs: {
-      subtitle: "Marcar linhas pela caixa, pelo radio, pelo clique na linha e pelo Espaço.",
       description: {
-        component:
-          "Com alguma linha marcada, clicar na linha marca ou desmarca e o `onItemClick` não dispara; sem nenhuma marcada, o clique abre. Na linha focada, Espaço marca e Enter abre. Abaixo de 672px de contêiner (`@2xl`) cada linha vira cartão, e o fio da linha marcada vira a borda esquerda do cartão.",
+        component: "A seleção de linhas da DataTable: caixa, radio, clique na linha e Espaço.",
       },
     },
   },
@@ -107,14 +105,6 @@ export const SelecaoMultipla = meta.story({
       Math.abs(lightness(getComputedStyle(bar).backgroundColor) - lightness(page.trim())),
     ).toBeGreaterThan(0.5);
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Caixa por linha e “Selecionar todas desta página” no cabeçalho. A linha marcada ganha o fundo do `tonal` da primária e um fio de 3px à esquerda (`--data-table-selected-rail`). A barra de lote fica no tema oposto: escura no claro, clara no escuro.",
-      },
-    },
-  },
 });
 
 export const SelecaoUnica = meta.story({
@@ -165,14 +155,6 @@ export const SelecaoUnica = meta.story({
     await userEvent.click(canvas.getAllByText("Diego Rocha")[0]);
     await expect(openOrder).toHaveBeenCalledTimes(1);
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Um radio por linha: marcar outra troca, marcar a mesma desmarca. A linha escolhida ganha contorno da primária e elevação leve; não há barra de lote.",
-      },
-    },
-  },
 });
 
 export const SelecaoMultiplaCelular = meta.story({
@@ -197,14 +179,6 @@ export const SelecaoMultiplaCelular = meta.story({
         getComputedStyle(second).backgroundColor,
       ),
     );
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 672px de contêiner, o cartão marcado tem a borda esquerda de 3px na primária e o fundo tingido; o cartão inteiro marca pelo toque quando já há um marcado.",
-      },
-    },
   },
 });
 
@@ -239,14 +213,6 @@ export const Customizado = meta.story({
     );
     await expect(first).not.toHaveClass("data-selected:bg-primary/10");
     await expect(first).not.toHaveClass("@max-2xl:data-selected:bg-primary/10");
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`classNames` nas partes `bulkBar`, `bottom` e `row`: barra sem cantos, vão menor entre a barra e o rodapé (o grupo preso), linhas mais altas e a linha marcada no fundo `accent`. Na tabela larga, a classe `data-selected:` da instância vence a do kit. No cartão (abaixo de 672px de contêiner, `@2xl`), o kit pinta a marcada com `@max-2xl:data-selected:`, e a instância usa a mesma variante: o merge só troca classes de mesma variante.",
-      },
-    },
   },
 });
 
@@ -305,14 +271,6 @@ export const EscolherUmCliente = meta.story({
     await userEvent.click(radio("Carla Dias"));
     await expect(next).toBeDisabled();
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Seleção única (`mode: "single"`) controlada pela página: um radio por linha e o “Continuar” só habilita com um cliente escolhido; não há barra de lote. Abaixo de 672px de contêiner (`@2xl`) cada cliente vira cartão, e o radio fica no cartão.',
-      },
-    },
-  },
 });
 
 export const AcoesEmLoteEmPedidos = meta.story({
@@ -349,14 +307,6 @@ export const AcoesEmLoteEmPedidos = meta.story({
       "3 selecionadas",
     );
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Seleção múltipla com “Faturar” e “Cancelar” (destrutiva, em “Mais ações” quando não cabe). Marque linhas em páginas diferentes e ordene: os marcados ficam, e a barra soma todos. A barra é uma ilha do tema oposto, para contrastar com a página (escura no tema claro, clara no escuro). Abaixo de 672px de contêiner (`@2xl`) as linhas viram cartões e a seleção segue igual.",
-      },
-    },
-  },
 });
 
 const selectedOnServer = fn();
@@ -382,14 +332,6 @@ export const ServidorFiltroLimpaASelecao = meta.story({
       expect(canvas.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument(),
     );
     await expect(selectedOnServer).toHaveBeenLastCalledWith([]);
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "No modo `server` a tabela não sabe quais linhas das outras páginas passam no filtro. Por isso a seleção sobrevive às páginas, mas se esvazia quando o filtro muda (e `onSelectedChange` recebe `[]`). No modo `client` ela só poda o que não casa. Abaixo de 672px de contêiner (`@2xl`) a tabela vira cartões; a regra é a mesma.",
-      },
-    },
   },
 });
 
@@ -433,14 +375,6 @@ export const FaixaPresa = meta.story({
       expect(Math.round(footerBox.top - barBox.bottom)).toBe(12);
     });
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "60 faturas numa página só: com a tabela rolada, a faixa de lote fica presa à base da tela, 12px acima do rodapé fixo, e as linhas aparecem no vão. No fim da tabela ela volta ao fluxo, entre as linhas e o rodapé.",
-      },
-    },
-  },
 });
 
 export const FaixaPresaNoCelular = meta.story({
@@ -472,14 +406,6 @@ export const FaixaPresaNoCelular = meta.story({
     await expect(send.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       clear.getBoundingClientRect().bottom,
     );
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 672px de contêiner (`@2xl`) o rodapé fica no fluxo (no celular ele disputaria a base com a `mobileNav`), e a faixa prende sozinha, 12px acima da base da tela. “Limpar seleção” ganha alvo de 44px.",
-      },
-    },
   },
 });
 
@@ -521,14 +447,6 @@ export const FaturaVencida = meta.story({
     await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "6 selecionadas",
     );
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`rowClassName` destaca a fatura vencida, e `isSelectable` trava a paga: a caixa fica desabilitada, o clique na linha não a marca, e “Selecionar todas desta página” a deixa de fora.",
-      },
-    },
   },
 });
 
@@ -573,14 +491,6 @@ export const SelecionarOsFiltrados = meta.story({
     );
     await expect(canvas.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Com `strategy: "filtered"`, marcar a página inteira faz o resumo oferecer “Selecionar os N”: marca todas as faturas que passam nos filtros, de todas as páginas (só as que se marcam). Só no modo `client`; no `server` a tabela fica na página.',
-      },
-    },
-  },
 });
 
 export const SelecionarOsFiltradosCelular = meta.story({
@@ -609,14 +519,6 @@ export const SelecionarOsFiltradosCelular = meta.story({
     await userEvent.click(selectAll);
     await expect(canvas.getByText("24 selecionadas")).toHaveFocus();
     await expect(canvas.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 672px de contêiner (`@2xl`) não há cabeçalho: “Selecionar todas desta página” fica no começo do resumo, alinhada às caixas dos cartões e com alvo de 44px; marcada a página, “Selecionar os N” aparece ao lado.",
-      },
-    },
   },
 });
 
@@ -656,13 +558,5 @@ export const FiltrosNoCelular = meta.story({
     // Termina com o painel fechado: o axe mede o botão com a contagem.
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 768px de tela (`md`, o `collapse` padrão), a busca por pedido fica na barra (`inline`) e Situação, Cliente e Período vão para o painel do botão “Filtros”, um bottom sheet. Nada vale até “Aplicar”; o botão passa a contar os filtros aplicados.",
-      },
-    },
   },
 });

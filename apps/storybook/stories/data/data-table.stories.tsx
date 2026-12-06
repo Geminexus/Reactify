@@ -300,22 +300,8 @@ const meta = preview.meta({
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Lista em tabela, por configuração de colunas, com ordenação, filtros, paginação, seleção e ações de linha. Num contêiner estreito, cada linha vira um cartão.
-
-**Quando usar**
-- Para listas de registros que a pessoa compara, ordena ou filtra (faturas, pedidos, clientes).
-- O caso comum é \`<DataTable items={pedidos} columns={colunas} />\`: a tabela guarda página, ordem e filtros sozinha.
-- Quando a lista precisa guardar página e filtros na URL: o app consumidor liga o \`state\` e o \`onStateChange\` à URL.
-
-**Quando não usar**
-- Para poucos itens sem comparação entre colunas: use uma lista simples.
-- Para conteúdo rico por item (prévia, descrição longa): use grade de cartões.
-
-**Responsividade**
-A forma segue a largura do contêiner (\`@container\`), não a da tela:
-- A partir de 672px (\`@2xl\`): tabela com cabeçalho, rolagem lateral se as colunas não cabem, cabeçalho e rodapé presos na rolagem.
-- Abaixo de 672px: cada linha vira um cartão. A coluna de \`priority\` 1 é o título, as de 2 aparecem com rótulo e as de 3 somem; a ordenação vai para um seletor; o texto longo quebra linha em vez de cortar; o rodapé segue o fim da lista.
-- Os filtros (\`filterFields\`) têm uma coluna, duas a partir de 448px e quatro a partir de 768px de contêiner.`,
+        component:
+          "Tabela de dados por configuração de colunas: ordena, filtra, pagina, marca linhas e vira cartões num contêiner estreito.",
       },
     },
   },
@@ -326,14 +312,6 @@ export const Playground = meta.story({});
 export const Cliente = meta.story({
   name: "Cliente",
   args: { defaultState: { sort: { id: "total", desc: true } } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A lista inteira chega de uma vez; ordenar e paginar acontecem em memória, com o estado na própria tabela (`defaultState` começa pela maior fatura).",
-      },
-    },
-  },
 });
 
 export const Server = meta.story({
@@ -343,14 +321,6 @@ export const Server = meta.story({
       <ServerTable onStateChange={args.onStateChange} />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A página vem do servidor e o total dá o número de páginas. Só as colunas com `sortable: true` (Cliente, Emissão e Total) ordenam: a troca vai a `state.sort`, volta à página 1, e as linhas ficam na ordem que o servidor devolve.",
-      },
-    },
-  },
 });
 
 interface OrderRow {
@@ -447,14 +417,6 @@ export const ColunasComPadrao = meta.story({
       "#/pedidos/ord_4821",
     );
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Colunas só com `id` e `header` já são texto e ordenam pelo cabeçalho. O cliente é link (`href`, pelo `linkRenderer`), a situação ordena da mais grave à mais leve (a ordem das chaves do mapa) e o valor, uma coluna `custom` com `accessor`, alinha ao fim com `align: "end"`.',
-      },
-    },
-  },
 });
 
 export const SelecaoELote = meta.story({
@@ -465,14 +427,6 @@ export const SelecaoELote = meta.story({
         { id: "archive", label: `Arquivar ${ids.length}`, icon: <ArchiveIcon />, onSelect: fn() },
         { id: "delete", label: "Excluir", icon: <Trash2Icon />, destructive: true, onSelect: fn() },
       ],
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Marque linhas para ver a faixa de ações em lote; a destrutiva fica em “Mais ações”.",
-      },
     },
   },
 });
@@ -494,14 +448,6 @@ export const LinkDoItem = meta.story({
     await userEvent.keyboard("{End}");
     await expect(rows[rows.length - 1]).toHaveFocus();
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`itemHref` faz o nome do cliente (a coluna de `priority` 1) virar link pelo `linkRenderer`: o clique fora dos controles e o Enter na linha seguem esse link, que mostra o destino e abre em nova aba com Ctrl ou ⌘. As linhas são uma parada de Tab só; as setas, Home e End andam entre elas.",
-      },
-    },
-  },
 });
 
 export const LinkDoItemCelular = meta.story({
@@ -516,14 +462,6 @@ export const Filtros = meta.story({
     filterFields,
     defaultState: { filters: { status: "overdue" } },
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Os filtros usam os campos do formulário; o aplicado vira pílula e filtrar volta à página 1.",
-      },
-    },
-  },
 });
 
 export const Vazio = meta.story({ args: { items: [] } });
@@ -531,13 +469,6 @@ export const Vazio = meta.story({ args: { items: [] } });
 export const VazioPadrao = meta.story({
   name: "Vazio padrão",
   args: { items: [], empty: undefined },
-  parameters: {
-    docs: {
-      description: {
-        story: "Sem `empty`, o vazio mostra o `emptyTitle` das mensagens do kit.",
-      },
-    },
-  },
 });
 
 export const VazioPorFiltro = meta.story({
@@ -566,14 +497,6 @@ export const Celular = meta.story({
     },
   },
   globals: { viewport: { value: "celular", isRotated: false } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 672px de contêiner cada linha vira cartão; a ordenação vai para o seletor.",
-      },
-    },
-  },
 });
 
 /** A contagem do total, no formato do locale ("42 faturas"). */
@@ -607,27 +530,12 @@ export const FaturasComTotal = meta.story({
     await userEvent.type(canvas.getByRole("textbox", { name: "Buscar cliente" }), "Papelaria");
     await expect(await totals().findByText("6 faturas")).toBeVisible();
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O `footer` de cada coluna recebe as faturas filtradas de todas as páginas: a soma segue o filtro, não a página. No servidor, recebe só a página.",
-      },
-    },
-  },
 });
 
 export const FaturasComTotalCelular = meta.story({
   name: "Faturas com total no celular",
   args: { columns: columnsWithTotals },
   globals: { viewport: { value: "celular", isRotated: false } },
-  parameters: {
-    docs: {
-      description: {
-        story: "No cartão, a linha de total vira o cartão “Totais” no fim da lista.",
-      },
-    },
-  },
 });
 
 const longInvoices: InvoiceRow[] = invoices.slice(0, 4).map((invoice, index) => ({
@@ -645,14 +553,6 @@ const longInvoices: InvoiceRow[] = invoices.slice(0, 4).map((invoice, index) => 
 export const TextosLongos = meta.story({
   name: "Textos longos",
   args: { items: longInvoices },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Na tabela o texto longo trunca e mostra o resto no tooltip; no cartão (abaixo de 672px de contêiner), quebra quantas linhas precisar.",
-      },
-    },
-  },
 });
 
 export const TextosLongosCelular = meta.story({
@@ -676,12 +576,6 @@ export const Densidade = meta.story({
     // Três tabelas lado a lado para comparar, cada uma com a sua navegação
     // "Paginação": a repetição é da comparação, não da peça.
     a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
-    docs: {
-      description: {
-        story:
-          "`compact` é a linha mais justa; `default` (o padrão) tem mais respiro; `comfortable`, mais ainda. No cartão do celular a densidade não muda nada.",
-      },
-    },
   },
 });
 
@@ -692,14 +586,6 @@ export const ItensPorPagina = meta.story({
       <OrdersTable pageSize={50} />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O total aparece no topo e no rodapé. Com mais linhas que a tela, o rodapé (total, itens por página e paginação) fica preso à base; abaixo de 672px de contêiner (cartões) ele não fica preso e segue o fim da lista. A lista de tamanhos abre alinhada à borda inicial do seletor. Trocar o tamanho volta à página 1.",
-      },
-    },
-  },
 });
 
 export const Carregando = meta.story({
@@ -720,14 +606,6 @@ export const Carregando = meta.story({
       </section>
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Primeira carga, sem dado (`loading` sem itens): a mesma tabela, com o cabeçalho real (e o botão de ordenar) sobre até 8 linhas de esqueleto na altura da linha real, com a caixa de seleção e o botão de expandir quando há. Sem `width` nas colunas, o layout é automático e as larguras podem mudar quando as linhas chegam (ver a story Larguras declaradas). Abaixo de 672px de contêiner, cada linha do esqueleto vira o cartão, como as linhas reais.",
-      },
-    },
-  },
 });
 
 export const CarregandoCelular = meta.story({
@@ -742,14 +620,6 @@ export const CarregandoCelular = meta.story({
       />
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "No contêiner abaixo de 672px o esqueleto tem a forma do cartão real: o traço do título, um par rótulo e valor por coluna de prioridade 2, o canto do menu de ações e o pé do “Detalhes” quando a linha expande.",
-      },
-    },
-  },
 });
 
 /** Recarga ligada por botão: mostra que a barra entra e sai sem mexer nas linhas. */
@@ -769,14 +639,6 @@ function RefreshingOrders() {
 
 export const Atualizando = meta.story({
   render: () => <RefreshingOrders />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Nova busca com dado na tela (`loading` com itens): uma barra linear corre sob o cabeçalho e as linhas seguem visíveis. A barra é sobreposta, então aparecer e sumir não muda a altura de nada. Abaixo de 672px de contêiner ela fica no vão entre o total e o primeiro cartão. Com movimento reduzido, a barra fica cheia, esmaecida e parada.",
-      },
-    },
-  },
 });
 
 export const AtualizandoCelular = meta.story({
@@ -797,12 +659,4 @@ export const CarregandoDensidade = meta.story({
       ))}
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A linha do esqueleto tem a altura da linha real em cada densidade (compare com a story Densidade): a troca para o dado não muda a altura das linhas.",
-      },
-    },
-  },
 });
