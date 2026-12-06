@@ -99,7 +99,7 @@ export const CincoItens = meta.story({
     docs: {
       description: {
         story:
-          "Quatro links e o Mais em 390px: colunas iguais, rótulos inteiros, e nada pula quando o ativo (em negrito) muda. Toque em Entregas.",
+          "Quatro links e o Mais em 390px: cada coluna parte da largura do rótulo e divide a sobra, os rótulos ficam inteiros, e nada pula quando o ativo (em negrito) muda. Toque em Entregas.",
       },
     },
   },
@@ -124,11 +124,12 @@ export const CincoItens = meta.story({
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    // A largura parte do rótulo: mede só com a fonte do kit carregada.
+    await canvasElement.ownerDocument.fonts.ready;
     const widths = () => barItems(canvasElement).map((item) => item.getBoundingClientRect().width);
     const before = widths();
     await expect(before).toHaveLength(5);
-    // Colunas iguais, e nenhum rótulo cortado em 390px.
-    for (const width of before) await expect(width).toBeCloseTo(before[0]!, 0);
+    // Nenhum rótulo cortado em 390px.
     for (const label of canvasElement.querySelectorAll<HTMLElement>(
       "[data-slot=bottom-nav] .truncate",
     )) {
