@@ -230,6 +230,42 @@ describe("fronteira do pacote (dist)", () => {
     expect(missing).toEqual([]);
   });
 
+  it("a raiz não exporta peças @internal", async () => {
+    // As peças que só o kit usa (renderizadores de campo, cartão do toast, host
+    // do confirm, conteúdo de célula) seguem nos subcaminhos `components/…`, mas
+    // não entram na API da raiz: tirá-las depois seria quebra.
+    const internalNames = [
+      "TextFieldRenderer",
+      "TextareaFieldRenderer",
+      "NumberFieldRenderer",
+      "CurrencyFieldRenderer",
+      "SecretFieldRenderer",
+      "OtpFieldRenderer",
+      "DateFieldRenderer",
+      "SelectFieldRenderer",
+      "AutocompleteFieldRenderer",
+      "RadioFieldRenderer",
+      "CheckboxFieldRenderer",
+      "SwitchFieldRenderer",
+      "SliderFieldRenderer",
+      "FileFieldRenderer",
+      "ToastCard",
+      "ConfirmHost",
+      "CellContent",
+    ];
+    const root = (await import("@geminexus/reactify")) as Record<string, unknown>;
+    expect(internalNames.filter((name) => name in root)).toEqual([]);
+    // O que é público dos mesmos arquivos segue na raiz.
+    expect(typeof root.TextField).toBe("function");
+    expect(typeof root.confirm).toBe("function");
+    expect(typeof root.toast).toBe("function");
+    expect(typeof root.Toaster).toBe("function");
+    expect(typeof root.cellValue).toBe("function");
+    // Os subcaminhos seguem servindo o site e a bancada.
+    const toastModule = await import("@geminexus/reactify/components/feedback/toast/toast");
+    expect(typeof toastModule.ToastCard).toBe("function");
+  });
+
   it("o KitProvider não puxa o Zod: página que não valida não paga por ele", () => {
     const { seen, offenders } = walkStaticImports("lib/kit-provider.js", /^zod(\/|$)/);
 
