@@ -390,6 +390,17 @@ export function usageFrameSlugs(pages: readonly SourcePage[]): string[] {
   return [...new Set(slugs)];
 }
 
+/**
+ * O que das páginas decide as rotas e a lista pré-renderizada (o endereço de
+ * cada uma e o Uso de casca), em texto: no dev, quando muda, o servidor
+ * reinicia para relê-las (`content-plugin.ts`); mudar só o texto não conta.
+ */
+export function routeSignature(pages: readonly SourcePage[]): string {
+  return pages
+    .map((page) => `${page.kind}:${page.file}:${page.entry.slug}${page.usageFrame ? ":app" : ""}`)
+    .join("\n");
+}
+
 function listFiles(dir: string, accept: (file: string) => boolean): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { recursive: true, encoding: "utf8" })

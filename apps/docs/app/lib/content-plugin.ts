@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 
-import { DOC_FILE, readContent } from "./content-source.ts";
+import { DOC_FILE, readContent, routeSignature } from "./content-source.ts";
 
 const VIRTUAL_ID = "virtual:docs-content";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -15,8 +15,9 @@ const RESOLVED_SOURCES_ID = `\0${SOURCES_ID}`;
  * e o anterior/próxima leem o índice sem carregar o corpo de cada página.
  * `virtual:docs-mdx-sources` exporta `sources` (o texto de cada `.mdx`, pelo
  * caminho em `content/`), só para as rotas dos `.md` (no servidor).
- * Mudar uma página no dev invalida os dois e recarrega; criar ou apagar uma
- * reinicia o servidor (as rotas mudam). Criar ou apagar um exemplo de
+ * Mudar uma página no dev invalida os dois e recarrega; criar ou apagar uma,
+ * ou mudar o endereço ou o Uso de casca dela, reinicia o servidor (as rotas
+ * e a lista pré-renderizada mudam). Criar ou apagar um exemplo de
  * `examplesDir` também reinicia: a rota `/_exemplo/<id>` só existe com algum.
  */
 export function contentIndex(contentDir: string, examplesDir: string): Plugin {
@@ -44,8 +45,24 @@ export function contentIndex(contentDir: string, examplesDir: string): Plugin {
       return `export const entries = ${JSON.stringify(entries)};`;
     },
     configureServer(server) {
+      // As rotas e a lista pré-renderizada saem do conteúdo na partida; com
+      // `ssr: false`, o `.data` de endereço fora dela dá 404. A página que
+      // muda de endereço ou ganha o Uso de casca (`/_uso/<slug>`) reinicia.
+      let signature = routeSignature(readContent(contentDir));
       const reload = (file: string) => {
         if (!inContent(file)) return;
+        // Página no meio da edição pode não ler: o `load` acusa o erro dela.
+        let next = signature;
+        try {
+          next = routeSignature(readContent(contentDir));
+        } catch {
+          // Sem rota nova a reconhecer; segue o recarregar comum.
+        }
+        if (next !== signature) {
+          signature = next;
+          void server.restart();
+          return;
+        }
         for (const environment of Object.values(server.environments)) {
           for (const id of [RESOLVED_ID, RESOLVED_SOURCES_ID]) {
             const module = environment.moduleGraph.getModuleById(id);
