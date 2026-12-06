@@ -33,50 +33,14 @@ A mesma casca das outras receitas (`loja.tsx`), com a página em `width="narrow"
 
 O schema Zod é o contrato: valida, dá as mensagens e tipa o `onSubmit`. As seções dizem a ordem dos campos e o `colSpan` de cada um, por breakpoint.
 
-```ts
-{
-  title: "Preço e estoque",
-  fields: [
-    { name: "price", type: "currency", label: "Preço de venda", colSpan: { base: 6, md: 3 } },
-    { name: "cost", type: "currency", label: "Custo", colSpan: { base: 6, md: 3 } },
-    {
-      name: "stock",
-      type: "number",
-      label: "Estoque",
-      suffix: "un.",
-      min: 0,
-      colSpan: { base: 6, md: 3 },
-    },
+```ts file=examples/receita-cadastro/produto.ts#preco-e-estoque
+
 ```
 
 ## 3. As ações
 
 O `FormBuilder` desenha o botão de enviar (`submitLabel`) e mostra "enviando" enquanto o `onSubmit` corre. As outras ações vão em `actions`, que recebe `submitting` para travar o Cancelar durante o envio. Depois do envio, `onCreate` põe o produto no topo do catálogo e leva a tela de volta à lista.
 
-```tsx
-<FormBuilder
-  schema={productSchema}
-  headingLevel={2}
-  sections={productSections}
-  defaultValues={{ stock: 0, channels: ["site", "app"], active: true }}
-  actions={({ submitting }) => (
-    <Button variant="text" disabled={submitting} onClick={onCancel}>
-      Cancelar
-    </Button>
-  )}
-  submitLabel="Cadastrar produto"
-  onSubmit={async (product) => {
-    // No app, a chamada à API.
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    onCreate({
-      sku: product.sku,
-      name: product.name,
-      category: product.category,
-      price: product.price,
-      stock: product.stock,
-      active: product.active,
-    });
-    toast.success(`${product.name} cadastrado`);
-  }}
-/>
+```tsx file=examples/receita-cadastro/tela.example.tsx#formulario
+
 ```

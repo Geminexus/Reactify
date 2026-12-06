@@ -29,56 +29,28 @@ A tela de pedidos de uma loja: busca, filtros por situação e canal, o total do
 
 O `StoreShell` (em `loja.tsx`) junta o `KitProvider`, o `AppShell`, a `Drawer` e a `BottomNav`, com a navegação numa config só. O item ativo sai do `currentPath`; no app, o caminho e o link vêm do router.
 
-```tsx
-<StoreShell path={path} linkRenderer={linkRenderer}>
-  {path === "/pedidos" ? <OrdersPage /> : <OtherPage path={path} />}
-</StoreShell>
+```tsx file=examples/receita-lista-com-filtros/tela.example.tsx#casca
+
 ```
 
 ## 2. Os dados
 
 Cada coluna diz o tipo, e o tipo dá o desenho, a ordem e o filtro. O `footer` soma o que passa nos filtros, de todas as páginas; a busca procura nas chaves que você der.
 
-```tsx
-{
-  id: "total",
-  header: "Valor",
-  type: "number",
-  format: "currency",
-  priority: 2,
-  // O total do que passa nos filtros, de todas as páginas.
-  footer: (orders) => orders.reduce((sum, order) => sum + order.total, 0),
-},
+```tsx file=examples/receita-lista-com-filtros/tela.example.tsx#total
+
 ```
 
-```tsx
-<DataTable
-  items={orders}
-  columns={[...columns, { id: "acoes", header: "Ações", type: "actions", actions: rowActions }]}
-  search={{ placeholder: "Cliente, cidade ou número", keys: ["customer", "city", "id"] }}
-  filterFields={filterFields}
-  defaultState={{ pageSize: 10 }}
-/>
+As props da `DataTable`:
+
+```tsx file=examples/receita-lista-com-filtros/tela.example.tsx#tabela
+
 ```
 
 ## 3. As ações
 
 A ação de uma linha vai na coluna `actions`; a de várias, em `selection.bulkActions`, que recebe os ids marcados. Ação que não se aplica fica desabilitada com o motivo, e a destrutiva pede confirmação antes de rodar.
 
-```tsx
-{
-  id: "cancelar",
-  label: "Cancelar",
-  icon: <BanIcon aria-hidden />,
-  destructive: true,
-  disabled: toCancel > 0 ? false : "Os pedidos marcados já foram enviados.",
-  confirm: {
-    title: `Cancelar ${count(toCancel)}?`,
-    description: "Só os que ainda não saíram. Os itens voltam ao estoque.",
-  },
-  onSelect: () => {
-    setStatus(ids, "cancelled", cancellable);
-    clear();
-  },
-},
+```tsx file=examples/receita-lista-com-filtros/tela.example.tsx#cancelar-em-lote
+
 ```

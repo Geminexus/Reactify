@@ -36,10 +36,12 @@ export const salesByPeriod: Record<Period, Sales> = {
     ],
   },
   "30d": {
+    // #region numeros-30d
     revenue: { value: 182430, delta: 0.12 },
     orders: { value: 1248, delta: 0.08 },
     averageTicket: { value: 146.18, delta: 0.03 },
     cancelRate: { value: 0.034, delta: 0.09 },
+    // #endregion
     channels: [
       { name: "Site", share: 0.55 },
       { name: "Aplicativo", share: 0.31 },

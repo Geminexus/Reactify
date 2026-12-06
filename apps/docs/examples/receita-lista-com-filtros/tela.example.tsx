@@ -65,6 +65,7 @@ const columns: ColumnConfig<Order>[] = [
       },
     },
   },
+  // #region total
   {
     id: "total",
     header: "Valor",
@@ -74,6 +75,7 @@ const columns: ColumnConfig<Order>[] = [
     // O total do que passa nos filtros, de todas as páginas.
     footer: (orders) => orders.reduce((sum, order) => sum + order.total, 0),
   },
+  // #endregion
 ];
 
 const filterFields: DataTableFilterField<Order>[] = [
@@ -148,6 +150,7 @@ function OrdersPage() {
       }}
     >
       <DataTable
+        // #region tabela
         items={orders}
         columns={[
           ...columns,
@@ -156,6 +159,7 @@ function OrdersPage() {
         search={{ placeholder: "Cliente, cidade ou número", keys: ["customer", "city", "id"] }}
         filterFields={filterFields}
         defaultState={{ pageSize: 10 }}
+        // #endregion
         empty={{ title: "Nenhum pedido no período" }}
         emptyFiltered={{
           title: "Nenhum pedido com esses filtros",
@@ -187,6 +191,7 @@ function OrdersPage() {
                 icon: <PrinterIcon aria-hidden />,
                 onSelect: () => toast(`Etiquetas de ${count(ids.length)} na fila da impressora`),
               },
+              // #region cancelar-em-lote
               {
                 id: "cancelar",
                 label: "Cancelar",
@@ -202,6 +207,7 @@ function OrdersPage() {
                   clear();
                 },
               },
+              // #endregion
             ];
           },
         }}
@@ -213,8 +219,10 @@ function OrdersPage() {
 export default function OrdersRecipe() {
   const { path, linkRenderer } = useFakeRouter("/pedidos");
   return (
+    // #region casca
     <StoreShell path={path} linkRenderer={linkRenderer}>
       {path === "/pedidos" ? <OrdersPage /> : <OtherPage path={path} />}
     </StoreShell>
+    // #endregion
   );
 }

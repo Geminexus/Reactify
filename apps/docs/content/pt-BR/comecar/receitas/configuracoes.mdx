@@ -33,39 +33,18 @@ A mesma casca das outras receitas (`loja.tsx`), com a página em `width="narrow"
 
 O formulário é do app: `useForm` com o resolver do schema. O `FormSections` só desenha as seções e os campos. Um campo pode depender de outro: sem cartão, o parcelamento fica desabilitado.
 
-```tsx
-// O mapa de erros do kit dá as mensagens no idioma do provider.
-const { messages, locale } = useKit();
-const error = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
-const form = useForm<StoreSettings>({
-  resolver: zodResolver(settingsSchema, { error }),
-  defaultValues: savedSettings,
-});
+```tsx file=examples/receita-configuracoes/tela.example.tsx#formulario
+
 ```
 
-```tsx
-<form noValidate onSubmit={form.handleSubmit(save)}>
-  <FormSections form={form} sections={settingsSections} headingLevel={2} />
-</form>
+```tsx file=examples/receita-configuracoes/tela.example.tsx#secoes
+
 ```
 
 ## 3. As ações
 
 A `saveBar` da `Page` aparece com `dirty`. Salvar passa pelo `handleSubmit` (valida e, com erro, leva o foco ao primeiro campo); o `reset` com os valores salvos faz deles a nova base, e a barra some.
 
-```tsx
-saveBar={{
-  dirty: form.formState.isDirty,
-  // Salvar valida pelo schema; com erro, o foco vai ao primeiro campo.
-  onSave: () => form.handleSubmit(save)(),
-  onDiscard: async () => {
-    const discard = await confirm({
-      title: "Descartar as alterações?",
-      description: "As configurações voltam ao que estava salvo.",
-      confirmLabel: "Descartar",
-      destructive: true,
-    });
-    if (discard) form.reset();
-  },
-}}
+```tsx file=examples/receita-configuracoes/tela.example.tsx#barra-de-salvar
+
 ```

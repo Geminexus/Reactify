@@ -68,6 +68,7 @@ function SalesPage() {
   return (
     <Page title="Painel de vendas" description="As vendas da loja, comparadas ao período anterior.">
       <div className="flex flex-col gap-4">
+        {/* #region periodo */}
         <ButtonToggle
           label="Período"
           mandatory
@@ -75,11 +76,13 @@ function SalesPage() {
           onValueChange={([value]) => value && setPeriod(value as Period)}
           items={periods.map(({ value, label }) => ({ value, label }))}
         />
+        {/* #endregion */}
         {/* Um cartão por linha no celular, dois a partir de `sm` e quatro a partir de `xl`. */}
         <Row gap="md">
           {metrics.map((metric) => (
             <Col key={metric.label} cols={12} sm={6} xl={3}>
               <Card className="h-full">
+                {/* #region metrica */}
                 <Metric
                   label={metric.label}
                   prependIcon={metric.icon}
@@ -94,6 +97,7 @@ function SalesPage() {
                     goodWhen: metric.goodWhen ?? "up",
                   }}
                 />
+                {/* #endregion */}
               </Card>
             </Col>
           ))}
