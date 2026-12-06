@@ -25,14 +25,13 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component:
-          "`secret` (chave ou senha, só de escrita) e `file` (arquivos soltos ou escolhidos, com limites e envio por arquivo). Não mudam de layout por tela, além da altura da moldura do segredo (44px abaixo de 768px, 36px a partir dele). A visão geral está em Formulário/Campos.",
+        component: "Os campos `secret` (chave ou senha) e `file` (arquivos, com limites e envio).",
       },
     },
   },
 });
 
-export const Segredo = meta.story();
+export const Playground = meta.story();
 
 export const SegredoRevelavel = meta.story({
   name: "Segredo com mostrar",
@@ -47,8 +46,7 @@ export const SegredoRevelavel = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`revealable`: o botão "Mostrar valor" dentro da moldura deixa o texto à vista; o nome é fixo e o `aria-pressed` diz se está à vista. Só muda a exibição; o valor é o mesmo.',
+        story: "`revealable`: o botão dentro da moldura mostra e oculta o texto.",
       },
     },
   },
@@ -102,8 +100,7 @@ export const Arquivo = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Um arquivo: a área de soltar também é botão (clique, Enter ou espaço abrem o seletor do sistema). Sem `multiple`, cada escolha substitui a anterior. O valor é `FileFieldItem[]` (`File`, e `ExistingFile` na edição); o kit não sobe nada sozinho.",
+        story: "Vazio: a área de soltar, que também abre o seletor.",
       },
     },
   },
@@ -115,8 +112,7 @@ export const ArquivoCarregando = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`loading`: um traço percorre a borda da área de soltar e ela fica `aria-busy`; segue usável. Com movimento reduzido, sem traço: o fio da área passa à cor do texto.",
+        story: "`loading`: um traço percorre a borda da área de soltar, que segue usável.",
       },
     },
   },
@@ -132,8 +128,7 @@ export const ArquivosComMiniatura = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`multiple`: imagem ganha miniatura (URL de objeto, revogada quando o arquivo sai); o resto, ícone. Nome e tamanho no `locale` do `KitProvider`. Cada arquivo tem o botão de remover.",
+        story: "Com mídia: a imagem ganha miniatura; o resto, ícone.",
       },
     },
   },
@@ -164,8 +159,7 @@ export const ArquivosComLimites = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`accept`, `maxSize` e `maxFiles`: o arquivo recusado fica na lista com o próprio erro (o limite formatado) e fora do valor; os demais entram. Nenhum some em silêncio.",
+        story: "Erro por arquivo: o recusado fica na lista com o motivo, fora do valor.",
       },
     },
   },
@@ -213,8 +207,7 @@ export const ArquivosComUpload = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`upload(file, onProgress)`: cada arquivo aceito sobe ao entrar, com barra de progresso. Se a promessa rejeitar, o arquivo mostra o erro e "Tentar de novo" (aqui, o de "falha" no nome cai uma vez). Enquanto houver envio em andamento ou que falhou, "Validar" não envia: o campo mostra o motivo.',
+        story: "Enviando e com falha: progresso por arquivo e “Tentar de novo”.",
       },
     },
   },
@@ -265,8 +258,7 @@ export const AnexoJaEnviado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Edição de uma fatura com o PDF que já está no servidor: o `ExistingFile` (`name`, `url`, `size` opcional) aparece na lista com link para a nova aba e botão de remover. Não passa por `upload`, `accept` nem `maxSize`, e conta no `maxFiles`.",
+        story: "O `ExistingFile` do servidor aparece com link e remover.",
       },
     },
   },
@@ -280,8 +272,7 @@ export const AnexoCompacto = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`layout: "input"`: uma moldura de campo com os nomes dos arquivos e o botão "Escolher arquivo", para formulário denso. A lista com remover, progresso e erro segue sob a moldura. O padrão é `"dropzone"`. A moldura recebe a parte `box` da chave `Field`; `dropzone` só vale na área de soltar.',
+        story: '`layout: "input"`: a moldura de campo no lugar da área de soltar.',
       },
     },
   },
@@ -314,8 +305,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "As partes próprias do arquivo (`fileFieldParts`, chave `FileField`): `dropzone`, a área de soltar, e `file`, cada arquivo da lista (aceito ou recusado). Rótulo, ajuda e erro seguem a chave `Field`. O `secret` não tem partes próprias: usa só as da moldura. Não muda de layout por largura: o nome longo quebra dentro do item.",
+        story: "`classNames` em `dropzone` e `file`; o nome longo quebra dentro do item.",
       },
     },
   },

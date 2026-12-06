@@ -38,13 +38,13 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "`select`, `autocomplete`, `checkbox`, `switch`, `radio` e `slider`. As opções têm 44px de área de toque abaixo de 768px (`md`). O slider com mais de 3 marcas rotuladas mostra só o primeiro e o último rótulo abaixo de 768px. A visão geral está em Formulário/Campos.",
+          "Os campos de escolha: `select`, `autocomplete`, `checkbox`, `switch`, `radio` e `slider`.",
       },
     },
   },
 });
 
-export const Select = meta.story();
+export const Playground = meta.story();
 
 /** Produtos do catálogo, como a API os devolve: `id` numérico e a categoria. */
 const catalog = [
@@ -114,8 +114,7 @@ export const SelectMultiploComGrupos = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'Produtos da API com `id` numérico, que volta número no envio. `group` junta por categoria, `description` traz o SKU e `disabled` trava o sem estoque. Com `multiple`, o gatilho mostra 2 rótulos e "+N".',
+        story: "Com `multiple`, `group` e uma opção `disabled`: o gatilho mostra 2 rótulos e “+N”.",
       },
     },
   },
@@ -166,8 +165,7 @@ export const AutocompleteOpcaoIndisponivel = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "A opção sem estoque aparece, mas não se escolhe: o título esmaece e a descrição, com o motivo, fica legível.",
+        story: "A opção desabilitada esmaece o título; a descrição, com o motivo, fica legível.",
       },
     },
   },
@@ -178,8 +176,7 @@ export const Autocomplete = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`loadOptions` com 400ms de rede fictícia: a busca roda ao abrir a lista e a cada tecla, a moldura fica `loading` enquanto a resposta mais recente não chega e uma resposta antiga nunca troca a lista.",
+        story: "Com `loadOptions` (400ms de rede fictícia): a moldura carrega a cada busca.",
       },
     },
   },
@@ -194,8 +191,7 @@ export const AutocompleteMultiplo = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`multiple`: cada escolha vira um Chip; o fechar do Chip tira o valor. Com `options`, o texto digitado filtra a lista fixa.",
+        story: "`multiple`: cada escolha vira um Chip com fechar.",
       },
     },
   },
@@ -279,8 +275,7 @@ export const AutocompleteRenderItem = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`renderItem(option, { selected, active })` desenha a opção; aqui, um `ListItem` com ícone ou com uma caixa de marcar visual. O papel de opção e o teclado continuam do campo.",
+        story: "`renderItem` desenha a opção: com ícone ou com uma caixa de marcar visual.",
       },
     },
   },
@@ -344,8 +339,7 @@ export const AutocompleteTags = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`allowCreate` com `multiple`: um texto que não é rótulo de opção ganha o item “Criar”, escolhido por seta, clique ou Enter; a criada fica na lista, marcada.",
+        story: "`allowCreate` com `multiple`: o texto novo vira etiqueta e fica na lista, marcado.",
       },
     },
   },
@@ -363,25 +357,6 @@ export const Radio = meta.story({
 
 export const Slider = meta.story({
   args: { ...oneField("slider"), defaultValues: { slider: 15 } },
-});
-
-// Radio: o indicador cresce ao trocar de opção (duração rápida, curva de entrada) e o anterior sai mais curto.
-export const RadioTransicao = meta.story({
-  name: "Radio com transição",
-  args: { ...oneField("radio"), defaultValues: { radio: "pickup" } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("radio", { name: /Expressa/ }));
-    await expect(canvas.getByRole("radio", { name: /Expressa/ })).toBeChecked();
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Ao trocar de opção, o ponto do indicador cresce de 50% a 100% com fade e a cor do aro troca, na duração `fast` e na curva de entrada; o ponto da opção anterior sai na duração `press` e na curva de saída. Sem deslocar nada no layout. Com movimento reduzido, a troca é direta.",
-      },
-    },
-  },
 });
 
 const noticeSchema = z.object({ channels: z.array(z.string()) });
@@ -428,51 +403,7 @@ export const CanaisDeAviso = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Com `options`, o checkbox vira um grupo e o valor é a lista dos `value` marcados. `inline` põe as opções em linha a partir de `md`; no celular seguem em coluna, com 44px de alvo.",
-      },
-    },
-  },
-});
-
-const orderTypeSchema = z.object({ invoice: z.string().optional() });
-
-export const SimOuNao = meta.story({
-  name: "Sim ou não (radio em linha)",
-  render: () => (
-    <FormBuilder
-      schema={orderTypeSchema}
-      sections={[
-        {
-          fields: [
-            {
-              type: "radio",
-              name: "invoice",
-              label: "Emitir nota fiscal?",
-              inline: true,
-              options: [
-                { value: "yes", label: "Sim" },
-                { value: "no", label: "Não" },
-              ],
-            },
-          ],
-        },
-      ]}
-      defaultValues={{ invoice: "yes" }}
-      onSubmit={fn(async () => {})}
-      submitLabel="Validar"
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("radio", { name: "Não" }));
-    await expect(canvas.getByRole("radio", { name: "Não" })).toBeChecked();
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`inline` no radio: as opções ficam lado a lado a partir de `md` (768px) e em coluna abaixo disso.",
+        story: "Checkbox em grupo, em linha a partir de `md`, com uma opção desabilitada.",
       },
     },
   },
@@ -529,8 +460,7 @@ export const ClientesComLimite = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`maxChips` mostra os primeiros chips e junta o resto num botão “+N”, que abre a lista. `filter` próprio acha o cliente também pelo CNPJ da descrição; `minQueryLength` faz o mesmo papel para `loadOptions`, segurando a busca até o texto ter o tamanho dado.",
+        story: "Muitas escolhas: `maxChips` junta o resto num botão “+N”.",
       },
     },
   },
@@ -605,8 +535,7 @@ export const SliderMarcas = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`marks` desenha a régua com rótulos opcionais (abaixo de 768px, com mais de 3 rótulos, só o primeiro e o último). `snap` prende o valor às marcas. `range` dá dois polegares e um valor `[de, até]`. O balão do valor aparece ao arrastar, ao passar o mouse e ao focar pelo teclado; `showValue="always"` o deixa sempre à vista.',
+        story: "As variantes do slider: `marks`, `snap`, `range` e `showValue`.",
       },
     },
   },
@@ -641,8 +570,7 @@ export const DescontoEmPorcentagem = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`formatValue` troca o texto do balão (aqui, `30%`); sem ele, vale o número formatado pelo `locale`.",
+        story: "`formatValue` troca o texto do balão (aqui, `30%`).",
       },
     },
   },
@@ -728,8 +656,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Partes próprias de cada tipo, na config, somadas às da moldura (`fieldParts`): `select` com `popup` e `option` (`SelectField`); `autocomplete` com `popup`, `option`, `chip` e `empty` (`AutocompleteField`); `radio` com `option` (`RadioField`); `slider` com `track`, `indicator` e `thumb` (`SliderField`); `checkbox` e `switch` com `control`, a caixa e o interruptor (`CheckboxField` e `SwitchField`). Nos padrões, cada tipo tem a própria chave. A régua do slider tem a altura no prefixo `data-horizontal:`, e a classe própria usa o mesmo prefixo. As opções têm 44px abaixo de 768px (`md`) e 32px a partir dele.",
+        story: "`classNames` nas partes próprias de cada tipo, somadas às da moldura.",
       },
     },
   },

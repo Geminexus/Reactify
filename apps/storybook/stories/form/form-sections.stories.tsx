@@ -191,24 +191,7 @@ const meta = preview.type<{ args: CustomerFormArgs & { form?: never } }>().meta(
   parameters: {
     docs: {
       description: {
-        component: `As seções e a grade do \`FormBuilder\` dentro do formulário do app: o app tem o \`useForm\`, o \`<form>\`, o resolver e o botão; o kit desenha os campos, que escrevem no \`form\` dele.
-
-**Quando usar**
-- Formulário que o app já controla com o \`useForm\` dele (validação própria, envio próprio, estado compartilhado com outras partes da tela).
-- Campos do kit num formulário que mistura blocos escritos à mão.
-
-**Quando não usar**
-- Cadastro e edição comuns: use o \`FormBuilder\`, que valida pelo schema, marca o obrigatório e cuida do envio e do erro do servidor.
-- Dentro de um diálogo: use o \`FormDialog\`.
-
-**O que fica com o app**
-- Valores iniciais, modo de validação e o vazio de texto (\`""\` fica \`""\`).
-- \`show\` só esconde: o schema do app decide se o campo escondido valida.
-- O envio de arquivo funciona, mas não bloqueia o envio do app.
-
-**Responsividade**
-- A partir de 768px (\`md\`): grade de 12 colunas, e o \`colSpan\` de cada campo vale.
-- Abaixo de 768px: uma coluna, cada campo na linha inteira.`,
+        component: "As seções e a grade do `FormBuilder` dentro do `useForm` e do `<form>` do app.",
       },
     },
   },
@@ -222,8 +205,7 @@ export const DentroDoFormDoApp = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Enviar pelo botão do app com erro abre a seção recolhida, faz os campos com erro tremerem e leva o foco ao primeiro.",
+        story: "Erro no envio do app: abre a seção recolhida e leva o foco ao primeiro erro.",
       },
     },
   },

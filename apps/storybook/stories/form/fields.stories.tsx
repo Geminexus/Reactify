@@ -9,9 +9,8 @@ import { categoryOptions, searchPeople } from "./product-form.fixtures";
 import preview from "../../.storybook/preview";
 
 /*
- * Visão geral dos 14 tipos de campo: todos juntos, a moldura, os estados e o
- * celular. Cada grupo de tipo tem a própria página: "Texto e número",
- * "Escolha", "Data" e "Segredo e arquivo".
+ * Os 14 tipos de campo juntos: a moldura, os estados e o celular. O guia de
+ * cada família mora no site.
  */
 const meta = preview.meta({
   title: "Formulário/Campos",
@@ -40,21 +39,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Os 14 tipos de campo do \`FormBuilder\`, sobre os primitivos do kit. O tipo vem da config (\`type\`); um tipo sem entrada no registro não compila. Cada grupo tem a própria página: Texto e número, Escolha, Data, Segredo e arquivo.
-
-**Quando usar**
-- \`text\`/\`textarea\`: texto livre; \`text\` com \`mask\` para documento, telefone ou CEP. \`number\`: inteiro ou decimal com setas. \`currency\`: dinheiro, guardado como número. \`slider\`: faixa contínua com o número à vista.
-- \`otp\`: código de verificação de N dígitos.
-- \`select\` e \`radio\`: escolha única (\`radio\` até ~5 opções, à vista). \`autocomplete\`: escolha com busca, numa lista fixa (\`options\`) ou buscada no servidor (\`loadOptions\`); com \`multiple\`, várias, em chips; com \`allowCreate\`, tags livres.
-- \`checkbox\`: aceite ou opção que vale ao salvar. \`switch\`: liga um comportamento. \`date\`: data sem hora, digitada ou no calendário (ou um intervalo, com \`range\`). \`secret\`: chave ou senha, só de escrita. \`file\`: arquivos soltos ou escolhidos, com limites e, se quiser, envio por arquivo.
-
-**Quando não usar**
-- Campo solto fora de formulário: use os primitivos (\`Input\`, \`Select\`…).
-
-**Responsividade**
-- Abaixo de 768px (\`md\`): a moldura tem 44px de altura (48px em \`comfortable\`) e o texto, 16px, para o celular não dar zoom ao focar. Opções de select, autocomplete, radio, checkbox e switch têm 44px de área de toque.
-- A partir de 768px: a moldura tem 36px (40px em \`comfortable\`, 32px em \`compact\`) e o texto volta ao tamanho do corpo.
-- Slider com mais de 3 marcas rotuladas mostra só o primeiro e o último rótulo abaixo de 768px.`,
+        component: "Os 14 tipos de campo do `FormBuilder`, escolhidos pelo `type` da config.",
       },
     },
   },
@@ -96,6 +81,7 @@ export const Celular = meta.story({
 const statesSchema = z.object({
   normal: z.string().optional(),
   readonly: z.string().optional(),
+  disabled: z.string().optional(),
   loading: z.string().optional(),
   invalid: z.email("Use um e-mail válido."),
   filledReadonly: z.number().optional(),
@@ -105,10 +91,17 @@ type StatesValues = z.infer<typeof statesSchema>;
 
 const statesSections: FormSection<StatesValues>[] = [
   {
-    title: "Normal, só leitura e carregando",
+    title: "Normal, só leitura, desabilitado e carregando",
     fields: [
       { type: "text", name: "normal", label: "Razão social", colSpan: 12 },
       { type: "text", name: "readonly", label: "Código do cliente", readonly: true },
+      {
+        type: "text",
+        name: "disabled",
+        label: "Limite aprovado",
+        disabled: true,
+        hint: "Só o financeiro altera o limite.",
+      },
       {
         type: "text",
         name: "loading",
@@ -152,6 +145,7 @@ export const Estados = meta.story({
       defaultValues={{
         normal: "Papelaria Central Ltda.",
         readonly: "CLI-00731",
+        disabled: "R$ 15.000,00",
         loading: "01310100",
         invalid: "financeiro@",
         filledReadonly: 18,
@@ -171,7 +165,7 @@ export const Estados = meta.story({
     docs: {
       description: {
         story:
-          "Os estados de um campo com moldura: normal, só leitura (`readonly`, fio tracejado, segue focável), carregando (`loading`, traço na borda e `aria-busy`, segue editável) e com erro (ícone e texto, depois de enviar). A config não desabilita um campo: o que não se edita é `readonly`, que continua legível; o `disabled` fica nos primitivos.",
+          "Normal, só leitura, desabilitado com o motivo na ajuda, carregando e com erro depois de enviar.",
       },
     },
   },
@@ -287,7 +281,7 @@ const frameSections: FormSection<FrameValues>[] = [
   },
 ];
 
-export const Moldura = meta.story({
+export const Variantes = meta.story({
   render: () => (
     <FormBuilder
       schema={frameSchema}
@@ -299,8 +293,7 @@ export const Moldura = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "A moldura dos campos de texto: `variant` (`outlined` ou `filled`), `density`, `rounded` e os ícones `prependIcon`/`appendIcon`, que ficam dentro da moldura; clicar no ícone foca o campo. Checkbox, switch, radio e slider não têm moldura.",
+        story: "A moldura: `variant`, `density`, `rounded` e os ícones dentro dela.",
       },
     },
   },
@@ -391,8 +384,7 @@ export const Carregando = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`loading` nos campos com moldura: um traço percorre a borda, no raio da moldura (no `filled`, só no fio de baixo), e o controle fica `aria-busy`. O campo segue editável. Com movimento reduzido, sem traço: o fio da moldura passa à cor do texto (no `filled`, só o de baixo). Checkbox, switch, radio e slider não têm moldura nem `loading`.",
+        story: "`loading`: um traço percorre a borda e o controle fica `aria-busy`, editável.",
       },
     },
   },
@@ -465,8 +457,7 @@ export const SoLeitura = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`readonly` não esmaece (diferente de desabilitado): o campo segue legível, focável e com o valor selecionável, mas não edita. A moldura troca o fio cheio pelo tracejado e perde a sombra; o botão de limpar some. Vale para text, textarea, number, autocomplete, date e secret.",
+        story: "`readonly`: legível e focável, com o fio tracejado e sem o botão de limpar.",
       },
     },
   },

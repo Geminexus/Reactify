@@ -9,7 +9,6 @@ import {
   savedProduct,
 } from "./product-form.fixtures";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
-import type { CustomFieldProps } from "@geminexus/reactify/components/form/field-types";
 import {
   FormBuilder,
   type FormBuilderProps,
@@ -121,26 +120,14 @@ const meta = preview.meta({
     classNames: {
       control: false,
       description:
-        "Classes por parte (`formBuilderParts`: `section`, `error`, `actions`, `submit` e, na seção repetível, `repeatItem`, `repeatItemTitle`, `repeatAdd`), somadas às do kit e às dos padrões (chave `FormBuilder`). Os campos se customizam pela config (`className` e `classNames`, chave `Field` e a do tipo). Exemplo em Exemplos › Customizado.",
+        "Classes por parte (`formBuilderParts`: `section`, `error`, `actions`, `submit` e, na seção repetível, `repeatItem`, `repeatItemTitle`, `repeatAdd`), somadas às do kit e às dos padrões (chave `FormBuilder`). Os campos se customizam pela config (`className` e `classNames`, chave `Field` e a do tipo). Exemplo na story Customizado.",
     },
   },
   parameters: {
     docs: {
       description: {
-        component: `Formulário montado a partir de seções e campos tipados, validado pelo schema Zod, com react-hook-form por baixo. A tela nunca chama \`useForm\`.
-
-**Quando usar**
-- Formulário repetitivo de cadastro e edição (produtos, clientes, fornecedores, endereços).
-- Erro do servidor por campo: o app consumidor converte a resposta de erro da API dele em \`FormSubmitError\`.
-
-**Quando não usar**
-- Formulário com lógica entre campos além de mostrar ou esconder: escreva à mão com os campos do kit.
-- Dentro de um diálogo: use o \`FormDialog\`, que já protege contra perder alterações.
-
-**Responsividade**
-- A partir de 768px (\`md\`): grade de 12 colunas, e o \`colSpan\` de cada campo vale.
-- Abaixo de 768px: uma coluna, cada campo na linha inteira; os controles têm 44px de altura (36px a partir de 768px).
-- O título da seção recolhível e o cabeçalho do item repetível têm 44px de área de toque abaixo de 640px (\`sm\`).`,
+        component:
+          "O formulário inteiro por configuração: seções, campos tipados e validação pelo schema zod.",
       },
     },
   },
@@ -166,8 +153,7 @@ export const Edicao = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Produto já salvo: o formulário abre com os valores guardados. O token do fornecedor é só de escrita: vem vazio e só muda se alguém digitar.",
+        story: "Produto já salvo: o formulário abre com os valores guardados.",
       },
     },
   },
@@ -191,8 +177,7 @@ export const EdicaoComCarga = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "O produto vem do servidor ao abrir (`loadDefaults`): o esqueleto ocupa o lugar dos campos até os valores chegarem. O que chega não conta como alteração.",
+        story: "Carregando: o esqueleto ocupa o lugar dos campos até o `loadDefaults` responder.",
       },
     },
   },
@@ -235,46 +220,7 @@ export const ErroDoServidor = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "O servidor recusou: o erro de `name` aparece no campo; o de um campo que o formulário não tem vai para o topo.",
-      },
-    },
-  },
-});
-
-const conditionalSchema = z.object({
-  name: z.string().min(1),
-  invoiceByEmail: z.boolean().optional(),
-  invoiceEmail: z.email("Use um e-mail válido."),
-});
-
-export const CampoCondicional = meta.story({
-  name: "Campo condicional",
-  args: schemaArgs({
-    schema: conditionalSchema,
-    defaultValues: { name: "Loja Centro", invoiceByEmail: false },
-    onSubmit: fn(async () => {}),
-    submitLabel: "Salvar",
-    sections: [
-      {
-        fields: [
-          { type: "text", name: "name", label: "Filial" },
-          { type: "switch", name: "invoiceByEmail", label: "Enviar a nota fiscal por e-mail" },
-          {
-            type: "text",
-            name: "invoiceEmail",
-            label: "E-mail para a nota",
-            show: (values) => values.invoiceByEmail === true,
-          },
-        ],
-      },
-    ],
-  }),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`show` é uma função pura dos valores. Escondido, o campo sai da validação: aqui dá para salvar sem e-mail até ligar a opção.",
+        story: "O servidor recusou: o erro aparece no campo, e o sem campo vai para o topo.",
       },
     },
   },
@@ -299,234 +245,6 @@ export const Celular = meta.story({
     docs: {
       description: {
         story: "Abaixo de 768px: uma coluna, campos na linha inteira e controles de 44px.",
-      },
-    },
-  },
-});
-
-// Controle próprio de quem usa o kit: agenda em cron, com atalhos. O campo
-// de texto leva o `id` (recebe o rótulo do FormBuilder) e cita a ajuda e os
-// erros que o FormBuilder desenha em volta (`describedBy`).
-const cronPresets = [
-  { label: "Todo dia às 8h", value: "0 8 * * *" },
-  { label: "Segunda às 9h", value: "0 9 * * 1" },
-  { label: "De hora em hora", value: "0 * * * *" },
-];
-
-function CronField({
-  id,
-  name,
-  value,
-  onChange,
-  onBlur,
-  error,
-  describedBy,
-  readonly,
-}: CustomFieldProps) {
-  const cron = typeof value === "string" ? value : "";
-  return (
-    <div className="flex flex-col gap-2">
-      <input
-        id={id}
-        name={name}
-        value={cron}
-        readOnly={readonly}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className="h-11 rounded-sm border border-input bg-transparent px-2.5 font-mono text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush aria-invalid:border-destructive md:h-9 md:text-body"
-      />
-      <div className="flex flex-wrap gap-2">
-        {cronPresets.map((preset) => (
-          <Button
-            key={preset.value}
-            size="sm"
-            variant={cron === preset.value ? "tonal" : "outlined"}
-            aria-pressed={cron === preset.value}
-            onClick={() => onChange(preset.value)}
-          >
-            {preset.label}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Controle que desenha o próprio rótulo, a ajuda e os erros
-// (`customErrorHandling`).
-function SlugField({ id, value, onChange, onBlur, error }: CustomFieldProps) {
-  const slug = typeof value === "string" ? value : "";
-  return (
-    <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border p-3">
-      <label htmlFor={id} className="text-ui text-foreground">
-        Endereço público
-      </label>
-      <div className="flex items-center gap-1 font-mono text-ui text-muted-foreground">
-        <span>loja.exemplo.com/p/</span>
-        <input
-          id={id}
-          value={slug}
-          onChange={(event) => onChange(event.target.value)}
-          onBlur={onBlur}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-own-error` : undefined}
-          className="min-w-0 flex-1 rounded-xs border-b border-input bg-transparent text-foreground outline-none focus-visible:border-ring focus-visible:focus-outline-flush"
-        />
-      </div>
-      {error && (
-        <ul id={`${id}-own-error`} className="text-ui text-destructive">
-          {error.map((message) => (
-            <li key={message}>{message}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-const customSchema = z.object({
-  schedule: z.string().regex(/^(\S+ ){4}\S+$/, "Use as 5 partes do cron, como 0 8 * * *."),
-  slug: z
-    .string()
-    .min(3, "Use ao menos 3 caracteres.")
-    .regex(/^[a-z0-9-]*$/, "Use só letras minúsculas, números e hífen."),
-});
-
-export const CampoCustomizado = meta.story({
-  name: "Campo customizado",
-  args: schemaArgs({
-    schema: customSchema,
-    defaultValues: { schedule: "0 8 * * *", slug: "" },
-    onSubmit: fn(async () => {}),
-    submitLabel: "Salvar",
-    sections: [
-      {
-        fields: [
-          {
-            type: "text",
-            name: "schedule",
-            label: "Agenda do relatório de vendas",
-            hint: "Minuto, hora, dia, mês e dia da semana; ou um atalho.",
-            component: CronField,
-          },
-          {
-            type: "text",
-            name: "slug",
-            label: "Endereço público",
-            component: SlugField,
-            customErrorHandling: true,
-          },
-        ],
-      },
-    ],
-  }),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Qualquer campo aceita `component`. A agenda usa a moldura do FormBuilder (rótulo ligado ao `id`, ajuda e erros); o endereço, com `customErrorHandling`, desenha os próprios. O valor passa pelo formulário nos dois: validação, estado de alterado e `show`.",
-      },
-    },
-  },
-});
-
-const sectionsSchema = z.object({
-  name: z.string().min(1),
-  email: z.email("Use um e-mail válido."),
-  phone: z.string().optional(),
-  street: z.string().min(1),
-  city: z.string().min(1),
-});
-
-export const Secoes = meta.story({
-  name: "Seções aninhadas e recolhíveis",
-  args: schemaArgs({
-    schema: sectionsSchema,
-    defaultValues: { name: "", email: "", phone: "", street: "", city: "" },
-    onSubmit: fn(async () => {}),
-    submitLabel: "Salvar",
-    sections: [
-      {
-        title: "Responsável",
-        description: "Quem recebe os pedidos desta filial.",
-        fields: [{ type: "text", name: "name", label: "Nome" }],
-        sections: [
-          {
-            title: "Contato",
-            collapsible: true,
-            fields: [
-              { type: "text", name: "email", label: "E-mail", colSpan: 6 },
-              { type: "text", name: "phone", label: "Telefone", mask: "phone", colSpan: 6 },
-            ],
-          },
-          {
-            title: "Endereço",
-            description: "Recolhida, a seção mantém os valores e segue validando.",
-            collapsible: true,
-            fields: [
-              { type: "text", name: "street", label: "Rua", colSpan: 8 },
-              { type: "text", name: "city", label: "Cidade", colSpan: 4 },
-            ],
-          },
-        ],
-      },
-    ],
-  }),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Seções dentro de seções, com título e descrição opcionais. Na recolhível, o título é o botão (`aria-expanded`). Recolher é só visual: enviar com erro numa seção recolhida a abre e leva o foco ao campo.",
-      },
-    },
-  },
-});
-
-const repeatSchema = z.object({
-  contacts: z
-    .array(
-      z.object({
-        name: z.string().min(1),
-        email: z.email("Use um e-mail válido."),
-      }),
-    )
-    .min(1),
-});
-
-export const SecaoRepetivel = meta.story({
-  name: "Seção repetível",
-  args: schemaArgs({
-    schema: repeatSchema,
-    onSubmit: fn(async () => {}),
-    submitLabel: "Salvar",
-    sections: [
-      {
-        title: "Contatos de cobrança",
-        description: "De 1 a 3 pessoas recebem a fatura e o aviso de atraso.",
-        fields: [
-          {
-            type: "repeat",
-            name: "contacts",
-            min: 1,
-            max: 3,
-            addLabel: "Adicionar contato",
-            renderItemTitle: ({ index }) => `Contato ${index + 1}`,
-            fields: [
-              { type: "text", name: "name", label: "Nome", colSpan: 6 },
-              { type: "text", name: "email", label: "E-mail", colSpan: 6 },
-            ],
-          },
-        ],
-      },
-    ],
-  }),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Cada item fica em `contacts.índice.campo`. O remover some no `min` e o adicionar, no `max`. Adicionar leva o foco ao primeiro campo do item novo; remover, ao item anterior.",
       },
     },
   },
@@ -557,25 +275,7 @@ export const ErrosEmpilhados = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'Com vários erros, o campo mostra o primeiro e o selo "+N", que abre os demais num popover. O leitor de tela ouve todos pela descrição do campo.',
-      },
-    },
-  },
-});
-
-export const Tremor = meta.story({
-  name: "Tremor no envio com erro",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar produto" }));
-    await expect(canvas.getByRole("textbox", { name: "Nome" })).toHaveFocus();
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Enviar com erro faz os campos com erro tremerem uma vez (320ms) e leva o foco ao primeiro. Cada envio com erro treme de novo; o erro que aparece ao digitar, não. No movimento reduzido não há tremor.",
+        story: "Com vários erros, o campo mostra o primeiro e o selo “+N” com os demais.",
       },
     },
   },
@@ -658,7 +358,27 @@ export const DesabilitadoESoLeitura = meta.story({
     docs: {
       description: {
         story:
-          "O CNPJ fica desabilitado enquanto o tipo é pessoa física (`disabled` é uma função dos valores, como o `show`), e o valor segue no envio. O botão alterna o `readonly` do formulário: os campos viram só leitura e o botão de salvar some. As observações são só leitura por campo.",
+          "O CNPJ fica desabilitado, com o motivo na ajuda, enquanto o tipo é pessoa física; o botão alterna o `readonly` do formulário.",
+      },
+    },
+  },
+});
+
+export const Customizado = meta.story({
+  args: {
+    defaultValues: savedProduct,
+    submitLabel: "Salvar produto",
+    className: "rounded-lg border border-border bg-card p-4 md:p-6",
+    classNames: {
+      section: "gap-5",
+      actions: "border-t border-border pt-4",
+      submit: "w-full sm:w-auto sm:min-w-40",
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "`className` no `<form>` e `classNames` em `section`, `actions` e `submit`.",
       },
     },
   },

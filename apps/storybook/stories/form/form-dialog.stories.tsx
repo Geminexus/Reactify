@@ -1,6 +1,5 @@
 import { useState, type ComponentProps } from "react";
 import { fn } from "storybook/test";
-import { z } from "zod";
 
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { confirm } from "@geminexus/reactify/components/feedback/confirm-dialog/confirm-dialog";
@@ -11,7 +10,7 @@ import {
   savedProduct,
   type ProductFormValues,
 } from "./product-form.fixtures";
-import { FormDialog, type FormDialogProps } from "@geminexus/reactify/components/form/form-dialog";
+import { FormDialog } from "@geminexus/reactify/components/form/form-dialog";
 import { FormSubmitError } from "@geminexus/reactify/components/form/form-submit-error";
 import preview from "../../.storybook/preview";
 
@@ -135,21 +134,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Formulário num diálogo (bottom-sheet no celular): abre com valores iniciais, inclusive assíncronos, envia, trata etapas e pede "Descartar alterações?" antes de fechar com algo preenchido sem o Cancelar (Esc, clique fora, o X, arrastar o sheet). O Cancelar e o envio bem-sucedido fecham sem perguntar; \`confirmOnClose={false}\` desliga.
-
-**Quando usar**
-- Criar ou editar um item sem sair da lista (produto, cliente, endereço).
-- Cadastro em etapas curtas, com \`steps\`.
-
-**Quando não usar**
-- Formulário longo, que a pessoa preenche aos poucos: faça uma página com \`FormBuilder\`.
-- Pergunta de sim ou não: use \`confirm()\`.
-
-**Responsividade**
-- Abaixo de 768px (\`md\`): bottom sheet com alça, que arrasta para maximizar ou fechar; os campos ficam em uma coluna.
-- A partir de 768px de tela: caixa centrada, e o \`colSpan\` dos campos vale (pela tela, não pela caixa; com \`breakpointsOf="container"\` ele segue a caixa, que no tamanho \`lg\` não chega a 768px).
-
-O gesto "voltar" do celular não é interceptado: o kit não conhece o histórico do navegador.`,
+        component:
+          "Formulário num diálogo (bottom sheet no celular), com etapas e aviso antes de descartar alterações.",
       },
     },
   },
@@ -245,8 +231,7 @@ export const EdicaoComExcluir = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`actions` entra no rodapé, antes do Cancelar. Ação destrutiva pede confirmação com `confirm()`; o app fecha o diálogo (`open` controlado) só se a pessoa confirmar.",
+        story: "Destrutivo: o Excluir do rodapé pede confirmação antes de fechar.",
       },
     },
   },
@@ -265,8 +250,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "`className` e `classNames` vão ao `Dialog` como vieram (as partes são as `dialogParts`): aqui cabeçalho e rodapé ganham fio e o título fica em negrito. Valem também as chaves `Dialog` e `FormDialog` do `KitProvider.defaults` e do `KitDefaults`; as partes do formulário de dentro vão em `formClassNames`.",
+        story: "`classNames` do `Dialog`: fio no cabeçalho e no rodapé, título em negrito.",
       },
     },
   },
@@ -278,8 +262,7 @@ export const AlteracaoNaoSalva = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'Preencha um campo e tente fechar: Esc, clique fora, o X e arrastar o sheet pedem "Descartar alterações?". "Continuar editando" volta ao formulário com o que foi digitado; o Cancelar fecha direto.',
+        story: "Preencha um campo e tente fechar: o diálogo pergunta antes de descartar.",
       },
     },
   },
@@ -336,102 +319,7 @@ export const Etapas = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Próximo, ou Enter num campo, valida só a etapa atual e avança; o envio só acontece na última etapa.",
-      },
-    },
-  },
-});
-
-const deliverySchema = z.object({
-  recipient: z.string().min(1, "Informe quem recebe."),
-  phone: z.string().min(10, "Informe o telefone com DDD."),
-  zipCode: z.string().length(8, "O CEP tem 8 dígitos."),
-  street: z.string().min(1, "Informe a rua."),
-  number: z.string().min(1, "Informe o número."),
-  complement: z.string().optional(),
-  window: z.enum(["morning", "afternoon", "evening"]),
-  deliverOn: z.date({ error: "Escolha a data." }),
-  instructions: z.string().max(200).optional(),
-});
-
-/**
- * O FormDialog é genérico no schema, e a meta fixa o do produto. A story com
- * outro schema confere os args contra o schema dela aqui e só então entra na
- * meta: no runtime os args são os mesmos.
- */
-function schemaArgs<S extends z.ZodObject>(args: Partial<FormDialogProps<S>>) {
-  return args as unknown as Partial<ProductFormDialogProps>;
-}
-
-export const EntregaEmEtapas = meta.story({
-  name: "Agendar entrega em etapas",
-  args: schemaArgs({
-    onOpenChange: fn(),
-    title: "Agendar entrega",
-    description: "Pedido 10.482 · 3 volumes",
-    submitLabel: "Agendar entrega",
-    schema: deliverySchema,
-    defaultValues: { window: "morning" },
-    onSubmit: fn(async () => {
-      await wait(800);
-    }),
-    steps: [
-      { title: "Destinatário", sectionIds: ["recipient"] },
-      { title: "Endereço", sectionIds: ["address"] },
-      { title: "Janela", sectionIds: ["window"] },
-    ],
-    sections: [
-      {
-        id: "recipient",
-        title: "Quem recebe",
-        fields: [
-          { type: "text", name: "recipient", label: "Nome", colSpan: 7 },
-          { type: "text", name: "phone", label: "Telefone", mask: "phone", colSpan: 5 },
-        ],
-      },
-      {
-        id: "address",
-        title: "Endereço",
-        fields: [
-          { type: "text", name: "zipCode", label: "CEP", mask: "cep", colSpan: 4 },
-          { type: "text", name: "street", label: "Rua", colSpan: 8 },
-          { type: "text", name: "number", label: "Número", colSpan: 4 },
-          { type: "text", name: "complement", label: "Complemento", colSpan: 8 },
-        ],
-      },
-      {
-        id: "window",
-        title: "Data e janela",
-        fields: [
-          { type: "date", name: "deliverOn", label: "Entregar em" },
-          {
-            type: "radio",
-            name: "window",
-            label: "Janela",
-            options: [
-              { value: "morning", label: "Manhã", description: "Das 8h às 12h." },
-              { value: "afternoon", label: "Tarde", description: "Das 13h às 18h." },
-              { value: "evening", label: "Noite", description: "Das 18h às 21h." },
-            ],
-          },
-          {
-            type: "textarea",
-            name: "instructions",
-            label: "Recado ao entregador",
-            rows: 2,
-            counter: 200,
-          },
-        ],
-      },
-    ],
-  }),
-  render: (args) => <Demo {...args} trigger="Agendar entrega" />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Três etapas com campos variados: máscara de telefone e CEP, data, escolha à vista e observação com contador. Cada etapa valida só os próprios campos; Voltar mantém o que foi digitado.",
+        story: "Em etapas: Próximo valida só a etapa atual; o envio fica na última.",
       },
     },
   },
