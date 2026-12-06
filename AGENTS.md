@@ -397,13 +397,25 @@ os testes das stories; o site é onde mora o guia.
   frontmatter `title`, `description`, `section` e `order`. Página de
   componente é `componentes/<slug>.doc.tsx`, com `defineComponentDoc`; família
   de primitivos é `primitivos/<slug>.doc.ts`, com `definePrimitiveFamily`. O
-  menu lê `name`, `slug`, `category` e `summary` do código sem rodá-lo: os
-  quatro são texto literal.
+  menu lê `name`, `slug`, `category`, `summary`, `title` e o `name` de cada
+  membro (`members[].name`) do código sem rodá-lo: todos são texto literal.
+- **Molde da página** (`app/doc/define.ts`). Toda página de componente leva
+  `thumbnail` (e `thumbnailScale`, opcional): a peça viva que o catálogo
+  desenha em HTML estático no build, inerte; um `<a>` ou um `<h1>` nela
+  reprova o build (sem `href`; título por `slots.title`). `members` são as
+  peças agrupadas, um `###` cada e também listadas em `api`, com `thumbnail`
+  própria ou a da página; `related` é o "Veja também". Casca no Uso usa
+  `usage.layout: "app"` e `usage.codeProps` (as props fixas do preview, em
+  código). Nenhum Uso ou Anatomia desenha um segundo `<h1>`: a `Page` ali
+  também usa `slots.title`.
 - **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
   de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e
-  os monta com `exampleRef()`. O kit entra só por `@geminexus/reactify` (ou
-  `/primitives`), como no app de quem copia o código. Os outros arquivos da
-  pasta são dados e peças do exemplo.
+  os monta com `exampleRef(id, arquivos, { layout, width })`: `layout: "app"`
+  desenha sempre no `iframe` de `/_exemplo/<id>`, e `width` (`"mobile"`,
+  `"tablet"` ou `"desktop"`, o padrão) é a largura com que a moldura abre. O
+  kit entra só por `@geminexus/reactify` (ou `/primitives`), como no app de
+  quem copia o código, sem classe de breakpoint do Tailwind (use as props
+  `Responsive`). Os outros arquivos da pasta são dados e peças do exemplo.
 - **Textos da interface** em `app/i18n/<idioma>.ts`; nada fixo no componente
   do site.
 - **Categorias** em `componentCategories` (`app/catalog/categories.ts`): peça
@@ -437,9 +449,9 @@ Para dar página a um componente:
 2. Escreva os exemplos em `examples/<slug>/`, com dados plausíveis do domínio
    genérico.
 3. Crie `content/pt-BR/componentes/<slug>.doc.tsx` com `defineComponentDoc`
-   (modelo: `button.doc.tsx`): `name`, `slug`, `category`, `summary`, o
-   playground (`usage`), as peças da `api`, a anatomia e o guia com os
-   exemplos.
+   (modelo: `button.doc.tsx`): `name`, `slug`, `category`, `summary`, a
+   `thumbnail`, o playground (`usage`), as peças da `api` (e os `members`), a
+   anatomia, o guia com os exemplos e o `related`.
 4. Veja em `make docs:up` (claro e escuro, 390, 820 e 1440) e rode
    `make code:verify` e `make docs:build`; mexeu numa jornada, também
    `make test:docs`.
@@ -525,6 +537,10 @@ reproduz, visto falhar antes.
   `NPM_TOKEN=<token> make release:npm-bootstrap` (em container, sem `~/.ssh`). O script
   não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele
   imprime os comandos da tag para o host no fim. Depois o `release.yml` assume.
+  Ao publicar pela primeira vez, volte `gate:changeset` ao `GATE_STEPS` do
+  `Makefile`. Os 15 changesets em `.changeset/` são de antes da pausa da
+  regra: o primeiro CHANGELOG não lista o que veio depois (como a saída do
+  `FormBody` da API pública).
 - O `release.yml` e o `pages.yml` só rodam com as variáveis do repositório
   `RELEASE_ENABLED` e `PAGES_ENABLED` em `true`: o dono liga cada uma quando
   publicar.

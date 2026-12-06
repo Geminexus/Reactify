@@ -64,8 +64,9 @@ Poucos testes, úteis e rápidos: a esteira não pode atrasar o desenvolvimento.
   `make storybook:tools ARGS="test run --changed"`. Nada de suíte inteira nem e2e
   no `pre-commit`.
 - **Suíte cheia no `pre-push`:** `make gate:full`. Não há CI (os workflows
-  ficam atrás de `CI_ENABLED`): o gate local é o que vale, changeset incluído
-  (`make gate:changeset`).
+  ficam atrás de `CI_ENABLED`): o gate local é o que vale. Até
+  a primeira publicação não há changeset; o `gate:changeset` fica fora do
+  `gate:full` e se religa na publicação.
 - **Orçamento:** o `make gate:full` fica em até 1,2× a linha de base medida no
   início do programa da vitrine (2m47s, medida com a máquina carregada; com
   carga normal e as stories só no claro, a referência prática é 2m12s), e o
