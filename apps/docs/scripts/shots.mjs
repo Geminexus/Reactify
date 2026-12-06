@@ -11,7 +11,8 @@
 //
 // Antes de abrir o navegador, espera o site responder estável (duas respostas
 // 200 seguidas, sem 5xx) por até WAIT segundos. Depois de capturar, reprova a
-// página vazia.
+// página vazia, a miniatura do catálogo que estoura o quadro e o conteúdo
+// escondido numa área que rola na horizontal sem sinal visível.
 //
 // Variáveis: PAGES (obrigatória, caminhos separados por espaço), WIDTHS
 // (padrão "390 820 1440"), THEMES (padrão "light dark"), BASE (padrão
@@ -56,6 +57,8 @@ export function notesOf({
   clips = [],
   collapses = [],
   empty,
+  thumbnails = [],
+  hiddenScrolls = [],
 }) {
   const notes = [];
   if (status >= 400) notes.push(`HTTP ${status}`);
@@ -74,6 +77,16 @@ export function notesOf({
   if (collapses.length > 0) {
     notes.push(
       `${collapses.length} contêiner(es) sem largura: ${collapses.slice(0, 3).join("; ")}${collapses.length > 3 ? "…" : ""}`,
+    );
+  }
+  if (thumbnails.length > 0) {
+    notes.push(
+      `${thumbnails.length} miniatura(s) estouram o quadro: ${thumbnails.slice(0, 3).join("; ")}${thumbnails.length > 3 ? "…" : ""}`,
+    );
+  }
+  if (hiddenScrolls.length > 0) {
+    notes.push(
+      `${hiddenScrolls.length} rolagem(ns) lateral(is) sem sinal (conteúdo escondido sem esmaecimento, barra nem botão): ${hiddenScrolls.slice(0, 3).join("; ")}${hiddenScrolls.length > 3 ? "…" : ""}`,
     );
   }
   if (errors.length > 0) notes.push(`${errors.length} erro(s) no console: ${errors[0]}`);
@@ -140,6 +153,8 @@ function clipped() {
     const style = globalThis.getComputedStyle(element);
     if (!["hidden", "clip"].includes(style.overflowX)) continue;
     if (element.closest("[data-slot=truncated-text]")) continue;
+    // O quadro da miniatura tem teste próprio (`overflowingThumbnails`).
+    if (element.getAttribute("data-slot") === "thumbnail-frame") continue;
     if (element.getClientRects().length === 0) continue;
     // Escondido até o foco (o link de pular, o `sr-only`): o recorte o some inteiro.
     if (style.clip.startsWith("rect(0") || style.clipPath.startsWith("inset(50%")) continue;
@@ -188,6 +203,64 @@ function contentOf() {
     if (visible > 0) break;
   }
   return { text, height, visible };
+}
+
+// A miniatura do catálogo que passa do quadro: a peça já reduzida (o
+// retângulo com a escala) maior que o quadro em alguma direção.
+function overflowingThumbnails() {
+  const found = [];
+  for (const frame of globalThis.document.querySelectorAll("[data-slot=thumbnail-frame]")) {
+    const piece = frame.querySelector("[data-slot=thumbnail-piece]");
+    if (!piece || frame.getClientRects().length === 0) continue;
+    const box = frame.getBoundingClientRect();
+    const rect = piece.getBoundingClientRect();
+    const over = Math.max(
+      box.left - rect.left,
+      rect.right - box.right,
+      box.top - rect.top,
+      rect.bottom - box.bottom,
+    );
+    if (over <= 1) continue;
+    const card = frame.closest("a") ?? frame.parentElement;
+    const name = (card?.querySelector("code")?.textContent ?? "?").trim();
+    found.push(`${name} (${Math.round(over)}px)`);
+  }
+  return found;
+}
+
+// Área que rola na horizontal com conteúdo escondido e nenhum sinal de que há
+// mais: sem barra de rolagem (`scrollbar-width: none`), sem esmaecimento
+// (`mask-image` nela ou num ancestral próximo) e sem marca de ponta
+// (`data-overflow-start`/`-end`, o que liga o esmaecimento e os botões). Quem
+// sinaliza (Tabs, ButtonToggle, Stepper compact, a tabela com barra) passa.
+function hiddenScrolls() {
+  const found = [];
+  const masked = (element) => {
+    for (let node = element, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
+      const style = globalThis.getComputedStyle(node);
+      const mask = style.maskImage || style.webkitMaskImage || "none";
+      if (mask !== "none") return true;
+      if (node.hasAttribute("data-overflow-start") || node.hasAttribute("data-overflow-end")) {
+        return true;
+      }
+    }
+    return false;
+  };
+  for (const element of globalThis.document.querySelectorAll("body *")) {
+    if (element.clientWidth <= 2 || element.scrollWidth <= element.clientWidth + 1) continue;
+    const style = globalThis.getComputedStyle(element);
+    if (!["auto", "scroll"].includes(style.overflowX)) continue;
+    if (element.getClientRects().length === 0) continue;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)) continue;
+    // A casca que rola a página inteira não é área escondida.
+    if (element === globalThis.document.scrollingElement) continue;
+    if (style.scrollbarWidth !== "none") continue;
+    if (masked(element)) continue;
+    const text = (element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+    const name = element.getAttribute("data-slot") ?? element.tagName.toLowerCase();
+    found.push(`${name} "${text}" (${element.scrollWidth - element.clientWidth}px)`);
+  }
+  return found;
 }
 
 // Espera cada iframe da página (os exemplos) terminar de carregar e hidratar.
@@ -239,13 +312,17 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
     // exemplo em iframe.
     const clips = [];
     const collapses = [];
+    const scrolls = [];
     for (const frame of tab.frames()) {
       const found = await frame.evaluate(clipped).catch(() => []);
       const where = frame === tab.mainFrame() ? "" : `[${new URL(frame.url()).pathname}] `;
       clips.push(...found.map((item) => `${where}${item}`));
       const narrow = await frame.evaluate(collapsed).catch(() => []);
       collapses.push(...narrow.map((item) => `${where}${item}`));
+      const hidden = await frame.evaluate(hiddenScrolls).catch(() => []);
+      scrolls.push(...hidden.map((item) => `${where}${item}`));
     }
+    const thumbnails = await tab.evaluate(overflowingThumbnails);
     const empty = emptyReason(page, await tab.evaluate(contentOf));
     total = Math.min(
       Math.max(total, await tab.evaluate(() => globalThis.document.documentElement.scrollHeight)),
@@ -269,6 +346,8 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       clips,
       collapses,
       empty,
+      thumbnails,
+      hiddenScrolls: scrolls,
     });
     return { file, tiles: tiles.length, notes };
   } finally {
@@ -355,7 +434,9 @@ async function main() {
     }
     process.exit(1);
   }
-  console.log("\nNenhuma página vazia, rolagem lateral, rolagem dupla, corte nem erro de console.");
+  console.log(
+    "\nNenhuma página vazia, rolagem lateral, rolagem dupla, corte, rolagem sem sinal, miniatura estourada nem erro de console.",
+  );
 }
 
 const contentTypes = {

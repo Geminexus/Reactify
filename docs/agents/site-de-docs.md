@@ -16,7 +16,9 @@ os testes das stories; o site é onde mora o guia.
   membro (`members[].name`) do código sem rodá-lo: todos são texto literal.
 - **Molde da página** (`app/doc/define.ts`). Toda página de componente leva
   `thumbnail` (e `thumbnailScale`, opcional): a peça viva que o catálogo
-  desenha em HTML estático no build, inerte; página sem ela, ou com um `<a>`
+  desenha em HTML estático no build, inerte, e reduz no navegador até caber
+  no quadro (`thumbnailScale` é só o teto; a miniatura que ainda estoura, o
+  `make docs:shots PAGES="/componentes"` acusa); página sem ela, ou com um `<a>`
   ou um `<h1>` nela, reprova o build (sem `href`; título por
   `slots.title`). `members` são as peças agrupadas, um `###` cada e também
   listadas em `api`, com `thumbnail` própria ou a da página; `related` é o
