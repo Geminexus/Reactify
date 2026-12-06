@@ -142,9 +142,11 @@ code\:lint: tools-image ## ESLint do pacote e dos apps
 # paralelo lint, tipos, `docs:check` e os testes do que não foi commitado
 # (REF=HEAD; REF=origin/main cobre a branch inteira). `PATHS="a b/"` restringe
 # formato, lint, erros de tipo e testes aos seus caminhos: o modo de quem
-# divide a árvore com outro agente.
+# divide a árvore com outro agente. `--init`: o `bash` não é o PID 1 do
+# container, então o TERM de um `timeout` (o hook de Stop usa um) derruba o
+# container, que não segue formatando a árvore depois.
 check\:fast: tools-image ## Ciclo rápido: formata o que mudou, lint, tipos, conteúdo do site e testes do afetado (PATHS="…" restringe)
-	$(HRUN) -e REF -e PATHS="$(PATHS)" $(TOOLS_IMAGE) bash scripts/check-fast.sh
+	$(HRUN) --init -e REF -e PATHS="$(PATHS)" $(TOOLS_IMAGE) bash scripts/check-fast.sh
 
 fmt\:changed: tools-image ## Formata só os arquivos que mudaram desde REF (origin/main)
 	$(RUN) -e REF=$(or $(REF),origin/main) $(TOOLS_IMAGE) bash scripts/check-fast.sh fmt
@@ -199,9 +201,9 @@ test\:types-consumer: code\:build ## Compila um consumidor dos tipos publicados 
 # Playground: app consumidor que resolve o pacote só pelo `exports` (o `dist`).
 # O `vite preview` do teste sobe na 16107 dentro do container, sem publicar.
 test\:playground: code\:build ## Build da lib, tsc e vite build do playground, e e2e (Playwright)
-	$(PNPM) --filter $(PLAYGROUND) run typecheck
-	$(PNPM) --filter $(PLAYGROUND) run build
-	$(RUN) $(TOOLS_IMAGE) timeout 300 pnpm --filter $(PLAYGROUND) run test:e2e
+	$(HPNPM) --filter $(PLAYGROUND) run typecheck
+	$(HPNPM) --filter $(PLAYGROUND) run build
+	$(HRUN) $(TOOLS_IMAGE) timeout 300 pnpm --filter $(PLAYGROUND) run test:e2e
 
 # Site: as jornadas críticas (navegação, componente, busca, tema e idioma), em
 # paralelo, sobre o build do e2e (`apps/docs/build-e2e`: base `/Reactify/` do
@@ -303,10 +305,14 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 	$(RUN) -p $(DOCS_PORT):$(DOCS_PORT) $(TOOLS_IMAGE) \
 	  pnpm --filter $(DOCS) run dev
 
+# A pasta de build é uma só: dois `docs:build` ao mesmo tempo esperam um pelo
+# outro na trava de `.cache/`. A trava fica na árvore, não no /tmp: é a pasta
+# desta árvore que se protege, e no /tmp o `fs.protected_regular` nega abrir a
+# trava que outro usuário criou.
 # `DOCS_SITE_URL=https://…` (opcional) põe a origem publicada nos links do
 # `llms.txt` e dos `.md` (absolutos, como o llmstxt.org pede); sem ela, relativos.
-docs\:build: tools-image ## Gera o site estático, um HTML por rota (apps/docs/build/client)
-	$(HRUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
+docs\:build: tools-image .cache ## Gera o site estático, um HTML por rota (apps/docs/build/client)
+	flock .cache/docs-build.lock $(HRUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
 # O guia do agente (qual peça usar para quê, com o import e o exemplo mínimo)
 # sai das páginas de componente: o build grava o `guia-do-agente.md`, e o
@@ -343,10 +349,10 @@ docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build
 # (~1 min a mais), imune ao dev compilando sob carga.
 SHOTS_ENV = -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" -e BASE="$(BASE)" \
 	-e FULL="$(FULL)" -e JOBS="$(JOBS)" -e WAIT="$(WAIT)"
-docs\:shots: tools-image ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar"; STATIC=1 sobre o build)
+docs\:shots: tools-image .cache ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar"; STATIC=1 sobre o build)
 	@test -n "$(PAGES)" || { echo 'uso: make docs:shots PAGES="/componentes/page /comecar"'; exit 1; }
 ifeq ($(STATIC),1)
-	flock /tmp/reactify-docs-shots-build.lock $(HRUN) $(SHOTS_ENV) -e STATIC_DIR=apps/docs/build-shots/client \
+	flock .cache/docs-shots-build.lock $(HRUN) $(SHOTS_ENV) -e STATIC_DIR=apps/docs/build-shots/client \
 	  $(TOOLS_IMAGE) bash -c 'DOCS_BUILD_DIR=build-shots pnpm --filter $(DOCS) run build > .cache/shots-build.log 2>&1 || \
 	  { tail -n 40 .cache/shots-build.log; exit 1; }; node apps/docs/scripts/shots.mjs'
 else

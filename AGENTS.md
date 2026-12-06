@@ -101,7 +101,12 @@ dia:
 - **Fila e teto de memória.** Os alvos pesados (testes, build, tipos,
   `check:fast`, `docs:shots`, `storybook:tools` com `test`) entram numa fila da
   máquina: no máximo `HEAVY_SLOTS` (padrão 2) ao mesmo tempo, os outros
-  esperam (`scripts/heavy-slot.sh`). Todo container tem teto de memória
+  esperam (`scripts/heavy-slot.sh`). A fila é da máquina, comum a todos os
+  usuários (`/tmp/reactify-heavy-slots`, modo 1777); `HEAVY_WAIT=<s>` dá prazo
+  à espera (desiste com o código 75 e diz por quê), e lugar que não abre
+  avisa a causa e roda sem fila. Travas de uma pasta da árvore ficam na
+  árvore, não no /tmp (o `docs:build` usa `.cache/docs-build.lock`: dois ao
+  mesmo tempo esperam um pelo outro). Todo container tem teto de memória
   (`TOOLS_MEMORY`, padrão 8g), inclusive a bancada e o site de dev (o teto
   vale a partir do próximo `make storybook:up`/`docs:up`); o
   `storybook:tools ARGS="test …"` roda sem a bancada e leva o Chromium junto
