@@ -410,8 +410,10 @@ os testes das stories; o site é onde mora o guia.
   também usa `slots.title`.
 - **Exemplos** em `examples/<slug>/<nome>.example.tsx`, com `export default`
   de um componente; o id é `<slug>-<nome>`. A página os importa com `?raw` e
-  os monta com `exampleRef(id, arquivos, { layout, width })`: `layout: "app"`
-  desenha sempre no `iframe` de `/_exemplo/<id>`, e `width` (`"mobile"`,
+  os monta com `exampleRef(id, arquivos, { layout, width, height })`:
+  `layout: "app"` desenha sempre no `iframe` de `/_exemplo/<id>`, com
+  `height` `"fill"` (padrão: 640 px, para a casca e a raiz `h-full`) ou
+  `"content"` (até o conteúdo, com teto de 640 px), e `width` (`"mobile"`,
   `"tablet"` ou `"desktop"`, o padrão) é a largura com que a moldura abre. O
   kit entra só por `@geminexus/reactify` (ou `/primitives`), como no app de
   quem copia o código, sem classe de breakpoint do Tailwind (use as props

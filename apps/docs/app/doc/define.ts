@@ -4,7 +4,7 @@ import { apiDocNames } from "../api/api-doc";
 import { exampleSource } from "../lib/example-source";
 import type { TocItem } from "../lib/mdx-toc";
 import type { ComponentGroupId } from "../lib/sections";
-import type { ExampleWidth } from "../page/example-target";
+import type { AppHeight, ExampleWidth } from "../page/example-target";
 import { exampleIdSet, loadExample } from "./examples";
 import { primitiveAnchor } from "./primitive-family";
 
@@ -56,11 +56,19 @@ export interface ExampleRef {
    * quadro ocupa a coluna. Padrão `"desktop"`.
    */
   width?: ExampleWidth;
+  /**
+   * Só no `layout: "app"`: `"fill"` (padrão) dá ao quadro a altura de tela
+   * (640 px), para a casca (`AppShell`) e a tela que rola por dentro (raiz
+   * com `h-full`); `"content"` vai até o conteúdo, com teto de 640 px, e rola
+   * o que passar (uma `Page` solta, um formulário).
+   */
+  height?: AppHeight;
 }
 
-/** O que o `exampleRef` aceita além dos arquivos: o layout, ou ele e a largura inicial. */
+/** O que o `exampleRef` aceita além dos arquivos: o layout, ou ele, a largura inicial e a altura do app. */
 export type ExampleRefOptions =
-  ExampleRef["layout"] | { layout?: ExampleRef["layout"]; width?: ExampleWidth };
+  | ExampleRef["layout"]
+  | { layout?: ExampleRef["layout"]; width?: ExampleWidth; height?: AppHeight };
 
 /** Uma subseção do Guia: título, uma frase (Markdown em linha) e o exemplo. */
 export interface DocSection {
@@ -180,7 +188,11 @@ export function exampleRef(
   options?: ExampleRefOptions,
 ): ExampleRef {
   // A forma string (só o layout) é a assinatura antiga, mantida.
-  const { layout, width = "desktop" } = typeof options === "object" ? options : { layout: options };
+  const {
+    layout,
+    width = "desktop",
+    height,
+  } = typeof options === "object" ? options : { layout: options };
   return {
     id,
     load: () => loadExample(id),
@@ -191,6 +203,7 @@ export function exampleRef(
     })),
     layout,
     width,
+    height: layout === "app" ? (height ?? "fill") : undefined,
   };
 }
 

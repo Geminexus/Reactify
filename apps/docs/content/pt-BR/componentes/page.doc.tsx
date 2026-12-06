@@ -185,7 +185,7 @@ export default defineComponentDoc({
       example: exampleRef(
         "page-cabecalho-da-fatura",
         { "cabecalho-da-fatura.tsx": cabecalhoDaFatura },
-        "app",
+        { layout: "app", height: "content" },
       ),
     },
   ],
@@ -201,7 +201,7 @@ export default defineComponentDoc({
             "itens-do-pedido.tsx": itensDoPedido,
             "pedido.ts": pedido,
           },
-          "app",
+          { layout: "app", height: "content" },
         ),
       },
       {
@@ -210,13 +210,17 @@ export default defineComponentDoc({
         example: exampleRef(
           "page-cliente-com-abas",
           { "cliente-com-abas.tsx": clienteComAbas },
-          "app",
+          { layout: "app", height: "content" },
         ),
       },
       {
         title: "Largura",
         text: "`width` limita o conteúdo e o centra: `full` (padrão) ocupa tudo, `contained` vai até 1152px e `narrow` até 768px, bom para ajustes e formulários; num quadro mais estreito que 1152px, `contained` ocupa o mesmo que `full`. As calhas laterais (16px abaixo de 768px, `md`; 32px dele para cima) ficam fora do limite.",
-        example: exampleRef("page-largura", { "largura.tsx": largura }, "app"),
+        example: exampleRef(
+          "page-largura",
+          { "largura.tsx": largura },
+          { layout: "app", height: "content" },
+        ),
       },
       {
         title: "Cabeçalho preso",
@@ -233,7 +237,7 @@ export default defineComponentDoc({
         example: exampleRef(
           "page-politica-de-frete",
           { "politica-de-frete.tsx": politicaDeFrete },
-          "app",
+          { layout: "app", height: "content" },
         ),
       },
       {
