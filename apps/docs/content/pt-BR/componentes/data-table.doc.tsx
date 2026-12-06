@@ -175,10 +175,19 @@ export default defineComponentDoc({
   },
   a11y: {
     keys: [
-      { keys: ["Tab"], action: "Leva às linhas da página: elas são uma parada só." },
+      {
+        keys: ["Tab"],
+        action:
+          "Leva às linhas da página: elas são uma parada só. Com linhas expansíveis, o botão de expandir de cada linha também é uma parada.",
+      },
       { keys: ["↑", "↓", "Home", "End"], action: "Andam entre as linhas." },
       { keys: ["Espaço"], action: "Marca ou desmarca a linha focada, com seleção." },
       { keys: ["Enter"], action: "Abre a linha focada (`itemHref` ou `onItemClick`)." },
+      { keys: ["→"], action: "Leva ao menu de ações da linha, que fica fora do Tab." },
+      {
+        keys: ["←", "Esc"],
+        action: "Volta do menu de ações à linha (o Esc com o menu aberto só o fecha).",
+      },
     ],
     notes: [
       "Cada linha tem `aria-selected`; a caixa e o radio da seleção ficam fora do Tab, e a linha é a parada.",

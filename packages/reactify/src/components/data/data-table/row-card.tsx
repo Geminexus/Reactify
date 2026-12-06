@@ -490,6 +490,7 @@ export function RowCard<R>({
   rowId,
   focus,
   clickHintId,
+  hasActions,
   fixedLayout,
   classNames,
 }: {
@@ -526,6 +527,8 @@ export function RowCard<R>({
   focus: Pick<ReturnType<typeof useRowFocus>, "tabIndexOf" | "onRowFocus" | "onRowKeyDown">;
   /** Id da pista de teclado da tabela (`RowClickHint`). */
   clickHintId?: string;
+  /** A linha tem ao menos uma ação visível no menu (o → leva a ele). */
+  hasActions: boolean;
   /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
   fixedLayout?: boolean;
   /** As partes `row`, `card`, `cell` e `expanded` da `DataTable`. */
@@ -534,8 +537,6 @@ export function RowCard<R>({
   const panelId = useId();
   const colSpan = columns.length + (selectionMode ? 1 : 0) + (renderExpanded ? 1 : 0);
   const menuColumn = cardMenuColumn(columns);
-  // Com coluna de ações, a linha é focável mesmo sem abrir nem marcar.
-  const hasActions = columns.some((column) => column.type === "actions");
   const isExpanded = !!renderExpanded && expanded;
   const isSelected = !!selectionMode && selected;
   return (

@@ -288,3 +288,61 @@ describe("DataTable: menu de ações da linha", () => {
     expect(tabStops()).toEqual([]);
   });
 });
+
+describe("DataTable: pista e foco da linha com ações", () => {
+  const actionsColumn: ColumnConfig<TaskRow> = {
+    id: "actions",
+    header: "Ações",
+    type: "actions",
+    actions: (item) =>
+      item.id === "t2"
+        ? [{ id: "edit", label: "Editar", show: false, onSelect: vi.fn() }]
+        : [{ id: "edit", label: "Editar", onSelect: vi.fn() }],
+  };
+
+  function description(element: HTMLElement): string {
+    const ids = (element.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
+    return ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+  }
+
+  it("a linha com ações descreve a seta para a direita", () => {
+    render(<Tasks columns={[...columns, actionsColumn]} />);
+    expect(description(row("Tarefa 1"))).toContain("Seta para a direita");
+  });
+
+  it("todo aria-describedby aponta para um id que existe (item com e sem destino)", () => {
+    render(
+      <Tasks
+        columns={[...columns, actionsColumn]}
+        itemHref={(item) => (item.id === "t1" ? undefined : `/tarefas/${item.id}`)}
+      />,
+    );
+    for (const candidate of bodyRows()) {
+      const id = candidate.getAttribute("aria-describedby");
+      if (id) expect(document.getElementById(id)).not.toBeNull();
+    }
+    expect(description(row("Tarefa 3"))).toContain("Seta para a direita");
+  });
+
+  it("linha sem ação visível não é focável por causa da coluna de ações", () => {
+    render(<Tasks columns={[...columns, actionsColumn]} />);
+    expect(row("Tarefa 2")).not.toHaveAttribute("tabindex");
+    expect(row("Tarefa 1")).toHaveAttribute("tabindex", "0");
+  });
+
+  it("Esc no gatilho fechado devolve o foco à linha sem impedir o Esc de fora", async () => {
+    const user = userEvent.setup();
+    const outer = vi.fn();
+    render(
+      // O ouvinte no document faz o papel da sobreposição em volta (o Dialog fecha por ele).
+      <div onKeyDown={(event) => outer(event.defaultPrevented)}>
+        <Tasks columns={[...columns, actionsColumn]} />
+      </div>,
+    );
+    row("Tarefa 1").focus();
+    await user.keyboard("{ArrowRight}");
+    await user.keyboard("{Escape}");
+    expect(row("Tarefa 1")).toHaveFocus();
+    expect(outer).toHaveBeenLastCalledWith(false);
+  });
+});
