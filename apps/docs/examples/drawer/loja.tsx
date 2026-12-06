@@ -54,9 +54,45 @@ export const navegacao: NavConfig = [
         children: [
           { id: "rotas", label: "Rotas de hoje", href: "/entregas" },
           { id: "ocorrencias", label: "Ocorrências", href: "/entregas/ocorrencias", badge: 2 },
+          {
+            // Terceiro nível: um grupo de links dentro do grupo.
+            id: "transportadoras",
+            label: "Transportadoras",
+            children: [
+              {
+                id: "contratos",
+                label: "Contratos",
+                href: "/entregas/transportadoras/contratos",
+              },
+              { id: "fretes", label: "Tabela de frete", href: "/entregas/transportadoras/fretes" },
+            ],
+          },
         ],
       },
-      { id: "estoque", label: "Estoque", icon: <BoxesIcon aria-hidden />, href: "/estoque" },
+      {
+        id: "estoque",
+        label: "Estoque",
+        icon: <BoxesIcon aria-hidden />,
+        badge: 4,
+        children: [
+          { id: "posicao", label: "Posição do estoque", href: "/estoque" },
+          { id: "movimentacoes", label: "Movimentações", href: "/estoque/movimentacoes" },
+          {
+            id: "inventario",
+            label: "Inventário",
+            badge: 4,
+            children: [
+              { id: "contagens", label: "Contagens abertas", href: "/estoque/inventario" },
+              {
+                id: "divergencias",
+                label: "Divergências",
+                href: "/estoque/inventario/divergencias",
+                badge: 4,
+              },
+            ],
+          },
+        ],
+      },
       { id: "faturas", label: "Faturas", icon: <FileTextIcon aria-hidden />, href: "/faturas" },
     ],
   },
@@ -278,6 +314,84 @@ const telas: Record<string, { titulo: string; resumo: string; linhas: Linha[] }>
         detalhe: "Café Serra Azul · paga 05/12",
         valor: "R$ 2.180,50",
         status: { texto: "Paga", cor: "success" },
+      },
+    ],
+  },
+  "/entregas/transportadoras/contratos": {
+    titulo: "Contratos",
+    resumo: "3 transportadoras · 1 contrato vence em janeiro",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Expresso Serrano",
+        detalhe: "Capital e região metropolitana · até 30/06",
+        status: { texto: "Vigente", cor: "success" },
+      },
+      {
+        id: "b",
+        titulo: "TransMinas Cargas",
+        detalhe: "Interior · até 15/01",
+        status: { texto: "Renovar", cor: "warning" },
+      },
+    ],
+  },
+  "/entregas/transportadoras/fretes": {
+    titulo: "Tabela de frete",
+    resumo: "Valores por faixa de peso · atualizada em 01/12",
+    linhas: [
+      { id: "a", titulo: "Até 5 kg", detalhe: "Capital", valor: "R$ 18,90" },
+      { id: "b", titulo: "De 5 a 30 kg", detalhe: "Capital", valor: "R$ 34,50" },
+      { id: "c", titulo: "Acima de 30 kg", detalhe: "Capital", valor: "R$ 1,40/kg" },
+    ],
+  },
+  "/estoque/movimentacoes": {
+    titulo: "Movimentações",
+    resumo: "Hoje · 38 entradas e 112 saídas",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Entrada · NF 88.412",
+        detalhe: "Café torrado em grãos 1 kg",
+        valor: "+60 un.",
+      },
+      { id: "b", titulo: "Saída · pedido #4821", detalhe: "Açúcar cristal 5 kg", valor: "−12 un." },
+    ],
+  },
+  "/estoque/inventario": {
+    titulo: "Contagens abertas",
+    resumo: "2 contagens em andamento",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Corredor A · secos",
+        detalhe: "Iniciada às 7h · 84 de 120 itens",
+        status: { texto: "Em contagem", cor: "progress" },
+      },
+      {
+        id: "b",
+        titulo: "Câmara fria",
+        detalhe: "Agendada para 16h",
+        status: { texto: "Agendada", cor: "info" },
+      },
+    ],
+  },
+  "/estoque/inventario/divergencias": {
+    titulo: "Divergências",
+    resumo: "4 itens com diferença na última contagem",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Farinha de trigo 1 kg",
+        detalhe: "FAR-1KG · sistema 96, contado 90",
+        valor: "−6 un.",
+        status: { texto: "Revisar", cor: "warning" },
+      },
+      {
+        id: "b",
+        titulo: "Óleo de soja 900 ml",
+        detalhe: "OLE-900 · sistema 40, contado 42",
+        valor: "+2 un.",
+        status: { texto: "Revisar", cor: "warning" },
       },
     ],
   },

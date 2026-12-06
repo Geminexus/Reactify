@@ -30,6 +30,19 @@ const navegacao: NavConfig = [
         children: [
           { id: "rotas", label: "Rotas de hoje", href: "/entregas" },
           { id: "ocorrencias", label: "Ocorrências", href: "/entregas/ocorrencias", badge: 2 },
+          {
+            // Terceiro nível: abre dentro do grupo, com um fio que liga os links a ele.
+            id: "transportadoras",
+            label: "Transportadoras",
+            children: [
+              {
+                id: "contratos",
+                label: "Contratos",
+                href: "/entregas/transportadoras/contratos",
+              },
+              { id: "fretes", label: "Tabela de frete", href: "/entregas/transportadoras/fretes" },
+            ],
+          },
         ],
       },
       {
@@ -45,7 +58,7 @@ const navegacao: NavConfig = [
 
 export default function ListaDeNavegacao() {
   return (
-    <AppDeExemplo inicial="/entregas/ocorrencias">
+    <AppDeExemplo inicial="/entregas/transportadoras/contratos">
       {() => (
         // A mesma navegação da Drawer, num painel próprio: o ativo sai do `currentPath`.
         <div className="w-64 rounded-lg border border-border bg-sidebar p-2">
