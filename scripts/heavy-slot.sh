@@ -74,7 +74,9 @@ open_slot() {
     # tocar no arquivo dele.
     (umask 000 && set -C && : >"$file") 2>/dev/null
   fi
-  [ -O "$file" ] && chmod 666 "$file" 2>/dev/null
+  # Só arquivo regular que não seja link: na pasta compartilhada, um lugar
+  # trocado por symlink levaria o `chmod` ao arquivo para onde ele aponta.
+  [ -f "$file" ] && [ ! -L "$file" ] && [ -O "$file" ] && chmod 666 "$file" 2>/dev/null
   { exec {fd}<"$file"; } 2>/dev/null
 }
 

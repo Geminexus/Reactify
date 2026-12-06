@@ -218,8 +218,15 @@ describe("fronteira do pacote (dist)", () => {
       if (modules.get(from)?.[name] === undefined) missing.push(`${name} (${from})`);
     }
 
-    // Prova de que a tabela foi lida: ela tem dezenas de linhas.
+    // Prova de que a tabela foi lida inteira: toda linha de peça (começa por
+    // "| `") casou o formato. Uma linha em outro formato sumiria em silêncio.
+    const generated = guide.slice(
+      guide.indexOf("<!-- guia-do-agente:inicio -->"),
+      guide.indexOf("<!-- guia-do-agente:fim -->"),
+    );
+    const pieceLines = generated.split("\n").filter((line) => line.startsWith("| `"));
     expect(rows.length).toBeGreaterThan(40);
+    expect(rows.length).toBe(pieceLines.length);
     expect(missing).toEqual([]);
   });
 
