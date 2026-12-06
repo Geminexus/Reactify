@@ -38,7 +38,8 @@ export function propsOf(
     const value = values[control.prop];
     if (control.kind !== "switch") {
       live[control.prop] = value;
-      code[control.prop] = value;
+      // O controle só do preview não entra no código.
+      if (control.kind === "color" || control.code !== false) code[control.prop] = value;
       continue;
     }
     if (!value) {
