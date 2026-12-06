@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
 import {
+  assertExamplesExist,
   homeRoutes,
   markdownRoutes,
   pageRoutes,
@@ -37,7 +38,11 @@ const hasDocs = content.some((page) => page.kind === "doc" && page.entry.section
 const hasFamilies = content.some(
   (page) => page.kind === "doc" && page.entry.section === "primitivos",
 );
-const hasExamples = readExampleIds(examplesDir).length > 0;
+const exampleIdList = readExampleIds(examplesDir);
+const hasExamples = exampleIdList.length > 0;
+// O exemplo pedido por um `<DocExample>` sem arquivo para o build aqui, com
+// a página e o id, em vez de quebrar a página no loader da casca.
+assertExamplesExist(content, exampleIdList);
 const perLocale = (pattern: string, file: string, id: string) =>
   locales.map((locale) =>
     locale === defaultLocale

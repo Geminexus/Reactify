@@ -5,17 +5,6 @@
 export const EXAMPLE_FILE = /^([^/]+)\/([^/]+)\.example\.tsx$/;
 
 /**
- * O id de um `exampleRef("<id>", …)`: o 1º texto literal da chamada (quem lê
- * o MDX sem executá-lo, como o índice do conteúdo, acha os exemplos por ele).
- */
-export const EXAMPLE_REF_ID = /\bexampleRef\(\s*(["'`])([^"'`]+)\1/g;
-
-/** Os ids dos `exampleRef("<id>", …)` de um texto, sem repetir, na ordem. */
-export function exampleRefIds(source: string): string[] {
-  return [...new Set([...source.matchAll(EXAMPLE_REF_ID)].map((match) => match[2]))];
-}
-
-/**
  * O caminho de um arquivo dentro de `examples/` (`button/dados.ts`), a partir
  * de um import do MDX (`../../../examples/button/dados.ts?raw`) ou de uma
  * chave do `import.meta.glob` (`../../examples/button/dados.ts`), sem a
