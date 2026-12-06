@@ -78,7 +78,7 @@ export const SelectMultiploComGrupos = meta.story({
           ],
         },
       ]}
-      defaultValues={{ produtos: [101, 204, 301] }}
+      defaultValues={{ produtos: [101, 103, 301] }}
       onSubmit={fn(async () => {})}
       submitLabel="Validar"
     />
@@ -87,9 +87,7 @@ export const SelectMultiploComGrupos = meta.story({
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     const trigger = canvas.getByRole("combobox", { name: /Produtos do pedido/ });
-    await expect(trigger).toHaveTextContent(
-      "Caneca esmaltada 350 ml, Luminária de mesa articulada +1",
-    );
+    await expect(trigger).toHaveTextContent("Caneca esmaltada 350 ml, Tábua de bambu +1");
     await userEvent.click(trigger);
     const kitchen = await page.findByRole("group", { name: "Cozinha" });
     await expect(
