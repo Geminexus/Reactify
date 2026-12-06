@@ -624,8 +624,9 @@ function DrawerRail({
     <div className="shrink-0 p-2">
       <button
         type="button"
-        // Alternância: o nome fica, o estado vai no `aria-pressed`.
-        aria-pressed={pinned}
+        // O nome troca entre fixar e soltar; sem `aria-pressed`, que duplicaria
+        // o estado que o nome já diz. O visual sai do `data-pinned`.
+        data-pinned={pinned || undefined}
         aria-controls={panelId}
         onClick={() => onPinnedChange(!pinned)}
         className={cn(
@@ -633,14 +634,14 @@ function DrawerRail({
           "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
           // Fixado, o alfinete fica cheio e o rótulo, em peso: o estado não
           // se confunde com o hover, que só dá o fundo.
-          "aria-pressed:bg-sidebar-accent aria-pressed:font-semibold aria-pressed:text-foreground aria-pressed:[&_svg]:fill-current",
+          "data-[pinned]:bg-sidebar-accent data-[pinned]:font-semibold data-[pinned]:text-foreground data-[pinned]:[&_svg]:fill-current",
           !expanded && "justify-center px-0",
           toggleClassName,
         )}
       >
         <KitIcon name="pin" />
         <span className={cn("min-w-0 flex-1 truncate", !expanded && "sr-only")}>
-          {messages.pinNavigation}
+          {pinned ? messages.unpinNavigation : messages.pinNavigation}
         </span>
       </button>
     </div>

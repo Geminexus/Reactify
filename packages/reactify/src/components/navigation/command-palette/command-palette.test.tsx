@@ -204,6 +204,13 @@ describe("CommandPalette", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("a lista tem o nome das messages", () => {
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={orderGroups()} />);
+
+    expect(screen.getByRole("listbox", { name: "Sugestões" })).toBeInTheDocument();
+    expect(screen.queryByRole("listbox", { name: "Suggestions" })).not.toBeInTheDocument();
+  });
+
   it("recentes vêm primeiro, na ordem dada, sem repetir no grupo de origem", () => {
     render(
       <CommandPalette

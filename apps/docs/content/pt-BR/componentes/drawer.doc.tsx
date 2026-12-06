@@ -193,7 +193,7 @@ export default defineComponentDoc({
       "Permanente e rail são `aside` com o nome de `label`; a temporária é um diálogo.",
       'O item ativo traz `aria-current="page"`; a contagem entra no nome (“Pedidos, 3 pendentes”).',
       "No rail recolhido, o rótulo vira o nome do link e uma dica no hover e no foco.",
-      'O botão "Fixar menu" do rail é uma alternância: o estado vai no `aria-pressed`, e o nome não muda.',
+      'O botão do rail alterna o nome entre "Fixar menu" e "Soltar menu"; fixado, ele leva `data-pinned`.',
     ],
   },
   related: ["AppShell", "BottomNav", "AppBar"],
