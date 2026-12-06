@@ -126,7 +126,12 @@ const itemClass = cn(
 
 // Ativo: peso, tinta cheia e (aberto) deslocamento para dentro.
 const activeLinkClass = "bg-sidebar-accent font-semibold text-foreground";
+// O grupo do acordeão mostra o filho ativo logo abaixo: ele marca só o peso.
 const activeGroupClass = "font-semibold text-foreground";
+// O item ativo dentro do flyout (link ou subgrupo do caminho): peso e um
+// fundo de destaque mais leve que o do foco do menu (`bg-accent`), para o
+// item focado seguir distinto do atual.
+const activeFlyoutClass = "bg-accent/60 font-semibold text-accent-foreground";
 const collapsedClass = "justify-center px-0";
 
 /**
@@ -395,7 +400,10 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
           className={cn(
             itemClass,
             "data-popup-open:bg-sidebar-accent data-popup-open:text-foreground",
-            active && activeGroupClass,
+            // Os filhos ficam no flyout, fora da vista: o grupo do caminho
+            // ganha o fundo do item ativo (recolhido, sem rótulo, o peso
+            // sozinho não aparece).
+            active && activeLinkClass,
             collapsed && collapsedClass,
             resolvePartClass(classNames?.item, state),
           )}
@@ -513,7 +521,7 @@ function FlyoutLink({
       data-testid={child["data-testid"]}
       className={cn(
         flyoutItemClass,
-        current && "font-semibold",
+        current && activeFlyoutClass,
         resolvePartClass(classNames?.item, { active: current, disabled: false }),
       )}
     >
@@ -541,7 +549,7 @@ function FlyoutSubgroup({
         data-testid={group["data-testid"]}
         className={cn(
           flyoutItemClass,
-          active && "font-semibold",
+          active && activeFlyoutClass,
           resolvePartClass(classNames?.item, state),
         )}
       >
