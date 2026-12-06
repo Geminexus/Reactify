@@ -1,14 +1,22 @@
+import { useState } from "react";
 import { CurrencyField } from "@geminexus/reactify";
 
-// O valor vai como número puro (`15000`); a moeda e o formato vêm do `KitProvider`.
+// A moeda e o formato vêm do `KitProvider`; o `onChange` recebe o número puro.
 export default function CreditLimit() {
+  const [limit, setLimit] = useState<number | undefined>(15000);
   return (
-    <CurrencyField
-      className="w-full max-w-xs"
-      label="Limite de crédito"
-      defaultValue={15000}
-      clearable
-      hint="Revisado a cada 6 meses."
-    />
+    <div className="flex w-full max-w-xs flex-col gap-3">
+      <CurrencyField
+        label="Limite de crédito"
+        clearable
+        hint="Revisado a cada 6 meses."
+        value={limit}
+        onChange={setLimit}
+      />
+      <p className="m-0 text-meta text-muted-foreground">
+        O <code className="font-mono">onChange</code> recebeu{" "}
+        <code className="font-mono tabular-nums">{JSON.stringify(limit) ?? "undefined"}</code>
+      </p>
+    </div>
   );
 }
