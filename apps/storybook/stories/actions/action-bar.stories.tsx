@@ -17,7 +17,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ActionBar } from "@geminexus/reactify/components/actions/action-bar/action-bar";
 import type { ActionConfig } from "@geminexus/reactify/components/actions/action-menu/action-menu";
-import { Card } from "@geminexus/reactify/components/content/card/card";
+import { KitDefaults } from "@geminexus/reactify/lib/kit-defaults";
 import preview from "../../.storybook/preview";
 
 const sendInvoice: ActionConfig = {
@@ -88,25 +88,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Barra com as ações de uma página, painel ou seleção: o \`children\` no início (como "3 selecionados") e, no fim, as secundárias à vista, "Mais ações" e a primária. A ação destrutiva nunca fica ao lado da primária: vai para o fim do menu. Se ela precisa ficar à vista, passe-a como \`primaryAction\`, com \`destructive: true\`. Ação com \`confirm\` pergunta antes de rodar; com \`loading\`, fica desabilitada com o indicador. Com \`aria-label\`, a barra é um grupo com esse nome.
-
-**Superfície (\`variant\`)**
-- \`plain\` (padrão): solta, sem fundo, no cabeçalho da página ou no rodapé de um painel.
-- \`bar\`: barra de ferramentas, com fundo de folha (\`card\`), fio de 1px, raio \`lg\` e 4px de respiro, sobre a lista ou o editor que ela comanda. Define \`--surface\`, como o \`Card\`.
-
-**Responsividade**
-- O recolher não segue a tela, e sim a largura da própria barra menos o início: abaixo de \`overflowBelow\` (360px por padrão), só a primária fica à vista e as demais vão para "Mais ações". Vale igual nas duas superfícies, num painel estreito, num diálogo ou no celular.
-- Recolhida, abaixo de 640px de tela (\`sm\`) a primária ocupa a linha inteira, alvo grande para o polegar.
-- Abaixo de 640px de tela, os botões têm 44px de altura; a partir de 640px, 36px.
-
-**Quando usar**
-- No cabeçalho da página de um registro (pedido, fatura, cliente).
-- Como barra de ferramentas sobre uma lista ou um editor (\`variant="bar"\`).
-- No rodapé de um painel com uma ação principal e algumas secundárias.
-
-**Quando não usar**
-- No envio de um formulário: use os \`Button\` do próprio formulário.
-- Na linha de uma tabela: use só o \`ActionMenu\`, que ocupa menos.`,
+        component:
+          'Barra com as ações de uma página, painel ou seleção: o `children` no início e, no fim, as secundárias, "Mais ações" e a primária.',
       },
     },
   },
@@ -139,61 +122,25 @@ export const Customizado = meta.story({
   },
 });
 
-export const BarraDeFerramentas = meta.story({
-  name: "Barra de ferramentas",
+export const Variantes = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          '`variant="bar"` desenha a barra sobre a área que ela comanda. Com `className`, a barra se alinha como o consumidor quiser (aqui, à esquerda). Abaixo de 560px de barra, recolhe: só "Novo pedido" fica à vista.',
+        story: "`plain` (padrão), solta, e `bar`, a barra de ferramentas com folha, fio e raio.",
       },
     },
   },
-  args: {
-    variant: "bar",
-    className: "justify-start",
-    "aria-label": "Ferramentas dos pedidos",
-    overflowBelow: 560,
-    primaryAction: { id: "new", label: "Novo pedido", icon: <PlusIcon />, onSelect: fn() },
-    actions: [
-      { id: "import", label: "Importar planilha", icon: <UploadIcon />, onSelect: fn() },
-      { id: "export", label: "Exportar CSV", icon: <FileSpreadsheetIcon />, onSelect: fn() },
-      { id: "print", label: "Imprimir", icon: <PrinterIcon />, onSelect: fn() },
-    ],
-  },
+  args: { overflowBelow: false, actions: invoiceActions.slice(0, 2) },
   render: (args) => (
-    <div className="flex w-full max-w-4xl flex-col gap-3">
-      <ActionBar {...args} />
-      <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
-        {[
-          "PED-1042 · Mercado Central",
-          "PED-1041 · Papelaria Aurora",
-          "PED-1040 · Café do Porto",
-        ].map((order) => (
-          <li key={order} className="px-3 py-3 text-ui text-foreground">
-            {order}
-          </li>
-        ))}
-      </ul>
+    <div className="flex w-full max-w-3xl flex-col gap-4">
+      <ActionBar {...args} variant="plain">
+        Fatura FAT-2026-0318
+      </ActionBar>
+      <ActionBar {...args} variant="bar">
+        Fatura FAT-2026-0318
+      </ActionBar>
     </div>
   ),
-});
-
-export const BarraSoComPrimaria = meta.story({
-  name: "Barra só com a primária",
-  parameters: {
-    docs: {
-      description: {
-        story: "Sem secundárias, a barra leva só a primária, no fim, e nenhum menu.",
-      },
-    },
-  },
-  args: {
-    variant: "bar",
-    primaryAction: { id: "add", label: "Adicionar produto", icon: <PlusIcon />, onSelect: fn() },
-    actions: [],
-    overflowBelow: false,
-  },
 });
 
 export const BarraNumPainelEstreito = meta.story({
@@ -233,58 +180,6 @@ export const BarraNumPainelEstreito = meta.story({
       },
     ],
   },
-});
-
-export const BarraDentroDeUmCartao = meta.story({
-  name: "Barra dentro de um cartão",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Dentro de um `Card` tonal, a barra mantém a folha e o fio e se destaca do papel batido. Ações de navegação (`href`) viram links com a cara do botão.",
-      },
-    },
-  },
-  render: (args) => (
-    <Card variant="tonal" title="Tarefas da semana" className="w-full max-w-3xl">
-      <ActionBar {...args} />
-    </Card>
-  ),
-  args: {
-    variant: "bar",
-    overflowBelow: 520,
-    primaryAction: { id: "new-task", label: "Nova tarefa", icon: <PlusIcon />, onSelect: fn() },
-    actions: [
-      { id: "calendar", label: "Abrir calendário", href: "#calendario" },
-      {
-        id: "export",
-        label: "Exportar",
-        icon: <DownloadIcon />,
-        disabled: "Nenhuma tarefa concluída nesta semana.",
-        onSelect: fn(),
-      },
-    ],
-  },
-});
-
-export const CabecalhoDaFatura = meta.story({
-  name: "Cabeçalho da fatura",
-  // Quatro secundárias e a primária pedem cerca de 780px; abaixo disso, recolhe.
-  args: { overflowBelow: 780 },
-  render: (args) => (
-    <header className="flex w-full max-w-5xl flex-wrap items-end justify-between gap-4 border-b pb-4">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-meta text-muted-foreground">FAT-2026-0318</span>
-        <h1 className="text-heading text-foreground">Fatura de novembro · Mercado Central</h1>
-      </div>
-      {/* A barra ocupa o espaço que sobra; a largura dela não depende do
-          conteúdo, então o recolher não oscila. O mínimo cabe a barra
-          recolhida; abaixo dele, ela desce para a linha de baixo. */}
-      <div className="min-w-60 flex-1">
-        <ActionBar {...args} />
-      </div>
-    </header>
-  ),
 });
 
 export const PrimariaComMotivo = meta.story({
@@ -332,69 +227,6 @@ export const BarraNoCelular = meta.story({
       },
     },
   },
-});
-
-export const ComSelecao = meta.story({
-  name: "Com seleção",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'O `children` vai para o início: aqui, a contagem da seleção. As ações ficam no fim, e o recolher mede só o que sobra para elas. Com `aria-label`, a barra é um grupo com esse nome. No celular, o texto do início encolhe antes das ações e "Mais ações" leva o resto.',
-      },
-    },
-  },
-  args: {
-    variant: "bar",
-    "aria-label": "Ações dos pedidos selecionados",
-    children: "3 selecionados",
-    overflowBelow: 480,
-    primaryAction: {
-      id: "invoice",
-      label: "Faturar pedidos",
-      icon: <CheckIcon />,
-      onSelect: fn(),
-    },
-    actions: [
-      { id: "export", label: "Exportar CSV", icon: <FileSpreadsheetIcon />, onSelect: fn() },
-      { id: "print", label: "Imprimir etiquetas", icon: <PrinterIcon />, onSelect: fn() },
-      {
-        id: "cancel",
-        label: "Cancelar pedidos",
-        icon: <Trash2Icon />,
-        destructive: true,
-        confirm: {
-          title: "Cancelar 3 pedidos?",
-          description: "Os clientes recebem o aviso de cancelamento. Não dá para desfazer.",
-          confirmLabel: "Cancelar pedidos",
-          cancelLabel: "Manter pedidos",
-        },
-        onSelect: fn(),
-      },
-    ],
-  },
-  render: (args) => (
-    <div className="flex w-full max-w-4xl flex-col gap-3">
-      <ActionBar {...args} />
-      {/* `overflow-hidden`: o fundo da linha selecionada acompanha o raio da lista. */}
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
-        {[
-          ["PED-1042 · Mercado Central", true],
-          ["PED-1041 · Papelaria Aurora", true],
-          ["PED-1040 · Café do Porto", true],
-          ["PED-1039 · Livraria Estação", false],
-        ].map(([order, selected]) => (
-          <li
-            key={String(order)}
-            data-selected={selected || undefined}
-            className="px-3 py-3 text-ui text-foreground data-selected:bg-accent"
-          >
-            {order}
-          </li>
-        ))}
-      </ul>
-    </div>
-  ),
 });
 
 export const PrimariaCarregando = meta.story({
@@ -465,5 +297,147 @@ export const ExcluirComConfirmacao = meta.story({
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(body.queryByRole("alertdialog")).not.toBeInTheDocument());
     await expect(deleteInvoice).not.toHaveBeenCalled();
+  },
+});
+
+const manyActions: ActionConfig[] = [
+  { id: "export", label: "Exportar CSV", icon: <FileSpreadsheetIcon />, onSelect: fn() },
+  { id: "print", label: "Imprimir etiquetas", icon: <PrinterIcon />, onSelect: fn() },
+  { id: "duplicate", label: "Duplicar pedidos", icon: <CopyIcon />, onSelect: fn() },
+  { id: "archive", label: "Arquivar pedidos", icon: <ArchiveIcon />, onSelect: fn() },
+  { id: "history", label: "Ver histórico de entregas", icon: <HistoryIcon />, onSelect: fn() },
+];
+
+const invoiceOrders: ActionConfig = {
+  id: "invoice",
+  label: "Faturar pedidos",
+  icon: <CheckIcon />,
+  onSelect: fn(),
+};
+
+/** Padrões estáveis (constante de módulo), como o `KitDefaults` pede. */
+const smallButtons: KitDefaults = { Button: { size: "sm" } };
+
+/** O início continua à vista (largura útil) e nenhum botão passa por cima dele. */
+async function expectStartVisible(canvasElement: HTMLElement) {
+  const start = canvasElement.querySelector('[data-slot="action-bar-start"]');
+  await expect(start).not.toBeNull();
+  const box = (start as HTMLElement).getBoundingClientRect();
+  await expect(box.width).toBeGreaterThanOrEqual(64);
+  for (const button of within(canvasElement).getAllByRole("button")) {
+    const other = button.getBoundingClientRect();
+    const apart =
+      other.left >= box.right ||
+      other.right <= box.left ||
+      other.top >= box.bottom ||
+      other.bottom <= box.top;
+    await expect(apart).toBe(true);
+  }
+}
+
+export const MuitasAcoesNoCelular = meta.story({
+  name: "Muitas ações no celular, sem recolher",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  // A largura do celular também no modo Docs, onde o viewport não vale.
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-[358px]">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `overflowBelow={false}`, as ações que não cabem descem para a linha de baixo; o início fica na primeira linha, inteiro ou cortado com o texto em tooltip, nunca some.",
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    children: "3 selecionados",
+    overflowBelow: false,
+    primaryAction: invoiceOrders,
+    actions: manyActions,
+  },
+  play: async ({ canvasElement }) => expectStartVisible(canvasElement),
+});
+
+export const AcoesMaioresQueABarra = meta.story({
+  name: "Ações maiores que a barra",
+  decorators: [
+    (Story) => (
+      <div className="w-[820px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sobra espaço para não recolher (padrão 360), mas as ações à vista passam da barra: elas descem juntas para a linha de baixo, alinhadas ao fim, e o início fica inteiro na primeira.",
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    children: "12 pedidos selecionados",
+    // O padrão do kit, no lugar do 640 dos `args` da peça.
+    overflowBelow: 360,
+    primaryAction: invoiceOrders,
+    actions: manyActions,
+  },
+  play: async ({ canvasElement }) => {
+    // Sobra bem mais que 360px: as ações ficam à vista, sem "Mais ações".
+    await expect(
+      within(canvasElement).getByRole("button", { name: "Exportar CSV" }),
+    ).toBeInTheDocument();
+    await expectStartVisible(canvasElement);
+  },
+});
+
+export const BotoesPequenosPelosPadroes = meta.story({
+  name: "Botões pequenos pelos padrões",
+  decorators: [
+    (Story) => (
+      <KitDefaults value={smallButtons}>
+        <Story />
+      </KitDefaults>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `Button: { size: "sm" }` no `KitDefaults`, o início acompanha a altura dos botões e a barra não cresce. O espaço entre as peças do início vem de `classNames.start` (aqui, `gap-4`).',
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    classNames: { start: "gap-4" },
+    children: (
+      <>
+        <span>3 selecionados</span>
+        <span className="text-muted-foreground">de 12 pedidos</span>
+      </>
+    ),
+    primaryAction: invoiceOrders,
+    actions: manyActions.slice(0, 2),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const start = canvasElement.querySelector('[data-slot="action-bar-start"]') as HTMLElement;
+    const button = canvas.getByRole("button", { name: "Faturar pedidos" });
+    // O `gap` da parte `start` chega às peças de dentro.
+    const first = canvas.getByText("3 selecionados").getBoundingClientRect();
+    const second = canvas.getByText("de 12 pedidos").getBoundingClientRect();
+    await expect(Math.round(second.left - first.right)).toBe(16);
+    // O início nunca é mais alto que os botões.
+    await expect(start.getBoundingClientRect().height).toBeLessThanOrEqual(
+      button.getBoundingClientRect().height,
+    );
   },
 });

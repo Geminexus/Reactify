@@ -1,5 +1,4 @@
 import { fn } from "storybook/test";
-import { ShirtIcon, SofaIcon, SmartphoneIcon, UtensilsIcon } from "lucide-react";
 
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import {
@@ -15,18 +14,6 @@ const statuses: ChipGroupItem[] = [
   { value: "entregue", label: "Entregue" },
   { value: "estornado", label: "Estornado", disabled: "Só para pedidos pagos no cartão" },
 ];
-
-const categories: ChipGroupItem[] = [
-  { value: "eletronicos", label: "Eletrônicos", icon: <SmartphoneIcon aria-hidden /> },
-  { value: "casa", label: "Casa e móveis", icon: <SofaIcon aria-hidden /> },
-  { value: "cozinha", label: "Cozinha", icon: <UtensilsIcon aria-hidden /> },
-  { value: "moda", label: "Moda", icon: <ShirtIcon aria-hidden /> },
-];
-
-const sizes: ChipGroupItem[] = ["PP", "P", "M", "G", "GG"].map((size) => ({
-  value: size,
-  label: size,
-}));
 
 const meta = preview.meta({
   title: "Conteúdo/ChipGroup",
@@ -105,16 +92,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Grupo de chips que marcam, com uma parada de Tab e as setas entre os chips. O marcado tem \`aria-pressed\`; com \`filter\`, ganha o ✓. Os chips quebram de linha quando não cabem.
-
-**Quando usar**
-- Filtros rápidos sobre uma lista (status do pedido, categoria).
-- Escolha de uma opção curta entre poucas (tamanho, cor).
-
-**Quando não usar**
-- Para trocar a exibição ou o período: use o \`ButtonToggle\`.
-- Para escolher muitas opções num formulário: use o campo \`checkbox\` ou o \`autocomplete\` múltiplo.
-- Para mostrar filtros aplicados que se removem: use o \`Chip\` com \`onClose\`.`,
+        component:
+          "Grupo de chips que marcam (filtros, categorias, tamanhos): uma parada de Tab e as setas entre os chips; quebram de linha quando não cabem.",
       },
     },
   },
@@ -122,51 +101,31 @@ const meta = preview.meta({
 
 export const Playground = meta.story();
 
-export const FiltroDeStatus = meta.story({
-  name: "Filtro de status",
+export const Variantes = meta.story({
   parameters: {
     docs: {
       description: {
         story:
-          "`filter` com `multiple`: cada status marcado ganha o ✓. O desabilitado com motivo segue nas setas, não marca e mostra o motivo no tooltip.",
+          "O chip solto em cada `variant`; o marcado é sempre `tonal` no `color`. Com `filter`, o marcado ganha o ✓.",
       },
     },
   },
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {(["outlined", "tonal", "text"] as const).map((variant) => (
+        <ChipGroup {...args} key={variant} label={`Status (${variant})`} variant={variant} />
+      ))}
+    </div>
+  ),
 });
 
-export const Multiplo = meta.story({
-  name: "Múltiplo",
-  args: {
-    label: "Categorias",
-    items: categories,
-    defaultValue: ["eletronicos", "cozinha"],
-    filter: false,
-    variant: "tonal",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "Sem `filter`, o marcado se distingue pela cor; o ícone de cada chip fica à frente.",
-      },
-    },
-  },
-});
-
-export const Obrigatorio = meta.story({
-  name: "Obrigatório",
-  args: {
-    label: "Tamanho",
-    items: sizes,
-    defaultValue: ["M"],
-    multiple: false,
-    mandatory: true,
-    filter: false,
-  },
+export const DesabilitadoComMotivo = meta.story({
+  name: "Desabilitado com motivo",
   parameters: {
     docs: {
       description: {
         story:
-          "`mandatory` sem `multiple`: sempre há um tamanho marcado; marcar outro troca, clicar no marcado não desmarca.",
+          "O chip com `disabled` em texto segue nas setas, não marca e mostra o motivo no tooltip.",
       },
     },
   },
