@@ -9,7 +9,7 @@ pública do `AGENTS.md` valem junto.
 1. Crie `src/components/<seção>/<nome>/<nome>.tsx` e, na bancada,
    `apps/storybook/stories/<seção>/<nome>.stories.tsx`. A seção segue a
    lateral da bancada; se a peça é só um bloco de construção, vai em `primitives/` (e a
-   story em `stories/primitives/`). Desenhe a API pelas [Regras de API](../../AGENTS.md#regras-de-api-toda-peça-nova-ou-mudada)
+   página na família de primitivos do site, `content/pt-BR/primitivos/`). Desenhe a API pelas [Regras de API](../../AGENTS.md#regras-de-api-toda-peça-nova-ou-mudada)
    antes de escrever o componente.
 2. Construa sobre `@base-ui/react`, com imports só relativos e de pacotes npm.
 3. Customização no formato único: `export const <nome>Parts = [...] as const`,

@@ -814,13 +814,29 @@ numa tela de 1440 px não esconde); só `base` e `sm`…`xl` seguem o contêiner
 
 Só as props de forma aceitam objeto; cada peça as lista em
 `<peça>ResponsiveProps` (`buttonResponsiveProps`, `tabsResponsiveProps`…) e a
-página de API marca "aceita breakpoint". Hoje: `size` e `block` (Button),
-`density` e `iconOnly` (ButtonToggle), `density` (Card, Chip, ChipGroup,
-Alert, DataTable, List, ListItem, Pagination, TableFilters), `direction`
-(Tabs, Stack), `layout` (Stepper, List, Pagination), `size` (Dialog,
-FormDialog), `mode` (Drawer), `gap`/`align`/`justify` (Row, Stack),
-`cols`/`offset`/`order`/`alignSelf` (Col), `columns` (List), `fieldColumns`
-(TableFilters) e `colSpan` dos campos. `variant`, `color`, `disabled` e
+página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
+`make docs:refs`), além do `colSpan` dos campos:
+
+<!-- gerado:responsive-props -->
+- `align`: Row, Stack
+- `alignSelf`: Col
+- `block`: Button
+- `cols`: Col
+- `columns`: List
+- `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, List, ListItem, Pagination, TableFilters
+- `direction`: Stack, Tabs
+- `fieldColumns`: TableFilters
+- `gap`: Row, Stack
+- `iconOnly`: ButtonToggle
+- `justify`: Row, Stack
+- `layout`: List, Pagination, Stepper
+- `mode`: Drawer
+- `offset`: Col
+- `order`: Col
+- `size`: Button, Dialog, FormDialog
+<!-- /gerado -->
+
+`variant`, `color`, `disabled` e
 `loading` não: objeto neles avisa em dev e fica no padrão. Só-ícone por
 breakpoint (`size={{ mobile: "icon" }}`) exige `aria-label`, e ele contém o
 texto do rótulo visível (rótulo "Imprimir", `aria-label="Imprimir pedido"`):

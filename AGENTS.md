@@ -30,10 +30,12 @@ demanda: **leia o guia antes de mexer na área dele**.
   `stories/<seção>/` e `legacy/` (MDX antigas, fora do build).
 - `apps/playground/`: app consumidor que resolve o pacote só pelo `exports`
   do `dist`.
-- `.claude/`: skills (`component-docs`, `write-stories`, `test-stories`,
-  `ui-review`, `tdd`, `diagnosticar`, `git-commit`, `git-workflow`,
-  `impeccable`, `playwright-cli`), agentes `impeccable-*` e hooks (formatam o arquivo editado e
-  rodam `make check:fast` ao encerrar o turno, se a sessão alterou código).
+- `.claude/`: agentes `impeccable-*`, hooks (formatam o arquivo editado e
+  rodam `make check:fast` ao encerrar o turno, se a sessão alterou código) e
+  as skills (lista gerada de `.claude/skills/` pelo `make docs:refs`):
+<!-- gerado:skills -->
+  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+<!-- /gerado -->
 - `docs/`: `testing-policy.md` e os guias de `docs/agents/`.
 - `CONTRIBUTING.md`, `.github/`, `docker/` (imagem de ferramentas),
   `scripts/` (scripts da raiz) e o `Makefile` (a porta única de trabalho).
@@ -78,7 +80,9 @@ dia:
   navegador de agente para clicar, ler o snapshot e o console (skill
   `playwright-cli`; `make browser:down` no fim).
 - `make gate:forbidden` (termo proibido), `make gate:plays` (story com `play`
-  removida exige o teste que cobre citado no commit), `make gate:full` (o gate completo:
+  removida exige o teste que cobre citado no commit), `make docs:refs` (alvo
+  do make e caminho citados nos guias existem; `ARGS=--write` regenera as
+  listas geradas), `make gate:full` (o gate completo:
   só no fim do PR, antes do push, com a árvore limpa; não há CI, é este que
   vale). Entre commits, só o afetado (`make test:changed`).
 - `make fmt-file FILE=<caminho>`, `make repo:shell`, `make repo:status`.

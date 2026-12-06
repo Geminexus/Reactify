@@ -47,7 +47,7 @@ run() {
 }
 run lint pnpm "${filters[@]}" run lint
 run tipos pnpm "${typecheck[@]}" run typecheck
-run site node apps/docs/scripts/check-content.mjs
+run site bash -c "node apps/docs/scripts/check-content.mjs && node scripts/check-docs.mjs"
 run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref"
 wait
 
