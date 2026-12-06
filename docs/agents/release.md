@@ -10,6 +10,7 @@ nos hooks de git, na publicação ou na reextração do histórico.
 | `check-forbidden.sh`        | Gate de termos proibidos no repo ou numa mensagem de commit                                                        | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
 | `check-staged-format.sh`    | Confere o prettier do conteúdo staged, sem reescrever                                                              | `make fmt-check-staged` (hook `pre-commit`)                           |
 | `lint-files.sh`             | ESLint só nos arquivos dados, cada um com o config do pacote dele                                                  | `make lint-files` (hook `pre-commit`), `make check:fast PATHS=…`      |
+| `heavy-slot.sh`             | Fila da máquina para comando pesado (`HEAVY_SLOTS`, `HEAVY_WAIT`); lugar que não abre diz a causa                  | `HRUN`/`HPNPM` do `Makefile` (alvos pesados)                          |
 | `release-guard.mjs`         | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                                     | `pnpm ci:publish` (no `release.yml`)                                  |
 | `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host                                         | `make release:npm-bootstrap`                                          |
 | `extract-from-monorepo.sh`  | Reextrai o histórico do pacote do monorepo de origem                                                               | à mão (seção abaixo)                                                  |
@@ -35,6 +36,11 @@ em [`site-de-docs.md`](site-de-docs.md)).
   (`scripts/lint-files.sh`): o arquivo pela metade de outro agente na mesma
   árvore não reprova o seu commit; o `commit-msg` passa a mensagem pelo gate de
   termos; o `pre-push` roda `make gate:full`.
+- O hook de Stop do agente (`.claude/hooks/verify-on-stop.sh`) roda
+  `make check:fast PATHS=…` só nos arquivos que a sessão principal editou e não
+  commitou. Espera a fila no máximo 60 s e o ciclo 270 s (o hook tem 300 s);
+  fila ocupada ou prazo estourado avisam sem bloquear o turno, e o próximo Stop
+  tenta de novo.
 - Não há CI: o `ci.yml` e o `changeset-check.yml` só rodam com a variável
   `CI_ENABLED` em `true` (desligada; o dono não tem orçamento de Actions). O
   gate é o `make gate:full` local, no `pre-push`.

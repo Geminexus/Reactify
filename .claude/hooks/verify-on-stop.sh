@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Stop: antes de encerrar o turno, roda `make check:fast` (formato, lint,
-# tipos, conteúdo do site e testes do que não foi commitado) se a sessão
-# principal editou código desde a última verificação que passou e há
-# código alterado ainda não commitado, e devolve o erro ao agente em vez de
-# deixar passar. Subagente não dispara: ele verifica antes do próprio commit.
+# Stop: antes de encerrar o turno, roda `make check:fast PATHS=…` (formato,
+# lint, tipos, conteúdo do site e testes) só nos arquivos de código que a
+# sessão principal editou e ainda não commitou, se mudaram desde a última
+# verificação que passou, e devolve o erro ao agente em vez de deixar passar. Subagente não dispara: ele verifica antes do próprio commit.
 #
 # Complementa os hooks de git: aqueles agem no commit e no push, este age antes,
 # dentro do loop do agente. Código já commitado não é reverificado.
 #
-# Verifica o CONTEÚDO, não o turno: o resumo é o hash dos arquivos de código
-# alterados, e uma verificação que passou grava o seu. Turno que só leu não
+# Verifica o CONTEÚDO, não o turno: o resumo é o hash desses arquivos, e uma verificação que passou grava o seu. Turno que só leu não
 # muda o resumo e sai sem custo.
 #
 # Portável: raiz pelo git, verificação pelo Makefile. Sem caminho absoluto.
@@ -36,10 +34,12 @@ cd "$raiz" || exit 0
 anotacao="$(git rev-parse --git-dir)/claude-main-edits"
 [ -s "$anotacao" ] || exit 0
 
-# Um par "hash caminho" por arquivo de código alterado, tracked ou não.
-# Vazio = nada a verificar.
-alterados=$(git status --porcelain 2>/dev/null \
+# Os arquivos de código alterados, tracked ou não. Vazio = nada a verificar.
+# `--untracked-files=all`: sem ele, arquivo novo em pasta nova aparece como
+# `pasta/` e escapa da regex. Renomeado (`a -> b`) conta pelo nome novo.
+alterados=$(git status --porcelain --untracked-files=all 2>/dev/null \
   | cut -c4- \
+  | sed 's/^.* -> //' \
   | grep -E '^(packages|apps|scripts)/.*\.(ts|tsx|js|jsx|mjs|cjs)$' \
   | sort || true)
 if [ -z "$alterados" ]; then
@@ -57,11 +57,13 @@ if [ -z "$pendentes" ]; then
   exit 0
 fi
 
+# O resumo é só dos pendentes da sessão principal: edição de subagente na
+# mesma árvore não refaz a verificação a cada turno.
 resumo=$(
   while IFS= read -r arquivo; do
     [ -f "$arquivo" ] || continue
     printf '%s %s\n' "$(git hash-object -- "$arquivo")" "$arquivo"
-  done <<< "$alterados" | sha1sum | cut -d' ' -f1
+  done <<< "$pendentes" | sha1sum | cut -d' ' -f1
 )
 
 # Fora do versionamento e some junto com o clone.
@@ -71,15 +73,45 @@ if [ -f "$cache" ] && [ "$(cat "$cache" 2>/dev/null)" = "$resumo" ]; then
   exit 0
 fi
 
-if saida=$(make --no-print-directory check:fast 2>&1); then
+# Só os pendentes da sessão principal (`PATHS`): sem eles, o `check:fast`
+# formatava e julgava também o trabalho pela metade dos subagentes.
+#
+# Prazos, dentro dos 300 s que o `settings.json` dá ao hook: a espera na fila
+# da máquina (`HEAVY_WAIT`) é curta, e o ciclo inteiro tem 270 s (`timeout`,
+# que derruba o container: o `check:fast` roda com `--init`). Fila ocupada
+# (um `gate:full` ou um build de outro agente segura os lugares por minutos)
+# não bloqueia o turno: o hook avisa e sai, sem gravar o resumo, então o
+# próximo Stop tenta de novo. Bloquear deixaria o agente preso esperando o
+# comando de outro, sem nada a corrigir; o pre-commit e o `gate:full` seguem
+# conferindo o que este pulou.
+caminhos=$(paste -sd' ' <<< "$pendentes")
+codigo=0
+saida=$(HEAVY_WAIT=60 timeout 270 make --no-print-directory check:fast PATHS="$caminhos" 2>&1) || codigo=$?
+if [ "$codigo" -eq 0 ]; then
   printf '%s' "$resumo" > "$cache"
   rm -f "$anotacao"
   exit 0
 fi
 
+aviso() {
+  if command -v jq >/dev/null; then
+    jq -n --arg m "$1" '{systemMessage: $m}'
+  else
+    printf '{"systemMessage":"%s"}\n' "$1"
+  fi
+  exit 0
+}
+# 75: o `heavy-slot.sh` desistiu da fila (o make devolve 2, mas a mensagem fica).
+if grep -q 'heavy-slot: .*desisti sem rodar' <<< "$saida"; then
+  aviso "Verificação do turno pulada: a fila de comandos pesados seguiu ocupada por 60 s (outro gate:full, build ou teste). Rode \`make check:fast PATHS=\"$caminhos\"\` quando ela vagar."
+fi
+if [ "$codigo" -eq 124 ]; then
+  aviso "Verificação do turno pulada: \`make check:fast\` passou de 270 s (máquina com carga?). Rode \`make check:fast PATHS=\"$caminhos\"\` à mão."
+fi
+
 if command -v jq >/dev/null; then
   printf '%s' "$saida" | tail -40 | jq -Rs \
-    '{decision:"block", reason:("`make check:fast` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
+    --arg c "$caminhos" '{decision:"block", reason:("`make check:fast PATHS=\"" + $c + "\"` falhou; corrija antes de encerrar o turno:\n\n" + .)}'
 else
   printf '{"decision":"block","reason":"`make check:fast` falhou; rode e corrija antes de encerrar."}\n'
 fi
