@@ -422,3 +422,33 @@ export const Customizado = meta.story({
     </div>
   ),
 });
+
+export const Celular = meta.story({
+  name: "Celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: (args) => (
+    <div className="p-4">
+      <SaveBar {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Alterações não salvas" });
+    const text = canvas.getByText("Há alterações não salvas.");
+    // A pílula cabe no quadro de 390px e o texto não quebra palavra por palavra:
+    // com o espaço curto, os botões descem para a linha de baixo.
+    await expect(region.getBoundingClientRect().right).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    await expect(text.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5);
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Em 390px o texto fica inteiro numa linha e os botões descem para a linha de baixo, em vez de espremer o texto.",
+      },
+    },
+  },
+});

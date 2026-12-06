@@ -165,7 +165,7 @@ export function SaveBar(allProps: SaveBarProps) {
       {...rest}
       style={{ ...offsetStyles[placement], ...style }}
       className={cn(
-        "motion-rise-in sticky z-10 flex max-w-full items-center gap-3 rounded-full border border-border bg-card py-2 ps-4 pe-2 text-card-foreground shadow-md",
+        "motion-rise-in sticky z-10 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-border bg-card py-2 ps-4 pe-2 text-card-foreground shadow-md",
         alignClasses[placement],
         className,
       )}
@@ -180,11 +180,13 @@ export function SaveBar(allProps: SaveBarProps) {
         />
       ))}
       {renderSlot(slots?.text, vars, () => (
-        <p className={cn("min-w-0 text-ui text-foreground", classNames?.text)}>
+        // Sem espaço para o texto e os botões na mesma linha, os botões descem
+        // (`flex-wrap`): o texto fica inteiro, nunca uma palavra por linha.
+        <p className={cn("w-max max-w-full text-ui text-foreground", classNames?.text)}>
           {messages.unsavedChanges}
         </p>
       ))}
-      <div className={cn("flex shrink-0 items-center gap-2", classNames?.actions)}>
+      <div className={cn("ms-auto flex shrink-0 items-center gap-2", classNames?.actions)}>
         {renderSlot(slots?.discard, vars, () => (
           <Button
             variant="text"
