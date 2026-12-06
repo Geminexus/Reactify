@@ -175,8 +175,17 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
   }
   if (fields.component !== undefined) entry.component = text(file, "component", fields.component);
   // Os exemplos do `<DocExample>`: a casca os carrega antes de desenhar a
-  // página, e a navegação não mostra o "carregando" de cada um.
-  const examples = docExampleIds(source.slice(match[0].length));
+  // página, e a navegação não mostra o "carregando" de cada um. Sem
+  // `exampleRef` no corpo não há exemplo a achar: o parse fica de fora, e o
+  // build do MDX acusa o erro de sintaxe que houver.
+  const body = source.slice(match[0].length);
+  if (!body.includes("exampleRef")) return entry;
+  let examples: string[];
+  try {
+    examples = docExampleIds(body);
+  } catch (error) {
+    fail(file, `o MDX não abre: ${(error as Error).message}`);
+  }
   if (examples.length > 0) entry.examples = examples;
   return entry;
 }

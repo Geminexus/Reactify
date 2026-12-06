@@ -50,12 +50,24 @@ export function collectToc(tree: Root): TocItem[] {
   // Os `id` da página, os dos títulos e os escritos à mão num `DocExample`,
   // reservados antes de gerar qualquer âncora.
   const used = new Set<string>();
+  // Dono de cada `id` escrito à mão: dois exemplos na mesma âncora fariam o
+  // link do sumário levar sempre ao primeiro.
+  const handWritten = new Map<string, unknown>();
   visit(tree, (node) => {
     if (node.type === "element" && typeof node.properties.id === "string") {
       used.add(node.properties.id);
     }
-    const own = docExampleOf(node)?.attributes.find((item) => item.name === "id")?.value;
-    if (typeof own === "string") used.add(own);
+    const jsx = docExampleOf(node);
+    const own = jsx?.attributes.find((item) => item.name === "id")?.value;
+    if (typeof own !== "string") return;
+    const title = jsx?.attributes.find((item) => item.name === "title")?.value;
+    if (handWritten.has(own)) {
+      throw new Error(
+        `<DocExample title="${String(title)}">: o id="${own}" já é do <DocExample title="${String(handWritten.get(own))}">. Dê outro id a um dos dois, ou tire-o para gerar um do título.`,
+      );
+    }
+    handWritten.set(own, title);
+    used.add(own);
   });
   const toc: TocItem[] = [];
   visit(tree, (node) => {
