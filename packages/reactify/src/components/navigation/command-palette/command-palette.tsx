@@ -451,7 +451,8 @@ function CommandPaletteItem({
       disabled={disabled}
       meta={
         keys.length > 0 ? (
-          <KbdGroup aria-hidden>
+          // No toque (ponteiro grosso) não há teclado para o atalho: o atalho some.
+          <KbdGroup aria-hidden className="pointer-coarse:hidden">
             {keys.map((key, index) => (
               // A mesma tecla pode repetir (G G): a posição entra na chave.
               <Kbd key={`${index}-${key}`} className={cn("text-meta", classNames?.shortcut)}>
