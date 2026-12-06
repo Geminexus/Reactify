@@ -4,10 +4,13 @@ import aviso from "../../../examples/entradas/aviso.example.tsx?raw";
 import busca from "../../../examples/entradas/busca.example.tsx?raw";
 import campo from "../../../examples/entradas/campo.example.tsx?raw";
 import desconto from "../../../examples/entradas/desconto.example.tsx?raw";
+import entrega from "../../../examples/entradas/entrega.example.tsx?raw";
 import input from "../../../examples/entradas/input.example.tsx?raw";
 import notaPorEmail from "../../../examples/entradas/nota-por-email.example.tsx?raw";
 import observacoes from "../../../examples/entradas/observacoes.example.tsx?raw";
 import pagamento from "../../../examples/entradas/pagamento.example.tsx?raw";
+import produto from "../../../examples/entradas/produto.example.tsx?raw";
+import rotulo from "../../../examples/entradas/rotulo.example.tsx?raw";
 import selecao from "../../../examples/entradas/selecao.example.tsx?raw";
 
 export default definePrimitiveFamily({
@@ -21,6 +24,12 @@ export default definePrimitiveFamily({
       text: "Junta rótulo, controle e descrição num campo, com o espaçamento e o estado de erro do kit.",
       api: ["Field", "FieldLabel", "FieldDescription"],
       example: exampleRef("entradas-campo", { "campo.tsx": campo }),
+    },
+    {
+      title: "Label",
+      text: "O rótulo solto de um controle. Com `htmlFor` apontando para o `id`, clicar no texto foca o campo.",
+      api: ["Label"],
+      example: exampleRef("entradas-rotulo", { "rotulo.tsx": rotulo }),
     },
     {
       title: "Input",
@@ -65,10 +74,22 @@ export default definePrimitiveFamily({
       example: exampleRef("entradas-selecao", { "selecao.tsx": selecao }),
     },
     {
+      title: "Combobox",
+      text: "Uma escolha numa lista longa, com busca ao digitar. A lista recebe `items` e desenha cada um por função.",
+      api: ["ComboboxInput", "ComboboxItem"],
+      example: exampleRef("entradas-produto", { "produto.tsx": produto }),
+    },
+    {
       title: "Slider",
       text: 'Um valor numa faixa. `showValue="always"` mostra o número acima do marcador.',
       api: ["Slider"],
       example: exampleRef("entradas-desconto", { "desconto.tsx": desconto }),
+    },
+    {
+      title: "Calendar",
+      text: "Os dias de um mês para escolher uma data ou um período. O idioma vem do `KitProvider`; `holidays` marca os feriados.",
+      api: ["Calendar"],
+      example: exampleRef("entradas-entrega", { "entrega.tsx": entrega }),
     },
   ],
 });
