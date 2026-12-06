@@ -109,7 +109,10 @@ os testes das stories; o site é onde mora o guia.
   `<!-- guia-do-agente:inicio -->` e `<!-- guia-do-agente:fim -->`: mudou
   `summary`, Uso, `members` ou `agent` de uma página, rode
   `make docs:agent-guide`; o `make test:docs` reprova o `AGENTS.md` fora de
-  sincronia.
+  sincronia. O `make check:fast` avisa (sem reprovar) quando uma página de
+  componente mudou: com um `make docs:build` mais novo que as páginas, compara
+  o guia de verdade e a correção é `make docs:agent-guide FROM=build`
+  (segundos, sem outro build).
   - **O código do Uso tem de compilar no app de quem copia.** O build
     reprova o Uso que não escreve uma prop obrigatória da peça (`required`
     no `ApiDoc`; `children` conta pelo conteúdo entre as tags) e diz o
