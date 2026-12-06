@@ -6,9 +6,6 @@ import {
   Page,
   type AppShellProps,
 } from "@geminexus/reactify";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@geminexus/reactify/primitives";
-import { SearchIcon } from "lucide-react";
-
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import acabamento from "../../../examples/app-shell/acabamento.example.tsx?raw";
 import celular from "../../../examples/app-shell/celular.example.tsx?raw";
@@ -24,18 +21,8 @@ import loja from "../../../examples/app-shell/loja.tsx?raw";
 import painelDoCliente from "../../../examples/app-shell/painel-do-cliente.example.tsx?raw";
 import pedidos from "../../../examples/app-shell/pedidos.ts?raw";
 
-function Busca() {
-  return (
-    <InputGroup className="max-w-80">
-      <InputGroupAddon>
-        <SearchIcon aria-hidden />
-      </InputGroupAddon>
-      <InputGroupInput aria-label="Buscar pedido, cliente ou produto" placeholder="Buscar" />
-    </InputGroup>
-  );
-}
-
-// O Uso desenha o app da loja; o código mostra só as props dos controles.
+// O Uso desenha o app da loja (`loja.tsx` nos exemplos); o código traz as
+// mesmas props fixas (`codeProps`) e as dos controles.
 function CascaDoUso(props: Pick<AppShellProps, "variant" | "layout">) {
   return (
     <AppDeExemplo>
@@ -43,11 +30,7 @@ function CascaDoUso(props: Pick<AppShellProps, "variant" | "layout">) {
         <AppShell
           {...props}
           nav={navegacao}
-          appBar={
-            <AppBar brand={<Marca />} actions={<AcoesDaBarra />}>
-              <Busca />
-            </AppBar>
-          }
+          appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
           start={<Drawer footer={<Conta />} />}
         >
           <Tela caminho={caminho} />
@@ -107,8 +90,13 @@ export default defineComponentDoc({
   thumbnailScale: 0.26,
   usage: {
     component: CascaDoUso,
-    children: "<TelaDePedidos />",
+    children: '<Tela caminho="/pedidos" />',
     layout: "app",
+    codeProps: {
+      nav: "navegacao",
+      appBar: "<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />",
+      start: "<Drawer footer={<Conta />} />",
+    },
     controls: [
       { prop: "variant", kind: "segment", options: ["flat", "inset"], initial: "inset" },
       { prop: "layout", kind: "segment", options: ["appBarFirst", "drawerFirst"] },

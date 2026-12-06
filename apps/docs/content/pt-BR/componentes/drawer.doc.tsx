@@ -31,7 +31,8 @@ function BotaoDoFim() {
     <Button
       variant="text"
       size="icon"
-      aria-label="Abrir a navegação"
+      aria-label="Navegação"
+      aria-expanded={shell?.endOpen ?? false}
       onClick={() => shell?.setEndOpen(!shell.endOpen)}
     >
       <PanelRightIcon aria-hidden />

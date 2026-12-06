@@ -24,7 +24,7 @@ export default defineComponentDoc({
   // Na miniatura, a barra sai do `fixed` e fica no fluxo, com largura de celular.
   thumbnail: <BottomNav nav={navegacao} activeId="pedidos" className="static w-[24rem]" />,
   thumbnailScale: 0.6,
-  usage: { component: BarraDoUso, controls: [] },
+  usage: { component: BarraDoUso, controls: [], codeProps: { nav: "navegacao" } },
   api: ["BottomNav"],
   guide: {
     props: [

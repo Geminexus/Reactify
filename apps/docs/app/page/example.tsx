@@ -1,5 +1,6 @@
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { Tooltip } from "@geminexus/reactify/components/overlay/tooltip/tooltip";
+import { AppShellContext } from "@geminexus/reactify/components/shell/app-shell/app-shell-context";
 import { cn } from "@geminexus/reactify/helpers";
 import { useTheme } from "@geminexus/reactify/lib/theme";
 import { CodeBlockCopyButton } from "@geminexus/reactify/primitives/code-block";
@@ -231,7 +232,9 @@ export function Example({
               </p>
             }
           >
-            {children}
+            {/* Na página, o exemplo fica fora da casca do site: a AppBar e a
+                BottomNav soltas não leem o estado dela (o menu, o Mais). */}
+            <AppShellContext.Provider value={null}>{children}</AppShellContext.Provider>
           </Suspense>
         </div>
       ) : (

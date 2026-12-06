@@ -1,5 +1,6 @@
 import { ButtonToggle } from "@geminexus/reactify/components/actions/button-toggle/button-toggle";
 import { CodeBlock } from "@geminexus/reactify/components/content/code-block/code-block";
+import { AppShellContext } from "@geminexus/reactify/components/shell/app-shell/app-shell-context";
 import { SwitchField } from "@geminexus/reactify/components/form/fields/switch-field";
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import { cn } from "@geminexus/reactify/helpers";
@@ -145,6 +146,8 @@ export interface UsagePlaygroundProps {
    * painel de opções fica ao lado.
    */
   layout?: "app";
+  /** As props fixas do preview, em código, antes das dos controles. */
+  codeProps?: Record<string, string>;
 }
 
 /**
@@ -163,6 +166,7 @@ export function UsagePlayground({
   children,
   defaults: given,
   layout,
+  codeProps,
 }: UsagePlaygroundProps) {
   const { messages } = useSiteLocale();
   const text = messages.componentDoc.playground;
@@ -176,9 +180,19 @@ export function UsagePlayground({
   const [first, ...rest] = controls;
   const set = (prop: string) => (value: string | boolean) =>
     setValues((current) => ({ ...current, [prop]: value }));
+  const fixed = Object.fromEntries(
+    Object.entries(codeProps ?? {}).map(([prop, value]) => [prop, jsxCode(value)]),
+  );
+  // Fora da casca do site: a AppBar e a BottomNav soltas não leem o estado
+  // dela (o botão de menu, o Mais), como no app de quem copia o código.
+  const preview = (
+    <AppShellContext.Provider value={null}>
+      <Component {...live}>{children}</Component>
+    </AppShellContext.Provider>
+  );
   const codeBlock = (
     <CodeBlock
-      code={toJsx(name, code, defaults, children)}
+      code={toJsx(name, { ...fixed, ...code }, defaults, children)}
       language="tsx"
       title={text.code}
       wrap
@@ -194,7 +208,7 @@ export function UsagePlayground({
           aria-label={text.preview}
           className={cn("bg-background text-foreground", exampleLayoutClass.app)}
         >
-          <Component {...live}>{children}</Component>
+          {preview}
         </div>
         {controls.length > 0 && (
           <div
@@ -226,7 +240,7 @@ export function UsagePlayground({
           aria-label={text.preview}
           className="grid min-h-40 min-w-0 flex-1 place-items-center bg-muted p-8 @kit-sm:min-h-64"
         >
-          <Component {...live}>{children}</Component>
+          {preview}
         </div>
         {first && (
           <div

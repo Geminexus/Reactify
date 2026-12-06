@@ -2,10 +2,10 @@ import { NavIconBadge } from "@geminexus/reactify";
 import { PackageIcon, TruckIcon } from "lucide-react";
 
 const itens = [
-  { label: "Pedidos", icon: <PackageIcon aria-hidden />, badge: 3, legenda: "Pedidos, com 3" },
-  { label: "Entregas", icon: <TruckIcon aria-hidden />, badge: 12, legenda: "Entregas, com 12" },
+  { label: "Pedidos", icon: <PackageIcon aria-hidden />, badge: 3 },
+  { label: "Entregas", icon: <TruckIcon aria-hidden />, badge: 12 },
   // Sem ícone: a inicial do rótulo ocupa o lugar dele.
-  { label: "Centro", icon: undefined, badge: undefined, legenda: "Centro, sem ícone" },
+  { label: "Centro", icon: undefined, badge: undefined },
 ];
 
 export default function IconeComSelo() {
@@ -16,7 +16,7 @@ export default function IconeComSelo() {
           <span className="flex size-11 items-center justify-center rounded-sm bg-sidebar text-foreground">
             <NavIconBadge icon={item.icon} label={item.label} badge={item.badge} />
           </span>
-          <span className="text-meta text-muted-foreground">{item.legenda}</span>
+          <span className="text-meta text-muted-foreground">{item.label}</span>
         </li>
       ))}
     </ul>
