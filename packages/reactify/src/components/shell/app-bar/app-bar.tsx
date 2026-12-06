@@ -7,6 +7,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { TruncatedText } from "../../content/truncated-text/truncated-text";
 
 /**
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
@@ -219,13 +220,16 @@ export function AppBar(allProps: AppBarProps) {
         <div
           data-slot="app-bar-title"
           className={cn(
-            "min-w-0 truncate text-ui font-semibold",
+            "min-w-0 text-ui font-semibold",
+            // Título em texto corta pelo `TruncatedText` (tooltip com o inteiro);
+            // um nó qualquer só corta.
+            typeof title !== "string" && "truncate",
             // Com conteúdo no meio, o título fica do tamanho do texto.
             !hasContent(children) && "flex-1",
             classNames?.title,
           )}
         >
-          {title}
+          {typeof title === "string" ? <TruncatedText text={title} className="block" /> : title}
         </div>
       )}
       {hasContent(children) && (
