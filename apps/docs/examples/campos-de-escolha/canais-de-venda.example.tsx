@@ -1,13 +1,6 @@
 import type { ReactNode } from "react";
 import { AutocompleteField, ListItem, type FieldOption } from "@geminexus/reactify";
-import {
-  CheckIcon,
-  GlobeIcon,
-  PackageIcon,
-  PhoneIcon,
-  ShoppingBagIcon,
-  StoreIcon,
-} from "lucide-react";
+import { GlobeIcon, PackageIcon, PhoneIcon, ShoppingBagIcon, StoreIcon } from "lucide-react";
 
 const channels: FieldOption[] = [
   { value: "online-store", label: "Loja virtual", description: "Pedidos pelo site" },
@@ -40,7 +33,6 @@ export default function SalesChannels() {
           icon={icons[option.value]}
           title={option.label}
           description={option.description}
-          meta={selected ? <CheckIcon className="size-4" aria-hidden /> : undefined}
           selected={selected}
         />
       )}
