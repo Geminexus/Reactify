@@ -14,6 +14,7 @@ import { customers } from "../../../examples/campos-de-escolha/clientes";
 import { deliveryOptions, orderStatuses } from "../../../examples/campos-de-escolha/pedidos";
 import avisoAoCliente from "../../../examples/campos-de-escolha/aviso-ao-cliente.example.tsx?raw";
 import avisoAoClienteFormulario from "../../../examples/campos-de-escolha/aviso-ao-cliente-formulario.tsx?raw";
+import canaisDeVenda from "../../../examples/campos-de-escolha/canais-de-venda.example.tsx?raw";
 import cliente from "../../../examples/campos-de-escolha/cliente.example.tsx?raw";
 import clienteFormulario from "../../../examples/campos-de-escolha/cliente-formulario.tsx?raw";
 import clientes from "../../../examples/campos-de-escolha/clientes.ts?raw";
@@ -216,8 +217,15 @@ export default defineComponentDoc({
         }),
       },
       {
+        title: "Opção desenhada",
+        text: "`renderItem(option, { selected, active })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal, a descrição e o ✓ da escolhida. O papel de opção, o teclado e a escolha continuam do campo.",
+        example: exampleRef("campos-de-escolha-canais-de-venda", {
+          "canais-de-venda.tsx": canaisDeVenda,
+        }),
+      },
+      {
         title: "Carregando as opções",
-        text: "Com `loading`, um traço anda pela borda enquanto as opções chegam da API; o campo segue focável. Use Restaurar para carregar de novo.",
+        text: "Com `loading`, um traço anda pela borda enquanto as opções chegam da API; o campo segue focável. Use “Restaurar o exemplo” para carregar de novo.",
         example: exampleRef("campos-de-escolha-transportadora", {
           "transportadora.tsx": transportadora,
         }),
