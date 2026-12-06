@@ -69,6 +69,9 @@ export type ButtonToggleVariant = "outlined" | "tonal" | "text";
 
 export interface ButtonToggleProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
+  // `ref`, `className` e as demais props nativas vão para a moldura. Quem rola
+  // é o trilho de dentro (`[data-slot=button-toggle-track]`): `scrollLeft` e o
+  // `currentTarget` do `onScroll` são dele, não do `ref`.
   /** Os itens, na ordem em que aparecem. */
   items: ReadonlyArray<ButtonToggleItem>;
   /** Valores marcados (controlado). */
@@ -135,10 +138,12 @@ const trackGapClasses: Record<ButtonToggleVariant, string> = {
 
 // Quando os itens não cabem, o trilho rola na horizontal (como as Tabs e a
 // Stepper), sem barra, e esmaece a ponta que esconde itens: nada some em
-// silêncio. A faixa que rola corta o que passa dela, então o foco de todo
-// item entra para dentro.
+// silêncio. Os atributos `data-scroll-*` ficam na moldura (a raiz, que traz o
+// `group/toggle-group`), por isso as variantes leem o grupo e não o próprio
+// trilho. A faixa que rola corta o que passa dela, então o foco de todo item
+// entra para dentro.
 const scrollClass =
-  "no-scrollbar flex min-w-0 items-center overflow-x-auto overscroll-x-contain [--fade-end:0px] [--fade-start:0px] data-scroll-start:[--fade-start:--spacing(6)] data-scroll-end:[--fade-end:--spacing(6)] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]";
+  "no-scrollbar flex min-w-0 items-center overflow-x-auto overscroll-x-contain [--fade-end:0px] [--fade-start:0px] group-data-scroll-start/toggle-group:[--fade-start:--spacing(6)] group-data-scroll-end/toggle-group:[--fade-end:--spacing(6)] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]";
 
 // O fio em volta corta o canto dos itens; cada item depois do primeiro
 // desenha o divisor à esquerda.
