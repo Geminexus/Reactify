@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Card } from "./card";
 import { ActionBar } from "../../actions/action-bar/action-bar";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 
 afterEach(() => {
@@ -170,5 +171,87 @@ describe("Card clicável e carregando", () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining("`href` sem `title`"));
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     error.mockRestore();
+  });
+});
+
+describe("Card com slots e layout", () => {
+  it("o slot title troca o texto e o link do cartão continua nomeado por ele", () => {
+    render(
+      <Card
+        title="Caneca de cerâmica"
+        href="/produtos/caneca"
+        slots={{ title: ({ title }) => <>Produto: {title}</> }}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Produto: Caneca de cerâmica" });
+    expect(link).toHaveAttribute("href", "/produtos/caneca");
+  });
+
+  it("o slot header desenha o cabeçalho sem title, e null o tira", () => {
+    const { rerender } = render(<Card slots={{ header: <span>Resumo do pedido</span> }} />);
+    expect(screen.getByText("Resumo do pedido")).toBeInTheDocument();
+
+    rerender(<Card title="Pedido 2026-0457" subtitle="Mercado Central" slots={{ header: null }} />);
+    expect(screen.queryByText("Pedido 2026-0457")).not.toBeInTheDocument();
+    expect(screen.queryByText("Mercado Central")).not.toBeInTheDocument();
+  });
+
+  it("o slot actions embrulha o rodapé padrão, desenha sem actions e null o tira", () => {
+    const { rerender } = render(
+      <Card
+        title="Fatura 0457"
+        actions={<button type="button">Pagar</button>}
+        slots={{
+          actions: ({ actions }, renderDefault) => (
+            <>
+              <span>{actions ? "Com ações" : "Sem ações"}</span>
+              {renderDefault()}
+            </>
+          ),
+        }}
+      />,
+    );
+    expect(screen.getByText("Com ações")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pagar" })).toBeInTheDocument();
+
+    rerender(<Card title="Fatura 0457" slots={{ actions: <button type="button">Ver</button> }} />);
+    expect(screen.getByRole("button", { name: "Ver" })).toBeInTheDocument();
+
+    rerender(
+      <Card
+        title="Fatura 0457"
+        actions={<button type="button">Pagar</button>}
+        slots={{ actions: null }}
+      />,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("os slots dos padrões (chave Card) valem, e o da instância vence", () => {
+    const defaults = {
+      Card: { slots: { body: <p>Sem itens</p>, media: <span>Sem foto</span> } },
+    };
+    render(
+      <KitDefaults value={defaults}>
+        <Card title="Pedido A">itens de A</Card>
+        <Card title="Pedido B" slots={{ body: ({ children }) => <p>Lista: {children}</p> }}>
+          itens de B
+        </Card>
+      </KitDefaults>,
+    );
+    expect(screen.queryByText("itens de A")).not.toBeInTheDocument();
+    expect(screen.getByText("Lista: itens de B")).toBeInTheDocument();
+    expect(screen.getAllByText("Sem foto")).toHaveLength(2);
+  });
+
+  it("data-layout diz o layout em vigor, vertical por padrão", () => {
+    render(
+      <>
+        <Card title="Pedido A" data-testid="a" />
+        <Card title="Pedido B" data-testid="b" layout="horizontal" />
+      </>,
+    );
+    expect(screen.getByTestId("a")).toHaveAttribute("data-layout", "vertical");
+    expect(screen.getByTestId("b")).toHaveAttribute("data-layout", "horizontal");
   });
 });

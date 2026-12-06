@@ -1365,7 +1365,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `gap`: Row, Stack
 - `iconOnly`: ButtonToggle
 - `justify`: Row, Stack
-- `layout`: List, Pagination, Stepper
+- `layout`: Card, List, Pagination, Stepper
 - `mode`: Drawer
 - `offset`: Col
 - `order`: Col

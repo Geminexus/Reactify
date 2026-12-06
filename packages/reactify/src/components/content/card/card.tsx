@@ -1,7 +1,13 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { Children, useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  hasContent,
+  renderSlot,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { KitDefaults, useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -15,22 +21,32 @@ import { Progress } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { surfaceProps, type DensityStep, type KitDensity } from "../../../foundations/vocabulary";
 
 export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
+
+/**
+ * A forma do cartão: `vertical` (mídia no topo, cabeçalho, corpo e rodapé
+ * empilhados) ou `horizontal` (mídia à esquerda, cabeçalho e corpo no centro e
+ * as ações à direita, uma embaixo da outra).
+ */
+export type CardLayout = "vertical" | "horizontal";
 
 // No cabeçalho, a `ActionBar` não recolhe (a caixa mede o conteúdo, não a linha).
 const headerActionsDefaults: KitDefaults = { ActionBar: { overflowBelow: false } };
 
 /**
  * As partes internas do cartão, para `classNames`: `media` (a caixa da mídia
- * de ponta a ponta, no topo), `header` (o contêiner do cabeçalho, que guarda
- * ícone, título e linha de apoio e, com `headerActions`, vira a linha com as
- * ações à direita a partir de `sm`), `prependIcon` (a caixa do ícone à frente
- * do título), `title`, `subtitle`, `headerActions` (o contêiner só das ações
- * do cabeçalho, filho direto do `header`), `actions` (o rodapé) e `loader` (a
- * camada da barra de carregamento, no topo).
+ * de ponta a ponta, no topo; no `horizontal`, à esquerda), `header` (o
+ * contêiner do cabeçalho, que guarda ícone, título e linha de apoio e, com
+ * `headerActions`, vira a linha com as ações à direita a partir de `sm`),
+ * `prependIcon` (a caixa do ícone à frente do título), `title`, `subtitle`,
+ * `headerActions` (o contêiner só das ações do cabeçalho, filho direto do
+ * `header`), `body` (o contêiner do conteúdo, os `children`), `actions` (o
+ * rodapé; no `horizontal`, a coluna à direita) e `loader` (a camada da barra
+ * de carregamento, no topo).
  */
 export const cardParts = [
   "media",
@@ -39,6 +55,7 @@ export const cardParts = [
   "title",
   "subtitle",
   "headerActions",
+  "body",
   "actions",
   "loader",
 ] as const;
@@ -50,6 +67,12 @@ export const cardStates = [
     part: "root",
     attr: "data-loading",
     when: "Carregando (`loading`), com a barra no topo e `aria-busy`.",
+  },
+  {
+    part: "root",
+    attr: "data-layout",
+    values: ["vertical", "horizontal"],
+    when: "O layout em vigor: o `layout` resolvido pelo breakpoint (da tela ou do contêiner, como o desenho). No servidor e antes da medida, vale o da `base`.",
   },
 ] as const satisfies readonly StateAttribute<CardPart>[];
 
@@ -95,8 +118,24 @@ export interface CardProps
   title?: ReactNode;
   /** Linha de apoio sob o título. */
   subtitle?: ReactNode;
-  /** Ações do cartão, no rodapé, alinhadas ao fim. */
+  /**
+   * Ações do cartão: no rodapé, alinhadas ao fim; no `horizontal`, numa coluna
+   * à direita, uma embaixo da outra, com a última (a principal, na ponta da
+   * linha) no topo.
+   */
   actions?: ReactNode;
+  /**
+   * A forma: `vertical` (padrão: mídia no topo, cabeçalho, corpo e rodapé
+   * empilhados) ou `horizontal` (mídia à esquerda, com a altura do cartão;
+   * cabeçalho e corpo no centro; ações à direita, uma embaixo da outra, com a
+   * última no topo).
+   * Aceita valor por breakpoint (`{ base: "vertical", md: "horizontal" }`),
+   * resolvido por CSS no escopo do cartão: com `breakpointsOf="container"`,
+   * segue a largura do próprio cartão. O layout em vigor sai em `data-layout`.
+   * No `horizontal`, a largura da mídia vem de `--card-media-width` (padrão
+   * `min(35%, 14rem)`), que o app troca no `className` ou em `classNames.media`.
+   */
+  layout?: Responsive<CardLayout>;
   /** Conteúdo do cartão, entre o cabeçalho e as ações. */
   children?: ReactNode;
   /**
@@ -131,10 +170,26 @@ export interface CardProps
   className?: string;
   /**
    * Classes por parte (`cardParts`): `media`, `header`, `prependIcon`,
-   * `title`, `subtitle`, `headerActions`, `actions` e `loader`. Somam às do
-   * kit e às dos padrões; no conflito, vence a daqui.
+   * `title`, `subtitle`, `headerActions`, `body`, `actions` e `loader`. Somam
+   * às do kit e às dos padrões; no conflito, vence a daqui.
    */
   classNames?: ClassNames<CardPart>;
+  /**
+   * Conteúdo das partes, para usar o cartão como esqueleto e trocar uma
+   * região: `media`, `header` (o cabeçalho inteiro: ícone, textos e
+   * `headerActions`), `title` (o texto do título, dentro do link do cartão
+   * clicável), `body` (o conteúdo) e `actions` (o rodapé). Cada slot recebe a
+   * prop da parte (`{ title }`, `{ children }`…) e o padrão (`renderDefault`);
+   * o kit mantém a caixa da parte, com a posição no layout e as classes dela.
+   * O slot desenha a parte mesmo sem a prop; `null` a tira.
+   */
+  slots?: Slots<{
+    media: { media: ReactNode };
+    header: { title: ReactNode; subtitle: ReactNode };
+    title: { title: ReactNode };
+    body: { children: ReactNode };
+    actions: { actions: ReactNode };
+  }>;
   /**
    * Padrões para o conteúdo do cartão: o Card os aplica com um `KitDefaults`
    * em volta dos filhos, por cima dos de fora. Vence o `defaults` da chave
@@ -147,7 +202,7 @@ export interface CardProps
  * As props do Card que aceitam valor por breakpoint. `variant` recebendo
  * objeto gera `console.error` em dev e fica no padrão.
  */
-export const cardResponsiveProps = ["density"] as const;
+export const cardResponsiveProps = ["density", "layout"] as const;
 
 // Com `density`, o padding lê a variável daquela densidade; a raiz repete o
 // valor em `--density-block-padding` para a mídia de ponta a ponta (e quem
@@ -221,6 +276,157 @@ const cardDensityVarTables: ResponsiveTables<DensityStep> = {
   },
 };
 
+// O layout por CSS, em três tabelas (tela e contêiner). O `flow` vale para as
+// duas caixas que o kit põe em volta das partes: no `vertical` elas são
+// `contents` e as partes seguem como itens da coluna da raiz (o desenho de
+// sempre); no `horizontal`, a de fora vira a linha (mídia, centro, ações) e a
+// de dentro, a coluna do centro (cabeçalho e corpo).
+const cardFlowTables: ResponsiveTables<CardLayout> = {
+  screen: {
+    base: { vertical: "contents", horizontal: "flex" },
+    sm: { vertical: "sm:contents", horizontal: "sm:flex" },
+    md: { vertical: "md:contents", horizontal: "md:flex" },
+    lg: { vertical: "lg:contents", horizontal: "lg:flex" },
+    xl: { vertical: "xl:contents", horizontal: "xl:flex" },
+  },
+  container: {
+    base: { vertical: "contents", horizontal: "flex" },
+    sm: { vertical: "@kit-sm:contents", horizontal: "@kit-sm:flex" },
+    md: { vertical: "@kit-md:contents", horizontal: "@kit-md:flex" },
+    lg: { vertical: "@kit-lg:contents", horizontal: "@kit-lg:flex" },
+    xl: { vertical: "@kit-xl:contents", horizontal: "@kit-xl:flex" },
+  },
+};
+
+// A mídia encosta na borda: no `vertical`, nos lados e no topo, com o raio de
+// cima; no `horizontal`, no início, no topo e embaixo, com o raio do início e a
+// largura de `--card-media-width`. A margem (`--card-bleed`) e os raios
+// (`--card-media-radius` na borda do quadro, `--card-media-inner-radius` do
+// lado de dentro) vêm da variante, na própria caixa. Cada valor escreve todas
+// as margens e cantos, para a troca num breakpoint não herdar o outro.
+const cardMediaTables: ResponsiveTables<CardLayout> = {
+  screen: {
+    base: {
+      vertical:
+        "mx-[calc(var(--card-bleed)*-1)] mt-[calc(var(--card-bleed)*-1)] mb-0 w-auto rounded-ss-[var(--card-media-radius)] rounded-se-[var(--card-media-radius)] rounded-es-[var(--card-media-inner-radius)] rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "my-[calc(var(--card-bleed)*-1)] ms-[calc(var(--card-bleed)*-1)] me-0 w-[var(--card-media-width,min(35%,14rem))] rounded-ss-[var(--card-media-radius)] rounded-es-[var(--card-media-radius)] rounded-se-[var(--card-media-inner-radius)] rounded-ee-[var(--card-media-inner-radius)] *:h-full",
+    },
+    sm: {
+      vertical:
+        "sm:mx-[calc(var(--card-bleed)*-1)] sm:mt-[calc(var(--card-bleed)*-1)] sm:mb-0 sm:w-auto sm:rounded-ss-[var(--card-media-radius)] sm:rounded-se-[var(--card-media-radius)] sm:rounded-es-[var(--card-media-inner-radius)] sm:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "sm:my-[calc(var(--card-bleed)*-1)] sm:ms-[calc(var(--card-bleed)*-1)] sm:me-0 sm:w-[var(--card-media-width,min(35%,14rem))] sm:rounded-ss-[var(--card-media-radius)] sm:rounded-es-[var(--card-media-radius)] sm:rounded-se-[var(--card-media-inner-radius)] sm:rounded-ee-[var(--card-media-inner-radius)] sm:*:h-full",
+    },
+    md: {
+      vertical:
+        "md:mx-[calc(var(--card-bleed)*-1)] md:mt-[calc(var(--card-bleed)*-1)] md:mb-0 md:w-auto md:rounded-ss-[var(--card-media-radius)] md:rounded-se-[var(--card-media-radius)] md:rounded-es-[var(--card-media-inner-radius)] md:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "md:my-[calc(var(--card-bleed)*-1)] md:ms-[calc(var(--card-bleed)*-1)] md:me-0 md:w-[var(--card-media-width,min(35%,14rem))] md:rounded-ss-[var(--card-media-radius)] md:rounded-es-[var(--card-media-radius)] md:rounded-se-[var(--card-media-inner-radius)] md:rounded-ee-[var(--card-media-inner-radius)] md:*:h-full",
+    },
+    lg: {
+      vertical:
+        "lg:mx-[calc(var(--card-bleed)*-1)] lg:mt-[calc(var(--card-bleed)*-1)] lg:mb-0 lg:w-auto lg:rounded-ss-[var(--card-media-radius)] lg:rounded-se-[var(--card-media-radius)] lg:rounded-es-[var(--card-media-inner-radius)] lg:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "lg:my-[calc(var(--card-bleed)*-1)] lg:ms-[calc(var(--card-bleed)*-1)] lg:me-0 lg:w-[var(--card-media-width,min(35%,14rem))] lg:rounded-ss-[var(--card-media-radius)] lg:rounded-es-[var(--card-media-radius)] lg:rounded-se-[var(--card-media-inner-radius)] lg:rounded-ee-[var(--card-media-inner-radius)] lg:*:h-full",
+    },
+    xl: {
+      vertical:
+        "xl:mx-[calc(var(--card-bleed)*-1)] xl:mt-[calc(var(--card-bleed)*-1)] xl:mb-0 xl:w-auto xl:rounded-ss-[var(--card-media-radius)] xl:rounded-se-[var(--card-media-radius)] xl:rounded-es-[var(--card-media-inner-radius)] xl:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "xl:my-[calc(var(--card-bleed)*-1)] xl:ms-[calc(var(--card-bleed)*-1)] xl:me-0 xl:w-[var(--card-media-width,min(35%,14rem))] xl:rounded-ss-[var(--card-media-radius)] xl:rounded-es-[var(--card-media-radius)] xl:rounded-se-[var(--card-media-inner-radius)] xl:rounded-ee-[var(--card-media-inner-radius)] xl:*:h-full",
+    },
+  },
+  container: {
+    base: {
+      vertical:
+        "mx-[calc(var(--card-bleed)*-1)] mt-[calc(var(--card-bleed)*-1)] mb-0 w-auto rounded-ss-[var(--card-media-radius)] rounded-se-[var(--card-media-radius)] rounded-es-[var(--card-media-inner-radius)] rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "my-[calc(var(--card-bleed)*-1)] ms-[calc(var(--card-bleed)*-1)] me-0 w-[var(--card-media-width,min(35%,14rem))] rounded-ss-[var(--card-media-radius)] rounded-es-[var(--card-media-radius)] rounded-se-[var(--card-media-inner-radius)] rounded-ee-[var(--card-media-inner-radius)] *:h-full",
+    },
+    sm: {
+      vertical:
+        "@kit-sm:mx-[calc(var(--card-bleed)*-1)] @kit-sm:mt-[calc(var(--card-bleed)*-1)] @kit-sm:mb-0 @kit-sm:w-auto @kit-sm:rounded-ss-[var(--card-media-radius)] @kit-sm:rounded-se-[var(--card-media-radius)] @kit-sm:rounded-es-[var(--card-media-inner-radius)] @kit-sm:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "@kit-sm:my-[calc(var(--card-bleed)*-1)] @kit-sm:ms-[calc(var(--card-bleed)*-1)] @kit-sm:me-0 @kit-sm:w-[var(--card-media-width,min(35%,14rem))] @kit-sm:rounded-ss-[var(--card-media-radius)] @kit-sm:rounded-es-[var(--card-media-radius)] @kit-sm:rounded-se-[var(--card-media-inner-radius)] @kit-sm:rounded-ee-[var(--card-media-inner-radius)] @kit-sm:*:h-full",
+    },
+    md: {
+      vertical:
+        "@kit-md:mx-[calc(var(--card-bleed)*-1)] @kit-md:mt-[calc(var(--card-bleed)*-1)] @kit-md:mb-0 @kit-md:w-auto @kit-md:rounded-ss-[var(--card-media-radius)] @kit-md:rounded-se-[var(--card-media-radius)] @kit-md:rounded-es-[var(--card-media-inner-radius)] @kit-md:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "@kit-md:my-[calc(var(--card-bleed)*-1)] @kit-md:ms-[calc(var(--card-bleed)*-1)] @kit-md:me-0 @kit-md:w-[var(--card-media-width,min(35%,14rem))] @kit-md:rounded-ss-[var(--card-media-radius)] @kit-md:rounded-es-[var(--card-media-radius)] @kit-md:rounded-se-[var(--card-media-inner-radius)] @kit-md:rounded-ee-[var(--card-media-inner-radius)] @kit-md:*:h-full",
+    },
+    lg: {
+      vertical:
+        "@kit-lg:mx-[calc(var(--card-bleed)*-1)] @kit-lg:mt-[calc(var(--card-bleed)*-1)] @kit-lg:mb-0 @kit-lg:w-auto @kit-lg:rounded-ss-[var(--card-media-radius)] @kit-lg:rounded-se-[var(--card-media-radius)] @kit-lg:rounded-es-[var(--card-media-inner-radius)] @kit-lg:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "@kit-lg:my-[calc(var(--card-bleed)*-1)] @kit-lg:ms-[calc(var(--card-bleed)*-1)] @kit-lg:me-0 @kit-lg:w-[var(--card-media-width,min(35%,14rem))] @kit-lg:rounded-ss-[var(--card-media-radius)] @kit-lg:rounded-es-[var(--card-media-radius)] @kit-lg:rounded-se-[var(--card-media-inner-radius)] @kit-lg:rounded-ee-[var(--card-media-inner-radius)] @kit-lg:*:h-full",
+    },
+    xl: {
+      vertical:
+        "@kit-xl:mx-[calc(var(--card-bleed)*-1)] @kit-xl:mt-[calc(var(--card-bleed)*-1)] @kit-xl:mb-0 @kit-xl:w-auto @kit-xl:rounded-ss-[var(--card-media-radius)] @kit-xl:rounded-se-[var(--card-media-radius)] @kit-xl:rounded-es-[var(--card-media-inner-radius)] @kit-xl:rounded-ee-[var(--card-media-inner-radius)]",
+      horizontal:
+        "@kit-xl:my-[calc(var(--card-bleed)*-1)] @kit-xl:ms-[calc(var(--card-bleed)*-1)] @kit-xl:me-0 @kit-xl:w-[var(--card-media-width,min(35%,14rem))] @kit-xl:rounded-ss-[var(--card-media-radius)] @kit-xl:rounded-es-[var(--card-media-radius)] @kit-xl:rounded-se-[var(--card-media-inner-radius)] @kit-xl:rounded-ee-[var(--card-media-inner-radius)] @kit-xl:*:h-full",
+    },
+  },
+};
+
+// As ações: no `vertical`, a linha do rodapé alinhada ao fim; no
+// `horizontal`, a coluna à direita, um botão embaixo do outro, com a largura do
+// maior e centrada na altura do cartão. A coluna inverte a ordem (como o
+// rodapé empilhado do diálogo): a última ação, a principal na ponta da linha,
+// fica no topo, e a mesma lista serve aos dois layouts.
+const cardActionsTables: ResponsiveTables<CardLayout> = {
+  screen: {
+    base: {
+      vertical: "flex-row flex-wrap items-center justify-end",
+      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center",
+    },
+    sm: {
+      vertical: "sm:flex-row sm:flex-wrap sm:items-center sm:justify-end",
+      horizontal: "sm:flex-col-reverse sm:flex-nowrap sm:items-stretch sm:justify-center",
+    },
+    md: {
+      vertical: "md:flex-row md:flex-wrap md:items-center md:justify-end",
+      horizontal: "md:flex-col-reverse md:flex-nowrap md:items-stretch md:justify-center",
+    },
+    lg: {
+      vertical: "lg:flex-row lg:flex-wrap lg:items-center lg:justify-end",
+      horizontal: "lg:flex-col-reverse lg:flex-nowrap lg:items-stretch lg:justify-center",
+    },
+    xl: {
+      vertical: "xl:flex-row xl:flex-wrap xl:items-center xl:justify-end",
+      horizontal: "xl:flex-col-reverse xl:flex-nowrap xl:items-stretch xl:justify-center",
+    },
+  },
+  container: {
+    base: {
+      vertical: "flex-row flex-wrap items-center justify-end",
+      horizontal: "flex-col-reverse flex-nowrap items-stretch justify-center",
+    },
+    sm: {
+      vertical: "@kit-sm:flex-row @kit-sm:flex-wrap @kit-sm:items-center @kit-sm:justify-end",
+      horizontal:
+        "@kit-sm:flex-col-reverse @kit-sm:flex-nowrap @kit-sm:items-stretch @kit-sm:justify-center",
+    },
+    md: {
+      vertical: "@kit-md:flex-row @kit-md:flex-wrap @kit-md:items-center @kit-md:justify-end",
+      horizontal:
+        "@kit-md:flex-col-reverse @kit-md:flex-nowrap @kit-md:items-stretch @kit-md:justify-center",
+    },
+    lg: {
+      vertical: "@kit-lg:flex-row @kit-lg:flex-wrap @kit-lg:items-center @kit-lg:justify-end",
+      horizontal:
+        "@kit-lg:flex-col-reverse @kit-lg:flex-nowrap @kit-lg:items-stretch @kit-lg:justify-center",
+    },
+    xl: {
+      vertical: "@kit-xl:flex-row @kit-xl:flex-wrap @kit-xl:items-center @kit-xl:justify-end",
+      horizontal:
+        "@kit-xl:flex-col-reverse @kit-xl:flex-nowrap @kit-xl:items-stretch @kit-xl:justify-center",
+    },
+  },
+};
+
 // O cartão é folha (`bg-card`) com o fio de estrutura (`border-border`). O
 // vocabulário serve só ao `tonal`: o `flat` neutro dele é a superfície
 // invertida (fundo de tinta) e o `outlined`, o contorno de controle
@@ -267,15 +473,29 @@ function cardSurface(variant: CardVariant, interactive: boolean): string {
   return cn("bg-card text-card-foreground [--surface:var(--card)]", hover);
 }
 
-// O raio do quadro menos o fio de 1px: a mídia (no topo) e a camada da barra
-// encostam na borda de dentro, e o raio aninhado acompanha a curva do quadro.
+// O raio do quadro menos o fio de 1px: a mídia e a camada da barra encostam na
+// borda de dentro, e o raio aninhado acompanha a curva do quadro.
 const innerRadius = "rounded-[calc(var(--radius-xl)-1px)]";
-const innerTopRadius = "rounded-t-[calc(var(--radius-xl)-1px)]";
 
-// O cabeçalho: ícone, título e apoio e, com `headerActions`, a linha com as
-// ações à direita a partir de `sm`. `raised` põe as ações acima do link
+// As variáveis que as tabelas da mídia leem: no quadro, a mídia sangra o
+// padding e repete o raio de dentro só do lado da borda; sem quadro (`plain`),
+// não sangra e fica arredondada nos quatro cantos.
+const framedMediaVars =
+  "[--card-bleed:var(--density-block-padding)] [--card-media-radius:calc(var(--radius-xl)-1px)] [--card-media-inner-radius:0px]";
+const plainMediaVars =
+  "[--card-bleed:0px] [--card-media-radius:var(--radius-xl)] [--card-media-inner-radius:var(--radius-xl)]";
+
+// Se a parte tem o que desenhar: a lista (`children` com vários filhos) conta
+// só pelos filhos que desenham, para dois condicionais falsos não abrirem uma
+// caixa vazia (e um espaço a mais na coluna).
+function drawsSomething(node: ReactNode): boolean {
+  return Array.isArray(node) ? Children.toArray(node).length > 0 : hasContent(node);
+}
+
+// O conteúdo padrão do cabeçalho: ícone, título e apoio e, com
+// `headerActions`, as ações ao lado. `raised` põe as ações acima do link
 // esticado do cartão clicável.
-function CardHeader({
+function CardHeaderContent({
   texts,
   prependIcon,
   headerActions,
@@ -309,36 +529,22 @@ function CardHeader({
   ) : (
     textBlock
   );
+  if (headerActions == null) return icon ? lead : texts;
   return (
-    <div
-      className={cn(
-        headerActions != null
-          ? "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
-          : "flex min-w-0 flex-col gap-1",
-        classNames?.header,
-      )}
-    >
-      {headerActions != null ? (
-        <>
-          {lead}
-          <div
-            className={cn(
-              "flex shrink-0 items-center gap-2",
-              raised && "relative z-1",
-              classNames?.headerActions,
-            )}
-          >
-            {/* A caixa das ações tem o tamanho delas: a `ActionBar` aqui se
-                veria sempre estreita e recolheria. A prop da instância vence. */}
-            <KitDefaults value={headerActionsDefaults}>{headerActions}</KitDefaults>
-          </div>
-        </>
-      ) : icon ? (
-        lead
-      ) : (
-        texts
-      )}
-    </div>
+    <>
+      {lead}
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-2",
+          raised && "relative z-1",
+          classNames?.headerActions,
+        )}
+      >
+        {/* A caixa das ações tem o tamanho delas: a `ActionBar` aqui se
+            veria sempre estreita e recolheria. A prop da instância vence. */}
+        <KitDefaults value={headerActionsDefaults}>{headerActions}</KitDefaults>
+      </div>
+    </>
   );
 }
 
@@ -348,11 +554,18 @@ function CardHeader({
  * título, conteúdo e ações. Com `headingLevel`, vira a seção da página
  * (`region` nomeada pelo título); com `variant="plain"`, é a seção sem quadro.
  *
- * A mídia de ponta a ponta vai em `media`: a margem negativa e o raio do topo
- * ficam no kit, em qualquer densidade. Peça encostada no padding (bloco de
- * código, imagem dentro do conteúdo) segue a regra do raio aninhado do
- * DESIGN.md: o raio do quadro menos o padding da densidade, em `calc()` sobre
- * os tokens (`--density-block-padding`).
+ * A mídia de ponta a ponta vai em `media`: a margem negativa e o raio do lado
+ * da borda ficam no kit, em qualquer densidade. Peça encostada no padding
+ * (bloco de código, imagem dentro do conteúdo) segue a regra do raio aninhado
+ * do DESIGN.md: o raio do quadro menos o padding da densidade, em `calc()`
+ * sobre os tokens (`--density-block-padding`).
+ *
+ * `layout="horizontal"` põe a mídia à esquerda, cabeçalho e corpo no centro e
+ * as ações à direita, uma embaixo da outra; por breakpoint
+ * (`{ base: "vertical", md: "horizontal" }`), o cartão empilha no estreito.
+ *
+ * É um esqueleto: `slots` troca o conteúdo de uma região (`media`, `header`,
+ * `title`, `body`, `actions`) e mantém a caixa dela no layout.
  *
  * Com `href`, o cartão inteiro é um link só, no título; com `loading`, uma
  * barra indeterminada corre no topo.
@@ -362,14 +575,15 @@ function CardHeader({
  * num, e vira faixa separada por fio.
  *
  * Com `breakpointsOf="container"`, o cartão é contêiner de breakpoint: o
- * `hide` e os valores por breakpoint do conteúdo seguem a largura dele (só
- * quando a largura vem do pai; ver a prop). Sem a prop, o conteúdo segue o
- * escopo de fora (a tela, ou o painel, drawer ou diálogo em volta).
+ * `layout`, o `hide` do conteúdo e os valores por breakpoint do conteúdo
+ * seguem a largura dele (só quando a largura vem do pai; ver a prop). Sem a
+ * prop, seguem o escopo de fora (a tela, ou o painel, drawer ou diálogo em
+ * volta).
  *
- * `variant`, `density` e `defaults` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Card`; a `global` alcança a densidade e as variantes
- * `outlined`, `flat`, `tonal` e `plain`). Na mesma chave, `className` e
- * `classNames` somam às da instância.
+ * `variant`, `density`, `layout`, `defaults` e `slots` aceitam padrão pelo
+ * `KitProvider` e pelo `KitDefaults` (chave `Card`; a `global` alcança a
+ * densidade e as variantes `outlined`, `flat`, `tonal` e `plain`). Na mesma
+ * chave, `className` e `classNames` somam às da instância.
  *
  * @example
  * <Card media={<img src={foto} alt="" />} title="Caneca 350 ml" href="/produtos/caneca" />
@@ -378,6 +592,7 @@ export function Card(allProps: CardProps) {
   const {
     variant: variantProp,
     density,
+    layout = "vertical",
     title,
     subtitle,
     headingLevel,
@@ -390,10 +605,11 @@ export function Card(allProps: CardProps) {
     prependIcon,
     className,
     classNames,
+    slots,
     defaults,
     breakpointsOf,
     ...rest
-  } = useKitDefaults("Card", allProps, { density: SUBTREE_DENSITY });
+  } = useKitDefaults("Card", allProps, { density: SUBTREE_DENSITY, layout: "vertical" });
   const variant =
     withoutBreakpoints(variantProp, "Card.variant", cardResponsiveProps) ?? "outlined";
   const densityClassName = useCardDensity(density);
@@ -402,15 +618,16 @@ export function Card(allProps: CardProps) {
   // Com o opt-in, a raiz é o contêiner do escopo, com o `ref` de quem usa no
   // mesmo nó; sem ele, o `ref` vai direto (nada de estado a mais).
   const [element, setElement] = useScopeElement(rest.ref);
-  if (href !== undefined && title == null) warnLinkWithoutTitle();
-  const linked = href !== undefined && title != null;
+  const titleText = renderSlot(slots?.title, { title }, () => title);
+  const hasTitle = hasContent(titleText);
+  if (href !== undefined && !hasTitle) warnLinkWithoutTitle();
+  const linked = href !== undefined && hasTitle;
   const framed = variant !== "plain";
-  const hasHeader =
-    title != null || subtitle != null || headerActions != null || prependIcon != null;
+  const hasHeader = hasTitle || subtitle != null || headerActions != null || prependIcon != null;
   const Root = headingLevel ? "section" : "div";
   const Title = headingLevel ? (["h2", "h3", "h4"] as const)[headingLevel - 2] : "div";
   const titleContent = linked
-    ? renderLink(href, title, {
+    ? renderLink(href, titleText, {
         "data-slot": "card-link",
         // O `after` estica o link sobre o cartão; o foco desenha o anel na raiz.
         // Sem superfície (`plain`), o hover sublinha o título.
@@ -419,10 +636,10 @@ export function Card(allProps: CardProps) {
           !framed && "underline-offset-4 hover:underline",
         ),
       })
-    : title;
+    : titleText;
   const texts = (
     <>
-      {title != null && (
+      {hasTitle && (
         <Title
           id={headingLevel ? headingId : undefined}
           className={cn(
@@ -446,95 +663,160 @@ export function Card(allProps: CardProps) {
       )}
     </>
   );
-  // Padrões do conteúdo: só envolve os filhos quando há `defaults` (prop ou chave).
-  const content = defaults ? <KitDefaults value={defaults}>{children}</KitDefaults> : children;
-  return (
-    <Root
-      {...rest}
-      ref={breakpointsOf === "container" ? setElement : rest.ref}
-      data-slot="card"
-      data-variant={variant}
-      data-loading={loading || undefined}
-      aria-labelledby={headingLevel && title != null ? headingId : rest["aria-labelledby"]}
-      aria-busy={loading || rest["aria-busy"] || undefined}
-      className={cn(
-        "flex min-w-0 flex-col gap-4",
-        // O cartão é o contêiner dos breakpoints do conteúdo (`@kit-md:`).
-        breakpointsOf === "container" && "@container",
-        framed && "rounded-xl border border-transparent",
-        framed && densityClassName,
-        (linked || loading) && "relative",
-        linked && "has-[[data-slot=card-link]:focus-visible]:focus-outline",
-        linked && framed && "transition-colors",
-        // Sem quadro, o anel ganha o raio do kit (o afastamento é o do utilitário).
-        linked && !framed && "rounded-xl",
-        cardSurface(variant, linked),
-        className,
-      )}
-    >
-      <CardScope breakpointsOf={breakpointsOf} element={element}>
-        {media != null && (
-          <div
-            className={cn(
-              "overflow-hidden *:block *:w-full",
-              framed
-                ? cn(
-                    "-mx-[var(--density-block-padding)] -mt-[var(--density-block-padding)]",
-                    innerTopRadius,
-                  )
-                : "rounded-xl",
-              classNames?.media,
-            )}
-          >
-            {media}
-          </div>
-        )}
-        {hasHeader && (
-          <CardHeader
+  const headerSlot = slots?.header;
+  const header =
+    headerSlot !== undefined || hasHeader
+      ? renderSlot(headerSlot, { title, subtitle }, () => (
+          <CardHeaderContent
             texts={texts}
             prependIcon={prependIcon}
             headerActions={headerActions}
             raised={linked}
             classNames={classNames}
           />
-        )}
-        {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
-        {framed ? (
-          <InsideCardContext.Provider value>{content}</InsideCardContext.Provider>
-        ) : (
-          content
-        )}
-        {actions != null && (
-          <div
+        ))
+      : null;
+  // A linha com as ações do cabeçalho vale para o conteúdo padrão (também
+  // quando o slot o embrulha); o slot em nó troca tudo e fica na coluna.
+  const headerRow =
+    headerActions != null && (headerSlot === undefined || typeof headerSlot === "function");
+  const mediaContent = renderSlot(slots?.media, { media }, () => media);
+  const footer = renderSlot(slots?.actions, { actions }, () => actions);
+  // Padrões do conteúdo: só envolve os filhos quando há `defaults` (prop ou chave).
+  const body = renderSlot(slots?.body, { children }, () =>
+    defaults ? <KitDefaults value={defaults}>{children}</KitDefaults> : children,
+  );
+  return (
+    <CardScope breakpointsOf={breakpointsOf} element={element}>
+      <CardLayoutState layout={layout}>
+        {(resolved) => (
+          <Root
+            {...rest}
+            ref={breakpointsOf === "container" ? setElement : rest.ref}
+            data-slot="card"
+            data-variant={variant}
+            data-layout={resolved.layout}
+            data-loading={loading || undefined}
+            aria-labelledby={headingLevel && hasTitle ? headingId : rest["aria-labelledby"]}
+            aria-busy={loading || rest["aria-busy"] || undefined}
             className={cn(
-              "flex flex-wrap items-center justify-end gap-2",
-              linked && "relative z-1",
-              classNames?.actions,
+              "flex min-w-0 flex-col gap-4",
+              // O cartão é o contêiner dos breakpoints do conteúdo (`@kit-md:`).
+              breakpointsOf === "container" && "@container",
+              framed && "rounded-xl border border-transparent",
+              framed && densityClassName,
+              (linked || loading) && "relative",
+              linked && "has-[[data-slot=card-link]:focus-visible]:focus-outline",
+              linked && framed && "transition-colors",
+              // Sem quadro, o anel ganha o raio do kit (o afastamento é o do utilitário).
+              linked && !framed && "rounded-xl",
+              cardSurface(variant, linked),
+              className,
             )}
           >
-            {actions}
-          </div>
-        )}
-        {loading && (
-          // A camada recorta a barra na curva do quadro e não toma o clique.
-          <div
-            className={cn(
-              "pointer-events-none absolute inset-0 overflow-hidden",
-              framed && innerRadius,
-              classNames?.loader,
+            {/* No `vertical`, as duas caixas são `contents` e as partes ficam
+                na coluna da raiz; no `horizontal`, a de fora é a linha e a de
+                dentro, a coluna do centro. */}
+            <div className={cn("min-w-0 flex-1 items-stretch gap-4", resolved.flow)}>
+              {drawsSomething(mediaContent) && (
+                <div
+                  className={cn(
+                    "shrink-0 overflow-hidden *:block *:w-full",
+                    framed ? framedMediaVars : plainMediaVars,
+                    resolved.media,
+                    classNames?.media,
+                  )}
+                >
+                  {mediaContent}
+                </div>
+              )}
+              <div className={cn("min-w-0 flex-1 flex-col gap-4", resolved.flow)}>
+                {drawsSomething(header) && (
+                  <div
+                    className={cn(
+                      headerRow
+                        ? "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                        : "flex min-w-0 flex-col gap-1",
+                      classNames?.header,
+                    )}
+                  >
+                    {header}
+                  </div>
+                )}
+                {drawsSomething(body) && (
+                  <div className={cn("flex min-w-0 flex-col gap-4", classNames?.body)}>
+                    {/* O `plain` não é quadro: não marca a árvore como "dentro de um cartão". */}
+                    {framed ? (
+                      <InsideCardContext.Provider value>{body}</InsideCardContext.Provider>
+                    ) : (
+                      body
+                    )}
+                  </div>
+                )}
+              </div>
+              {drawsSomething(footer) && (
+                <div
+                  className={cn(
+                    "flex shrink-0 gap-2",
+                    resolved.actions,
+                    linked && "relative z-1",
+                    classNames?.actions,
+                  )}
+                >
+                  {footer}
+                </div>
+              )}
+            </div>
+            {loading && (
+              // A camada recorta a barra na curva do quadro e não toma o clique.
+              <div
+                className={cn(
+                  "pointer-events-none absolute inset-0 overflow-hidden",
+                  framed && innerRadius,
+                  classNames?.loader,
+                )}
+              >
+                <Progress size="sm" className="gap-0" classNames={{ track: "rounded-none" }} />
+              </div>
             )}
-          >
-            <Progress size="sm" className="gap-0" classNames={{ track: "rounded-none" }} />
-          </div>
+          </Root>
         )}
-      </CardScope>
-    </Root>
+      </CardLayoutState>
+    </CardScope>
   );
 }
 
-// O escopo de breakpoint do conteúdo: sem `breakpointsOf`, o de fora repassado
-// (escopo e elemento do pai); com ele, o contêiner do cartão ou a tela. O
-// provider fica sempre montado: trocar a prop não remonta o conteúdo.
+interface CardLayoutResolved {
+  /** O layout em vigor, para o `data-layout`. */
+  layout: CardLayout;
+  /** O `display` das duas caixas do layout. */
+  flow: string;
+  media: string;
+  actions: string;
+}
+
+// O layout no escopo do cartão (montado dentro do `CardScope`): as classes por
+// breakpoint (tela ou contêiner, como o conteúdo) e o valor em vigor por JS,
+// só para o `data-layout`. O desenho não espera o JS: no servidor já sai certo.
+function CardLayoutState({
+  layout,
+  children,
+}: {
+  layout: Responsive<CardLayout>;
+  children: (resolved: CardLayoutResolved) => ReactNode;
+}) {
+  const label = "Card.layout";
+  const current =
+    useResponsiveValue<CardLayout>(layout, { fallback: "vertical", label }) ?? "vertical";
+  const flow = useResponsiveClasses(layout, cardFlowTables, "vertical", label);
+  const media = useResponsiveClasses(layout, cardMediaTables, "vertical", label);
+  const actions = useResponsiveClasses(layout, cardActionsTables, "vertical", label);
+  return children({ layout: current, flow, media, actions });
+}
+
+// O escopo de breakpoint do cartão e do conteúdo: sem `breakpointsOf`, o de
+// fora repassado (escopo e elemento do pai); com ele, o contêiner do cartão ou
+// a tela. O provider fica sempre montado: trocar a prop não remonta o conteúdo.
 function CardScope({
   breakpointsOf,
   element,
