@@ -39,7 +39,10 @@ test("o cartão do AutocompleteField leva à seção dele nos campos de escolha"
     .getByRole("link", { name: /^AutocompleteField\b/ })
     .click();
   await expect(page).toHaveURL(/\/Reactify\/componentes\/campos-de-escolha\/?#autocomplete-field$/);
-  await expect(page.getByRole("heading", { name: "AutocompleteField" })).toBeInViewport();
+  const heading = page.getByRole("heading", { name: "AutocompleteField" });
+  await expect(heading).toBeInViewport();
+  // O foco chega à seção, para o leitor de tela seguir dali.
+  await expect(heading).toBeFocused();
 });
 
 test("sem resultado, avisa e oferece todos os componentes", async ({ page }) => {

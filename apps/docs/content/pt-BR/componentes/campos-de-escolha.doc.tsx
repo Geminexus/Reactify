@@ -218,7 +218,7 @@ export default defineComponentDoc({
       },
       {
         title: "Opção desenhada",
-        text: "`renderItem(option, { selected, active })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal, a descrição e o ✓ da escolhida. O papel de opção, o teclado e a escolha continuam do campo.",
+        text: "`renderItem(option, { selected, active })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal e a descrição; `selected` marca a escolhida. O papel de opção, o teclado e a escolha continuam do campo.",
         example: exampleRef("campos-de-escolha-canais-de-venda", {
           "canais-de-venda.tsx": canaisDeVenda,
         }),

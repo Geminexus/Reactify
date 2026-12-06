@@ -82,12 +82,25 @@ function trail(entry: ContentEntry, nav: NavSection[], messages: SiteMessages): 
  * O `ScrollRestoration` procura a âncora antes de a página nova terminar de
  * desenhar e, sem achá-la, deixa a página no topo. Só na navegação PUSH: o
  * voltar e o avançar mantêm a posição que o `ScrollRestoration` restaura.
+ * Depois de rolar, o foco vai ao alvo, para o leitor de tela chegar à seção.
  */
 function useHashOnArrival(pathname: string) {
   const navigationType = useNavigationType();
   useEffect(() => {
     if (navigationType !== "PUSH" || window.location.hash === "") return;
-    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // Hash malformado (`#%E0%A4%A`): não há alvo para levar à vista.
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView();
+    // O título não é focável: `tabIndex={-1}` deixa o foco chegar sem pô-lo no Tab.
+    if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
   }, [pathname, navigationType]);
 }
 
