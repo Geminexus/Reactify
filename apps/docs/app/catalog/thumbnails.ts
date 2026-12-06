@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ComponentDoc } from "../doc/define";
-import { primitiveAnchor } from "../doc/primitive-family";
 import type { CatalogThumbnail, CatalogThumbnailEntry } from "./catalog";
 
 /** O que a miniatura lê do doc: a página e os membros. */
@@ -31,9 +30,7 @@ export function catalogThumbnails(
   const render = (name: string, node: ReactNode, scale = 1): CatalogThumbnail => {
     // Sem id no HTML (`idAttributes`): a mesma miniatura pode aparecer em
     // dois cartões, e o id de uma peça não colide com o da página.
-    const html = renderToStaticMarkup(wrap(node), {
-      identifierPrefix: `thumb-${primitiveAnchor(name)}-`,
-    }).replace(idAttributes, "");
+    const html = renderToStaticMarkup(wrap(node)).replace(idAttributes, "");
     // O cartão já é um link: um `<a>` dentro dele o navegador fecha antes da
     // hora, e o cartão sai quebrado.
     if (/<a[\s>]/.test(html)) {
