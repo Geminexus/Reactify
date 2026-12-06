@@ -23,10 +23,8 @@ test("desktop: menu lateral, sumário e anterior/próxima", async ({ page }) => 
 
   const pager = page.getByRole("navigation", { name: "Página anterior e próxima" });
   await pager.getByRole("link", { name: /Próxima/ }).click();
-  await expect(page).toHaveURL(/\/Reactify\/conceitos\/customizacao\/?$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Customização em camadas" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/Reactify\/comecar\/primeira-tela\/?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Primeira tela" })).toBeVisible();
   await pager.getByRole("link", { name: /Anterior/ }).click();
   await expect(page).toHaveURL(/\/Reactify\/comecar\/instalacao\/?$/);
 });

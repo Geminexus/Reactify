@@ -4,6 +4,7 @@ import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeSlug from "rehype-slug";
 import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
 
 import { kitAlias } from "../storybook/.storybook/kit-alias.ts";
@@ -28,7 +29,8 @@ export default defineConfig({
       enforce: "pre",
       ...mdx({
         providerImportSource: "@mdx-js/react",
-        remarkPlugins: [remarkFrontmatter],
+        // O GFM dá as tabelas do texto corrido, como no `.md` da página.
+        remarkPlugins: [remarkFrontmatter, remarkGfm],
         rehypePlugins: [rehypeSlug, rehypeToc],
       }),
     },
