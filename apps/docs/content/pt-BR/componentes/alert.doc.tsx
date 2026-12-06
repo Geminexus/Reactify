@@ -13,7 +13,7 @@ import tonsEVariantes from "../../../examples/alert/tons-e-variantes.example.tsx
 // O Uso desenha o aviso com o título fixo; os controles mudam o resto.
 function PedidoEmSeparacao(props: Omit<AlertProps, "title">) {
   return (
-    <div className="w-80 max-w-full">
+    <div className="w-full max-w-md">
       <Alert {...props} title="Pedido em separação" />
     </div>
   );
