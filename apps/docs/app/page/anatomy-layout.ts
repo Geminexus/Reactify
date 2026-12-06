@@ -25,6 +25,9 @@ export const GAP = 6;
 /** O nome da raiz: ela recebe `className`, não uma chave de `classNames`. */
 export const ROOT = "root";
 
+/** A menor escala que `fitZoom` devolve. */
+const MIN_ZOOM = 0.25;
+
 /** O vão mínimo entre dois números vizinhos na mesma linha. */
 const BETWEEN = 4;
 
@@ -75,4 +78,50 @@ export function placeMarkers(
     });
   });
   return [rootMarker, ...parts.map((_, index) => placed.get(index) as PlacedMarker)];
+}
+
+/** A caixa na escala dada (a peça em `zoom` escala a partir da origem do palco). */
+export function scaleBox(box: Box, zoom: number): Box {
+  return {
+    left: box.left * zoom,
+    top: box.top * zoom,
+    right: box.right * zoom,
+    bottom: box.bottom * zoom,
+  };
+}
+
+/**
+ * A maior escala, até `max`, em que a raiz e os números (os empurrados para a
+ * direita inclusive) cabem em `available`, a partir das caixas medidas na
+ * escala 1. É uma conta fechada, sem medir de novo: escalar e medir em laço
+ * oscilava quando os números empurrados passavam da raiz numa medida que não
+ * acompanha a escala ("Maximum update depth exceeded").
+ */
+export function fitZoom(
+  root: Box,
+  parts: readonly { part: string; box: Box }[],
+  available: number,
+  max: number,
+): number {
+  if (root.right - root.left <= 0 || available <= 0) return 1;
+  // A largura ocupada cresce com a escala (cada número fica sob a parte ou
+  // depois do anterior, e os dois crescem), então a busca binária vale.
+  const needed = (zoom: number) => {
+    const markers = placeMarkers(
+      scaleBox(root, zoom),
+      parts.map((item) => ({ ...item, box: scaleBox(item.box, zoom) })),
+    );
+    const right = Math.max(root.right * zoom, ...markers.map((marker) => marker.x + MARKER));
+    return right - root.left * zoom;
+  };
+  if (needed(max) <= available) return max;
+  let low = 0;
+  let high = max;
+  for (let step = 0; step < 30; step += 1) {
+    const middle = (low + high) / 2;
+    if (needed(middle) <= available) low = middle;
+    else high = middle;
+  }
+  // Abaixo disso a peça vira um borrão; melhor sobrar à direita que sumir.
+  return Math.max(low, MIN_ZOOM);
 }

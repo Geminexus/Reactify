@@ -74,19 +74,16 @@ export default defineComponentDoc({
       details: "Linha de dados secundários",
     },
     render: (classNames) => (
-      <div className="w-[30rem]">
-        <List
-          className="w-full"
-          label="Tarefas da equipe"
-          layout="media"
-          items={tasks.slice(0, 2)}
-          classNames={classNames}
-          render={(task) => ({
-            ...taskItem(task),
-            actions: [{ id: "concluir", label: "Concluir", onSelect: () => {} }],
-          })}
-        />
-      </div>
+      <List
+        label="Tarefas da equipe"
+        layout="media"
+        items={tasks.slice(0, 2)}
+        classNames={classNames}
+        render={(task) => ({
+          ...taskItem(task),
+          actions: [{ id: "concluir", label: "Concluir", onSelect: () => {} }],
+        })}
+      />
     ),
   },
   members: [

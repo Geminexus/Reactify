@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { placeMarkers, type Box, type PlacedMarker } from "./anatomy-layout";
+import { fitZoom, placeMarkers, scaleBox, type Box, type PlacedMarker } from "./anatomy-layout";
 
 const SIZE = 22;
 
@@ -58,5 +58,48 @@ describe("placeMarkers", () => {
     const [, marker] = placeMarkers(root, [{ part: "x", box: part }]);
     expect(marker.line?.x2).toBe(210);
     expect([part.top - 3, part.bottom + 3]).toContain(marker.line?.y2);
+  });
+});
+
+describe("fitZoom", () => {
+  // A largura que a peça e os números ocupam a partir da borda esquerda da
+  // raiz, na escala dada (o que o quadro precisa ter).
+  function widthAt(zoom: number, natural: Box, parts: { part: string; box: Box }[]): number {
+    const markers = placeMarkers(
+      scaleBox(natural, zoom),
+      parts.map((item) => ({ ...item, box: scaleBox(item.box, zoom) })),
+    );
+    const right = Math.max(natural.right * zoom, ...markers.map((marker) => marker.x + SIZE));
+    return right - natural.left * zoom;
+  }
+
+  const natural = box(0, 0, 300, 40);
+
+  it("usa a escala máxima quando a peça cabe folgada", () => {
+    expect(fitZoom(natural, [], 1000, 1.5)).toBe(1.5);
+  });
+
+  it("reduz a escala até a raiz caber na largura disponível", () => {
+    const zoom = fitZoom(natural, [], 240, 1.5);
+    expect(zoom).toBeCloseTo(0.8, 2);
+  });
+
+  // O laço de zoom: com as partes juntas na borda direita, os números
+  // empurrados passam da raiz numa medida que não escala com a peça; medir,
+  // escalar e medir de novo oscilava sem parar ("Maximum update depth").
+  it("cabe a peça e os números empurrados para a direita, na maior escala possível", () => {
+    const parts = Array.from({ length: 8 }, (_, index) => ({
+      part: `p${index}`,
+      box: box(250 + index * 5, 10, 4, 20),
+    }));
+    const available = 320;
+    const zoom = fitZoom(natural, parts, available, 1.5);
+    expect(zoom).toBeGreaterThan(0);
+    expect(widthAt(zoom, natural, parts)).toBeLessThanOrEqual(available);
+    expect(widthAt(zoom + 0.01, natural, parts)).toBeGreaterThan(available);
+  });
+
+  it("devolve 1 quando a raiz não tem largura (nada a escalar)", () => {
+    expect(fitZoom(box(0, 0, 0, 0), [], 300, 1.5)).toBe(1);
   });
 });

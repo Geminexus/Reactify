@@ -92,15 +92,12 @@ export default defineComponentDoc({
       panel: "Campos no painel",
     },
     render: (classNames) => (
-      <div className="w-[22rem]">
-        <TableFilters
-          className="w-full"
-          fields={deliveryFields}
-          defaultValues={applied}
-          collapse="always"
-          classNames={classNames}
-        />
-      </div>
+      <TableFilters
+        fields={deliveryFields}
+        defaultValues={applied}
+        collapse="always"
+        classNames={classNames}
+      />
     ),
   },
   guide: {
