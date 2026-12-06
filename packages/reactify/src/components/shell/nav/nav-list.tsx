@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import {
@@ -13,6 +13,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuLinkItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "../../../primitives/dropdown-menu";
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
@@ -26,8 +29,10 @@ import {
   disabledReason,
   groupContains,
   isNavAction,
+  isNavChildGroup,
   isNavGroup,
   type NavAction,
+  type NavChildGroup,
   type NavChildLink,
   type NavConfig,
   type NavGroup,
@@ -274,8 +279,14 @@ function NavActionEntry({ item, collapsed, classNames }: EntryProps & { item: Na
 
 // O botão do grupo leva `data-nav-id`: recolhido o grupo é flyout e aberto é
 // acordeão, então o botão é recriado na troca; a Drawer rail acha o novo por
-// essa chave para devolver o foco.
-function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: NavGroup }) {
+// essa chave para devolver o foco. O grupo de dentro (`NavChildGroup`, o
+// terceiro nível) usa o mesmo acordeão, sem ícone e com o recuo do filho.
+function AccordionGroup({
+  group,
+  nested = false,
+  activeId,
+  classNames,
+}: Omit<EntryProps, "collapsed"> & { group: NavGroup | NavChildGroup; nested?: boolean }) {
   const active = groupContains(group, activeId);
   const state = { active, disabled: false };
   const [open, setOpen] = useState(active);
@@ -299,17 +310,33 @@ function AccordionGroup({ group, activeId, classNames }: EntryProps & { group: N
           resolvePartClass(classNames?.item, state),
         )}
       >
-        <ItemContent icon={group.icon} label={group.label} badge={group.badge} collapsed={false} />
+        <ItemContent
+          icon={"icon" in group ? group.icon : undefined}
+          label={group.label}
+          badge={group.badge}
+          collapsed={false}
+        />
         <KitIcon
           name="expand"
           className="transition-transform duration-(--duration-fast) group-data-panel-open/nav-group:rotate-180 motion-reduce:transition-none"
         />
       </CollapsibleTrigger>
       <CollapsibleContent className={resolvePartClass(classNames?.submenu, state)}>
-        <ul className="flex flex-col gap-0.5 pt-0.5 ps-7">
+        {/* O primeiro nível recua até o rótulo do grupo (depois do ícone); o
+            terceiro, um passo a mais, com um fio que liga os netos ao grupo. */}
+        <ul
+          className={cn(
+            "flex flex-col gap-0.5 pt-0.5",
+            nested ? "ms-3 border-s border-sidebar-border ps-2" : "ps-7",
+          )}
+        >
           {group.children.map((child) => (
             <li key={child.id}>
-              <ChildLink child={child} activeId={activeId} classNames={classNames} />
+              {isNavChildGroup(child) ? (
+                <AccordionGroup group={child} nested activeId={activeId} classNames={classNames} />
+              ) : (
+                <ChildLink child={child} activeId={activeId} classNames={classNames} />
+              )}
             </li>
           ))}
         </ul>
@@ -341,58 +368,26 @@ function ChildLink({
 }
 
 function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { group: NavGroup }) {
-  const { linkRenderer: renderLink, messages } = useKit();
+  const { messages } = useKit();
   const active = groupContains(group, activeId);
   const state = { active, disabled: false };
-  const items = group.children.map((child) => {
-    const content = <ChildContent child={child} />;
-    if (child.disabled) {
-      // Sem `href`: o item do menu segue focável e descrito pelo motivo, mas
-      // não navega nem é ativo. O `data-disabled` vem do Base UI.
-      return (
-        <DisabledFlyoutItem
-          key={child.id}
-          child={child}
-          content={content}
-          className={cn(
-            "min-h-11 text-ui md:min-h-9",
-            resolvePartClass(classNames?.item, { active: false, disabled: true }),
-          )}
-        />
-      );
-    }
-    const current = child.id === activeId;
-    return (
-      <DropdownMenuLinkItem
-        key={child.id}
-        // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props
-        // do elemento devolvido vencem as do item.
-        render={renderNavLink(
-          renderLink,
-          child,
-          content,
-          current ? { "aria-current": "page", "data-active": "" } : {},
-        )}
-        closeOnClick
-        data-testid={child["data-testid"]}
-        className={cn(
-          "min-h-11 text-ui md:min-h-9",
-          current && "font-semibold",
-          resolvePartClass(classNames?.item, { active: current, disabled: false }),
-        )}
-      >
-        {content}
-      </DropdownMenuLinkItem>
-    );
-  });
+  const items = group.children.map((child) =>
+    isNavChildGroup(child) ? (
+      <FlyoutSubgroup key={child.id} group={child} activeId={activeId} classNames={classNames} />
+    ) : (
+      <FlyoutLink key={child.id} child={child} activeId={activeId} classNames={classNames} />
+    ),
+  );
+  const hover = useHoverClose();
   return (
-    <DropdownMenu>
+    <DropdownMenu open={hover.open} onOpenChange={hover.onOpenChange}>
       {/* Recolhido, o grupo ganha a dica com o rótulo, como os links; ela
           fica sempre na árvore para o botão (e o foco) não ser recriado. */}
       <Tooltip content={group.label} side="right" disabled={!collapsed}>
         <DropdownMenuTrigger
           // Hover abre como o clique e o Enter: nunca o único caminho.
           openOnHover
+          onPointerEnter={hover.cancel}
           data-nav-id={group.id}
           data-active={active || undefined}
           data-testid={group["data-testid"]}
@@ -417,6 +412,9 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
       <DropdownMenuContent
         side="right"
         align="start"
+        onPointerEnter={hover.cancel}
+        onPointerLeave={hover.leave}
+        finalFocus={hover.finalFocus}
         className={cn("w-auto max-w-80 min-w-48", resolvePartClass(classNames?.submenu, state))}
       >
         {/* Recolhido, o botão não mostra o rótulo: ele vem no topo do menu. */}
@@ -430,6 +428,134 @@ function FlyoutGroup({ group, activeId, collapsed, classNames }: EntryProps & { 
         )}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+// Tempo para o ponteiro atravessar o vão entre o botão e o menu.
+const hoverCloseDelay = 150;
+
+/**
+ * O flyout aberto pelo hover fecha quando o ponteiro sai do botão e de todos
+ * os menus dele. Com um submenu do terceiro nível aberto, o Base UI segura o
+ * menu de cima aberto, e ele ficaria na tela sem ninguém em cima. A saída
+ * vale para a árvore inteira: o React leva o `pointerleave` do submenu (em
+ * portal) ao menu de cima só quando o ponteiro sai dos dois. Aberto pelo
+ * clique ou pelo teclado, o menu segue aberto até Esc ou clique fora.
+ */
+function useHoverClose() {
+  const [open, setOpen] = useState(false);
+  const byHover = useRef(false);
+  // Fechado pela saída do ponteiro, o foco não volta ao botão: voltaria a
+  // segurar aberto o rail da Drawer, que se abre com o foco dentro.
+  const closedByLeave = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cancel = () => clearTimeout(timer.current);
+  useEffect(() => cancel, []);
+  return {
+    open,
+    cancel,
+    onOpenChange: (next: boolean, details: { reason: string }) => {
+      cancel();
+      if (next) {
+        byHover.current = details.reason === "trigger-hover";
+        closedByLeave.current = false;
+      }
+      setOpen(next);
+    },
+    leave: () => {
+      if (!byHover.current) return;
+      cancel();
+      timer.current = setTimeout(() => {
+        closedByLeave.current = true;
+        setOpen(false);
+      }, hoverCloseDelay);
+    },
+    finalFocus: () => !closedByLeave.current,
+  };
+}
+
+const flyoutItemClass = "min-h-11 text-ui md:min-h-9";
+
+// Um link do flyout: item de menu que navega, ou o desabilitado com o motivo.
+function FlyoutLink({
+  child,
+  activeId,
+  classNames,
+}: Omit<EntryProps, "collapsed"> & { child: NavChildLink }) {
+  const { linkRenderer: renderLink } = useKit();
+  const content = <ChildContent child={child} />;
+  if (child.disabled) {
+    // Sem `href`: o item do menu segue focável e descrito pelo motivo, mas
+    // não navega nem é ativo. O `data-disabled` vem do Base UI.
+    return (
+      <DisabledFlyoutItem
+        child={child}
+        content={content}
+        className={cn(
+          flyoutItemClass,
+          resolvePartClass(classNames?.item, { active: false, disabled: true }),
+        )}
+      />
+    );
+  }
+  const current = child.id === activeId;
+  return (
+    <DropdownMenuLinkItem
+      // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props
+      // do elemento devolvido vencem as do item.
+      render={renderNavLink(
+        renderLink,
+        child,
+        content,
+        current ? { "aria-current": "page", "data-active": "" } : {},
+      )}
+      closeOnClick
+      data-testid={child["data-testid"]}
+      className={cn(
+        flyoutItemClass,
+        current && "font-semibold",
+        resolvePartClass(classNames?.item, { active: current, disabled: false }),
+      )}
+    >
+      {content}
+    </DropdownMenuLinkItem>
+  );
+}
+
+// O terceiro nível no flyout: um submenu ao lado. Abre no hover, no clique,
+// no Enter e na seta para a direita; a seta para a esquerda e o Esc voltam um
+// nível só (`closeParentOnEsc`), com o foco no item do grupo.
+function FlyoutSubgroup({
+  group,
+  activeId,
+  classNames,
+}: Omit<EntryProps, "collapsed"> & { group: NavChildGroup }) {
+  const active = groupContains(group, activeId);
+  const state = { active, disabled: false };
+  const count = visibleCount(group.badge);
+  return (
+    <DropdownMenuSub closeParentOnEsc={false}>
+      <DropdownMenuSubTrigger
+        data-nav-id={group.id}
+        data-active={active || undefined}
+        data-testid={group["data-testid"]}
+        className={cn(
+          flyoutItemClass,
+          active && "font-semibold",
+          resolvePartClass(classNames?.item, state),
+        )}
+      >
+        <NavItemLabel label={group.label} badge={group.badge} className={labelClass} />
+        {count !== undefined && <Count value={count} hidden />}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent
+        className={cn("w-auto max-w-80 min-w-48", resolvePartClass(classNames?.submenu, state))}
+      >
+        {group.children.map((child) => (
+          <FlyoutLink key={child.id} child={child} activeId={activeId} classNames={classNames} />
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
 }
 
