@@ -2,6 +2,7 @@ import {
   AppBar,
   AppShell,
   appShellParts,
+  cn,
   Drawer,
   KitDefaults,
   Page,
@@ -119,17 +120,28 @@ export default defineComponentDoc({
       mobileNav: "Navegação do celular",
       skipLink: "Pular para o conteúdo",
     },
+    // As regiões numa grade igual à do `AppShell` (`appBarFirst`), em `div`:
+    // a casca real traria um segundo `main` e outro link de pular para a
+    // página do site. O link de pular fica só no leitor de tela, como na casca.
     render: (classNames) => (
-      <AppShell
-        classNames={classNames}
-        className="h-[22rem] w-[40rem] max-w-full rounded-lg border border-border"
-        appBar={<AppBar brand={<Marca />} />}
-        start={<Regiao>Navegação</Regiao>}
-        end={<Regiao>Detalhes</Regiao>}
-        footer={<Regiao>Sincronizado às 14h32</Regiao>}
-      >
-        <Regiao>A página aberta</Regiao>
-      </AppShell>
+      <div className="grid h-[22rem] w-[40rem] max-w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-lg border border-border bg-background [grid-template-areas:'bar_bar_bar'_'start_main_end'_'footer_footer_footer']">
+        <span className={cn("sr-only", classNames.skipLink)}>Pular para o conteúdo</span>
+        <div className={cn("min-w-0 [grid-area:bar]", classNames.appBar)}>
+          <AppBar brand={<Marca />} />
+        </div>
+        <div className={cn("min-h-0 border-e border-border [grid-area:start]", classNames.start)}>
+          <Regiao>Navegação</Regiao>
+        </div>
+        <div className={cn("min-h-0 min-w-0 [grid-area:main]", classNames.main)}>
+          <Regiao>A página aberta</Regiao>
+        </div>
+        <div className={cn("min-h-0 border-s border-border [grid-area:end]", classNames.end)}>
+          <Regiao>Detalhes</Regiao>
+        </div>
+        <div className={cn("min-w-0 border-t border-border [grid-area:footer]", classNames.footer)}>
+          <Regiao>Sincronizado às 14h32</Regiao>
+        </div>
+      </div>
     ),
   },
   guide: {
