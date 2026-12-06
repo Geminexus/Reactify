@@ -34,7 +34,7 @@ export default defineComponentDoc({
       <Tabs label="Seções do pedido" tabs={orderTabs.map(({ content, ...tab }) => tab)} />
     </div>
   ),
-  thumbnailScale: 0.65,
+  thumbnailScale: 0.55,
   usage: {
     component: AbasDoUso,
     codeProps: { label: '"Seções do pedido"', tabs: "orderTabs" },
