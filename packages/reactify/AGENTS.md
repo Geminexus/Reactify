@@ -510,6 +510,7 @@ import { FileField } from "@geminexus/reactify";
   accept={".pdf,image/*"}
   maxSize={5_000_000}
   hint={"PDF ou imagem, até 5 MB."}
+  layout="dropzone"
 />
 ```
 
@@ -563,7 +564,7 @@ throw new FormSubmitError({ fieldErrors: { sku: "SKU já cadastrado" }, formErro
 ```tsx
 import { KitProvider } from "@geminexus/reactify";
 
-<KitProvider>
+<KitProvider locale="pt-BR" currency="BRL">
   <App />
 </KitProvider>
 ```
@@ -621,7 +622,7 @@ import { Page } from "@geminexus/reactify";
 ```tsx
 import { Pagination } from "@geminexus/reactify";
 
-<Pagination pageCount={24} defaultPage={7} />
+<Pagination pageCount={24} defaultPage={7} layout="numbers" />
 ```
 
 #### Popover
@@ -694,7 +695,7 @@ import { SelectField } from "@geminexus/reactify";
 ```tsx
 import { Skeleton } from "@geminexus/reactify";
 
-<Skeleton />
+<Skeleton preset="list" />
 ```
 
 #### SplitLayout
@@ -729,7 +730,11 @@ import { Stack } from "@geminexus/reactify";
 ```tsx
 import { Stepper } from "@geminexus/reactify";
 
-<Stepper label={"Etapas do pedido"} steps={orderSteps} />
+<Stepper
+  label={"Etapas do pedido"}
+  steps={orderSteps}
+  defaultValue="pagamento"
+/>
 ```
 
 #### TableFilters
