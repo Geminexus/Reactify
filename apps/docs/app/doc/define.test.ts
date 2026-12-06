@@ -85,6 +85,27 @@ describe("defineComponentDoc", () => {
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0][0]).toMatch(/"chip-x"/);
   });
+
+  it("avisa membro sem ApiDoc e membro repetido na página", () => {
+    const member = (name: string) => ({ name, text: "x", example: example("chip-status") });
+    registry().define(doc({ members: [member("Chipz")] }));
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toMatch(/membro "Chipz"/);
+    error.mockClear();
+    registry().define(doc({ members: [member("ChipGroup"), member("ChipGroup")] }));
+    registry().define(doc({ members: [member("Chip")] }));
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(error.mock.calls[0][0]).toMatch(/"ChipGroup".*repetido/s);
+    expect(error.mock.calls[1][0]).toMatch(/"Chip".*repetido/s);
+  });
+
+  it("avisa exemplo de membro sem arquivo", () => {
+    registry().define(
+      doc({ members: [{ name: "ChipGroup", text: "x", example: example("chip-grupo") }] }),
+    );
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toMatch(/"chip-grupo"/);
+  });
 });
 
 describe("docToc", () => {
@@ -92,6 +113,7 @@ describe("docToc", () => {
     usage: "Uso",
     api: "API",
     anatomy: "Anatomia",
+    members: "Peças",
     guide: "Guia",
     props: "Props",
     events: "Eventos",
@@ -128,6 +150,21 @@ describe("docToc", () => {
       "Props",
       "Eventos",
       "Acessibilidade",
+    ]);
+  });
+
+  it("põe as Peças depois da Anatomia, com um item por membro na âncora dele", () => {
+    const given = doc({
+      members: [{ name: "ChipGroup", text: "x", example: example("chip-status") }],
+    });
+    expect(docToc(given, titles).map((item) => `${item.level}:${item.id}:${item.title}`)).toEqual([
+      "2:usage:Uso",
+      "2:api:API",
+      "2:members:Peças",
+      "3:chip-group:ChipGroup",
+      "2:guide:Guia",
+      "3:examples:Exemplos",
+      "2:accessibility:Acessibilidade",
     ]);
   });
 });

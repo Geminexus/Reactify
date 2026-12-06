@@ -84,7 +84,17 @@ async function pageMarkdown(
   }
   const doc = await loadComponentDoc(entry.locale, slug);
   for (const name of doc.api) covered.add(name);
-  return componentDocMarkdown(doc, await Promise.all(doc.api.map(requireApi)), context);
+  // O Veja também leva à página da peça (ou à âncora na página que a cobre).
+  const withPage = new Map(
+    siteCatalog(entry.locale)
+      .flatMap((group) => group.items)
+      .filter((item) => item.hasPage)
+      .map((item) => [item.name, item.href]),
+  );
+  return componentDocMarkdown(doc, await Promise.all(doc.api.map(requireApi)), {
+    ...context,
+    pageOf: (name) => withPage.get(name),
+  });
 }
 
 async function buildSite(locale: Locale): Promise<LlmsSite> {

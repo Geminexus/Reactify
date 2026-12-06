@@ -1,5 +1,6 @@
 import { compareText } from "@geminexus/reactify/helpers";
 
+import { primitiveAnchor } from "../doc/primitive-family";
 import { pathFor } from "../lib/locale";
 import { componentGroupIds, type ComponentGroupId } from "../lib/sections";
 
@@ -32,22 +33,44 @@ export interface BuildCatalogOptions {
   /**
    * As páginas de componente do idioma: o componente, o endereço, a
    * categoria que o `defineComponentDoc` declara (tem de ser a do mapa) e a
-   * frase da página (vence a 1ª frase do TSDoc).
+   * frase da página (vence a 1ª frase do TSDoc). `covers` são as peças a
+   * mais da página (os `members`), que levam à âncora de cada uma.
    */
   pages: readonly {
     component: string;
     href: string;
     group?: ComponentGroupId;
     description?: string;
+    covers?: readonly string[];
   }[];
   locale: string;
+}
+
+// A peça coberta por uma página (membro): o endereço da âncora dela. Duas
+// páginas para a mesma peça lançam, citando as duas.
+function coveredHrefs(pages: BuildCatalogOptions["pages"]): Map<string, string> {
+  const own = new Map(pages.map((page) => [page.component, page.href]));
+  const covered = new Map<string, string>();
+  for (const page of pages) {
+    for (const name of page.covers ?? []) {
+      const other = own.get(name) ?? covered.get(name)?.split("#")[0];
+      if (other !== undefined) {
+        throw new Error(
+          `Todos os componentes: "${name}" está em duas páginas, ${other} e ${page.href}. Deixe-o numa só (no \`name\` ou nos \`members\` dela).`,
+        );
+      }
+      covered.set(name, `${page.href}#${primitiveAnchor(name)}`);
+    }
+  }
+  return covered;
 }
 
 /**
  * Todas as peças públicas por categoria (V13), na ordem do menu e, dentro
  * de cada uma, por nome. A peça interna fica de fora. Cada item leva à
- * página do componente, quando ela existe, ou à página de API. Peça pública
- * sem categoria lança: o build para em vez de ela sumir da lista.
+ * página do componente, quando ela existe, à âncora dele na página que o
+ * cobre (`covers`) ou à página de API. Peça pública sem categoria, ou peça
+ * em duas páginas, lança: o build para em vez de ela sumir da lista.
  */
 export function buildCatalog({
   apis,
@@ -56,6 +79,7 @@ export function buildCatalog({
   locale,
 }: BuildCatalogOptions): CatalogGroup[] {
   const pageOf = new Map(pages.map((page) => [page.component, page]));
+  const coveredOf = coveredHrefs(pages);
   const byGroup = new Map<ComponentGroupId, CatalogItem[]>();
   for (const api of apis) {
     if (api.internal) continue;
@@ -73,12 +97,13 @@ export function buildCatalog({
         `Todos os componentes: "${api.name}" está em "${group}" no componentCategories (app/catalog/categories.ts), mas a página dele declara "${page.group}". Use a mesma categoria nos dois.`,
       );
     }
+    const covered = coveredOf.get(api.name);
     const items = byGroup.get(group) ?? [];
     items.push({
       name: api.name,
       description: page?.description ?? api.description,
-      href: page?.href ?? pathFor(`api/${api.name}`, locale),
-      hasPage: page !== undefined,
+      href: page?.href ?? covered ?? pathFor(`api/${api.name}`, locale),
+      hasPage: page !== undefined || covered !== undefined,
     });
     byGroup.set(group, items);
   }

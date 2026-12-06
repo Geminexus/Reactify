@@ -109,6 +109,61 @@ describe("componentDocMarkdown", () => {
     );
   });
 
+  it("leva as peças da família, cada uma com título, frase, exemplo e o import de todas", () => {
+    const fieldApi: ApiDoc = { ...chipApi, name: "TextField" };
+    const textareaApi: ApiDoc = { ...chipApi, name: "TextareaField" };
+    const text = componentDocMarkdown(
+      {
+        ...chipDoc,
+        name: "TextField",
+        title: "Campos de texto",
+        slug: "campos-de-texto",
+        api: ["TextField", "TextareaField"],
+        members: [
+          {
+            name: "TextareaField",
+            text: "Texto longo, como a observação de um pedido.",
+            example: example("campos-de-texto-observacao", [
+              {
+                name: "observacao.tsx",
+                source:
+                  'function Observacao() {\n  return <TextareaField label="Observação" />;\n}',
+              },
+            ]),
+          },
+        ],
+      },
+      [fieldApi, textareaApi],
+      context,
+    );
+    expect(text).toMatch(/^# Campos de texto\n/);
+    expect(text).toContain(
+      '```tsx\nimport { TextField, TextareaField } from "@geminexus/reactify";\n```',
+    );
+    expect(text).toContain(
+      "## Peças\n\n### TextareaField\n\nTexto longo, como a observação de um pedido.",
+    );
+    expect(text).toContain(
+      '```tsx title="observacao.tsx"\nfunction Observacao() {\n  return <TextareaField label="Observação" />;\n}\n```',
+    );
+    expect(text).toContain("[TextareaField](/Reactify/api/TextareaField.md)");
+    expect(text.indexOf("## Peças")).toBeLessThan(text.indexOf("## Guia"));
+  });
+
+  it("fecha com Veja também, levando à página quando há e à API quando não", () => {
+    const text = componentDocMarkdown(
+      { ...chipDoc, related: ["Button", "ActionMenu"] },
+      [chipApi],
+      {
+        ...context,
+        pageOf: (name) => (name === "Button" ? "/componentes/button" : undefined),
+      },
+    );
+    expect(text).toContain(
+      "## Veja também\n\n- [Button](/Reactify/componentes/button.md)\n- [ActionMenu](/Reactify/api/ActionMenu.md)",
+    );
+  });
+
   it("aponta os links do site para o .md com a base", () => {
     expect(markdown).toContain("[Cor](/Reactify/estilos/cor.md)");
   });
