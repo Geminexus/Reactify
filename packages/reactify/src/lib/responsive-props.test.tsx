@@ -282,18 +282,27 @@ describe("props responsivas existentes", () => {
       expect(error).not.toHaveBeenCalled();
     });
 
-    it("List.columns e TableFilters.fieldColumns voltam ao padrão acima do celular", () => {
+    // `mobile` é o aparelho, também nas grades que medem a si mesmas: o valor
+    // dele só vale com a TELA abaixo do celular (`max-md:`); numa grade larga
+    // numa tela de 1440, nada dele se aplica, e o padrão segue a grade.
+    it("List.columns e TableFilters.fieldColumns: `mobile` pela tela, o padrão pela grade", () => {
       const error = vi.spyOn(console, "error").mockImplementation(() => {});
       render(
         <>
-          {productGrid({ mobile: 1 })}
-          {filters({ mobile: 1 })}
+          {productGrid({ mobile: 2 })}
+          {filters({ mobile: 3 })}
         </>,
       );
       const grid = screen.getByRole("list", { name: "Produtos" });
-      expect(grid).toHaveClass("grid-cols-1", "@kit-md:grid-cols-3");
-      expect(grid).not.toHaveClass("@kit-sm:grid-cols-2");
-      expect(filtersGrid()).toHaveClass("grid-cols-1", "@kit-md:grid-cols-4");
+      expect(grid).toHaveClass("max-md:grid-cols-2!", "grid-cols-1", "@kit-sm:grid-cols-2");
+      expect(grid).toHaveClass("@kit-md:grid-cols-3");
+      expect(grid).not.toHaveClass("grid-cols-2");
+      expect(filtersGrid()).toHaveClass(
+        "max-md:grid-cols-3!",
+        "grid-cols-1",
+        "@kit-md:grid-cols-4",
+      );
+      expect(filtersGrid()).not.toHaveClass("grid-cols-3");
       expect(error).not.toHaveBeenCalled();
     });
 
@@ -306,8 +315,8 @@ describe("props responsivas existentes", () => {
         </KitProvider>,
       );
       expect(screen.getByRole("list", { name: "Produtos" })).toHaveClass(
-        "grid-cols-1",
-        "@kit-sm:grid-cols-2",
+        "max-sm:grid-cols-1!",
+        "grid-cols-2",
         "@kit-md:grid-cols-3",
         "@kit-lg:grid-cols-4",
       );
@@ -320,8 +329,8 @@ describe("props responsivas existentes", () => {
         </KitDefaults>,
       );
       expect(screen.getByRole("list", { name: "Produtos" })).toHaveClass(
-        "grid-cols-1",
-        "@kit-md:grid-cols-2",
+        "max-md:grid-cols-1!",
+        "grid-cols-2",
         "@kit-lg:grid-cols-4",
       );
     });

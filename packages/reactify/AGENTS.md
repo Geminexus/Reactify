@@ -853,7 +853,7 @@ numa drawer de 320 px fica em pilha. `Card` e `Dialog` viram contêiner só com
 `Dialog`, a tela. `breakpointsOf="screen"` volta à tela em qualquer um. O
 conteúdo em portal (popover, menu, tooltip, select) segue sempre a tela. As
 colunas da `List` e o `fieldColumns` da `TableFilters` seguem a largura da
-própria grade (lá, também o `mobile`).
+própria grade; o `mobile` delas segue a tela, como em toda peça.
 
 O contêiner é CSS de verdade: os painéis do `SplitLayout` e a `Drawer` (e o
 `Card` e o `Dialog` com `breakpointsOf="container"`) ganham `@container`
