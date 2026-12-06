@@ -388,21 +388,28 @@ function MarkdownTable({ children }: ElementProps) {
 
 // A moldura da tabela. Larga demais, ela rola e vira uma parada de Tab (as
 // setas rolam), uma região com nome, para o teclado alcançar o que não cabe.
+// A ponta que esconde coluna esmaece (a máscara do ButtonToggle) e se marca em
+// `data-scroll-start` e `data-scroll-end`.
 function ScrollFrame({ children }: { children: ReactNode }) {
   const { messages } = useKit();
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(frame, children);
   const scrolls = edges.start || edges.end;
   return (
-    <div
-      ref={setFrame}
-      onScroll={measure}
-      tabIndex={scrolls ? 0 : undefined}
-      role={scrolls ? "region" : undefined}
-      aria-label={scrolls ? messages.scrollableTable : undefined}
-      className="max-w-full overflow-x-auto rounded-xl border border-border focus-visible:focus-outline"
-    >
-      {children}
+    // O fio fica numa caixa de fora: a máscara esmaece só o que rola, não a borda.
+    <div className="max-w-full rounded-xl border border-border">
+      <div
+        ref={setFrame}
+        onScroll={measure}
+        tabIndex={scrolls ? 0 : undefined}
+        role={scrolls ? "region" : undefined}
+        aria-label={scrolls ? messages.scrollableTable : undefined}
+        data-scroll-start={edges.start || undefined}
+        data-scroll-end={edges.end || undefined}
+        className="max-w-full overflow-x-auto rounded-xl [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] focus-visible:focus-outline-inset data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]"
+      >
+        {children}
+      </div>
     </div>
   );
 }
