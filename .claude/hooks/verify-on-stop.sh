@@ -47,6 +47,16 @@ if [ -z "$alterados" ]; then
   exit 0
 fi
 
+# Só verifica se algum arquivo editado pela sessão principal ainda está sem
+# commit. Se ela já commitou tudo o que editou, o que sobra na árvore é
+# trabalho pela metade de subagente (teste vermelho de TDD, por exemplo), que
+# não deve reprovar o turno de quem coordena.
+pendentes=$(grep -Fxf "$anotacao" <<< "$alterados" || true)
+if [ -z "$pendentes" ]; then
+  rm -f "$anotacao"
+  exit 0
+fi
+
 resumo=$(
   while IFS= read -r arquivo; do
     [ -f "$arquivo" ] || continue
