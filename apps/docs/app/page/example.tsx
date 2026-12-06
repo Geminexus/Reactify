@@ -16,10 +16,9 @@ import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "re
 
 import type { ExampleRef } from "../doc/define";
 import { useSiteLocale } from "../i18n";
-import type { ExampleWidth } from "../i18n/pt-BR";
 import { useRovingToolbar } from "../lib/roving";
 import { CodeView, type CodeFile } from "./code-view";
-import { exampleFrameHeight, exampleTarget } from "./example-target";
+import { exampleFrameHeight, exampleTarget, type ExampleWidth } from "./example-target";
 
 type Theme = "light" | "dark";
 type Layout = NonNullable<ExampleRef["layout"]>;

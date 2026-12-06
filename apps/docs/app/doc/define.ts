@@ -1,10 +1,10 @@
 import type { ComponentType, ReactNode } from "react";
 
 import { apiDocNames } from "../api/api-doc";
-import type { ExampleWidth } from "../i18n/pt-BR";
 import { exampleSource } from "../lib/example-source";
 import type { TocItem } from "../lib/mdx-toc";
 import type { ComponentGroupId } from "../lib/sections";
+import type { ExampleWidth } from "../page/example-target";
 import { exampleIdSet, loadExample } from "./examples";
 import { primitiveAnchor } from "./primitive-family";
 
