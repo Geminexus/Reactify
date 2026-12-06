@@ -53,7 +53,7 @@ export default defineComponentDoc({
         prop: "prependIcon",
         kind: "switch",
         initial: true,
-        on: { value: <TruckIcon />, code: "<TruckIcon />" },
+        on: { value: <TruckIcon aria-hidden />, code: "<TruckIcon aria-hidden />" },
       },
       { prop: "loading", kind: "switch" },
       {

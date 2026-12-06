@@ -126,6 +126,8 @@ export default defineComponentDoc({
   usage: {
     component: PaginaDePedidos,
     children: "<ListaDePedidos />",
+    // Sem `title` a página não tem cabeçalho: o código copiado leva o do preview.
+    codeProps: { title: '"Pedidos"' },
     controls: [
       { prop: "headerVariant", kind: "segment", options: ["plain", "surface"] },
       { prop: "actionsPlacement", kind: "segment", options: ["title", "below"] },

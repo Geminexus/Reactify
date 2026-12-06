@@ -155,6 +155,19 @@ export default defineComponentDoc({
       "Abaixo de 600px, o toast ocupa a largura da tela (menos a margem), e só vale o lado de cima ou de baixo de `position`.",
     ],
   },
+  // O Uso desenha um cartão parado; o código que o app escreve é o `toast()`
+  // (o `KitProvider` já monta o host, e um `<Toaster />` a mais só avisa).
+  agent: {
+    usage: false,
+    extras: [
+      {
+        name: "toast",
+        text: "Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host).",
+        usage:
+          'toast.success("Pedido #4821 salvo", { description: "O cliente recebe o e-mail em instantes." })',
+      },
+    ],
+  },
   related: ["Alert", "Progress"],
   whenToUse:
     'Use para confirmar o que acabou de acontecer ("Pedido salvo") ou avisar uma falha que não bloqueia a tela.\n\n- O `KitProvider` da raiz já monta o host: mude o canto por `toaster={{ position: "top-center" }}` nele. Monte um `<Toaster />` só com `toaster={false}` no provider, ou fora dele.\n- Para um aviso que precisa continuar visível, use o **Alert**.\n- Para uma decisão que exige resposta, use o `confirm()`.',
