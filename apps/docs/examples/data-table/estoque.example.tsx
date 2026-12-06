@@ -11,7 +11,6 @@ const columns: ColumnConfig<StockItem>[] = [
     cell: (item) => <span className="font-mono text-meta whitespace-nowrap">{item.sku}</span>,
   },
   { id: "product", header: "Produto", priority: 1 },
-  { id: "category", header: "Categoria" },
   { id: "onHand", header: "Em estoque", type: "number", priority: 2 },
   { id: "minimum", header: "Mínimo", type: "number" },
   {
