@@ -64,25 +64,6 @@ function Filters() {
   );
 }
 
-// "Conteúdo fixo": a fatura fica à vista enquanto o histórico ao lado, longo,
-// rola com a página.
-function InvoicePreview() {
-  return (
-    <Card density="compact" title="Fatura #1093" headingLevel={3}>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body">
-        <dt className="text-muted-foreground">Cliente</dt>
-        <dd className="text-right">Mercado Boa Vista</dd>
-        <dt className="text-muted-foreground">Vencimento</dt>
-        <dd className="text-right tabular-nums">15/12/2026</dd>
-        <dt className="text-muted-foreground">Itens</dt>
-        <dd className="text-right tabular-nums">{items.length}</dd>
-        <dt className="text-muted-foreground">Total</dt>
-        <dd className="text-right font-medium tabular-nums">{money(2846.3)}</dd>
-      </dl>
-    </Card>
-  );
-}
-
 const history = [
   "Fatura criada",
   "Itens conferidos",
@@ -173,79 +154,14 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Duas colunas: conteúdo e uma lateral de largura configurável (padrão 20rem).
-
-**Responsivo**
-- A partir do breakpoint \`stackBelow\` (padrão \`lg\`, 1024px): lado a lado.
-- Abaixo dele: empilham, com a lateral depois do conteúdo, e nenhum lado fica preso.
-- \`asideWidth\` e \`asideSide\` ("start" põe a lateral antes só no visual) valem a partir do breakpoint.
-- \`fill\` ocupa a altura do contêiner e cada painel rola sozinho a partir do breakpoint.
-
-**Lado fixo**
-- \`sticky="end"\` prende a lateral; \`sticky="start"\`, o conteúdo.
-- \`stickyOffset\` define a distância do topo: número puro é token de espaçamento (\`"4"\`); valor CSS é usado como veio (\`"4rem"\`, \`"var(--header-h)"\`). Outro formato lança erro.
-- Lado preso mais alto que a tela rola por dentro, para não ficar inalcançável. Só então ele para o Tab (para rolar pelas setas); o conteúdo preso vira uma região com nome (\`mainLabel\`, padrão "Conteúdo principal"). Empilhado ou cabendo na tela, não para o Tab.
-
-**Quando usar**
-- Detalhe de um recurso com resumo ao lado (pedido, cliente, fatura).
-- Resultados com filtros sempre à vista.
-
-**Quando não usar**
-- Para colunas iguais: use a \`Row\` com \`Col\`.
-- Para lista e detalhe navegáveis: use páginas separadas.`,
+        component:
+          "Conteúdo e uma lateral de largura configurável, lado a lado a partir do `stackBelow` e empilhados abaixo dele.",
       },
     },
   },
 });
 
 export const Playground = meta.story();
-
-export const SemLadoFixo = meta.story({ name: "Sem lado fixo", args: { sticky: undefined } });
-
-export const FiltrosFixos = meta.story({
-  name: "Filtros fixos ao lado dos resultados",
-  args: { asideLabel: "Filtros", aside: <Filters /> },
-});
-
-export const ConteudoFixo = meta.story({
-  name: "Conteúdo fixo (start)",
-  args: {
-    sticky: "start",
-    children: <InvoicePreview />,
-    aside: <InvoiceHistory />,
-    asideLabel: "Histórico da fatura",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A fatura (conteúdo) fica presa enquanto o histórico ao lado rola com a página. A partir de 1024px; abaixo disso, empilham e nada fica preso.",
-      },
-    },
-  },
-});
-
-export const DistanciaEmCss = meta.story({
-  name: "Distância em valor CSS",
-  args: { stickyOffset: "6rem" },
-});
-
-export const LateralMaisAltaQueATela = meta.story({
-  name: "Lateral mais alta que a tela",
-  args: {
-    asideLabel: "Filtros",
-    aside: (
-      <div className="flex flex-col gap-4">
-        <Filters />
-        <Filters />
-        <Filters />
-      </div>
-    ),
-  },
-  // O mesmo cartão "Filtros" três vezes só para a lateral passar da altura da
-  // tela: as seções repetem o nome por causa do enchimento, não da peça.
-  parameters: { a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } } },
-});
 
 export const Celular = meta.story({
   name: "Celular (empilhado)",
@@ -288,7 +204,7 @@ const stackBelowMd = {
   docs: {
     description: {
       story:
-        '`stackBelow="md"`: lado a lado a partir de 768px (`md`); abaixo disso empilha, conteúdo antes da lateral. Na aba Docs o viewport não vale: veja na story.',
+        '`stackBelow="md"`: lado a lado a partir de 768px (`md`); abaixo disso empilha, conteúdo antes da lateral.',
     },
   },
 };
@@ -389,52 +305,6 @@ export const PreencheNoCelular = meta.story({
     const split = canvas.getByTestId("divisao");
     await expect(split.getBoundingClientRect().height).toBeGreaterThan(400);
     await expect(split.scrollHeight).toBeLessThanOrEqual(split.clientHeight + 1);
-  },
-});
-
-const orders = [
-  { id: "#1093", customer: "Mercado Boa Vista", total: 2846.3 },
-  { id: "#1094", customer: "Padaria Central", total: 412.9 },
-  { id: "#1095", customer: "Oficina Rocha", total: 1290 },
-  { id: "#1096", customer: "Farmácia Vida", total: 780.5 },
-];
-
-export const ListaEDetalhe = meta.story({
-  name: "Lista e detalhe",
-  globals: desktop,
-  args: {
-    asideLabel: "Detalhe do pedido",
-    asideWidth: "24rem",
-    sticky: "end",
-    "data-testid": "divisao",
-    children: (
-      <Card variant="plain" headingLevel={2} title="Pedidos">
-        <ul className="flex flex-col divide-y divide-border">
-          {orders.map((order) => (
-            <li key={order.id} className="flex items-center justify-between gap-4 py-4 text-body">
-              <span>
-                {order.id} <span className="text-muted-foreground">{order.customer}</span>
-              </span>
-              <span className="tabular-nums">{money(order.total)}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    ),
-    aside: <OrderSummary />,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Pedidos à esquerda e o detalhe do selecionado preso ao lado (`sticky="end"`, 24rem). A partir de `lg`; abaixo disso empilha.',
-      },
-    },
-  },
-  play: async ({ canvas }) => {
-    const aside = canvas.getByRole("complementary", { name: "Detalhe do pedido" });
-    await expect(Math.round(rect(aside).width)).toBe(384);
-    await expect(getComputedStyle(aside).position).toBe("sticky");
   },
 });
 

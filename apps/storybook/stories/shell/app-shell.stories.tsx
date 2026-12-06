@@ -250,18 +250,8 @@ const meta = preview.meta({
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Casca do app por regiões: \`appBar\`, \`start\`, \`end\`, \`footer\`, \`mobileNav\` e o conteúdo no \`main\`. A raiz ocupa a altura da tela e só o \`main\` rola.
-
-**Responsividade**
-- A partir do \`mobileBreakpoint\` (padrão \`md\`, 768px): a drawer \`start\` fica na tela (permanente ou rail) e a \`mobileNav\` não aparece.
-- Abaixo dele: a drawer \`start\` vira temporária e abre pelo botão de menu da \`AppBar\`; a \`mobileNav\` aparece fixa no pé, e a raiz reserva embaixo a altura dela (\`--shell-bottom-inset\`, \`0px\` sem ela): o \`main\` e o rodapé terminam acima da navegação. Voltar ao desktop fecha a drawer temporária.
-- Com \`scroll="document"\`, abaixo dele quem rola é o documento (a barra de endereço do navegador recolhe) e a app bar fica presa no topo.
-
-**Quando usar**
-- Uma vez, na raiz do app, com as peças de cada região (\`AppBar\`, \`Drawer\`, \`BottomNav\`).
-
-**Quando não usar**
-- Para um painel lateral dentro de uma página: use a \`Drawer\` sozinha ou o \`SplitLayout\`.`,
+        component:
+          "Casca do app por regiões (`appBar`, `start`, `end`, `footer`, `mobileNav` e o `main`); a raiz ocupa a altura da tela e só o `main` rola.",
       },
     },
   },
@@ -332,7 +322,7 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Abaixo de 768px (`md`): a drawer sai de cena e abre como temporária pelo botão de menu da app bar; a `BottomNav` flutua no pé e a casca reserva a altura dela embaixo, para o `main` e o rodapé terminarem acima dela. Na aba Docs o viewport não vale: veja na story.",
+          "Abaixo de 768px (`md`): a drawer abre como temporária pelo botão da app bar, e a `BottomNav` fica no pé sem cobrir o `main` nem o rodapé.",
       },
     },
   },
@@ -365,7 +355,7 @@ export const Inset = meta.story({
     docs: {
       description: {
         story:
-          "`inset`: a barra, a drawer e o `main` viram painéis com borda e raio, a 8px um do outro, sobre o fundo neutro da casca; o rodapé fica solto, sem painel. Abaixo de 768px (`md`), `inset` vale como `flat`.",
+          "`inset`: a barra, a drawer e o `main` viram painéis com borda e raio, a 8px um do outro.",
       },
     },
   },
@@ -434,7 +424,7 @@ export const CelularRolaDocumento = meta.story({
     docs: {
       description: {
         story:
-          '`scroll="document"`: abaixo do `mobileBreakpoint` quem rola é o documento, e não o `main`, para a barra de endereço do navegador recolher. A app bar fica presa no topo, o cabeçalho preso da página para logo abaixo dela, a `SaveBar` e o fim da página ficam acima da `BottomNav`. No desktop, só o `main` rola, como no padrão.',
+          '`scroll="document"`: no celular quem rola é o documento; a app bar e o cabeçalho da página ficam presos, e a `SaveBar` fica acima da `BottomNav`.',
       },
     },
   },
@@ -504,7 +494,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`className` na raiz e `classNames` nas regiões (`appBar`, `start`, `end`, `main`, `footer`, `mobileNav` e `skipLink`, em `appShellParts`), somadas às do kit: aqui o fundo da raiz fica tonal e o `main` vira um cartão entre a app bar e o rodapé. Um `p-*` ou `pb-*` no `className` da raiz substitui a folga da `mobileNav`. As mesmas chaves, mais `layout` e `mobileBreakpoint`, valem nos padrões (`KitDefaults`, chave `AppShell`).",
+          "`className` na raiz e `classNames` nas regiões (`appShellParts`): fundo tonal e o `main` como cartão.",
       },
     },
   },
@@ -547,7 +537,7 @@ export const SoTexto = meta.story({
     docs: {
       description: {
         story:
-          "Página só de texto, sem nada focável: o `main` entra na ordem do Tab (`tabIndex=0`), para rolar pelo teclado em todo navegador. O link “Pular para o conteúdo” vem antes e também leva a ele.",
+          "Página sem nada focável: o `main` entra na ordem do Tab, depois do link “Pular para o conteúdo”.",
       },
     },
   },
@@ -605,7 +595,7 @@ export const RotaAtiva = meta.story({
     docs: {
       description: {
         story:
-          "A `nav` mora no `AppShell` e a `Drawer` a lê dele. O item ativo sai do `currentPath` do `KitProvider`: o filho `Estoque` marca o grupo `Cadastros`, e `Faturas`, desabilitada com motivo, nunca fica ativa.",
+          "O item ativo sai do `currentPath`; `Faturas`, desabilitada com motivo, nunca fica ativa.",
       },
     },
   },

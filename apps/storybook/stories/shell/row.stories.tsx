@@ -57,21 +57,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Linha de 12 colunas (\`Row\`) com colunas (\`Col\`) que dizem a largura por breakpoint: \`cols\` (celular), \`sm\`, \`md\`, \`lg\` e \`xl\`. Cada valor vale do breakpoint dele para cima.
-
-**Responsividade**
-- \`cols={12} md={6} lg={4}\`: a linha inteira abaixo de 768px (\`md\`), metade de 768px a 1023px e um terço a partir de 1024px (\`lg\`).
-- Os breakpoints são 640px (\`sm\`), 768px (\`md\`), 1024px (\`lg\`) e 1280px (\`xl\`). Só com \`md\`, a coluna ocupa a linha inteira abaixo dele.
-- \`offset\` e \`order\` também aceitam um valor por breakpoint: \`offset={{ lg: 2 }}\`.
-- A linha quebra quando a soma passa de 12.
-
-**Quando usar**
-- Métricas e cartões lado a lado, com largura que muda por tela.
-- Formulário ou resumo em colunas de larguras diferentes.
-
-**Quando não usar**
-- Para empilhar ou enfileirar itens sem largura definida: use a \`Stack\`.
-- Para conteúdo com lateral: use o \`SplitLayout\`.`,
+        component:
+          "Linha de 12 colunas (`Row`) com colunas (`Col`) que dizem a largura por breakpoint, e o `Container` que limita a largura.",
       },
     },
   },
@@ -197,7 +184,7 @@ export const Responsivo = meta.story({
     docs: {
       description: {
         story:
-          "`cols={12} md={6} lg={4}`: abaixo de 768px (`md`) cada coluna ocupa a linha inteira. Na aba Docs o viewport não vale: veja na story.",
+          "`cols={12} md={6} lg={4}`: abaixo de 768px (`md`) cada coluna ocupa a linha inteira.",
       },
     },
   },
@@ -316,7 +303,7 @@ export const GapPorEixo = meta.story({
     docs: {
       description: {
         story:
-          '`gap={{ x: "lg", y: "xs" }}` separa as colunas em 24px na horizontal e 4px na vertical. Três `Col cols={4}` numa `Row` de 600px ficam na mesma linha e somam 600px com os dois espaços.',
+          '`gap={{ x: "lg", y: "xs" }}`: três `Col cols={4}` numa `Row` de 600px somam 600px com os dois espaços de 24px.',
       },
     },
   },
@@ -344,35 +331,6 @@ export const GapPorEixo = meta.story({
     await expect(Math.abs(a.top - b.top)).toBeLessThanOrEqual(1);
     await expect(Math.abs(b.top - c.top)).toBeLessThanOrEqual(1);
   },
-});
-
-export const ResumoDePedidos = meta.story({
-  name: "Resumo de pedidos",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Quatro cartões de métrica: um por linha abaixo de 640px, dois de 640px a 1023px e quatro a partir de 1024px.",
-      },
-    },
-  },
-  render: () => (
-    <Row gap="lg">
-      {[
-        ["Pedidos no mês", "1.248"],
-        ["Faturamento", "R$ 182.430,00"],
-        ["Ticket médio", "R$ 146,17"],
-        ["Prazo de entrega", "3,2 dias"],
-      ].map(([label, value]) => (
-        <Col key={label} cols={12} sm={6} lg={3}>
-          <div className="flex flex-col gap-1 rounded-md border border-border bg-card p-4">
-            <span className="text-ui text-muted-foreground">{label}</span>
-            <span className="text-xl font-semibold text-foreground">{value}</span>
-          </div>
-        </Col>
-      ))}
-    </Row>
-  ),
 });
 
 export const Customizado = meta.story({
@@ -439,8 +397,7 @@ export const ContainerLarguras = meta.story({
     layout: "fullscreen",
     docs: {
       description: {
-        story:
-          "O `Container` limita e centra o conteúdo: `full` ocupa tudo, `contained` vai até 1152px (`max-w-6xl`) e `narrow` até 768px (`max-w-3xl`). Com `gutters={false}`, as calhas laterais saem.",
+        story: "O `Container` em `full`, `contained` (até 1152px) e `narrow` (até 768px).",
       },
     },
   },

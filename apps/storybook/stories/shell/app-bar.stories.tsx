@@ -113,7 +113,7 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Celular (390px) com marca longa. Breakpoint: abaixo de 640px (`sm`), com o botão de menu na barra, a marca sai e o título fica com o espaço; a marca segue na drawer. De 640px para cima, a marca volta.",
+          "Abaixo de 640px (`sm`), com o botão de menu, a marca longa sai e o título fica com o espaço.",
       },
     },
   },

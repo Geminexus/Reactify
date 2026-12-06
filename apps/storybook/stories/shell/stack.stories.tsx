@@ -65,18 +65,8 @@ const meta = preview.meta({
     layout: "padded",
     docs: {
       description: {
-        component: `Espaçamento por variantes da escala: \`Stack\` empilha ou enfileira.
-
-**Responsividade**
-- \`Stack\` muda de direção por breakpoint: \`direction={{ base: "vertical", md: "horizontal" }}\` é pilha abaixo de 768px (\`md\`) e fileira a partir dele. A fileira (\`horizontal\`) quebra linha quando não cabe.
-
-**Quando usar**
-- Para espaço entre blocos sem classe solta: grupos apertados (\`xs\`, \`sm\`), separação generosa (\`lg\`, \`xl\`).
-
-**Quando não usar**
-- Para colunas de largura definida (métricas e cartões lado a lado): use a \`Row\` com \`Col\`.
-- Para conteúdo com lateral: use o \`SplitLayout\`.
-- Para lista de registros: use a \`List\`.`,
+        component:
+          "Pilha ou fileira com o espaço da escala do kit; direção, espaço e alinhamento por breakpoint.",
       },
     },
   },
@@ -95,7 +85,7 @@ const responsiveParameters = {
   docs: {
     description: {
       story:
-        '`direction={{ base: "vertical", md: "horizontal" }}`: pilha abaixo de 768px (`md`) e fileira a partir dele. Na aba Docs o viewport não vale: veja na story.',
+        '`direction={{ base: "vertical", md: "horizontal" }}`: pilha abaixo de 768px (`md`) e fileira a partir dele.',
     },
   },
 };
