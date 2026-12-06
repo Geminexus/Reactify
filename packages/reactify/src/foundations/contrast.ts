@@ -19,8 +19,10 @@ import {
  * Tokens de cor que um tema precisa definir: os que entram em algum par de
  * contraste (`CONTRAST_PAIRS`). Um tema próprio (`[data-theme="nome"]`)
  * redefine estes; os demais tokens de cor (`chart-*`, `sidebar-border`,
- * `sidebar-ring`, sombras) são opcionais e, sem redefinição, chegam herdados
- * do tema de baixo. `checkThemeContrast` confere os valores.
+ * `sidebar-ring`, `skeleton`, sombras) são opcionais e, sem redefinição,
+ * chegam herdados do tema de baixo. O `skeleton` deriva do `foreground`:
+ * herdado, vem calculado com a tinta do tema de baixo; redefina-o com a do
+ * tema próprio. `checkThemeContrast` confere os valores.
  */
 export const kitThemeTokens = [
   "background",
