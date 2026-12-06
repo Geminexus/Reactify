@@ -23,7 +23,7 @@ function PaymentReceipt(props: {
   return (
     <FileField
       {...props}
-      className="w-96 max-w-full"
+      className="w-full max-w-96"
       label="Comprovante de pagamento"
       accept=".pdf,image/*"
       maxSize={5_000_000}
@@ -41,7 +41,7 @@ export default defineComponentDoc({
     'Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`.',
   thumbnail: (
     <FileField
-      className="w-96"
+      className="w-full max-w-96"
       label="Comprovante de pagamento"
       accept=".pdf,image/*"
       hint={hint}
