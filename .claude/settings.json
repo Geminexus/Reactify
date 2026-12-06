@@ -31,7 +31,7 @@
             "type": "command",
             "command": "\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}\"/.claude/hooks/verify-on-stop.sh",
             "timeout": 300,
-            "statusMessage": "Verificando o que foi alterado (make code:verify)"
+            "statusMessage": "Verificando o que você editou e não commitou (make check:fast)"
           }
         ]
       }
