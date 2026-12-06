@@ -3,34 +3,37 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ComponentDoc } from "../doc/define";
 import { primitiveAnchor } from "../doc/primitive-family";
-
-/** A miniatura de uma peça, já em HTML, e a escala com que o quadro a reduz. */
-export interface CatalogThumbnail {
-  html: string;
-  scale: number;
-}
+import type { CatalogThumbnail, CatalogThumbnailEntry } from "./catalog";
 
 /** O que a miniatura lê do doc: a página e os membros. */
 export type ThumbnailDoc = Pick<ComponentDoc, "name" | "thumbnail" | "thumbnailScale" | "members">;
 
+// Os ids e os atributos que apontam para eles. A miniatura é inerte e fica
+// fora do leitor de tela: nenhum serve, e a da página reusada num membro
+// repetiria os ids na página.
+const idAttributes =
+  /\s(?:id|for|aria-(?:labelledby|describedby|controls|owns|activedescendant|details|errormessage|flowto))="[^"]*"/g;
+
 /**
  * As miniaturas de "Todos os componentes", por nome da peça, em HTML: a da
- * página para o `name` e, para cada membro, a própria ou, sem ela, a da
- * página. Página sem `thumbnail` fica de fora (o cartão mostra o nome).
- * Desenha no build, na pré-renderização: o catálogo recebe só o HTML, e o
- * doc (com os fontes `?raw` dos exemplos) não vai ao navegador. `wrap` monta
- * em volta de cada uma o que a peça lê do app (o `KitProvider` do idioma).
+ * página para o `name` e, para cada membro, a própria ou, sem ela, uma
+ * referência à da página (`{ ref }`, resolvida por `resolveThumbnail`).
+ * Página sem `thumbnail` fica de fora (o cartão mostra o nome). Desenha no
+ * build, na pré-renderização: o catálogo recebe só o HTML, e o doc (com os
+ * fontes `?raw` dos exemplos) não vai ao navegador. `wrap` monta em volta de
+ * cada uma o que a peça lê do app (o `KitProvider` do idioma).
  */
 export function catalogThumbnails(
   docs: readonly ThumbnailDoc[],
   wrap: (node: ReactNode) => ReactNode = (node) => node,
-): Record<string, CatalogThumbnail> {
-  const result: Record<string, CatalogThumbnail> = {};
+): Record<string, CatalogThumbnailEntry> {
+  const result: Record<string, CatalogThumbnailEntry> = {};
   const render = (name: string, node: ReactNode, scale = 1): CatalogThumbnail => {
-    // Um prefixo por peça: os ids de `useId` não se repetem na página.
+    // Sem id no HTML (`idAttributes`): a mesma miniatura pode aparecer em
+    // dois cartões, e o id de uma peça não colide com o da página.
     const html = renderToStaticMarkup(wrap(node), {
       identifierPrefix: `thumb-${primitiveAnchor(name)}-`,
-    });
+    }).replace(idAttributes, "");
     // O cartão já é um link: um `<a>` dentro dele o navegador fecha antes da
     // hora, e o cartão sai quebrado.
     if (/<a[\s>]/.test(html)) {
@@ -51,11 +54,11 @@ export function catalogThumbnails(
       doc.thumbnail === undefined ? undefined : render(doc.name, doc.thumbnail, doc.thumbnailScale);
     if (page) result[doc.name] = page;
     for (const member of doc.members ?? []) {
-      const own =
-        member.thumbnail === undefined
-          ? page
-          : render(member.name, member.thumbnail, member.thumbnailScale);
-      if (own) result[member.name] = own;
+      if (member.thumbnail !== undefined) {
+        result[member.name] = render(member.name, member.thumbnail, member.thumbnailScale);
+      } else if (page) {
+        result[member.name] = { ref: doc.name };
+      }
     }
   }
   return result;

@@ -97,8 +97,8 @@ export interface ComponentDoc {
    */
   thumbnail?: ReactNode;
   /**
-   * A escala fixa da miniatura (Button 0,8; campo 0,75; tabela 0,4; casca
-   * 0,34): a peça cabe no quadro sem rolar. Padrão 1.
+   * A escala fixa da miniatura: a peça cabe no quadro sem rolar (cerca de
+   * 240 × 132 px no cartão em coluna; no celular, a metade). Padrão 1.
    */
   thumbnailScale?: number;
   usage: { component: ComponentType<never>; controls: PlaygroundControl[]; children?: string };
