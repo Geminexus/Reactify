@@ -102,6 +102,18 @@ describe("entryFromMdx", () => {
     expect(entryFromMdx("pt-BR/comecar/exemplos.mdx", source).examples).toEqual(["pedidos-lista"]);
   });
 
+  it("diz o arquivo quando o MDX com `exampleRef` não abre", () => {
+    const source = `${mdx("title: Lista\ndescription: x\nsection: comecar")}\n<DocExample example={exampleRef("pedidos-lista", {})}\n`;
+    expect(() => entryFromMdx("pt-BR/comecar/lista.mdx", source)).toThrow(
+      /^content\/pt-BR\/comecar\/lista\.mdx: o MDX não abre/,
+    );
+  });
+
+  it("não lê o MDX que não cita `exampleRef`: o build do MDX acusa o erro dele", () => {
+    const source = `${mdx("title: Cor\ndescription: x\nsection: estilos")}\n<Quebrado\n`;
+    expect(entryFromMdx("pt-BR/estilos/cor.mdx", source)).not.toHaveProperty("examples");
+  });
+
   it("recusa arquivo sem frontmatter ou sem título", () => {
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", "# Só texto\n")).toThrow(/frontmatter/);
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", mdx("section: comecar"))).toThrow(/title/);

@@ -45,6 +45,15 @@ describe("collectToc", () => {
     expect(collectToc(tree).map((item) => item.id)).toEqual(["pedidos-1", "pedidos"]);
   });
 
+  it("lança quando dois <DocExample> escrevem à mão o mesmo `id`", () => {
+    const first = docExample("Pedidos");
+    first.attributes.push({ type: "mdxJsxAttribute", name: "id", value: "pedidos" });
+    const second = docExample("Pedidos atrasados");
+    second.attributes.push({ type: "mdxJsxAttribute", name: "id", value: "pedidos" });
+    const tree = { type: "root", children: [first, second] } as unknown as Root;
+    expect(() => collectToc(tree)).toThrow(/Pedidos atrasados.*id="pedidos".*title="Pedidos"/);
+  });
+
   it("lança quando o `id` do <DocExample> não é texto literal", () => {
     const example = docExample("Pedidos");
     example.attributes.push({
