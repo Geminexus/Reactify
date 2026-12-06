@@ -48,15 +48,34 @@ export interface NavChildLink {
 }
 
 /**
+ * Grupo dentro de um grupo (o terceiro nível): sem ícone e só com links, que
+ * não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
+ * submenu ao lado no flyout. Não navega; fica ativo quando um filho é a
+ * página aberta.
+ */
+export interface NavChildGroup {
+  id: string;
+  label: string;
+  badge?: number;
+  children: ReadonlyArray<NavChildLink>;
+  /** Vai no botão que abre o grupo. */
+  "data-testid"?: string;
+}
+
+/** O que vai dentro de um grupo: um link ou um grupo de links (o terceiro nível). */
+export type NavChildItem = NavChildLink | NavChildGroup;
+
+/**
  * Grupo com filhos: abre um submenu (flyout ou acordeão). Ele mesmo não
- * navega; fica marcado como ativo quando um filho é a página aberta.
+ * navega; fica marcado como ativo quando um filho (ou um neto, num
+ * `NavChildGroup`) é a página aberta.
  */
 export interface NavGroup {
   id: string;
   label: string;
   icon?: ReactNode;
   badge?: number;
-  children: ReadonlyArray<NavChildLink>;
+  children: ReadonlyArray<NavChildItem>;
   /** Vai no botão que abre o grupo. */
   "data-testid"?: string;
 }
@@ -103,16 +122,26 @@ export function isNavLink(item: NavItem): item is NavLink {
   return !isNavGroup(item) && !isNavAction(item);
 }
 
+/** Se o filho de um grupo é um grupo de links (o terceiro nível). */
+export function isNavChildGroup(child: NavChildItem): child is NavChildGroup {
+  return "children" in child;
+}
+
+// Os links de um grupo, com os dos grupos de dentro, na ordem da config.
+function groupLinks(group: NavGroup | NavChildGroup): NavChildLink[] {
+  return group.children.flatMap((child) => (isNavChildGroup(child) ? child.children : [child]));
+}
+
 /**
- * O `id` do item da config que é a página aberta (`path`): o link ou o filho
- * de grupo de `href` mais longo que casa (`matchActivePath`). `undefined` se
+ * O `id` do item da config que é a página aberta (`path`): o link, o filho
+ * ou o neto de grupo de `href` mais longo que casa (`matchActivePath`). `undefined` se
  * nenhum casa.
  */
 export function findActiveNavId(nav: NavConfig, path: string): string | undefined {
   const candidates: PathCandidate[] = [];
   for (const section of nav) {
     for (const item of section.items) {
-      if (isNavGroup(item)) candidates.push(...item.children);
+      if (isNavGroup(item)) candidates.push(...groupLinks(item));
       else if (isNavLink(item)) candidates.push(item);
     }
   }
@@ -124,7 +153,10 @@ export function disabledReason(disabled: boolean | string | undefined): string |
   return disabledReasonText(disabled);
 }
 
-/** Se a página aberta (`activeId`) é um dos filhos do grupo. */
-export function groupContains(group: NavGroup, activeId: string | undefined): boolean {
-  return activeId !== undefined && group.children.some((child) => child.id === activeId);
+/** Se a página aberta (`activeId`) é um dos filhos do grupo, ou um neto. */
+export function groupContains(
+  group: NavGroup | NavChildGroup,
+  activeId: string | undefined,
+): boolean {
+  return activeId !== undefined && groupLinks(group).some((child) => child.id === activeId);
 }

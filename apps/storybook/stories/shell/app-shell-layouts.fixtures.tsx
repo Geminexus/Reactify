@@ -13,6 +13,7 @@ import {
 import {
   findActiveNavId,
   isNavAction,
+  isNavChildGroup,
   isNavGroup,
   type NavConfig,
   type NavItem,
@@ -103,7 +104,10 @@ interface Destination {
 function destinationsOf(item: NavItem): Destination[] {
   if (isNavAction(item)) return [];
   if (!isNavGroup(item)) return [item];
-  return item.children.map((child) => ({ ...child, icon: item.icon }));
+  // O grupo de dentro (terceiro nível) entra pelos links dele.
+  return item.children
+    .flatMap((child) => (isNavChildGroup(child) ? child.children : [child]))
+    .map((child) => ({ ...child, icon: item.icon }));
 }
 
 function destinationsIn(nav: NavConfig): Destination[] {

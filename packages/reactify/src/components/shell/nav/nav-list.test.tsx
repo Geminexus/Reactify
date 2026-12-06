@@ -523,3 +523,72 @@ describe("NavList com estado nas classes", () => {
     expect(screen.getByRole("link", { name: "Estoque" })).toHaveClass("item-ativo");
   });
 });
+
+describe("NavList, terceiro nível", () => {
+  const deepNav: NavConfig = [
+    {
+      id: "operation",
+      items: [
+        {
+          id: "catalog",
+          label: "Cadastros",
+          icon: <PackageIcon />,
+          children: [
+            { id: "products", label: "Produtos", href: "/produtos" },
+            {
+              id: "prices",
+              label: "Preços",
+              children: [
+                { id: "price-lists", label: "Tabelas de preço", href: "/precos/tabelas" },
+                { id: "promotions", label: "Promoções", href: "/precos/promocoes" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
+  it("no acordeão, o neto da rota abre o grupo e o subgrupo, os dois marcados", () => {
+    render(
+      <KitProvider linkRenderer={renderLink} currentPath="/precos/promocoes">
+        <NavList nav={deepNav} submenu="accordion" />
+      </KitProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: "Cadastros" })).toHaveAttribute("data-active");
+    const prices = screen.getByRole("button", { name: "Preços" });
+    expect(prices).toHaveAttribute("data-active");
+    expect(prices).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Promoções" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("no flyout, a seta abre o subgrupo e o Esc volta só um nível", async () => {
+    const user = userEvent.setup();
+    render(<NavList nav={deepNav} activeId="promotions" submenu="flyout" />, {
+      wrapper: RouterLinks,
+    });
+
+    act(() => screen.getByRole("button", { name: "Cadastros" }).focus());
+    await user.keyboard("{Enter}");
+    const menu = await screen.findByRole("menu");
+    const prices = within(menu).getByRole("menuitem", { name: "Preços" });
+    expect(prices).toHaveAttribute("aria-haspopup", "menu");
+    expect(prices).toHaveAttribute("data-active");
+    act(() => prices.focus());
+    await user.keyboard("{ArrowRight}");
+
+    const submenu = await waitFor(() => {
+      const menus = screen.getAllByRole("menu");
+      expect(menus).toHaveLength(2);
+      return menus[1];
+    });
+    const promotions = within(submenu).getByRole("menuitem", { name: "Promoções" });
+    expect(promotions).toHaveAttribute("href", "/precos/promocoes");
+    expect(promotions).toHaveAttribute("aria-current", "page");
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(1));
+    expect(prices).toHaveFocus();
+  });
+});
