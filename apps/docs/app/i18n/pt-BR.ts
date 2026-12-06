@@ -2,6 +2,7 @@ import type { ContrastArea } from "@geminexus/reactify/foundations/contrast";
 
 import type { DocSectionKey } from "../doc/define";
 import type { ComponentGroupId, SectionId } from "../lib/sections";
+import type { ExampleWidth } from "../page/example-target";
 
 /** Os textos da interface do site. Cada idioma traz o dicionário inteiro. */
 export interface SiteMessages {
@@ -225,9 +226,6 @@ export interface FoundationsMessages {
     };
   };
 }
-
-/** A largura de uma moldura de exemplo: celular (390), tablet (820) ou a da página. */
-export type ExampleWidth = "mobile" | "tablet" | "desktop";
 
 /** A página de um componente (`ComponentDocPage`) e as peças dela. */
 export interface ComponentDocMessages {

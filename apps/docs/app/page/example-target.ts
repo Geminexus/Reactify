@@ -1,5 +1,7 @@
 import type { ExampleRef } from "../doc/define";
-import type { ExampleWidth } from "../i18n/pt-BR";
+
+/** A largura de uma moldura de exemplo: celular (390), tablet (820) ou a da página. */
+export type ExampleWidth = "mobile" | "tablet" | "desktop";
 
 type Theme = "light" | "dark";
 type Layout = NonNullable<ExampleRef["layout"]>;
