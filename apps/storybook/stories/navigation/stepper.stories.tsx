@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CreditCardIcon, PackageIcon, TruckIcon } from "lucide-react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { TextField } from "@geminexus/reactify/components/form/fields/text-field";
 import {
@@ -315,7 +315,7 @@ export const MuitasEtapas = meta.story({
   parameters: {
     docs: {
       description: {
-        story: "Sem espaço, a linha rola, a etapa atual abre à vista e a ponta escondida esmaece.",
+        story: "Oito etapas: em linha quando cabem; sem espaço, empilham.",
       },
     },
   },
@@ -338,6 +338,35 @@ export const ColunaEstreita = meta.story({
     const first = items[0].getBoundingClientRect();
     const last = items[items.length - 1].getBoundingClientRect();
     await expect(last.top).toBeGreaterThan(first.bottom);
+    const column = canvas.getByTestId("coluna");
+    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
+  },
+});
+
+export const ColunaMedia = meta.story({
+  name: "Coluna de 600px",
+  args: { steps: checkout.slice(0, 3), value: "shipping" },
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  render: (args) => (
+    <div data-testid="coluna" className="w-[600px] max-w-full rounded-lg border border-border p-3">
+      <Stepper {...args} />
+      <Stepper
+        {...args}
+        steps={checkout}
+        layout="compact"
+        label="Etapas do pedido, compacto"
+        className="mt-8"
+      />
+    </div>
+  ),
+  // Num diálogo ou cartão de 600px, as etapas que cabem ficam em linha (três
+  // no `horizontal`, quatro no `compact`), sem rolar.
+  play: async ({ canvas }) => {
+    for (const name of ["Etapas do pedido", "Etapas do pedido, compacto"]) {
+      const items = within(canvas.getByRole("list", { name })).getAllByRole("listitem");
+      const rows = () => new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
+      await waitFor(() => expect(rows().size).toBe(1));
+    }
     const column = canvas.getByTestId("coluna");
     await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
   },

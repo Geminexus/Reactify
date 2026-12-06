@@ -96,7 +96,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Layout",
-        text: "`horizontal` (o padrão) põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Com o Stepper abaixo de 768px (`md`, a largura da peça, não a da tela), os dois empilham em coluna. `vertical` é a coluna com a linha entre as bolinhas, igual em toda largura.",
+        text: "`horizontal` (o padrão) põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando as etapas não cabem em linha na largura do Stepper (não da tela), os dois empilham em coluna; no servidor, antes da medida, empilham abaixo de 768px (`md`) de tela. `vertical` é a coluna com a linha entre as bolinhas, igual em toda largura.",
         example: exampleRef(
           "stepper-layouts",
           { "layouts.tsx": layouts, "etapas.ts": etapas },

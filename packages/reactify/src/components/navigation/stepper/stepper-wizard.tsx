@@ -168,7 +168,11 @@ export function StepperWizard({
   return (
     // O vertical põe as etapas ao lado do painel quando a raiz passa de
     // md; abaixo disso, e nos outros layouts, empilha.
-    <div {...rest} data-slot="stepper" className={cn(stepperRootClass, className)}>
+    <div
+      {...rest}
+      data-slot="stepper"
+      className={cn(stepperRootClass, vertical && "@container", className)}
+    >
       <div
         className={cn(
           "flex flex-col gap-5",

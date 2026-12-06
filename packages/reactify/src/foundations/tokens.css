@@ -21,6 +21,21 @@
    variante pesa o mesmo que antes. */
 @custom-variant dark (&:is(.dark *):where(:not(.dark .light, .dark .light *), :is(.dark .light .dark *):not(.dark .light .dark .light, .dark .light .dark .light *)));
 
+/* Desenho em linha do Stepper (`horizontal` e `compact`): vale quando a peça
+   mediu que as etapas cabem na largura dela (`data-flow="row"` na raiz) e,
+   antes da medida (`data-flow="auto"`, também no servidor), a partir de `md`
+   da tela. Medido sem espaço (`data-flow="stack"`), empilha. */
+@custom-variant stepper-row {
+  &:where([data-flow="row"] *) {
+    @slot;
+  }
+  @variant md {
+    &:where([data-flow="auto"] *) {
+      @slot;
+    }
+  }
+}
+
 /* Cores e sombras resolvem `var()` no elemento que usa a classe, para que um
    `.dark` em qualquer ancestral (app, Storybook) troque o tema. */
 @theme inline {
