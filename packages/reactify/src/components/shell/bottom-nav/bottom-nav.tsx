@@ -50,8 +50,11 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
   classNames?: ClassNames<BottomNavPart>;
 }
 
+// `flex-auto` (e não `flex-1`): cada item parte da largura do próprio rótulo e
+// divide o que sobra; com cinco itens em 390px, o rótulo curto (Início, Mais)
+// cede espaço ao longo (Entregas) em vez de cortá-lo com reticências.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-meta text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-meta text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
