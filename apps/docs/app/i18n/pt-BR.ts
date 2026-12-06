@@ -53,6 +53,8 @@ export interface SiteMessages {
   catalog: {
     /** Marca da peça sem página de componente (o link leva à API). */
     apiOnly: string;
+    /** A linha da peça coberta por outra página ("Em Campos de texto"). */
+    memberOf: (title: string) => string;
   };
   sections: Record<SectionId, string>;
   groups: Record<ComponentGroupId, string>;
@@ -388,7 +390,7 @@ export const ptBR: SiteMessages = {
       },
     },
   },
-  catalog: { apiOnly: "API" },
+  catalog: { apiOnly: "API", memberOf: (title) => `Em ${title}` },
   sections: {
     comecar: "Começar",
     conceitos: "Conceitos",

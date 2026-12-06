@@ -25,6 +25,7 @@ export function siteCatalog(locale: string): CatalogGroup[] {
     categories: componentCategories,
     pages: [...pages].map(([component, entry]) => ({
       component,
+      title: entry.title,
       href: pathFor(entry.slug, locale),
       group: entry.group,
       description: entry.description,

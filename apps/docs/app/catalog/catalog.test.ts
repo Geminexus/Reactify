@@ -85,6 +85,25 @@ describe("buildCatalog", () => {
     expect(tabs).toMatchObject({ href: "/componentes/campos-de-texto#tabs", hasPage: true });
   });
 
+  it("diz em que página a peça coberta mora (o título da página), e a própria não", () => {
+    const withFamily = buildCatalog({
+      apis,
+      categories,
+      pages: [
+        {
+          component: "Button",
+          title: "Botões",
+          href: "/componentes/botoes",
+          covers: ["Tabs"],
+        },
+      ],
+      locale: "pt-BR",
+    });
+    const items = withFamily.flatMap((group) => group.items);
+    expect(items.find((item) => item.name === "Tabs")?.memberOf).toBe("Botões");
+    expect(items.find((item) => item.name === "Button")?.memberOf).toBeUndefined();
+  });
+
   it("dá a âncora do membro em kebab-case (TextareaField → textarea-field)", () => {
     const fields = buildCatalog({
       apis: [{ name: "TextareaField", description: "Texto longo." }],

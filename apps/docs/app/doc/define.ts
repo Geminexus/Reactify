@@ -65,6 +65,13 @@ export interface MemberDoc {
   /** Uma frase, Markdown em linha. */
   text: string;
   example: ExampleRef;
+  /**
+   * A miniatura própria em "Todos os componentes" (como a do `ComponentDoc`);
+   * sem ela, o cartão do membro usa a da página.
+   */
+  thumbnail?: ReactNode;
+  /** A escala da miniatura própria; padrão 1. */
+  thumbnailScale?: number;
 }
 
 /**
@@ -81,6 +88,19 @@ export interface ComponentDoc {
   category: Category;
   /** Uma frase, Markdown em linha. */
   summary: string;
+  /**
+   * A miniatura do cartão em "Todos os componentes": a peça viva, em tamanho
+   * real e com dados plausíveis, que o catálogo reduz por `thumbnailScale` num
+   * quadro de 132 px de altura, inerte e no tema do site. Sai em HTML na
+   * pré-renderização: o doc não vai para o navegador do catálogo. Sem link
+   * (`href`): o cartão já é um. Sem ela, o cartão mostra o nome da peça.
+   */
+  thumbnail?: ReactNode;
+  /**
+   * A escala fixa da miniatura (Button 0,8; campo 0,75; tabela 0,4; casca
+   * 0,34): a peça cabe no quadro sem rolar. Padrão 1.
+   */
+  thumbnailScale?: number;
   usage: { component: ComponentType<never>; controls: PlaygroundControl[]; children?: string };
   /**
    * Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página
