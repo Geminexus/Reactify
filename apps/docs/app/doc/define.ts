@@ -52,7 +52,8 @@ export interface ExampleRef {
   /**
    * A largura com que a moldura abre: `"mobile"` (Celular, 390 px),
    * `"tablet"` (Tablet, 820 px) ou `"desktop"` (Desktop, a largura da
-   * coluna). São os nomes da barra, que continua trocando. Padrão `"desktop"`.
+   * coluna). São os nomes da barra, que continua trocando; abaixo de `md`, o
+   * quadro ocupa a coluna. Padrão `"desktop"`.
    */
   width?: ExampleWidth;
 }
@@ -178,6 +179,7 @@ export function exampleRef(
   files: Record<string, string>,
   options?: ExampleRefOptions,
 ): ExampleRef {
+  // A forma string (só o layout) é a assinatura antiga, mantida.
   const { layout, width = "desktop" } = typeof options === "object" ? options : { layout: options };
   return {
     id,

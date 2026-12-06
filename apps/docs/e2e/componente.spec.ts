@@ -30,7 +30,7 @@ test("playground reage, código copiado importa do pacote, Celular e API", async
   // (a principal por cima e os dois botões na largura toda).
   const footer = page.getByRole("toolbar", { name: "Exemplo: Rodapé no celular" });
   await footer.getByRole("button", { name: "Celular, 390" }).click();
-  const frameElement = page.getByTitle("Rodapé no celular, na largura Celular, 390");
+  const frameElement = page.getByTitle("Rodapé no celular, na largura Celular");
   const frame = frameElement.contentFrame();
   await expect(frame.getByRole("button", { name: "Confirmar coleta" })).toBeVisible();
   expect(await frameElement.evaluate((el) => (el as HTMLIFrameElement).clientWidth)).toBe(390);

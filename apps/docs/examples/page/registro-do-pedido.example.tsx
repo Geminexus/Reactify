@@ -18,10 +18,8 @@ export default function RegistroDoPedido() {
   const { formatDate } = useFormat();
   const aberto = situacao === "separacao";
   const carimbo = carimbos[situacao];
-  // No app, quem rola é o `main` do `AppShell`; sozinha, a página rola a si mesma.
   return (
     <Page
-      className="h-full overflow-y-auto"
       breadcrumbs={
         <Breadcrumbs items={[{ label: "Pedidos", href: "#pedidos" }, { label: pedido.codigo }]} />
       }

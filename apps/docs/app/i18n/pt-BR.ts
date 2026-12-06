@@ -257,6 +257,11 @@ export interface ComponentDocMessages {
     themeTo: Record<"light" | "dark", string>;
     width: string;
     widths: Record<ExampleWidth, string>;
+    /**
+     * O nome da largura sem os pixels, no título do `iframe`: abaixo de `md`
+     * o quadro ocupa a coluna e não tem a largura do botão.
+     */
+    widthNames: Record<ExampleWidth, string>;
     showCode: string;
     hideCode: string;
     restore: string;
@@ -483,6 +488,7 @@ export const ptBR: SiteMessages = {
       themeTo: { dark: "Ver este exemplo no escuro", light: "Ver este exemplo no claro" },
       width: "Largura do exemplo",
       widths: { mobile: "Celular, 390", tablet: "Tablet, 820", desktop: "Desktop" },
+      widthNames: { mobile: "Celular", tablet: "Tablet", desktop: "Desktop" },
       showCode: "Ver código",
       hideCode: "Esconder código",
       restore: "Restaurar o exemplo",

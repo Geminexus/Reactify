@@ -19,7 +19,7 @@ import { useSiteLocale } from "../i18n";
 import type { ExampleWidth } from "../i18n/pt-BR";
 import { useRovingToolbar } from "../lib/roving";
 import { CodeView, type CodeFile } from "./code-view";
-import { exampleTarget } from "./example-target";
+import { exampleFrameHeight, exampleTarget } from "./example-target";
 
 type Theme = "light" | "dark";
 type Layout = NonNullable<ExampleRef["layout"]>;
@@ -37,22 +37,21 @@ const widthIcons: Record<ExampleWidth, ReactNode> = {
   desktop: <MonitorIcon aria-hidden />,
 };
 
-/** Altura de app da moldura de casca (`layout: "app"`). */
-export const APP_HEIGHT = 640;
-
-/** Altura mínima do `iframe`: um menu de alguns itens ou uma confirmação cabem inteiros. */
-export const FRAME_MIN_HEIGHT = 420;
+export { APP_HEIGHT, FRAME_MIN_HEIGHT } from "./example-target";
 
 /**
  * O quadro do exemplo em cada layout: centrado, na largura do conteúdo ou em
  * altura de app. No `app`, o quadro faz o papel da tela: `contain-layout`
  * prende nele o que é `fixed` (a `BottomNav`, o link de pular) e o `AppShell`
- * de dentro ocupa a altura do quadro, não a `h-dvh` da janela.
+ * de dentro ocupa a altura do quadro, não a `h-dvh` da janela. Com `AppShell`,
+ * ou com a raiz `h-full` (a tela que se declara cheia: `Page fill`, um
+ * contêiner que rola), o quadro tem os 640 px; sem eles, vai até o conteúdo,
+ * com teto de 640 px, e rola o que passar (uma aba maior, a barra de salvar).
  */
 export const exampleLayoutClass: Record<Layout, string> = {
   inline: "flex min-h-32 flex-wrap items-center justify-center gap-3 p-6 md:px-6 md:py-9",
   wide: "p-4 md:p-6",
-  app: "h-[640px] overflow-hidden contain-layout [&_[data-slot=app-shell]]:h-full",
+  app: "max-h-[640px] overflow-y-auto contain-layout has-[[data-slot=app-shell]]:h-[640px] has-[>.h-full]:h-[640px] [&_[data-slot=app-shell]]:h-full",
 };
 
 /** Mensagem que a rota `/_exemplo/<id>` manda ao site com a altura do conteúdo. */
@@ -133,10 +132,12 @@ function ExampleFrame({
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [id]);
-  // O piso deixa caber o que o exemplo abre por cima (menu, confirmação,
-  // diálogo): no `iframe`, a sobreposição não passa da altura do quadro.
-  const frameHeight =
-    layout === "app" ? APP_HEIGHT : (height ?? Math.max(measured ?? 0, FRAME_MIN_HEIGHT));
+  // O `src` só depois de montar: o HTML pré-renderizado não sabe o tema do
+  // visitante, e um `src` no claro carregaria duas vezes quem está no escuro.
+  // A altura já vale no servidor, então nada pula.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const frameHeight = exampleFrameHeight({ layout, measured, height });
   const full = width === "desktop";
   // Abaixo de `md` a barra não tem as larguras e a página já é estreita: o
   // quadro ocupa a coluna, mesmo quando o exemplo abre em Celular ou Tablet.
@@ -149,10 +150,12 @@ function ExampleFrame({
     >
       <iframe
         ref={frame}
-        src={exampleHref(id, theme, layout, locale)}
+        src={mounted ? exampleHref(id, theme, layout, locale) : undefined}
+        // Cada quadro sobe um app inteiro: só os perto da vista carregam.
+        loading="lazy"
         title={messages.componentDoc.example.frame(
           title,
-          messages.componentDoc.example.widths[width],
+          messages.componentDoc.example.widthNames[width],
         )}
         width={frameWidths[width]}
         height={frameHeight}
@@ -180,7 +183,7 @@ export interface ExampleProps {
   /**
    * Altura fixa do `iframe` (Celular, Tablet, e Desktop num tema diferente do
    * site); sem ela, a do conteúdo, com piso de `FRAME_MIN_HEIGHT` para caber
-   * menu e diálogo abertos. Não vale para `layout: "app"` (640) nem para o
+   * menu e diálogo abertos. Não vale para `layout: "app"` (a medida, até 640) nem para o
    * exemplo desenhado na própria página.
    */
   height?: number;
