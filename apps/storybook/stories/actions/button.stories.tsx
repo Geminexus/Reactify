@@ -363,17 +363,9 @@ export const Celular = meta.story({
   ),
 });
 
-export const PorBreakpoint = meta.story({
-  name: "Por breakpoint",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Nos cartões com `breakpointsOf="container"`, `sm`…`xl` seguem a largura do cartão: `hide={{ base: true, sm: false }}` mostra o "Rastrear entrega" no cartão largo e o tira do estreito, na mesma tela. Já o `mobile` é o aparelho e segue a tela em qualquer escopo: o "Imprimir nota" com `hide="mobile"` fica nos dois cartões na mesa e some dos dois no celular.',
-      },
-    },
-  },
-  render: () => (
+// A barra e os dois cartões das stories "Por breakpoint" (mesa e celular).
+function OrdersByBreakpoint() {
+  return (
     <div className="flex w-[52rem] max-w-[calc(100vw-2rem)] flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="flat" color="primary" prependIcon={<PlusIcon />}>
@@ -417,15 +409,48 @@ export const PorBreakpoint = meta.story({
         </Card>
       ))}
     </div>
-  ),
+  );
+}
+
+export const PorBreakpoint = meta.story({
+  name: "Por breakpoint",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 1440px. Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Nos cartões com `breakpointsOf="container"`, `sm`…`xl` seguem a largura do cartão: `hide={{ base: true, sm: false }}` mostra o "Rastrear entrega" no cartão largo e o tira do estreito, na mesma tela. Já o `mobile` é o aparelho e segue a tela em qualquer escopo: na mesa, o "Imprimir nota" com `hide="mobile"` fica nos dois cartões, mesmo no estreito.',
+      },
+    },
+  },
+  render: () => <OrdersByBreakpoint />,
   play: async ({ canvas }) => {
     // O cartão de 320px fica abaixo do `sm` do contêiner em qualquer tela.
     const narrow = canvas.getByRole("region", { name: "Pedido 1043" });
     await expect(within(narrow).getByRole("button", { name: "Ver pedido" })).toBeVisible();
     await expect(within(narrow).queryByRole("button", { name: "Rastrear entrega" })).toBeNull();
     // O `mobile` segue a tela: na mesa, fica mesmo no cartão estreito.
-    if (window.matchMedia("(min-width: 48rem)").matches) {
-      await expect(within(narrow).getByRole("button", { name: "Imprimir nota" })).toBeVisible();
+    await expect(within(narrow).getByRole("button", { name: "Imprimir nota" })).toBeVisible();
+  },
+});
+
+export const PorBreakpointCartoesCelular = meta.story({
+  name: "Por breakpoint nos cartões, no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abre em 390px. O "Imprimir nota" com `hide="mobile"` segue o aparelho, não o cartão: no celular some dos dois cartões, mesmo com `breakpointsOf="container"`.',
+      },
+    },
+  },
+  render: () => <OrdersByBreakpoint />,
+  play: async ({ canvas }) => {
+    for (const id of ["1042", "1043"]) {
+      const card = canvas.getByRole("region", { name: `Pedido ${id}` });
+      await expect(within(card).getByRole("button", { name: "Ver pedido" })).toBeVisible();
+      await expect(within(card).queryByRole("button", { name: "Imprimir nota" })).toBeNull();
     }
   },
 });
