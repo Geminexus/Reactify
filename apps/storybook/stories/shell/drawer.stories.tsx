@@ -309,6 +309,45 @@ export const RailComAcordeao = meta.story({
   },
 });
 
+const longLabel = "Conciliação de faturas de fornecedores internacionais";
+const longNav: NavConfig = [
+  {
+    id: "finance",
+    label: "Financeiro",
+    items: [
+      { id: "reconcile", label: longLabel, icon: <FileTextIcon />, href: "#conciliar", badge: 4 },
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "#faturas" },
+    ],
+  },
+];
+
+export const RotuloLongo = meta.story({
+  name: "Rótulo longo",
+  args: { nav: longNav, activeId: "invoices" },
+  render: (args) => (
+    <div className="flex h-[420px] gap-6 border border-border">
+      <Drawer {...args} label="Menu permanente" mode="permanent" />
+      <Drawer {...args} label="Menu rail" mode="rail" open />
+    </div>
+  ),
+  // Permanente: o rótulo quebra em linhas e aparece inteiro. Rail expandido
+  // (o painel herda `nowrap`): uma linha com reticência. Nos dois, nada vaza
+  // do item por cima da contagem.
+  play: async ({ canvas }) => {
+    for (const name of ["Menu permanente", "Menu rail"]) {
+      const nav = within(canvas.getByRole("navigation", { name }));
+      const item = nav.getByRole("link", { name: new RegExp(`^${longLabel}`) });
+      await waitFor(() => expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth));
+      const label = within(item).getByText(longLabel);
+      if (name === "Menu permanente") {
+        await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      } else {
+        await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
+      }
+    }
+  },
+});
+
 function OrderDetails() {
   const [open, setOpen] = useState(false);
   return (
