@@ -3,9 +3,10 @@ import { Input } from "@geminexus/reactify/primitives/input";
 import { useId, useState, type ComponentType } from "react";
 
 import { useSiteLocale } from "../i18n";
+import { ScrollTable } from "../site/mdx-components";
 
 // Os blocos vivos da página de Ícones (`content/<idioma>/recursos/icones.mdx`):
-// o catálogo vem do MDX; os rótulos e o uso de cada papel, do dicionário do site.
+// o catálogo vem de `icon-catalog.ts`; os rótulos e o uso de cada papel, do dicionário do site.
 
 /** Um ícone do catálogo: o componente, o nome e o uso recomendado. */
 export interface CatalogIcon {
@@ -69,33 +70,31 @@ export function IconCatalog({ icons }: { icons: readonly CatalogIcon[] }) {
 export function IconRoles() {
   const text = useSiteLocale().messages.foundations.icons;
   return (
-    <div className="not-prose my-4 overflow-x-auto rounded-lg border border-border">
-      <table className="w-full border-collapse text-ui">
-        <thead>
-          <tr className="border-b border-border text-left text-meta text-muted-foreground">
-            <th scope="col" className="px-3 py-2 font-semibold">
-              {text.columns.key}
-            </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
-              {text.columns.standard}
-            </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
-              {text.columns.where}
-            </th>
+    <ScrollTable>
+      <thead>
+        <tr className="border-b border-border text-left text-meta text-muted-foreground">
+          <th scope="col" className="px-3 py-2 font-semibold">
+            {text.columns.key}
+          </th>
+          <th scope="col" className="px-3 py-2 font-semibold">
+            {text.columns.standard}
+          </th>
+          <th scope="col" className="px-3 py-2 font-semibold">
+            {text.columns.where}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {kitIconNames.map((key) => (
+          <tr key={key} className="align-top">
+            <td className="px-3 py-2 font-mono text-meta">{key}</td>
+            <td className="px-3 py-2">
+              <span className="inline-flex [&_svg]:size-4">{defaultIcons[key]}</span>
+            </td>
+            <td className="px-3 py-2">{text.roles[key]}</td>
           </tr>
-        </thead>
-        <tbody>
-          {kitIconNames.map((key) => (
-            <tr key={key} className="border-b border-border align-top last:border-b-0">
-              <td className="px-3 py-2 font-mono text-meta">{key}</td>
-              <td className="px-3 py-2">
-                <span className="inline-flex [&_svg]:size-4">{defaultIcons[key]}</span>
-              </td>
-              <td className="px-3 py-2">{text.roles[key]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </ScrollTable>
   );
 }
