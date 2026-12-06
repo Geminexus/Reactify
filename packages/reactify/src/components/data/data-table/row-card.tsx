@@ -598,9 +598,10 @@ export function RowCard<R>({
             className={cn(
               "px-3 align-middle",
               alignClass[columnAlign(column)],
-              // Na tabela larga o estado não quebra: a coluna fica com o rótulo inteiro e
-              // a tabela rola. No cartão ele pode quebrar se o rótulo não couber.
-              column.type === "status" && "whitespace-nowrap @max-2xl:whitespace-normal",
+              // O selo de estado não quebra: na tabela larga a coluna fica com o rótulo
+              // inteiro e a tabela rola; no cartão, sem espaço ao lado do rótulo da
+              // coluna, o selo desce inteiro para a linha de baixo.
+              column.type === "status" && "whitespace-nowrap @max-2xl:flex-wrap",
               // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
               // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
               // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
