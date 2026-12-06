@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 
 import type {
   FieldConfig,
@@ -33,28 +41,42 @@ import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useFormat } from "../../../lib/use-format";
-import { useIsClipped } from "../../content/truncated-text/truncated-text";
+import { useElementMeasure } from "../../../lib/resize-store";
+
+const measureWidth = (element: Element) => element.clientWidth;
 
 /**
- * O texto do gatilho. Com reticências quando não cabe; no `multiple`, se os
- * rótulos não cabem, a contagem ("3 selecionadas") toma o lugar deles. O
- * texto inteiro fica no layout, invisível, para a medida não oscilar entre
- * os dois.
+ * O texto do gatilho, com reticências quando não cabe. No `multiple`, se os
+ * rótulos não cabem, a contagem ("3 selecionadas") toma o lugar deles: nada
+ * se corta em silêncio. A largura natural dos rótulos é medida enquanto eles
+ * estão à vista e guardada; com a contagem à vista, só a largura da caixa
+ * muda, e os rótulos voltam quando ela passa a comportá-los.
  */
 function SelectSummary({ text, fallback }: { text: ReactNode; fallback?: string }) {
-  const [element, setElement] = useState<HTMLSpanElement | null>(null);
-  const clipped = useIsClipped(element, text);
-  const swap = clipped && fallback !== undefined;
+  const [box, setBox] = useState<HTMLSpanElement | null>(null);
+  const [full, setFull] = useState<HTMLSpanElement | null>(null);
+  const boxWidth = useElementMeasure(box, measureWidth, 0);
+  const textKey = typeof text === "string" ? text : "";
+  const [natural, setNatural] = useState<{ key: string; width: number } | null>(null);
+  // Texto novo invalida a medida guardada: os rótulos voltam e medem de novo.
+  const naturalWidth = natural?.key === textKey ? natural.width : undefined;
+  const swap = fallback !== undefined && naturalWidth !== undefined && naturalWidth > boxWidth + 1;
+  useLayoutEffect(() => {
+    if (!full) return;
+    const width = full.scrollWidth;
+    setNatural((current) =>
+      current?.key === textKey && current.width === width ? current : { key: textKey, width },
+    );
+  }, [full, textKey, boxWidth]);
   return (
-    <span className="relative flex min-w-0 flex-1">
-      <span
-        ref={setElement}
-        aria-hidden={swap || undefined}
-        className={cn("truncate", swap && "invisible")}
-      >
-        {text}
-      </span>
-      {swap ? <span className="absolute inset-0 truncate">{fallback}</span> : null}
+    <span ref={setBox} className="flex min-w-0 flex-1">
+      {swap ? (
+        <span className="truncate">{fallback}</span>
+      ) : (
+        <span ref={setFull} className="truncate">
+          {text}
+        </span>
+      )}
     </span>
   );
 }
