@@ -1,9 +1,18 @@
 import { useElementSize } from "@geminexus/reactify/helpers";
-import { Fragment, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
 import { statePartsOf, type ApiState } from "../api/api-doc";
 import { useSiteLocale } from "../i18n";
-import { GAP, MARKER, placeMarkers, ROOT, type Box, type PlacedMarker } from "./anatomy-layout";
+import {
+  fitZoom,
+  GAP,
+  MARKER,
+  placeMarkers,
+  ROOT,
+  scaleBox,
+  type Box,
+  type PlacedMarker,
+} from "./anatomy-layout";
 
 // A classe que marca cada parte no desenho (achada no DOM para medir) e o
 // contorno tracejado que mostra a caixa dela.
@@ -14,36 +23,49 @@ const outline = "outline-1 outline-offset-2 outline-dashed outline-current";
 const MAX_ZOOM = 1.5;
 /** Folga do palco em volta da peça, onde ficam os números (cada lado). */
 const STAGE_PAD = MARKER + GAP * 2 + 8;
+/** Largura mínima da peça fluida: abaixo disso ela encolhe em escala, como num celular. */
+const FLUID_MIN_WIDTH = 320;
+/** Quando medir de novo, depois da animação de entrada da peça. */
+const SETTLE_MS = 1000;
 
-// As caixas da raiz e das partes desenhadas, relativas ao palco; a posição
-// dos números sai de `placeMarkers` (sem sobreposição, fora dos contornos).
-function measure(stage: HTMLElement, parts: readonly string[]): PlacedMarker[] {
-  const origin = stage.getBoundingClientRect();
-  const relative = (rect: DOMRect): Box => ({
-    left: rect.left - origin.left,
-    top: rect.top - origin.top,
-    right: rect.right - origin.left,
-    bottom: rect.bottom - origin.top,
+// A peça tem um contêiner de largura (`@container`, na raiz ou dentro)? No
+// palco que se ajusta ao conteúdo, ele não tem largura própria e encolhe a 0:
+// essa peça precisa de largura definida.
+function hasSizeContainer(root: Element): boolean {
+  return [root, ...root.querySelectorAll("*")].some((element) => {
+    const type = getComputedStyle(element).containerType;
+    return type === "inline-size" || type === "size";
   });
+}
+
+// As caixas da raiz e das partes desenhadas, relativas ao palco e na escala 1
+// (a medida dividida pela escala em vigor): não dependem do zoom, e a escala e
+// os números saem delas numa conta só, sem laço de medida.
+function measure(
+  stage: HTMLElement,
+  parts: readonly string[],
+  zoom: number,
+): { root: Box; parts: { part: string; box: Box }[] } | undefined {
+  const origin = stage.getBoundingClientRect();
+  const natural = (rect: DOMRect): Box =>
+    scaleBox(
+      {
+        left: rect.left - origin.left,
+        top: rect.top - origin.top,
+        right: rect.right - origin.left,
+        bottom: rect.bottom - origin.top,
+      },
+      1 / zoom,
+    );
   const rootElement = stage.firstElementChild?.firstElementChild;
-  if (!rootElement) return [];
+  if (!rootElement) return undefined;
   // A parte sem caixa (fora do estado desenhado, `display: none`) não ganha
   // número: vai para "Em outros estados" na legenda.
   const boxes = parts.flatMap((part) => {
     const rect = stage.querySelector(`.${markerClass(part)}`)?.getBoundingClientRect();
-    return rect && (rect.width > 0 || rect.height > 0) ? [{ part, box: relative(rect) }] : [];
+    return rect && (rect.width > 0 || rect.height > 0) ? [{ part, box: natural(rect) }] : [];
   });
-  return placeMarkers(relative(rootElement.getBoundingClientRect()), boxes);
-}
-
-// Quanto os números passam da raiz para a direita (empurrados por vizinhos):
-// o palco reserva essa largura, e a escala diminui para caber.
-function overhang(stage: HTMLElement, markers: readonly PlacedMarker[]): number {
-  const rootElement = stage.firstElementChild?.firstElementChild;
-  if (!rootElement || markers.length === 0) return 0;
-  const rootRight = rootElement.getBoundingClientRect().right - stage.getBoundingClientRect().left;
-  const right = Math.max(...markers.map((marker) => marker.x + MARKER));
-  return Math.max(0, right - rootRight);
+  return { root: natural(rootElement.getBoundingClientRect()), parts: boxes };
 }
 
 export interface AnatomyProps {
@@ -57,6 +79,12 @@ export interface AnatomyProps {
   labels?: Partial<Record<string, string>>;
   /** Os `data-*` da peça (`ApiDoc.states`): cada parte na legenda diz os seus. */
   states?: readonly ApiState[];
+  /**
+   * A largura de layout da peça, em px (a escala a faz caber no quadro). Sem
+   * ela, a peça com contêiner de largura (`@container`) ocupa o quadro e a
+   * outra se ajusta ao conteúdo.
+   */
+  width?: number;
 }
 
 // A chave de customização da parte: `className` na raiz.
@@ -109,7 +137,7 @@ function PartStates({ part, states }: { part: string; states: readonly ApiState[
  * <Anatomy name="Button" parts={buttonParts}
  *   render={(classNames) => <Button classNames={classNames}>Salvar</Button>} />
  */
-export function Anatomy({ name, parts, render, labels, states = [] }: AnatomyProps) {
+export function Anatomy({ name, parts, render, labels, states = [], width }: AnatomyProps) {
   const { messages } = useSiteLocale();
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
@@ -120,22 +148,50 @@ export function Anatomy({ name, parts, render, labels, states = [] }: AnatomyPro
     () => Object.fromEntries(parts.map((part) => [part, `${markerClass(part)} ${outline}`])),
     [parts],
   );
-  // A escala que cabe no quadro: até `MAX_ZOOM`, menor quando a peça (com a
-  // folga dos números e os números empurrados para a direita) não cabe.
-  // Nada corta e o quadro não rola.
+  const [fluid, setFluid] = useState(false);
+  const [inner, setInner] = useState<number>();
+  const stageSize = useElementSize(stage);
+  // Peça com entrada animada por JS (as pílulas do TableFilters, no `motion`)
+  // não dispara `animationend` nem muda de tamanho: medida na entrada, o fio
+  // sai do lugar de passagem. Uma medida a mais, depois da entrada, acerta.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!stage) return;
+    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [stage]);
+  // A largura útil do quadro (sem a folga dos números). Depende só do quadro,
+  // nunca da peça: a escala sai dela sem realimentar a medida.
+  useLayoutEffect(() => {
+    if (frame) setInner(frame.clientWidth - STAGE_PAD * 2);
+  }, [frame, frameSize]);
   useLayoutEffect(() => {
     const root = stage?.firstElementChild?.firstElementChild;
-    if (!frame || !stage || !root) return;
-    const natural = root.getBoundingClientRect().width / zoom;
-    const extra = overhang(stage, markers ?? []);
-    const available = frame.clientWidth - STAGE_PAD * 2 - extra;
-    if (natural <= 0 || available <= 0) return;
-    const next = Math.min(MAX_ZOOM, available / natural);
-    if (Math.abs(next - zoom) > 0.01) setZoom(next);
-  }, [frame, stage, frameSize, zoom, markers]);
+    if (root) setFluid(hasSizeContainer(root));
+  }, [stage]);
+  // A peça com `width` ou com contêiner de largura ganha largura definida: a
+  // dada, ou a do quadro (no mínimo a de um celular); a outra se ajusta ao
+  // conteúdo.
+  const layoutWidth =
+    width ?? (fluid && inner !== undefined ? Math.max(inner, FLUID_MIN_WIDTH) : undefined);
+  // A escala que cabe no quadro: até `MAX_ZOOM`, menor quando a peça (com a
+  // folga dos números e os números empurrados para a direita) não cabe.
+  // Nada corta e o quadro não rola. A escala e os números saem das caixas na
+  // escala 1, numa conta só: medir de novo na escala nova dá o mesmo.
   useLayoutEffect(() => {
-    if (stage) setMarkers(measure(stage, parts));
-  }, [stage, parts, frameSize, zoom]);
+    if (!stage || inner === undefined) return;
+    const boxes = measure(stage, parts, zoom);
+    if (!boxes) return;
+    const next = fitZoom(boxes.root, boxes.parts, inner, MAX_ZOOM);
+    const applied = Math.abs(next - zoom) > 0.01 ? next : zoom;
+    if (applied !== zoom) setZoom(applied);
+    setMarkers(
+      placeMarkers(
+        scaleBox(boxes.root, applied),
+        boxes.parts.map((item) => ({ ...item, box: scaleBox(item.box, applied) })),
+      ),
+    );
+  }, [stage, parts, inner, layoutWidth, stageSize, zoom, settled]);
 
   // Antes de medir (e no HTML pré-renderizado), todas as partes na legenda.
   const shown = markers?.map((marker) => marker.part) ?? [ROOT, ...parts];
@@ -163,7 +219,7 @@ export function Anatomy({ name, parts, render, labels, states = [] }: AnatomyPro
               // O contorno da raiz na cor do texto da página: o `currentColor`
               // da raiz é o do texto dela (branco num botão `flat`), que some no cartão.
               className="[&>*:first-child]:outline-1 [&>*:first-child]:outline-offset-4 [&>*:first-child]:outline-foreground [&>*:first-child]:outline-dashed"
-              style={{ zoom }}
+              style={{ zoom, width: layoutWidth }}
             >
               {render(classNames)}
             </div>

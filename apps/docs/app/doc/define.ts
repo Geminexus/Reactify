@@ -159,6 +159,8 @@ export interface ComponentDoc {
     parts: readonly string[];
     render: (classNames: Record<string, string>) => ReactNode;
     labels?: Partial<Record<string, string>>;
+    /** A largura de layout da peça, em px (sem ela, a peça com `@container` ocupa o quadro). */
+    width?: number;
   };
   guide: {
     props: DocSection[];

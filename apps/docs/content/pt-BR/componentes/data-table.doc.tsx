@@ -83,16 +83,15 @@ export default defineComponentDoc({
       bottom: "Grupo preso à base (lote e rodapé)",
       footer: "Rodapé com a paginação",
     },
+    // 52rem: a largura em que a DataTable desenha a tabela, não o cartão.
+    width: 832,
     render: (classNames) => (
-      <div className="w-[52rem]">
-        <DataTable
-          className="w-full"
-          items={orders.slice(0, 2)}
-          columns={orderColumns}
-          columnVisibility
-          classNames={classNames}
-        />
-      </div>
+      <DataTable
+        items={orders.slice(0, 2)}
+        columns={orderColumns}
+        columnVisibility
+        classNames={classNames}
+      />
     ),
   },
   guide: {
