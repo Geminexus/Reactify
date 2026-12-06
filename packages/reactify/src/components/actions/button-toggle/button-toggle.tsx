@@ -9,7 +9,7 @@ import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -42,6 +42,12 @@ export interface ButtonToggleItem {
 /** As partes do ButtonToggle que aceitam classe em `classNames`. A raiz (o grupo) é o `className`. */
 export const buttonToggleParts = ["item", "icon"] as const;
 export type ButtonTogglePart = (typeof buttonToggleParts)[number];
+
+/** Os atributos `data-*` estáveis do ButtonToggle (`StateAttribute`), do Base UI. */
+export const buttonToggleStates = [
+  { part: "item", attr: "data-pressed", when: "Item escolhido." },
+  { part: "item", attr: "data-disabled", when: "Item bloqueado (`disabled` do item ou do grupo)." },
+] as const satisfies readonly StateAttribute<ButtonTogglePart>[];
 
 /** Estilo do grupo: fio em volta, trilho tonal ou só os botões. */
 export type ButtonToggleVariant = "outlined" | "tonal" | "text";

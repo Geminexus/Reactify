@@ -146,10 +146,10 @@ export interface TabsClassState {
  */
 export const tabsStates = [
   {
-    part: "root",
+    part: ["root", "list", "tab", "panel"],
     attr: "data-orientation",
     values: ["horizontal", "vertical"],
-    when: "A orientação em uso (`direction`), também na `list`, na `tab` e no `panel`.",
+    when: "A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito).",
   },
   { part: "tab", attr: "data-active", when: "A aba ativa (também `aria-selected`)." },
   { part: "tab", attr: "data-disabled", when: "Aba desabilitada (`disabled` da `TabConfig`)." },

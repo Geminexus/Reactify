@@ -5,7 +5,7 @@ import { Chip, type ChipVariant } from "./chip";
 import { ReasonItem, reasonItemClass, reasonItemProps } from "../../actions/button/button-parts";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
@@ -32,6 +32,16 @@ export interface ChipGroupItem {
 /** As partes do ChipGroup que aceitam classe em `classNames`. A raiz (o grupo) é o `className`. */
 export const chipGroupParts = ["chip"] as const;
 export type ChipGroupPart = (typeof chipGroupParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do ChipGroup (`StateAttribute`), em cada
+ * `chip`: os do Base UI e o `data-selected` do Chip (`chipStates`).
+ */
+export const chipGroupStates = [
+  { part: "chip", attr: "data-pressed", when: "Chip escolhido." },
+  { part: "chip", attr: "data-selected", when: "Chip escolhido num grupo `filter` (com o ✓)." },
+  { part: "chip", attr: "data-disabled", when: "Chip bloqueado (`disabled` do item ou do grupo)." },
+] as const satisfies readonly StateAttribute<ChipGroupPart>[];
 
 export interface ChipGroupProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {

@@ -18,7 +18,7 @@ import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } from "./table-texts";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter, StickyBottom } from "./table-parts";
@@ -369,6 +369,12 @@ export const dataTableParts = [
   "footer",
 ] as const;
 export type DataTablePart = (typeof dataTableParts)[number];
+
+/** Os atributos `data-*` estáveis da DataTable (`StateAttribute`), na `row`. */
+export const dataTableStates = [
+  { part: "row", attr: "data-selected", when: "Linha marcada (seleção ou a linha atual)." },
+  { part: "row", attr: "data-expanded", when: "Linha com o detalhe aberto (`expanded`)." },
+] as const satisfies readonly StateAttribute<DataTablePart>[];
 
 /** Opções padrão do seletor de itens por página. */
 export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];

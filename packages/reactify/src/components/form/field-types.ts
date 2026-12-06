@@ -3,7 +3,7 @@ import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
 import type { Responsive } from "../../lib/breakpoints";
-import type { ClassNames } from "../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../lib/customization";
 import type { MaskPattern } from "../../lib/masks";
 import { sliderParts } from "../../primitives/slider";
 
@@ -27,6 +27,16 @@ export const fieldParts = [
   "error",
 ] as const;
 export type FieldPart = (typeof fieldParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis dos campos (`StateAttribute`): na raiz do
+ * campo (rótulo, caixa, ajuda e erro) e na `box`, a caixa do controle.
+ */
+export const fieldStates = [
+  { part: "root", attr: "data-invalid", when: "Campo com erro à vista." },
+  { part: ["root", "box"], attr: "data-disabled", when: "Campo desabilitado (`disabled`)." },
+  { part: "box", attr: "data-readonly", when: "Campo somente leitura (`readonly`)." },
+] as const satisfies readonly StateAttribute<FieldPart>[];
 
 /** Partes próprias do `select` (chave `SelectField`): a lista aberta e cada opção. */
 export const selectFieldParts = ["popup", "option"] as const;
