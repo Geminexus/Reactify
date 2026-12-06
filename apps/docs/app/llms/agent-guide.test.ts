@@ -171,7 +171,7 @@ describe("agentGuideEntries", () => {
     expect(text).not.toContain('density="default"');
     expect(text).not.toContain('headerVariant="plain"');
     // O que o exemplo precisa fica: o `title` fixo e o interruptor ligado.
-    expect(text).toContain('title={"Pedidos"}');
+    expect(text).toContain('title="Pedidos"');
     expect(text).toContain("loading");
   });
 

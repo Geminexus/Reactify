@@ -39,8 +39,8 @@ export default defineComponentDoc({
   thumbnailScale: 0.8,
   usage: {
     component: AreaDoUso,
-    // `children` é obrigatória: a área que abre o menu (o preview desenha a dele).
-    children: "<LinhaDoPedido />",
+    // `children` é obrigatória: a área que abre o menu (o código mostra a versão mínima da que o preview desenha).
+    children: "<div tabIndex={0}>PED-1042 · Padaria Estrela</div>",
     codeProps: { actions: "acoesDoPedido" },
     controls: [{ prop: "disabled", kind: "switch" }],
   },
