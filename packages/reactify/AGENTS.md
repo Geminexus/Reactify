@@ -310,7 +310,7 @@ import { ActionBar } from "@geminexus/reactify";
 ```tsx
 import { ActionMenu } from "@geminexus/reactify";
 
-<ActionMenu label={"Ações do pedido PED-1042"} actions={acoesDoPedido} />
+<ActionMenu label="Ações do pedido PED-1042" actions={acoesDoPedido} />
 ```
 
 #### Alert
@@ -318,7 +318,7 @@ import { ActionMenu } from "@geminexus/reactify";
 ```tsx
 import { Alert } from "@geminexus/reactify";
 
-<Alert title={"Pedido em separação"}>
+<Alert title="Pedido em separação">
   O pedido #4821 sai do estoque amanhã às 9h.
 </Alert>
 ```
@@ -328,7 +328,7 @@ import { Alert } from "@geminexus/reactify";
 ```tsx
 import { AppBar } from "@geminexus/reactify";
 
-<AppBar />
+<AppBar brand={<Marca />} title="Pedidos" actions={<AcoesDaBarra />} />
 ```
 
 #### AppShell
@@ -378,7 +378,7 @@ import { Button } from "@geminexus/reactify";
 import { ButtonToggle } from "@geminexus/reactify";
 
 <ButtonToggle
-  label={"Período do relatório"}
+  label="Período do relatório"
   items={periodos}
   defaultValue={["30"]}
   mandatory
@@ -391,8 +391,8 @@ import { ButtonToggle } from "@geminexus/reactify";
 import { Button, Card } from "@geminexus/reactify";
 
 <Card
-  title={"Estoque de canecas"}
-  subtitle={"Atualizado há 2 horas"}
+  title="Estoque de canecas"
+  subtitle="Atualizado há 2 horas"
   actions={<><Button variant="text">Ver movimentações</Button><Button variant="flat" color="primary">Repor estoque</Button></>}
 >
   <p className="text-ui tabular-nums">1.248 unidades no Depósito Sul</p>
@@ -415,7 +415,7 @@ import { Chip } from "@geminexus/reactify";
 import { ChipGroup } from "@geminexus/reactify";
 
 <ChipGroup
-  label={"Status do pedido"}
+  label="Status do pedido"
   items={statusDoPedido}
   defaultValue={["separacao"]}
   filter
@@ -428,7 +428,7 @@ import { ChipGroup } from "@geminexus/reactify";
 ```tsx
 import { CodeBlock } from "@geminexus/reactify";
 
-<CodeBlock code={pedido} language={"json"} title="pedido-2026-0457.json" />
+<CodeBlock code={pedido} language="json" title="pedido-2026-0457.json" />
 ```
 
 #### CommandPalette
@@ -460,7 +460,7 @@ const ok = await confirm({
 import { ContextMenu } from "@geminexus/reactify";
 
 <ContextMenu actions={acoesDoPedido}>
-  <LinhaDoPedido />
+  <div tabIndex={0}>PED-1042 · Padaria Estrela</div>
 </ContextMenu>
 ```
 
@@ -477,7 +477,7 @@ import { DataTable } from "@geminexus/reactify";
 ```tsx
 import { DateField } from "@geminexus/reactify";
 
-<DateField label={"Data de entrega"} defaultValue={new Date(2026, 11, 15)} />
+<DateField label="Data de entrega" defaultValue={new Date(2026, 11, 15)} />
 ```
 
 #### Dialog
@@ -487,8 +487,8 @@ import { Button, Dialog, TextField } from "@geminexus/reactify";
 
 <Dialog
   trigger={<Button variant="flat" color="primary">Renomear projeto</Button>}
-  title={"Renomear projeto"}
-  description={"O nome aparece nas tarefas e nos relatórios."}
+  title="Renomear projeto"
+  description="O nome aparece nas tarefas e nos relatórios."
   actions={({ close }) => <><Button onClick={close}>Cancelar</Button><Button variant="flat" color="primary" onClick={close}>Salvar nome</Button></>}
 >
   <TextField label="Nome do projeto" defaultValue="Reforma da loja do centro" />
@@ -514,10 +514,10 @@ import { Drawer } from "@geminexus/reactify";
 import { FileField } from "@geminexus/reactify";
 
 <FileField
-  label={"Comprovante de pagamento"}
-  accept={".pdf,image/*"}
+  label="Comprovante de pagamento"
+  accept=".pdf,image/*"
   maxSize={5_000_000}
-  hint={"PDF ou imagem, até 5 MB."}
+  hint="PDF ou imagem, até 5 MB."
 />
 ```
 
@@ -530,7 +530,7 @@ import { FormBuilder } from "@geminexus/reactify";
   schema={taskSchema}
   fields={taskFields}
   defaultValues={task}
-  submitLabel={"Criar tarefa"}
+  submitLabel="Criar tarefa"
   onSubmit={createTask}
 />
 ```
@@ -542,10 +542,10 @@ import { Button, FormDialog } from "@geminexus/reactify";
 
 <FormDialog
   trigger={<Button variant="flat" color="primary">Nova tarefa</Button>}
-  title={"Nova tarefa"}
+  title="Nova tarefa"
   schema={taskSchema}
   fields={taskFields}
-  submitLabel={"Criar tarefa"}
+  submitLabel="Criar tarefa"
   onSubmit={createTask}
 />
 ```
@@ -582,7 +582,7 @@ import { KitProvider } from "@geminexus/reactify";
 import { List } from "@geminexus/reactify";
 
 <List
-  label={"Tarefas da equipe"}
+  label="Tarefas da equipe"
   items={tasks}
   render={taskItem}
   layout="media"
@@ -606,7 +606,7 @@ import { Markdown } from "@geminexus/reactify";
 import { Metric } from "@geminexus/reactify";
 
 <Metric
-  label={"Receita no mês"}
+  label="Receita no mês"
   value={48200}
   format="currency"
   prependIcon={<WalletIcon aria-hidden />}
@@ -619,7 +619,7 @@ import { Metric } from "@geminexus/reactify";
 ```tsx
 import { Page } from "@geminexus/reactify";
 
-<Page title={"Pedidos"}>
+<Page title="Pedidos">
   <ListaDePedidos />
 </Page>
 ```
@@ -638,8 +638,8 @@ import { Pagination } from "@geminexus/reactify";
 import { Button, CheckboxField, Popover } from "@geminexus/reactify";
 
 <Popover
-  title={"Filtrar pedidos"}
-  description={"Mostra só os pedidos nos estados marcados."}
+  title="Filtrar pedidos"
+  description="Mostra só os pedidos nos estados marcados."
   trigger={<Button variant="outlined" color="neutral">Filtrar</Button>}
 >
   {({ close }) => <><CheckboxField label="Estado do pedido" options={statuses} /><Button onClick={close}>Aplicar</Button></>}
@@ -651,7 +651,7 @@ import { Button, CheckboxField, Popover } from "@geminexus/reactify";
 ```tsx
 import { Progress } from "@geminexus/reactify";
 
-<Progress label={"Importando pedidos"} value={40} showValue />
+<Progress label="Importando pedidos" value={40} showValue />
 ```
 
 #### QueryState
@@ -690,10 +690,10 @@ import { SaveBar } from "@geminexus/reactify";
 import { SelectField } from "@geminexus/reactify";
 
 <SelectField
-  label={"Status do pedido"}
+  label="Status do pedido"
   options={orderStatuses}
-  defaultValue={"picking"}
-  hint={"O cliente recebe um aviso a cada troca."}
+  defaultValue="picking"
+  hint="O cliente recebe um aviso a cada troca."
 />
 ```
 
@@ -712,7 +712,7 @@ import { SplitLayout } from "@geminexus/reactify";
 
 <SplitLayout
   aside={<ResumoDoPedido />}
-  asideLabel={"Resumo do pedido"}
+  asideLabel="Resumo do pedido"
   asideWidth="64"
   stackBelow="sm"
 >
@@ -737,11 +737,7 @@ import { Stack } from "@geminexus/reactify";
 ```tsx
 import { Stepper } from "@geminexus/reactify";
 
-<Stepper
-  label={"Etapas do pedido"}
-  steps={orderSteps}
-  defaultValue="pagamento"
-/>
+<Stepper label="Etapas do pedido" steps={orderSteps} defaultValue="pagamento" />
 ```
 
 #### TableFilters
@@ -757,7 +753,7 @@ import { TableFilters } from "@geminexus/reactify";
 ```tsx
 import { Tabs } from "@geminexus/reactify";
 
-<Tabs label={"Seções do pedido"} tabs={orderTabs} />
+<Tabs label="Seções do pedido" tabs={orderTabs} />
 ```
 
 #### TextField
@@ -765,7 +761,7 @@ import { Tabs } from "@geminexus/reactify";
 ```tsx
 import { TextField } from "@geminexus/reactify";
 
-<TextField label={"Razão social"} defaultValue={"Mercado Bom Preço Ltda."} />
+<TextField label="Razão social" defaultValue="Mercado Bom Preço Ltda." />
 ```
 
 #### toast
@@ -781,7 +777,7 @@ toast.success("Pedido #4821 salvo", { description: "O cliente recebe o e-mail em
 ```tsx
 import { Button, Tooltip } from "@geminexus/reactify";
 
-<Tooltip content={"Baixar a nota fiscal do pedido"}>
+<Tooltip content="Baixar a nota fiscal do pedido">
   <Button variant="outlined" color="neutral" size="icon" aria-label="Baixar nota fiscal"><DownloadIcon aria-hidden /></Button>
 </Tooltip>
 ```
@@ -791,7 +787,7 @@ import { Button, Tooltip } from "@geminexus/reactify";
 ```tsx
 import { TruncatedText } from "@geminexus/reactify";
 
-<TruncatedText text={cliente.nome} className={"max-w-64 text-ui"} />
+<TruncatedText text={cliente.nome} className="max-w-64 text-ui" />
 ```
 
 <!-- guia-do-agente:fim -->
