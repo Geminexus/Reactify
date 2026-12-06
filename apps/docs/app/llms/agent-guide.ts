@@ -47,13 +47,16 @@ function cell(text: string): string {
 // (`<AppBar` dentro do `AppShell`), um import por módulo. O que não é peça
 // do guia (`<Marca />`, do app) fica de fora.
 function importLines(entry: AgentGuideEntry, entries: readonly AgentGuideEntry[]): string[] {
-  // `<AppBar` (componente), `toast.success(` e `confirm(` (função), `new
-  // FormSubmitError(` (classe).
-  const used = entries.filter(
-    (other) =>
-      other.name === entry.name ||
-      new RegExp(`<${other.name}[\\s/>]|\\b${other.name}\\s*[.(]`).test(entry.usage),
-  );
+  // `<AppBar` (componente, com o nome inteiro: `<Chip` não casa
+  // `<ChipGroup`), `toast.success(` e `confirm(` (função, nome minúsculo) e
+  // `new FormSubmitError(` (classe). O nome solto num texto não conta.
+  const used = entries.filter((other) => {
+    if (other.name === entry.name) return true;
+    const call = /^[a-z]/.test(other.name) ? `|(?<![\\w.$])${other.name}\\s*[.(]` : "";
+    return new RegExp(`<${other.name}(?=[\\s/>])|\\bnew\\s+${other.name}\\s*\\(${call}`).test(
+      entry.usage,
+    );
+  });
   const byModule = new Map<string, string[]>();
   for (const other of used)
     byModule.set(other.from, [...(byModule.get(other.from) ?? []), other.name]);
@@ -96,7 +99,7 @@ export function agentGuide(entries: readonly AgentGuideEntry[]): string {
 }
 
 /** O que o guia lê de uma página de componente. */
-export type GuideDoc = Pick<ComponentDoc, "name" | "slug" | "summary" | "agent"> & {
+export type GuideDoc = Pick<ComponentDoc, "name" | "title" | "slug" | "summary" | "agent"> & {
   usage: Omit<ComponentDoc["usage"], "component">;
   members?: readonly Pick<NonNullable<ComponentDoc["members"]>[number], "name" | "text">[];
 };
@@ -108,10 +111,14 @@ export type GuideApi = Pick<ApiDoc, "name" | "description" | "import" | "interna
 
 // As props obrigatórias que o código não escreve: o atributo na abertura da
 // tag da peça (fora das chaves e das aspas) ou, para `children`, o conteúdo
-// entre as tags. Código sem a tag (um `toast()`) não é conferido.
-function missingRequired(code: string, api: GuideApi): string[] {
-  const start = code.indexOf(`<${api.name}`);
-  if (start === -1) return [];
+// entre as tags. Código sem a tag (um `toast()`) não é conferido. A tag é a
+// da peça com o nome inteiro (`<Chip`, não `<ChipGroup`). O spread
+// (`{...props}`) não conta como prop escrita: o build não sabe o que o
+// objeto leva, e `spread` diz que ele estava lá, para a mensagem.
+function missingRequired(code: string, api: GuideApi): { missing: string[]; spread: boolean } {
+  const start = code.search(new RegExp(`<${api.name}(?=[\\s/>])`));
+  if (start === -1) return { missing: [], spread: false };
+  let spread = false;
   let depth = 0;
   let quote = "";
   let opening = "";
@@ -122,8 +129,10 @@ function missingRequired(code: string, api: GuideApi): string[] {
       if (char === quote) quote = "";
       continue;
     }
-    if (char === "{") depth++;
-    else if (char === "}") depth--;
+    if (char === "{") {
+      if (depth === 0 && /^\s*\.\.\./.test(code.slice(index + 1))) spread = true;
+      depth++;
+    } else if (char === "}") depth--;
     else if (depth === 0 && (char === '"' || char === "'")) quote = char;
     else if (depth === 0 && char === ">") {
       end = index;
@@ -132,20 +141,21 @@ function missingRequired(code: string, api: GuideApi): string[] {
   }
   const written = new Set(opening.match(/[A-Za-z][\w-]*(?==|\s|\/|$)/g) ?? []);
   if (code[end - 1] !== "/" && code.includes(`</${api.name}>`)) written.add("children");
-  return api.props
+  const missing = api.props
     .filter((prop) => prop.required && !written.has(prop.name))
     .map((prop) => prop.name);
+  return { missing, spread };
 }
 
 /**
  * As peças do guia, das páginas de componente: a peça da página, com o Uso
  * no estado inicial (o mesmo código do playground) ou o `agent.usage` dela;
  * cada membro, só com a frase; e os `agent.extras` (funções e classes sem
- * página, como o `toast`). A peça principal de página com membros leva a 1ª
- * frase do TSDoc (a frase da página fala da família). Peça interna fica de
- * fora; nome repetido fica com o primeiro. Lança quando a peça não tem
- * `ApiDoc` ou quando o código do exemplo não escreve uma prop obrigatória:
- * o agente copia esse código, e ele tem de compilar.
+ * página, como o `toast`). Na página de família (título próprio e membros,
+ * cuja frase fala do grupo), a peça principal leva a 1ª frase do TSDoc.
+ * Peça interna fica de fora; nome repetido fica com o primeiro. Lança
+ * quando a peça não tem `ApiDoc` ou quando o código do exemplo não escreve
+ * uma prop obrigatória: o agente copia esse código, e ele tem de compilar.
  */
 export function agentGuideEntries(
   docs: readonly GuideDoc[],
@@ -173,13 +183,20 @@ export function agentGuideEntries(
           ? ""
           : (own ??
             usageJsx(doc.name, doc.usage, initialValues(doc.usage.controls, defaults), defaults));
-      const missing = missingRequired(usage, api);
+      const { missing, spread } = missingRequired(usage, api);
       if (missing.length > 0) {
+        const props = missing.map((name) => `\`${name}\``).join(", ");
+        const plural = missing.length > 1;
+        const fix = spread
+          ? " O spread (`{...props}`) não conta: o build não sabe o que ele leva, então escreva a prop na tag."
+          : "";
         throw new Error(
-          `guia do agente: o Uso de ${doc.name} (content/pt-BR/componentes/${doc.slug}.doc.tsx) não escreve ${missing.map((name) => `\`${name}\``).join(", ")}, ${missing.length > 1 ? "obrigatórias: ponha-as" : "obrigatória: ponha-a"} em \`usage.codeProps\` (ou o código inteiro em \`agent.usage\`).`,
+          `guia do agente: o Uso de ${doc.name} (content/pt-BR/componentes/${doc.slug}.doc.tsx) não escreve ${props}, ${plural ? "obrigatórias: ponha-as" : "obrigatória: ponha-a"} em \`usage.codeProps\` (ou o código inteiro em \`agent.usage\`).${fix}`,
         );
       }
-      const family = (doc.members ?? []).length > 0;
+      // Página de família (título próprio e membros, "Campos de texto"): o
+      // summary fala do grupo, e a linha da peça principal sai do TSDoc.
+      const family = doc.title !== undefined && (doc.members ?? []).length > 0;
       pages.push({
         name: doc.name,
         purpose: family ? firstSentence(api.description) : doc.summary,
