@@ -7,6 +7,13 @@ import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 import type { StepConfig, StepperPart, StepperSlots, StepStatus } from "./stepper";
 
+/**
+ * Classe da raiz do Stepper (solto ou assistente): a faixa que rola não dá à
+ * peça a largura de todas as etapas; num pai flex ou numa grade, sem
+ * `min-w-0` do app, ela encolhe e a faixa rola por dentro.
+ */
+export const stepperRootClass = "min-w-0 max-w-full";
+
 /** Chave da mensagem que diz o estado da etapa ao leitor de tela. */
 const statusMessage = {
   done: "stepDone",
