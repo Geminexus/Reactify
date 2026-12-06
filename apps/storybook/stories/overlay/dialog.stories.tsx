@@ -1,20 +1,309 @@
+import { useState, type ComponentProps } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
-import { Dialog } from "@geminexus/reactify/components/overlay/dialog/dialog";
-import {
-  ConfirmOnCloseDemo,
-  ControlledDemo,
-  CustomDemo,
-  CustomerFormDemo,
-  CustomerSubmitDemo,
-  nameField,
-  renameActions,
-  renameTrigger,
-  saveCustomer,
-  TermsDemo,
-  WarehouseDemo,
-} from "./dialog-examples";
+import type { ClassNames } from "@geminexus/reactify/lib/customization";
+import { KitDefaults } from "@geminexus/reactify/lib/kit-defaults";
+import { Button } from "@geminexus/reactify/components/actions/button/button";
+import { Dialog, type DialogPart } from "@geminexus/reactify/components/overlay/dialog/dialog";
 import preview from "../../.storybook/preview";
+
+// Os estados abrem pelo `trigger` e fecham pelo `close()` das ações, sem
+// estado de aberto no app.
+type DemoProps = ComponentProps<typeof Dialog>;
+
+const fieldClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-body";
+
+const nameField = (
+  <input aria-label="Nome do projeto" defaultValue="Reforma da loja" className={fieldClass} />
+);
+
+/** Cancelar e Salvar que fecham pelo `close()` das ações. */
+function renameActions({ close }: { close: () => void }) {
+  return (
+    <>
+      <Button variant="outlined" color="neutral" onClick={close}>
+        Cancelar
+      </Button>
+      <Button variant="flat" color="primary" onClick={close}>
+        Salvar nome
+      </Button>
+    </>
+  );
+}
+
+const renameTrigger = (
+  <Button variant="flat" color="primary">
+    Renomear projeto
+  </Button>
+);
+/** O "salvar" do app no exemplo de formulário: recebe o nome enviado. */
+const saveCustomer = fn();
+
+/** Formulário de cliente: Enter num campo ou o Salvar enviam. */
+function CustomerSubmitDemo(props: DemoProps) {
+  return (
+    <Dialog
+      {...props}
+      trigger={
+        <Button variant="flat" color="primary">
+          Novo cliente
+        </Button>
+      }
+      title="Novo cliente"
+      description="Os dados aparecem nos próximos pedidos e faturas."
+      confirmOnClose
+      onSubmit={(event, { close }) => {
+        saveCustomer(new FormData(event.currentTarget).get("name"));
+        close();
+      }}
+      actions={({ close }) => (
+        <>
+          <Button variant="outlined" color="neutral" onClick={close}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="flat" color="primary">
+            Salvar cliente
+          </Button>
+        </>
+      )}
+    >
+      <div className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5 text-ui">
+          Nome do cliente
+          <input name="name" required autoComplete="organization" className={fieldClass} />
+        </label>
+        <label className="flex flex-col gap-1.5 text-ui">
+          E-mail para faturas
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="financeiro@empresa.com.br"
+            className={fieldClass}
+          />
+        </label>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Termos que a pessoa precisa aceitar: sem X, Esc nem clique fora. */
+function TermsDemo(props: DemoProps) {
+  return (
+    <Dialog
+      {...props}
+      trigger={
+        <Button variant="flat" color="primary">
+          Aceitar os termos
+        </Button>
+      }
+      closable={false}
+      persistent
+      title="Termos de uso do espaço"
+      description="Para continuar, aceite os termos ou saia do espaço."
+      actions={({ close }) => (
+        <>
+          <Button variant="outlined" color="neutral" onClick={close}>
+            Sair do espaço
+          </Button>
+          <Button variant="flat" color="primary" onClick={close}>
+            Aceitar
+          </Button>
+        </>
+      )}
+    >
+      <p className="text-body">
+        Os projetos deste espaço guardam o histórico de alterações por 90 dias para auditoria.
+      </p>
+    </Dialog>
+  );
+}
+
+/** O pedido só segue com um depósito escolhido; o X continua valendo. */
+function WarehouseDemo(props: DemoProps) {
+  return (
+    <Dialog
+      {...props}
+      trigger={
+        <Button variant="flat" color="primary">
+          Separar pedido 4821
+        </Button>
+      }
+      persistent
+      title="Escolha o depósito de saída"
+      description="O pedido 4821 só segue para separação com um depósito definido."
+      actions={({ close }) => (
+        <>
+          <Button variant="outlined" color="neutral" onClick={close}>
+            Depósito Norte
+          </Button>
+          <Button variant="flat" color="primary" onClick={close}>
+            Depósito Centro
+          </Button>
+        </>
+      )}
+    >
+      <p className="text-body">
+        O Centro tem as 12 unidades em estoque; o Norte, 9, e completa o resto em 2 dias.
+      </p>
+    </Dialog>
+  );
+}
+
+/** Nomes do exemplo: o rascunho abre sempre com um diferente do salvo. */
+const projectNames = ["Reforma da loja", "Reforma da loja do centro"];
+
+/**
+ * Guarda o que foi digitado: com alteração, fechar sem o Cancelar pergunta. O
+ * rascunho já abre alterado, então a pergunta aparece na primeira tentativa de
+ * fechar; sem isso, quem fecha sem editar vê o diálogo fechar direto e acha
+ * que o `confirmOnClose` não funciona.
+ */
+function ConfirmOnCloseDemo(props: DemoProps) {
+  const [saved, setSaved] = useState(projectNames[0]);
+  const [name, setName] = useState(saved);
+  return (
+    <Dialog
+      {...props}
+      trigger={
+        <Button
+          variant="flat"
+          color="primary"
+          onClick={() =>
+            setName(projectNames.find((candidate) => candidate !== saved) ?? projectNames[0])
+          }
+        >
+          Renomear projeto
+        </Button>
+      }
+      confirmOnClose={() => name !== saved}
+      actions={({ close }) => (
+        <>
+          <Button variant="outlined" color="neutral" onClick={close}>
+            Cancelar
+          </Button>
+          <Button
+            variant="flat"
+            color="primary"
+            onClick={() => {
+              setSaved(name);
+              close();
+            }}
+          >
+            Salvar nome
+          </Button>
+        </>
+      )}
+    >
+      <input
+        aria-label="Nome do projeto"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        className={fieldClass}
+      />
+      <p className="mt-2 text-caption text-muted-foreground">
+        O nome ainda não foi salvo: Esc, clique fora e o X perguntam antes de descartar.
+      </p>
+    </Dialog>
+  );
+}
+
+/** O caso real da story `Customizado`: faixas marcadas e um fundo mais escuro. */
+const customClassNames = {
+  // O fundo escurece nos dois temas, como o `bg-black/10` padrão do kit (não
+  // há token de véu; `foreground` clarearia o fundo no tema escuro).
+  backdrop: "bg-black/40",
+  header: "border-b border-border pb-4",
+  title: "font-semibold",
+  description: "text-caption",
+  body: "py-4",
+  footer: "border-t border-border pt-4",
+  close: "rounded-full",
+  handle: "after:bg-primary/60",
+} satisfies ClassNames<DialogPart>;
+
+function CustomDemo(props: DemoProps) {
+  return (
+    <Dialog
+      {...props}
+      trigger={
+        <Button variant="flat" color="primary">
+          Editar endereço de entrega
+        </Button>
+      }
+      title="Endereço de entrega"
+      description="Vale para o pedido 4821 e para as próximas compras deste cliente."
+      classNames={customClassNames}
+      actions={({ close }) => (
+        <>
+          <Button variant="outlined" color="neutral" onClick={close}>
+            Cancelar
+          </Button>
+          <Button variant="flat" color="primary" onClick={close}>
+            Salvar endereço
+          </Button>
+        </>
+      )}
+    >
+      <input
+        aria-label="Rua e número"
+        defaultValue="Rua das Laranjeiras, 120"
+        className={fieldClass}
+      />
+    </Dialog>
+  );
+}
+
+/**
+ * O "Descartar" só do cadastro de cliente: o `KitDefaults` em volta do Dialog
+ * troca a pergunta, embrulha o rótulo do botão e deixa o Continuar editando
+ * em negrito.
+ */
+const customerDiscard: KitDefaults = {
+  Confirmation: {
+    classNames: { cancel: "font-semibold" },
+    slots: {
+      title: "Descartar o cadastro do cliente?",
+      description: "Nome, documento e endereço preenchidos aqui não serão salvos.",
+      confirm: (vars, renderDefault) =>
+        vars.kind === "discard" ? <>{renderDefault()} cadastro</> : renderDefault(),
+    },
+  },
+};
+
+function CustomerFormDemo(props: DemoProps) {
+  return (
+    <KitDefaults value={customerDiscard}>
+      <Dialog
+        {...props}
+        trigger={
+          <Button variant="flat" color="primary">
+            Cadastrar cliente
+          </Button>
+        }
+        title="Novo cliente"
+        description="Os dados ficam no cadastro e aparecem nos próximos pedidos."
+        confirmOnClose
+        actions={({ close }) => (
+          <>
+            <Button variant="outlined" color="neutral" onClick={close}>
+              Cancelar
+            </Button>
+            <Button variant="flat" color="primary" onClick={close}>
+              Salvar cliente
+            </Button>
+          </>
+        )}
+      >
+        <input
+          aria-label="Nome do cliente"
+          defaultValue="Mercearia Boa Vista"
+          className={fieldClass}
+        />
+      </Dialog>
+    </KitDefaults>
+  );
+}
 
 const phone = { viewport: { value: "celular", isRotated: false } };
 
@@ -142,20 +431,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo \`trigger\`, sem estado no app; as ações em função recebem \`{ close }\`. Abaixo de \`md\` vira bottom sheet com alça: arrastar a alça para cima maximiza, para baixo volta ao compacto (se maximizado) ou fecha, e tocar nela alterna maximizar.
-
-**Responsividade**
-- Abaixo de 768px de tela (\`md\`): bottom sheet com alça (\`mobile="sheet"\`, padrão) ou a caixa centrada (\`mobile="dialog"\`); com \`fullscreen="mobile"\`, tela cheia.
-- A partir de 768px: caixa centrada. A largura máxima de \`size\` vale a partir de 640px (\`sm\`): \`sm\` 384px, \`md\` 448px, \`lg\` 672px.
-
-**Quando usar**
-- Tarefa curta que precisa de foco: editar, confirmar, escolher.
-- Alteração que não pode se perder sem aviso: \`confirmOnClose\` (o \`FormDialog\` já liga).
-- Escolha que não pode ser pulada: \`persistent\` (e \`closable={false}\` para tirar o X).
-
-**Quando não usar**
-- Para uma pergunta de sim ou não destrutiva: use \`confirm()\` ou a \`Confirmation\`.
-- Para conteúdo longo ou navegável: faça uma página.`,
+        component:
+          "Diálogo modal com título, corpo que rola e rodapé de ações; no celular, bottom sheet com alça.",
       },
     },
   },
@@ -187,18 +464,6 @@ export const Playground = meta.story({
   },
 });
 
-export const Controlado = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Com o par `open`/`onOpenChange`, o app decide quando abrir: aqui, um diálogo só serve a lista inteira e mostra o pedido escolhido.",
-      },
-    },
-  },
-  render: (args) => <ControlledDemo {...args} />,
-});
-
 export const Celular = meta.story({
   name: "Celular (sheet)",
   globals: phone,
@@ -206,7 +471,7 @@ export const Celular = meta.story({
     docs: {
       description: {
         story:
-          "Bottom sheet na altura do conteúdo. A alça é um botão: tocar (ou Enter) alterna a tela inteira, o sheet segue o dedo: arrastar para cima maximiza; para baixo volta ao compacto (se maximizado) ou fecha. O rodapé fica acima da barra de gestos.",
+          "Bottom sheet com alça: tocar nela alterna a tela inteira, e arrastar para baixo fecha.",
       },
     },
   },
@@ -233,8 +498,7 @@ export const TelaCheiaCelular = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'Com `fullscreen="mobile"`, o celular abre em tela cheia e o desktop, centrado. O topo e o fundo descem para fora do entalhe e da barra de gestos (área segura do aparelho), sem perder o recuo de sempre.',
+        story: '`fullscreen="mobile"`: tela cheia no celular, dentro da área segura do aparelho.',
       },
     },
   },
@@ -247,7 +511,7 @@ export const ComFormulario = meta.story({
     docs: {
       description: {
         story:
-          "Com `onSubmit`, corpo e rodapé viram um `<form>`: Enter num campo envia uma vez, sem recarregar a página, e o `close()` do segundo argumento fecha depois de salvar. O Cancelar fecha sem perguntar; o X e o Esc perguntam.",
+          "Com `onSubmit`, Enter num campo envia uma vez, e o `close()` do segundo argumento fecha.",
       },
     },
   },
@@ -306,8 +570,7 @@ export const Persistente = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Esc, clique fora e arrastar para baixo não fecham: o diálogo pulsa para avisar (com movimento reduzido, não pulsa: o anel do popup se reforça). O X e os botões fecham.",
+        story: "Esc, clique fora e arrastar para baixo não fecham: o diálogo pulsa para avisar.",
       },
     },
   },
@@ -325,8 +588,7 @@ export const ConfirmarAoFechar = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          'O diálogo abre com o nome já alterado e ainda não salvo: Esc, clique fora, o X e arrastar o sheet perguntam "Descartar alterações?". O Cancelar e o Salvar fecham direto pelo `close()`.',
+        story: 'O nome abre alterado: Esc, clique fora e o X perguntam "Descartar alterações?".',
       },
     },
   },
@@ -370,8 +632,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Classes por parte com `classNames` (`backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` e `handle`, listadas em `dialogParts`), somadas às do kit: o fundo escurece, cabeçalho e rodapé ganham fio, o título fica em negrito e o X, redondo. A alça (`handle`) só existe no sheet do celular. O popup segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Dialog`), inclusive no `FormDialog`; no conflito, vence a da instância, e `classNames.close` vence o `className` dos padrões do `Button`.",
+        story: "Classes em todas as partes (`dialogParts`); a alça (`handle`) só existe no sheet.",
       },
     },
   },
@@ -403,7 +664,7 @@ export const DescartarCustomizado = meta.story({
     docs: {
       description: {
         story:
-          'O "Descartar alterações?" é a confirmação do kit (`Confirmation`, `kind="discard"`). Para customizá-lo só num diálogo, envolva o `Dialog` num `KitDefaults` com a chave `Confirmation`: aqui a pergunta e a descrição vêm de `slots`, o botão de confirmar embrulha o rótulo padrão ("Descartar cadastro") e o Continuar editando fica em negrito. O Dialog não ganha prop nova; fora desse `KitDefaults`, vale o padrão.',
+          'O "Descartar alterações?" trocado só neste diálogo, por um `KitDefaults` com a chave `Confirmation`.',
       },
     },
   },
