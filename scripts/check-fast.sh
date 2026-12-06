@@ -58,6 +58,32 @@ else
 fi
 [ "${1:-}" = "fmt" ] && exit 0
 
+# Guia do agente (o trecho gerado no `AGENTS.md` do pacote): sai das páginas de
+# componente, mas regenerar pede o build do site (~30 s e ~2 GB), caro demais
+# para cada edição. Aqui só se avisa, sem reprovar: com um build do site mais
+# novo que as páginas mudadas, a comparação é exata (e a correção, barata:
+# `make docs:agent-guide FROM=build`); sem ele, o aviso lembra o comando. O
+# `make test:docs` (no gate) segue reprovando o guia fora de sincronia.
+guide_notice() {
+  local pages page built=apps/docs/build/client/guia-do-agente.md fresh=1
+  pages=$(grep -E '^apps/docs/content/[^/]+/(componentes|primitivos)/[^/]+\.doc\.tsx?$' <<<"$changed" || true)
+  [ -z "$pages" ] && return 0
+  if [ -f "$built" ]; then
+    while IFS= read -r page; do
+      [ "$page" -nt "$built" ] && fresh=0
+    done <<<"$pages"
+  else
+    fresh=0
+  fi
+  if [ "$fresh" -eq 1 ]; then
+    node apps/docs/scripts/sync-agent-guide.mjs --check "$built" >/dev/null 2>&1 && return 0
+    echo "⚠ guia do agente desatualizado (pelo build do site, mais novo que as páginas): make docs:agent-guide FROM=build"
+    return 0
+  fi
+  echo "⚠ guia do agente: mudou $(wc -l <<<"$pages") página(s) de componente; se mudou summary, Uso, members ou agent, rode make docs:agent-guide (o make test:docs reprova o guia fora de sincronia)"
+}
+notice=$(guide_notice)
+
 # Teto de paralelismo dentro do ciclo: sem ele, o vitest abre um worker por
 # núcleo (11 numa máquina de 12) e lint e tipos sobem todos os pacotes de uma
 # vez; um `check:fast` chegava a ~6,6 GB. Com o teto, o ciclo cabe junto de
@@ -159,4 +185,5 @@ for name in lint tipos site testes; do
     grep -vE '^\s*$' "$tmp/$name.log" | tail -25 | sed 's/^/    /'
   fi
 done
+[ -n "$notice" ] && echo "$notice"
 exit $failed
