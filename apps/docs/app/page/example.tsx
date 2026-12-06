@@ -136,13 +136,20 @@ function ExampleFrame({
   useEffect(() => setMounted(true), []);
   const frameHeight = exampleFrameHeight({ layout, measured, height });
   const full = width === "desktop";
+  const frameTitle = messages.componentDoc.example.frame(
+    title,
+    messages.componentDoc.example.widthNames[width],
+  );
   // Abaixo de `md` a barra não tem as larguras e a página já é estreita: o
   // quadro ocupa a coluna, mesmo quando o exemplo abre em Celular ou Tablet.
+  // Em Celular ou Tablet o quadro pode passar da coluna e rolar de lado: a
+  // faixa entra no Tab (com nome) para rolar pelo teclado também.
   return (
     <div
+      {...(full ? {} : { role: "group", "aria-label": frameTitle, tabIndex: 0 })}
       className={cn(
         "flex overflow-x-auto",
-        !full && "bg-muted p-4 max-md:bg-transparent max-md:p-0",
+        !full && "bg-muted p-4 focus-visible:focus-outline-inset max-md:bg-transparent max-md:p-0",
       )}
     >
       <iframe
@@ -150,10 +157,7 @@ function ExampleFrame({
         src={mounted ? exampleHref(id, theme, layout, locale) : undefined}
         // Cada quadro sobe um app inteiro: só os perto da vista carregam.
         loading="lazy"
-        title={messages.componentDoc.example.frame(
-          title,
-          messages.componentDoc.example.widthNames[width],
-        )}
+        title={frameTitle}
         width={frameWidths[width]}
         height={frameHeight}
         // `box-content`: a largura do quadro é a da tela simulada, sem a borda.

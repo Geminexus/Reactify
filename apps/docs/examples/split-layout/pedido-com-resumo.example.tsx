@@ -34,7 +34,7 @@ export default function PedidoComResumo() {
       aria-label={`Pedido ${pedido.codigo}`}
       className="h-full overflow-y-auto p-4 focus-visible:focus-outline-inset"
     >
-      <SplitLayout sticky="end" asideLabel="Resumo do pedido" aside={<Resumo />}>
+      <SplitLayout sticky="end" stackBelow="md" asideLabel="Resumo do pedido" aside={<Resumo />}>
         <Card variant="plain" headingLevel={2} title={`Itens do pedido ${pedido.codigo}`}>
           <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
             {pedido.itens.map((item) => (

@@ -23,7 +23,8 @@ export default function RegistroDoPedido() {
       breadcrumbs={
         <Breadcrumbs items={[{ label: "Pedidos", href: "#pedidos" }, { label: pedido.codigo }]} />
       }
-      title={`${pedido.cliente} · reposição de março`}
+      // O `&nbsp;` prende o "·" ao nome: a quebra não começa a linha nele.
+      title={<>{pedido.cliente}&nbsp;· reposição de março</>}
       meta={
         <>
           <span className="font-mono text-foreground">{pedido.codigo}</span>
