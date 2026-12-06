@@ -217,6 +217,40 @@ export const Playground = meta.story({});
 /** Fechar o pedido leva 1,2 s, como uma chamada ao servidor: o Concluir carrega até lá. */
 const placeOrder = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));
 
+/** Etapas com os estados: concluída, opcional, com erro, indisponível e pendente. */
+const withStates = [
+  { id: "cart", title: "Carrinho", icon: <PackageIcon className="size-4" /> },
+  { id: "coupon", title: "Cupom", optional: true },
+  { id: "payment", title: "Pagamento", error: true, description: "Cartão recusado" },
+  {
+    id: "shipping",
+    title: "Entrega",
+    icon: <TruckIcon className="size-4" />,
+    content: "Rua das Flores, 120 · Curitiba, PR",
+  },
+  { id: "gift", title: "Embrulho para presente", disabled: true },
+  { id: "confirm", title: "Confirmação", icon: <CreditCardIcon className="size-4" /> },
+] satisfies StepConfig[];
+
+export const Variantes = meta.story({
+  render: () => (
+    <div className="flex flex-col gap-8">
+      {(["horizontal", "compact", "vertical"] as const).map((layout) => (
+        <div key={layout} className="flex flex-col gap-2">
+          <span className="font-mono text-meta text-muted-foreground">{layout}</span>
+          <Stepper
+            steps={withStates}
+            value="shipping"
+            layout={layout}
+            label={`Etapas ${layout}`}
+            clickable
+          />
+        </div>
+      ))}
+    </div>
+  ),
+});
+
 export const Assistente = meta.story({
   render: () => <CheckoutWizard onFinish={placeOrder} />,
   // Sem estado no app: Continuar avança e leva o foco ao painel novo, Voltar
@@ -227,14 +261,6 @@ export const Assistente = meta.story({
     await expect(canvas.getByRole("region", { name: "Entrega" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Voltar" }));
     await expect(canvas.getByRole("region", { name: "Carrinho" })).toHaveFocus();
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Cada etapa tem `panel`: o Stepper desenha o painel da etapa atual e a linha de ações. Na última etapa o Continuar vira Concluir (`finishLabel`), que carrega enquanto o `onFinish` em `Promise` roda.",
-      },
-    },
   },
 });
 
@@ -249,14 +275,6 @@ export const AssistenteVertical = meta.story({
     await expect(panel.left).toBeGreaterThanOrEqual(list.right);
     await expect(panel.top).toBeLessThan(list.bottom);
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "No `vertical`, as etapas ficam numa coluna à esquerda do painel quando o contêiner do Stepper passa de 768px (`md`); abaixo disso, empilham acima dele.",
-      },
-    },
-  },
 });
 
 export const AssistenteCelular = meta.story({
@@ -270,14 +288,6 @@ export const AssistenteCelular = meta.story({
     await expect(Math.abs(back.width - next.width)).toBeLessThan(1);
     await expect(back.height).toBeGreaterThanOrEqual(44);
     await expect(next.top).toBe(back.top);
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Abaixo de 640px (`sm`), as etapas empilham e as duas ações dividem a linha, com 44px de altura; na primeira etapa, o Continuar ocupa a linha sozinho.",
-      },
-    },
   },
 });
 
@@ -297,64 +307,39 @@ export const ValidacaoAntesDeAvancar = meta.story({
     await userEvent.click(next);
     await expect(await canvas.findByRole("region", { name: "Pagamento" })).toHaveFocus();
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`canAdvance` confere a etapa antes de sair dela: aqui uma consulta de CEP de 600 ms. Enquanto ela roda, o Continuar carrega e não aceita outro clique; recusado, a etapa fica e o painel mostra o erro.",
-      },
-    },
-  },
-});
-
-export const UltimaEtapa = meta.story({ name: "Última etapa", args: { value: "confirm" } });
-
-export const DescricaoLonga = meta.story({
-  name: "Descrição longa",
-  args: { steps: customerSignup, value: "address", label: "Cadastro de cliente" },
 });
 
 export const MuitasEtapas = meta.story({
   name: "Muitas etapas",
-  args: { steps: invoiceFlow, value: "approval", label: "Emissão de fatura" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Com muitas etapas, prefira títulos curtos e sem descrição: no `horizontal`, cada fio encolhe até 24px (fora a seta) e o título nunca fica mais estreito que a palavra mais longa dele. Se ainda faltar espaço (oito etapas em 768px, por exemplo), a linha rola na horizontal, a etapa atual entra na vista e a ponta com etapas escondidas esmaece.",
-      },
-    },
-  },
-});
-
-export const MuitasEtapasAtualNoFim = meta.story({
-  name: "Muitas etapas, atual no fim",
   args: { steps: invoiceFlow, value: "send", label: "Emissão de fatura" },
   parameters: {
     docs: {
       description: {
-        story:
-          "Quando a linha rola, a etapa atual já abre à vista, sem rolar a página: a faixa anda o mínimo para ela sair da ponta esmaecida. As etapas escondidas do início ficam sob o esmaecimento da esquerda.",
+        story: "Sem espaço, a linha rola, a etapa atual abre à vista e a ponta escondida esmaece.",
       },
     },
   },
 });
 
-export const ComMargem = meta.story({
-  name: "Com margem e padding",
-  args: {
-    steps: invoiceFlow,
-    value: "approval",
-    label: "Emissão de fatura",
-    className: "my-6 rounded-xl border border-border px-6 py-4",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O `className` vai na raiz: margem, padding, borda e largura do consumidor valem em todo tamanho, porque a rolagem fica num contêiner interno.",
-      },
-    },
+export const ColunaEstreita = meta.story({
+  name: "Coluna estreita em tela larga",
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  render: (args) => (
+    <div data-testid="coluna" className="max-w-md rounded-lg border border-border p-3">
+      <Stepper {...args} />
+    </div>
+  ),
+  // O desenho em linha segue a largura do Stepper, não a da tela: numa coluna
+  // de 448px as etapas empilham, sem rolar nem cortar.
+  play: async ({ canvas }) => {
+    const items = within(canvas.getByRole("list", { name: "Etapas do pedido" })).getAllByRole(
+      "listitem",
+    );
+    const first = items[0].getBoundingClientRect();
+    const last = items[items.length - 1].getBoundingClientRect();
+    await expect(last.top).toBeGreaterThan(first.bottom);
+    const column = canvas.getByTestId("coluna");
+    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
   },
 });
 
@@ -391,48 +376,6 @@ export const Clicavel = meta.story({
   },
 });
 
-export const Compacto = meta.story({
-  args: { layout: "compact", steps: checkout.map(({ id, title }) => ({ id, title })) },
-});
-
-export const CompactoClicavel = meta.story({
-  name: "Compacto clicável",
-  render: () => <ClickableDemo steps={invoiceFlow.slice(0, 5)} layout="compact" />,
-});
-
-export const Vertical = meta.story({
-  args: { layout: "vertical", steps: customerSignup, value: "contact" },
-});
-
-export const VerticalClicavel = meta.story({
-  name: "Vertical clicável",
-  render: () => <ClickableDemo steps={customerSignup} layout="vertical" />,
-});
-
-export const CheckoutComErro = meta.story({
-  name: "Checkout com erro",
-  args: {
-    label: "Checkout",
-    value: "confirm",
-    steps: [
-      { id: "cart", title: "Carrinho" },
-      { id: "coupon", title: "Cupom", optional: true },
-      { id: "shipping", title: "Entrega" },
-      { id: "payment", title: "Pagamento", error: true, description: "Cartão recusado" },
-      { id: "review", title: "Revisão", disabled: true },
-      { id: "confirm", title: "Confirmação" },
-    ] satisfies StepConfig[],
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`error` troca a bolinha pelo ícone de perigo e o leitor de tela ouve (com erro); `disabled` apaga a etapa (não clicável, não pode ser a atual) e `optional` escreve Opcional sob o título. O fio segue a posição: fica cheio até a etapa atual, mesmo depois de uma etapa com erro.",
-      },
-    },
-  },
-});
-
 /** O traço da bolinha e a decoração do título de uma etapa, achada pelo título. */
 function stepLook(canvas: HTMLElement, title: string) {
   const label = within(canvas).getByText(title);
@@ -463,68 +406,13 @@ export const IndisponivelEPendente = meta.story({
     await expect(pending).toEqual({ border: "solid", decoration: "none" });
     await expect(unavailable).toEqual({ border: "dashed", decoration: "line-through" });
   },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A etapa pendente (`upcoming`) e a indisponível (`disabled`) têm o mesmo tom apagado; a indisponível ganha a bolinha tracejada e o título riscado, para não depender só da cor.",
-      },
-    },
-  },
-});
-
-export const IconesProprios = meta.story({
-  name: "Ícones próprios",
-  args: {
-    label: "Entrega",
-    value: "shipping",
-    steps: [
-      { id: "cart", title: "Carrinho", icon: <PackageIcon className="size-4" /> },
-      { id: "shipping", title: "Entrega", icon: <TruckIcon className="size-4" /> },
-      { id: "payment", title: "Pagamento", icon: <CreditCardIcon className="size-4" /> },
-    ] satisfies StepConfig[],
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`icon` vale enquanto a etapa não está concluída (vira ✓) nem com erro (vira perigo).",
-      },
-    },
-  },
-});
-
-export const VerticalComConteudo = meta.story({
-  name: "Vertical com conteúdo",
-  args: {
-    layout: "vertical",
-    label: "Entrega do pedido",
-    value: "shipping",
-    steps: [
-      { id: "cart", title: "Carrinho" },
-      {
-        id: "shipping",
-        title: "Entrega",
-        content: "Rua das Flores, 120 · Curitiba, PR · chega em 3 dias úteis",
-      },
-      { id: "payment", title: "Pagamento" },
-    ] satisfies StepConfig[],
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "`content` aparece sob o texto da etapa, como um resumo do que já foi escolhido.",
-      },
-    },
-  },
 });
 
 export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Classes por parte com `classNames` (`step`, `indicator`, `label`, `description` e `connector`, em `stepperParts`), somadas às do kit: aqui a bolinha vira quadrado arredondado, o título cresce e a descrição fica em itálico. Os `slots` trocam o conteúdo: `indicator` põe uma letra na bolinha e `content` embrulha o texto padrão com um selo. A raiz segue no `className`. O fio entre etapas é horizontal a partir de 768px (`md`) e vertical abaixo disso, e `connector` vale nos dois: para vencer as classes responsivas dele, use a mesma variante (`md:flex`). As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Stepper`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.",
+        story: "`classNames` em quatro partes e `slots` no `indicator` e no `content`.",
       },
     },
   },
@@ -554,20 +442,6 @@ export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
 });
 
-export const PorBreakpoint = meta.story({
-  name: "Por breakpoint",
-  globals: { viewport: { value: "celular", isRotated: false } },
-  args: { layout: { mobile: "vertical" } },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Abre em 390px. `layout={{ mobile: "vertical" }}`: no celular, a coluna com a linha de ligação entre as bolinhas; a partir de 768px (`md`), o `horizontal` com seta. A troca é JS, na hidratação (no servidor, a da `base`).',
-      },
-    },
-  },
-});
-
 export const NoPaiFlexEGrade = meta.story({
   name: "Num pai flex e numa grade",
   args: { steps: invoiceFlow, value: "approval", label: "Emissão de fatura" },
@@ -584,14 +458,7 @@ export const NoPaiFlexEGrade = meta.story({
       </div>
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Num pai flex ou numa grade, sem `min-w-0` no app, a linha de etapas rola por dentro e o Stepper não empurra o pai.",
-      },
-    },
-  },
+  // Sem `min-w-0` no app, o Stepper não empurra o pai.
   play: async ({ canvas }) => {
     for (const id of ["pai-flex", "pai-grade"]) {
       const frame = canvas.getByTestId(id);

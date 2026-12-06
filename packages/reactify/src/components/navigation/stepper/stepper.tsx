@@ -148,8 +148,9 @@ export interface StepperProps
   /** Nome acessível da lista de etapas. */
   label?: string;
   /**
-   * `horizontal` (padrão): em linha, com bolinha, título e seta entre as etapas (abaixo
-   * de `md`, 768px, empilha como o `vertical`). `compact`: etapas lado a lado
+   * `horizontal` (padrão): em linha, com bolinha, título e seta entre as etapas (com a raiz
+   * abaixo de `md`, 768px, empilha como o `vertical`: vale a largura da peça,
+   * não a da tela). `compact`: etapas lado a lado
    * com um fio no topo, para espaço apertado. `vertical`: coluna com a linha
    * de ligação entre as bolinhas.
    *
@@ -167,9 +168,9 @@ export interface StepperProps
    * `description` (a descrição) e `connector` (o fio entre etapas, incluindo o
    * do topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o
    * estado das etapas antes dela (também depois de uma com erro). O fio
-   * horizontal e o do topo só aparecem a partir de `md` (768px); abaixo disso o
+   * horizontal e o do topo só aparecem com a raiz a partir de `md` (768px); abaixo disso o
    * `horizontal` usa o fio vertical, que recebe a mesma classe: para vencer as
-   * classes responsivas do kit, use a mesma variante (`md:flex`). No
+   * classes responsivas do kit, use a mesma variante de contêiner (`@kit-md:flex`). No
    * assistente, `panel` é a região do painel e `actions`, a linha de botões.
    */
   classNames?: ClassNames<StepperPart>;
@@ -292,7 +293,7 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string | un
   }, [scroller, current]);
 }
 
-// Em linha (a partir de md), cada fio parte de 64px e divide o aperto com o
+// Em linha (raiz a partir de md), cada fio parte de 64px e divide o aperto com o
 // título (os dois encolhem); o título nunca fica mais estreito que a palavra
 // mais longa dele, o fio não fica abaixo de 24px e, se faltar espaço (muitas
 // etapas numa tela estreita), a faixa interna rola na horizontal em vez de
@@ -302,7 +303,7 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string | un
 // margem negativa da faixa não colapsa com a dela). A ponta com etapas
 // escondidas esmaece em 24px, como nas abas.
 const scrollerClass =
-  "md:-m-2 md:overflow-x-auto md:overscroll-x-contain md:p-2 md:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
+  "@kit-md:-m-2 @kit-md:overflow-x-auto @kit-md:overscroll-x-contain @kit-md:p-2 @kit-md:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
 
 /** Props que só valem no assistente (com `panel` em alguma etapa). */
 const wizardOnlyProps = [
@@ -530,8 +531,8 @@ export function Stepper(allProps: StepperProps) {
         <ol
           aria-label={listLabel}
           className={cn(
-            "flex flex-col md:min-w-min md:flex-row",
-            compact ? "gap-4 md:gap-6" : "md:gap-3",
+            "flex flex-col @kit-md:min-w-min @kit-md:flex-row",
+            compact ? "gap-4 @kit-md:gap-6" : "@kit-md:gap-3",
           )}
         >
           {steps.map((step, index) => (
