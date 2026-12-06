@@ -11,6 +11,7 @@ const example = {} as ComponentDoc["guide"]["examples"][number]["example"];
 
 const fields: ThumbnailDoc = {
   name: "TextField",
+  slug: "campos-de-texto",
   thumbnail: createElement("span", null, "Página de campos"),
   thumbnailScale: 0.5,
   members: [
@@ -26,7 +27,7 @@ const fields: ThumbnailDoc = {
 };
 
 describe("catalogThumbnails", () => {
-  const thumbnails = catalogThumbnails([fields, { name: "Chip" }]);
+  const thumbnails = catalogThumbnails([fields]);
 
   it("desenha a miniatura da página em HTML, com a escala dela", () => {
     expect(thumbnails.TextField).toEqual({
@@ -47,6 +48,7 @@ describe("catalogThumbnails", () => {
     const { Card } = catalogThumbnails([
       {
         name: "Card",
+        slug: "card",
         thumbnail: createElement(
           "label",
           { id: "rotulo", htmlFor: "campo" },
@@ -61,6 +63,7 @@ describe("catalogThumbnails", () => {
     const { SliderField } = catalogThumbnails([
       {
         name: "SliderField",
+        slug: "slider",
         thumbnail: createElement(
           "div",
           null,
@@ -74,27 +77,37 @@ describe("catalogThumbnails", () => {
     expect(SliderField).toEqual({ html: '<div><input type="range"/></div>', scale: 1 });
   });
 
-  it("deixa de fora a página sem miniatura (o cartão mostra o nome)", () => {
-    expect(thumbnails).not.toHaveProperty("Chip");
+  it("lança quando a página não tem miniatura, dizendo a página e o que fazer", () => {
+    expect(() => catalogThumbnails([{ name: "Chip", slug: "chip" }])).toThrow(
+      /componentes\/chip \("Chip"\) não tem `thumbnail`.*peça viva/,
+    );
   });
 
   it("lança quando a miniatura tem link, dizendo a peça (o cartão já é um link)", () => {
     expect(() =>
       catalogThumbnails([
-        { name: "BottomNav", thumbnail: createElement("a", { href: "/pedidos" }, "Pedidos") },
+        {
+          name: "BottomNav",
+          slug: "bottom-nav",
+          thumbnail: createElement("a", { href: "/pedidos" }, "Pedidos"),
+        },
       ]),
     ).toThrow(/"BottomNav" tem um link/);
   });
 
   it("lança quando a miniatura tem um h1 (a página já tem o dela)", () => {
     expect(() =>
-      catalogThumbnails([{ name: "Page", thumbnail: createElement("h1", null, "Pedidos") }]),
+      catalogThumbnails([
+        { name: "Page", slug: "page", thumbnail: createElement("h1", null, "Pedidos") },
+      ]),
     ).toThrow(/"Page" tem um <h1>/);
   });
 
   it("usa a escala 1 quando a página não diz outra", () => {
     const thumbnail = resolveThumbnail(
-      catalogThumbnails([{ name: "Button", thumbnail: createElement("b", null, "Salvar") }]),
+      catalogThumbnails([
+        { name: "Button", slug: "button", thumbnail: createElement("b", null, "Salvar") },
+      ]),
       "Button",
     );
     expect(thumbnail?.scale).toBe(1);
@@ -102,7 +115,7 @@ describe("catalogThumbnails", () => {
 });
 
 describe("resolveThumbnail", () => {
-  const thumbnails = catalogThumbnails([fields, { name: "Chip" }]);
+  const thumbnails = catalogThumbnails([fields]);
 
   it("dá ao membro referido a miniatura da página", () => {
     expect(resolveThumbnail(thumbnails, "TextareaField")).toEqual({

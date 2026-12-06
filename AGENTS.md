@@ -401,8 +401,8 @@ os testes das stories; o site é onde mora o guia.
   membro (`members[].name`) do código sem rodá-lo: todos são texto literal.
 - **Molde da página** (`app/doc/define.ts`). Toda página de componente leva
   `thumbnail` (e `thumbnailScale`, opcional): a peça viva que o catálogo
-  desenha em HTML estático no build, inerte; um `<a>` ou um `<h1>` nela
-  reprova o build (sem `href`; título por `slots.title`). `members` são as
+  desenha em HTML estático no build, inerte; página sem ela, ou com um `<a>`
+  ou um `<h1>` nela, reprova o build (sem `href`; título por `slots.title`). `members` são as
   peças agrupadas, um `###` cada e também listadas em `api`, com `thumbnail`
   própria ou a da página; `related` é o "Veja também". Casca no Uso usa
   `usage.layout: "app"` e `usage.codeProps` (as props fixas do preview, em

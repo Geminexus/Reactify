@@ -320,6 +320,15 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
       order: 0,
     };
   }
+  // A miniatura é o cartão da peça em "Todos os componentes": sem ela, o
+  // cartão sairia só com o nome. Conferida aqui, sem executar o arquivo, o
+  // dev e o build param na página que falta.
+  if (fieldValue(object, "thumbnail") === undefined) {
+    fail(
+      file,
+      "falta `thumbnail`: a peça viva, com dados plausíveis, que o cartão de “Todos os componentes” mostra reduzida (ajuste o tamanho com `thumbnailScale`). Os `members` sem a própria herdam a da página.",
+    );
+  }
   const entry: ContentEntry = {
     locale,
     slug: rest.join("/"),

@@ -108,9 +108,9 @@ export interface ComponentDoc {
    * real e com dados plausíveis, que o catálogo reduz por `thumbnailScale` num
    * quadro de 132 px de altura, inerte e no tema do site. Sai em HTML na
    * pré-renderização: o doc não vai para o navegador do catálogo. Sem link
-   * (`href`): o cartão já é um. Sem ela, o cartão mostra o nome da peça.
+   * (`href`): o cartão já é um. Obrigatória: o build reprova a página sem ela.
    */
-  thumbnail?: ReactNode;
+  thumbnail: ReactNode;
   /**
    * A escala fixa da miniatura: a peça cabe no quadro sem rolar (cerca de
    * 240 × 132 px no cartão em coluna; no celular, a metade). Padrão 1.

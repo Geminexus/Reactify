@@ -5,7 +5,8 @@ import type { ComponentDoc } from "../doc/define";
 import type { CatalogThumbnail, CatalogThumbnailEntry } from "./catalog";
 
 /** O que a miniatura lê do doc: a página e os membros. */
-export type ThumbnailDoc = Pick<ComponentDoc, "name" | "thumbnail" | "thumbnailScale" | "members">;
+export type ThumbnailDoc = Pick<ComponentDoc, "name" | "slug" | "thumbnailScale" | "members"> &
+  Partial<Pick<ComponentDoc, "thumbnail">>;
 
 // Os ids e os atributos que apontam para eles. A miniatura é inerte e fica
 // fora do leitor de tela: nenhum serve, e a da página reusada num membro
@@ -17,7 +18,7 @@ const idAttributes =
  * As miniaturas de "Todos os componentes", por nome da peça, em HTML: a da
  * página para o `name` e, para cada membro, a própria ou, sem ela, uma
  * referência à da página (`{ ref }`, resolvida por `resolveThumbnail`).
- * Página sem `thumbnail` fica de fora (o cartão mostra o nome). Desenha no
+ * Página sem `thumbnail` lança, dizendo qual. Desenha no
  * build, na pré-renderização: o catálogo recebe só o HTML, e o doc (com os
  * fontes `?raw` dos exemplos) não vai ao navegador. `wrap` monta em volta de
  * cada uma o que a peça lê do app (o `KitProvider` do idioma).
@@ -52,15 +53,19 @@ export function catalogThumbnails(
     return { html, scale };
   };
   for (const doc of docs) {
-    const page =
-      doc.thumbnail === undefined ? undefined : render(doc.name, doc.thumbnail, doc.thumbnailScale);
-    if (page) result[doc.name] = page;
+    // O `entryFromDoc` já confere o campo no arquivo; aqui vale o valor
+    // (`thumbnail: undefined` passaria por lá).
+    if (doc.thumbnail === undefined || doc.thumbnail === null) {
+      throw new Error(
+        `Todos os componentes: a página componentes/${doc.slug} ("${doc.name}") não tem \`thumbnail\`. Dê a ela a peça viva, com dados plausíveis, que o cartão mostra reduzida (\`thumbnailScale\`).`,
+      );
+    }
+    result[doc.name] = render(doc.name, doc.thumbnail, doc.thumbnailScale);
     for (const member of doc.members ?? []) {
-      if (member.thumbnail !== undefined) {
-        result[member.name] = render(member.name, member.thumbnail, member.thumbnailScale);
-      } else if (page) {
-        result[member.name] = { ref: doc.name };
-      }
+      result[member.name] =
+        member.thumbnail === undefined
+          ? { ref: doc.name }
+          : render(member.name, member.thumbnail, member.thumbnailScale);
     }
   }
   return result;
