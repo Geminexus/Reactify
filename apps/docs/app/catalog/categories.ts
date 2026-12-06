@@ -77,4 +77,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   QueryState: "feedback",
   Skeleton: "feedback",
   Toaster: "feedback",
+  // Provedores: a fronteira do kit com o app e os padrões por subárvore.
+  KitProvider: "provedores",
+  KitDefaults: "provedores",
 };
