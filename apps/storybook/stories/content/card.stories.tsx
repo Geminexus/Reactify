@@ -486,6 +486,62 @@ export const Horizontal = meta.story({
   },
 });
 
+export const HorizontalNumaColunaEstreita = meta.story({
+  name: "Horizontal numa coluna estreita",
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "O `horizontal` numa coluna de 430px: o centro fica com ao menos 14rem e as ações descem para baixo do conteúdo, na largura dele, com a mídia na altura do cartão.",
+      },
+    },
+  },
+  args: {
+    layout: "horizontal",
+    title: lamp.name,
+    subtitle: "Iluminação · 12 em estoque",
+    children: (
+      <p className="text-ui text-pretty">
+        Braço de aço com duas articulações e cúpula amarela. Lâmpada de LED inclusa.
+      </p>
+    ),
+    actions: (
+      <>
+        <Button variant="outlined" color="neutral">
+          Ver detalhes
+        </Button>
+        <Button variant="flat" color="primary">
+          Adicionar
+        </Button>
+      </>
+    ),
+  },
+  render: (args) => (
+    <div className="w-[430px] max-w-full">
+      <Card {...args} media={media(lamp)} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const image = await canvas.findByRole("img", { name: lamp.alt });
+    const card = image.closest<HTMLElement>("[data-slot=card]");
+    if (!card) throw new Error("A imagem não está dentro de um cartão.");
+    const box = horizontalRegions(card);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // O centro não espreme abaixo de 14rem: o título cabe ao lado da mídia.
+    await expect(box.title.left).toBeGreaterThanOrEqual(box.media.right);
+    await expect(box.title.width).toBeGreaterThanOrEqual(14 * rem - 1);
+    // As ações descem para baixo do conteúdo, ainda à direita da mídia.
+    const text = canvas.getByText(/Braço de aço/).getBoundingClientRect();
+    await expect(box.primary.top).toBeGreaterThanOrEqual(text.bottom);
+    await expect(box.primary.left).toBeGreaterThanOrEqual(box.media.right);
+    // A mídia segue encostada no topo e embaixo, com a altura do cartão.
+    const border = parseFloat(getComputedStyle(card).borderTopWidth);
+    await expect(Math.round(box.media.top - box.frame.top)).toBe(border);
+    await expect(Math.round(box.frame.bottom - box.media.bottom)).toBe(border);
+  },
+});
+
 export const LayoutPorConteiner = meta.story({
   name: "Layout por contêiner",
   parameters: {

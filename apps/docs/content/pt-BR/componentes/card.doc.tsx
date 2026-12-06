@@ -167,7 +167,7 @@ export default defineComponentDoc({
       },
       {
         title: "Horizontal",
-        text: 'O padrão, <ApiDefault of="Card.layout" />, empilha as regiões; `layout="horizontal"` põe a mídia à esquerda, com a altura do cartão, o cabeçalho e o conteúdo no centro e as ações à direita, uma embaixo da outra, com a última (a principal) no topo. Aqui ele vale a partir de 640px de tela (`{ base: "vertical", sm: "horizontal" }`): no celular, a coluna do meio ficaria estreita demais. Na imagem, só `object-cover`; a largura da mídia vem de `--card-media-width`.',
+        text: 'O padrão, <ApiDefault of="Card.layout" />, empilha as regiões; `layout="horizontal"` põe a mídia à esquerda, com a altura do cartão, o cabeçalho e o conteúdo no centro e as ações à direita, uma embaixo da outra, com a última (a principal) no topo. Aqui ele vale a partir de 640px de cartão (`breakpointsOf="container"` com `{ base: "vertical", sm: "horizontal" }`): numa coluna estreita, na tela larga ou no celular, o cartão empilha. Lado a lado, o centro pede ao menos 14rem; sem largura para ele e as ações, as ações descem para baixo do conteúdo. Na imagem, só `object-cover`; a largura da mídia vem de `--card-media-width`.',
         example: exampleRef(
           "card-horizontal",
           { "horizontal.tsx": horizontal, "products.ts": productsData },
