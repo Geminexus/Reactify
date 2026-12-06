@@ -1,4 +1,4 @@
-import { Breadcrumbs, Page, pageParts, type PageProps } from "@geminexus/reactify";
+import { Breadcrumbs, Chip, Page, pageParts, type PageProps } from "@geminexus/reactify";
 import { DownloadIcon, PlusIcon, ShoppingCartIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
@@ -83,7 +83,14 @@ export default defineComponentDoc({
         breadcrumbs={trilha}
         icon={<ShoppingCartIcon aria-hidden />}
         title="Pedido 4F2A9C"
-        meta={<span className="font-mono text-foreground">4F2A9C</span>}
+        meta={
+          <>
+            <span className="font-mono text-foreground">4F2A9C</span>
+            <Chip variant="stamp" density="compact" color="progress">
+              Em separação
+            </Chip>
+          </>
+        }
         description="Mercado Bom Preço · 6 itens"
         primaryAction={{ id: "aprovar", label: "Aprovar", onSelect: () => {} }}
         alerts={[{ id: "atraso", tone: "warning", title: "A coleta atrasou 2 horas." }]}
@@ -128,7 +135,7 @@ export default defineComponentDoc({
       },
       {
         title: "Avisos e abas",
-        text: "`alerts` fica entre o cabeçalho e as `tabs`, que recebem a config do `Tabs` com o conteúdo de cada aba. Registre o pagamento: o aviso sai.",
+        text: "`alerts` fica entre o cabeçalho e as `tabs`, que recebem a config do `Tabs` com o conteúdo de cada aba. Registre o pagamento: o aviso sai e a fatura deixa a aba Faturas.",
         example: exampleRef(
           "page-cliente-com-abas",
           { "cliente-com-abas.tsx": clienteComAbas },

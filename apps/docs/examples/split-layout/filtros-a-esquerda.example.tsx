@@ -80,7 +80,7 @@ export default function FiltrosAEsquerda() {
                 { value: "Anápolis", label: "Anápolis" },
               ]}
               value={cidade}
-              onChange={setCidade}
+              onChange={(valor) => setCidade(valor ?? "todas")}
             />
           </div>
         </Card>

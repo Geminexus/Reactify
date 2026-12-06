@@ -68,7 +68,7 @@ export default defineComponentDoc({
       },
       {
         title: "Lista",
-        text: "`render={<ul />}` troca a tag: a pilha vira a lista, com cada filho num `li`, e o leitor de tela anuncia quantos itens há.",
+        text: "`render={<ul />}` troca a tag: a pilha vira a lista e cada filho é um `li`, e o leitor de tela anuncia quantos itens há.",
         example: exampleRef("stack-tarefas", { "tarefas.tsx": tarefas }),
       },
     ],

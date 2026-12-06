@@ -2,16 +2,24 @@ import { Button, Page, useFormat } from "@geminexus/reactify";
 import { PlusIcon, StoreIcon } from "lucide-react";
 import { useState } from "react";
 
-const faturasEmAberto = [
+interface Fatura {
+  numero: string;
+  vencimento: string;
+  valor: number;
+}
+
+const faturasEmAberto: Fatura[] = [
   { numero: "FT-2026-0318", vencimento: "2026-03-10", valor: 1284.9 },
   { numero: "FT-2026-0331", vencimento: "2026-03-24", valor: 642.35 },
 ];
 
-function Faturas() {
+const vencida = faturasEmAberto[0];
+
+function Faturas({ faturas }: { faturas: Fatura[] }) {
   const { formatDate, formatNumber } = useFormat();
   return (
     <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
-      {faturasEmAberto.map((fatura) => (
+      {faturas.map((fatura) => (
         <li key={fatura.numero} className="flex flex-wrap justify-between gap-x-4 py-3 text-body">
           <span className="font-mono">{fatura.numero}</span>
           <span className="text-muted-foreground tabular-nums">
@@ -27,7 +35,8 @@ function Faturas() {
 }
 
 export default function ClienteComAbas() {
-  const [avisoAberto, setAvisoAberto] = useState(true);
+  const [faturas, setFaturas] = useState(faturasEmAberto);
+  const vencidaEmAberto = faturas.includes(vencida);
   return (
     <Page
       title="Mercado Bom Preço"
@@ -40,14 +49,23 @@ export default function ClienteComAbas() {
         onSelect: () => {},
       }}
       alerts={
-        avisoAberto
+        vencidaEmAberto
           ? [
               {
                 id: "fatura-vencida",
                 tone: "warning",
-                title: "A fatura FT-2026-0318 venceu há 3 dias.",
+                title: `A fatura ${vencida.numero} venceu há 3 dias.`,
                 children: "Novos pedidos ficam em análise até o pagamento.",
-                actions: <Button onClick={() => setAvisoAberto(false)}>Registrar pagamento</Button>,
+                // Paga, a fatura sai da lista em aberto e o aviso some junto.
+                actions: (
+                  <Button
+                    onClick={() =>
+                      setFaturas((atuais) => atuais.filter((item) => item !== vencida))
+                    }
+                  >
+                    Registrar pagamento
+                  </Button>
+                ),
               },
             ]
           : []
@@ -75,7 +93,12 @@ export default function ClienteComAbas() {
               </p>
             ),
           },
-          { value: "faturas", label: "Faturas", count: 2, content: <Faturas /> },
+          {
+            value: "faturas",
+            label: "Faturas",
+            count: faturas.length,
+            content: <Faturas faturas={faturas} />,
+          },
         ],
       }}
     />

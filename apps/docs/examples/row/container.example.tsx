@@ -13,7 +13,7 @@ const larguras: Record<ContainerWidth, string> = {
   narrow: "até 768px",
 };
 
-export default function Larguras() {
+export default function LargurasDoContainer() {
   const [largura, setLargura] = useState<ContainerWidth>("contained");
   return (
     <div className="flex w-full flex-col gap-4">
