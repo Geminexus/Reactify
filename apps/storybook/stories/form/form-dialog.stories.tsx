@@ -140,7 +140,7 @@ const meta = preview.meta({
 
 **Responsividade**
 - Abaixo de 768px (\`md\`): bottom sheet com alça, que arrasta para maximizar ou fechar; os campos ficam em uma coluna.
-- A partir de 768px: caixa centrada, e o \`colSpan\` dos campos vale.
+- A partir de 768px de tela: caixa centrada, e o \`colSpan\` dos campos vale (pela tela, não pela caixa; com \`breakpointsOf="container"\` ele segue a caixa, que no tamanho \`lg\` não chega a 768px).
 
 O gesto "voltar" do celular não é interceptado: o kit não conhece o histórico do navegador.`,
       },

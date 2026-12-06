@@ -31,7 +31,7 @@ import {
 } from "../../../primitives/drawer";
 import { matchesMobile } from "../../../hooks/use-mobile";
 import { hasContent, type ClassNames } from "../../../lib/customization";
-import { useKitDefaults, type ContainerScopeProps } from "../../../lib/kit-defaults";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import type { Responsive } from "../../../lib/breakpoints";
 import {
@@ -63,10 +63,20 @@ export interface DialogControls {
 /** Conteúdo do diálogo: um nó, ou uma função que recebe os `DialogControls`. */
 type DialogContent = ReactNode | ((controls: DialogControls) => ReactNode);
 
-export interface DialogProps
-  extends
-    Omit<ComponentProps<"div">, "title" | "children" | "className" | "role" | "onSubmit">,
-    ContainerScopeProps {
+export interface DialogProps extends Omit<
+  ComponentProps<"div">,
+  "title" | "children" | "className" | "role" | "onSubmit"
+> {
+  /**
+   * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
+   * Sem a prop, da tela: os limites `@kit-*` são os da tela, e uma caixa de
+   * 672px nunca chegaria ao `md` (um formulário de duas colunas viraria uma).
+   * O diálogo abre em portal, fora de qualquer painel, então não herda o
+   * contêiner de onde foi aberto. `"container"` (opt-in) faz o conteúdo seguir
+   * a largura da caixa (ou do sheet), que ganha `@container`; `"screen"` é o
+   * mesmo que sem a prop.
+   */
+  breakpointsOf?: "screen" | "container";
   /** Diálogo aberto (controlado). Sem ele, o diálogo guarda o próprio estado. */
   open?: boolean;
   /** Começa aberto (não controlado). Padrão `false`. */
@@ -309,9 +319,10 @@ function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLEle
  * `fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com
  * `"mobile"`; em tela cheia não há sheet.
  *
- * A caixa (ou o sheet) é contêiner de breakpoint: o `hide` e os valores por
- * breakpoint do corpo e do rodapé seguem a largura dela
- * (`breakpointsOf="screen"` volta à tela). O Dialog não tem `hide`: ele é
+ * O `hide` e os valores por breakpoint do corpo e do rodapé seguem a tela;
+ * com `breakpointsOf="container"`, a largura da caixa (ou do sheet), como o
+ * `Card`. A caixa abre em portal: não herda o contêiner do painel de onde foi
+ * aberta. O Dialog não tem `hide`: ele é
  * aberto e fechado, não escondido. O `size` aceita valor por breakpoint
  * (`dialogResponsiveProps`), sempre pela tela.
  *
@@ -367,11 +378,14 @@ export function Dialog(allProps: DialogProps) {
     ref,
     ...popupRest
   } = useKitDefaults("Dialog", allProps, { size: "md" });
-  // A caixa (ou o sheet) é o contêiner dos breakpoints do conteúdo.
+  // A caixa (ou o sheet) é o contêiner dos breakpoints do conteúdo só por
+  // opt-in; sem ele, a tela (o portal sai de qualquer contêiner em volta). O
+  // provider fica sempre montado: trocar a prop não remonta o conteúdo.
   const [popup, setPopup] = useScopeElement(ref);
-  const popupContainer = breakpointsOf !== "screen" && "@container";
+  const asContainer = breakpointsOf === "container";
+  const popupContainer = asContainer && "@container";
   const scoped = (content: ReactNode) => (
-    <ResponsiveScopeProvider scope="container" breakpointsOf={breakpointsOf} container={popup}>
+    <ResponsiveScopeProvider scope={asContainer ? "container" : "screen"} container={popup}>
       {content}
     </ResponsiveScopeProvider>
   );

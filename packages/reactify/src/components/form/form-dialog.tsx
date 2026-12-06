@@ -23,7 +23,7 @@ import {
 import type { Responsive } from "../../lib/breakpoints";
 import type { ClassNames } from "../../lib/customization";
 import { warnOnce } from "../../lib/dev-warning";
-import { useKitDefaults, type ContainerScopeProps } from "../../lib/kit-defaults";
+import { useKitDefaults } from "../../lib/kit-defaults";
 import { useKit } from "../../lib/kit-provider";
 import { withOpenOnClick, type TriggerElement } from "../../lib/trigger";
 import { useControllableState } from "../../lib/use-controllable-state";
@@ -35,13 +35,17 @@ export interface FormDialogStep {
 }
 
 // Sem `hide`: o FormDialog é aberto e fechado, como o `Dialog`.
-export interface FormDialogProps<S extends z.ZodObject>
-  extends
-    Omit<
-      FormBuilderProps<S>,
-      "submitLabel" | "className" | "classNames" | "saveBar" | "actions" | "hide"
-    >,
-    ContainerScopeProps {
+export interface FormDialogProps<S extends z.ZodObject> extends Omit<
+  FormBuilderProps<S>,
+  "submitLabel" | "className" | "classNames" | "saveBar" | "actions" | "hide"
+> {
+  /**
+   * De onde vêm os breakpoints do formulário (o `colSpan` dos campos),
+   * repassado ao `Dialog`. Sem a prop, da tela: a partir de `md` (768px de
+   * tela) o `colSpan` vale. `"container"` (opt-in) segue a largura da caixa,
+   * que no tamanho `lg` (até 672px) nunca chega ao `md`.
+   */
+  breakpointsOf?: DialogProps["breakpointsOf"];
   /** Classes extras no popup do `Dialog` (repassadas a ele). */
   className?: string;
   /**
