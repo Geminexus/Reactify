@@ -43,9 +43,11 @@ HPNPM := $(HEAVY) $(PNPM)
 # Estado do Storybook (registro de instâncias) em `.cache/`, fora do git.
 SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
 
-# Base de comparação de `test:changed`. `make test:changed REF=HEAD~3` para
-# outro recorte.
-REF ?= origin/main
+# Base de comparação: sem padrão global, cada alvo escolhe o dele. O
+# `test:changed` e o `check:fast` usam HEAD (o que não foi commitado, o ciclo
+# de cada edição); `REF=origin/main` cobre a branch inteira, e
+# `REF=HEAD~3`, outro recorte. O `gate:plays` e o `fmt:changed` seguem em
+# origin/main.
 
 .DEFAULT_GOAL := help
 
@@ -160,9 +162,11 @@ test\:unit: tools-image ## Testes unitários (vitest: projeto unit do pacote e o
 	$(HPNPM) --filter $(PKG) run test
 	$(HPNPM) --filter $(DOCS) run test
 
-test\:changed: tools-image ## Unit, só o que o diff afeta (REF=origin/main)
-	$(HPNPM) --filter $(PKG) run test:changed $(REF)
-	$(HPNPM) --filter $(DOCS) exec vitest run --changed $(REF)
+# Padrão HEAD: só o que não foi commitado. Com a branch inteira (origin/main)
+# o vitest carregava o grafo de quase todo o pacote, ~3,7 GB por rodada.
+test\:changed: tools-image ## Unit, só o que o diff não commitado afeta (REF=origin/main cobre a branch)
+	$(HPNPM) --filter $(PKG) run test:changed $(or $(REF),HEAD)
+	$(HPNPM) --filter $(DOCS) exec vitest run --changed $(or $(REF),HEAD)
 
 # Cada story vira teste (render, `play` e a11y) no Chromium da imagem de
 # ferramentas, só no tema claro (o escuro fica no `contrast.test.ts` dos
