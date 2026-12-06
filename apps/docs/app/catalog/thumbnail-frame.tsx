@@ -30,7 +30,8 @@ export function ThumbnailFrame({ children, scale = 1 }: { children: ReactNode; s
 
 /**
  * O quadro da peça sem página: o mesmo tamanho (a grade não quebra), com o
- * nome da peça em mono sobre fundo listrado.
+ * nome da peça em mono sobre fundo listrado. O nome quebra em linha no
+ * quadro estreito (cartão em linha), em vez de cortar em silêncio.
  */
 export function ThumbnailPlaceholder({ name }: { name: string }) {
   return (
@@ -40,7 +41,7 @@ export function ThumbnailPlaceholder({ name }: { name: string }) {
       data-pagefind-ignore="all"
       className={`${frameClass} grid place-items-center bg-[repeating-linear-gradient(135deg,var(--muted)_0_10px,color-mix(in_oklch,var(--muted)_70%,var(--background))_10px_20px)]`}
     >
-      <code className="max-w-[calc(100%-0.75rem)] truncate rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-meta text-muted-foreground">
+      <code className="max-w-[calc(100%-0.75rem)] rounded-sm text-center [overflow-wrap:anywhere] border border-border bg-card px-2.5 py-1 font-mono text-meta text-muted-foreground">
         {`<${name} />`}
       </code>
     </div>
