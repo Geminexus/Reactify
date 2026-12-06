@@ -13,7 +13,13 @@ type TitleSlot = NonNullable<NonNullable<PageProps["slots"]>["title"]>;
  */
 export function pageTitleAsText(className = ""): TitleSlot {
   return ({ title }: { title: ReactNode }) => (
-    <p className={`m-0 text-heading text-balance text-foreground ${className}`}>{title}</p>
+    // As mesmas classes do `h1` da `Page` (page-header.tsx), para o título em
+    // texto quebrar linha igual; o `m-0` tira a margem padrão do `p`.
+    <p
+      className={`m-0 text-heading text-balance [overflow-wrap:anywhere] text-foreground ${className}`}
+    >
+      {title}
+    </p>
   );
 }
 
