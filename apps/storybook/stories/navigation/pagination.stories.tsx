@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { Pagination } from "@geminexus/reactify/components/navigation/pagination/pagination";
 import preview from "../../.storybook/preview";
@@ -91,84 +91,31 @@ export const Playground = meta.story({
   render: (args) => <PlaygroundRender {...args} />,
 });
 
-export const Numeros = meta.story({
-  name: "Números",
-  args: { layout: "numbers", page: 5, pageCount: 12 },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'O desenho padrão. A partir de 640px (`sm`), a janela de números com reticências; abaixo disso, anterior, "Página X de Y" e próxima.',
-      },
-    },
-  },
-});
+const variants = [
+  { name: "numbers", args: { page: 5 } },
+  { name: "numbers com showEdges", args: { page: 5, showEdges: true } },
+  { name: "numbers, janela larga", args: { page: 20, pageCount: 40, siblings: 2, boundaries: 2 } },
+  { name: "edges", args: { page: 5, layout: "edges" } },
+  { name: "compact", args: { page: 5, layout: "compact" } },
+  { name: "arrows", args: { page: 5, layout: "arrows" } },
+] satisfies { name: string; args: Partial<React.ComponentProps<typeof Pagination>> }[];
 
-export const NumerosComBordas = meta.story({
-  name: "Números com bordas",
-  args: { layout: "numbers", showEdges: true, page: 5, pageCount: 12 },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`showEdges` põe primeira e última página nas pontas. Elas seguem os números: abaixo de 640px (`sm`) somem com eles.",
-      },
-    },
-  },
-});
-
-export const Bordas = meta.story({
-  args: { layout: "edges", page: 5, pageCount: 12 },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Primeira, anterior, "5 de 12", próxima e última, em toda largura.',
-      },
-    },
-  },
-});
-
-export const Setas = meta.story({
-  args: { layout: "arrows", page: 5, pageCount: 12 },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Só anterior e próxima. O "Página X de Y" fica oculto, mas um leitor de tela o anuncia a cada troca.',
-      },
-    },
-  },
-});
-
-export const Compacta = meta.story({
-  args: { layout: "compact", page: 5, pageCount: 12 },
-  parameters: {
-    docs: {
-      description: { story: 'Anterior, "Página X de Y" e próxima, em toda largura.' },
-    },
-  },
-});
-
-export const JanelaLarga = meta.story({
-  name: "Janela larga",
-  args: { siblings: 2, boundaries: 2, page: 20, pageCount: 40, onPageChange: fn() },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`siblings` (2) são as páginas de cada lado da atual; `boundaries` (2), as coladas em cada ponta. Em 40 páginas, na 20: 1 2 … 18 19 20 21 22 … 39 40.",
-      },
-    },
-  },
-});
-
-export const NoMeio = meta.story({
-  name: "No meio de muitas páginas",
-  args: { page: 10, pageCount: 40, onPageChange: fn() },
+export const Variantes = meta.story({
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {variants.map((variant) => (
+        <div key={variant.name} className="flex flex-col gap-1">
+          <span className="font-mono text-meta text-muted-foreground">{variant.name}</span>
+          <Pagination {...args} {...variant.args} aria-label={`Paginação ${variant.name}`} />
+        </div>
+      ))}
+    </div>
+  ),
 });
 
 export const JanelaLargaColunaEstreita = meta.story({
   name: "Janela larga numa coluna estreita",
+  globals: { viewport: { value: "desktop", isRotated: false } },
   args: {
     siblings: 2,
     boundaries: 2,
@@ -187,13 +134,19 @@ export const JanelaLargaColunaEstreita = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Numa coluna de 384px, a janela larga (`boundaries`, `siblings` e `showEdges`) quebra em linhas centralizadas em vez de vazar da coluna.",
+        story: "Numa coluna de 384px em tela larga, a janela que não cabe vira o resumo.",
       },
     },
   },
+  // A janela segue a largura da peça: cai em anterior, "Página X de Y" e
+  // próxima, com as setas na mesma linha e nada vazando da coluna.
   play: async ({ canvas }) => {
     const column = canvas.getByTestId("coluna");
+    await waitFor(() => expect(canvas.getByText("Página 20 de 48")).toBeVisible());
+    await expect(canvas.queryByRole("button", { name: "Página 19" })).toBeNull();
+    const prev = canvas.getByRole("button", { name: "Página anterior" }).getBoundingClientRect();
+    const next = canvas.getByRole("button", { name: "Próxima página" }).getBoundingClientRect();
+    await expect(next.top).toBe(prev.top);
     await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
   },
 });
@@ -224,7 +177,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          'Classes por parte com `classNames` (`first`, `prev`, `next`, `last`, `page`, `current`, `ellipsis` e `summary`, em `paginationParts`), somadas às do kit, e o texto do `summary` trocado por `slots`: aqui, na variante `edges` (sem números), o botão da primeira página fica em destaque e o resumo vira "Lote 5/12", em peso 500. Em `numbers`, os números e as reticências só aparecem a partir de 640px (`sm`) e o `summary` só abaixo disso. A raiz (o `nav`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Pagination`); no conflito, vence a da instância. O contraste das classes trocadas é de quem as passa.',
+          '`classNames` em `first` e `summary`, e o `summary` trocado por `slots` ("Lote 5/12").',
       },
     },
   },
@@ -277,6 +230,27 @@ export const BordasNoCelular = meta.story({
     for (const button of buttons) await expect(button).toBeVisible();
     const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
     await expect(tops.size).toBe(1);
+    await expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
+  },
+});
+
+export const ResumoLongoNoCelular = meta.story({
+  name: "Resumo longo no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: {
+    layout: "compact",
+    page: 3,
+    pageCount: 14,
+    onPageChange: fn(),
+    slots: { summary: "Faturas 41–60 de 271 · página 3 de 14 · por vencimento" },
+  },
+  // O resumo longo quebra em linhas entre as setas: nenhuma seta desce sozinha.
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation");
+    const prev = canvas.getByRole("button", { name: "Página anterior" }).getBoundingClientRect();
+    const next = canvas.getByRole("button", { name: "Próxima página" }).getBoundingClientRect();
+    await expect(next.top).toBe(prev.top);
+    await expect(next.left).toBeGreaterThan(prev.right);
     await expect(nav.scrollWidth).toBeLessThanOrEqual(nav.clientWidth);
   },
 });

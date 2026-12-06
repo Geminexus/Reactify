@@ -1,4 +1,4 @@
-import { useEffect, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import type { KitDensity, KitRounded } from "../../../foundations/vocabulary";
@@ -10,7 +10,7 @@ import { useControllableState } from "../../../lib/use-controllable-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
-import { useResponsiveValue } from "../../../lib/use-container-display";
+import { useElementSize, useResponsiveValue } from "../../../lib/use-container-display";
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -51,8 +51,9 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
   rounded?: KitRounded;
   /**
    * O desenho (padrão `numbers`):
-   * - `numbers`: janela de números com reticências a partir de `sm` (640px);
-   *   abaixo disso, só anterior, "Página X de Y" e próxima.
+   * - `numbers`: janela de números com reticências a partir de `sm` (640px)
+   *   de tela, se ela cabe na largura da peça; abaixo disso, ou numa coluna
+   *   estreita, só anterior, "Página X de Y" e próxima.
    * - `arrows`: só anterior e próxima; "Página X de Y" fica oculto, mas lido
    *   por leitor de tela (`aria-live`).
    * - `edges`: primeira, anterior, "X de Y", próxima e última.
@@ -82,9 +83,9 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    * (os botões de seta), `page` (cada número que não é o atual), `current`
    * (só a página atual, no lugar de `page`), `ellipsis` (as reticências) e
    * `summary` (o texto "X de Y"). Em `numbers`, os números, as reticências e
-   * as bordas só aparecem a partir de `sm` (640px) e o `summary` só abaixo
-   * dele, por classes responsivas do kit: para vencê-las, use a mesma
-   * variante (`sm:block`).
+   * as bordas só aparecem a partir de `sm` (640px), quando a janela cabe na
+   * peça, e o `summary` no caso contrário, por classes responsivas do kit:
+   * para vencê-las, use a mesma variante (`sm:block`).
    */
   classNames?: ClassNames<PaginationPart>;
   /**
@@ -234,9 +235,28 @@ function StepButton({ label, icon, disabled, rounded, className, onClick }: Step
 }
 
 /**
+ * Se a janela de `numbers` cabe na `nav`: conta os itens (setas, bordas,
+ * números e reticências, todos da largura de um botão de ícone) pela largura
+ * medida da seta anterior e pelo `gap` da lista. A `nav` tem a largura do pai
+ * (`w-full min-w-0`), não a do conteúdo, então trocar a janela pelo resumo não
+ * muda a medida e não oscila. Antes da medida (e no servidor), cabe.
+ */
+function useWindowFits(nav: HTMLElement | null, item: HTMLElement | null, slots: number) {
+  const navSize = useElementSize(nav);
+  const itemSize = useElementSize(item);
+  return useMemo(() => {
+    if (!navSize || !itemSize || !item?.parentElement) return true;
+    const gap = parseFloat(getComputedStyle(item.parentElement).columnGap) || 0;
+    return slots * itemSize.width + (slots - 1) * gap <= navSize.width + 0.5;
+  }, [navSize, itemSize, item, slots]);
+}
+
+/**
  * Paginação por botões, em quatro desenhos (`layout`): `numbers` (janela de
  * números, padrão), `arrows`, `edges` e `compact`. Só `numbers` muda por
- * largura: abaixo de `sm` (640px) cai em anterior, "Página X de Y" e próxima.
+ * largura: abaixo de `sm` (640px) de tela, ou quando a janela não cabe na
+ * largura da peça (uma coluna estreita), cai em anterior, "Página X de Y" e
+ * próxima.
  * A janela de `numbers` aceita `siblings` e `boundaries`, e `showEdges` põe
  * primeira e última nas pontas. Sem `page`, guarda a página sozinha
  * (`defaultPage`, padrão 1).
@@ -302,25 +322,37 @@ export function Pagination(allProps: PaginationProps) {
       );
     }
   }, [frozen]);
+  const isNumbers = layout === "numbers";
+  const hasEdges = layout === "edges" || (isNumbers && showEdges);
+  const windowSlots =
+    isNumbers && pageCount > 1 ? pageWindow(page, pageCount, { siblings, boundaries }) : [];
+  const [prevItem, setPrevItem] = useState<HTMLLIElement | null>(null);
+  // A `nav` (avó da seta) sai do item medido: o `ref` da raiz fica com o app.
+  const nav = prevItem?.parentElement?.parentElement ?? null;
+  // Numa coluna estreita em tela larga, a janela que não cabe cai no resumo,
+  // como abaixo de `sm`: a peça segue a própria largura, não só a da tela.
+  const fits = useWindowFits(nav, prevItem, windowSlots.length + 2 + (hasEdges ? 2 : 0));
   if (pageCount <= 1) return null;
   const step = (className: string | undefined) => cn(sizeClass, className);
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
-  const isNumbers = layout === "numbers";
-  const hasEdges = layout === "edges" || (isNumbers && showEdges);
-  // Em `numbers`, as bordas seguem os números: só a partir de `sm`.
-  const edgeItemClass = isNumbers ? "hidden sm:block" : undefined;
+  // Os números (e, em `numbers`, as bordas) só a partir de `sm`, e só se a
+  // janela cabe; senão, o resumo no lugar deles.
+  const windowClass = fits ? "hidden sm:block" : "hidden";
+  const edgeItemClass = isNumbers ? windowClass : undefined;
 
   const summaryText = () =>
     layout === "edges" ? messages.pageOfShort(page, pageCount) : messages.pageOf(page, pageCount);
   const summaryClass =
-    layout === "arrows" ? "sr-only" : cn("px-2 text-ui tabular-nums", isNumbers && "sm:hidden");
+    layout === "arrows"
+      ? "sr-only"
+      : cn("min-w-0 px-2 text-center text-ui tabular-nums", isNumbers && fits && "sm:hidden");
 
   return (
-    <PaginationRoot aria-label={messages.pagination} {...rest} className={className}>
-      {/* Janela larga numa coluna estreita quebra em linhas centralizadas, em
-          vez de vazar da coluna (o `min-w-0` deixa a lista encolher no `nav`). */}
-      <PaginationContent className="min-w-0 flex-wrap justify-center">
+    <PaginationRoot aria-label={messages.pagination} {...rest} className={cn("min-w-0", className)}>
+      {/* As setas ficam sempre nas pontas, na mesma linha: a janela que não cabe
+          vira o resumo, e o resumo longo quebra em linhas entre elas. */}
+      <PaginationContent className="min-w-0 justify-center">
         {hasEdges && (
           <PaginationItem className={edgeItemClass}>
             <StepButton
@@ -333,7 +365,7 @@ export function Pagination(allProps: PaginationProps) {
             />
           </PaginationItem>
         )}
-        <PaginationItem>
+        <PaginationItem ref={setPrevItem}>
           <StepButton
             label={messages.previousPage}
             icon={icons.prev}
@@ -347,16 +379,16 @@ export function Pagination(allProps: PaginationProps) {
           {renderSlot(slots?.summary, { page, pageCount }, summaryText)}
         </PaginationItem>
         {isNumbers &&
-          pageWindow(page, pageCount, { siblings, boundaries }).map((slot) =>
+          windowSlots.map((slot) =>
             typeof slot === "string" ? (
-              <PaginationItem key={slot} className="hidden sm:block">
+              <PaginationItem key={slot} className={windowClass}>
                 {/* Desabilitada, a reticência esmaece com os botões. */}
                 <PaginationEllipsis
                   className={cn(disabled && "opacity-55", classNames?.ellipsis)}
                 />
               </PaginationItem>
             ) : (
-              <PaginationItem key={slot} className="hidden sm:block">
+              <PaginationItem key={slot} className={windowClass}>
                 <Button
                   variant={slot === page ? "outlined" : "text"}
                   color="neutral"
