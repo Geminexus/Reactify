@@ -33,11 +33,13 @@ fi
 
 cd "$(dirname "$0")/.." || exit 2
 
+# `--exclude=.git`: num `git worktree`, o `.git` é um arquivo com o caminho
+# absoluto do clone principal, fora do versionamento.
 hits=$(grep -rniIE -f <(patterns) . \
   --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=storybook-static \
   --exclude-dir=.cache --exclude-dir=.pnpm-store --exclude-dir=.superpowers \
   --exclude-dir=test-results --exclude-dir=playwright-report --exclude-dir=.git \
-  --exclude=pnpm-lock.yaml | cut -d: -f1,2)
+  --exclude=pnpm-lock.yaml --exclude=.git | cut -d: -f1,2)
 
 if [ -n "$hits" ]; then
   echo "$hits"
