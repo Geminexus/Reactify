@@ -1,0 +1,193 @@
+import { Stepper, stepperParts, type StepperLayout } from "@geminexus/reactify";
+
+import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import assistente from "../../../examples/stepper/assistente.example.tsx?raw";
+import checkout from "../../../examples/stepper/checkout.example.tsx?raw";
+import clicavel from "../../../examples/stepper/clicavel.example.tsx?raw";
+import estados from "../../../examples/stepper/estados.example.tsx?raw";
+import { etapasDoCheckout } from "../../../examples/stepper/etapas";
+import etapas from "../../../examples/stepper/etapas.ts?raw";
+import indicador from "../../../examples/stepper/indicador.example.tsx?raw";
+import layouts from "../../../examples/stepper/layouts.example.tsx?raw";
+import paineis from "../../../examples/stepper/paineis.tsx?raw";
+import porBreakpoint from "../../../examples/stepper/por-breakpoint.example.tsx?raw";
+import rastreio from "../../../examples/stepper/rastreio.example.tsx?raw";
+import validacao from "../../../examples/stepper/validacao.example.tsx?raw";
+
+// O Uso desenha as etapas do checkout; o código traz as props fixas e as dos controles.
+function EtapasDoUso(props: { layout?: StepperLayout; clickable?: boolean | "visited" }) {
+  return (
+    <div className="w-full min-w-0">
+      <Stepper
+        {...props}
+        label="Etapas do pedido"
+        steps={etapasDoCheckout}
+        defaultValue="pagamento"
+      />
+    </div>
+  );
+}
+
+export default defineComponentDoc({
+  name: "Stepper",
+  slug: "stepper",
+  category: "navegacao",
+  summary:
+    "As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir.",
+  thumbnail: (
+    <div className="w-[30rem]">
+      <Stepper label="Etapas do pedido" steps={etapasDoCheckout} defaultValue="pagamento" />
+    </div>
+  ),
+  thumbnailScale: 0.5,
+  usage: {
+    component: EtapasDoUso,
+    codeProps: {
+      label: '"Etapas do pedido"',
+      steps: "etapasDoCheckout",
+      defaultValue: '"pagamento"',
+    },
+    controls: [
+      {
+        prop: "layout",
+        kind: "segment",
+        options: ["horizontal", "compact", "vertical"],
+        initial: "horizontal",
+      },
+      {
+        prop: "clickable",
+        kind: "switch",
+        label: 'clickable="visited"',
+        on: { value: "visited", code: '"visited"' },
+      },
+    ],
+  },
+  api: ["Stepper"],
+  anatomy: {
+    parts: stepperParts,
+    labels: {
+      step: "Etapa",
+      indicator: "Bolinha",
+      label: "Título",
+      description: "Descrição",
+      connector: "Fio entre etapas",
+      panel: "Painel do assistente",
+      actions: "Ações do assistente",
+    },
+    render: (classNames) => (
+      <div className="w-full max-w-[34rem]">
+        <Stepper
+          label="Etapas do pedido"
+          classNames={classNames}
+          defaultValue="entrega"
+          onFinish={() => {}}
+          steps={etapasDoCheckout.slice(0, 3).map((etapa) =>
+            etapa.id === "entrega"
+              ? {
+                  ...etapa,
+                  panel: <p className="text-body">Rua das Acácias, 128 · Campinas, SP.</p>,
+                }
+              : etapa,
+          )}
+        />
+      </div>
+    ),
+  },
+  guide: {
+    props: [
+      {
+        title: "Layout",
+        text: "`horizontal` (o padrão) põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Abaixo de 768px (`md`), os dois empilham em coluna. `vertical` é a coluna com a linha entre as bolinhas, igual em toda largura.",
+        example: exampleRef(
+          "stepper-layouts",
+          { "layouts.tsx": layouts, "etapas.ts": etapas },
+          "wide",
+        ),
+      },
+      {
+        title: "Etapas clicáveis",
+        text: 'Com `clickable="visited"`, as concluídas e a atual viram botão: dá para voltar, não para pular. `true` libera todas e `StepConfig.clickable` vence por etapa. Clique numa etapa anterior.',
+        example: exampleRef(
+          "stepper-clicavel",
+          { "clicavel.tsx": clicavel, "etapas.ts": etapas },
+          "wide",
+        ),
+      },
+      {
+        title: "Erro, indisponível e opcional",
+        text: "`error` troca a bolinha pelo ícone de perigo; `disabled` deixa a bolinha tracejada e o título riscado (não depende só da cor), e a etapa não é clicável nem pode ser a atual; `optional` escreve Opcional sob o título. O fio fica cheio até a etapa atual.",
+        example: exampleRef("stepper-estados", { "estados.tsx": estados }, "wide"),
+      },
+      {
+        title: "Ícone e conteúdo da etapa",
+        text: "`icon` troca o número da bolinha enquanto a etapa não está concluída nem com erro. `content` aparece sob o texto da etapa: aqui, a hora de cada passo da entrega.",
+        example: exampleRef("stepper-rastreio", { "rastreio.tsx": rastreio }),
+      },
+      {
+        title: "Assistente",
+        text: "Com `panel` nas etapas, o Stepper desenha o painel da atual e a linha de ações: Voltar, Continuar e, na última, Concluir (`finishLabel`). O foco vai ao painel novo. O painel em função recebe os controles (`next`, `back`, `goTo`, `finish`): a confirmação leva de volta à entrega sem estado no app.",
+        example: exampleRef(
+          "stepper-assistente",
+          { "assistente.tsx": assistente, "paineis.tsx": paineis },
+          "wide",
+        ),
+      },
+      {
+        title: "Layout por breakpoint",
+        text: 'Com `layout={{ base: "horizontal", lg: "vertical" }}`, abaixo de 1024px (`lg`) as etapas ficam sobre o painel e, acima, em coluna ao lado dele (quando o Stepper passa de 768px). A troca é por JS, porque muda a estrutura da lista: no servidor vale a `base`, e o layout muda na hidratação. Troque a largura na barra do quadro.',
+        example: exampleRef(
+          "stepper-por-breakpoint",
+          { "por-breakpoint.tsx": porBreakpoint, "etapas.ts": etapas },
+          { layout: "app", height: "content" },
+        ),
+      },
+    ],
+    events: [
+      {
+        title: "canAdvance",
+        text: "Roda antes de sair da etapa pelo Continuar e pelo Concluir; `false` segura a etapa. Em `Promise`, o botão fica carregando e outro clique não empilha. Tente avançar com o CEP vazio.",
+        example: exampleRef(
+          "stepper-validacao",
+          { "validacao.tsx": validacao, "paineis.tsx": paineis },
+          "wide",
+        ),
+      },
+    ],
+    slots: [
+      {
+        title: "Bolinha",
+        text: "O slot `indicator` troca o que vai dentro da bolinha e recebe `{ index, status, step }` e o padrão; o kit mantém a bolinha. O slot `content` cobre o bloco de texto inteiro da etapa.",
+        example: exampleRef(
+          "stepper-indicador",
+          { "indicador.tsx": indicador, "etapas.ts": etapas },
+          "wide",
+        ),
+      },
+    ],
+    examples: [
+      {
+        title: "Checkout com pagamento recusado",
+        text: "A etapa de pagamento abre com erro, e o `canAdvance` a segura até a pessoa trocar a forma. Na confirmação, o `onFinish` fecha o pedido com o botão carregando, e o cartão mostra o resultado.",
+        example: exampleRef(
+          "stepper-checkout",
+          { "checkout.tsx": checkout, "paineis.tsx": paineis },
+          "wide",
+        ),
+      },
+    ],
+  },
+  a11y: {
+    keys: [
+      { keys: ["Tab"], action: "Passa pelas etapas clicáveis e pelas ações do assistente." },
+      { keys: ["Enter", "Espaço"], action: "Na etapa clicável, vai a ela." },
+    ],
+    notes: [
+      'As etapas são uma lista com o nome do `label`; a atual traz `aria-current="step"`.',
+      "O estado de cada etapa é lido junto do título (concluída, com erro, indisponível).",
+      "No assistente, o painel é uma região com o nome da etapa e recebe o foco ao trocar de etapa.",
+    ],
+  },
+  related: ["Tabs", "FormBuilder"],
+  whenToUse:
+    "Use para um processo em etapas ordenadas (checkout, cadastro em partes, emissão de fatura).\n\n- Para seções que a pessoa visita em qualquer ordem, use as **Tabs**.\n- Para um formulário curto, uma tela só basta.",
+});
