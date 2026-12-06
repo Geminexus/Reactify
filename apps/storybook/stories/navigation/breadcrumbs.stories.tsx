@@ -84,26 +84,12 @@ export const TextosLongos = meta.story({
   },
 });
 
-export const TrilhaLonga = meta.story({
-  name: "Trilha longa",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Seis níveis com nomes longos: cada link corta com reticências, a trilha quebra linha em vez de rolar e a página atual ocupa a própria linha, cortando só quando não cabe nela.",
-      },
-    },
-  },
-  args: { items: longTrail },
-});
-
 export const TrilhaComNivelSemLink = meta.story({
   name: "Trilha com nível sem link",
   parameters: {
     docs: {
       description: {
-        story:
-          "Um nível do meio sem `href` (uma seção sem página própria) vira texto no tom dos links em repouso, sem hover nem cursor de link: não é link nem página atual. Só o último nível leva `aria-current`. No celular, o último nível curto quebra para a própria linha inteiro, sem corte.",
+        story: "Nível do meio sem `href` vira texto; só o último leva `aria-current`.",
       },
     },
   },
@@ -126,33 +112,12 @@ export const TrilhaComNivelSemLink = meta.story({
   },
 });
 
-export const ComIcones = meta.story({
-  name: "Com ícones",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`icon` em cada nível, antes do rótulo. O ícone fica dentro do link, junto do rótulo (um alvo de clique só), e é decorativo: o nome acessível segue o `label`.",
-      },
-    },
-  },
-  args: {
-    items: [
-      { label: "Início", href: "#inicio", icon: <HomeIcon /> },
-      { label: "Estoque", href: "#estoque", icon: <PackageIcon /> },
-      { label: "Entregas", href: "#estoque/entregas", icon: <TruckIcon /> },
-      { label: "Entrega ENT-3107", icon: <FileTextIcon /> },
-    ],
-  },
-});
-
 export const TrilhaLongaRecolhida = meta.story({
   name: "Trilha longa recolhida",
   parameters: {
     docs: {
       description: {
-        story:
-          "Catálogo de produtos com sete níveis e `maxItems={4}`: ficam o primeiro nível, o botão `…` e os três últimos. O botão abre um menu de links com os níveis do meio, e o Esc devolve o foco a ele.",
+        story: "Sete níveis com `maxItems={4}`: o `…` abre os do meio, e o Esc devolve o foco.",
       },
     },
   },
@@ -175,25 +140,33 @@ export const TrilhaLongaRecolhida = meta.story({
   },
 });
 
-export const SeparadorProprio = meta.story({
-  name: "Separador próprio",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O slot `separator` troca o separador; aqui, uma barra. Em função, recebe `{ index }` (0 no primeiro) e o padrão. Para trocar o ícone em todo o kit, use `icons.separator` no `KitProvider`.",
-      },
-    },
-  },
-  args: { slots: { separator: <span aria-hidden>/</span> } },
+export const Variantes = meta.story({
+  render: (args) => (
+    <div className="flex flex-col gap-6">
+      <Breadcrumbs
+        {...args}
+        aria-label="Trilha com ícones"
+        items={[
+          { label: "Início", href: "#inicio", icon: <HomeIcon /> },
+          { label: "Estoque", href: "#estoque", icon: <PackageIcon /> },
+          { label: "Entregas", href: "#estoque/entregas", icon: <TruckIcon /> },
+          { label: "Entrega ENT-3107", icon: <FileTextIcon /> },
+        ]}
+      />
+      <Breadcrumbs
+        {...args}
+        aria-label="Trilha com separador próprio"
+        slots={{ separator: <span aria-hidden>/</span> }}
+      />
+    </div>
+  ),
 });
 
 export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story:
-          "Classes por parte com `classNames` (`list`, `item`, `link`, `current`, `separator`, `icon` e `ellipsis`, em `breadcrumbsParts`), somadas às do kit: aqui os links ganham sublinhado, a página atual vira negrito, o separador fica mais apagado, os ícones ganham cor e o botão `…` ganha realce. A raiz (o `nav`) segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Breadcrumbs`); no conflito, vence a da instância. O espaço entre itens muda em 640px (`sm`): para vencê-lo, use a mesma variante (`sm:gap-4`). O contraste das classes trocadas é de quem as passa.",
+        story: "`classNames` em seis partes e `className` na raiz.",
       },
     },
   },
