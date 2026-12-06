@@ -1,0 +1,58 @@
+---
+title: Detalhe
+description: O detalhe de um pedido com trilha, carimbo de situação, abas e histórico em lista.
+section: comecar
+group: receitas
+order: 2
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import loja from "../../../../examples/receita-detalhe/loja.tsx?raw";
+import pedido from "../../../../examples/receita-detalhe/pedido.ts?raw";
+import tela from "../../../../examples/receita-detalhe/tela.example.tsx?raw";
+
+A página de um pedido: quem comprou, para onde vai, quanto custa e o que já aconteceu. Avance a situação pelo botão principal e veja o evento entrar no histórico; a trilha volta à lista.
+
+<DocExample
+  title="Detalhe do pedido"
+  example={exampleRef(
+    "receita-detalhe-tela",
+    { "tela.tsx": tela, "pedido.ts": pedido, "loja.tsx": loja },
+    { layout: "app" },
+  )}
+/>
+
+**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece, a ação principal ocupa a largura e os cartões Cliente e Entrega ficam um embaixo do outro. A partir de `md`, os dois dividem a linha. As ações que não cabem ao lado do título vão para o menu "Mais ações".
+
+## 1. A casca
+
+A mesma casca das outras receitas (`loja.tsx`). Com `currentPath="/pedidos/4821"`, o item Pedidos fica ativo: o kit casa o caminho por segmento.
+
+## 2. O cabeçalho
+
+A `Page` monta o cabeçalho inteiro: a trilha em `breadcrumbs`, o código e o carimbo em `meta`, a ação principal e as outras ações. A ação desabilitada diz o motivo; a destrutiva confirma antes.
+
+```tsx
+<Page
+  breadcrumbs={<Breadcrumbs items={[{ label: "Pedidos", href: "/pedidos" }, { label: "#4821" }]} />}
+  title={order.customer}
+  meta={<Chip variant="stamp" density="compact" color={stamp.color}>{stamp.label}</Chip>}
+  primaryAction={{ id: "avancar", label: step.label, onSelect: advance }}
+  actions={[{ id: "cancelar", label: "Cancelar pedido", destructive: true, confirm: { … } }]}
+/>
+```
+
+## 3. As abas e o histórico
+
+As abas vão na prop `tabs` da `Page`, cada uma com o próprio conteúdo e, quando há, a contagem. O histórico é uma `List` do mais novo ao mais antigo: cada evento tem título, autor e hora formatada pelo `useFormat`.
+
+```tsx
+tabs={{
+  label: "Seções do pedido",
+  tabs: [
+    { value: "resumo", label: "Resumo", content: <Summary order={order} /> },
+    { value: "historico", label: "Histórico", count: order.history.length, content: <History /> },
+  ],
+}}
+```

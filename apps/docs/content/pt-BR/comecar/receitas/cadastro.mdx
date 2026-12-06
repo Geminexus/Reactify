@@ -1,0 +1,73 @@
+---
+title: Cadastro
+description: O cadastro de produto em seções, validado por schema, que leva de volta à lista com o produto novo.
+section: comecar
+group: receitas
+order: 3
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import loja from "../../../../examples/receita-cadastro/loja.tsx?raw";
+import produto from "../../../../examples/receita-cadastro/produto.ts?raw";
+import tela from "../../../../examples/receita-cadastro/tela.example.tsx?raw";
+
+O cadastro de um produto: identificação, preço e estoque, canais de venda e fotos. Envie vazio para ver as mensagens; preenchido, o produto entra no topo da lista.
+
+<DocExample
+  title="Novo produto"
+  example={exampleRef(
+    "receita-cadastro-tela",
+    { "tela.tsx": tela, "produto.ts": produto, "loja.tsx": loja },
+    { layout: "app" },
+  )}
+/>
+
+**Onde a tela muda.** Abaixo do breakpoint `md` (768px), a lateral vira menu, a `BottomNav` aparece e os campos se empilham: um por linha, e preço, custo e estoque dois a dois. A partir de `md`, cada campo ocupa o `colSpan` dele na grade de 12 colunas, e os canais de venda ficam em linha.
+
+## 1. A casca
+
+A mesma casca das outras receitas (`loja.tsx`), com a página em `width="narrow"`: o formulário não estica na tela larga.
+
+## 2. Os dados
+
+O schema Zod é o contrato: valida, dá as mensagens e tipa o `onSubmit`. As seções dizem a ordem dos campos e o `colSpan` de cada um, por breakpoint.
+
+```ts
+export const productSections: FormSection<NewProduct>[] = [
+  {
+    title: "Preço e estoque",
+    fields: [
+      { name: "price", type: "currency", label: "Preço de venda", colSpan: { base: 6, md: 3 } },
+      {
+        name: "stock",
+        type: "number",
+        label: "Estoque",
+        suffix: "un.",
+        colSpan: { base: 6, md: 3 },
+      },
+    ],
+  },
+];
+```
+
+## 3. As ações
+
+O `FormBuilder` desenha o botão de enviar (`submitLabel`) e mostra "enviando" enquanto o `onSubmit` corre. As outras ações vão em `actions`, que recebe `submitting` para travar o Cancelar durante o envio.
+
+```tsx
+<FormBuilder
+  schema={productSchema}
+  sections={productSections}
+  actions={({ submitting }) => (
+    <Button variant="text" disabled={submitting} onClick={onCancel}>
+      Cancelar
+    </Button>
+  )}
+  submitLabel="Cadastrar produto"
+  onSubmit={async (product) => {
+    await api.createProduct(product);
+    navigate("/produtos");
+  }}
+/>
+```
