@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, FormSections, toast } from "@geminexus/reactify";
+import { Button, FormSections, createKitErrorMap, toast, useKit } from "@geminexus/reactify";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 
 import { customerSchema, customerSections, type Customer } from "./cliente";
@@ -14,9 +15,12 @@ const emptyCustomer: Customer = {
 };
 
 export default function AppCustomerForm() {
+  // O mapa de erros do kit põe as mensagens do zod no idioma do provider.
+  const { messages, locale } = useKit();
+  const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
   // O formulário é do app: o resolver, o envio e o botão.
   const form = useForm<Customer>({
-    resolver: zodResolver(customerSchema),
+    resolver: zodResolver(customerSchema, { error: errorMap }),
     defaultValues: emptyCustomer,
   });
   const save = async (customer: Customer) => {

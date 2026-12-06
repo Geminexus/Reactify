@@ -1,5 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormSections, type FormSection, type FormSectionsProps } from "@geminexus/reactify";
+import {
+  FormSections,
+  createKitErrorMap,
+  useKit,
+  type FormSection,
+  type FormSectionsProps,
+} from "@geminexus/reactify";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -37,8 +44,10 @@ const deliverySections: FormSection<Delivery>[] = [
 const delivery: Delivery = { receiver: "Marina Lopes", zipCode: "50030230", window: "Manhã" };
 
 function DeliverySections(props: Pick<FormSectionsProps<Delivery>, "readonly" | "disabled">) {
+  const { messages, locale } = useKit();
+  const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
   const form = useForm<Delivery>({
-    resolver: zodResolver(deliverySchema),
+    resolver: zodResolver(deliverySchema, { error: errorMap }),
     defaultValues: delivery,
   });
   return (

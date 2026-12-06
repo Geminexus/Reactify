@@ -1,15 +1,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, FormSections, toast } from "@geminexus/reactify";
+import { Button, FormSections, createKitErrorMap, toast, useKit } from "@geminexus/reactify";
 import { PencilIcon } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { customerSchema, customerSections, savedCustomer, type Customer } from "./cliente";
 
 export default function EditCustomer() {
+  // O mapa de erros do kit põe as mensagens do zod no idioma do provider.
+  const { messages, locale } = useKit();
+  const errorMap = useMemo(() => createKitErrorMap(messages, locale), [messages, locale]);
   const [editing, setEditing] = useState(false);
   const form = useForm<Customer>({
-    resolver: zodResolver(customerSchema),
+    resolver: zodResolver(customerSchema, { error: errorMap }),
     defaultValues: savedCustomer,
   });
   const save = async (customer: Customer) => {
