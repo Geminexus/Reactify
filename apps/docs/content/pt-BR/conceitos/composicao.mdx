@@ -1,0 +1,67 @@
+---
+title: Composição
+description: Troque o elemento de uma peça com render, ponha uma peça dentro de outra e deixe o conteúdo agir na peça que o abriga.
+section: conceitos
+order: 3
+---
+
+import { RenderInspector } from "../../../app/foundations/composition-blocks";
+import { exampleRef } from "../../../app/doc/define";
+import { DocExample } from "../../../app/site/doc-example";
+import conteudo from "../../../examples/composicao/conteudo.example.tsx?raw";
+import elemento from "../../../examples/composicao/elemento.example.tsx?raw";
+import funcao from "../../../examples/composicao/funcao.example.tsx?raw";
+import gatilho from "../../../examples/composicao/gatilho.example.tsx?raw";
+
+As peças feitas sobre o Base UI aceitam `render`: ele troca o elemento que a peça desenha sem perder o comportamento nem o visual. Para navegar, prefira `href`, que passa pelo link do app; para mudar o visual, `variant`, `color` e `density`.
+
+## O que vai para o DOM
+
+O mesmo Button em três elementos. O visual não muda; no `<span>`, o Base UI põe o papel e o foco de botão.
+
+<RenderInspector />
+
+## Elemento
+
+`render={<a … />}`: a peça junta as props dela (classe, ARIA, eventos) às do elemento e desenha o elemento. Fora de um `<button>`, passe `nativeButton={false}`. Aqui o `<a download>` baixa os pedidos, coisa que o `href` do Button não faz.
+
+<DocExample
+  title="Botão que baixa um arquivo"
+  example={exampleRef("composicao-elemento", { "elemento.tsx": elemento })}
+/>
+
+## Função
+
+`render={(props, state) => …}` quando o elemento depende do estado da peça. Espalhe sempre as `props`: sem elas, somem o foco, o teclado e o ARIA. O primitivo `Toggle` entrega `state.pressed`, e o ícone muda sem `useState`.
+
+<DocExample
+  title="Fixar no topo"
+  example={exampleRef("composicao-funcao", { "funcao.tsx": funcao })}
+/>
+
+```tsx
+render={(props, state) => (
+  <button {...props} type="button">
+    <PinIcon aria-hidden className={state.pressed ? "fill-current" : undefined} />
+    {state.pressed ? "Fixado no topo" : "Fixar no topo"}
+  </button>
+)}
+```
+
+## Peça dentro de peça
+
+As sobreposições usam o `render` por dentro: o `trigger` do Popover e o filho do Tooltip viram o próprio gatilho, sem um `<button>` a mais em volta.
+
+<DocExample
+  title="Barra da lista de pedidos"
+  example={exampleRef("composicao-gatilho", { "gatilho.tsx": gatilho })}
+/>
+
+## O conteúdo controla a peça
+
+O conteúdo de dentro age na peça que o abriga sem estado no app: o `Dialog` e o `Popover` aceitam `children` como função e entregam `close`. Escolha a transportadora e o diálogo fecha.
+
+<DocExample
+  title="Trocar a transportadora"
+  example={exampleRef("composicao-conteudo", { "conteudo.tsx": conteudo })}
+/>

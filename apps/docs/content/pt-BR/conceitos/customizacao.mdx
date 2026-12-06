@@ -1,16 +1,169 @@
 ---
 title: Customização em camadas
-description: Ajuste o kit por tokens, padrões, props e partes, sem fork.
+description: Seis camadas, do app inteiro à peça própria, cada uma mudando a mesma tela de pedidos. Nenhuma pede fork.
 section: conceitos
-order: 1
+order: 2
 ---
 
-## As quatro camadas
+import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
+import { DocExample } from "../../../app/site/doc-example";
+import padroesDados from "../../../examples/customizacao/padroes.ts?raw";
+import padroes from "../../../examples/customizacao/padroes.example.tsx?raw";
+import partes from "../../../examples/customizacao/partes.example.tsx?raw";
+import pedidos from "../../../examples/customizacao/pedidos.ts?raw";
+import porBreakpoint from "../../../examples/customizacao/por-breakpoint.example.tsx?raw";
+import primitivos from "../../../examples/customizacao/primitivos.example.tsx?raw";
+import instancia from "../../../examples/customizacao/props.example.tsx?raw";
+import resumo from "../../../examples/customizacao/slots.example.tsx?raw";
+import tela from "../../../examples/customizacao/tela.tsx?raw";
+import tema from "../../../examples/customizacao/tema.example.tsx?raw";
 
-Cada camada vence a de cima: tokens do tema, padrões do app no `KitDefaults`, props da instância e classes por parte em `classNames`.
+A mesma tela de pedidos, ajustada camada por camada, da mais ampla à mais local. A camada mais ampla que resolve é a certa: a cor do app vai no tema, não numa classe em cada botão.
 
-## Quando usar cada uma
+| Camada                        | Onde                                              | Alcance                  |
+| ----------------------------- | ------------------------------------------------- | ------------------------ |
+| 1. Tokens e tema              | `--brand` e os tokens no CSS, `ThemeScope`        | o app ou um trecho       |
+| 2. Padrões                    | `defaults` do `KitProvider`, `KitDefaults`        | o app ou um trecho       |
+| 3. Props                      | `variant`, `color`, `density`, `rounded`, `hide`… | um uso                   |
+| 4. `className` e `classNames` | a raiz e cada parte de dentro                     | um uso ou os padrões     |
+| 5. `slots`                    | o conteúdo de uma parte                           | um uso ou os padrões     |
+| 6. Primitivos                 | `@geminexus/reactify/primitives`                  | a peça que o kit não tem |
 
-- **Tokens** mudam a marca do app inteiro.
-- **Padrões** fixam a densidade ou a variante de uma peça em todo lugar.
-- **Partes** acertam um detalhe de uma tela só.
+<Details>
+<Summary>Qual camada usar</Summary>
+
+Percorra de cima para baixo e pare no primeiro "sim".
+
+1. **Muda a cor, o raio ou a sombra do app ou de uma área?** Tokens e tema.
+2. **Muda o mesmo em muitos usos?** Padrões: `defaults` no `KitProvider` para o app, `KitDefaults` para um trecho.
+3. **Muda um uso só?** A prop na instância.
+4. **Muda o estilo de uma parte de dentro (o título do Card, o rótulo do Chip)?** `classNames`, com a chave da parte; a posição e a largura, `className`.
+5. **Muda o conteúdo de uma parte (o resumo da paginação, o título da confirmação)?** `slots`.
+6. **A peça não existe ou não serve?** Monte com os primitivos.
+
+Os ícones que o kit desenha (fechar, ✓, setas) trocam por papel no `icons` do `KitProvider`; textos, idioma e moeda vão em `messages`, `locale` e `currency`. Não use `className` com cor ou tamanho solto (`bg-blue-600`, `text-[13px]`) para o que um token ou uma prop resolve, nem copie o componente para mudar um padrão.
+
+</Details>
+
+## 1. Tokens e tema
+
+Uma variável muda a marca: o kit deriva dela a primária, o contorno e o foco nos dois temas. No app, `--brand` vai no `:root` do CSS; para um trecho, no `ThemeScope`. Os papéis de cor e o contraste de cada par estão em [Cor](/estilos/cor).
+
+<DocExample
+  title="Cor da marca"
+  example={exampleRef(
+    "customizacao-tema",
+    { "tema.tsx": tema, "tela.tsx": tela, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+## 2. Padrões
+
+Os padrões trocam o que a peça usa quando o uso não diz, sem tocar em cada uso. A tela é a mesma: troque os padrões no exemplo e veja a densidade, os botões, os filtros e o cabeçalho do cartão mudarem.
+
+<DocExample
+  title="Padrões do app"
+  example={exampleRef(
+    "customizacao-padroes",
+    { "padroes.tsx": padroes, "padroes.ts": padroesDados, "tela.tsx": tela, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+`global` leva o vocabulário comum; a chave de cada peça leva as props dela, `className`, `classNames` e `slots`. Chave, parte ou valor desconhecido não compila. Um `KitDefaults` dentro de outro mescla chave a chave.
+
+### Por breakpoint
+
+Os padrões aceitam o mesmo formato das props: `T | { base, sm, md, lg, xl, mobile }`. O exemplo abre no celular: ali o cartão, os filtros e a lista ficam compactos; troque a largura na barra para ver a lista voltar ao respiro a partir de `lg`.
+
+<DocExample
+  title="Densidade por breakpoint"
+  example={exampleRef(
+    "customizacao-por-breakpoint",
+    { "por-breakpoint.tsx": porBreakpoint, "tela.tsx": tela, "pedidos.ts": pedidos },
+    { layout: "wide", width: "mobile" },
+  )}
+/>
+
+```tsx
+const responsiveDefaults: KitDefaults = {
+  Card: { density: { mobile: "compact" } },
+  ChipGroup: { density: { mobile: "compact" } },
+  List: { density: { base: "compact", lg: "comfortable" } },
+};
+```
+
+O valor escrito no uso vence o padrão inteiro; só `{ mobile: v }` compõe com o padrão em vigor (vale `v` no celular e, acima, o padrão).
+
+## 3. Props
+
+A prop escrita no uso vence o padrão; o que ela não diz continua vindo dele. Aqui os padrões pedem botões `tonal` em pílula, e "Novo pedido" diz `flat`, `primary` e `md`. No celular, "Imprimir etiquetas" some (`hide="mobile"`) e "Exportar" fica só ícone.
+
+<DocExample
+  title="A instância vence o padrão"
+  example={exampleRef(
+    "customizacao-props",
+    { "props.tsx": instancia, "padroes.ts": padroesDados, "tela.tsx": tela, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+`hide` vale em toda peça do kit (`hide`, `hide="md"`, `hide="mobile"` ou um objeto por breakpoint) e é visual: o elemento segue montado. Num elemento seu, use o `hideClass` de `helpers`.
+
+## 4. `className` e `classNames`
+
+`className` vai na raiz; `classNames`, nas partes de dentro, uma chave por parte. As classes somam às do kit e, no conflito, a sua vence. Nas peças com estado, a parte aceita uma função do estado; e o estado sai também em `data-*` estáveis, para estilizar só por CSS. Clique em "A despachar" e num pedido.
+
+<DocExample
+  title="Classes por parte e por estado"
+  example={exampleRef(
+    "customizacao-partes",
+    { "partes.tsx": partes, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+```tsx
+classNames={{ label: ({ selected }) => (selected ? "font-semibold" : undefined) }}
+```
+
+```tsx
+classNames={{
+  item: "data-selected:ring-2 data-selected:ring-primary",
+  details: "font-medium text-foreground",
+}}
+```
+
+Cada peça exporta as partes (`cardParts`, `listParts`) e os `data-*` (`chipStates`, `listStates`); a aba Partes da página de API de cada uma os lista. Os `data-*` são contrato: não mudam de nome entre versões menores. Use tokens (`border-border`, `text-primary`), não valor solto.
+
+## 5. `slots`
+
+`slots` troca o conteúdo de uma parte; o elemento em volta, o papel e o foco ficam com o kit. Em função, o slot recebe as variáveis da parte e o `renderDefault`, que desenha o padrão. Aqui o resumo da paginação conta pedidos em vez de páginas.
+
+<DocExample
+  title="Resumo da paginação"
+  example={exampleRef(
+    "customizacao-slots",
+    { "slots.tsx": resumo, "pedidos.ts": pedidos },
+    { layout: "wide" },
+  )}
+/>
+
+`null` deixa a parte sem conteúdo e `undefined` conta como não passado. Têm slots a confirmação, o `Markdown`, a `DataTable`, a `Pagination`, o `Stepper` e o `QueryState`: a aba Slots da API diz quais.
+
+## 6. Primitivos
+
+Quando a peça não existe, monte com os primitivos. Eles seguem o tema, os tokens e o `className`, mas não leem os padrões nem o vocabulário. Marque os itens separados.
+
+<DocExample
+  title="Conferência da separação"
+  example={exampleRef("customizacao-primitivos", { "primitivos.tsx": primitivos })}
+/>
+
+## Precedência
+
+- **Props, configuráveis e `slots` substituem:** vence a prop do uso, depois o `KitDefaults` mais interno, os de fora, os `defaults` do `KitProvider` e o padrão da peça. A chave da peça vence a `global` no mesmo nível.
+- **`className` e `classNames` somam:** dos `defaults` do provider para os `KitDefaults` de fora para dentro e, por último, a instância; no conflito, vence a mais interna.
+- **Tokens:** vale o escopo mais próximo (`ThemeScope`, `.light`, `.dark`).

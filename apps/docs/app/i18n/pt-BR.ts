@@ -228,6 +228,29 @@ export interface FoundationsMessages {
       areas: Record<ContrastArea, string>;
     };
   };
+  /** O quadro de props da página de Vocabulário (`conceitos/vocabulario.mdx`). */
+  vocabulary: {
+    /** O nome de cada grupo de escolha do quadro. */
+    pickers: { variant: string; color: string; density: string; rounded: string };
+    /** Nome da área com as peças desenhadas pelas escolhas. */
+    preview: string;
+    /** Os textos das peças de amostra. */
+    sample: { action: string; chip: string; cardTitle: string; cardBody: string };
+    /** O título do trecho de código das escolhas. */
+    code: string;
+    /** Nome da tabela de tons e variantes quando ela rola de lado. */
+    grid: string;
+  };
+  /** O inspetor do `render` da página de Composição (`conceitos/composicao.mdx`). */
+  composition: {
+    /** Nome da tabela. */
+    caption: string;
+    columns: { written: string; element: string; dom: string };
+    /** O rótulo do botão de amostra. */
+    sample: string;
+    /** Antes de o navegador desenhar (HTML pré-renderizado). */
+    pending: string;
+  };
 }
 
 /** A página de um componente (`ComponentDocPage`) e as peças dela. */
@@ -404,6 +427,29 @@ export const ptBR: SiteMessages = {
           tones: "Tons sólidos e contornos",
         },
       },
+    },
+    vocabulary: {
+      pickers: {
+        variant: "Variante",
+        color: "Cor",
+        density: "Densidade",
+        rounded: "Arredondamento",
+      },
+      preview: "Peças com as props escolhidas",
+      sample: {
+        action: "Emitir fatura",
+        chip: "Só as pagas",
+        cardTitle: "Fatura 0042",
+        cardBody: "Papelaria Modelo · vence em 10 de dezembro",
+      },
+      code: "As props escolhidas",
+      grid: "Tons e variantes, role para os lados",
+    },
+    composition: {
+      caption: "O mesmo Button em três elementos",
+      columns: { written: "Você escreve", element: "Na tela", dom: "Vai para o DOM" },
+      sample: "Ver pedido 4821",
+      pending: "…",
     },
   },
   catalog: { apiOnly: "API", memberOf: (title) => `Em ${title}` },
