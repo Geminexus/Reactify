@@ -5,12 +5,8 @@ import type { z } from "zod";
 import { Button } from "../actions/button/button";
 import type { FormSection } from "./form-sections";
 import { hiddenPaths, isHiddenPath, resolveSections, sectionNamedEntries } from "./form-visibility";
-import {
-  FormBody,
-  type FormActions,
-  type FormBuilderPart,
-  type FormBuilderProps,
-} from "./form-builder";
+import { FormBody } from "./form-body";
+import type { FormActions, FormBuilderPart, FormBuilderProps } from "./form-builder";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import { useFormController, type FormController } from "./use-form-controller";
 import { Stepper } from "../navigation/stepper/stepper";
