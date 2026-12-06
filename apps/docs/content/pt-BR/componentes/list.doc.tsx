@@ -66,6 +66,9 @@ export default defineComponentDoc({
   },
   api: ["List", "ListItem"],
   anatomy: {
+    // A List é `@container`: com largura fixa, o HTML pré-renderizado já sai
+    // na largura certa (sem ela, a peça só ganha largura ao hidratar).
+    width: 520,
     parts: listParts,
     labels: {
       item: "Cada item (linha ou cartão)",
