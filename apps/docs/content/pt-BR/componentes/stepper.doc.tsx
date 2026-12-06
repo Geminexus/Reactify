@@ -17,14 +17,13 @@ import validacao from "../../../examples/stepper/validacao.example.tsx?raw";
 // O Uso desenha as etapas do checkout; o código traz as props fixas e as dos controles.
 function EtapasDoUso(props: { layout?: StepperLayout; clickable?: boolean | "visited" }) {
   return (
-    <div className="w-full min-w-0">
-      <Stepper
-        {...props}
-        label="Etapas do pedido"
-        steps={etapasDoCheckout}
-        defaultValue="pagamento"
-      />
-    </div>
+    <Stepper
+      {...props}
+      label="Etapas do pedido"
+      steps={etapasDoCheckout}
+      defaultValue="pagamento"
+      className="w-full"
+    />
   );
 }
 

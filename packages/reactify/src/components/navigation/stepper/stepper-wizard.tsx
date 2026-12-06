@@ -13,6 +13,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { useVisited } from "../../../hooks/use-visited";
 import { Button } from "../../actions/button/button";
 import type { StepConfig, StepperControls, StepperLayout, StepperPart } from "./stepper";
+import { stepperRootClass } from "./stepper-parts";
 
 interface StepperWizardProps {
   steps: ReadonlyArray<StepConfig>;
@@ -167,7 +168,11 @@ export function StepperWizard({
   return (
     // O vertical põe as etapas ao lado do painel quando o contêiner passa de
     // md; abaixo disso, e nos outros layouts, empilha.
-    <div {...rest} data-slot="stepper" className={cn(vertical && "@container", className)}>
+    <div
+      {...rest}
+      data-slot="stepper"
+      className={cn(stepperRootClass, vertical && "@container", className)}
+    >
       <div
         className={cn(
           "flex flex-col gap-5",

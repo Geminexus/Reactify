@@ -17,7 +17,7 @@ import { observeResize, resizeBatch } from "../../../lib/resize-store";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
-import { LinearStep, VerticalSteps } from "./stepper-parts";
+import { LinearStep, VerticalSteps, stepperRootClass } from "./stepper-parts";
 import { StepperWizard } from "./stepper-wizard";
 
 export interface StepConfig {
@@ -459,7 +459,7 @@ export function Stepper(allProps: StepperProps) {
   // No assistente, a raiz (com as props nativas) envolve cabeçalho e painel.
   const headerRoot: ComponentProps<"div"> & { "data-slot": string } = wizard
     ? { "data-slot": "stepper-header" }
-    : { ...rest, "data-slot": "stepper", className };
+    : { ...rest, "data-slot": "stepper", className: cn(stepperRootClass, className) };
   const wrap = (header: ReactNode) =>
     wizard ? (
       <StepperWizard
