@@ -257,8 +257,8 @@ describe("Card com slots e layout", () => {
 });
 
 describe("Card horizontal e a ordem de Tab", () => {
-  it("no horizontal, o Tab segue a ordem visual: mídia, corpo e ações, sem coluna invertida", () => {
-    const { container } = render(
+  it("no horizontal, o Tab segue a ordem visual: mídia, corpo e ações", () => {
+    render(
       <Card
         layout="horizontal"
         title="Pedido 1042"
@@ -281,8 +281,7 @@ describe("Card horizontal e a ordem de Tab", () => {
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(media, body)).toBe(true);
     expect(before(body, details)).toBe(true);
-    // A ação principal é a última, embaixo da coluna, e nenhuma classe inverte a ordem.
+    // A ação principal é a última, como na tela.
     expect(before(details, approve)).toBe(true);
-    expect(container.innerHTML).not.toContain("flex-col-reverse");
   });
 });

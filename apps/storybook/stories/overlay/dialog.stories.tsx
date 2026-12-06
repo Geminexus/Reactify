@@ -476,6 +476,18 @@ export const Celular = meta.story({
     },
   },
   render: Playground.input.render,
+  // As ações empilham no celular: a principal (a última no DOM) fica embaixo,
+  // na mesma ordem em que o Tab percorre.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await body.findByRole("dialog", { name: "Renomear projeto" });
+    const buttons = within(dialog).getAllByRole("button", { name: /Cancelar|Salvar/ });
+    const secondary = buttons[0].getBoundingClientRect();
+    const primary = buttons[buttons.length - 1].getBoundingClientRect();
+    await expect(primary.top).toBeGreaterThanOrEqual(secondary.bottom);
+  },
 });
 
 export const CelularComoDialog = meta.story({
