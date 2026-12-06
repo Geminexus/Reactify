@@ -110,7 +110,8 @@ const { pathname } = useLocation();
 ```
 
 Sem o provider o kit funciona (textos pt-BR, `<a href>`), mas `confirm()`
-rejeita. Props:
+rejeita. `Page` (e as demais peças) também não exigem o `AppShell`: numa tela sem
+shell, ponha o `Page` direto no corpo da rota. Props:
 
 - `locale`: formatação (números, moeda, datas, ordenação, validação, campo de
   data) e, quando há catálogo (pt-BR e en-US), os textos do kit. Outro
@@ -193,6 +194,13 @@ alternativa.
   dois conflitos de nome, a raiz traz o `disabledReason` das ações e o
   `ColSpan` da grade (`Row`/`Col`); os outros seguem nos subcaminhos
   (`shell/nav/nav`, `form/field-types`).
+- Tipos de config que a raiz exporta, para tipar colunas, ações e campos:
+  `ColumnConfig`, `ActionConfig`, `ChipAppearance`, `ConfirmOptions`,
+  `FormSection`, `FormEntry` (campo, `repeat` ou `content`), `FieldConfig`
+  (e `TextFieldConfig`, `SelectFieldConfig`…, um por campo), `FieldType`,
+  `FieldOption`, `ContentEntry`, `RepeatConfig`, `CustomFieldProps`,
+  `FormBuilderProps`, `FormBuilderHandle`, `FileFieldItem`, `ExistingFile`,
+  `DateRangeValue`, `Rule`, `RuleOptions`, `MaskPreset` e `MaskPattern`.
 - `@geminexus/reactify/components/<seção>/<nome>/<arquivo>`: o mesmo módulo,
   pelo caminho dele dentro de `dist/components/` do pacote
   (`actions/button/button`, `content/chip/chip-group`, `shell/row/row` para
@@ -846,6 +854,56 @@ const [dirty, setDirty] = useState(false);
 </Page>;
 ```
 
+Formato da config (`FormSection<Valores>[]`, de `sections`): cada seção é
+`{ id?, title?, description?, collapsible?, show?, fields, sections? }`, e
+cada entrada de `fields` é um `FieldConfig`, `{ type: "repeat", name, fields }`
+ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
+do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
+`disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
+`number`, `currency`, `secret`, `otp`, `select`, `autocomplete`, `checkbox`,
+`switch`, `radio`, `slider`, `date` e `file`; os extras de cada um:
+
+- `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
+  `clearable`. `textarea`: `rows`, `maxRows`, `counter`.
+- `number`: `min`, `max`, `step`, `precision`. `currency`: `currency` (padrão
+  a do provider); o valor é um número.
+- `select`, `autocomplete`, `radio` e `checkbox` em grupo: `options`, que
+  aceita `{ value, label, description?, disabled?, group? }`, textos puros ou
+  objetos da API (`optionLabel` e `optionValue`); `multiple` (`select` e
+  `autocomplete`), `inline` (`radio` e `checkbox`).
+- `date`: `min`, `max`, `range`, `valueFormat` (`"date"` ou `"iso"`);
+  `file`: `accept`, `maxSize`, `maxFiles`, `multiple`, `upload`; `otp`: `length`
+  (obrigatório); `slider`: `min`, `max`, `step`, `range`.
+
+`mask` é um preset (`cpf`, `cnpj`, `phone`, `cep`; a lista é `maskPresets`),
+um padrão (`#` dígito, `A` letra, `X` qualquer) ou uma função. **O valor que
+vai ao schema e ao `onSubmit` é só o que foi digitado, sem a máscara**
+(`"11987654321"`, não `"(11) 98765-4321"`), a menos que `preserveMask: true`.
+Valide com `rules.phone()` (aceita o valor cru e o mascarado), nunca com uma
+regex do formato mascarado, que reprova todo envio. As regras de `rules`
+estão em "Helpers".
+
+Mensagens: o `FormBuilder` aplica o mapa de erros do kit (no idioma do
+`locale`) a todo schema, então não escreva mensagem para tradução: um
+`z.email()` ou `rules.cpf()` já sai em pt-BR. A mensagem escrita na regra do Zod vence o mapa
+(`z.string().min(3, "Mínimo de 3 letras")`, ou `{ error: "…" }` no Zod 4). O
+texto vazio chega como `undefined`: a mensagem de campo obrigatório é a do
+tipo (`z.string({ error: "Informe o nome" })`) ou a do mapa.
+
+```tsx
+const schema = z.object({
+  name: z.string({ error: "Informe o nome" }).min(3, "Mínimo de 3 letras"),
+  phone: rules.phone({ required: false }),
+  kind: z.enum(["person", "company"], { error: "Escolha o tipo" }),
+});
+const fields: FieldConfig<z.infer<typeof schema>>[] = [
+  { type: "text", name: "name", label: "Nome", colSpan: 6 },
+  { type: "text", name: "phone", label: "Telefone", mask: "phone", colSpan: 6 },
+  { type: "radio", name: "kind", label: "Tipo", options: ["person", "company"] },
+];
+<FormBuilder schema={schema} fields={fields} onSubmit={save} submitLabel="Salvar" />;
+```
+
 Para uma seção só, sem título, `fields` dispensa `sections`. `disabled` e
 `readonly` valem para o formulário todo (cada campo também aceita o seu;
 `disabled` do campo pode ser função dos valores). `colSpan` aceita um número
@@ -986,7 +1044,29 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
 
 - Colunas (`ColumnConfig`): sem `type`, texto. Os outros tipos são `number`
   (`format`, `fractionDigits`), `date`, `status` (`statuses`), `actions` e
-  `custom`. O `accessor` é o valor que ordena, filtra e busca; o `cell` só
+  `custom`. Cada um:
+  - `number`: o `accessor` devolve um `number`. `format` vale `integer`
+    (padrão), `decimal`, `percent` (recebe a fração, `0.125` é "12,5%"),
+    `currency` (a `currency` do `KitProvider`, `BRL` por padrão),
+    `duration` (milissegundos) ou `compact`; `fractionDigits` só em
+    `decimal` e `percent`.
+  - `date`: o `accessor` devolve `Date`, timestamp ou texto ISO 8601
+    (`"2026-03-09"` ou com hora). `format` vale `datetime` (padrão), `date`
+    ou `time`.
+  - `status`: `statuses` é `Record<valor, { label, color, icon?, loading? }>`,
+    com a chave igual ao valor (como texto) que o `accessor` devolve. `color`
+    é um tom do kit (`primary`, `neutral`, `info`, `progress`, `success`,
+    `warning`, `danger`, `destructive`) ou uma cor CSS. Valor fora do mapa
+    derruba a tabela com erro: cubra todos.
+  - `actions`: `actions: (item) => ActionConfig[]`. A tabela desenha o
+    `ActionMenu` da linha sozinha. `ActionConfig` é
+    `{ id, label, onSelect, icon?, show?, disabled?, destructive?, confirm? }`;
+    `disabled` aceita `true` ou o motivo em texto; `confirm` é `{ title,
+description?, confirmLabel? }` e roda antes do `onSelect`; `href` no
+    lugar do `onSelect` faz da ação um link.
+  - `custom`: `cell: (item) => ReactNode` obrigatório.
+
+  O `accessor` é o valor que ordena, filtra e busca; o `cell` só
   troca o desenho. No cliente, as colunas de dado ordenam por padrão
   (`sortable: false` desliga), e `sort: (a, b) => número` dá o comparador
   próprio. `align` (`start`, `center` ou `end`; padrão `end` em `number`)
@@ -994,6 +1074,7 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
   faz do texto um link. Filtro ou ordem no estado com chave que não é o `id` de uma coluna,
   e ordem por coluna que não ordena, são ignorados com aviso em dev: na
   tabela, a coluna é o contrato.
+
 - Servidor: `mode="server"` pede `state`, `onStateChange` e `total`, e
   `items` é só a página. Só a coluna com `sortable: true` ordena: a troca
   chega em `state.sort` e volta à página 1. A tabela não corrige a página
@@ -1478,7 +1559,14 @@ celular, passe
 `@geminexus/reactify/helpers` (e a raiz) traz:
 
 - `cn`: classes, ciente da escala do kit (nunca use o pacote `cn`);
-- `rules`, `applyMask`, `unmask`, `maskPresets`, `createKitErrorMap`;
+- `rules`, `applyMask`, `unmask`, `maskPresets`, `createKitErrorMap`.
+  `rules` são regras Zod prontas, uma por preset de máscara: `rules.cpf`,
+  `rules.cnpj` (aceita o alfanumérico), `rules.phone` (10 ou 11 dígitos, com
+  DDD) e `rules.cep`. Cada uma é uma função que devolve um `z.ZodString`:
+  `rules.cpf()`, `rules.cpf({ message: "CPF inválido" })` ou
+  `rules.cpf({ required: false })` (já vem `.optional()`; aceita `""` e
+  `undefined`). Aceita o valor cru ou o mascarado completo. `maskPresets` é
+  `["cpf", "cnpj", "phone", "cep"]`, os mesmos nomes do `mask` do campo;
 - formatadores: `formatNumber`, `formatDate`, `formatBytes`, `formatCount`,
   `formatMoney`, `compareText`; `useFormat` (já ligado ao `locale` e à
   `currency` do provider). `toLocalDate(valor)` aceita `Date`, timestamp ou
