@@ -40,7 +40,8 @@ function BotaoDoFim() {
   );
 }
 
-// O Uso desenha a drawer na casca da loja; o código mostra só as props dos controles.
+// O Uso desenha a drawer na casca da loja; o código traz as mesmas props da
+// drawer (`codeProps`) e as dos controles.
 function DrawerDoUso({
   location = "start",
   ...props
@@ -98,6 +99,11 @@ export default defineComponentDoc({
   usage: {
     component: DrawerDoUso,
     layout: "app",
+    codeProps: {
+      nav: "navegacao",
+      header: "({ collapsed }) => <Marca compacta={collapsed} />",
+      footer: "({ collapsed }) => <Conta compacta={collapsed} />",
+    },
     controls: [
       {
         prop: "mode",
