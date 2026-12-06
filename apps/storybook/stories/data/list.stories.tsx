@@ -210,9 +210,19 @@ const meta = preview.meta({
 
 export const Playground = meta.story();
 
-export const Divisores = meta.story({
+// As variantes de forma (`layout`) e de divisor lado a lado; o resto (mídia,
+// avatar, imagem, muitos itens) mora nos exemplos do site.
+export const Variantes = meta.story({
   render: (args) => (
     <div className="flex flex-col gap-8">
+      {(["simple", "media", "grid"] as const).map((layout) => (
+        <section key={layout} className="flex flex-col gap-2">
+          <h3 className="text-meta font-semibold text-muted-foreground">
+            <code>layout="{layout}"</code>
+          </h3>
+          <List {...args} layout={layout} label={`Pedidos com layout ${layout}`} />
+        </section>
+      ))}
       {(["none", "line", "inset"] as const).map((divider) => (
         <section key={divider} className="flex flex-col gap-2">
           <h3 className="text-meta font-semibold text-muted-foreground">
@@ -223,18 +233,6 @@ export const Divisores = meta.story({
       ))}
     </div>
   ),
-});
-
-export const Simples = meta.story({ name: "Simples", args: { layout: "simple" } });
-
-export const ComMidia = meta.story({ name: "Com mídia", args: { layout: "media" } });
-
-export const Grade = meta.story({
-  name: "Grade",
-  args: {
-    layout: "grid",
-    render: (order) => ({ ...toItem(order), selected: order.id === "ped_2" }),
-  },
 });
 
 export const PorBreakpoint = meta.story({
@@ -285,95 +283,6 @@ function toCustomerItem(customer: CustomerRow): ListItemContent {
     href: `#/clientes/${customer.id}`,
   };
 }
-
-/** Clientes com avatar de iniciais: a mídia é qualquer `ReactNode`. */
-export const ComAvatar = meta.type<{ args: ListProps<CustomerRow> }>().story({
-  name: "Com avatar",
-  render: () => (
-    <List
-      layout="media"
-      label="Clientes"
-      items={customers}
-      query={success}
-      empty={{ title: "Nenhum cliente ainda" }}
-      render={(customer) => ({ ...toCustomerItem(customer), selected: customer.id === "cl_2" })}
-    />
-  ),
-});
-
-interface ProductRow {
-  id: string;
-  name: string;
-  sku: string;
-  price: number;
-  hue: number;
-}
-
-const products: ProductRow[] = [
-  { id: "pr_1", name: "Caneca de cerâmica", sku: "CAN-001", price: 39.9, hue: 25 },
-  { id: "pr_2", name: "Garrafa térmica 500 ml", sku: "GAR-500", price: 89, hue: 200 },
-  { id: "pr_3", name: "Jogo de pratos rasos", sku: "PRA-006", price: 159.9, hue: 140 },
-];
-
-// Miniatura sem rede: um SVG em data URI, na cor do produto.
-function thumbnail(hue: number) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="hsl(${hue} 55% 62%)"/><circle cx="20" cy="22" r="10" fill="hsl(${hue} 60% 85%)"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
-export const ComImagem = meta.type<{ args: ListProps<ProductRow> }>().story({
-  name: "Com imagem",
-  render: () => (
-    <List
-      layout="media"
-      divider="inset"
-      label="Produtos"
-      items={products}
-      query={success}
-      empty={{ title: "Nenhum produto ainda" }}
-      render={(product) => ({
-        id: product.id,
-        title: product.name,
-        description: product.sku,
-        media: <img src={thumbnail(product.hue)} alt="" className="size-full object-cover" />,
-        details: <span>{currency.format(product.price)}</span>,
-        actions: orderActions,
-      })}
-    />
-  ),
-});
-
-interface DocumentRow {
-  id: string;
-  name: string;
-  size: string;
-}
-
-const documents: DocumentRow[] = Array.from({ length: 14 }, (_, index) => ({
-  id: `doc_${index + 1}`,
-  name: `Fatura ${String(index + 1).padStart(3, "0")}-2026.pdf`,
-  size: `${120 + index * 37} KB`,
-}));
-
-export const MuitosItens = meta.type<{ args: ListProps<DocumentRow> }>().story({
-  name: "Muitos itens",
-  render: () => (
-    <List
-      layout="simple"
-      divider="line"
-      label="Anexos"
-      items={documents}
-      query={success}
-      empty={{ title: "Nenhum anexo" }}
-      render={(document) => ({
-        id: document.id,
-        title: document.name,
-        details: <span>{document.size}</span>,
-        href: `#/anexos/${document.id}`,
-      })}
-    />
-  ),
-});
 
 export const ItemEscolhido = meta.story({
   name: "Item escolhido",

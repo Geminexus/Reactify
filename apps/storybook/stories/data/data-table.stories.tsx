@@ -307,21 +307,9 @@ const meta = preview.meta({
   },
 });
 
+// O modo `server` (o `ServerTable` pagina a lista como o servidor faria) fica
+// no controle `mode` do Playground.
 export const Playground = meta.story({});
-
-export const Cliente = meta.story({
-  name: "Cliente",
-  args: { defaultState: { sort: { id: "total", desc: true } } },
-});
-
-export const Server = meta.story({
-  // O `ServerTable` pagina a lista como o servidor faria e dá o `total`.
-  render: (args) => (
-    <div className="p-2">
-      <ServerTable onStateChange={args.onStateChange} />
-    </div>
-  ),
-});
 
 interface OrderRow {
   id: string;
@@ -419,18 +407,6 @@ export const ColunasComPadrao = meta.story({
   },
 });
 
-export const SelecaoELote = meta.story({
-  name: "Seleção e lote",
-  args: {
-    selection: {
-      bulkActions: (ids: string[]) => [
-        { id: "archive", label: `Arquivar ${ids.length}`, icon: <ArchiveIcon />, onSelect: fn() },
-        { id: "delete", label: "Excluir", icon: <Trash2Icon />, destructive: true, onSelect: fn() },
-      ],
-    },
-  },
-});
-
 export const LinkDoItem = meta.story({
   name: "Link do item",
   args: { itemHref: (row: InvoiceRow) => `#faturas/${row.id}` },
@@ -455,13 +431,6 @@ export const LinkDoItemCelular = meta.story({
   name: "Link do item no celular",
   play: undefined,
   globals: { viewport: { value: "celular", isRotated: false } },
-});
-
-export const Filtros = meta.story({
-  args: {
-    filterFields,
-    defaultState: { filters: { status: "overdue" } },
-  },
 });
 
 export const Vazio = meta.story({ args: { items: [] } });
@@ -561,7 +530,8 @@ export const TextosLongosCelular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
 });
 
-export const Densidade = meta.story({
+export const Variantes = meta.story({
+  name: "Variantes de densidade",
   render: () => (
     <div className="flex flex-col gap-8 p-2">
       {(["compact", "default", "comfortable"] as const).map((density) => (
@@ -577,15 +547,6 @@ export const Densidade = meta.story({
     // "Paginação": a repetição é da comparação, não da peça.
     a11y: { config: { rules: [{ id: "landmark-unique", enabled: false }] } },
   },
-});
-
-export const ItensPorPagina = meta.story({
-  name: "Itens por página e rodapé fixo",
-  render: () => (
-    <div className="p-2">
-      <OrdersTable pageSize={50} />
-    </div>
-  ),
 });
 
 export const Carregando = meta.story({

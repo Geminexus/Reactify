@@ -5,7 +5,6 @@ import { MapPinIcon, PackageIcon, ReceiptIcon, TagIcon, TruckIcon, UsersIcon } f
 import { DataTable } from "@geminexus/reactify/components/data/data-table/data-table";
 import { OrdersTable, orders, type OrderRow } from "./orders-table.fixture";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { Card } from "@geminexus/reactify/components/content/card/card";
 import { AppBar } from "@geminexus/reactify/components/shell/app-bar/app-bar";
 import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-shell";
 import { BottomNav } from "@geminexus/reactify/components/shell/bottom-nav/bottom-nav";
@@ -16,8 +15,8 @@ import type { DataTableFilterField } from "@geminexus/reactify/components/data/d
 import type { ColumnConfig } from "@geminexus/reactify/components/data/data-table/columns";
 import preview from "../../.storybook/preview";
 
-// Os recursos da DataTable sobre os pedidos de exemplo: filtros em cartão,
-// cabeçalho fixo, colunas, linha expansível, clique na linha e larguras.
+// Os recursos da DataTable sobre os pedidos de exemplo: idioma, linha
+// expansível no celular, clique na linha e larguras.
 
 const orderFilters: DataTableFilterField<OrderRow>[] = [
   { type: "text", name: "customer", label: "Cliente", placeholder: "Nome do cliente" },
@@ -104,34 +103,7 @@ const meta = preview.meta({
 });
 
 // As stories desenham a tabela de pedidos dona do estado (`render`), sem args.
-export const FiltrosEmCartao = meta.story({
-  name: "Filtros em cartão",
-  render: () => (
-    <div className="p-2">
-      <OrdersTable filterFields={orderFilters} />
-    </div>
-  ),
-});
-
-export const CabecalhoFixo = meta.story({
-  name: "Cabeçalho fixo dentro de um cartão",
-  render: () => (
-    <div className="p-2">
-      <Card title="Pedidos do mês" subtitle="64 pedidos, os mais recentes primeiro">
-        <OrdersTable pageSize={50} stickyHeader className="[--data-table-max-height:24rem]" />
-      </Card>
-    </div>
-  ),
-});
-
-export const Colunas = meta.story({
-  name: "Mostrar e esconder colunas",
-  render: () => (
-    <div className="p-2">
-      <OrdersTable columnVisibility />
-    </div>
-  ),
-});
+// Filtros em cartão, cabeçalho fixo e mostrar colunas viraram exemplos do site.
 
 // Fixa o par da barra (idioma e densidade) que a suíte não varia: assim o
 // a11y das stories como testes passa por ele.
@@ -145,19 +117,14 @@ export const EmInglesCompacta = meta.story({
   ),
 });
 
-export const LinhaExpansivel = meta.story({
-  name: "Linha expansível",
+export const LinhaExpansivelCelular = meta.story({
+  name: "Linha expansível no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
   render: () => (
     <div className="p-2">
       <OrdersTable selectable renderExpanded={(row) => <OrderDetails row={row} />} />
     </div>
   ),
-});
-
-export const LinhaExpansivelCelular = meta.story({
-  ...LinhaExpansivel.input,
-  name: "Linha expansível no celular",
-  globals: { viewport: { value: "celular", isRotated: false } },
 });
 
 const onItemClick = fn();
