@@ -25,6 +25,14 @@ export interface MarkdownContext {
   base: string;
 }
 
+/**
+ * O contexto da página de componente: `pageOf` dá o endereço da página de uma
+ * peça do "Veja também" (`pageHrefOf`); sem página, o link vai à API.
+ */
+export interface ComponentMarkdownContext extends MarkdownContext {
+  pageOf?: (name: string) => string | undefined;
+}
+
 /** Uma página em Markdown, como entra no `llms.txt` e nos arquivos juntos. */
 export interface LlmsPage {
   /** O endereço da página, sem a base e sem o `.md` (`/componentes/chip`). */
@@ -253,7 +261,7 @@ function guideSection(section: DocSection, base: string): string {
 export function componentDocMarkdown(
   doc: ComponentDoc,
   apis: readonly ApiDoc[],
-  context: MarkdownContext & { pageOf?: (name: string) => string | undefined },
+  context: ComponentMarkdownContext,
 ): string {
   const { messages, base } = context;
   const titles = messages.componentDoc.sections;
@@ -295,7 +303,7 @@ export function componentDocMarkdown(
         heading(3, member.name),
         rewriteLinks(member.text, base),
         ...member.example.files.map((file) => codeBlock(file.source, file.name)),
-        `${titles.api}: [${member.name}](${markdownHref(`/api/${member.name}`, base)})`,
+        `[${messages.componentDoc.apiOf(member.name)}](${markdownHref(`/api/${member.name}`, base)})`,
       );
     }
   }
@@ -333,7 +341,7 @@ export function componentDocMarkdown(
 
   const related = doc.related ?? [];
   if (related.length > 0) {
-    blocks.push(heading(2, messages.componentDoc.related));
+    blocks.push(heading(2, titles.related));
     blocks.push(
       related
         .map((name) => {

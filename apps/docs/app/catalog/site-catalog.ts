@@ -33,3 +33,17 @@ export function siteCatalog(locale: string): CatalogGroup[] {
     locale,
   });
 }
+
+/**
+ * O endereço de cada peça com página num idioma (a página dela ou a âncora
+ * na página que a cobre); peça sem página fica de fora. O "Veja também" leva
+ * a ele, e à API quando a peça não está aqui.
+ */
+export function pageHrefOf(locale: string): ReadonlyMap<string, string> {
+  return new Map(
+    siteCatalog(locale)
+      .flatMap((group) => group.items)
+      .filter((item) => item.hasPage)
+      .map((item) => [item.name, item.href]),
+  );
+}

@@ -11,7 +11,7 @@ import {
 } from "../api/api-doc";
 import { firstSentence } from "../api/first-sentence";
 import { typeSlug } from "../api/type-path";
-import { siteCatalog } from "../catalog/site-catalog";
+import { pageHrefOf, siteCatalog } from "../catalog/site-catalog";
 import { loadComponentDoc, loadPrimitiveFamily, primitiveFamilySlugs } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
@@ -27,6 +27,7 @@ import {
   mdxMarkdown,
   primitiveFamilyMarkdown,
   typePageMarkdown,
+  type ComponentMarkdownContext,
   type LlmsPage,
   type MarkdownContext,
 } from "./markdown";
@@ -67,7 +68,7 @@ async function requireApi(name: string): Promise<ApiDoc> {
 // entra pelo `<ComponentCatalog />`), a família de primitivos ou o `ComponentDoc`.
 async function pageMarkdown(
   entry: ContentEntry,
-  context: MarkdownContext,
+  context: ComponentMarkdownContext,
   covered: Set<string>,
 ): Promise<string> {
   const source = sources[`${entry.locale}/${entry.slug}.mdx`];
@@ -84,23 +85,17 @@ async function pageMarkdown(
   }
   const doc = await loadComponentDoc(entry.locale, slug);
   for (const name of doc.api) covered.add(name);
-  // O Veja também leva à página da peça (ou à âncora na página que a cobre).
-  const withPage = new Map(
-    siteCatalog(entry.locale)
-      .flatMap((group) => group.items)
-      .filter((item) => item.hasPage)
-      .map((item) => [item.name, item.href]),
-  );
-  return componentDocMarkdown(doc, await Promise.all(doc.api.map(requireApi)), {
-    ...context,
-    pageOf: (name) => withPage.get(name),
-  });
+  return componentDocMarkdown(doc, await Promise.all(doc.api.map(requireApi)), context);
 }
 
 async function buildSite(locale: Locale): Promise<LlmsSite> {
-  const context: MarkdownContext = {
+  // O Veja também leva à página da peça (ou à âncora na página que a cobre):
+  // o mapa sai uma vez por idioma, não por página.
+  const pageHrefs = pageHrefOf(locale);
+  const context: ComponentMarkdownContext = {
     messages: siteMessages(locale),
     base: siteBase(),
+    pageOf: (name) => pageHrefs.get(name),
   };
   // Página sem tradução: a do pt-BR, no endereço do idioma (como no site).
   const entryOf = (slug: string) =>
