@@ -155,35 +155,15 @@ export function formatNumber(
   }
 }
 
-// Separadores de milhar e decimal por locale, lidos uma vez.
-const separatorCache = new Map<string, string>();
-
 /**
- * Interno: o número formatado em pedaços que terminam num separador de milhar
- * ou decimal do locale ("R$ 1.284.310,75" vira "R$ 1.", "284.", "310,",
- * "75"). Quem mostra põe um ponto de quebra (`<wbr>`) entre os pedaços: o
- * valor longo quebra depois de um separador, nunca no meio de um grupo.
+ * Interno: o valor formatado em pedaços que terminam num espaço (o comum, o
+ * fixo e o estreito que o `Intl` põe entre moeda e número): "R$ 182.430,00"
+ * vira "R$ " e "182.430,00". Quem mostra põe um ponto de quebra (`<wbr>`)
+ * entre os pedaços: o valor longo desce a moeda ou a unidade para outra
+ * linha, e o número nunca quebra no meio ("182.430," e "00" não se lê).
  */
-export function splitAtNumberSeparators(text: string, locale: string): string[] {
-  let separators = separatorCache.get(locale);
-  if (separators === undefined) {
-    separators = numberFormatter("count", locale)
-      .formatToParts(1234.5)
-      .filter((part) => part.type === "group" || part.type === "decimal")
-      .map((part) => part.value)
-      .join("");
-    separatorCache.set(locale, separators);
-  }
-  const pieces: string[] = [];
-  let start = 0;
-  for (let i = 0; i < text.length; i++) {
-    if (separators.includes(text[i]!)) {
-      pieces.push(text.slice(start, i + 1));
-      start = i + 1;
-    }
-  }
-  if (start < text.length) pieces.push(text.slice(start));
-  return pieces;
+export function splitAtSpaces(text: string): string[] {
+  return text.match(/[^\s]*\s+|[^\s]+$/g) ?? [text];
 }
 
 /** Contagem (linhas, itens, pedidos) com separador de milhar: "48.210" em pt-BR. */

@@ -9,7 +9,7 @@ import {
   formatDateInput,
   formatNumber,
   parseDateInput,
-  splitAtNumberSeparators,
+  splitAtSpaces,
   toLocalDate,
 } from "./format";
 
@@ -120,16 +120,16 @@ describe("formatNumber", () => {
   });
 });
 
-describe("splitAtNumberSeparators", () => {
-  it("corta depois dos separadores de milhar e decimal do locale", () => {
-    expect(splitAtNumberSeparators(`R$${nbsp}1.284.310,75`, "pt-BR")).toEqual([
-      `R$${nbsp}1.`,
-      "284.",
-      "310,",
-      "75",
-    ]);
-    expect(splitAtNumberSeparators("$1,284.75", "en-US")).toEqual(["$1,", "284.", "75"]);
-    expect(splitAtNumberSeparators("128", "pt-BR")).toEqual(["128"]);
+describe("splitAtSpaces", () => {
+  it("corta só depois dos espaços: o número fica inteiro, longe da moeda", () => {
+    expect(splitAtSpaces(`R$${nbsp}182.430,00`)).toEqual([`R$${nbsp}`, "182.430,00"]);
+    expect(splitAtSpaces(`1.284.310,75${nbsp}€`)).toEqual([`1.284.310,75${nbsp}`, "€"]);
+    expect(splitAtSpaces("12 dias")).toEqual(["12 ", "dias"]);
+  });
+
+  it("não corta o valor sem espaço, nem nos separadores de milhar e decimal", () => {
+    expect(splitAtSpaces("$1,284.75")).toEqual(["$1,284.75"]);
+    expect(splitAtSpaces("128")).toEqual(["128"]);
   });
 });
 

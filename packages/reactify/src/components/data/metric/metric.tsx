@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
-import { splitAtNumberSeparators, type NumberFormat } from "../../../lib/format";
+import { splitAtSpaces, type NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -116,7 +116,7 @@ export function Metric(allProps: MetricProps) {
     className,
     classNames,
   } = useKitDefaults("Metric", allProps);
-  const { formatNumber, locale } = useFormat();
+  const { formatNumber } = useFormat();
   const { messages, linkRenderer: renderLink } = useKit();
   const text = formatNumber(format, value, { fractionDigits });
   const deltaFormat = delta?.format ?? format;
@@ -162,14 +162,16 @@ export function Metric(allProps: MetricProps) {
           <>
             <span
               className={cn(
-                "text-heading tabular-nums text-foreground [overflow-wrap:anywhere]",
+                "min-w-0 overflow-hidden text-ellipsis text-heading tabular-nums text-foreground",
                 classNames?.value,
               )}
             >
               {text !== undefined ? (
-                // Ponto de quebra depois de cada separador: o valor longo quebra
-                // entre grupos; o `overflow-wrap` fica só como último recurso.
-                splitAtNumberSeparators(text, locale).map((piece, i) => (
+                // Ponto de quebra só nos espaços: a moeda ou a unidade desce de
+                // linha e o número fica inteiro. Se nem o número cabe, ele corta
+                // com reticências (sem rolagem lateral); o leitor de tela lê
+                // o valor inteiro.
+                splitAtSpaces(text).map((piece, i) => (
                   <Fragment key={i}>
                     {i > 0 && <wbr />}
                     {piece}
