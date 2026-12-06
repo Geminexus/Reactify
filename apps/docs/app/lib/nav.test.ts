@@ -71,6 +71,21 @@ describe("buildNav", () => {
     ]);
   });
 
+  it("separa Começar em dois grupos: as páginas sem grupo e depois as Receitas", () => {
+    const recipes = [
+      entry({ slug: "comecar/filtro", section: "comecar", group: "receitas", title: "Filtro" }),
+      entry({ slug: "comecar/lista", section: "comecar", group: "receitas", order: -1 }),
+    ];
+    const [comecar] = titles(buildNav([...recipes, ...entries], "pt-BR"));
+    expect(comecar).toEqual({
+      id: "comecar",
+      groups: [
+        { id: "comecar", links: ["Instalação", "Temas"] },
+        { id: "receitas", links: ["comecar/lista", "Filtro"] },
+      ],
+    });
+  });
+
   it("dá a cada link o endereço do idioma", () => {
     const [comecar] = buildNav(entries, "pt-BR");
     expect(comecar.groups[0].links[0].href).toBe("/comecar/instalacao");
@@ -104,6 +119,20 @@ describe("neighbors", () => {
   it("não tem anterior na primeira nem próxima na última", () => {
     expect(neighbors(nav, "comecar/instalacao").prev).toBeUndefined();
     expect(neighbors(nav, "primitivos/entradas").next).toBeUndefined();
+  });
+
+  it("vai da última página sem grupo à primeira Receita, e dela a Conceitos", () => {
+    const withRecipes = buildNav(
+      [
+        ...entries,
+        entry({ slug: "comecar/lista", section: "comecar", group: "receitas", title: "Lista" }),
+        entry({ slug: "comecar/filtro", section: "comecar", group: "receitas", title: "Filtro" }),
+      ],
+      "pt-BR",
+    );
+    expect(neighbors(withRecipes, "comecar/temas").next?.title).toBe("Filtro");
+    expect(neighbors(withRecipes, "comecar/lista").next?.title).toBe("Customização");
+    expect(neighbors(withRecipes, "conceitos/customizacao").prev?.title).toBe("Lista");
   });
 
   it("não acha vizinhos de um slug fora da navegação", () => {

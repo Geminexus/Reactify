@@ -7,7 +7,7 @@ import { typeSlug } from "../api/type-path.ts";
 import { EXAMPLE_FILE, exampleIds } from "./example-ids.ts";
 import { defaultLocale, pathFor } from "./locale.ts";
 import type { ContentEntry } from "./nav.ts";
-import { componentGroupIds, sectionIds } from "./sections.ts";
+import { componentGroupIds, groupsOfSection, sectionGroupIds, sectionIds } from "./sections.ts";
 
 // Leitura do conteúdo no Node, na config: as rotas (`app/routes.ts`) e o
 // índice do menu (`content-plugin.ts`) saem daqui, do mesmo frontmatter.
@@ -56,6 +56,8 @@ function text(file: string, field: string, value: unknown): string {
  * Os campos de uma página `.mdx` (`file` relativo a `content/`, como
  * `pt-BR/componentes/button.mdx`): o idioma e o slug vêm do caminho; `title`,
  * `description`, `section`, `order`, `group` e `component`, do frontmatter.
+ * `group` é a categoria em Componentes e, nas outras seções, um dos
+ * `sectionGroupIds` dela (`receitas` em Começar).
  * Campo faltando ou fora das opções lança erro com o arquivo e a correção: o
  * build para em vez de sumir com a página do menu.
  */
@@ -82,8 +84,19 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
   // A página de entrada de Componentes (`componentes.mdx`, "Todos os
   // componentes") fica acima das categorias, sem nenhuma.
   const sectionRoot = entry.slug === section && fields.group === undefined;
-  if ((section === "componentes" && !sectionRoot) || fields.group !== undefined) {
+  if (section === "componentes" && !sectionRoot) {
     entry.group = oneOf(file, "group", fields.group, componentGroupIds);
+  } else if (fields.group !== undefined) {
+    // Fora de Componentes, o grupo só vale na seção que o declara (`receitas`
+    // em Começar): em outra, a página cairia num grupo que o menu não tem.
+    const options = groupsOfSection(section);
+    if (options.length === 0) {
+      const where = Object.entries(sectionGroupIds)
+        .map(([id, groups]) => `${groups.join(", ")} (section: ${id})`)
+        .join("; ");
+      fail(file, `\`group\` não vale em \`section: ${section}\`. Os grupos são: ${where}.`);
+    }
+    entry.group = oneOf(file, "group", fields.group, options);
   }
   if (fields.component !== undefined) entry.component = text(file, "component", fields.component);
   return entry;

@@ -299,6 +299,57 @@ describe("mdxMarkdown", () => {
       /ApiTable.*Chip/,
     );
   });
+
+  const withExample = [
+    "---",
+    "title: Primeira tela",
+    "description: Uma lista de pedidos.",
+    "section: comecar",
+    "---",
+    "",
+    'import lista from "../../../examples/x/lista.example.tsx?raw";',
+    "",
+    "## Monte a lista",
+    "",
+    '<DocExample title="Lista de pedidos" example={exampleRef("x-lista", { "lista.tsx": lista }, "app")} />',
+    "",
+  ].join("\n");
+  const listaSource = "export function Lista() {\n  return <p>Pedidos</p>;\n}";
+
+  it("troca o <DocExample> pelo título e o fonte do exemplo, num bloco tsx", async () => {
+    const loaded: string[] = [];
+    const markdown = await mdxMarkdown(withExample, {
+      ...context,
+      loadApi: () => undefined,
+      loadExample: (id) => {
+        loaded.push(id);
+        return Promise.resolve(listaSource);
+      },
+    });
+    expect(loaded).toEqual(["x-lista"]);
+    expect(markdown).toContain(`### Lista de pedidos\n\n\`\`\`tsx\n${listaSource}\n\`\`\``);
+    expect(markdown).not.toMatch(/DocExample|exampleRef/);
+  });
+
+  it("lança quando o <DocExample> pede um exemplo sem arquivo", async () => {
+    await expect(
+      mdxMarkdown(withExample, {
+        ...context,
+        loadApi: () => undefined,
+        loadExample: () => Promise.resolve(undefined),
+      }),
+    ).rejects.toThrow(/x-lista.*Crie examples\/<slug>\/<nome>\.example\.tsx/);
+  });
+
+  it("lança quando o <DocExample> não tem o id em texto literal", async () => {
+    await expect(
+      mdxMarkdown(withExample.replace('exampleRef("x-lista"', "exampleRef(id"), {
+        ...context,
+        loadApi: () => undefined,
+        loadExample: () => Promise.resolve(listaSource),
+      }),
+    ).rejects.toThrow(/DocExample.*exampleRef\("<slug>-<nome>"/);
+  });
 });
 
 const pages: LlmsPage[] = [

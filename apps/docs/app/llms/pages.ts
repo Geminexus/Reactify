@@ -14,6 +14,8 @@ import { typeSlug } from "../api/type-path";
 import { pageHrefOf, siteCatalog } from "../catalog/site-catalog";
 import { loadComponentDoc, loadPrimitiveFamily, primitiveFamilySlugs } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
+import { EXAMPLE_FILE } from "../lib/example-ids";
+import { exampleSource } from "../lib/example-source";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
 import { contentEntries } from "../site/content";
@@ -58,6 +60,23 @@ function siteBase(): string {
   return `${origin}${import.meta.env.BASE_URL}`;
 }
 
+// O fonte de cada exemplo, para o `<DocExample>` do `.mdx`: carregado só
+// quando uma página o pede.
+const exampleSources = import.meta.glob<string>("../../examples/*/*.example.tsx", {
+  query: "?raw",
+  import: "default",
+});
+
+/** O fonte do exemplo como o leitor o copia (`exampleSource`); `undefined` sem arquivo. */
+async function loadExampleSource(id: string): Promise<string | undefined> {
+  const prefix = "../../examples/";
+  const key = Object.keys(exampleSources).find((file) => {
+    const match = EXAMPLE_FILE.exec(file.slice(prefix.length));
+    return match !== null && `${match[1]}-${match[2]}` === id;
+  });
+  return key === undefined ? undefined : exampleSource(await exampleSources[key]());
+}
+
 async function requireApi(name: string): Promise<ApiDoc> {
   const doc = await loadApiDoc(name);
   if (!doc) throw new Error(`llms: sem ApiDoc gerado para "${name}" (scripts/build-api.mjs).`);
@@ -74,7 +93,12 @@ async function pageMarkdown(
   const source = sources[`${entry.locale}/${entry.slug}.mdx`];
   if (source !== undefined) {
     const blocks = { ComponentCatalog: catalogMarkdown(siteCatalog(entry.locale), context) };
-    return mdxMarkdown(source, { ...context, loadApi: loadApiDoc, blocks });
+    return mdxMarkdown(source, {
+      ...context,
+      loadApi: loadApiDoc,
+      loadExample: loadExampleSource,
+      blocks,
+    });
   }
   const slug = entry.slug.split("/").pop() ?? "";
   if (entry.section === "primitivos") {

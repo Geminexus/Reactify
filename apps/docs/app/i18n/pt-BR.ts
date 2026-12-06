@@ -1,7 +1,7 @@
 import type { ContrastArea } from "@geminexus/reactify/foundations/contrast";
 
 import type { DocSectionKey } from "../doc/define";
-import type { ComponentGroupId, SectionId } from "../lib/sections";
+import type { ComponentGroupId, SectionGroupId, SectionId } from "../lib/sections";
 import type { ExampleWidth } from "../page/example-target";
 
 /** Os textos da interface do site. Cada idioma traz o dicionário inteiro. */
@@ -58,7 +58,8 @@ export interface SiteMessages {
     memberOf: (title: string) => string;
   };
   sections: Record<SectionId, string>;
-  groups: Record<ComponentGroupId, string>;
+  /** As categorias de Componentes e os grupos das outras seções (Receitas). */
+  groups: Record<ComponentGroupId | SectionGroupId, string>;
   /** A página de API de uma peça (`/api/<Nome>`). */
   api: {
     /** Último item da trilha. */
@@ -419,6 +420,7 @@ export const ptBR: SiteMessages = {
     feedback: "Feedback",
     imagens: "Imagens e ícones",
     provedores: "Provedores",
+    receitas: "Receitas",
   },
   api: {
     crumb: "API",
