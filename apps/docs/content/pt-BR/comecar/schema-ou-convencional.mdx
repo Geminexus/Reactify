@@ -1,0 +1,46 @@
+---
+title: Schema ou convencional
+description: O mesmo cadastro de cliente montado por schema e com os campos soltos, e quando cada modo rende mais.
+section: comecar
+order: 3
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { DocExample } from "../../../app/site/doc-example";
+import cliente from "../../../examples/schema-ou-convencional/cliente.ts?raw";
+import convencional from "../../../examples/schema-ou-convencional/convencional.tsx?raw";
+import ladoALado from "../../../examples/schema-ou-convencional/lado-a-lado.example.tsx?raw";
+import porSchema from "../../../examples/schema-ou-convencional/por-schema.tsx?raw";
+
+O kit monta formulário de dois jeitos. **Por schema**, o `FormBuilder` desenha os campos a partir de uma config e de um schema Zod. **Convencional**, você põe os campos soltos (`TextField`, `SelectField`…) no seu próprio formulário. O campo é o mesmo nos dois: mesmo desenho, mesmo erro, mesmo teclado.
+
+## O mesmo cadastro
+
+Os dois lados usam o mesmo schema. Envie vazio para ver a validação; o código de cada modo está nas abas.
+
+<DocExample
+  title="Cadastro de cliente nos dois modos"
+  example={exampleRef(
+    "schema-ou-convencional-lado-a-lado",
+    {
+      "lado-a-lado.tsx": ladoALado,
+      "por-schema.tsx": porSchema,
+      "convencional.tsx": convencional,
+      "cliente.ts": cliente,
+    },
+    { layout: "app", height: "content" },
+  )}
+/>
+
+## Quando cada um rende mais
+
+| Situação                                                 | Modo                              |
+| -------------------------------------------------------- | --------------------------------- |
+| Cadastro e edição de registro, CRUD                      | Schema                            |
+| Formulário num diálogo, com etapas                       | Schema                            |
+| Barra de salvar, erro do servidor no campo               | Schema                            |
+| Um ou dois campos numa barra de filtros ou num cartão    | Convencional                      |
+| Formulário com desenho próprio, campo entre outras peças | Convencional                      |
+| O app já tem o `useForm` dele                            | Convencional, ou o `FormSections` |
+
+Os dois se misturam: o `FormSections` põe as seções do `FormBuilder` dentro do `useForm` do app, e um campo próprio entra no `FormBuilder` por `component`. Veja o [FormBuilder](/componentes/form-builder) e os [campos de texto](/componentes/campos-de-texto).

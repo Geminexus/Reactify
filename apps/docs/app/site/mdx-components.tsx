@@ -63,6 +63,18 @@ export const mdxComponents: MDXComponents = {
     <code className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em]" {...props} />
   ),
   pre: Pre,
+  // A tabela rola dentro da moldura quando não cabe (celular), sem empurrar a página.
+  table: (props) => (
+    <div className="my-4 overflow-x-auto rounded-lg border border-border">
+      <table
+        className="w-full border-collapse text-ui [&_tbody_tr]:border-t [&_tbody_tr]:border-border"
+        {...props}
+      />
+    </div>
+  ),
+  thead: (props) => <thead className="bg-muted text-meta text-muted-foreground" {...props} />,
+  th: (props) => <th scope="col" className="px-3 py-2 text-start font-medium" {...props} />,
+  td: (props) => <td className="px-3 py-2 align-top" {...props} />,
   blockquote: (props) => (
     <blockquote className="my-4 border-s-2 border-border ps-4 text-muted-foreground" {...props} />
   ),

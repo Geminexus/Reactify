@@ -1,0 +1,57 @@
+---
+title: Primeira tela
+description: A casca do app, a lista de pedidos e o formulário de novo pedido, um passo de cada vez.
+section: comecar
+order: 2
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { DocExample } from "../../../app/site/doc-example";
+import casca from "../../../examples/primeira-tela/casca.example.tsx?raw";
+import formulario from "../../../examples/primeira-tela/formulario.example.tsx?raw";
+import lista from "../../../examples/primeira-tela/lista.example.tsx?raw";
+import loja from "../../../examples/primeira-tela/loja.tsx?raw";
+import pedidos from "../../../examples/primeira-tela/pedidos.ts?raw";
+
+Uma tela de pedidos em três passos. Cada exemplo parte do anterior e roda como no app: troque a largura na barra para ver o celular.
+
+## A casca
+
+O `AppShell` junta a barra do topo, a navegação e o conteúdo. A navegação é uma config só, que a `Drawer` e a `BottomNav` leem; abaixo do breakpoint do celular, a lateral vira menu e a barra de baixo aparece. O item ativo sai do `currentPath` do `KitProvider`.
+
+<DocExample
+  title="Casca com navegação"
+  example={exampleRef(
+    "primeira-tela-casca",
+    { "casca.tsx": casca, "loja.tsx": loja, "pedidos.ts": pedidos },
+    { layout: "app" },
+  )}
+/>
+
+## A lista
+
+A `List` recebe os `items` e diz, em `render`, o que cada linha mostra. Valor e data saem formatados pelo `useFormat`, no idioma e na moeda do provider. Sem itens, a mesma lista mostra o vazio: abra Clientes.
+
+<DocExample
+  title="Lista de pedidos"
+  example={exampleRef(
+    "primeira-tela-lista",
+    { "lista.tsx": lista, "loja.tsx": loja, "pedidos.ts": pedidos },
+    { layout: "app" },
+  )}
+/>
+
+## O formulário
+
+A ação principal da `Page` abre um `FormDialog`. O schema valida e tipa o envio; quando o envio dá certo, o diálogo fecha e o pedido entra no topo da lista.
+
+<DocExample
+  title="Novo pedido"
+  example={exampleRef(
+    "primeira-tela-formulario",
+    { "formulario.tsx": formulario, "loja.tsx": loja, "pedidos.ts": pedidos },
+    { layout: "app" },
+  )}
+/>
+
+Formulário por schema ou com os campos soltos? Veja [Schema ou convencional](/comecar/schema-ou-convencional).
