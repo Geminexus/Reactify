@@ -4,11 +4,11 @@ import {
   assertExamplesExist,
   assertUniqueSlugs,
   docExampleIds,
-  docUsesAppFrame,
   entryFromDoc,
   entryFromMdx,
   exampleIds,
   homeRoutes,
+  pageFromDoc,
   pageRoutes,
   usageFrameSlugs,
   type SourcePage,
@@ -277,26 +277,31 @@ describe("entryFromDoc", () => {
   });
 });
 
-describe("docUsesAppFrame", () => {
-  const fields = '  name: "AppShell",\n  slug: "app-shell",\n  category: "casca",\n  summary: "x",';
+describe("pageFromDoc", () => {
+  const fields =
+    '  name: "AppShell",\n  slug: "app-shell",\n  category: "casca",\n  summary: "x",\n  thumbnail: <Casca />,';
   const withUsage = (usage: string) =>
     `import { defineComponentDoc } from "../../../app/doc/define";\n\nexport default defineComponentDoc({\n${fields}\n  usage: ${usage},\n});\n`;
+  const file = "pt-BR/componentes/app-shell.doc.tsx";
 
-  it('diz se o Uso desenha a casca (`usage.layout: "app"`), que vai ao iframe', () => {
-    const file = "pt-BR/componentes/app-shell.doc.tsx";
-    expect(
-      docUsesAppFrame(file, withUsage('{ component: Casca, controls: [], layout: "app" }')),
-    ).toBe(true);
-    expect(docUsesAppFrame(file, withUsage("{ component: Casca, controls: [] }"))).toBe(false);
+  it('marca a página cujo Uso desenha a casca (`usage.layout: "app"`), que vai ao iframe', () => {
+    const app = pageFromDoc(file, withUsage('{ component: Casca, controls: [], layout: "app" }'));
+    expect(app.usageFrame).toBe(true);
+    expect(app.entry.component).toBe("AppShell");
+    const plain = pageFromDoc(file, withUsage("{ component: Casca, controls: [] }"));
+    expect(plain.usageFrame).toBeUndefined();
   });
 
   it("recusa `usage.layout` que não é texto literal, dizendo o arquivo", () => {
     expect(() =>
-      docUsesAppFrame(
-        "pt-BR/componentes/app-shell.doc.tsx",
-        withUsage("{ component: Casca, controls: [], layout: modo }"),
-      ),
+      pageFromDoc(file, withUsage("{ component: Casca, controls: [], layout: modo }")),
     ).toThrow(/app-shell\.doc\.tsx.*usage\.layout.*texto literal/);
+  });
+
+  it("recusa `usage` que não é objeto literal, em vez de calar o iframe", () => {
+    expect(() => pageFromDoc(file, withUsage("usoDaCasca"))).toThrow(
+      /app-shell\.doc\.tsx.*`usage` deve ser um objeto literal/,
+    );
   });
 });
 
