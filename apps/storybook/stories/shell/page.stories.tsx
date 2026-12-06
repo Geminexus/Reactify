@@ -114,28 +114,6 @@ const meta = preview.meta({
 
 export const Playground = meta.story();
 
-export const ComAbasEAvisos = meta.story({
-  name: "Com abas e avisos",
-  args: {
-    tabs: {
-      label: "Seções do cliente",
-      tabs: [
-        { value: "data", label: "Dados" },
-        { value: "orders", label: "Pedidos", count: 1284 },
-        { value: "invoices", label: "Faturas", count: 36 },
-      ],
-    },
-    alerts: [
-      {
-        id: "certificate",
-        tone: "warning",
-        title: "O certificado de emissão de notas fiscais vence em 3 dias.",
-        children: "Renove em Configurações para seguir faturando os pedidos deste cliente.",
-      },
-    ],
-  },
-});
-
 export const Celular = meta.story({
   globals: { viewport: { value: "celular", isRotated: false } },
 });

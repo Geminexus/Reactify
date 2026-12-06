@@ -74,11 +74,6 @@ const meta = preview.meta({
 
 export const Playground = meta.story();
 
-export const Fileira = meta.story({
-  name: "Fileira",
-  args: { direction: "horizontal", gap: "sm" },
-});
-
 const responsiveDirection = { base: "vertical", md: "horizontal" } as const;
 
 const responsiveParameters = {
