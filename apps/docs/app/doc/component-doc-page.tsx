@@ -247,6 +247,7 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
             name={doc.name}
             parts={doc.anatomy.parts}
             labels={doc.anatomy.labels}
+            states={main?.states}
             render={doc.anatomy.render}
           />
         </>

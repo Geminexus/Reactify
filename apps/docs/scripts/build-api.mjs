@@ -161,6 +161,86 @@ function literalsOf(checker, symbol) {
   return values;
 }
 
+// O valor literal de um nó do `<nome>States`: string, lista de strings ou
+// objeto delas. Outra expressão (identificador, chamada, espalhamento) quebra
+// o build com o nome da lista: o contrato é lido do fonte, sem rodá-lo.
+function literalOf(node, where) {
+  while (
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isParenthesizedExpression(node)
+  ) {
+    node = node.expression;
+  }
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (ts.isArrayLiteralExpression(node)) {
+    return node.elements.map((element) => literalOf(element, where));
+  }
+  if (ts.isObjectLiteralExpression(node)) {
+    return Object.fromEntries(
+      node.properties.map((property) => {
+        if (!ts.isPropertyAssignment(property)) {
+          throw new Error(`build-api: ${where} precisa ser literal (sem espalhamento nem atalho).`);
+        }
+        return [property.name.getText(), literalOf(property.initializer, where)];
+      }),
+    );
+  }
+  throw new Error(`build-api: ${where} precisa ser literal; achei "${node.getText()}".`);
+}
+
+// O `<nome>States` (`StateAttribute[]`) como o autor o escreveu, do
+// inicializador da constante: `{ part, attr, values?, when }`, nessa ordem.
+function statesOf(symbol, where) {
+  const declaration = symbol.valueDeclaration;
+  if (!declaration || !ts.isVariableDeclaration(declaration) || !declaration.initializer) {
+    throw new Error(`build-api: ${where} precisa ser uma constante com a lista.`);
+  }
+  const list = literalOf(declaration.initializer, where);
+  if (!Array.isArray(list)) throw new Error(`build-api: ${where} precisa ser uma lista.`);
+  return list.map(({ part, attr, values, when }) => ({
+    part,
+    attr,
+    ...(values === undefined ? {} : { values }),
+    when,
+  }));
+}
+
+// Os nomes que a peça tenta, do mais próprio ao da família: `TextField` →
+// `textField`, `field`. A família vale só quando as partes dela batem.
+function familyNames(name) {
+  const words = name.match(/[A-Z][a-z0-9]*/g) ?? [name];
+  return words.map((_, at) => {
+    const rest = words.slice(at).join("");
+    return `${rest[0].toLowerCase()}${rest.slice(1)}`;
+  });
+}
+
+// Os estados da peça: os do `<nome>States` dela ou, sem ele, os da família
+// (`fieldStates` para o `TextField`), quando a peça tem todas as partes da
+// família (`<família>Parts`): o nome sozinho não basta (`ToastCard` não é um
+// `Card`).
+function componentStates(checker, exported, name, parts) {
+  const [own, ...family] = familyNames(name);
+  const ownList = exported.get(`${own}States`);
+  if (ownList) return statesOf(ownList.symbol, `${own}States`);
+  for (const base of family) {
+    const list = exported.get(`${base}States`);
+    if (!list) continue;
+    const familyParts = exported.get(`${base}Parts`);
+    if (!familyParts) return [];
+    const required = literalsOf(checker, familyParts.symbol);
+    return required.every((part) => parts.includes(part))
+      ? statesOf(list.symbol, `${base}States`)
+      : [];
+  }
+  return [];
+}
+
+// Props que aceitam breakpoint em toda peça, além das do `<nome>ResponsiveProps`:
+// o `hide` (`KitCommonProps`).
+const responsiveEverywhere = ["hide"];
+
 // O tipo das props: o do 1º parâmetro da 1ª assinatura do componente.
 function propsTypeOf(checker, symbol) {
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
@@ -741,6 +821,12 @@ export function extractApi({ files, entries }) {
       seen.add(name);
 
       const propsType = propsTypeOf(checker, target.symbol);
+      const lowerName = `${name[0].toLowerCase()}${name.slice(1)}`;
+      const responsiveList = exported.get(`${lowerName}ResponsiveProps`);
+      const responsive = new Set([
+        ...responsiveEverywhere,
+        ...(responsiveList ? literalsOf(checker, responsiveList.symbol) : []),
+      ]);
       const props = [];
       const events = [];
       const cited = new Map();
@@ -784,14 +870,19 @@ export function extractApi({ files, entries }) {
           ...(found === undefined ? {} : { default: found }),
           description,
           required: prop.required,
+          ...(responsive.has(prop.name) ? { responsive: true } : {}),
         });
       }
 
       // As partes são as chaves do tipo de `classNames` (vale também para a
       // peça que reusa a lista de outra); `<nome>Parts` só dá a ordem.
-      const partsList = exported.get(`${name[0].toLowerCase()}${name.slice(1)}Parts`);
+      const partsList = exported.get(`${lowerName}Parts`);
       const slotTypes = slotTypesOf(checker, propsType);
       for (const type of Object.values(slotTypes)) cited.set(type, registry.refsOfText(type));
+      const parts = ordered(
+        keysOf(checker, propsType, "classNames"),
+        partsList ? literalsOf(checker, partsList.symbol) : [],
+      );
       const doc = {
         name,
         description: component.description,
@@ -800,10 +891,9 @@ export function extractApi({ files, entries }) {
         events,
         slots: Object.keys(slotTypes),
         ...(Object.keys(slotTypes).length > 0 ? { slotTypes } : {}),
-        parts: ordered(
-          keysOf(checker, propsType, "classNames"),
-          partsList ? literalsOf(checker, partsList.symbol) : [],
-        ),
+        parts,
+        // Os `data-*` estáveis (`<nome>States`, ou os da família).
+        states: componentStates(checker, exported, name, parts),
         inherits: inheritsOf(propsType),
         // Exportada pela raiz, mas só o kit a usa (`@internal` no TSDoc): o
         // JSON existe, e as listas para agentes e de "todas as peças" a pulam.

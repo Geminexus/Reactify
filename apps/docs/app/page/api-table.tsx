@@ -11,7 +11,7 @@ import {
 import { SearchIcon } from "lucide-react";
 import { Fragment, use, useState, type ReactNode } from "react";
 
-import { loadApiDoc, type ApiDoc, type CodeLines } from "../api/api-doc";
+import { loadApiDoc, partRows, type ApiDoc, type ApiState, type CodeLines } from "../api/api-doc";
 import { docBlocks } from "../api/doc-blocks";
 import { TypeExpression } from "../api/type-expression";
 import { breakUnion } from "../api/type-format";
@@ -25,8 +25,12 @@ interface ApiRow {
   default?: string;
   description?: string;
   required?: boolean;
+  /** A prop aceita valor por breakpoint. */
+  responsive?: boolean;
   /** Como se usa a parte ou o slot (`classNames.header`). */
   usage?: string;
+  /** Os `data-*` da parte (aba Partes). */
+  states?: ApiState[];
 }
 
 const sections: readonly ApiSection[] = ["props", "events", "slots", "parts"];
@@ -43,7 +47,7 @@ function rowsOf(doc: ApiDoc): Record<ApiSection, ApiRow[]> {
       usage: `slots.${name}`,
       type: doc.slotTypes?.[name],
     })),
-    parts: doc.parts.map((name) => ({ name, usage: `classNames.${name}` })),
+    parts: partRows(doc),
   };
 }
 
@@ -109,17 +113,48 @@ function NameCell({ row }: { row: ApiRow }) {
           {messages.api.required}
         </span>
       )}
+      {row.responsive && (
+        <span data-pagefind-ignore="all" className="text-meta text-muted-foreground">
+          {messages.api.responsive}
+        </span>
+      )}
     </span>
   );
 }
 
+// Os `data-*` de uma parte: o atributo, os valores do enumerado e quando vale.
+function StatesCell({ states }: { states: readonly ApiState[] }) {
+  return (
+    // `role="list"`: com `list-none`, o Safari tira a semântica de lista.
+    <ul role="list" className="m-0 flex list-none flex-col gap-2 p-0">
+      {states.map((state) => (
+        <li key={state.attr} className="flex flex-col gap-0.5">
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <code className="font-mono whitespace-nowrap text-foreground">{state.attr}</code>
+            {state.values && (
+              <code className="font-mono text-meta [overflow-wrap:anywhere] text-muted-foreground">
+                {state.values.map((value) => `"${value}"`).join(" | ")}
+              </code>
+            )}
+          </span>
+          <span className="text-muted-foreground">
+            <Inline text={state.when} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // Colunas de cada seção: props tem tipo e padrão; eventos, tipo; slots, o
-// uso e o tipo; partes, o uso.
-function columnsOf(section: ApiSection): (keyof ApiRow)[] {
+// uso e o tipo; partes, o uso e, quando alguma parte tem, os estados.
+function columnsOf(section: ApiSection, rows: readonly ApiRow[]): (keyof ApiRow)[] {
   if (section === "props") return ["name", "type", "default", "description"];
   if (section === "events") return ["name", "type", "description"];
   if (section === "slots") return ["name", "usage", "type"];
-  return ["name", "usage"];
+  return rows.some((row) => row.states && row.states.length > 0)
+    ? ["name", "usage", "states"]
+    : ["name", "usage"];
 }
 
 function Cell({
@@ -135,6 +170,13 @@ function Cell({
   if (column === "description") {
     return row.description ? <DocText text={row.description} /> : null;
   }
+  if (column === "states") {
+    return row.states && row.states.length > 0 ? (
+      <StatesCell states={row.states} />
+    ) : (
+      <span aria-hidden>—</span>
+    );
+  }
   const value = row[column];
   if (typeof value !== "string") return <span aria-hidden>—</span>;
   return <CodeCell column={column} value={value} highlight={highlight} />;
@@ -147,14 +189,17 @@ function Cell({
 function SectionView({
   section,
   rows,
+  all = rows,
   highlight,
 }: {
   section: ApiSection;
   rows: ApiRow[];
+  /** As linhas da seção sem o filtro: a coluna de estados não some ao filtrar. */
+  all?: readonly ApiRow[];
   highlight: Highlight;
 }) {
   const { messages } = useSiteLocale();
-  const columns = columnsOf(section);
+  const columns = columnsOf(section, all);
   const heading = (column: keyof ApiRow) =>
     messages.api.columns[column as keyof typeof messages.api.columns];
   return (
@@ -174,7 +219,9 @@ function SectionView({
                         ? "w-64 text-meta text-muted-foreground"
                         : column === "default"
                           ? "w-28 text-meta text-muted-foreground"
-                          : "text-meta text-muted-foreground"
+                          : column === "usage" && columns.includes("states")
+                            ? "w-56 text-meta text-muted-foreground"
+                            : "text-meta text-muted-foreground"
                   }
                 >
                   {heading(column)}
@@ -189,7 +236,7 @@ function SectionView({
                   <TableCell
                     key={column}
                     className={
-                      column === "description"
+                      column === "description" || column === "states"
                         ? "py-3 align-top whitespace-normal text-muted-foreground"
                         : "py-3 align-top whitespace-normal"
                     }
@@ -207,7 +254,9 @@ function SectionView({
           <li key={row.name} className="flex flex-col gap-2 py-4">
             <NameCell row={row} />
             {columns
-              .filter((column) => column !== "name" && column !== "description")
+              .filter(
+                (column) => column !== "name" && column !== "description" && column !== "states",
+              )
               .map((column) =>
                 typeof row[column] === "string" ? (
                   <div key={column} className="flex flex-wrap items-baseline gap-x-2">
@@ -221,6 +270,12 @@ function SectionView({
             {row.description && (
               <div className="text-ui text-muted-foreground">
                 <DocText text={row.description} />
+              </div>
+            )}
+            {row.states && row.states.length > 0 && (
+              <div className="flex flex-col gap-1 text-ui">
+                <span className="text-meta text-muted-foreground">{heading("states")}</span>
+                <StatesCell states={row.states} />
               </div>
             )}
           </li>
@@ -287,7 +342,7 @@ export function ApiTable({ name, doc: given }: ApiTableProps) {
     const rows = all[id].filter((row) => row.name.toLowerCase().includes(needle));
     const body =
       rows.length > 0 ? (
-        <SectionView section={id} rows={rows} highlight={highlight} />
+        <SectionView section={id} rows={rows} all={all[id]} highlight={highlight} />
       ) : (
         <p className="m-0 py-8 text-ui text-muted-foreground">
           {all[id].length === 0 ? messages.api.empty[id] : messages.api.noMatch}

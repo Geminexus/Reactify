@@ -1,4 +1,4 @@
-import { Button } from "@geminexus/reactify";
+import { Button, Stack } from "@geminexus/reactify";
 import { TruckIcon } from "lucide-react";
 
 export default function ConfirmarColeta() {
@@ -10,18 +10,23 @@ export default function ConfirmarColeta() {
           Padaria Estrela · 3 volumes · retirada até 17h
         </p>
       </div>
-      {/* Abaixo de 640px (`sm`), a principal fica por cima e os dois ocupam a largura toda. */}
-      <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
-        <Button className="w-full sm:w-auto">Reagendar</Button>
+      {/* No celular, cada botão ocupa a linha toda; `flex-wrap-reverse` sobe a linha da principal. */}
+      <Stack
+        direction="horizontal"
+        justify="end"
+        gap="sm"
+        className="flex-wrap-reverse border-t border-border pt-4"
+      >
+        <Button block={{ mobile: true }}>Reagendar</Button>
         <Button
+          block={{ mobile: true }}
           variant="flat"
           color="primary"
           prependIcon={<TruckIcon aria-hidden />}
-          className="w-full sm:w-auto"
         >
           Confirmar coleta
         </Button>
-      </div>
+      </Stack>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
-import type { ApiDoc, TypeDoc } from "../api/api-doc";
+import { partRows, type ApiDoc, type ApiState, type TypeDoc } from "../api/api-doc";
 import { typeJsonPath, typeJsonPattern, typeSlug } from "../api/type-path";
 import type { CatalogGroup } from "../catalog/catalog";
 import type { ComponentDoc, DocSection } from "../doc/define";
@@ -74,10 +74,25 @@ function table(header: string[], rows: string[][]): string {
 
 const heading = (depth: number, text: string) => `${"#".repeat(depth)} ${text}`;
 
+// O nome da prop com as marcas: obrigatória e aceita breakpoint.
+function propNameCell(prop: ApiDoc["props"][number], text: SiteMessages["api"]): string {
+  const marks = [prop.required && text.required, prop.responsive && text.responsive].filter(
+    (mark): mark is string => typeof mark === "string",
+  );
+  return marks.length > 0 ? `${codeCell(prop.name)} (${marks.join(", ")})` : codeCell(prop.name);
+}
+
+// Um `data-*` numa linha: o atributo, os valores do enumerado e quando vale.
+function stateLine(state: ApiState): string {
+  const values = state.values?.map((value) => `"${value}"`).join(" | ");
+  return `\`${state.attr}\`${values ? ` (\`${values}\`)` : ""}: ${state.when}`;
+}
+
 /**
  * A API de uma peça em Markdown: Props e Eventos em tabela, Slots e Partes
- * em lista, com os títulos no nível `depth` (2 na página de API, 3 dentro da
- * página do componente). A mesma informação da `ApiTable`, do mesmo `ApiDoc`.
+ * em lista (cada parte com os `data-*` dela), com os títulos no nível
+ * `depth` (2 na página de API, 3 dentro da página do componente). A mesma
+ * informação da `ApiTable`, do mesmo `ApiDoc`.
  */
 export function apiMarkdown(doc: ApiDoc, { messages, base }: MarkdownContext, depth = 2): string {
   const text = messages.api;
@@ -91,7 +106,7 @@ export function apiMarkdown(doc: ApiDoc, { messages, base }: MarkdownContext, de
       table(
         [columns.name, columns.type, columns.default, columns.description],
         doc.props.map((prop) => [
-          prop.required ? `${codeCell(prop.name)} (${text.required})` : codeCell(prop.name),
+          propNameCell(prop, text),
           codeCell(prop.type),
           prop.default === undefined ? "—" : codeCell(prop.default),
           cell(prop.description),
@@ -128,10 +143,17 @@ export function apiMarkdown(doc: ApiDoc, { messages, base }: MarkdownContext, de
   );
 
   blocks.push(heading(depth, text.tabs.parts));
+  const parts = partRows(doc);
   blocks.push(
-    doc.parts.length === 0
+    parts.length === 0
       ? text.empty.parts
-      : doc.parts.map((name) => `- \`classNames.${name}\``).join("\n"),
+      : parts
+          .map((part) =>
+            [`- \`${part.usage}\``, ...part.states.map((state) => `  - ${stateLine(state)}`)].join(
+              "\n",
+            ),
+          )
+          .join("\n"),
   );
   // Os tipos do kit citados, com o `.md` de cada um: o agente abre a definição.
   if (doc.types && doc.types.length > 0) {

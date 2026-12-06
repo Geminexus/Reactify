@@ -1,5 +1,5 @@
-import { ButtonToggle } from "@geminexus/reactify";
-import { LayoutGridIcon, ListIcon } from "lucide-react";
+import { ButtonToggle, List, Stack } from "@geminexus/reactify";
+import { LayoutGridIcon, ListIcon, TruckIcon } from "lucide-react";
 import { useState } from "react";
 
 import { entregas } from "./entregas";
@@ -13,8 +13,8 @@ export default function EntregasDoDia() {
   const [visualizacao, setVisualizacao] = useState(["lista"]);
   const emCartoes = visualizacao[0] === "cartoes";
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
+    <Stack gap="sm" className="w-full">
+      <Stack direction="horizontal" justify="between" align="center" wrap={false}>
         <p className="m-0 font-semibold">Entregas de hoje</p>
         <ButtonToggle
           label="Visualização das entregas"
@@ -24,30 +24,22 @@ export default function EntregasDoDia() {
           mandatory
           iconOnly
         />
-      </div>
-      <ul
-        className={
-          emCartoes
-            ? "m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2"
-            : "m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border bg-card p-0"
-        }
-      >
-        {entregas.map((entrega) => (
-          <li
-            key={entrega.codigo}
-            className={
-              emCartoes
-                ? "flex flex-col gap-1 rounded-lg border border-border bg-card p-4"
-                : "flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5"
-            }
-          >
-            <span className="font-semibold">{entrega.cliente}</span>
-            <span className="text-meta text-muted-foreground tabular-nums">
-              {entrega.bairro} · {entrega.janela} · {entrega.volumes} volumes
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+      </Stack>
+      {/* Em cartões, a grade passa a duas colunas quando a lista tem 640px. */}
+      <List
+        label="Entregas de hoje"
+        layout={emCartoes ? "grid" : "simple"}
+        columns={emCartoes ? { base: 1, sm: 2 } : undefined}
+        divider="line"
+        items={entregas}
+        render={(entrega) => ({
+          id: entrega.codigo,
+          title: entrega.cliente,
+          description: `${entrega.bairro} · ${entrega.janela}`,
+          media: <TruckIcon aria-hidden />,
+          details: <span className="tabular-nums">{entrega.volumes} volumes</span>,
+        })}
+      />
+    </Stack>
   );
 }
