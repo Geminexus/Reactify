@@ -383,3 +383,33 @@ export const Customizado = meta.story({
     },
   },
 });
+
+export const SecoesEmCartao = meta.story({
+  name: "Seções em cartão",
+  args: {
+    defaultValues: savedProduct,
+    submitLabel: "Salvar produto",
+    classNames: { section: "rounded-lg border border-border bg-card p-4" },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Cada seção num cartão por `classNames.section`: o espaço e a borda do app valem em todas, inclusive na primeira (sem o fio do topo, que o kit só põe entre seções).",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const form = canvasElement.querySelector("form")!;
+    const sections = [...form.children].filter(
+      (child): child is HTMLElement => child.getAttribute("data-slot") === "card",
+    );
+    await expect(sections.length).toBeGreaterThan(1);
+    // A primeira seção é um cartão inteiro: o `p-4` e a borda do app no topo.
+    for (const section of sections) {
+      const style = getComputedStyle(section);
+      await expect(style.paddingTop).toBe("16px");
+      await expect(style.borderTopWidth).toBe("1px");
+    }
+  },
+});
