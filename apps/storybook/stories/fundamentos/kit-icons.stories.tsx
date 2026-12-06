@@ -200,7 +200,7 @@ export const Chaves = meta.story({
 export const TrocaPeloProvider = meta.story({
   name: "Troca pelo provider",
   render: () => (
-    <div className="flex flex-col gap-10 lg:flex-row">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-10">
       <Frame title="Padrão" />
       <Frame title="Ícones próprios" icons={customIcons} />
     </div>

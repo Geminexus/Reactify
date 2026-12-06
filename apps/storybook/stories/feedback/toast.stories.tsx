@@ -287,7 +287,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Cada chamada aceita `className` (o cartão) e `classNames` por parte (`icon`, `title`, `description`, `action` e `close`, listadas em `toastParts`), somadas às do kit: aqui o título em caixa alta, a descrição em itálico e o cartão com sombra maior. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Toast`); no conflito, vence a da chamada. O `close` já traz margem responsiva (`sm:-my-2 sm:-me-2`): para trocá-la, use o mesmo prefixo.",
+          "`className` no cartão e `classNames` nas partes (`toastParts`): título em caixa alta, descrição em itálico e sombra maior.",
       },
     },
   },

@@ -1,9 +1,9 @@
 import { defineMain } from "@storybook/react-vite/node";
-import remarkGfm from "remark-gfm";
 
 // Bancada do Reactify: as stories das peças e dos Fundamentos, fora do pacote,
 // importando o kit pelos caminhos públicos. As stories das telas do app ficam
-// no Storybook do app consumidor; `legacy/` (MDX antigas) fica de fora.
+// no Storybook do app consumidor. Só os estados: o guia de cada peça mora no
+// site.
 export default defineMain({
   framework: "@storybook/react-vite",
   stories: ["../stories/**/*.stories.tsx"],
@@ -11,20 +11,15 @@ export default defineMain({
   // stories ficam em `public/products/`), sem depender de rede.
   staticDirs: ["../public"],
   addons: [
-    // Sem efeito hoje: nenhuma MDX entra no glob. O GFM (tabela em Markdown)
-    // fica só até o site levar as MDX de `legacy/`; aí sai, com o `remark-gfm`
-    // do `package.json`.
-    {
-      name: "@storybook/addon-docs",
-      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
-    },
+    // A descrição de cada peça e story (`parameters.docs`), que o `docs show`
+    // das ferramentas entrega; nenhuma MDX entra no glob.
+    "@storybook/addon-docs",
     "@storybook/addon-a11y",
     // Stories como testes no Vitest (Chromium): painel Testes da bancada e
     // `make test:stories`. Os projetos ficam em `apps/storybook/vitest.config.ts`.
     "@storybook/addon-vitest",
   ],
-  // Recursos ligados de propósito, mesmo os que já são padrão da 11 (a lista
-  // comentada de cada um está em `legacy/showcase.mdx`, a caminho do site).
+  // Recursos ligados de propósito, mesmo os que já são padrão da 11.
   features: {
     // Metadados dos componentes extraídos no servidor (TypeScript): alimentam
     // o painel Code, os manifestos e o `docs show` das ferramentas.

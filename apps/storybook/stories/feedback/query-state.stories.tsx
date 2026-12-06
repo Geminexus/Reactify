@@ -140,13 +140,12 @@ export const Estados = meta.story({
     layout: "padded",
     docs: {
       description: {
-        story:
-          "Os cinco estados com a mesma lista de pedidos. Abaixo de 768px (`md`) fica uma coluna; de 768px a 1279px, duas; a partir de 1280px (`xl`), três.",
+        story: "Os cinco estados com a mesma lista de pedidos.",
       },
     },
   },
   render: (args) => (
-    <div className="grid w-full gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-6">
       <StateCell
         title="Carregando"
         description="Primeira busca: o esqueleto tem o formato do conteúdo."
@@ -288,7 +287,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`icon`, `title`, `description` e `action`, listadas em `queryStateParts`), somadas às do kit: o título em caixa alta, a descrição apagada e a ação em largura cheia. `className` é a raiz do estado em tela (aqui o vazio). As mesmas chaves valem nos padrões (chave `QueryState`); no conflito, vence a da instância.",
+          "`classNames` nas partes (`queryStateParts`): título em caixa alta, descrição apagada e ação em largura cheia; o `className` vai no estado em tela.",
       },
     },
   },

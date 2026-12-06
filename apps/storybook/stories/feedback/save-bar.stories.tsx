@@ -51,21 +51,8 @@ const meta = preview.meta({
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Barra de salvar em pílula: indicador, texto e os botões Descartar e Salvar, numa região nomeada que só existe com \`dirty\`.
-
-**Posição**
-- A pílula é \`sticky\` no contêiner que rola (o \`main\` do \`AppShell\` ou o documento), não \`fixed\`: ela centraliza na coluna do conteúdo sem saber a largura da drawer. Quem monta põe a barra no fim do fluxo (\`bottom*\`) ou no começo (\`top\`); a \`Page\` e o \`FormBuilder\` fazem isso.
-- Abaixo de 768px (\`md\`), com a \`BottomNav\` no shell, a pílula fica acima dela: a casca reserva a folga dela embaixo (\`--shell-bottom-inset\`), e o \`main\` termina acima da navegação.
-
-**Salvar assíncrono**
-- \`onSave\` que devolve uma \`Promise\` (como \`formRef.current?.submit()\`) deixa a barra em salvando até ela terminar, sem \`saving\` à mão.
-
-**Quando usar**
-- Página de edição sem diálogo (\`Page.saveBar\`) e formulário longo (\`FormBuilder.saveBar\`).
-- Edição fora de formulário (preferências, filtros salvos): o \`useDraft\` (de \`helpers\`) dá o \`dirty\`, o \`reset\` do Descartar e o \`commit\` depois de salvar.
-
-**Quando não usar**
-- Formulário curto num diálogo: o \`FormDialog\` já tem salvar e cancelar.`,
+        component:
+          "Barra de salvar em pílula, com Descartar e Salvar, numa região nomeada que só existe com `dirty`.",
       },
     },
   },
@@ -119,7 +106,7 @@ export const Posicoes = meta.story({
     },
   },
   render: () => (
-    <div className="grid gap-4 p-4 md:grid-cols-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-4 p-4">
       <Scroller placement="bottom" testId="bottom" />
       <Scroller placement="bottom-start" testId="start" />
       <Scroller placement="bottom-end" testId="end" />
@@ -249,7 +236,7 @@ export const ComRascunho = meta.story({
     docs: {
       description: {
         story:
-          "Preferências de um cliente fora de formulário: o `useDraft` dá o `dirty`, o Descartar (`reset`) e a nova base (`commit(draft)`, o que foi enviado: a mudança feita durante a gravação segue pendente). O `onSave` assíncrono deixa a barra em salvando até a gravação terminar, sem `saving` à mão.",
+          "Fora de formulário: o `useDraft` dá o `dirty`, o Descartar e a nova base; o `onSave` assíncrono deixa a barra em salvando.",
       },
     },
   },

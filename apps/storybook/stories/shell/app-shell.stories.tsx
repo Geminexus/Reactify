@@ -30,6 +30,7 @@ import { Routed } from "./app-shell-layouts.fixtures";
 import { ActionMenu } from "@geminexus/reactify/components/actions/action-menu/action-menu";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { KitProvider, type LinkRenderProps } from "@geminexus/reactify/lib/kit-provider";
+import { cn, hideClass } from "@geminexus/reactify/helpers";
 import preview from "../../.storybook/preview";
 
 const nav: NavConfig = [
@@ -76,8 +77,8 @@ function Brand() {
 
 /**
  * O menu da conta, aberto pelo chip do usuário: um controle só na barra. O
- * nome sai do conteúdo ("Menu da conta de Marina Alves"), com o texto visível
- * dentro dele, para quem comanda pela voz.
+ * nome sai do `sr-only` ("Menu da conta de Marina Alves"), que contém o texto
+ * visível, para quem comanda pela voz.
  */
 function UserMenu() {
   return (
@@ -87,14 +88,17 @@ function UserMenu() {
           type="button"
           className="flex min-h-9 items-center gap-2 rounded-full px-1 text-ui text-foreground hover:bg-muted focus-visible:focus-outline"
         >
-          <span className="sr-only">Menu da conta de </span>
+          <span className="sr-only">Menu da conta de Marina Alves</span>
           <span
             aria-hidden
             className="flex size-7 items-center justify-center rounded-full bg-muted text-meta font-semibold"
           >
             MA
           </span>
-          <span className="truncate pe-2 max-md:sr-only">Marina Alves</span>
+          {/* O nome visível sai no celular; o nome acessível fica no `sr-only`. */}
+          <span aria-hidden className={cn("truncate pe-2", hideClass("mobile"))}>
+            Marina Alves
+          </span>
         </button>
       }
       actions={[

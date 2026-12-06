@@ -190,7 +190,7 @@ export const PorBreakpoint = meta.story({
     docs: {
       description: {
         story:
-          'Abre em 390px. `iconOnly={{ mobile: true }}` mostra só os ícones abaixo de 768px (`md`), com o `label` como nome e dica; na mesa os rótulos voltam (por JS, na hidratação). `density={{ base: "default", lg: "compact" }}` mantém 44px de toque no celular e fica em 32px a partir de 1024px (`lg`), por CSS.',
+          "Abre em 390px. `iconOnly={{ mobile: true }}` mostra só os ícones abaixo de 768px (`md`), com o `label` como nome e dica.",
       },
     },
   },

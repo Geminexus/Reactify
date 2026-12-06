@@ -130,7 +130,7 @@ const variants: ReadonlyArray<AlertVariant> = ["tonal", "outlined", "flat"];
 export const Variantes = meta.story({
   parameters: { layout: "padded" },
   render: () => (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-6">
       {variants.map((variant) => (
         <div key={variant} className="flex flex-col gap-3">
           <p className="text-caption text-muted-foreground">{variant}</p>
@@ -278,7 +278,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`icon`, `title`, `content`, `actions` e `close`, listadas em `alertParts`), somadas às do kit: o título vira caixa alta, o detalhe fica apagado, as ações ganham um fio acima e o X escurece no hover. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Alert`); no conflito, vence a da instância. O `close` já traz margem responsiva (`sm:-my-2 sm:-me-2`): para trocá-la, use o mesmo prefixo.",
+          "`classNames` nas partes (`alertParts`): título em caixa alta, detalhe apagado, fio acima das ações e o X que escurece no hover.",
       },
     },
   },

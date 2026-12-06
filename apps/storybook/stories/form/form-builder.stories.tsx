@@ -368,11 +368,11 @@ export const Customizado = meta.story({
   args: {
     defaultValues: savedProduct,
     submitLabel: "Salvar produto",
-    className: "rounded-lg border border-border bg-card p-4 md:p-6",
+    className: "rounded-lg border border-border bg-card p-5",
     classNames: {
       section: "gap-5",
       actions: "border-t border-border pt-4",
-      submit: "w-full sm:w-auto sm:min-w-40",
+      submit: "min-w-40",
     },
   },
   parameters: {

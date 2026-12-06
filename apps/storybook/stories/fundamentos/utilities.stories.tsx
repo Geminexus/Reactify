@@ -3,6 +3,7 @@ import { expect, fireEvent, waitFor } from "storybook/test";
 
 import { Chip } from "@geminexus/reactify/components/content/chip/chip";
 import {
+  hideClass,
   useBreakpoint,
   useContainerDisplay,
   useDisplay,
@@ -107,10 +108,15 @@ function ContainerBreakpoints() {
         style={{ width }}
         className="@container flex max-w-full flex-col gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground"
       >
-        {/* Só CSS, sem JS: a variante `@kit-md:` lê o mesmo breakpoint do contêiner. */}
+        {/* Só CSS, sem JS: o `hideClass` do contêiner dá a variante `@kit-md:`,
+            que lê o mesmo breakpoint. */}
         <p className="m-0 text-caption text-muted-foreground">
-          <span className="@kit-md:hidden">Pelo CSS (@kit-md:): abaixo de md</span>
-          <span className="hidden @kit-md:inline">Pelo CSS (@kit-md:): md ou mais</span>
+          <span className={hideClass("md", { scope: "container" })}>
+            Pelo CSS (@kit-md:): abaixo de md
+          </span>
+          <span className={hideClass({ base: true, md: false }, { scope: "container" })}>
+            Pelo CSS (@kit-md:): md ou mais
+          </span>
         </p>
         <ul
           aria-label="Produtos"
@@ -146,7 +152,7 @@ export const Breakpoints = meta.story({
     docs: {
       description: {
         story:
-          'A engine de breakpoints por contêiner: o controle muda a largura do painel, e o `useContainerDisplay` diz o breakpoint dele, com os mesmos nomes e valores da tela (`sm` 640px, `md` 768px, medidos na área de dentro). A grade de produtos usa `useResponsiveValue({ base: 1, sm: 2, md: 3 }, { container })`: uma coluna abaixo de 640px, duas até 768px e três a partir dele. A linha de cima faz o mesmo só com CSS, pela variante `@kit-md:`. O `useDisplay()` e o `useBreakpoint("md")` da tela não mudam com o painel.',
+          "O controle muda a largura do painel: o `useContainerDisplay`, o `useResponsiveValue` com `{ container }` e o `hideClass` do contêiner concordam no breakpoint; os hooks da tela não mudam.",
       },
     },
   },

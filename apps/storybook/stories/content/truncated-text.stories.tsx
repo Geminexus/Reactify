@@ -144,7 +144,7 @@ export const DuasLinhas = meta.story({
   args: { lines: 2 },
   render: (args) => (
     <TruncatedTextGroup>
-      <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
         {describedProducts.map((product) => (
           <Card
             key={product.name}

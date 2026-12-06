@@ -132,12 +132,12 @@ export const Variantes = meta.story({
   parameters: { layout: "padded" },
   render: (args) => (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
         {variants.map((variant) => (
           <Card key={variant} {...args} variant={variant} title={variant} />
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
         {(["compact", "default", "comfortable"] as const).map((density) => (
           <Card key={density} {...args} density={density} title={density} />
         ))}

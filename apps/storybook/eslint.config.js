@@ -33,17 +33,8 @@ const relativeKitImport = {
 };
 
 export default tseslint.config(
-  // `legacy/` (MDX antigas e os blocos delas) é matéria-prima do site: não
-  // passa por lint.
   {
-    ignores: [
-      "node_modules",
-      "dist",
-      "storybook-static",
-      "test-results",
-      "playwright-report",
-      "legacy",
-    ],
+    ignores: ["node_modules", "dist", "storybook-static", "test-results", "playwright-report"],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -58,6 +49,22 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-explicit-any": "warn",
       "no-restricted-imports": ["error", { patterns: [internalKitImport, relativeKitImport] }],
+    },
+  },
+  // A story mostra o estado da peça, não o layout do app: grade e troca por
+  // largura saem da peça (prop por breakpoint) ou dos helpers, como no site.
+  {
+    files: ["stories/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/(^|\\s)(max-)?(sm|md|lg|xl|@kit-(sm|md|lg|xl)|@max-kit-(sm|md|lg|xl)):/]",
+          message:
+            "Classe de breakpoint na story: use a prop por breakpoint da peça, o hideClass/useResponsiveClasses ou uma grade sem breakpoint (auto-fit).",
+        },
+      ],
     },
   },
   {

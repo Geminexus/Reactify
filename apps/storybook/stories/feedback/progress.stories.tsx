@@ -158,7 +158,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "Classes por parte com `classNames` (`label`, `track`, `indicator` e `value`, listadas em `progressParts`), somadas às do kit: o rótulo em negrito, a porcentagem em destaque, o trilho mais grosso e o traço arredondado. No anel, `track` e `indicator` são os dois círculos. A raiz segue no `className`. As mesmas chaves valem nos padrões (chave `Progress`); no conflito, vence a da instância.",
+          "`classNames` nas partes (`progressParts`): rótulo em negrito, porcentagem em destaque, trilho mais grosso e traço arredondado.",
       },
     },
   },

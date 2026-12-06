@@ -348,6 +348,48 @@ export const RotuloLongo = meta.story({
   },
 });
 
+// Seções sem título (uma por área do app) seguidas de uma com título.
+const untitledSectionsNav: NavConfig = [
+  {
+    id: "start",
+    items: [
+      { id: "home", label: "Início", icon: <StoreIcon />, href: "#inicio" },
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "#pedidos" },
+    ],
+  },
+  {
+    id: "customers",
+    items: [{ id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes" }],
+  },
+  {
+    id: "invoices",
+    items: [{ id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "#faturas" }],
+  },
+  {
+    id: "operation",
+    label: "Operação",
+    items: [{ id: "stock", label: "Estoque", icon: <PackageIcon />, href: "#estoque" }],
+  },
+];
+
+export const SecoesSemTitulo = meta.story({
+  name: "Seções sem título",
+  args: { nav: untitledSectionsNav, activeId: "orders", mode: "permanent" },
+  // Sem título, a seção não marca a divisa com espaço: os itens seguem o
+  // mesmo ritmo, dentro da seção e de uma seção para a outra. Só a seção com
+  // título abre espaço antes dele.
+  play: async ({ canvas }) => {
+    const top = (name: string) => rect(canvas.getByRole("link", { name })).top;
+    const inside = top("Pedidos") - top("Início");
+    await expect(top("Clientes") - top("Pedidos")).toBeCloseTo(inside, 0);
+    await expect(top("Faturas") - top("Clientes")).toBeCloseTo(inside, 0);
+    await expect(
+      rect(canvas.getByText("Operação")).top -
+        rect(canvas.getByRole("link", { name: "Faturas" })).bottom,
+    ).toBeGreaterThan(inside / 2);
+  },
+});
+
 function OrderDetails() {
   const [open, setOpen] = useState(false);
   return (

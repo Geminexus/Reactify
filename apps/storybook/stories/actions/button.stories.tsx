@@ -4,7 +4,7 @@
  *   `argTypes` com descrição em pt-BR para as props próprias da peça;
  * - props herdadas do Base UI ficam fora dos `argTypes` (ou `control: false`);
  * - `parameters.docs.description.component` com uma linha de propósito (o
- *   "Quando usar" mora no site);
+ *   guia de uso mora no site);
  * - a story `Playground` primeiro, depois os exemplos como stories em objeto
  *   (o quadro de variantes e estados é a story `Variantes`);
  * - callbacks dentro de objetos de config (`fn()` num `ActionConfig`) não
@@ -32,6 +32,7 @@ import {
   type KitVariant,
 } from "@geminexus/reactify/foundations/vocabulary";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
+import { cn, hideClass } from "@geminexus/reactify/helpers";
 import { Card } from "@geminexus/reactify/components/content/card/card";
 import { confirm } from "@geminexus/reactify/components/feedback/confirm-dialog/confirm-dialog";
 import { Label } from "@geminexus/reactify/primitives/label";
@@ -129,7 +130,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` põe classes nas partes do botão (`prependIcon`, `appendIcon`, `spinner` e `success`, listadas em `buttonParts`), somadas às do kit: aqui o ícone da frente gira ao passar o mouse e o ícone de trás ganha opacidade. A raiz segue no `className`. As mesmas chaves valem nos padrões (`KitProvider.defaults` e `KitDefaults`, chave `Button`); as classes de cada nível somam e, no conflito, vence a da instância. O `className` dos padrões do `Button` também chega aos botões internos de outras peças.",
+          "`classNames` nas partes (`buttonParts`): o ícone da frente gira no hover e o de trás ganha opacidade; a raiz segue no `className`.",
       },
     },
   },
@@ -260,7 +261,7 @@ export const Variantes = meta.story({
       </div>
       {/* No celular quatro estados não cabem lado a lado: cada variante empilha
           os seus, com o nome do estado acima do botão. */}
-      <ul className="flex flex-col gap-6 sm:hidden">
+      <ul className={cn("flex flex-col gap-6", hideClass("sm"))}>
         {variantRows.map((row) => (
           <li
             key={`${row.variant}-${row.color}`}
@@ -282,7 +283,7 @@ export const Variantes = meta.story({
           </li>
         ))}
       </ul>
-      <div className="hidden w-full overflow-x-auto sm:block">
+      <div className={cn("w-full overflow-x-auto", hideClass({ base: true, sm: false }))}>
         <table className="w-full min-w-[44rem] border-collapse text-left">
           <thead>
             <tr className="border-b border-border">
@@ -423,7 +424,7 @@ export const PorBreakpoint = meta.story({
     docs: {
       description: {
         story:
-          'Abre em 1440px. Na barra da página, `hide="mobile"` tira "Exportar pedidos" abaixo de 768px (`md`) e `hide={{ base: true, lg: false }}` só mostra "Imprimir etiquetas" a partir de 1024px (`lg`). Nos cartões com `breakpointsOf="container"`, `sm`…`xl` seguem a largura do cartão: `hide={{ base: true, sm: false }}` mostra o "Rastrear entrega" no cartão largo e o tira do estreito, na mesma tela. Já o `mobile` é o aparelho e segue a tela em qualquer escopo: na mesa, o "Imprimir nota" com `hide="mobile"` fica nos dois cartões, mesmo no estreito.',
+          'Abre em 1440px. O `hide` por breakpoint segue a tela na barra e o cartão com `breakpointsOf="container"`; o `mobile` segue sempre o aparelho.',
       },
     },
   },
@@ -466,7 +467,7 @@ export const PorBreakpointCelular = meta.story({
     docs: {
       description: {
         story:
-          'Abre em 390px. Na barra das faturas, `size={{ mobile: "icon" }}` deixa só o ícone abaixo de 768px (`md`), com o `aria-label` como nome; na mesa o rótulo volta. No rodapé do endereço, `block={{ mobile: true }}` põe as ações na largura toda no celular, com a principal em cima, e volta à largura do rótulo na mesa. A largura é CSS; a troca do rótulo é JS, na hidratação.',
+          'Abre em 390px. `size={{ mobile: "icon" }}` deixa só o ícone e `block={{ mobile: true }}` põe as ações na largura toda abaixo de 768px (`md`).',
       },
     },
   },
@@ -701,7 +702,7 @@ export const Carregando = meta.story({
     docs: {
       description: {
         story:
-          "O indicador toma o lugar do ícone; sem ícone, cobre o rótulo sem mudar a largura (em `text` e `plain`, que não têm caixa, entra antes do rótulo visível). O rótulo não muda enquanto carrega (trocar o texto mudaria a largura): o indicador e o `aria-busy` dizem que a ação está em andamento. O botão segue focável e não aceita novo clique.",
+          "O indicador toma o lugar do ícone (ou cobre o rótulo) sem mudar a largura; o botão segue focável, com `aria-busy`, e não aceita novo clique.",
       },
     },
   },
@@ -852,7 +853,7 @@ export const Sucesso = meta.story({
     docs: {
       description: {
         story:
-          'Clique para simular um salvamento: normal → carregando → sucesso → normal. O rótulo fica o mesmo no carregando, e a largura não muda entre os três (a maior camada define). Passe `success={false}` desde a montagem. O sucesso entra com fade, mostra ✓ e um rótulo curto ("Salvo", ou o `successLabel`), é anunciado ao leitor de tela e volta sozinho depois de 1,6 s, chamando o `onSuccessEnd`. No `size="icon"`, só o ✓, e o `aria-label` segue como nome. Ao pressionar, o botão afunda 3%.',
+          "Clique para simular um salvamento: normal → carregando → sucesso → normal, sem mudar a largura; o sucesso é anunciado e volta sozinho depois de 1,6 s.",
       },
     },
   },

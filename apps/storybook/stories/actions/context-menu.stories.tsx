@@ -160,13 +160,13 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` põe classes nas partes (`popup`, `item`, `icon`, `reason` e `separator`, as mesmas do `ActionMenu`, listadas em `contextMenuParts`), somadas às do kit: aqui o menu fica mais largo, os itens mais altos e o ícone ganha a cor da marca. A raiz, a área que abre o menu, segue no `className`. As mesmas chaves valem nos padrões (chave `ContextMenu`).",
+          "`classNames` nas partes (`contextMenuParts`): menu mais largo, itens em peso médio e ícone na cor da marca; a área que abre o menu segue no `className`.",
       },
     },
   },
   args: {
     className: "shadow-sm",
-    classNames: { popup: "min-w-72", item: "sm:min-h-10", icon: "text-brand" },
+    classNames: { popup: "min-w-72", item: "font-medium", icon: "text-brand" },
   },
 });
 

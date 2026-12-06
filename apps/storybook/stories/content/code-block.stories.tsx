@@ -130,7 +130,7 @@ export const Tema = meta.story({
     },
   },
   render: () => (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4">
       <CodeBlock
         code={invoiceSample}
         language="json"

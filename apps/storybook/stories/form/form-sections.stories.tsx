@@ -253,12 +253,12 @@ export const SomenteLeitura = meta.story({
 export const Customizado = meta.story({
   args: {
     defaultValues: savedCustomer,
-    className: "rounded-lg border border-border bg-card p-4 md:p-6",
+    className: "rounded-lg border border-border bg-card p-5",
     classNames: {
       section: "gap-5",
       repeatItem: "bg-muted/40",
       repeatItemTitle: "text-primary",
-      repeatAdd: "w-full justify-center sm:w-auto",
+      repeatAdd: "w-full justify-center",
     },
   },
 });

@@ -102,7 +102,7 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story:
-          "`classNames` põe classes nas partes da barra (`start` no início, `action` nos botões comuns e `primary` na principal, listadas em `actionBarParts`), somadas às do kit: aqui o início fica em destaque, os botões comuns em tabular e a principal ganha largura mínima. A raiz segue no `className`. As mesmas chaves valem nos padrões (chave `ActionBar`).",
+          "`classNames` nas partes (`actionBarParts`): início em destaque, botões comuns em tabular e a principal com largura mínima.",
       },
     },
   },

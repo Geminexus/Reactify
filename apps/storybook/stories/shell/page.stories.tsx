@@ -22,6 +22,9 @@ function StickyScroller(args: PageProps) {
               depósito de Goiânia.
             </p>
             {index === 3 && (
+              // Exceção à regra: a faixa espelha as calhas fixas da `Page`
+              // (`px-4 md:px-8`), que não têm prop nem variável para ler.
+              // eslint-disable-next-line no-restricted-syntax
               <div data-testid="band" aria-hidden className="-mx-4 h-24 bg-muted md:-mx-8" />
             )}
           </div>
