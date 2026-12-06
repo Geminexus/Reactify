@@ -1,7 +1,7 @@
-import { FormBuilder, toast, type FormBuilderProps, type FormEntry } from "@geminexus/reactify";
-import { z } from "zod";
+import { FormBuilder, toast, type FormBuilderProps } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { taskFields, taskSchema } from "../../../examples/form-dialog/tarefa";
 import acoes from "../../../examples/form-builder/acoes.example.tsx?raw";
 import cadastroDeCliente from "../../../examples/form-builder/cadastro-de-cliente.example.tsx?raw";
 import cliente from "../../../examples/form-builder/cliente.ts?raw";
@@ -13,26 +13,7 @@ import produtos from "../../../examples/form-builder/produtos.ts?raw";
 import secoesEmCartao from "../../../examples/form-builder/secoes-em-cartao.example.tsx?raw";
 import validacao from "../../../examples/form-builder/validacao.example.tsx?raw";
 
-// A tarefa do Uso e da miniatura.
-const taskSchema = z.object({
-  title: z.string().min(3, "Dê um título à tarefa."),
-  assignee: z.string({ error: "Escolha quem faz." }),
-  dueDate: z.date({ error: "Escolha o prazo." }),
-});
-
-type Task = z.infer<typeof taskSchema>;
-
-const taskFields: FormEntry<Task>[] = [
-  { name: "title", type: "text", label: "Título" },
-  {
-    name: "assignee",
-    type: "select",
-    label: "Responsável",
-    options: ["Renata Souza", "Diego Martins", "Lúcia Andrade"],
-  },
-  { name: "dueDate", type: "date", label: "Prazo" },
-];
-
+// A tarefa do Uso e da miniatura, a mesma do FormDialog.
 const task = {
   title: "Conferir o estoque de café",
   assignee: "Renata Souza",
@@ -71,7 +52,7 @@ export default defineComponentDoc({
     <FormBuilder
       className="w-80"
       schema={taskSchema}
-      fields={taskFields}
+      fields={taskFields.slice(0, 3)}
       defaultValues={task}
       submitLabel="Criar tarefa"
       onSubmit={() => {}}
@@ -94,16 +75,7 @@ export default defineComponentDoc({
       { prop: "saveBar", kind: "switch" },
     ],
   },
-  api: ["FormBuilder", "FormBody"],
-  members: [
-    {
-      name: "FormBody",
-      text: "O `<form>` que o `FormBuilder` e o `FormDialog` desenham por dentro: o aviso de erro no topo e as seções na grade. Ele depende do controlador interno do kit; no app, customize-o pelas partes `section` e `error` do `classNames` (aqui, cada seção num cartão) e, para os campos num formulário seu, use o `FormSections`.",
-      example: exampleRef("form-builder-secoes-em-cartao", {
-        "secoes-em-cartao.tsx": secoesEmCartao,
-      }),
-    },
-  ],
+  api: ["FormBuilder"],
   guide: {
     props: [
       {
@@ -114,6 +86,13 @@ export default defineComponentDoc({
           { "cadastro-de-cliente.tsx": cadastroDeCliente, "cliente.ts": cliente },
           { layout: "app", width: "tablet" },
         ),
+      },
+      {
+        title: "Seções em cartão",
+        text: "`classNames.section` vale para cada seção: aqui, cada uma num cartão. A parte `error` customiza o aviso do topo, e `actions` a linha do enviar.",
+        example: exampleRef("form-builder-secoes-em-cartao", {
+          "secoes-em-cartao.tsx": secoesEmCartao,
+        }),
       },
       {
         title: "Validação",

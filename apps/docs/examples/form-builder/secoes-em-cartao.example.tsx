@@ -12,7 +12,7 @@ export default function DeliveryCards() {
   return (
     <FormBuilder
       className="w-full max-w-xl"
-      // O corpo (FormBody) desenha as seções; o cartão entra pela parte `section`.
+      // Cada seção num cartão, pela parte `section`.
       classNames={{ section: "rounded-lg border border-border bg-card p-4" }}
       schema={deliverySchema}
       defaultValues={{

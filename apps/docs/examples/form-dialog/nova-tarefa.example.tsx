@@ -4,13 +4,18 @@ import { useState } from "react";
 
 import { taskFields, taskSchema, type Task } from "./tarefa";
 
-const initialTasks: Task[] = [
+// O `id` é do app (no app real, o que a API devolve).
+type SavedTask = Task & { id: string };
+
+const initialTasks: SavedTask[] = [
   {
+    id: "t-101",
     title: "Conferir o estoque de café",
     assignee: "Renata Souza",
     dueDate: new Date(2026, 11, 15),
   },
   {
+    id: "t-102",
     title: "Enviar a fatura da Padaria Trigo Fino",
     assignee: "Diego Martins",
     dueDate: new Date(2026, 11, 18),
@@ -37,14 +42,14 @@ export default function NewTask() {
           submitLabel="Criar tarefa"
           onSubmit={async (task) => {
             await new Promise((resolve) => setTimeout(resolve, 600));
-            setTasks((current) => [...current, task]);
+            setTasks((current) => [...current, { ...task, id: crypto.randomUUID() }]);
             toast.success("Tarefa criada");
           }}
         />
       </div>
       <ul className="divide-y divide-border rounded-lg border border-border">
-        {tasks.map((task, index) => (
-          <li key={index} className="flex items-center justify-between gap-3 px-4 py-3">
+        {tasks.map((task) => (
+          <li key={task.id} className="flex items-center justify-between gap-3 px-4 py-3">
             <span className="min-w-0">
               <span className="block text-body">{task.title}</span>
               <span className="text-meta text-muted-foreground">{task.assignee}</span>

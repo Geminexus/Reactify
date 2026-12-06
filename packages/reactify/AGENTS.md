@@ -18,6 +18,10 @@ pelo `useFormContext`; duas cópias não se enxergam). Os peers
 opcionais: só para `@geminexus/reactify/storybook/*`. O pacote é ESM, e os
 tipos servem `moduleResolution` `bundler` e `nodenext`.
 
+O `FormSections` usa o `useForm` do app; para validar esse formulário com o
+schema zod, o app instala o resolver dele (`pnpm add @hookform/resolvers`) e
+passa `zodResolver(schema)` ao `useForm`.
+
 ## Setup do app
 
 Seis passos, todos na raiz do app: CSS, marca, tema escuro, `KitProvider`,
