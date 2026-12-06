@@ -98,7 +98,7 @@ Scripts da raiz (`scripts/`):
 | `release-guard.mjs`         | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                                     | `pnpm ci:publish` (no `release.yml`)                                  |
 | `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host                                         | `make release:npm-bootstrap`                                          |
 | `extract-from-monorepo.sh`  | Reextrai o histórico do pacote do monorepo de origem                                                               | à mão (seção abaixo)                                                  |
-| `check-changeset.mjs`       | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                             | `make gate:changeset` (no `gate:full`)                                |
+| `check-changeset.mjs`       | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                             | `make gate:changeset` (fora do `gate:full` até a publicação)          |
 | `test-durations.mjs`        | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                              | `make test-durations`                                                 |
 | `*.test.mjs`                | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts`                                                   |
 
@@ -510,15 +510,17 @@ reproduz, visto falhar antes.
 
 - Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres,
   sem atribuição de coautoria. `git add` por caminho; nunca `--no-verify`.
-- Todo PR que muda `packages/reactify` leva um changeset (Changesets). Sem
-  node no host, crie-o com `make release:changeset` (interativo, em container).
+- Depois da primeira publicação, todo PR que muda `packages/reactify` leva um
+  changeset (Changesets). Sem node no host, crie-o com `make release:changeset`
+  (interativo, em container). Até lá não há versão a contar: o
+  `gate:changeset` fica fora do `gate:full` e se religa na publicação.
 - `make setup:hooks` liga os hooks: o `pre-commit` confere a formatação dos staged
   (sem reescrever: se algum precisar, aborta e pede `make fmt-file FILE=…` e um
   novo stage) e roda o lint; o `commit-msg` passa a mensagem pelo gate de
   termos; o `pre-push` roda `make gate:full`.
 - Não há CI: o `ci.yml` e o `changeset-check.yml` só rodam com a variável
   `CI_ENABLED` em `true` (desligada; o dono não tem orçamento de Actions). O
-  gate é o `make gate:full` local, no `pre-push`, changeset incluído.
+  gate é o `make gate:full` local, no `pre-push`.
 - A publicação inicial no npm é manual, do dono, uma vez:
   `NPM_TOKEN=<token> make release:npm-bootstrap` (em container, sem `~/.ssh`). O script
   não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele

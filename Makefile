@@ -202,8 +202,11 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # Só o resumo das jornadas aparece; a falha do site (o fim do log) só aparece
 # no fim do gate, depois dos outros passos. Ctrl-C ou `kill` no gate derruba
 # também o `test:docs` (sessão própria, morta pelo `trap`).
+# O `gate:changeset` fica fora até a primeira publicação do pacote: antes
+# dela não há versão a contar, e a primeira sai da publicação oficial. Para
+# religá-lo, volte-o à lista abaixo.
 GATE_STEPS := code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden \
-	gate\:changeset test\:stories code\:build test\:exports test\:pack test\:types-consumer \
+	test\:stories code\:build test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
 gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
