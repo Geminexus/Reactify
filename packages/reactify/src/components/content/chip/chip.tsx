@@ -267,6 +267,12 @@ const chipClosableTables: ResponsiveTables<KitDensity> = {
   },
 };
 
+// No celular, o `after` leva a área de toque do chip clicável a 44px de altura
+// e de largura (o chip curto, como "P", também) sem mudar o desenho; a partir
+// de `sm:` volta ao tamanho do chip. O ChipGroup usa o mesmo.
+const touchTargetClass =
+  "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2))] after:inset-y-[min(0px,calc((100%_-_44px)/2))] sm:after:hidden";
+
 /**
  * As props do Chip que aceitam valor por breakpoint. `variant` e `color`
  * recebendo objeto geram `console.error` em dev e ficam no padrão.
@@ -350,7 +356,7 @@ export function Chip(allProps: ChipProps) {
     closableClassName,
     surface.className,
     stamp && "border-current/60 text-caption uppercase",
-    clickable && "cursor-pointer focus-visible:focus-outline",
+    clickable && ["cursor-pointer focus-visible:focus-outline", touchTargetClass],
     disabled && "cursor-not-allowed opacity-55",
     className,
   );
