@@ -50,12 +50,13 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
   classNames?: ClassNames<BottomNavPart>;
 }
 
-// Colunas iguais (`flex-1`, base 0): a largura não depende do rótulo nem do
-// negrito do ativo, e nada pula ao navegar. O recuo curto (`px-1`) e o vão de
-// 2px deixam os cinco rótulos comuns (Entregas, Pedidos) inteiros em 390px;
-// mais estreito que isso, o rótulo corta com reticências.
+// A coluna parte da largura do rótulo (`flex-auto`) e divide a sobra: o
+// rótulo longo (Entregas) leva mais que o curto (Mais), e cinco itens cabem
+// inteiros mesmo na tela de 360px. A largura do rótulo já reserva o negrito
+// (`BottomNavLabel`), então nada pula ao navegar. Só sem espaço nem para os
+// rótulos o texto corta com reticências; o nome acessível segue inteiro.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-meta text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-meta text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
@@ -109,7 +110,7 @@ export function BottomNav(allProps: BottomNavProps) {
           link,
           <>
             <NavIconBadge icon={link.icon} label={link.label} badge={link.badge} />
-            <NavItemLabel label={link.label} badge={link.badge} className="max-w-full truncate" />
+            <BottomNavLabel label={link.label} badge={link.badge} />
           </>,
           {
             className: cn(
@@ -133,9 +134,32 @@ export function BottomNav(allProps: BottomNavProps) {
           className={cn(itemClass, classNames?.more)}
         >
           <KitIcon name="menu" />
-          <span className="max-w-full truncate">{messages.navMore}</span>
+          <BottomNavLabel label={messages.navMore} badge={undefined} />
         </button>
       )}
     </nav>
+  );
+}
+
+/**
+ * O rótulo do item com a largura do negrito reservada: uma cópia invisível em
+ * negrito, empilhada na mesma célula da grade, dá a largura, e o item ativo
+ * não cresce ao ganhar o negrito. A cópia sai da árvore acessível.
+ */
+function BottomNavLabel({ label, badge }: { label: string; badge: number | undefined }) {
+  return (
+    <span className="grid max-w-full min-w-0">
+      <NavItemLabel
+        label={label}
+        badge={badge}
+        className="col-start-1 row-start-1 min-w-0 truncate"
+      />
+      <span
+        aria-hidden
+        className="invisible col-start-1 row-start-1 h-0 overflow-hidden font-semibold whitespace-nowrap"
+      >
+        {label}
+      </span>
+    </span>
   );
 }
