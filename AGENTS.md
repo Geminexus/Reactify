@@ -67,7 +67,8 @@ dia:
   lint, tipos, `docs:check` e os testes do que não foi commitado; `REF=origin/main`
   cobre a branch), `make fmt:changed`, `make code:verify` (formatação, lint e
   tipos de tudo), `make test:changed`
-  (unitários do que o diff afeta), `make test:unit`.
+  (unitários do que o diff não commitado afeta; `REF=origin/main` cobre a
+  branch), `make test:unit`.
 - `make storybook:up` (bancada em http://localhost:16106),
   `make storybook:tools ARGS="test run --changed"`, `make test:stories`.
 - `make docs:up` (site em http://localhost:16108), `make docs:build`,
