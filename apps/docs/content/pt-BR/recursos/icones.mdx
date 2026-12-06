@@ -5,102 +5,13 @@ section: recursos
 order: 4
 ---
 
-import {
-  ActivityIcon,
-  ArchiveIcon,
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
-  ArrowUpRightIcon,
-  AtSignIcon,
-  CalendarIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronUpIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  ClockIcon,
-  CopyIcon,
-  DownloadIcon,
-  EllipsisIcon,
-  FilePlusIcon,
-  FileTextIcon,
-  FilterIcon,
-  FilterXIcon,
-  KeyRoundIcon,
-  Loader2Icon,
-  LockIcon,
-  MenuIcon,
-  MinusIcon,
-  OctagonXIcon,
-  PackageIcon,
-  PanelLeftIcon,
-  PencilIcon,
-  PlayIcon,
-  PlusIcon,
-  SaveIcon,
-  SearchIcon,
-  SettingsIcon,
-  SquareIcon,
-  TagIcon,
-  Trash2Icon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
-
 import { exampleRef } from "../../../app/doc/define";
 import { Details, Summary } from "../../../app/site/details";
 import { IconCatalog, IconRoles } from "../../../app/foundations/icon-blocks";
+import { iconCatalog } from "../../../app/foundations/icon-catalog";
 import { DocExample } from "../../../app/site/doc-example";
 import iconProps from "../../../examples/icones/props.example.tsx?raw";
 import troca from "../../../examples/icones/troca.example.tsx?raw";
-
-export const catalog = [
-  { Icon: PlusIcon, name: "PlusIcon", use: "criar, adicionar" },
-  { Icon: PencilIcon, name: "PencilIcon", use: "editar" },
-  { Icon: SaveIcon, name: "SaveIcon", use: "salvar" },
-  { Icon: Trash2Icon, name: "Trash2Icon", use: "excluir (ação destrutiva)" },
-  { Icon: ArchiveIcon, name: "ArchiveIcon", use: "arquivar" },
-  { Icon: CopyIcon, name: "CopyIcon", use: "copiar" },
-  { Icon: DownloadIcon, name: "DownloadIcon", use: "baixar arquivo" },
-  { Icon: FilePlusIcon, name: "FilePlusIcon", use: "novo arquivo" },
-  { Icon: FileTextIcon, name: "FileTextIcon", use: "arquivo, documento, fatura" },
-  { Icon: PlayIcon, name: "PlayIcon", use: "iniciar, reproduzir" },
-  { Icon: SquareIcon, name: "SquareIcon", use: "parar" },
-  { Icon: PackageIcon, name: "PackageIcon", use: "produto, pacote, pedido" },
-  { Icon: ActivityIcon, name: "ActivityIcon", use: "atividade, métrica" },
-  { Icon: SearchIcon, name: "SearchIcon", use: "busca" },
-  { Icon: FilterIcon, name: "FilterIcon", use: "filtrar" },
-  { Icon: FilterXIcon, name: "FilterXIcon", use: "limpar filtros" },
-  { Icon: SettingsIcon, name: "SettingsIcon", use: "configuração" },
-  { Icon: KeyRoundIcon, name: "KeyRoundIcon", use: "chave, segredo" },
-  { Icon: LockIcon, name: "LockIcon", use: "bloqueado, sem permissão" },
-  { Icon: AtSignIcon, name: "AtSignIcon", use: "e-mail, menção" },
-  { Icon: TagIcon, name: "TagIcon", use: "etiqueta" },
-  { Icon: CalendarIcon, name: "CalendarIcon", use: "data" },
-  { Icon: ClockIcon, name: "ClockIcon", use: "agendado, em andamento" },
-  { Icon: CheckIcon, name: "CheckIcon", use: "marcado, salvo" },
-  { Icon: CircleCheckIcon, name: "CircleCheckIcon", use: "sucesso, sempre com texto" },
-  { Icon: CircleAlertIcon, name: "CircleAlertIcon", use: "informação, atenção" },
-  { Icon: TriangleAlertIcon, name: "TriangleAlertIcon", use: "aviso, sempre com texto" },
-  { Icon: OctagonXIcon, name: "OctagonXIcon", use: "erro, sempre com texto" },
-  { Icon: Loader2Icon, name: "Loader2Icon", use: "carregando (gira)" },
-  { Icon: XIcon, name: "XIcon", use: "fechar, remover" },
-  { Icon: MinusIcon, name: "MinusIcon", use: "diminuir, seleção parcial" },
-  { Icon: MenuIcon, name: "MenuIcon", use: "abrir a navegação" },
-  { Icon: PanelLeftIcon, name: "PanelLeftIcon", use: "recolher a barra lateral" },
-  { Icon: EllipsisIcon, name: "EllipsisIcon", use: "mais ações" },
-  { Icon: ChevronDownIcon, name: "ChevronDownIcon", use: "abrir lista, expandir" },
-  { Icon: ChevronUpIcon, name: "ChevronUpIcon", use: "recolher" },
-  { Icon: ChevronLeftIcon, name: "ChevronLeftIcon", use: "anterior" },
-  { Icon: ChevronRightIcon, name: "ChevronRightIcon", use: "próximo, trilha de navegação" },
-  { Icon: ArrowUpIcon, name: "ArrowUpIcon", use: "ordem crescente" },
-  { Icon: ArrowDownIcon, name: "ArrowDownIcon", use: "ordem decrescente" },
-  { Icon: ArrowUpDownIcon, name: "ArrowUpDownIcon", use: "coluna ordenável" },
-  { Icon: ArrowUpRightIcon, name: "ArrowUpRightIcon", use: "variação positiva, link externo" },
-];
 
 O kit desenha os ícones de dentro das peças (fechar, setas, ✓, carregando) com o `lucide-react`. Cada um tem um papel, e o app troca qualquer papel no `KitProvider`. Onde a tela passa o ícone, a prop é `ReactNode`: qualquer biblioteca serve. Ícone nunca é a única pista: erro, sucesso e andamento vêm sempre com texto.
 
@@ -149,4 +60,4 @@ Num provider aninhado, os ícones mesclam chave a chave com os de fora.
 
 Os ícones do `lucide-react` que o kit e os exemplos usam, com o uso de cada um. Prefira estes para a mesma ideia: o mesmo desenho diz a mesma coisa em todas as telas.
 
-<IconCatalog icons={catalog} />
+<IconCatalog icons={iconCatalog} />

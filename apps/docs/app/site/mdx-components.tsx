@@ -47,7 +47,7 @@ function Pre({ children, ...props }: ComponentProps<"pre">) {
 // A tabela do texto corrido rola dentro da moldura quando não cabe (celular),
 // sem empurrar a página. Só quando rola a moldura vira região com nome e
 // parada de Tab: o teclado rola com as setas; a que cabe não ganha parada à toa.
-function ScrollTable(props: ComponentProps<"table">) {
+export function ScrollTable(props: ComponentProps<"table">) {
   const { messages } = useSiteLocale();
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const size = useElementSize(frame);

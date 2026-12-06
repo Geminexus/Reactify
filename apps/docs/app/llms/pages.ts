@@ -1,4 +1,5 @@
 import { compareText } from "@geminexus/reactify/helpers";
+import tokensCss from "@geminexus/reactify/foundations/tokens.css?raw";
 import { sources } from "virtual:docs-mdx-sources";
 
 import {
@@ -12,6 +13,7 @@ import {
 import { firstSentence } from "../api/first-sentence";
 import { typeSlug } from "../api/type-path";
 import { pageHrefOf, siteCatalog } from "../catalog/site-catalog";
+import { foundationBlocksMarkdown } from "../foundations/blocks-markdown";
 import { loadComponentDoc, loadPrimitiveFamily, primitiveFamilySlugs } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
 import { examplePath } from "../lib/example-ids";
@@ -91,7 +93,10 @@ async function pageMarkdown(
 ): Promise<string> {
   const source = sources[`${entry.locale}/${entry.slug}.mdx`];
   if (source !== undefined) {
-    const blocks = { ComponentCatalog: catalogMarkdown(siteCatalog(entry.locale), context) };
+    const blocks = {
+      ComponentCatalog: catalogMarkdown(siteCatalog(entry.locale), context),
+      ...foundationBlocksMarkdown(tokensCss, context.messages),
+    };
     return mdxMarkdown(source, {
       ...context,
       loadApi: loadApiDoc,
