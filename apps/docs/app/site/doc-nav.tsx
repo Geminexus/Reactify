@@ -2,6 +2,7 @@ import type { NavConfig, NavItem } from "@geminexus/reactify/components/shell/na
 import {
   BlocksIcon,
   BoxIcon,
+  ChefHatIcon,
   CompassIcon,
   ImageIcon,
   LayersIcon,
@@ -39,6 +40,7 @@ const groupIcons: Record<NavGroup["id"], ReactNode> = {
   feedback: <MessageSquareIcon aria-hidden />,
   imagens: <ImageIcon aria-hidden />,
   provedores: <PlugIcon aria-hidden />,
+  receitas: <ChefHatIcon aria-hidden />,
 };
 
 function groupLabel(id: NavGroup["id"], messages: SiteMessages): string {

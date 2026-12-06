@@ -1,9 +1,24 @@
 import { compareText } from "@geminexus/reactify/helpers";
 
 import { defaultLocale, pathFor } from "./locale";
-import { componentGroupIds, sectionIds, type ComponentGroupId, type SectionId } from "./sections";
+import {
+  componentGroupIds,
+  groupsOfSection,
+  sectionGroupIds,
+  sectionIds,
+  type ComponentGroupId,
+  type SectionGroupId,
+  type SectionId,
+} from "./sections";
 
-export { componentGroupIds, sectionIds, type ComponentGroupId, type SectionId };
+export {
+  componentGroupIds,
+  sectionGroupIds,
+  sectionIds,
+  type ComponentGroupId,
+  type SectionGroupId,
+  type SectionId,
+};
 
 /**
  * Uma página do conteúdo: o frontmatter de um `.mdx` ou os campos de um
@@ -16,8 +31,8 @@ export interface ContentEntry {
   description: string;
   section: SectionId;
   order: number;
-  /** A categoria, só em Componentes. */
-  group?: ComponentGroupId;
+  /** A categoria em Componentes; nas outras seções, um grupo dela (`receitas` em Começar). */
+  group?: ComponentGroupId | SectionGroupId;
   /** O componente documentado, nas páginas de componente. */
   component?: string;
   /** As peças a mais da página de componente (os `members[].name`), lidas sem executar o arquivo. */
@@ -31,11 +46,11 @@ export interface NavLink {
 }
 
 /**
- * Um grupo do menu: numa seção comum, o grupo único da seção (mesmo `id`);
- * em Componentes, uma categoria.
+ * Um grupo do menu: numa seção comum, o das páginas sem grupo (mesmo `id`
+ * da seção) e um por grupo dela (`receitas`); em Componentes, uma categoria.
  */
 export interface NavGroup {
-  id: SectionId | ComponentGroupId;
+  id: SectionId | ComponentGroupId | SectionGroupId;
   links: NavLink[];
 }
 
@@ -63,9 +78,10 @@ function entriesFor(entries: ContentEntry[], locale: string): ContentEntry[] {
 
 /**
  * O menu de um idioma: as seções na ordem de `sectionIds` (seção sem página
- * fica de fora), Componentes por categoria na ordem de `componentGroupIds`
- * (a página sem categoria, a de entrada, num grupo com o `id` da seção antes
- * delas), e as páginas por `order` e depois título.
+ * fica de fora), Componentes por categoria na ordem de `componentGroupIds` e
+ * as outras seções pelos grupos de `sectionGroupIds`. Em toda seção, as
+ * páginas sem grupo (em Componentes, a de entrada) ficam num grupo com o `id`
+ * da seção, antes dos outros; as páginas, por `order` e depois título.
  */
 export function buildNav(entries: ContentEntry[], locale: string): NavSection[] {
   const sorted = entriesFor(entries, locale).sort(byOrderThenTitle(locale));
@@ -78,14 +94,10 @@ export function buildNav(entries: ContentEntry[], locale: string): NavSection[] 
   for (const section of sectionIds) {
     const inSection = sorted.filter((entry) => entry.section === section);
     if (inSection.length === 0) continue;
-    if (section !== "componentes") {
-      nav.push({ id: section, groups: [{ id: section, links: inSection.map(toLink) }] });
-      continue;
-    }
-    // A página de entrada ("Todos os componentes") vem antes das categorias.
-    const overview = inSection.filter((entry) => entry.group === undefined).map(toLink);
-    const groups: NavGroup[] = overview.length > 0 ? [{ id: section, links: overview }] : [];
-    for (const group of componentGroupIds) {
+    const ungrouped = inSection.filter((entry) => entry.group === undefined).map(toLink);
+    const groups: NavGroup[] = ungrouped.length > 0 ? [{ id: section, links: ungrouped }] : [];
+    const groupIds = section === "componentes" ? componentGroupIds : groupsOfSection(section);
+    for (const group of groupIds) {
       const links = inSection.filter((entry) => entry.group === group).map(toLink);
       if (links.length > 0) groups.push({ id: group, links });
     }

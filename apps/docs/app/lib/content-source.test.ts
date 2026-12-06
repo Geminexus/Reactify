@@ -66,6 +66,18 @@ describe("entryFromMdx", () => {
     expect(entry.group).toBeUndefined();
   });
 
+  it("aceita `group: receitas` em Começar", () => {
+    const source = mdx("title: Lista com busca\ndescription: x\nsection: comecar\ngroup: receitas");
+    expect(entryFromMdx("pt-BR/comecar/lista-com-busca.mdx", source).group).toBe("receitas");
+  });
+
+  it("recusa `group: receitas` fora de Começar, dizendo onde vale", () => {
+    const source = mdx("title: Temas\ndescription: x\nsection: conceitos\ngroup: receitas");
+    expect(() => entryFromMdx("pt-BR/conceitos/temas.mdx", source)).toThrow(
+      /pt-BR\/conceitos\/temas\.mdx.*group.*comecar/s,
+    );
+  });
+
   it("recusa arquivo sem frontmatter ou sem título", () => {
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", "# Só texto\n")).toThrow(/frontmatter/);
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", mdx("section: comecar"))).toThrow(/title/);

@@ -1,7 +1,7 @@
 import { apis } from "virtual:api-catalog";
 
 import { defaultLocale, pathFor } from "../lib/locale";
-import type { ContentEntry } from "../lib/nav";
+import { componentGroupIds, type ContentEntry } from "../lib/nav";
 import { contentEntries } from "../site/content";
 import { buildCatalog, type CatalogGroup } from "./catalog";
 import { componentCategories } from "./categories";
@@ -27,7 +27,8 @@ export function siteCatalog(locale: string): CatalogGroup[] {
       component,
       title: entry.title,
       href: pathFor(entry.slug, locale),
-      group: entry.group,
+      // Só a categoria de Componentes; o grupo de outra seção (Receitas) não conta.
+      group: componentGroupIds.find((id) => id === entry.group),
       description: entry.description,
       covers: entry.covers,
     })),

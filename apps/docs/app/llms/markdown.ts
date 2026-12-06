@@ -420,6 +420,8 @@ export function apiPageMarkdown(doc: ApiDoc, context: MarkdownContext): string {
 interface MdNode {
   type: string;
   value?: string;
+  depth?: number;
+  lang?: string;
   url?: string;
   name?: string | null;
   attributes?: { type: string; name?: string; value?: unknown }[];
@@ -455,25 +457,69 @@ function collectApiTables(node: MdNode, names: Set<string>): Set<string> {
   return names;
 }
 
+// O `example={exampleRef("<id>", …)}` de um `<DocExample>`: o id é o 1º
+// texto literal da chamada (o `.md` lê o MDX sem executá-lo).
+const EXAMPLE_ID = /\bexampleRef\(\s*(["'`])([^"'`]+)\1/;
+
+interface DocExampleNode {
+  id: string;
+  title: string;
+}
+
+// O `<DocExample title example>` de um nó, ou `undefined`; uso que o `.md`
+// não lê lança dizendo como escrever.
+function docExample(node: MdNode): DocExampleNode | undefined {
+  if (!jsx.has(node.type) || node.name !== "DocExample") return undefined;
+  const title = attribute(node, "title");
+  const expression = node.attributes?.find(
+    (item) => item.type === "mdxJsxAttribute" && item.name === "example",
+  )?.value as { value?: string } | undefined;
+  const id = EXAMPLE_ID.exec(expression?.value ?? "")?.[2];
+  if (!title || !id) {
+    throw new Error(
+      `<DocExample>: escreva title="…" em texto e example={exampleRef("<slug>-<nome>", { … })}, com o id em texto literal (o .md lê o MDX sem executá-lo).`,
+    );
+  }
+  return { id, title };
+}
+
+function collectDocExamples(node: MdNode, ids: Set<string>): Set<string> {
+  const example = docExample(node);
+  if (example) ids.add(example.id);
+  for (const child of node.children ?? []) collectDocExamples(child, ids);
+  return ids;
+}
+
 // Tira o que é MDX: import/export, expressões e JSX. O elemento JSX dá lugar
 // ao conteúdo dele (o texto de um aviso fica); o `<ApiTable>` vira a tabela,
-// e um bloco de `blocks` (`<ComponentCatalog />`), o Markdown dele.
+// o `<DocExample>` vira o título e o fonte do exemplo, e um bloco de `blocks`
+// (`<ComponentCatalog />`), o Markdown dele.
 function stripMdx(
   node: MdNode,
   tables: Map<string, string>,
+  examples: Map<string, string>,
   blocks: Readonly<Record<string, string>>,
   base: string,
 ): MdNode[] {
   if (dropped.has(node.type)) return [];
   const table = apiTableName(node);
   if (table !== undefined) return [{ type: "html", value: tables.get(table) ?? "" }];
+  const example = docExample(node);
+  if (example) {
+    return [
+      { type: "heading", depth: 3, children: [{ type: "text", value: example.title }] },
+      { type: "code", lang: "tsx", value: examples.get(example.id) ?? "" },
+    ];
+  }
   if (jsx.has(node.type) && node.name && Object.hasOwn(blocks, node.name)) {
     return [{ type: "html", value: blocks[node.name] }];
   }
   if ((node.type === "link" || node.type === "definition") && node.url) {
     node.url = markdownHref(node.url, base);
   }
-  const children = node.children?.flatMap((child) => stripMdx(child, tables, blocks, base));
+  const children = node.children?.flatMap((child) =>
+    stripMdx(child, tables, examples, blocks, base),
+  );
   if (jsx.has(node.type)) return children ?? [];
   if (children) node.children = children;
   return [node];
@@ -483,14 +529,17 @@ function stripMdx(
  * Uma página `.mdx` em Markdown: o título e a frase do frontmatter no topo,
  * o texto corrido como está, sem o JSX (o conteúdo de um bloco fica), sem
  * import/export e sem expressões; `<ApiTable name="X">` vira a tabela do
- * `ApiDoc` de X, e um bloco sem texto próprio no MDX (a lista de peças) vira
- * o Markdown dado em `blocks`, pelo nome do elemento. Os links do site
- * apontam para o `.md`.
+ * `ApiDoc` de X, `<DocExample title="T" example={exampleRef("id", …)} />`
+ * vira `### T` e o fonte do exemplo num bloco `tsx` (de `loadExample`), e um
+ * bloco sem texto próprio no MDX (a lista de peças) vira o Markdown dado em
+ * `blocks`, pelo nome do elemento. Os links do site apontam para o `.md`.
  */
 export async function mdxMarkdown(
   source: string,
   context: MarkdownContext & {
     loadApi: (name: string) => ApiDoc | undefined | Promise<ApiDoc | undefined>;
+    /** O fonte do exemplo (como o leitor o copia) pelo id; `undefined` quando não há arquivo. */
+    loadExample?: (id: string) => string | undefined | Promise<string | undefined>;
     blocks?: Readonly<Record<string, string>>;
   },
 ): Promise<string> {
@@ -510,7 +559,17 @@ export async function mdxMarkdown(
     }
     tables.set(name, apiMarkdown(doc, context, 3));
   }
-  const [clean] = stripMdx(tree, tables, context.blocks ?? {}, context.base);
+  const examples = new Map<string, string>();
+  for (const id of collectDocExamples(tree, new Set())) {
+    const code = await context.loadExample?.(id);
+    if (code === undefined) {
+      throw new Error(
+        `<DocExample>: o exemplo "${id}" não tem arquivo. Crie examples/<slug>/<nome>.example.tsx (o id é "<slug>-<nome>").`,
+      );
+    }
+    examples.set(id, code.trimEnd());
+  }
+  const [clean] = stripMdx(tree, tables, examples, context.blocks ?? {}, context.base);
   const body = processor.stringify(clean as never).trim();
   const header = [
     fields.title ? heading(1, fields.title) : "",

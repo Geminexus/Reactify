@@ -2,6 +2,9 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps } from "react";
 import { Link } from "react-router";
 
+import { codeFence } from "../lib/code-fence";
+import { CodeView } from "../page/code-view";
+
 // Título com âncora: a rolagem para no título, abaixo da barra do topo.
 const anchored = "scroll-mt-24";
 
@@ -15,10 +18,34 @@ function Anchor({ href = "", ...props }: ComponentProps<"a">) {
   return <a href={href} className={className} {...props} />;
 }
 
+// O bloco de código da cerca (```tsx) no `CodeView` das páginas de
+// componente: realce e copiar. Um `pre` escrito à mão, sem o `code` de
+// texto, fica como veio.
+function Pre({ children, ...props }: ComponentProps<"pre">) {
+  const fence = codeFence(children);
+  if (fence) {
+    return (
+      <CodeView
+        framed
+        className="my-4"
+        files={[{ source: fence.source, language: fence.language }]}
+      />
+    );
+  }
+  return (
+    <pre
+      className="my-4 overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-meta [&_code]:bg-transparent [&_code]:p-0"
+      {...props}
+    >
+      {children}
+    </pre>
+  );
+}
+
 /**
  * Os elementos do texto corrido das páginas MDX, com a tipografia do kit
- * (tokens de texto e cor). Peças ricas (bloco de código, moldura de
- * exemplo) entram nas tasks das páginas.
+ * (tokens de texto e cor) e o bloco de código com realce e copiar. O
+ * exemplo vivo é o `DocExample` (`./doc-example`), importado pela página.
  */
 export const mdxComponents: MDXComponents = {
   h2: (props) => (
@@ -35,12 +62,7 @@ export const mdxComponents: MDXComponents = {
   code: (props) => (
     <code className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em]" {...props} />
   ),
-  pre: (props) => (
-    <pre
-      className="my-4 overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-meta [&_code]:bg-transparent [&_code]:p-0"
-      {...props}
-    />
-  ),
+  pre: Pre,
   blockquote: (props) => (
     <blockquote className="my-4 border-s-2 border-border ps-4 text-muted-foreground" {...props} />
   ),
