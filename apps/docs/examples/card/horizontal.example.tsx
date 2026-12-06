@@ -16,7 +16,7 @@ export default function HorizontalProduct() {
       media={<img src={lamp.image} alt={lamp.alt} className="object-cover" />}
       title={lamp.name}
       subtitle={`${lamp.category} · ${formatCount(lamp.stock)} em estoque`}
-      // Na ordem do rodapé, a principal por último; na coluna, ela fica no topo.
+      // A principal vai por último: na linha, na ponta; na coluna, embaixo.
       actions={
         <>
           <Button variant="outlined" color="neutral">

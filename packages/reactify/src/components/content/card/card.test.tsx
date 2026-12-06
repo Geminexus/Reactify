@@ -255,3 +255,34 @@ describe("Card com slots e layout", () => {
     expect(screen.getByTestId("b")).toHaveAttribute("data-layout", "horizontal");
   });
 });
+
+describe("Card horizontal e a ordem de Tab", () => {
+  it("no horizontal, o Tab segue a ordem visual: mídia, corpo e ações, sem coluna invertida", () => {
+    const { container } = render(
+      <Card
+        layout="horizontal"
+        title="Pedido 1042"
+        media={<img src="/pedido.png" alt="Foto do pedido" />}
+        actions={
+          <>
+            <button type="button">Ver detalhes</button>
+            <button type="button">Aprovar</button>
+          </>
+        }
+      >
+        <a href="/clientes/12">Cliente 12</a>
+      </Card>,
+    );
+    const media = screen.getByRole("img", { name: "Foto do pedido" });
+    const body = screen.getByRole("link", { name: "Cliente 12" });
+    const details = screen.getByRole("button", { name: "Ver detalhes" });
+    const approve = screen.getByRole("button", { name: "Aprovar" });
+    const before = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(before(media, body)).toBe(true);
+    expect(before(body, details)).toBe(true);
+    // A ação principal é a última, embaixo da coluna, e nenhuma classe inverte a ordem.
+    expect(before(details, approve)).toBe(true);
+    expect(container.innerHTML).not.toContain("flex-col-reverse");
+  });
+});

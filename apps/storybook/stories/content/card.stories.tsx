@@ -410,7 +410,7 @@ const orderSummary = (
   </dl>
 );
 
-// Na ordem do rodapé: a principal por último. Na coluna, ela sobe ao topo.
+// Na ordem do rodapé: a principal por último. Na coluna, ela fica embaixo.
 const orderActions = (
   <>
     <Button variant="outlined" color="neutral">
@@ -473,7 +473,7 @@ export const Horizontal = meta.story({
     // O título fica à direita da mídia, e as ações à direita do título.
     await expect(box.title.left).toBeGreaterThanOrEqual(box.media.right);
     await expect(box.primary.left).toBeGreaterThanOrEqual(box.title.right);
-    // Um botão embaixo do outro, a principal (a última) no topo, com a mesma largura.
+    // Um botão embaixo do outro, a principal (a última) embaixo, com a mesma largura.
     await expect(box.secondary.top).toBeGreaterThanOrEqual(box.primary.bottom);
     await expect(Math.round(box.secondary.width)).toBe(Math.round(box.primary.width));
     // O clique na mídia cai no link do título; o do botão, nele.
