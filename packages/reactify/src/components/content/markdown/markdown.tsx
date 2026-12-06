@@ -12,7 +12,7 @@ import {
 import { closePartialMarkdown } from "./close-partial-markdown";
 import { warnOnce } from "../../../lib/dev-warning";
 import type { MarkdownCustomization } from "./markdown-elements";
-import type { ClassNames, Slots } from "../../../lib/customization";
+import type { ClassNames, Slots, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -51,6 +51,23 @@ export const markdownParts = [
 ] as const;
 
 export type MarkdownPart = (typeof markdownParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do Markdown (`StateAttribute`). Ficam na
+ * moldura que rola da tabela, que a parte `table` representa.
+ */
+export const markdownStates = [
+  {
+    part: "table",
+    attr: "data-scroll-start",
+    when: "A tabela não cabe e há coluna escondida antes da vista (a moldura rola).",
+  },
+  {
+    part: "table",
+    attr: "data-scroll-end",
+    when: "A tabela não cabe e há coluna escondida depois da vista (a moldura rola).",
+  },
+] as const satisfies readonly StateAttribute<MarkdownPart>[];
 
 type ChildrenVars = { children: ReactNode };
 

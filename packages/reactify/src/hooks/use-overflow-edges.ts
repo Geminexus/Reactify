@@ -21,10 +21,11 @@ export function overflowsInline(element: HTMLElement): boolean {
 }
 
 /**
- * Acompanha se uma faixa que rola na horizontal tem conteúdo cortado em cada
- * ponta: mede ao montar, ao mudar o tamanho da faixa ou de um filho direto, a
- * cada troca de `content` e a cada rolagem (o `measure` devolvido vai no
- * `onScroll` da faixa).
+ * Acompanha se uma faixa que rola tem conteúdo cortado em cada ponta, na
+ * horizontal (`inline`, o padrão) ou na vertical (`block`): mede ao montar, ao
+ * mudar o tamanho da faixa ou de um filho direto, a cada troca de `content` e a
+ * cada rolagem (o `measure` devolvido vai no `onScroll` da faixa). No eixo
+ * `block`, `start` é o topo e `end` é o fim de baixo.
  */
 export function useOverflowEdges(
   element: HTMLElement | null,
@@ -47,7 +48,7 @@ export function useOverflowEdges(
   useLayoutEffect(() => {
     if (!element) return;
     measure();
-    // Observa também cada filho: a largura do conteúdo muda sem a faixa mudar
+    // Observa também cada filho: a medida do conteúdo muda sem a faixa mudar
     // de tamanho (contagem que chega depois, fonte que carrega). Filho novo ou
     // removido (`content`) refaz a medida e a lista de observados.
     // Pelo observer compartilhado do kit, um registro por elemento.
