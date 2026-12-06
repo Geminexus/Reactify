@@ -27,7 +27,7 @@ export default function EditTask() {
           variant="text"
           color="destructive"
           prependIcon={<Trash2Icon aria-hidden />}
-          disabled={submitting}
+          disabled={submitting ? "Espere a tarefa terminar de ser salva." : false}
           onClick={async () => {
             const confirmed = await confirm({
               title: "Excluir esta tarefa?",
