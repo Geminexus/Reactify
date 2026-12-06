@@ -293,6 +293,15 @@ function memberNames(file: string, object: ts.ObjectLiteralExpression): string[]
  * `slug` e `summary`.
  */
 export function entryFromDoc(file: string, source: string): ContentEntry {
+  return pageFromDoc(file, source).entry;
+}
+
+/**
+ * A página `.doc.ts` inteira, numa leitura só do arquivo: a entrada do menu
+ * (`entryFromDoc`) e, na de componente, se o Uso vai ao iframe de
+ * `/_uso/<slug>` (`usageFrame`, de `usage.layout: "app"`).
+ */
+export function pageFromDoc(file: string, source: string): SourcePage {
   const [locale, ...rest] = file.replace(DOC_FILE, "").split("/");
   // A rota e o carregamento (`app/doc/docs.ts`) só cobrem estas duas pastas.
   if (rest.length !== 2 || !(rest[0] in docKinds)) {
@@ -313,7 +322,7 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
   }
   const name = literal(file, object, "name");
   if (folder === "primitivos") {
-    return {
+    const family: ContentEntry = {
       locale,
       slug: rest.join("/"),
       title: name,
@@ -321,6 +330,7 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
       section: "primitivos",
       order: 0,
     };
+    return { file, kind: "doc", entry: family };
   }
   // A miniatura é o cartão da peça em "Todos os componentes": sem ela, o
   // cartão sairia só com o nome. Conferida aqui, sem executar o arquivo, o
@@ -344,20 +354,23 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
   };
   const covers = memberNames(file, object);
   if (covers) entry.covers = covers;
-  return entry;
+  const page: SourcePage = { file, kind: "doc", entry };
+  if (usesAppFrame(file, object)) page.usageFrame = true;
+  return page;
 }
 
-/**
- * Se o Uso da página de componente desenha a casca (`usage.layout: "app"`),
- * lido do objeto sem executar o arquivo: esse Uso vai ao iframe de
- * `/_uso/<slug>`, que a pré-renderização só gera para estas páginas. Por
- * isso o `layout` do Uso, quando há, é texto literal.
- */
-export function docUsesAppFrame(file: string, source: string): boolean {
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
-  const object = docLiteral(tree, docKinds.componentes);
-  const usage = object && fieldValue(object, "usage");
-  if (!usage || !ts.isObjectLiteralExpression(usage)) return false;
+// Se o Uso da página de componente desenha a casca (`usage.layout: "app"`),
+// lido do objeto sem executar o arquivo: esse Uso vai ao iframe de
+// `/_uso/<slug>`, que a pré-renderização só gera para estas páginas. Por isso
+// o `usage` é um objeto literal e o `layout` dele, quando há, texto literal.
+function usesAppFrame(file: string, object: ts.ObjectLiteralExpression): boolean {
+  const usage = fieldValue(object, "usage");
+  if (!usage || !ts.isObjectLiteralExpression(usage)) {
+    return fail(
+      file,
+      "`usage` deve ser um objeto literal no próprio arquivo (`usage: { component, controls }`): a pré-renderização lê o `layout` dele sem executar o módulo.",
+    );
+  }
   const layout = fieldValue(usage, "layout");
   if (layout === undefined) return false;
   if (ts.isStringLiteral(layout) || ts.isNoSubstitutionTemplateLiteral(layout)) {
@@ -396,11 +409,7 @@ export function readContent(contentDir: string): SourcePage[] {
       if (file.endsWith(".mdx")) {
         return { file, kind: "mdx" as const, entry: entryFromMdx(file, source) };
       }
-      const page: SourcePage = { file, kind: "doc", entry: entryFromDoc(file, source) };
-      if (page.entry.section === "componentes" && docUsesAppFrame(file, source)) {
-        page.usageFrame = true;
-      }
-      return page;
+      return pageFromDoc(file, source);
     },
   );
   assertUniqueSlugs(pages);
