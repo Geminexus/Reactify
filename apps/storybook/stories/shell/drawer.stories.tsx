@@ -381,12 +381,14 @@ export const SecoesSemTitulo = meta.story({
   play: async ({ canvas }) => {
     const top = (name: string) => rect(canvas.getByRole("link", { name })).top;
     const inside = top("Pedidos") - top("Início");
+    // O vão entre dois itens da mesma seção.
+    const itemGap = top("Pedidos") - rect(canvas.getByRole("link", { name: "Início" })).bottom;
     await expect(top("Clientes") - top("Pedidos")).toBeCloseTo(inside, 0);
     await expect(top("Faturas") - top("Clientes")).toBeCloseTo(inside, 0);
     await expect(
       rect(canvas.getByText("Operação")).top -
         rect(canvas.getByRole("link", { name: "Faturas" })).bottom,
-    ).toBeGreaterThan(inside / 2);
+    ).toBeGreaterThan(itemGap * 2);
   },
 });
 

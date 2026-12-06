@@ -150,7 +150,15 @@ export function NavList(allProps: NavListProps) {
       className={cn("flex flex-col", resolvePartClass(classNames?.nav, idle), className)}
     >
       {nav.map((section) => (
-        <div key={section.id} className="flex flex-col gap-0.5 py-2 first:pt-0">
+        // A seção com título abre espaço antes e depois dele; a sem título não
+        // marca a divisa: os itens seguem o mesmo ritmo de uma seção à outra.
+        <div
+          key={section.id}
+          className={cn(
+            "flex flex-col gap-0.5",
+            section.label ? "py-2 first:pt-0" : "pt-0.5 first:pt-0",
+          )}
+        >
           {section.label && !collapsed && (
             <p
               className={cn(
