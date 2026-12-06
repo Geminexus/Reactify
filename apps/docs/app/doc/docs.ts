@@ -116,6 +116,7 @@ export async function preloadExamples(doc: ComponentDoc | PrimitiveFamilyDoc): P
   const sections =
     "guide" in doc
       ? [
+          ...(doc.members ?? []),
           ...doc.guide.props,
           ...(doc.guide.events ?? []),
           ...(doc.guide.slots ?? []),

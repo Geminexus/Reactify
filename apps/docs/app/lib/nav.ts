@@ -20,6 +20,8 @@ export interface ContentEntry {
   group?: ComponentGroupId;
   /** O componente documentado, nas páginas de componente. */
   component?: string;
+  /** As peças a mais da página de componente (os `members[].name`), lidas sem executar o arquivo. */
+  covers?: string[];
 }
 
 export interface NavLink {

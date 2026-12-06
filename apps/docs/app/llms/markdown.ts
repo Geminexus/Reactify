@@ -241,16 +241,19 @@ function guideSection(section: DocSection, base: string): string {
 }
 
 /**
- * A página de um componente em Markdown, na ordem da página: título, resumo,
- * import, API (a tabela de cada `ApiDoc`), Anatomia, Guia (cada seção com o
- * texto e o fonte de cada arquivo do exemplo), Acessibilidade e "quando usar".
- * O playground de Uso fica de fora: é interação, e os exemplos do Guia já
- * trazem código completo.
+ * A página de um componente em Markdown, na ordem da página: título (o
+ * `title` da família ou o nome), resumo, import, API (a tabela de cada
+ * `ApiDoc`), Anatomia, Peças (cada membro com a frase, o fonte do exemplo e
+ * o link da API), Guia (cada seção com o texto e o fonte de cada arquivo do
+ * exemplo), Acessibilidade, "quando usar" e Veja também. O playground de Uso
+ * fica de fora: é interação, e os exemplos do Guia já trazem código completo.
+ * `pageOf` dá o endereço da página de uma peça do Veja também; sem página,
+ * o link vai à API.
  */
 export function componentDocMarkdown(
   doc: ComponentDoc,
   apis: readonly ApiDoc[],
-  context: MarkdownContext,
+  context: MarkdownContext & { pageOf?: (name: string) => string | undefined },
 ): string {
   const { messages, base } = context;
   const titles = messages.componentDoc.sections;
@@ -259,7 +262,7 @@ export function componentDocMarkdown(
     ? apis
     : [{ name: doc.name, import: "@geminexus/reactify" }, ...apis];
   const blocks: string[] = [
-    heading(1, doc.name),
+    heading(1, doc.title ?? doc.name),
     rewriteLinks(doc.summary, base),
     importBlock(imports.map((api) => ({ name: api.name, from: api.import }))),
   ];
@@ -282,6 +285,19 @@ export function componentDocMarkdown(
         ),
       ].join("\n"),
     );
+  }
+
+  const members = doc.members ?? [];
+  if (members.length > 0) {
+    blocks.push(heading(2, titles.members));
+    for (const member of members) {
+      blocks.push(
+        heading(3, member.name),
+        rewriteLinks(member.text, base),
+        ...member.example.files.map((file) => codeBlock(file.source, file.name)),
+        `${titles.api}: [${member.name}](${markdownHref(`/api/${member.name}`, base)})`,
+      );
+    }
   }
 
   blocks.push(heading(2, titles.guide));
@@ -313,6 +329,19 @@ export function componentDocMarkdown(
   if (doc.whenToUse) {
     blocks.push(heading(2, messages.componentDoc.whenToUse));
     blocks.push(rewriteLinks(doc.whenToUse, base));
+  }
+
+  const related = doc.related ?? [];
+  if (related.length > 0) {
+    blocks.push(heading(2, messages.componentDoc.related));
+    blocks.push(
+      related
+        .map((name) => {
+          const href = context.pageOf?.(name) ?? `/api/${name}`;
+          return `- [${name}](${markdownHref(href, base)})`;
+        })
+        .join("\n"),
+    );
   }
   return `${blocks.join("\n\n")}\n`;
 }

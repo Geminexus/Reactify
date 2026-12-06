@@ -13,18 +13,26 @@ import {
   CollapsibleTrigger,
 } from "@geminexus/reactify/primitives/collapsible";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
-import { Fragment, use } from "react";
+import { Fragment, use, useMemo } from "react";
 import { Link } from "react-router";
 
 import type { ApiSummary } from "../api/api-doc";
+import { siteCatalog } from "../catalog/site-catalog";
 import { useSiteLocale } from "../i18n";
 import { pathFor } from "../lib/locale";
 import { Anatomy } from "../page/anatomy";
 import { Example } from "../page/example";
 import { InlineMarkdown, MarkdownBlocks } from "../page/markdown-text";
 import { UsagePlayground } from "../page/usage-playground";
-import { docSectionIds, type ComponentDoc, type DocSection, type DocSectionKey } from "./define";
+import {
+  docSectionIds,
+  type ComponentDoc,
+  type DocSection,
+  type DocSectionKey,
+  type MemberDoc,
+} from "./define";
 import { loadExampleRef } from "./docs";
+import { primitiveAnchor } from "./primitive-family";
 
 const h2 = "scroll-mt-24 mt-14 mb-4 text-heading text-foreground first:mt-0";
 // Logo abaixo do `h2` (Guia → Props), o `h3` não soma outro espaço grande.
@@ -90,6 +98,74 @@ function Section({ section }: { section: DocSection }) {
         <LoadedExample example={section.example} />
       </Example>
     </section>
+  );
+}
+
+// Um membro da página (seção Peças): o `h3` com a âncora que o catálogo usa,
+// a frase, o exemplo e o link para a API dele.
+function MemberSection({ member }: { member: MemberDoc }) {
+  const { locale, messages } = useSiteLocale();
+  return (
+    <section>
+      {/* O primeiro membro, logo abaixo do `h2` Peças, não soma espaço grande. */}
+      <h3 id={primitiveAnchor(member.name)} className={`${h3} [h2+section>&]:mt-0`}>
+        <code className="font-mono">{member.name}</code>
+      </h3>
+      <p className="mt-1 mb-3 max-w-[68ch] text-ui text-muted-foreground">
+        <InlineMarkdown text={member.text} />
+      </p>
+      <Example
+        id={member.example.id}
+        title={member.name}
+        files={member.example.files}
+        layout={member.example.layout}
+      >
+        <LoadedExample example={member.example} />
+      </Example>
+      <Link
+        to={pathFor(`api/${member.name}`, locale)}
+        className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-sm text-ui font-medium text-primary-outline focus-visible:focus-outline"
+      >
+        {messages.componentDoc.apiOf(member.name)}
+        <ChevronRightIcon aria-hidden className="size-3.5" />
+      </Link>
+    </section>
+  );
+}
+
+// "Veja também": cada peça leva à página dela (ou à âncora na página que a
+// cobre); sem página, à API.
+function Related({ names }: { names: string[] }) {
+  const { locale, messages } = useSiteLocale();
+  const pages = useMemo(
+    () =>
+      new Map(
+        siteCatalog(locale)
+          .flatMap((group) => group.items)
+          .filter((item) => item.hasPage)
+          .map((item) => [item.name, item.href]),
+      ),
+    [locale],
+  );
+  return (
+    <>
+      <h2 id="related" className={h2}>
+        {messages.componentDoc.related}
+      </h2>
+      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {names.map((name) => (
+          <li key={name}>
+            <Link
+              to={pages.get(name) ?? pathFor(`api/${name}`, locale)}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border px-3.5 font-mono text-ui font-semibold text-foreground hover:text-primary-outline focus-visible:focus-outline"
+            >
+              {name}
+              <ChevronRightIcon aria-hidden className="size-3.5 text-muted-foreground" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -211,9 +287,11 @@ export interface ComponentDocPageProps {
 /**
  * A página de um componente, sempre na mesma ordem: Uso (o componente ao
  * vivo, as opções e o código) → API (link para a página de cada peça) →
- * Anatomia (quando o doc a tem) → Guia (Props, Eventos, Slots e Exemplos,
- * cada seção com uma frase e o exemplo em moldura) → Acessibilidade. O
- * "quando usar" fica recolhido no fim. O sumário da casca sai de `docToc`.
+ * Anatomia (quando o doc a tem) → Peças (os `members`, cada um com título,
+ * frase, exemplo e link da API) → Guia (Props, Eventos, Slots e Exemplos,
+ * cada seção com uma frase e o exemplo em moldura) → Acessibilidade, com o
+ * "quando usar" recolhido → Veja também (`related`). O sumário da casca sai
+ * de `docToc`.
  *
  * @example <ComponentDocPage doc={chipDoc} />
  */
@@ -253,6 +331,15 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
         </>
       )}
 
+      {doc.members && doc.members.length > 0 && (
+        <>
+          <Heading section="members" level={2} />
+          {doc.members.map((member) => (
+            <MemberSection key={member.name} member={member} />
+          ))}
+        </>
+      )}
+
       <Heading section="guide" level={2} />
       {groups.map(([key, sections]) => (
         <Fragment key={key}>
@@ -266,6 +353,8 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
       <Heading section="a11y" level={2} />
       <Accessibility a11y={doc.a11y} />
       {doc.whenToUse && <WhenToUse text={doc.whenToUse} />}
+
+      {doc.related && doc.related.length > 0 && <Related names={doc.related} />}
     </div>
   );
 }

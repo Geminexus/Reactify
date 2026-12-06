@@ -5,6 +5,7 @@ import { exampleSource } from "../lib/example-source";
 import type { TocItem } from "../lib/mdx-toc";
 import type { ComponentGroupId } from "../lib/sections";
 import { exampleIdSet, loadExample } from "./examples";
+import { primitiveAnchor } from "./primitive-family";
 
 /** A categoria do componente no menu (V13). */
 export type Category = ComponentGroupId;
@@ -54,19 +55,42 @@ export interface DocSection {
 }
 
 /**
+ * Uma peça a mais documentada na página: o `ListItem` na `List`, cada campo
+ * numa família de campos. Ganha título `###`, a âncora `primitiveAnchor(name)`
+ * e o link para a API.
+ */
+export interface MemberDoc {
+  /** Texto literal: o nome que o kit exporta, com `ApiDoc` (`/api/<Nome>`). */
+  name: string;
+  /** Uma frase, Markdown em linha. */
+  text: string;
+  example: ExampleRef;
+}
+
+/**
  * A página de um componente, desenhada pelo `ComponentDocPage` na ordem fixa
- * Uso → API → Anatomia → Guia → Acessibilidade. `name`, `slug`, `category`
- * e `summary` são texto literal no arquivo: o menu os lê sem executá-lo.
+ * Uso → API → Anatomia → Peças → Guia → Acessibilidade → Veja também.
+ * `name`, `slug`, `category`, `summary`, `title` e o `name` de cada membro
+ * são texto literal no arquivo: o menu os lê sem executá-lo.
  */
 export interface ComponentDoc {
   name: string;
+  /** Título da página quando ela documenta uma família ("Campos de texto"); padrão: `name`. Literal. */
+  title?: string;
   slug: string;
   category: Category;
   /** Uma frase, Markdown em linha. */
   summary: string;
   usage: { component: ComponentType<never>; controls: PlaygroundControl[]; children?: string };
-  /** Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página `/api/<Nome>`. */
+  /**
+   * Nomes de `ApiDoc` (`Button`, `ButtonToggle`), cada um com a página
+   * `/api/<Nome>`. Os membros entram aqui também.
+   */
   api: string[];
+  /** Peças a mais, cada uma com título `###` e âncora `primitiveAnchor(name)`. */
+  members?: MemberDoc[];
+  /** Peças com página que valem a visita ("Veja também", no fim). */
+  related?: string[];
   /**
    * `parts` vem do `<nome>Parts` do kit; `render` desenha a peça com as
    * classes recebidas; `labels` dá o nome de cada parte em palavras na
@@ -116,7 +140,9 @@ export function exampleRef(
 
 function examplesOf(doc: ComponentDoc): ExampleRef[] {
   const { props, events = [], slots = [], examples } = doc.guide;
-  return [...props, ...events, ...slots, ...examples].map((section) => section.example);
+  return [...(doc.members ?? []), ...props, ...events, ...slots, ...examples].map(
+    (section) => section.example,
+  );
 }
 
 export interface DocRegistrySources {
@@ -153,6 +179,23 @@ export function createDocRegistry(sources: DocRegistrySources) {
           );
         }
       }
+      for (const member of doc.members ?? []) {
+        if (!apiNames.has(member.name)) {
+          console.error(
+            `${where}: o membro "${member.name}" não é uma peça do kit. Use o nome que o kit exporta, como em /api/<Nome>.`,
+          );
+        }
+      }
+    }
+    // Membro repetido (ou igual ao `name`) daria duas seções na mesma âncora.
+    const seen = new Set([doc.name]);
+    for (const member of doc.members ?? []) {
+      if (seen.has(member.name)) {
+        console.error(
+          `${where}: o membro "${member.name}" está repetido na página. Deixe uma entrada só por peça (e não repita o \`name\`).`,
+        );
+      }
+      seen.add(member.name);
     }
     const exampleIds = sources.exampleIds();
     for (const example of examplesOf(doc)) {
@@ -201,6 +244,7 @@ export const docSectionIds = {
   usage: "usage",
   api: "api",
   anatomy: "anatomy",
+  members: "members",
   guide: "guide",
   props: "props",
   events: "events",
@@ -212,8 +256,9 @@ export const docSectionIds = {
 export type DocSectionKey = keyof typeof docSectionIds;
 
 /**
- * O sumário da página, na ordem fixa: a Anatomia só quando o doc a tem, e
- * cada grupo do Guia só quando tem seção.
+ * O sumário da página, na ordem fixa: a Anatomia só quando o doc a tem, as
+ * Peças (com um item por membro) só quando há membros, e cada grupo do Guia
+ * só quando tem seção.
  */
 export function docToc(doc: ComponentDoc, titles: Record<DocSectionKey, string>): TocItem[] {
   const item = (key: DocSectionKey, level: 2 | 3): TocItem => ({
@@ -224,10 +269,21 @@ export function docToc(doc: ComponentDoc, titles: Record<DocSectionKey, string>)
   const groups = (["props", "events", "slots", "examples"] as const).filter(
     (key) => (doc.guide[key]?.length ?? 0) > 0,
   );
+  const members = doc.members ?? [];
   return [
     item("usage", 2),
     item("api", 2),
     ...(doc.anatomy ? [item("anatomy", 2)] : []),
+    ...(members.length > 0
+      ? [
+          item("members", 2),
+          ...members.map((member): TocItem => ({
+            id: primitiveAnchor(member.name),
+            title: member.name,
+            level: 3,
+          })),
+        ]
+      : []),
     item("guide", 2),
     ...groups.map((key) => item(key, 3)),
     item("a11y", 2),

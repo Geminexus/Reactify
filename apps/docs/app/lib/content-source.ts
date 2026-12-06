@@ -127,30 +127,65 @@ function docLiteral(
   return found;
 }
 
-// Um campo de texto literal do objeto (o menu lê o arquivo sem executá-lo).
-function literal(file: string, object: ts.ObjectLiteralExpression, field: string): string {
+// O valor de um campo do objeto, ou `undefined` quando o campo não está lá.
+function fieldValue(object: ts.ObjectLiteralExpression, field: string): ts.Expression | undefined {
   const property = object.properties.find(
     (item): item is ts.PropertyAssignment =>
       ts.isPropertyAssignment(item) &&
       (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name)) &&
       item.name.text === field,
   );
-  const value = property?.initializer;
+  return property?.initializer;
+}
+
+// Um campo de texto literal do objeto (o menu lê o arquivo sem executá-lo).
+// `label` é o nome do campo na mensagem (`members[0].name`).
+function literal(
+  file: string,
+  object: ts.ObjectLiteralExpression,
+  field: string,
+  label = field,
+): string {
+  const value = fieldValue(object, field);
   if (value && (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) {
-    return text(file, field, value.text);
+    return text(file, label, value.text);
   }
   return fail(
     file,
-    `\`${field}\` deve ser texto literal no próprio arquivo (o menu o lê sem executar o módulo).`,
+    `\`${label}\` deve ser texto literal no próprio arquivo (o menu o lê sem executar o módulo).`,
   );
+}
+
+// O `name` de cada membro (`members: [{ name: "TextareaField", … }]`): o
+// catálogo leva a peça à âncora dela na página. Sem `members`, nenhum.
+function memberNames(file: string, object: ts.ObjectLiteralExpression): string[] | undefined {
+  const value = fieldValue(object, "members");
+  if (value === undefined) return undefined;
+  if (!ts.isArrayLiteralExpression(value)) {
+    return fail(
+      file,
+      "`members` deve ser uma lista literal no próprio arquivo, com um objeto por membro (o menu a lê sem executar o módulo).",
+    );
+  }
+  return value.elements.map((element, index) => {
+    const label = `members[${index}].name`;
+    if (!ts.isObjectLiteralExpression(element)) {
+      return fail(
+        file,
+        `\`${label}\` deve ser texto literal num objeto do próprio arquivo (o menu o lê sem executar o módulo).`,
+      );
+    }
+    return literal(file, element, "name", label);
+  });
 }
 
 /**
  * Os campos de uma página `.doc.ts`, lidos do objeto da declaração sem
  * executar o arquivo. Na de componente (`pt-BR/componentes/button.doc.ts`,
  * `defineComponentDoc`), `name`, `slug`, `category` e `summary` têm de ser
- * texto literal: o título é o nome, a frase é o `summary` e a categoria é o
- * grupo do menu. Na de uma família de primitivos
+ * texto literal: o título é o `title` (ou o nome), a frase é o `summary` e a
+ * categoria é o grupo do menu; o `name` de cada membro (`members`), também
+ * literal, vai em `covers`. Na de uma família de primitivos
  * (`pt-BR/primitivos/entradas.doc.ts`, `definePrimitiveFamily`), `name`,
  * `slug` e `summary`.
  */
@@ -184,16 +219,20 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
       order: 0,
     };
   }
-  return {
+  const entry: ContentEntry = {
     locale,
     slug: rest.join("/"),
-    title: name,
+    // A página de uma família tem título próprio ("Campos de texto").
+    title: fieldValue(object, "title") === undefined ? name : literal(file, object, "title"),
     description: literal(file, object, "summary"),
     section: "componentes",
     group: oneOf(file, "category", literal(file, object, "category"), componentGroupIds),
     order: 0,
     component: name,
   };
+  const covers = memberNames(file, object);
+  if (covers) entry.covers = covers;
+  return entry;
 }
 
 function listFiles(dir: string, accept: (file: string) => boolean): string[] {

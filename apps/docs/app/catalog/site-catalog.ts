@@ -9,7 +9,7 @@ import { componentCategories } from "./categories";
 /**
  * As peças públicas do site por categoria, num idioma: as do `ApiDoc` gerado,
  * cada uma com a página de componente do idioma (ou a do pt-BR, sem
- * tradução) ou a de API.
+ * tradução), a âncora dela na página que a cobre (`members`) ou a de API.
  */
 export function siteCatalog(locale: string): CatalogGroup[] {
   const pages = new Map<string, ContentEntry>();
@@ -28,6 +28,7 @@ export function siteCatalog(locale: string): CatalogGroup[] {
       href: pathFor(entry.slug, locale),
       group: entry.group,
       description: entry.description,
+      covers: entry.covers,
     })),
     locale,
   });

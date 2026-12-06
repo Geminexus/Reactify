@@ -101,6 +101,25 @@ describe("entryFromDoc", () => {
     );
   });
 
+  it("lê o `title` da família e cobre o nome de cada membro", () => {
+    const source = docSource(
+      '  name: "TextField",\n  title: "Campos de texto",\n  slug: "campos-de-texto",\n  category: "formulario",\n  summary: "Texto curto e longo.",\n  members: [{ name: "TextareaField", text: "Texto longo.", example: textarea }],',
+    );
+    const entry = entryFromDoc("pt-BR/componentes/campos-de-texto.doc.tsx", source);
+    expect(entry.title).toBe("Campos de texto");
+    expect(entry.component).toBe("TextField");
+    expect(entry.covers).toEqual(["TextareaField"]);
+  });
+
+  it("recusa membro com `name` que não é texto literal", () => {
+    const source = docSource(
+      '  name: "TextField",\n  slug: "campos-de-texto",\n  category: "formulario",\n  summary: "x",\n  members: [{ name: nome, text: "x", example: textarea }],',
+    );
+    expect(() => entryFromDoc("pt-BR/componentes/campos-de-texto.doc.tsx", source)).toThrow(
+      /members.*deve ser texto literal/s,
+    );
+  });
+
   it("recusa slug diferente do nome do arquivo e categoria fora da lista", () => {
     const wrongSlug = docSource(
       '  name: "Chip",\n  slug: "chips",\n  category: "contencao",\n  summary: "x",',

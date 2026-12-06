@@ -74,6 +74,60 @@ describe("buildCatalog", () => {
     ).toThrow(/Button.*contencao.*formulario/s);
   });
 
+  it("leva a peça coberta por uma página à âncora dela na página", () => {
+    const withFamily = buildCatalog({
+      apis,
+      categories,
+      pages: [{ component: "Button", href: "/componentes/campos-de-texto", covers: ["Tabs"] }],
+      locale: "pt-BR",
+    });
+    const tabs = withFamily.flatMap((group) => group.items).find((item) => item.name === "Tabs");
+    expect(tabs).toMatchObject({ href: "/componentes/campos-de-texto#tabs", hasPage: true });
+  });
+
+  it("dá a âncora do membro em kebab-case (TextareaField → textarea-field)", () => {
+    const fields = buildCatalog({
+      apis: [{ name: "TextareaField", description: "Texto longo." }],
+      categories: { TextareaField: "formulario" },
+      pages: [
+        { component: "TextField", href: "/componentes/campos-de-texto", covers: ["TextareaField"] },
+      ],
+      locale: "pt-BR",
+    });
+    expect(fields[0].items[0]).toMatchObject({
+      href: "/componentes/campos-de-texto#textarea-field",
+      hasPage: true,
+    });
+  });
+
+  it("lança quando duas páginas cobrem a mesma peça, dizendo as duas", () => {
+    expect(() =>
+      buildCatalog({
+        apis,
+        categories,
+        pages: [
+          { component: "Button", href: "/componentes/campos-de-texto", covers: ["Tabs"] },
+          { component: "AppShell", href: "/componentes/casca", covers: ["Tabs"] },
+        ],
+        locale: "pt-BR",
+      }),
+    ).toThrow(/Tabs.*campos-de-texto.*casca/s);
+  });
+
+  it("lança quando uma peça tem página própria e é coberta por outra", () => {
+    expect(() =>
+      buildCatalog({
+        apis,
+        categories,
+        pages: [
+          { component: "Button", href: "/componentes/button" },
+          { component: "Tabs", href: "/componentes/tabs", covers: ["Button"] },
+        ],
+        locale: "pt-BR",
+      }),
+    ).toThrow(/Button.*componentes\/button.*componentes\/tabs/s);
+  });
+
   it("lança quando uma peça pública não tem categoria, dizendo onde pôr", () => {
     expect(() =>
       buildCatalog({
