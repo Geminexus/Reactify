@@ -15,6 +15,21 @@ test("acha o Button e abre a página dele", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Button" })).toBeVisible();
 });
 
+// O campo não tem página própria: a busca pelo nome leva à página da família,
+// onde ele é uma das peças.
+test("acha o AutocompleteField na página dos campos de escolha", async ({ page }) => {
+  await page.goto("");
+  await page.getByRole("button", { name: "Buscar na doc" }).click();
+  const palette = page.getByRole("dialog", { name: "Buscar na doc" });
+  await palette.getByRole("combobox").fill("AutocompleteField");
+
+  const result = palette.getByRole("option", { name: /^Campos de escolha\b/ }).first();
+  await expect(result).toBeVisible();
+  await result.click();
+  await expect(page).toHaveURL(/\/Reactify\/componentes\/campos-de-escolha\/?$/);
+  await expect(page.getByRole("heading", { name: "AutocompleteField" })).toBeVisible();
+});
+
 test("sem resultado, avisa e oferece todos os componentes", async ({ page }) => {
   await page.goto("comecar/instalacao/");
   await page.keyboard.press("Control+k");
