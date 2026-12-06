@@ -307,6 +307,9 @@ export interface KitMessages {
    */
   pinNavigation: string;
 
+  /** Nome da moldura de uma tabela do `Markdown` larga demais, que rola na horizontal. */
+  scrollableTable: string;
+
   // Questionário (primitivo `Questionnaire`).
   /** Nome acessível da barra de progresso do questionário. */
   questionnaireProgressLabel: string;
@@ -556,6 +559,8 @@ export const defaultMessages: KitMessages = {
   navItemWithCount: (label, count) =>
     count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
   pinNavigation: "Fixar menu",
+
+  scrollableTable: "Tabela com rolagem lateral",
 
   questionnaireProgressLabel: "Progresso do questionário",
   questionnaireProgress: (current, total) => `Pergunta ${ptBR(current)} de ${ptBR(total)}`,

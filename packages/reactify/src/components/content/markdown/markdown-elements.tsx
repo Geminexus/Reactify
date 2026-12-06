@@ -5,6 +5,7 @@ import {
   lazy,
   Suspense,
   useContext,
+  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -12,6 +13,7 @@ import {
 import type { Components, ExtraProps } from "react-markdown";
 
 import type { MarkdownExternalLinks, MarkdownPart, MarkdownSlotVars } from "./markdown";
+import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { isExternalHref } from "../../../lib/active-path";
 import { anchorLink } from "../../../lib/anchor-link";
 import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
@@ -376,13 +378,38 @@ function MarkdownCode({ node }: ElementProps) {
 function MarkdownTable({ children }: ElementProps) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
   return renderSlot(slots?.table, { children }, () => (
-    <div className="max-w-full overflow-x-auto rounded-xl border border-border">
+    <ScrollFrame>
       <table className={cn("w-full border-collapse text-left text-meta", classNames?.table)}>
         {children}
       </table>
-    </div>
+    </ScrollFrame>
   ));
 }
+
+// A moldura da tabela. Larga demais, ela rola e vira uma parada de Tab (as
+// setas rolam), uma região com nome, para o teclado alcançar o que não cabe.
+function ScrollFrame({ children }: { children: ReactNode }) {
+  const { messages } = useKit();
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  const { edges, measure } = useOverflowEdges(frame, children);
+  const scrolls = edges.start || edges.end;
+  return (
+    <div
+      ref={setFrame}
+      onScroll={measure}
+      tabIndex={scrolls ? 0 : undefined}
+      role={scrolls ? "region" : undefined}
+      aria-label={scrolls ? messages.scrollableTable : undefined}
+      className="max-w-full overflow-x-auto rounded-xl border border-border focus-visible:focus-outline"
+    >
+      {children}
+    </div>
+  );
+}
+
+// Coluna alinhada à direita é de número (valor, quantidade): não quebra
+// linha no meio ("R$" sozinho); a tabela já rola na moldura.
+const isNumericColumn = (style: CSSProperties | undefined) => style?.textAlign === "right";
 
 function MarkdownHeaderCell({ children, style }: ElementProps) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
@@ -391,6 +418,7 @@ function MarkdownHeaderCell({ children, style }: ElementProps) {
       style={style}
       className={cn(
         "border-b border-border px-3 py-2 font-semibold text-foreground",
+        isNumericColumn(style) && "whitespace-nowrap",
         classNames?.th,
       )}
     >
@@ -404,7 +432,11 @@ function MarkdownCell({ children, style }: ElementProps) {
   return renderSlot(slots?.td, { children, style }, () => (
     <td
       style={style}
-      className={cn("border-b border-border px-3 py-2 align-top tabular-nums", classNames?.td)}
+      className={cn(
+        "border-b border-border px-3 py-2 align-top tabular-nums",
+        isNumericColumn(style) && "whitespace-nowrap",
+        classNames?.td,
+      )}
     >
       {children}
     </td>
