@@ -30,7 +30,7 @@ export default defineComponentDoc({
   summary:
     "Troca a página de uma lista longa. Mostra a janela de números na tela larga e “Página X de Y” no celular, com alvo de toque de 44px.",
   thumbnail: <Pagination pageCount={24} defaultPage={7} />,
-  thumbnailScale: 0.8,
+  thumbnailScale: 0.65,
   usage: {
     component: PaginasDoUso,
     codeProps: { pageCount: "24", defaultPage: "7" },

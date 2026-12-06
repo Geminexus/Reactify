@@ -34,11 +34,16 @@ export default defineComponentDoc({
   summary:
     "As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir.",
   thumbnail: (
-    <div className="w-[30rem]">
-      <Stepper label="Etapas do pedido" steps={checkoutSteps} defaultValue="pagamento" />
+    <div className="w-[36rem]">
+      <Stepper
+        layout="compact"
+        label="Etapas do pedido"
+        steps={checkoutSteps}
+        defaultValue="pagamento"
+      />
     </div>
   ),
-  thumbnailScale: 0.5,
+  thumbnailScale: 0.4,
   usage: {
     component: EtapasDoUso,
     codeProps: {

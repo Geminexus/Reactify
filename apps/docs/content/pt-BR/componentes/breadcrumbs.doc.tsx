@@ -32,7 +32,7 @@ export default defineComponentDoc({
       ]}
     />
   ),
-  thumbnailScale: 0.8,
+  thumbnailScale: 0.65,
   usage: {
     component: UsageTrail,
     codeProps: { items: "productTrail" },
