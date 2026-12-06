@@ -17,17 +17,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: `Confirmação imperativa: \`await confirm({ title, description, confirmLabel, cancelLabel, destructive })\` resolve \`true\` ou \`false\`. Abre o \`Dialog\` do kit, centrado também no celular. O host vem com o \`KitProvider\`; sem ele, \`confirm()\` rejeita.
-
-**Responsividade**
-- Centrada em qualquer tela: abaixo de 768px (\`md\`) não vira bottom sheet, como o \`Dialog\` comum. Abaixo de 640px (\`sm\`), os botões têm 44px de altura.
-
-**Quando usar**
-- Antes de apagar ou interromper algo que não dá para desfazer; o botão repete o verbo.
-
-**Quando não usar**
-- Para ação reversível: faça direto e ofereça desfazer num \`toast\`.
-- Para diálogo com alteração não salva: use \`confirmOnClose\` do \`Dialog\` (o \`FormDialog\` já liga).`,
+        component:
+          "Confirmação imperativa: `await confirm({ ... })` abre a confirmação do kit e resolve `true` ou `false`.",
       },
     },
   },
@@ -76,29 +67,6 @@ export const NaoDestrutiva = meta.story({
         title: "Enviar a cobrança para 18 clientes agora?",
         description: "Cada cliente recebe um e-mail com o boleto da fatura em aberto.",
         confirmLabel: "Enviar cobrança",
-      }}
-    />
-  ),
-});
-
-export const CancelarComRotulo = meta.story({
-  name: "Com rótulo de cancelar",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`cancelLabel` troca o “Cancelar” quando desistir também precisa de verbo claro, como manter a tarefa aberta.",
-      },
-    },
-  },
-  render: () => (
-    <Demo
-      trigger="Arquivar tarefas"
-      options={{
-        title: "Arquivar as 12 tarefas concluídas?",
-        description: "Elas saem do quadro e ficam no arquivo do projeto.",
-        confirmLabel: "Arquivar tarefas",
-        cancelLabel: "Manter no quadro",
       }}
     />
   ),
@@ -167,7 +135,7 @@ export const ExcluirComEspera = meta.story({
     docs: {
       description: {
         story:
-          "`onConfirm` assíncrono: a caixa fica aberta com o botão carregando (o rótulo não muda) e Cancelar, o X e o Esc travados. Se a promessa rejeitar, o erro aparece abaixo da descrição, com o detalhe do servidor, e confirmar de novo tenta outra vez. Aqui a primeira tentativa falha e a segunda passa.",
+          "`onConfirm` assíncrono: carregando e, na primeira tentativa, o erro do servidor; a segunda passa.",
       },
     },
   },
@@ -207,7 +175,7 @@ export const Customizada = meta.story({
     docs: {
       description: {
         story:
-          "`className`, `classNames` e `slots` na própria chamada valem só para ela e somam aos padrões da chave `Confirmation` do `KitProvider` da raiz (o host do `confirm()` só existe nele). Partes (`confirmationParts`): `title`, `description`, `cancel`, `confirm`, `confirmIcon` e `error`. Os slots em função recebem `{ kind, destructive }` e o `renderDefault`. Arquivar ganha ícone próprio (`slots.confirmIcon`, também num pedido não destrutivo) e a mesma largura mínima nos dois botões (`classNames.cancel` e `classNames.confirm`); a cor e a variante do botão de confirmar são do kit (`destructive` escolhe), não de `className`. Excluir mostra o número em negrito no título, que continua nomeando o `alertdialog`, e uma descrição longa.",
+          "`className`, `classNames` e `slots` na chamada (`confirmationParts`): ícone próprio e título com negrito.",
       },
     },
   },
