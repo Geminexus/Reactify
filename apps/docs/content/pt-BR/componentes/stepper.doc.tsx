@@ -5,7 +5,7 @@ import assistente from "../../../examples/stepper/assistente.example.tsx?raw";
 import checkout from "../../../examples/stepper/checkout.example.tsx?raw";
 import clicavel from "../../../examples/stepper/clicavel.example.tsx?raw";
 import estados from "../../../examples/stepper/estados.example.tsx?raw";
-import { checkoutSteps } from "../../../examples/stepper/etapas";
+import { checkoutSteps, orderSteps } from "../../../examples/stepper/etapas";
 import etapas from "../../../examples/stepper/etapas.ts?raw";
 import indicador from "../../../examples/stepper/indicador.example.tsx?raw";
 import layouts from "../../../examples/stepper/layouts.example.tsx?raw";
@@ -14,14 +14,20 @@ import porBreakpoint from "../../../examples/stepper/por-breakpoint.example.tsx?
 import rastreio from "../../../examples/stepper/rastreio.example.tsx?raw";
 import validacao from "../../../examples/stepper/validacao.example.tsx?raw";
 
-// O Uso desenha as etapas do checkout; o código traz as props fixas e as dos controles.
-function EtapasDoUso(props: { layout?: StepperLayout; clickable?: boolean | "visited" }) {
+// O Uso desenha três etapas curtas, para o `horizontal` caber em linha no
+// palco; o código traz as props fixas e as dos controles. A `key` remonta a
+// peça quando a etapa inicial muda, como um Stepper novo com esse `defaultValue`.
+function EtapasDoUso(props: {
+  layout?: StepperLayout;
+  clickable?: boolean | "visited";
+  defaultValue?: string;
+}) {
   return (
     <Stepper
       {...props}
+      key={props.defaultValue}
       label="Etapas do pedido"
-      steps={checkoutSteps}
-      defaultValue="pagamento"
+      steps={orderSteps}
       className="w-full"
     />
   );
@@ -48,8 +54,7 @@ export default defineComponentDoc({
     component: EtapasDoUso,
     codeProps: {
       label: '"Etapas do pedido"',
-      steps: "checkoutSteps",
-      defaultValue: '"pagamento"',
+      steps: "orderSteps",
     },
     controls: [
       {
@@ -57,6 +62,12 @@ export default defineComponentDoc({
         kind: "segment",
         options: ["horizontal", "compact", "vertical"],
         initial: "horizontal",
+      },
+      {
+        prop: "defaultValue",
+        kind: "segment",
+        options: ["itens", "pagamento", "revisao"],
+        initial: "pagamento",
       },
       {
         prop: "clickable",
@@ -101,7 +112,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Layout",
-        text: "`horizontal` (o padrão) põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando as etapas não cabem em linha na largura do Stepper (não da tela), os dois empilham em coluna; no servidor, antes da medida, empilham abaixo de 768px (`md`) de tela. `vertical` é a coluna com a linha entre as bolinhas, igual em toda largura.",
+        text: "`horizontal` (o padrão) põe as etapas em linha, com a seta entre elas; `compact` as deixa lado a lado com um fio no topo, para espaço apertado. Quando o `horizontal` não cabe na largura do Stepper (não da tela), ele vira o `compact`; o `compact` sem espaço rola na horizontal, com a ponta esmaecida e a etapa atual à vista. `vertical` é a coluna com a linha entre as bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`.",
         example: exampleRef(
           "stepper-layouts",
           { "layouts.tsx": layouts, "etapas.ts": etapas },
