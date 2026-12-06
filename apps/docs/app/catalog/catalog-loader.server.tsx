@@ -1,4 +1,4 @@
-import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
+import { KitProvider, type LinkRenderer } from "@geminexus/reactify/lib/kit-provider";
 import type { LoaderFunctionArgs } from "react-router";
 
 import { componentDocLocale, loadComponentDoc } from "../doc/docs";
@@ -39,9 +39,17 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<CatalogLo
   );
   return {
     thumbnails: catalogThumbnails(docs, (node) => (
-      <KitProvider locale={kitLocaleOf(ui)} toaster={false}>
+      <KitProvider locale={kitLocaleOf(ui)} toaster={false} linkRenderer={linkAsText}>
         {node}
       </KitProvider>
     )),
   };
 }
+
+// Na miniatura, o link do kit (a navegação da Drawer, da BottomNav) sai como
+// texto com o mesmo visual: o cartão já é o link.
+const linkAsText: LinkRenderer = (_href, children, props) => (
+  <span className={props.className} aria-current={props["aria-current"]}>
+    {children}
+  </span>
+);

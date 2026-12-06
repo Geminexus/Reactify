@@ -41,11 +41,16 @@ export const APP_HEIGHT = 640;
 /** Altura mínima do `iframe`: um menu de alguns itens ou uma confirmação cabem inteiros. */
 export const FRAME_MIN_HEIGHT = 420;
 
-/** O quadro do exemplo em cada layout: centrado, na largura do conteúdo ou em altura de app. */
+/**
+ * O quadro do exemplo em cada layout: centrado, na largura do conteúdo ou em
+ * altura de app. No `app`, o quadro faz o papel da tela: `contain-layout`
+ * prende nele o que é `fixed` (a `BottomNav`, o link de pular) e o `AppShell`
+ * de dentro ocupa a altura do quadro, não a `h-dvh` da janela.
+ */
 export const exampleLayoutClass: Record<Layout, string> = {
   inline: "flex min-h-32 flex-wrap items-center justify-center gap-3 p-6 md:px-6 md:py-9",
   wide: "p-4 md:p-6",
-  app: "h-[640px] overflow-hidden",
+  app: "h-[640px] overflow-hidden contain-layout [&_[data-slot=app-shell]]:h-full",
 };
 
 /** Mensagem que a rota `/_exemplo/<id>` manda ao site com a altura do conteúdo. */
