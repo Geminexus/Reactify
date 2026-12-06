@@ -4,7 +4,9 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { acoesDaFatura, enviarFatura } from "../../../examples/action-bar/acoes";
 import acoes from "../../../examples/action-bar/acoes.tsx?raw";
 import faturas from "../../../examples/action-bar/faturas.ts?raw";
+import pedido from "../../../examples/action-bar/pedido.tsx?raw";
 import primariaComEstado from "../../../examples/action-bar/primaria-com-estado.example.tsx?raw";
+import prioridade from "../../../examples/action-bar/prioridade.example.tsx?raw";
 import recolher from "../../../examples/action-bar/recolher.example.tsx?raw";
 import selecaoEmMassa from "../../../examples/action-bar/selecao-em-massa.example.tsx?raw";
 import superficie from "../../../examples/action-bar/superficie.example.tsx?raw";
@@ -81,10 +83,19 @@ export default defineComponentDoc({
       },
       {
         title: "Recolher em “Mais ações”",
-        text: "A barra mede a própria largura menos o início: abaixo de `overflowBelow` (padrão `360`, em px), só a primária fica à vista e as demais vão para “Mais ações”. A destrutiva nunca fica ao lado da primária: vai sempre para o fim do menu, e confirma antes. Veja no Celular.",
+        text: "A barra mede a própria largura menos o início. Sem lugar para tudo, as ações vão para “Mais ações” uma a uma, de trás para frente; abaixo de `overflowBelow` (em px), só a primária fica à vista. A destrutiva nunca fica ao lado da primária: vai sempre para o fim do menu, e confirma antes. Veja no Celular.",
         example: exampleRef(
           "action-bar-recolher",
           { "recolher.tsx": recolher, "acoes.tsx": acoes },
+          "wide",
+        ),
+      },
+      {
+        title: "Prioridade ao recolher",
+        text: 'Cada `ActionConfig` diz como recolhe: sem `priority`, sai primeiro; com `priority`, `1` é a que fica por mais tempo; `overflow: "never"` deixa a ação sempre à vista e `"always"`, sempre no menu. O menu guarda a ordem de `actions`. O `data-overflow` da barra diz o estado (`none`, `partial` ou `collapsed`) para o CSS e os testes.',
+        example: exampleRef(
+          "action-bar-prioridade",
+          { "prioridade.tsx": prioridade, "pedido.tsx": pedido },
           "wide",
         ),
       },
