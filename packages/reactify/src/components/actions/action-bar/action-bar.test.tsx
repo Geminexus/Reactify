@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 
 import { ActionBar } from "./action-bar";
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -350,5 +351,55 @@ describe("ActionBar link com a cara do botão", () => {
     const link = screen.getByRole("link", { name: "Abrir pedido" });
     expect(link).toHaveClass("level-defaults", "p-6");
     expect(link).not.toHaveClass("p-2");
+  });
+});
+
+describe("ActionBar medida sem cópia à vista das consultas", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("com a barra medida, cada rótulo e o Mais ações existem uma vez só para getByText e getByLabelText", () => {
+    stubBarWidth(1280);
+    const { primary, actions } = buildActions();
+
+    render(<ActionBar primaryAction={primary} actions={actions} />);
+
+    // O molde de medida não pode duplicar texto nem nome: o teste do app
+    // consulta por texto (Testing Library, Playwright em modo estrito).
+    expect(screen.getByText("Duplicar")).toBeInTheDocument();
+    expect(screen.getByText("Faturar pedido")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Mais ações")).not.toBeInTheDocument();
+  });
+
+  it("no HTML do servidor, cada rótulo sai uma vez só", () => {
+    const { primary, actions } = buildActions();
+
+    const html = renderToString(<ActionBar primaryAction={primary} actions={actions} />);
+
+    expect(html.split("Duplicar").length - 1).toBe(1);
+    expect(html.split("Faturar pedido").length - 1).toBe(1);
+  });
+
+  it("trocar a priority de uma ação refaz o recolher sem esperar outro redimensionar", () => {
+    stubBarWidth(400);
+    // Cada botão do molde mede 100 px: na barra de 400, cabem a primária, duas
+    // ações e "Mais ações".
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 100,
+    } as DOMRect);
+    const primary: ActionConfig = { id: "invoice", label: "Faturar pedido", onSelect: vi.fn() };
+    const actionsWith = (archivePriority?: 1) => [
+      { id: "duplicate", label: "Duplicar", onSelect: vi.fn() },
+      { id: "export", label: "Exportar itens", onSelect: vi.fn() },
+      { id: "history", label: "Ver entregas", onSelect: vi.fn() },
+      { id: "archive", label: "Arquivar", priority: archivePriority, onSelect: vi.fn() },
+    ];
+
+    const { rerender } = render(<ActionBar primaryAction={primary} actions={actionsWith()} />);
+    expect(screen.queryByRole("button", { name: "Arquivar" })).not.toBeInTheDocument();
+
+    rerender(<ActionBar primaryAction={primary} actions={actionsWith(1)} />);
+    expect(screen.getByRole("button", { name: "Arquivar" })).toBeInTheDocument();
   });
 });
