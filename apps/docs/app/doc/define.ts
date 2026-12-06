@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 
 import { apiDocNames } from "../api/api-doc";
+import type { ExampleWidth } from "../i18n/pt-BR";
 import { exampleSource } from "../lib/example-source";
 import type { TocItem } from "../lib/mdx-toc";
 import type { ComponentGroupId } from "../lib/sections";
@@ -43,9 +44,21 @@ export interface ExampleRef {
   load: () => Promise<{ default: ComponentType }>;
   /** O primeiro é o exemplo; os outros, arquivos dele (dados, peças). */
   files: { name: string; source: string }[];
-  /** `inline` (padrão): centrado; `wide`: largura do conteúdo; `app`: altura de tela (casca). */
+  /**
+   * `inline` (padrão): centrado; `wide`: largura do conteúdo; `app`: altura
+   * de tela (casca), sempre no `iframe`, com os breakpoints do quadro.
+   */
   layout?: "inline" | "wide" | "app";
+  /**
+   * A largura com que a moldura abre (`mobile` 390, `tablet` 820, `desktop`
+   * a da coluna); a barra continua trocando. Padrão `desktop`.
+   */
+  width?: ExampleWidth;
 }
+
+/** O que o `exampleRef` aceita além dos arquivos: o layout, ou ele e a largura inicial. */
+export type ExampleRefOptions =
+  ExampleRef["layout"] | { layout?: ExampleRef["layout"]; width?: ExampleWidth };
 
 /** Uma subseção do Guia: título, uma frase (Markdown em linha) e o exemplo. */
 export interface DocSection {
@@ -156,12 +169,15 @@ export interface ComponentDoc {
  * @example
  * import acoes from "../../../examples/button/acoes-do-pedido.example.tsx?raw";
  * const acoesDoPedido = exampleRef("button-acoes-do-pedido", { "acoes-do-pedido.tsx": acoes });
+ * // A casca aberta na largura do celular:
+ * exampleRef("app-shell-celular", { "celular.tsx": celular }, { layout: "app", width: "mobile" });
  */
 export function exampleRef(
   id: string,
   files: Record<string, string>,
-  layout?: ExampleRef["layout"],
+  options?: ExampleRefOptions,
 ): ExampleRef {
+  const { layout, width = "desktop" } = typeof options === "object" ? options : { layout: options };
   return {
     id,
     load: () => loadExample(id),
@@ -171,6 +187,7 @@ export function exampleRef(
       source: exampleSource(raw, { entry: index === 0 }),
     })),
     layout,
+    width,
   };
 }
 

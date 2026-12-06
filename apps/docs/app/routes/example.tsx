@@ -9,8 +9,8 @@ import { exampleLayoutClass, type ExampleHeightMessage } from "../page/example";
 // exemplo em `examples/` (`routes.ts`), e o typegen não gera o de rota ausente.
 type LoaderData = Awaited<ReturnType<typeof loader>>;
 
-// O exemplo sozinho, para o `iframe` das larguras Celular e Tablet da
-// moldura: as media queries do exemplo valem na largura do quadro. Uma rota
+// O exemplo sozinho, para o `iframe` da moldura (Celular, Tablet, outro tema
+// e toda casca): as media queries do exemplo valem na largura do quadro. Uma rota
 // pré-renderizada por exemplo (`react-router.config.ts`).
 export async function loader({ params }: LoaderFunctionArgs) {
   const id = params.id ?? "";

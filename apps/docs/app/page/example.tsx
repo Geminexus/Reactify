@@ -19,6 +19,7 @@ import { useSiteLocale } from "../i18n";
 import type { ExampleWidth } from "../i18n/pt-BR";
 import { useRovingToolbar } from "../lib/roving";
 import { CodeView, type CodeFile } from "./code-view";
+import { exampleTarget } from "./example-target";
 
 type Theme = "light" | "dark";
 type Layout = NonNullable<ExampleRef["layout"]>;
@@ -137,8 +138,15 @@ function ExampleFrame({
   const frameHeight =
     layout === "app" ? APP_HEIGHT : (height ?? Math.max(measured ?? 0, FRAME_MIN_HEIGHT));
   const full = width === "desktop";
+  // Abaixo de `md` a barra não tem as larguras e a página já é estreita: o
+  // quadro ocupa a coluna, mesmo quando o exemplo abre em Celular ou Tablet.
   return (
-    <div className={cn("flex overflow-x-auto", !full && "bg-muted p-4")}>
+    <div
+      className={cn(
+        "flex overflow-x-auto",
+        !full && "bg-muted p-4 max-md:bg-transparent max-md:p-0",
+      )}
+    >
       <iframe
         ref={frame}
         src={exampleHref(id, theme, layout, locale)}
@@ -151,7 +159,9 @@ function ExampleFrame({
         // `box-content`: a largura do quadro é a da tela simulada, sem a borda.
         className={cn(
           "mx-auto block shrink-0 bg-background",
-          full ? "w-full" : "box-content rounded-lg border border-border",
+          full
+            ? "w-full"
+            : "box-content rounded-lg border border-border max-md:w-full max-md:rounded-none max-md:border-0",
         )}
       />
     </div>
@@ -175,6 +185,8 @@ export interface ExampleProps {
    */
   height?: number;
   layout?: Layout;
+  /** A largura com que a moldura abre; padrão `desktop`. A barra continua trocando. */
+  width?: ExampleWidth;
   /** O exemplo, desenhado na própria página (largura Desktop, no tema do site). */
   children: ReactNode;
 }
@@ -186,9 +198,10 @@ export interface ExampleProps {
  * setas, Home e End entre os botões.
  *
  * No tema do site e na largura Desktop, o exemplo desenha na própria página.
- * Noutra largura, ou num tema diferente do site, desenha no `iframe` de
- * `/_exemplo/<id>`: lá o tema vale também para o que abre em portal, que o
- * kit põe no `<body>` (o `ThemeScope` não alcança).
+ * Noutra largura, num tema diferente do site ou na casca (`layout: "app"`,
+ * sempre), desenha no `iframe` de `/_exemplo/<id>` (`exampleTarget`): lá o
+ * tema vale também para o que abre em portal, que o kit põe no `<body>` (o
+ * `ThemeScope` não alcança), e a casca não soma `h1` e `main` aos do site.
  *
  * @example
  * <Example id="button-acoes-do-pedido" title="Ações do pedido" files={[source]}>
@@ -202,13 +215,14 @@ export function Example({
   theme: initialTheme,
   height,
   layout = "inline",
+  width: initialWidth = "desktop",
   children,
 }: ExampleProps) {
   const { messages } = useSiteLocale();
   const text = messages.componentDoc.example;
   const site = useTheme().resolvedTheme;
   const [chosen, setChosen] = useState<Theme | undefined>(initialTheme);
-  const [width, setWidth] = useState<ExampleWidth>("desktop");
+  const [width, setWidth] = useState<ExampleWidth>(initialWidth);
   const [codeOpen, setCodeOpen] = useState(false);
   const [version, setVersion] = useState(0);
   const codeId = useId();
@@ -216,7 +230,7 @@ export function Example({
   // Sem escolha, o exemplo segue o site; escolhido, fica no tema dele.
   const theme = chosen ?? site;
   const nextTheme: Theme = theme === "dark" ? "light" : "dark";
-  const inPage = width === "desktop" && theme === site;
+  const inPage = exampleTarget({ layout, width, theme, site }) === "page";
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
