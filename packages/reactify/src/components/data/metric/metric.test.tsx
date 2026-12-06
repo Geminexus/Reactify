@@ -66,8 +66,9 @@ describe("Metric — formato, carregando e link", () => {
       />,
     );
 
-    // A moeda e o número em pedaços (a quebra só no espaço): o valor é o do `dd`.
-    expect(screen.getByRole("definition")).toHaveTextContent(/^R\$\s48\.200,00/);
+    // A moeda e o número em pedaços (a quebra só no espaço): o valor inteiro é
+    // o da parte `value`, que contém o número, sem a variação ao lado.
+    expect(screen.getByText("48.200,00").parentElement).toHaveTextContent(/^R\$\s48\.200,00$/);
     expect(screen.getByText("+12%")).toBeInTheDocument();
     expect(screen.getByText("aumento de 12%")).toBeInTheDocument();
   });
