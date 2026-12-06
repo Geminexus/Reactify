@@ -28,7 +28,10 @@ cd "$raiz" || exit 0
 # Só verifica se a sessão principal editou código desde a última verificação
 # que passou (anotado pelo `format-edited.sh`). Edição de subagente não conta:
 # ele verifica o próprio trabalho antes do commit, e o trabalho pela metade
-# dele na mesma árvore não deve reprovar o turno de quem coordena.
+# dele na mesma árvore não deve reprovar o turno de quem coordena. Edição da
+# sessão principal feita por Bash (sem Edit/Write) também não é anotada, de
+# propósito: o pre-commit confere formato e lint, e o `make gate:full` verifica
+# tudo antes do push.
 anotacao="$(git rev-parse --git-dir)/claude-main-edits"
 [ -s "$anotacao" ] || exit 0
 

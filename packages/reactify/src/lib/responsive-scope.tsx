@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { createContext, useCallback, useContext, useState, type ReactNode, type Ref } from "react";
 
 import type { ElementTarget } from "./resize-store";
 
@@ -16,24 +8,23 @@ import type { ElementTarget } from "./resize-store";
  */
 export type ResponsiveScope = "screen" | "container";
 
-interface ScopeValue {
-  scope: ResponsiveScope;
-  container: ElementTarget | undefined;
-}
-
-const SCREEN: ScopeValue = { scope: "screen", container: undefined };
-
-const ResponsiveScopeContext = createContext<ScopeValue>(SCREEN);
+// Dois contextos: o escopo (lido por toda peça com `hide` ou classe por
+// breakpoint) e o elemento do contêiner (lido só pelo `useResponsiveValue`). O
+// elemento vai de `null` ao nó depois da montagem; num contexto só, essa troca
+// renderizaria de novo toda peça do painel.
+const ResponsiveScopeContext = createContext<ResponsiveScope>("screen");
+const ScopeContainerContext = createContext<ElementTarget | undefined>(undefined);
 
 export interface ResponsiveScopeProviderProps {
   /** O escopo dos breakpoints da subárvore. */
   scope: ResponsiveScope;
   /**
    * Escape do contêiner: `"screen"` faz a subárvore seguir a tela mesmo com
-   * `scope="container"`. As peças que criam escopo (cartão, painel, diálogo)
-   * repassam a prop `breakpointsOf` delas para cá.
+   * `scope="container"`; `"container"` (ou sem a prop) mantém o `scope`. As
+   * peças que criam escopo (cartão, painel, diálogo) repassam a prop
+   * `breakpointsOf` delas para cá.
    */
-  breakpointsOf?: "screen";
+  breakpointsOf?: ResponsiveScope;
   /**
    * O elemento do contêiner, para o que se resolve por JS
    * (`useResponsiveValue`): o mesmo elemento com `@container` no CSS. Sem ele,
@@ -62,12 +53,12 @@ export function ResponsiveScopeProvider({
   children,
 }: ResponsiveScopeProviderProps) {
   const effective: ResponsiveScope = breakpointsOf === "screen" ? "screen" : scope;
-  const value = useMemo<ScopeValue>(
-    () => (effective === "screen" ? SCREEN : { scope: effective, container }),
-    [effective, container],
-  );
   return (
-    <ResponsiveScopeContext.Provider value={value}>{children}</ResponsiveScopeContext.Provider>
+    <ResponsiveScopeContext.Provider value={effective}>
+      <ScopeContainerContext.Provider value={effective === "screen" ? undefined : container}>
+        {children}
+      </ScopeContainerContext.Provider>
+    </ResponsiveScopeContext.Provider>
   );
 }
 
@@ -81,18 +72,20 @@ export function ResponsiveScopeProvider({
  */
 export function PortalScope({ children }: { children: ReactNode }) {
   return (
-    <ResponsiveScopeContext.Provider value={SCREEN}>{children}</ResponsiveScopeContext.Provider>
+    <ResponsiveScopeContext.Provider value="screen">
+      <ScopeContainerContext.Provider value={undefined}>{children}</ScopeContainerContext.Provider>
+    </ResponsiveScopeContext.Provider>
   );
 }
 
 /** O escopo dos breakpoints em vigor: `container` dentro de um contêiner, `screen` fora. */
 export function useResponsiveScope(): ResponsiveScope {
-  return useContext(ResponsiveScopeContext).scope;
+  return useContext(ResponsiveScopeContext);
 }
 
 /** O elemento do contêiner do escopo em vigor (interno, para o `useResponsiveValue`). */
 export function useResponsiveScopeContainer(): ElementTarget | undefined {
-  return useContext(ResponsiveScopeContext).container;
+  return useContext(ScopeContainerContext);
 }
 
 /**

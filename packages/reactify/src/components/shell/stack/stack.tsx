@@ -3,9 +3,6 @@ import { useRender } from "@base-ui/react/use-render";
 import type { CSSProperties, ReactNode } from "react";
 
 import type { Responsive } from "../../../lib/breakpoints";
-import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
-import { cn } from "../../../lib/utils";
 import {
   flexAlignTables,
   flexJustifyTables,
@@ -14,7 +11,10 @@ import {
   type FlexAlign,
   type FlexGap,
   type FlexJustify,
-} from "../row/row";
+} from "../../../lib/flex-tables";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { cn } from "../../../lib/utils";
 
 // Mantido aqui para quem já importava a escala deste caminho.
 export { spaceScale, type SpaceToken } from "../../../lib/space";

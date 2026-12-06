@@ -27,11 +27,11 @@ import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import {
-  useHideFromDefaults,
   useKitDefaults,
   type ContainerScopeProps,
   type KitCommonProps,
 } from "../../../lib/kit-defaults";
+import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";

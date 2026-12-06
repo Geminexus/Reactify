@@ -40,4 +40,20 @@ describe("ponto de entrada do pacote", () => {
       expect(root, name).not.toHaveProperty(name);
     }
   });
+
+  it("não expõe as tabelas flex nem os hooks internos dos padrões", () => {
+    for (const name of [
+      "useFlexGap",
+      "flexAlignTables",
+      "flexJustifyTables",
+      "classStateComponents",
+      "useHideFromDefaults",
+    ]) {
+      expect(root, name).not.toHaveProperty(name);
+    }
+    // O que já era público pela `row` continua lá.
+    for (const name of ["alignClasses", "justifyClasses", "gapStyle"]) {
+      expect(root, name).toHaveProperty(name);
+    }
+  });
 });

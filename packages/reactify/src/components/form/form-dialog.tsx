@@ -74,7 +74,10 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
   title: ReactNode;
   /** Frase de apoio sob o título. */
   description?: ReactNode;
-  /** Largura máxima a partir de `sm`; aceita valor por breakpoint (ver `Dialog`). Padrão `"lg"`. */
+  /**
+   * Largura máxima a partir de `sm`; aceita valor por breakpoint
+   * (`formDialogResponsiveProps`, ver `Dialog`). Padrão `"lg"`.
+   */
   size?: Responsive<DialogSize>;
   /** Tela cheia em qualquer tamanho ou só no celular (ver `Dialog`). */
   fullscreen?: DialogProps["fullscreen"];
@@ -119,6 +122,9 @@ function resolveSteps<V extends z.ZodObject>(
     }),
   );
 }
+
+/** As props do FormDialog que aceitam valor por breakpoint. */
+export const formDialogResponsiveProps = ["size"] as const;
 
 /**
  * O que a etapa valida ao avançar: `names` são os campos visíveis e as seções

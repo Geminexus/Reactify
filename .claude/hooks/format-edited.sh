@@ -25,7 +25,9 @@ rel=${arquivo#"$raiz"/}
 # O mesmo recorte do hook de Stop: código do pacote, dos apps e dos scripts.
 agente=$(printf '%s' "$entrada" | jq -r '.agent_id // empty')
 if [ -z "$agente" ] && printf '%s' "$rel" | grep -qE '^(packages|apps|scripts)/.*\.(ts|tsx|js|jsx|mjs|cjs)$'; then
-  printf '%s\n' "$rel" >> "$(git -C "$raiz" rev-parse --git-dir)/claude-main-edits"
+  # Absoluto: com o cwd numa subpasta, o `.git` relativo do `--git-dir` não
+  # existiria ali, o `>>` falharia e o `set -e` sairia antes de formatar.
+  printf '%s\n' "$rel" >> "$(git -C "$raiz" rev-parse --absolute-git-dir)/claude-main-edits"
 fi
 
 # O mesmo recorte do hook de pre-commit: só o pacote, os apps e as extensões

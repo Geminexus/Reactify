@@ -3,7 +3,6 @@ import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, CSSProperties } from "react";
 
 import {
-  cssEntries,
   entryScope,
   isByBreakpoint,
   kitBreakpoints,
@@ -11,9 +10,17 @@ import {
   responsiveEntries,
   type KitBreakpoint,
   type Responsive,
-  type ResponsiveOptions,
 } from "../../../lib/breakpoints";
 import { warnOnce } from "../../../lib/dev-warning";
+import {
+  flexAlignTables,
+  flexJustifyTables,
+  useFlexGap,
+  type BreakpointClassTables,
+  type FlexAlign,
+  type FlexGap,
+  type FlexJustify,
+} from "../../../lib/flex-tables";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import {
@@ -23,14 +30,6 @@ import {
 } from "../../../lib/responsive-classes";
 import { useResponsiveScope } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
-import { spaceScale, type SpaceToken } from "../../../lib/space";
-import {
-  flexAlignTables,
-  flexJustifyTables,
-  type BreakpointClassTables,
-  type FlexAlign,
-  type FlexJustify,
-} from "./flex-tables";
 
 /**
  * Largura de uma `Col` num breakpoint: de 1 a 12 doze avos da `Row`, `"auto"` pela
@@ -88,97 +87,22 @@ export function Container(allProps: ContainerProps) {
   });
 }
 
-export { alignClasses, justifyClasses, type FlexAlign, type FlexJustify } from "./flex-tables";
-export { flexAlignTables, flexJustifyTables, type BreakpointClassTables } from "./flex-tables";
-
-/**
- * Espaço entre os itens: um token vale para os dois eixos; `{ x, y }` dá um por
- * eixo e o lado omitido herda o do breakpoint anterior.
- */
-export type FlexGap = SpaceToken | { x?: SpaceToken; y?: SpaceToken };
+// O que já era público por este caminho. As tabelas por escopo e o
+// `useFlexGap` são internos (`lib/flex-tables`), fora da raiz.
+export {
+  alignClasses,
+  gapStyle,
+  justifyClasses,
+  type FlexAlign,
+  type FlexGap,
+  type FlexJustify,
+} from "../../../lib/flex-tables";
 
 /** Alias de `FlexAlign`, mantido para quem já importava `RowAlign`. */
 export type RowAlign = FlexAlign;
 
 /** Alias de `FlexJustify`, mantido para quem já importava `RowJustify`. */
 export type RowJustify = FlexJustify;
-
-const spaceLength = (token: SpaceToken) => `calc(var(--spacing) * ${spaceScale[token]})`;
-
-/**
- * Traduz um `gap` responsivo em variáveis CSS por breakpoint: `--<prefixo>x-<breakpoint>`
- * e `--<prefixo>y-<breakpoint>`. O breakpoint `base` sempre sai (parte de `fallback`);
- * os demais só saem se vierem em `gap`. Um token vale para x e y; o lado
- * omitido herda o do breakpoint anterior. Cada componente liga as variáveis às
- * suas classes literais. `{ mobile: v }` vale `v` abaixo do breakpoint de
- * celular (`options.mobileBreakpoint`, padrão `md`) e, dele para cima, o
- * `fallback`.
- *
- * @example
- * gapStyle({ base: "sm", md: { x: "xl" } }, "rg");
- * // { "--rgx-base": ..2.., "--rgy-base": ..2.., "--rgx-md": ..10.., "--rgy-md": ..2.. }
- */
-export function gapStyle(
-  gap: Responsive<FlexGap> | undefined,
-  prefix: string,
-  fallback: SpaceToken = "md",
-  options: Pick<ResponsiveOptions<FlexGap>, "mobileBreakpoint" | "label"> = {},
-): CSSProperties {
-  const entries = gapEntries(gap, fallback, options);
-  const vars: Record<string, string> = {};
-  let x = fallback;
-  let y = fallback;
-  if (entries[0]?.[0] !== "base") {
-    vars[`--${prefix}x-base`] = spaceLength(x);
-    vars[`--${prefix}y-base`] = spaceLength(y);
-  }
-  for (const [breakpoint, value] of entries) {
-    if (typeof value === "string") {
-      x = value;
-      y = value;
-    } else {
-      x = value.x ?? x;
-      y = value.y ?? y;
-    }
-    vars[`--${prefix}x-${breakpoint}`] = spaceLength(x);
-    vars[`--${prefix}y-${breakpoint}`] = spaceLength(y);
-  }
-  return vars as CSSProperties;
-}
-
-// Os breakpoints do `gap`, com o `mobile` já trocado pelo padrão acima do celular.
-function gapEntries(
-  gap: Responsive<FlexGap> | undefined,
-  fallback: SpaceToken,
-  options: Pick<ResponsiveOptions<FlexGap>, "mobileBreakpoint" | "label">,
-) {
-  return responsiveEntries<FlexGap>(gap, { ...options, fallback });
-}
-
-/**
- * O `gap` de uma peça flex: as variáveis por breakpoint (`gapStyle`, com o
- * prefixo dado) e as classes de `tables` no escopo em vigor, do `base`
- * (sempre) e dos breakpoints em que o `gap` tem valor. `{ mobile: v }` volta,
- * acima do breakpoint de celular do provider, ao padrão `md`.
- *
- * @internal
- */
-export function useFlexGap(
-  gap: Responsive<FlexGap>,
-  prefix: string,
-  tables: BreakpointClassTables,
-  label: string,
-): { classes: string[]; style: CSSProperties } {
-  const scope = useResponsiveScope();
-  const { mobileBreakpoint } = useKit().display;
-  const options = { mobileBreakpoint, label };
-  // A `base` sempre sai (o fallback a preenche); o que vem de `mobile` segue a tela.
-  const entries = cssEntries<FlexGap>(gap, { ...options, fallback: "md", scope });
-  return {
-    classes: entries.map(([breakpoint, , at]) => tables[at][breakpoint]),
-    style: gapStyle(gap, prefix, "md", options),
-  };
-}
 
 // Liga as variáveis do `gap` por breakpoint às duas variáveis que a raiz e as `Col` leem.
 const rowGapClasses: BreakpointClassTables = {
