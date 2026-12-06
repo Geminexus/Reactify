@@ -62,21 +62,27 @@ export const customers = [
 ];
 
 // O título e o resumo de cada rota do app.
-export const pages: Record<string, { title: string; description: string; empty: string }> = {
+export const pages: Record<
+  string,
+  { title: string; description: string; empty: string; emptyDescription: string }
+> = {
   "/pedidos": {
     title: "Pedidos",
     description: "Os pedidos da semana, do mais novo ao mais antigo.",
     empty: "Nenhum pedido nesta semana",
+    emptyDescription: "Os pedidos novos aparecem aqui assim que são criados.",
   },
   "/clientes": {
     title: "Clientes",
     description: "Quem compra da loja.",
     empty: "Nenhum cliente cadastrado",
+    emptyDescription: "Os clientes aparecem aqui depois do primeiro pedido.",
   },
   "/produtos": {
     title: "Produtos",
     description: "O catálogo e o estoque.",
     empty: "Nenhum produto cadastrado",
+    emptyDescription: "Cadastre um produto para montar o catálogo e controlar o estoque.",
   },
 };
 

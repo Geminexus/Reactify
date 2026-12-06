@@ -12,7 +12,7 @@ import convencional from "../../../examples/schema-ou-convencional/convencional.
 import ladoALado from "../../../examples/schema-ou-convencional/lado-a-lado.example.tsx?raw";
 import porSchema from "../../../examples/schema-ou-convencional/por-schema.tsx?raw";
 
-O kit monta formulário de dois jeitos. **Por schema**, o `FormBuilder` desenha os campos a partir de uma config e de um schema Zod. **Convencional**, você põe os campos soltos (`TextField`, `SelectField`…) no seu próprio formulário. O campo é o mesmo nos dois: mesmo desenho, mesmo erro, mesmo teclado.
+O kit monta formulário de dois jeitos. **Por schema**, o `FormBuilder` desenha os campos a partir de uma config e de um schema Zod. **Convencional**, você põe os campos soltos (`TextField`, `SelectField`…) no seu próprio formulário. O campo é o mesmo nos dois: mesmo desenho, mesmo erro, mesmo teclado. No convencional, passe ao resolver o mapa de erros do kit (`createKitErrorMap`), que o `FormBuilder` já usa sozinho: sem ele, a mensagem padrão do Zod sai em inglês.
 
 ## O mesmo cadastro
 

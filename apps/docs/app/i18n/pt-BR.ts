@@ -31,6 +31,8 @@ export interface SiteMessages {
   llms: LlmsMessages;
   toggleTheme: string;
   onThisPage: string;
+  /** Nome da moldura da tabela do texto corrido quando ela rola (parada de Tab). */
+  tableRegion: string;
   pager: string;
   previous: string;
   next: string;
@@ -338,6 +340,7 @@ export const ptBR: SiteMessages = {
   },
   toggleTheme: "Alternar tema claro e escuro",
   onThisPage: "Nesta página",
+  tableRegion: "Tabela com rolagem lateral",
   pager: "Página anterior e próxima",
   previous: "Anterior",
   next: "Próxima",

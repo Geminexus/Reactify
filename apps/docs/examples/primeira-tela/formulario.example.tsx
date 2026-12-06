@@ -111,7 +111,10 @@ export default function FirstScreen() {
         mobileNav={<BottomNav />}
       >
         {path === "/pedidos" ? (
-          <OrdersPage orders={orders} onCreate={(order) => setOrders([order, ...orders])} />
+          <OrdersPage
+            orders={orders}
+            onCreate={(order) => setOrders((current) => [order, ...current])}
+          />
         ) : (
           <Page title={page.title} description={page.description}>
             <List
@@ -121,7 +124,7 @@ export default function FirstScreen() {
               empty={{
                 icon: <InboxIcon aria-hidden />,
                 title: page.empty,
-                description: "Esta tela fica para depois: comece pelos pedidos.",
+                description: page.emptyDescription,
               }}
             />
           </Page>

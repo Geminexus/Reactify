@@ -7,20 +7,22 @@ order: 1
 
 ## Instale o pacote
 
-O kit sai no npm como `@geminexus/reactify`, com React 19, Tailwind 4, Zod 4 e React Hook Form 7 como pares. As fontes vêm dos pacotes `@fontsource-variable`.
+O kit sai no npm como `@geminexus/reactify`, com React 19.2 ou mais novo, Tailwind 4, Zod 4 e React Hook Form 7.92 ou mais novo como pares. As fontes vêm dos pacotes `@fontsource-variable`.
 
 ```sh
 pnpm add @geminexus/reactify react react-dom tailwindcss zod react-hook-form
 pnpm add @fontsource-variable/inter @fontsource-variable/jetbrains-mono
 ```
 
-Os pares ficam no app, numa cópia só: duas cópias do Zod quebram a validação do `FormBuilder`, e duas do React Hook Form não se enxergam. O pacote é ESM, com tipos para `moduleResolution` `bundler` e `nodenext`.
+Os pares ficam no app, numa cópia só: duas cópias do Zod quebram a validação do `FormBuilder`, e duas do React Hook Form não se enxergam. O pacote é ESM, com tipos para `moduleResolution` `bundler` e `nodenext`. Os pares opcionais (os do Storybook, só para `@geminexus/reactify/storybook/*`) estão no guia que vem no pacote, `node_modules/@geminexus/reactify/AGENTS.md`.
 
-Para validar com o schema um formulário seu (o `FormSections` dentro do seu `useForm`), instale também o resolver:
+Para validar com o schema um formulário seu (o `FormSections` ou os campos soltos dentro do seu `useForm`), instale também o resolver:
 
 ```sh
 pnpm add @hookform/resolvers
 ```
+
+Passe a ele o mapa de erros do kit, `zodResolver(schema, { error: createKitErrorMap(messages, locale) })`, para as mensagens saírem no idioma do provider, como no `FormBuilder`. Veja [Schema ou convencional](/comecar/schema-ou-convencional).
 
 ## Carregue o tema
 
