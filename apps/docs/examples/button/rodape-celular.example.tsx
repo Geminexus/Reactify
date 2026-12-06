@@ -10,7 +10,8 @@ export default function ConfirmarColeta() {
           Padaria Estrela · 3 volumes · retirada até 17h
         </p>
       </div>
-      {/* No celular, cada botão ocupa a linha toda; `flex-wrap-reverse` sobe a linha da principal. */}
+      {/* No celular, cada botão ocupa a linha toda; `flex-wrap-reverse` sobe a linha da principal.
+          A ordem do DOM e do Tab segue a da mesa: a secundária, depois a principal. */}
       <Stack
         direction="horizontal"
         justify="end"

@@ -223,23 +223,45 @@ function familyNames(name) {
 function componentStates(checker, exported, name, parts) {
   const [own, ...family] = familyNames(name);
   const ownList = exported.get(`${own}States`);
-  if (ownList) return statesOf(ownList.symbol, `${own}States`);
+  if (ownList) return checkedStates(ownList.symbol, `${own}States`, name, parts);
   for (const base of family) {
     const list = exported.get(`${base}States`);
     if (!list) continue;
     const familyParts = exported.get(`${base}Parts`);
-    if (!familyParts) return [];
+    // Sem a lista de partes, não dá para saber se a peça é da família.
+    if (!familyParts) {
+      throw new Error(
+        `build-api: ${base}States existe, mas ${base}Parts não: exporte ${base}Parts para ${name} herdar os estados (ou dê a ${name} um ${own}States).`,
+      );
+    }
     const required = literalsOf(checker, familyParts.symbol);
     return required.every((part) => parts.includes(part))
-      ? statesOf(list.symbol, `${base}States`)
+      ? checkedStates(list.symbol, `${base}States`, name, parts)
       : [];
   }
   return [];
 }
 
-// Props que aceitam breakpoint em toda peça, além das do `<nome>ResponsiveProps`:
-// o `hide` (`KitCommonProps`).
-const responsiveEverywhere = ["hide"];
+// Os estados de uma lista, com toda parte citada sendo `root` ou uma parte
+// de `classNames` da peça: a que falta sumiria da aba Partes sem aviso.
+function checkedStates(symbol, where, name, parts) {
+  const states = statesOf(symbol, where);
+  for (const state of states) {
+    for (const part of [state.part].flat()) {
+      if (part !== "root" && !parts.includes(part)) {
+        throw new Error(
+          `build-api: ${where} cita a parte "${part}" (${state.attr}), que ${name} não tem em classNames. Use "root" ou uma de: ${parts.join(", ") || "(nenhuma)"}.`,
+        );
+      }
+    }
+  }
+  return states;
+}
+
+// Aceita breakpoint em toda peça, além das props do `<nome>ResponsiveProps`:
+// a prop com o tipo declarado `HideValue` (o `hide` de `KitCommonProps`).
+// Pelo tipo, não pelo nome: um `hide` só booleano não aceita breakpoint.
+const responsiveTypes = new Set(["HideValue"]);
 
 // O tipo das props: o do 1º parâmetro da 1ª assinatura do componente.
 function propsTypeOf(checker, symbol) {
@@ -823,10 +845,7 @@ export function extractApi({ files, entries }) {
       const propsType = propsTypeOf(checker, target.symbol);
       const lowerName = `${name[0].toLowerCase()}${name.slice(1)}`;
       const responsiveList = exported.get(`${lowerName}ResponsiveProps`);
-      const responsive = new Set([
-        ...responsiveEverywhere,
-        ...(responsiveList ? literalsOf(checker, responsiveList.symbol) : []),
-      ]);
+      const responsive = new Set(responsiveList ? literalsOf(checker, responsiveList.symbol) : []);
       const props = [];
       const events = [];
       const cited = new Map();
@@ -870,7 +889,9 @@ export function extractApi({ files, entries }) {
           ...(found === undefined ? {} : { default: found }),
           description,
           required: prop.required,
-          ...(responsive.has(prop.name) ? { responsive: true } : {}),
+          ...(responsive.has(prop.name) || responsiveTypes.has(declared?.text)
+            ? { responsive: true }
+            : {}),
         });
       }
 

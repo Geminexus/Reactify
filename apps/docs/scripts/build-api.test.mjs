@@ -124,8 +124,11 @@ export interface WidgetProps extends ComponentProps<"div"> {
   /** Campo extra. */
   extraField?: WidgetExtra;
   /** Quando esconder (como o \`hide\` de toda peça do kit). */
-  hide?: boolean | "md";
+  hide?: HideValue;
 }
+
+/** Quando esconder, por breakpoint (como o \`HideValue\` do kit). */
+export type HideValue = boolean | "md" | { base?: boolean; md?: boolean };
 
 /** Caixa de exemplo. */
 export function Widget({ heading, tone = "calm", label = labels.next, title = "Novo", ...rest }: WidgetProps) {
@@ -160,7 +163,11 @@ export function WideWidget(props: { classNames?: ClassNames<WidgetPart> }) {
  * Outro widget, sem todas as partes do Widget (como o \`ToastCard\` não é um
  * \`Card\`): não herda os estados, mesmo cobrindo as partes que eles citam.
  */
-export function OtherWidget(props: { classNames?: ClassNames<"header" | "footer"> }) {
+export function OtherWidget(props: {
+  classNames?: ClassNames<"header" | "footer">;
+  /** Um \`hide\` só booleano: o nome sozinho não faz a prop aceitar breakpoint. */
+  hide?: boolean;
+}) {
   return <div className={props.classNames?.header} />;
 }
 
@@ -380,6 +387,55 @@ describe("extractApi", () => {
       .map((prop) => prop.name);
     expect(responsive).toEqual(["variant", "tone", "hide"]);
     expect(propOf("Widget", "heading")).not.toHaveProperty("responsive");
+  });
+
+  it("o `hide` só aceita breakpoint com o tipo `HideValue`, não pelo nome", () => {
+    expect(propOf("OtherWidget", "hide")).not.toHaveProperty("responsive");
+  });
+});
+
+// Um índice de um arquivo só, extraído à parte: o erro de um contrato
+// quebrado não derruba a fixture principal.
+function extractAlone(name, source) {
+  const dir = path.join(fixtureDir, name);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "piece.tsx"), source);
+  fs.writeFileSync(path.join(dir, "index.ts"), 'export * from "./piece";\n');
+  return () =>
+    extractApi({
+      files: [path.join(dir, "piece.tsx")],
+      entries: [{ index: path.join(dir, "index.ts"), import: "@exemplo/kit", dir: "" }],
+    });
+}
+
+describe("contrato dos estados quebrado: erro no build, nunca em silêncio", () => {
+  it("estado numa parte que a peça não tem, com o nome da lista", () => {
+    const run = extractAlone(
+      "states-bad-part",
+      `
+export const sealParts = ["label"] as const;
+export const sealStates = [
+  { part: "icon", attr: "data-on", when: "Ligado." },
+] as const;
+export function Seal(props: { classNames?: Partial<Record<"label", string>> }) {
+  return <span className={props.classNames?.label} />;
+}
+`,
+    );
+    expect(run).toThrow(/sealStates.*"icon"/);
+  });
+
+  it("família com `<família>States` sem `<família>Parts`, com o nome da lista", () => {
+    const run = extractAlone(
+      "states-no-parts",
+      `
+export const badgeStates = [{ part: "root", attr: "data-on", when: "Ligado." }] as const;
+export function WideBadge(props: { classNames?: Partial<Record<"label", string>> }) {
+  return <span className={props.classNames?.label} />;
+}
+`,
+    );
+    expect(run).toThrow(/badgeStates.*badgeParts/);
   });
 });
 
