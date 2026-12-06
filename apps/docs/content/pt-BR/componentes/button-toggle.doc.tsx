@@ -61,13 +61,18 @@ export default defineComponentDoc({
     parts: buttonToggleParts,
     labels: { track: "Trilho que rola", item: "Item", icon: "Ícone do item" },
     render: (classNames) => (
-      <ButtonToggle
-        label="Período do relatório"
-        items={periodos.slice(0, 3)}
-        defaultValue={["30"]}
-        mandatory
-        classNames={classNames}
-      />
+      // Largura menor que a dos itens: o trilho estoura, esmaece a ponta e se
+      // distingue da moldura (o fundo tonal deixa o trilho recuado dentro dela).
+      <div className="w-48 max-w-full">
+        <ButtonToggle
+          label="Período do relatório"
+          variant="tonal"
+          items={periodos.slice(0, 3)}
+          defaultValue={["30"]}
+          mandatory
+          classNames={classNames}
+        />
+      </div>
     ),
   },
   guide: {

@@ -253,11 +253,16 @@ export const RotulosLongosNoCelular = meta.story({
     const last = canvas.getByRole("button", { name: "Retirada na loja" });
     // Não cabe em 390px: o fim do grupo sinaliza o que está escondido.
     await expect(group).toHaveAttribute("data-scroll-end");
+    // O esmaecimento é medido no trilho: a variável só vale com o atributo da
+    // moldura chegando nele; com 0px a ponta seria cortada seca.
+    const fadeTrack = group.querySelector<HTMLElement>('[data-slot="button-toggle-track"]')!;
+    await expect(getComputedStyle(fadeTrack).getPropertyValue("--fade-end").trim()).not.toBe("0px");
     // Rolado até o fim, o último item aparece inteiro e o sinal passa ao início.
     // Quem rola é o trilho de dentro; a moldura (com a borda) fica parada.
     const track = group.querySelector<HTMLElement>('[data-slot="button-toggle-track"]')!;
     track.scrollLeft = track.scrollWidth;
     await waitFor(() => expect(group).toHaveAttribute("data-scroll-start"));
+    await expect(getComputedStyle(track).getPropertyValue("--fade-start").trim()).not.toBe("0px");
     const box = track.getBoundingClientRect();
     const item = last.getBoundingClientRect();
     await expect(item.right).toBeLessThanOrEqual(box.right + 1);
