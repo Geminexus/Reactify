@@ -160,7 +160,7 @@ export const CliqueNaLinha = meta.story({
     // Com seleção, a descrição soma "Espaço seleciona.".
     const firstRow = canvas.getAllByRole("row", {
       description:
-        "Pressione Enter para abrir. Espaço seleciona. Use as setas para mudar de linha.",
+        "Pressione Enter para abrir. Espaço seleciona. Use as setas para mudar de linha. Seta para a direita abre as ações da linha.",
     })[0];
     firstRow.focus();
 
