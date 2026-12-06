@@ -1104,14 +1104,20 @@ cartões ficam estreitos.
   pergunta pelo `confirm()` do kit antes do `onSelect`; sem `confirmLabel`,
   o botão de confirmar se chama como a ação; o tom destrutivo vem do
   `destructive`). Ação com `href` não aceita `confirm`: o tipo barra, e em
-  JS ele é ignorado com aviso em dev.
+  JS ele é ignorado com aviso em dev. `overflow` e `priority` só a
+  `ActionBar` lê (veja abaixo).
 - `ActionBar`: `children` no início (`"3 selecionados"`; texto solto corta com
   tooltip, texto dentro de um elemento vai num `TruncatedText`),
   `primaryAction` no fim e `actions` no meio. Com `aria-label`, é um `group`.
-  `overflowBelow` (padrão 360, em px, a barra menos o início) leva as ações
-  para "Mais ações" quando falta espaço; `false` nunca recolhe. A barra mede a
-  própria largura: num contêiner do tamanho do conteúdo (ações num cabeçalho
-  em linha), passe `false`. No `headerActions` do `Card`, o `false` já vem.
+  Sem largura para tudo, as ações vão para "Mais ações" uma a uma: sem
+  `priority` primeiro (de trás para frente), depois `priority` 3, 2 e 1
+  (`1` fica por mais tempo); `overflow: "never"` deixa a ação sempre à vista
+  e `"always"` sempre no menu (a destrutiva é sempre `always`). Abaixo de
+  `overflowBelow` (padrão 360, em px, a barra menos o início) só a primária e
+  as `never` ficam; `false` nunca recolhe. O `data-overflow` da raiz diz
+  `none`, `partial` ou `collapsed`. A barra mede a própria largura: num
+  contêiner do tamanho do conteúdo (ações num cabeçalho em linha), passe
+  `false`. No `headerActions` do `Card`, o `false` já vem.
 - `Button`: `disabled="motivo"` deixa o botão desabilitado e focável e mostra
   o motivo numa dica, que abre no foco e no toque e serve de descrição
   acessível. Ícone vai sempre em `prependIcon`: com `loading`, só ele cede
