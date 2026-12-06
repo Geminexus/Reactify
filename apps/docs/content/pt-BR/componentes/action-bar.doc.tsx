@@ -1,0 +1,128 @@
+import { ActionBar, actionBarParts, type ActionBarProps } from "@geminexus/reactify";
+
+import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import { acoesDaFatura, enviarFatura } from "../../../examples/action-bar/acoes";
+import acoes from "../../../examples/action-bar/acoes.tsx?raw";
+import faturas from "../../../examples/action-bar/faturas.ts?raw";
+import primariaComEstado from "../../../examples/action-bar/primaria-com-estado.example.tsx?raw";
+import recolher from "../../../examples/action-bar/recolher.example.tsx?raw";
+import selecaoEmMassa from "../../../examples/action-bar/selecao-em-massa.example.tsx?raw";
+import superficie from "../../../examples/action-bar/superficie.example.tsx?raw";
+
+// O Uso desenha as ações da fatura; o código traz as props fixas e as dos controles.
+function BarraDoUso(props: Omit<ActionBarProps, "primaryAction" | "actions">) {
+  return (
+    <ActionBar
+      {...props}
+      primaryAction={enviarFatura}
+      actions={acoesDaFatura}
+      className="w-full max-w-2xl"
+    />
+  );
+}
+
+export default defineComponentDoc({
+  name: "ActionBar",
+  slug: "action-bar",
+  category: "contencao",
+  summary:
+    "As ações de uma página, de um painel ou de uma seleção: a principal sempre à vista e o resto recolhido em “Mais ações” quando falta largura.",
+  thumbnail: (
+    <div className="w-[30rem]">
+      <ActionBar
+        variant="bar"
+        primaryAction={enviarFatura}
+        actions={acoesDaFatura.slice(0, 2)}
+        overflowBelow={false}
+      >
+        2 faturas marcadas
+      </ActionBar>
+    </div>
+  ),
+  thumbnailScale: 0.5,
+  usage: {
+    component: BarraDoUso,
+    children: "Fatura 2026-0412",
+    codeProps: { primaryAction: "enviarFatura", actions: "acoesDaFatura" },
+    controls: [{ prop: "variant", kind: "segment", options: ["plain", "bar"], initial: "plain" }],
+  },
+  api: ["ActionBar"],
+  anatomy: {
+    parts: actionBarParts,
+    labels: {
+      start: "Início (o `children`)",
+      action: "Ação secundária",
+      primary: "Ação principal",
+    },
+    render: (classNames) => (
+      <div className="w-[34rem] max-w-full">
+        <ActionBar
+          variant="bar"
+          primaryAction={enviarFatura}
+          actions={acoesDaFatura.slice(0, 2)}
+          overflowBelow={false}
+          classNames={classNames}
+        >
+          Fatura 2026-0412
+        </ActionBar>
+      </div>
+    ),
+  },
+  guide: {
+    props: [
+      {
+        title: "Superfície",
+        text: "`plain` (o padrão) fica solta, no cabeçalho da página ou no rodapé de um painel. `bar` é a barra de ferramentas, com fundo de folha, fio e raio, sobre a lista ou o editor que ela comanda.",
+        example: exampleRef(
+          "action-bar-superficie",
+          { "superficie.tsx": superficie, "acoes.tsx": acoes },
+          "wide",
+        ),
+      },
+      {
+        title: "Recolher em “Mais ações”",
+        text: "A barra mede a própria largura menos o início: abaixo de `overflowBelow` (padrão `360`, em px), só a primária fica à vista e as demais vão para “Mais ações”. A destrutiva nunca fica ao lado da primária: vai sempre para o fim do menu, e confirma antes. Veja no Celular.",
+        example: exampleRef(
+          "action-bar-recolher",
+          { "recolher.tsx": recolher, "acoes.tsx": acoes },
+          "wide",
+        ),
+      },
+      {
+        title: "Motivo e carregando",
+        text: "Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher.",
+        example: exampleRef(
+          "action-bar-primaria-com-estado",
+          { "primaria-com-estado.tsx": primariaComEstado },
+          "wide",
+        ),
+      },
+    ],
+    examples: [
+      {
+        title: "Seleção em massa",
+        text: "O início diz quantas faturas a ação alcança e o total; sem marca, cada ação diz o motivo. Excluir confirma antes e limpa a seleção. Na `DataTable`, a mesma barra vem pronta com `selection.bulkActions`.",
+        example: exampleRef(
+          "action-bar-selecao-em-massa",
+          { "selecao-em-massa.tsx": selecaoEmMassa, "faturas.ts": faturas },
+          "wide",
+        ),
+      },
+    ],
+  },
+  a11y: {
+    keys: [
+      { keys: ["Tab"], action: "Passa por cada ação à vista, na ordem da barra." },
+      { keys: ["Enter", "Espaço"], action: "Dispara a ação ou abre “Mais ações”." },
+    ],
+    notes: [
+      "Com `aria-label`, a barra é um `group` com esse nome: use-o quando há mais de uma barra na tela.",
+      "A ação com motivo segue focável, e o motivo vira a descrição acessível.",
+      "O texto do início que não cabe corta com o texto inteiro num tooltip, no mouse e no foco.",
+      "Abaixo de 640px de tela, os botões têm 44px de altura (alvo de toque).",
+    ],
+  },
+  related: ["Button", "ActionMenu", "DataTable"],
+  whenToUse:
+    "Use no cabeçalho de um registro, sobre uma lista ou num rodapé de painel, com uma ação principal e algumas secundárias.\n\n- No envio de um formulário, use os **Button** do próprio formulário.\n- Na linha de uma tabela ou lista, use só o **ActionMenu**, que ocupa menos.",
+});
