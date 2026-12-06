@@ -5,12 +5,34 @@
 # formata). Não substitui o `make gate:full` do fim do PR.
 #
 # Uso: scripts/check-fast.sh [fmt]   (REF=HEAD por padrão)
+#
+# `PATHS="a b/ …"` (arquivos ou pastas, relativos à raiz) restringe o ciclo ao
+# que mudou dentro deles: formata só esses, roda o lint só neles, mostra só os
+# erros de tipo deles e roda os testes que dependem deles (`vitest related`).
+# É o modo de quem divide a árvore com outro agente: sem `PATHS`, o ciclo
+# formata e confere tudo o que mudou, inclusive o trabalho pela metade do outro.
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 2
 # Padrão: o que ainda não foi commitado (o ciclo de cada edição). REF=origin/main
 # cobre a branch inteira.
 ref=${REF:-HEAD}
+
+# Os caminhos de quem chama, sem `./` nem barra no fim.
+scope=()
+for path in ${PATHS:-}; do
+  path=${path#./}
+  scope+=("${path%/}")
+done
+
+# Se o arquivo está dentro de algum dos `PATHS` (o próprio ou numa pasta dele).
+in_scope() {
+  local file=$1 path
+  for path in "${scope[@]}"; do
+    [ "$file" = "$path" ] || [ "${file#"$path"/}" != "$file" ] && return 0
+  done
+  return 1
+}
 
 # O que mudou desde a base: commits da branch, a árvore e os arquivos novos.
 changed=$(
@@ -20,13 +42,19 @@ changed=$(
     git ls-files --others --exclude-standard
   } | sort -u | grep -E '^(packages/reactify|apps)/.*\.(ts|tsx|js|mjs|json|css|mdx|md)$' || true
 )
+if [ "${#scope[@]}" -gt 0 ]; then
+  changed=$(while IFS= read -r file; do
+    [ -n "$file" ] && in_scope "$file" && printf '%s\n' "$file"
+  done <<<"$changed")
+  echo "PATHS: ${scope[*]}"
+fi
 
 if [ -n "$changed" ]; then
   # shellcheck disable=SC2086
   printf '%s\n' $changed | xargs node_modules/.bin/prettier --write --log-level warn
   echo "fmt: $(printf '%s\n' "$changed" | wc -l) arquivo(s) formatado(s)"
 else
-  echo "fmt: nada mudou desde $ref"
+  echo "fmt: nada mudou desde $ref${PATHS:+ em PATHS}"
 fi
 [ "${1:-}" = "fmt" ] && exit 0
 
@@ -51,10 +79,70 @@ run() {
     echo "$? $(($(date +%s) - start))" >"$tmp/$name.status"
   ) &
 }
-run lint pnpm --workspace-concurrency=2 "${filters[@]}" run lint
-run tipos pnpm --workspace-concurrency=2 "${typecheck[@]}" run typecheck
+# Os tipos com `PATHS`: o tsc é por projeto (não aceita lista de arquivos sem
+# perder o `tsconfig`), então roda inteiro e só os erros dos `PATHS` reprovam.
+# O caminho que o tsc imprime é relativo ao projeto (`../../packages/…` na
+# bancada); vira relativo à raiz antes de comparar.
+typecheck_in_scope() {
+  local pkg line file keep=0 mine=0 others=0 projects=(packages/reactify apps/storybook apps/docs)
+  # Os três projetos de uma vez, como o `--workspace-concurrency` do modo sem `PATHS`.
+  for pkg in "${projects[@]}"; do
+    (cd "$pkg" && pnpm run --silent typecheck >"$tmp/tsc-${pkg//\//-}.log" 2>&1) &
+  done
+  wait
+  for pkg in "${projects[@]}"; do
+    while IFS= read -r line; do
+      if [[ "$line" =~ ^([^[:space:]][^\(]*)\([0-9]+,[0-9]+\):\ error ]]; then
+        file=$(realpath -m --relative-to=. "$pkg/${BASH_REMATCH[1]}")
+        if in_scope "$file"; then
+          keep=1
+          mine=$((mine + 1))
+          printf '%s\n' "${line/${BASH_REMATCH[1]}/$file}"
+        else
+          keep=0
+          others=$((others + 1))
+        fi
+      elif [ "$keep" -eq 1 ] && [[ "$line" =~ ^[[:space:]] ]]; then
+        printf '%s\n' "$line"
+      else
+        keep=0
+      fi
+    done <"$tmp/tsc-${pkg//\//-}.log"
+  done
+  # Erro fora dos `PATHS` pode ser trabalho pela metade de outro agente, ou
+  # efeito da sua mudança num arquivo que você não listou: fica dito, sem reprovar.
+  [ "$others" -gt 0 ] && echo "tipos: $others erro(s) fora de PATHS (não reprovam aqui; o gate cobra)"
+  [ "$mine" -eq 0 ]
+}
+
+# Os testes que dependem dos arquivos de código dos `PATHS`, no pacote e no site.
+tests_in_scope() {
+  local sources=()
+  # Absolutos: o `vitest related` de cada projeto roda da pasta dele.
+  mapfile -t sources < <(grep -E '\.(ts|tsx|js|mjs)$' <<<"$changed" | sed "s|^|$PWD/|")
+  if [ "${#sources[@]}" -eq 0 ]; then
+    echo "testes: nenhum arquivo de código em PATHS"
+    return 0
+  fi
+  pnpm --filter @geminexus/reactify exec vitest related --run --project unit --passWithNoTests \
+    --maxWorkers="$workers" "${sources[@]}" &&
+    pnpm --filter @geminexus/reactify-docs exec vitest related --run --passWithNoTests \
+      --maxWorkers="$workers" "${sources[@]}"
+}
+
+if [ "${#scope[@]}" -gt 0 ]; then
+  run lint bash -c 'printf "%s\0" "$@" | bash scripts/lint-files.sh' _ $changed
+  run tipos typecheck_in_scope
+else
+  run lint pnpm --workspace-concurrency=2 "${filters[@]}" run lint
+  run tipos pnpm --workspace-concurrency=2 "${typecheck[@]}" run typecheck
+fi
 run site bash -c "node apps/docs/scripts/check-content.mjs && node scripts/check-docs.mjs"
-run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref --maxWorkers=$workers && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref --maxWorkers=$workers"
+if [ "${#scope[@]}" -gt 0 ]; then
+  run testes tests_in_scope
+else
+  run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref --maxWorkers=$workers && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref --maxWorkers=$workers"
+fi
 wait
 
 failed=0
@@ -62,6 +150,8 @@ for name in lint tipos site testes; do
   read -r code seconds <"$tmp/$name.status"
   if [ "$code" -eq 0 ]; then
     echo "✓ $name (${seconds}s)"
+    # O aviso do modo `PATHS` (erro fora dos caminhos) aparece mesmo no ✓.
+    grep -E '^(tipos|testes): ' "$tmp/$name.log" | sed 's/^/    /' || true
   else
     failed=1
     echo "✘ $name (${seconds}s)"

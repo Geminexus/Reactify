@@ -65,7 +65,9 @@ dia:
 
 - `make check:fast` (o ciclo de cada edição, ~10 s: formata o que mudou e roda
   lint, tipos, `docs:check` e os testes do que não foi commitado; `REF=origin/main`
-  cobre a branch), `make fmt:changed`, `make code:verify` (formatação, lint e
+  cobre a branch; `PATHS="a b/"` restringe formato, lint, erros de tipo e
+  testes aos seus caminhos, o modo de **subagente** que divide a árvore com
+  outro), `make fmt:changed`, `make code:verify` (formatação, lint e
   tipos de tudo), `make test:changed`
   (unitários do que o diff não commitado afeta; `REF=origin/main` cobre a
   branch), `make test:unit`.
