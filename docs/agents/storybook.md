@@ -24,6 +24,9 @@ editar qualquer arquivo:
    make storybook:tools ARGS="test run [arquivos...]"   # todas, ou estes arquivos de story
    make storybook:tools ARGS="test run --changed"       # as afetadas pela mudança
    ```
+   O `test run` roda sem a bancada (`--no-attach`), no próprio container: o
+   Chromium morre com ele, e a bancada não acumula navegador de rodada em
+   rodada. Não precisa da bancada de pé.
    Antes de terminar, a suíte inteira: `make test:stories`.
 4. Depois de uma mudança visível, avise a pessoa da skill `/ui-review`: "Use a
    skill /ui-review para ver no Storybook os componentes que mudaram".
