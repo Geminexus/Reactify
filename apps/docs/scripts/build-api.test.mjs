@@ -234,6 +234,13 @@ export function Defaults({ value, children }: { value: Defaults; children: React
   return <div data-tone={value.tone}>{children}</div>;
 }
 
+/** O tipo homônimo de uma peça sem TSDoc. */
+export type Bare = { label?: string };
+
+export function Bare({ value }: { value: Bare }) {
+  return <span>{value.label}</span>;
+}
+
 /** A fronteira do kit com o app. */
 export function Provider({ locale = "pt-BR", children }: {
   /** Locale da formatação. */
@@ -302,6 +309,7 @@ function propOf(component, name) {
 describe("extractApi", () => {
   it("gera só o que o índice exporta, com o import dele", () => {
     expect(docs.map((item) => item.path)).toEqual([
+      "Bare",
       "Box",
       "Chooser",
       "Defaults",
@@ -333,6 +341,10 @@ describe("extractApi", () => {
       description: "Padrões de props para uma subárvore.",
       props: [expect.objectContaining({ name: "value", type: "Defaults", required: true })],
     });
+  });
+
+  it("peça que é também tipo, sem TSDoc na função: descrição vazia, nunca a do tipo", () => {
+    expect(docOf("Bare").description).toBe("");
   });
 
   it("marca `internal: true` a peça exportada com `@internal` no TSDoc, e só ela", () => {

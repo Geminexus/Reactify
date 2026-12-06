@@ -6,8 +6,20 @@ import { pedido } from "./pedido";
 // O texto do app segue o idioma escolhido; o do kit (calendário, formato da
 // data digitada) e os números vêm do `locale` do provider.
 const opcoes = {
-  "pt-BR": { moeda: "BRL", criado: "Criado em", total: "Total", entrega: "Entrega prevista" },
-  "en-US": { moeda: "USD", criado: "Created on", total: "Total", entrega: "Expected delivery" },
+  "pt-BR": {
+    moeda: "BRL",
+    pedido: "Pedido",
+    criado: "Criado em",
+    total: "Total",
+    entrega: "Entrega prevista",
+  },
+  "en-US": {
+    moeda: "USD",
+    pedido: "Order",
+    criado: "Created on",
+    total: "Total",
+    entrega: "Expected delivery",
+  },
 } as const;
 
 type Idioma = keyof typeof opcoes;
@@ -16,7 +28,11 @@ function ResumoDoPedido({ idioma }: { idioma: Idioma }) {
   const { formatDate, formatNumber } = useFormat();
   const rotulos = opcoes[idioma];
   return (
-    <Card title={`Pedido ${pedido.codigo}`} subtitle={pedido.cliente} className="w-full max-w-md">
+    <Card
+      title={`${rotulos.pedido} ${pedido.codigo}`}
+      subtitle={pedido.cliente}
+      className="w-full max-w-md"
+    >
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body">
         <dt className="text-muted-foreground">{rotulos.criado}</dt>
         <dd className="m-0 tabular-nums">{formatDate(pedido.criadoEm, "datetime")}</dd>

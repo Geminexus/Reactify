@@ -8,6 +8,7 @@ import { pedido } from "./pedido";
 function RouterLink({
   to,
   onNavigate,
+  onClick,
   ...props
 }: ComponentProps<"a"> & { to: string; onNavigate: (to: string) => void }) {
   return (
@@ -15,6 +16,9 @@ function RouterLink({
       href={to}
       {...props}
       onClick={(event) => {
+        // O clique do kit (menu, aba) roda antes; se ele cancelar, não navega.
+        onClick?.(event);
+        if (event.defaultPrevented) return;
         event.preventDefault();
         onNavigate(to);
       }}

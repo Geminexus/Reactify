@@ -29,6 +29,9 @@ export default function RotaAtiva() {
         href={href}
         {...props}
         onClick={(event) => {
+          // O clique do kit (a aba) roda antes; se ele cancelar, não navega.
+          props.onClick?.(event);
+          if (event.defaultPrevented) return;
           event.preventDefault();
           setCaminho(href);
         }}

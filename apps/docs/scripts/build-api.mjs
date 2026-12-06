@@ -340,7 +340,7 @@ function ordered(keys, preferred) {
 
 // A descrição da peça. Quando o nome é também um tipo (o `KitDefaults` é a
 // função e o tipo dos padrões), o docgen junta o TSDoc dos dois: vale só o da
-// função.
+// função (vazio quando ela não tem TSDoc: o do tipo não descreve a peça).
 function componentDescription(symbol, fallback) {
   if (!(symbol.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface))) return fallback;
   const declaration = symbol.valueDeclaration;
@@ -350,7 +350,7 @@ function componentDescription(symbol, fallback) {
         .filter((node) => ts.isJSDoc(node))
         .at(-1)
     : undefined;
-  return jsDoc ? (ts.getTextOfJSDocComment(jsDoc.comment) ?? "").trim() : fallback;
+  return jsDoc ? (ts.getTextOfJSDocComment(jsDoc.comment) ?? "").trim() : "";
 }
 
 // A peça tem `@internal` no TSDoc (a tag fica fora da descrição).
