@@ -1,0 +1,164 @@
+import { Chip, List, ListItem, listParts, type ListProps } from "@geminexus/reactify";
+import { ClipboardCheckIcon, FileTextIcon } from "lucide-react";
+
+import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import entregasDoDia from "../../../examples/list/entregas-do-dia.example.tsx?raw";
+import estados from "../../../examples/list/estados.example.tsx?raw";
+import listItem from "../../../examples/list/list-item.example.tsx?raw";
+import produtosEmGrade from "../../../examples/list/produtos-em-grade.example.tsx?raw";
+import { tasks, type Task } from "../../../examples/list/tarefas";
+import tarefasDados from "../../../examples/list/tarefas.ts?raw";
+import tarefasDaEquipe from "../../../examples/list/tarefas-da-equipe.example.tsx?raw";
+
+const taskItem = (task: Task) => ({
+  id: task.id,
+  title: task.title,
+  description: task.notes,
+  media: <ClipboardCheckIcon aria-hidden />,
+  details: (
+    <>
+      <span>{task.assignee ?? "Sem responsável"}</span>
+      <span>Prazo: {task.due}</span>
+    </>
+  ),
+  status:
+    task.status === "blocked" ? (
+      <Chip variant="stamp" density="compact" color="danger">
+        Bloqueada
+      </Chip>
+    ) : undefined,
+});
+
+// O Uso desenha as tarefas; o código mostra só as props dos controles.
+function TasksOfUsage(props: Pick<ListProps<Task>, "layout" | "divider" | "density" | "loading">) {
+  return (
+    <List {...props} className="w-full" label="Tarefas da equipe" items={tasks} render={taskItem} />
+  );
+}
+
+export default defineComponentDoc({
+  name: "List",
+  slug: "list",
+  category: "contencao",
+  summary:
+    "Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, e os estados de carregando, vazio e erro.",
+  thumbnail: (
+    <div className="w-[30rem]">
+      <List
+        label="Tarefas da equipe"
+        layout="media"
+        divider="line"
+        items={tasks.slice(0, 2)}
+        render={taskItem}
+      />
+    </div>
+  ),
+  thumbnailScale: 0.5,
+  usage: {
+    component: TasksOfUsage,
+    codeProps: { label: '"Tarefas da equipe"', items: "tasks", render: "taskItem" },
+    controls: [
+      { prop: "layout", kind: "segment", options: ["simple", "media", "grid"], initial: "media" },
+      { prop: "divider", kind: "segment", options: ["none", "line", "inset"], initial: "line" },
+      { prop: "density", kind: "segment", options: ["compact", "default", "comfortable"] },
+      { prop: "loading", kind: "switch" },
+    ],
+  },
+  api: ["List", "ListItem"],
+  anatomy: {
+    parts: listParts,
+    labels: {
+      item: "Cada item (linha ou cartão)",
+      media: "Placa da mídia",
+      actions: "Menu de ações",
+      details: "Linha de dados secundários",
+    },
+    render: (classNames) => (
+      <div className="w-[30rem]">
+        <List
+          className="w-full"
+          label="Tarefas da equipe"
+          layout="media"
+          items={tasks.slice(0, 2)}
+          classNames={classNames}
+          render={(task) => ({
+            ...taskItem(task),
+            actions: [{ id: "concluir", label: "Concluir", onSelect: () => {} }],
+          })}
+        />
+      </div>
+    ),
+  },
+  members: [
+    {
+      name: "ListItem",
+      text: "O desenho de um item (ícone ou mídia, título, descrição, `meta` e ações), sem papel ARIA: a peça que o usa dá a lista e o comportamento. É o mesmo da linha da `List`, para montar uma lista própria.",
+      example: exampleRef("list-list-item", { "list-item.tsx": listItem }, "wide"),
+      thumbnail: (
+        <ListItem
+          className="w-80"
+          icon={<FileTextIcon aria-hidden />}
+          title="Fatura 0042 · Papelaria Ponto Final"
+          description="Vence em 10 de dezembro."
+          meta="há 2 dias"
+        />
+      ),
+      thumbnailScale: 0.7,
+    },
+  ],
+  guide: {
+    props: [
+      {
+        title: "Linhas com ações e carimbo",
+        text: "`render` converte cada registro no conteúdo do item: título, descrição, `details`, o carimbo em `status` e as `actions` (com o motivo do desabilitado). Abaixo de 640px de lista (`sm`), o carimbo desce para baixo do texto.",
+        example: exampleRef(
+          "list-tarefas-da-equipe",
+          { "tarefas-da-equipe.tsx": tarefasDaEquipe, "tarefas.ts": tarefasDados },
+          "wide",
+        ),
+      },
+      {
+        title: "Mídia e fio recuado",
+        text: '`layout="media"` põe um ícone, avatar ou miniatura antes do texto, e `divider="inset"` recua o fio até o texto. `accent` tinge a placa com a cor da situação, como reforço do carimbo.',
+        example: exampleRef(
+          "list-entregas-do-dia",
+          { "entregas-do-dia.tsx": entregasDoDia },
+          "wide",
+        ),
+      },
+      {
+        title: "Grade com colunas por breakpoint",
+        text: '`layout="grid"` desenha cartões, e `columns` dá as colunas pela largura da própria lista, não da tela: aqui uma, duas a partir de 640px (`sm`) e três a partir de 1024px (`lg`). Clicar escolhe o produto (`onItemClick` e `selected`). Troque a largura do quadro.',
+        example: exampleRef(
+          "list-produtos-em-grade",
+          { "produtos-em-grade.tsx": produtosEmGrade },
+          "wide",
+        ),
+      },
+      {
+        title: "Carregando, vazio e erro",
+        text: "`loading` sem itens desenha o esqueleto; com itens, eles ficam e aparece a marca Atualizando. `empty` diz o que falta e a ação que resolve, e a `query` com erro oferece Tentar de novo.",
+        example: exampleRef(
+          "list-estados",
+          { "estados.tsx": estados, "tarefas.ts": tarefasDados },
+          "wide",
+        ),
+      },
+    ],
+    examples: [],
+  },
+  a11y: {
+    keys: [
+      { keys: ["Tab"], action: "Leva ao título de cada item com destino e ao menu de ações." },
+      { keys: ["Enter"], action: "Abre o item (o link ou o `onItemClick`)." },
+    ],
+    notes: [
+      "A lista tem o nome do `label`; cada item é um `li`.",
+      'O item atual (`selected`) marca `aria-current="true"`.',
+      "O item desabilitado não abre e o menu dele sai do Tab; diga o motivo na `description`.",
+    ],
+  },
+  related: ["DataTable", "TableFilters"],
+  whenToUse:
+    "Use para registros que se leem um a um: tarefas, entregas, clientes, produtos.\n\n- Para comparar por coluna, ordenar e marcar em lote, use a **DataTable**.\n- Para escolher entre opções de um campo, use os campos de escolha.",
+});
