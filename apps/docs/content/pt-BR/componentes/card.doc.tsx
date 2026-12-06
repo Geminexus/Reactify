@@ -7,12 +7,15 @@ import carregando from "../../../examples/card/carregando.example.tsx?raw";
 import clicavel from "../../../examples/card/clicavel.example.tsx?raw";
 import conteiner from "../../../examples/card/conteiner.example.tsx?raw";
 import gradeDeProdutos from "../../../examples/card/grade-de-produtos.example.tsx?raw";
+import horizontal from "../../../examples/card/horizontal.example.tsx?raw";
+import layoutPorBreakpoint from "../../../examples/card/layout-por-breakpoint.example.tsx?raw";
 import metricas from "../../../examples/card/metricas.example.tsx?raw";
 import midia from "../../../examples/card/midia.example.tsx?raw";
 import productCard from "../../../examples/card/product-card.tsx?raw";
 import { products } from "../../../examples/card/products";
 import productsData from "../../../examples/card/products.ts?raw";
 import secao from "../../../examples/card/secao.example.tsx?raw";
+import slotsExample from "../../../examples/card/slots.example.tsx?raw";
 import soConteudo from "../../../examples/card/so-conteudo.example.tsx?raw";
 import vazio from "../../../examples/card/vazio.example.tsx?raw";
 import variantes from "../../../examples/card/variantes.example.tsx?raw";
@@ -27,7 +30,9 @@ const stockActions = (
 );
 
 // O Uso desenha o cartão do estoque; o código traz as props fixas e as dos controles.
-function StockCard(props: Pick<CardProps, "variant" | "density" | "prependIcon" | "loading">) {
+function StockCard(
+  props: Pick<CardProps, "variant" | "density" | "layout" | "prependIcon" | "loading">,
+) {
   return (
     <Card
       {...props}
@@ -48,7 +53,7 @@ export default defineComponentDoc({
   slug: "card",
   category: "contencao",
   summary:
-    "Superfície de quadro com mídia, título, conteúdo e ações. Vira link inteiro com `href`, seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.",
+    "Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link inteiro com `href`, seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.",
   thumbnail: (
     <Card
       className="w-56"
@@ -83,6 +88,12 @@ export default defineComponentDoc({
         initial: "outlined",
       },
       {
+        prop: "layout",
+        kind: "segment",
+        options: ["vertical", "horizontal"],
+        initial: "vertical",
+      },
+      {
         prop: "density",
         kind: "segment",
         options: ["compact", "default", "comfortable"],
@@ -106,6 +117,7 @@ export default defineComponentDoc({
       title: "Título",
       subtitle: "Linha de apoio",
       headerActions: "Ações do cabeçalho",
+      body: "Corpo (o conteúdo)",
       actions: "Rodapé com as ações",
       loader: "Barra do carregando (com `loading`)",
     },
@@ -154,6 +166,24 @@ export default defineComponentDoc({
         }),
       },
       {
+        title: "Horizontal",
+        text: '`layout="horizontal"` põe a mídia à esquerda, com a altura do cartão, o cabeçalho e o conteúdo no centro e as ações à direita, uma embaixo da outra, com a última (a principal) no topo. Aqui ele vale a partir de 640px de tela (`{ base: "vertical", sm: "horizontal" }`): no celular, a coluna do meio ficaria estreita demais. Na imagem, só `object-cover`; a largura da mídia vem de `--card-media-width`.',
+        example: exampleRef(
+          "card-horizontal",
+          { "horizontal.tsx": horizontal, "products.ts": productsData },
+          "wide",
+        ),
+      },
+      {
+        title: "Layout pela largura do cartão",
+        text: 'Com `breakpointsOf="container"`, o `layout` por breakpoint segue a largura do cartão, não a da tela: `{ base: "vertical", sm: "horizontal" }` deixa o de cima lado a lado (a partir de 640px de cartão, `sm`) e o estreito, empilhado, na mesma tela. O layout em vigor sai em `data-layout`.',
+        example: exampleRef(
+          "card-layout-por-breakpoint",
+          { "layout-por-breakpoint.tsx": layoutPorBreakpoint, "products.ts": productsData },
+          "wide",
+        ),
+      },
+      {
         title: "Ícone e ações no cabeçalho",
         text: "`prependIcon` põe o ícone numa caixa tonal à frente do título, e `headerActions` alinha as ações a ele, à direita a partir de 640px de tela (`sm`); abaixo, elas descem para baixo do título.",
         example: exampleRef("card-cabecalho", { "cabecalho.tsx": cabecalho }),
@@ -180,6 +210,13 @@ export default defineComponentDoc({
         title: "Seção sem quadro",
         text: 'Com `variant="plain"` e `headingLevel`, o cartão é uma seção da página: a raiz vira `<section>` nomeada pelo título. O fio entre as seções fica no `className` de quem as empilha.',
         example: exampleRef("card-secao", { "secao.tsx": secao }, "wide"),
+      },
+    ],
+    slots: [
+      {
+        title: "Trocar uma região",
+        text: "O cartão é um esqueleto: `slots` troca o conteúdo de `media`, `header`, `title`, `body` ou `actions` e mantém a caixa da região, com o lugar dela no layout. Em função, o slot recebe a prop da região e o padrão (`renderDefault`), para embrulhá-lo; aqui, o título ganha o estado e o rodapé, o total. Com `null`, a região sai.",
+        example: exampleRef("card-slots", { "slots.tsx": slotsExample }),
       },
     ],
     examples: [
