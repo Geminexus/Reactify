@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # PostToolUse (Edit|Write): formata o arquivo que o agente acabou de escrever.
 #
-# Barato (~1s) e roda em background, então não atrasa o turno. Evita que a
-# formatação se acumule até o commit, onde o hook de pre-commit barraria.
+# Barato (~1s) e síncrono: a próxima edição já vê o arquivo formatado. Em
+# segundo plano, a formatação corria contra a edição seguinte, que falhava
+# porque o texto tinha mudado no disco. Evita também que a formatação se
+# acumule até o commit, onde o hook de pre-commit barraria.
 #
 # Também anota a edição de código feita pela sessão principal (sem `agent_id`),
 # para o hook de Stop verificar só quando o turno mexeu em código. Edição de
@@ -37,7 +39,7 @@ case "$rel" in
   *) exit 0 ;;
 esac
 case "$rel" in
-  *.ts|*.tsx|*.js|*.mjs|*.json|*.css) ;;
+  *.ts|*.tsx|*.js|*.mjs|*.json|*.css|*.mdx) ;;
   *) exit 0 ;;
 esac
 
