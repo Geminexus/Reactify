@@ -147,6 +147,24 @@ function missingRequired(code: string, api: GuideApi): { missing: string[]; spre
   return { missing, spread };
 }
 
+// O Uso do guia é o código com os controles nos valores iniciais, então a prop
+// de opção que só repete esse valor é ruído (`rounded="sm"`, `density="default"`).
+// Quando a API não traz padrão (ele vem do `KitProvider`), o valor inicial faz
+// as vezes dele e o `toJsx` omite a prop. O interruptor fica: ligado, ele é o
+// que o exemplo quer mostrar.
+function withInitialAsDefault(
+  controls: GuideDoc["usage"]["controls"],
+  defaults: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged = { ...defaults };
+  const initial = initialValues(controls, defaults);
+  for (const control of controls) {
+    if (control.kind === "switch" || merged[control.prop] !== undefined) continue;
+    merged[control.prop] = initial[control.prop];
+  }
+  return merged;
+}
+
 /**
  * As peças do guia, das páginas de componente: a peça da página, com o Uso
  * no estado inicial (o mesmo código do playground) ou o `agent.usage` dela;
@@ -182,7 +200,12 @@ export function agentGuideEntries(
         own === false
           ? ""
           : (own ??
-            usageJsx(doc.name, doc.usage, initialValues(doc.usage.controls, defaults), defaults));
+            usageJsx(
+              doc.name,
+              doc.usage,
+              initialValues(doc.usage.controls, defaults),
+              withInitialAsDefault(doc.usage.controls, defaults),
+            ));
       const { missing, spread } = missingRequired(usage, api);
       if (missing.length > 0) {
         const props = missing.map((name) => `\`${name}\``).join(", ");

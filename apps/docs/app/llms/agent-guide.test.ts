@@ -128,6 +128,7 @@ describe("agentGuideEntries", () => {
     ["Interna", api("Interna", [], { internal: true })],
     ["Chip", api("Chip", [{ name: "label", required: true }])],
     ["Row", api("Row")],
+    ["Page", api("Page")],
   ]);
   const entries = (docs: GuideDoc[]) => agentGuideEntries(docs, (name) => apis.get(name));
 
@@ -137,9 +138,41 @@ describe("agentGuideEntries", () => {
         name: "Button",
         purpose: "Dispara uma ação.",
         from: "@geminexus/reactify",
-        usage: '<Button variant="flat">\n  Salvar\n</Button>',
+        usage: "<Button>\n  Salvar\n</Button>",
       },
     ]);
+  });
+
+  // O Uso do guia é o código com os controles nos valores iniciais: a prop
+  // que só repete esse valor é ruído para quem copia.
+  it("o exemplo de uso omite prop no valor inicial do controle", () => {
+    const page: GuideDoc = {
+      name: "Page",
+      slug: "page",
+      summary: "A página.",
+      usage: {
+        controls: [
+          { prop: "rounded", kind: "segment", options: ["sm", "md", "full"], initial: "sm" },
+          {
+            prop: "density",
+            kind: "segment",
+            options: ["compact", "default", "comfortable"],
+            initial: "default",
+          },
+          { prop: "headerVariant", kind: "segment", options: ["plain", "surface"] },
+          { prop: "loading", kind: "switch", initial: true },
+        ],
+        codeProps: { title: '"Pedidos"' },
+        children: "<Lista />",
+      },
+    };
+    const text = entries([page])[0].usage;
+    expect(text).not.toContain('rounded="sm"');
+    expect(text).not.toContain('density="default"');
+    expect(text).not.toContain('headerVariant="plain"');
+    // O que o exemplo precisa fica: o `title` fixo e o interruptor ligado.
+    expect(text).toContain('title={"Pedidos"}');
+    expect(text).toContain("loading");
   });
 
   // O Uso do Toaster desenha um cartão parado; o código a copiar é o `toast()`.
