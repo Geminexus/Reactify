@@ -4,11 +4,13 @@ import {
   assertExamplesExist,
   assertUniqueSlugs,
   docExampleIds,
+  docUsesAppFrame,
   entryFromDoc,
   entryFromMdx,
   exampleIds,
   homeRoutes,
   pageRoutes,
+  usageFrameSlugs,
   type SourcePage,
 } from "./content-source";
 
@@ -272,6 +274,56 @@ describe("entryFromDoc", () => {
     expect(() => entryFromDoc("pt-BR/primitivos/chip.doc.ts", component)).toThrow(
       /definePrimitiveFamily/,
     );
+  });
+});
+
+describe("docUsesAppFrame", () => {
+  const fields = '  name: "AppShell",\n  slug: "app-shell",\n  category: "casca",\n  summary: "x",';
+  const withUsage = (usage: string) =>
+    `import { defineComponentDoc } from "../../../app/doc/define";\n\nexport default defineComponentDoc({\n${fields}\n  usage: ${usage},\n});\n`;
+
+  it('diz se o Uso desenha a casca (`usage.layout: "app"`), que vai ao iframe', () => {
+    const file = "pt-BR/componentes/app-shell.doc.tsx";
+    expect(
+      docUsesAppFrame(file, withUsage('{ component: Casca, controls: [], layout: "app" }')),
+    ).toBe(true);
+    expect(docUsesAppFrame(file, withUsage("{ component: Casca, controls: [] }"))).toBe(false);
+  });
+
+  it("recusa `usage.layout` que não é texto literal, dizendo o arquivo", () => {
+    expect(() =>
+      docUsesAppFrame(
+        "pt-BR/componentes/app-shell.doc.tsx",
+        withUsage("{ component: Casca, controls: [], layout: modo }"),
+      ),
+    ).toThrow(/app-shell\.doc\.tsx.*usage\.layout.*texto literal/);
+  });
+});
+
+describe("usageFrameSlugs", () => {
+  const at = (file: string, usageFrame?: boolean): SourcePage => ({
+    file,
+    kind: "doc",
+    usageFrame,
+    entry: {
+      locale: file.split("/")[0],
+      slug: `componentes/${file.split("/")[2].replace(".doc.tsx", "")}`,
+      title: "x",
+      description: "x",
+      section: "componentes",
+      order: 0,
+    },
+  });
+
+  it("dá o slug de cada página cujo Uso vai ao iframe, sem repetir entre idiomas", () => {
+    expect(
+      usageFrameSlugs([
+        at("pt-BR/componentes/app-shell.doc.tsx", true),
+        at("en/componentes/app-shell.doc.tsx", true),
+        at("pt-BR/componentes/drawer.doc.tsx", true),
+        at("pt-BR/componentes/button.doc.tsx"),
+      ]),
+    ).toEqual(["app-shell", "drawer"]);
   });
 });
 

@@ -8,6 +8,7 @@ import {
   readContent,
   readExampleIds,
   readTypeNames,
+  usageFrameSlugs,
 } from "./app/lib/content-source.ts";
 import { typeSlug } from "./app/api/type-path.ts";
 import { defaultLocale, locales } from "./app/lib/locale.ts";
@@ -36,8 +37,9 @@ function apiPaths(): string[] {
 
 /**
  * As páginas de componente (`/componentes/<slug>`, com a do pt-BR no prefixo
- * de cada idioma sem tradução) e o exemplo sozinho de cada arquivo de
- * `examples/` (`/_exemplo/<id>`).
+ * de cada idioma sem tradução), o exemplo sozinho de cada arquivo de
+ * `examples/` (`/_exemplo/<id>`) e o Uso de casca de cada página com
+ * `usage.layout: "app"` (`/_uso/<slug>`).
  */
 function componentPaths(): string[] {
   const docs = readContent(path.join(import.meta.dirname, "content")).filter(
@@ -47,6 +49,7 @@ function componentPaths(): string[] {
   return [
     ...pageRoutes(docs, locales).map((page) => page.path),
     ...examples.map((id) => `/_exemplo/${id}`),
+    ...usageFrameSlugs(docs).map((slug) => `/_uso/${slug}`),
   ];
 }
 

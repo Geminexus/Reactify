@@ -5,64 +5,64 @@ import { SwitchField } from "@geminexus/reactify/components/form/fields/switch-f
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import { cn } from "@geminexus/reactify/helpers";
 import { ChevronDownIcon } from "lucide-react";
-import { use, useId, useState, type ComponentType } from "react";
+import { useTheme } from "@geminexus/reactify/lib/theme";
+import { use, useEffect, useId, useRef, useState, type ComponentType } from "react";
 
 import { apiDefaults, loadApiDoc } from "../api/api-doc";
 import type { PlaygroundControl } from "../doc/define";
 import { useSiteLocale } from "../i18n";
 import { jsxCode, toJsx } from "../lib/to-jsx";
 import { flush } from "./code-view";
-import { exampleBoxClass } from "./example";
+import { APP_HEIGHT } from "./example-target";
+import type { UsageReadyMessage, UsageValues, UsageValuesMessage } from "./frame-query";
+import { initialValues, propsOf } from "./usage-values";
 
-type Values = Record<string, string | boolean>;
-
-function initialValues(
-  controls: readonly PlaygroundControl[],
-  defaults: Record<string, unknown>,
-): Values {
-  const values: Values = {};
-  for (const control of controls) {
-    const fallback = defaults[control.prop];
-    if (control.kind === "switch") {
-      values[control.prop] = control.initial ?? fallback === true;
-    } else {
-      values[control.prop] =
-        control.initial ??
-        (typeof fallback === "string" && control.options.includes(fallback)
-          ? fallback
-          : control.options[0]);
-    }
-  }
-  return values;
+/** O endereço do Uso de casca no iframe, no tema e no idioma da página (barra no fim, como o `/_exemplo`). */
+export function usageHref(slug: string, theme: "light" | "dark", lang: string): string {
+  const query = new URLSearchParams({ tema: theme, lang });
+  return `${import.meta.env.BASE_URL}_uso/${slug}/?${query}`;
 }
 
-// As props do componente ao vivo e as do código, a partir dos controles.
-function propsOf(
-  controls: readonly PlaygroundControl[],
-  values: Values,
-  defaults: Record<string, unknown>,
-) {
-  const live: Record<string, unknown> = {};
-  const code: Record<string, unknown> = {};
-  for (const control of controls) {
-    const value = values[control.prop];
-    if (control.kind !== "switch") {
-      live[control.prop] = value;
-      code[control.prop] = value;
-      continue;
-    }
-    if (!value) {
-      // Desligada: o padrão `true` precisa do `false` explícito.
-      const off = defaults[control.prop] === true ? false : undefined;
-      live[control.prop] = off;
-      code[control.prop] = off;
-      continue;
-    }
-    const on = control.on ?? { value: true };
-    live[control.prop] = on.value;
-    code[control.prop] = on.code ? jsxCode(on.code) : on.value;
-  }
-  return { live, code };
+// O preview do Uso de casca no iframe de `/_uso/<slug>`, na altura de app:
+// lá o `main` e o link de pular da casca não se somam aos do site, e os
+// breakpoints seguem a largura do quadro. Os valores dos controles vão por
+// `postMessage`: o iframe avisa quando está pronto (de novo a cada carga,
+// como na troca de tema) e recebe os valores a cada mudança.
+function UsageFrame({ slug, title, values }: { slug: string; title: string; values: UsageValues }) {
+  const { locale } = useSiteLocale();
+  const theme = useTheme().resolvedTheme;
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Quantas vezes o iframe disse que está pronto; 0 é ainda não.
+  const [ready, setReady] = useState(0);
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<UsageReadyMessage>) => {
+      if (event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === "reactify-usage-ready" && event.data.slug === slug) {
+        setReady((count) => count + 1);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [slug]);
+  useEffect(() => {
+    if (ready === 0) return;
+    const message: UsageValuesMessage = { type: "reactify-usage-values", slug, values };
+    frame.current?.contentWindow?.postMessage(message, window.location.origin);
+  }, [ready, slug, values]);
+  // O `src` só depois de montar, como na moldura de exemplo: o HTML
+  // pré-renderizado não sabe o tema do visitante. A altura já vale no
+  // servidor, então nada pula.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return (
+    <iframe
+      ref={frame}
+      src={mounted ? usageHref(slug, theme, locale) : undefined}
+      title={title}
+      height={APP_HEIGHT}
+      className="block w-full bg-background"
+    />
+  );
 }
 
 // A amostra de uma cor: o tom do kit pelo token, ou a cor CSS dada.
@@ -142,10 +142,13 @@ export interface UsagePlaygroundProps {
   defaults?: Record<string, unknown>;
   /**
    * `app`: a peça na moldura de app (a do exemplo `layout: "app"`), na
-   * largura toda, com todos os controles numa faixa embaixo. Sem ele, o
-   * painel de opções fica ao lado.
+   * largura toda, com todos os controles numa faixa embaixo, desenhada no
+   * iframe de `/_uso/<slug>` (a casca não soma `main` e link de pular aos do
+   * site). Sem ele, o painel de opções fica ao lado.
    */
   layout?: "app";
+  /** O slug da página (`app-shell`): o iframe do Uso de casca. */
+  slug: string;
   /** As props fixas do preview, em código, antes das dos controles. */
   codeProps?: Record<string, string>;
 }
@@ -166,6 +169,7 @@ export function UsagePlayground({
   children,
   defaults: given,
   layout,
+  slug,
   codeProps,
 }: UsagePlaygroundProps) {
   const { messages } = useSiteLocale();
@@ -203,14 +207,7 @@ export function UsagePlayground({
   if (layout === "app") {
     return (
       <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div
-          role="group"
-          aria-label={text.preview}
-          // Altura fixa: o preview não muda de altura quando um controle muda.
-          className={cn("bg-background text-foreground", exampleBoxClass("app", "fill"))}
-        >
-          {preview}
-        </div>
+        <UsageFrame slug={slug} title={text.preview} values={values} />
         {controls.length > 0 && (
           <div
             role="group"

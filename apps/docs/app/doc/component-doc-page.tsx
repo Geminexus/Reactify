@@ -308,6 +308,7 @@ export function ComponentDocPage({ doc, apis }: ComponentDocPageProps) {
         name={doc.name}
         controls={doc.usage.controls}
         layout={doc.usage.layout}
+        slug={doc.slug}
         codeProps={doc.usage.codeProps}
         defaults={main?.defaults}
       >

@@ -24,6 +24,8 @@ export interface SourcePage {
   file: string;
   kind: "mdx" | "doc";
   entry: ContentEntry;
+  /** Página de componente com o Uso de casca (`usage.layout: "app"`), desenhado no iframe de `/_uso/<slug>`. */
+  usageFrame?: boolean;
 }
 
 /** Uma rota de página: `id` único, endereço público e o arquivo que a desenha. */
@@ -345,6 +347,36 @@ export function entryFromDoc(file: string, source: string): ContentEntry {
   return entry;
 }
 
+/**
+ * Se o Uso da página de componente desenha a casca (`usage.layout: "app"`),
+ * lido do objeto sem executar o arquivo: esse Uso vai ao iframe de
+ * `/_uso/<slug>`, que a pré-renderização só gera para estas páginas. Por
+ * isso o `layout` do Uso, quando há, é texto literal.
+ */
+export function docUsesAppFrame(file: string, source: string): boolean {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+  const object = docLiteral(tree, docKinds.componentes);
+  const usage = object && fieldValue(object, "usage");
+  if (!usage || !ts.isObjectLiteralExpression(usage)) return false;
+  const layout = fieldValue(usage, "layout");
+  if (layout === undefined) return false;
+  if (ts.isStringLiteral(layout) || ts.isNoSubstitutionTemplateLiteral(layout)) {
+    return layout.text === "app";
+  }
+  return fail(
+    file,
+    '`usage.layout` deve ser texto literal no próprio arquivo (`layout: "app"`): a pré-renderização lê o arquivo sem executá-lo para gerar o iframe do Uso.',
+  );
+}
+
+/** Os slugs das páginas cujo Uso vai ao iframe (`/_uso/<slug>`), sem repetir entre idiomas. */
+export function usageFrameSlugs(pages: readonly SourcePage[]): string[] {
+  const slugs = pages
+    .filter((page) => page.usageFrame)
+    .map((page) => page.entry.slug.split("/").at(-1) ?? page.entry.slug);
+  return [...new Set(slugs)];
+}
+
 function listFiles(dir: string, accept: (file: string) => boolean): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -361,9 +393,14 @@ export function readContent(contentDir: string): SourcePage[] {
   const pages = listFiles(contentDir, (file) => file.endsWith(".mdx") || DOC_FILE.test(file)).map(
     (file) => {
       const source = readFileSync(path.join(contentDir, file), "utf8");
-      return file.endsWith(".mdx")
-        ? { file, kind: "mdx" as const, entry: entryFromMdx(file, source) }
-        : { file, kind: "doc" as const, entry: entryFromDoc(file, source) };
+      if (file.endsWith(".mdx")) {
+        return { file, kind: "mdx" as const, entry: entryFromMdx(file, source) };
+      }
+      const page: SourcePage = { file, kind: "doc", entry: entryFromDoc(file, source) };
+      if (page.entry.section === "componentes" && docUsesAppFrame(file, source)) {
+        page.usageFrame = true;
+      }
+      return page;
     },
   );
   assertUniqueSlugs(pages);
