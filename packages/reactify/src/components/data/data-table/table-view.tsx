@@ -229,9 +229,11 @@ export function TableView<R extends RowData>({
   const fixedLayout = isFixedLayout(visibleColumns);
   const openOf = (item: R) => rowOpener(item, itemHref, onItemClick, nameColumn);
   const rows = loading ? [] : table.getRowModel().rows;
-  // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas).
+  // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas); com
+  // coluna de ações, todas, para o menu da linha não ser uma parada de Tab.
+  const hasActions = visibleColumns.some((column) => column.type === "actions");
   const focusable = rows.filter(
-    (row) => !!openOf(row.original) || (selectable && row.getCanSelect()),
+    (row) => hasActions || !!openOf(row.original) || (selectable && row.getCanSelect()),
   );
   const focus = useRowFocus(focusable.map((row) => row.id));
   const pageSelection = pageSelectionOf(table, selection);
@@ -246,7 +248,9 @@ export function TableView<R extends RowData>({
 
   return (
     <div className="flex flex-col gap-3">
-      {(opens || selectable) && <RowClickHint id={clickHintId} open={opens} select={selectable} />}
+      {(opens || selectable || hasActions) && (
+        <RowClickHint id={clickHintId} open={opens} select={selectable} />
+      )}
       {/* A linha que não abre (item sem destino) só marca: a pista sem o Enter. */}
       {opens && selectable && <RowClickHint id={selectHintId} open={false} select />}
       {refreshing && (

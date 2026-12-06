@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
 import { Chip, type ChipAppearance } from "../../content/chip/chip";
@@ -6,6 +6,7 @@ import type { DateFormat, NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
+import { rowActionsAttribute, rowIdAttribute } from "./use-row-focus";
 
 interface ColumnBase<R> {
   /** Chave estável da coluna; no modo cliente, também a chave do filtro que a filtra. */
@@ -142,6 +143,20 @@ function Missing() {
 }
 
 /**
+ * ← no gatilho do menu da linha, ou Esc com o menu fechado, devolve o foco à
+ * linha. Com o menu aberto o foco está no popup, e o Esc só o fecha.
+ */
+function returnToRow(event: KeyboardEvent<HTMLElement>) {
+  const trigger = event.currentTarget;
+  if (event.key === "Escape" && trigger.getAttribute("aria-expanded") === "true") return;
+  if (event.key !== "ArrowLeft" && event.key !== "Escape") return;
+  const row = trigger.closest<HTMLElement>(`[${rowIdAttribute}]`);
+  if (!row) return;
+  event.preventDefault();
+  row.focus();
+}
+
+/**
  * Conteúdo de uma célula conforme o tipo da coluna (ou o `cell` dela).
  *
  * @internal
@@ -171,7 +186,16 @@ export function CellContent<R>({
       // `cell` é obrigatório no `custom`: já desenhado acima.
       return null;
     case "actions":
-      return <ActionMenu actions={column.actions(row)} label={messages.actionsOf(rowLabel)} />;
+      return (
+        <ActionMenu
+          actions={column.actions(row)}
+          label={messages.actionsOf(rowLabel)}
+          // O gatilho fica fora do Tab (a linha é a parada): → na linha leva até ele.
+          tabIndex={-1}
+          {...{ [rowActionsAttribute]: "" }}
+          onKeyDown={returnToRow}
+        />
+      );
     case "status": {
       const value = cellValue(column, row);
       if (value === undefined || value === null || value === "") return <Missing />;

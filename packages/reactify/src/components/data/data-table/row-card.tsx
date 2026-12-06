@@ -534,6 +534,8 @@ export function RowCard<R>({
   const panelId = useId();
   const colSpan = columns.length + (selectionMode ? 1 : 0) + (renderExpanded ? 1 : 0);
   const menuColumn = cardMenuColumn(columns);
+  // Com coluna de ações, a linha é focável mesmo sem abrir nem marcar.
+  const hasActions = columns.some((column) => column.type === "actions");
   const isExpanded = !!renderExpanded && expanded;
   const isSelected = !!selectionMode && selected;
   return (
@@ -549,6 +551,7 @@ export function RowCard<R>({
           // Travada, o clique na linha só abre.
           selecting: selecting && !locked,
           hintId: clickHintId,
+          navigable: hasActions,
           tabIndex: focus.tabIndexOf(rowId),
           onFocus: () => focus.onRowFocus(rowId),
           onNavigate: (event) => focus.onRowKeyDown(event, rowId),
@@ -559,6 +562,7 @@ export function RowCard<R>({
           // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
           "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
           (onOpen || (selectionMode && !locked)) && clickableRowClass,
+          hasActions && "focus-visible:focus-outline-inset",
           // A marcada vem antes de `row`: a classe `data-selected:` da instância vence a do
           // kit. O tingido do cartão vence o `@max-2xl:bg-card` de baixo pela ordem do CSS
           // (variantes diferentes, o merge mantém as duas).
