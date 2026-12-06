@@ -269,6 +269,8 @@ export interface ComponentDocMessages {
     files: string;
     /** Título do `iframe` na largura escolhida. */
     frame: (title: string, width: string) => string;
+    /** Nome do quadro de app quando ele rola (parada de Tab para rolar pelo teclado). */
+    scrollRegion: string;
     loading: string;
   };
   anatomy: {
@@ -494,6 +496,7 @@ export const ptBR: SiteMessages = {
       restore: "Restaurar o exemplo",
       files: "Arquivos do exemplo",
       frame: (title, width) => `${title}, na largura ${width}`,
+      scrollRegion: "Conteúdo do exemplo",
       loading: "Carregando o exemplo",
     },
     anatomy: {

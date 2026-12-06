@@ -4,6 +4,7 @@ import { data, useLoaderData, useSearchParams, type LoaderFunctionArgs } from "r
 
 import type { ExampleRef } from "../doc/define";
 import { hasExample, loadExample } from "../doc/examples";
+import { useSiteLocale } from "../i18n";
 import { exampleLayoutClass, type ExampleHeightMessage } from "../page/example";
 // Tipos à mão, sem o `./+types/example`: a rota só existe quando há um
 // exemplo em `examples/` (`routes.ts`), e o typegen não gera o de rota ausente.
@@ -30,8 +31,17 @@ const themeFromQuery = `(function(){var t=new URLSearchParams(location.search).g
 
 function ExampleBody({ id, layout }: { id: string; layout: Layout }) {
   const { default: Demo } = use(loadExample(id));
+  const { messages } = useSiteLocale();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
   const size = useElementSize(root);
+  // O quadro de app rola acima de 640 px; o conteúdo cresce sem mudar o
+  // quadro, então mede-se a raiz do exemplo, não o quadro.
+  const contentSize = useElementSize((box?.firstElementChild as HTMLElement | null) ?? null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    setScrolls(layout === "app" && !!box && box.scrollHeight > box.clientHeight);
+  }, [layout, box, size, contentSize]);
   // A altura do conteúdo vai para a moldura, que ajusta o `iframe`.
   useEffect(() => {
     if (!size || window.parent === window) return;
@@ -44,7 +54,17 @@ function ExampleBody({ id, layout }: { id: string; layout: Layout }) {
   }, [id, size]);
   return (
     <div ref={setRoot}>
-      <div className={exampleLayoutClass[layout]}>
+      {/* Quando rola, o quadro vira parada de Tab com nome: sem nada focável
+          no conteúdo, a rolagem fica alcançável pelo teclado. */}
+      <div
+        ref={setBox}
+        className={exampleLayoutClass[layout]}
+        {...(scrolls && {
+          tabIndex: 0,
+          role: "region",
+          "aria-label": messages.componentDoc.example.scrollRegion,
+        })}
+      >
         <Demo />
       </div>
     </div>
