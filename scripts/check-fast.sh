@@ -113,7 +113,10 @@ typecheck_in_scope() {
   local pkg line file keep=0 mine=0 others=0 projects=(packages/reactify apps/storybook apps/docs)
   # Os três projetos de uma vez, como o `--workspace-concurrency` do modo sem `PATHS`.
   for pkg in "${projects[@]}"; do
-    (cd "$pkg" && pnpm run --silent typecheck >"$tmp/tsc-${pkg//\//-}.log" 2>&1) &
+    (
+      cd "$pkg" && pnpm run --silent typecheck >"$tmp/tsc-${pkg//\//-}.log" 2>&1
+      echo $? >"$tmp/tsc-${pkg//\//-}.code"
+    ) &
   done
   wait
   for pkg in "${projects[@]}"; do
@@ -138,6 +141,15 @@ typecheck_in_scope() {
   # Erro fora dos `PATHS` pode ser trabalho pela metade de outro agente, ou
   # efeito da sua mudança num arquivo que você não listou: fica dito, sem reprovar.
   [ "$others" -gt 0 ] && echo "tipos: $others erro(s) fora de PATHS (não reprovam aqui; o gate cobra)"
+  # O `tsc` (ou o typegen antes dele) que cai sem erro ancorado em arquivo
+  # (config quebrada, falta de memória) não pode passar como ✓.
+  for pkg in "${projects[@]}"; do
+    if [ "$(cat "$tmp/tsc-${pkg//\//-}.code")" -ne 0 ] && [ "$mine" -eq 0 ] && [ "$others" -eq 0 ]; then
+      echo "tipos: o typecheck de $pkg falhou sem erro em arquivo:"
+      grep -vE '^\s*$' "$tmp/tsc-${pkg//\//-}.log" | tail -15
+      mine=1
+    fi
+  done
   [ "$mine" -eq 0 ]
 }
 
