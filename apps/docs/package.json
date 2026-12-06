@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "api": "node scripts/build-api.mjs",
-    "dev": "node scripts/build-api.mjs && react-router dev --host 0.0.0.0 --port 16108 --strictPort",
+    "dev": "node scripts/typegen-lock.mjs && node scripts/build-api.mjs && react-router dev --host 0.0.0.0 --port 16108 --strictPort",
     "build": "node scripts/build-api.mjs && react-router build && pagefind --silent --site ${DOCS_BUILD_DIR:-build}/client && node scripts/prune-pagefind.mjs",
-    "typecheck": "react-router typegen && tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsbuildinfo",
+    "typecheck": "node scripts/typegen-lock.mjs && react-router typegen && tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsbuildinfo",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",
