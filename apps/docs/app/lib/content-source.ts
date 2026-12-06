@@ -4,7 +4,7 @@ import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 
 import { typeSlug } from "../api/type-path.ts";
-import { EXAMPLE_FILE, exampleIds } from "./example-ids.ts";
+import { EXAMPLE_FILE, exampleIds, exampleRefIds } from "./example-ids.ts";
 import { defaultLocale, pathFor } from "./locale.ts";
 import type { ContentEntry } from "./nav.ts";
 import { componentGroupIds, groupsOfSection, sectionGroupIds, sectionIds } from "./sections.ts";
@@ -99,6 +99,10 @@ export function entryFromMdx(file: string, source: string): ContentEntry {
     entry.group = oneOf(file, "group", fields.group, options);
   }
   if (fields.component !== undefined) entry.component = text(file, "component", fields.component);
+  // Os exemplos do `<DocExample>`: a casca os carrega antes de desenhar a
+  // página, e a navegação não mostra o "carregando" de cada um.
+  const examples = exampleRefIds(source.slice(match[0].length));
+  if (examples.length > 0) entry.examples = examples;
   return entry;
 }
 

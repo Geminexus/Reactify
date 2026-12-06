@@ -13,7 +13,7 @@ import {
   CollapsibleTrigger,
 } from "@geminexus/reactify/primitives/collapsible";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
-import { Fragment, use, useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { Link } from "react-router";
 
 import type { ApiSummary } from "../api/api-doc";
@@ -32,7 +32,7 @@ import {
   type DocSectionKey,
   type MemberDoc,
 } from "./define";
-import { loadExampleRef } from "./docs";
+import { LoadedExample } from "./loaded-example";
 import { primitiveAnchor } from "./primitive-family";
 
 const h2 = "scroll-mt-24 mt-14 mb-4 text-heading text-foreground first:mt-0";
@@ -82,12 +82,6 @@ function ImportLine({ items }: { items: readonly ImportItem[] }) {
       />
     </div>
   );
-}
-
-/** O exemplo do doc, carregado pelo `ExampleRef` (já pronto quando o loader o esperou). */
-export function LoadedExample({ example }: { example: DocSection["example"] }) {
-  const { default: Demo } = use(loadExampleRef(example));
-  return <Demo />;
 }
 
 function Section({ section }: { section: DocSection }) {

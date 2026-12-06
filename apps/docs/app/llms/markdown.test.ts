@@ -268,8 +268,11 @@ describe("mdxMarkdown", () => {
     "",
   ].join("\n");
 
+  // Sem `<DocExample>`, nenhum arquivo de exemplo é lido.
+  const mdxContext = { ...context, loadExampleFile: () => undefined };
+
   it("vira Markdown sem o JSX: prosa e conteúdo de bloco ficam, o resto sai", async () => {
-    const markdown = await mdxMarkdown(source, { ...context, loadApi: () => chipApi });
+    const markdown = await mdxMarkdown(source, { ...mdxContext, loadApi: () => chipApi });
     expect(markdown).toMatch(/^# Instalação\n\nInstale o pacote\.\n/);
     expect(markdown).toContain("## Instale");
     expect(markdown).toContain("[Customização](/Reactify/conceitos/customizacao.md#camadas)");
@@ -278,7 +281,7 @@ describe("mdxMarkdown", () => {
   });
 
   it("troca o <ApiTable> pela tabela Markdown do ApiDoc", async () => {
-    const markdown = await mdxMarkdown(source, { ...context, loadApi: () => chipApi });
+    const markdown = await mdxMarkdown(source, { ...mdxContext, loadApi: () => chipApi });
     expect(markdown).not.toContain("<ApiTable");
     expect(markdown).toContain(
       '| `variant` | `"tonal" \\| "flat"` | `"tonal"` | Estilo do chip. |',
@@ -288,14 +291,18 @@ describe("mdxMarkdown", () => {
   it("troca um bloco com texto próprio (`blocks`) pelo Markdown dele", async () => {
     const markdown = await mdxMarkdown(
       "---\ntitle: Todos\ndescription: x\nsection: componentes\n---\n\n<ComponentCatalog />\n",
-      { ...context, loadApi: () => chipApi, blocks: { ComponentCatalog: "## Casca\n\n- AppBar" } },
+      {
+        ...mdxContext,
+        loadApi: () => chipApi,
+        blocks: { ComponentCatalog: "## Casca\n\n- AppBar" },
+      },
     );
     expect(markdown).toContain("## Casca\n\n- AppBar");
     expect(markdown).not.toContain("ComponentCatalog");
   });
 
   it("lança quando o <ApiTable> pede uma API que não existe", async () => {
-    await expect(mdxMarkdown(source, { ...context, loadApi: () => undefined })).rejects.toThrow(
+    await expect(mdxMarkdown(source, { ...mdxContext, loadApi: () => undefined })).rejects.toThrow(
       /ApiTable.*Chip/,
     );
   });
@@ -307,28 +314,58 @@ describe("mdxMarkdown", () => {
     "section: comecar",
     "---",
     "",
+    'import { exampleRef } from "../../../app/doc/define";',
     'import lista from "../../../examples/x/lista.example.tsx?raw";',
+    'import dados from "../../../examples/x/dados.ts?raw";',
     "",
     "## Monte a lista",
     "",
-    '<DocExample title="Lista de pedidos" example={exampleRef("x-lista", { "lista.tsx": lista }, "app")} />',
+    '<DocExample title="Lista de pedidos" example={exampleRef("x-lista", { "lista.tsx": lista, "dados.ts": dados }, "app")} />',
     "",
   ].join("\n");
-  const listaSource = "export function Lista() {\n  return <p>Pedidos</p>;\n}";
+  const files: Record<string, string> = {
+    "x/lista.example.tsx": [
+      'import { pedidos } from "./dados";',
+      "",
+      "export default function Lista() {",
+      "  return <p>{pedidos.length} pedidos</p>;",
+      "}",
+      "",
+    ].join("\n"),
+    "x/dados.ts": 'export const pedidos = ["PED-1042"];\n',
+  };
+  const read = (file: string) => Promise.resolve(files[file]);
 
-  it("troca o <DocExample> pelo título e o fonte do exemplo, num bloco tsx", async () => {
+  it("troca o <DocExample> pelo título e um bloco por arquivo, com o nome, como na página de componente", async () => {
     const loaded: string[] = [];
     const markdown = await mdxMarkdown(withExample, {
       ...context,
       loadApi: () => undefined,
-      loadExample: (id) => {
-        loaded.push(id);
-        return Promise.resolve(listaSource);
+      loadExampleFile: (file) => {
+        loaded.push(file);
+        return read(file);
       },
     });
-    expect(loaded).toEqual(["x-lista"]);
-    expect(markdown).toContain(`### Lista de pedidos\n\n\`\`\`tsx\n${listaSource}\n\`\`\``);
-    expect(markdown).not.toMatch(/DocExample|exampleRef/);
+    expect(loaded).toEqual(["x/lista.example.tsx", "x/dados.ts"]);
+    // O de entrada sai sem o `export default`, como o leitor o cola no app.
+    expect(markdown).toContain(
+      [
+        "### Lista de pedidos",
+        "",
+        '```tsx title="lista.tsx"',
+        'import { pedidos } from "./dados";',
+        "",
+        "function Lista() {",
+        "  return <p>{pedidos.length} pedidos</p>;",
+        "}",
+        "```",
+        "",
+        '```ts title="dados.ts"',
+        'export const pedidos = ["PED-1042"];',
+        "```",
+      ].join("\n"),
+    );
+    expect(markdown).not.toMatch(/DocExample|exampleRef|\?raw/);
   });
 
   it("lança quando o <DocExample> pede um exemplo sem arquivo", async () => {
@@ -336,9 +373,29 @@ describe("mdxMarkdown", () => {
       mdxMarkdown(withExample, {
         ...context,
         loadApi: () => undefined,
-        loadExample: () => Promise.resolve(undefined),
+        loadExampleFile: () => undefined,
       }),
     ).rejects.toThrow(/x-lista.*Crie examples\/<slug>\/<nome>\.example\.tsx/);
+  });
+
+  it("lança quando o 1º arquivo não é o do id", async () => {
+    await expect(
+      mdxMarkdown(withExample.replace('exampleRef("x-lista"', 'exampleRef("x-outra"'), {
+        ...context,
+        loadApi: () => undefined,
+        loadExampleFile: read,
+      }),
+    ).rejects.toThrow(/x-outra.*examples\/x\/lista\.example\.tsx.*não é o exemplo/);
+  });
+
+  it("lança quando um arquivo do exampleRef não vem de um import `?raw` de examples/", async () => {
+    await expect(
+      mdxMarkdown(withExample.replace('"dados.ts": dados', '"dados.ts": "texto"'), {
+        ...context,
+        loadApi: () => undefined,
+        loadExampleFile: read,
+      }),
+    ).rejects.toThrow(/dados\.ts.*\?raw/);
   });
 
   it("lança quando o <DocExample> não tem o id em texto literal", async () => {
@@ -346,7 +403,7 @@ describe("mdxMarkdown", () => {
       mdxMarkdown(withExample.replace('exampleRef("x-lista"', "exampleRef(id"), {
         ...context,
         loadApi: () => undefined,
-        loadExample: () => Promise.resolve(listaSource),
+        loadExampleFile: read,
       }),
     ).rejects.toThrow(/DocExample.*exampleRef\("<slug>-<nome>"/);
   });

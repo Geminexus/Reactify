@@ -14,8 +14,7 @@ import { typeSlug } from "../api/type-path";
 import { pageHrefOf, siteCatalog } from "../catalog/site-catalog";
 import { loadComponentDoc, loadPrimitiveFamily, primitiveFamilySlugs } from "../doc/docs";
 import { siteMessages, uiLocaleOf } from "../i18n";
-import { EXAMPLE_FILE } from "../lib/example-ids";
-import { exampleSource } from "../lib/example-source";
+import { examplePath } from "../lib/example-ids";
 import { defaultLocale, pathFor, type Locale } from "../lib/locale";
 import { buildNav, type ContentEntry } from "../lib/nav";
 import { contentEntries } from "../site/content";
@@ -60,21 +59,21 @@ function siteBase(): string {
   return `${origin}${import.meta.env.BASE_URL}`;
 }
 
-// O fonte de cada exemplo, para o `<DocExample>` do `.mdx`: carregado só
-// quando uma página o pede.
-const exampleSources = import.meta.glob<string>("../../examples/*/*.example.tsx", {
-  query: "?raw",
-  import: "default",
-});
+// O texto de cada arquivo de `examples/` (exemplo, dados, peças), pelo
+// caminho dentro dela, para o `<DocExample>` do `.mdx`: o mapa sai uma vez, e
+// cada arquivo carrega só quando uma página o pede.
+const exampleFiles = new Map(
+  Object.entries(
+    import.meta.glob<string>("../../examples/**/*.{ts,tsx}", { query: "?raw", import: "default" }),
+  ).flatMap(([key, load]) => {
+    const file = examplePath(key);
+    return file ? [[file, load] as const] : [];
+  }),
+);
 
-/** O fonte do exemplo como o leitor o copia (`exampleSource`); `undefined` sem arquivo. */
-async function loadExampleSource(id: string): Promise<string | undefined> {
-  const prefix = "../../examples/";
-  const key = Object.keys(exampleSources).find((file) => {
-    const match = EXAMPLE_FILE.exec(file.slice(prefix.length));
-    return match !== null && `${match[1]}-${match[2]}` === id;
-  });
-  return key === undefined ? undefined : exampleSource(await exampleSources[key]());
+/** O texto de um arquivo de `examples/` (`x/dados.ts`); `undefined` sem arquivo. */
+function loadExampleFile(path: string): Promise<string | undefined> | undefined {
+  return exampleFiles.get(path)?.();
 }
 
 async function requireApi(name: string): Promise<ApiDoc> {
@@ -96,7 +95,7 @@ async function pageMarkdown(
     return mdxMarkdown(source, {
       ...context,
       loadApi: loadApiDoc,
-      loadExample: loadExampleSource,
+      loadExampleFile,
       blocks,
     });
   }

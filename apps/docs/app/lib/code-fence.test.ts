@@ -9,8 +9,8 @@ describe("codeFence", () => {
     expect(codeFence(code)).toEqual({ source: "pnpm add x", language: "sh" });
   });
 
-  it("usa `text` quando a cerca não diz a linguagem", () => {
-    expect(codeFence(createElement("code", null, "valor"))?.language).toBe("text");
+  it("deixa a linguagem vazia quando a cerca não diz (sem realce nem rótulo)", () => {
+    expect(codeFence(createElement("code", null, "valor"))?.language).toBe("");
   });
 
   it("devolve `undefined` quando o `pre` não traz um `code` só de texto", () => {

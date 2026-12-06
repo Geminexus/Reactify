@@ -78,6 +78,13 @@ describe("entryFromMdx", () => {
     );
   });
 
+  it("lista os exemplos do `exampleRef` da página, para a casca carregá-los antes", () => {
+    const source = `${mdx("title: Lista\ndescription: x\nsection: comecar")}\n<DocExample title="Lista" example={exampleRef("pedidos-lista", { "lista.tsx": lista })} />\n`;
+    expect(entryFromMdx("pt-BR/comecar/lista.mdx", source).examples).toEqual(["pedidos-lista"]);
+    const plain = mdx("title: Cor\ndescription: x\nsection: estilos");
+    expect(entryFromMdx("pt-BR/estilos/cor.mdx", plain)).not.toHaveProperty("examples");
+  });
+
   it("recusa arquivo sem frontmatter ou sem título", () => {
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", "# Só texto\n")).toThrow(/frontmatter/);
     expect(() => entryFromMdx("pt-BR/comecar/x.mdx", mdx("section: comecar"))).toThrow(/title/);

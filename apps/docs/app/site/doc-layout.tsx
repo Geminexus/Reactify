@@ -7,8 +7,16 @@ import { Drawer } from "@geminexus/reactify/components/shell/drawer/drawer";
 import { Page } from "@geminexus/reactify/components/shell/page/page";
 import { Container } from "@geminexus/reactify/components/shell/row/row";
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Outlet, useLocation, useMatches, useNavigationType } from "react-router";
+import {
+  Outlet,
+  useLocation,
+  useMatches,
+  useNavigationType,
+  type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
+} from "react-router";
 
+import { loadExample } from "../doc/examples";
 import { pageTitle, useSiteLocale, type SiteMessages } from "../i18n";
 import { markdownHref } from "../llms/href";
 import { resolvePath, withoutBase } from "../lib/locale";
@@ -102,6 +110,34 @@ function useHashOnArrival(pathname: string) {
     if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;
     target.focus({ preventScroll: true });
   }, [pathname, navigationType]);
+}
+
+// Os exemplos da página `.mdx` (os do `<DocExample>`) prontos antes de
+// desenhar: na pré-renderização a página sai inteira, e na navegação o
+// `use` acha a promessa resolvida (o cache de `doc/examples.ts`), sem o
+// "carregando" de cada moldura.
+async function preloadPageExamples(request: Request): Promise<null> {
+  const pathname = withoutBase(new URL(request.url).pathname, import.meta.env.BASE_URL);
+  // O `.data` da pré-renderização é o da página de mesmo endereço.
+  const resolved = resolvePath(pathname.replace(/\.data$/, ""), availablePages);
+  const entry = findEntry(resolved.locale, resolved.slug);
+  await Promise.all((entry?.examples ?? []).map((id) => loadExample(id)));
+  return null;
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  return preloadPageExamples(request);
+}
+
+// Na navegação pelo site, sem buscar o `.data`: só os exemplos da página.
+export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
+  return preloadPageExamples(request);
+}
+
+// A casca não tem parâmetro próprio: sem isto, ir de uma página `.mdx` a
+// outra não rodaria o `clientLoader` e os exemplos da nova não carregariam.
+export function shouldRevalidate() {
+  return true;
 }
 
 /**

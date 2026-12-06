@@ -11,13 +11,16 @@ import { useSiteLocale } from "../i18n";
 export interface CodeFile {
   name?: string;
   source: string;
-  /** A linguagem do realce; sem ela, a da extensão do nome (ou `tsx`). */
+  /**
+   * A linguagem do realce; sem ela, a da extensão do nome (ou `tsx`). Vazia
+   * (`""`), o bloco sai sem cor e sem rótulo.
+   */
   language?: string;
 }
 
 // A linguagem do realce: a dada ou a da extensão do arquivo.
 function languageOf(file: CodeFile): string {
-  if (file.language) return file.language;
+  if (file.language !== undefined) return file.language;
   const extension = file.name?.includes(".") ? file.name.split(".").pop() : undefined;
   return extension ?? "tsx";
 }
