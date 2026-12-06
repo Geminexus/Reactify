@@ -118,6 +118,12 @@ No servidor não há largura: as props por breakpoint e o `useResponsiveValue` v
 <Details>
 <Summary>Trocar os breakpoints</Summary>
 
-Redefina as duas escalas juntas no CSS do app, depois do `theme.css`, num bloco `@theme static`: `--breakpoint-md` para a tela e `--container-kit-md` para o contêiner, com o mesmo valor. Sem o `static`, o Tailwind tira a variável do `:root` e o JS do kit fica no padrão. O JS lê os valores uma vez, na primeira medida: trocar com o app rodando só vale ao recarregar.
+Redefina as duas escalas juntas no CSS do app, depois do `theme.css`, num bloco `@theme static`: `--breakpoint-md` para a tela e `--container-kit-md` para o contêiner, com o mesmo valor.
+
+```css file=examples/breakpoints/breakpoints.css#theme
+
+```
+
+Sem o `static`, o Tailwind tira a variável do `:root` e o JS do kit fica no padrão. O JS lê os valores uma vez, na primeira medida: trocar com o app rodando só vale ao recarregar.
 
 </Details>

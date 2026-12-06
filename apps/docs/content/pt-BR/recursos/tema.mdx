@@ -10,6 +10,7 @@ import { Details, Summary } from "../../../app/site/details";
 import { DocExample } from "../../../app/site/doc-example";
 import orderCard from "../../../examples/tema/order-card.tsx?raw";
 import subarvore from "../../../examples/tema/subarvore.example.tsx?raw";
+import oceanCss from "../../../examples/tema/ocean.css?raw";
 import temaProprio from "../../../examples/tema/tema-proprio.example.tsx?raw";
 import troca from "../../../examples/tema/troca.example.tsx?raw";
 
@@ -75,13 +76,16 @@ Os escopos aninham. Os tokens seguem o escopo mais interno em qualquer profundid
 
 Um tema próprio redefine tokens sob `[data-theme="nome"]`, no mesmo elemento da classe do tema: o `<html>` para o app todo, ou o `ThemeScope`, que repassa o atributo. Os tokens que ele não redefine chegam do tema de baixo.
 
-```tsx file=examples/tema/tema-proprio.example.tsx#css
+```css file=examples/tema/ocean.css#css
 
 ```
 
 <DocExample
   title="Tema ocean"
-  example={exampleRef("tema-tema-proprio", { "tema-proprio.tsx": temaProprio })}
+  example={exampleRef("tema-tema-proprio", {
+    "tema-proprio.tsx": temaProprio,
+    "ocean.css": oceanCss,
+  })}
 />
 
 <Details>

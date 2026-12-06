@@ -50,6 +50,15 @@ describe("regionOf", () => {
     expect(regionOf(tela, "acoes", "receita/tela.example.tsx")).toBe("<Button>Cancelar</Button>");
   });
 
+  it("aceita a marcação em comentário de CSS", () => {
+    const css =
+      '.a { color: red; }\n/* #region tema */\n.light[data-theme="ocean"] {\n  --primary: blue;\n}\n/* #endregion */';
+    expect(regionOf(css, "tema", "tema/ocean.css")).toBe(
+      '.light[data-theme="ocean"] {\n  --primary: blue;\n}',
+    );
+    expect(stripRegionMarkers(css)).not.toMatch(/#region|#endregion/);
+  });
+
   it("lança dizendo o que marcar quando a região não existe, repete ou não fecha", () => {
     expect(() => regionOf(tela, "envio", "receita/tela.example.tsx")).toThrow(
       /região "envio" não existe em examples\/receita\/tela\.example\.tsx.*#region envio/,
@@ -82,5 +91,15 @@ describe("fillCodeRegions", () => {
   it("lança quando o arquivo não existe", async () => {
     const tree = { type: "root", children: [{ type: "code", meta: "file=examples/x/y.tsx#a" }] };
     await expect(fillCodeRegions(tree, () => undefined)).rejects.toThrow(/o arquivo não existe/);
+  });
+
+  it("lança quando a cerca tem código escrito, que seria trocado sem aviso", async () => {
+    const code = { type: "code", meta: "file=examples/x/y.tsx#a", value: "const velho = 1;" };
+    await expect(
+      fillCodeRegions(
+        { type: "root", children: [code] },
+        () => "// #region a\nconst x = 1;\n// #endregion",
+      ),
+    ).rejects.toThrow(/cerca de file=examples\/x\/y\.tsx#a tem código escrito/);
   });
 });
