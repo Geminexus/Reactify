@@ -118,6 +118,40 @@ describe("release-tag.sh finish", () => {
     assert.match(r.stderr, /make release:publish/);
   });
 
+  it("publicou (sinal published) mas a saída não é 0: a tag fica, sem push", () => {
+    tagScript("prepare", TAG);
+    signal("published");
+    const r = tagScript("finish", TAG, "1", "1");
+    assert.equal(r.status, 1);
+    assert.equal(localTag(), true);
+    assert.equal(originTag(), false);
+    assert.match(r.stderr, /npm view/);
+  });
+
+  it("sinal vazio (gravação truncada): a tag fica e manda conferir o npm view", () => {
+    tagScript("prepare", TAG);
+    signal("");
+    const r = tagScript("finish", TAG, "1", "1");
+    assert.equal(r.status, 1);
+    assert.equal(localTag(), true);
+    assert.match(r.stderr, /npm view/);
+  });
+
+  it("sinal desconhecido: a tag fica", () => {
+    tagScript("prepare", TAG);
+    signal("lixo");
+    tagScript("finish", TAG, "1", "1");
+    assert.equal(localTag(), true);
+  });
+
+  it("sinal none apaga a tag criada e repassa a saída", () => {
+    tagScript("prepare", TAG);
+    signal("none");
+    const r = tagScript("finish", TAG, "1", "1");
+    assert.equal(r.status, 1);
+    assert.equal(localTag(), false);
+  });
+
   it("nada a fazer (saída 3) com tag criada agora: apaga e sai 0", () => {
     tagScript("prepare", TAG);
     const r = tagScript("finish", TAG, "1", "3");

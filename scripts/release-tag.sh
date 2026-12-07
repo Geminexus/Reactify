@@ -1,4 +1,6 @@
-#!/usr/bin/env bash
+    signal="none"
+    # Arquivo presente mas vazio ou desconhecido é sinal incerto, não ausente.
+    [ ! -f "$SIGNAL" ] || signal="$(tr -d '[:space:]' < "$SIGNAL")"#!/usr/bin/env bash
 # release-tag.sh: a tag local como registro do commit publicado (host).
 #
 # O `make release:publish` chama este script no host, em volta do container
@@ -18,9 +20,10 @@
 #   incerto; `published` a versão está no npm; `tag-only` retomada confirmada.
 #
 # `finish`: com `published` ou `tag-only` e rc 0, envia a tag ao origin; com
-# `publishing` ou `published` e rc ≠ 0, mantém a tag e diz como retomar; sem
-# sinal, apaga a tag que `prepare` criou. Ctrl+C no container não chega ao make
-# (o terminal fica em modo cru), então o `finish` roda mesmo assim.
+# qualquer outro sinal (`publishing`, `published`, vazio, desconhecido) e rc ≠ 0,
+# mantém a tag e diz como retomar; com sinal ausente ou `none`, apaga a tag que
+# `prepare` criou. Ctrl+C no container não chega ao make (o terminal fica em
+# modo cru), então o `finish` roda mesmo assim.
 set -euo pipefail
 
 SIGNAL=".cache/release-signal"
@@ -44,6 +47,7 @@ case "$cmd" in
     created="${3:?created}"
     rc="${4:?rc}"
     signal="none"
+    # Arquivo presente mas vazio ou desconhecido é sinal incerto, não ausente.
     [ ! -f "$SIGNAL" ] || signal="$(tr -d '[:space:]' < "$SIGNAL")"
     rm -f "$SIGNAL"
 
@@ -70,8 +74,11 @@ case "$cmd" in
         ;;
     esac
 
+    # Só o sinal ausente ou `none` prova que nada foi publicado; qualquer outro
+    # valor (inclusive vazio ou desconhecido) mantém a tag.
     case "$signal" in
-      publishing | published)
+      none) ;;
+      *)
         echo "o publish pode ter acontecido (saída $rc): a tag local $tag foi mantida. Confira com \`npm view @geminexus/reactify versions\` e rode make release:publish de novo para retomar." >&2
         exit 1
         ;;
