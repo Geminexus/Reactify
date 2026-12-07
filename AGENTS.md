@@ -36,7 +36,7 @@ demanda: **leia o guia antes de mexer na área dele**.
 
 <!-- gerado:skills -->
 
-  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+`component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `release`, `tdd`, `test-stories`, `ui-review`, `write-stories`
 
 <!-- /gerado -->
 
@@ -333,5 +333,7 @@ reproduz, visto falhar antes.
 Commits em pt-BR, no formato `tipo(escopo) descrição`, até 72 caracteres, sem
 atribuição de coautoria; `git add` por caminho; nunca `--no-verify`. Termo
 proibido em texto público é barrado por `make gate:forbidden` (e, na mensagem,
-pelo hook `commit-msg`). Até a primeira publicação não há changeset; o resto
-(hooks, release, publicação) está em [`docs/agents/release.md`](docs/agents/release.md).
+pelo hook `commit-msg`). PR que muda `packages/reactify` leva changeset
+(`gate:changeset`, no gate); ao fim de uma entrega, o agente pergunta ao dono se
+quer lançar (skill `release`). O resto (hooks, release, publicação) está em
+[`docs/agents/release.md`](docs/agents/release.md).

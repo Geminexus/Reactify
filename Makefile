@@ -239,14 +239,11 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # Só o resumo das jornadas aparece; a falha do site (o fim do log) só aparece
 # no fim do gate, depois dos outros passos. Ctrl-C ou `kill` no gate derruba
 # também o `test:docs` (sessão própria, morta pelo `trap`).
-# O `gate:changeset` fica fora até a primeira publicação do pacote: antes
-# dela não há versão a contar, e a primeira sai da publicação oficial. Para
-# religá-lo, volte-o à lista abaixo.
 # O `code:build` vem primeiro: o typecheck do pacote (no `code:verify`) lê o
 # `dist` pelo nome do pacote (`src/exports.test.ts`), e num clone ou worktree
 # novo, sem `dist`, o gate reprovava com TS2307 antes de chegar ao build.
 GATE_STEPS := code\:build code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:secrets gate\:plays \
-	docs\:refs test\:stories test\:exports test\:pack test\:types-consumer \
+	gate\:changeset docs\:refs test\:stories test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
 gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
@@ -336,7 +333,7 @@ docs\:build: tools-image .cache ## Gera o site estático, um HTML por rota (apps
 # Publicação do site no GitHub Pages pela branch `gh-pages` (sem CI): o git roda
 # no host (o container não tem ~/.ssh) e o build, no container, em pasta própria
 # (`build-pages`), sob a trava do `docs:build`, com a base e a origem que o
-# `pages.yml` calcularia. `DRY_RUN=1` ensaia sem recusas, commit nem push.
+# `release.yml` usa. `DRY_RUN=1` ensaia sem recusas, commit nem push.
 docs\:publish: ## Publica o site na branch gh-pages do GitHub Pages (DRY_RUN=1 ensaia)
 	@DRY_RUN="$(DRY_RUN)" scripts/publish-docs.sh
 
