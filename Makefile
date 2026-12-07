@@ -429,32 +429,62 @@ define RELEASE_HOST_CHECK
 endef
 
 # Versão do pacote: o `ci:version` do Changesets consome os changesets e grava
-# o bump e o CHANGELOG; o commit sai no host. Sem push: o dono dá `git push`
-# (o pre-push roda o gate).
+# o bump e o CHANGELOG (gerador padrão, sem token); o commit sai no host e leva
+# tudo o que o comando mudou, com a lista à vista antes. Sem push: o dono dá
+# `git push` (o pre-push roda o gate).
 release\:version: tools-image ## Sobe a versão do pacote e commita (depois: git push)
 	$(RELEASE_HOST_CHECK)
+	@[ -z "$$(git status --porcelain --untracked-files=all)" ] || { echo "recusado: há arquivos não rastreados na árvore:"; git status --short; exit 1; }
+	@mkdir -p .cache && sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json > .cache/release-version-before
 	$(PNPM) ci:version
-	@version=$$(sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json); \
-	  [ -n "$$(git status --porcelain --untracked-files=no)" ] || { echo "nada a versionar: não há changeset pendente (make release:changeset)."; exit 1; }; \
+	@before=$$(cat .cache/release-version-before); rm -f .cache/release-version-before; \
+	  version=$$(sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json); \
+	  if [ "$$version" = "$$before" ]; then \
+	    echo "nada a versionar: não há changeset pendente (make release:changeset)."; \
+	    [ -z "$$(git status --porcelain)" ] || { echo "o ci:version mexeu em arquivos sem subir a versão; confira com git status e desfaça se for o caso."; }; \
+	    exit 1; \
+	  fi; \
 	  echo "Versão nova: $(PKG)@$$version"; echo; \
 	  echo "── CHANGELOG ──"; awk -v v="$$version" '$$0 == "## " v {p=1; print; next} p && /^## / {exit} p' packages/reactify/CHANGELOG.md; echo; \
-	  git add -A -- .changeset packages/reactify/package.json packages/reactify/CHANGELOG.md pnpm-lock.yaml && \
+	  echo "── Arquivos no commit ──"; git status --short; echo; \
+	  git add -A && \
 	  git commit -m "chore(release) $(PKG)@$$version" && \
-	  echo "Commit criado. Agora: git push, e depois NPM_TOKEN=… make release:publish."
+	  { [ -z "$$(git status --porcelain)" ] || { echo "sobrou alteração fora do commit:"; git status --short; exit 1; }; } && \
+	  echo "Commit criado. Agora: git push, e depois make release:publish."
 
-# Publicação no npm (scripts/release-publish.mjs). Interativo (-it). O token e o
-# código de 2FA vêm do ambiente do host (`-e NPM_TOKEN -e NPM_OTP`, sem valor
-# na linha de comando). O node roda no container; a tag e o push dela, no host,
-# só se o publish deu certo (o script sai com 0 só depois de conferir o registry).
-release\:publish: tools-image ## Publica no npm e marca a tag (NPM_TOKEN=… [NPM_OTP=…] make release:publish)
-	@test -n "$$NPM_TOKEN" || { echo "recusado: falta o NPM_TOKEN. Uso: NPM_TOKEN=<token> [NPM_OTP=<código>] make release:publish"; exit 1; }
+# Publicação no npm (scripts/release-publish.mjs). Interativo (-it).
+#  - Host (o container não tem ~/.ssh): confere a árvore e o origin/main e a tag
+#    da versão (local e no origin), antes de qualquer efeito.
+#  - NPM_TOKEN: do ambiente ou pedido aqui, sem eco e sem histórico (`read -rs`);
+#    vai ao container por `-e NPM_TOKEN`, sem valor na linha de comando. O
+#    código de 2FA é pedido pelo script, no momento do publish.
+#  - Container: o script confere, confirma, publica e confere o registry. Sai com
+#    0 (publicado, ou só falta a tag), 2 (não confirmou), 3 (nada a fazer).
+#  - Host: só com 0, cria a tag anotada e a envia (o pre-push não roda o gate
+#    para push só de tags).
+# Repetir o alvo retoma: versão no npm e tag ausente só cria e envia a tag.
+release\:publish: tools-image ## Publica no npm e marca a tag (pede o NPM_TOKEN sem eco)
 	$(RELEASE_HOST_CHECK)
-	docker run --rm -it -v $(CURDIR):/repo -w /repo \
-	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-	  -e NPM_TOKEN -e NPM_OTP $(TOOLS_IMAGE) node scripts/release-publish.mjs
 	@version=$$(sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json); \
 	  tag="$(PKG)@$$version"; \
-	  git tag "$$tag" && git push origin "$$tag" && echo "Tag $$tag enviada ao origin."
+	  local_tag=0; \
+	  if git rev-parse -q --verify "refs/tags/$$tag" >/dev/null; then \
+	    [ "$$(git rev-list -n1 "refs/tags/$$tag")" = "$$(git rev-parse HEAD)" ] || { echo "recusado: a tag local $$tag aponta para outro commit."; exit 1; }; \
+	    local_tag=1; \
+	  fi; \
+	  remote_tags=$$(git ls-remote --tags origin "refs/tags/$$tag") || { echo "recusado: o git ls-remote --tags origin falhou."; exit 1; }; \
+	  on_origin=0; [ -z "$$remote_tags" ] || on_origin=1; \
+	  if [ -z "$${NPM_TOKEN:-}" ]; then printf 'NPM_TOKEN (sem eco): '; read -rs NPM_TOKEN || true; echo; export NPM_TOKEN; fi; \
+	  [ -n "$${NPM_TOKEN:-}" ] || { echo "recusado: falta o NPM_TOKEN."; exit 1; }; \
+	  docker run --rm -it -v $(CURDIR):/repo -w /repo \
+	    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+	    -e REACTIFY_TAG_ON_ORIGIN=$$on_origin \
+	    -e NPM_TOKEN -e NPM_OTP $(TOOLS_IMAGE) node scripts/release-publish.mjs; rc=$$?; \
+	  [ $$rc -ne 3 ] || { echo "Nada a fazer: $$tag já está no npm e no origin."; exit 0; }; \
+	  [ $$rc -eq 0 ] || exit $$rc; \
+	  if [ $$local_tag -eq 0 ]; then git tag -a "$$tag" -m "$$tag" || { echo "o git tag falhou; o pacote já está no npm. Rode make release:publish de novo para só marcar a tag."; exit 1; }; fi; \
+	  git push origin "refs/tags/$$tag" || { echo "o push da tag falhou; o pacote já está no npm. Rode make release:publish de novo, ou: git push origin refs/tags/$$tag"; exit 1; }; \
+	  echo "Tag $$tag enviada ao origin."
 
 # ── repo ────────────────────────────────────────────────────────────────────
 repo\:status: ## Estado do repositório (branch, working tree, x origin)

@@ -4,24 +4,29 @@
 # ligada, é ele que vale.
 # Ativar uma vez por clone: `make setup:hooks`. Escape: `git push --no-verify`.
 #
-# Exceção única: o push que leva só a branch `gh-pages` (o build do site,
-# publicado por `make docs:publish`) não roda o gate: ela não tem o código do
-# repositório, só HTML gerado, e o gate seria inútil ali. O git entrega as
-# refs no stdin (`<ref local> <sha local> <ref remota> <sha remoto>`); basta
-# uma ref de outra branch (ou uma tag) no push para o gate rodar.
+# Exceções: o push que leva só a branch `gh-pages` (o build do site, publicado
+# por `make docs:publish`) e o que leva só tags (`refs/tags/*`, a tag do
+# release, criada depois da publicação no npm, que é irreversível) não rodam o
+# gate: a gh-pages só tem HTML gerado, e a tag aponta para um commit que o
+# push da main já passou pelo gate. O git entrega as refs no stdin (`<ref
+# local> <sha local> <ref remota> <sha remoto>`); qualquer mistura (uma branch
+# de código junto com a tag, por exemplo) roda o gate.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-only_pages=1
+only_skippable=1
 has_ref=0
 while read -r _local_ref _local_sha remote_ref _remote_sha; do
   has_ref=1
-  [ "$remote_ref" = "refs/heads/gh-pages" ] || only_pages=0
+  case "$remote_ref" in
+    refs/heads/gh-pages | refs/tags/*) ;;
+    *) only_skippable=0 ;;
+  esac
 done
 
-if [ "$has_ref" = 1 ] && [ "$only_pages" = 1 ]; then
-  echo "pre-push: push só da gh-pages (site publicado), sem o gate."
+if [ "$has_ref" = 1 ] && [ "$only_skippable" = 1 ]; then
+  echo "pre-push: push só da gh-pages ou de tags, sem o gate."
   exit 0
 fi
 
