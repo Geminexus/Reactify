@@ -5,7 +5,7 @@ Guia sob demanda do `AGENTS.md` da raiz: leia ao mexer em `apps/docs`
 
 O site (`apps/docs`) é a documentação pública: React Router com
 pré-renderização (um HTML por rota), busca pelo Pagefind e publicação no
-Pages pelo `pages.yml`. A bancada (`apps/storybook`) fica para os estados e
+Pages pela branch `gh-pages` (o `release.yml` e o `make docs:publish`). A bancada (`apps/storybook`) fica para os estados e
 os testes das stories; o site é onde mora o guia.
 
 - **Conteúdo** em `content/<idioma>/<seção>/`. Texto corrido é MDX, com
@@ -74,7 +74,7 @@ os testes das stories; o site é onde mora o guia.
   código na página e no `.md`, e nome que não existe reprova o
   `make docs:check` e o build (`app/api/api-facts.ts`). No `.doc.tsx`, a
   mesma marcação vai dentro do texto (`text: 'O padrão é <ApiDefault
-  of="Card.variant" />.'`, nas notas, no `whenToUse`): o build a troca no
+of="Card.variant" />.'`, nas notas, no `whenToUse`): o build a troca no
   fonte pelo fato, em código Markdown. Em string de aspas duplas, escape as
   do `of` (`of=\"Card\"`). Fora do `summary`, que o menu lê sem a API (o
   build o reprova). Prop sem padrão literal na API ganha `@default` no TSDoc. O que não cabe
@@ -161,12 +161,13 @@ Para dar página a um componente:
 
 ## Publicação no GitHub Pages
 
-Não há CI que publique o site: o dono o publica pela máquina, com
-`make docs:publish`, na `main` limpa e igual ao `origin/main` (o alvo recusa
+O `release.yml` publica o site em `gh-pages` depois de cada publicação no
+npm (e à mão, pelo `workflow_dispatch` com `site_only`). O plano B é pela
+máquina do dono, com `make docs:publish`, na `main` limpa e igual ao `origin/main` (o alvo recusa
 antes de qualquer efeito se não for). O build roda em container, em
 `apps/docs/build-pages/` (pasta própria, sob a trava do `docs:build`), com
 `DOCS_BASE=/Reactify/` e `DOCS_SITE_URL=https://geminexus.github.io`, os mesmos
-valores que o `pages.yml` calcula. No host, o `scripts/publish-docs.sh` copia
+valores do `release.yml`. No host, o `scripts/publish-docs.sh` copia
 `build-pages/client` para um worktree temporário da branch `gh-pages`
 (`.cache/gh-pages-worktree`, removido em qualquer saída; na primeira vez a
 branch nasce órfã), acrescenta `.nojekyll`, commita
@@ -179,4 +180,4 @@ branch nasce órfã), acrescenta `.nojekyll`, commita
   ref roda o gate; `--no-verify` segue proibido.
 - Passo único do dono, depois do primeiro push: no GitHub, em Settings →
   Pages, a fonte "Deploy from a branch", branch `gh-pages` e pasta `/ (root)`.
-  O `pages.yml` (fonte GitHub Actions) fica desligado por `PAGES_ENABLED`.
+  Não mude a fonte para GitHub Actions: o `release.yml` empurra em `gh-pages`.
