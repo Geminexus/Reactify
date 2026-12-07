@@ -219,7 +219,7 @@ frente.
 - Roda no container de ferramentas, com rede.
 - Gera um projeto de rascunho **fora do workspace do pnpm** (num diretório
   temporário do container, fora de `/repo`), roda nele a CLI do shadcn que o
-  pacote declara (`shadcn add <nomes> --yes --overwrite`), aplica o mapa de
+  pacote declara em modo de leitura (`shadcn add <x> --dry-run --view <arquivo>`, que mostra o arquivo já transformado sem instalar nem gravar nada), aplica o mapa de
   imports, formata e grava em `src/vendor/shadcn/`.
   - Motivo: a CLI instala as dependências dos itens no projeto onde roda.
     Dentro de `/repo` (por exemplo em `.cache/`), o pnpm trata o rascunho
