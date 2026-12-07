@@ -1,30 +1,13 @@
-import { cn } from "../lib/utils";
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/kbd.tsx`, gerada
+// pelo `make primitives:sync`; não se edita). Ajuste por classe: o raio menor
+// da tecla.
+import { withClasses } from "../lib/with-classes";
+import { Kbd as ShadcnKbd } from "../vendor/shadcn/kbd";
 
 /**
  * Primitivo: tecla de atalho (`<kbd>`), e `KbdGroup` para combinações. O kit
  * não tem componente equivalente: use o primitivo direto.
  */
-function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
-  return (
-    <kbd
-      data-slot="kbd"
-      className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-xs bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+export const Kbd = withClasses(ShadcnKbd, "rounded-xs");
 
-function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <kbd
-      data-slot="kbd-group"
-      className={cn("inline-flex items-center gap-1", className)}
-      {...props}
-    />
-  );
-}
-
-export { Kbd, KbdGroup };
+export { KbdGroup } from "../vendor/shadcn/kbd";

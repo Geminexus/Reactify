@@ -9,7 +9,10 @@
     },
     "badge": { "status": "legacy" },
     "breadcrumb": { "status": "legacy" },
-    "bubble": { "status": "legacy" },
+    "bubble": {
+      "status": "converted",
+      "hash": "sha256-a7377800068e69c1d78574f3435e49a3b94e76632c4edb3bde7d3c194252d6b0"
+    },
     "button": { "status": "legacy" },
     "button-group": {
       "status": "converted",
@@ -31,10 +34,16 @@
     "dropdown-menu": { "status": "legacy" },
     "empty": { "status": "legacy" },
     "field": { "status": "legacy" },
-    "input": { "status": "legacy" },
+    "input": {
+      "status": "converted",
+      "hash": "sha256-21c49953b19121ec09c174f2df4ca717dabd16a15e0b067673a909f1a685c55d"
+    },
     "input-group": { "status": "legacy" },
     "item": { "status": "legacy" },
-    "kbd": { "status": "legacy" },
+    "kbd": {
+      "status": "converted",
+      "hash": "sha256-942fc8758b1d8c472eb2d361f4ee3cbf024d981f36b24ba234ae6c267c503cad"
+    },
     "label": {
       "status": "converted",
       "hash": "sha256-f02e8dbc3f61c056570654baf383e90d8ae284da4795135e93dc5c2c28e8f354"
@@ -61,7 +70,10 @@
     },
     "sheet": { "status": "legacy" },
     "sidebar": { "status": "legacy" },
-    "skeleton": { "status": "legacy" },
+    "skeleton": {
+      "status": "converted",
+      "hash": "sha256-ef79cc6340c53784a32328ddbc3df43082094344674eec879f22eb7171485903"
+    },
     "slider": { "status": "legacy" },
     "sonner": { "status": "legacy" },
     "spinner": { "status": "legacy" },
@@ -71,8 +83,14 @@
       "hash": "sha256-793457fdbfd2072c56144b4ceef50bdaf1316bfec169e366b2baf1b581b52e14"
     },
     "tabs": { "status": "legacy" },
-    "textarea": { "status": "legacy" },
-    "toggle": { "status": "legacy" },
+    "textarea": {
+      "status": "converted",
+      "hash": "sha256-98a182f97b6a87149d3e35900a585b45fc80921f8429bf3028632b3f86b1147e"
+    },
+    "toggle": {
+      "status": "converted",
+      "hash": "sha256-11b737eb6b31d5d87b6822aeae2dbb05080d0b142dfef3e090ddf8d704fb08f7"
+    },
     "toggle-group": { "status": "legacy" },
     "tooltip": { "status": "legacy" },
     "trace": { "status": "legacy" }
