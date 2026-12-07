@@ -80,8 +80,11 @@ inspect` mostra o token a quem está no grupo `docker`: use um token granular
     tags (ou só a `gh-pages`); qualquer mistura com uma branch roda o gate.
   - **Retomada.** Se o publish deu certo e a tag não (rede, `git tag` ou push
     falhou), rode `make release:publish` de novo: com a versão já no npm e a tag
-    ausente no `origin`, ele só cria e envia a tag, depois de confirmar. Com a
-    tag já no `origin`, sai com "nada a fazer".
+    ausente no `origin`, ele só cria e envia a tag, depois de confirmar, no
+    commit que gravou a versão no `package.json` (não no `HEAD`: o registry não
+    guarda o commit). Se `packages/reactify` mudou depois desse commit, recusa
+    e imprime o comando da tag manual. Com a tag já no `origin`, sai com "nada a
+    fazer".
   - **2FA.** Se a conta pede 2FA, o script pede o código no terminal, sem eco,
     só quando o publish o exige (erro `EOTP` ou `ERR_PNPM_OTP`), e repete o
     publish sem reconstruir o `dist`; o código vale ~30 s. `NPM_OTP` no

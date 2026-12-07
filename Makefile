@@ -460,29 +460,29 @@ release\:version: tools-image ## Sobe a versão do pacote e commita (depois: git
 #    código de 2FA é pedido pelo script, no momento do publish.
 #  - Container: o script confere, confirma, publica e confere o registry. Sai com
 #    0 (publicado, ou só falta a tag), 2 (não confirmou), 3 (nada a fazer).
-#  - Host: só com 0, cria a tag anotada e a envia (o pre-push não roda o gate
+#  - Host: só com 0, cria a tag anotada no commit que o script informa (o
+#    HEAD no publish normal; o commit da versão na retomada) e a envia (o pre-push não roda o gate
 #    para push só de tags).
 # Repetir o alvo retoma: versão no npm e tag ausente só cria e envia a tag.
 release\:publish: tools-image ## Publica no npm e marca a tag (pede o NPM_TOKEN sem eco)
 	$(RELEASE_HOST_CHECK)
 	@version=$$(sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json); \
 	  tag="$(PKG)@$$version"; \
-	  local_tag=0; \
-	  if git rev-parse -q --verify "refs/tags/$$tag" >/dev/null; then \
-	    [ "$$(git rev-list -n1 "refs/tags/$$tag")" = "$$(git rev-parse HEAD)" ] || { echo "recusado: a tag local $$tag aponta para outro commit."; exit 1; }; \
-	    local_tag=1; \
-	  fi; \
+	  local_tag=0; git rev-parse -q --verify "refs/tags/$$tag" >/dev/null && local_tag=1; \
 	  remote_tags=$$(git ls-remote --tags origin "refs/tags/$$tag") || { echo "recusado: o git ls-remote --tags origin falhou."; exit 1; }; \
 	  on_origin=0; [ -z "$$remote_tags" ] || on_origin=1; \
 	  if [ -z "$${NPM_TOKEN:-}" ]; then printf 'NPM_TOKEN (sem eco): '; read -rs NPM_TOKEN || true; echo; export NPM_TOKEN; fi; \
 	  [ -n "$${NPM_TOKEN:-}" ] || { echo "recusado: falta o NPM_TOKEN."; exit 1; }; \
+	  mkdir -p .cache && rm -f .cache/release-tag-commit; \
 	  docker run --rm -it -v $(CURDIR):/repo -w /repo \
 	    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
 	    -e REACTIFY_TAG_ON_ORIGIN=$$on_origin \
 	    -e NPM_TOKEN -e NPM_OTP $(TOOLS_IMAGE) node scripts/release-publish.mjs; rc=$$?; \
 	  [ $$rc -ne 3 ] || { echo "Nada a fazer: $$tag já está no npm e no origin."; exit 0; }; \
 	  [ $$rc -eq 0 ] || exit $$rc; \
-	  if [ $$local_tag -eq 0 ]; then git tag -a "$$tag" -m "$$tag" || { echo "o git tag falhou; o pacote já está no npm. Rode make release:publish de novo para só marcar a tag."; exit 1; }; fi; \
+	  tag_commit=$$(cat .cache/release-tag-commit 2>/dev/null); rm -f .cache/release-tag-commit; \
+	  [ -n "$$tag_commit" ] || { echo "o script não informou o commit da tag; rode make release:publish de novo."; exit 1; }; \
+	  if [ $$local_tag -eq 0 ]; then git tag -a "$$tag" -m "$$tag" "$$tag_commit" || { echo "o git tag falhou; o pacote já está no npm. Rode make release:publish de novo para só marcar a tag."; exit 1; }; fi; \
 	  git push origin "refs/tags/$$tag" || { echo "o push da tag falhou; o pacote já está no npm. Rode make release:publish de novo, ou: git push origin refs/tags/$$tag"; exit 1; }; \
 	  echo "Tag $$tag enviada ao origin."
 

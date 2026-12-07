@@ -22,6 +22,8 @@ const ready = {
   dirty: false,
   untracked: [],
   tagOnOrigin: false,
+  head: "h".repeat(40),
+  localTagCommit: null,
   ahead: 0,
   behind: 0,
   registry: ["0.0.9"],
@@ -196,15 +198,88 @@ describe("releasePublish", () => {
   });
 
   it("retomada: versão no npm e tag ausente só confirma, sem publicar", async () => {
-    const { calls, deps } = make({ readState: () => ({ ...ready, registry: ["0.1.0"] }) });
+    const { calls, deps } = make({
+      readState: () => ({ ...ready, registry: ["0.1.0"] }),
+      findVersionCommit: () => ({ hash: "v".repeat(40), subject: "s", changed: false }),
+    });
     assert.equal(await releasePublish(deps), 0);
     assert.equal(calls.publish.length, 0);
     assert.match(calls.out.join("\n"), /só criar e enviar a tag/);
   });
 
+  it("retomada: a tag vai para o commit da versão, não para o HEAD", async () => {
+    const recorded = [];
+    const { calls, deps } = make({
+      readState: () => ({ ...ready, registry: ["0.1.0"] }),
+      findVersionCommit: () => ({
+        hash: "v".repeat(40),
+        subject: "chore(release) 0.1.0",
+        changed: false,
+      }),
+      recordTagCommit: (hash) => recorded.push(hash),
+    });
+    assert.equal(await releasePublish(deps), 0);
+    assert.deepEqual(recorded, ["v".repeat(40)]);
+    assert.equal(calls.publish.length, 0);
+  });
+
+  it("retomada com mudança no pacote depois do commit da versão recusa e imprime a tag manual", async () => {
+    const recorded = [];
+    const { calls, deps } = make({
+      readState: () => ({ ...ready, registry: ["0.1.0"] }),
+      findVersionCommit: () => ({
+        hash: "v".repeat(40),
+        subject: "chore(release) 0.1.0",
+        changed: true,
+      }),
+      recordTagCommit: (hash) => recorded.push(hash),
+    });
+    assert.equal(await releasePublish(deps), 1);
+    assert.deepEqual(recorded, []);
+    assert.match(
+      calls.err.join("\n"),
+      /git tag -a '@geminexus\/reactify@0\.1\.0' -m '.*' v{40} && git push origin 'refs\/tags\/@geminexus\/reactify@0\.1\.0'/,
+    );
+  });
+
+  it("publish normal registra o HEAD como commit da tag", async () => {
+    const recorded = [];
+    const { deps } = make({ recordTagCommit: (hash) => recorded.push(hash) });
+    assert.equal(await releasePublish(deps), 0);
+    assert.deepEqual(recorded, ["h".repeat(40)]);
+  });
+
+  it("tag local em outro commit recusa antes de publicar", async () => {
+    const { calls, deps } = make({
+      readState: () => ({ ...ready, localTagCommit: "x".repeat(40) }),
+    });
+    assert.equal(await releasePublish(deps), 1);
+    assert.equal(calls.publish.length, 0);
+    assert.match(calls.err.join("\n"), /tag local .* outro commit/);
+  });
+
+  it("falha de rede no isLive depois do publish diz que já publicou e como retomar", async () => {
+    const { calls, deps } = make({
+      isLive: async () => {
+        throw new Error("npm view falhou: sem resposta do registry");
+      },
+    });
+    assert.equal(await releasePublish(deps), 1);
+    assert.match(calls.err.join("\n"), /foi publicado.*make release:publish/s);
+  });
+
+  it("NPM_OTP do ambiente recusado: texto próprio, sem mandar rodar de novo", async () => {
+    const results = [otpFail, { status: 0, output: "" }];
+    const { calls, deps } = make({ otp: "111111", publish: async () => results.shift() });
+    assert.equal(await releasePublish(deps), 0);
+    assert.match(calls.out.join("\n"), /Código de 2FA recusado: digite outro/);
+    assert.equal(calls.err.length, 0);
+  });
+
   it("retomada negada sai com 2", async () => {
     const { deps } = make({
       readState: () => ({ ...ready, registry: ["0.1.0"] }),
+      findVersionCommit: () => ({ hash: "v".repeat(40), subject: "s", changed: false }),
       confirm: async () => false,
     });
     assert.equal(await releasePublish(deps), 2);
