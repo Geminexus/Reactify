@@ -36,7 +36,7 @@ demanda: **leia o guia antes de mexer na área dele**.
 
 <!-- gerado:skills -->
 
-`component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `release`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `release`, `tdd`, `test-stories`, `ui-review`, `write-stories`
 
 <!-- /gerado -->
 
@@ -335,5 +335,8 @@ atribuição de coautoria; `git add` por caminho; nunca `--no-verify`. Termo
 proibido em texto público é barrado por `make gate:forbidden` (e, na mensagem,
 pelo hook `commit-msg`). PR que muda `packages/reactify` leva changeset
 (`gate:changeset`, no gate); ao fim de uma entrega, o agente pergunta ao dono se
-quer lançar (skill `release`). O resto (hooks, release, publicação) está em
+quer lançar (skill `release`). **Mesclar o PR "Version Packages"
+(`changeset-release/main`) publica no npm, o que é irreversível**: o agente só
+o mescla com o sim explícito do dono, dado na hora; a permissão geral de mesclar
+PRs não o cobre. O resto (hooks, release, publicação) está em
 [`docs/agents/release.md`](docs/agents/release.md).
