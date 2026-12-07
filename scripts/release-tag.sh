@@ -1,6 +1,4 @@
-    signal="none"
-    # Arquivo presente mas vazio ou desconhecido é sinal incerto, não ausente.
-    [ ! -f "$SIGNAL" ] || signal="$(tr -d '[:space:]' < "$SIGNAL")"#!/usr/bin/env bash
+#!/usr/bin/env bash
 # release-tag.sh: a tag local como registro do commit publicado (host).
 #
 # O `make release:publish` chama este script no host, em volta do container
