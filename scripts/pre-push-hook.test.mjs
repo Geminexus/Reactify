@@ -51,6 +51,29 @@ describe("pre-push", () => {
     assert.ok(ranGate(push("refs/heads/gh-pages", "refs/heads/main")));
   });
 
+  it("push que só apaga branches pula o gate", () => {
+    // Na exclusão o git manda `(delete)` como ref local e o sha local zerado.
+    const zero = "0".repeat(40);
+    const del = (remote) => `(delete) ${zero} ${remote} ${sha}\n`;
+    const r = spawnSync("bash", [HOOK], {
+      input: del("refs/heads/feat/a") + del("refs/heads/fix/b"),
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.equal(r.status, 0);
+    assert.ok(!ranGate(r));
+  });
+
+  it("exclusão junto com push de código roda o gate", () => {
+    const zero = "0".repeat(40);
+    const r = spawnSync("bash", [HOOK], {
+      input: `(delete) ${zero} refs/heads/feat/a ${sha}\n` + line("refs/heads/main"),
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.ok(ranGate(r));
+  });
+
   it("sem refs no stdin roda o gate", () => {
     assert.ok(ranGate(push()));
   });
