@@ -13,7 +13,8 @@ name: Release
 # Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance (o repo
 # é público). Quem publica é o pnpm 11 (o `changeset publish` chama
 # `pnpm publish`), com OIDC próprio. O Trusted Publisher é configurado uma vez
-# no npmjs.com, no pacote.
+# no npmjs.com, no pacote. O npm que vem com o node do `.nvmrc` (24, npm 11.16)
+# já passa de 11.5.1 e só serve ao `npm view`/`npm info`: não há `npm@latest`.
 #
 # Site à mão: `workflow_dispatch` com `site_only` publica só o site da `main`
 # em `gh-pages`, sem tocar no npm. O Pages segue em "Deploy from a branch"
@@ -34,23 +35,30 @@ on:
 
 concurrency: release-${{ github.ref }}
 
-permissions:
-  contents: write # changesets/action commita a branch do PR e cria tags; o site vai a gh-pages
-  pull-requests: write # abre/atualiza o PR "Version Packages"
-  id-token: write # OIDC para o npm Trusted Publisher
+# Mínimo por job: o Trusted Publisher do npm confere repositório e arquivo do
+# workflow, não o job; por isso o `id-token` fica só no `release`, longe do
+# build do site (centenas de dependências de terceiros).
+permissions: {}
 
 jobs:
   release:
     name: Versão ou publicação
     # Desligado até o dono ligar a variável
     # (Settings > Secrets and variables > Actions > Variables: RELEASE_ENABLED=true).
-    if: vars.RELEASE_ENABLED == 'true' && !inputs.site_only
+    # Só a `main` publica, também no `workflow_dispatch` (que aceita qualquer branch).
+    if: >-
+      vars.RELEASE_ENABLED == 'true' && !inputs.site_only &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # changesets/action commita a branch do PR e cria tags
+      pull-requests: write # abre/atualiza o PR "Version Packages"
+      id-token: write # OIDC para o npm Trusted Publisher
     outputs:
       published: ${{ steps.changesets-publish.outputs.published }}
     steps:
       # O changesets/action precisa do histórico para comparar com a main.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -63,13 +71,14 @@ jobs:
       # pnpm 11.24.0 vem do `packageManager` da raiz (fonte única). Só entra
       # quando há o que fazer: no `none` o job acaba aqui.
       - if: steps.mode.outputs.mode != 'none'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
 
       - if: steps.mode.outputs.mode != 'none'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          # Sem cache aqui: a instalação mede 4 a 7 s, e cache em job que publica
+          # é superfície de ataque.
 
       # ── modo version ────────────────────────────────────────────────────────
       # Só a raiz (o `@changesets/cli`): o `ci:version` não precisa do resto, e o
@@ -83,7 +92,7 @@ jobs:
       # exige o Changesets CLI v3 (major) e renomeia os inputs.
       - name: PR de versão
         if: steps.mode.outputs.mode == 'version'
-        uses: changesets/action@v1
+        uses: changesets/action@3841a0683d3cfa6dae0f9bb335290003010fe3f0 # v1.9.0
         with:
           version: pnpm ci:version
           title: "chore(release) versão do pacote"
@@ -95,18 +104,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ── modo publish ────────────────────────────────────────────────────────
-      # O OIDC do Trusted Publisher exige npm 11.5.1 ou mais, e o `npm view` do
-      # release-guard e o `npm info` do Changesets usam este npm.
-      # ATENÇÃO: este `@latest` acompanha os majors do npm, e o npm 12 mudou o
-      # `npm info --json` para SEMPRE devolver um array. O @changesets/cli até
-      # 2.31.0 lia `.versions` do objeto de topo, achava que nada estava
-      # publicado e tentava republicar a versão atual: o registry recusava e o
-      # job ficava vermelho. Corrigido no 2.31.1 (por isso `^2.31.1` na raiz).
-      # Se um novo major do npm quebrar de novo, olhe primeiro a versão do Changesets.
-      - name: Atualizar npm (OIDC)
-        if: steps.mode.outputs.mode == 'publish'
-        run: npm install --global npm@latest
-
       # Só o pacote e o que ele usa: o site e a bancada ficam de fora.
       - name: Instalar o pacote
         if: steps.mode.outputs.mode == 'publish'
@@ -124,7 +121,7 @@ jobs:
       - name: Publicar
         id: changesets-publish
         if: steps.mode.outputs.mode == 'publish'
-        uses: changesets/action@v1
+        uses: changesets/action@3841a0683d3cfa6dae0f9bb335290003010fe3f0 # v1.9.0
         with:
           publish: pnpm ci:publish
           createGithubReleases: true
@@ -144,22 +141,25 @@ jobs:
     # rodar quando o `release` foi pulado (o `site_only` o pula).
     if: >-
       always() && vars.RELEASE_ENABLED == 'true' &&
+      github.ref == 'refs/heads/main' &&
       (inputs.site_only || needs.release.outputs.published == 'true')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # só o push em gh-pages; nunca `id-token`
     # Dois sites ao mesmo tempo disputariam o push em gh-pages.
     concurrency: site-gh-pages
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # A branch publicada, numa pasta à parte, para o push de lá.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: gh-pages
           path: gh-pages
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
