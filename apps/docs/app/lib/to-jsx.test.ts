@@ -44,6 +44,15 @@ describe("toJsx", () => {
     );
   });
 
+  it("texto com `&` fica entre chaves, porque o atributo JSX decodificaria a entidade", () => {
+    expect(toJsx("Alert", { title: "Preço &amp; prazo" }, {})).toBe(
+      '<Alert title={"Preço &amp; prazo"} />',
+    );
+    expect(toJsx("Alert", { title: jsxCode('"Preço &amp; prazo"') }, {})).toBe(
+      '<Alert title={"Preço &amp; prazo"} />',
+    );
+  });
+
   it("põe o children entre as tags, numa linha própria", () => {
     expect(toJsx("Button", { variant: "flat" }, {}, "Aprovar pedido")).toBe(
       '<Button variant="flat">\n  Aprovar pedido\n</Button>',
