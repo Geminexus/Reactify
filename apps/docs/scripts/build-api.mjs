@@ -167,15 +167,25 @@ function aliasedOf(checker, symbol) {
 }
 
 /**
- * A peça que uma constante só renomeia (`export const Card = ShadcnCard`): a
- * camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/`). As props e os
- * padrões vêm do código da cópia; o TSDoc, da constante.
+ * A peça que uma constante só renomeia (`export const Card = ShadcnCard`) ou
+ * ajusta por classe (`export const Input = withClasses(ShadcnInput, "…")`):
+ * a camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/`). As props e
+ * os padrões vêm do código da cópia; o TSDoc, da constante.
  */
 function renamedComponentOf(checker, symbol) {
   const declaration = symbol.valueDeclaration;
   if (!declaration || !ts.isVariableDeclaration(declaration)) return undefined;
-  if (!declaration.initializer || !ts.isIdentifier(declaration.initializer)) return undefined;
-  const inner = checker.getSymbolAtLocation(declaration.initializer);
+  let source = declaration.initializer;
+  if (
+    source &&
+    ts.isCallExpression(source) &&
+    ts.isIdentifier(source.expression) &&
+    source.expression.text === "withClasses"
+  ) {
+    source = source.arguments[0];
+  }
+  if (!source || !ts.isIdentifier(source)) return undefined;
+  const inner = checker.getSymbolAtLocation(source);
   const target = inner && aliasedOf(checker, inner);
   return target?.declarations?.[0] ? target : undefined;
 }

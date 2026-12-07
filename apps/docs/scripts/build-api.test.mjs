@@ -512,23 +512,37 @@ describe("camada sobre a cópia do shadcn", () => {
         'function ThingPart({ tone = "plain", ...props }: ComponentProps<"span"> & { tone?: "plain" | "loud" }) {',
         "  return <span data-tone={tone} {...props} />;",
         "}",
-        "export { Thing, ThingPart };",
+        'function ThingTone({ tone = "soft", className }: { tone?: "soft" | "loud"; className?: string }) {',
+        "  return <i data-tone={tone} className={className} />;",
+        "}",
+        "export { Thing, ThingPart, ThingTone };",
         "",
       ].join("\n"),
     );
     fs.writeFileSync(
       path.join(dir, "layer.tsx"),
       [
-        'import { Thing as VendorThing } from "./vendor/thing";',
+        'import { Thing as VendorThing, ThingTone as VendorThingTone } from "./vendor/thing";',
+        'import { withClasses } from "./with-classes";',
         "/** Peça da camada, com o TSDoc do kit. */",
         "export const Thing = VendorThing;",
         'export { ThingPart } from "./vendor/thing";',
+        "/** Parte ajustada pela camada. */",
+        'export const ThingTone = withClasses(VendorThingTone, "rounded-sm");',
         "",
       ].join("\n"),
     );
+    fs.writeFileSync(
+      path.join(dir, "with-classes.tsx"),
+      "export function withClasses<C>(component: C, classes: string): C {\n  return classes ? component : component;\n}\n",
+    );
     fs.writeFileSync(path.join(dir, "index.ts"), 'export * from "./layer";\n');
     layered = extractApi({
-      files: [path.join(dir, "vendor/thing.tsx"), path.join(dir, "layer.tsx")],
+      files: [
+        path.join(dir, "vendor/thing.tsx"),
+        path.join(dir, "layer.tsx"),
+        path.join(dir, "with-classes.tsx"),
+      ],
       entries: [{ index: path.join(dir, "index.ts"), import: "@exemplo/kit", dir: "primitives" }],
     }).docs;
   });
@@ -546,10 +560,17 @@ describe("camada sobre a cópia do shadcn", () => {
     );
   });
 
+  it("a parte com `withClasses` sai com o padrão do código da cópia e o TSDoc da camada", () => {
+    const doc = layeredDoc("ThingTone");
+    expect(doc?.description).toBe("Parte ajustada pela camada.");
+    expect(doc?.props.find((prop) => prop.name === "tone")?.default).toBe('"soft"');
+  });
+
   it("a cópia não vira peça própria fora do índice", () => {
     expect(layered.map((item) => item.path).sort()).toEqual([
       "primitives/Thing",
       "primitives/ThingPart",
+      "primitives/ThingTone",
     ]);
   });
 });
