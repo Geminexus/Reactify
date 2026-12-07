@@ -38,9 +38,8 @@ formatação e o lint no commit, os termos proibidos na mensagem e rodam
 - [ ] Correção de bug tem teste que **reproduz** o cenário, visto falhar antes
 - [ ] `make gate:full` verde, rodado localmente (sem CI); validação que
       falhou vai destacada no PR
-- [ ] Changeset, se mudou `packages/reactify` (até a primeira publicação não
-      há changeset; o `gate:changeset` fica fora do `gate:full` e se religa
-      na publicação)
+- [ ] Changeset, se mudou `packages/reactify` (o `gate:changeset` está no
+      `gate:full` e reprova a branch sem ele)
 - [ ] Nenhuma credencial no diff
 - [ ] Stories e guia do consumidor atualizados no mesmo PR
 - [ ] Commits em pt-BR (skill `git-commit`); autoria **não** sobrescrita

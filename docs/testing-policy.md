@@ -32,13 +32,13 @@ A revisão barra:
 
 ## Pirâmide do repositório
 
-| Camada | O que cobre | Alvo |
-| --- | --- | --- |
-| Unitário (a maioria) | função, hook, componente com lógica, por role e nome acessível | `make test:unit` |
-| Stories como testes | render, `play` e a11y de cada story, no tema claro (o escuro fica no `contrast.test.ts` dos tokens) | `make test:stories` |
-| Fronteira do pacote | subcaminhos do `exports` importáveis, tarball sem fonte nem stories, consumidor de tipos | `make test:exports`, `make test:pack`, `make test:types-consumer` |
-| Playground (e2e) | o pacote consumido só pelo `dist`, com estilo computado medido | `make test:playground` |
-| Site (e2e) | as 5 jornadas críticas (navegação, componente, busca, tema, idioma) sobre o build pré-renderizado na base do Pages | `make test:docs` |
+| Camada               | O que cobre                                                                                                        | Alvo                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Unitário (a maioria) | função, hook, componente com lógica, por role e nome acessível                                                     | `make test:unit`                                                  |
+| Stories como testes  | render, `play` e a11y de cada story, no tema claro (o escuro fica no `contrast.test.ts` dos tokens)                | `make test:stories`                                               |
+| Fronteira do pacote  | subcaminhos do `exports` importáveis, tarball sem fonte nem stories, consumidor de tipos                           | `make test:exports`, `make test:pack`, `make test:types-consumer` |
+| Playground (e2e)     | o pacote consumido só pelo `dist`, com estilo computado medido                                                     | `make test:playground`                                            |
+| Site (e2e)           | as 5 jornadas críticas (navegação, componente, busca, tema, idioma) sobre o build pré-renderizado na base do Pages | `make test:docs`                                                  |
 
 `make gate:full` roda tudo, sem seleção, antes do push.
 
@@ -64,9 +64,8 @@ Poucos testes, úteis e rápidos: a esteira não pode atrasar o desenvolvimento.
   `make storybook:tools ARGS="test run --changed"`. Nada de suíte inteira nem e2e
   no `pre-commit`.
 - **Suíte cheia no `pre-push`:** `make gate:full`. Não há CI (os workflows
-  ficam atrás de `CI_ENABLED`): o gate local é o que vale. Até
-  a primeira publicação não há changeset; o `gate:changeset` fica fora do
-  `gate:full` e se religa na publicação.
+  ficam atrás de `CI_ENABLED`): o gate local é o que vale, inclusive o
+  `gate:changeset`.
 - **Orçamento:** o `make gate:full` fica em até 1,2× a linha de base medida no
   início do programa da vitrine (2m47s, medida com a máquina carregada; com
   carga normal e as stories só no claro, a referência prática é 2m12s), e o

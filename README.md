@@ -30,8 +30,9 @@ make gate:full      # o gate completo, antes do push
 ```
 
 `make help` lista todos os alvos. Todo PR que muda `packages/reactify` leva um
-changeset (`make release:changeset`). O lançamento é local: `make release:version`,
-`git push` e `make release:publish` (pede o token sem eco) (veja `docs/agents/release.md`).
+changeset (`make release:changeset`). O lançamento é pelo GitHub Actions: mesclar o
+PR "Version Packages" publica no npm e atualiza o site; o plano B local é
+`make release:publish` (veja `docs/agents/release.md`).
 O `make gate:full` inclui `make code:lint-workflows`.
 
 ## Licença
