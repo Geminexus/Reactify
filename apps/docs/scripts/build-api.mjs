@@ -161,22 +161,56 @@ function isComponentName(name) {
   return /^[A-Z][A-Za-z0-9]*$/.test(name) && /[a-z]/.test(name);
 }
 
-// As exportações de um índice: nome → { símbolo final, arquivo da declaração }.
+// O símbolo final de um export (sem os apelidos de `export { X } from`).
+function aliasedOf(checker, symbol) {
+  return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+}
+
+/**
+ * A peça que uma constante só renomeia (`export const Card = ShadcnCard`): a
+ * camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/`). As props e os
+ * padrões vêm do código da cópia; o TSDoc, da constante.
+ */
+function renamedComponentOf(checker, symbol) {
+  const declaration = symbol.valueDeclaration;
+  if (!declaration || !ts.isVariableDeclaration(declaration)) return undefined;
+  if (!declaration.initializer || !ts.isIdentifier(declaration.initializer)) return undefined;
+  const inner = checker.getSymbolAtLocation(declaration.initializer);
+  const target = inner && aliasedOf(checker, inner);
+  return target?.declarations?.[0] ? target : undefined;
+}
+
+// As exportações de um índice: nome → { símbolo final, arquivo da declaração
+// e, na constante que só renomeia, o símbolo dela, dono do TSDoc }.
 function exportsOf(checker, program, indexFile) {
   const source = program.getSourceFile(indexFile);
   if (!source) throw new Error(`build-api: índice não encontrado: ${indexFile}`);
   const moduleSymbol = checker.getSymbolAtLocation(source);
   const result = new Map();
   for (const symbol of moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []) {
-    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    const exported = aliasedOf(checker, symbol);
+    const renamed = renamedComponentOf(checker, exported);
+    const target = renamed ?? exported;
     const declaration = target.declarations?.[0];
     if (!declaration) continue;
     result.set(symbol.name, {
       symbol: target,
       file: path.resolve(declaration.getSourceFile().fileName),
+      ...(renamed ? { docSymbol: exported } : {}),
     });
   }
   return result;
+}
+
+// O TSDoc de uma declaração de valor (na constante, o do `const` inteiro).
+function valueDescription(symbol) {
+  const declaration = symbol?.valueDeclaration;
+  if (!declaration) return "";
+  const jsDoc = ts
+    .getJSDocCommentsAndTags(declaration)
+    .filter((node) => ts.isJSDoc(node))
+    .at(-1);
+  return jsDoc ? (ts.getTextOfJSDocComment(jsDoc.comment) ?? "").trim() : "";
 }
 
 // Os literais de uma lista `as const` (tupla ou array de união).
@@ -950,7 +984,9 @@ export function extractApi({ files, entries }) {
       );
       const doc = {
         name,
-        description: componentDescription(target.symbol, component.description),
+        description:
+          valueDescription(target.docSymbol) ||
+          componentDescription(target.symbol, component.description),
         import: entry.import,
         props,
         events,
@@ -1107,15 +1143,20 @@ function sourceFiles(dir) {
 const providerFiles = ["lib/kit-provider.tsx", "lib/kit-defaults.tsx"];
 
 /**
- * Os `.tsx` onde o docgen procura peças: os componentes, os primitivos e os
+ * Os `.tsx` onde o docgen procura peças: os componentes, os primitivos (e a
+ * cópia do shadcn que eles reexportam) e os
  * provedores de `lib/` (`KitProvider`, `KitDefaults`).
  *
  * @param {string} srcDir o `src` do pacote.
  */
 export function apiSourceFiles(srcDir) {
+  // A cópia do shadcn que os primitivos reexportam: é onde mora o código (e os
+  // padrões) da peça. Só vira página pelo índice dos primitivos.
+  const vendorDir = path.join(srcDir, "vendor/shadcn");
   return [
     ...sourceFiles(path.join(srcDir, "components")),
     ...sourceFiles(path.join(srcDir, "primitives")),
+    ...(fs.existsSync(vendorDir) ? sourceFiles(vendorDir) : []),
     ...providerFiles.map((file) => path.join(srcDir, file)),
   ];
 }
