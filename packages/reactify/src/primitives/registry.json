@@ -1,16 +1,25 @@
 {
-  "shadcn": { "cli": "4.23.1", "style": "base-vega", "syncedAt": null },
+  "shadcn": { "cli": "4.23.1", "style": "base-vega", "syncedAt": "2026-12-07" },
   "primitives": {
     "alert-dialog": { "status": "legacy" },
     "attachment": { "status": "legacy" },
-    "avatar": { "status": "legacy" },
+    "avatar": {
+      "status": "converted",
+      "hash": "sha256-6d758e0698e8ec28a72d92b20670c26869b6bbe4f6488d3dec642bd27e55f2fa"
+    },
     "badge": { "status": "legacy" },
     "breadcrumb": { "status": "legacy" },
     "bubble": { "status": "legacy" },
     "button": { "status": "legacy" },
-    "button-group": { "status": "legacy" },
+    "button-group": {
+      "status": "converted",
+      "hash": "sha256-fcaf83a539c4c38cad59033dc9ab629c220967ce31ba861f43ca76e6cdfa8387"
+    },
     "calendar": { "status": "legacy" },
-    "card": { "status": "legacy" },
+    "card": {
+      "status": "converted",
+      "hash": "sha256-d5e04ddf76d3478f87a019cf2ea87eba48a6f77cb109097e7e938a09a7fa2691"
+    },
     "checkbox": { "status": "legacy" },
     "code-block": { "status": "legacy" },
     "collapsible": { "status": "legacy" },
@@ -26,9 +35,18 @@
     "input-group": { "status": "legacy" },
     "item": { "status": "legacy" },
     "kbd": { "status": "legacy" },
-    "label": { "status": "legacy" },
-    "marker": { "status": "legacy" },
-    "message": { "status": "legacy" },
+    "label": {
+      "status": "converted",
+      "hash": "sha256-f02e8dbc3f61c056570654baf383e90d8ae284da4795135e93dc5c2c28e8f354"
+    },
+    "marker": {
+      "status": "converted",
+      "hash": "sha256-4fa32f5f68434f831d1abebf225866d4da1d3b51e1df0dcaa2e8dff1f10f0eda"
+    },
+    "message": {
+      "status": "converted",
+      "hash": "sha256-f19be4cc946cde691f904b67916cb557a4606cb186cdd3947489b8761fa04ea0"
+    },
     "message-scroller": { "status": "legacy" },
     "pagination": { "status": "legacy" },
     "popover": { "status": "legacy" },
@@ -37,7 +55,10 @@
     "radio-group": { "status": "legacy" },
     "scroll-area": { "status": "legacy" },
     "select": { "status": "legacy" },
-    "separator": { "status": "legacy" },
+    "separator": {
+      "status": "converted",
+      "hash": "sha256-4745f2c83491436448e2022552276e4a8f07d9681fe443b31360e086ac4ae7c4"
+    },
     "sheet": { "status": "legacy" },
     "sidebar": { "status": "legacy" },
     "skeleton": { "status": "legacy" },
@@ -45,7 +66,10 @@
     "sonner": { "status": "legacy" },
     "spinner": { "status": "legacy" },
     "switch": { "status": "legacy" },
-    "table": { "status": "legacy" },
+    "table": {
+      "status": "converted",
+      "hash": "sha256-793457fdbfd2072c56144b4ceef50bdaf1316bfec169e366b2baf1b581b52e14"
+    },
     "tabs": { "status": "legacy" },
     "textarea": { "status": "legacy" },
     "toggle": { "status": "legacy" },
