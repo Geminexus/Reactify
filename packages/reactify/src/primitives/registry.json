@@ -62,7 +62,11 @@
     "progress": { "status": "legacy" },
     "questionnaire": { "status": "legacy" },
     "radio-group": { "status": "legacy" },
-    "scroll-area": { "status": "legacy" },
+    "scroll-area": {
+      "status": "converted",
+      "hash": "sha256-d2fc87f1e0ce0de1320e9042269934357f28cfeae18e4a0826c07316e591241d",
+      "remounted": ["ScrollArea"]
+    },
     "select": { "status": "legacy" },
     "separator": {
       "status": "converted",
