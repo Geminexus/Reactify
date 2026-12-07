@@ -1,7 +1,6 @@
 ---
 name: release
 description: Playbook de release do Reactify — changeset em todo PR que muda o pacote, pergunta ao dono se quer lançar no fim de uma entrega e mescla o PR "Version Packages". Use em "release", "lançar versão", "publicar", "fim de entrega", ao escrever changeset ou ao conferir uma publicação.
-allowed-tools: Bash
 ---
 
 # Release
@@ -42,15 +41,36 @@ gh pr view <número> --json title,body
 
 ## 3. Com o sim do dono
 
+O PR do bot se chama `chore(release) versão do pacote` (branch
+`changeset-release/main`). **Antes** de mesclar, confira que ele está
+atualizado, senão o merge cai no modo `version`, nada vai ao npm e o run fica
+verde mesmo assim:
+
 ```bash
-gh pr merge <número> --rebase
-gh run watch
-npm view @geminexus/reactify version
+gh pr view <número> --json commits -q '.commits[-1].committedDate'
+git log origin/main --format='%cI %s' -- .changeset | head -3   # merge mais recente com changeset
+gh run list --workflow release.yml --branch main --limit 3
 ```
 
-Confira também a GitHub Release (`gh release list`) e o site
-(https://geminexus.github.io/Reactify/). O `gh run watch` pede o id do run do
-`Release`; o job `site` vem depois do `release`.
+- O último commit do PR tem de ser posterior ao último merge na `main` que
+  trouxe changeset.
+- Não pode haver run do `Release` em andamento. Se qualquer das duas falhar,
+  espere o bot e confira de novo.
+
+Com tudo em dia, mescle e confira que **publicou**:
+
+```bash
+gh pr merge <número> --rebase
+id=$(gh run list --workflow release.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')
+gh run watch "$id"
+gh run view "$id" --log | grep 'release-mode:'   # tem de ser `publish`, não `version`
+npm view @geminexus/reactify version              # tem de ser a versão do PR
+```
+
+Run verde não basta: `release-mode: version` depois do merge quer dizer que
+nada foi publicado e que o PR novo do bot precisa ser mesclado de novo. Confira
+também a GitHub Release (`gh release list`) e o site
+(https://geminexus.github.io/Reactify/); o job `site` vem depois do `release`.
 
 ## 4. Se o Actions falhar
 
