@@ -51,8 +51,9 @@ em [`site-de-docs.md`](site-de-docs.md)).
 - Não há CI: o `ci.yml` e o `changeset-check.yml` só rodam com a variável
   `CI_ENABLED` em `true` (desligada; o dono não tem orçamento de Actions). O
   gate é o `make gate:full` local, no `pre-push`.
-- **Release local** (sem CI nem CD; a primeira publicação, 0.1.0, e as
-  seguintes usam o mesmo caminho):
+- **Release local** (sem CI nem CD). A 0.1.0 pula o `release:version`: a
+  versão já está no `package.json` e não há changeset; vá direto ao
+  `make release:publish`. As seguintes seguem a lista:
   1. `make release:changeset` em cada PR que muda o pacote;
   2. para lançar, na `main` limpa e igual ao `origin/main`:
      `make release:version` (roda o `ci:version` em container, com o gerador
@@ -71,20 +72,24 @@ inspect` mostra o token a quem está no grupo `docker`: use um token granular
     e revogue-o depois.
   - **Checagens, antes de qualquer efeito.** O host confere branch `main`,
     árvore limpa e `main` igual ao `origin/main` (depois de um `git fetch`) e
-    que a tag `@geminexus/reactify@<versão>` não está num commit alheio. O
-    container (sem `~/.ssh`) roda o `scripts/release-publish.mjs`, que recusa
-    falta do `NPM_TOKEN`, token inválido, versão 0.0.0 e arquivo não rastreado
-    em `packages/reactify` (o build o poria no tarball), pede confirmação, roda
-    `pnpm publish` (o `prepublishOnly` constrói o `dist`) e confere a versão no
-    registry. De volta ao host, o `make` cria a tag anotada e a envia ao
-    `origin`. O `pre-push` não roda o gate quando todas as refs do push são
+    se a tag já está no `origin`. O host cria a tag anotada no `HEAD` antes do
+    container (`release-tag.sh prepare`). O container (sem `~/.ssh`) roda o
+    `scripts/release-publish.mjs`, que recusa falta do `NPM_TOKEN`, token
+    inválido, versão 0.0.0, arquivo não rastreado em `packages/reactify` (o
+    build o poria no tarball) e tag local noutro commit (a mensagem traz o
+    `git tag -d` e manda conferir o `npm view` antes de apagar), pede
+    confirmação, roda `pnpm publish` (o `prepublishOnly` constrói o `dist`) e
+    confere a versão no registry. De volta ao host, o `finish` envia a tag ao
+    `origin` se publicou. O `pre-push` não roda o gate quando todas as refs do push são
     tags (ou só a `gh-pages`); qualquer mistura com uma branch roda o gate.
   - **A tag local é o registro do commit publicado** (o registry não guarda o
     commit: o pnpm grava `gitHead: null`). O `release:publish` a cria no `HEAD`,
     no host, antes do container (`scripts/release-tag.sh prepare`); se nada foi
-    publicado, a apaga; se publicou, a envia ao `origin`; se o resultado ficou
-    incerto (falha no meio do publish), a mantém e diz como retomar. O script
-    avisa o que aconteceu em `.cache/release-signal`.
+    publicado (sinal ausente ou `none`), a apaga; se publicou, a envia ao
+    `origin`; com qualquer outro sinal (`publishing`, `published` com saída
+    diferente de 0, arquivo vazio ou desconhecido), a mantém e manda conferir o
+    `npm view` antes de retomar. O script avisa o que aconteceu em
+    `.cache/release-signal`.
   - **Retomada.** Se o publish deu certo e a tag não subiu (rede ou push
     falhou), rode `make release:publish` de novo: com a versão já no npm e a tag
     ausente no `origin`, ele só confirma e envia a tag local, no commit que ela
@@ -102,10 +107,24 @@ inspect` mostra o token a quem está no grupo `docker`: use um token granular
   - O `release.yml` e o `pages.yml` ficam no repositório, desligados
     (`RELEASE_ENABLED` e `PAGES_ENABLED` em `true` os liga), para um CD futuro;
     a provenance volta junto com ele.
-  - Ao publicar pela primeira vez, volte `gate:changeset` ao `GATE_STEPS` do
-    `Makefile`.
 - Termo proibido em texto público é barrado por `make gate:forbidden` (e, na
   mensagem de commit, pelo hook `commit-msg`).
+
+### Depois da primeira publicação: religar o `gate:changeset`
+
+A volta do `gate:changeset` é um **PR curto, à parte**, aberto depois da 0.1.0
+(não cabe no `release:publish`, que exige a `main` limpa). Sem tocar
+`packages/reactify`, o PR muda junto:
+
+1. o `GATE_STEPS` do `Makefile` (devolve `gate\:changeset`) e o comentário
+   acima dele, que diz "fora até a primeira publicação";
+2. `AGENTS.md:336` ("Até a primeira publicação não há changeset") e
+   `CONTRIBUTING.md:41` (o item do checklist do PR);
+3. as frases "até a publicação" deste guia (tabela de scripts e a lista de
+   commits e hooks) e da tabela de scripts do
+   `CONTRIBUTING.md`.
+
+Até esse PR sair, mudança no pacote passa no gate sem changeset.
 
 ## Extração do monorepo de origem
 
