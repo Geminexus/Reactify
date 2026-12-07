@@ -5,19 +5,19 @@ nos hooks de git, na publicação ou na reextração do histórico.
 
 ## Scripts da raiz
 
-| Script                      | O que faz                                                                                                          | Alvo                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `check-forbidden.sh`        | Gate de termos proibidos no repo ou numa mensagem de commit                                                        | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
-| `check-staged-format.sh`    | Confere o prettier do conteúdo staged, sem reescrever                                                              | `make fmt-check-staged` (hook `pre-commit`)                           |
-| `lint-files.sh`             | ESLint só nos arquivos dados, cada um com o config do pacote dele                                                  | `make lint-files` (hook `pre-commit`), `make check:fast PATHS=…`      |
-| `heavy-slot.sh`             | Fila da máquina para comando pesado (`HEAVY_SLOTS`, `HEAVY_WAIT`); lugar que não abre diz a causa                  | `HRUN`/`HPNPM` do `Makefile` (alvos pesados)                          |
-| `release-guard.mjs`         | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                                     | `pnpm ci:publish` (no `release.yml`)                                  |
-| `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host                                         | `make release:npm-bootstrap`                                          |
-| `extract-from-monorepo.sh`  | Reextrai o histórico do pacote do monorepo de origem                                                               | à mão (seção abaixo)                                                  |
-| `check-changeset.mjs`       | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                             | `make gate:changeset` (fora do `gate:full` até a publicação)          |
-| `.gitleaks.toml`            | Configuração do gitleaks: regras padrão e exceção de falso positivo, cada uma com o motivo                         | `make gate:secrets` (no `gate:full`, depois do `gate:forbidden`)      |
-| `test-durations.mjs`        | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                              | `make test-durations`                                                 |
-| `*.test.mjs`                | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts`                                                   |
+| Script                     | O que faz                                                                                                    | Alvo                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `check-forbidden.sh`       | Gate de termos proibidos no repo ou numa mensagem de commit                                                  | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
+| `check-staged-format.sh`   | Confere o prettier do conteúdo staged, sem reescrever                                                        | `make fmt-check-staged` (hook `pre-commit`)                           |
+| `lint-files.sh`            | ESLint só nos arquivos dados, cada um com o config do pacote dele                                            | `make lint-files` (hook `pre-commit`), `make check:fast PATHS=…`      |
+| `heavy-slot.sh`            | Fila da máquina para comando pesado (`HEAVY_SLOTS`, `HEAVY_WAIT`); lugar que não abre diz a causa            | `HRUN`/`HPNPM` do `Makefile` (alvos pesados)                          |
+| `release-guard.mjs`        | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                               | `pnpm ci:publish` (no `release.yml`, desligado)                       |
+| `release-publish.mjs`      | Publicação local no npm: recusa o que está fora do trilho antes de qualquer efeito; token só por ambiente    | `make release:publish`                                                |
+| `extract-from-monorepo.sh` | Reextrai o histórico do pacote do monorepo de origem                                                         | à mão (seção abaixo)                                                  |
+| `check-changeset.mjs`      | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                       | `make gate:changeset` (fora do `gate:full` até a publicação)          |
+| `.gitleaks.toml`           | Configuração do gitleaks: regras padrão e exceção de falso positivo, cada uma com o motivo                   | `make gate:secrets` (no `gate:full`, depois do `gate:forbidden`)      |
+| `test-durations.mjs`       | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                        | `make test-durations`                                                 |
+| `*.test.mjs`               | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `release-publish.mjs`, sem rede | `make test:scripts`                                                   |
 
 Fora da raiz, `apps/docs/scripts/typegen-lock.mjs` roda antes do typegen do
 site (`dev` e typecheck) e apaga o lock órfão de um processo que caiu (detalhes
@@ -49,17 +49,34 @@ em [`site-de-docs.md`](site-de-docs.md)).
 - Não há CI: o `ci.yml` e o `changeset-check.yml` só rodam com a variável
   `CI_ENABLED` em `true` (desligada; o dono não tem orçamento de Actions). O
   gate é o `make gate:full` local, no `pre-push`.
-- A publicação inicial no npm é manual, do dono, uma vez:
-  `NPM_TOKEN=<token> make release:npm-bootstrap` (em container, sem `~/.ssh`). O script
-  não faz fetch, tag nem push: rode `git fetch origin main` no host antes, e ele
-  imprime os comandos da tag para o host no fim. Depois o `release.yml` assume.
-  Ao publicar pela primeira vez, volte `gate:changeset` ao `GATE_STEPS` do
-  `Makefile`. Os 15 changesets em `.changeset/` são de antes da pausa da
-  regra: o primeiro CHANGELOG não lista o que veio depois (como a saída do
-  `FormBody` da API pública).
-- O `release.yml` e o `pages.yml` só rodam com as variáveis do repositório
-  `RELEASE_ENABLED` e `PAGES_ENABLED` em `true`: o dono liga cada uma quando
-  publicar.
+- **Release local** (sem CI nem CD; a primeira publicação, 0.1.0, e as
+  seguintes usam o mesmo caminho):
+  1. `make release:changeset` em cada PR que muda o pacote;
+  2. para lançar, na `main` limpa e igual ao `origin/main`:
+     `make release:version` (roda o `ci:version` em container, mostra a versão
+     nova e o trecho novo do CHANGELOG e commita `chore(release)
+@geminexus/reactify@<versão>`; não faz push), depois `git push` (o
+     `pre-push` roda o gate) e, por fim,
+     `NPM_TOKEN=<token> [NPM_OTP=<código>] make release:publish`.
+  - O host confere branch `main`, árvore limpa e `main` igual ao `origin/main`
+    (depois de um `git fetch`) e recusa antes de qualquer efeito. O container
+    (sem `~/.ssh`) roda o `scripts/release-publish.mjs`, que ainda recusa
+    versão já publicada, falta do `NPM_TOKEN` e token inválido, pede
+    confirmação, roda `pnpm publish` (o `prepublishOnly` constrói o `dist`) e
+    confere a versão no registry. De volta ao host, `release:publish` cria a
+    tag `@geminexus/reactify@<versão>` e a envia ao `origin`.
+  - Conta com 2FA: sem `NPM_OTP` o publish falha com a mensagem de como passar
+    o código (vale ~30 s). Token e código só viajam por ambiente (`-e`, sem
+    valor na linha de comando): o token vai a um `.npmrc` temporário (modo 600)
+    apagado no fim, nunca ao argv. Revogue ou rode o token novo a cada uso.
+  - A provenance fica desligada no publish local
+    (`pnpm_config_provenance=false`): ela exige OIDC, que só existe no CI. O
+    `publishConfig` do pacote não a pede.
+  - O `release.yml` e o `pages.yml` ficam no repositório, desligados
+    (`RELEASE_ENABLED` e `PAGES_ENABLED` em `true` os liga), para um CD futuro;
+    a provenance volta junto com ele.
+  - Ao publicar pela primeira vez, volte `gate:changeset` ao `GATE_STEPS` do
+    `Makefile`.
 - Termo proibido em texto público é barrado por `make gate:forbidden` (e, na
   mensagem de commit, pelo hook `commit-msg`).
 
