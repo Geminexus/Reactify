@@ -79,13 +79,11 @@ inexistente ou falta de permissão, e não é.
 ```bash
 <comandos make>
 ```
-````
 
 ## Notas para o revisor (opcional)
 
 <trade-offs, pontos de atenção>
-
-```
+````
 
 O título do PR segue o mesmo formato do commit (`git-commit`). Sem linha de
 atribuição no corpo.
@@ -104,4 +102,3 @@ com o comando e a saída. PR verde enganoso é pior que PR vermelho honesto.
 - Force push nunca em `main`; nas outras, `--force-with-lease` e com autorização.
 - Autoria vem da config local do git (e-mail noreply do GitHub) — nunca
   sobrescreva com `-c user.name` nem `-c user.email`.
-```
