@@ -23,6 +23,7 @@ apps/docs/build/
 apps/docs/build-e2e/
 apps/docs/build-agent-guide/
 apps/docs/build-shots/
+apps/docs/build-pages/
 apps/docs/generated/
 apps/docs/public/api/
 # As pastas de troca do `build-api.mjs` (`api.new-<pid>`, `api.old-<pid>`), se
