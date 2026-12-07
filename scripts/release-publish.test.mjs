@@ -9,6 +9,8 @@ import {
   publishEnv,
   publishFailureMessage,
   publishProblems,
+  needsOtp,
+  releasePlan,
   releasePublish,
 } from "./release-publish.mjs";
 
@@ -18,6 +20,8 @@ const ready = {
   hasToken: true,
   branch: "main",
   dirty: false,
+  untracked: [],
+  tagOnOrigin: false,
   ahead: 0,
   behind: 0,
   registry: ["0.0.9"],
@@ -29,14 +33,30 @@ describe("publishProblems", () => {
     assert.deepEqual(publishProblems(ready), []);
   });
 
-  it("recusa versão já publicada", () => {
-    const [problem] = publishProblems({ ...ready, registry: ["0.0.9", "0.1.0"] });
-    assert.match(problem, /@geminexus\/reactify@0\.1\.0 já está publicado/);
+  it("versão já publicada não é recusa: vira retomada ou nada a fazer", () => {
+    const published = { ...ready, registry: ["0.0.9", "0.1.0"] };
+    assert.deepEqual(publishProblems(published), []);
+    assert.equal(releasePlan(published), "tag-only");
+    assert.equal(releasePlan({ ...published, tagOnOrigin: true }), "nothing");
+    assert.equal(releasePlan(ready), "publish");
+  });
+
+  it("recusa tag no origin sem a versão no npm", () => {
+    const [problem] = publishProblems({ ...ready, tagOnOrigin: true });
+    assert.match(problem, /tag .* já existe no origin, mas a versão não está no npm/);
+  });
+
+  it("recusa arquivo não rastreado em packages/reactify, com a lista", () => {
+    const [problem] = publishProblems({
+      ...ready,
+      untracked: ["packages/reactify/src/a.ts", "packages/reactify/src/b.ts"],
+    });
+    assert.match(problem, /não rastreados em packages\/reactify.*a\.ts, .*b\.ts/);
   });
 
   it("recusa sem NPM_TOKEN", () => {
     const [problem] = publishProblems({ ...ready, hasToken: false, npmUser: null });
-    assert.match(problem, /falta o NPM_TOKEN/);
+    assert.match(problem, /falta o NPM_TOKEN: rode `make release:publish`/);
   });
 
   it("pacote novo no npm segue como primeira publicação", () => {
@@ -68,6 +88,8 @@ describe("o segredo não vai para a linha de comando", () => {
   it("o token não aparece no argv do publish", () => {
     assert.ok(publishArgs().every((arg) => !arg.includes(TOKEN)));
     assert.ok(!publishArgs().some((arg) => /token|otp|authToken/i.test(arg)));
+    assert.ok(!publishArgs({ ignoreScripts: true }).some((arg) => /token|otp/i.test(arg)));
+    assert.ok(publishArgs({ ignoreScripts: true }).includes("--ignore-scripts"));
   });
 
   it("token e código viajam só por ambiente: .npmrc e variáveis, sem NPM_TOKEN", () => {
@@ -84,26 +106,32 @@ describe("o segredo não vai para a linha de comando", () => {
   });
 });
 
-describe("publishFailureMessage", () => {
-  it("publish com 2FA sem NPM_OTP diz como passar o código", () => {
-    const message = publishFailureMessage("npm error code EOTP", false);
-    assert.match(message, /NPM_OTP=<código do autenticador> make release:publish/);
+describe("needsOtp e publishFailureMessage", () => {
+  it("reconhece o EOTP do npm e a mensagem real do pnpm 11", () => {
+    assert.ok(needsOtp("npm error code EOTP"));
+    const pnpm =
+      "[ERR_PNPM_OTP_NON_INTERACTIVE] This registry requires a classic one-time password (OTP)";
+    assert.ok(needsOtp(pnpm));
+    assert.ok(!needsOtp("ECONNRESET"));
   });
 
-  it("código recusado pede outro", () => {
-    assert.match(publishFailureMessage("EOTP", true), /gere outro/);
+  it("código ausente e código recusado têm mensagens distintas", () => {
+    assert.match(publishFailureMessage("ERR_PNPM_OTP_NON_INTERACTIVE", false), /não foi informado/);
+    assert.match(publishFailureMessage("ERR_PNPM_OTP_NON_INTERACTIVE", true), /recusou o código/);
   });
 });
 
 describe("releasePublish", () => {
+  const otpFail = { status: 1, output: "[ERR_PNPM_OTP_NON_INTERACTIVE] one-time password (OTP)" };
   const make = (overrides = {}) => {
-    const calls = { publish: 0, out: [], err: [] };
+    const calls = { publish: [], asked: 0, out: [], err: [] };
     const deps = {
       readState: () => ready,
       confirm: async () => true,
-      publish: () => (calls.publish++, { status: 0, output: "" }),
+      publish: async (options) => (calls.publish.push(options), { status: 0, output: "" }),
+      askOtp: async () => (calls.asked++, "654321"),
       isLive: async () => true,
-      hasOtp: false,
+      otp: undefined,
       log: (m) => calls.out.push(m),
       error: (m) => calls.err.push(m),
       ...overrides,
@@ -118,7 +146,7 @@ describe("releasePublish", () => {
       confirm: async () => ((asked = true), true),
     });
     assert.equal(await releasePublish(deps), 1);
-    assert.equal(calls.publish, 0);
+    assert.equal(calls.publish.length, 0);
     assert.equal(asked, false);
     assert.match(calls.err.join("\n"), /recusada, nada foi feito/);
   });
@@ -126,23 +154,68 @@ describe("releasePublish", () => {
   it("sem confirmação não publica e sai com 2 (o make não marca a tag)", async () => {
     const { calls, deps } = make({ confirm: async () => false });
     assert.equal(await releasePublish(deps), 2);
-    assert.equal(calls.publish, 0);
+    assert.equal(calls.publish.length, 0);
   });
 
-  it("publica e confere no registry", async () => {
+  it("publica e confere no registry, sem pedir código", async () => {
     const { calls, deps } = make();
     assert.equal(await releasePublish(deps), 0);
-    assert.equal(calls.publish, 1);
+    assert.equal(calls.publish.length, 1);
+    assert.equal(calls.asked, 0);
   });
 
-  it("2FA sem NPM_OTP: falha do publish diz como passar o código e sai com 1", async () => {
-    const { calls, deps } = make({ publish: () => ({ status: 1, output: "npm error code EOTP" }) });
-    assert.equal(await releasePublish(deps), 1);
-    assert.match(calls.err.join("\n"), /falta o NPM_OTP/);
+  it("conta com 2FA: pede o código só depois da falha e repete sem reconstruir", async () => {
+    const results = [otpFail, { status: 0, output: "" }];
+    const { calls, deps } = make({
+      publish: async (o) => (calls.publish.push(o), results.shift()),
+    });
+    assert.equal(await releasePublish(deps), 0);
+    assert.equal(calls.asked, 1);
+    assert.deepEqual(calls.publish, [
+      { otp: undefined, ignoreScripts: false },
+      { otp: "654321", ignoreScripts: true },
+    ]);
   });
 
-  it("versão que não aparece no registry não libera a tag", async () => {
-    const { deps } = make({ isLive: async () => false });
+  it("código recusado de novo: pergunta outra vez, com limite, e sai com 1", async () => {
+    const { calls, deps } = make({ publish: async () => otpFail });
     assert.equal(await releasePublish(deps), 1);
+    assert.equal(calls.asked, 3);
+  });
+
+  it("falha que não é de 2FA não pede código", async () => {
+    const { calls, deps } = make({ publish: async () => ({ status: 1, output: "ECONNRESET" }) });
+    assert.equal(await releasePublish(deps), 1);
+    assert.equal(calls.asked, 0);
+  });
+
+  it("versão que não aparece no registry não libera a tag e orienta a retomada", async () => {
+    const { calls, deps } = make({ isLive: async () => false });
+    assert.equal(await releasePublish(deps), 1);
+    assert.match(calls.err.join("\n"), /só marcar a tag/);
+  });
+
+  it("retomada: versão no npm e tag ausente só confirma, sem publicar", async () => {
+    const { calls, deps } = make({ readState: () => ({ ...ready, registry: ["0.1.0"] }) });
+    assert.equal(await releasePublish(deps), 0);
+    assert.equal(calls.publish.length, 0);
+    assert.match(calls.out.join("\n"), /só criar e enviar a tag/);
+  });
+
+  it("retomada negada sai com 2", async () => {
+    const { deps } = make({
+      readState: () => ({ ...ready, registry: ["0.1.0"] }),
+      confirm: async () => false,
+    });
+    assert.equal(await releasePublish(deps), 2);
+  });
+
+  it("versão no npm e tag no origin: nada a fazer, saída 3", async () => {
+    const { calls, deps } = make({
+      readState: () => ({ ...ready, registry: ["0.1.0"], tagOnOrigin: true }),
+    });
+    assert.equal(await releasePublish(deps), 3);
+    assert.equal(calls.publish.length, 0);
+    assert.match(calls.out.join("\n"), /nada a fazer/);
   });
 });
