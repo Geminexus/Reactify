@@ -59,7 +59,7 @@ SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
         gate\:full gate\:forbidden gate\:changeset \
         storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
         docs\:up docs\:build docs\:shots browser\:up browser\:cli browser\:down \
-        release\:changeset release\:status release\:npm-bootstrap \
+        release\:changeset release\:status release\:version release\:publish \
         repo\:status repo\:sync repo\:shell repo\:clean
 
 # Lista `escopo:ação  descrição`, com um título por escopo, na ordem do arquivo.
@@ -220,7 +220,7 @@ test\:docs: tools-image ## Build do site para o e2e e as jornadas críticas (Pla
 	$(HRUN) --init $(TOOLS_IMAGE) bash -c 'pnpm --filter $(DOCS) run build:e2e && \
 	  timeout 300 pnpm --filter $(DOCS) run test:e2e'
 
-# Os testes dos scripts da raiz (release-guard, bootstrap, gate de termos), sem
+# Os testes dos scripts da raiz (release-guard, publicação, gate de termos), sem
 # rede nem git de verdade: `npm view` e o estado do repo são simulados.
 test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 	$(RUN) $(TOOLS_IMAGE) node --test scripts/*.test.mjs
@@ -407,15 +407,44 @@ release\:changeset: tools-image ## Cria um changeset (interativo)
 release\:status: tools-image ## Mostra os changesets pendentes
 	$(PNPM) changeset status
 
-# Primeira publicação do pacote, uso do dono, uma vez (scripts/bootstrap-npm-package.mjs).
-# Interativo (-it). O token vem do ambiente do host (`-e NPM_TOKEN`, sem valor na
-# linha de comando) e o container não monta ~/.ssh: fetch, tag e push ficam no
-# host, e o script imprime os comandos.
-release\:npm-bootstrap: tools-image ## Primeira publicação no npm (NPM_TOKEN=<token> make release:npm-bootstrap)
-	@test -n "$$NPM_TOKEN" || { echo "uso: NPM_TOKEN=<token> make release:npm-bootstrap"; exit 1; }
+# Checagem do host antes de lançar: main, árvore limpa e igual ao origin/main
+# depois de um fetch. Roda no host (o container não tem ~/.ssh nem fala com o
+# origin) e recusa antes de qualquer efeito.
+define RELEASE_HOST_CHECK
+	@branch=$$(git rev-parse --abbrev-ref HEAD); \
+	  [ "$$branch" = main ] || { echo "recusado: rode na main (branch atual: $$branch)."; exit 1; }; \
+	  [ -z "$$(git status --porcelain --untracked-files=no)" ] || { echo "recusado: a árvore tem alterações não commitadas."; exit 1; }; \
+	  git fetch origin main || { echo "recusado: o git fetch origin main falhou."; exit 1; }; \
+	  [ "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" ] || { echo "recusado: a main local difere de origin/main (rode git pull ou git push)."; exit 1; }
+endef
+
+# Versão do pacote: o `ci:version` do Changesets consome os changesets e grava
+# o bump e o CHANGELOG; o commit sai no host. Sem push: o dono dá `git push`
+# (o pre-push roda o gate).
+release\:version: tools-image ## Sobe a versão do pacote e commita (depois: git push)
+	$(RELEASE_HOST_CHECK)
+	$(PNPM) ci:version
+	@version=$$(sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json); \
+	  [ -n "$$(git status --porcelain --untracked-files=no)" ] || { echo "nada a versionar: não há changeset pendente (make release:changeset)."; exit 1; }; \
+	  echo "Versão nova: $(PKG)@$$version"; echo; \
+	  echo "── CHANGELOG ──"; awk -v v="$$version" '$$0 == "## " v {p=1; print; next} p && /^## / {exit} p' packages/reactify/CHANGELOG.md; echo; \
+	  git add -A -- .changeset packages/reactify/package.json packages/reactify/CHANGELOG.md pnpm-lock.yaml && \
+	  git commit -m "chore(release) $(PKG)@$$version" && \
+	  echo "Commit criado. Agora: git push, e depois NPM_TOKEN=… make release:publish."
+
+# Publicação no npm (scripts/release-publish.mjs). Interativo (-it). O token e o
+# código de 2FA vêm do ambiente do host (`-e NPM_TOKEN -e NPM_OTP`, sem valor
+# na linha de comando). O node roda no container; a tag e o push dela, no host,
+# só se o publish deu certo (o script sai com 0 só depois de conferir o registry).
+release\:publish: tools-image ## Publica no npm e marca a tag (NPM_TOKEN=… [NPM_OTP=…] make release:publish)
+	@test -n "$$NPM_TOKEN" || { echo "recusado: falta o NPM_TOKEN. Uso: NPM_TOKEN=<token> [NPM_OTP=<código>] make release:publish"; exit 1; }
+	$(RELEASE_HOST_CHECK)
 	docker run --rm -it -v $(CURDIR):/repo -w /repo \
 	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-	  -e NPM_TOKEN $(TOOLS_IMAGE) node scripts/bootstrap-npm-package.mjs
+	  -e NPM_TOKEN -e NPM_OTP $(TOOLS_IMAGE) node scripts/release-publish.mjs
+	@version=$$(sed -n 's/^  "version": "\(.*\)",/\1/p' packages/reactify/package.json); \
+	  tag="$(PKG)@$$version"; \
+	  git tag "$$tag" && git push origin "$$tag" && echo "Tag $$tag enviada ao origin."
 
 # ── repo ────────────────────────────────────────────────────────────────────
 repo\:status: ## Estado do repositório (branch, working tree, x origin)

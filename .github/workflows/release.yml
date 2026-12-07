@@ -1,5 +1,10 @@
 name: Release
 
+# GUARDADO PARA UM CD FUTURO: hoje a versão e a publicação saem de scripts
+# locais do dono (`make release:version` e `make release:publish`), sem
+# provenance. Este workflow fica desligado (RELEASE_ENABLED); a provenance volta
+# com ele.
+#
 # Fluxo Changesets em push na main:
 #  - com changesets pendentes, abre/atualiza o PR "Version Packages" (bump + CHANGELOG);
 #  - sem changesets, publica no npm a versão que ainda não está no registry.
@@ -7,8 +12,8 @@ name: Release
 # Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance: o repo
 # de origem é público. Quem publica é o pnpm 11 (o `changeset publish` chama
 # `pnpm publish`), com OIDC próprio. A primeira versão sai à mão, com
-# `make release:npm-bootstrap` (uso do dono, uma vez); depois o dono configura o
-# Trusted Publisher do pacote no npmjs.com e o CI assume.
+# `make release:publish`; depois o dono configura o Trusted Publisher do pacote
+# no npmjs.com e o CI assume.
 #
 # O `paths` poupa runner: push sem changeset nem versão nova não tem o que lançar.
 on:
@@ -29,7 +34,7 @@ permissions:
 jobs:
   npm:
     name: "@geminexus/reactify → npm"
-    # Desligado até a primeira publicação: o dono liga a variável quando publicar
+    # Desligado: o dono liga a variável quando adotar o CD
     # (Settings > Secrets and variables > Actions > Variables: RELEASE_ENABLED=true).
     if: vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
@@ -66,7 +71,7 @@ jobs:
 
       # O `ci:publish` roda `scripts/release-guard.mjs` antes do `changeset
       # publish`: pacote ainda inexistente no npm reprova com orientação clara
-      # (bootstrap + Trusted Publisher) em vez de um erro opaco do npm.
+      # (primeira publicação local + Trusted Publisher) em vez de um erro opaco do npm.
       # Fica no v1 de propósito: o changesets/action@v2 exige o Changesets CLI v3
       # (major) e renomeia os inputs. Migrar os dois juntos é trabalho à parte.
       - name: Changesets - PR de versão ou publicação

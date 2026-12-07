@@ -21,8 +21,7 @@
     "directory": "packages/reactify"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "sideEffects": [
     "**/*.css"
