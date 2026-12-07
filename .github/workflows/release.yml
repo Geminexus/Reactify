@@ -1,49 +1,162 @@
 name: Release
 
-# GUARDADO PARA UM CD FUTURO: hoje a versão e a publicação saem de scripts
-# locais do dono (`make release:version` e `make release:publish`), sem
-# provenance. Este workflow fica desligado (RELEASE_ENABLED); a provenance volta
-# com ele.
+# Release automática no fluxo do Changesets, em push na `main`:
+#  1. PRs se acumulam com changesets;
+#  2. o bot mantém o PR "Version Packages" (bump + CHANGELOG);
+#  3. mesclar esse PR publica no npm, cria a tag e a GitHub Release e atualiza o
+#     site (branch `gh-pages`).
 #
-# Fluxo Changesets em push na main:
-#  - com changesets pendentes, abre/atualiza o PR "Version Packages" (bump + CHANGELOG);
-#  - sem changesets, publica no npm a versão que ainda não está no registry.
+# Sem CI de testes: o gate é local, no `pre-push`. Este workflow só lança, e foi
+# escrito para gastar o mínimo de runner: o modo `version` não instala nem
+# constrói nada além do `@changesets/cli`.
 #
-# Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance: o repo
-# de origem é público. Quem publica é o pnpm 11 (o `changeset publish` chama
-# `pnpm publish`), com OIDC próprio. A primeira versão sai à mão, com
-# `make release:publish`; depois o dono configura o Trusted Publisher do pacote
-# no npmjs.com e o CI assume.
+# Publicação por OIDC Trusted Publisher (sem NPM_TOKEN), com provenance (o repo
+# é público). Quem publica é o pnpm 11 (o `changeset publish` chama
+# `pnpm publish`), com OIDC próprio. O Trusted Publisher é configurado uma vez
+# no npmjs.com, no pacote.
 #
-# O `paths` poupa runner: push sem changeset nem versão nova não tem o que lançar.
+# Site à mão: `workflow_dispatch` com `site_only` publica só o site da `main`
+# em `gh-pages`, sem tocar no npm. O Pages segue em "Deploy from a branch"
+# (`gh-pages` / root).
 on:
   push:
     branches: [main]
+    # Poupa runner: push sem changeset nem versão nova não tem o que lançar.
     paths:
       - ".changeset/**"
       - "packages/reactify/package.json"
   workflow_dispatch:
+    inputs:
+      site_only:
+        description: "Só publica o site da main em gh-pages (pula o npm)"
+        type: boolean
+        default: false
 
 concurrency: release-${{ github.ref }}
 
 permissions:
-  contents: write # changesets/action commita na branch do PR e cria tags
+  contents: write # changesets/action commita a branch do PR e cria tags; o site vai a gh-pages
   pull-requests: write # abre/atualiza o PR "Version Packages"
   id-token: write # OIDC para o npm Trusted Publisher
 
 jobs:
-  npm:
-    name: "@geminexus/reactify → npm"
-    # Desligado: o dono liga a variável quando adotar o CD
+  release:
+    name: Versão ou publicação
+    # Desligado até o dono ligar a variável
     # (Settings > Secrets and variables > Actions > Variables: RELEASE_ENABLED=true).
-    if: vars.RELEASE_ENABLED == 'true'
+    if: vars.RELEASE_ENABLED == 'true' && !inputs.site_only
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets-publish.outputs.published }}
     steps:
+      # O changesets/action precisa do histórico para comparar com a main.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      # pnpm 11.24.0 vem do `packageManager` da raiz (fonte única).
+      # Decide o modo com o node do runner, antes de instalar qualquer coisa:
+      # `version` (há changeset), `publish` (versão fora do npm) ou `none`.
+      - name: Decidir o modo
+        id: mode
+        run: node scripts/release-mode.mjs
+
+      # pnpm 11.24.0 vem do `packageManager` da raiz (fonte única). Só entra
+      # quando há o que fazer: no `none` o job acaba aqui.
+      - if: steps.mode.outputs.mode != 'none'
+        uses: pnpm/action-setup@v6
+
+      - if: steps.mode.outputs.mode != 'none'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # ── modo version ────────────────────────────────────────────────────────
+      # Só a raiz (o `@changesets/cli`): o `ci:version` não precisa do resto, e o
+      # `pnpm install --lockfile-only` dele atualiza só o lockfile.
+      - name: Instalar só a raiz
+        if: steps.mode.outputs.mode == 'version'
+        run: pnpm install --frozen-lockfile --filter .
+
+      # Abre ou atualiza o PR "Version Packages". Sem build: o PR só carrega
+      # versão e CHANGELOG. Fica no v1 de propósito: o changesets/action@v2
+      # exige o Changesets CLI v3 (major) e renomeia os inputs.
+      - name: PR de versão
+        if: steps.mode.outputs.mode == 'version'
+        uses: changesets/action@v1
+        with:
+          version: pnpm ci:version
+          title: "chore(release) versão do pacote"
+          commit: "chore(release) versão do pacote"
+          # github-api cria commit e tag pela API, já assinados pelo GitHub,
+          # sem chave nem conta de bot.
+          commitMode: github-api
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ── modo publish ────────────────────────────────────────────────────────
+      # O OIDC do Trusted Publisher exige npm 11.5.1 ou mais, e o `npm view` do
+      # release-guard e o `npm info` do Changesets usam este npm.
+      # ATENÇÃO: este `@latest` acompanha os majors do npm, e o npm 12 mudou o
+      # `npm info --json` para SEMPRE devolver um array. O @changesets/cli até
+      # 2.31.0 lia `.versions` do objeto de topo, achava que nada estava
+      # publicado e tentava republicar a versão atual: o registry recusava e o
+      # job ficava vermelho. Corrigido no 2.31.1 (por isso `^2.31.1` na raiz).
+      # Se um novo major do npm quebrar de novo, olhe primeiro a versão do Changesets.
+      - name: Atualizar npm (OIDC)
+        if: steps.mode.outputs.mode == 'publish'
+        run: npm install --global npm@latest
+
+      # Só o pacote e o que ele usa: o site e a bancada ficam de fora.
+      - name: Instalar o pacote
+        if: steps.mode.outputs.mode == 'publish'
+        run: pnpm install --frozen-lockfile --filter "@geminexus/reactify..."
+
+      # O `prepublishOnly` também builda, mas aqui o build falha antes de o
+      # Changesets criar tag ou release.
+      - name: Build do pacote
+        if: steps.mode.outputs.mode == 'publish'
+        run: pnpm --filter @geminexus/reactify run build
+
+      # O `ci:publish` roda `scripts/release-guard.mjs` (o pacote existe no npm?)
+      # antes do `changeset publish`, que publica a versão que falta, cria a tag
+      # e a GitHub Release.
+      - name: Publicar
+        id: changesets-publish
+        if: steps.mode.outputs.mode == 'publish'
+        uses: changesets/action@v1
+        with:
+          publish: pnpm ci:publish
+          createGithubReleases: true
+          commitMode: github-api
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # O pnpm 11 só lê config de ambiente com prefixo `pnpm_config_` (o
+          # `NPM_CONFIG_*` não chega a ele) e ignora `publishConfig.provenance`
+          # do package.json. Sob OIDC ele já tenta provenance sozinho; a
+          # variável a torna exigência explícita.
+          pnpm_config_provenance: "true"
+
+  site:
+    name: Site (gh-pages)
+    needs: release
+    # Roda depois de publicar, ou à mão com `site_only`. `always()` deixa o job
+    # rodar quando o `release` foi pulado (o `site_only` o pula).
+    if: >-
+      always() && vars.RELEASE_ENABLED == 'true' &&
+      (inputs.site_only || needs.release.outputs.published == 'true')
+    runs-on: ubuntu-latest
+    # Dois sites ao mesmo tempo disputariam o push em gh-pages.
+    concurrency: site-gh-pages
+    steps:
+      - uses: actions/checkout@v7
+
+      # A branch publicada, numa pasta à parte, para o push de lá.
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+
       - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v7
@@ -51,41 +164,36 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # O npm não publica: só serve ao `npm info` do Changesets (que decide o
-      # que falta publicar) e ao `npm view` do release-guard.
-      # ATENÇÃO: este `@latest` acompanha os majors do npm, e o npm 12 mudou o
-      # `npm info --json` para SEMPRE devolver um array. O @changesets/cli até
-      # 2.31.0 lia `.versions` do objeto de topo, achava que nada estava
-      # publicado e tentava republicar a versão atual: o registry recusava e o
-      # job ficava vermelho. Corrigido no 2.31.1 (por isso `^2.31.1` na raiz).
-      # Se um novo major do npm quebrar de novo, olhe primeiro a versão do Changesets.
-      - name: Atualizar npm (npm info do Changesets)
-        run: npm install --global npm@latest
+      # Só o site e o que ele usa (o pacote entra por alias de `src`, sem build).
+      - name: Instalar o site
+        run: pnpm install --frozen-lockfile --filter "@geminexus/reactify-docs..."
 
-      - run: pnpm install --frozen-lockfile
-
-      # Build antes do changesets/action: o `prepublishOnly` do pacote também
-      # builda, mas aqui o PR de versão já prova que o lote constrói.
-      - name: Build
-        run: pnpm --filter @geminexus/reactify run build
-
-      # O `ci:publish` roda `scripts/release-guard.mjs` antes do `changeset
-      # publish`: pacote ainda inexistente no npm reprova com orientação clara
-      # (primeira publicação local + Trusted Publisher) em vez de um erro opaco do npm.
-      # Fica no v1 de propósito: o changesets/action@v2 exige o Changesets CLI v3
-      # (major) e renomeia os inputs. Migrar os dois juntos é trabalho à parte.
-      - name: Changesets - PR de versão ou publicação
-        uses: changesets/action@v1
-        with:
-          version: pnpm ci:version
-          publish: pnpm ci:publish
-          # commitMode=github-api cria commit e tag pela API, já assinados pelo
-          # GitHub, sem chave nem conta de bot.
-          commitMode: github-api
+      # Os mesmos valores do `make docs:publish` (scripts/publish-docs.sh): base
+      # do Pages e origem dos links absolutos do `llms.txt` e dos `.md`.
+      - name: Build do site
+        run: pnpm --filter @geminexus/reactify-docs run build
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # O pnpm 11 só lê config de ambiente com prefixo `pnpm_config_` (o
-          # `NPM_CONFIG_*` não chega a ele) e ignora `publishConfig.provenance`
-          # do package.json (que fica para quem publica com o npm). Sob OIDC ele
-          # já tenta provenance sozinho; a variável a torna exigência explícita.
-          pnpm_config_provenance: "true"
+          DOCS_BASE: /Reactify/
+          DOCS_SITE_URL: https://geminexus.github.io
+
+      # Como o publish-docs.sh: troca o conteúdo da branch pelo build (o que
+      # saiu do site some), com `.nojekyll` (o Pages serviria sem as pastas
+      # iniciadas por `_`) e o commit `chore(docs) site em <sha>`.
+      - name: Publicar em gh-pages
+        run: |
+          for f in index.html 404.html llms.txt pagefind/pagefind.js; do
+            [ -e "apps/docs/build/client/$f" ] || { echo "::error::apps/docs/build/client/$f não existe; o build não saiu como o Pages espera."; exit 1; }
+          done
+          sha=$(git rev-parse --short HEAD)
+          rsync -a --delete --exclude .git apps/docs/build/client/ gh-pages/
+          touch gh-pages/.nojekyll
+          cd gh-pages
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nada a publicar: o site da gh-pages já está igual ao build."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "chore(docs) site em $sha"
+          git push origin HEAD:gh-pages
