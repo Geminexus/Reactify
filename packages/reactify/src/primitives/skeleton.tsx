@@ -1,4 +1,8 @@
-import { cn } from "../lib/utils";
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/skeleton.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). Ajuste por classe: o tom
+// próprio do esqueleto, visível sobre `muted` e sobre o cartão.
+import { withClasses } from "../lib/with-classes";
+import { Skeleton as ShadcnSkeleton } from "../vendor/shadcn/skeleton";
 
 /**
  * Primitivo: um bloco que pulsa no lugar do conteúdo. Prefira o `Skeleton` de
@@ -6,14 +10,4 @@ import { cn } from "../lib/utils";
  * `table`) e o anúncio "Carregando"; use o primitivo para a forma exata de
  * uma peça própria.
  */
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="skeleton"
-      className={cn("animate-pulse rounded-md bg-skeleton", className)}
-      {...props}
-    />
-  );
-}
-
-export { Skeleton };
+export const Skeleton = withClasses(ShadcnSkeleton, "bg-skeleton");
