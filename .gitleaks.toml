@@ -14,4 +14,8 @@ regexes = [
   # Valores fictícios de campo de senha nas stories de formulário (domínio de
   # exemplo, não credencial real).
   '''secret:\s*"(sk-live-8f3a2c91|s3nh4-de-exemplo)"''',
+  # Token fictício do teste do release (scripts/release-publish.test.mjs): valor
+  # de exemplo, nunca um token do npm. Linha exata e não fingerprint, porque o
+  # rebase do merge troca os hashes dos commits.
+  '''const TOKEN = "npm_SEGREDO123"''',
 ]
