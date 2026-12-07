@@ -52,7 +52,9 @@ const boundaryBlocks = levels.map((depth) =>
 );
 
 export default tseslint.config(
-  { ignores: ["dist", "storybook-static", "coverage"] },
+  // `src/vendor`: cópia do shadcn gerada pelo `make primitives:sync`; não se
+  // edita nem se corrige (o ajuste do kit mora em `src/primitives/`).
+  { ignores: ["dist", "storybook-static", "coverage", "src/vendor"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

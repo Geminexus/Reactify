@@ -60,6 +60,7 @@ SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
         storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
         docs\:up docs\:build docs\:publish docs\:publish-build docs\:shots browser\:up browser\:cli browser\:down \
         release\:changeset release\:status release\:version release\:publish \
+        primitives\:sync primitives\:check \
         repo\:status repo\:sync repo\:shell repo\:clean
 
 # Lista `escopo:ação  descrição`, com um título por escopo, na ordem do arquivo.
@@ -224,6 +225,17 @@ test\:docs: tools-image ## Build do site para o e2e e as jornadas críticas (Pla
 # rede nem git de verdade: `npm view` e o estado do repo são simulados.
 test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 	$(RUN) $(TOOLS_IMAGE) node --test scripts/*.test.mjs
+
+# ── primitives ──────────────────────────────────────────────────────────────
+
+# A cópia do shadcn que os primitivos reexportam (`src/vendor/shadcn/`), pela
+# CLI que o pacote declara, num rascunho fora do repo: precisa de rede e não
+# mexe no lock. Fora da fila de pesados (só lê o registry e formata).
+primitives\:sync: tools-image ## Gera a cópia do shadcn em src/vendor/shadcn (NAMES="card input"; sem NAMES, os converted)
+	$(RUN) $(TOOLS_IMAGE) node scripts/primitives.mjs sync $(NAMES)
+
+primitives\:check: tools-image ## Mostra o que o shadcn mudou desde a cópia (NAME=x: diff do legado)
+	$(RUN) $(TOOLS_IMAGE) node scripts/primitives.mjs check $(if $(NAME),--name $(NAME))
 
 # ── gate ────────────────────────────────────────────────────────────────────
 # Sem CI ligada, este é o gate: o `pre-push` o roda. O `ci.yml` (atrás de
