@@ -1,0 +1,17 @@
+# Configuração do gitleaks (make gate:secrets). Mantém as regras padrão e só
+# abre exceção para falso positivo, cada uma com o motivo.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Falsos positivos da regra genérica: caminho de pasta e senhas de exemplo"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = [
+  # `apiDir = "apps/docs/generated/api"` em scripts/check-docs.mjs: o nome
+  # `apiDir` lembra chave de API, mas o valor é só um caminho de pasta.
+  '''apiDir\s*=\s*"apps/docs/generated/api"''',
+  # Valores fictícios de campo de senha nas stories de formulário (domínio de
+  # exemplo, não credencial real).
+  '''secret:\s*"(sk-live-8f3a2c91|s3nh4-de-exemplo)"''',
+]

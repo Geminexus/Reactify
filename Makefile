@@ -245,7 +245,7 @@ test\:scripts: tools-image ## Testa os scripts de scripts/ (node --test)
 # O `code:build` vem primeiro: o typecheck do pacote (no `code:verify`) lê o
 # `dist` pelo nome do pacote (`src/exports.test.ts`), e num clone ou worktree
 # novo, sem `dist`, o gate reprovava com TS2307 antes de chegar ao build.
-GATE_STEPS := code\:build code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:plays \
+GATE_STEPS := code\:build code\:verify test\:unit code\:lint-workflows test\:scripts gate\:forbidden gate\:secrets gate\:plays \
 	docs\:refs test\:stories test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
@@ -263,6 +263,17 @@ gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push
 # Falha se algum arquivo versionável tiver termo proibido (lista em base64).
 gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público
 	$(RUN) $(TOOLS_IMAGE) bash scripts/check-forbidden.sh
+
+# Varredura de segredos no histórico inteiro (gitleaks, imagem de versão fixa,
+# repositório montado só para leitura). `--redact` esconde o valor achado.
+# `SECRETS_SOURCE=<caminho>` aponta outro repositório (usado para provar que a
+# varredura reprova). Exceção de falso positivo: `.gitleaks.toml`, com o motivo.
+GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
+SECRETS_SOURCE ?= .
+gate\:secrets: ## Falha se o histórico do git tiver segredo (gitleaks)
+	docker run --rm -v $(abspath $(SECRETS_SOURCE)):/repo:ro -w /repo \
+	  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+	  $(GITLEAKS_IMAGE) git --redact --no-banner --verbose /repo
 
 # Story com `play` removida só passa se o commit que a remove citar o teste que
 # cobre o mesmo comportamento (REF padrão: origin/main).

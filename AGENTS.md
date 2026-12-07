@@ -33,11 +33,13 @@ demanda: **leia o guia antes de mexer na área dele**.
 - `.claude/`: agentes `impeccable-*`, hooks (formatam o arquivo editado e
   rodam `make check:fast` ao encerrar o turno, se a sessão alterou código) e
   as skills (lista gerada de `.claude/skills/` pelo `make docs:refs`):
+
 <!-- gerado:skills -->
 
-  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+`component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
 
 <!-- /gerado -->
+
 - `docs/`: `testing-policy.md` e os guias de `docs/agents/`.
 - `CONTRIBUTING.md`, `.github/`, `docker/` (imagem de ferramentas),
   `scripts/` (scripts da raiz) e o `Makefile` (a porta única de trabalho).
@@ -91,7 +93,8 @@ dia:
   estático, sem o dev (a verificação de fim de task, ~1 min); `make browser:cli ARGS="…"` é o
   navegador de agente para clicar, ler o snapshot e o console (skill
   `playwright-cli`; `make browser:down` no fim).
-- `make gate:forbidden` (termo proibido), `make gate:plays` (story com `play`
+- `make gate:forbidden` (termo proibido), `make gate:secrets` (segredo no
+  histórico, gitleaks), `make gate:plays` (story com `play`
   removida exige o teste que cobre citado no commit), `make docs:refs` (alvo
   do make e caminho citados nos guias existem; `ARGS=--write` regenera as
   listas geradas), `make gate:full` (o gate completo:

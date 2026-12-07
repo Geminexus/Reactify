@@ -15,6 +15,7 @@ nos hooks de git, na publicação ou na reextração do histórico.
 | `bootstrap-npm-package.mjs` | Primeira publicação do pacote, com token, e os comandos da tag para o host                                         | `make release:npm-bootstrap`                                          |
 | `extract-from-monorepo.sh`  | Reextrai o histórico do pacote do monorepo de origem                                                               | à mão (seção abaixo)                                                  |
 | `check-changeset.mjs`       | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                             | `make gate:changeset` (fora do `gate:full` até a publicação)          |
+| `.gitleaks.toml`            | Configuração do gitleaks: regras padrão e exceção de falso positivo, cada uma com o motivo                         | `make gate:secrets` (no `gate:full`, depois do `gate:forbidden`)      |
 | `test-durations.mjs`        | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                              | `make test-durations`                                                 |
 | `*.test.mjs`                | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs` e `bootstrap-npm-package.mjs`, sem rede | `make test:scripts`                                                   |
 
@@ -35,7 +36,11 @@ em [`site-de-docs.md`](site-de-docs.md)).
   novo stage) e roda o lint só neles, cada um com o config do pacote dele
   (`scripts/lint-files.sh`): o arquivo pela metade de outro agente na mesma
   árvore não reprova o seu commit; o `commit-msg` passa a mensagem pelo gate de
-  termos; o `pre-push` roda `make gate:full`.
+  termos; o `pre-push` roda `make gate:full`, que inclui a varredura de
+  segredos no histórico (`make gate:secrets`, gitleaks em container com a
+  imagem de versão fixa; `SECRETS_SOURCE=<caminho>` aponta outro repositório).
+  Falso positivo vai para o `.gitleaks.toml`, com o motivo; achado real não se
+  esconde: o dono decide o que fazer com o histórico.
 - O hook de Stop do agente (`.claude/hooks/verify-on-stop.sh`) roda
   `make check:fast PATHS=…` só nos arquivos que a sessão principal editou e não
   commitou. Espera a fila no máximo 60 s e o ciclo 270 s (o hook tem 300 s);
