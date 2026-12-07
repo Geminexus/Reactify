@@ -91,3 +91,4 @@ Primeira versão pública do kit de UI para React: componentes, tema e vitrine, 
 - Tokens de cor, tipografia, raio, sombra e movimento nos temas claro e escuro, com os pares texto e fundo em AA.
 - Densidade, foco e breakpoints em CSS, e o vocabulário de props comum: `variant`, `color`, `density` e `rounded`.
 - Customização num formato só: `className`, `classNames`, `slots` e `icons`; textos em `messages` (pt-BR e en-US).
+- Setup de tema: `themeScript` (script inline que evita o flash do tema antes de o provider montar), `ThemeScope` (uma subárvore num tema fixo, independente do app) e `useTheme` (o tema em vigor e como trocá-lo).
