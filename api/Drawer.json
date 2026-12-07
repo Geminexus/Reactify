@@ -1,0 +1,172 @@
+{
+  "name": "Drawer",
+  "description": "Painel lateral do shell: permanente, rail ou temporário, com `header`,\nconteúdo (a `nav` ou o `children`) e `footer`. Dentro do `AppShell`, a\nDrawer `start` no celular vira temporária e abre e fecha pelo estado do\nshell (`useAppShell()`, `open`/`setOpen`), ignorando `mode`. A `end` faz o\nmesmo (`endOpen`/`setEndOpen`). A de `mode=\"temporary\"` segue o shell\ntambém no desktop. Na\ntemporária, clicar num link de dentro fecha. `mode`, `submenu`,\n`className` e `classNames` aceitam padrão pelo `KitDefaults` (chave\n`Drawer`).\n\nLarguras pelos tokens `--drawer-width` (16rem) e `--drawer-rail-width`\n(3.5rem); o rail expande por cima do conteúdo, em `--duration-base`, e\ntroca direto com movimento reduzido.\n\nGanchos de estilo do rail: `data-expanded` na raiz (presente enquanto o\npainel está aberto) e o grupo `group/drawer`, para o `classNames` reagir\ncom `group-data-expanded/drawer:`.\n\nNo desktop, a `start` também segue o botão da `AppBar` com\n`menuButton=\"always\"`, por um estado do shell para cada modo: o rail fica\nfixo expandido com `railPinned`, a permanente some com `startHidden` e a\ntemporária abre com `open`. A troca de breakpoint não leva um estado ao outro.\n\nO painel é contêiner de breakpoint: o `hide` e os valores por breakpoint do\nconteúdo seguem a largura dele (`breakpointsOf=\"screen\"` volta à tela). O\n`hide` da própria Drawer vale na permanente e no rail; a temporária aberta\nnunca se esconde.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "location",
+      "type": "DrawerLocation",
+      "resolvedType": "\"start\" | \"end\"",
+      "default": "\"start\"",
+      "description": "Lado da tela. Padrão: `start`. Dentro do `AppShell`, as duas seguem o shell no celular.",
+      "required": false
+    },
+    {
+      "name": "mode",
+      "type": "Responsive<DrawerMode>",
+      "resolvedType": "DrawerMode | Partial<Record<KitBreakpointName | \"mobile\", DrawerMode>>",
+      "default": "\"permanent\"",
+      "description": "Padrão: `permanent`. Aceita um valor por breakpoint\n(`{ base: \"rail\", xl: \"permanent\" }`): vale o do maior breakpoint ativo,\nda tela ou do contêiner em volta (um painel do `SplitLayout`, um cartão).\n`{ mobile: \"temporary\" }` vale no celular e, acima, o padrão (o do\n`KitDefaults` ou `permanent`). Resolvido por JS, porque troca o painel\nfixo pela sobreposição: no servidor vale o da `base`, e a troca acontece\nna hidratação. Dentro do `AppShell`, no celular, a `start` e a `end`\nviram `temporary`.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "expandOnHover",
+      "type": "boolean",
+      "default": "true",
+      "description": "No rail, se o hover expande o painel. Padrão: `true`. Com `false`, só o\nfoco e o botão expandem (o teclado continua chegando nos itens).",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Na temporária, se está aberta; no rail, se a expansão está fixa (empurra\no conteúdo). Na permanente, ignorado. Sem ela, estado interno.\n\nDentro do `AppShell` o estado mora no shell, e um `open` controlado é\nempurrado para ele quando muda: o da temporária vai para `open` (`start`)\nou `endOpen` (`end`), em qualquer largura; o do rail `start`, no desktop,\nvai para `railPinned`. No celular, onde toda drawer do shell vira\ntemporária, só a de modo `temporary` empurra: o `open` do rail ou da\npermanente não abre a temporária do celular.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Estado inicial do `open` sem controle. Padrão: `false`. Dentro do\n`AppShell`, só o rail `start` o lê, no desktop: fixa a expansão na\nprimeira vez. A temporária do shell começa fechada.",
+      "required": false
+    },
+    {
+      "name": "header",
+      "type": "ReactNode | ((state: DrawerRenderState) => ReactNode)",
+      "resolvedType": "((state: DrawerRenderState) => ReactNode) | boolean | string | number | bigint | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Topo (a logo). Vai num `div`, nunca num `<header>`. Função: recebe\n`{ collapsed }` para trocar o conteúdo no rail recolhido (a linha centraliza\ne perde o `px`).",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode | ((state: DrawerRenderState) => ReactNode)",
+      "resolvedType": "((state: DrawerRenderState) => ReactNode) | boolean | string | number | bigint | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Rodapé (o usuário). Função: como no `header`.",
+      "required": false
+    },
+    {
+      "name": "nav",
+      "type": "NavConfig",
+      "resolvedType": "readonly NavSection[]",
+      "description": "A navegação por config; no lugar dela, o `children`. A `start` dentro do\n`AppShell` sem `children` usa a `nav` dele quando não passa a própria.",
+      "required": false
+    },
+    {
+      "name": "activeId",
+      "type": "string",
+      "description": "`id` do item da página aberta. Sem ele, o do `AppShell` (quando a `nav`\nvem dele) ou o item cujo `href` casa o `currentPath` do `KitProvider`.",
+      "required": false
+    },
+    {
+      "name": "submenu",
+      "type": "\"flyout\" | \"accordion\"",
+      "default": "\"accordion\"",
+      "description": "Como o grupo da `nav` abre os filhos. Padrão: `accordion`. Sem a prop,\nvalem o da chave `Drawer` e, depois, o da chave `NavList` dos padrões.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome da navegação e título da temporária (este, só para leitor de tela).\nPadrão: a mensagem `mainNavigation` do kit, que só serve à navegação do\napp: a drawer `end` (detalhes, filtros) deve passar o próprio\n(`\"Detalhes do pedido\"`).\n\nPermanente e rail são `aside` (região `complementary`), com este nome\n(ou o padrão) também no `aside`; um `aria-label` próprio o substitui. Com\nduas na mesma tela, dê a cada uma um nome distinto, para as regiões não\nterem o mesmo nome.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras da raiz (o `aside`, ou o painel da temporária).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "DrawerClassNames",
+      "resolvedType": "Partial<Record<\"footer\" | \"header\" | \"content\" | \"railToggle\", string>> & Partial<Record<\"nav\" | \"item\" | \"sectionLabel\" | \"submenu\", ClassNameValue<NavListClassState>>>",
+      "description": "Classes por parte (`drawerParts`); somam às do kit. As partes da lista\n(`nav`, `sectionLabel`, `item`, `submenu`) aceitam também função do\nestado (`NavListClassState`), como na `NavList`:\n`{ item: ({ active }) => (active ? \"text-primary\" : undefined) }`.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo livre no lugar da `nav` (detalhes, filtros).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "breakpointsOf",
+      "type": "\"screen\" | \"container\"",
+      "description": "De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).\n`\"container\"` (o padrão aqui) é a largura desta peça: o elemento ganha\n`@container`, e as variantes `@kit-md:` do conteúdo a consultam;\n`\"screen\"` faz o conteúdo seguir a tela, como fora dela. O `mobile` segue\nsempre a tela. O `hide` da própria peça segue o escopo de fora.",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Avisa toda mudança de `open`: a feita pela drawer (botão, Esc, link) e,\ndentro do `AppShell`, a que vem do shell (o botão da `AppBar`, o\n`setEndOpen(true)` do app, a volta ao desktop que fecha a temporária).\nUm `open` controlado que muda não é avisado de volta."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "header",
+    "content",
+    "footer",
+    "railToggle",
+    "nav",
+    "sectionLabel",
+    "item",
+    "submenu"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-mode",
+      "values": [
+        "temporary",
+        "permanent",
+        "rail"
+      ],
+      "when": "O modo em uso (`mode`, já resolvido por breakpoint)."
+    },
+    {
+      "part": "root",
+      "attr": "data-expanded",
+      "when": "Rail aberto: fixado ou com o ponteiro em cima."
+    },
+    {
+      "part": [
+        "root",
+        "railToggle"
+      ],
+      "attr": "data-pinned",
+      "when": "Rail fixado aberto; o botão `railToggle` leva o mesmo atributo."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "DrawerClassNames",
+    "DrawerLocation",
+    "DrawerMode",
+    "DrawerRenderState",
+    "HideValue",
+    "NavConfig",
+    "Responsive"
+  ]
+}

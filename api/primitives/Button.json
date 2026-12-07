@@ -1,0 +1,30 @@
+{
+  "name": "Button",
+  "description": "Primitivo: o botão do Base UI com as variantes próprias dos primitivos\n(`default`, `outline`, `ghost`…), fora do vocabulário do kit. Código novo\nusa o `Button` de `components/actions/button` (`variant`, `color`,\n`loading`, sucesso); este atende os outros primitivos e quem precisa só da\ncaixa clicável.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"lg\" | \"default\" | \"xs\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

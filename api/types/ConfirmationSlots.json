@@ -1,0 +1,24 @@
+{
+  "id": "ConfirmationSlots",
+  "name": "ConfirmationSlots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Conteúdo por parte da confirmação. Em `title`, `cancel` e `confirm`, que dão\no nome acessível, \"sem conteúdo\" não vale: slot que desenha vazio (`null`,\n`false`, `\"\"`) cai no texto padrão. Em `description` e `confirmIcon`, `null`\ntira a parte.",
+  "definition": "type ConfirmationSlots = Slots<Record<ConfirmationPart, ConfirmationVars>>;",
+  "types": [
+    "ConfirmationPart",
+    "ConfirmationVars",
+    "Slots"
+  ],
+  "usedIn": [
+    {
+      "path": "Confirmation",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ConfirmationProps"
+  ]
+}

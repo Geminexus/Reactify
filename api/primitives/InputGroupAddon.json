@@ -1,0 +1,22 @@
+{
+  "name": "InputGroupAddon",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "align",
+      "type": "\"inline-end\" | \"inline-start\" | \"block-start\" | \"block-end\" | null",
+      "default": "\"inline-start\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

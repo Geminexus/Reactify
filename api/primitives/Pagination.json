@@ -1,0 +1,14 @@
+{
+  "name": "Pagination",
+  "description": "Primitivo: paginação por partes (`PaginationContent`, `PaginationItem`,\n`PaginationLink`, `PaginationPrevious`, `PaginationNext`,\n`PaginationEllipsis`). Prefira o `Pagination` de\n`components/navigation/pagination`, que calcula as páginas à vista; use o\nprimitivo para uma paginação montada à mão.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

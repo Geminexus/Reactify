@@ -1,0 +1,13 @@
+{
+  "id": "CollectionState",
+  "name": "CollectionState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de uma coleção (lista ou tabela): página, tamanho, ordem, filtros e\nbusca. É o que o app liga à URL, se quiser.",
+  "definition": "interface CollectionState {\n  /** Página atual, a partir de 1. */\n  page: number;\n  pageSize: number;\n  sort?: { id: string; desc: boolean };\n  /** Os valores dos filtros pela chave (o `id` do campo, ou a propriedade do item). */\n  filters: Record<string, unknown>;\n  /** Texto da busca. */\n  search?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "TableState"
+  ]
+}

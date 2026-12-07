@@ -1,0 +1,20 @@
+{
+  "id": "SaveBarPart",
+  "name": "SaveBarPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SaveBarPart =\n  | \"indicator\"\n  | \"text\"\n  | \"actions\"\n  | \"discard\"\n  | \"save\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SaveBar",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "SaveBarProps"
+  ]
+}

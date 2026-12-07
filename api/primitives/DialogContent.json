@@ -1,0 +1,35 @@
+{
+  "name": "DialogContent",
+  "description": "O popup do diálogo, com o fundo (`DialogOverlay`) que ele desenha por\ndentro. `className` vai no popup; `classNames.backdrop`, no fundo, que não\né parte que se monta à mão aqui.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "showCloseButton",
+      "type": "boolean",
+      "default": "true",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<DialogContentPart>",
+      "resolvedType": "{ backdrop?: string | undefined; }",
+      "description": "Classes do elemento interno (`dialogContentParts`): o fundo.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "backdrop"
+  ],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "DialogContentPart"
+  ]
+}

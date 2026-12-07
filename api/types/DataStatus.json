@@ -1,0 +1,13 @@
+{
+  "id": "DataStatus",
+  "name": "DataStatus",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Fase de uma busca de dados: carregando, falhou ou carregou.",
+  "definition": "type DataStatus = \"pending\" | \"error\" | \"success\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataStateInput"
+  ]
+}

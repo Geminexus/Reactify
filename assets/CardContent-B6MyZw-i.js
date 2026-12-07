@@ -1,0 +1,1 @@
+var e={name:`CardContent`,description:``,import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`react`],types:[],highlight:{}};export{e as default};

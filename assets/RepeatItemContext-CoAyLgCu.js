@@ -1,0 +1,6 @@
+var e={id:`RepeatItemContext`,name:`RepeatItemContext`,kind:`interface`,import:`@geminexus/reactify`,description:`O item e a posição dele (de 0), o que o título e as ações do item recebem.`,definition:`interface RepeatItemContext<T> {
+  /** Posição do item na lista, de 0. */
+  index: number;
+  /** Os valores atuais do item (acompanham a digitação). */
+  item: T;
+}`,types:[],usedIn:[],usedByTypes:[`RepeatItemActions`,`RepeatOf`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`RepeatItemContext`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`T`,light:`#702C00`,dark:`#FFA657`},{text:`> {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Posição do item na lista, de 0. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`index`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Os valores atuais do item (acompanham a digitação). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`item`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`T`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

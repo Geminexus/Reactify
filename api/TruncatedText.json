@@ -1,0 +1,67 @@
+{
+  "name": "TruncatedText",
+  "description": "Texto que trunca quando não cabe: em uma linha (padrão) ou em `lines`\nlinhas. Cortado, o tooltip com o texto inteiro abre no mouse e no foco (o\n`<span>` vira parada de Tab só quando cortado); inteiro, nada muda. O texto\ncompleto fica sempre no DOM para o leitor de tela. Funciona solto ou dentro\nde um `TruncatedTextGroup`. As props nativas do `<span>` seguem para ele.\n\n`className` e `classNames` aceitam padrão pelo `KitProvider` e pelo\n`KitDefaults` (chave `TruncatedText`) e somam às da instância. A parte\n`tooltip` (`truncatedTextParts`) é o balão; o texto fica no `className`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "text",
+      "type": "string",
+      "description": "O texto inteiro: é o que aparece no tooltip e, sem `children`, o que se\ndesenha e se mede.",
+      "required": true
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo desenhado no lugar do texto (o termo da busca em destaque, um\ntrecho em negrito). É ele que o leitor de tela lê (o elemento não tem nome\npróprio), e o `text` segue no tooltip e na medida: precisa dizer o mesmo\nque `text`, só com formatação (como `<mark>`). Trocar `children` exige\ntrocar `text` junto.",
+      "required": false
+    },
+    {
+      "name": "lines",
+      "type": "number",
+      "default": "1",
+      "description": "Quantas linhas mostrar antes de cortar com reticências. Padrão `1`; com\nmais, o texto quebra e o corte é na altura (descrição num cartão).",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras no elemento que trunca (largura máxima, tipografia).",
+      "required": false
+    },
+    {
+      "name": "render",
+      "type": "ReactElement",
+      "description": "Elemento a desenhar no lugar do `<span>` (um link, o título de uma peça):\nele é que trunca, recebe o foco quando cortado e abre o tooltip.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TruncatedTextPart>",
+      "resolvedType": "{ tooltip?: string | undefined; }",
+      "description": "Classes por parte (`truncatedTextParts`): `tooltip`, o balão com o texto inteiro.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "tooltip"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "TruncatedTextPart"
+  ]
+}

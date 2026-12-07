@@ -1,0 +1,18 @@
+{
+  "id": "ActionBarPart",
+  "name": "ActionBarPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ActionBarPart = \"start\" | \"action\" | \"primary\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

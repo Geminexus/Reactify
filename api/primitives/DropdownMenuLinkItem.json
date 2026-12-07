@@ -1,0 +1,29 @@
+{
+  "name": "DropdownMenuLinkItem",
+  "description": "Item que navega: um `<a>` no menu, com a mesma aparência do item.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "inset",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"default\" | \"destructive\"",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

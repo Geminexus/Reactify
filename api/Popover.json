@@ -1,0 +1,111 @@
+{
+  "name": "Popover",
+  "description": "Painel flutuante ancorado a um botão, com título opcional. Guarda o próprio\nestado: o `trigger` abre, e o conteúdo em função fecha (`{ close }`).\n\nPartes (`popoverParts`): `header` (o cabeçalho), `title` e `description`.\nO painel, e a largura dele, seguem no `className` (`w-96` troca o `w-72`\ndo kit). Na chave `Popover` do `KitProvider.defaults` e do `KitDefaults`,\n`offset` vale como padrão e `className` e `classNames` somam às da\ninstância.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "trigger",
+      "type": "ReactElement",
+      "description": "O botão que abre o popover.",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Título e nome acessível do painel. Sem título, não há cabeçalho: passe `label`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível do painel quando não há `title` (uma paleta de cores, um\nseletor). Sem `title` nem `label`, avisa em desenvolvimento.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Frase de apoio sob o título.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode | ((controls: PopoverControls) => ReactNode)",
+      "resolvedType": "((controls: PopoverControls) => ReactNode) | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Conteúdo do painel, abaixo do cabeçalho. Em função, recebe `{ close }`:\n`{({ close }) => <Button onClick={close}>Aplicar</Button>}`.",
+      "required": false
+    },
+    {
+      "name": "side",
+      "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+      "default": "\"bottom\"",
+      "description": "Lado do botão em que o painel abre (troca sozinho sem espaço). Padrão: `bottom`.",
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"start\" | \"center\" | \"end\"",
+      "default": "\"start\"",
+      "description": "Alinhamento do painel no lado escolhido. Padrão: `start`.",
+      "required": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "description": "Distância, em px, entre o botão e o painel. Padrão: a do primitivo (4).",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Controlado. Sem `open`, o popover guarda o próprio estado.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Estado inicial sem `open`. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "openOnHover",
+      "type": "boolean",
+      "default": "false",
+      "description": "Abre também ao passar o mouse no botão, com o atraso do `Tooltip` (a\nchave `Tooltip.delay` dos padrões, ou 300 ms). O clique continua\nabrindo, e no toque só ele vale. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras no painel (o popup); vencem as do kit no merge. A largura\nvai aqui: `w-96` troca o `w-72` padrão.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<PopoverPart>",
+      "resolvedType": "{ header?: string | undefined; title?: string | undefined; description?: string | undefined; }",
+      "description": "Classes por parte (`popoverParts`): `header`, `title` e `description`.\nA parte que não aparece (a descrição sem texto) não recebe classe.",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (botão, Esc, clique fora, `close()`)."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "header",
+    "title",
+    "description"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "PopoverControls",
+    "PopoverPart"
+  ]
+}

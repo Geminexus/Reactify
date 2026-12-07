@@ -1,0 +1,18 @@
+{
+  "id": "ChipClassState",
+  "name": "ChipClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que a função de cada parte em `classNames` recebe, com os mesmos\nnomes dos `data-*` da raiz (`chipStates`): marcado (`selected`),\nbloqueado (`disabled`) e em andamento (`loading`). Fora do chip clicável,\n`selected` e `disabled` são sempre `false`.",
+  "definition": "interface ChipClassState {\n  selected: boolean;\n  disabled: boolean;\n  loading: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Chip",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

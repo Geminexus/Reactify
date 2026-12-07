@@ -1,0 +1,1 @@
+import{t as e}from"./file-field-Bz5YOIcV.js";import{bn as t}from"./base-ui-D1DvZW_E.js";var n=t();function r(){return(0,n.jsx)(e,{className:`w-full max-w-md`,label:`Fotos da avaria na entrega`,multiple:!0,accept:`image/*`,maxSize:2e6,maxFiles:3,hint:`Até 3 fotos, de até 2 MB cada.`})}export{r as default};

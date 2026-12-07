@@ -1,0 +1,18 @@
+{
+  "id": "MarkdownPart",
+  "name": "MarkdownPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type MarkdownPart =\n  | \"a\"\n  | \"blockquote\"\n  | \"code\"\n  | \"del\"\n  | \"em\"\n  | \"h1\"\n  | \"h2\"\n  | \"h3\"\n  | \"h4\"\n  | \"h5\"\n  | \"h6\"\n  | \"hr\"\n  | \"img\"\n  | \"li\"\n  | \"ol\"\n  | \"p\"\n  | \"strong\"\n  | \"table\"\n  | \"td\"\n  | \"th\"\n  | \"thead\"\n  | \"tr\"\n  | \"ul\"\n  | \"codeBlock\"\n  | \"taskCheckbox\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Markdown",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "EmptyConfig",
+  "name": "EmptyConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que um estado vazio mostra: o que falta, por quê, e a ação que resolve.",
+  "definition": "interface EmptyConfig {\n  icon?: ReactNode;\n  title: string;\n  description?: string;\n  action?: EmptyAction;\n}",
+  "types": [
+    "EmptyAction"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "empty",
+        "emptyFiltered"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "empty"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "empty",
+        "slots.empty"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "QueryStateSlots"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "FieldOption",
+  "name": "FieldOption",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Opção de select, radio e autocomplete. O `value` é o que vai no formulário.",
+  "definition": "interface FieldOption {\n  value: FieldOptionValue;\n  label: string;\n  /** Texto de apoio sob o rótulo da opção, em `text-meta`. */\n  description?: string;\n  /** Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. */\n  disabled?: boolean;\n  /**\n   * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam\n   * juntas num `role=\"group\"` com esse nome, na ordem da primeira aparição.\n   * O radio e o autocomplete não agrupam.\n   */\n  group?: string;\n}",
+  "types": [
+    "FieldOptionValue"
+  ],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "filter",
+        "loadOptions",
+        "loadOption",
+        "renderItem"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AutocompleteSource",
+    "FieldConfig",
+    "FieldOptions"
+  ]
+}

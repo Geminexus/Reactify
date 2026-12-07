@@ -1,0 +1,18 @@
+{
+  "id": "AppBarPart",
+  "name": "AppBarPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AppBarPart =\n  | \"title\"\n  | \"content\"\n  | \"actions\"\n  | \"menuButton\"\n  | \"brand\"\n  | \"endButton\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

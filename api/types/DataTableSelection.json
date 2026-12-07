@@ -1,0 +1,22 @@
+{
+  "id": "DataTableSelection",
+  "name": "DataTableSelection",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A seleção de linhas da `DataTable`.\n\nOs ids marcados persistem ao trocar de página e de ordem, nos dois modos.\nTrocar os filtros pela tabela poda: no modo `client`, ficam só os ids que\ncasam com os filtros novos (limpar o filtro depois não devolve os que\nsaíram); no `server`, que só conhece a página, a seleção se esvazia. O\ntexto filtrado fora do painel entra com uma pausa (debounce), e cada valor\nque assenta poda: digitar e apagar perde o que não casou com o meio do\ncaminho.\n\nO que a barra conta e o que `bulkActions` recebe é o conjunto efetivo: no\n`client`, os marcados que estão em `items` e passam nos filtros (inclusive\nfiltro trocado por fora, pela URL ou pelo voltar); no `server`, os\nmarcados, mesmo de outras páginas, e filtro trocado por fora também esvazia\na seleção (controlada: o kit chama `onSelectedChange([])`). No `server` a\ntabela não sabe que uma linha foi apagada: a ação que apaga chama `helpers.clear()`.\n\nNa linha: com alguma linha marcada (ou sem `onItemClick` nem `itemHref`),\nclicar nela marca ou desmarca; sem nenhuma marcada, o clique abre\n(`onItemClick`, ou segue o `itemHref`).\nPelo teclado, a linha focada marca ou desmarca com Espaço e abre com Enter.\nAs linhas da página são uma parada de Tab só (a última focada; as setas,\nHome e End andam entre elas), a caixa e o radio ficam fora do Tab, e cada\n`<tr>` tem `aria-selected`. No cartão (abaixo de `@2xl`), onde não há\ncabeçalho, \"Selecionar todas desta página\" fica no começo do resumo. A linha marcada no `multiple`\nganha o fundo do `tonal` da primária e um fio à esquerda\n(`--data-table-selected-rail`, 3px); no `single`, contorno da primária e\nelevação leve. A barra de lote é uma ilha do tema oposto, presa embaixo\nenquanto a tabela passa da tela: 12px acima do rodapé fixo (e da\n`mobileNav`, no celular).",
+  "definition": "type DataTableSelection<R = unknown> = SelectionIds & {\n  /** Os ids marcados de início, sem controlar (ignorado com `selected`). */\n  defaultSelected?: readonly string[];\n  /**\n   * Quais linhas se marcam (padrão: todas). A linha travada tem a caixa (ou o\n   * radio) desabilitada, o clique nela não marca, e o \"Selecionar todas desta\n   * página\" e o \"Selecionar os N\" a deixam de fora. Um id travado que já\n   * vem em `selected` ou `defaultSelected` continua marcado e vai ao lote; só\n   * o \"Limpar seleção\" (ou o app) o tira.\n   */\n  isSelectable?: (item: R) => boolean;\n  /**\n   * Até onde vai o \"Selecionar todas desta página\" (padrão `\"page\"`). Com\n   * `\"filtered\"`, depois de marcar a página inteira, o resumo do topo oferece\n   * \"Selecionar os N\": marca todas as linhas que passam nos filtros e na\n   * busca, de todas as páginas (só as que se marcam). Só no modo `client`: no\n   * `server` a tabela não conhece as outras páginas, avisa no console e fica\n   * na página.\n   */\n  strategy?: \"page\" | \"filtered\";\n  /**\n   * Com linha marcada, ou sem `onItemClick`, clicar na linha marca ou desmarca\n   * em vez de chamar o `onItemClick` (padrão `true`). `false` deixa o clique\n   * sempre abrir (sem `onItemClick`, o clique não faz nada); o Espaço continua\n   * marcando.\n   */\n  selectOnRowClick?: boolean;\n} & (\n    | {\n        /** Uma linha por vez: marcar outra troca; marcar a mesma desmarca. Sem barra de lote. */\n        mode: \"single\";\n        bulkActions?: never;\n      }\n    | {\n        /** Várias linhas, com a barra de lote (o padrão). */\n        mode?: \"multiple\";\n        /** As ações da barra, com o conjunto efetivo de ids. */\n        bulkActions: (ids: string[], helpers: BulkActionHelpers) => ActionConfig[];\n      }\n  );",
+  "types": [
+    "ActionConfig",
+    "BulkActionHelpers",
+    "SelectionIds"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "selection"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ButtonSizeName",
+  "name": "ButtonSizeName",
+  "kind": "type",
+  "internal": true,
+  "description": "Os tamanhos do botão: `sm`, `md` e `lg` com texto; `icon`, só o ícone.",
+  "definition": "type ButtonSizeName = \"sm\" | \"md\" | \"lg\" | \"icon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "AppShellVariant",
+  "name": "AppShellVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou\n`inset` (regiões viram painéis com borda e raio sobre um fundo neutro).",
+  "definition": "type AppShellVariant = \"flat\" | \"inset\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppShell",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

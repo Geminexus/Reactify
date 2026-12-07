@@ -1,0 +1,38 @@
+{
+  "id": "TriggerElement",
+  "name": "TriggerElement",
+  "kind": "type",
+  "internal": true,
+  "description": "Elemento que abre uma sobreposição (um `Button`): o `onClick` e o\n`aria-haspopup` dele são preservados.",
+  "definition": "type TriggerElement = ReactElement<{\n  onClick?: MouseEventHandler;\n  \"aria-haspopup\"?: AriaAttributes[\"aria-haspopup\"];\n}, string | import(\"react\").JSXElementConstructor<any>>;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "trigger"
+      ]
+    },
+    {
+      "path": "Confirmation",
+      "members": [
+        "trigger"
+      ]
+    },
+    {
+      "path": "Dialog",
+      "members": [
+        "trigger"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "trigger"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ConfirmationProps"
+  ]
+}

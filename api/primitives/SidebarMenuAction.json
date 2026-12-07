@@ -1,0 +1,23 @@
+{
+  "name": "SidebarMenuAction",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "showOnHover",
+      "type": "boolean",
+      "default": "false",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

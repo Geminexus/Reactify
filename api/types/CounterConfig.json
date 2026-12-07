@@ -1,0 +1,13 @@
+{
+  "id": "CounterConfig",
+  "name": "CounterConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface CounterConfig {\n  /**\n   * Contador de caracteres sob o campo: `true` mostra quantos há; um número\n   * mostra \"atual/máximo\". Só mostra: o limite em si é regra do schema\n   * (`max`), e o campo não corta a digitação. Acima do número, o contador\n   * fica `text-destructive` e leva `data-over`.\n   */\n  counter?: boolean | number;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

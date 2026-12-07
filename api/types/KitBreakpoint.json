@@ -1,0 +1,39 @@
+{
+  "id": "KitBreakpoint",
+  "name": "KitBreakpoint",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type KitBreakpoint = \"sm\" | \"md\" | \"lg\" | \"xl\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppShell",
+      "members": [
+        "mobileBreakpoint"
+      ]
+    },
+    {
+      "path": "KitProvider",
+      "members": [
+        "display"
+      ]
+    },
+    {
+      "path": "SplitLayout",
+      "members": [
+        "stackBelow"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "collapse"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "KitBreakpointName",
+    "TableFiltersProps"
+  ]
+}

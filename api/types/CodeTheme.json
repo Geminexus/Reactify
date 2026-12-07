@@ -1,0 +1,20 @@
+{
+  "id": "CodeTheme",
+  "name": "CodeTheme",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Tema do realce: um para o modo claro e outro para o escuro. O shiki colore\npor token de gramática, e só o tema sabe essas cores; por isso o tema é uma\nprop configurável, não um token do kit. O AA das cores de um tema próprio\nsobre a superfície do bloco é de quem o escolhe.\n\nOs loaders precisam ter identidade estável (constante de módulo): cada\nloader novo carrega o tema de novo e recolore o bloco.\n\nO tema precisa ter `name`, e um `name` só dele: o shiki registra o tema por\nesse nome, num registro único para o app. Dois temas diferentes com o mesmo\n`name` colidem (vale o último carregado), e um tema sem `name` não carrega\n(o bloco fica sem cor).",
+  "definition": "interface CodeTheme {\n  light: CodeThemeLoader;\n  dark: CodeThemeLoader;\n}",
+  "types": [
+    "CodeThemeLoader"
+  ],
+  "usedIn": [
+    {
+      "path": "CodeBlock",
+      "members": [
+        "theme"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

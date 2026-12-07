@@ -1,0 +1,1 @@
+var e={name:`CalendarDayButton`,description:``,import:`@geminexus/reactify/primitives`,props:[{name:`holiday`,type:`string`,description:``,required:!1}],events:[],slots:[],parts:[],states:[],inherits:[`react`,`react-day-picker`],types:[],highlight:{string:[[{text:`string`,light:`#023B95`,dark:`#79C0FF`}]]}};export{e as default};

@@ -1,0 +1,18 @@
+{
+  "id": "ActionMenuPart",
+  "name": "ActionMenuPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ActionMenuPart =\n  | \"popup\"\n  | \"separator\"\n  | \"icon\"\n  | \"item\"\n  | \"reason\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionMenu",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Toggle",
+  "description": "Primitivo: botão que fica pressionado ou solto (`aria-pressed`) do Base UI,\ncomo negrito num editor. O kit não tem componente equivalente: use o\nprimitivo direto (com o `ButtonGroup` para um grupo).",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"outline\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"lg\" | \"default\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

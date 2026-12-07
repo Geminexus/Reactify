@@ -1,0 +1,30 @@
+{
+  "name": "MessageScrollerButton",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\" | null",
+      "default": "\"secondary\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"lg\" | \"default\" | \"xs\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+      "default": "\"icon-sm\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@shadcn/react",
+    "react"
+  ],
+  "types": []
+}

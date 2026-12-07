@@ -1,0 +1,21 @@
+{
+  "id": "ConfirmationPart",
+  "name": "ConfirmationPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ConfirmationPart =\n  | \"title\"\n  | \"error\"\n  | \"description\"\n  | \"confirm\"\n  | \"cancel\"\n  | \"confirmIcon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Confirmation",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ConfirmationProps",
+    "ConfirmationSlots"
+  ]
+}

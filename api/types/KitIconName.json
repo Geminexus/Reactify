@@ -1,0 +1,13 @@
+{
+  "id": "KitIconName",
+  "name": "KitIconName",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O papel de um ícone do kit (um dos `kitIconNames`).",
+  "definition": "type KitIconName =\n  | \"clear\"\n  | \"calendar\"\n  | \"file\"\n  | \"menu\"\n  | \"search\"\n  | \"filter\"\n  | \"loading\"\n  | \"upload\"\n  | \"success\"\n  | \"hide\"\n  | \"close\"\n  | \"next\"\n  | \"separator\"\n  | \"show\"\n  | \"copy\"\n  | \"info\"\n  | \"warning\"\n  | \"danger\"\n  | \"columns\"\n  | \"expand\"\n  | \"first\"\n  | \"prev\"\n  | \"last\"\n  | \"more\"\n  | \"submenu\"\n  | \"sidebar\"\n  | \"check\"\n  | \"dropdown\"\n  | \"scrollUp\"\n  | \"scrollDown\"\n  | \"scrollToEnd\"\n  | \"pin\"\n  | \"fieldError\"\n  | \"retry\"\n  | \"increment\"\n  | \"decrement\"\n  | \"add\"\n  | \"delete\"\n  | \"moveUp\"\n  | \"moveDown\"\n  | \"sortAscending\"\n  | \"sortDescending\"\n  | \"sortable\"\n  | \"clearFilters\"\n  | \"trendUp\"\n  | \"trendDown\"\n  | \"trendFlat\"\n  | \"forbidden\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitIcons"
+  ]
+}

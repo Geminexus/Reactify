@@ -1,0 +1,13 @@
+{
+  "id": "Item",
+  "name": "Item",
+  "kind": "type",
+  "internal": true,
+  "description": "",
+  "definition": "type Item<V extends FieldValues, K extends ArrayPath<V>> = FieldArray<V, K>;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "RepeatOf"
+  ]
+}

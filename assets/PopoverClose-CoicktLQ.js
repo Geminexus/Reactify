@@ -1,0 +1,1 @@
+var e={name:`PopoverClose`,description:"Fecha o popover ao clicar; com `render`, vira o botão do conteúdo (`render={<Button />}`).",import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`@base-ui/react`,`react`],types:[],highlight:{}};export{e as default};

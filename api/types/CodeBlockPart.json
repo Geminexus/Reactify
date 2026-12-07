@@ -1,0 +1,18 @@
+{
+  "id": "CodeBlockPart",
+  "name": "CodeBlockPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type CodeBlockPart =\n  | \"header\"\n  | \"title\"\n  | \"line\"\n  | \"content\"\n  | \"actions\"\n  | \"copy\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "CodeBlock",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

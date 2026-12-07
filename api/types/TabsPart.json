@@ -1,0 +1,20 @@
+{
+  "id": "TabsPart",
+  "name": "TabsPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TabsPart = \"panel\" | \"list\" | \"tab\" | \"count\" | \"scrollButton\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tabs",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TabsProps"
+  ]
+}

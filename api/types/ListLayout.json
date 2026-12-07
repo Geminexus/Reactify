@@ -1,0 +1,18 @@
+{
+  "id": "ListLayout",
+  "name": "ListLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ListLayout = \"simple\" | \"media\" | \"grid\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,28 @@
+{
+  "name": "TooltipContent",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "classNames",
+      "type": "ClassNames<TooltipContentPart>",
+      "resolvedType": "{ arrow?: string | undefined; }",
+      "description": "Classes de elemento interno que não é parte exportada (`tooltipContentParts`): a seta.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "arrow"
+  ],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "TooltipContentPart"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ButtonToggleItem",
+  "name": "ButtonToggleItem",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um item do `ButtonToggle`: o valor, o rótulo, o ícone e o bloqueio.",
+  "definition": "interface ButtonToggleItem {\n  /** Valor que entra na lista do grupo quando o item está marcado. Único no grupo. */\n  value: string;\n  /** Rótulo do item. Com `iconOnly`, vira o nome acessível e a dica. */\n  label: string;\n  /** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */\n  icon?: ReactNode;\n  /**\n   * Bloqueia o item. `true` o tira das setas. Texto não vazio é o motivo: o\n   * item segue nas setas e não tem `aria-disabled` (o grupo o pularia); o\n   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível\n   * anuncia \"Indisponível: <motivo>\" (`unavailableReason` das mensagens).\n   */\n  disabled?: boolean | string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

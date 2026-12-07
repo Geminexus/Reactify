@@ -1,0 +1,20 @@
+{
+  "id": "CommandGroupConfig",
+  "name": "CommandGroupConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface CommandGroupConfig {\n  /** Chave estável do grupo. */\n  id: string;\n  label: string;\n  items: ReadonlyArray<CommandItemConfig>;\n}",
+  "types": [
+    "CommandItemConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "groups"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,14 @@
+{
+  "name": "InputGroup",
+  "description": "Primitivo: campo com peças encostadas (`InputGroupAddon` antes ou depois,\n`InputGroupButton`, `InputGroupText`, `InputGroupInput`,\n`InputGroupTextarea`) numa moldura só. Num formulário, prefira os campos do\nFormBuilder, que já têm `prefix`/`suffix`, ícones e \"Limpar\" na moldura;\nuse o primitivo para um campo de busca ou um compositor fora de formulário.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

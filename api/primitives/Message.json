@@ -1,0 +1,22 @@
+{
+  "name": "Message",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "default": "\"start\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

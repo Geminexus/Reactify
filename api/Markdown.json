@@ -1,0 +1,167 @@
+{
+  "name": "Markdown",
+  "description": "Markdown (mensagem de conversa, descrição de produto, arquivo .md). É o\núnico renderizador do kit; quem exibe texto em stream compõe esta peça.\n\nHTML cru no texto não é executado: sai como texto (sem `rehype-raw`), e\nlinks `javascript:` são descartados pela regra de URL do `react-markdown`.\nImagem só carrega da mesma origem ou de `allowedImageOrigins`; a de fora vira\nlink. A origem da tela é lida depois da montagem: o primeiro render é igual\nno servidor e no cliente.\nOs links passam pelo `linkRenderer` do `KitProvider` (o router do app); o\nexterno abre em nova aba com `rel=\"noreferrer noopener\"` (ver `externalLinks`).\n\n`className`, `classNames`, `slots` e `externalLinks` também vêm dos padrões\n(`Markdown` em `KitDefaults`): as classes somam, e cada slot do nível mais\nespecífico substitui os de fora.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "string",
+      "description": "O texto em Markdown (com GFM: tabelas, listas de tarefas, riscado).",
+      "required": true
+    },
+    {
+      "name": "streaming",
+      "type": "boolean",
+      "default": "false",
+      "description": "O texto ainda está chegando: o fim pela metade (cerca de código aberta,\ntabela sem a linha separadora) é tratado para não quebrar o layout nem\npiscar o que já apareceu.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras na raiz do texto (largura, margem).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<MarkdownPart>",
+      "resolvedType": "{ a?: string | undefined; blockquote?: string | undefined; code?: string | undefined; del?: string | undefined; em?: string | undefined; h1?: string | undefined; h2?: string | undefined; h3?: string | undefined; h4?: string | undefined; h5?: string | undefined; h6?: string | undefined; hr?: string | undefined; img?: string | undefined; li?: string | undefined; ol?: string | undefined; p?: string | undefined; strong?: string | undefined; table?: string | undefined; td?: string | undefined; th?: string | undefined; thead?: string | undefined; tr?: string | undefined; ul?: string | undefined; codeBlock?: string | undefined; taskCheckbox?: string | undefined; }",
+      "description": "Classes por elemento (`MarkdownPart`), somadas às do padrão. Em\n`codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na\n`<table>` (a moldura com rolagem fica em volta); a imagem de fora, que vira\nlink, recebe as de `a`.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<MarkdownSlotVars>",
+      "resolvedType": "{ h1?: Slot<ChildrenVars>; h2?: Slot<ChildrenVars>; h3?: Slot<ChildrenVars>; h4?: Slot<ChildrenVars>; h5?: Slot<ChildrenVars>; h6?: Slot<ChildrenVars>; p?: Slot<ChildrenVars & { task: boolean; }>; ul?: Slot<ChildrenVars>; ol?: Slot<ChildrenVars>; li?: Slot<ChildrenVars & { task: boolean; }>; a?: Slot<{ href?: string | undefined; children: ReactNode; }>; strong?: Slot<ChildrenVars>; em?: Slot<ChildrenVars>; del?: Slot<ChildrenVars>; blockquote?: Slot<ChildrenVars>; hr?: Slot<Record<string, never>>; code?: Slot<ChildrenVars>; codeBlock?: Slot<{ code: string; language?: string | undefined; }>; table?: Slot<ChildrenVars>; thead?: Slot<ChildrenVars>; tr?: Slot<ChildrenVars>; th?: Slot<ChildrenVars & { style?: CSSProperties | undefined; }>; td?: Slot<ChildrenVars & { style?: CSSProperties | undefined; }>; img?: Slot<{ src: string; alt: string; allowed: boolean; }>; taskCheckbox?: Slot<{ checked: boolean; }>; }",
+      "description": "Renderizador por elemento. **Exceção declarada do kit:** aqui o slot troca\no elemento inteiro, não só o conteúdo. Para embrulhar sem perder o padrão\n(rolagem da tabela, `rel` do link, regra de imagem, `<label>` da tarefa),\nchame `renderDefault()` dentro da função. `null` não desenha o elemento.\n\nEm `p` e `li`, quando `vars.task` é verdadeiro, chame `renderDefault()`:\nsem ele a caixa da tarefa perde o nome acessível. Em `img`, o padrão\nrespeita a regra de origem (imagem de fora vira link) e `vars.allowed` diz\na decisão; um slot que desenha a própria `<img>` assume esse risco.",
+      "required": false
+    },
+    {
+      "name": "allowedImageOrigins",
+      "type": "ReadonlyArray<string>",
+      "description": "Origens (`https://arquivos.exemplo.com`) de onde imagens podem carregar,\nalém da própria origem da tela. Imagem de outra origem vira link.",
+      "required": false
+    },
+    {
+      "name": "externalLinks",
+      "type": "MarkdownExternalLinks",
+      "resolvedType": "\"new-tab\" | \"same-tab\"",
+      "default": "\"new-tab\"",
+      "description": "Onde abre o link externo (com esquema, como `https://`): `\"new-tab\"`\n(padrão) abre em nova aba com `rel=\"noreferrer noopener\"`; `\"same-tab\"`\nabre na mesma. O link relativo (`/pedidos/42`) e o absoluto da origem da\ntela abrem sempre na mesma aba, pelo `linkRenderer` do `KitProvider` (o da\nmesma origem, depois da montagem: no servidor ele sai como externo).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "p",
+    "ul",
+    "ol",
+    "li",
+    "a",
+    "strong",
+    "em",
+    "del",
+    "blockquote",
+    "hr",
+    "code",
+    "codeBlock",
+    "table",
+    "thead",
+    "tr",
+    "th",
+    "td",
+    "img",
+    "taskCheckbox"
+  ],
+  "slotTypes": {
+    "h1": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "h2": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "h3": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "h4": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "h5": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "h6": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "p": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars & { task: boolean; }>",
+    "ul": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "ol": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "li": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars & { task: boolean; }>",
+    "a": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ href?: string | undefined; children: ReactNode; }>",
+    "strong": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "em": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "del": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "blockquote": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "hr": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<Record<string, never>>",
+    "code": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "codeBlock": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ code: string; language?: string | undefined; }>",
+    "table": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "thead": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "tr": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars>",
+    "th": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars & { style?: CSSProperties | undefined; }>",
+    "td": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChildrenVars & { style?: CSSProperties | undefined; }>",
+    "img": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ src: string; alt: string; allowed: boolean; }>",
+    "taskCheckbox": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ checked: boolean; }>"
+  },
+  "parts": [
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "p",
+    "ul",
+    "ol",
+    "li",
+    "a",
+    "strong",
+    "em",
+    "del",
+    "blockquote",
+    "hr",
+    "code",
+    "codeBlock",
+    "table",
+    "thead",
+    "tr",
+    "th",
+    "td",
+    "img",
+    "taskCheckbox"
+  ],
+  "states": [
+    {
+      "part": "table",
+      "attr": "data-scroll-start",
+      "when": "A tabela não cabe e há coluna escondida antes da vista (a moldura rola)."
+    },
+    {
+      "part": "table",
+      "attr": "data-scroll-end",
+      "when": "A tabela não cabe e há coluna escondida depois da vista (a moldura rola)."
+    }
+  ],
+  "inherits": [],
+  "types": [
+    "ChildrenVars",
+    "ClassNames",
+    "HideValue",
+    "MarkdownExternalLinks",
+    "MarkdownPart",
+    "MarkdownSlotVars",
+    "SlotRender",
+    "Slots"
+  ]
+}

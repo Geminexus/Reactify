@@ -1,0 +1,1 @@
+var e={global:{density:`compact`},Button:{variant:`tonal`,rounded:`full`},ChipGroup:{filter:!0},Card:{classNames:{header:`border-b border-border pb-3`,subtitle:`tabular-nums`}}};export{e as t};

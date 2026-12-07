@@ -1,0 +1,34 @@
+var e={id:`StepConfig`,name:`StepConfig`,kind:`interface`,import:`@geminexus/reactify`,description:``,definition:`interface StepConfig {
+  id: string;
+  title: ReactNode;
+  description?: ReactNode;
+  /** Ícone da bolinha enquanto a etapa não está concluída nem com erro (padrão: o número). */
+  icon?: ReactNode;
+  /** A etapa tem um problema a resolver; a bolinha vira o ícone de perigo. */
+  error?: boolean;
+  /** A etapa não está disponível: não é clicável e não pode ser a atual. */
+  disabled?: boolean;
+  /** Mostra "Opcional" sob o título; não é um estado, convive com os demais. */
+  optional?: boolean;
+  /**
+   * Conteúdo sob o texto da etapa (um resumo, um aviso), sempre que existe.
+   * Com etapa clicável ele vai dentro do \`<button>\`: use só texto e elementos
+   * inline (phrasing content), nunca controles interativos nem blocos.
+   */
+  content?: ReactNode;
+  /**
+   * A etapa está concluída, qualquer que seja a posição: \`true\` mantém o ✓ ao
+   * voltar para uma etapa anterior, e \`false\` tira o ✓ de uma já passada.
+   * Sem ele, conta a posição (as anteriores à atual estão concluídas).
+   */
+  done?: boolean;
+  /** Vence o \`clickable\` do Stepper nesta etapa (a \`disabled\` segue inerte). */
+  clickable?: boolean;
+  /**
+   * Conteúdo da etapa quando ela é a atual. Com \`panel\` em alguma etapa, o
+   * Stepper vira assistente: desenha o painel e a linha de ações (Voltar,
+   * Continuar e, na última etapa, Concluir). Em função, recebe os
+   * \`StepperControls\` (\`next\`, \`back\`, \`goTo\`, \`finish\`, \`isFirst\`, \`isLast\`).
+   */
+  panel?: ReactNode | ((controls: StepperControls) => ReactNode);
+}`,types:[`StepperControls`],usedIn:[{path:`Stepper`,members:[`steps`]}],usedByTypes:[`StepSlotVars`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`StepConfig`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`id`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`title`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`description`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Ícone da bolinha enquanto a etapa não está concluída nem com erro (padrão: o número). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`icon`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A etapa tem um problema a resolver; a bolinha vira o ícone de perigo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`error`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A etapa não está disponível: não é clicável e não pode ser a atual. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Mostra "Opcional" sob o título; não é um estado, convive com os demais. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`optional`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Conteúdo sob o texto da etapa (um resumo, um aviso), sempre que existe.`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Com etapa clicável ele vai dentro do `<button>`: use só texto e elementos",light:`#66707B`,dark:`#8B949E`}],[{text:`   * inline (phrasing content), nunca controles interativos nem blocos.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`content`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * A etapa está concluída, qualquer que seja a posição: `true` mantém o ✓ ao",light:`#66707B`,dark:`#8B949E`}],[{text:"   * voltar para uma etapa anterior, e `false` tira o ✓ de uma já passada.",light:`#66707B`,dark:`#8B949E`}],[{text:`   * Sem ele, conta a posição (as anteriores à atual estão concluídas).`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`done`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Vence o `clickable` do Stepper nesta etapa (a `disabled` segue inerte). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`clickable`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Conteúdo da etapa quando ela é a atual. Com `panel` em alguma etapa, o",light:`#66707B`,dark:`#8B949E`}],[{text:`   * Stepper vira assistente: desenha o painel e a linha de ações (Voltar,`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Continuar e, na última etapa, Concluir). Em função, recebe os`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * `StepperControls` (`next`, `back`, `goTo`, `finish`, `isFirst`, `isLast`).",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`panel`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` ((`,light:`#0E1116`,dark:`#E6EDF3`},{text:`controls`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`StepperControls`,light:`#702C00`,dark:`#FFA657`,ref:`StepperControls`},{text:`) `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`);`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

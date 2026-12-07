@@ -1,0 +1,22 @@
+{
+  "name": "ItemMedia",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"image\" | \"default\" | \"icon\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

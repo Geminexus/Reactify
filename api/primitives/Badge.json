@@ -1,0 +1,23 @@
+{
+  "name": "Badge",
+  "description": "Primitivo: selo curto de texto (`variant` própria, fora do vocabulário do\nkit). Prefira o `Chip` (`components/content/chip`) para atributo, filtro ou\nestado (`variant=\"stamp\"`); use o primitivo quando precisar só da pílula, sem tom nem ícone.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

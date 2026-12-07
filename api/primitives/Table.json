@@ -1,0 +1,14 @@
+{
+  "name": "Table",
+  "description": "Primitivo: tabela HTML com o estilo do kit (`TableHeader`, `TableBody`,\n`TableRow`, `TableHead`, `TableCell`, `TableFooter`, `TableCaption`). Para\ndados, prefira a `DataTable` (`components/data/data-table`): ordenação,\nfiltros, seleção, paginação, carga e cartões no celular. Use o primitivo\npara uma tabela estática pequena.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

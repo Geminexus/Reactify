@@ -1,0 +1,11 @@
+var e={id:`NavChildGroup`,name:`NavChildGroup`,kind:`interface`,import:`@geminexus/reactify`,description:`Grupo dentro de um grupo (o terceiro nível): sem ícone e só com links, que
+não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
+submenu ao lado no flyout. Não navega; fica ativo quando um filho é a
+página aberta.`,definition:`interface NavChildGroup {
+  id: string;
+  label: string;
+  badge?: number;
+  children: ReadonlyArray<NavChildLink>;
+  /** Vai no botão que abre o grupo. */
+  "data-testid"?: string;
+}`,types:[`NavChildLink`],usedIn:[],usedByTypes:[`NavChildItem`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`NavChildGroup`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`id`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`label`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`badge`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`children`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReadonlyArray`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`NavChildLink`,light:`#702C00`,dark:`#FFA657`,ref:`NavChildLink`},{text:`>;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Vai no botão que abre o grupo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`"data-testid"`,light:`#032563`,dark:`#A5D6FF`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

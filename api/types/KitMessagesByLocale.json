@@ -1,0 +1,20 @@
+{
+  "id": "KitMessagesByLocale",
+  "name": "KitMessagesByLocale",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Mensagens por locale: a chave é o locale (\"es-ES\") ou só a língua (\"es\"),\ne o valor troca as mensagens daquele idioma (as que faltam vêm do catálogo\nembutido do locale, ou do pt-BR). Vai na prop `messages` do `KitProvider`.",
+  "definition": "type KitMessagesByLocale = Readonly<Record<string, Partial<KitMessages>>>;",
+  "types": [
+    "KitMessages"
+  ],
+  "usedIn": [
+    {
+      "path": "KitProvider",
+      "members": [
+        "messages"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

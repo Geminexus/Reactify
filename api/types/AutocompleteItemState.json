@@ -1,0 +1,20 @@
+{
+  "id": "AutocompleteItemState",
+  "name": "AutocompleteItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Estado da opção que o `renderItem` do autocomplete recebe.",
+  "definition": "interface AutocompleteItemState {\n  /** A opção está no valor do campo. */\n  selected: boolean;\n  /** A opção está destacada (teclado ou ponteiro): Enter a escolhe. */\n  active: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "renderItem"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "SaveBarProps",
+  "name": "SaveBarProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface SaveBarProps extends Omit<ComponentProps<\"div\">, \"children\">, KitCommonProps {\n  /** Há alteração não salva. Sem ela, a barra não desenha nada. */\n  dirty: boolean;\n  /**\n   * \"Salvar\": grava a alteração. Se devolve uma `Promise`, a barra fica em\n   * \"salvando\" até ela terminar (sem precisar de `saving`).\n   */\n  onSave: () => void | Promise<unknown>;\n  /** \"Descartar\": volta ao que estava salvo. */\n  onDiscard: () => void;\n  /**\n   * Gravação em andamento: Descartar fica desabilitado e Salvar, carregando.\n   * Quando passado, vence o automático da `Promise` do `onSave`.\n   */\n  saving?: boolean;\n  /**\n   * Onde a pílula fica no contêiner que rola: centro-inferior (padrão),\n   * início ou fim embaixo, ou no topo. Quem monta põe a barra no fim do fluxo\n   * (`bottom*`) ou no começo (`top`).\n   */\n  placement?: SaveBarPlacement;\n  /** Classes por parte (`saveBarParts`); somam às do kit. */\n  classNames?: ClassNames<SaveBarPart>;\n  /**\n   * Conteúdo das partes. Cada slot recebe `{ saving }` e o padrão\n   * (`renderDefault`); `actions` não tem slot: troque `discard` e `save`.\n   */\n  slots?: Slots<{\n    indicator: { saving: boolean };\n    text: { saving: boolean };\n    discard: { saving: boolean };\n    save: { saving: boolean };\n  }>;\n}",
+  "types": [
+    "ClassNames",
+    "KitCommonProps",
+    "SaveBarPart",
+    "SaveBarPlacement",
+    "Slots"
+  ],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "saveBar"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PageSaveBarProps"
+  ]
+}

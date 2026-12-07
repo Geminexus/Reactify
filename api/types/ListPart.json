@@ -1,0 +1,18 @@
+{
+  "id": "ListPart",
+  "name": "ListPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ListPart = \"details\" | \"actions\" | \"item\" | \"media\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

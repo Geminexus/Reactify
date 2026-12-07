@@ -1,0 +1,13 @@
+{
+  "id": "FileFieldPart",
+  "name": "FileFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type FileFieldPart = \"dropzone\" | \"file\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

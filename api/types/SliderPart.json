@@ -1,0 +1,18 @@
+{
+  "id": "SliderPart",
+  "name": "SliderPart",
+  "kind": "type",
+  "import": "@geminexus/reactify/primitives",
+  "description": "",
+  "definition": "type SliderPart = \"track\" | \"indicator\" | \"thumb\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/Slider",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

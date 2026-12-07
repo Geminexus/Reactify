@@ -1,0 +1,284 @@
+{
+  "name": "AutocompleteField",
+  "description": "Opção buscável de uma lista longa fora do `FormBuilder`. Com `multiple`, o\nvalor é a lista dos `value` (`[]` sem escolha); sem ele, um `value` ou\n`null`. Controlado com `value`, não controlado com `defaultValue`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "density",
+      "type": "KitDensity",
+      "resolvedType": "\"default\" | \"comfortable\" | \"compact\"",
+      "default": "\"default\"",
+      "description": "Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\na prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`\ndo ancestral (`default` sem nenhum).",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "FieldVariant",
+      "resolvedType": "\"outlined\" | \"filled\"",
+      "default": "\"outlined\"",
+      "description": "Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\ne o fio só embaixo.",
+      "required": false
+    },
+    {
+      "name": "rounded",
+      "type": "KitRounded",
+      "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+      "description": "Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
+      "required": true
+    },
+    {
+      "name": "filter",
+      "type": "(option: FieldOption, query: string) => boolean",
+      "description": "Decide se a opção aparece para o texto digitado. Recebe a opção já\nnormalizada, com `description`. Padrão: o rótulo contém o texto, sem\ncaixa nem acento.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz do campo.",
+      "required": false
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "FieldOptionValue | V[] | null",
+      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "required": false
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "string | readonly string[]",
+      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
+      "required": false
+    },
+    {
+      "name": "prependIcon",
+      "type": "ReactNode",
+      "description": "Ícone antes do controle, dentro da moldura. Decorativo.",
+      "required": false
+    },
+    {
+      "name": "appendIcon",
+      "type": "ReactNode",
+      "description": "Ícone depois do controle, dentro da moldura. Decorativo.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "{ prependInner?: ReactNode; appendInner?: ReactNode; }",
+      "description": "Conteúdo interativo dentro da moldura (um botão \"Copiar\" ou \"Buscar CEP\",\num seletor de unidade). `prependInner` fica depois do `prependIcon`, antes\ndo controle; `appendInner` fica depois do controle (e do \"Limpar\"), antes\ndo `appendIcon`. Clicar num botão ou campo deles não move o foco para o\ncontrole. Diferente dos ícones, não é decorativo: dê nome acessível ao que\nfor interativo.",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando (opções, validação no servidor): um traço percorre a borda da\nmoldura e o controle fica `aria-busy`. O campo segue editável.",
+      "required": false
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "description": "Botão \"Limpar\" dentro da moldura, antes do `appendIcon`, só quando há\nvalor (e o campo não é `readonly`). Limpa pelo formulário (validação e\nestado de alterado acompanham) e devolve o foco ao controle. O padrão do\napp vem da chave `Field` do `KitDefaults` (`clearable`); a config do\ncampo vence, inclusive com `false`.",
+      "required": false
+    },
+    {
+      "name": "loadOptions",
+      "type": "(query: string) => Promise<FieldOption[]>",
+      "description": "Busca as opções no servidor: ao abrir a lista (com o texto digitado\naté ali, vazio na primeira vez) e a cada tecla com ela aberta. Vale a\nresposta da busca mais recente; o campo fica `loading` enquanto ela\nnão chega, e o erro aparece na lista.",
+      "required": false
+    },
+    {
+      "name": "loadOption",
+      "type": "(value: FieldOptionValue) => Promise<FieldOption | null>",
+      "description": "Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição).\nSem ela, o campo mostra o próprio valor. Recebe o valor com o tipo\nguardado; uma função que só aceita texto (`(id: string) => …`) também\nserve, para os valores que são sempre texto.",
+      "required": false
+    },
+    {
+      "name": "minQueryLength",
+      "type": "number",
+      "description": "Quantas letras o texto precisa ter para `loadOptions` buscar. Abaixo\ndisso a lista mostra o estado vazio, sem buscar. Padrão 0 (busca ao\nabrir).",
+      "required": false
+    },
+    {
+      "name": "maxChips",
+      "type": "number",
+      "description": "Com `multiple`, quantas escolhas aparecem como Chip; as demais viram\num botão \"+N\" que abre a lista. Sem ele, todas aparecem.",
+      "required": false
+    },
+    {
+      "name": "renderItem",
+      "type": "(option: FieldOption, state: AutocompleteItemState) => ReactNode",
+      "description": "Desenha a opção da lista (ícone, checkbox, componente próprio). O\npadrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida.\nO papel de opção e a escolha pelo teclado continuam do campo.",
+      "required": false
+    },
+    {
+      "name": "allowCreate",
+      "type": "boolean",
+      "description": "Aceita valor novo (tags): com um texto que não é rótulo de nenhuma\nopção (sem caixa nem acento), a lista mostra por último o item\n\"Criar “texto”\", que se escolhe por seta, clique ou Enter (Enter sem\ndestaque também cria). A opção criada guarda o próprio texto como\n`value` e fica na lista, marcada, nas aberturas seguintes e nas\nbuscas de `loadOptions`.",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"counter\" | \"chip\" | \"popup\" | \"option\" | \"empty\" | \"control\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "FieldOptionValue | V[] | null",
+      "description": "Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "description": "Liga o `aria-required` e a marca do rótulo; não valida nada sozinho.",
+      "required": false
+    },
+    {
+      "name": "optionLabel",
+      "type": "string | number | symbol | ((item: T) => string)",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "optionValue",
+      "type": "string | number | symbol | ((item: T) => FieldOptionValue)",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "options",
+      "type": "FieldOptions<T>",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "((value: ChangeValue<V | null>) => void) | ((value: V[]) => void)",
+      "description": "Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos\nque podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,\ncomo o `FormBuilder` e o `.optional()` do schema esperam."
+    }
+  ],
+  "slots": [
+    "prependInner",
+    "appendInner"
+  ],
+  "slotTypes": {
+    "prependInner": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+    "appendInner": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>"
+  },
+  "parts": [
+    "popup",
+    "option",
+    "chip",
+    "empty",
+    "counter",
+    "control",
+    "label",
+    "prefix",
+    "hint",
+    "box",
+    "suffix",
+    "error"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-invalid",
+      "when": "Campo com erro à vista."
+    },
+    {
+      "part": [
+        "root",
+        "box"
+      ],
+      "attr": "data-disabled",
+      "when": "Campo desabilitado (`disabled`)."
+    },
+    {
+      "part": "box",
+      "attr": "data-readonly",
+      "when": "Campo somente leitura (`readonly`)."
+    }
+  ],
+  "inherits": [],
+  "types": [
+    "AutocompleteItemState",
+    "ChangeValue",
+    "FieldOption",
+    "FieldOptionValue",
+    "FieldOptions",
+    "FieldVariant",
+    "HideValue",
+    "KitDensity",
+    "KitRounded"
+  ]
+}

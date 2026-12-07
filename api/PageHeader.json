@@ -1,0 +1,125 @@
+{
+  "name": "PageHeader",
+  "description": "O cabeçalho da `Page`: ícone, título, meta, descrição e ações, com a trilha\ndentro dele quando `breadcrumbsPlacement` é `bottom`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "meta",
+      "type": "ReactNode",
+      "description": "Linha de identificação ao lado do título: o código curto do registro\n(\"Nº 4F2A9C\", em mono tabular) e o carimbo de estado. A tela monta; o kit\nsó reserva o lugar.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Nome da página ou do recurso aberto; título longo quebra em vez de\nestourar. Sem título (nem descrição, meta, ícone, ações e trilha embaixo),\na página não tem cabeçalho.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; }>",
+      "resolvedType": "{ title?: Slot<{ title: ReactNode; }>; description?: Slot<{ description: ReactNode; }>; actions?: Slot<{ renderActions: () => ReactNode; }>; }",
+      "description": "Conteúdo das partes: `title` e `description` recebem o texto e o padrão\n(`renderDefault`); `actions` recebe `renderActions`.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReadonlyArray<ActionConfig>",
+      "resolvedType": "readonly ActionConfig[]",
+      "description": "Ações da página, na `ActionBar` do cabeçalho.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<PagePart>",
+      "resolvedType": "{ header?: string | undefined; meta?: string | undefined; title?: string | undefined; content?: string | undefined; actions?: string | undefined; description?: string | undefined; icon?: string | undefined; breadcrumbs?: string | undefined; alerts?: string | undefined; tabs?: string | undefined; }",
+      "description": "Classes por parte (`pageParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Uma frase sobre a página, sob o título; quebra linha, sem corte.",
+      "required": false
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "description": "Ícone numa placa à esquerda do título. Decorativo.",
+      "required": false
+    },
+    {
+      "name": "stickyHeader",
+      "type": "boolean",
+      "default": "false",
+      "description": "Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).\nNo `headerVariant=\"plain\"`, o fundo preso sangra até as calhas (os mesmos\n`px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também\no `classNames.header`) e tem respiro no topo. Com a `saveBar` em\n`placement=\"top\"`, a barra fica por cima do cabeçalho.",
+      "required": false
+    },
+    {
+      "name": "breadcrumbs",
+      "type": "ReactNode",
+      "description": "Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com\n`breadcrumbsPlacement=\"bottom\"`, dentro dele.",
+      "required": false
+    },
+    {
+      "name": "primaryAction",
+      "type": "ActionConfig",
+      "resolvedType": "ActionBase & ({ onSelect: () => void; href?: undefined; } | { href: string; onSelect?: (() => void) | undefined; confirm?: undefined; })",
+      "description": "A ação principal da página, sempre à vista no fim da barra.",
+      "required": false
+    },
+    {
+      "name": "actionsPlacement",
+      "type": "\"title\" | \"below\"",
+      "default": "\"title\"",
+      "description": "Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.",
+      "required": false
+    },
+    {
+      "name": "breadcrumbsPlacement",
+      "type": "\"top\" | \"bottom\"",
+      "default": "\"top\"",
+      "description": "Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador.",
+      "required": false
+    },
+    {
+      "name": "headerVariant",
+      "type": "\"plain\" | \"surface\"",
+      "default": "\"plain\"",
+      "description": "Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [
+    "title",
+    "description",
+    "actions"
+  ],
+  "slotTypes": {
+    "title": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ title: ReactNode; }>",
+    "description": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ description: ReactNode; }>",
+    "actions": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ renderActions: () => ReactNode; }>)"
+  },
+  "parts": [
+    "header",
+    "meta",
+    "title",
+    "content",
+    "actions",
+    "description",
+    "icon",
+    "breadcrumbs",
+    "alerts",
+    "tabs"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ActionConfig",
+    "ClassNames",
+    "PagePart",
+    "SlotRender",
+    "Slots"
+  ]
+}

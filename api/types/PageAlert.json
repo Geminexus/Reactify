@@ -1,0 +1,20 @@
+{
+  "id": "PageAlert",
+  "name": "PageAlert",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Um aviso fixo no topo da página; `id` é a chave estável na lista.",
+  "definition": "type PageAlert = AlertProps & { id: string };",
+  "types": [
+    "AlertProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "alerts"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ProgressSize",
+  "name": "ProgressSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Tamanho: `sm`, `md` (padrão) e `lg`, ou um número em px. No anel é o\ndiâmetro (sm 32, md 56, lg 80); na barra, a altura do trilho (sm 4, md 6,\nlg 10). O traço do anel cresce junto com o diâmetro.",
+  "definition": "type ProgressSize = \"sm\" | \"md\" | \"lg\" | number;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Progress",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

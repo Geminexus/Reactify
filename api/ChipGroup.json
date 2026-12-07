@@ -1,0 +1,146 @@
+{
+  "name": "ChipGroup",
+  "description": "Grupo de chips que marcam: filtros de status, categorias, tamanhos. Uma\nparada de Tab no grupo e as setas entre os chips; o marcado tem\n`aria-pressed` e a superfície `tonal` no `color`, e o solto fica no\n`variant` em neutro. Com `filter`, o marcado ganha o ✓. Sem `multiple`,\nmarcar um desmarca o outro; com `mandatory`, o último marcado não desmarca.\nO chip com `disabled` em texto mostra o motivo, como o `Button`. Os chips\nquebram de linha quando não cabem.\n\n`variant`, `color`, `density` e `filter` aceitam padrão pelo `KitProvider`\ne pelo `KitDefaults` (chave `ChipGroup`); `className` e `classNames` somam\nàs da instância.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "items",
+      "type": "ReadonlyArray<ChipGroupItem>",
+      "resolvedType": "readonly ChipGroupItem[]",
+      "description": "Os chips, na ordem em que aparecem.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "ReadonlyArray<string>",
+      "description": "Valores marcados (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "ReadonlyArray<string>",
+      "description": "Valores marcados no início (não controlado). Padrão: nenhum.",
+      "required": false
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": "false",
+      "description": "Marca vários chips ao mesmo tempo. Padrão: `false` (marcar um desmarca o outro).",
+      "required": false
+    },
+    {
+      "name": "mandatory",
+      "type": "boolean",
+      "default": "false",
+      "description": "Sempre há um marcado: o último marcado não desmarca. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "filter",
+      "type": "boolean",
+      "default": "false",
+      "description": "Filtro: o chip marcado ganha o ✓ antes do rótulo. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível do grupo (\"Status do pedido\").",
+      "required": true
+    },
+    {
+      "name": "variant",
+      "type": "ChipVariant",
+      "resolvedType": "KitVariant | \"stamp\"",
+      "default": "\"outlined\"",
+      "description": "Estilo do chip solto; o marcado é sempre `tonal` no `color`. Padrão: `outlined`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"primary\"",
+      "description": "Papel da cor do chip marcado: um tom do kit ou uma cor livre. Padrão: `primary`.",
+      "required": false
+    },
+    {
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "description": "Altura e espaçamento de cada chip. Aceita valor por breakpoint (`{ base:\n\"compact\", md: \"default\" }`), resolvido por CSS; com `{ mobile: v }`,\nacima do celular volta ao padrão.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Bloqueia o grupo todo.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes do grupo (a raiz).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ChipGroupPart>",
+      "resolvedType": "{ chip?: string | undefined; }",
+      "description": "Classes por parte (`chipGroupParts`): `chip` (cada chip).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onValueChange",
+      "type": "(value: string[]) => void",
+      "description": "Chamado com a lista nova a cada mudança."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "chip"
+  ],
+  "states": [
+    {
+      "part": "chip",
+      "attr": "data-pressed",
+      "when": "Chip escolhido."
+    },
+    {
+      "part": "chip",
+      "attr": "data-selected",
+      "when": "Chip escolhido num grupo `filter` (com o ✓)."
+    },
+    {
+      "part": "chip",
+      "attr": "data-disabled",
+      "when": "Chip bloqueado (`disabled` do item ou do grupo)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ChipGroupItem",
+    "ChipGroupPart",
+    "ChipVariant",
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "KitDensity",
+    "Responsive"
+  ]
+}

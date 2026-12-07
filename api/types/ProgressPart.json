@@ -1,0 +1,18 @@
+{
+  "id": "ProgressPart",
+  "name": "ProgressPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ProgressPart = \"track\" | \"indicator\" | \"label\" | \"value\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Progress",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

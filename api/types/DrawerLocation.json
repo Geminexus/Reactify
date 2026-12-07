@@ -1,0 +1,18 @@
+{
+  "id": "DrawerLocation",
+  "name": "DrawerLocation",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Lado da tela: `start` (a navegação do app) ou `end` (detalhes, filtros).",
+  "definition": "type DrawerLocation = \"start\" | \"end\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Drawer",
+      "members": [
+        "location"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

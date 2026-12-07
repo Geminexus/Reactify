@@ -1,0 +1,41 @@
+var e={id:`ActionBase`,name:`ActionBase`,kind:`interface`,internal:!0,description:``,definition:`interface ActionBase {
+  /** Chave estável da ação na lista. */
+  id: string;
+  /** Verbo do que acontece ("Duplicar", "Exportar"); é o nome acessível. */
+  label: string;
+  /** Ícone (elemento de qualquer biblioteca). Ação destrutiva sem ícone recebe o de alerta. */
+  icon?: ReactNode;
+  /** \`false\` tira a ação da tela (sem permissão, sem sentido no contexto). */
+  show?: boolean;
+  /**
+   * \`true\` desabilita. Um texto desabilita e explica o porquê: na barra vira
+   * tooltip; no menu, uma linha abaixo do rótulo.
+   */
+  disabled?: boolean | string;
+  /** Apaga ou interrompe: tom de erro, ícone e texto, sempre no fim do menu. */
+  destructive?: boolean;
+  /** Em andamento: desabilita a ação e, na barra, mostra o indicador no botão. */
+  loading?: boolean;
+  /**
+   * Pede confirmação antes do \`onSelect\` (o \`confirm()\` do kit): título,
+   * descrição e o verbo do botão (\`confirmLabel\`, que sem valor é o \`label\`
+   * da ação). O tom destrutivo vem do \`destructive\` da ação. Cancelar não
+   * roda nada. Só em ação sem \`href\`.
+   */
+  confirm?: Omit<ConfirmOptions, "destructive" | "confirmLabel"> & { confirmLabel?: string };
+  /**
+   * Quando a ação vai para "Mais ações" na \`ActionBar\`: \`auto\` (o padrão)
+   * recolhe se falta largura; \`never\` fica sempre à vista, ao lado da
+   * primária; \`always\` fica sempre no menu. A destrutiva é sempre \`always\`:
+   * outro valor nela é ignorado, com aviso em dev. Só a barra lê este campo;
+   * no menu, na paleta e na lista, ele não muda nada.
+   */
+  overflow?: ActionOverflow;
+  /**
+   * A ordem de recolher das ações \`auto\` na \`ActionBar\`, como o \`priority\`
+   * da coluna da \`DataTable\`: \`1\` é a mais importante e sai por último. Sem
+   * \`priority\`, a ação recolhe antes de qualquer uma com número; empate sai
+   * de trás para frente (a ordem de \`actions\`).
+   */
+  priority?: ActionPriority;
+}`,types:[`ActionOverflow`,`ActionPriority`,`ConfirmOptions`],usedIn:[],usedByTypes:[`ActionConfig`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ActionBase`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Chave estável da ação na lista. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`id`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Verbo do que acontece ("Duplicar", "Exportar"); é o nome acessível. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`label`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Ícone (elemento de qualquer biblioteca). Ação destrutiva sem ícone recebe o de alerta. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`icon`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** `false` tira a ação da tela (sem permissão, sem sentido no contexto). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`show`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * `true` desabilita. Um texto desabilita e explica o porquê: na barra vira",light:`#66707B`,dark:`#8B949E`}],[{text:`   * tooltip; no menu, uma linha abaixo do rótulo.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Apaga ou interrompe: tom de erro, ícone e texto, sempre no fim do menu. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`destructive`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Em andamento: desabilita a ação e, na barra, mostra o indicador no botão. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`loading`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,",light:`#66707B`,dark:`#8B949E`}],[{text:"   * descrição e o verbo do botão (`confirmLabel`, que sem valor é o `label`",light:`#66707B`,dark:`#8B949E`}],[{text:"   * da ação). O tom destrutivo vem do `destructive` da ação. Cancelar não",light:`#66707B`,dark:`#8B949E`}],[{text:"   * roda nada. Só em ação sem `href`.",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`confirm`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`Omit`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`ConfirmOptions`,light:`#702C00`,dark:`#FFA657`,ref:`ConfirmOptions`},{text:`, `,light:`#0E1116`,dark:`#E6EDF3`},{text:`"destructive"`,light:`#032563`,dark:`#A5D6FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"confirmLabel"`,light:`#032563`,dark:`#A5D6FF`},{text:`> `,light:`#0E1116`,dark:`#E6EDF3`},{text:`&`,light:`#A0111F`,dark:`#FF7B72`},{text:` { `,light:`#0E1116`,dark:`#E6EDF3`},{text:`confirmLabel`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:` };`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:'   * Quando a ação vai para "Mais ações" na `ActionBar`: `auto` (o padrão)',light:`#66707B`,dark:`#8B949E`}],[{text:"   * recolhe se falta largura; `never` fica sempre à vista, ao lado da",light:`#66707B`,dark:`#8B949E`}],[{text:"   * primária; `always` fica sempre no menu. A destrutiva é sempre `always`:",light:`#66707B`,dark:`#8B949E`}],[{text:`   * outro valor nela é ignorado, com aviso em dev. Só a barra lê este campo;`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * no menu, na paleta e na lista, ele não muda nada.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`overflow`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ActionOverflow`,light:`#702C00`,dark:`#FFA657`,ref:`ActionOverflow`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * A ordem de recolher das ações `auto` na `ActionBar`, como o `priority`",light:`#66707B`,dark:`#8B949E`}],[{text:"   * da coluna da `DataTable`: `1` é a mais importante e sai por último. Sem",light:`#66707B`,dark:`#8B949E`}],[{text:"   * `priority`, a ação recolhe antes de qualquer uma com número; empate sai",light:`#66707B`,dark:`#8B949E`}],[{text:"   * de trás para frente (a ordem de `actions`).",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`priority`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ActionPriority`,light:`#702C00`,dark:`#FFA657`,ref:`ActionPriority`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

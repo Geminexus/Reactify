@@ -1,0 +1,24 @@
+{
+  "id": "DialogPart",
+  "name": "DialogPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DialogPart =\n  | \"body\"\n  | \"footer\"\n  | \"header\"\n  | \"title\"\n  | \"backdrop\"\n  | \"description\"\n  | \"close\"\n  | \"handle\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Dialog",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

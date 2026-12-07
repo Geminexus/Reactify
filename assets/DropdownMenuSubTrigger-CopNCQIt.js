@@ -1,0 +1,1 @@
+var e={name:`DropdownMenuSubTrigger`,description:``,import:`@geminexus/reactify/primitives`,props:[{name:`inset`,type:`boolean`,description:``,required:!1}],events:[],slots:[],parts:[],states:[],inherits:[`@base-ui/react`,`react`],types:[],highlight:{boolean:[[{text:`boolean`,light:`#023B95`,dark:`#79C0FF`}]]}};export{e as default};

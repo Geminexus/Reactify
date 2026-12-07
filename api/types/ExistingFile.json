@@ -1,0 +1,13 @@
+{
+  "id": "ExistingFile",
+  "name": "ExistingFile",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Arquivo que já está no servidor (edição de um registro com anexo): o campo\nde arquivo o lista com link e botão de remover. Não passa por `upload`,\n`accept` nem `maxSize`; conta no `maxFiles`.",
+  "definition": "interface ExistingFile {\n  /** Nome mostrado e usado no nome acessível do link e do botão de remover. */\n  name: string;\n  /** Endereço do arquivo; o link abre em nova aba. */\n  url: string;\n  /** Tamanho em bytes, para mostrar no `locale`; opcional. */\n  size?: number;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FileFieldItem"
+  ]
+}

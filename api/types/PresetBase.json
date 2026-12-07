@@ -1,0 +1,17 @@
+{
+  "id": "PresetBase",
+  "name": "PresetBase",
+  "kind": "type",
+  "internal": true,
+  "description": "Props nativas de `div` vão para a região que anuncia (`aria-label` troca o \"Carregando\").",
+  "definition": "type PresetBase = Omit<ComponentProps<\"div\">, \"children\"> &\n  KitCommonProps & {\n    /** Classes por parte (`skeletonParts`); ver o `classNames` do bloco simples. */\n    classNames?: ClassNames<SkeletonPart>;\n    /**\n     * `false` desenha só os `children`, sem a região que anuncia \"Carregando\";\n     * `true` (padrão) desenha o preset no lugar deles. Com `children`, o\n     * esqueleto vira o envoltório do conteúdo: `loading={query.isPending}`.\n     */\n    loading?: boolean;\n    /** O conteúdo que o preset guarda o lugar; aparece quando `loading` é `false`. */\n    children?: ReactNode;\n  };",
+  "types": [
+    "ClassNames",
+    "KitCommonProps",
+    "SkeletonPart"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "SkeletonProps"
+  ]
+}

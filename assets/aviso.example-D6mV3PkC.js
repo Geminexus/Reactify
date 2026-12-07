@@ -1,0 +1,1 @@
+import{t as e}from"./label-iJEOQ2VC.js";import{t}from"./switch-doyFi__1.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsxs)(e,{className:`flex items-center gap-2`,children:[(0,r.jsx)(t,{defaultChecked:!0}),`Avisar o cliente quando o pedido sair`]})}export{i as default};

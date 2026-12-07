@@ -1,0 +1,1 @@
+var e={name:`QuestionnaireActions`,description:``,import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`react`],types:[],highlight:{}};export{e as default};

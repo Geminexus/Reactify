@@ -1,0 +1,68 @@
+{
+  "id": "FieldVariant",
+  "name": "FieldVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type FieldVariant = \"outlined\" | \"filled\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "CurrencyField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldBoxStyle"
+  ]
+}

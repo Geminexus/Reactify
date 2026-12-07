@@ -1,0 +1,20 @@
+{
+  "id": "AlertPart",
+  "name": "AlertPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AlertPart = \"title\" | \"content\" | \"actions\" | \"close\" | \"icon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Alert",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AlertProps"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "TruncatedTextGroup",
+  "description": "Um provider para vários textos cortados (as células de uma tabela): os\ntooltips dividem o atraso, e passar de um ao outro abre na hora. Sem ele,\ncada `TruncatedText` traz o próprio provider.",
+  "import": "@geminexus/reactify",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [],
+  "types": []
+}

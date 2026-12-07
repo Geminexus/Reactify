@@ -1,0 +1,13 @@
+{
+  "id": "NavLink",
+  "name": "NavLink",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Link de primeiro nível da navegação.",
+  "definition": "interface NavLink {\n  /** Chave estável; o kit compara o `activeId` com ela. */\n  id: string;\n  label: string;\n  /** Ícone do item. Sem ele, a lista aberta mostra só o rótulo e o rail, a inicial. */\n  icon?: ReactNode;\n  href: string;\n  /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */\n  badge?: number;\n  /**\n   * Casa só o caminho igual ao `href` (com `currentPath`), não as páginas\n   * dentro dele. Padrão: casa também `href/...`.\n   */\n  exact?: boolean;\n  /**\n   * Item indisponível: fica visível com `aria-disabled=\"true\"`, sem navegar e\n   * nunca ativo. Em texto, é o motivo: o leitor de tela o lê como descrição\n   * e a drawer aberta e o rail o mostram numa dica.\n   */\n  disabled?: boolean | string;\n  /** Onde abrir o link. Com `_blank`, o kit soma `rel=\"noopener noreferrer\"`. */\n  target?: string;\n  /** `true` põe o link na barra inferior do celular (`BottomNav`). */\n  mobile?: boolean;\n  /** Vai no `<a>` do link. */\n  \"data-testid\"?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavItem"
+  ]
+}

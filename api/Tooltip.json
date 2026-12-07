@@ -1,0 +1,96 @@
+{
+  "name": "Tooltip",
+  "description": "Dica ao passar o mouse ou focar. Funciona solta (traz o provider) e,\ndentro do `KitProvider`, usa o provider dele, que agrupa as dicas.\nNa chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay` e\n`align` valem como padrão (a instância vence) e `className` e `classNames`\nsomam às da instância.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "description": "Texto curto que complementa o elemento (nunca a única forma de ler algo essencial).",
+      "required": true
+    },
+    {
+      "name": "children",
+      "type": "ReactElement",
+      "description": "O elemento que recebe o foco ou o mouse; um só, interativo.",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+      "default": "\"top\"",
+      "description": "Lado do elemento em que o tooltip abre (troca sozinho sem espaço). Padrão: `top`.",
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"start\" | \"center\" | \"end\"",
+      "default": "\"center\"",
+      "description": "Alinhamento do balão no lado escolhido. Padrão: `center`.",
+      "required": false
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "description": "Atraso, em ms, entre o mouse chegar ao elemento e a dica abrir. Padrão:\n300. É comportamento, não animação: as durações de animação seguem só os\ntokens. Dentro do `KitProvider`, as dicas formam um grupo: depois de uma\nabrir, a vizinha abre na hora. Não vale para o `TruncatedText`\n(constante própria).",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Desliga a dica sem tirar o elemento da árvore: quem alterna a dica (o\nitem do rail recolhido e expandido) mantém o elemento, e o foco, no lugar.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Controlado. Sem `open`, a dica guarda o próprio estado.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Estado inicial sem `open`. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "openOnClick",
+      "type": "boolean",
+      "default": "false",
+      "description": "Abre também no clique e no toque, onde não há hover. O `onClick` do\nelemento continua valendo. Padrão: `false` (o clique fecha a dica).",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras no balão; vencem as do kit no merge. Cor e estilo vão\naqui, com tokens: `bg-primary text-primary-foreground`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TooltipPart>",
+      "resolvedType": "{ arrow?: string | undefined; }",
+      "description": "Classes por parte (`tooltipParts`): `arrow`, a seta. Acompanhe a cor do\nbalão: `bg-primary fill-primary`.",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (mouse, foco, clique com `openOnClick`, Esc, clique fora)."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "arrow"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "TooltipPart"
+  ]
+}

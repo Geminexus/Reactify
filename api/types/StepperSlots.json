@@ -1,0 +1,21 @@
+{
+  "id": "StepperSlots",
+  "name": "StepperSlots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Slots: `indicator` (o conteúdo da bolinha) e `content` (o bloco de texto inteiro da etapa).",
+  "definition": "type StepperSlots = Slots<{ indicator: StepSlotVars; content: StepSlotVars }>;",
+  "types": [
+    "Slots",
+    "StepSlotVars"
+  ],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

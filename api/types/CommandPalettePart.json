@@ -1,0 +1,18 @@
+{
+  "id": "CommandPalettePart",
+  "name": "CommandPalettePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type CommandPalettePart =\n  | \"empty\"\n  | \"input\"\n  | \"close\"\n  | \"group\"\n  | \"list\"\n  | \"item\"\n  | \"shortcut\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

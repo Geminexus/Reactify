@@ -1,0 +1,5 @@
+var e={id:`FormDialogStep`,name:`FormDialogStep`,kind:`interface`,import:`@geminexus/reactify`,description:``,definition:`interface FormDialogStep {
+  title: string;
+  /** \`id\` das seções desta etapa, na ordem. */
+  sectionIds: string[];
+}`,types:[],usedIn:[{path:`FormDialog`,members:[`steps`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FormDialogStep`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`title`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** `id` das seções desta etapa, na ordem. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`sectionIds`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`[];`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

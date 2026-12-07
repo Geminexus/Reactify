@@ -1,0 +1,18 @@
+{
+  "id": "ContextMenuPart",
+  "name": "ContextMenuPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ContextMenuPart =\n  | \"popup\"\n  | \"separator\"\n  | \"icon\"\n  | \"item\"\n  | \"reason\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ContextMenu",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

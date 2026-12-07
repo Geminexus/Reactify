@@ -1,0 +1,18 @@
+{
+  "id": "CalendarHoliday",
+  "name": "CalendarHoliday",
+  "kind": "interface",
+  "import": "@geminexus/reactify/primitives",
+  "description": "Um feriado: o dia fica marcado e o nome aparece em tooltip e no nome acessível.",
+  "definition": "interface CalendarHoliday {\n  date: Date;\n  name: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/Calendar",
+      "members": [
+        "holidays"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

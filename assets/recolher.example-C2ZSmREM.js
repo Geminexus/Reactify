@@ -1,0 +1,1 @@
+import{t as e}from"./action-bar-CG2Jt2Hl.js";import{n as t,t as n}from"./acoes-BLB6tmSn.js";import{bn as r}from"./base-ui-D1DvZW_E.js";var i=r();function a(){return(0,i.jsx)(e,{variant:`bar`,className:`w-full`,"aria-label":`Ações da fatura`,primaryAction:t,actions:n,overflowBelow:480,children:`Fatura 2026-0412 · Farmácia Vida Nova`})}export{a as default};

@@ -1,0 +1,144 @@
+{
+  "id": "SlotRender",
+  "name": "SlotRender",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Slot em forma de função: recebe as variáveis da parte e `renderDefault`,\nque desenha o conteúdo padrão (para embrulhá-lo em vez de trocá-lo).",
+  "definition": "type SlotRender<V> = (vars: V, renderDefault: () => ReactNode) => ReactNode;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "slots.menuButton"
+      ]
+    },
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "slots.separator"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "slots.media",
+        "slots.header",
+        "slots.title",
+        "slots.body",
+        "slots.actions"
+      ]
+    },
+    {
+      "path": "Confirmation",
+      "members": [
+        "slots.title",
+        "slots.error",
+        "slots.description",
+        "slots.confirm",
+        "slots.cancel",
+        "slots.confirmIcon"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "slots.summary",
+        "slots.pageInfo"
+      ]
+    },
+    {
+      "path": "Markdown",
+      "members": [
+        "slots.h1",
+        "slots.h2",
+        "slots.h3",
+        "slots.h4",
+        "slots.h5",
+        "slots.h6",
+        "slots.p",
+        "slots.ul",
+        "slots.ol",
+        "slots.li",
+        "slots.a",
+        "slots.strong",
+        "slots.em",
+        "slots.del",
+        "slots.blockquote",
+        "slots.hr",
+        "slots.code",
+        "slots.codeBlock",
+        "slots.table",
+        "slots.thead",
+        "slots.tr",
+        "slots.th",
+        "slots.td",
+        "slots.img",
+        "slots.taskCheckbox"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "slots.title",
+        "slots.description",
+        "slots.actions"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "slots.title",
+        "slots.description",
+        "slots.actions"
+      ]
+    },
+    {
+      "path": "Pagination",
+      "members": [
+        "slots.summary"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "slots.loading",
+        "slots.empty",
+        "slots.error",
+        "slots.forbidden"
+      ]
+    },
+    {
+      "path": "SaveBar",
+      "members": [
+        "slots.indicator",
+        "slots.text",
+        "slots.discard",
+        "slots.save"
+      ]
+    },
+    {
+      "path": "Stepper",
+      "members": [
+        "slots.indicator",
+        "slots.content"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "slots.button",
+        "slots.panel"
+      ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "slots.tab"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "Slot"
+  ]
+}

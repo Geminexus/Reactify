@@ -1,0 +1,13 @@
+{
+  "id": "SliderFieldPart",
+  "name": "SliderFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SliderFieldPart = \"track\" | \"indicator\" | \"thumb\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

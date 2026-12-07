@@ -1,0 +1,19 @@
+{
+  "id": "RepeatOf",
+  "name": "RepeatOf",
+  "kind": "interface",
+  "internal": true,
+  "description": "Seção repetível do array no caminho `K` de `V`.",
+  "definition": "interface RepeatOf<V extends FieldValues, K extends ArrayPath<V>> {\n  type: \"repeat\";\n  /** O array no formulário; cada campo do item fica em `nome.índice.campo`. */\n  name: K;\n  /** Os campos de um item, com `name` relativo ao item (`campo`, não `itens.0.campo`). */\n  fields: ItemFieldConfig<\n    FieldConfig<FieldArray<V, K> extends FieldValues ? FieldArray<V, K> : never>\n  >[];\n  /** Mínimo de itens: no mínimo, o remover some. O limite em si é regra do schema. */\n  min?: number;\n  /** Máximo de itens: no máximo, o adicionar some. */\n  max?: number;\n  /**\n   * Itens na abertura, quando o valor inicial não traz o array. Padrão: o\n   * `min` (ou nenhum). Cada um nasce como o `newItem`.\n   */\n  initialCount?: number;\n  /**\n   * Os valores do item novo (adicionar, `initialCount` e `min`): um objeto\n   * (cada item recebe uma cópia) ou uma função, chamada a cada item. O que\n   * falta começa vazio.\n   */\n  newItem?: Partial<Item<V, K>> | (() => Partial<Item<V, K>>);\n  /** Rótulo do botão de adicionar; padrão `messages.addItem` (\"Adicionar\"). */\n  addLabel?: string;\n  /**\n   * Título do item; padrão `messages.repeatItemTitle` (\"Item 1\"). Texto também\n   * nomeia os botões de remover e mover do item.\n   */\n  renderItemTitle?: (ctx: RepeatItemContext<Item<V, K>>) => ReactNode;\n  /** Ações próprias do item, antes do remover: duplicar, mover, o que o item pedir. */\n  renderItemActions?: (ctx: RepeatItemActions<Item<V, K>>) => ReactNode;\n  /** Botões de subir e descer em cada item (o primeiro não sobe, o último não desce). */\n  sortable?: boolean;\n  /**\n   * Função pura dos valores: `false` esconde a seção repetível inteira e tira\n   * o array da validação e do envio, como o `show` de um campo.\n   */\n  show?: (values: V) => boolean;\n}",
+  "types": [
+    "FieldConfig",
+    "Item",
+    "ItemFieldConfig",
+    "RepeatItemActions",
+    "RepeatItemContext"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "RepeatConfig"
+  ]
+}

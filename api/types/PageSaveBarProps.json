@@ -1,0 +1,20 @@
+{
+  "id": "PageSaveBarProps",
+  "name": "PageSaveBarProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que a Page repassa à `SaveBar`: as props dela, sem as nativas do `div`\n(fora `className`).",
+  "definition": "type PageSaveBarProps = Omit<SaveBarProps, keyof import(\"react\").ClassAttributes<HTMLDivElement> | keyof import(\"react\").HTMLAttributes<HTMLDivElement>> & Pick<SaveBarProps, \"className\">;",
+  "types": [
+    "SaveBarProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "saveBar"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

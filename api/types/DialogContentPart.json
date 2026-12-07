@@ -1,0 +1,18 @@
+{
+  "id": "DialogContentPart",
+  "name": "DialogContentPart",
+  "kind": "type",
+  "import": "@geminexus/reactify/primitives",
+  "description": "",
+  "definition": "type DialogContentPart = \"backdrop\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/DialogContent",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

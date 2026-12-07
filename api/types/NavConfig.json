@@ -1,0 +1,38 @@
+{
+  "id": "NavConfig",
+  "name": "NavConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A config única da navegação do app, lida pela Drawer e pela BottomNav. Só\nitens navegáveis: o filtro por permissão é de quem monta a config.",
+  "definition": "type NavConfig = ReadonlyArray<NavSection>;",
+  "types": [
+    "NavSection"
+  ],
+  "usedIn": [
+    {
+      "path": "AppShell",
+      "members": [
+        "nav"
+      ]
+    },
+    {
+      "path": "BottomNav",
+      "members": [
+        "nav"
+      ]
+    },
+    {
+      "path": "Drawer",
+      "members": [
+        "nav"
+      ]
+    },
+    {
+      "path": "NavList",
+      "members": [
+        "nav"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

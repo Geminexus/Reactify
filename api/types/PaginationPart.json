@@ -1,0 +1,18 @@
+{
+  "id": "PaginationPart",
+  "name": "PaginationPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type PaginationPart =\n  | \"summary\"\n  | \"next\"\n  | \"page\"\n  | \"current\"\n  | \"ellipsis\"\n  | \"first\"\n  | \"prev\"\n  | \"last\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Pagination",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

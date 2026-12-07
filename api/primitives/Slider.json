@@ -1,0 +1,61 @@
+{
+  "name": "Slider",
+  "description": "Quem tem `role=\"slider\"` é o THUMB, não a `Root`. Por isso `aria-label`,\n`aria-describedby` e `aria-readonly` são desviados do resto das props e entregues ao thumb:\nespalhados na `Root`, o leitor de tela anuncia \"slider, 12\" sem dizer de quê,\ne a proveniência do valor não chega ao controle.\n\nPrimitivo: régua de valor do Base UI, com marcas (`SliderMark`). Num\nformulário, prefira o campo `slider` do FormBuilder\n(`components/form/fields/slider-field`); use o primitivo fora de\nformulário (zoom, volume).",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "thumbLabels",
+      "type": "readonly string[]",
+      "description": "Um nome acessível por polegar (intervalo: \"Mínimo\", \"Máximo\").",
+      "required": false
+    },
+    {
+      "name": "inputRef",
+      "type": "Ref<HTMLInputElement>",
+      "description": "`ref` do `<input type=\"range\">` do primeiro polegar (o foco de erro do formulário).",
+      "required": false
+    },
+    {
+      "name": "showValue",
+      "type": "\"always\" | \"drag\"",
+      "description": "Balão com o valor em cima do polegar. `always` fica sempre à vista; `drag`\naparece ao arrastar, ao passar o mouse e ao focar pelo teclado.",
+      "required": false
+    },
+    {
+      "name": "formatValue",
+      "type": "(value: number) => string",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "marks",
+      "type": "readonly SliderMark[]",
+      "description": "Marcas sob a régua, com o rótulo quando houver.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<SliderPart>",
+      "resolvedType": "{ track?: string | undefined; indicator?: string | undefined; thumb?: string | undefined; }",
+      "description": "Classes dos elementos internos (`sliderParts`); a raiz segue no `className`.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "track",
+    "indicator",
+    "thumb"
+  ],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "SliderMark",
+    "SliderPart"
+  ]
+}

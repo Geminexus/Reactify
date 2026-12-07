@@ -1,0 +1,21 @@
+{
+  "id": "QueryStateSlots",
+  "name": "QueryStateSlots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Conteúdo de cada estado, por slot. `loading` troca o esqueleto (o\n`renderDefault` dele é o esqueleto já resolvido de `skeleton`); `empty`, o\nvazio; `error`, o erro sem dado em tela (com dado, o aviso e o conteúdo\nficam); `forbidden`, o 403.",
+  "definition": "type QueryStateSlots = Slots<{\n  loading: Record<string, never>;\n  empty: { config: EmptyConfig };\n  error: { error: unknown; detail?: string; refetch?: () => unknown };\n  forbidden: { error: unknown };\n}>;",
+  "types": [
+    "EmptyConfig",
+    "Slots"
+  ],
+  "usedIn": [
+    {
+      "path": "QueryState",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

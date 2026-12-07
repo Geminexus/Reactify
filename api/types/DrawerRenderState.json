@@ -1,0 +1,19 @@
+{
+  "id": "DrawerRenderState",
+  "name": "DrawerRenderState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que `header` e `footer` recebem quando são função.",
+  "definition": "interface DrawerRenderState {\n  /** `true` só no rail recolhido (faixa de ícones); permanente, temporária e rail expandido: `false`. */\n  collapsed: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Drawer",
+      "members": [
+        "header",
+        "footer"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

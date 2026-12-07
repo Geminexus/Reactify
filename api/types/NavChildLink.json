@@ -1,0 +1,14 @@
+{
+  "id": "NavChildLink",
+  "name": "NavChildLink",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Link dentro de um grupo (submenu): sem ícone.",
+  "definition": "interface NavChildLink {\n  id: string;\n  label: string;\n  href: string;\n  badge?: number;\n  /** Casa só o caminho igual ao `href` (ver `NavLink.exact`). */\n  exact?: boolean;\n  /** Indisponível, com o motivo em texto (ver `NavLink.disabled`). */\n  disabled?: boolean | string;\n  /** Onde abrir o link. Com `_blank`, o kit soma `rel=\"noopener noreferrer\"`. */\n  target?: string;\n  \"data-testid\"?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavChildGroup",
+    "NavChildItem"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "AppShellScroll",
+  "name": "AppShellScroll",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela)\nou `document` (a página inteira, para a barra de endereço do navegador\nrecolher). No desktop só o `main` rola nos dois.",
+  "definition": "type AppShellScroll = \"main\" | \"document\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppShell",
+      "members": [
+        "scroll"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

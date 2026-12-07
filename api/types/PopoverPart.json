@@ -1,0 +1,18 @@
+{
+  "id": "PopoverPart",
+  "name": "PopoverPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type PopoverPart = \"header\" | \"title\" | \"description\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Popover",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

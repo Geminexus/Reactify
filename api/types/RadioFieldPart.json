@@ -1,0 +1,13 @@
+{
+  "id": "RadioFieldPart",
+  "name": "RadioFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type RadioFieldPart = \"option\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

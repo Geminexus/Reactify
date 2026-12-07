@@ -1,0 +1,24 @@
+{
+  "id": "ButtonPart",
+  "name": "ButtonPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ButtonPart = \"prependIcon\" | \"appendIcon\" | \"success\" | \"spinner\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

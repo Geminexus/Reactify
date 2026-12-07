@@ -1,0 +1,18 @@
+{
+  "id": "AppShellLayout",
+  "name": "AppShellLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Ordem das regiões: `appBarFirst` põe a app bar e o footer na largura toda,\ncom as drawers entre eles; `drawerFirst` põe as drawers na altura toda, com\na app bar, o `main` e o footer na coluna do meio.",
+  "definition": "type AppShellLayout = \"appBarFirst\" | \"drawerFirst\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppShell",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

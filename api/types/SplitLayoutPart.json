@@ -1,0 +1,18 @@
+{
+  "id": "SplitLayoutPart",
+  "name": "SplitLayoutPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SplitLayoutPart = \"aside\" | \"main\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SplitLayout",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "KitDefaults",
+  "name": "KitDefaults",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Padrões de props para uma subárvore: uma seção de botões tonais, um\nformulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de\nfora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele\nnão diz continua vindo de fora. As props de valor e os `slots` do nível\ninterno substituem os de fora; `className` e `classNames` somam às de fora\n(`Card: { classNames: { title: \"…\" } }` aqui e no `KitProvider` dão as\nduas classes ao título), e a instância soma por último.\nPadrões de props do kit: `global` para o vocabulário comum e uma chave por\ncomponente. Chave de componente desconhecida, ou prop que a chave do\ncomponente não lista em `KitComponentDefaults`, não compila.\n\nPrecedência das props de valor (vocabulário e configuráveis), da que vence\npara a que perde: a prop escrita no uso; o `KitDefaults` mais interno; os\nexternos; os `defaults` do `KitProvider`; o padrão do próprio componente.\nEm cada nível, a chave do componente vence a `global`. Valor `undefined`\n(na prop ou aqui) conta como não passado.\n\n`className` e cada parte de `classNames` não substituem: somam pelo `cn`\ndo kit, dos `defaults` do `KitProvider` para dentro e por último a\ninstância. No conflito (`p-2` e `p-6`), vence o nível mais interno. Na peça\nque declara estado nas classes (`ClassNames<P, S>`), cada parte aceita aqui\ntambém uma função do estado, como na instância; a soma avalia cada nível\ncom o estado. Valor por breakpoint numa prop vai como veio (`Stack: {\ngap: { base: \"sm\", md: \"lg\" } }`), e a peça o resolve; na `global`, a prop que a\npeça só aceita em parte recebe o objeto só se todo valor dele couber. Os\n`slots` substituem parte a parte, como as props de valor: vence o nível mais\nespecífico que define a parte (`undefined` conta como não passado; `null`\né \"sem conteúdo\" e vence). A `global` não leva classes nem slots.",
+  "definition": "function KitDefaults({ value, children }: KitDefaultsProps) {\n  const parent = useContext(KitDefaultsContext);\n  const levels = useMemo(() => [...parent, value], [parent, value]);\n  return <KitDefaultsContext.Provider value={levels}>{children}</KitDefaultsContext.Provider>;\n}",
+  "types": [
+    "KitDefaultsProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Card",
+      "members": [
+        "defaults"
+      ]
+    },
+    {
+      "path": "KitDefaults",
+      "members": [
+        "value"
+      ]
+    },
+    {
+      "path": "KitProvider",
+      "members": [
+        "defaults"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CardProps",
+    "KitDefaultsProps"
+  ]
+}

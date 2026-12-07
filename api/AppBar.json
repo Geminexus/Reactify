@@ -1,0 +1,102 @@
+{
+  "name": "AppBar",
+  "description": "Barra do topo: botão de menu (no celular, ou em qualquer largura com\n`menuButton=\"always\"`, dentro de um `AppShell` com drawer `start`), marca,\ntítulo, `children` (o meio, como uma busca) e ações. A raiz é um\n`<header>` (região `banner` quando é filha direta do `body`). Com o botão\nde menu à vista, abaixo de `sm` (640px) a marca sai e o título fica com o\nespaço; um `classNames.brand` que mude a exibição usa o mesmo prefixo\n(`sm:`).\n\nO `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um\n`AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`\né sempre escolha explícita. A raiz expõe o resultado em `data-variant`.\n`variant`, `className`, `classNames` e `slots` aceitam padrão pelo\n`KitDefaults` (chave `AppBar`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "variant",
+      "type": "AppBarVariant",
+      "resolvedType": "\"docked\" | \"floating\"",
+      "default": "\"docked\"",
+      "description": "Acabamento da barra. Padrão: `docked`; dentro de um `AppShell` `inset`\n(no desktop), a barra vira um painel com borda e raio.",
+      "required": false
+    },
+    {
+      "name": "brand",
+      "type": "ReactNode",
+      "description": "Logo ou nome do app, à esquerda.",
+      "required": false
+    },
+    {
+      "name": "menuButton",
+      "type": "\"mobile\" | \"always\"",
+      "default": "\"mobile\"",
+      "description": "Quando o botão de menu aparece. `mobile`: só no celular, onde ele abre a\ndrawer temporária. `always`: também no desktop, onde ele alterna a\nnavegação `start` conforme o modo dela (a permanente some, o rail fica\nfixo expandido, a temporária abre). Só vale dentro de um `AppShell` com\ndrawer `start`; fora disso, avisa no console em desenvolvimento.\nPadrão: `mobile`.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Título da página aberta. É um `<div data-slot=\"app-bar-title\">`, não\nheading: o `h1` da tela é o da `Page`.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo do meio, entre o título e as ações (um campo de busca, filtros).\nOcupa o espaço que sobra.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "description": "Ações à direita (busca, usuário, novo pedido).",
+      "required": false
+    },
+    {
+      "name": "endButton",
+      "type": "ReactNode",
+      "description": "O botão que abre a drawer `end` (detalhes, filtros), depois das ações. O\nkit só o posiciona: o app desenha o botão e o clique chama\n`useAppShell()?.setEndOpen(true)`. Ele aparece em qualquer largura; para\nmostrá-lo só no celular, o app confere `isMobile` no próprio botão.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<AppBarPart>",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; actions?: string | undefined; menuButton?: string | undefined; brand?: string | undefined; endButton?: string | undefined; }",
+      "description": "Classes por parte (`appBarParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ menuButton: AppBarMenuButtonVars; }>",
+      "resolvedType": "{ menuButton?: Slot<AppBarMenuButtonVars>; }",
+      "description": "Conteúdo das partes. `menuButton` em função recebe `{ open, setOpen }` e\no botão padrão; ele existe no celular (ou em qualquer largura, com\n`menuButton=\"always\"`), com drawer `start` no shell. `open` é `true`\nquando a navegação está à vista por inteiro: a temporária aberta (no\ncelular, ou de `mode=\"temporary\"` no desktop), o rail fixo expandido ou\na permanente à vista (não escondida). `setOpen(next)` leva a ele.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "menuButton"
+  ],
+  "slotTypes": {
+    "menuButton": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<AppBarMenuButtonVars>"
+  },
+  "parts": [
+    "menuButton",
+    "brand",
+    "title",
+    "content",
+    "actions",
+    "endButton"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "AppBarMenuButtonVars",
+    "AppBarPart",
+    "AppBarVariant",
+    "ClassNames",
+    "HideValue",
+    "SlotRender",
+    "Slots"
+  ]
+}

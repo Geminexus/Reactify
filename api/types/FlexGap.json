@@ -1,0 +1,26 @@
+{
+  "id": "FlexGap",
+  "name": "FlexGap",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Espaço entre os itens: um token vale para os dois eixos; `{ x, y }` dá um por\neixo e o lado omitido herda o do breakpoint anterior.",
+  "definition": "type FlexGap = SpaceToken | { x?: SpaceToken; y?: SpaceToken };",
+  "types": [
+    "SpaceToken"
+  ],
+  "usedIn": [
+    {
+      "path": "Row",
+      "members": [
+        "gap"
+      ]
+    },
+    {
+      "path": "Stack",
+      "members": [
+        "gap"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

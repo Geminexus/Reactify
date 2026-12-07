@@ -1,0 +1,15 @@
+{
+  "id": "NavSection",
+  "name": "NavSection",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface NavSection {\n  id: string;\n  /** Título da seção; sem ele, a seção não tem cabeçalho. */\n  label?: string;\n  items: ReadonlyArray<NavItem>;\n}",
+  "types": [
+    "NavItem"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavConfig"
+  ]
+}

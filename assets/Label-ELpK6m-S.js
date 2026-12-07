@@ -1,0 +1,1 @@
+var e={name:`Label`,description:"Primitivo: o `<label>` dos campos. Os campos do FormBuilder já desenham o\nrótulo; use o primitivo para rotular um controle solto.",import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`react`],types:[],highlight:{}};export{e as default};

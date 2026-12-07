@@ -1,0 +1,1 @@
+import{Lt as e,Rt as t}from"./kit-provider-Z9jJH-ha.js";function n({layout:n=!0}={}){let r={duration:t.base/1e3,ease:e.enter};return{layout:n?`position`:!1,initial:{opacity:0,y:4},animate:{opacity:1,y:0},exit:{opacity:0,transition:{duration:t.fast/1e3,ease:e.exit}},transition:{...r,layout:r}}}export{n as t};

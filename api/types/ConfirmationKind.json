@@ -1,0 +1,21 @@
+{
+  "id": "ConfirmationKind",
+  "name": "ConfirmationKind",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ConfirmationKind = \"confirm\" | \"discard\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Confirmation",
+      "members": [
+        "kind"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ConfirmationProps",
+    "ConfirmationVars"
+  ]
+}

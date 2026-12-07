@@ -1,0 +1,22 @@
+{
+  "id": "TabConfig",
+  "name": "TabConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface TabConfig {\n  value: string;\n  label: string;\n  /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */\n  icon?: ReactNode;\n  /**\n   * Contagem ao lado do rótulo (itens, faturas); número tabular. Entra no nome\n   * acessível da aba (\"Itens, 12\").\n   */\n  count?: number;\n  disabled?: boolean;\n  /** Painel da aba. Sem ele, a tela mostra o conteúdo por conta própria. */\n  content?: ReactNode;\n  /**\n   * Destino da aba: ela vira link, desenhado pelo `linkRenderer` do kit, e\n   * mantém o papel de aba. Com `currentPath` no `KitProvider`, a aba cujo\n   * `href` casa a rota fica ativa (a de `href` mais longo; ver `exact`).\n   * Desabilitada, não navega.\n   */\n  href?: string;\n  /** Só casa a rota igual ao `href`, não as páginas dentro dele (a aba \"Resumo\" de `/pedidos/42`). */\n  exact?: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tabs",
+      "members": [
+        "tabs",
+        "slots",
+        "slots.tab"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TabsProps"
+  ]
+}

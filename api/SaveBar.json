@@ -1,0 +1,92 @@
+{
+  "name": "SaveBar",
+  "description": "Barra de salvar em pílula: indicador, texto e os botões Descartar e Salvar,\nnuma região nomeada que só existe com `dirty`. Fica `sticky` no contêiner\nque rola (o `main` do `AppShell` ou o documento) e, no celular, acima da\n`BottomNav` (a folga que o `main` reserva embaixo vale para ela). A `Page`\n(`saveBar`) e o `FormBuilder` (`saveBar`) a montam; sozinha, ponha-a no fim\ndo conteúdo. Com um rascunho fora do formulário, o `useDraft` (de\n`helpers`) dá o `dirty`, o `onDiscard` (`reset`) e a base depois de salvar\n(`commit` com o que foi enviado).\n`className`, `classNames`, `slots` e `placement` aceitam padrão pelo\n`KitDefaults` (chave `SaveBar`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "dirty",
+      "type": "boolean",
+      "description": "Há alteração não salva. Sem ela, a barra não desenha nada.",
+      "required": true
+    },
+    {
+      "name": "saving",
+      "type": "boolean",
+      "description": "Gravação em andamento: Descartar fica desabilitado e Salvar, carregando.\nQuando passado, vence o automático da `Promise` do `onSave`.",
+      "required": false
+    },
+    {
+      "name": "placement",
+      "type": "SaveBarPlacement",
+      "resolvedType": "\"bottom\" | \"bottom-start\" | \"bottom-end\" | \"top\"",
+      "default": "\"bottom\"",
+      "description": "Onde a pílula fica no contêiner que rola: centro-inferior (padrão),\ninício ou fim embaixo, ou no topo. Quem monta põe a barra no fim do fluxo\n(`bottom*`) ou no começo (`top`).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<SaveBarPart>",
+      "resolvedType": "{ indicator?: string | undefined; text?: string | undefined; actions?: string | undefined; discard?: string | undefined; save?: string | undefined; }",
+      "description": "Classes por parte (`saveBarParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ indicator: { saving: boolean; }; text: { saving: boolean; }; discard: { saving: boolean; }; save: { saving: boolean; }; }>",
+      "resolvedType": "{ indicator?: Slot<{ saving: boolean; }>; text?: Slot<{ saving: boolean; }>; discard?: Slot<{ saving: boolean; }>; save?: Slot<{ saving: boolean; }>; }",
+      "description": "Conteúdo das partes. Cada slot recebe `{ saving }` e o padrão\n(`renderDefault`); `actions` não tem slot: troque `discard` e `save`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onSave",
+      "type": "() => void | Promise<unknown>",
+      "description": "\"Salvar\": grava a alteração. Se devolve uma `Promise`, a barra fica em\n\"salvando\" até ela terminar (sem precisar de `saving`)."
+    },
+    {
+      "name": "onDiscard",
+      "type": "() => void",
+      "description": "\"Descartar\": volta ao que estava salvo."
+    }
+  ],
+  "slots": [
+    "indicator",
+    "text",
+    "discard",
+    "save"
+  ],
+  "slotTypes": {
+    "indicator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>",
+    "text": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>",
+    "discard": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>",
+    "save": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>"
+  },
+  "parts": [
+    "indicator",
+    "text",
+    "actions",
+    "discard",
+    "save"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "SaveBarPart",
+    "SaveBarPlacement",
+    "SlotRender",
+    "Slots"
+  ]
+}

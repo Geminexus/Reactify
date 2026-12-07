@@ -1,0 +1,13 @@
+{
+  "id": "ClearableConfig",
+  "name": "ClearableConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface ClearableConfig {\n  /**\n   * Botão \"Limpar\" dentro da moldura, antes do `appendIcon`, só quando há\n   * valor (e o campo não é `readonly`). Limpa pelo formulário (validação e\n   * estado de alterado acompanham) e devolve o foco ao controle. O padrão do\n   * app vem da chave `Field` do `KitDefaults` (`clearable`); a config do\n   * campo vence, inclusive com `false`.\n   */\n  clearable?: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

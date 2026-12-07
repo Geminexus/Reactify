@@ -1,0 +1,18 @@
+{
+  "id": "ListColumns",
+  "name": "ListColumns",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Colunas da grade (`layout=\"grid\"`) por breakpoint do contêiner.",
+  "definition": "type ListColumns = 1 | 2 | 3 | 4;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "columns"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

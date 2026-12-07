@@ -1,0 +1,30 @@
+{
+  "name": "ComboboxInput",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "showTrigger",
+      "type": "boolean",
+      "default": "true",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "showClear",
+      "type": "boolean",
+      "default": "false",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

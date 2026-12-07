@@ -1,0 +1,36 @@
+{
+  "name": "CodeBlockContent",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "default": "false",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "lineNumbers",
+      "type": "boolean",
+      "default": "false",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "startLine",
+      "type": "number",
+      "default": "1",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

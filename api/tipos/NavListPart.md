@@ -1,0 +1,21 @@
+# NavListPart
+
+```tsx
+import type { NavListPart } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+type NavListPart = "nav" | "item" | "sectionLabel" | "submenu";
+```
+
+## Usado em
+
+- [NavList](https://geminexus.github.io/Reactify/api/NavList.md): `classNames`
+
+## Citado pelos tipos
+
+[DrawerClassNames](https://geminexus.github.io/Reactify/api/tipos/DrawerClassNames.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/NavListPart.json](https://geminexus.github.io/Reactify/api/types/NavListPart.json).

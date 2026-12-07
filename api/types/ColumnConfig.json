@@ -1,0 +1,24 @@
+{
+  "id": "ColumnConfig",
+  "name": "ColumnConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Uma coluna da `DataTable`. Sem `type`, é texto. O tipo dá o desenho e as\nregras de ordem, filtro e busca do motor de dados (`DataField`): texto\nfiltra por trecho e ordena pelo locale; número e data, pelo valor;\n`status`, pela ordem das chaves do mapa.",
+  "definition": "type ColumnConfig<R> =\n  | (ColumnBase<R> & {\n      /** Texto (o padrão), cortado com tooltip quando não cabe. */\n      type?: \"text\";\n      /** Destino da linha: o texto vira link pelo `linkRenderer` do `KitProvider`. */\n      href?: (row: R) => string | undefined;\n    })\n  | (ColumnBase<R> & {\n      type: \"status\";\n      /**\n       * Aparência de cada valor (rótulo, cor, ícone), desenhada como carimbo\n       * do `Chip`. A ordem das chaves é a ordem de ordenação (declare da mais\n       * grave à mais leve, por exemplo). Valor fora do mapa lança erro e\n       * derruba a tabela inteira. Declare o mapa com\n       * `satisfies Record<OrderStatus, ChipAppearance>` (`OrderStatus` é a\n       * união dos valores da coluna): um valor novo sem aparência vira erro de\n       * tipo, não erro na tela.\n       */\n      statuses: Record<string, ChipAppearance>;\n    })\n  | (ColumnBase<R> & {\n      type: \"date\";\n      /** Dia e hora (`datetime`, o padrão), só o dia (`date`) ou só a hora (`time`). */\n      format?: DateFormat;\n    })\n  | (ColumnBase<R> & {\n      type: \"number\";\n      /** Formato do número (padrão `integer`). */\n      format?: NumberFormat;\n      /** Casas fixas em `decimal` e `percent`: um inteiro de 0 a 20. */\n      fractionDigits?: number;\n    })\n  | (ColumnBase<R> & { type: \"actions\"; actions: (row: R) => ActionConfig[] })\n  | (ColumnBase<R> & {\n      /**\n       * Coluna sem semântica de tipo: ordena só com `accessor` ou `sort` e\n       * filtra por igualdade. Para só trocar o desenho de uma coluna de\n       * texto, número, data ou estado, use `cell` nela.\n       */\n      type: \"custom\";\n      cell: (row: R) => ReactNode;\n    });",
+  "types": [
+    "ActionConfig",
+    "ChipAppearance",
+    "ColumnBase",
+    "DateFormat",
+    "NumberFormat"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "columns"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

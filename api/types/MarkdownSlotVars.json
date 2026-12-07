@@ -1,0 +1,20 @@
+{
+  "id": "MarkdownSlotVars",
+  "name": "MarkdownSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Variáveis de cada slot: as props que o react-markdown entrega ao elemento,\nsem `node`. Uma chave por `MarkdownPart`.",
+  "definition": "interface MarkdownSlotVars {\n  h1: ChildrenVars;\n  h2: ChildrenVars;\n  h3: ChildrenVars;\n  h4: ChildrenVars;\n  h5: ChildrenVars;\n  h6: ChildrenVars;\n  /**\n   * `task`: o parágrafo é a cabeça de um item de tarefa em lista solta e\n   * contém a caixa. Nesse caso chame `renderDefault()`: é ele que vira o\n   * `<label>` que dá à caixa o texto do item como nome acessível.\n   */\n  p: ChildrenVars & { task: boolean };\n  ul: ChildrenVars;\n  ol: ChildrenVars;\n  /**\n   * `task`: o item é de uma lista de tarefas. Nesse caso chame\n   * `renderDefault()` (embrulhado, se quiser): é ele que monta o `<label>` com\n   * só o texto do próprio item, o nome acessível da caixa.\n   */\n  li: ChildrenVars & { task: boolean };\n  a: { href?: string; children: ReactNode };\n  strong: ChildrenVars;\n  /** Ênfase (`*texto*`). */\n  em: ChildrenVars;\n  /** Riscado do GFM (`~~texto~~`). */\n  del: ChildrenVars;\n  blockquote: ChildrenVars;\n  hr: Record<string, never>;\n  code: ChildrenVars;\n  codeBlock: { code: string; language?: string };\n  table: ChildrenVars;\n  thead: ChildrenVars;\n  tr: ChildrenVars;\n  th: ChildrenVars & { style?: CSSProperties };\n  td: ChildrenVars & { style?: CSSProperties };\n  /** `allowed`: a origem passa pela regra de imagens (`allowedImageOrigins`). */\n  img: { src: string; alt: string; allowed: boolean };\n  taskCheckbox: { checked: boolean };\n}",
+  "types": [
+    "ChildrenVars"
+  ],
+  "usedIn": [
+    {
+      "path": "Markdown",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

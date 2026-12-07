@@ -1,0 +1,18 @@
+{
+  "id": "ActionBarVariant",
+  "name": "ActionBarVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Superfície da barra. `plain`: solta, sem fundo, para o cabeçalho de uma\npágina ou o rodapé de um painel. `bar`: barra de ferramentas com fundo de\nfolha (`card`), fio e raio `lg`, para ficar sobre a área que ela comanda.",
+  "definition": "type ActionBarVariant = \"plain\" | \"bar\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "NavGroup",
+  "name": "NavGroup",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Grupo com filhos: abre um submenu (flyout ou acordeão). Ele mesmo não\nnavega; fica marcado como ativo quando um filho (ou um neto, num\n`NavChildGroup`) é a página aberta.",
+  "definition": "interface NavGroup {\n  id: string;\n  label: string;\n  icon?: ReactNode;\n  badge?: number;\n  children: ReadonlyArray<NavChildItem>;\n  /** Vai no botão que abre o grupo. */\n  \"data-testid\"?: string;\n}",
+  "types": [
+    "NavChildItem"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavItem"
+  ]
+}

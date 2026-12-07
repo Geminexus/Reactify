@@ -1,0 +1,22 @@
+{
+  "name": "SidebarMenuSkeleton",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "showIcon",
+      "type": "boolean",
+      "default": "false",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

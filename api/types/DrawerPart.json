@@ -1,0 +1,13 @@
+{
+  "id": "DrawerPart",
+  "name": "DrawerPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DrawerPart =\n  | \"footer\"\n  | \"header\"\n  | \"nav\"\n  | \"content\"\n  | \"item\"\n  | \"railToggle\"\n  | \"sectionLabel\"\n  | \"submenu\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "DrawerClassNames"
+  ]
+}

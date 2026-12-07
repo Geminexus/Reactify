@@ -1,0 +1,18 @@
+{
+  "id": "TruncatedTextPart",
+  "name": "TruncatedTextPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TruncatedTextPart = \"tooltip\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "TruncatedText",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

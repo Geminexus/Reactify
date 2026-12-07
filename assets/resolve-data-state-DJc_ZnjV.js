@@ -1,0 +1,1 @@
+function e(e){let{query:t,loading:n=!1,data:r,hasData:i}=e,a=t?.status??`success`,o=t?.isFetching??!1;return n&&a!==`error`&&(i?o=!0:a=`pending`),{...t,status:a,isFetching:o,data:a===`success`||i?r:void 0}}export{e as t};

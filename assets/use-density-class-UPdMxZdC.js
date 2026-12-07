@@ -1,0 +1,1 @@
+import{Ut as e,n as t}from"./kit-provider-Z9jJH-ha.js";import{r as n}from"./responsive-scope-D1658grE.js";var r=`inherit`;function i(r,i,a,o){let s=n(),{mobileBreakpoint:c}=t().display;return e(r,i,{scope:s,mobileBreakpoint:c,label:a,fallback:o})}export{i as n,r as t};

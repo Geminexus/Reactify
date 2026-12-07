@@ -1,0 +1,18 @@
+{
+  "id": "PaginationLayout",
+  "name": "PaginationLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O desenho da paginação: ver `PaginationProps.layout`.",
+  "definition": "type PaginationLayout = \"numbers\" | \"arrows\" | \"edges\" | \"compact\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Pagination",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

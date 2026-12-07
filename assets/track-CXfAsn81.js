@@ -1,0 +1,1 @@
+function e(e){let t=e;return t.status||(t.status=`pending`,t.then(e=>{t.status=`fulfilled`,t.value=e},e=>{t.status=`rejected`,t.reason=e})),t}export{e as t};

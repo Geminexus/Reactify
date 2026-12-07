@@ -1,0 +1,26 @@
+{
+  "id": "TabsProps",
+  "name": "TabsProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface TabsProps extends KitCommonProps {\n  /** As abas, na ordem: `value`, rótulo, ícone e contagem opcionais, e o conteúdo do painel. */\n  tabs: ReadonlyArray<TabConfig>;\n  /**\n   * Controlado: vence a rota. Sem `value`, vale a aba de `href` que casa o\n   * `currentPath` do `KitProvider` e, senão, a escolhida (estado interno).\n   */\n  value?: string;\n  /**\n   * Aba inicial sem controlar. Aba desabilitada ou inexistente avisa em\n   * desenvolvimento. Padrão: a primeira aba habilitada.\n   */\n  defaultValue?: string;\n  /** Recebe o `value` da aba escolhida. */\n  onValueChange?: (value: string) => void;\n  /** `line` (padrão): fio sob a aba ativa. `pill`: abas em pílula, a ativa preenchida. */\n  variant?: \"line\" | \"pill\";\n  /** As abas dividem a largura toda da lista; com estouro, cada uma volta ao tamanho do rótulo. */\n  grow?: boolean;\n  /**\n   * Quais painéis ficam montados (escondidos) quando a aba não está ativa:\n   * - `\"visited\"` (padrão): os já abertos ao menos uma vez. O que a pessoa\n   *   digitou num painel sobrevive à troca de aba, e o painel nunca aberto\n   *   não monta (nem busca dados).\n   * - `true`: todos, desde o início.\n   * - `false`: só o ativo; trocar de aba desmonta o anterior.\n   *\n   * Aba com `href` segue a rota: o painel dela desmonta ao sair, em qualquer\n   * modo.\n   */\n  keepMounted?: boolean | \"visited\";\n  /**\n   * `horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à\n   * esquerda do painel, com as setas de cima e de baixo; com o contêiner (a\n   * largura da raiz) abaixo de `md` (768px), volta à horizontal, que não\n   * espreme o painel. A raiz deve ocupar a largura do contêiner (bloco, o\n   * padrão): dentro de um pai que a encolhe ao conteúdo (flex em linha,\n   * `inline-block`), a largura dela passaria a depender da orientação.\n   *\n   * Aceita valor por breakpoint (`{ base: \"horizontal\", lg: \"vertical\" }`),\n   * pela tela ou pelo contêiner em volta (cartão, painel); a vertical segue\n   * pedindo a raiz a partir de `md`. Resolvido por JS, porque muda o\n   * `aria-orientation` e as setas: no servidor vale o da `base`, e a troca\n   * acontece na hidratação.\n   */\n  direction?: Responsive<\"horizontal\" | \"vertical\">;\n  /**\n   * Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou\n   * `end`. Sem efeito com `grow` (as abas já ocupam a largura toda; avisa em\n   * desenvolvimento). Com `direction=\"vertical\"`, só vale quando a lista cai\n   * para a horizontal num contêiner estreito. Com estouro, a lista rola a\n   * partir do início.\n   */\n  align?: \"start\" | \"center\" | \"end\";\n  /** Nome acessível da lista de abas. */\n  label: string;\n  /** Classes da raiz (lista e painéis). */\n  className?: string;\n  /**\n   * Classes por parte (`tabsParts`): `list` (a faixa de abas), `tab` (cada\n   * aba), `count` (a contagem), `panel` (cada painel com `content`) e\n   * `scrollButton` (os botões de rolar das pontas, só quando a lista estoura).\n   * A altura da aba muda a partir de `md` (768px): para vencer, use a mesma\n   * variante (`md:h-12`). Cada parte aceita texto ou função do estado\n   * (`TabsClassState`): `{ tab: ({ active }) => (active ? \"text-primary\" : undefined) }`.\n   */\n  classNames?: ClassNames<TabsPart, TabsClassState>;\n  /**\n   * Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,\n   * rótulo e contagem), para embrulhá-lo, por exemplo com um selo \"Novo\". O\n   * nome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a\n   * contagem.\n   */\n  slots?: Slots<{ tab: { tab: TabConfig; active: boolean } }>;\n}",
+  "types": [
+    "ClassNames",
+    "KitCommonProps",
+    "Responsive",
+    "Slots",
+    "TabConfig",
+    "TabsClassState",
+    "TabsPart"
+  ],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "tabs"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

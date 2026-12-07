@@ -1,0 +1,17 @@
+# ListPart
+
+```tsx
+import type { ListPart } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+type ListPart = "details" | "actions" | "item" | "media";
+```
+
+## Usado em
+
+- [List](https://geminexus.github.io/Reactify/api/List.md): `classNames`
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ListPart.json](https://geminexus.github.io/Reactify/api/types/ListPart.json).

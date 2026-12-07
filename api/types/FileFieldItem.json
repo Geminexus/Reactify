@@ -1,0 +1,22 @@
+{
+  "id": "FileFieldItem",
+  "name": "FileFieldItem",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Um item do valor do campo de arquivo: um `File` escolhido agora ou um `ExistingFile`.",
+  "definition": "type FileFieldItem = File | ExistingFile;",
+  "types": [
+    "ExistingFile"
+  ],
+  "usedIn": [
+    {
+      "path": "FileField",
+      "members": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

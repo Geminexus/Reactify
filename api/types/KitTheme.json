@@ -1,0 +1,18 @@
+{
+  "id": "KitTheme",
+  "name": "KitTheme",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type KitTheme = \"light\" | \"dark\" | \"system\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "KitProvider",
+      "members": [
+        "theme"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

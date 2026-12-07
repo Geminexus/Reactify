@@ -1,0 +1,137 @@
+{
+  "id": "KitDensity",
+  "name": "KitDensity",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Altura e espaçamento. `default` é o tamanho atual do kit.\n\nA densidade chega por duas vias:\n- **Padrões do React** (`KitProvider defaults` e `KitDefaults`): valem em\n  toda peça com `density`.\n- **`data-density` num ancestral** (`foundations/density.css`, sem React):\n  vale só nas peças que leem as variáveis de `densityClass` (campos com\n  moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React\n  definem a densidade. A prop ou o padrão vencem o atributo.\n\n`DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`\n`preset=\"table\"`) têm degraus próprios e seguem só a prop e os padrões do\nReact; sem eles, ficam no padrão do componente.\n\nNas peças, `density` aceita valor por breakpoint (`{ base: \"compact\", md:\n\"default\" }`, `{ mobile: \"compact\" }`), resolvido por CSS (`densityClass`).",
+  "definition": "type KitDensity = \"default\" | \"comfortable\" | \"compact\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Alert",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "Chip",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "CurrencyField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "ListItem",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "Pagination",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "Skeleton",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "density"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AlertProps",
+    "CardProps",
+    "FieldBoxStyle",
+    "SkeletonProps"
+  ]
+}

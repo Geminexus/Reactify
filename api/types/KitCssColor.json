@@ -1,0 +1,13 @@
+{
+  "id": "KitCssColor",
+  "name": "KitCssColor",
+  "kind": "type",
+  "internal": true,
+  "description": "Cor CSS livre, pelos formatos aceitos: hexadecimal, funções de cor\n(`rgb`, `hsl`, `oklch`, `oklab`, `lab`, `lch`, `color`, `color-mix`) e\nvariável CSS (`var(--x)`). Nome solto (`red`) não compila.",
+  "definition": "type KitCssColor =\n  | `#${string}`\n  | `rgb(${string}`\n  | `rgba(${string}`\n  | `hsl(${string}`\n  | `hsla(${string}`\n  | `oklch(${string}`\n  | `oklab(${string}`\n  | `lab(${string}`\n  | `lch(${string}`\n  | `color(${string}`\n  | `color-mix(${string}`\n  | `var(--${string})`\n  | \"currentColor\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitColor"
+  ]
+}

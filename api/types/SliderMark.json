@@ -1,0 +1,18 @@
+{
+  "id": "SliderMark",
+  "name": "SliderMark",
+  "kind": "interface",
+  "import": "@geminexus/reactify/primitives",
+  "description": "Marca na régua: o valor onde ela fica e, opcional, o texto embaixo dela.",
+  "definition": "interface SliderMark {\n  value: number;\n  label?: ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/Slider",
+      "members": [
+        "marks"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

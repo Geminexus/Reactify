@@ -1,0 +1,4 @@
+var e={id:`DateHoliday`,name:`DateHoliday`,kind:`interface`,import:`@geminexus/reactify`,description:`Feriado do campo de data: o nome do dia, que aparece em tooltip e no nome acessível.`,definition:`interface DateHoliday {
+  date: Date;
+  name: string;
+}`,types:[],usedIn:[{path:`DateField`,members:[`holidays`]}],usedByTypes:[`FieldConfig`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`DateHoliday`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`date`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`Date`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`name`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

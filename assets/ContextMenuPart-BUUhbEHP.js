@@ -1,0 +1,6 @@
+var e={id:`ContextMenuPart`,name:`ContextMenuPart`,kind:`type`,import:`@geminexus/reactify`,description:``,definition:`type ContextMenuPart =
+  | "popup"
+  | "separator"
+  | "icon"
+  | "item"
+  | "reason";`,types:[],usedIn:[{path:`ContextMenu`,members:[`classNames`]}],usedByTypes:[],lines:[[{text:`type`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ContextMenuPart`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`=`,light:`#A0111F`,dark:`#FF7B72`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"popup"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"separator"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"icon"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"item"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"reason"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

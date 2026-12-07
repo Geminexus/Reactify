@@ -1,0 +1,18 @@
+{
+  "id": "SplitLayoutAsideSide",
+  "name": "SplitLayoutAsideSide",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Lado em que a lateral aparece: `start` antes do conteúdo, `end` depois.",
+  "definition": "type SplitLayoutAsideSide = \"start\" | \"end\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SplitLayout",
+      "members": [
+        "asideSide"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

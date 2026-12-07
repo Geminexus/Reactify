@@ -1,0 +1,16 @@
+{
+  "id": "TableFiltersPanelSlots",
+  "name": "TableFiltersPanelSlots",
+  "kind": "type",
+  "internal": true,
+  "description": "Slots do modo painel: `button` (o conteúdo do botão) e `panel` (o corpo do Dialog).",
+  "definition": "type TableFiltersPanelSlots = Slots<{\n  button: TableFiltersPanelVars;\n  panel: TableFiltersPanelVars;\n}>;",
+  "types": [
+    "Slots",
+    "TableFiltersPanelVars"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "TableFiltersProps"
+  ]
+}

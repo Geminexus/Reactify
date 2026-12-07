@@ -1,0 +1,24 @@
+{
+  "id": "FlexJustify",
+  "name": "FlexJustify",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Distribuição no eixo principal de um contêiner flex.",
+  "definition": "type FlexJustify = \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Row",
+      "members": [
+        "justify"
+      ]
+    },
+    {
+      "path": "Stack",
+      "members": [
+        "justify"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

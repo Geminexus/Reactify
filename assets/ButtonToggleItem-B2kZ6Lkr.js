@@ -1,0 +1,15 @@
+var e={id:`ButtonToggleItem`,name:`ButtonToggleItem`,kind:`interface`,import:`@geminexus/reactify`,description:"Um item do `ButtonToggle`: o valor, o rótulo, o ícone e o bloqueio.",definition:`interface ButtonToggleItem {
+  /** Valor que entra na lista do grupo quando o item está marcado. Único no grupo. */
+  value: string;
+  /** Rótulo do item. Com \`iconOnly\`, vira o nome acessível e a dica. */
+  label: string;
+  /** Ícone antes do rótulo (decorativo). Obrigatório com \`iconOnly\`. */
+  icon?: ReactNode;
+  /**
+   * Bloqueia o item. \`true\` o tira das setas. Texto não vazio é o motivo: o
+   * item segue nas setas e não tem \`aria-disabled\` (o grupo o pularia); o
+   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível
+   * anuncia "Indisponível: <motivo>" (\`unavailableReason\` das mensagens).
+   */
+  disabled?: boolean | string;
+}`,types:[],usedIn:[{path:`ButtonToggle`,members:[`items`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ButtonToggleItem`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Valor que entra na lista do grupo quando o item está marcado. Único no grupo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`value`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Rótulo do item. Com `iconOnly`, vira o nome acessível e a dica. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`label`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`icon`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Bloqueia o item. `true` o tira das setas. Texto não vazio é o motivo: o",light:`#66707B`,dark:`#8B949E`}],[{text:"   * item segue nas setas e não tem `aria-disabled` (o grupo o pularia); o",light:`#66707B`,dark:`#8B949E`}],[{text:`   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível`,light:`#66707B`,dark:`#8B949E`}],[{text:'   * anuncia "Indisponível: <motivo>" (`unavailableReason` das mensagens).',light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

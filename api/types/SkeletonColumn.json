@@ -1,0 +1,20 @@
+{
+  "id": "SkeletonColumn",
+  "name": "SkeletonColumn",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Uma coluna do esqueleto de tabela, copiada da coluna real.",
+  "definition": "interface SkeletonColumn {\n  /** Cabeçalho; sem ele, o cabeçalho fica vazio (seleção, ações). */\n  header?: ReactNode;\n  /** Largura do traço no corpo (CSS, por exemplo `\"10rem\"`); a coluna cresce até ele. */\n  width?: string;\n  /**\n   * Altura do traço quando a célula guarda um controle (o botão de ações, de\n   * 36px: `\"2.25rem\"`). Sem ela, o traço tem a altura de uma linha de texto.\n   */\n  height?: string;\n  /**\n   * `end` encosta o traço à direita e o mantém igual em toda linha (número,\n   * ações); `start`, o padrão, varia o comprimento por linha, como texto.\n   */\n  align?: \"start\" | \"end\";\n  /**\n   * A coluna fica do tamanho do traço, sem ganhar a sobra da largura da\n   * tabela (seleção, ações), como as colunas de largura fixa da `DataTable`.\n   */\n  shrink?: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Skeleton",
+      "members": [
+        "columns"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "SkeletonProps"
+  ]
+}

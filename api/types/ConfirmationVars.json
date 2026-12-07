@@ -1,0 +1,27 @@
+{
+  "id": "ConfirmationVars",
+  "name": "ConfirmationVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que todo slot da confirmação recebe: o pedido e se ele é destrutivo.",
+  "definition": "interface ConfirmationVars {\n  kind: ConfirmationKind;\n  destructive: boolean;\n}",
+  "types": [
+    "ConfirmationKind"
+  ],
+  "usedIn": [
+    {
+      "path": "Confirmation",
+      "members": [
+        "slots.title",
+        "slots.error",
+        "slots.description",
+        "slots.confirm",
+        "slots.cancel",
+        "slots.confirmIcon"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ConfirmationSlots"
+  ]
+}

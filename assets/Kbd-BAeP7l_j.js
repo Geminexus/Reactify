@@ -1,0 +1,1 @@
+var e={name:`Kbd`,description:"Primitivo: tecla de atalho (`<kbd>`), e `KbdGroup` para combinações. O kit\nnão tem componente equivalente: use o primitivo direto.",import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`react`],types:[],highlight:{}};export{e as default};

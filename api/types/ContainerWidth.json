@@ -1,0 +1,24 @@
+{
+  "id": "ContainerWidth",
+  "name": "ContainerWidth",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Largura máxima do `Container`: toda, até `max-w-6xl` ou até `max-w-3xl`.",
+  "definition": "type ContainerWidth = \"full\" | \"contained\" | \"narrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Container",
+      "members": [
+        "width"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "width"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

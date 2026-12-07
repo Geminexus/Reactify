@@ -1,0 +1,20 @@
+{
+  "id": "IsoDateRangeValue",
+  "name": "IsoDateRangeValue",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Valor do campo de data com `valueFormat: \"iso\"` e `range`: as duas pontas\nem texto `yyyy-MM-dd`.",
+  "definition": "interface IsoDateRangeValue {\n  from: string;\n  to: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DateField",
+      "members": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

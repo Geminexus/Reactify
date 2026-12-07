@@ -1,0 +1,36 @@
+{
+  "name": "Sidebar",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "side",
+      "type": "\"left\" | \"right\"",
+      "default": "\"left\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"sidebar\" | \"floating\" | \"inset\"",
+      "default": "\"sidebar\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "collapsible",
+      "type": "\"offcanvas\" | \"icon\" | \"none\"",
+      "default": "\"offcanvas\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

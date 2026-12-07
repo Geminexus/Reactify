@@ -1,0 +1,13 @@
+{
+  "id": "StepStatus",
+  "name": "StepStatus",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Estado da etapa. Vem da posição (`done`, `current`, `upcoming`), ou de\n`StepConfig.done` quando a etapa o tem, e, por cima, de `error` (vence) e\n`disabled`: uma etapa `disabled` já passada perde o \"concluída\" e vira\n`disabled`.",
+  "definition": "type StepStatus = \"done\" | \"current\" | \"upcoming\" | \"error\" | \"disabled\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "StepSlotVars"
+  ]
+}

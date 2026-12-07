@@ -1,0 +1,18 @@
+{
+  "id": "BreadcrumbConfig",
+  "name": "BreadcrumbConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface BreadcrumbConfig {\n  label: string;\n  /**\n   * Link pronto. O último item é a página atual e ignora o `href`; um nível do\n   * meio sem `href` (seção sem página própria) vira texto, sem link.\n   */\n  href?: string;\n  /**\n   * Ícone antes do rótulo (elemento de qualquer biblioteca). Fica\n   * dentro do link (ou da página atual), com o rótulo, no mesmo alvo de\n   * clique; é decorativo: o nome acessível continua o `label`.\n   */\n  icon?: ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

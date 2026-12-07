@@ -1,0 +1,29 @@
+{
+  "name": "BubbleReactions",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "default": "\"end\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "side",
+      "type": "\"top\" | \"bottom\"",
+      "default": "\"bottom\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

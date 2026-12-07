@@ -1,0 +1,13 @@
+{
+  "id": "DateFieldPart",
+  "name": "DateFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DateFieldPart = \"popup\" | \"calendar\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

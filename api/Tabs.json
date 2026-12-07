@@ -1,0 +1,159 @@
+{
+  "name": "Tabs",
+  "description": "Abas a partir de uma lista de configuração. Com muitas abas ou tela estreita\n(em qualquer largura, não num breakpoint fixo), a lista rola na horizontal\nem vez de quebrar ou espremer os rótulos: o gesto de arrastar ou rolar\nfunciona, e botões nas pontas fazem o mesmo, cada um só enquanto há abas\nescondidas do seu lado. Os botões ficam fora da ordem do Tab: no teclado, as\nsetas percorrem as abas e a ativa entra na vista; o leitor de tela os alcança\npelo nome (\"Próximas abas\"). Trocar de aba traz a ativa para a vista rolando só a\nlista, sem mover a página enquanto a lista está à vista (fora dela, o\n`block: \"nearest\"` rola a página o mínimo para mostrá-la).\n\nO painel já aberto fica montado ao trocar de aba (`keepMounted`, padrão\n`\"visited\"`): o que foi digitado nele não se perde.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "tabs",
+      "type": "ReadonlyArray<TabConfig>",
+      "resolvedType": "readonly TabConfig[]",
+      "description": "As abas, na ordem: `value`, rótulo, ícone e contagem opcionais, e o conteúdo do painel.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Controlado: vence a rota. Sem `value`, vale a aba de `href` que casa o\n`currentPath` do `KitProvider` e, senão, a escolhida (estado interno).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "description": "Aba inicial sem controlar. Aba desabilitada ou inexistente avisa em\ndesenvolvimento. Padrão: a primeira aba habilitada.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"line\" | \"pill\"",
+      "default": "\"line\"",
+      "description": "`line` (padrão): fio sob a aba ativa. `pill`: abas em pílula, a ativa preenchida.",
+      "required": false
+    },
+    {
+      "name": "grow",
+      "type": "boolean",
+      "default": "false",
+      "description": "As abas dividem a largura toda da lista; com estouro, cada uma volta ao tamanho do rótulo.",
+      "required": false
+    },
+    {
+      "name": "keepMounted",
+      "type": "boolean | \"visited\"",
+      "default": "\"visited\"",
+      "description": "Quais painéis ficam montados (escondidos) quando a aba não está ativa:\n- `\"visited\"` (padrão): os já abertos ao menos uma vez. O que a pessoa\n  digitou num painel sobrevive à troca de aba, e o painel nunca aberto\n  não monta (nem busca dados).\n- `true`: todos, desde o início.\n- `false`: só o ativo; trocar de aba desmonta o anterior.\n\nAba com `href` segue a rota: o painel dela desmonta ao sair, em qualquer\nmodo.",
+      "required": false
+    },
+    {
+      "name": "direction",
+      "type": "Responsive<\"horizontal\" | \"vertical\">",
+      "resolvedType": "\"horizontal\" | \"vertical\" | Partial<Record<KitBreakpointName | \"mobile\", \"horizontal\" | \"vertical\">>",
+      "default": "\"horizontal\"",
+      "description": "`horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à\nesquerda do painel, com as setas de cima e de baixo; com o contêiner (a\nlargura da raiz) abaixo de `md` (768px), volta à horizontal, que não\nespreme o painel. A raiz deve ocupar a largura do contêiner (bloco, o\npadrão): dentro de um pai que a encolhe ao conteúdo (flex em linha,\n`inline-block`), a largura dela passaria a depender da orientação.\n\nAceita valor por breakpoint (`{ base: \"horizontal\", lg: \"vertical\" }`),\npela tela ou pelo contêiner em volta (cartão, painel); a vertical segue\npedindo a raiz a partir de `md`. Resolvido por JS, porque muda o\n`aria-orientation` e as setas: no servidor vale o da `base`, e a troca\nacontece na hidratação.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "align",
+      "type": "\"start\" | \"center\" | \"end\"",
+      "default": "\"start\"",
+      "description": "Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou\n`end`. Sem efeito com `grow` (as abas já ocupam a largura toda; avisa em\ndesenvolvimento). Com `direction=\"vertical\"`, só vale quando a lista cai\npara a horizontal num contêiner estreito. Com estouro, a lista rola a\npartir do início.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da lista de abas.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz (lista e painéis).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TabsPart, TabsClassState>",
+      "resolvedType": "{ panel?: ClassNameValue<TabsClassState> | undefined; list?: ClassNameValue<TabsClassState> | undefined; tab?: ClassNameValue<TabsClassState> | undefined; count?: ClassNameValue<TabsClassState> | undefined; scrollButton?: ClassNameValue<TabsClassState> | undefined; }",
+      "description": "Classes por parte (`tabsParts`): `list` (a faixa de abas), `tab` (cada\naba), `count` (a contagem), `panel` (cada painel com `content`) e\n`scrollButton` (os botões de rolar das pontas, só quando a lista estoura).\nA altura da aba muda a partir de `md` (768px): para vencer, use a mesma\nvariante (`md:h-12`). Cada parte aceita texto ou função do estado\n(`TabsClassState`): `{ tab: ({ active }) => (active ? \"text-primary\" : undefined) }`.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ tab: { tab: TabConfig; active: boolean; }; }>",
+      "resolvedType": "{ tab?: Slot<{ tab: TabConfig; active: boolean; }>; }",
+      "description": "Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,\nrótulo e contagem), para embrulhá-lo, por exemplo com um selo \"Novo\". O\nnome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a\ncontagem.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onValueChange",
+      "type": "(value: string) => void",
+      "description": "Recebe o `value` da aba escolhida."
+    }
+  ],
+  "slots": [
+    "tab"
+  ],
+  "slotTypes": {
+    "tab": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ tab: TabConfig; active: boolean; }>"
+  },
+  "parts": [
+    "list",
+    "tab",
+    "count",
+    "panel",
+    "scrollButton"
+  ],
+  "states": [
+    {
+      "part": [
+        "root",
+        "list",
+        "tab",
+        "panel"
+      ],
+      "attr": "data-orientation",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "when": "A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito)."
+    },
+    {
+      "part": "tab",
+      "attr": "data-active",
+      "when": "A aba ativa (também `aria-selected`)."
+    },
+    {
+      "part": "tab",
+      "attr": "data-disabled",
+      "when": "Aba desabilitada (`disabled` da `TabConfig`)."
+    },
+    {
+      "part": "panel",
+      "attr": "data-hidden",
+      "when": "O painel de uma aba que não é a ativa."
+    }
+  ],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "Responsive",
+    "SlotRender",
+    "Slots",
+    "TabConfig",
+    "TabsClassState",
+    "TabsPart"
+  ]
+}

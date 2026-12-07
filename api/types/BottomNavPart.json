@@ -1,0 +1,18 @@
+{
+  "id": "BottomNavPart",
+  "name": "BottomNavPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type BottomNavPart = \"item\" | \"more\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "BottomNav",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

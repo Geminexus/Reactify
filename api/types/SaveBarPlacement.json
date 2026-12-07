@@ -1,0 +1,20 @@
+{
+  "id": "SaveBarPlacement",
+  "name": "SaveBarPlacement",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SaveBarPlacement = \"bottom\" | \"bottom-start\" | \"bottom-end\" | \"top\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SaveBar",
+      "members": [
+        "placement"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "SaveBarProps"
+  ]
+}

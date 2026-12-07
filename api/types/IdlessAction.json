@@ -1,0 +1,16 @@
+{
+  "id": "IdlessAction",
+  "name": "IdlessAction",
+  "kind": "type",
+  "internal": true,
+  "description": "Ação sem `id`, para quem não a lista (a ação do vazio, a do toast).",
+  "definition": "type IdlessAction = DistributiveOmit<ActionConfig, \"id\"> & { id?: string };",
+  "types": [
+    "ActionConfig",
+    "DistributiveOmit"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "EmptyAction"
+  ]
+}

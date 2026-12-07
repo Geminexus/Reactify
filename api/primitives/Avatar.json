@@ -1,0 +1,23 @@
+{
+  "name": "Avatar",
+  "description": "Primitivo: foto redonda de pessoa ou marca, com `AvatarImage` e o\n`AvatarFallback` (iniciais) enquanto a imagem não carrega, mais\n`AvatarBadge` e `AvatarGroup`. O kit não tem componente de avatar: use o\nprimitivo direto, ou passe-o como `icon` de um `ListItem`.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "size",
+      "type": "\"default\" | \"sm\" | \"lg\"",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

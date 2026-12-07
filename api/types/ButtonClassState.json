@@ -1,0 +1,24 @@
+{
+  "id": "ButtonClassState",
+  "name": "ButtonClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que a função de cada parte em `classNames` recebe: carregando, o\nsucesso à vista e desabilitado. `loading` e `success` são os mesmos de\n`data-loading` e `data-success` na raiz; `disabled` é só a prop `disabled`\n(com ou sem motivo), enquanto o `data-disabled` da raiz também vale\ncarregando.",
+  "definition": "interface ButtonClassState {\n  loading: boolean;\n  success: boolean;\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,37 @@
+# KitRounded
+
+Papel da escala de raio (`--radius-*`), `none` (reto) ou `full` (pílula).
+
+```tsx
+import type { KitRounded } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+type KitRounded = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full";
+```
+
+## Usado em
+
+- [ActionMenu](https://geminexus.github.io/Reactify/api/ActionMenu.md): `rounded`
+- [Alert](https://geminexus.github.io/Reactify/api/Alert.md): `rounded`
+- [AutocompleteField](https://geminexus.github.io/Reactify/api/AutocompleteField.md): `rounded`
+- [Button](https://geminexus.github.io/Reactify/api/Button.md): `rounded`
+- [ButtonToggle](https://geminexus.github.io/Reactify/api/ButtonToggle.md): `rounded`
+- [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `rounded`
+- [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `rounded`
+- [NumberField](https://geminexus.github.io/Reactify/api/NumberField.md): `rounded`
+- [OtpField](https://geminexus.github.io/Reactify/api/OtpField.md): `rounded`
+- [Pagination](https://geminexus.github.io/Reactify/api/Pagination.md): `rounded`
+- [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `rounded`
+- [SecretField](https://geminexus.github.io/Reactify/api/SecretField.md): `rounded`
+- [SelectField](https://geminexus.github.io/Reactify/api/SelectField.md): `rounded`
+- [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `rounded`
+- [TextField](https://geminexus.github.io/Reactify/api/TextField.md): `rounded`
+
+## Citado pelos tipos
+
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitRounded.json](https://geminexus.github.io/Reactify/api/types/KitRounded.json).

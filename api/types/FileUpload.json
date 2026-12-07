@@ -1,0 +1,20 @@
+{
+  "id": "FileUpload",
+  "name": "FileUpload",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Sobe um arquivo e informa o progresso de 0 a 1 (o `upload` do campo de arquivo).",
+  "definition": "type FileUpload = (file: File, onProgress: (ratio: number) => void) => Promise<void>;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "FileField",
+      "members": [
+        "upload"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

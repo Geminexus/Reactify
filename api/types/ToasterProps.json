@@ -1,0 +1,20 @@
+{
+  "id": "ToasterProps",
+  "name": "ToasterProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface ToasterProps extends Omit<SonnerToasterProps, \"position\"> {\n  /**\n   * Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de\n   * 600px, o toast ocupa a largura da tela (menos a margem) e só o lado de\n   * cima ou de baixo vale.\n   */\n  position?: ToastPosition;\n}",
+  "types": [
+    "ToastPosition"
+  ],
+  "usedIn": [
+    {
+      "path": "KitProvider",
+      "members": [
+        "toaster"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

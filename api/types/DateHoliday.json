@@ -1,0 +1,20 @@
+{
+  "id": "DateHoliday",
+  "name": "DateHoliday",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Feriado do campo de data: o nome do dia, que aparece em tooltip e no nome acessível.",
+  "definition": "interface DateHoliday {\n  date: Date;\n  name: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DateField",
+      "members": [
+        "holidays"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

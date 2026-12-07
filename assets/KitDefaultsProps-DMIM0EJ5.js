@@ -1,0 +1,9 @@
+var e={id:`KitDefaultsProps`,name:`KitDefaultsProps`,kind:`interface`,import:`@geminexus/reactify`,description:``,definition:`interface KitDefaultsProps {
+  /**
+   * Padrões desta subárvore, por cima dos de fora (ver \`KitDefaults\`, o tipo).
+   * Passe um objeto estável (constante de módulo ou \`useMemo\`): um objeto
+   * novo a cada render redesenha todo componente da subárvore que lê padrões.
+   */
+  value: KitDefaults;
+  children: ReactNode;
+}`,types:[`KitDefaults`],usedIn:[],usedByTypes:[`KitDefaults`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`KitDefaultsProps`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Padrões desta subárvore, por cima dos de fora (ver `KitDefaults`, o tipo).",light:`#66707B`,dark:`#8B949E`}],[{text:"   * Passe um objeto estável (constante de módulo ou `useMemo`): um objeto",light:`#66707B`,dark:`#8B949E`}],[{text:`   * novo a cada render redesenha todo componente da subárvore que lê padrões.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`value`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`KitDefaults`,light:`#702C00`,dark:`#FFA657`,ref:`KitDefaults`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`children`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

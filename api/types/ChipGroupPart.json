@@ -1,0 +1,18 @@
+{
+  "id": "ChipGroupPart",
+  "name": "ChipGroupPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ChipGroupPart = \"chip\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ChipGroup",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

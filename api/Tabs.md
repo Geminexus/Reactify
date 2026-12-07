@@ -1,0 +1,68 @@
+# Tabs
+
+Abas a partir de uma lista de configuração. Com muitas abas ou tela estreita
+(em qualquer largura, não num breakpoint fixo), a lista rola na horizontal
+em vez de quebrar ou espremer os rótulos: o gesto de arrastar ou rolar
+funciona, e botões nas pontas fazem o mesmo, cada um só enquanto há abas
+escondidas do seu lado. Os botões ficam fora da ordem do Tab: no teclado, as
+setas percorrem as abas e a ativa entra na vista; o leitor de tela os alcança
+pelo nome ("Próximas abas"). Trocar de aba traz a ativa para a vista rolando só a
+lista, sem mover a página enquanto a lista está à vista (fora dela, o
+`block: "nearest"` rola a página o mínimo para mostrá-la).
+
+O painel já aberto fica montado ao trocar de aba (`keepMounted`, padrão
+`"visited"`): o que foi digitado nele não se perde.
+
+```tsx
+import { Tabs } from "@geminexus/reactify";
+```
+
+## Props
+
+| Nome | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `tabs` (obrigatória) | `ReadonlyArray<TabConfig>` | — | As abas, na ordem: `value`, rótulo, ícone e contagem opcionais, e o conteúdo do painel. |
+| `value` | `string` | — | Controlado: vence a rota. Sem `value`, vale a aba de `href` que casa o `currentPath` do `KitProvider` e, senão, a escolhida (estado interno). |
+| `defaultValue` | `string` | — | Aba inicial sem controlar. Aba desabilitada ou inexistente avisa em desenvolvimento. Padrão: a primeira aba habilitada. |
+| `variant` | `"line" \| "pill"` | `"line"` | `line` (padrão): fio sob a aba ativa. `pill`: abas em pílula, a ativa preenchida. |
+| `grow` | `boolean` | `false` | As abas dividem a largura toda da lista; com estouro, cada uma volta ao tamanho do rótulo. |
+| `keepMounted` | `boolean \| "visited"` | `"visited"` | Quais painéis ficam montados (escondidos) quando a aba não está ativa: - `"visited"` (padrão): os já abertos ao menos uma vez. O que a pessoa digitou num painel sobrevive à troca de aba, e o painel nunca aberto não monta (nem busca dados). - `true`: todos, desde o início. - `false`: só o ativo; trocar de aba desmonta o anterior. Aba com `href` segue a rota: o painel dela desmonta ao sair, em qualquer modo. |
+| `direction` (aceita breakpoint) | `Responsive<"horizontal" \| "vertical">` | `"horizontal"` | `horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à esquerda do painel, com as setas de cima e de baixo; com o contêiner (a largura da raiz) abaixo de `md` (768px), volta à horizontal, que não espreme o painel. A raiz deve ocupar a largura do contêiner (bloco, o padrão): dentro de um pai que a encolhe ao conteúdo (flex em linha, `inline-block`), a largura dela passaria a depender da orientação. Aceita valor por breakpoint (`{ base: "horizontal", lg: "vertical" }`), pela tela ou pelo contêiner em volta (cartão, painel); a vertical segue pedindo a raiz a partir de `md`. Resolvido por JS, porque muda o `aria-orientation` e as setas: no servidor vale o da `base`, e a troca acontece na hidratação. |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Onde as abas ficam na lista horizontal: `start` (padrão), `center` ou `end`. Sem efeito com `grow` (as abas já ocupam a largura toda; avisa em desenvolvimento). Com `direction="vertical"`, só vale quando a lista cai para a horizontal num contêiner estreito. Com estouro, a lista rola a partir do início. |
+| `label` (obrigatória) | `string` | — | Nome acessível da lista de abas. |
+| `className` | `string` | — | Classes da raiz (lista e painéis). |
+| `classNames` | `ClassNames<TabsPart, TabsClassState>` | — | Classes por parte (`tabsParts`): `list` (a faixa de abas), `tab` (cada aba), `count` (a contagem), `panel` (cada painel com `content`) e `scrollButton` (os botões de rolar das pontas, só quando a lista estoura). A altura da aba muda a partir de `md` (768px): para vencer, use a mesma variante (`md:h-12`). Cada parte aceita texto ou função do estado (`TabsClassState`): `{ tab: ({ active }) => (active ? "text-primary" : undefined) }`. |
+| `slots` | `Slots<{ tab: { tab: TabConfig; active: boolean; }; }>` | — | Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone, rótulo e contagem), para embrulhá-lo, por exemplo com um selo "Novo". O nome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a contagem. |
+| `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+
+## Eventos
+
+| Nome | Tipo | Descrição |
+| --- | --- | --- |
+| `onValueChange` | `(value: string) => void` | Recebe o `value` da aba escolhida. |
+
+## Slots
+
+- `slots.tab`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ tab: TabConfig; active: boolean; }>`
+
+## Partes
+
+- `className`
+  - `data-orientation` (`"horizontal" | "vertical"`): A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito).
+- `classNames.list`
+  - `data-orientation` (`"horizontal" | "vertical"`): A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito).
+- `classNames.tab`
+  - `data-orientation` (`"horizontal" | "vertical"`): A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito).
+  - `data-active`: A aba ativa (também `aria-selected`).
+  - `data-disabled`: Aba desabilitada (`disabled` da `TabConfig`).
+- `classNames.count`
+- `classNames.panel`
+  - `data-orientation` (`"horizontal" | "vertical"`): A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito).
+  - `data-hidden`: O painel de uma aba que não é a ativa.
+- `classNames.scrollButton`
+
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md), [TabConfig](https://geminexus.github.io/Reactify/api/tipos/TabConfig.md), [TabsClassState](https://geminexus.github.io/Reactify/api/tipos/TabsClassState.md), [TabsPart](https://geminexus.github.io/Reactify/api/tipos/TabsPart.md).
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/Tabs.json](https://geminexus.github.io/Reactify/api/Tabs.json).
+
+Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.io/Reactify/api/types/<chave>.json`, com a chave tirada de `types` (no JSON da peça e no do tipo); não use o nome escrito no tipo, que pode ter homônimo. A prop que cita um tipo do kit traz também `resolvedType`, com os valores.

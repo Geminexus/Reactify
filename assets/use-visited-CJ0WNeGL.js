@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Sn as t}from"./base-ui-D1DvZW_E.js";var n=e(t(),1);function r(e){let[t,r]=(0,n.useState)(()=>new Set(e===void 0?[]:[e]));if(e!==void 0&&!t.has(e)){let n=new Set(t).add(e);return r(n),n}return t}export{r as t};

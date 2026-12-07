@@ -1,0 +1,18 @@
+{
+  "id": "AppBarVariant",
+  "name": "AppBarVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "`docked`: faixa na largura toda, com filete embaixo, sem raio nem sombra.\n`floating`: pílula com sombra, afastada das bordas.",
+  "definition": "type AppBarVariant = \"docked\" | \"floating\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

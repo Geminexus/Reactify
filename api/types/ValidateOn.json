@@ -1,0 +1,24 @@
+{
+  "id": "ValidateOn",
+  "name": "ValidateOn",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Quando o campo valida: no envio, ao sair do campo ou a cada mudança.",
+  "definition": "type ValidateOn = \"submit\" | \"blur\" | \"change\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "validateOn"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "validateOn"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

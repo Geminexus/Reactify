@@ -1,0 +1,24 @@
+{
+  "id": "DialogSize",
+  "name": "DialogSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DialogSize = \"sm\" | \"md\" | \"lg\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Dialog",
+      "members": [
+        "size"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

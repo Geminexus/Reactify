@@ -1,0 +1,15 @@
+{
+  "id": "EmptyAction",
+  "name": "EmptyAction",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A ação do vazio é uma `ActionConfig`; o `id` não serve (só há uma ação).",
+  "definition": "type EmptyAction = IdlessAction;",
+  "types": [
+    "IdlessAction"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "EmptyConfig"
+  ]
+}

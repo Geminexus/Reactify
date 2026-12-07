@@ -1,0 +1,32 @@
+{
+  "id": "DataStateInput",
+  "name": "DataStateInput",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O mínimo que o kit lê de uma busca. O resultado do TanStack Query já serve,\nsem adaptador; para outra biblioteca, mapeie estes campos.",
+  "definition": "interface DataStateInput<T> {\n  status: DataStatus;\n  data?: T;\n  /** O erro como veio; o kit só lê `status`/`problem.status` e `detail`/`problem.detail`. */\n  error?: unknown;\n  /** Nova busca em andamento (com ou sem dado em tela). Padrão: `false`. */\n  isFetching?: boolean;\n  /** Sem ele, o erro não oferece \"Tentar de novo\". */\n  refetch?: () => unknown;\n}",
+  "types": [
+    "DataStatus"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "query"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "query"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "query"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

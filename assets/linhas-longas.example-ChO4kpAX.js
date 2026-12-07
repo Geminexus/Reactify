@@ -1,0 +1,3 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{t}from"./code-block-BHS8deg5.js";import{t as n}from"./switch-field-CACV-buA.js";import{Sn as r,bn as i}from"./base-ui-D1DvZW_E.js";var a=e(r(),1),o=i(),s=`curl -X POST https://api.example.com/v1/pedidos/2026-0457/entregas \\
+  -H "Content-Type: application/json" \\
+  -d '{"janela":"08:00-11:00","observacao":"Entregar pela doca dos fundos e ligar para o recebimento 15 minutos antes de chegar"}'`;function c(){let[e,r]=(0,a.useState)(!1);return(0,o.jsxs)(`div`,{className:`flex w-full flex-col gap-3`,children:[(0,o.jsx)(n,{label:`Quebrar as linhas longas`,value:e,onChange:r}),(0,o.jsx)(t,{code:s,language:`bash`,wrap:e})]})}export{c as default};

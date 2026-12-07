@@ -1,0 +1,30 @@
+{
+  "id": "FlexAlign",
+  "name": "FlexAlign",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Alinhamento no eixo cruzado de um contêiner flex.",
+  "definition": "type FlexAlign = \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Col",
+      "members": [
+        "alignSelf"
+      ]
+    },
+    {
+      "path": "Row",
+      "members": [
+        "align"
+      ]
+    },
+    {
+      "path": "Stack",
+      "members": [
+        "align"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

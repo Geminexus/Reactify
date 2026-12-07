@@ -1,0 +1,1 @@
+var e={name:`ComboboxCollection`,description:``,import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`@base-ui/react`],types:[],highlight:{}};export{e as default};

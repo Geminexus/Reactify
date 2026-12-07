@@ -1,0 +1,6 @@
+var e={id:`SaveBarPart`,name:`SaveBarPart`,kind:`type`,import:`@geminexus/reactify`,description:``,definition:`type SaveBarPart =
+  | "indicator"
+  | "text"
+  | "actions"
+  | "discard"
+  | "save";`,types:[],usedIn:[{path:`SaveBar`,members:[`classNames`]}],usedByTypes:[`SaveBarProps`],lines:[[{text:`type`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`SaveBarPart`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`=`,light:`#A0111F`,dark:`#FF7B72`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"indicator"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"text"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"actions"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"discard"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"save"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

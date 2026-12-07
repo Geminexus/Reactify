@@ -1,0 +1,13 @@
+{
+  "id": "CodeThemeLoader",
+  "name": "CodeThemeLoader",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Carrega um tema do shiki: `() => import(\"shiki/themes/<nome>.mjs\")`.",
+  "definition": "type CodeThemeLoader = () => Promise<{ default: ThemeRegistration }>;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "CodeTheme"
+  ]
+}

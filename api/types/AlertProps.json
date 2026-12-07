@@ -1,0 +1,23 @@
+{
+  "id": "AlertProps",
+  "name": "AlertProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface AlertProps extends KitCommonProps {\n  /**\n   * Tom do aviso: escolhe o ícone padrão, a cor e o anúncio (`danger` e\n   * `warning` são anunciados na hora). Padrão: `info`.\n   */\n  tone?: AlertTone;\n  /**\n   * Cor no lugar da cor do tom: outro tom do kit (`primary`, `neutral`,\n   * `progress`...) ou uma cor CSS livre. O ícone e o anúncio continuam os do\n   * `tone`. Com cor livre, o contraste AA do texto fica com quem passa a cor.\n   */\n  color?: KitColor;\n  /** Superfície. Padrão: `tonal`. */\n  variant?: AlertVariant;\n  /**\n   * Ícone no lugar do ícone do tom (elemento de qualquer biblioteca), ou\n   * `false` para tirar o ícone. Sem ícone, o título carrega o tom sozinho:\n   * escreva-o de modo que o sentido não dependa da cor.\n   */\n  icon?: ReactNode | false;\n  /** Frase curta do que aconteceu, em destaque. */\n  title?: ReactNode;\n  /** Detalhe e próximo passo. */\n  children?: ReactNode;\n  /**\n   * Ações do aviso, abaixo do texto (botões do kit, links). Para a ação herdar\n   * a cor do aviso em qualquer variante, use `color=\"currentColor\"` no Button.\n   */\n  actions?: ReactNode | ((api: { close: () => void }) => ReactNode);\n  /**\n   * Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por\n   * breakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por CSS; com\n   * `{ mobile: v }`, acima do celular volta ao padrão.\n   */\n  density?: Responsive<KitDensity>;\n  /** Raio dos cantos. Padrão: `xl`. */\n  rounded?: KitRounded;\n  /**\n   * `start`: faixa de 4px na cor sólida do tom (a do traço do `Progress`) na\n   * borda inicial. Sem ela, o aviso só tem o contorno da variante.\n   */\n  border?: \"start\";\n  /** Classes extras na raiz do aviso (margem, largura). */\n  className?: string;\n  /**\n   * Classes por parte (`alertParts`): `icon` (a casa do ícone), `title`,\n   * `content` (o detalhe), `actions` e `close` (o X). O `close` já tem classes\n   * responsivas de margem (`sm:-my-2 sm:-me-2`): para trocá-las, use o mesmo\n   * prefixo (`sm:my-0`).\n   */\n  classNames?: ClassNames<AlertPart>;\n  /**\n   * Torna o aviso dispensável: aparece o X e arrastar para o lado (toque ou\n   * mouse) além de 80px pede o fechamento; abaixo disso, volta ao lugar.\n   * Espace os avisos com `gap` no contêiner: o vão recolhe junto; com\n   * `space-y-*`, os vizinhos saltam esse espaço.\n   */\n  closable?: boolean;\n  /** Aviso visível (controlado). Padrão: aberto, sem estado no app. */\n  open?: boolean;\n  /** Estado inicial do modo não controlado. Padrão: `true`. */\n  defaultOpen?: boolean;\n  /**\n   * Chamado quando o X, o arrasto ou o `close` de `actions` pedem fechar\n   * (`false`). Controlado, quem usa decide: se o `open` não mudar, o aviso\n   * fica e o X segue valendo.\n   */\n  onOpenChange?: (open: boolean) => void;\n  /**\n   * Chamado uma vez, ao fim da saída (depois de deslizar e de a altura\n   * recolher): é onde o app tira o aviso da lista.\n   */\n  onExited?: () => void;\n  /** Nome acessível do X. Padrão: o `dismissAlert` das mensagens do kit. */\n  dismissLabel?: string;\n}",
+  "types": [
+    "AlertPart",
+    "AlertTone",
+    "AlertVariant",
+    "ClassNames",
+    "KitColor",
+    "KitCommonProps",
+    "KitDensity",
+    "KitRounded",
+    "Responsive"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "PageAlert"
+  ]
+}

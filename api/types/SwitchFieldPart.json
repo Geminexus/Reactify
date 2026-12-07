@@ -1,0 +1,13 @@
+{
+  "id": "SwitchFieldPart",
+  "name": "SwitchFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SwitchFieldPart = \"control\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ListItemPart",
+  "name": "ListItemPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ListItemPart =\n  | \"meta\"\n  | \"title\"\n  | \"actions\"\n  | \"description\"\n  | \"media\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ListItem",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

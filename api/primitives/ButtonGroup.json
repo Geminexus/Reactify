@@ -1,0 +1,21 @@
+{
+  "name": "ButtonGroup",
+  "description": "Primitivo: botões encostados numa peça só (`role=\"group\"`), com\n`ButtonGroupSeparator` e `ButtonGroupText`. Para as ações de uma tela,\nprefira a `ActionBar` (`components/actions/action-bar`), que recolhe no\ncelular; use o primitivo para controles segmentados (zoom, alinhamento).",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | null",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

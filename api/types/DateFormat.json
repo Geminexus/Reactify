@@ -1,0 +1,13 @@
+{
+  "id": "DateFormat",
+  "name": "DateFormat",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que a data mostra: só o dia, dia e hora, ou só a hora.",
+  "definition": "type DateFormat = \"time\" | \"date\" | \"datetime\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ColumnConfig"
+  ]
+}

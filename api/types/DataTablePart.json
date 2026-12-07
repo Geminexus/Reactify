@@ -1,0 +1,18 @@
+{
+  "id": "DataTablePart",
+  "name": "DataTablePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DataTablePart =\n  | \"cell\"\n  | \"footer\"\n  | \"summary\"\n  | \"table\"\n  | \"row\"\n  | \"bulkBar\"\n  | \"headerCell\"\n  | \"card\"\n  | \"expanded\"\n  | \"totals\"\n  | \"bottom\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

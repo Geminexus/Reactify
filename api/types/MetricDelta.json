@@ -1,0 +1,20 @@
+{
+  "id": "MetricDelta",
+  "name": "MetricDelta",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface MetricDelta {\n  /** Diferença em relação ao período de comparação, no `format` da variação. */\n  value: number;\n  /** Período de comparação (\"vs. semana anterior\"). */\n  label?: string;\n  /**\n   * Qual direção é boa. Tempo de atendimento e devoluções melhoram para baixo\n   * (`down`); pedidos e receita, para cima (`up`). Sem ela, a variação fica\n   * neutra.\n   */\n  goodWhen?: \"up\" | \"down\";\n  /**\n   * Formato da variação; padrão, o da métrica. Receita em `currency` com a\n   * variação em `percent` (`value: 0.12` vira \"+12%\").\n   */\n  format?: NumberFormat;\n  /**\n   * Casas fixas da variação (`decimal` e `percent`). Padrão: as da métrica,\n   * quando a variação usa o formato dela; com `format` próprio, as do formato.\n   */\n  fractionDigits?: number;\n}",
+  "types": [
+    "NumberFormat"
+  ],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "delta"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

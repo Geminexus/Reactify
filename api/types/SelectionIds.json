@@ -1,0 +1,13 @@
+{
+  "id": "SelectionIds",
+  "name": "SelectionIds",
+  "kind": "type",
+  "internal": true,
+  "description": "Os ids marcados: internos (sem `selected`) ou do app (com `selected`).",
+  "definition": "type SelectionIds =\n  | {\n      /**\n       * Seleção controlada: o que aparece marcado. O kit só chama\n       * `onSelectedChange` com os próximos ids; sem o app atualizar, nada\n       * muda na tela. No `single`, mais de um id é erro (lança).\n       */\n      selected: readonly string[];\n      onSelectedChange: (ids: string[]) => void;\n    }\n  | {\n      selected?: undefined;\n      /** Avisa os ids marcados a cada mudança (a seleção fica na tabela). */\n      onSelectedChange?: (ids: string[]) => void;\n    };",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSelection"
+  ]
+}

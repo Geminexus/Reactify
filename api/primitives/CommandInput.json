@@ -1,0 +1,15 @@
+{
+  "name": "CommandInput",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "cmdk",
+    "react"
+  ],
+  "types": []
+}

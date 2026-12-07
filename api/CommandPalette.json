@@ -1,0 +1,131 @@
+{
+  "name": "CommandPalette",
+  "description": "Paleta de comandos: busca e executa ações de qualquer ponto. Abre e fecha\ncom Ctrl+K / ⌘K (desligue com `shortcut={false}`), também com o foco num\ncampo de texto: é o atalho de costume. Quem já tratou a tecla antes (um\neditor que usa Ctrl+K para link, com `preventDefault`) tem prioridade.\n\nGuarda o próprio estado (aberta e busca): o atalho e o `trigger` bastam,\nsem `useState` no app. O par `open`/`onOpenChange` e o par\n`search`/`onSearchChange` controlam quando o app precisa; a busca não\ncontrolada limpa ao fechar.\n\nA busca filtra pelo rótulo, pelas `keywords` e pela `description` em\ntexto, sem caixa nem acento; com `filter={false}`, `onSearchChange` e\n`loading`, a busca é do servidor. Enter executa o comando ativo e fecha\n(`closeOnSelect={false}` mantém aberta). O botão Fechar, Esc ou clique fora\nfecham, e o foco volta para onde estava. No celular a caixa fica no alto da\ntela, longe do teclado virtual. Só Ctrl+K / ⌘K puro conta: com Shift ou Alt\njunto, a tecla é de outro dono.\n\n`closeOnSelect`, `className` e `classNames` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `CommandPalette`); as classes\nsomam às da instância.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "groups",
+      "type": "ReadonlyArray<CommandGroupConfig>",
+      "resolvedType": "readonly CommandGroupConfig[]",
+      "description": "Grupos de comandos. O `id` de cada comando é único na paleta inteira.",
+      "required": true
+    },
+    {
+      "name": "recent",
+      "type": "ReadonlyArray<string>",
+      "default": "[]",
+      "description": "Ids dos comandos usados por último, do mais recente ao mais antigo. Vão\npara o grupo \"Recentes\", no topo, e saem do grupo de origem para não\naparecerem duas vezes. Id que não existe (ou de comando oculto) é ignorado.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Paleta aberta (controlado). Sem ela, a paleta guarda o próprio estado.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Começa aberta (não controlado). Padrão `false`.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "TriggerElement",
+      "description": "Elemento que abre a paleta (um `Button`): o `onClick` dele roda antes e,\ncom `preventDefault`, a paleta não abre; o foco volta a ele ao fechar.",
+      "required": false
+    },
+    {
+      "name": "search",
+      "type": "string",
+      "description": "Texto da busca (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultSearch",
+      "type": "string",
+      "default": "\"\"",
+      "description": "Texto inicial da busca (não controlado). Padrão `\"\"`.",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "Busca em andamento (no servidor): a lista dá lugar a um esqueleto que\nanuncia \"Carregando\", e o \"nenhuma ação encontrada\" espera.",
+      "required": false
+    },
+    {
+      "name": "filter",
+      "type": "boolean | ((item: CommandItemConfig, search: string) => boolean)",
+      "default": "true",
+      "description": "Como a busca filtra. `true` (padrão): no rótulo, nas `keywords` e na\n`description` em texto, sem caixa nem acento, a busca inteira casa como\ntrecho de um deles ou, com várias palavras, cada palavra casa pelo começo\nde uma palavra de qualquer um deles (\"excl ped\" acha \"Excluir pedido\").\n`false`: os grupos aparecem como vieram (o servidor já\nfiltrou). Uma função decide por comando. Com a busca vazia, tudo aparece.",
+      "required": false
+    },
+    {
+      "name": "closeOnSelect",
+      "type": "boolean",
+      "default": "true",
+      "description": "Fecha a paleta depois de executar um comando. Padrão `true`; `false`\ndeixa a pessoa executar vários em seguida.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "Texto do campo de busca vazio. Padrão: o `commandPalettePlaceholder` das mensagens.",
+      "required": false
+    },
+    {
+      "name": "shortcut",
+      "type": "boolean",
+      "default": "true",
+      "description": "Liga o atalho Ctrl+K / ⌘K.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras no popup da paleta (o quadro do diálogo).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<CommandPalettePart>",
+      "resolvedType": "{ empty?: string | undefined; input?: string | undefined; close?: string | undefined; group?: string | undefined; list?: string | undefined; item?: string | undefined; shortcut?: string | undefined; }",
+      "description": "Classes por parte (`commandPaletteParts`): `input` (o campo de busca),\n`close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada\ngrupo, com o título), `item` (cada comando), `empty` (o \"nenhuma ação\nencontrada\") e `shortcut` (cada tecla do atalho). O popup muda de posição\ne de altura do item a partir de `md` (768px) e de largura a partir de `sm`\n(640px): para vencer, use a mesma variante (`md:top-8`).",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (atalho, ativador, Esc, escolha de um comando)."
+    },
+    {
+      "name": "onSearchChange",
+      "type": "(search: string) => void",
+      "description": "A cada tecla na busca. Com `filter={false}`, é aqui que o app busca no\nservidor e devolve os `groups` já filtrados. Com a busca não controlada,\nfechar a paleta limpa o texto e chama `onSearchChange(\"\")`."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "input",
+    "close",
+    "list",
+    "group",
+    "item",
+    "empty",
+    "shortcut"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "CommandGroupConfig",
+    "CommandItemConfig",
+    "CommandPalettePart",
+    "TriggerElement"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Bubble",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\" | \"muted\" | \"tinted\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"start\" | \"end\"",
+      "default": "\"start\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

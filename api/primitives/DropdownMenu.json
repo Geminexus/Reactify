@@ -1,0 +1,14 @@
+{
+  "name": "DropdownMenu",
+  "description": "Primitivo: menu suspenso do Base UI (`DropdownMenuTrigger`,\n`DropdownMenuContent`, itens, grupos, submenus, itens de caixa e de rádio).\nPara as ações de um registro, prefira o `ActionMenu`\n(`components/actions/action-menu`), que recebe as ações por config, põe a\ndestrutiva no fim e mostra o motivo de desabilitado; use o primitivo para\nmenus de escolha (caixas, rádios, submenus).",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react"
+  ],
+  "types": []
+}

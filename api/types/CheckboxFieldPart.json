@@ -1,0 +1,13 @@
+{
+  "id": "CheckboxFieldPart",
+  "name": "CheckboxFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type CheckboxFieldPart = \"option\" | \"control\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

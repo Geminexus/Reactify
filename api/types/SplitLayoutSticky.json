@@ -1,0 +1,18 @@
+{
+  "id": "SplitLayoutSticky",
+  "name": "SplitLayoutSticky",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral.",
+  "definition": "type SplitLayoutSticky = \"start\" | \"end\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SplitLayout",
+      "members": [
+        "sticky"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

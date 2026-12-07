@@ -1,0 +1,13 @@
+{
+  "id": "ItemFieldConfig",
+  "name": "ItemFieldConfig",
+  "kind": "type",
+  "internal": true,
+  "description": "",
+  "definition": "type ItemFieldConfig<C> = C extends unknown\n  ? Omit<C, \"show\" | \"disabled\"> & { disabled?: boolean }\n  : never;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "RepeatOf"
+  ]
+}

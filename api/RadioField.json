@@ -1,0 +1,174 @@
+{
+  "name": "RadioField",
+  "description": "Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção, com o tipo original (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz do campo.",
+      "required": false
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "FieldOptionValue | null",
+      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "required": false
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "string | readonly string[]",
+      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
+      "required": false
+    },
+    {
+      "name": "inline",
+      "type": "boolean",
+      "description": "As opções em linha a partir de `md`; no celular seguem em coluna.",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"counter\" | \"option\" | \"control\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "FieldOptionValue | null",
+      "description": "Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "description": "Liga o `aria-required` e a marca do rótulo; não valida nada sozinho.",
+      "required": false
+    },
+    {
+      "name": "optionLabel",
+      "type": "string | number | symbol | ((item: T) => string)",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "optionValue",
+      "type": "string | number | symbol | ((item: T) => FieldOptionValue)",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "options",
+      "type": "FieldOptions<T>",
+      "description": "",
+      "required": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: ChangeValue<V | null>) => void",
+      "description": "Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos\nque podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,\ncomo o `FormBuilder` e o `.optional()` do schema esperam."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "option",
+    "counter",
+    "control",
+    "label",
+    "prefix",
+    "hint",
+    "box",
+    "suffix",
+    "error"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-invalid",
+      "when": "Campo com erro à vista."
+    },
+    {
+      "part": [
+        "root",
+        "box"
+      ],
+      "attr": "data-disabled",
+      "when": "Campo desabilitado (`disabled`)."
+    },
+    {
+      "part": "box",
+      "attr": "data-readonly",
+      "when": "Campo somente leitura (`readonly`)."
+    }
+  ],
+  "inherits": [],
+  "types": [
+    "ChangeValue",
+    "FieldOptionValue",
+    "FieldOptions",
+    "HideValue"
+  ]
+}

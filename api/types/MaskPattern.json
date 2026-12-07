@@ -1,0 +1,22 @@
+{
+  "id": "MaskPattern",
+  "name": "MaskPattern",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Máscara de um campo de texto: um preset, um padrão (`#` dígito, `A` letra,\n`X` qualquer caractere; o resto é fixo) ou uma função que recebe o texto\ndigitado e devolve o padrão a aplicar (máscara que muda com o tamanho).\nO `string & {}` mantém a sugestão dos presets no editor sem fechar o padrão\nlivre.",
+  "definition": "type MaskPattern = MaskPreset | (string & {}) | ((value: string) => string);",
+  "types": [
+    "MaskPreset"
+  ],
+  "usedIn": [
+    {
+      "path": "TextField",
+      "members": [
+        "mask"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "MaskConfig"
+  ]
+}

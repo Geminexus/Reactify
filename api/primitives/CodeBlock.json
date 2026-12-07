@@ -1,0 +1,29 @@
+{
+  "name": "CodeBlock",
+  "description": "Primitivo: bloco de código por partes (`CodeBlockHeader`, `CodeBlockTitle`,\n`CodeBlockCopyButton`, `CodeBlockContent`, `CodeBlockLine`…). Prefira o\n`CodeBlock` de `components/content/code-block`, que destaca a sintaxe e\ncopia; use o primitivo para montar um bloco de linhas próprias.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"destructive\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"default\" | \"sm\"",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

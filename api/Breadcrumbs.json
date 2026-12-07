@@ -1,0 +1,76 @@
+{
+  "name": "Breadcrumbs",
+  "description": "Trilha de navegação a partir de links prontos; não conhece o router: o link\nvem do `KitProvider` (sem ele, `<a href>`).\n\n`maxItems`, `className`, `classNames` e `slots` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `Breadcrumbs`) e somam às da\ninstância.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "items",
+      "type": "ReadonlyArray<BreadcrumbConfig>",
+      "resolvedType": "readonly BreadcrumbConfig[]",
+      "description": "Os níveis da trilha, da raiz à página atual (o último item).",
+      "required": true
+    },
+    {
+      "name": "maxItems",
+      "type": "number",
+      "description": "Máximo de níveis à vista (mínimo 2; sem ele, todos). Passando disso,\nficam o primeiro nível, um botão `…` e os últimos `maxItems - 1`; os do\nmeio abrem num menu de links.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras na raiz da trilha (o `nav`).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<BreadcrumbsPart>",
+      "resolvedType": "{ link?: string | undefined; list?: string | undefined; separator?: string | undefined; icon?: string | undefined; item?: string | undefined; current?: string | undefined; ellipsis?: string | undefined; }",
+      "description": "Classes por parte (`breadcrumbsParts`): `list` (a lista), `item` (cada\n`li` de nível), `link` (os níveis com link), `current` (a página atual),\n`separator` (o separador entre níveis), `icon` (a casa do ícone do nível)\ne `ellipsis` (o botão `…` da trilha recolhida). O `list` troca o\nespaçamento a partir de `sm` (640px): para vencer, use a mesma variante\n(`sm:gap-4`). O nível do meio sem `href` não é link nem página atual: não\nrecebe `link` nem `current`, só o `item` do `li` dele.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ separator: { index: number; }; }>",
+      "resolvedType": "{ separator?: Slot<{ index: number; }>; }",
+      "description": "Conteúdo do `separator` entre níveis; recebe `{ index }` (0 no primeiro\nseparador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do\nStepper).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "separator"
+  ],
+  "slotTypes": {
+    "separator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ index: number; }>"
+  },
+  "parts": [
+    "list",
+    "item",
+    "link",
+    "current",
+    "separator",
+    "icon",
+    "ellipsis"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "BreadcrumbConfig",
+    "BreadcrumbsPart",
+    "ClassNames",
+    "HideValue",
+    "SlotRender",
+    "Slots"
+  ]
+}

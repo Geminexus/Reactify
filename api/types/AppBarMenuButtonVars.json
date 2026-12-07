@@ -1,0 +1,19 @@
+{
+  "id": "AppBarMenuButtonVars",
+  "name": "AppBarMenuButtonVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `menuButton` recebe: o estado da drawer `start` do shell.",
+  "definition": "interface AppBarMenuButtonVars {\n  open: boolean;\n  setOpen: (open: boolean) => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "slots",
+        "slots.menuButton"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

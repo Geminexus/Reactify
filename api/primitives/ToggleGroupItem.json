@@ -1,0 +1,30 @@
+{
+  "name": "ToggleGroupItem",
+  "description": "Primitivo: um item do `ToggleGroup`, com o `value` que entra na lista do grupo.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"outline\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"lg\" | \"default\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

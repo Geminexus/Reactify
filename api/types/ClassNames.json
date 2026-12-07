@@ -1,0 +1,296 @@
+{
+  "id": "ClassNames",
+  "name": "ClassNames",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Classes por parte interna de um componente (`classNames`). `P` é a união\ndas partes, derivada do `xParts` `as const` que o componente exporta: parte\ndesconhecida não compila. A raiz não é parte; ela é o `className`.\n\n`S` é o estado que a peça passa às classes (`{ loading, disabled }`): com\nele, cada parte aceita também uma função do estado (`ClassNameValue<S>`);\nsem ele, só string.\n\nNos padrões (`KitProvider.defaults` e `KitDefaults`), as classes de cada\nnível somam pelo `cn` do kit, de fora para dentro e por último a instância;\nno conflito, vence a mais interna. String e função se misturam entre os\nníveis: cada função é avaliada com o estado, e a que devolve `undefined` não\napaga as classes dos outros níveis.",
+  "definition": "type ClassNames<P extends string, S = never> = Partial<\n  Record<P, [S] extends [never] ? string : ClassNameValue<S>>\n>;",
+  "types": [
+    "ClassNameValue"
+  ],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ActionMenu",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Alert",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "AppBar",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "AppShell",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "BottomNav",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Button",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Chip",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "CodeBlock",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "CommandPalette",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Confirmation",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ContextMenu",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Dialog",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "FormBuilder",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "classNames",
+        "formClassNames"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ListItem",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Markdown",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Metric",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "NavList",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Pagination",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Popover",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/DialogContent",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/DrawerContent",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/Slider",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "primitives/TooltipContent",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Progress",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "SaveBar",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Skeleton",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "SplitLayout",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Stepper",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Tooltip",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "TruncatedText",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AlertProps",
+    "CardProps",
+    "ConfirmationProps",
+    "DrawerClassNames",
+    "FieldBase",
+    "PresetBase",
+    "SaveBarProps",
+    "SkeletonProps",
+    "TableFiltersProps",
+    "TabsProps"
+  ]
+}

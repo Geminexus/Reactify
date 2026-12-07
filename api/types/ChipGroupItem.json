@@ -1,0 +1,18 @@
+{
+  "id": "ChipGroupItem",
+  "name": "ChipGroupItem",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio.",
+  "definition": "interface ChipGroupItem {\n  /** Valor que entra na lista do grupo quando o chip está marcado. Único no grupo. */\n  value: string;\n  /** Rótulo do chip; é o nome acessível. */\n  label: string;\n  /** Ícone antes do rótulo (decorativo). */\n  icon?: ReactNode;\n  /**\n   * Bloqueia o chip. `true` o tira das setas. Texto não vazio é o motivo: o\n   * chip segue nas setas e não tem `aria-disabled` (o grupo o pularia); o\n   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível\n   * anuncia \"Indisponível: <motivo>\" (`unavailableReason` das mensagens).\n   */\n  disabled?: boolean | string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ChipGroup",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

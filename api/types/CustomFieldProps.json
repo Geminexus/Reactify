@@ -1,0 +1,13 @@
+{
+  "id": "CustomFieldProps",
+  "name": "CustomFieldProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o `component` de um campo recebe. O controle focável leva o `id`: é\nnele que o rótulo se liga e que o foco chega quando o envio acha um erro.",
+  "definition": "interface CustomFieldProps {\n  id: string;\n  /** Caminho do campo no formulário (`contatos.0.email`). */\n  name: string;\n  value: unknown;\n  onChange: (value: unknown) => void;\n  onBlur: () => void;\n  /** Erros do campo, na ordem do schema; `undefined` sem erro. */\n  error?: string[];\n  /**\n   * Sem `customErrorHandling`: os `id` da ajuda e dos erros que o FormBuilder\n   * desenha, para o `aria-describedby` do controle que leva o `id`.\n   * `undefined` com `customErrorHandling` (o componente desenha os dele) ou\n   * sem ajuda nem erro.\n   */\n  describedBy: string | undefined;\n  /** Já resolvido: o `disabled` do formulário ou o do campo (função dos valores). */\n  disabled: boolean;\n  /** Já resolvido: o `readonly` do formulário ou o do campo. */\n  readonly: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldBase"
+  ]
+}

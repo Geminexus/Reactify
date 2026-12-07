@@ -1,0 +1,18 @@
+{
+  "id": "ButtonTogglePart",
+  "name": "ButtonTogglePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ButtonTogglePart = \"track\" | \"icon\" | \"item\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

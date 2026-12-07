@@ -1,0 +1,18 @@
+{
+  "id": "ColOrder",
+  "name": "ColOrder",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Ordem visual da `Col`: um número, `first` (antes de todas) ou `last` (depois de todas).",
+  "definition": "type ColOrder = number | \"first\" | \"last\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Col",
+      "members": [
+        "order"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

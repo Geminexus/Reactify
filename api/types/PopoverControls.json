@@ -1,0 +1,18 @@
+{
+  "id": "PopoverControls",
+  "name": "PopoverControls",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o conteúdo em função recebe para agir no popover.",
+  "definition": "interface PopoverControls {\n  /** Fecha o popover (o Aplicar de um filtro, a escolha de uma cor). */\n  close: () => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Popover",
+      "members": [
+        "children"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

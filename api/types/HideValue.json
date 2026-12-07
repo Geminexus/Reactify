@@ -1,0 +1,335 @@
+{
+  "id": "HideValue",
+  "name": "HideValue",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Quando esconder: `true` sempre; um breakpoint (`\"md\"`, o mesmo que\n`{ md: true }`) dele para cima; `\"mobile\"` abaixo do breakpoint de celular;\nou um objeto por breakpoint (`{ base: true, md: false }`). `false` não\nesconde.",
+  "definition": "type HideValue = boolean | KitBreakpointName | \"mobile\" | Responsive<boolean>;",
+  "types": [
+    "KitBreakpointName",
+    "Responsive"
+  ],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ActionMenu",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Alert",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "AppBar",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "AppShell",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "BottomNav",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Button",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Chip",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "CodeBlock",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Col",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Container",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ContextMenu",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "CurrencyField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Drawer",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "FileField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "FormBuilder",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ListItem",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Markdown",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Metric",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "NavList",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Pagination",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Progress",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Row",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SaveBar",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Skeleton",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SliderField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SplitLayout",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Stack",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Stepper",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SwitchField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "TruncatedText",
+      "members": [
+        "hide"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "KitCommonProps"
+  ]
+}

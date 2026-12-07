@@ -1,0 +1,14 @@
+{
+  "id": "RepeatItemContext",
+  "name": "RepeatItemContext",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O item e a posição dele (de 0), o que o título e as ações do item recebem.",
+  "definition": "interface RepeatItemContext<T> {\n  /** Posição do item na lista, de 0. */\n  index: number;\n  /** Os valores atuais do item (acompanham a digitação). */\n  item: T;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "RepeatItemActions",
+    "RepeatOf"
+  ]
+}

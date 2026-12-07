@@ -1,0 +1,53 @@
+{
+  "id": "ActionConfig",
+  "name": "ActionConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Uma ação descrita por configuração; a mesma forma serve ao menu, à barra e à\npaleta de comandos. Com `href`, a ação é navegação e vira um link de verdade\n(pelo `KitProvider`): abre em nova aba, mostra o destino e o leitor de tela\na anuncia como link.",
+  "definition": "type ActionConfig = ActionBase &\n  (\n    | { onSelect: () => void; href?: undefined }\n    | {\n        /** Destino da navegação. */\n        href: string;\n        /** Efeito extra ao seguir o link (registro, fechar um painel). */\n        onSelect?: () => void;\n        /** Link não pede confirmação: confirme no destino. */\n        confirm?: undefined;\n      }\n  );",
+  "types": [
+    "ActionBase"
+  ],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "primaryAction",
+        "actions"
+      ]
+    },
+    {
+      "path": "ActionMenu",
+      "members": [
+        "actions"
+      ]
+    },
+    {
+      "path": "ContextMenu",
+      "members": [
+        "actions"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "actions",
+        "primaryAction"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "actions",
+        "primaryAction"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ColumnConfig",
+    "CommandItemConfig",
+    "DataTableSelection",
+    "IdlessAction",
+    "ListItemContent"
+  ]
+}

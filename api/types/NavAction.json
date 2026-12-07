@@ -1,0 +1,13 @@
+{
+  "id": "NavAction",
+  "name": "NavAction",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Item que executa algo em vez de navegar (sair, trocar de conta): um\n`button` na lista e no rail. A `BottomNav` só mostra links `mobile`.",
+  "definition": "interface NavAction {\n  type: \"action\";\n  id: string;\n  label: string;\n  icon?: ReactNode;\n  /** Chamado no clique e no Enter. */\n  onSelect: () => void;\n  /** Vai no `<button>` da ação. */\n  \"data-testid\"?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavItem"
+  ]
+}

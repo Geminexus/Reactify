@@ -1,0 +1,18 @@
+{
+  "id": "QueryStatePart",
+  "name": "QueryStatePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type QueryStatePart = \"title\" | \"description\" | \"action\" | \"icon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "QueryState",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "StepConfig",
+  "name": "StepConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface StepConfig {\n  id: string;\n  title: ReactNode;\n  description?: ReactNode;\n  /** Ícone da bolinha enquanto a etapa não está concluída nem com erro (padrão: o número). */\n  icon?: ReactNode;\n  /** A etapa tem um problema a resolver; a bolinha vira o ícone de perigo. */\n  error?: boolean;\n  /** A etapa não está disponível: não é clicável e não pode ser a atual. */\n  disabled?: boolean;\n  /** Mostra \"Opcional\" sob o título; não é um estado, convive com os demais. */\n  optional?: boolean;\n  /**\n   * Conteúdo sob o texto da etapa (um resumo, um aviso), sempre que existe.\n   * Com etapa clicável ele vai dentro do `<button>`: use só texto e elementos\n   * inline (phrasing content), nunca controles interativos nem blocos.\n   */\n  content?: ReactNode;\n  /**\n   * A etapa está concluída, qualquer que seja a posição: `true` mantém o ✓ ao\n   * voltar para uma etapa anterior, e `false` tira o ✓ de uma já passada.\n   * Sem ele, conta a posição (as anteriores à atual estão concluídas).\n   */\n  done?: boolean;\n  /** Vence o `clickable` do Stepper nesta etapa (a `disabled` segue inerte). */\n  clickable?: boolean;\n  /**\n   * Conteúdo da etapa quando ela é a atual. Com `panel` em alguma etapa, o\n   * Stepper vira assistente: desenha o painel e a linha de ações (Voltar,\n   * Continuar e, na última etapa, Concluir). Em função, recebe os\n   * `StepperControls` (`next`, `back`, `goTo`, `finish`, `isFirst`, `isLast`).\n   */\n  panel?: ReactNode | ((controls: StepperControls) => ReactNode);\n}",
+  "types": [
+    "StepperControls"
+  ],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "steps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "StepSlotVars"
+  ]
+}

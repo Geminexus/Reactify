@@ -1,0 +1,21 @@
+{
+  "id": "DataTableFilterField",
+  "name": "DataTableFilterField",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Um campo de filtro da `DataTable`: o `name` é a chave em `state.filters`.\nSem `filter`, a chave é o `id` de uma coluna e vale a regra do tipo dela\n(filtro sem coluna é ignorado, com aviso em dev).\n\nAqui `filter` é o filtro das linhas: no `autocomplete`, ele toma o lugar do\n`filter` das opções do campo, que a tabela não aceita (o padrão do campo,\npor trecho sem caixa nem acento, continua valendo).",
+  "definition": "type DataTableFilterField<R> = DistributiveOmit<FilterFieldConfig, \"filter\"> & {\n  /**\n   * Vence a regra padrão; com ele, a chave não precisa de coluna.\n   *\n   * @example\n   * { type: \"number\", name: \"below\", label: \"Estoque abaixo de\", filter: (p, v) => p.stock < Number(v) }\n   */\n  filter?: (item: R, value: unknown) => boolean;\n};",
+  "types": [
+    "DistributiveOmit",
+    "FilterFieldConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "filterFields"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

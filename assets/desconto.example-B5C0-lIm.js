@@ -1,0 +1,1 @@
+import{t as e}from"./slider-B_lO4iFb.js";import{bn as t}from"./base-ui-D1DvZW_E.js";var n=t();function r(){return(0,n.jsx)(e,{"aria-label":`Desconto do pedido, em %`,defaultValue:[10],max:30,showValue:`always`,className:`w-full max-w-xs`})}export{r as default};

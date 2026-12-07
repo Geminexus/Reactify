@@ -1,0 +1,198 @@
+{
+  "name": "FileField",
+  "description": "Arquivos fora do `FormBuilder`, com a mesma área de soltar, as mesmas\nrecusas (`accept`, `maxSize`, `maxFiles`) e o mesmo envio (`upload`, com\nprogresso e \"Tentar de novo\") do campo `file` do formulário. O estado do\nenvio fica no próprio campo: sem formulário, nada bloqueia o envio de quem\nusa. Controlado com `value`, não controlado com `defaultValue`; o\n`onChange` recebe a lista de `File` e `ExistingFile` (`[]` ao esvaziar). Com `upload`, nada\nbloqueia o envio de quem usa: bloqueie com `onUploadStateChange`. Serve direto no\n`Controller` do react-hook-form (`{...field}`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
+      "required": true
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando: um traço percorre a borda da área de soltar e ela fica\n`aria-busy`. Segue usável.",
+      "required": false
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "description": "Vários arquivos. Sem ele, cada escolha substitui a anterior.",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "\"dropzone\" | \"input\"",
+      "description": "A forma do campo: `\"dropzone\"` (padrão) é a área de soltar; `\"input\"` é\numa moldura de campo com os nomes dos arquivos e o botão \"Escolher\narquivo\", para formulário denso. A lista com remover, progresso e erro\nsegue sob a moldura nos dois.",
+      "required": false
+    },
+    {
+      "name": "accept",
+      "type": "string",
+      "description": "Tipos aceitos, como no `<input type=\"file\">`: `\"image/*,.pdf\"`.",
+      "required": false
+    },
+    {
+      "name": "maxSize",
+      "type": "number",
+      "description": "Tamanho máximo de cada arquivo, em bytes.",
+      "required": false
+    },
+    {
+      "name": "maxFiles",
+      "type": "number",
+      "description": "Quantos arquivos o valor aceita, no total.",
+      "required": false
+    },
+    {
+      "name": "upload",
+      "type": "FileUpload",
+      "resolvedType": "(file: File, onProgress: (ratio: number) => void) => Promise<void>",
+      "description": "Sobe cada arquivo aceito assim que ele entra, com o progresso de 0 a 1\nem `onProgress`. O arquivo mostra a barra de progresso e, se a promessa\nrejeitar, o erro e \"Tentar de novo\". O arquivo segue no valor; enquanto\nalgum envio estiver em andamento ou tiver falhado, o formulário não\nenvia (o campo mostra o motivo), para nunca seguir um arquivo que não\nsubiu. O estado do envio é do formulário: sobrevive ao campo desmontar\n(etapa do `FormDialog`, `show`).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"counter\" | \"control\" | \"dropzone\" | \"file\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "FileFieldItem[] | null",
+      "description": "Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "FileFieldItem[] | null",
+      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "string | readonly string[]",
+      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "description": "Liga o `aria-required` e a marca do rótulo; não valida nada sozinho.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz do campo.",
+      "required": false
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onChange",
+      "type": "(value: FileFieldItem[]) => void",
+      "description": "Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos\nque podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,\ncomo o `FormBuilder` e o `.optional()` do schema esperam."
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "description": ""
+    },
+    {
+      "name": "onUploadStateChange",
+      "type": "(state: { uploading: boolean; failed: boolean; }) => void",
+      "description": "Chamado quando o estado agregado do envio muda: `uploading` com algum\narquivo subindo, `failed` com algum que falhou (e segue na lista). Nunca\nrepete o mesmo estado. Fora do `FormBuilder` nada bloqueia o envio do\nformulário: use isto para desabilitar o botão de enviar enquanto\n`uploading` ou `failed` for `true`."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "dropzone",
+    "file",
+    "counter",
+    "control",
+    "label",
+    "prefix",
+    "hint",
+    "box",
+    "suffix",
+    "error"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-invalid",
+      "when": "Campo com erro à vista."
+    },
+    {
+      "part": [
+        "root",
+        "box"
+      ],
+      "attr": "data-disabled",
+      "when": "Campo desabilitado (`disabled`)."
+    },
+    {
+      "part": "box",
+      "attr": "data-readonly",
+      "when": "Campo somente leitura (`readonly`)."
+    }
+  ],
+  "inherits": [],
+  "types": [
+    "FileFieldItem",
+    "FileUpload",
+    "HideValue"
+  ]
+}

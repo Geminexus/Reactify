@@ -1,0 +1,26 @@
+{
+  "id": "ChipVariant",
+  "name": "ChipVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Estilo da superfície: os do kit mais `stamp` (carimbo: tinta tonal, fio em\nvolta, letra menor em caixa alta; para o estado de um pedido).",
+  "definition": "type ChipVariant = KitVariant | \"stamp\";",
+  "types": [
+    "KitVariant"
+  ],
+  "usedIn": [
+    {
+      "path": "Chip",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

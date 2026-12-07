@@ -1,0 +1,20 @@
+{
+  "id": "DialogControls",
+  "name": "DialogControls",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o conteúdo em função recebe para agir no diálogo.",
+  "definition": "interface DialogControls {\n  /**\n   * Fecha o diálogo. É um fechar explícito, como o Cancelar: não passa pelo\n   * `confirmOnClose`.\n   */\n  close: () => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Dialog",
+      "members": [
+        "onSubmit"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DialogContent"
+  ]
+}

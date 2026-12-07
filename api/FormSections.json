@@ -1,0 +1,84 @@
+{
+  "name": "FormSections",
+  "description": "As seções e a grade do `FormBuilder` dentro do formulário do app: o app tem\no `useForm`, o `<form>`, o resolver e o botão de enviar; o kit desenha os\ncampos, que escrevem no `form` dele. Serve para pôr campos do kit num\nformulário que já existe ou que o app precisa controlar por inteiro.\n\nO app é dono do formulário, então o `FormSections` não faz o que o\n`FormBuilder` faz com o próprio:\n- não normaliza o vazio de texto (`\"\"` fica `\"\"`, e \"digitou e apagou\"\n  conta como alteração no `isDirty` do app quando o valor inicial não era\n  `\"\"`);\n- não tem `defaultValues`, `loadDefaults` nem `validateOn`: os valores\n  iniciais e o modo de validação são os do `useForm` do app;\n- não marca `required` (sem schema, não sabe o que é obrigatório) e não\n  tem `formRef`, `saveBar` nem erro geral no topo;\n- `show` só esconde o campo: o schema do app decide se o escondido valida\n  (o valor fica no formulário);\n- o envio de arquivo funciona, mas não bloqueia o envio do app;\n- o item novo da repetível entra como o `newItem` dá; só o campo de texto\n  (`text`, `textarea`, `secret`, `otp`) que falta nele nasce `\"\"` (o vazio\n  que um `z.string()` aceita), e os outros que faltam ficam `undefined`.\n\nO envio com erro (o `submitCount` do app sobe com erros) faz os campos com\nerro tremerem e abre a seção recolhida que tem erro; o foco vai ao primeiro\ncampo com erro, pelo `handleSubmit` do app. O `form` muda de identidade só\nquando o app troca de formulário: as células não redesenham a cada tecla.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "form",
+      "type": "UseFormReturn<V>",
+      "description": "O formulário do app (o retorno do `useForm` dele, com o resolver dele):\nos campos leem e escrevem nele. Precisa ser a mesma cópia do\nreact-hook-form que o kit usa (é dependência par do pacote).",
+      "required": true
+    },
+    {
+      "name": "sections",
+      "type": "FormSection<V>[]",
+      "description": "Seções e campos, como no `FormBuilder` (grade de 12 colunas, repetível, conteúdo).",
+      "required": false
+    },
+    {
+      "name": "fields",
+      "type": "FormEntry<V>[]",
+      "description": "Atalho de uma seção sem título; com `sections`, vale `sections` e o kit avisa em dev.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Todos os campos desabilitados. O `disabled` do `useForm` do app também\ndesabilita.",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "description": "Todos os campos só para ler (valor visível e focável, sem edição).",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3",
+      "description": "Nível do título das seções: `3` (padrão) ou `2`; as de dentro ficam um nível abaixo.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz (o bloco das seções).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<FormBuilderPart>",
+      "resolvedType": "{ section?: string | undefined; error?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
+      "description": "Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem\n`section`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário\nnem botão, `error`, `actions` e `submit` não aparecem). Somam aos padrões\nda chave `FormBuilder`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "section",
+    "error",
+    "actions",
+    "submit",
+    "repeatItem",
+    "repeatItemTitle",
+    "repeatAdd"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "FormBuilderPart",
+    "FormEntry",
+    "FormSection",
+    "HideValue"
+  ]
+}

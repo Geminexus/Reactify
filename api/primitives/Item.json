@@ -1,0 +1,30 @@
+{
+  "name": "Item",
+  "description": "Primitivo: linha de conteúdo por partes (`ItemMedia`, `ItemContent`,\n`ItemTitle`, `ItemDescription`, `ItemActions`), em `ItemGroup`. Para\nregistros, prefira o `ListItem` e a `List` (`components/data/list`), com\nselo, link, ações e densidade; use o primitivo para uma linha de layout\npróprio.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"outline\" | \"muted\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"default\" | \"xs\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

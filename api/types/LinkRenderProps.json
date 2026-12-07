@@ -1,0 +1,13 @@
+{
+  "id": "LinkRenderProps",
+  "name": "LinkRenderProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o kit entrega ao link além do destino: a aparência e o estado.",
+  "definition": "interface LinkRenderProps extends Omit<ComponentProps<\"a\">, \"href\" | \"children\" | \"ref\"> {\n  /** `-1` quando o link não é parada de Tab (o item da paleta é quem recebe a escolha). */\n  tabIndex?: number;\n  /** Nome acessível quando o link não mostra texto (navegação recolhida, só ícone). */\n  \"aria-label\"?: string;\n  /** O `data-testid` que o item da config pede para o link. */\n  \"data-testid\"?: string;\n  /** Marcas de dados que o componente põe na raiz (o Chip clicável). */\n  \"data-slot\"?: string;\n  \"data-variant\"?: string;\n  \"data-color\"?: string;\n  /**\n   * Marcas de estado que o componente põe no link (`\"\"` quando presentes): o\n   * item ativo da navegação, o desabilitado, o chip em andamento.\n   */\n  \"data-active\"?: string;\n  \"data-disabled\"?: string;\n  \"data-loading\"?: string;\n  \"data-selected\"?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "LinkRenderer"
+  ]
+}

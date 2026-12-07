@@ -1,0 +1,18 @@
+{
+  "id": "DrawerMode",
+  "name": "DrawerMode",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "`permanent` fica na tela; `rail` recolhe para a faixa de ícones e expande\nno hover, no foco e no botão; `temporary` abre por cima, como diálogo.",
+  "definition": "type DrawerMode = \"permanent\" | \"rail\" | \"temporary\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Drawer",
+      "members": [
+        "mode"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

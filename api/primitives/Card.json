@@ -1,0 +1,22 @@
+{
+  "name": "Card",
+  "description": "Primitivo: cartão por partes (`CardHeader`, `CardTitle`, `CardDescription`,\n`CardAction`, `CardContent`, `CardFooter`). Prefira o `Card` de\n`components/content/card` (`variant`, `density`, título e ações por prop,\n`--surface`); use o primitivo para um cartão de estrutura própria.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "size",
+      "type": "\"default\" | \"sm\"",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

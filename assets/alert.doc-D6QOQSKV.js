@@ -1,0 +1,240 @@
+import{Bt as e,Ft as t,Pt as n}from"./kit-provider-Z9jJH-ha.js";import{r,t as i}from"./define-BPsh7KBR.js";import{bn as a}from"./base-ui-D1DvZW_E.js";var o=`import { Alert, Button } from "@geminexus/reactify";
+
+export default function AlertActions() {
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <Alert
+        tone="danger"
+        title="Pagamento recusado"
+        actions={
+          <>
+            <Button size="sm" variant="outlined" color="currentColor">
+              Trocar cartão
+            </Button>
+            <Button size="sm" variant="text" color="currentColor">
+              Falar com o suporte
+            </Button>
+          </>
+        }
+      >
+        O banco recusou o cartão final 4242 na fatura #1093.
+      </Alert>
+      <Alert
+        tone="info"
+        title="Pedido em separação"
+        actions={({ close }) => (
+          <Button size="sm" variant="outlined" color="currentColor" onClick={close}>
+            Entendi
+          </Button>
+        )}
+      >
+        O pedido #4821 sai do estoque amanhã às 9h.
+      </Alert>
+    </div>
+  );
+}
+`,s=`import { Alert } from "@geminexus/reactify";
+
+export default function AlertColors() {
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <Alert tone="info" color="primary" title="Nova tabela de preços">
+        Os preços de dezembro já valem para os pedidos novos.
+      </Alert>
+      <Alert tone="info" color="neutral" variant="outlined" title="Manutenção programada">
+        O painel de faturas fica fora do ar domingo, das 2h às 4h.
+      </Alert>
+      <Alert tone="info" color="progress" title="Importação em andamento">
+        1.240 de 3.000 produtos importados.
+      </Alert>
+      {/* Cor livre no \`flat\`: texto branco sobre a cor, que passa AA nos dois temas. */}
+      <Alert tone="success" color="#0F766E" variant="flat" title="Entrega concluída">
+        O cliente assinou o recebimento às 14h32.
+      </Alert>
+    </div>
+  );
+}
+`,c=`import { Alert } from "@geminexus/reactify";
+
+export default function DensityAndStripe() {
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-2">
+      <Alert tone="warning" density="compact" border="start" title="Cadeira ergonômica">
+        3 unidades no estoque; o mínimo é 10.
+      </Alert>
+      <Alert tone="warning" density="compact" border="start" title="Mesa de reunião">
+        1 unidade no estoque; o mínimo é 4.
+      </Alert>
+      <Alert tone="danger" density="compact" border="start" title="Gaveteiro com rodízio">
+        Sem estoque desde 2 de dezembro.
+      </Alert>
+    </div>
+  );
+}
+`,l=`import { Alert, Button, type AlertTone } from "@geminexus/reactify";
+import { useState } from "react";
+
+const notices: { id: string; tone: AlertTone; title: string; detail: string }[] = [
+  {
+    id: "estoque",
+    tone: "warning",
+    title: "Estoque baixo",
+    detail: "Restam 3 unidades da cadeira ergonômica.",
+  },
+  {
+    id: "separacao",
+    tone: "info",
+    title: "Pedido em separação",
+    detail: "O pedido #4821 sai do estoque amanhã às 9h.",
+  },
+  {
+    id: "fatura",
+    tone: "success",
+    title: "Fatura paga",
+    detail: "O comprovante foi enviado ao cliente por e-mail.",
+  },
+];
+
+export default function DismissibleAlerts() {
+  const [visible, setVisible] = useState(notices.map((notice) => notice.id));
+  return (
+    // \`gap\` no contêiner: o vão recolhe junto com o aviso que sai.
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      {notices
+        .filter((notice) => visible.includes(notice.id))
+        .map((notice) => (
+          <Alert
+            key={notice.id}
+            tone={notice.tone}
+            title={notice.title}
+            closable
+            // Só no fim da saída o aviso sai da lista.
+            onExited={() => setVisible((ids) => ids.filter((id) => id !== notice.id))}
+          >
+            {notice.detail}
+          </Alert>
+        ))}
+      {visible.length < notices.length && (
+        <Button className="self-start" onClick={() => setVisible(notices.map((n) => n.id))}>
+          Mostrar os avisos de novo
+        </Button>
+      )}
+    </div>
+  );
+}
+`,u=`export const invoice = {
+  id: "1093",
+  customer: "Mercado Bom Preço",
+  card: "4242",
+  total: 1249.9,
+  dueDate: "2026-12-10",
+  items: 14,
+};
+`,d=`import { Alert, Button, Card, useFormat } from "@geminexus/reactify";
+import { CreditCardIcon } from "lucide-react";
+
+import { invoice } from "./fatura";
+
+export default function DeclinedInvoice() {
+  const { formatDate, formatNumber } = useFormat();
+  return (
+    <Card title={\`Fatura #\${invoice.id}\`} subtitle={invoice.customer} className="w-full">
+      <div className="flex flex-col gap-4">
+        <Alert
+          tone="danger"
+          title="Pagamento recusado"
+          actions={
+            <Button
+              size="sm"
+              variant="outlined"
+              color="currentColor"
+              prependIcon={<CreditCardIcon aria-hidden />}
+            >
+              Trocar cartão
+            </Button>
+          }
+        >
+          O banco recusou o cartão final {invoice.card}. A fatura vence em{" "}
+          {formatDate(invoice.dueDate, "date")}.
+        </Alert>
+        <Alert tone="info" variant="outlined" density="compact" closable>
+          A segunda tentativa de cobrança acontece automaticamente em 2 dias.
+        </Alert>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-ui">
+          <dt className="text-muted-foreground">Valor</dt>
+          <dd className="text-end font-semibold tabular-nums">
+            {formatNumber("currency", invoice.total)}
+          </dd>
+          <dt className="text-muted-foreground">Vencimento</dt>
+          <dd className="text-end tabular-nums">{formatDate(invoice.dueDate, "date")}</dd>
+          <dt className="text-muted-foreground">Itens</dt>
+          <dd className="text-end tabular-nums">{invoice.items}</dd>
+        </dl>
+      </div>
+    </Card>
+  );
+}
+`,f=`import { Alert } from "@geminexus/reactify";
+import { BellRingIcon, TruckIcon } from "lucide-react";
+
+export default function AlertIcons() {
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <Alert tone="info" icon={<TruckIcon aria-hidden />} title="Entrega a caminho">
+        O pedido #4821 saiu com a transportadora às 8h15.
+      </Alert>
+      <Alert
+        tone="warning"
+        variant="outlined"
+        icon={<BellRingIcon aria-hidden />}
+        title="Lembrete de cobrança"
+      >
+        A fatura de novembro vence em 2 dias.
+      </Alert>
+      <Alert tone="info" icon={false}>
+        O prazo de entrega conta a partir da confirmação do pagamento.
+      </Alert>
+    </div>
+  );
+}
+`,p=`import { Alert, ButtonToggle, type AlertVariant } from "@geminexus/reactify";
+import { useState } from "react";
+
+const variants = [
+  { value: "tonal", label: "tonal" },
+  { value: "outlined", label: "outlined" },
+  { value: "flat", label: "flat" },
+];
+
+export default function TonesAndVariants() {
+  const [variant, setVariant] = useState(["tonal"]);
+  const current = variant[0] as AlertVariant;
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <ButtonToggle
+        label="Variante"
+        items={variants}
+        value={variant}
+        onValueChange={setVariant}
+        mandatory
+        className="self-start"
+      />
+      <Alert tone="info" variant={current} title="Pedido em separação">
+        O pedido #4821 sai do estoque amanhã às 9h.
+      </Alert>
+      <Alert tone="success" variant={current} title="Fatura paga">
+        O comprovante foi enviado ao cliente por e-mail.
+      </Alert>
+      <Alert tone="warning" variant={current} title="Estoque baixo">
+        Restam 3 unidades da cadeira ergonômica.
+      </Alert>
+      <Alert tone="danger" variant={current} title="Não deu para emitir a nota">
+        O CNPJ do cliente está inválido. Corrija o cadastro e tente de novo.
+      </Alert>
+    </div>
+  );
+}
+`,m=a();function h(e){return(0,m.jsx)(`div`,{className:`w-full max-w-md`,children:(0,m.jsx)(n,{...e,title:`Pedido em separação`})})}var g=i({name:`Alert`,slug:`alert`,category:`feedback`,summary:`Aviso fixo na página, com ícone e texto em cada tom: o que aconteceu, o próximo passo e, se preciso, as ações.`,thumbnail:(0,m.jsxs)(`div`,{className:`flex w-96 flex-col gap-2`,children:[(0,m.jsx)(n,{tone:`warning`,title:`Estoque baixo`,children:`Restam 3 unidades da cadeira ergonômica.`}),(0,m.jsx)(n,{tone:`success`,title:`Fatura paga`})]}),thumbnailScale:.6,usage:{component:h,children:`O pedido #4821 sai do estoque amanhã às 9h.`,codeProps:{title:`"Pedido em separação"`},controls:[{prop:`tone`,kind:`segment`,options:[`info`,`success`,`warning`,`danger`]},{prop:`variant`,kind:`segment`,options:[`tonal`,`outlined`,`flat`]},{prop:`density`,kind:`segment`,options:[`compact`,`default`,`comfortable`]},{prop:`border`,kind:`switch`,label:`border="start"`,on:{value:`start`}},{prop:`closable`,kind:`switch`}]},api:[`Alert`],anatomy:{parts:t,labels:{icon:`Ícone do tom`,title:`Título`,content:`Detalhe`,actions:`Ações`,close:`Dispensar (X)`},render:t=>(0,m.jsx)(n,{tone:`danger`,title:`Pagamento recusado`,closable:!0,classNames:t,actions:(0,m.jsx)(e,{size:`sm`,variant:`outlined`,color:`currentColor`,children:`Trocar cartão`}),children:`O banco recusou o cartão final 4242.`})},guide:{props:[{title:`Tom e variante`,text:"O `tone` escolhe o ícone, a cor e o anúncio; o padrão é `info`. A `variant` é a superfície: `tonal` (padrão), `outlined` ou `flat`. Troque a variante acima dos quatro tons.",example:r(`alert-tons-e-variantes`,{"tons-e-variantes.tsx":p})},{title:`Cor`,text:'`color` troca só a cor: outro tom do kit (`primary`, `neutral`, `progress`) ou uma cor CSS (`color="#0F766E"`). O ícone e o anúncio continuam os do `tone`; com cor livre, o contraste fica com quem passa a cor.',example:r(`alert-cores`,{"cores.tsx":s})},{title:`Ícone`,text:"`icon` troca o ícone do tom por qualquer `ReactNode`; `icon={false}` o tira. Sem ícone, o texto precisa dizer o tom sozinho.",example:r(`alert-icones`,{"icones.tsx":f})},{title:`Ações`,text:'Botões em `actions` ficam abaixo do texto; com `color="currentColor"`, herdam a cor do aviso em qualquer variante. Em função, `actions` recebe `close`, e a ação fecha o aviso sem estado no app:',example:r(`alert-acoes`,{"acoes.tsx":o})},{title:`Dispensável`,text:"Com `closable`, aparece o X e arrastar para o lado (além de 80px) também fecha. O aviso some sozinho; o `onExited`, no fim da saída, é a hora de tirá-lo da lista. Feche os três e mostre de novo.",example:r(`alert-dispensavel`,{"dispensavel.tsx":l})},{title:`Densidade e faixa lateral`,text:'`density="compact"` tira respiro para uma lista de avisos, e `border="start"` põe a faixa de 4px na cor sólida do tom. `density` aceita valor por breakpoint (`{ mobile: "compact" }`).',example:r(`alert-densidade-e-faixa`,{"densidade-e-faixa.tsx":c})}],examples:[{title:`Fatura com pagamento recusado`,text:`O aviso de erro no topo do detalhe, com a ação que resolve, e um aviso informativo dispensável logo abaixo.`,example:r(`alert-fatura-recusada`,{"fatura-recusada.tsx":d,"fatura.ts":u},`wide`)}]},a11y:{keys:[{keys:[`Tab`],action:`Passa pelas ações e pelo X, na ordem.`},{keys:[`Enter`,`Espaço`],action:`No X, fecha o aviso; o foco vai ao próximo elemento.`}],notes:['`danger` e `warning` são anunciados na hora (`role="alert"`); `info` e `success`, com calma (`role="status"`).',`Todo tom tem ícone e texto: a cor nunca é a única pista.`,"O nome do X sai das mensagens do kit (“Dispensar aviso”) ou de `dismissLabel`.","Ao fechar, o foco que estava dentro do aviso vai ao próximo elemento focável, e não cai no `body`."]},related:[`QueryState`,`Toaster`],whenToUse:`Use para algo que continua valendo enquanto a pessoa está na tela: um bloqueio, um prazo, um pagamento recusado.
+
+- Para confirmar uma ação que acabou de acontecer, use o \`toast()\`.
+- Para o erro de uma busca de dados, deixe o **QueryState** mostrar.`});export{g as default};

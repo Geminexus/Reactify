@@ -1,0 +1,18 @@
+{
+  "id": "StepperPart",
+  "name": "StepperPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type StepperPart =\n  | \"panel\"\n  | \"indicator\"\n  | \"label\"\n  | \"step\"\n  | \"actions\"\n  | \"description\"\n  | \"connector\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

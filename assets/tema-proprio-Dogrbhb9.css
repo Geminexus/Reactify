@@ -1,0 +1,1 @@
+.light[data-theme=ocean]{--primary:oklch(45% .09 220);--primary-foreground:oklch(98.5% 0 0);--primary-outline:oklch(45% .09 220);--ring:oklch(55% .09 220)}.dark[data-theme=ocean]{--primary:oklch(45% .09 220);--primary-foreground:oklch(98.5% 0 0);--primary-outline:oklch(78% .09 220);--ring:oklch(70% .09 220)}

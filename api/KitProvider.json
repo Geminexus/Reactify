@@ -1,0 +1,102 @@
+{
+  "name": "KitProvider",
+  "description": "A fronteira do kit com o app: os textos, o tipo de link, o locale, os\nícones e o tema.\nMonte uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e\n`<a href>`). Drawer, BottomNav, List, Breadcrumbs e as ações com `href` (ActionBar,\nActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.\n\nO tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e\ntroca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha\n`themeScript()` (de `lib/theme`, com a mesma `storageKey` do provider) num\n`<script>` do `<head>`: ele aplica a classe antes do React.\n\nAninha: um `KitProvider` dentro de outro herda dele cada campo que não\npassa (mensagens e ícones chave a chave) e vale só na própria subárvore,\ncomo um quadro em outro locale. O tema continua o do app (ver `theme`).\n\nMonta também o host do `confirm()`, só no provider da raiz (como o tema): o\n`confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`\nrejeita. O `Toaster` também é montado aqui, só na raiz (configure por\n`toaster`; `false` não monta). E monta o provider das dicas: os `Tooltip`\nde dentro formam um grupo (depois de uma dica abrir, a vizinha abre sem\natraso). Os objetos (`messages`, `icons`, `defaults`,\n`display`, `toaster`) podem ir inline, desde que não tragam função inline\n(mensagem-função, callback): essas, e o `linkRenderer`, passe estáveis.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "messages",
+      "type": "Partial<KitMessages> | KitMessagesByLocale",
+      "resolvedType": "Partial<KitMessages> | Readonly<Record<string, Partial<KitMessages>>>",
+      "description": "Mensagens a trocar. Sem `messages`, o `locale` escolhe o catálogo que o\nkit traz (pt-BR e en-US; outro locale fica em pt-BR, com um aviso no\nconsole). Um objeto parcial troca textos sobre o catálogo do `locale` (ou\nsobre as do provider de fora, sem `locale`). Um mapa por locale\n(`{ \"es-ES\": { retry: \"Reintentar\" } }`) usa a entrada do `locale` (a\nexata ou a da mesma língua) sobre o catálogo embutido do locale (o en-US\npara `en-*`); sem catálogo, o que falta cai em pt-BR. Mapa e objeto\nparcial não se misturam: em desenvolvimento, um objeto com chaves de\nmensagem e de locale juntas avisa.\n\nNum provider aninhado: sem `locale` novo, herda as mensagens de fora (o\nobjeto parcial entra por cima). Com `locale` novo, vale o catálogo do novo\nlocale (as trocas parciais de fora não passam), e o mapa por locale do\nprovider de fora continua valendo, sobre o embutido daquele locale.",
+      "required": false
+    },
+    {
+      "name": "linkRenderer",
+      "type": "LinkRenderer",
+      "resolvedType": "(href: string, children: ReactNode, props: LinkRenderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+      "description": "Link do router do app; sem ele, o do provider de fora ou `<a href>` comum.\nPasse uma função estável (`useCallback` ou fora do componente): uma nova a\ncada render recria o contexto do kit e redesenha tudo que o lê.",
+      "required": false
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "description": "Locale da formatação (números, datas, ordenação). Sem ele, o do provider\nde fora ou `\"pt-BR\"`.",
+      "required": false
+    },
+    {
+      "name": "dateLocale",
+      "type": "DayPickerLocale",
+      "description": "Locale do calendário (`react-day-picker/locale`), para uma língua que o\nkit não traz. Vence o que o `locale` escolheria.",
+      "required": false
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "description": "Moeda (ISO 4217) do formato `currency` e do campo de moeda. Sem ela, a do\nprovider de fora ou `\"BRL\"`.",
+      "required": false
+    },
+    {
+      "name": "theme",
+      "type": "KitTheme",
+      "resolvedType": "\"light\" | \"dark\" | \"system\"",
+      "default": "\"system\"",
+      "description": "Tema do app quando não há escolha gravada. Padrão `system`, que segue o\n`prefers-color-scheme` e acompanha a troca do sistema. A escolha feita\npor `useTheme().setTheme` fica gravada e vence esta prop ao recarregar;\ntrocar a prop depois de montar troca a escolha (sem gravar). Para a prop\nser a única fonte (prop controlada: tema fixo, ou escolha guardada pelo\napp em outro lugar), passe `themeStorageKey={null}`.\n\nSó vale no provider da raiz: o aninhado ignora `theme` e\n`themeStorageKey` e segue o tema do app. Para outro tema numa subárvore,\nuse `ThemeScope`.",
+      "required": false
+    },
+    {
+      "name": "themeStorageKey",
+      "type": "string | null",
+      "default": "\"kit-theme\"",
+      "description": "Chave da escolha no `localStorage`. Padrão `\"kit-theme\"`. `null` não grava\nnem lê: a escolha vive só na memória (o app guarda em outro lugar, como o\nperfil da pessoa, e passa pela prop `theme`). Ignorada no provider\naninhado.",
+      "required": false
+    },
+    {
+      "name": "defaults",
+      "type": "KitDefaults",
+      "description": "Padrões de props do app inteiro: `global` para o vocabulário comum\n(`variant`, `density`, `rounded`) e uma chave por componente\n(`{ Button: { variant: \"tonal\" } }`). Perdem para a prop escrita no uso e\npara todo `KitDefaults` da árvore; a precedência completa está no tipo\n`KitDefaults` (`lib/kit-defaults`).\n\nNa chave do componente cabem também `className` (a raiz) e `classNames`\n(as partes, `{ Card: { classNames: { title: \"…\" } } }`). Essas classes\nnão são substituídas: somam às dos `KitDefaults` e às da instância, e no\nconflito vence a mais interna. As props de valor (`variant` etc.) e os\n`slots` são substituídos pelo nível mais específico que os define.\n\nUm `KitProvider` aninhado não recomeça os padrões: os `defaults` dele\nentram como mais um nível, dentro dos `KitDefaults` de fora, e os vencem.\nPara mudar padrões numa subárvore, prefira `KitDefaults`.\n\nO objeto pode ir inline: enquanto o conteúdo for igual (comparado em\nprofundidade), o kit não redesenha nada. Função inline (um `render`, um\ncallback) muda a cada render: passe-a estável.",
+      "required": false
+    },
+    {
+      "name": "icons",
+      "type": "Partial<KitIcons>",
+      "resolvedType": "{ clear?: ReactNode; calendar?: ReactNode; file?: ReactNode; menu?: ReactNode; search?: ReactNode; filter?: ReactNode; loading?: ReactNode; upload?: ReactNode; success?: ReactNode; hide?: ReactNode; close?: ReactNode; next?: ReactNode; separator?: ReactNode; show?: ReactNode; copy?: ReactNode; info?: ReactNode; warning?: ReactNode; danger?: ReactNode; columns?: ReactNode; expand?: ReactNode; first?: ReactNode; prev?: ReactNode; last?: ReactNode; more?: ReactNode; submenu?: ReactNode; sidebar?: ReactNode; check?: ReactNode; dropdown?: ReactNode; scrollUp?: ReactNode; scrollDown?: ReactNode; scrollToEnd?: ReactNode; pin?: ReactNode; fieldError?: ReactNode; retry?: ReactNode; increment?: ReactNode; decrement?: ReactNode; add?: ReactNode; delete?: ReactNode; moveUp?: ReactNode; moveDown?: ReactNode; sortAscending?: ReactNode; sortDescending?: ReactNode; sortable?: ReactNode; clearFilters?: ReactNode; trendUp?: ReactNode; trendDown?: ReactNode; trendFlat?: ReactNode; forbidden?: ReactNode; }",
+      "description": "Ícones a trocar, por papel (`{ close: <XIcon /> }`); os que faltam ficam\nno padrão (lucide). O ícone precisa desenhar um `<svg>`: o kit o\ndimensiona por CSS em cada lugar, e o tamanho é decisão dele: o provider\ntira do `className` do ícone as classes de tamanho (`size-*`, `w-*`,\n`h-*`, com ou sem variante) e guarda as demais (cor, giro). Passe o ícone\ndecorativo. As chaves e onde cada uma aparece estão no tipo `KitIcons`\n(`lib/icons`). O objeto pode ir inline.",
+      "required": false
+    },
+    {
+      "name": "currentPath",
+      "type": "string",
+      "description": "O caminho da página aberta, do router do app (`/pedidos/42`; a query e o\nhash são ignorados). Com ele, a `Drawer`, a `BottomNav` e as `Tabs` por\n`href` marcam o item ativo sozinhos, sem `activeId`: vale o `href` mais\nlongo que é o caminho ou um prefixo dele (`exact` no item exige o\ncaminho inteiro). O `activeId` escrito no uso vence. Sem ele, o do\nprovider de fora.",
+      "required": false
+    },
+    {
+      "name": "display",
+      "type": "{ mobileBreakpoint?: KitBreakpoint; }",
+      "resolvedType": "{ mobileBreakpoint?: \"sm\" | \"md\" | \"lg\" | \"xl\" | undefined; }",
+      "description": "A tela. `mobileBreakpoint` é o breakpoint do celular do app inteiro (padrão\n`md`, 768px): o `Dialog` abre como sheet abaixo dele, o `Sidebar` vira\ngaveta e o `AppShell` vira a casca de celular (a prop `mobileBreakpoint`\ndo `AppShell` e o `KitDefaults` vencem). Sem ele, o do provider de fora.",
+      "required": false
+    },
+    {
+      "name": "toaster",
+      "type": "ToasterProps | false",
+      "default": "{}",
+      "description": "Configuração do `Toaster` que o provider da raiz monta (`position`,\n`duration` etc.; padrão `{}`). `false` não monta: o app monta o dele. Um\n`<Toaster />` do app dentro do provider não desenha nada e avisa no\nconsole. Ignorada no provider aninhado.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "KitBreakpoint",
+    "KitDefaults",
+    "KitIcons",
+    "KitMessages",
+    "KitMessagesByLocale",
+    "KitTheme",
+    "LinkRenderer",
+    "ToasterProps"
+  ]
+}

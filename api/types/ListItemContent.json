@@ -1,0 +1,21 @@
+{
+  "id": "ListItemContent",
+  "name": "ListItemContent",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que um item mostra; a tela converte o registro nisto no `render`.",
+  "definition": "interface ListItemContent {\n  /** Chave estável do item. */\n  id: string;\n  title: string;\n  /** Texto de apoio na linha de baixo, da coluna do título até a borda direita. */\n  description?: string;\n  /** Ícone, avatar ou miniatura (formas `media` e `grid`). */\n  media?: ReactNode;\n  /**\n   * Tinge a placa da mídia com a via de um estado, para marcar um tipo de\n   * registro (pedido, fatura…). É reforço: o ícone e o texto dizem o tipo;\n   * a borda do item não muda.\n   */\n  accent?: ListAccent;\n  /** Linha discreta com dados secundários (cliente, data, valor), sob a descrição. */\n  details?: ReactNode;\n  /**\n   * Situação do registro: em geral um `Chip` (`variant=\"stamp\"` na vitrine).\n   * No contêiner largo fica ao lado das ações; abaixo de `sm` (640px de\n   * contêiner), abaixo do texto.\n   */\n  status?: ReactNode;\n  actions?: ReadonlyArray<ActionConfig>;\n  /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */\n  href?: string;\n  /**\n   * Abre o item na mesma tela: o título vira um botão esticado, como o link\n   * (o item todo é a área de clique; Enter e Espaço no título abrem). Vence o\n   * `onItemClick` da lista. Com `href` junto, vale o `href` (aviso em dev).\n   */\n  onClick?: () => void;\n  /**\n   * Item atual (o aberto ao lado, o escolhido): o fundo de destaque neutro\n   * (`accent`), fio interno no raio do item, título no peso 600 e\n   * `aria-current=\"true\"` para o leitor de tela. Marcada (caixa de seleção,\n   * várias, como na tabela) = `muted`; atual (`aria-current`, uma) =\n   * `accent` + fio.\n   */\n  selected?: boolean;\n  /**\n   * Item indisponível: sem link nem clique, e o menu de ações fica inerte\n   * (desabilitado, fora do Tab). A mídia, o título e o menu esmaecem; o\n   * carimbo (`status`) e a `description` ficam com o contraste normal. Diga\n   * o motivo na `description` (sem ela, aviso em dev).\n   */\n  disabled?: boolean;\n}",
+  "types": [
+    "ActionConfig",
+    "ListAccent"
+  ],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "render"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

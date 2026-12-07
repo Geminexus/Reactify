@@ -1,0 +1,26 @@
+{
+  "id": "CardVariant",
+  "name": "CardVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type CardVariant = \"outlined\" | \"flat\" | \"tonal\" | \"plain\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Card",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CardProps"
+  ]
+}

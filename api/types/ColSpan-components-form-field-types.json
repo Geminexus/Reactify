@@ -1,0 +1,14 @@
+{
+  "id": "ColSpan-components-form-field-types",
+  "name": "ColSpan",
+  "kind": "type",
+  "internal": true,
+  "description": "Largura do campo na grade de 12 colunas. No `colSpan`, o número vale a\npartir de `md` (abaixo, a linha inteira); o objeto dá um valor por breakpoint\n(`{ base: 12, sm: 6, lg: 4 }`), e sem `base` o campo ocupa a linha abaixo\ndo primeiro breakpoint dado; `{ mobile: 6 }` vale abaixo do breakpoint de\ncelular, e acima o campo volta à linha inteira. Dentro de um escopo de\ncontêiner (`Drawer`, painel do `SplitLayout`; `Card` e `Dialog` por opt-in), os breakpoints são\nos do contêiner.",
+  "definition": "type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ContentEntry",
+    "FieldBase"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Marker",
+  "description": "Primitivo: marca de texto apagado numa linha (`MarkerIcon`,\n`MarkerContent`), solta, entre fios (`separator`) ou com fio embaixo\n(`border`): \"Hoje\", \"Novas mensagens\". O kit não tem componente\nequivalente: use o primitivo direto.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"separator\" | \"border\" | null",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

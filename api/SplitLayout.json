@@ -1,0 +1,119 @@
+{
+  "name": "SplitLayout",
+  "description": "Duas colunas: conteúdo principal e uma lateral de largura configurável.\nA partir do breakpoint `stackBelow` (`lg` por padrão) ficam lado a lado; abaixo\ndele empilham, com a lateral depois do conteúdo. `asideWidth`, `asideSide`,\n`stackBelow`, `stickyOffset`, `className` e `classNames` aceitam padrão pelo\n`KitDefaults` (chave `SplitLayout`).\n\nCada painel é contêiner de breakpoint: o `hide` e os valores por breakpoint\ndo conteúdo seguem a largura do painel (`breakpointsOf=\"screen\"` volta à\ntela).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "aside",
+      "type": "ReactNode",
+      "description": "Coluna lateral: detalhes, metadados, resumo do pedido.",
+      "required": true
+    },
+    {
+      "name": "asideLabel",
+      "type": "string",
+      "description": "Nome acessível da coluna lateral (\"Resumo do pedido\").",
+      "required": false
+    },
+    {
+      "name": "asideWidth",
+      "type": "string",
+      "default": "\"80\"",
+      "description": "Largura da lateral. Dois formatos:\n- só número (`\"80\"`): token de espaçamento do tema (80 × `--spacing` = 20rem);\n- valor CSS (`\"18rem\"`, `\"30%\"`, `\"var(--aside-w)\"`, `\"calc(...)\"`): usado como veio.\nQualquer outra coisa lança erro. Padrão: `\"80\"` (20rem).",
+      "required": false
+    },
+    {
+      "name": "asideSide",
+      "type": "SplitLayoutAsideSide",
+      "resolvedType": "\"start\" | \"end\"",
+      "default": "\"end\"",
+      "description": "Lado da lateral a partir do breakpoint `stackBelow`. `end` (padrão) a põe\ndepois do conteúdo; `start`, antes. Só o visual muda: no DOM (ordem de\nleitura e do Tab) o conteúdo vem sempre primeiro, e empilhado ele fica\nantes da lateral.",
+      "required": false
+    },
+    {
+      "name": "stackBelow",
+      "type": "KitBreakpoint",
+      "resolvedType": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+      "default": "\"lg\"",
+      "description": "Breakpoint a partir do qual as colunas ficam lado a lado; abaixo dele empilham\n(`sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px). Padrão: `lg`. O\n`sticky` e o `fill` só agem a partir dele.",
+      "required": false
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "default": "false",
+      "description": "Ocupa a altura do contêiner (que precisa ter altura definida). A partir do\nbreakpoint `stackBelow`, cada painel rola por conta própria e o `sticky` é\nignorado; abaixo dele empilha e a página rola. Painel que rola por dentro\nentra na ordem do Tab, para rolar pelas setas.",
+      "required": false
+    },
+    {
+      "name": "mainLabel",
+      "type": "string",
+      "description": "Nome do conteúdo principal quando ele rola por dentro (preso com\n`sticky=\"start\"` ou com `fill`): aí ele recebe o Tab e vira uma região com\neste nome. Padrão: a mensagem `splitLayoutMain` do kit (\"Conteúdo principal\").",
+      "required": false
+    },
+    {
+      "name": "sticky",
+      "type": "SplitLayoutSticky",
+      "resolvedType": "\"start\" | \"end\"",
+      "description": "Lado que acompanha a rolagem da página e fica à vista. `end` prende a\nlateral; `start`, o conteúdo. Vale só a partir do breakpoint `stackBelow`\n(`lg`, 1024px, por padrão): abaixo dele as colunas empilham e nada fica\npreso. Um lado preso mais alto que a vista (o `main` do `AppShell`, pela\nvariável `--shell-main-height`; fora dele, a tela) rola por dentro; só então ele\nentra na ordem do Tab, para rolar pelo teclado (empilhado ou cabendo na\ntela, não para o Tab).",
+      "required": false
+    },
+    {
+      "name": "stickyOffset",
+      "type": "string",
+      "description": "Distância do topo da tela em que o lado preso para. Dois formatos:\n- só número (`\"4\"`, `\"1.5\"`): token de espaçamento do tema (4 × `--spacing`);\n- valor CSS (`\"4rem\"`, `\"64px\"`, `\"var(--header-h)\"`, `\"calc(...)\"`, `\"env(...)\"`): usado como veio;\n  a função é uma chamada só, com os parênteses balanceados.\nQualquer outra coisa lança erro. Padrão: 4 × `--spacing` somados à altura do\ncabeçalho preso da `Page` (`--page-header-height`, `0` fora dela ou sem\n`stickyHeader`): a lateral para abaixo dele, não por baixo. Um valor\nexplícito é usado como veio, sem somar o cabeçalho.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras do contêiner das duas colunas. Para sobrescrever uma classe\nresponsiva do kit (`lg:gap-8`), use o mesmo prefixo de breakpoint.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<SplitLayoutPart>",
+      "resolvedType": "{ aside?: string | undefined; main?: string | undefined; }",
+      "description": "Classes extras de cada parte: `main` (o conteúdo) e `aside` (a lateral).",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo principal: antes da lateral no DOM e, empilhado, acima dela.",
+      "required": true
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "breakpointsOf",
+      "type": "\"screen\" | \"container\"",
+      "description": "De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).\n`\"container\"` (o padrão aqui) é a largura desta peça: o elemento ganha\n`@container`, e as variantes `@kit-md:` do conteúdo a consultam;\n`\"screen\"` faz o conteúdo seguir a tela, como fora dela. O `mobile` segue\nsempre a tela. O `hide` da própria peça segue o escopo de fora.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "main",
+    "aside"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "KitBreakpoint",
+    "SplitLayoutAsideSide",
+    "SplitLayoutPart",
+    "SplitLayoutSticky"
+  ]
+}

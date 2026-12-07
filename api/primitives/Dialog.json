@@ -1,0 +1,14 @@
+{
+  "name": "Dialog",
+  "description": "Primitivo: diálogo modal do Base UI por partes (`DialogTrigger`,\n`DialogContent`, `DialogHeader`, `DialogFooter`, `DialogClose`); o X é o\nícone `close` dos `icons` do kit. Prefira o `Dialog` de\n`components/overlay/dialog` (vira bottom sheet no celular, pede\nconfirmação com alteração não salva, `persistent`, `loading`); use o\nprimitivo quando nada disso servir.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react"
+  ],
+  "types": []
+}

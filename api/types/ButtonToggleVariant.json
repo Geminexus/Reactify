@@ -1,0 +1,18 @@
+{
+  "id": "ButtonToggleVariant",
+  "name": "ButtonToggleVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Estilo do grupo: fio em volta, fundo tonal ou só os botões.",
+  "definition": "type ButtonToggleVariant = \"outlined\" | \"tonal\" | \"text\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

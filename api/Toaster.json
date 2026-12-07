@@ -1,0 +1,25 @@
+{
+  "name": "Toaster",
+  "description": "Host dos toasts, com as cores dos tokens. O `KitProvider` já monta um na\nraiz (configure-o por `toaster`); monte este só com `toaster={false}` no\nprovider, ou fora dele. Dentro de um provider que já monta o dele, não\ndesenha nada e avisa no console. Segue o tema do `KitProvider`\n(`useTheme`); a prop `theme` fixa outro.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "position",
+      "type": "ToastPosition",
+      "resolvedType": "\"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\" | \"top-center\" | \"bottom-center\"",
+      "default": "\"bottom-right\"",
+      "description": "Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de\n600px, o toast ocupa a largura da tela (menos a margem) e só o lado de\ncima ou de baixo vale.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "sonner"
+  ],
+  "types": [
+    "ToastPosition"
+  ]
+}

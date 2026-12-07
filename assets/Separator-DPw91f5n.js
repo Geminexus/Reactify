@@ -1,0 +1,2 @@
+var e={name:`Separator`,description:`Primitivo: fio de 1px horizontal ou vertical do Base UI. O kit não tem
+componente equivalente: use o primitivo direto.`,import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`@base-ui/react`,`react`],types:[],highlight:{}};export{e as default};

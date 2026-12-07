@@ -1,0 +1,95 @@
+{
+  "name": "Metric",
+  "description": "Um número com nome: receita do mês, pedidos, tempo médio de atendimento.\nAlgarismos tabulares para alinhar em fileira; a variação diz a direção em\ntexto, não só na cor, e pode ter formato próprio (receita em moeda,\nvariação em porcentagem). Valor longo quebra linha em vez de vazar.\n\nPara um painel, ponha as métricas numa grade que segue o contêiner (uma\ncoluna, duas a partir de 640px e quatro a partir de 1024px): um invólucro\n`@container` com `grid",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "O que o número mede (\"Receita no mês\", \"Pedidos em aberto\").",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "number | null",
+      "description": "Valor numérico; ausente ou inválido aparece como \"—\". Com `loading`, pode\nfaltar: o esqueleto ocupa o lugar.",
+      "required": false
+    },
+    {
+      "name": "format",
+      "type": "NumberFormat",
+      "resolvedType": "\"integer\" | \"decimal\" | \"percent\" | \"currency\" | \"duration\" | \"compact\"",
+      "default": "\"integer\"",
+      "description": "Mesmos formatos da coluna `number` da `DataTable` (`integer`, `decimal`,\n`percent`, `currency`, `duration`, `compact`), no `locale` e na\n`currency` do `KitProvider`. Padrão: `integer`.",
+      "required": false
+    },
+    {
+      "name": "fractionDigits",
+      "type": "number",
+      "description": "Casas fixas do valor em `decimal` e `percent` (de 0 a 20).",
+      "required": false
+    },
+    {
+      "name": "delta",
+      "type": "MetricDelta",
+      "description": "Variação contra um período anterior: `value`, `label` (\"vs. mês\nanterior\"), `goodWhen` (`up` ou `down`), que pinta a seta de bom ou ruim,\ne `format`/`fractionDigits` próprios (padrão: os da métrica).",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando: o número e a variação viram esqueleto, numa região que\nanuncia \"Carregando\"; o rótulo continua visível.",
+      "required": false
+    },
+    {
+      "name": "prependIcon",
+      "type": "ReactNode",
+      "description": "Ícone antes do rótulo (`<WalletIcon aria-hidden />`), de qualquer biblioteca.",
+      "required": false
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "Destino ao clicar: a métrica inteira vira link (pelo `linkRenderer` do\n`KitProvider`), com uma seta ao lado do rótulo. O nome do link é o rótulo.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<MetricPart>",
+      "resolvedType": "{ label?: string | undefined; icon?: string | undefined; value?: string | undefined; trend?: string | undefined; }",
+      "description": "Classes por parte (`metricParts`): `label` (o nome), `value` (o número),\n`trend` (o selo da variação, com a seta) e `icon` (o `prependIcon`). Sem\n`delta`, `trend` não aparece.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "label",
+    "value",
+    "trend",
+    "icon"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "MetricDelta",
+    "MetricPart",
+    "NumberFormat"
+  ]
+}

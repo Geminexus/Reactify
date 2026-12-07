@@ -1,0 +1,1 @@
+import{n as e}from"./toast-f2dy1yMR.js";import{t}from"./button-oGvjvODZ.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(t,{variant:`outline`,onClick:()=>e(`Pedido #1042 enviado`,{description:`Chega em 3 dias úteis pela rota norte.`}),children:`Enviar pedido`})}export{i as default};

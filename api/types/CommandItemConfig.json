@@ -1,0 +1,22 @@
+{
+  "id": "CommandItemConfig",
+  "name": "CommandItemConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Um comando: a ação de sempre (`ActionConfig`) e, opcionais, o atalho que o\napp já liga a ela, sinônimos para a busca e uma segunda linha. A paleta só\nmostra o atalho; quem o escuta é o app.\n\nCom `href` (da `ActionConfig`), escolher o comando segue o link pelo\n`linkRenderer` na mesma aba. Abrir em nova aba (Ctrl/⌘+clique, botão do\nmeio) não é suportado: o clique chega ao item da lista, não ao link.",
+  "definition": "type CommandItemConfig = ActionConfig & {\n  /** Teclas do atalho, na ordem em que se apertam (`[\"Ctrl\", \"Shift\", \"N\"]`). */\n  shortcut?: ReadonlyArray<string>;\n  /**\n   * Sinônimos para a busca, nunca mostrados: com `[\"remover\", \"apagar\"]`,\n   * \"remover\" acha \"Excluir pedido\".\n   */\n  keywords?: ReadonlyArray<string>;\n  /**\n   * Segunda linha do comando, sob o rótulo. Em texto, também entra na busca.\n   * No comando desabilitado com motivo, a segunda linha é o motivo.\n   */\n  description?: ReactNode;\n};",
+  "types": [
+    "ActionConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "filter"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CommandGroupConfig"
+  ]
+}

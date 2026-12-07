@@ -1,0 +1,18 @@
+{
+  "id": "DrawerContentPart",
+  "name": "DrawerContentPart",
+  "kind": "type",
+  "import": "@geminexus/reactify/primitives",
+  "description": "",
+  "definition": "type DrawerContentPart = \"backdrop\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/DrawerContent",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

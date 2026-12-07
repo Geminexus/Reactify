@@ -1,0 +1,21 @@
+{
+  "id": "NumberFormat",
+  "name": "NumberFormat",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Como um número aparece: inteiro com milhar, decimal (até 2 casas), porcentagem\n(recebe a fração: `0.125` vira \"12,5%\"), dinheiro na moeda dada, duração em\nmilissegundos ou contagem compacta (\"48,2 mil\"). Sempre com algarismos\ntabulares.",
+  "definition": "type NumberFormat = \"integer\" | \"decimal\" | \"percent\" | \"currency\" | \"duration\" | \"compact\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "format"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ColumnConfig",
+    "MetricDelta"
+  ]
+}

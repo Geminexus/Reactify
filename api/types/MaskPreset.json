@@ -1,0 +1,13 @@
+{
+  "id": "MaskPreset",
+  "name": "MaskPreset",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type MaskPreset = \"cpf\" | \"cnpj\" | \"phone\" | \"cep\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "MaskPattern"
+  ]
+}

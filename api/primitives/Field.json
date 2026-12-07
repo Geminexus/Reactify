@@ -1,0 +1,22 @@
+{
+  "name": "Field",
+  "description": "Primitivo: o arranjo de um campo de formulário (`FieldLabel`,\n`FieldDescription`, `FieldError`, `FieldSet`, `FieldGroup`), sem controle\ndentro. Prefira o FormBuilder (`components/form/form-builder`), cujos\ncampos já trazem rótulo, ajuda, erro e moldura; use o primitivo para\ndispor um controle próprio como campo.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | \"responsive\" | null",
+      "default": "\"vertical\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

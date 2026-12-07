@@ -1,0 +1,24 @@
+{
+  "id": "FormBuilderHandle",
+  "name": "FormBuilderHandle",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O formulário visto de fora, pelo `formRef` do `FormBuilder` (e do\n`FormDialog`). As funções não mudam de identidade entre renderizações.",
+  "definition": "interface FormBuilderHandle<V extends FieldValues = FieldValues> {\n  /** Nova base (isDirty volta a false). Sem argumento, volta à base atual. */\n  reset(values?: DefaultValues<V>): void;\n  /** Valida tudo, mostra os erros e devolve se passou. */\n  validate(): Promise<boolean>;\n  /** Tira os erros dos campos e o erro geral do topo. */\n  resetValidation(): void;\n  /** Escreve nos campos; conta como alteração (dirty: false para não contar). */\n  setValues(values: DeepPartial<V>, options?: { dirty?: boolean }): void;\n  /** Os valores como estão nos campos (antes do schema transformar). */\n  getValues(): V;\n  /**\n   * Erros nos campos, por caminho (`itens.0.qtd`). Uma lista mostra o\n   * primeiro e os demais no selo \"+N\". Caminho fora do schema avisa em dev.\n   */\n  setErrors(errors: Record<string, string | readonly string[]>): void;\n  /** Há alteração em relação à base. */\n  isDirty(): boolean;\n  /**\n   * O envio do botão: valida (sem os campos escondidos por `show`), passa\n   * pelo schema, chama o `onSubmit` e faz do enviado a base. Devolve `true`\n   * só se validou e o `onSubmit` não lançou; `false`, sem enviar, com o\n   * formulário desabilitado, só leitura, carregando os valores, já enviando\n   * ou (no `FormDialog`) com a caixa fechada ou antes da última etapa. No\n   * `FormDialog`, o envio que dá certo fecha a caixa, como o botão.\n   */\n  submit(): Promise<boolean>;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "formRef"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "formRef"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "FieldBoxStyle",
+  "name": "FieldBoxStyle",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Aparência da moldura dos campos de texto (vocabulário do kit). Os campos de\nmarcar (checkbox, switch, radio) e o slider não têm moldura e não a aceitam.",
+  "definition": "interface FieldBoxStyle {\n  /**\n   * Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\n   * e o fio só embaixo.\n   *\n   * @default \"outlined\"\n   */\n  variant?: FieldVariant;\n  /**\n   * Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\n   * a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`\n   * do ancestral (`default` sem nenhum).\n   *\n   * @default \"default\"\n   */\n  density?: KitDensity;\n  /** Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. */\n  rounded?: KitRounded;\n  /** Ícone antes do controle, dentro da moldura. Decorativo. */\n  prependIcon?: ReactNode;\n  /** Ícone depois do controle, dentro da moldura. Decorativo. */\n  appendIcon?: ReactNode;\n  /**\n   * Conteúdo interativo dentro da moldura (um botão \"Copiar\" ou \"Buscar CEP\",\n   * um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes\n   * do controle; `appendInner` fica depois do controle (e do \"Limpar\"), antes\n   * do `appendIcon`. Clicar num botão ou campo deles não move o foco para o\n   * controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que\n   * for interativo.\n   */\n  slots?: { prependInner?: ReactNode; appendInner?: ReactNode };\n  /**\n   * Carregando (opções, validação no servidor): um traço percorre a borda da\n   * moldura e o controle fica `aria-busy`. O campo segue editável.\n   */\n  loading?: boolean;\n}",
+  "types": [
+    "FieldVariant",
+    "KitDensity",
+    "KitRounded"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

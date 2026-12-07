@@ -1,0 +1,30 @@
+{
+  "id": "FormBuilderPart",
+  "name": "FormBuilderPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type FormBuilderPart =\n  | \"section\"\n  | \"error\"\n  | \"actions\"\n  | \"submit\"\n  | \"repeatItem\"\n  | \"repeatItemTitle\"\n  | \"repeatAdd\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "formClassNames"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

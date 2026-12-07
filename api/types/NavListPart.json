@@ -1,0 +1,20 @@
+{
+  "id": "NavListPart",
+  "name": "NavListPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type NavListPart = \"nav\" | \"item\" | \"sectionLabel\" | \"submenu\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "NavList",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DrawerClassNames"
+  ]
+}

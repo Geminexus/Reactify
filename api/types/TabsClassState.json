@@ -1,0 +1,20 @@
+{
+  "id": "TabsClassState",
+  "name": "TabsClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que a função de cada parte em `classNames` recebe, com os mesmos\nnomes dos `data-*` do Base UI (`tabsStates`): a orientação em uso (a\nvertical cai para a horizontal num contêiner estreito) e, na `tab`, na\n`count` e no `panel`, se a aba é a ativa e se está desabilitada. Na `list`\ne no `scrollButton`, `active` e `disabled` são sempre `false`.",
+  "definition": "interface TabsClassState {\n  orientation: \"horizontal\" | \"vertical\";\n  active: boolean;\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tabs",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TabsProps"
+  ]
+}

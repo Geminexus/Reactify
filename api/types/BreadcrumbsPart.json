@@ -1,0 +1,18 @@
+{
+  "id": "BreadcrumbsPart",
+  "name": "BreadcrumbsPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type BreadcrumbsPart =\n  | \"link\"\n  | \"list\"\n  | \"separator\"\n  | \"icon\"\n  | \"item\"\n  | \"current\"\n  | \"ellipsis\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

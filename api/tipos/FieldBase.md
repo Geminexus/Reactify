@@ -1,0 +1,76 @@
+# FieldBase
+
+`P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`).
+
+Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feito dele.
+
+## Definição
+
+```ts
+interface FieldBase<V extends FieldValues, P extends string = never> {
+  name: Path<V>;
+  /** Classes da célula do campo na grade do `FormBuilder`. */
+  className?: string;
+  /**
+   * Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)
+   * e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).
+   * Somam às do kit e às dos padrões; no conflito, vence a da config.
+   */
+  classNames?: ClassNames<FieldPart | P>;
+  /**
+   * Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado
+   * ao controle: o nome acessível é o texto que ele renderiza.
+   */
+  label: ReactNode;
+  /** Texto de apoio sob o campo; entra na descrição acessível do controle. */
+  hint?: ReactNode;
+  placeholder?: string;
+  /** Largura na grade (ver `ColSpan`): `6`, ou por breakpoint, `{ base: 12, sm: 6, lg: 4 }`. */
+  colSpan?: ColSpan | Responsive<ColSpan>;
+  /**
+   * Função pura dos valores: `false` esconde o campo e o tira da validação.
+   * Não é linguagem de regras: nada de efeito entre campos.
+   */
+  show?: (values: V) => boolean;
+  /**
+   * Desabilitado: o controle esmaece e não recebe foco nem edição. Aceita uma
+   * função pura dos valores, como o `show` (`(values) => values.tipo === "pf"`).
+   * O valor continua no formulário e vai no envio; só esconder (`show`) o tira.
+   * O `disabled` do `FormBuilder` vale para todos os campos.
+   *
+   * A validação do schema continua valendo para o campo desabilitado: um
+   * campo obrigatório que fica desabilitado e vazio bloqueia o envio com um
+   * erro que a pessoa não consegue corrigir. Torne-o opcional no schema
+   * (`.optional()` ou `superRefine`) para o caso em que ele fica desabilitado;
+   * em desenvolvimento, o kit avisa no console quando isso acontece.
+   */
+  disabled?: boolean | ((values: V) => boolean);
+  /**
+   * Só leitura: não editável e não esmaecido (diferente de desabilitado). O
+   * controle segue focável e o valor pode ser selecionado; nos campos com
+   * moldura, o fio troca o cheio pelo tracejado e o botão de limpar some. O
+   * `readonly` do `FormBuilder` vale para todos os campos.
+   */
+  readonly?: boolean;
+  /**
+   * Controle próprio no lugar do controle do `type`. O valor continua passando
+   * pelo formulário (validação, estado de alterado, `show`); o `type` segue
+   * dizendo que valor é esse. Ver `CustomFieldProps`.
+   */
+  component?: ComponentType<CustomFieldProps>;
+  /**
+   * Só com `component`: o próprio componente desenha rótulo, ajuda e erros.
+   * Sem ele, o `FormBuilder` desenha os três em volta do componente, com o
+   * rótulo ligado ao `id`.
+   */
+  customErrorHandling?: boolean;
+}
+```
+
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ColSpan-components-form-field-types](https://geminexus.github.io/Reactify/api/tipos/ColSpan-components-form-field-types.md), [CustomFieldProps](https://geminexus.github.io/Reactify/api/tipos/CustomFieldProps.md), [FieldPart](https://geminexus.github.io/Reactify/api/tipos/FieldPart.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md).
+
+## Citado pelos tipos
+
+[FieldConfig](https://geminexus.github.io/Reactify/api/tipos/FieldConfig.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/FieldBase.json](https://geminexus.github.io/Reactify/api/types/FieldBase.json).

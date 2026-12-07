@@ -1,0 +1,30 @@
+{
+  "name": "Calendar",
+  "description": "Calendário sobre o `react-day-picker`, no locale do `KitProvider`. O rótulo\ndo mês é um botão: abre a grade dos 12 meses do ano, e o ano no topo dela\nabre a grade de anos. Escolher um ano volta aos meses dele; escolher um mês\nvolta aos dias dele. Hoje tem um contorno fixo (continua à vista quando\nselecionado). `startMonth` e `endMonth` limitam a navegação nas três vistas.\n\nPrimitivo: num formulário, prefira o campo `date` do FormBuilder\n(`components/form/fields/date-field`), que digita com máscara e abre este\ncalendário; use o primitivo para um calendário sempre aberto na tela.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "buttonVariant",
+      "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\" | null",
+      "default": "\"ghost\"",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "holidays",
+      "type": "readonly CalendarHoliday[]",
+      "description": "Dias marcados com o nome em tooltip e no nome acessível; seguem escolhíveis.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react-day-picker"
+  ],
+  "types": [
+    "CalendarHoliday"
+  ]
+}

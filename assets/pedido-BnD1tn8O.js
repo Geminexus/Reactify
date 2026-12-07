@@ -1,0 +1,1 @@
+var e={codigo:`4F2A9C`,cliente:`Mercado Bom Preço`,itens:6,total:1284.9,criadoEm:`2026-03-09T14:30:00`,entregaPrevista:`2026-03-12`};export{e as t};

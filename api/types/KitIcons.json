@@ -1,0 +1,20 @@
+{
+  "id": "KitIcons",
+  "name": "KitIcons",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Um elemento por papel de ícone.",
+  "definition": "type KitIcons = Record<KitIconName, ReactNode>;",
+  "types": [
+    "KitIconName"
+  ],
+  "usedIn": [
+    {
+      "path": "KitProvider",
+      "members": [
+        "icons"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

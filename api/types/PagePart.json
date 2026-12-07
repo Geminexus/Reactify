@@ -1,0 +1,24 @@
+{
+  "id": "PagePart",
+  "name": "PagePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type PagePart =\n  | \"header\"\n  | \"meta\"\n  | \"title\"\n  | \"content\"\n  | \"actions\"\n  | \"description\"\n  | \"icon\"\n  | \"breadcrumbs\"\n  | \"alerts\"\n  | \"tabs\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "StepperControls",
+  "name": "StepperControls",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o painel em função recebe para conduzir o assistente.",
+  "definition": "interface StepperControls {\n  /** Valida com `canAdvance` e vai à próxima etapa habilitada; na última, não faz nada. */\n  next: () => void;\n  /** Volta à etapa habilitada anterior, sem validar. */\n  back: () => void;\n  /** Vai direto à etapa pelo `id`, sem validar; etapa inexistente ou desabilitada avisa e não troca. */\n  goTo: (id: string) => void;\n  /** Valida com `canAdvance` e chama `onFinish`. */\n  finish: () => void;\n  /** Não há etapa habilitada antes da atual. */\n  isFirst: boolean;\n  /** Não há etapa habilitada depois da atual. */\n  isLast: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "StepConfig"
+  ]
+}

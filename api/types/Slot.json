@@ -1,0 +1,15 @@
+{
+  "id": "Slot",
+  "name": "Slot",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Conteúdo de uma parte (`slots`): um nó, que substitui o padrão, ou uma\nfunção (`SlotRender`). `null` é \"sem conteúdo\". O kit mantém o elemento, o\npapel, o rótulo e o foco em volta, salvo exceção declarada pelo componente.",
+  "definition": "type Slot<V> = ReactNode | SlotRender<V>;",
+  "types": [
+    "SlotRender"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "Slots"
+  ]
+}

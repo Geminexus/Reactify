@@ -1,0 +1,102 @@
+{
+  "name": "QueryState",
+  "description": "Decide o que a tela de uma query mostra: carregando (esqueleto), sem acesso\n(403, sem tentar de novo), erro (com \"Tentar de novo\" se há `refetch`), vazio\nou o conteúdo. Com dado em tela e nova busca em andamento, o conteúdo fica e\naparece a marca \"Atualizando\" (anunciada por uma região que já existe antes).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "query",
+      "type": "DataStateInput<T>",
+      "description": "Estado da busca (`DataStateInput`): o resultado do TanStack Query serve\ndireto. Só `status` é obrigatório; sem `refetch`, o erro não oferece\n\"Tentar de novo\".",
+      "required": true
+    },
+    {
+      "name": "isEmpty",
+      "type": "(data: T) => boolean",
+      "description": "Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`.",
+      "required": false
+    },
+    {
+      "name": "empty",
+      "type": "EmptyConfig",
+      "description": "O que o vazio mostra. Padrão: o `emptyTitle` das mensagens.",
+      "required": false
+    },
+    {
+      "name": "errorMessage",
+      "type": "string",
+      "description": "Texto do erro; sem ele, o `loadError` das mensagens do kit.",
+      "required": false
+    },
+    {
+      "name": "skeleton",
+      "type": "ReactNode | SkeletonPreset",
+      "description": "Esqueleto: um nó (fica numa região \"Carregando\") ou o objeto de um preset\n(`{ preset: \"list\" }`), que já anuncia. O nó `<Skeleton preset>` também\njá anuncia e entra sem a região de fora. Sem ele (`undefined`), um bloco\ngenérico; `null` ou `false`, nenhum esqueleto (nada é desenhado).",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "QueryStateSlots",
+      "resolvedType": "{ loading?: Slot<Record<string, never>>; empty?: Slot<{ config: EmptyConfig; }>; error?: Slot<{ error: unknown; detail?: string | undefined; refetch?: (() => unknown) | undefined; }>; forbidden?: Slot<{ error: unknown; }>; }",
+      "description": "Conteúdo de cada estado (`QueryStateSlots`).",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "(data: T) => ReactNode",
+      "description": "Desenha o conteúdo com o dado carregado (e não vazio).",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras na raiz do estado que está em tela (o vazio, o erro, o\nesqueleto ou o envoltório do conteúdo).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<QueryStatePart>",
+      "resolvedType": "{ title?: string | undefined; description?: string | undefined; action?: string | undefined; icon?: string | undefined; }",
+      "description": "Classes por parte (`queryStateParts`) dos estados de vazio e de erro:\n`icon`, `title`, `description` e `action`. No erro com o dado antigo em\ntela, `title` e `action` vão ao aviso e ao botão de tentar de novo, e\n`description` ao detalhe.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "loading",
+    "empty",
+    "error",
+    "forbidden"
+  ],
+  "slotTypes": {
+    "loading": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<Record<string, never>>",
+    "empty": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ config: EmptyConfig; }>",
+    "error": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ error: unknown; detail?: string | undefined; refetch?: (() => unknown) | undefined; }>)",
+    "forbidden": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ error: unknown; }>"
+  },
+  "parts": [
+    "icon",
+    "title",
+    "description",
+    "action"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "DataStateInput",
+    "EmptyConfig",
+    "HideValue",
+    "QueryStatePart",
+    "QueryStateSlots",
+    "SkeletonPreset",
+    "SlotRender"
+  ]
+}

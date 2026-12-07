@@ -1,0 +1,27 @@
+{
+  "id": "TableFiltersProps",
+  "name": "TableFiltersProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface TableFiltersProps<V extends FieldValues> extends KitCommonProps {\n  /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */\n  fields: readonly FilterFieldConfig<V>[];\n  /**\n   * Filtros aplicados (controlado, com `onChange`): cada chave preenchida vira\n   * uma pílula. Sem ele, os filtros ficam aqui dentro (`defaultValues`).\n   */\n  values?: Partial<V>;\n  /** Filtros iniciais sem controlar. Mudar depois de montar não tem efeito. */\n  defaultValues?: Partial<V>;\n  /** Recebe os filtros inteiros, sem as chaves vazias, a cada troca. */\n  onChange?: (values: Partial<V>) => void;\n  /**\n   * Mostra \"Limpar filtros\" ao lado das pílulas. A `DataTable` desliga quando\n   * o vazio por filtro já oferece o mesmo botão.\n   */\n  showClearAll?: boolean;\n  /**\n   * Superfície do cartão próprio dos filtros (`outlined`, o padrão, `flat` ou\n   * `tonal`). Dentro de um `Card` não há cartão próprio: ignorada.\n   */\n  variant?: CardProps[\"variant\"];\n  /**\n   * Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado.\n   * Aceita valor por breakpoint, como o do `Card` (`{ base: \"compact\", md:\n   * \"default\" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular\n   * volta ao padrão.\n   */\n  density?: CardProps[\"density\"];\n  /**\n   * Quando os campos vão para um painel (o botão \"Filtros\" abre um Dialog,\n   * bottom sheet no celular), pela largura do **contêiner** dos filtros (a\n   * área de dentro do cartão, não a tela): abaixo de um número de px (`480`,\n   * o padrão), abaixo de um breakpoint do kit (`\"md\"`: 48rem de contêiner), sempre\n   * (`\"always\"`) ou nunca (`false`). Os campos `inline` ficam na barra, à\n   * vista. Antes da primeira medida (servidor, primeira pintura), vale a\n   * grade.\n   */\n  collapse?: KitBreakpoint | number | \"always\" | false;\n  /**\n   * Colunas da grade por largura do **contêiner** dos filtros, nos breakpoints do\n   * kit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:\n   * `{ base: 1, sm: 2, md: 4 }` (uma coluna, duas a partir de 640px e quatro\n   * a partir de 768px de contêiner). Sempre da largura dos filtros, em\n   * qualquer escopo. `{ mobile: v }` é o aparelho: vale com a tela abaixo do\n   * breakpoint de celular do provider (`max-md:`); fora dele, o padrão em\n   * vigor pela largura dos filtros, com os degraus presos à tela\n   * (`md:@kit-sm:`). Para trocar por `className`, use a mesma variante.\n   */\n  fieldColumns?: Responsive<1 | 2 | 3 | 4>;\n  /**\n   * Conteúdo do modo painel: `button` (o que vai dentro do botão \"Filtros\";\n   * o kit mantém o botão e o `aria-haspopup`; o nome acessível vem do\n   * conteúdo do slot) e `panel` (o\n   * corpo do Dialog; `renderDefault` desenha os campos empilhados; o kit\n   * mantém o título e as ações). Os dois recebem `count`, os filtros do\n   * painel aplicados.\n   */\n  slots?: TableFiltersPanelSlots;\n  /** Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura). */\n  className?: string;\n  /**\n   * Classes por parte (`tableFiltersParts`): `field` (a casa de cada campo\n   * na grade e na barra), `chips` (a lista das pílulas aplicadas), `chip`\n   * (cada pílula), `clear` (o botão \"Limpar filtros\") e, no modo painel,\n   * `toolbar` (a barra com os campos `inline` e o botão), `button` (o botão\n   * \"Filtros\"), `counter` (o contador no botão) e `panel` (os campos\n   * empilhados no Dialog). A parte que não aparece não recebe classe.\n   */\n  classNames?: ClassNames<TableFiltersPart>;\n}",
+  "types": [
+    "CardProps",
+    "ClassNames",
+    "FilterFieldConfig",
+    "KitBreakpoint",
+    "KitCommonProps",
+    "Responsive",
+    "TableFiltersPanelSlots",
+    "TableFiltersPart"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "filterOptions"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

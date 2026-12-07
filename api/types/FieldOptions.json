@@ -1,0 +1,41 @@
+{
+  "id": "FieldOptions",
+  "name": "FieldOptions",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Opções como lista de objetos do kit (`FieldOption`), de textos (`\"Pago\"` é\nvalor e rótulo) ou de objetos da API, lidos por `optionLabel` e\n`optionValue`.",
+  "definition": "type FieldOptions<T = unknown> = readonly FieldOption[] | readonly string[] | readonly T[];",
+  "types": [
+    "FieldOption"
+  ],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "options"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "options"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "options"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "options"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AutocompleteSource",
+    "OptionsConfig"
+  ]
+}

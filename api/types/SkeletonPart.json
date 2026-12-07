@@ -1,0 +1,21 @@
+{
+  "id": "SkeletonPart",
+  "name": "SkeletonPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SkeletonPart = \"block\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Skeleton",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PresetBase",
+    "SkeletonProps"
+  ]
+}

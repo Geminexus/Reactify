@@ -1,0 +1,20 @@
+{
+  "id": "TableFiltersPart",
+  "name": "TableFiltersPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TableFiltersPart =\n  | \"button\"\n  | \"counter\"\n  | \"panel\"\n  | \"field\"\n  | \"chips\"\n  | \"chip\"\n  | \"clear\"\n  | \"toolbar\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "TableFilters",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TableFiltersProps"
+  ]
+}

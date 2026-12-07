@@ -1,0 +1,1 @@
+var e={name:`CommandInput`,description:``,import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`cmdk`,`react`],types:[],highlight:{}};export{e as default};

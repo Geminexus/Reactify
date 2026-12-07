@@ -1,0 +1,18 @@
+{
+  "id": "AppShellPart",
+  "name": "AppShellPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AppShellPart =\n  | \"footer\"\n  | \"main\"\n  | \"start\"\n  | \"end\"\n  | \"appBar\"\n  | \"mobileNav\"\n  | \"skipLink\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AppShell",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

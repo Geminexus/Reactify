@@ -1,0 +1,13 @@
+{
+  "id": "BulkActionHelpers",
+  "name": "BulkActionHelpers",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que as ações em lote recebem além dos ids.",
+  "definition": "interface BulkActionHelpers {\n  /** Desmarca tudo (por exemplo, depois que a ação terminou). */\n  clear: () => void;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSelection"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "TableTextVars",
+  "name": "TableTextVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que os slots de texto da `DataTable` recebem. `from` e `to` são o\nintervalo da página (a partir de 1) e `total`, as linhas depois dos\nfiltros. `selected` é o conjunto efetivo da seleção (ver\n`DataTableSelection`). `filters` conta as chaves de `state.filters` não\nvazias, mais um com busca (`state.search`); o contador do botão de filtros do painel conta só as do painel, e\nos dois números podem diferir.",
+  "definition": "interface TableTextVars {\n  from: number;\n  to: number;\n  total: number;\n  page: number;\n  pageCount: number;\n  selected: number;\n  filters: number;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "slots",
+        "slots.summary",
+        "slots.pageInfo"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

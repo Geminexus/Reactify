@@ -1,0 +1,13 @@
+{
+  "id": "KitTone",
+  "name": "KitTone",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type KitTone =\n  | \"progress\"\n  | \"success\"\n  | \"primary\"\n  | \"destructive\"\n  | \"neutral\"\n  | \"info\"\n  | \"warning\"\n  | \"danger\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitColor"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "AffixConfig",
+  "name": "AffixConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface AffixConfig {\n  /**\n   * Texto fixo antes do valor, dentro da moldura (`R$`, `https://`). Não faz\n   * parte do valor; entra na descrição acessível do controle.\n   */\n  prefix?: ReactNode;\n  /** Texto fixo depois do valor (`kg`, `%`), com as mesmas regras do `prefix`. */\n  suffix?: ReactNode;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

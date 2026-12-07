@@ -1,0 +1,1 @@
+var e=[{value:`7`,label:`7 dias`},{value:`30`,label:`30 dias`},{value:`90`,label:`90 dias`},{value:`365`,label:`12 meses`,disabled:`Disponível no plano anual.`}],t={7:{total:18420.5,pedidos:64},30:{total:81937.2,pedidos:287},90:{total:236110.9,pedidos:842}};export{e as n,t};

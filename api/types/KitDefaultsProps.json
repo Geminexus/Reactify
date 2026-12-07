@@ -1,0 +1,15 @@
+{
+  "id": "KitDefaultsProps",
+  "name": "KitDefaultsProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface KitDefaultsProps {\n  /**\n   * Padrões desta subárvore, por cima dos de fora (ver `KitDefaults`, o tipo).\n   * Passe um objeto estável (constante de módulo ou `useMemo`): um objeto\n   * novo a cada render redesenha todo componente da subárvore que lê padrões.\n   */\n  value: KitDefaults;\n  children: ReactNode;\n}",
+  "types": [
+    "KitDefaults"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitDefaults"
+  ]
+}

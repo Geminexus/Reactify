@@ -1,0 +1,16 @@
+{
+  "id": "ContentEntry",
+  "name": "ContentEntry",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Conteúdo na grade, entre os campos: o total do pedido, um aviso, um\ndivisor. Recebe os valores atuais e redesenha quando eles mudam; não é\ncampo, então não entra nos valores nem na validação.",
+  "definition": "interface ContentEntry<V extends FieldValues = FieldValues> {\n  type: \"content\";\n  /** Chave da entrada na grade (o conteúdo não tem `name`). */\n  id: string;\n  /** Largura na grade de 12 colunas, como a do campo; padrão a linha inteira. */\n  colSpan?: ColSpan | Responsive<ColSpan>;\n  /** Função pura dos valores: `false` esconde o conteúdo. */\n  show?: (values: V) => boolean;\n  /** O conteúdo, a partir dos valores atuais do formulário. */\n  render: (values: V) => ReactNode;\n}",
+  "types": [
+    "ColSpan-components-form-field-types",
+    "Responsive"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FormEntry"
+  ]
+}

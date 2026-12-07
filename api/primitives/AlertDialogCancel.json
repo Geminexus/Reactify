@@ -1,0 +1,42 @@
+{
+  "name": "AlertDialogCancel",
+  "description": "",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "variant",
+      "type": "KitVariant",
+      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\"",
+      "default": "\"outlined\"",
+      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. Padrão: `outlined`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"neutral\"",
+      "description": "Papel da ação: um tom do kit ou uma cor livre. `primary` para a ação\nprincipal; `destructive` apaga ou interrompe (sempre com ícone e texto).\nPadrão: `neutral`.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": [
+    "KitColor",
+    "KitVariant"
+  ]
+}

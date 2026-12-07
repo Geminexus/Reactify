@@ -1,0 +1,23 @@
+{
+  "id": "DrawerClassNames",
+  "name": "DrawerClassNames",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As `classNames` da Drawer: texto nas partes próprias e, nas da lista de\nnavegação, texto ou função do estado do item (`NavListClassState`).",
+  "definition": "type DrawerClassNames = ClassNames<Exclude<DrawerPart, NavListPart>> &\n  ClassNames<NavListPart, NavListClassState>;",
+  "types": [
+    "ClassNames",
+    "DrawerPart",
+    "NavListClassState",
+    "NavListPart"
+  ],
+  "usedIn": [
+    {
+      "path": "Drawer",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

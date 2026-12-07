@@ -1,0 +1,18 @@
+{
+  "id": "AutocompleteSource",
+  "name": "AutocompleteSource",
+  "kind": "type",
+  "internal": true,
+  "description": "De onde vêm as opções do autocomplete: uma lista fixa, filtrada no próprio\ncampo, ou o servidor, por `loadOptions`. Uma das duas, nunca as duas.",
+  "definition": "type AutocompleteSource =\n  | (OptionsConfig & {\n      /** Opções fixas; o texto digitado as filtra pelo rótulo. */\n      options: FieldOptions<object>;\n      /**\n       * Decide se a opção aparece para o texto digitado. Recebe a opção já\n       * normalizada, com `description`. Padrão: o rótulo contém o texto, sem\n       * caixa nem acento.\n       */\n      filter?: (option: FieldOption, query: string) => boolean;\n      loadOptions?: never;\n      loadOption?: never;\n      minQueryLength?: never;\n    })\n  | {\n      options?: never;\n      optionLabel?: never;\n      optionValue?: never;\n      /**\n       * Busca as opções no servidor: ao abrir a lista (com o texto digitado\n       * até ali, vazio na primeira vez) e a cada tecla com ela aberta. Vale a\n       * resposta da busca mais recente; o campo fica `loading` enquanto ela\n       * não chega, e o erro aparece na lista.\n       */\n      loadOptions: (query: string) => Promise<FieldOption[]>;\n      /**\n       * Quantas letras o texto precisa ter para `loadOptions` buscar. Abaixo\n       * disso a lista mostra o estado vazio, sem buscar. Padrão 0 (busca ao\n       * abrir).\n       */\n      minQueryLength?: number;\n      /** Quem filtra é o servidor: `filter` vale só com `options`. */\n      filter?: never;\n      /**\n       * Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição).\n       * Sem ela, o campo mostra o próprio valor. Recebe o valor com o tipo\n       * guardado; uma função que só aceita texto (`(id: string) => …`) também\n       * serve, para os valores que são sempre texto.\n       */\n      // Assinatura de método (parâmetro bivariante): aceita `(id: string) => …`.\n      loadOption?(value: FieldOptionValue): Promise<FieldOption | null>;\n    };",
+  "types": [
+    "FieldOption",
+    "FieldOptionValue",
+    "FieldOptions",
+    "OptionsConfig"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

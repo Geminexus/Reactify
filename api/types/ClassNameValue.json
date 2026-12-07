@@ -1,0 +1,13 @@
+{
+  "id": "ClassNameValue",
+  "name": "ClassNameValue",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A classe de uma parte: uma string ou uma função do estado da peça, que\ndevolve a classe daquele estado (`undefined` não soma nada).",
+  "definition": "type ClassNameValue<S> = string | ((state: S) => string | undefined);",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ClassNames"
+  ]
+}

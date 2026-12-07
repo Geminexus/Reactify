@@ -1,0 +1,47 @@
+{
+  "id": "FieldOptionValue",
+  "name": "FieldOptionValue",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Valor de uma opção: texto ou número. O formulário guarda o valor com o tipo\noriginal (o número `42` continua número no envio) e compara com\n`Object.is`: o texto `\"42\"` não casa com a opção `42`.",
+  "definition": "type FieldOptionValue = string | number;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "defaultValue",
+        "loadOption",
+        "value",
+        "optionValue"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "optionValue"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "defaultValue",
+        "value",
+        "optionValue"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "defaultValue",
+        "value",
+        "optionValue"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AutocompleteSource",
+    "FieldOption",
+    "FieldOptionAccessors"
+  ]
+}

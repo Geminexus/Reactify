@@ -1,0 +1,13 @@
+{
+  "id": "SelectFieldPart",
+  "name": "SelectFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SelectFieldPart = \"popup\" | \"option\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "SidebarProvider",
+  "description": "Primitivo: barra lateral recolhível por partes (`Sidebar`, `SidebarHeader`,\n`SidebarContent`, `SidebarGroup`, `SidebarMenu`, `SidebarMenuButton`,\n`SidebarTrigger`…), com o estado aberto neste provider. Prefira o\n`AppShell` (`components/shell/app-shell`), que monta a navegação lateral,\no cabeçalho e a gaveta do celular por config; use o primitivo para uma\ncasca de estrutura própria.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "true",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": ""
+    }
+  ],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "FieldPart",
+  "name": "FieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type FieldPart =\n  | \"counter\"\n  | \"control\"\n  | \"label\"\n  | \"prefix\"\n  | \"hint\"\n  | \"box\"\n  | \"suffix\"\n  | \"error\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldBase"
+  ]
+}

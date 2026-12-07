@@ -1,0 +1,17 @@
+{
+  "id": "OptionsConfig",
+  "name": "OptionsConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "As opções na config do `FormBuilder`: a lista não tem tipo próprio de item\n(a config é uma união), então a chave é qualquer texto e a função anota o\nitem (`(cliente: Cliente) => cliente.nome`). O campo convencional\n(`SelectField` e afins) infere o tipo do item e confere as chaves.",
+  "definition": "interface OptionsConfig extends FieldOptionAccessors {\n  options: FieldOptions<object>;\n}",
+  "types": [
+    "FieldOptionAccessors",
+    "FieldOptions"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "AutocompleteSource",
+    "FieldConfig"
+  ]
+}

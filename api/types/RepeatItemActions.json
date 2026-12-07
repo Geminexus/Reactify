@@ -1,0 +1,15 @@
+{
+  "id": "RepeatItemActions",
+  "name": "RepeatItemActions",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O contexto do item mais o que as ações dele podem fazer na lista.",
+  "definition": "interface RepeatItemActions<T> extends RepeatItemContext<T> {\n  /**\n   * Copia o item logo depois dele e leva o foco ao primeiro campo da cópia.\n   * Sem efeito no `max`, só leitura ou desabilitado. Campo `file`: a cópia leva\n   * só os `ExistingFile` (já enviados); os `File` escolhidos agora ficam de\n   * fora, porque o envio deles é por caminho e não acompanha a cópia.\n   */\n  duplicate(): void;\n  /** Leva o item à posição `to` (de 0); o foco acompanha o item. */\n  move(to: number): void;\n  /** Tira o item (sem efeito no `min`). */\n  remove(): void;\n}",
+  "types": [
+    "RepeatItemContext"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "RepeatOf"
+  ]
+}

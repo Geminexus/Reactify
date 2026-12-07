@@ -1,0 +1,13 @@
+{
+  "id": "RangeConfig",
+  "name": "RangeConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface RangeConfig {\n  min?: number;\n  max?: number;\n  /** Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`. */\n  step?: number;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

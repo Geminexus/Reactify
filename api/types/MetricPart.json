@@ -1,0 +1,18 @@
+{
+  "id": "MetricPart",
+  "name": "MetricPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type MetricPart = \"label\" | \"icon\" | \"value\" | \"trend\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

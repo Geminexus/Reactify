@@ -1,0 +1,20 @@
+{
+  "id": "CardLayout",
+  "name": "CardLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A forma do cartão: `vertical` (mídia no topo, cabeçalho, corpo e rodapé\nempilhados) ou `horizontal` (mídia à esquerda, cabeçalho e corpo no centro e\nas ações à direita, uma embaixo da outra).",
+  "definition": "type CardLayout = \"vertical\" | \"horizontal\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Card",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CardProps"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Switch",
+  "description": "Primitivo: interruptor liga/desliga do Base UI. Num formulário, prefira o\ncampo `switch` do FormBuilder (`components/form/fields/switch-field`); use\no primitivo para uma preferência que vale na hora, fora de formulário.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [
+    {
+      "name": "size",
+      "type": "\"sm\" | \"default\"",
+      "default": "\"default\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "FormEntry",
+  "name": "FormEntry",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que uma seção desenha: um campo, uma seção repetível (`type: \"repeat\"`)\nou conteúdo (`type: \"content\"`).",
+  "definition": "type FormEntry<V extends FieldValues = FieldValues> =\n  FieldConfig<V> | RepeatConfig<V> | ContentEntry<V>;",
+  "types": [
+    "ContentEntry",
+    "FieldConfig",
+    "RepeatConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "fields"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "fields"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "fields"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FormSection"
+  ]
+}

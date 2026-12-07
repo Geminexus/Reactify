@@ -1,0 +1,17 @@
+{
+  "id": "NavItem",
+  "name": "NavItem",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type NavItem = NavLink | NavGroup | NavAction;",
+  "types": [
+    "NavAction",
+    "NavGroup",
+    "NavLink"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavSection"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "TableState",
+  "name": "TableState",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. É o\n`CollectionState` do motor de dados: no modo cliente, a chave de\n`filters` é o `id` da coluna que filtra.",
+  "definition": "type TableState = CollectionState;",
+  "types": [
+    "CollectionState"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "state",
+        "defaultState",
+        "onStateChange"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

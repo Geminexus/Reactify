@@ -1,0 +1,190 @@
+{
+  "name": "Card",
+  "description": "Superfície de quadro: cartão de resumo, grupo de campos, bloco de detalhe.\nRaio do papel quadro (`xl`), fio de 1px no `outlined` e área de mídia,\ntítulo, conteúdo e ações. Com `headingLevel`, vira a seção da página\n(`region` nomeada pelo título); com `variant=\"plain\"`, é a seção sem quadro.\n\nA mídia de ponta a ponta vai em `media`: a margem negativa e o raio do lado\nda borda ficam no kit, em qualquer densidade. Peça encostada no padding\n(bloco de código, imagem dentro do conteúdo) segue a regra do raio aninhado\ndo DESIGN.md: o raio do quadro menos o padding da densidade, em `calc()`\nsobre os tokens (`--density-block-padding`).\n\n`layout=\"horizontal\"` põe a mídia à esquerda, cabeçalho e corpo no centro e\nas ações à direita, uma embaixo da outra; por breakpoint\n(`{ base: \"vertical\", md: \"horizontal\" }`), o cartão empilha no estreito.\n\nÉ um esqueleto: `slots` troca o conteúdo de uma região (`media`, `header`,\n`title`, `body`, `actions`) e mantém a caixa dela no layout.\n\nCom `href`, o cartão inteiro é um link só, no título; com `loading`, uma\nbarra indeterminada corre no topo.\n\nQuadro dentro de quadro não: a peça do kit que abriria o próprio cartão\n(os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está\nnum, e vira faixa separada por fio.\n\nCom `breakpointsOf=\"container\"`, o cartão é contêiner de breakpoint: o\n`layout`, o `hide` do conteúdo e os valores por breakpoint do conteúdo\nseguem a largura dele (só quando a largura vem do pai; ver a prop). Sem a\nprop, seguem o escopo de fora (a tela, ou o painel, drawer ou diálogo em\nvolta).\n\n`variant`, `density`, `layout`, `defaults` e `slots` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `Card`; a `global` alcança a\ndensidade e as variantes `outlined`, `flat`, `tonal` e `plain`). Na mesma\nchave, `className` e `classNames` somam às da instância.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "breakpointsOf",
+      "type": "\"screen\" | \"container\"",
+      "description": "De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).\nPadrão: segue o escopo de fora (a tela, ou o painel, drawer ou diálogo em\nvolta). `\"container\"` faz o cartão ser contêiner de breakpoint (a raiz\nganha `@container`, e as variantes `@kit-md:` do conteúdo consultam a\nlargura dele). Não é o padrão porque o `container-type: inline-size` tira\na largura que vem do conteúdo: o cartão que tem a largura do que leva\n(item de `flex` sem largura, pai centralizado) viraria só o padding. Use\nquando a largura do cartão vem do pai (coluna da grade, painel, `w-full`).\n`\"screen\"` faz o conteúdo seguir a tela mesmo dentro de um contêiner. O\n`hide` do próprio cartão segue o escopo de fora.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "CardVariant",
+      "resolvedType": "\"outlined\" | \"flat\" | \"tonal\" | \"plain\"",
+      "default": "\"outlined\"",
+      "description": "Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,\nsobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.\n`plain`: sem superfície, sem fio e sem padding (seção solta na página).",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3 | 4",
+      "description": "Nível do título (`2`, `3` ou `4`). Com ele, o `title` vai num heading e a\nraiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a raiz\né um `div` e o título, um `div`.",
+      "required": false
+    },
+    {
+      "name": "headerActions",
+      "type": "ReactNode",
+      "description": "Ações alinhadas ao título, no cabeçalho (por exemplo, uma `ActionBar`).",
+      "required": false
+    },
+    {
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "description": "Espaçamento interno (escala de bloco). Sem a prop nem padrão (`KitDefaults`), segue o `data-density`\ndo ancestral (`default` sem nenhum). Não vale para `variant=\"plain\"`, que\nnão tem padding. Com ela, o bloco de dentro do cartão segue o cartão\n(`--density-block-padding`, que a `media` lê); linha e campo seguem o\nancestral. Aceita valor por breakpoint (`{ base: \"compact\", md: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Título do cartão. Para um título de seção, passe o próprio heading.",
+      "required": false
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "description": "Linha de apoio sob o título.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "description": "Ações do cartão: no rodapé, alinhadas ao fim; no `horizontal`, numa coluna\nà direita, uma embaixo da outra, com a última (a principal, na ponta da\nlinha) no topo.",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "Responsive<CardLayout>",
+      "resolvedType": "CardLayout | Partial<Record<KitBreakpointName | \"mobile\", CardLayout>>",
+      "default": "\"vertical\"",
+      "description": "A forma: `vertical` (padrão: mídia no topo, cabeçalho, corpo e rodapé\nempilhados) ou `horizontal` (mídia à esquerda, com a altura do cartão;\ncabeçalho e corpo no centro; ações à direita, uma embaixo da outra, com a\núltima no topo).\nAceita valor por breakpoint (`{ base: \"vertical\", md: \"horizontal\" }`),\nresolvido por CSS no escopo do cartão: com `breakpointsOf=\"container\"`,\nsegue a largura do próprio cartão. O layout em vigor sai em `data-layout`.\nNo `horizontal`, a largura da mídia vem de `--card-media-width` (padrão\n`min(35%, 14rem)`), que o app troca no `className` ou em `classNames.media`.\nO centro pede ao menos 14rem: sem largura para ele e as ações lado a lado,\nas ações descem para baixo do conteúdo, na largura dele. Num cartão que\nvive em colunas, prefira `breakpointsOf=\"container\"` com o `layout` por\nbreakpoint: a troca segue a largura do cartão, não a da tela.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo do cartão, entre o cabeçalho e as ações, dentro da caixa `body`\n(coluna com `gap-4`; vazia, some). Classe de item da raiz (`flex-1`,\n`mt-auto`) não age no conteúdo: empurrar as ações para o pé vai em\n`classNames.actions` (`\"mt-auto\"`), e o espaço do conteúdo, em\n`classNames.body`.",
+      "required": false
+    },
+    {
+      "name": "media",
+      "type": "ReactNode",
+      "description": "Mídia de ponta a ponta, acima do cabeçalho (`<img>`, `<video>`, um quadro).\nO kit a leva até a borda em qualquer densidade e repete no topo o raio do\nquadro; o filho ocupa a largura (`w-full`), e a proporção fica com ele\n(`aspect-video object-cover`). No `plain`, a mídia fica arredondada, sem\nmargem negativa.",
+      "required": false
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "Destino do cartão inteiro. O link fica no título (nome acessível é o\ntítulo) e se estica sobre o cartão: o clique em qualquer ponto navega,\ne o `linkRenderer` do `KitProvider` desenha o link. As `actions` e o\n`headerActions` ficam acima dele e não navegam. Controle posto no\nconteúdo fica sob o link: leve-o às ações ou dê a ele `relative z-1`.\nExige `title`.",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "Carregando: barra indeterminada no topo do cartão (o `Progress` do kit,\nanunciada como `messages.loading`) e `aria-busy` na raiz. O conteúdo\nsegue à mostra.",
+      "required": false
+    },
+    {
+      "name": "prependIcon",
+      "type": "ReactNode",
+      "description": "Ícone à frente do título, numa caixa tonal (`<TruckIcon aria-hidden />`,\nde qualquer biblioteca). O kit dimensiona o ícone por CSS.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz (sombra, margem, fio de separação).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<CardPart>",
+      "resolvedType": "{ body?: string | undefined; header?: string | undefined; title?: string | undefined; prependIcon?: string | undefined; actions?: string | undefined; media?: string | undefined; subtitle?: string | undefined; headerActions?: string | undefined; loader?: string | undefined; }",
+      "description": "Classes por parte (`cardParts`): `media`, `header`, `prependIcon`,\n`title`, `subtitle`, `headerActions`, `body`, `actions` e `loader`. Somam\nàs do kit e às dos padrões; no conflito, vence a daqui.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ media: { media: ReactNode; }; header: { title: ReactNode; subtitle: ReactNode; }; title: { title: ReactNode; }; body: { children: ReactNode; }; actions: { actions: ReactNode; }; }>",
+      "resolvedType": "{ media?: Slot<{ media: ReactNode; }>; header?: Slot<{ title: ReactNode; subtitle: ReactNode; }>; title?: Slot<{ title: ReactNode; }>; body?: Slot<{ children: ReactNode; }>; actions?: Slot<{ actions: ReactNode; }>; }",
+      "description": "Conteúdo das partes, para usar o cartão como esqueleto e trocar uma\nregião: `media`, `header` (o cabeçalho inteiro: ícone, textos e\n`headerActions`), `title` (o texto do título, dentro do link do cartão\nclicável), `body` (o conteúdo) e `actions` (o rodapé). Cada slot recebe a\nprop da parte (`{ title }`, `{ children }`…) e o padrão (`renderDefault`);\no kit mantém a caixa da parte, com a posição no layout e as classes dela.\nO slot desenha a parte mesmo sem a prop; `null` a tira.",
+      "required": false
+    },
+    {
+      "name": "defaults",
+      "type": "KitDefaults",
+      "description": "Padrões para o conteúdo do cartão: o Card os aplica com um `KitDefaults`\nem volta dos filhos, por cima dos de fora. Vence o `defaults` da chave\n`Card` dos padrões (substitui, não soma).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "media",
+    "header",
+    "title",
+    "body",
+    "actions"
+  ],
+  "slotTypes": {
+    "media": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ media: ReactNode; }>",
+    "header": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ title: ReactNode; subtitle: ReactNode; }>",
+    "title": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ title: ReactNode; }>",
+    "body": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ children: ReactNode; }>",
+    "actions": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ actions: ReactNode; }>"
+  },
+  "parts": [
+    "media",
+    "header",
+    "prependIcon",
+    "title",
+    "subtitle",
+    "headerActions",
+    "body",
+    "actions",
+    "loader"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-loading",
+      "when": "Carregando (`loading`), com a barra no topo e `aria-busy`."
+    },
+    {
+      "part": "root",
+      "attr": "data-layout",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "when": "O layout em vigor: o `layout` resolvido pelo breakpoint (da tela ou do contêiner, como o desenho). No servidor e antes da medida, vale o da `base`."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "CardLayout",
+    "CardPart",
+    "CardVariant",
+    "ClassNames",
+    "HideValue",
+    "KitDefaults",
+    "KitDensity",
+    "Responsive",
+    "SlotRender",
+    "Slots"
+  ]
+}

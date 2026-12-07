@@ -1,0 +1,24 @@
+{
+  "id": "FormActions",
+  "name": "FormActions",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Ações extras na linha do enviar (`FormBuilder`) ou no rodapé (`FormDialog`):\num `ReactNode` ou uma função que recebe `{ submitting }`, para desabilitar a\nação enquanto o envio corre.",
+  "definition": "type FormActions = ReactNode | ((state: { submitting: boolean }) => ReactNode);",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "actions"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "actions"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

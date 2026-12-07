@@ -1,0 +1,15 @@
+{
+  "id": "FieldOptionAccessors",
+  "name": "FieldOptionAccessors",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Como ler o rótulo e o valor de cada objeto da API em `options`: o nome de\numa chave (`\"nome\"`, `\"id\"`) ou uma função do item. Sem eles, o item segue\no formato `FieldOption` (`label` e `value`).",
+  "definition": "interface FieldOptionAccessors<T = never> {\n  optionLabel?: keyof T | ((item: T) => string);\n  optionValue?: keyof T | ((item: T) => FieldOptionValue);\n}",
+  "types": [
+    "FieldOptionValue"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "OptionsConfig"
+  ]
+}

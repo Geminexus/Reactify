@@ -1,0 +1,30 @@
+{
+  "id": "ChangeValue",
+  "name": "ChangeValue",
+  "kind": "type",
+  "internal": true,
+  "description": "",
+  "definition": "type ChangeValue<V> = null extends V ? NonNullable<V> | undefined : V;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "onChange"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "onChange"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "onChange"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

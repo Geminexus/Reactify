@@ -1,0 +1,15 @@
+{
+  "id": "NavChildGroup",
+  "name": "NavChildGroup",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Grupo dentro de um grupo (o terceiro nível): sem ícone e só com links, que\nnão descem mais. Abre como o grupo de cima: painel embaixo no acordeão e\nsubmenu ao lado no flyout. Não navega; fica ativo quando um filho é a\npágina aberta.",
+  "definition": "interface NavChildGroup {\n  id: string;\n  label: string;\n  badge?: number;\n  children: ReadonlyArray<NavChildLink>;\n  /** Vai no botão que abre o grupo. */\n  \"data-testid\"?: string;\n}",
+  "types": [
+    "NavChildLink"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavChildItem"
+  ]
+}

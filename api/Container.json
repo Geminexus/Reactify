@@ -1,0 +1,42 @@
+{
+  "name": "Container",
+  "description": "Contêiner de largura: limita e centra o conteúdo (`contained` até 1152px,\n`narrow` até 768px) e, por padrão, dá as calhas laterais do kit. `width`,\n`gutters` e `className` aceitam padrão pelo `KitDefaults` (chave\n`Container`); o `className` soma ao do padrão. `render` troca a tag.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "width",
+      "type": "ContainerWidth",
+      "resolvedType": "\"full\" | \"contained\" | \"narrow\"",
+      "default": "\"contained\"",
+      "description": "Largura máxima: toda, até `max-w-6xl` ou até `max-w-3xl`. Padrão: `contained`.",
+      "required": false
+    },
+    {
+      "name": "gutters",
+      "type": "boolean",
+      "default": "true",
+      "description": "Calhas laterais `px-4 md:px-8`. Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": [
+    "ContainerWidth",
+    "HideValue"
+  ]
+}

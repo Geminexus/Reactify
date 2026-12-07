@@ -1,0 +1,19 @@
+{
+  "id": "ConfirmationProps",
+  "name": "ConfirmationProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface ConfirmationProps {\n  /** Confirmação aberta (controlada). Sem ela, a confirmação guarda o próprio estado. */\n  open?: boolean;\n  /** Começa aberta (não controlada). Padrão `false`. */\n  defaultOpen?: boolean;\n  /**\n   * Pedido de abrir ou fechar: o ativador, Cancelar, Esc, clique fora, o X e o\n   * fim do `onConfirm` (`false`).\n   */\n  onOpenChange?: (open: boolean) => void;\n  /**\n   * Elemento que abre a confirmação (um `Button`); o `onClick` dele roda antes\n   * e, com `preventDefault`, ela não abre. Sem `open`, `defaultOpen` nem\n   * `trigger`, a confirmação nunca abre.\n   */\n  trigger?: TriggerElement;\n  /** Qual pedido do kit ela atende; chega aos slots em `vars.kind`. Padrão: `confirm`. */\n  kind?: ConfirmationKind;\n  /** Pergunta; é o nome acessível do `alertdialog`. */\n  title: string;\n  /** Frase de apoio sob a pergunta. */\n  description?: string;\n  /** Verbo do que acontece (\"Excluir fatura\"), nunca \"OK\". */\n  confirmLabel: string;\n  /** Rótulo de quem desiste. Padrão: o `cancel` das mensagens do kit. */\n  cancelLabel?: string;\n  /** Apaga ou interrompe: botão destrutivo, com o ícone `icons.delete`. Padrão: `false`. */\n  destructive?: boolean;\n  /**\n   * A ação de confirmar está em andamento: o botão de confirmar carrega (o\n   * rótulo não muda), e Cancelar, o X, o Esc e o clique fora não fecham. O\n   * `onConfirm` em `Promise` liga o carregando sozinho.\n   */\n  loading?: boolean;\n  /**\n   * A ação falhou: um aviso `danger` abaixo da descrição, com o título\n   * `actionFailed` das mensagens e este conteúdo como detalhe (`true` mostra\n   * só o título). Os botões seguem ativos, para tentar de novo. Quando\n   * passado, vence o erro do `onConfirm` em `Promise`.\n   */\n  error?: ReactNode;\n  /**\n   * Clique no botão de confirmar. Depois dele, a confirmação fecha (no não\n   * controlado) ou chama `onOpenChange(false)`. Em `Promise`, espera\n   * carregando: resolver fecha; rejeitar mantém aberta com o erro\n   * (`messages.actionFailed` e o detalhe do servidor, `errorDetail`), para\n   * tentar de novo.\n   */\n  onConfirm: () => void | Promise<unknown>;\n  /** Classes extras no popup (a caixa), como o `className` do `Dialog`. */\n  className?: string;\n  /** Classes por parte (`confirmationParts`). */\n  classNames?: ClassNames<ConfirmationPart>;\n  /** Conteúdo por parte (`confirmationParts`); ver `Confirmation`. */\n  slots?: ConfirmationSlots;\n}",
+  "types": [
+    "ClassNames",
+    "ConfirmationKind",
+    "ConfirmationPart",
+    "ConfirmationSlots",
+    "TriggerElement"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ConfirmOptions"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "MaskConfig",
+  "name": "MaskConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface MaskConfig {\n  /**\n   * Máscara da digitação: um preset (`cpf`, `cnpj`, `phone` com 10 ou 11\n   * dígitos, `cep`), um padrão (`#` dígito, `A` letra, `X` qualquer; o resto é\n   * fixo, como em `\"AAA-####\"`) ou uma função que recebe o texto digitado e\n   * devolve o padrão. O `cnpj` aceita letras nas 12 primeiras posições (CNPJ\n   * alfanumérico), sempre maiúsculas. O campo sempre mostra o valor mascarado.\n   */\n  mask?: MaskPattern;\n  /**\n   * `true` guarda o valor com a máscara (\"123.456.789-01\"); o padrão guarda só\n   * o que foi digitado nos tokens (\"12345678901\").\n   */\n  preserveMask?: boolean;\n}",
+  "types": [
+    "MaskPattern"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

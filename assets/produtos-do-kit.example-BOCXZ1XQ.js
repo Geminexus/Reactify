@@ -1,0 +1,1 @@
+import{t as e}from"./select-field-BT40eBCd.js";import{r as t}from"./pedidos-BEJvF1HE.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(e,{className:`w-full max-w-sm`,label:`Produtos do kit`,multiple:!0,clearable:!0,options:t,defaultValue:[`cafe-500`,`acucar-1k`,`detergente`],hint:`Sabão em pó está sem estoque.`})}export{i as default};

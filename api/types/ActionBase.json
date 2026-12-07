@@ -1,0 +1,17 @@
+{
+  "id": "ActionBase",
+  "name": "ActionBase",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface ActionBase {\n  /** Chave estável da ação na lista. */\n  id: string;\n  /** Verbo do que acontece (\"Duplicar\", \"Exportar\"); é o nome acessível. */\n  label: string;\n  /** Ícone (elemento de qualquer biblioteca). Ação destrutiva sem ícone recebe o de alerta. */\n  icon?: ReactNode;\n  /** `false` tira a ação da tela (sem permissão, sem sentido no contexto). */\n  show?: boolean;\n  /**\n   * `true` desabilita. Um texto desabilita e explica o porquê: na barra vira\n   * tooltip; no menu, uma linha abaixo do rótulo.\n   */\n  disabled?: boolean | string;\n  /** Apaga ou interrompe: tom de erro, ícone e texto, sempre no fim do menu. */\n  destructive?: boolean;\n  /** Em andamento: desabilita a ação e, na barra, mostra o indicador no botão. */\n  loading?: boolean;\n  /**\n   * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,\n   * descrição e o verbo do botão (`confirmLabel`, que sem valor é o `label`\n   * da ação). O tom destrutivo vem do `destructive` da ação. Cancelar não\n   * roda nada. Só em ação sem `href`.\n   */\n  confirm?: Omit<ConfirmOptions, \"destructive\" | \"confirmLabel\"> & { confirmLabel?: string };\n  /**\n   * Quando a ação vai para \"Mais ações\" na `ActionBar`: `auto` (o padrão)\n   * recolhe se falta largura; `never` fica sempre à vista, ao lado da\n   * primária; `always` fica sempre no menu. A destrutiva é sempre `always`:\n   * outro valor nela é ignorado, com aviso em dev. Só a barra lê este campo;\n   * no menu, na paleta e na lista, ele não muda nada.\n   */\n  overflow?: ActionOverflow;\n  /**\n   * A ordem de recolher das ações `auto` na `ActionBar`, como o `priority`\n   * da coluna da `DataTable`: `1` é a mais importante e sai por último. Sem\n   * `priority`, a ação recolhe antes de qualquer uma com número; empate sai\n   * de trás para frente (a ordem de `actions`).\n   */\n  priority?: ActionPriority;\n}",
+  "types": [
+    "ActionOverflow",
+    "ActionPriority",
+    "ConfirmOptions"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ActionConfig"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "StackDirection",
+  "name": "StackDirection",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Direção da `Stack`: `vertical` empilha, `horizontal` enfileira.",
+  "definition": "type StackDirection = \"vertical\" | \"horizontal\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Stack",
+      "members": [
+        "direction"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

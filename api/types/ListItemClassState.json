@@ -1,0 +1,18 @@
+{
+  "id": "ListItemClassState",
+  "name": "ListItemClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que a função de cada parte em `classNames` recebe, com os mesmos\nnomes dos `data-*` da raiz (`listItemStates`).",
+  "definition": "interface ListItemClassState {\n  selected: boolean;\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ListItem",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

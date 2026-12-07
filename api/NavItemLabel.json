@@ -1,0 +1,31 @@
+{
+  "name": "NavItemLabel",
+  "description": "O rótulo visível do item. Com contagem, ele sai da árvore acessível e o\nnome completo vai em `sr-only` (sem `aria-label`, que não pode divergir do\ntexto visível).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "",
+      "required": true
+    },
+    {
+      "name": "badge",
+      "type": "number",
+      "description": "",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [],
+  "types": []
+}

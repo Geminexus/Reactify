@@ -1,0 +1,20 @@
+{
+  "id": "ToastPosition",
+  "name": "ToastPosition",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ToastPosition =\n  | \"top-left\"\n  | \"top-right\"\n  | \"bottom-left\"\n  | \"bottom-right\"\n  | \"top-center\"\n  | \"bottom-center\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Toaster",
+      "members": [
+        "position"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ToasterProps"
+  ]
+}

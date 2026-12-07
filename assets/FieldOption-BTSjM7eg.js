@@ -1,0 +1,14 @@
+var e={id:`FieldOption`,name:`FieldOption`,kind:`interface`,import:`@geminexus/reactify`,description:"Opção de select, radio e autocomplete. O `value` é o que vai no formulário.",definition:`interface FieldOption {
+  value: FieldOptionValue;
+  label: string;
+  /** Texto de apoio sob o rótulo da opção, em \`text-meta\`. */
+  description?: string;
+  /** Não se escolhe: a opção aparece esmaecida, com \`aria-disabled\`. */
+  disabled?: boolean;
+  /**
+   * Cabeçalho do grupo na lista do \`select\`: as opções do mesmo grupo ficam
+   * juntas num \`role="group"\` com esse nome, na ordem da primeira aparição.
+   * O radio e o autocomplete não agrupam.
+   */
+  group?: string;
+}`,types:[`FieldOptionValue`],usedIn:[{path:`AutocompleteField`,members:[`filter`,`loadOptions`,`loadOption`,`renderItem`]}],usedByTypes:[`AutocompleteSource`,`FieldConfig`,`FieldOptions`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FieldOption`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`value`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FieldOptionValue`,light:`#702C00`,dark:`#FFA657`,ref:`FieldOptionValue`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`label`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Texto de apoio sob o rótulo da opção, em `text-meta`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`description`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam",light:`#66707B`,dark:`#8B949E`}],[{text:'   * juntas num `role="group"` com esse nome, na ordem da primeira aparição.',light:`#66707B`,dark:`#8B949E`}],[{text:`   * O radio e o autocomplete não agrupam.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`group`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

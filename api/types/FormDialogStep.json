@@ -1,0 +1,18 @@
+{
+  "id": "FormDialogStep",
+  "name": "FormDialogStep",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface FormDialogStep {\n  title: string;\n  /** `id` das seções desta etapa, na ordem. */\n  sectionIds: string[];\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "FormDialog",
+      "members": [
+        "steps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

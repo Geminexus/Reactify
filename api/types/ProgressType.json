@@ -1,0 +1,18 @@
+{
+  "id": "ProgressType",
+  "name": "ProgressType",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ProgressType = \"linear\" | \"circular\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Progress",
+      "members": [
+        "type"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

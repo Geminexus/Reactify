@@ -1,0 +1,18 @@
+{
+  "id": "MarkdownExternalLinks",
+  "name": "MarkdownExternalLinks",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Onde abre o link externo do `Markdown`.",
+  "definition": "type MarkdownExternalLinks = \"new-tab\" | \"same-tab\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Markdown",
+      "members": [
+        "externalLinks"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

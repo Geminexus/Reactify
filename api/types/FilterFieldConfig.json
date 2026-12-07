@@ -1,0 +1,23 @@
+{
+  "id": "FilterFieldConfig",
+  "name": "FilterFieldConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.\nO rótulo vira o texto da pílula aplicada e o nome acessível do botão que a\nremove, então não aceita componente. Também não aceita controle próprio\n(`component`): o filtro desenha o controle do `type`.",
+  "definition": "type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig<V> & {\n  label: string;\n  component?: never;\n  customErrorHandling?: never;\n  /**\n   * No modo painel (`collapse`), o campo fica à vista na barra, ao lado do\n   * botão \"Filtros\", e aplica como na grade (o texto, depois da pausa). Na\n   * grade, não muda nada.\n   */\n  inline?: boolean;\n};",
+  "types": [
+    "FieldConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "TableFilters",
+      "members": [
+        "fields"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DataTableFilterField",
+    "TableFiltersProps"
+  ]
+}

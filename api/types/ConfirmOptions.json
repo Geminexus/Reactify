@@ -1,0 +1,15 @@
+{
+  "id": "ConfirmOptions",
+  "name": "ConfirmOptions",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface ConfirmOptions extends Partial<\n  Pick<ConfirmationProps, \"className\" | \"classNames\" | \"slots\">\n> {\n  title: string;\n  description?: string;\n  /** Verbo do que acontece (\"Excluir fatura\"), nunca \"OK\". */\n  confirmLabel: string;\n  /** Rótulo de quem desiste; o padrão é o `cancel` das mensagens do kit. */\n  cancelLabel?: string;\n  /** Apaga ou interrompe: botão destrutivo, com ícone e texto. */\n  destructive?: boolean;\n  /**\n   * Roda ao confirmar; a caixa espera, carregando (Cancelar, o X, o Esc e o\n   * clique fora não fecham). Rejeitar mostra o erro nela, com\n   * `messages.actionFailed` e o detalhe do servidor (`errorDetail`, nunca a\n   * `message` crua), e confirmar de novo roda outra vez.\n   */\n  onConfirm?: () => Promise<unknown>;\n}",
+  "types": [
+    "ConfirmationProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ActionBase"
+  ]
+}

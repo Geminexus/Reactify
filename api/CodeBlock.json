@@ -1,0 +1,92 @@
+{
+  "name": "CodeBlock",
+  "description": "Bloco de código com destaque de sintaxe e botão de copiar. Em stream, só as\nlinhas novas são coloridas: o que já apareceu não pisca.\n\nO destaque usa shiki, carregado sob demanda (motor e cada linguagem na\nprimeira vez). Fora de uma conversa, importe a peça com `React.lazy` para o shiki\nnão entrar no pacote da tela:\n\n```tsx\nconst CodeBlock = lazy(() =>\n  import(\"./code-block\").then((m) => ({\n    default: m.CodeBlock,\n  })),\n);\n```",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "code",
+      "type": "string",
+      "description": "O código a mostrar, como texto puro; o botão de copiar copia este valor.",
+      "required": true
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "Linguagem para o destaque (\"ts\", \"json\", \"bash\"…); fora da lista, sai sem cor.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Nome do arquivo ou do trecho (texto, ou um nó com ícone); também é o nome\nacessível do código. Sem ele, o cabeçalho mostra a linguagem e o código se\nchama \"Código\" mais a linguagem (`messages.codeBlock`).",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "description": "Ações do bloco (baixar, abrir no editor), antes do botão de copiar. Use\nbotões só de ícone com `aria-label`.",
+      "required": false
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "default": "false",
+      "description": "Quebra linhas longas em vez de rolar na horizontal.",
+      "required": false
+    },
+    {
+      "name": "lineNumbers",
+      "type": "boolean",
+      "default": "false",
+      "description": "Numera as linhas à esquerda. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "theme",
+      "type": "CodeTheme",
+      "description": "Tema do realce (claro e escuro). Padrão: `defaultCodeTheme`. Configurável\nnos padrões (`defaults.CodeBlock.theme`), e aí vale também para os blocos\ndo `Markdown`. Os loaders precisam ser estáveis (constante de módulo).",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classe da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<CodeBlockPart>",
+      "resolvedType": "{ header?: string | undefined; title?: string | undefined; line?: string | undefined; content?: string | undefined; actions?: string | undefined; copy?: string | undefined; }",
+      "description": "Classes por parte (`codeBlockParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "header",
+    "title",
+    "actions",
+    "copy",
+    "content",
+    "line"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "CodeBlockPart",
+    "CodeTheme",
+    "HideValue"
+  ]
+}

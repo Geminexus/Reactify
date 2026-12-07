@@ -1,0 +1,88 @@
+{
+  "id": "Slots",
+  "name": "Slots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "`M` mapeia cada parte às variáveis que o slot dela recebe. Nos padrões, o\nnível mais específico que define a parte substitui os outros.",
+  "definition": "type Slots<M> = { [K in keyof M]?: Slot<M[K]>; };",
+  "types": [
+    "Slot"
+  ],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Markdown",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Pagination",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "SaveBar",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CardProps",
+    "ConfirmationSlots",
+    "QueryStateSlots",
+    "SaveBarProps",
+    "StepperSlots",
+    "TableFiltersPanelSlots",
+    "TabsProps"
+  ]
+}

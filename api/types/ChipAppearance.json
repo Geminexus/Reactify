@@ -1,0 +1,15 @@
+{
+  "id": "ChipAppearance",
+  "name": "ChipAppearance",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Como um estado aparece: rótulo, papel da cor, ícone e se está em andamento.",
+  "definition": "interface ChipAppearance {\n  label: string;\n  color: KitColor;\n  icon?: ReactNode;\n  loading?: boolean;\n}",
+  "types": [
+    "KitColor"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ColumnConfig"
+  ]
+}

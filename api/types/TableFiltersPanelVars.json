@@ -1,0 +1,22 @@
+{
+  "id": "TableFiltersPanelVars",
+  "name": "TableFiltersPanelVars",
+  "kind": "interface",
+  "internal": true,
+  "description": "Variáveis dos slots do painel: quantos filtros do painel estão aplicados.",
+  "definition": "interface TableFiltersPanelVars {\n  count: number;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "TableFilters",
+      "members": [
+        "slots",
+        "slots.button",
+        "slots.panel"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TableFiltersPanelSlots"
+  ]
+}

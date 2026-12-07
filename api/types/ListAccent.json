@@ -1,0 +1,13 @@
+{
+  "id": "ListAccent",
+  "name": "ListAccent",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Via de cor da placa da mídia.",
+  "definition": "type ListAccent = \"progress\" | \"warning\" | \"success\" | \"danger\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ListItemContent"
+  ]
+}

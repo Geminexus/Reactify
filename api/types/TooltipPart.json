@@ -1,0 +1,18 @@
+{
+  "id": "TooltipPart",
+  "name": "TooltipPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TooltipPart = \"arrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tooltip",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

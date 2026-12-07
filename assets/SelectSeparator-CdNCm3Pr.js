@@ -1,0 +1,1 @@
+var e={name:`SelectSeparator`,description:``,import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`@base-ui/react`,`react`],types:[],highlight:{}};export{e as default};

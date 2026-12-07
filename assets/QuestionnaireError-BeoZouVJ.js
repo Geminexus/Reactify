@@ -1,0 +1,1 @@
+var e={name:`QuestionnaireError`,description:"O erro da pergunta; sem `children`, o texto sai das `messages` (obrigatória ou não).",import:`@geminexus/reactify/primitives`,props:[],events:[],slots:[],parts:[],states:[],inherits:[`@shadcn/react`,`react`],types:[],highlight:{}};export{e as default};

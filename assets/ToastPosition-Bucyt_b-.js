@@ -1,0 +1,7 @@
+var e={id:`ToastPosition`,name:`ToastPosition`,kind:`type`,import:`@geminexus/reactify`,description:``,definition:`type ToastPosition =
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right"
+  | "top-center"
+  | "bottom-center";`,types:[],usedIn:[{path:`Toaster`,members:[`position`]}],usedByTypes:[`ToasterProps`],lines:[[{text:`type`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ToastPosition`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`=`,light:`#A0111F`,dark:`#FF7B72`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"top-left"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"top-right"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"bottom-left"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"bottom-right"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"top-center"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"bottom-center"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

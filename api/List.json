@@ -1,0 +1,139 @@
+{
+  "name": "List",
+  "description": "Lista de registros a partir de uma config por item: linhas simples, linhas\ncom mídia ou grade de cartões, sobre a mesma base, o `ListItem`. Carregando\n(o `Skeleton` de lista), vazio e erro vêm do `QueryState`, com padrão: sem\n`query` nem `empty`, a lista vazia mostra `messages.emptyTitle`, e\n`loading` sem itens mostra o esqueleto. O link do título vem do\n`KitProvider`.\n\nA busca, a ordem e a página ficam fora da lista: componha com o\n`useCollection` (de `helpers`) e a `Pagination`.\n\nTudo segue a largura da própria lista (o contêiner), não a da tela: as\ncolunas da grade (`columns`, padrão uma, duas a partir de 640px e três a\npartir de 768px) e o carimbo, que desce para baixo do texto abaixo de\n640px. Partes (`listParts`): `item`, `media`, `actions` e `details`; a\nlista (`ul`) segue no `className`. `density`, `columns`, `empty`,\n`className` e `classNames` aceitam padrão pelo `KitProvider` e pelo\n`KitDefaults` (chave `List`). O conteúdo de cada item é um `ListItem`, que\nsegue a chave `ListItem`. `layout`, `density` e `columns` aceitam valor por\nbreakpoint (`listResponsiveProps`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "layout",
+      "type": "Responsive<ListLayout>",
+      "resolvedType": "ListLayout | Partial<Record<KitBreakpointName | \"mobile\", ListLayout>>",
+      "default": "\"simple\"",
+      "description": "`simple`: linhas de texto. `media`: linhas com ícone, avatar ou\nminiatura. `grid`: grade de cartões, com as colunas de `columns`.\nPadrão: `simple`.\n\nAceita valor por breakpoint (`{ base: \"media\", lg: \"grid\" }`), pela tela\nou pelo contêiner em volta (cartão, painel), não pela largura da própria\nlista como as `columns`. Resolvido por JS, porque troca a mídia, a forma\ndos itens e a densidade padrão: no servidor vale o da `base`, e a troca\nacontece na hidratação.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "items",
+      "type": "readonly R[]",
+      "description": "Registros a listar, na ordem em que aparecem.",
+      "required": true
+    },
+    {
+      "name": "render",
+      "type": "(item: R) => ListItemContent",
+      "description": "Converte um registro no conteúdo do item (título, mídia, carimbo, ações).",
+      "required": true
+    },
+    {
+      "name": "query",
+      "type": "Partial<Omit<DataStateInput<unknown>, \"data\">>",
+      "resolvedType": "{ error?: unknown; status?: DataStatus | undefined; isFetching?: boolean | undefined; refetch?: (() => unknown) | undefined; }",
+      "description": "Estado da busca dos itens, parcial (`status`, `error`, `isFetching`,\n`refetch`). Sem ela, a lista mostra os `items` (ou o vazio).",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando: sem itens, o esqueleto; com itens, eles ficam e aparece a\nmarca “Atualizando”. O `status: \"error\"` da `query` vence.",
+      "required": false
+    },
+    {
+      "name": "empty",
+      "type": "EmptyConfig",
+      "description": "Lista vazia: o que falta e a ação que resolve. Padrão: `{ title: messages.emptyTitle }`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da lista (\"Clientes\", \"Faturas do mês\").",
+      "required": true
+    },
+    {
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "description": "Respiro vertical dos itens. Padrão: `comfortable` nas linhas, `default` na\ngrade. Aceita valor por breakpoint (`{ base: \"compact\", md: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "columns",
+      "type": "Responsive<ListColumns>",
+      "resolvedType": "ListColumns | Partial<Record<KitBreakpointName | \"mobile\", ListColumns>>",
+      "default": "{ base: 1, sm: 2, md: 3 }",
+      "description": "Colunas da grade (`layout=\"grid\"`), pela largura da própria lista (o\ncontêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a\npartir de 640px de contêiner, três a partir de 768px). Fora da grade é\nignorada, com aviso em dev. Aceita valor por breakpoint, sempre da largura\nda lista, em qualquer escopo. `{ mobile: v }` é o aparelho: vale com a\ntela abaixo do breakpoint de celular do provider (`max-md:`); fora dele, o\npadrão em vigor pela largura da lista, com os degraus presos à tela\n(`md:@kit-sm:`). Para trocar por `className`, use a mesma variante\n(`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`).",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "divider",
+      "type": "ListDivider",
+      "resolvedType": "\"none\" | \"line\" | \"inset\"",
+      "default": "\"none\"",
+      "description": "Separação entre as linhas; a grade a ignora. Padrão: `none`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras na lista (`ul`) e no esqueleto do carregamento. Para trocar\nas colunas da grade, prefira `columns`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ListPart>",
+      "resolvedType": "{ details?: string | undefined; actions?: string | undefined; item?: string | undefined; media?: string | undefined; }",
+      "description": "Classes por parte (`listParts`): `item` (cada `li`, a linha ou o\ncartão), `media` (a placa da mídia), `actions` (a casa do menu de\nações, na ponta) e `details` (a linha de dados secundários). A parte que não\naparece não recebe classe.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onItemClick",
+      "type": "(item: R) => void",
+      "description": "Abre o item na mesma tela (o título vira um botão esticado). Vale para o\nitem sem `href` nem `onClick` próprios, e nunca para o desabilitado."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "item",
+    "media",
+    "actions",
+    "details"
+  ],
+  "states": [
+    {
+      "part": "item",
+      "attr": "data-selected",
+      "when": "O item atual (`selected`)."
+    },
+    {
+      "part": "item",
+      "attr": "data-disabled",
+      "when": "Item indisponível (`disabled`)."
+    }
+  ],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "DataStateInput",
+    "EmptyConfig",
+    "HideValue",
+    "KitDensity",
+    "ListColumns",
+    "ListDivider",
+    "ListItemContent",
+    "ListLayout",
+    "ListPart",
+    "Responsive"
+  ]
+}

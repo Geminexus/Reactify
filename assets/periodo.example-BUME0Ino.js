@@ -1,0 +1,1 @@
+import{t as e}from"./date-field-Ce7Giy_s.js";import{bn as t}from"./base-ui-D1DvZW_E.js";var n=t();function r(){return(0,n.jsx)(e,{className:`w-full max-w-xs`,label:`Período das vendas`,range:!0,defaultValue:{from:new Date(2026,10,1),to:new Date(2026,10,30)},clearable:!0,hint:`O relatório soma os pedidos faturados no período.`})}export{r as default};

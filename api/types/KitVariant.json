@@ -1,0 +1,38 @@
+{
+  "id": "KitVariant",
+  "name": "KitVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Estilo da superfície.\n- `flat`: fundo sólido do tom, texto na cor própria para ele.\n- `tonal`: fundo suave tingido, texto no tom.\n- `outlined`: sem fundo; contorno e texto no tom.\n- `text`: sem fundo nem contorno; texto no tom e tinta suave no hover.\n- `plain`: só o texto no tom, sem tinta no hover (mínimo, como um link).",
+  "definition": "type KitVariant = \"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionMenu",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "Button",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogCancel",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ChipVariant"
+  ]
+}

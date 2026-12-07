@@ -1,0 +1,1 @@
+var e=[{label:`Catálogo`,href:`/catalogo`},{label:`Casa e cozinha`,href:`/catalogo/casa`},{label:`Utensílios`,href:`/catalogo/casa/utensilios`},{label:`Panelas`,href:`/catalogo/casa/utensilios/panelas`},{label:`Antiaderentes`,href:`/catalogo/casa/utensilios/panelas/antiaderentes`},{label:`Jogo de panelas 5 peças grafite`}];export{e as t};

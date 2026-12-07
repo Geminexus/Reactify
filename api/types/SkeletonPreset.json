@@ -1,0 +1,21 @@
+{
+  "id": "SkeletonPreset",
+  "name": "SkeletonPreset",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Esqueleto em objeto: os props de um preset do `Skeleton` (`{ preset: \"list\",\nrows: 4 }`). Sem `classNames`, `loading` e `children`: quem decide o\ncarregando é a `query`. O `className` soma ao do `QueryState`.",
+  "definition": "type SkeletonPreset = DistributiveOmit<\n  Extract<SkeletonProps, { preset: string }>,\n  \"classNames\" | \"loading\" | \"children\"\n>;",
+  "types": [
+    "DistributiveOmit",
+    "SkeletonProps"
+  ],
+  "usedIn": [
+    {
+      "path": "QueryState",
+      "members": [
+        "skeleton"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

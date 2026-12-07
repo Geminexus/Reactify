@@ -1,0 +1,190 @@
+{
+  "name": "Stepper",
+  "description": "Etapas de um fluxo em ordem; o estado vai por ícone e texto, não só por cor.\nCom `panel` em alguma etapa, vira assistente: painel da etapa atual e linha\nde ações (Voltar, Continuar, Concluir), sem estado no app.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "steps",
+      "type": "ReadonlyArray<StepConfig>",
+      "resolvedType": "readonly StepConfig[]",
+      "description": "As etapas, na ordem: `id`, título, descrição, ícone, estado, conteúdo e painel opcionais.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "`id` da etapa em andamento (controlado); as anteriores contam como\nconcluídas (salvo `done`, `error` e `disabled`). Um `id` inexistente ou\ndesabilitado (aqui ou em `defaultValue`) avisa em dev e mostra a primeira\netapa habilitada; sem etapa habilitada, o Stepper não desenha nada.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "description": "Etapa inicial no modo não controlado. Padrão: a primeira etapa habilitada.",
+      "required": false
+    },
+    {
+      "name": "clickable",
+      "type": "boolean | \"visited\"",
+      "default": "false",
+      "description": "Etapas viram botão: `true` todas, `\"visited\"` só as concluídas (pela\nposição ou por `done`) e a atual, `false` (padrão) nenhuma.\n`StepConfig.clickable` vence por etapa. O clique troca a etapa (no\ncontrolado, pede por `onValueChange`).",
+      "required": false
+    },
+    {
+      "name": "canAdvance",
+      "type": "(id: string) => boolean | Promise<boolean>",
+      "description": "Validação antes de sair da etapa pelo Continuar (e pelo Concluir): recebe\no `id` da atual; `false` segura a etapa. Em `Promise`, o botão fica\ncarregando enquanto ela roda, e outro clique não empilha. Se a `Promise`\nrejeitar, a etapa fica e o botão volta ao normal; o erro é do app (mostre\num toast, por exemplo), e o kit só o registra no `console.error` em dev.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "boolean",
+      "default": "true",
+      "description": "Linha de ações do assistente (Voltar, Continuar, Concluir). Padrão `true`;\n`false` deixa o painel em função conduzir pelos `StepperControls`.",
+      "required": false
+    },
+    {
+      "name": "backLabel",
+      "type": "string",
+      "description": "Rótulo do Voltar. Padrão: `messages.stepperBack` (\"Voltar\").",
+      "required": false
+    },
+    {
+      "name": "nextLabel",
+      "type": "string",
+      "description": "Rótulo do Continuar. Padrão: `messages.stepperNext` (\"Continuar\").",
+      "required": false
+    },
+    {
+      "name": "finishLabel",
+      "type": "string",
+      "description": "Rótulo do Concluir. Padrão: `messages.stepperFinish` (\"Concluir\").",
+      "required": false
+    },
+    {
+      "name": "keepMounted",
+      "type": "boolean | \"visited\"",
+      "default": "\"visited\"",
+      "description": "Painéis do assistente que ficam montados ao trocar de etapa (o digitado\nnum campo não controlado volta com o Voltar). `\"visited\"` (padrão): os já\nabertos; `true`: todos desde o início; `false`: só o da etapa atual. O\npainel guardado fica `hidden`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da lista de etapas.",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "Responsive<StepperLayout>",
+      "resolvedType": "StepperLayout | Partial<Record<KitBreakpointName | \"mobile\", StepperLayout>>",
+      "default": "\"horizontal\"",
+      "description": "`horizontal` (padrão): em linha, com bolinha, título e seta entre as\netapas; quando elas não cabem na largura da peça, vira o desenho do\n`compact` (no servidor e antes da medida, vale o `horizontal`).\n`compact`: etapas lado a lado com um fio no topo, para espaço apertado;\nsem espaço, a faixa rola na horizontal, com a ponta esmaecida, e a etapa\natual fica à vista. `vertical`: coluna com a linha de ligação entre as\nbolinhas, o único que empilha. O desenho em vigor sai em `data-layout`.\n\nAceita valor por breakpoint (`{ base: \"compact\", lg: \"vertical\" }`), pela\ntela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque\ntroca a estrutura da lista: no servidor vale o da `base`, e a troca\nacontece na hidratação.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<StepperPart>",
+      "resolvedType": "{ panel?: string | undefined; indicator?: string | undefined; label?: string | undefined; step?: string | undefined; actions?: string | undefined; description?: string | undefined; connector?: string | undefined; }",
+      "description": "Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a\nbolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título),\n`description` (a descrição) e `connector` (o fio entre etapas, incluindo o\ndo topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o\nestado das etapas antes dela (também depois de uma com erro): a seta do\n`horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem\na mesma classe. No\nassistente, `panel` é a região do painel e `actions`, a linha de botões.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "StepperSlots",
+      "resolvedType": "{ indicator?: Slot<StepSlotVars>; content?: Slot<StepSlotVars>; }",
+      "description": "Conteúdo por parte: `indicator` troca o que vai dentro da bolinha (o kit\nmantém a bolinha) e `content` cobre o bloco de texto inteiro (título,\ndescrição, \"Opcional\" e `content`; o estado lido pelo leitor de tela fica\nfora dele, com o kit); em função, recebe `{ index, status, step }` e\n`renderDefault`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onValueChange",
+      "type": "(id: string) => void",
+      "description": "Pedido de troca de etapa (clique, Continuar, Voltar, `goTo`), nos dois modos."
+    },
+    {
+      "name": "onFinish",
+      "type": "() => void | Promise<unknown>",
+      "description": "Concluir na última etapa; em `Promise`, o botão fica carregando até ela\nassentar. Se rejeitar, o botão volta ao normal; o erro é do app (mostre um\ntoast, por exemplo), e o kit só o registra no `console.error` em dev."
+    }
+  ],
+  "slots": [
+    "indicator",
+    "content"
+  ],
+  "slotTypes": {
+    "indicator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<StepSlotVars>",
+    "content": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<StepSlotVars>"
+  },
+  "parts": [
+    "step",
+    "indicator",
+    "label",
+    "description",
+    "connector",
+    "panel",
+    "actions"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-layout",
+      "values": [
+        "horizontal",
+        "compact",
+        "vertical"
+      ],
+      "when": "O desenho em vigor (no assistente, no cabeçalho): o `layout` resolvido pelo breakpoint, com o `horizontal` que não cabe na largura da peça desenhado como `compact`. No servidor e antes da medida, vale o `layout` pedido."
+    },
+    {
+      "part": "root",
+      "attr": "data-overflow",
+      "values": [
+        "none",
+        "collapsed"
+      ],
+      "when": "No assistente, o atributo vai no cabeçalho (`stepper-header`), não na raiz. `collapsed`: o `horizontal` não cabe na largura da peça e é desenhado como `compact`. `none`: o desenho pedido cabe (ou o `layout` já é `compact` ou `vertical`)."
+    },
+    {
+      "part": "step",
+      "attr": "data-status",
+      "values": [
+        "done",
+        "current",
+        "upcoming",
+        "error",
+        "disabled"
+      ],
+      "when": "O estado da etapa (`StepStatus`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "Responsive",
+    "SlotRender",
+    "StepConfig",
+    "StepSlotVars",
+    "StepperLayout",
+    "StepperPart",
+    "StepperSlots"
+  ]
+}

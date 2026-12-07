@@ -1,0 +1,18 @@
+{
+  "id": "StepperLayout",
+  "name": "StepperLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type StepperLayout = \"horizontal\" | \"compact\" | \"vertical\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

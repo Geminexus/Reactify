@@ -1,0 +1,15 @@
+{
+  "name": "ScrollArea",
+  "description": "Primitivo: área com rolagem e barra fina do Base UI (`ScrollBar`). O kit\nnão tem componente equivalente: use o primitivo direto quando a barra\nnativa não servir.",
+  "import": "@geminexus/reactify/primitives",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "@base-ui/react",
+    "react"
+  ],
+  "types": []
+}

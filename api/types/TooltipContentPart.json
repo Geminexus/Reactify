@@ -1,0 +1,18 @@
+{
+  "id": "TooltipContentPart",
+  "name": "TooltipContentPart",
+  "kind": "type",
+  "import": "@geminexus/reactify/primitives",
+  "description": "",
+  "definition": "type TooltipContentPart = \"arrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/TooltipContent",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "FormSection",
+  "name": "FormSection",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface FormSection<V extends FieldValues = FieldValues> {\n  /** Obrigatório quando o `FormDialog` usa `steps` (as etapas citam as seções por id). */\n  id?: string;\n  title?: ReactNode;\n  description?: ReactNode;\n  /**\n   * O título vira um botão que recolhe e abre a seção (começa aberta). Só\n   * visual: os campos recolhidos seguem no formulário, com valor e validação.\n   * Erro num campo da seção recolhida (envio, `validate()` ou `setErrors` do\n   * `formRef`) a abre; no envio, o foco vai ao campo.\n   */\n  collapsible?: boolean;\n  /**\n   * Com `false`, a seção recolhível começa fechada; padrão `true`. Dar o\n   * `defaultOpen` já faz a seção recolhível (dispensa o `collapsible`).\n   */\n  defaultOpen?: boolean;\n  /**\n   * Função pura dos valores: `false` esconde a seção (título, descrição e\n   * tudo dentro) e tira os campos dela da validação e do envio, como o `show`\n   * de cada campo. Seção cujas entradas estão todas escondidas também some.\n   */\n  show?: (values: V) => boolean;\n  /** Classes da seção (somadas à parte `section` do `FormBuilder`). */\n  className?: string;\n  fields: FormEntry<V>[];\n  /** Seções dentro desta, depois dos campos dela. */\n  sections?: FormSection<V>[];\n}",
+  "types": [
+    "FormEntry"
+  ],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "sections"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "sections"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "sections"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

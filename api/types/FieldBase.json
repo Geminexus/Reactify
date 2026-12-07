@@ -1,0 +1,19 @@
+{
+  "id": "FieldBase",
+  "name": "FieldBase",
+  "kind": "interface",
+  "internal": true,
+  "description": "`P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`).",
+  "definition": "interface FieldBase<V extends FieldValues, P extends string = never> {\n  name: Path<V>;\n  /** Classes da célula do campo na grade do `FormBuilder`. */\n  className?: string;\n  /**\n   * Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\n   * e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\n   * Somam às do kit e às dos padrões; no conflito, vence a da config.\n   */\n  classNames?: ClassNames<FieldPart | P>;\n  /**\n   * Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\n   * ao controle: o nome acessível é o texto que ele renderiza.\n   */\n  label: ReactNode;\n  /** Texto de apoio sob o campo; entra na descrição acessível do controle. */\n  hint?: ReactNode;\n  placeholder?: string;\n  /** Largura na grade (ver `ColSpan`): `6`, ou por breakpoint, `{ base: 12, sm: 6, lg: 4 }`. */\n  colSpan?: ColSpan | Responsive<ColSpan>;\n  /**\n   * Função pura dos valores: `false` esconde o campo e o tira da validação.\n   * Não é linguagem de regras: nada de efeito entre campos.\n   */\n  show?: (values: V) => boolean;\n  /**\n   * Desabilitado: o controle esmaece e não recebe foco nem edição. Aceita uma\n   * função pura dos valores, como o `show` (`(values) => values.tipo === \"pf\"`).\n   * O valor continua no formulário e vai no envio; só esconder (`show`) o tira.\n   * O `disabled` do `FormBuilder` vale para todos os campos.\n   *\n   * A validação do schema continua valendo para o campo desabilitado: um\n   * campo obrigatório que fica desabilitado e vazio bloqueia o envio com um\n   * erro que a pessoa não consegue corrigir. Torne-o opcional no schema\n   * (`.optional()` ou `superRefine`) para o caso em que ele fica desabilitado;\n   * em desenvolvimento, o kit avisa no console quando isso acontece.\n   */\n  disabled?: boolean | ((values: V) => boolean);\n  /**\n   * Só leitura: não editável e não esmaecido (diferente de desabilitado). O\n   * controle segue focável e o valor pode ser selecionado; nos campos com\n   * moldura, o fio troca o cheio pelo tracejado e o botão de limpar some. O\n   * `readonly` do `FormBuilder` vale para todos os campos.\n   */\n  readonly?: boolean;\n  /**\n   * Controle próprio no lugar do controle do `type`. O valor continua passando\n   * pelo formulário (validação, estado de alterado, `show`); o `type` segue\n   * dizendo que valor é esse. Ver `CustomFieldProps`.\n   */\n  component?: ComponentType<CustomFieldProps>;\n  /**\n   * Só com `component`: o próprio componente desenha rótulo, ajuda e erros.\n   * Sem ele, o `FormBuilder` desenha os três em volta do componente, com o\n   * rótulo ligado ao `id`.\n   */\n  customErrorHandling?: boolean;\n}",
+  "types": [
+    "ClassNames",
+    "ColSpan-components-form-field-types",
+    "CustomFieldProps",
+    "FieldPart",
+    "Responsive"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

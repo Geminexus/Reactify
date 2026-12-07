@@ -1,0 +1,105 @@
+{
+  "id": "KitRounded",
+  "name": "KitRounded",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Papel da escala de raio (`--radius-*`), `none` (reto) ou `full` (pílula).",
+  "definition": "type KitRounded = \"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionMenu",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "Alert",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "Button",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "CurrencyField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "Pagination",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "rounded"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AlertProps",
+    "FieldBoxStyle"
+  ]
+}

@@ -1,0 +1,6 @@
+var e={id:`AutocompleteItemState`,name:`AutocompleteItemState`,kind:`interface`,import:`@geminexus/reactify`,description:"Estado da opção que o `renderItem` do autocomplete recebe.",definition:`interface AutocompleteItemState {
+  /** A opção está no valor do campo. */
+  selected: boolean;
+  /** A opção está destacada (teclado ou ponteiro): Enter a escolhe. */
+  active: boolean;
+}`,types:[],usedIn:[{path:`AutocompleteField`,members:[`renderItem`]}],usedByTypes:[`FieldConfig`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`AutocompleteItemState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A opção está no valor do campo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`selected`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A opção está destacada (teclado ou ponteiro): Enter a escolhe. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`active`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

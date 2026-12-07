@@ -1,0 +1,15 @@
+{
+  "id": "RepeatConfig",
+  "name": "RepeatConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Seção repetível: um grupo de campos que se repete em itens com adicionar e\nremover, sobre o `useFieldArray` do react-hook-form. Entra em `fields` de\numa seção, ao lado dos campos comuns.",
+  "definition": "type RepeatConfig<V extends FieldValues = FieldValues> = { [K in ArrayPath<V>]: RepeatOf<V, K>; }[ArrayPath<V>];",
+  "types": [
+    "RepeatOf"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FormEntry"
+  ]
+}

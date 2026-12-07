@@ -1,0 +1,13 @@
+{
+  "id": "AutocompleteFieldPart",
+  "name": "AutocompleteFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AutocompleteFieldPart = \"chip\" | \"popup\" | \"option\" | \"empty\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

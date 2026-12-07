@@ -1,0 +1,13 @@
+{
+  "id": "OtpFieldPart",
+  "name": "OtpFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type OtpFieldPart = \"cell\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

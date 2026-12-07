@@ -1,0 +1,23 @@
+{
+  "id": "KitBreakpointName",
+  "name": "KitBreakpointName",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Um breakpoint ou `base`, a faixa abaixo de `sm`.",
+  "definition": "type KitBreakpointName = \"base\" | KitBreakpoint;",
+  "types": [
+    "KitBreakpoint"
+  ],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "HideValue",
+    "Responsive"
+  ]
+}

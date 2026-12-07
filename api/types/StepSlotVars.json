@@ -1,0 +1,24 @@
+{
+  "id": "StepSlotVars",
+  "name": "StepSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Variáveis dos slots do Stepper: a posição, o estado e a etapa.",
+  "definition": "interface StepSlotVars {\n  index: number;\n  status: StepStatus;\n  step: StepConfig;\n}",
+  "types": [
+    "StepConfig",
+    "StepStatus"
+  ],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "slots.indicator",
+        "slots.content"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "StepperSlots"
+  ]
+}
