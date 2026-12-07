@@ -20,7 +20,7 @@ function Busca() {
   );
 }
 
-// O Uso desenha a barra sobre um pedaço de tela; o código mostra só as props dos controles.
+// O Uso desenha a barra sobre um pedaço de tela; o código traz as props fixas (`codeProps`) e as dos controles.
 function BarraDoUso(props: Pick<AppBarProps, "variant">) {
   return (
     <div className="w-full overflow-hidden rounded-lg border border-border bg-background pb-16">

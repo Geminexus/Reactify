@@ -274,7 +274,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `QueryState` | Decide o que a tela de uma busca mostra: o esqueleto, o vazio com a ação que resolve, o erro com Tentar de novo, o sem acesso ou o conteúdo. | `@geminexus/reactify` |
 | `RadioField` | Poucas opções, todas à vista, cada uma com uma linha de apoio. | `@geminexus/reactify` |
 | `Row` | Grade de 12 colunas: a `Row` é a linha, cada `Col` diz a largura por breakpoint, e o `Container` limita e centra a página. | `@geminexus/reactify` |
-| `SaveBar` | A pílula de alterações não salvas, com Descartar e Salvar, presa ao pé (ou ao topo) da área que rola. | `@geminexus/reactify` |
+| `SaveBar` | A barra arredondada de alterações não salvas, com Descartar e Salvar (desce para uma segunda linha quando o texto não cabe), presa ao pé (ou ao topo) da área que rola. | `@geminexus/reactify` |
 | `SecretField` | Senha e chave de acesso: o texto fica oculto e `revealable` põe o botão de mostrar. | `@geminexus/reactify` |
 | `SelectField` | Uma opção (ou várias, com `multiple`) de uma lista curta fora do `FormBuilder`. | `@geminexus/reactify` |
 | `Skeleton` | O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela ou avatar. | `@geminexus/reactify` |
@@ -887,6 +887,9 @@ texto vazio chega como `undefined`: a mensagem de campo obrigatório é a do
 tipo (`z.string({ error: "Informe o nome" })`) ou a do mapa.
 
 ```tsx
+import { FormBuilder, rules, type FieldConfig } from "@geminexus/reactify";
+import { z } from "zod";
+
 const schema = z.object({
   name: z.string({ error: "Informe o nome" }).min(3, "Mínimo de 3 letras"),
   phone: rules.phone({ required: false }),
@@ -1057,8 +1060,8 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
   - `actions`: `actions: (item) => ActionConfig[]`. A tabela desenha o
     `ActionMenu` da linha sozinha. `ActionConfig` é
     `{ id, label, onSelect, icon?, show?, disabled?, destructive?, confirm? }`;
-    `disabled` aceita `true` ou o motivo em texto; `confirm` é `{ title,
-description?, confirmLabel? }` e roda antes do `onSelect`; `href` no
+    `disabled` aceita `true` ou o motivo em texto; `confirm` roda antes do
+    `onSelect` e traz `title`, `description?` e `confirmLabel?`; `href` no
     lugar do `onSelect` faz da ação um link.
   - `custom`: `cell: (item) => ReactNode` obrigatório.
 
@@ -1558,7 +1561,7 @@ celular, passe
 - `rules`, `applyMask`, `unmask`, `maskPresets`, `createKitErrorMap`.
   `rules` são regras Zod prontas, uma por preset de máscara: `rules.cpf`,
   `rules.cnpj` (aceita o alfanumérico), `rules.phone` (10 ou 11 dígitos, com
-  DDD) e `rules.cep`. Cada uma é uma função que devolve um `z.ZodString`:
+  DDD) e `rules.cep`. Cada uma é uma função que devolve um `z.ZodString` (ou o opcional dele):
   `rules.cpf()`, `rules.cpf({ message: "CPF inválido" })` ou
   `rules.cpf({ required: false })` (já vem `.optional()`; aceita `""` e
   `undefined`). Aceita o valor cru ou o mascarado completo. `maskPresets` é

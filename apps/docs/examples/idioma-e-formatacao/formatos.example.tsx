@@ -1,5 +1,5 @@
 import { ButtonToggle, KitProvider, useFormat } from "@geminexus/reactify";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 const locales = {
   "pt-BR": { currency: "BRL", label: "pt-BR · BRL" },
@@ -25,7 +25,7 @@ const sample = {
 function Formats() {
   // #region use-format
   const { formatNumber, formatDate, formatCount, formatBytes } = useFormat();
-  const rows = [
+  const rows: [string, string | undefined][] = [
     ['formatNumber("currency", …)', formatNumber("currency", sample.total)],
     ['formatNumber("integer", …)', formatNumber("integer", sample.itemsSold)],
     ['formatNumber("decimal", …)', formatNumber("decimal", sample.weight)],
@@ -45,8 +45,15 @@ function Formats() {
         {rows.map(([call, result]) => (
           <tr key={call} className="border-b border-border last:border-b-0">
             <th scope="row" className="py-2 pr-3 text-left font-normal">
-              <code className="font-mono text-meta text-muted-foreground [overflow-wrap:anywhere]">
-                {call}
+              <code className="font-mono text-meta text-muted-foreground">
+                {/* Quebra só depois do `(` ou da vírgula, nunca no meio do nome. */}
+                {call.split("(").map((part, index) => (
+                  <Fragment key={part}>
+                    {index > 0 && "("}
+                    {index > 0 && <wbr />}
+                    {part}
+                  </Fragment>
+                ))}
               </code>
             </th>
             <td className="py-2 text-right whitespace-nowrap tabular-nums">{result}</td>

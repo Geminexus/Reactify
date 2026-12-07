@@ -28,7 +28,7 @@ export default defineComponentDoc({
   slug: "save-bar",
   category: "formulario",
   summary:
-    "A pílula de alterações não salvas, com Descartar e Salvar, presa ao pé (ou ao topo) da área que rola.",
+    "A barra arredondada de alterações não salvas, com Descartar e Salvar (desce para uma segunda linha quando o texto não cabe), presa ao pé (ou ao topo) da área que rola.",
   thumbnail: <SaveBar dirty onSave={() => {}} onDiscard={() => {}} />,
   thumbnailScale: 0.55,
   usage: {
