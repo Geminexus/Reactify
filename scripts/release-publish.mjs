@@ -17,8 +17,9 @@
 //      se a conta pede 2FA, o código é pedido aqui, sem eco, e o publish se repete;
 //   3. confere a versão no registry.
 //
-// Retomada: versão já no npm e tag ausente no origin = só falta a tag; o script
-// confirma e sai com 0 (o make cria e envia a tag). Versão no npm e tag no
+// Retomada: versão já no npm e tag ausente no origin = só falta enviar a tag;
+// vale a tag LOCAL, criada pelo make antes do publish, que marca o commit
+// publicado. Sem ela, o script recusa e lista os commits do pacote. Versão no npm e tag no
 // origin = nada a fazer (saída 3). Recusa e erro saem com 1; confirmação negada,
 // com 2.
 //
@@ -194,27 +195,18 @@ export function publishFailureMessage(output, hasOtp) {
 }
 
 /**
- * O commit que gravou `version` no package.json do pacote: o mais recente em
- * que o campo vale `version` e o anterior (que mexeu no arquivo) tinha outro
- * valor. `changed` diz se `packages/reactify` mudou depois dele até o HEAD.
- * Devolve `null` se a versão nunca esteve no arquivo. O registry não guarda o
- * `gitHead` (o pnpm grava `null`), então é daqui que a retomada acha o commit.
+ * Os commits que mexeram em `packages/reactify` desde o último `chore(release)`
+ * (ou os últimos 10), em linhas `<hash curto> <assunto>`: o que o dono confere
+ * para achar o commit publicado quando falta a tag local.
  */
-export function findVersionCommit(version, cwd = REPO) {
+export function recentPackageCommits(cwd = REPO) {
   const run = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const file = "packages/reactify/package.json";
-  const versionAt = (hash) => JSON.parse(run("show", `${hash}:${file}`)).version;
-  const hashes = run("log", "--format=%H", "--", file).split("\n").filter(Boolean);
-  for (let i = 0; i < hashes.length; i++) {
-    if (versionAt(hashes[i]) !== version) continue;
-    if (i + 1 < hashes.length && versionAt(hashes[i + 1]) === version) continue;
-    const hash = hashes[i];
-    const changed =
-      spawnSync("git", ["diff", "--quiet", hash, "HEAD", "--", "packages/reactify"], { cwd })
-        .status !== 0;
-    return { hash, subject: run("log", "-1", "--format=%s", hash), changed };
-  }
-  return null;
+  const lastRelease = run("log", "-1", "--format=%H", "--grep=^chore(release)");
+  const range = lastRelease ? [`${lastRelease}..HEAD`] : ["-10"];
+  return run("log", "--format=%h %s", ...range, "--", "packages/reactify")
+    .split("\n")
+    .filter(Boolean)
+    .slice(0, 10);
 }
 
 const MAX_OTP_TRIES = 3;
@@ -233,8 +225,8 @@ export async function releasePublish({
   publish,
   askOtp,
   isLive,
-  findVersionCommit: versionCommitOf = () => null,
-  recordTagCommit = () => {},
+  recentCommits = () => [],
+  signal = () => {},
   otp,
   log,
   error,
@@ -252,43 +244,35 @@ export async function releasePublish({
     log(`${spec} já está no npm e a tag existe no origin: nada a fazer.`);
     return 3;
   }
-  // A tag vai para o commit da versão: no publish normal é o HEAD; na retomada,
-  // o commit que gravou a versão, e só se o pacote não mudou depois dele.
-  let tagCommit = state.head;
+  // A tag local, criada pelo make antes do publish, é o registro do commit
+  // publicado (o registry não guarda o commit). `localTagCommit` só vem
+  // preenchido se a tag já existia antes desta rodada.
+  const tag = `${PKG_NAME}@${state.pkg.version}`;
   if (plan === "tag-only") {
-    const found = versionCommitOf(state.pkg.version);
-    if (!found) {
-      error(
-        `${spec} está no npm, mas nenhum commit gravou essa versão no package.json: marque a tag à mão.`,
-      );
-      return 1;
-    }
-    if (found.changed) {
-      const tag = `${PKG_NAME}@${state.pkg.version}`;
+    if (!state.localTagCommit) {
       error(
         [
-          `${spec} está no npm, mas packages/reactify mudou depois do commit da versão (${found.hash.slice(0, 7)} ${found.subject}):`,
-          "a tag no HEAD não apontaria para o código publicado. Marque a tag no commit da versão, à mão:",
-          `  git tag -a '${tag}' -m '${tag}' ${found.hash} && git push origin 'refs/tags/${tag}'`,
+          `${spec} está no npm e a tag não está no origin, mas não há tag local para dizer qual commit foi publicado.`,
+          "Commits que mexeram em packages/reactify desde o último chore(release) (ou os últimos 10):",
+          ...recentCommits().map((line) => `  ${line}`),
+          "Marque a tag no commit publicado, à mão:",
+          `  git tag -a '${tag}' -m '${tag}' <commit publicado> && git push origin 'refs/tags/${tag}'`,
         ].join("\n"),
       );
       return 1;
     }
-    tagCommit = found.hash;
+    log(
+      `${spec} já está no npm, mas a tag não está no origin: vai só enviar a tag local (commit ${state.localTagCommit.slice(0, 7)}).`,
+    );
+    if (!(await confirm(`Enviar a tag ${spec} ao origin?`))) return 2;
+    signal("tag-only");
+    return 0;
   }
-  if (state.localTagCommit && state.localTagCommit !== tagCommit) {
+  if (state.localTagCommit && state.localTagCommit !== state.head) {
     error(
-      `a tag local ${spec} aponta para outro commit (${state.localTagCommit.slice(0, 7)}): apague-a ou corrija antes.`,
+      `a tag local ${spec} aponta para outro commit (${state.localTagCommit.slice(0, 7)}), não para o HEAD: apague-a ou corrija antes.`,
     );
     return 1;
-  }
-  if (plan === "tag-only") {
-    log(
-      `${spec} já está no npm, mas a tag não está no origin: vai só criar e enviar a tag no commit da versão (${tagCommit.slice(0, 7)}).`,
-    );
-    if (!(await confirm(`Criar e enviar a tag ${spec}?`))) return 2;
-    recordTagCommit(tagCommit);
-    return 0;
   }
 
   const first = state.registry === null ? " (primeira publicação)" : "";
@@ -298,6 +282,9 @@ export async function releasePublish({
     return 2;
   }
 
+  // O resultado do publish fica incerto daqui até o fim: o make só apaga a tag
+  // local sem este sinal.
+  signal("publishing");
   let code = otp;
   let result = await publish({ otp: code, ignoreScripts: false });
   for (
@@ -317,6 +304,16 @@ export async function releasePublish({
   }
   if (result.status !== 0) {
     error(publishFailureMessage(result.output, Boolean(code)));
+    // Falha de 2FA é certeza de que nada saiu; qualquer outra fica incerta.
+    if (needsOtp(result.output)) signal("none");
+    return 1;
+  }
+  try {
+    signal("published");
+  } catch (failure) {
+    error(
+      `${spec} foi publicado, mas o sinal para o make não foi gravado (${failure.message}): rode \`make release:publish\` de novo para só enviar a tag (a tag local foi mantida).`,
+    );
     return 1;
   }
   let live = false;
@@ -332,7 +329,6 @@ export async function releasePublish({
     return 1;
   }
   log(`${spec} está no npm.`);
-  recordTagCommit(tagCommit);
   return 0;
 }
 
@@ -434,7 +430,9 @@ async function main() {
           return {
             pkg,
             head: git("rev-parse", "HEAD"),
-            localTagCommit: localTagCommit(pkg.version),
+            // A tag que o make acabou de criar não prova nada: só a que já existia.
+            localTagCommit:
+              process.env.REACTIFY_TAG_CREATED === "1" ? null : localTagCommit(pkg.version),
             hasToken: Boolean(token),
             branch: git("rev-parse", "--abbrev-ref", "HEAD"),
             dirty: git("status", "--porcelain", "--untracked-files=no") !== "",
@@ -448,11 +446,11 @@ async function main() {
             npmUser,
           };
         },
-        findVersionCommit: (version) => findVersionCommit(version),
-        // O make lê este arquivo (em .cache, fora do git) para criar a tag.
-        recordTagCommit: (hash) => {
+        recentCommits: () => recentPackageCommits(),
+        // O make lê este arquivo (em .cache, fora do git) depois do container.
+        signal: (word) => {
           mkdirSync(join(REPO, ".cache"), { recursive: true });
-          writeFileSync(join(REPO, ".cache/release-tag-commit"), `${hash}\n`);
+          writeFileSync(join(REPO, ".cache/release-signal"), `${word}\n`);
         },
         confirm: async (q) => (await ask(`${q} [s/N] `)).toLowerCase() === "s",
         askOtp: () => askSecret("Código 2FA: "),
