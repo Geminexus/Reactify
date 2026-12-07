@@ -153,11 +153,19 @@ typecheck_in_scope() {
   [ "$mine" -eq 0 ]
 }
 
+# A guarda da cópia do shadcn lê a cópia, os primitivos e o registro por `?raw`,
+# que o `vitest related`/`--changed` não liga ao teste: entra à parte quando a
+# mudança toca `src/vendor/shadcn/` ou `src/primitives/`.
+registry_guard=packages/reactify/src/primitives/registry.test.ts
+touches_primitives=0
+grep -qE '^packages/reactify/src/(vendor/shadcn|primitives)/' <<<"$changed" && touches_primitives=1
+
 # Os testes que dependem dos arquivos de código dos `PATHS`, no pacote e no site.
 tests_in_scope() {
   local sources=()
   # Absolutos: o `vitest related` de cada projeto roda da pasta dele.
   mapfile -t sources < <(grep -E '\.(ts|tsx|js|mjs)$' <<<"$changed" | sed "s|^|$PWD/|")
+  [ "$touches_primitives" -eq 1 ] && sources+=("$PWD/$registry_guard")
   if [ "${#sources[@]}" -eq 0 ]; then
     echo "testes: nenhum arquivo de código em PATHS"
     return 0
@@ -179,7 +187,10 @@ run site bash -c "node apps/docs/scripts/check-content.mjs && node scripts/check
 if [ "${#scope[@]}" -gt 0 ]; then
   run testes tests_in_scope
 else
-  run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref --maxWorkers=$workers && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref --maxWorkers=$workers"
+  guard=true
+  [ "$touches_primitives" -eq 1 ] &&
+    guard="pnpm --filter @geminexus/reactify exec vitest run --project unit ${registry_guard#packages/reactify/}"
+  run testes bash -c "pnpm --filter @geminexus/reactify run test:changed $ref --maxWorkers=$workers && pnpm --filter @geminexus/reactify-docs exec vitest run --changed $ref --maxWorkers=$workers && $guard"
 fi
 wait
 
