@@ -158,3 +158,25 @@ Para dar página a um componente:
    captura sobre o build estático (`make docs:shots STATIC=1 PAGES="…"`, que
    não depende do dev estar estável); mexeu numa jornada, também
    `make test:docs`.
+
+## Publicação no GitHub Pages
+
+Não há CI que publique o site: o dono o publica pela máquina, com
+`make docs:publish`, na `main` limpa e igual ao `origin/main` (o alvo recusa
+antes de qualquer efeito se não for). O build roda em container, em
+`apps/docs/build-pages/` (pasta própria, sob a trava do `docs:build`), com
+`DOCS_BASE=/Reactify/` e `DOCS_SITE_URL=https://geminexus.github.io`, os mesmos
+valores que o `pages.yml` calcula. No host, o `scripts/publish-docs.sh` copia
+`build-pages/client` para um worktree temporário da branch `gh-pages`
+(`.cache/gh-pages-worktree`, removido em qualquer saída; na primeira vez a
+branch nasce órfã), acrescenta `.nojekyll`, commita
+`chore(docs) site em <sha curto da main>` e faz o push.
+
+- `make docs:publish DRY_RUN=1` ensaia na branch atual: pula as recusas, o
+  commit e o push, e diz o que faria.
+- O `pre-push` roda o gate em todo push, mas deixa passar sem ele o push que
+  leva só a `gh-pages` (só HTML gerado, sem código). Push com qualquer outra
+  ref roda o gate; `--no-verify` segue proibido.
+- Passo único do dono, depois do primeiro push: no GitHub, em Settings →
+  Pages, a fonte "Deploy from a branch", branch `gh-pages` e pasta `/ (root)`.
+  O `pages.yml` (fonte GitHub Actions) fica desligado por `PAGES_ENABLED`.

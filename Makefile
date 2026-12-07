@@ -58,7 +58,7 @@ SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
         test\:playground test\:docs test\:scripts \
         gate\:full gate\:forbidden gate\:changeset \
         storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
-        docs\:up docs\:build docs\:shots browser\:up browser\:cli browser\:down \
+        docs\:up docs\:build docs\:publish docs\:publish-build docs\:shots browser\:up browser\:cli browser\:down \
         release\:changeset release\:status release\:version release\:publish \
         repo\:status repo\:sync repo\:shell repo\:clean
 
@@ -333,6 +333,16 @@ docs\:up: tools-image ## Sobe o site de docs (dev server) em http://localhost:16
 docs\:build: tools-image .cache ## Gera o site estático, um HTML por rota (apps/docs/build/client)
 	flock .cache/docs-build.lock $(HRUN) -e DOCS_BASE -e DOCS_SITE_URL $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
 
+# Publicação do site no GitHub Pages pela branch `gh-pages` (sem CI): o git roda
+# no host (o container não tem ~/.ssh) e o build, no container, em pasta própria
+# (`build-pages`), sob a trava do `docs:build`, com a base e a origem que o
+# `pages.yml` calcularia. `DRY_RUN=1` ensaia sem recusas, commit nem push.
+docs\:publish: ## Publica o site na branch gh-pages do GitHub Pages (DRY_RUN=1 ensaia)
+	@DRY_RUN="$(DRY_RUN)" scripts/publish-docs.sh
+
+docs\:publish-build: tools-image .cache
+	flock .cache/docs-build.lock $(HRUN) -e DOCS_BASE=/Reactify/ -e DOCS_SITE_URL=https://geminexus.github.io -e DOCS_BUILD_DIR=build-pages $(TOOLS_IMAGE) pnpm --filter $(DOCS) run build
+
 # O guia do agente (qual peça usar para quê, com o import e o exemplo mínimo)
 # sai das páginas de componente: o build grava o `guia-do-agente.md`, e o
 # script o põe no `AGENTS.md` do pacote, entre os marcadores. O `test:docs`
@@ -459,5 +469,5 @@ repo\:shell: tools-image ## Shell interativo na imagem de ferramentas
 repo\:clean: ## Remove node_modules, builds e artefatos de teste
 	rm -rf node_modules packages/*/node_modules apps/*/node_modules \
 	       packages/reactify/dist apps/storybook/storybook-static apps/playground/dist \
-	       apps/docs/build apps/docs/build-e2e apps/docs/.react-router \
+	       apps/docs/build apps/docs/build-e2e apps/docs/build-pages apps/docs/.react-router \
 	       test-results playwright-report apps/*/test-results apps/*/playwright-report

@@ -36,7 +36,8 @@ em [`site-de-docs.md`](site-de-docs.md)).
   novo stage) e roda o lint só neles, cada um com o config do pacote dele
   (`scripts/lint-files.sh`): o arquivo pela metade de outro agente na mesma
   árvore não reprova o seu commit; o `commit-msg` passa a mensagem pelo gate de
-  termos; o `pre-push` roda `make gate:full`, que inclui a varredura de
+  termos; o `pre-push` roda `make gate:full` (menos no push só da `gh-pages`,
+  do `make docs:publish`), que inclui a varredura de
   segredos no histórico (`make gate:secrets`, gitleaks em container com a
   imagem de versão fixa; `SECRETS_SOURCE=<caminho>` aponta outro repositório).
   Falso positivo vai para o `.gitleaks.toml`, com o motivo; achado real não se
