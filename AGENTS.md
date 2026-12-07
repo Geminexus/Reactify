@@ -36,7 +36,7 @@ demanda: **leia o guia antes de mexer na área dele**.
 
 <!-- gerado:skills -->
 
-`component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `tdd`, `test-stories`, `ui-review`, `write-stories`
 
 <!-- /gerado -->
 
