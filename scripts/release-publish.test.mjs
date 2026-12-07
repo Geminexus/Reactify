@@ -121,6 +121,13 @@ describe("needsOtp e publishFailureMessage", () => {
     assert.match(publishFailureMessage("ERR_PNPM_OTP_NON_INTERACTIVE", false), /não foi informado/);
     assert.match(publishFailureMessage("ERR_PNPM_OTP_NON_INTERACTIVE", true), /recusou o código/);
   });
+
+  it("falha comum não afirma que nada foi marcado: a tag local fica até o npm view", () => {
+    const message = publishFailureMessage("ECONNRESET", false);
+    assert.doesNotMatch(message, /nada foi marcado/);
+    assert.match(message, /tag local/);
+    assert.match(message, /npm view/);
+  });
 });
 
 describe("releasePublish", () => {
@@ -260,6 +267,8 @@ describe("releasePublish", () => {
     assert.equal(await releasePublish(deps), 1);
     assert.equal(calls.publish.length, 0);
     assert.match(calls.err.join("\n"), /tag local .* outro commit/);
+    assert.match(calls.err.join("\n"), /git tag -d /);
+    assert.match(calls.err.join("\n"), /npm view/);
   });
 
   it("falha de rede no isLive depois do publish diz que já publicou e como retomar", async () => {

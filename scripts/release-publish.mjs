@@ -191,7 +191,7 @@ export function publishFailureMessage(output, hasOtp) {
       ? "o npm recusou o código de 2FA: ele vale por ~30 s; rode `make release:publish` de novo e digite outro."
       : "a conta pede 2FA e o código não foi informado.";
   }
-  return "o publish falhou: nada foi marcado no git; confira a saída acima antes de repetir.";
+  return "o publish falhou: a tag local fica como registro até você conferir `npm view @geminexus/reactify versions`; confira a saída acima antes de repetir.";
 }
 
 /**
@@ -270,7 +270,7 @@ export async function releasePublish({
   }
   if (state.localTagCommit && state.localTagCommit !== state.head) {
     error(
-      `a tag local ${spec} aponta para outro commit (${state.localTagCommit.slice(0, 7)}), não para o HEAD: apague-a ou corrija antes.`,
+      `a tag local ${spec} aponta para outro commit (${state.localTagCommit.slice(0, 7)}), não para o HEAD. Confira antes com \`npm view @geminexus/reactify versions\`: se a versão NÃO aparece lá, apague a tag com \`git tag -d '${spec}'\` e rode de novo; se aparece, a tag é o registro do commit publicado: não a apague.`,
     );
     return 1;
   }
