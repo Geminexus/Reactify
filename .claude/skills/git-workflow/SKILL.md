@@ -28,9 +28,8 @@ Merge direto em `main` também não existe: toda mudança vai por PR.
 
 ## 2. Changeset quando o pacote muda
 
-Até a primeira publicação não há changeset; o `gate:changeset` fica fora do
-`gate:full` e se religa na publicação. Depois dela, todo PR que muda
-`packages/reactify` leva um changeset em `.changeset/`. O
+Todo PR que muda `packages/reactify` leva um changeset em `.changeset/`
+(o `gate:changeset`, no gate, reprova sem ele). O
 `make release:changeset` é interativo (precisa de TTY); sem TTY, escreva o arquivo à
 mão, no formato do Changesets:
 
@@ -61,7 +60,7 @@ inexistente ou falta de permissão, e não é.
 
 ## 4. Pull Request
 
-```markdown
+````markdown
 ## Resumo
 
 <1-3 linhas: o que muda e por quê. Closes #N, se houver issue.>
@@ -80,10 +79,12 @@ inexistente ou falta de permissão, e não é.
 ```bash
 <comandos make>
 ```
+````
 
 ## Notas para o revisor (opcional)
 
 <trade-offs, pontos de atenção>
+
 ```
 
 O título do PR segue o mesmo formato do commit (`git-commit`). Sem linha de
@@ -103,3 +104,4 @@ com o comando e a saída. PR verde enganoso é pior que PR vermelho honesto.
 - Force push nunca em `main`; nas outras, `--force-with-lease` e com autorização.
 - Autoria vem da config local do git (e-mail noreply do GitHub) — nunca
   sobrescreva com `-c user.name` nem `-c user.email`.
+```
