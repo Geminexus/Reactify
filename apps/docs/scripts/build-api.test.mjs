@@ -494,9 +494,73 @@ function extractAlone(name, source) {
     });
 }
 
+// A camada do kit sobre a cópia do shadcn (`src/primitives/` sobre
+// `src/vendor/shadcn/`): a peça reexportada, ou guardada numa constante com o
+// TSDoc do kit, sai com as props e os padrões do código da cópia.
+describe("camada sobre a cópia do shadcn", () => {
+  let layered;
+  beforeAll(() => {
+    const dir = path.join(fixtureDir, "layer");
+    fs.mkdirSync(path.join(dir, "vendor"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "vendor/thing.tsx"),
+      [
+        'import type { ComponentProps } from "react";',
+        'function Thing({ size = "default", ...props }: ComponentProps<"div"> & { size?: "default" | "sm" }) {',
+        "  return <div data-size={size} {...props} />;",
+        "}",
+        'function ThingPart({ tone = "plain", ...props }: ComponentProps<"span"> & { tone?: "plain" | "loud" }) {',
+        "  return <span data-tone={tone} {...props} />;",
+        "}",
+        "export { Thing, ThingPart };",
+        "",
+      ].join("\n"),
+    );
+    fs.writeFileSync(
+      path.join(dir, "layer.tsx"),
+      [
+        'import { Thing as VendorThing } from "./vendor/thing";',
+        "/** Peça da camada, com o TSDoc do kit. */",
+        "export const Thing = VendorThing;",
+        'export { ThingPart } from "./vendor/thing";',
+        "",
+      ].join("\n"),
+    );
+    fs.writeFileSync(path.join(dir, "index.ts"), 'export * from "./layer";\n');
+    layered = extractApi({
+      files: [path.join(dir, "vendor/thing.tsx"), path.join(dir, "layer.tsx")],
+      entries: [{ index: path.join(dir, "index.ts"), import: "@exemplo/kit", dir: "primitives" }],
+    }).docs;
+  });
+  const layeredDoc = (name) => layered.find((item) => item.path === `primitives/${name}`)?.doc;
+
+  it("a constante sai com o padrão do código da cópia e o TSDoc da camada", () => {
+    const doc = layeredDoc("Thing");
+    expect(doc?.description).toBe("Peça da camada, com o TSDoc do kit.");
+    expect(doc?.props.find((prop) => prop.name === "size")?.default).toBe('"default"');
+  });
+
+  it("a parte reexportada sai, com o padrão do código da cópia", () => {
+    expect(layeredDoc("ThingPart")?.props.find((prop) => prop.name === "tone")?.default).toBe(
+      '"plain"',
+    );
+  });
+
+  it("a cópia não vira peça própria fora do índice", () => {
+    expect(layered.map((item) => item.path).sort()).toEqual([
+      "primitives/Thing",
+      "primitives/ThingPart",
+    ]);
+  });
+});
+
 describe("apiSourceFiles", () => {
   const srcDir = path.join(import.meta.dirname, "../../../packages/reactify/src");
   const relative = () => apiSourceFiles(srcDir).map((file) => path.relative(srcDir, file));
+
+  it("lê as cópias do shadcn (`src/vendor/shadcn`), que os primitivos reexportam", () => {
+    expect(relative()).toContain(path.join("vendor", "shadcn", "card.tsx"));
+  });
 
   it("lê os provedores de `lib/` (KitProvider e KitDefaults), e nenhum outro arquivo de `lib/`", () => {
     const fromLib = relative().filter((file) => file.startsWith(`lib${path.sep}`));
