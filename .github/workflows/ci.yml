@@ -69,7 +69,7 @@ jobs:
           args: -color
 
       # make test:scripts
-      - name: Scripts (release-guard, bootstrap, termos)
+      - name: Scripts (release-guard, publicação, termos)
         run: node --test scripts/*.test.mjs
 
       # make gate:forbidden

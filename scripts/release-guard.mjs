@@ -8,7 +8,7 @@
 // PACOTE no npmjs.com, e um pacote que nunca foi publicado não tem onde
 // configurar. Sem este guard, o primeiro push que casa o `paths` do release
 // vira um erro opaco do npm e o job fica vermelho. Aqui a falha é clara:
-// pacote inexistente no npm pede o bootstrap à mão.
+// pacote inexistente no npm pede a primeira publicação local.
 //
 // O QUE ELE NÃO PROVA: que o Trusted Publisher de um pacote que já existe
 // esteja configurado. Isso só o próprio publish revela.
@@ -42,7 +42,7 @@ export function releaseProblems(pkg, versions) {
   if (versions === null) {
     return [
       `${pkg.name} nunca foi publicado no npm, e o Trusted Publisher não existe para um pacote novo: ` +
-        "rode `make release:npm-bootstrap` (scripts/bootstrap-npm-package.mjs) e configure o Trusted Publisher.",
+        "publique a primeira versão com `make release:publish` (scripts/release-publish.mjs) e configure o Trusted Publisher.",
     ];
   }
   return [];
@@ -60,7 +60,9 @@ function publishedVersions(name) {
   } catch (error) {
     const text = `${error.stdout ?? ""}${error.stderr ?? ""}`;
     if (/E404/.test(text)) return null;
-    throw new Error(`npm view ${name} falhou: sem resposta do registry não há como liberar o publish:\n${text}`);
+    throw new Error(
+      `npm view ${name} falhou: sem resposta do registry não há como liberar o publish:\n${text}`,
+    );
   }
 }
 
