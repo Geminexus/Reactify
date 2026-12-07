@@ -4,7 +4,8 @@
 # ligada, é ele que vale.
 # Ativar uma vez por clone: `make setup:hooks`. Escape: `git push --no-verify`.
 #
-# Exceções: o push que leva só a branch `gh-pages` (o build do site, publicado
+# Exceções: o push que só apaga refs remotas (sha local zerado, sem código
+# novo), o que leva só a branch `gh-pages` (o build do site, publicado
 # por `make docs:publish`) e o que leva só tags (`refs/tags/*`, a tag do
 # release, criada depois da publicação no npm, que é irreversível) não rodam o
 # gate: a gh-pages só tem HTML gerado, e a tag aponta para um commit que o
@@ -17,8 +18,12 @@ cd "$(git rev-parse --show-toplevel)"
 
 only_skippable=1
 has_ref=0
-while read -r _local_ref _local_sha remote_ref _remote_sha; do
+while read -r _local_ref local_sha remote_ref _remote_sha; do
   has_ref=1
+  # Exclusão de branch ou tag remota (sha local zerado): não leva código.
+  if [[ "$local_sha" =~ ^0+$ ]]; then
+    continue
+  fi
   case "$remote_ref" in
     refs/heads/gh-pages | refs/tags/*) ;;
     *) only_skippable=0 ;;
@@ -26,7 +31,7 @@ while read -r _local_ref _local_sha remote_ref _remote_sha; do
 done
 
 if [ "$has_ref" = 1 ] && [ "$only_skippable" = 1 ]; then
-  echo "pre-push: push só da gh-pages ou de tags, sem o gate."
+  echo "pre-push: push só da gh-pages, de tags ou de exclusões, sem o gate."
   exit 0
 fi
 
