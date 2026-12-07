@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // release-guard.mjs: o que precisa ser verdade ANTES do `changeset publish`.
 //
-// Roda no `ci:publish` (package.json da raiz), dentro do job `npm` do
+// Roda no `ci:publish` (package.json da raiz), dentro do job `release` do
 // `.github/workflows/release.yml`.
 //
 // Por que existe: a publicação é por OIDC Trusted Publisher, configurado POR
