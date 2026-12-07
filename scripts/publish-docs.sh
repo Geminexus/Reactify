@@ -34,7 +34,7 @@ fi
 
 SHA=$(git rev-parse --short HEAD)
 
-# Build em container, na base e na origem do Pages (os valores do pages.yml).
+# Build em container, na base e na origem do Pages (os valores do release.yml).
 make docs:publish-build
 
 # Confere o essencial na raiz do build antes de mexer na branch.
