@@ -5,19 +5,20 @@ nos hooks de git, na publicação ou na reextração do histórico.
 
 ## Scripts da raiz
 
-| Script                     | O que faz                                                                                                                        | Alvo                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `check-forbidden.sh`       | Gate de termos proibidos no repo ou numa mensagem de commit                                                                      | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
-| `check-staged-format.sh`   | Confere o prettier do conteúdo staged, sem reescrever                                                                            | `make fmt-check-staged` (hook `pre-commit`)                           |
-| `lint-files.sh`            | ESLint só nos arquivos dados, cada um com o config do pacote dele                                                                | `make lint-files` (hook `pre-commit`), `make check:fast PATHS=…`      |
-| `heavy-slot.sh`            | Fila da máquina para comando pesado (`HEAVY_SLOTS`, `HEAVY_WAIT`); lugar que não abre diz a causa                                | `HRUN`/`HPNPM` do `Makefile` (alvos pesados)                          |
-| `release-guard.mjs`        | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                                                   | `pnpm ci:publish` (no `release.yml`, desligado)                       |
-| `release-publish.mjs`      | Publicação local no npm: recusa o que está fora do trilho antes de qualquer efeito; token só por ambiente                        | `make release:publish`                                                |
-| `extract-from-monorepo.sh` | Reextrai o histórico do pacote do monorepo de origem                                                                             | à mão (seção abaixo)                                                  |
-| `check-changeset.mjs`      | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                                           | `make gate:changeset` (fora do `gate:full` até a publicação)          |
-| `.gitleaks.toml`           | Configuração do gitleaks: regras padrão e exceção de falso positivo, cada uma com o motivo                                       | `make gate:secrets` (no `gate:full`, depois do `gate:forbidden`)      |
-| `test-durations.mjs`       | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                                            | `make test-durations`                                                 |
-| `*.test.mjs`               | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs`, `release-publish.mjs` e do hook `pre-push`, sem rede | `make test:scripts`                                                   |
+| Script                     | O que faz                                                                                                                                          | Alvo                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `check-forbidden.sh`       | Gate de termos proibidos no repo ou numa mensagem de commit                                                                                        | `make gate:forbidden`, `make check-forbidden-msg` (hook `commit-msg`) |
+| `check-staged-format.sh`   | Confere o prettier do conteúdo staged, sem reescrever                                                                                              | `make fmt-check-staged` (hook `pre-commit`)                           |
+| `lint-files.sh`            | ESLint só nos arquivos dados, cada um com o config do pacote dele                                                                                  | `make lint-files` (hook `pre-commit`), `make check:fast PATHS=…`      |
+| `heavy-slot.sh`            | Fila da máquina para comando pesado (`HEAVY_SLOTS`, `HEAVY_WAIT`); lugar que não abre diz a causa                                                  | `HRUN`/`HPNPM` do `Makefile` (alvos pesados)                          |
+| `release-guard.mjs`        | Antes do `changeset publish`: pacote inexistente no npm reprova com orientação                                                                     | `pnpm ci:publish` (no `release.yml`, desligado)                       |
+| `release-tag.sh`           | Tag local como registro do commit publicado: cria antes do publish, apaga se não publicou, envia se publicou                                       | `make release:publish`                                                |
+| `release-publish.mjs`      | Publicação local no npm: recusa o que está fora do trilho antes de qualquer efeito; token só por ambiente                                          | `make release:publish`                                                |
+| `extract-from-monorepo.sh` | Reextrai o histórico do pacote do monorepo de origem                                                                                               | à mão (seção abaixo)                                                  |
+| `check-changeset.mjs`      | Branch que muda `packages/reactify` sem `.changeset/*.md` novo reprova                                                                             | `make gate:changeset` (fora do `gate:full` até a publicação)          |
+| `.gitleaks.toml`           | Configuração do gitleaks: regras padrão e exceção de falso positivo, cada uma com o motivo                                                         | `make gate:secrets` (no `gate:full`, depois do `gate:forbidden`)      |
+| `test-durations.mjs`       | Lista os arquivos de unitário mais lentos, do reporter JSON do Vitest                                                                              | `make test-durations`                                                 |
+| `*.test.mjs`               | Testes de `check-forbidden.sh`, `check-changeset.mjs`, `release-guard.mjs`, `release-publish.mjs`, `release-tag.sh` e do hook `pre-push`, sem rede | `make test:scripts`                                                   |
 
 Fora da raiz, `apps/docs/scripts/typegen-lock.mjs` roda antes do typegen do
 site (`dev` e typecheck) e apaga o lock órfão de um processo que caiu (detalhes
@@ -78,13 +79,19 @@ inspect` mostra o token a quem está no grupo `docker`: use um token granular
     registry. De volta ao host, o `make` cria a tag anotada e a envia ao
     `origin`. O `pre-push` não roda o gate quando todas as refs do push são
     tags (ou só a `gh-pages`); qualquer mistura com uma branch roda o gate.
-  - **Retomada.** Se o publish deu certo e a tag não (rede, `git tag` ou push
+  - **A tag local é o registro do commit publicado** (o registry não guarda o
+    commit: o pnpm grava `gitHead: null`). O `release:publish` a cria no `HEAD`,
+    no host, antes do container (`scripts/release-tag.sh prepare`); se nada foi
+    publicado, a apaga; se publicou, a envia ao `origin`; se o resultado ficou
+    incerto (falha no meio do publish), a mantém e diz como retomar. O script
+    avisa o que aconteceu em `.cache/release-signal`.
+  - **Retomada.** Se o publish deu certo e a tag não subiu (rede ou push
     falhou), rode `make release:publish` de novo: com a versão já no npm e a tag
-    ausente no `origin`, ele só cria e envia a tag, depois de confirmar, no
-    commit que gravou a versão no `package.json` (não no `HEAD`: o registry não
-    guarda o commit). Se `packages/reactify` mudou depois desse commit, recusa
-    e imprime o comando da tag manual. Com a tag já no `origin`, sai com "nada a
-    fazer".
+    ausente no `origin`, ele só confirma e envia a tag local, no commit que ela
+    já marca. Sem tag local (outra máquina, tag apagada), recusa: lista os
+    commits que mexeram em `packages/reactify` desde o último `chore(release)`
+    e imprime o comando da tag manual com `<commit publicado>` a preencher; o
+    commit, quem diz é você. Com a tag já no `origin`, sai com "nada a fazer".
   - **2FA.** Se a conta pede 2FA, o script pede o código no terminal, sem eco,
     só quando o publish o exige (erro `EOTP` ou `ERR_PNPM_OTP`), e repete o
     publish sem reconstruir o `dist`; o código vale ~30 s. `NPM_OTP` no

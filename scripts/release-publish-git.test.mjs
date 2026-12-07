@@ -1,12 +1,12 @@
-// A retomada marca a tag no commit da versão, não no HEAD (N1): git real num
-// diretório temporário, sem rede. Roda em container: `node --test`.
+// Commits recentes do pacote, para a recusa da retomada sem tag local: git real
+// num diretório temporário, sem rede. Roda em container: `node --test`.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { findVersionCommit } from "./release-publish.mjs";
+import { recentPackageCommits } from "./release-publish.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "release-git-"));
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -15,49 +15,32 @@ const git = (...args) =>
     cwd: dir,
     encoding: "utf8",
   }).trim();
-const write = (file, content) => {
+const commit = (file, message) => {
   mkdirSync(join(dir, file, ".."), { recursive: true });
-  writeFileSync(join(dir, file), content);
+  writeFileSync(join(dir, file), `${message}\n`);
+  git("add", "-A");
+  git("commit", "-q", "-m", message);
 };
-const pkg = (version, extra = "") =>
-  `{\n  "name": "@geminexus/reactify",\n  "version": "${version}"${extra}\n}\n`;
-const commit = (message) => (
-  git("add", "-A"),
-  git("commit", "-q", "-m", message),
-  git("rev-parse", "HEAD")
-);
 
 git("init", "-q", "-b", "main");
-write("packages/reactify/package.json", pkg("0.0.9"));
-commit("antes");
-write("packages/reactify/package.json", pkg("0.1.0"));
-const versionCommitHash = commit("chore(release) 0.1.0");
 
-describe("findVersionCommit", () => {
-  it("sem commit depois da versão, devolve o commit da versão e o pacote não mudou", () => {
-    write("README.md", "só fora do pacote\n");
-    commit("docs: fora do pacote");
-    const found = findVersionCommit("0.1.0", dir);
-    assert.equal(found.hash, versionCommitHash);
-    assert.equal(found.subject, "chore(release) 0.1.0");
-    assert.equal(found.changed, false);
+describe("recentPackageCommits", () => {
+  it("sem chore(release), lista os últimos commits que mexeram no pacote", () => {
+    commit("packages/reactify/src/a.ts", "feat(reactify) a");
+    commit("README.md", "docs: fora do pacote");
+    const lines = recentPackageCommits(dir);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /^[0-9a-f]{7,} feat\(reactify\) a$/);
   });
 
-  it("commit sem bump que mexe no pacote depois da versão: o pacote mudou", () => {
-    write("packages/reactify/src/a.ts", "export const a = 1;\n");
-    commit("fix(reactify) algo sem changeset");
-    const found = findVersionCommit("0.1.0", dir);
-    assert.equal(found.hash, versionCommitHash);
-    assert.equal(found.changed, true);
-  });
-
-  it("edição do package.json sem trocar a versão não vira o commit da versão", () => {
-    write("packages/reactify/package.json", pkg("0.1.0", ',\n  "sideEffects": false'));
-    commit("chore(reactify) campo novo");
-    assert.equal(findVersionCommit("0.1.0", dir).hash, versionCommitHash);
-  });
-
-  it("versão que nunca esteve no package.json devolve null", () => {
-    assert.equal(findVersionCommit("9.9.9", dir), null);
+  it("lista só o que veio depois do último chore(release)", () => {
+    commit("packages/reactify/package.json", "chore(release) @geminexus/reactify@0.1.0");
+    commit("packages/reactify/src/b.ts", "fix(reactify) b");
+    commit("packages/reactify/src/c.ts", "fix(reactify) c");
+    const lines = recentPackageCommits(dir);
+    assert.deepEqual(
+      lines.map((line) => line.replace(/^\w+ /, "")),
+      ["fix(reactify) c", "fix(reactify) b"],
+    );
   });
 });

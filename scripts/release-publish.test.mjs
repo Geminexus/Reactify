@@ -197,56 +197,60 @@ describe("releasePublish", () => {
     assert.match(calls.err.join("\n"), /só marcar a tag/);
   });
 
-  it("retomada: versão no npm e tag ausente só confirma, sem publicar", async () => {
+  it("retomada com tag local: só confirma o push e sinaliza tag-only, sem publicar", async () => {
+    const signals = [];
     const { calls, deps } = make({
-      readState: () => ({ ...ready, registry: ["0.1.0"] }),
-      findVersionCommit: () => ({ hash: "v".repeat(40), subject: "s", changed: false }),
+      readState: () => ({ ...ready, registry: ["0.1.0"], localTagCommit: "v".repeat(40) }),
+      signal: (word) => signals.push(word),
     });
     assert.equal(await releasePublish(deps), 0);
     assert.equal(calls.publish.length, 0);
-    assert.match(calls.out.join("\n"), /só criar e enviar a tag/);
+    assert.deepEqual(signals, ["tag-only"]);
+    assert.match(calls.out.join("\n"), /só enviar a tag/);
   });
 
-  it("retomada: a tag vai para o commit da versão, não para o HEAD", async () => {
-    const recorded = [];
+  it("retomada sem tag local: recusa, lista os commits e deixa <commit publicado> a preencher", async () => {
+    const signals = [];
     const { calls, deps } = make({
-      readState: () => ({ ...ready, registry: ["0.1.0"] }),
-      findVersionCommit: () => ({
-        hash: "v".repeat(40),
-        subject: "chore(release) 0.1.0",
-        changed: false,
-      }),
-      recordTagCommit: (hash) => recorded.push(hash),
-    });
-    assert.equal(await releasePublish(deps), 0);
-    assert.deepEqual(recorded, ["v".repeat(40)]);
-    assert.equal(calls.publish.length, 0);
-  });
-
-  it("retomada com mudança no pacote depois do commit da versão recusa e imprime a tag manual", async () => {
-    const recorded = [];
-    const { calls, deps } = make({
-      readState: () => ({ ...ready, registry: ["0.1.0"] }),
-      findVersionCommit: () => ({
-        hash: "v".repeat(40),
-        subject: "chore(release) 0.1.0",
-        changed: true,
-      }),
-      recordTagCommit: (hash) => recorded.push(hash),
+      readState: () => ({ ...ready, registry: ["0.1.0"], localTagCommit: null }),
+      recentCommits: () => ["abc1234 fix(reactify) b", "def5678 fix(reactify) c"],
+      signal: (word) => signals.push(word),
     });
     assert.equal(await releasePublish(deps), 1);
-    assert.deepEqual(recorded, []);
+    assert.deepEqual(signals, []);
+    const text = calls.err.join("\n");
+    assert.match(text, /abc1234 fix\(reactify\) b/);
     assert.match(
-      calls.err.join("\n"),
-      /git tag -a '@geminexus\/reactify@0\.1\.0' -m '.*' v{40} && git push origin 'refs\/tags\/@geminexus\/reactify@0\.1\.0'/,
+      text,
+      /git tag -a '@geminexus\/reactify@0\.1\.0' -m '@geminexus\/reactify@0\.1\.0' <commit publicado> && git push origin 'refs\/tags\/@geminexus\/reactify@0\.1\.0'/,
     );
   });
 
-  it("publish normal registra o HEAD como commit da tag", async () => {
-    const recorded = [];
-    const { deps } = make({ recordTagCommit: (hash) => recorded.push(hash) });
+  it("publish normal sinaliza publishing antes e published depois", async () => {
+    const order = [];
+    const { deps } = make({
+      signal: (word) => order.push(word),
+      publish: async () => (order.push("publish"), { status: 0, output: "" }),
+    });
     assert.equal(await releasePublish(deps), 0);
-    assert.deepEqual(recorded, ["h".repeat(40)]);
+    assert.deepEqual(order, ["publishing", "publish", "published"]);
+  });
+
+  it("falha ao gravar o sinal depois do publish: diz que já publicou e como retomar", async () => {
+    const { calls, deps } = make({
+      signal: (word) => {
+        if (word === "published") throw new Error("EACCES");
+      },
+    });
+    assert.equal(await releasePublish(deps), 1);
+    assert.match(calls.err.join("\n"), /foi publicado.*make release:publish/s);
+  });
+
+  it("publish que falha por 2FA recusado de vez não deixa sinal de publishing", async () => {
+    const signals = [];
+    const { deps } = make({ signal: (word) => signals.push(word), publish: async () => otpFail });
+    assert.equal(await releasePublish(deps), 1);
+    assert.deepEqual(signals, ["publishing", "none"]);
   });
 
   it("tag local em outro commit recusa antes de publicar", async () => {
@@ -278,8 +282,7 @@ describe("releasePublish", () => {
 
   it("retomada negada sai com 2", async () => {
     const { deps } = make({
-      readState: () => ({ ...ready, registry: ["0.1.0"] }),
-      findVersionCommit: () => ({ hash: "v".repeat(40), subject: "s", changed: false }),
+      readState: () => ({ ...ready, registry: ["0.1.0"], localTagCommit: "v".repeat(40) }),
       confirm: async () => false,
     });
     assert.equal(await releasePublish(deps), 2);
