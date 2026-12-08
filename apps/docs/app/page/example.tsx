@@ -327,7 +327,7 @@ export function Example({
         // Os rótulos dos botões não são conteúdo: fora do índice da busca.
         data-pagefind-ignore="all"
         {...toolbar}
-        className="flex items-center gap-1 border-t border-border px-2 py-1 text-muted-foreground"
+        className="flex flex-wrap items-center gap-1 border-t border-border px-2 py-1 text-muted-foreground"
       >
         <ToolbarIconButton label={text.themeTo[nextTheme]} onClick={() => setChosen(nextTheme)}>
           <ContrastIcon aria-hidden />

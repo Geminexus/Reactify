@@ -14,7 +14,7 @@ export default function Celular() {
   const [breakpoint, setBreakpoint] = useState<KitBreakpoint>("md");
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-border px-4 py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-2">
         <code aria-hidden className="font-mono text-meta font-semibold">
           mobileBreakpoint
         </code>
