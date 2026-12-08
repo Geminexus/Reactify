@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { warnOnce } from "./dev-warning";
 import { validateKitConfig, type KitConfig } from "./kit-config";
@@ -174,10 +182,13 @@ export function useKitConfigState({ kit, props, onConfigChange, isRoot }: Config
   const effective = useShallowStable<KitConfig>({ ...base, ...overrides });
 
   // Valores mais recentes para as funções estáveis (e duas trocas no mesmo
-  // tick). Atribuído no render (idempotente), não num efeito: o efeito de um
-  // filho roda antes do deste provider e veria a base e as trocas antigas.
+  // tick). Atribuído num efeito de inserção: roda no commit antes de todo
+  // efeito de layout (os dos filhos inclusive, que veriam a base e as trocas
+  // antigas), e um render descartado não deixa valor sem commit na ref.
   const latest = useRef({ base, overrides, onConfigChange, isRoot });
-  latest.current = { base, overrides, onConfigChange, isRoot };
+  useInsertionEffect(() => {
+    latest.current = { base, overrides, onConfigChange, isRoot };
+  });
 
   const updateConfig = useCallback((patch: Partial<KitConfig>) => {
     const current = latest.current;
