@@ -81,7 +81,7 @@ describe("useKitDefaults", () => {
     expect(resolveButton({}, wrapper)).toEqual({ variant: "text" });
   });
 
-  it("a chave do componente num nível interno vence a global do provider", () => {
+  it("a chave do componente num nível interno vence a global de um nível de fora", () => {
     const wrapper = tree(
       undefined,
       { global: { density: "compact" } },
@@ -141,7 +141,7 @@ describe("useKitDefaults", () => {
   });
 
   it("global.variant fora do subconjunto da peça deixa a peça no próprio padrão", () => {
-    const wrapper = tree(undefined, { global: { variant: "text", density: "compact" } });
+    const wrapper = tree({ global: { variant: "text" } }, { global: { density: "compact" } });
     const card = renderHook(() => useKitDefaults("Card", {}), { wrapper });
     // `Card.variant` não aceita `text`: só a densidade comum chega.
     expect(card.result.current).toEqual({ density: "compact" });
@@ -252,7 +252,7 @@ describe("useKitDefaults", () => {
   });
 
   it("preenche só as props de vocabulário do componente", () => {
-    const wrapper = tree(undefined, { global: { density: "compact", rounded: "full" } });
+    const wrapper = tree({ global: { rounded: "full" } }, { global: { density: "compact" } });
     const props = { size: "lg" } as const;
     const { result } = renderHook(() => useKitDefaults("Button", props), { wrapper });
     // O Button não tem densidade: a global dele só traz o raio.
@@ -261,6 +261,12 @@ describe("useKitDefaults", () => {
 });
 
 describe("padrões nos componentes", () => {
+  it("a global do provider da raiz sem a densidade: o raio chega ao Button, a densidade não", () => {
+    const wrapper = tree({ global: { density: "compact", rounded: "full" } });
+    const { result } = renderHook(() => useKitDefaults("Button", { size: "lg" }), { wrapper });
+    expect(result.current).toEqual({ size: "lg", rounded: "full" });
+  });
+
   it("o Button sem variant usa o padrão do provider, e a prop escrita vence", () => {
     render(
       <KitProvider defaults={{ Button: { variant: "tonal", color: "primary" } }}>
