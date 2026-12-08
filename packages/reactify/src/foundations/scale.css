@@ -6,8 +6,10 @@
  * Sem JS, o padrão é 1,0667 abaixo de `md` (o texto de 15px vira 16px no
  * celular) e 1 daí em diante. O app e a pessoa trocam as variáveis no
  * `<html>`: `--kit-scale-base|sm|md|lg|xl` (escala por breakpoint, cada uma
- * vale a partir do seu breakpoint e herda a anterior) e `data-size`
- * (`small`, `default`, `large`, `x-large`).
+ * vale a partir do seu breakpoint) e `data-size` (`small`, `default`, `large`,
+ * `x-large`). As cinco variáveis estão sempre definidas aqui: quem as escreve
+ * (o JS) escreve as cinco já resolvidas. A cadeia `var(..., fallback)` só
+ * protege contra variável ausente.
  *
  * Não se mexe no `font-size` do `html`: assim a fonte escolhida no navegador
  * continua valendo e os breakpoints (em rem, relativos à fonte inicial do
