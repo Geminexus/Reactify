@@ -11,7 +11,10 @@ pública do `AGENTS.md` valem junto.
    lateral da bancada; se a peça é só um bloco de construção, vai em `primitives/` (e a
    página na família de primitivos do site, `content/pt-BR/primitivos/`). Desenhe a API pelas [Regras de API](../../AGENTS.md#regras-de-api-toda-peça-nova-ou-mudada)
    antes de escrever o componente.
-2. Construa sobre `@base-ui/react`, com imports só relativos e de pacotes npm.
+2. Componha sobre `src/primitives/` (a camada do kit sobre o shadcn; veja
+   [Primitivos e a cópia do shadcn](#primitivos-e-a-cópia-do-shadcn)); vá
+   direto ao `@base-ui/react` só quando não há primitivo equivalente. Imports
+   só relativos e de pacotes npm.
 3. Customização no formato único: `export const <nome>Parts = [...] as const`,
    o tipo `<Nome>Part = (typeof <nome>Parts)[number]` e
    `classNames?: ClassNames<<Nome>Part>`, cada parte com
@@ -89,3 +92,63 @@ pública do `AGENTS.md` valem junto.
    `argTypes`, ou entram com `control: false`.
 10. O ID no Storybook vira ASCII na URL do iframe
     (`ações-button--só-ícone` vira `a%C3%A7%C3%B5es-button--so-icone`).
+
+## Primitivos e a cópia do shadcn
+
+O kit é o shadcn (estilo `base-vega`, sobre Base UI) com uma camada nossa por
+cima, em três níveis:
+
+```
+src/vendor/shadcn/<x>.tsx       ← cópia gerada pelo `make primitives:sync`. Nunca se edita.
+src/primitives/<x>.tsx          ← nossa camada: reexporta e ajusta. Pública (./primitives).
+src/components/<seção>/<peça>/  ← peças do kit, com o vocabulário, sobre a nossa camada.
+```
+
+- **Quem decide o quê.** O shadcn decide a estrutura do HTML, a
+  acessibilidade, o comportamento e o estilo de base. O kit decide a API
+  pública (vocabulário), o visual (tokens, alturas de toque, movimento) e a
+  integração (ícones, textos, portal). O `./primitives` entrega o shadcn **com**
+  os ajustes do kit.
+- **A escada.** Para mudar algo do shadcn, use o degrau mais baixo que
+  resolve, na nossa camada:
+  1. prop ou padrão que o Base UI ou o shadcn já expõem (`side`, `modal`);
+  2. classe na raiz que recebe `className`:
+     `export const Input = withClasses(ShadcnInput, "rounded-sm")`
+     (`lib/with-classes.tsx`);
+  3. montar com as partes menores, ou remontar a parte cuja mudança fica num
+     elemento de dentro (o `ScrollArea`), e listá-la em `remounted` no
+     registro;
+  4. interceptar o evento (`onOpenChange(open, details)` com
+     `details.cancel()`);
+  5. primitivo próprio, fora do sync (`owned` no registro), quando divergir
+     tanto que acompanhar o shadcn não compensa.
+- **Formas da camada.** Parte sem ajuste: `export { X } from
+"../vendor/shadcn/<x>"`. Parte com o TSDoc do kit:
+  `/** … */ export const X = ShadcnX;`. Ajuste de classe: `withClasses`. O
+  site (`apps/docs/scripts/build-api.mjs`) segue essas três formas até a
+  cópia: props e padrões da página saem do código do shadcn, e o TSDoc sai da
+  camada. Não repita na camada um padrão que a cópia já define.
+- **O registro** (`src/primitives/registry.json`) marca cada primitivo:
+  `converted` (cópia em `vendor`, com o hash), `legacy` (o arquivo editado de
+  antes da cópia), `owned` (nosso a partir de um item do shadcn) ou `kit`
+  (feito pelo kit, sem item no shadcn). Arquivo novo em `src/primitives/` entra
+  no registro.
+- **Guarda.** O `registry.test.ts` reprova cópia editada à mão, `converted` sem
+  cópia, primitivo fora do registro e cópia órfã, com a mensagem do que
+  fazer. Roda no `check:fast` (quando a mudança toca `src/vendor/shadcn/` ou
+  `src/primitives/`), no `test:unit` e no gate.
+- **Legado.** Antes de **editar** um primitivo `legacy`, converta-o
+  (`make primitives:check NAME=<x>` mostra a diferença para o shadcn atual;
+  depois `make primitives:sync NAMES=<x>` e a nossa camada pela escada). Só
+  usar um legado, sem editá-lo, não obriga a converter.
+- **Primitivo novo do shadcn** entra por `make primitives:sync NAMES=<x>`, já
+  `converted`.
+- **Atualizar o shadcn**: `make primitives:check` diz o que mudou e marca o
+  que é `visual`. PR de sync com mudança `visual` leva capturas de antes e
+  depois (`make docs:shots`) e só é mesclado com o sim explícito do dono. O
+  roteiro passo a passo está na skill `shadcn-sync`.
+- **Receita de estilo.** Peça do kit nova ou reescrita guarda o visual numa
+  receita `cva` ao lado, `<peça>.styles.ts`, só com classes de token (uma
+  receita por parte, alinhada às `classNames`); o componente junta o
+  primitivo, a receita, os resolvedores do vocabulário (`surfaceProps`,
+  `densityClass`, `roundedClass`) e o comportamento.

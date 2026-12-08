@@ -18,6 +18,7 @@ demanda: **leia o guia antes de mexer na área dele**.
 | Bancada, skills do Storybook, página de revisão de UI     | [`docs/agents/storybook.md`](docs/agents/storybook.md)             |
 | Scripts da raiz, hooks, changeset, publicação, reextração | [`docs/agents/release.md`](docs/agents/release.md)                 |
 | Testes (o que testar e o que é proibido)                  | [`docs/testing-policy.md`](docs/testing-policy.md)                 |
+| Primitivos, cópia do shadcn, atualizar o shadcn           | skill `shadcn-sync` e a última seção de `componente-novo.md`       |
 
 ## Mapa do repositório
 
@@ -36,7 +37,7 @@ demanda: **leia o guia antes de mexer na área dele**.
 
 <!-- gerado:skills -->
 
-  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `release`, `tdd`, `test-stories`, `ui-review`, `write-stories`
+  `component-docs`, `diagnosticar`, `git-commit`, `git-workflow`, `impeccable`, `playwright-cli`, `release`, `shadcn-sync`, `tdd`, `test-stories`, `ui-review`, `write-stories`
 
 <!-- /gerado -->
 
@@ -46,8 +47,10 @@ demanda: **leia o guia antes de mexer na área dele**.
 
 Dentro de `packages/reactify/src/`: `components/<seção>/<nome>/` (a API do
 kit, com o componente e, quando há lógica, o teste), `primitives/`
-(peças sobre `@base-ui/react`, API pública), `foundations/` (tokens,
-tipografia, contraste, movimento, vocabulário), `styles/theme.css`, `lib/` e
+(a camada do kit sobre o shadcn, API pública), `vendor/shadcn/` (a cópia
+do shadcn que ela reexporta, gerada pelo `make primitives:sync`; não se
+edita), `foundations/` (tokens, tipografia, contraste, movimento,
+vocabulário), `styles/theme.css`, `lib/` e
 `hooks/` (internos, exceto o que `helpers.ts` e os `lib/…` de setup expõem),
 `storybook/` (blocos da vitrine para o Storybook do consumidor) e `test/`
 (utilitários de teste). As stories ficam em `apps/storybook/stories/<seção>/`;
@@ -211,8 +214,8 @@ porta é erro: não mude uma em um arquivo só.
 - **Qual Button e qual `cn`.** Código novo usa o Button de `components/actions`;
   `primitives/button` é o primitivo. `cn` vem de `lib/utils` (e de `helpers`
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo
-  trazido pelo `shadcn add` chega com `from "cn"`: troque o import antes de
-  commitar.
+  do shadcn entra por `make primitives:sync NAMES=<x>`, que já reescreve os
+  imports.
 - **Exemplos** (stories, exemplos do site, dados de teste, TSDoc) usam domínio genérico:
   pedidos, clientes, produtos, faturas, tarefas, entregas, estoque. Peça nova
   ou tocada ganha exemplos variados (com mídia, texto longo, vazio, muitos

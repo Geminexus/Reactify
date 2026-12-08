@@ -82,6 +82,13 @@ em [`site-de-docs.md`](site-de-docs.md)).
      empurra em `gh-pages` (o Pages segue em "Deploy from a branch");
   4. o site à mão: `workflow_dispatch` com `site_only` publica só o site da
      `main`, sem tocar no npm.
+- **PR de sync do shadcn com mudança visual.** O `make primitives:check` marca
+  como `visual` o primitivo cuja cópia do shadcn mudou numa classe. O PR que
+  traz essa mudança leva capturas de antes e depois (`make docs:shots`) e só é
+  mesclado com o sim explícito do dono, dado na hora, como o PR "Version
+  Packages": a permissão geral de mesclar PRs não o cobre. Mudança só de
+  estrutura ou comportamento segue o fluxo normal. O roteiro está na skill
+  `shadcn-sync`.
 - **Release local** (plano B, se o Actions falhar). Na `main` limpa e igual
   ao `origin/main`:
   1. `make release:changeset` em cada PR que muda o pacote;
