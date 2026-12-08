@@ -25,6 +25,7 @@ import { KitDefaults } from "./kit-defaults";
 import type { KitConfig, KitPreferencesConfig } from "./kit-config";
 import {
   applyRootState,
+  rootStateFootprint,
   resolveRootState,
   type KitSize,
   type KitVisualConfig,
@@ -508,7 +509,9 @@ function useRootState(
   const { size, density } = preferences;
   useLayoutEffect(() => {
     const next = resolveRootState({ config: visual, mobileBreakpoint, size, density });
-    applyRootState(next, previous.current, document.documentElement);
+    // Na primeira vez, o anterior é tudo o que o kit escreve: o provider assume o
+    // `<html>` e tira o que o script deixou e a config dele não tem.
+    applyRootState(next, previous.current ?? rootStateFootprint, document.documentElement);
     previous.current = next;
   }, [visual, mobileBreakpoint, size, density]);
   // Ao desmontar, remove tudo o que escreveu.

@@ -61,8 +61,9 @@ export function resolveRootState(input: RootStateInput): RootState {
     full: "2.5",
   };
   const config = input.config ?? {};
+  // O breakpoint de celular é um dos de cima da `base`; fora disso, `md`.
   const mobileBreakpoint =
-    input.mobileBreakpoint !== undefined && order.indexOf(input.mobileBreakpoint) !== -1
+    input.mobileBreakpoint !== undefined && order.indexOf(input.mobileBreakpoint) > 0
       ? input.mobileBreakpoint
       : "md";
   const vars: Record<string, string> = {};
@@ -102,6 +103,15 @@ export function resolveRootState(input: RootStateInput): RootState {
     return result;
   };
   const isScale = (item: unknown) => typeof item === "number" && Number.isFinite(item);
+  // Cor que o navegador recusa não vai ao `<html>`: uma `--brand` inválida apagaria
+  // a `--primary` (derivada dela). Sem `CSS.supports` (servidor), vale a string.
+  const isColor = (item: unknown) => {
+    if (typeof item !== "string" || item.trim() === "") return false;
+    const css = (
+      globalThis as { CSS?: { supports?: (property: string, value: string) => boolean } }
+    ).CSS;
+    return typeof css?.supports !== "function" || css.supports("color", item);
+  };
   const isDensity = (item: unknown) =>
     item === "default" || item === "comfortable" || item === "compact";
 
@@ -115,8 +125,8 @@ export function resolveRootState(input: RootStateInput): RootState {
     });
   }
 
-  if (config.brand !== undefined) vars["--brand"] = config.brand;
-  if (config.brandAccent !== undefined) vars["--brand-accent"] = config.brandAccent;
+  if (isColor(config.brand)) vars["--brand"] = config.brand as string;
+  if (isColor(config.brandAccent)) vars["--brand-accent"] = config.brandAccent as string;
   if (config.font?.sans !== undefined) vars["--font-sans"] = config.font.sans;
   if (config.font?.mono !== undefined) vars["--font-mono"] = config.font.mono;
   if (config.font?.display !== undefined) vars["--font-display"] = config.font.display;
@@ -145,6 +155,36 @@ export function resolveRootState(input: RootStateInput): RootState {
   if (input.theme !== undefined) state.theme = input.theme;
   return state;
 }
+
+/**
+ * Tudo o que `resolveRootState` pode escrever no `<html>` (valores vazios): o
+ * `previous` da primeira aplicação do provider, que assim assume o documento e
+ * tira o que o script da primeira pintura escreveu e a config do cliente não
+ * tem (uma cor que o navegador recusa, um valor que saiu). Fora das três
+ * funções autocontidas: só o provider o lê.
+ */
+export const rootStateFootprint: RootState = {
+  vars: Object.fromEntries(
+    [
+      ...["base", "sm", "md", "lg", "xl"].map((name) => "--kit-scale-" + name),
+      "--brand",
+      "--brand-accent",
+      "--font-sans",
+      "--font-mono",
+      "--font-display",
+      "--kit-radius-factor",
+    ].map((name) => [name, ""]),
+  ),
+  attrs: Object.fromEntries(
+    [
+      "data-radius",
+      "data-kit-density",
+      ...["sm", "md", "lg", "xl"].map((name) => "data-kit-density-" + name),
+      "data-size",
+      "data-density",
+    ].map((name) => [name, ""]),
+  ),
+};
 
 /**
  * Aplica o estado ao `<html>`: tira o que estava no `previous` e saiu do novo,
