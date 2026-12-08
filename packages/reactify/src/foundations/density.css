@@ -1,5 +1,6 @@
 /*
- * Densidade por CSS: altura de campo, respiro de linha e respiro de bloco.
+ * Densidade por CSS: altura de campo, respiro de linha, de bloco, de célula de
+ * tabela e do chip.
  *
  * Cada densidade tem as próprias variáveis (`--density-<densidade>-*`), e as
  * variáveis sem densidade no nome (`--density-field-height`...) dizem qual
@@ -24,14 +25,32 @@
   --density-default-field-height: calc(var(--spacing) * 11);
   --density-default-row-padding-y: calc(var(--spacing) * 2);
   --density-default-block-padding: calc(var(--spacing) * 6);
+  --density-default-cell-padding-y: calc(var(--spacing) * 3);
+  --density-default-actions-padding-y: calc(var(--spacing) * 2);
+  --density-default-chip-gap: calc(var(--spacing) * 1.5);
+  --density-default-chip-padding-x: calc(var(--spacing) * 2.5);
+  --density-default-chip-padding-y: calc(var(--spacing) * 1);
+  --density-default-chip-padding-end: calc(var(--spacing) * 1);
 
   --density-comfortable-field-height: calc(var(--spacing) * 12);
   --density-comfortable-row-padding-y: calc(var(--spacing) * 3);
   --density-comfortable-block-padding: calc(var(--spacing) * 8);
+  --density-comfortable-cell-padding-y: calc(var(--spacing) * 4);
+  --density-comfortable-actions-padding-y: calc(var(--spacing) * 3);
+  --density-comfortable-chip-gap: calc(var(--spacing) * 1.5);
+  --density-comfortable-chip-padding-x: calc(var(--spacing) * 3);
+  --density-comfortable-chip-padding-y: calc(var(--spacing) * 1.5 - 1px);
+  --density-comfortable-chip-padding-end: calc(var(--spacing) * 1.5);
 
   --density-compact-field-height: calc(var(--spacing) * 11);
   --density-compact-row-padding-y: calc(var(--spacing) * 1);
   --density-compact-block-padding: calc(var(--spacing) * 4);
+  --density-compact-cell-padding-y: calc(var(--spacing) * 2);
+  --density-compact-actions-padding-y: calc(var(--spacing) * 1);
+  --density-compact-chip-gap: calc(var(--spacing) * 1);
+  --density-compact-chip-padding-x: calc(var(--spacing) * 2);
+  --density-compact-chip-padding-y: calc(var(--spacing) * 0.5);
+  --density-compact-chip-padding-end: calc(var(--spacing) * 0.5);
 
   @variant md {
     --density-default-field-height: calc(var(--spacing) * 9);
@@ -45,6 +64,12 @@
   --density-field-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
   --density-block-padding: var(--density-default-block-padding);
+  --density-cell-padding-y: var(--density-default-cell-padding-y);
+  --density-actions-padding-y: var(--density-default-actions-padding-y);
+  --density-chip-gap: var(--density-default-chip-gap);
+  --density-chip-padding-x: var(--density-default-chip-padding-x);
+  --density-chip-padding-y: var(--density-default-chip-padding-y);
+  --density-chip-padding-end: var(--density-default-chip-padding-end);
 }
 
 /*
@@ -58,16 +83,34 @@
   --density-field-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
   --density-block-padding: var(--density-default-block-padding);
+  --density-cell-padding-y: var(--density-default-cell-padding-y);
+  --density-actions-padding-y: var(--density-default-actions-padding-y);
+  --density-chip-gap: var(--density-default-chip-gap);
+  --density-chip-padding-x: var(--density-default-chip-padding-x);
+  --density-chip-padding-y: var(--density-default-chip-padding-y);
+  --density-chip-padding-end: var(--density-default-chip-padding-end);
 }
 :where(:root)[data-kit-density="comfortable"] {
   --density-field-height: var(--density-comfortable-field-height);
   --density-row-padding-y: var(--density-comfortable-row-padding-y);
   --density-block-padding: var(--density-comfortable-block-padding);
+  --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
+  --density-actions-padding-y: var(--density-comfortable-actions-padding-y);
+  --density-chip-gap: var(--density-comfortable-chip-gap);
+  --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
+  --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
+  --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
 }
 :where(:root)[data-kit-density="compact"] {
   --density-field-height: var(--density-compact-field-height);
   --density-row-padding-y: var(--density-compact-row-padding-y);
   --density-block-padding: var(--density-compact-block-padding);
+  --density-cell-padding-y: var(--density-compact-cell-padding-y);
+  --density-actions-padding-y: var(--density-compact-actions-padding-y);
+  --density-chip-gap: var(--density-compact-chip-gap);
+  --density-chip-padding-x: var(--density-compact-chip-padding-x);
+  --density-chip-padding-y: var(--density-compact-chip-padding-y);
+  --density-chip-padding-end: var(--density-compact-chip-padding-end);
 }
 
 @variant sm {
@@ -75,18 +118,36 @@
     --density-field-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
+    --density-cell-padding-y: var(--density-default-cell-padding-y);
+    --density-actions-padding-y: var(--density-default-actions-padding-y);
+    --density-chip-gap: var(--density-default-chip-gap);
+    --density-chip-padding-x: var(--density-default-chip-padding-x);
+    --density-chip-padding-y: var(--density-default-chip-padding-y);
+    --density-chip-padding-end: var(--density-default-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-sm="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
+    --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-actions-padding-y: var(--density-comfortable-actions-padding-y);
+    --density-chip-gap: var(--density-comfortable-chip-gap);
+    --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
+    --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
+    --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-sm="compact"] {
     --density-field-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
+    --density-cell-padding-y: var(--density-compact-cell-padding-y);
+    --density-actions-padding-y: var(--density-compact-actions-padding-y);
+    --density-chip-gap: var(--density-compact-chip-gap);
+    --density-chip-padding-x: var(--density-compact-chip-padding-x);
+    --density-chip-padding-y: var(--density-compact-chip-padding-y);
+    --density-chip-padding-end: var(--density-compact-chip-padding-end);
   }
 }
 
@@ -95,18 +156,36 @@
     --density-field-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
+    --density-cell-padding-y: var(--density-default-cell-padding-y);
+    --density-actions-padding-y: var(--density-default-actions-padding-y);
+    --density-chip-gap: var(--density-default-chip-gap);
+    --density-chip-padding-x: var(--density-default-chip-padding-x);
+    --density-chip-padding-y: var(--density-default-chip-padding-y);
+    --density-chip-padding-end: var(--density-default-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-md="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
+    --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-actions-padding-y: var(--density-comfortable-actions-padding-y);
+    --density-chip-gap: var(--density-comfortable-chip-gap);
+    --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
+    --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
+    --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-md="compact"] {
     --density-field-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
+    --density-cell-padding-y: var(--density-compact-cell-padding-y);
+    --density-actions-padding-y: var(--density-compact-actions-padding-y);
+    --density-chip-gap: var(--density-compact-chip-gap);
+    --density-chip-padding-x: var(--density-compact-chip-padding-x);
+    --density-chip-padding-y: var(--density-compact-chip-padding-y);
+    --density-chip-padding-end: var(--density-compact-chip-padding-end);
   }
 }
 
@@ -115,18 +194,36 @@
     --density-field-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
+    --density-cell-padding-y: var(--density-default-cell-padding-y);
+    --density-actions-padding-y: var(--density-default-actions-padding-y);
+    --density-chip-gap: var(--density-default-chip-gap);
+    --density-chip-padding-x: var(--density-default-chip-padding-x);
+    --density-chip-padding-y: var(--density-default-chip-padding-y);
+    --density-chip-padding-end: var(--density-default-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-lg="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
+    --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-actions-padding-y: var(--density-comfortable-actions-padding-y);
+    --density-chip-gap: var(--density-comfortable-chip-gap);
+    --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
+    --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
+    --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-lg="compact"] {
     --density-field-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
+    --density-cell-padding-y: var(--density-compact-cell-padding-y);
+    --density-actions-padding-y: var(--density-compact-actions-padding-y);
+    --density-chip-gap: var(--density-compact-chip-gap);
+    --density-chip-padding-x: var(--density-compact-chip-padding-x);
+    --density-chip-padding-y: var(--density-compact-chip-padding-y);
+    --density-chip-padding-end: var(--density-compact-chip-padding-end);
   }
 }
 
@@ -135,18 +232,36 @@
     --density-field-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
+    --density-cell-padding-y: var(--density-default-cell-padding-y);
+    --density-actions-padding-y: var(--density-default-actions-padding-y);
+    --density-chip-gap: var(--density-default-chip-gap);
+    --density-chip-padding-x: var(--density-default-chip-padding-x);
+    --density-chip-padding-y: var(--density-default-chip-padding-y);
+    --density-chip-padding-end: var(--density-default-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-xl="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
+    --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-actions-padding-y: var(--density-comfortable-actions-padding-y);
+    --density-chip-gap: var(--density-comfortable-chip-gap);
+    --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
+    --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
+    --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
   }
 
   :where(:root)[data-kit-density-xl="compact"] {
     --density-field-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
+    --density-cell-padding-y: var(--density-compact-cell-padding-y);
+    --density-actions-padding-y: var(--density-compact-actions-padding-y);
+    --density-chip-gap: var(--density-compact-chip-gap);
+    --density-chip-padding-x: var(--density-compact-chip-padding-x);
+    --density-chip-padding-y: var(--density-compact-chip-padding-y);
+    --density-chip-padding-end: var(--density-compact-chip-padding-end);
   }
 }
 
@@ -155,16 +270,34 @@
   --density-field-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
   --density-block-padding: var(--density-default-block-padding);
+  --density-cell-padding-y: var(--density-default-cell-padding-y);
+  --density-actions-padding-y: var(--density-default-actions-padding-y);
+  --density-chip-gap: var(--density-default-chip-gap);
+  --density-chip-padding-x: var(--density-default-chip-padding-x);
+  --density-chip-padding-y: var(--density-default-chip-padding-y);
+  --density-chip-padding-end: var(--density-default-chip-padding-end);
 }
 
 [data-density="comfortable"] {
   --density-field-height: var(--density-comfortable-field-height);
   --density-row-padding-y: var(--density-comfortable-row-padding-y);
   --density-block-padding: var(--density-comfortable-block-padding);
+  --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
+  --density-actions-padding-y: var(--density-comfortable-actions-padding-y);
+  --density-chip-gap: var(--density-comfortable-chip-gap);
+  --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
+  --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
+  --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
 }
 
 [data-density="compact"] {
   --density-field-height: var(--density-compact-field-height);
   --density-row-padding-y: var(--density-compact-row-padding-y);
   --density-block-padding: var(--density-compact-block-padding);
+  --density-cell-padding-y: var(--density-compact-cell-padding-y);
+  --density-actions-padding-y: var(--density-compact-actions-padding-y);
+  --density-chip-gap: var(--density-compact-chip-gap);
+  --density-chip-padding-x: var(--density-compact-chip-padding-x);
+  --density-chip-padding-y: var(--density-compact-chip-padding-y);
+  --density-chip-padding-end: var(--density-compact-chip-padding-end);
 }

@@ -143,3 +143,27 @@ describe("Skeleton envoltório", () => {
     }
   });
 });
+
+describe("Skeleton preset table: densidade da subárvore", () => {
+  it("sem density, a célula lê a variável da subárvore", () => {
+    render(
+      <div data-density="compact">
+        <Skeleton preset="table" rows={1} columns={2} />
+      </div>,
+    );
+
+    expect(document.querySelector("tbody td")).toHaveClass("py-(--density-row-padding-y)");
+  });
+
+  it("com density, a célula lê a variável da densidade pedida", () => {
+    render(
+      <div data-density="compact">
+        <Skeleton preset="table" rows={1} columns={2} density="comfortable" />
+      </div>,
+    );
+
+    expect(document.querySelector("tbody td")).toHaveClass(
+      "py-(--density-comfortable-row-padding-y)",
+    );
+  });
+});

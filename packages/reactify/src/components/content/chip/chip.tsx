@@ -11,6 +11,7 @@ import { KitIcon } from "../../../lib/kit-icon";
 import {
   surfaceProps,
   type KitColor,
+  type DensityStep,
   type KitDensity,
   type KitVariant,
 } from "../../../foundations/vocabulary";
@@ -152,117 +153,177 @@ export const chipStates = [
 // Cada breakpoint repete a densidade com a variante dele (`md:`, `@kit-md:`):
 // texto inteiro no fonte, para o Tailwind gerar. Os degraus são do Chip, não
 // uma escala do `densityClass`.
-const chipDensityTables: ResponsiveTables<KitDensity> = {
+const chipDensityTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
-      compact: "gap-1 px-2 py-0.5",
-      default: "gap-1.5 px-2.5 py-1",
-      comfortable: "gap-1.5 px-3 py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "gap-(--density-chip-gap) px-(--density-chip-padding-x) py-(--density-chip-padding-y)",
+      compact:
+        "gap-(--density-compact-chip-gap) px-(--density-compact-chip-padding-x) py-(--density-compact-chip-padding-y)",
+      default:
+        "gap-(--density-default-chip-gap) px-(--density-default-chip-padding-x) py-(--density-default-chip-padding-y)",
+      comfortable:
+        "gap-(--density-comfortable-chip-gap) px-(--density-comfortable-chip-padding-x) py-(--density-comfortable-chip-padding-y)",
     },
     sm: {
-      compact: "sm:gap-1 sm:px-2 sm:py-0.5",
-      default: "sm:gap-1.5 sm:px-2.5 sm:py-1",
-      comfortable: "sm:gap-1.5 sm:px-3 sm:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "sm:gap-(--density-chip-gap) sm:px-(--density-chip-padding-x) sm:py-(--density-chip-padding-y)",
+      compact:
+        "sm:gap-(--density-compact-chip-gap) sm:px-(--density-compact-chip-padding-x) sm:py-(--density-compact-chip-padding-y)",
+      default:
+        "sm:gap-(--density-default-chip-gap) sm:px-(--density-default-chip-padding-x) sm:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "sm:gap-(--density-comfortable-chip-gap) sm:px-(--density-comfortable-chip-padding-x) sm:py-(--density-comfortable-chip-padding-y)",
     },
     md: {
-      compact: "md:gap-1 md:px-2 md:py-0.5",
-      default: "md:gap-1.5 md:px-2.5 md:py-1",
-      comfortable: "md:gap-1.5 md:px-3 md:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "md:gap-(--density-chip-gap) md:px-(--density-chip-padding-x) md:py-(--density-chip-padding-y)",
+      compact:
+        "md:gap-(--density-compact-chip-gap) md:px-(--density-compact-chip-padding-x) md:py-(--density-compact-chip-padding-y)",
+      default:
+        "md:gap-(--density-default-chip-gap) md:px-(--density-default-chip-padding-x) md:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "md:gap-(--density-comfortable-chip-gap) md:px-(--density-comfortable-chip-padding-x) md:py-(--density-comfortable-chip-padding-y)",
     },
     lg: {
-      compact: "lg:gap-1 lg:px-2 lg:py-0.5",
-      default: "lg:gap-1.5 lg:px-2.5 lg:py-1",
-      comfortable: "lg:gap-1.5 lg:px-3 lg:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "lg:gap-(--density-chip-gap) lg:px-(--density-chip-padding-x) lg:py-(--density-chip-padding-y)",
+      compact:
+        "lg:gap-(--density-compact-chip-gap) lg:px-(--density-compact-chip-padding-x) lg:py-(--density-compact-chip-padding-y)",
+      default:
+        "lg:gap-(--density-default-chip-gap) lg:px-(--density-default-chip-padding-x) lg:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "lg:gap-(--density-comfortable-chip-gap) lg:px-(--density-comfortable-chip-padding-x) lg:py-(--density-comfortable-chip-padding-y)",
     },
     xl: {
-      compact: "xl:gap-1 xl:px-2 xl:py-0.5",
-      default: "xl:gap-1.5 xl:px-2.5 xl:py-1",
-      comfortable: "xl:gap-1.5 xl:px-3 xl:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "xl:gap-(--density-chip-gap) xl:px-(--density-chip-padding-x) xl:py-(--density-chip-padding-y)",
+      compact:
+        "xl:gap-(--density-compact-chip-gap) xl:px-(--density-compact-chip-padding-x) xl:py-(--density-compact-chip-padding-y)",
+      default:
+        "xl:gap-(--density-default-chip-gap) xl:px-(--density-default-chip-padding-x) xl:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "xl:gap-(--density-comfortable-chip-gap) xl:px-(--density-comfortable-chip-padding-x) xl:py-(--density-comfortable-chip-padding-y)",
     },
   },
   container: {
     base: {
-      compact: "gap-1 px-2 py-0.5",
-      default: "gap-1.5 px-2.5 py-1",
-      comfortable: "gap-1.5 px-3 py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "gap-(--density-chip-gap) px-(--density-chip-padding-x) py-(--density-chip-padding-y)",
+      compact:
+        "gap-(--density-compact-chip-gap) px-(--density-compact-chip-padding-x) py-(--density-compact-chip-padding-y)",
+      default:
+        "gap-(--density-default-chip-gap) px-(--density-default-chip-padding-x) py-(--density-default-chip-padding-y)",
+      comfortable:
+        "gap-(--density-comfortable-chip-gap) px-(--density-comfortable-chip-padding-x) py-(--density-comfortable-chip-padding-y)",
     },
     sm: {
-      compact: "@kit-sm:gap-1 @kit-sm:px-2 @kit-sm:py-0.5",
-      default: "@kit-sm:gap-1.5 @kit-sm:px-2.5 @kit-sm:py-1",
-      comfortable: "@kit-sm:gap-1.5 @kit-sm:px-3 @kit-sm:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "@kit-sm:gap-(--density-chip-gap) @kit-sm:px-(--density-chip-padding-x) @kit-sm:py-(--density-chip-padding-y)",
+      compact:
+        "@kit-sm:gap-(--density-compact-chip-gap) @kit-sm:px-(--density-compact-chip-padding-x) @kit-sm:py-(--density-compact-chip-padding-y)",
+      default:
+        "@kit-sm:gap-(--density-default-chip-gap) @kit-sm:px-(--density-default-chip-padding-x) @kit-sm:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "@kit-sm:gap-(--density-comfortable-chip-gap) @kit-sm:px-(--density-comfortable-chip-padding-x) @kit-sm:py-(--density-comfortable-chip-padding-y)",
     },
     md: {
-      compact: "@kit-md:gap-1 @kit-md:px-2 @kit-md:py-0.5",
-      default: "@kit-md:gap-1.5 @kit-md:px-2.5 @kit-md:py-1",
-      comfortable: "@kit-md:gap-1.5 @kit-md:px-3 @kit-md:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "@kit-md:gap-(--density-chip-gap) @kit-md:px-(--density-chip-padding-x) @kit-md:py-(--density-chip-padding-y)",
+      compact:
+        "@kit-md:gap-(--density-compact-chip-gap) @kit-md:px-(--density-compact-chip-padding-x) @kit-md:py-(--density-compact-chip-padding-y)",
+      default:
+        "@kit-md:gap-(--density-default-chip-gap) @kit-md:px-(--density-default-chip-padding-x) @kit-md:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "@kit-md:gap-(--density-comfortable-chip-gap) @kit-md:px-(--density-comfortable-chip-padding-x) @kit-md:py-(--density-comfortable-chip-padding-y)",
     },
     lg: {
-      compact: "@kit-lg:gap-1 @kit-lg:px-2 @kit-lg:py-0.5",
-      default: "@kit-lg:gap-1.5 @kit-lg:px-2.5 @kit-lg:py-1",
-      comfortable: "@kit-lg:gap-1.5 @kit-lg:px-3 @kit-lg:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "@kit-lg:gap-(--density-chip-gap) @kit-lg:px-(--density-chip-padding-x) @kit-lg:py-(--density-chip-padding-y)",
+      compact:
+        "@kit-lg:gap-(--density-compact-chip-gap) @kit-lg:px-(--density-compact-chip-padding-x) @kit-lg:py-(--density-compact-chip-padding-y)",
+      default:
+        "@kit-lg:gap-(--density-default-chip-gap) @kit-lg:px-(--density-default-chip-padding-x) @kit-lg:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "@kit-lg:gap-(--density-comfortable-chip-gap) @kit-lg:px-(--density-comfortable-chip-padding-x) @kit-lg:py-(--density-comfortable-chip-padding-y)",
     },
     xl: {
-      compact: "@kit-xl:gap-1 @kit-xl:px-2 @kit-xl:py-0.5",
-      default: "@kit-xl:gap-1.5 @kit-xl:px-2.5 @kit-xl:py-1",
-      comfortable: "@kit-xl:gap-1.5 @kit-xl:px-3 @kit-xl:py-[calc(--spacing(1.5)-1px)]",
+      inherit:
+        "@kit-xl:gap-(--density-chip-gap) @kit-xl:px-(--density-chip-padding-x) @kit-xl:py-(--density-chip-padding-y)",
+      compact:
+        "@kit-xl:gap-(--density-compact-chip-gap) @kit-xl:px-(--density-compact-chip-padding-x) @kit-xl:py-(--density-compact-chip-padding-y)",
+      default:
+        "@kit-xl:gap-(--density-default-chip-gap) @kit-xl:px-(--density-default-chip-padding-x) @kit-xl:py-(--density-default-chip-padding-y)",
+      comfortable:
+        "@kit-xl:gap-(--density-comfortable-chip-gap) @kit-xl:px-(--density-comfortable-chip-padding-x) @kit-xl:py-(--density-comfortable-chip-padding-y)",
     },
   },
 };
 
 // Com o fechar, o lado final encolhe: o círculo do botão já dá o respiro.
-const chipClosableTables: ResponsiveTables<KitDensity> = {
+const chipClosableTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
-      compact: "pe-0.5",
-      default: "pe-1",
-      comfortable: "pe-1.5",
+      inherit: "pe-(--density-chip-padding-end)",
+      compact: "pe-(--density-compact-chip-padding-end)",
+      default: "pe-(--density-default-chip-padding-end)",
+      comfortable: "pe-(--density-comfortable-chip-padding-end)",
     },
     sm: {
-      compact: "sm:pe-0.5",
-      default: "sm:pe-1",
-      comfortable: "sm:pe-1.5",
+      inherit: "sm:pe-(--density-chip-padding-end)",
+      compact: "sm:pe-(--density-compact-chip-padding-end)",
+      default: "sm:pe-(--density-default-chip-padding-end)",
+      comfortable: "sm:pe-(--density-comfortable-chip-padding-end)",
     },
     md: {
-      compact: "md:pe-0.5",
-      default: "md:pe-1",
-      comfortable: "md:pe-1.5",
+      inherit: "md:pe-(--density-chip-padding-end)",
+      compact: "md:pe-(--density-compact-chip-padding-end)",
+      default: "md:pe-(--density-default-chip-padding-end)",
+      comfortable: "md:pe-(--density-comfortable-chip-padding-end)",
     },
     lg: {
-      compact: "lg:pe-0.5",
-      default: "lg:pe-1",
-      comfortable: "lg:pe-1.5",
+      inherit: "lg:pe-(--density-chip-padding-end)",
+      compact: "lg:pe-(--density-compact-chip-padding-end)",
+      default: "lg:pe-(--density-default-chip-padding-end)",
+      comfortable: "lg:pe-(--density-comfortable-chip-padding-end)",
     },
     xl: {
-      compact: "xl:pe-0.5",
-      default: "xl:pe-1",
-      comfortable: "xl:pe-1.5",
+      inherit: "xl:pe-(--density-chip-padding-end)",
+      compact: "xl:pe-(--density-compact-chip-padding-end)",
+      default: "xl:pe-(--density-default-chip-padding-end)",
+      comfortable: "xl:pe-(--density-comfortable-chip-padding-end)",
     },
   },
   container: {
     base: {
-      compact: "pe-0.5",
-      default: "pe-1",
-      comfortable: "pe-1.5",
+      inherit: "pe-(--density-chip-padding-end)",
+      compact: "pe-(--density-compact-chip-padding-end)",
+      default: "pe-(--density-default-chip-padding-end)",
+      comfortable: "pe-(--density-comfortable-chip-padding-end)",
     },
     sm: {
-      compact: "@kit-sm:pe-0.5",
-      default: "@kit-sm:pe-1",
-      comfortable: "@kit-sm:pe-1.5",
+      inherit: "@kit-sm:pe-(--density-chip-padding-end)",
+      compact: "@kit-sm:pe-(--density-compact-chip-padding-end)",
+      default: "@kit-sm:pe-(--density-default-chip-padding-end)",
+      comfortable: "@kit-sm:pe-(--density-comfortable-chip-padding-end)",
     },
     md: {
-      compact: "@kit-md:pe-0.5",
-      default: "@kit-md:pe-1",
-      comfortable: "@kit-md:pe-1.5",
+      inherit: "@kit-md:pe-(--density-chip-padding-end)",
+      compact: "@kit-md:pe-(--density-compact-chip-padding-end)",
+      default: "@kit-md:pe-(--density-default-chip-padding-end)",
+      comfortable: "@kit-md:pe-(--density-comfortable-chip-padding-end)",
     },
     lg: {
-      compact: "@kit-lg:pe-0.5",
-      default: "@kit-lg:pe-1",
-      comfortable: "@kit-lg:pe-1.5",
+      inherit: "@kit-lg:pe-(--density-chip-padding-end)",
+      compact: "@kit-lg:pe-(--density-compact-chip-padding-end)",
+      default: "@kit-lg:pe-(--density-default-chip-padding-end)",
+      comfortable: "@kit-lg:pe-(--density-comfortable-chip-padding-end)",
     },
     xl: {
-      compact: "@kit-xl:pe-0.5",
-      default: "@kit-xl:pe-1",
-      comfortable: "@kit-xl:pe-1.5",
+      inherit: "@kit-xl:pe-(--density-chip-padding-end)",
+      compact: "@kit-xl:pe-(--density-compact-chip-padding-end)",
+      default: "@kit-xl:pe-(--density-default-chip-padding-end)",
+      comfortable: "@kit-xl:pe-(--density-comfortable-chip-padding-end)",
     },
   },
 };
@@ -293,8 +354,9 @@ export const chipResponsiveProps = ["density"] as const;
  * linha do rótulo.
  *
  * `variant`, `color` e `density` aceitam padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Chip`). A densidade não segue o `data-density` do
- * ancestral: sem prop nem padrão, fica em `default`. Na mesma chave,
+ * `KitDefaults` (chave `Chip`). Sem prop nem padrão, a densidade é a da subárvore
+ * (`data-density` do ancestral, ou o `data-kit-density` do `<html>`; `default` sem
+ * nenhum). Na mesma chave,
  * `className` e `classNames` somam às da instância.
  *
  * Partes (`chipParts`): `prependIcon` e `appendIcon` (a casa de cada ícone),
@@ -304,14 +366,13 @@ export const chipResponsiveProps = ["density"] as const;
 export function Chip(allProps: ChipProps) {
   // Os padrões nunca trazem `plain` (o tipo da chave `Chip` o exclui): só a
   // instância clicável o usa, então ele passa por fora de `useKitDefaults`.
-  const defaults = useKitDefaults(
-    "Chip",
-    { ...allProps, variant: allProps.variant === "plain" ? undefined : allProps.variant },
-    { density: "default" },
-  );
+  const defaults = useKitDefaults("Chip", {
+    ...allProps,
+    variant: allProps.variant === "plain" ? undefined : allProps.variant,
+  });
   const {
     color: colorProp,
-    density = "default",
+    density,
     prependIcon,
     appendIcon,
     onClose,
@@ -333,15 +394,15 @@ export function Chip(allProps: ChipProps) {
     withoutBreakpoints(allProps.variant ?? defaults.variant, "Chip.variant", accepted) ?? "tonal";
   const color = withoutBreakpoints(colorProp, "Chip.color", accepted) ?? "neutral";
   const densityClassName = useResponsiveClasses(
-    density,
+    density ?? "inherit",
     chipDensityTables,
-    "default",
+    "inherit",
     "Chip.density",
   );
   const closableClassName = useResponsiveClasses(
-    closable ? density : undefined,
+    closable ? (density ?? "inherit") : undefined,
     chipClosableTables,
-    "default",
+    "inherit",
     "Chip.density",
   );
   const { messages, linkRenderer: renderLink } = useKit();
