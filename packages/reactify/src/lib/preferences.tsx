@@ -150,9 +150,19 @@ export function usePreferencesState(
     () => ({ theme: themeState.theme, size, density }),
     [themeState.theme, size, density],
   );
-  // Atualizado também dentro das trocas: duas chamadas no mesmo tick compõem.
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
+  // Duas trocas no mesmo tick compõem pelo `pending`, que só vale dentro do
+  // tick (limpo no próximo render e em microtask). Fora dele, compõe-se a partir
+  // do valor renderizado: o pai controlado que recusou uma troca não a vê voltar.
+  const pendingRef = useRef<KitPreferences | null>(null);
+  pendingRef.current = null;
+  const remember = useCallback((next: KitPreferences) => {
+    pendingRef.current = next;
+    queueMicrotask(() => {
+      if (pendingRef.current === next) pendingRef.current = null;
+    });
+  }, []);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -165,8 +175,11 @@ export function usePreferencesState(
         );
         return;
       }
-      const result: KitPreferences = { ...preferencesRef.current, [key]: next };
-      preferencesRef.current = result;
+      const result: KitPreferences = {
+        ...(pendingRef.current ?? preferencesRef.current),
+        [key]: next,
+      };
+      remember(result);
       if (!isControlled) {
         if (key === "theme") setTheme(next as KitTheme);
         else if (key === "size") {
@@ -179,7 +192,7 @@ export function usePreferencesState(
       }
       onChangeRef.current?.(result);
     },
-    [isControlled, setTheme, setSizeState, setDensityState, sizeKey, densityKey],
+    [isControlled, setTheme, setSizeState, setDensityState, sizeKey, densityKey, remember],
   );
 
   const defaultSize = defaults?.size;
@@ -190,7 +203,7 @@ export function usePreferencesState(
       size: defaultSize,
       density: defaultDensity,
     };
-    preferencesRef.current = result;
+    remember(result);
     if (!isControlled) {
       setTheme(defaultTheme);
       setSizeState(defaultSize ?? null);
@@ -212,6 +225,7 @@ export function usePreferencesState(
     themeKey,
     sizeKey,
     densityKey,
+    remember,
   ]);
 
   // `useTheme()` é uma visão da preferência `theme`: trocar por ele passa pelo

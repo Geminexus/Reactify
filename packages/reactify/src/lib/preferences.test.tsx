@@ -87,12 +87,17 @@ describe("preferenceStorageKeys", () => {
   // teste garante que os dois leem as mesmas chaves.
   it.each(cases)("o kitInit lê as mesmas chaves para (%s, %s)", (storageKey, themeStorageKey) => {
     const keys = preferenceStorageKeys(storageKey, themeStorageKey);
+    // Iscas nas chaves padrão: fora delas (prefixo ou `null`), o kitInit não pode lê-las.
+    window.localStorage.setItem("kit-theme", "light");
+    window.localStorage.setItem("kit-size", "small");
+    window.localStorage.setItem("kit-density", "comfortable");
     if (keys.theme) window.localStorage.setItem(keys.theme, "dark");
     if (keys.size) window.localStorage.setItem(keys.size, "large");
     if (keys.density) window.localStorage.setItem(keys.density, "compact");
     kitInit({ storageKey, themeStorageKey }, resolveRootState, applyRootState);
     const root = document.documentElement;
     expect(root.classList.contains("dark")).toBe(keys.theme !== null);
+    expect(root.classList.contains("light")).toBe(keys.theme === null);
     expect(root.getAttribute("data-size")).toBe(keys.size === null ? null : "large");
     expect(root.getAttribute("data-density")).toBe(keys.density === null ? null : "compact");
   });
@@ -170,6 +175,18 @@ describe("preferências da pessoa", () => {
     await userEvent.click(screen.getByText("reset"));
     expect(screen.getByText("size: none")).toBeTruthy();
     expect(error).not.toHaveBeenCalled();
+  });
+
+  it("pai controlado que recusou uma troca não a vê voltar na seguinte", async () => {
+    const onChange = vi.fn();
+    render(<Root config={{ value: {}, onChange }} />);
+    await userEvent.click(screen.getByText("grande"));
+    await userEvent.click(screen.getByText("compacta"));
+    expect(onChange).toHaveBeenLastCalledWith({
+      theme: "system",
+      size: undefined,
+      density: "compact",
+    });
   });
 
   it("duas trocas no mesmo tick não perdem a primeira", async () => {
