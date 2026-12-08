@@ -386,7 +386,7 @@ docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build
 # e o serve numa porta livre do container. É a verificação de fim de task
 # (~1 min a mais), imune ao dev compilando sob carga.
 SHOTS_ENV = -e PAGES="$(PAGES)" -e WIDTHS="$(WIDTHS)" -e THEMES="$(THEMES)" -e BASE="$(BASE)" \
-	-e FULL="$(FULL)" -e JOBS="$(JOBS)" -e WAIT="$(WAIT)"
+	-e FULL="$(FULL)" -e JOBS="$(JOBS)" -e WAIT="$(WAIT)" -e KIT_SIZE="$(KIT_SIZE)"
 docs\:shots: tools-image .cache ## Captura páginas do site em 390/820/1440, claro e escuro (PAGES="/componentes /comecar"; STATIC=1 sobre o build)
 	@test -n "$(PAGES)" || { echo 'uso: make docs:shots PAGES="/componentes/page /comecar"'; exit 1; }
 ifeq ($(STATIC),1)

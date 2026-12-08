@@ -92,7 +92,7 @@ dia:
   (sem esmaecimento, barra nem botão), miniatura do catálogo que estoura o
   quadro, contêiner (`@container`) encolhido sem largura (também dentro dos
   exemplos) e erro de console. Antes, espera o site
-  responder estável (`WAIT`, padrão 90 s); `STATIC=1` captura sobre o build
+  responder estável (`WAIT`, padrão 90 s); `KIT_SIZE=x-large` grava o tamanho da interface antes da página abrir; `STATIC=1` captura sobre o build
   estático, sem o dev (a verificação de fim de task, ~1 min); `make browser:cli ARGS="…"` é o
   navegador de agente para clicar, ler o snapshot e o console (skill
   `playwright-cli`; `make browser:down` no fim).
