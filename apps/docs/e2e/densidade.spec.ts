@@ -119,11 +119,18 @@ async function measure(
         return copy;
       };
       const mount = (parentDensity: string | undefined, copy: HTMLElement) => {
-        const parent = source.parentElement!;
-        const wrapper = document.createElement(parent.tagName === "TR" ? "tr" : "div");
+        // Célula de tabela precisa de `table > tbody > tr`; o resto vai num `div`.
+        const inTable = source.parentElement!.tagName === "TR";
+        const wrapper = document.createElement(inTable ? "table" : "div");
         if (parentDensity) wrapper.setAttribute("data-density", parentDensity);
-        wrapper.append(copy);
-        parent.append(wrapper);
+        if (inTable) {
+          const section = wrapper.appendChild(document.createElement("tbody"));
+          section.appendChild(document.createElement("tr")).append(copy);
+        } else {
+          wrapper.append(copy);
+        }
+        const host = inTable ? source.closest("table")!.parentElement! : source.parentElement!;
+        host.append(wrapper);
         return getComputedStyle(copy).paddingTop;
       };
       const result = {
