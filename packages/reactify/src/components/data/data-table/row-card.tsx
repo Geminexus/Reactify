@@ -114,7 +114,7 @@ export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectPr
   const labelId = useId();
 
   return (
-    <div className="hidden items-center gap-2 @max-2xl:flex">
+    <div className="hidden flex-wrap items-center gap-x-2 gap-y-1 @max-2xl:flex">
       <span id={labelId} className="shrink-0 text-ui text-muted-foreground">
         {messages.sortBy}
       </span>
@@ -128,7 +128,7 @@ export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectPr
           onSortChange({ id: raw.slice(0, cut), desc: raw.slice(cut + 1) === "desc" });
         }}
       >
-        <SelectTrigger aria-labelledby={labelId} className="h-11 min-w-0 flex-1 text-body">
+        <SelectTrigger aria-labelledby={labelId} className="h-11 min-w-48 flex-1 text-body">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -455,7 +455,8 @@ export function RowCard<R>({
               // O selo de estado não quebra: na tabela larga a coluna fica com o rótulo
               // inteiro e a tabela rola; no cartão, sem espaço ao lado do rótulo da
               // coluna, o selo desce inteiro para a linha de baixo.
-              column.type === "status" && "whitespace-nowrap @max-2xl:flex-wrap",
+              column.type === "status" &&
+                "whitespace-nowrap @max-2xl:flex-wrap @max-2xl:whitespace-normal",
               // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
               // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
               // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.

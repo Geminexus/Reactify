@@ -53,9 +53,12 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
 // rótulo longo (Entregas) leva mais que o curto (Mais), e cinco itens cabem
 // inteiros mesmo na tela de 360px. A largura do rótulo já reserva o negrito
 // (`BottomNavLabel`), então nada pula ao navegar. Só sem espaço nem para os
-// rótulos o texto corta com reticências; o nome acessível segue inteiro.
+// rótulos o texto corta com reticências; o nome acessível segue inteiro. O
+// texto do rótulo para de crescer em 14px (e a entrelinha em ~21px): nos
+// degraus grandes de tamanho, cinco rótulos escalados não cabem numa tela de
+// 390px, e a barra de atalhos é a peça que mais sofre com o crescimento.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-meta text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1 text-[length:min(var(--text-meta),0.875rem)] leading-[min(var(--text-meta--line-height),1.3333rem)] text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
