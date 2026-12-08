@@ -53,7 +53,7 @@ Tema, tamanho da interface e densidade são escolhas da pessoa: ficam gravadas n
   )}
 />
 
-Dentro do quadro do exemplo o tema segue o do site e não é gravado; num app, as três escolhas ficam gravadas. A escolha fica no `localStorage`, nas chaves `kit-theme`, `kit-size` e `kit-density` (o prefixo é o `storageKey` de `preferences`, padrão `kit`; quem já gravou o tema continua com ele). `storageKey: null` não grava nada. Para guardar no servidor, passe `preferences.value` e `preferences.onChange` com `storageKey: null`. `resetPreferences()` volta aos padrões e apaga as chaves.
+Dentro do quadro do exemplo o tema segue o do site e não é gravado; o tamanho e a densidade escolhidos ali ficam gravados no navegador e valem para o site de docs inteiro ("Voltar ao padrão" desfaz). Num app, as três escolhas ficam gravadas. A escolha fica no `localStorage`, nas chaves `kit-theme`, `kit-size` e `kit-density` (o prefixo é o `storageKey` de `preferences`, padrão `kit`; quem já gravou o tema continua com ele). `storageKey: null` não grava nada. Para guardar no servidor, passe `preferences.value` e `preferences.onChange` com `storageKey: null`. `resetPreferences()` volta aos padrões e apaga as chaves.
 
 <Details>
 <Summary>Quem vence a densidade</Summary>

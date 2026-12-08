@@ -34,7 +34,7 @@ export default function MarcaDoCliente() {
           Marca do kit
         </Button>
       </div>
-      <PedidoCard cliente={current?.name} />
+      <PedidoCard cliente={current?.name ?? "Marca padrão do kit"} />
       <p className="m-0 text-meta text-muted-foreground">
         marca em vigor <code className="font-mono">{config.brand ?? "padrão do kit"}</code>
       </p>
