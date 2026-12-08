@@ -80,10 +80,11 @@ export function resolveRootState(input: RootStateInput): RootState {
       const item = (value as Record<string, unknown>)[name];
       if (isValid(item)) map[name] = item;
     }
-    const keys = Object.keys(map);
-    if (keys.length === 0) return undefined;
+    if (Object.keys(map).length === 0) return undefined;
+    const raw = value as Record<string, unknown>;
+    const defined = Object.keys(raw).filter((name) => raw[name] !== undefined);
     const mobileAt = order.indexOf(mobileBreakpoint);
-    const onlyMobile = keys.length === 1 && keys[0] === "mobile";
+    const onlyMobile = defined.length === 1 && defined[0] === "mobile";
     const result: T[] = [];
     let previous: T = neutral;
     order.forEach((name, index) => {
