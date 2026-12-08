@@ -378,8 +378,10 @@ docs\:check: tools-image ## Confere MDX, exemplos e regiões do site sem o build
 # página longa também cortada em telas), e no fim a página vazia, a rolagem
 # lateral, a rolagem dupla, o corte, a rolagem sem sinal, a miniatura que
 # estoura o quadro e o erro de console. Antes, espera o site responder estável
-# (WAIT segundos, padrão 90). PAGES é obrigatório; WIDTHS, THEMES, BASE, FULL
-# e JOBS (capturas em paralelo, padrão 4) têm padrão.
+# (WAIT segundos, padrão 90). PAGES é obrigatório; WIDTHS, THEMES, BASE, FULL,
+# JOBS (capturas em paralelo, padrão 4) e KIT_SIZE (small, default, large ou
+# x-large: grava o tamanho da interface antes da página abrir e acrescenta o
+# degrau ao nome do arquivo; sem ele, o tamanho padrão) têm padrão.
 #
 # `STATIC=1` captura sobre o build estático, sem o dev: gera o site em
 # `apps/docs/build-shots` (pasta própria, sob trava: não pisa no `docs:build`)

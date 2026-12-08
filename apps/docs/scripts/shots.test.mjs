@@ -25,6 +25,15 @@ describe("shotName", () => {
     expect(shotName("/", 820, "light")).toBe("inicio--820-light.png");
     expect(shotName("/estilos/cor", 390, "dark", 2)).toBe("estilos-cor--390-dark-p2.png");
   });
+
+  it("marca o degrau de tamanho no nome, sem pisar na captura padrão", () => {
+    expect(shotName("/componentes/chip", 390, "light", undefined, "x-large")).toBe(
+      "componentes-chip--390-light-x-large.png",
+    );
+    expect(shotName("/componentes/chip", 390, "light", 2, "x-large")).toBe(
+      "componentes-chip--390-light-x-large-p2.png",
+    );
+  });
 });
 
 describe("staleTilesOf", () => {
