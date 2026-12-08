@@ -10,6 +10,9 @@ const read = (page: import("@playwright/test").Page) =>
     const get = (name: string) => style.getPropertyValue(name).trim();
     return {
       field: get("--density-field-height"),
+      row: get("--density-row-padding-y"),
+      defaultRow: get("--density-default-row-padding-y"),
+      compactRow: get("--density-compact-row-padding-y"),
       default: get("--density-default-field-height"),
       comfortable: get("--density-comfortable-field-height"),
       compact: get("--density-compact-field-height"),
@@ -53,8 +56,12 @@ test("data-kit-density-md vale a partir do md", async ({ page }) => {
   });
   const wide = await read(page);
   expect(wide.field).toBe(wide.compact);
+  expect(wide.row).toBe(wide.compactRow);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const narrow = await read(page);
   expect(narrow.field).toBe(narrow.default);
+  // No celular, a altura do campo é igual nas duas densidades: a linha discrimina.
+  expect(narrow.compactRow).not.toBe(narrow.defaultRow);
+  expect(narrow.row).toBe(narrow.defaultRow);
 });
