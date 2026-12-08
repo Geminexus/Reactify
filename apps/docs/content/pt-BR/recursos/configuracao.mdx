@@ -90,7 +90,7 @@ As duas últimas chegam às peças só por CSS, pelo `data-density` e pelo `data
 
 ### Guardar a configuração do app
 
-O kit não grava a configuração do app: quem quer lembrar a marca do último cliente grava no próprio armazenamento. No bootstrap, o app lê o que gravou e passa ao `createKit`; o `onConfigChange` avisa cada troca, com a config resultante e as chaves trocadas.
+O kit não grava a configuração do app: quem quer lembrar a marca do último cliente grava no próprio armazenamento. No bootstrap, o app lê o que gravou e passa ao `createKit`; o `onConfigChange` avisa cada troca, com a config resultante e as chaves trocadas. A config vem inteira, com os elementos React de `icons` e as funções: grave só as chaves visuais (`brand`, `brandAccent`, `radius`, `font`, `scale`, `density`).
 
 ```tsx file=examples/configuracao/bootstrap.tsx#bootstrap
 

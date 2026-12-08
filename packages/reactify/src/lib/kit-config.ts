@@ -8,6 +8,8 @@ import type { KitDefaults } from "./kit-defaults";
 import type { KitRadius, KitSize, KitVisualConfig } from "./kit-init";
 import type { KitProviderProps } from "./kit-provider";
 import type { KitMessages, KitMessagesByLocale } from "./messages";
+// Ciclo com `theme.tsx` (que importa daqui): seguro porque `kitThemes` só é lido
+// dentro de funções, nunca no topo do módulo. Não o use em constante de topo.
 import { kitThemes, type KitTheme } from "./theme";
 import type { ToasterProps } from "./toaster-host";
 
