@@ -266,8 +266,11 @@ export interface KitProviderProps {
    */
   kit?: KitConfig;
   /**
-   * Chamada a cada `updateConfig` e `resetConfig` com a config em vigor e as
-   * chaves trocadas. Não é chamada quando uma prop muda.
+   * Chamada pelo `updateConfig` e pelo `resetConfig` quando há chave trocada
+   * (patch vazio e reset sem trocas não chamam), com a config em vigor e as
+   * chaves trocadas. Não é chamada quando uma prop muda. A troca de uma chave
+   * é descartada quando muda o valor-base efetivo dela (a prop solta, ou o
+   * `kit` quando não há prop).
    */
   onConfigChange?: (config: KitConfig, changed: ReadonlyArray<keyof KitConfig>) => void;
   /**
@@ -417,8 +420,8 @@ export function KitProvider({
   return (
     <KitContext.Provider value={value}>
       <KitConfigProvider value={configState.value}>
-        <VisualConfigProvider value={configState.visual}>
-          {isRoot ? (
+        {isRoot ? (
+          <VisualConfigProvider value={configState.visual}>
             <AppPreferences
               config={effective.preferences ?? noPreferences}
               theme={theme}
@@ -426,10 +429,11 @@ export function KitProvider({
             >
               {content}
             </AppPreferences>
-          ) : (
-            content
-          )}
-        </VisualConfigProvider>
+          </VisualConfigProvider>
+        ) : (
+          // O aninhado não monta o contexto visual: herda o da raiz.
+          content
+        )}
       </KitConfigProvider>
     </KitContext.Provider>
   );
