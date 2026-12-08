@@ -217,7 +217,10 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
     }
   }
 
-  if (result.display !== undefined) {
+  if (result.display !== undefined && !isRecord(result.display)) {
+    warnOnce(`${label}: \`display\` precisa ser um objeto com \`mobileBreakpoint\`.`);
+    delete result.display;
+  } else if (result.display !== undefined) {
     const mobileBreakpoint = pickOption(
       label,
       "display.mobileBreakpoint",

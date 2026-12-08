@@ -93,6 +93,20 @@ describe("kitScript", () => {
       provider: { kit: createKit({ preferences: { value: { size: "small", theme: "dark" } } }) },
     },
     {
+      name: "controladas sem tema: o tema vem dos padrões",
+      storage: { "kit-theme": "light" },
+      script: {
+        config: createKit({
+          preferences: { value: { size: "small" }, defaults: { theme: "dark" } },
+        }),
+      },
+      provider: {
+        kit: createKit({
+          preferences: { value: { size: "small" }, defaults: { theme: "dark" } },
+        }),
+      },
+    },
+    {
       name: "storageKey null ignora o que está gravado",
       storage: { "kit-theme": "dark", "kit-size": "large" },
       script: { storageKey: null },

@@ -190,7 +190,10 @@ export function kitScript(options: KitScriptOptions = {}): string {
           ? null
           : preferences?.storageKey,
     themeStorageKey: options.themeStorageKey,
-    defaultTheme: pick("defaultTheme", options.defaultTheme, kitThemes) ?? fixed?.theme,
+    defaultTheme:
+      pick("defaultTheme", options.defaultTheme, kitThemes) ??
+      controlled?.theme ??
+      preferences?.defaults?.theme,
     defaultSize: pick("defaultSize", options.defaultSize, kitSizeOptions) ?? fixed?.size,
     defaultDensity:
       pick("defaultDensity", options.defaultDensity, kitDensityOptions) ?? fixed?.density,
