@@ -3,6 +3,7 @@
   "include": ["src/**/*.ts", "src/**/*.tsx", "build-env.d.ts"],
   "exclude": [
     "src/**/*.test.*",
+    "src/**/*.entry.ts",
     "src/**/*-examples.*",
     "src/**/*.fixture.*",
     "src/**/*.fixtures.*",

@@ -22,7 +22,7 @@ const setupLib = [
   "highlighter",
 ].join("|");
 const internalKitImport = {
-  regex: `^@geminexus/reactify/(?!(components|primitives|foundations|styles|storybook)(/|$)|helpers$|lib/(${setupLib})$)`,
+  regex: `^@geminexus/reactify/(?!(components|primitives|foundations|styles|storybook)(/|$)|helpers$|kit-init\\.js$|lib/(${setupLib})$)`,
   message:
     "Interno do kit sem caminho público: use o equivalente público (`helpers`, `lib/<setup>`…) ou teste no unitário do pacote.",
 };

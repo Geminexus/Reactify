@@ -53,6 +53,7 @@
       "types": "./dist/lib/kit-defaults.d.ts",
       "default": "./dist/lib/kit-defaults.js"
     },
+    "./kit-init.js": "./dist/kit-init.js",
     "./lib/theme": {
       "types": "./dist/lib/theme.d.ts",
       "default": "./dist/lib/theme.js"
@@ -109,7 +110,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "rm -rf dist && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/fix-dts-imports.mjs && node scripts/build-css.mjs",
+    "build": "rm -rf dist && vite build --config vite.lib.config.ts && vite build --config vite.init.config.ts && tsc -p tsconfig.build.json && node scripts/fix-dts-imports.mjs && node scripts/build-css.mjs",
     "prepublishOnly": "pnpm run build",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
