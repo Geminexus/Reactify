@@ -9,6 +9,8 @@
 @import "shadcn/tailwind.css";
 /* Cor, tipografia, raio, sombra e movimento. */
 @import "../foundations/tokens.css";
+/* Escala da UI (`--kit-scale`) por breakpoint, maior no celular. */
+@import "../foundations/scale.css";
 /* Breakpoints da tela e do contêiner (`md:`, `@kit-md:`), lidos também pelo JS. */
 @import "../foundations/breakpoints.css";
 /* Densidade por CSS (`data-density` num ancestral). */
