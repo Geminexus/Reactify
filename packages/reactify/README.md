@@ -56,29 +56,30 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
 
 ## Setup mínimo
 
-Marca, tema escuro e provider, em três trechos (o guia completo, com `locale`,
-`messages`, `currentPath`, `display` e Next.js, está em `AGENTS.md`):
+Configuração e provider, em dois trechos (o guia completo, com `locale`,
+`messages`, `currentPath`, `display`, a escala, as preferências da pessoa e a
+CSP, está em `AGENTS.md`):
 
-```css
-:root {
-  --brand: #087cf0;
-}
+```tsx
+// no <head>: aplica tema, tamanho e marca antes da primeira pintura
+import { KitScript } from "@geminexus/reactify";
+
+<KitScript />;
 ```
 
 ```tsx
-// no <head>: aplica o tema gravado antes da primeira pintura
-import { themeScript } from "@geminexus/reactify";
+import { KitProvider, createKit } from "@geminexus/reactify";
 
-<script dangerouslySetInnerHTML={{ __html: themeScript() }} />;
-```
+const kit = createKit({ brand: "#e11d48", radius: "md" });
 
-```tsx
-import { KitProvider } from "@geminexus/reactify";
-
-<KitProvider linkRenderer={linkRenderer} currentPath={pathname}>
+<KitProvider kit={kit} linkRenderer={linkRenderer} currentPath={pathname}>
   {app}
 </KitProvider>;
 ```
+
+Sem `createKit`, a marca também se escreve em CSS (`:root { --brand: #087cf0; }`).
+Abaixo do breakpoint do celular a UI fica cerca de 6,7% maior; `scale: 1`
+mantém o tamanho anterior.
 
 No Next.js, para o import pela raiz não carregar o pacote inteiro no dev:
 `experimental: { optimizePackageImports: ["@geminexus/reactify"] }`.
