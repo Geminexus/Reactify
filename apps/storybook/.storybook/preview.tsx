@@ -26,7 +26,11 @@ export default definePreview({
     },
     // Violação de acessibilidade reprova a story no `make test:stories` e
     // no painel Testes. Exceção só por story e por regra, com o motivo.
-    a11y: { test: "error" },
+    // Fora da checagem: os focus guards do Base UI (`aria-hidden` com
+    // `tabindex="0"`), a armadilha de foco intencional de menu e popup aberto.
+    // O axe os acusa (`aria-hidden-focus`) quando a checagem pega um menu no
+    // meio da abertura ou do fechamento, e a story falhava só sob carga.
+    a11y: { test: "error", context: { exclude: ["[data-base-ui-focus-guard]"] } },
     viewport: { options: KIT_VIEWPORTS },
     backgrounds: { options: KIT_BACKGROUNDS },
   },

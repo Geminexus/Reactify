@@ -189,8 +189,10 @@ export const AutocompleteOpcaoIndisponivel = meta.story({
     const option = await page.findByRole("option", { name: /Jogo de facas inox/ });
     await expect(option).toHaveAttribute("aria-disabled", "true");
     // O título esmaece; a descrição, com o motivo, fica com o contraste normal.
+    // Espera a lista terminar de entrar: no meio da animação a opacidade do
+    // popup ainda é menor que 1, e a medida sai errada sob carga.
+    await waitFor(() => expect(renderedOpacity(within(option).getByText(/sem estoque/))).toBe(1));
     await expect(renderedOpacity(within(option).getByText("Jogo de facas inox"))).toBe(0.5);
-    await expect(renderedOpacity(within(option).getByText(/sem estoque/))).toBe(1);
     await userEvent.keyboard("{Escape}");
   },
   parameters: {
