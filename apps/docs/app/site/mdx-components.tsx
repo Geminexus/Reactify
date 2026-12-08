@@ -89,7 +89,10 @@ export const mdxComponents: MDXComponents = {
   ol: (props) => <ol className="my-3 flex list-decimal flex-col gap-1 ps-6 text-body" {...props} />,
   strong: (props) => <strong className="font-semibold" {...props} />,
   code: (props) => (
-    <code className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em]" {...props} />
+    <code
+      className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em] break-words"
+      {...props}
+    />
   ),
   pre: Pre,
   table: ScrollTable,

@@ -35,6 +35,10 @@ Escolha pelo que o texto é, não pelo tamanho: `text-title` é o título de uma
 - `text-caption` é só para carimbo de estado e cabeçalho de coluna.
 - A escala não remapeia `text-xs` nem `text-sm` do Tailwind: use os papéis.
 
+## Escala da UI
+
+Os papéis seguem o tamanho da UI: abaixo do breakpoint do celular o texto cresce cerca de 6,7% (o `text-body` de 15px vira 16px) e a pessoa escolhe um degrau por cima (`small` a `x-large`). O Tailwind (`text-sm`, `text-lg`) escala junto, sem o `font-size` do `html` mudar. Veja [Configuração](/recursos/configuracao#escala).
+
 ## Números
 
 Valor, contagem, preço e duração usam `tabular-nums`: os dígitos têm a mesma largura, e uma coluna de valores alinha sem pular quando o número muda. As peças do kit já aplicam nos valores que mostram; no texto do app, ponha a classe onde há número que muda ou que se compara.
