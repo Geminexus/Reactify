@@ -111,6 +111,7 @@ describe("createKit", () => {
   it("`mobile` misturado a outros breakpoints avisa e sai", () => {
     const spy = spyError();
     expect(createKit({ scale: { md: 1.2, mobile: 0.9 } })).toEqual({ scale: { md: 1.2 } });
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0]?.[0]).toContain("só vale sozinho");
   });
 
@@ -121,5 +122,13 @@ describe("createKit", () => {
     } as unknown as KitConfig);
     expect(spy).toHaveBeenCalledTimes(2);
     expect(result).toEqual({ preferences: { value: { theme: "dark" } } });
+  });
+
+  it("valor sem protótipo na mensagem não lança", () => {
+    vi.stubGlobal("CSS", fakeCss);
+    const spy = spyError();
+    const bare = Object.create(null) as unknown;
+    expect(() => createKit({ brand: bare } as unknown as KitConfig)).not.toThrow();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });
