@@ -32,9 +32,9 @@ const heightOf = (width) => (width <= 480 ? 844 : width <= 1024 ? 1180 : 900);
 const MAX_HEIGHT = 16_000;
 
 /** Nome do arquivo: o caminho vira slug (`/componentes/page` → `componentes-page`). */
-export function shotName(page, width, theme, part) {
+export function shotName(page, width, theme, part, size) {
   const slug = page.replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9]+/gi, "-") || "inicio";
-  return `${slug}--${width}-${theme}${part ? `-p${part}` : ""}.png`;
+  return `${slug}--${width}-${theme}${size ? `-${size}` : ""}${part ? `-p${part}` : ""}.png`;
 }
 
 /**
@@ -43,8 +43,8 @@ export function shotName(page, width, theme, part) {
  * encolheu deixaria as telas do fim de uma versão antiga na pasta, e quem a lê
  * tomaria a imagem velha por defeito atual.
  */
-export function staleTilesOf(files, page, width, theme) {
-  const prefix = shotName(page, width, theme).replace(/\.png$/, "-p");
+export function staleTilesOf(files, page, width, theme, size) {
+  const prefix = shotName(page, width, theme, undefined, size).replace(/\.png$/, "-p");
   return files.filter(
     (file) => file.startsWith(prefix) && /^\d+\.png$/.test(file.slice(prefix.length)),
   );
@@ -166,6 +166,8 @@ function clipped() {
     const style = globalThis.getComputedStyle(element);
     if (!["hidden", "clip"].includes(style.overflowX)) continue;
     if (element.closest("[data-slot=truncated-text]")) continue;
+    // Invisível (a cópia em negrito que só reserva largura): não há texto à vista.
+    if (style.visibility === "hidden") continue;
     // O quadro da miniatura tem teste próprio (`overflowingThumbnails`).
     if (element.getAttribute("data-slot") === "thumbnail-frame") continue;
     if (element.getClientRects().length === 0) continue;
@@ -309,6 +311,9 @@ async function waitForFrames(tab) {
   }
 }
 
+// O degrau de tamanho da captura (`KIT_SIZE`), já validado no `main`.
+const kitSize = process.env.KIT_SIZE || undefined;
+
 async function capture(browser, { base, page, width, theme, fullPage, outDir }) {
   const screen = heightOf(width);
   const context = await browser.newContext({
@@ -376,15 +381,15 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
       Math.max(total, await tab.evaluate(() => globalThis.document.documentElement.scrollHeight)),
       MAX_HEIGHT,
     );
-    const file = path.join(outDir, shotName(page, width, theme));
-    for (const stale of staleTilesOf(readdirSync(outDir), page, width, theme)) {
+    const file = path.join(outDir, shotName(page, width, theme, undefined, kitSize));
+    for (const stale of staleTilesOf(readdirSync(outDir), page, width, theme, kitSize)) {
       rmSync(path.join(outDir, stale), { force: true });
     }
     await tab.screenshot({ path: file, fullPage });
     const tiles = fullPage ? tilesOf(total, screen) : [];
     for (const [index, tile] of tiles.entries()) {
       await tab.screenshot({
-        path: path.join(outDir, shotName(page, width, theme, index + 1)),
+        path: path.join(outDir, shotName(page, width, theme, index + 1, kitSize)),
         fullPage: true,
         clip: { x: 0, y: tile.y, width, height: tile.height },
       });
@@ -410,6 +415,10 @@ async function main() {
   const pages = list(process.env.PAGES, []);
   if (pages.length === 0) {
     console.error('uso: make docs:shots PAGES="/componentes/page /comecar"');
+    process.exit(1);
+  }
+  if (kitSize && !["small", "default", "large", "x-large"].includes(kitSize)) {
+    console.error(`KIT_SIZE inválido: "${kitSize}". Use small, default, large ou x-large.`);
     process.exit(1);
   }
   const widths = list(process.env.WIDTHS, ["390", "820", "1440"]).map(Number);
