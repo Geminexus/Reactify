@@ -1,5 +1,11 @@
 # @geminexus/reactify
 
+## 0.1.1
+
+### Patch Changes
+
+- e949c95: Primitivos passam a ser uma camada sobre a cópia do shadcn, sem mudança de API nem de visual.
+
 ## 0.1.0
 
 Primeira versão pública do kit de UI para React: componentes, tema e vitrine, prontos para qualquer app. Tudo sai de `@geminexus/reactify`; os primitivos ficam em `@geminexus/reactify/primitives`.
