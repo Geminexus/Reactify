@@ -94,7 +94,8 @@ da raiz (o aninhado avisa e ignora).
 
 - **Trocar com o app rodando**: `const { config, updateConfig, resetConfig } =
 useKitConfig()`; `updateConfig({ brand: tenant.color, radius: "lg" })`
-  mescla por chave, vale até a prop mudar e vai direto ao `<html>`, sem
+  mescla por chave, vale até o valor-base efetivo da chave mudar (a prop solta ou, sem prop, o
+  `kit`), `undefined` no patch remove a troca da chave, e vai direto ao `<html>`, sem
   recarregar e sem `nonce`. `onConfigChange(config, changed)` no provider
   avisa cada troca.
 - **O kit não grava a config do app; o app intercepta.** Receita: no

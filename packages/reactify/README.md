@@ -45,8 +45,8 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
   teal (`--brand-accent`) é só para marca pequena decorativa e se troca do
   mesmo jeito.
 - Sem tema gravado, a página pinta no claro até o React montar: para sair no
-  tema certo, ponha `themeScript()` (de `@geminexus/reactify/lib/theme`) num
-  `<script>` do `<head>`.
+  tema certo, ponha o `<KitScript />` (de `@geminexus/reactify`; o `themeScript()` segue
+  valendo só para o tema) no `<head>`.
 - As fontes (Inter e JetBrains Mono, pelos pacotes
   `@fontsource-variable/*`) ficam fora do tema: sem os dois `@import` delas, o
   texto usa a fonte do sistema.

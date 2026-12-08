@@ -17,6 +17,7 @@ function saveVisual({ brand, radius }: KitConfig) {
 }
 
 // #region kit
+// No bootstrap do app, uma vez: o que ele gravou vence o padrão.
 const kit = createKit({
   ...base,
   brand: "#b45309",
@@ -26,15 +27,14 @@ const kit = createKit({
     storageKey: "kit",
     defaults: { theme: "system" satisfies KitPreferences["theme"] },
   },
+  ...readSaved(),
 });
 // #endregion
 
 // #region bootstrap
 export function Root({ children }: { children: ReactNode }) {
-  // No bootstrap do app: o que ele gravou vence o padrão do `createKit`.
-  const saved = readSaved();
   return (
-    <KitProvider kit={{ ...kit, ...saved }} onConfigChange={saveVisual}>
+    <KitProvider kit={kit} onConfigChange={saveVisual}>
       {children}
     </KitProvider>
   );

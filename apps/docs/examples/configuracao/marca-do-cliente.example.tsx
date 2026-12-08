@@ -1,5 +1,4 @@
 import { Button, useKitConfig } from "@geminexus/reactify";
-import { useState } from "react";
 
 import { PedidoCard } from "./pedido-card";
 
@@ -13,16 +12,16 @@ export default function MarcaDoCliente() {
   // #region update
   const { config, updateConfig, resetConfig } = useKitConfig();
   // #endregion
-  const [customer, setCustomer] = useState(customers[0].name);
+  // O cliente em vigor sai da marca da config: o reset volta a nenhum.
+  const current = customers.find((item) => item.brand === config.brand);
   return (
     <div className="flex w-full flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-2">
         {customers.map((item) => (
           <Button
             key={item.name}
-            variant={item.name === customer ? "flat" : "outlined"}
+            variant={item.name === current?.name ? "flat" : "outlined"}
             onClick={() => {
-              setCustomer(item.name);
               // #region tenant
               updateConfig({ brand: item.brand, radius: "lg" });
               // #endregion
@@ -35,7 +34,7 @@ export default function MarcaDoCliente() {
           Marca do kit
         </Button>
       </div>
-      <PedidoCard cliente={customer} />
+      <PedidoCard cliente={current?.name} />
       <p className="m-0 text-meta text-muted-foreground">
         marca em vigor <code className="font-mono">{config.brand ?? "padrão do kit"}</code>
       </p>
