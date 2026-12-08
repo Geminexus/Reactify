@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { createKit, type KitConfig } from "./kit-config";
+
+function spyError() {
+  return vi.spyOn(console, "error").mockImplementation(() => {});
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+// O jsdom não traz `CSS.supports`: simula só o que os testes de cor precisam.
+const fakeCss = {
+  supports: (_property: string, value: string) => /^(#[0-9a-f]{3,8}|red)$/i.test(value),
+};
+
+describe("createKit", () => {
+  it("devolve a config igual quando tudo é válido", () => {
+    vi.stubGlobal("CSS", fakeCss);
+    const spy = spyError();
+    const config: KitConfig = {
+      brand: "#e11d48",
+      radius: "lg",
+      font: { sans: "Inter, sans-serif" },
+      scale: { base: 1, md: 1.2 },
+      density: { mobile: "compact" },
+      preferences: { storageKey: null, defaults: { size: "large", theme: "dark" } },
+    };
+    expect(createKit(config)).toEqual(config);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("cor inválida avisa citando a chave e remove a chave", () => {
+    vi.stubGlobal("CSS", fakeCss);
+    const spy = spyError();
+    const result = createKit({ brand: "azulzinho", radius: "md" });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]?.[0]).toMatch(/`brand`.*cor CSS/);
+    expect(result).toEqual({ radius: "md" });
+  });
+
+  it("escala fora de 0,5 a 2 avisa e remove", () => {
+    const spy = spyError();
+    expect(createKit({ scale: 3 })).toEqual({});
+    expect(createKit({ scale: { md: 0.2 } })).toEqual({});
+    expect(spy).toHaveBeenCalledTimes(2);
+    for (const call of spy.mock.calls) expect(call[0]).toContain("entre 0,5 e 2");
+  });
+
+  it("chave de breakpoint desconhecida lista as aceitas", () => {
+    const spy = spyError();
+    const result = createKit({ scale: { tablet: 1 } } as unknown as KitConfig);
+    expect(spy.mock.calls[0]?.[0]).toContain("base, sm, md, lg, xl, mobile");
+    expect(result).toEqual({});
+  });
+
+  it("raio inválido lista as opções", () => {
+    const spy = spyError();
+    const result = createKit({ radius: "xl" } as unknown as KitConfig);
+    expect(spy.mock.calls[0]?.[0]).toContain("none, sm, md, lg, full");
+    expect(result).toEqual({});
+  });
+
+  it("densidade inválida avisa e remove", () => {
+    const spy = spyError();
+    const result = createKit({ density: "tiny" } as unknown as KitConfig);
+    expect(spy.mock.calls[0]?.[0]).toContain("default, comfortable, compact");
+    expect(result).toEqual({});
+  });
+
+  it("fonte que não é texto avisa e remove só a entrada", () => {
+    const spy = spyError();
+    const result = createKit({ font: { sans: "Inter", mono: 12 } } as unknown as KitConfig);
+    expect(spy.mock.calls[0]?.[0]).toContain("font.mono");
+    expect(result).toEqual({ font: { sans: "Inter" } });
+  });
+
+  it("padrões de preferência inválidos avisam e saem", () => {
+    const spy = spyError();
+    const result = createKit({
+      preferences: { defaults: { size: "huge", density: "tiny", theme: "blue" } },
+    } as unknown as KitConfig);
+    expect(spy).toHaveBeenCalledTimes(3);
+    expect(result).toEqual({ preferences: { defaults: {} } });
+  });
+
+  it("sem CSS.supports, não rejeita a cor", () => {
+    const spy = spyError();
+    vi.stubGlobal("CSS", undefined);
+    try {
+      expect(createKit({ brandAccent: "qualquer" })).toEqual({ brandAccent: "qualquer" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("tipos fechados", () => {
+    spyError();
+    // @ts-expect-error raio fora das opções
+    createKit({ radius: "xl" });
+    // @ts-expect-error tamanho fora das opções
+    createKit({ preferences: { defaults: { size: "huge" } } });
+  });
+});
