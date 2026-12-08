@@ -79,17 +79,19 @@ export type KitColor = KitTone | KitCssColor;
 /**
  * Altura e espaçamento. `default` é o tamanho atual do kit.
  *
- * A densidade chega por duas vias:
- * - **Padrões do React** (`KitProvider defaults` e `KitDefaults`): valem em
- *   toda peça com `density`.
- * - **`data-density` num ancestral** (`foundations/density.css`, sem React):
- *   vale só nas peças que leem as variáveis de `densityClass` (campos com
- *   moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React
- *   definem a densidade. A prop ou o padrão vencem o atributo.
+ * Precedência, da mais forte à mais fraca: a prop `density` da peça; o
+ * `KitDefaults` da árvore (e os `defaults` de um `KitProvider` aninhado); a
+ * preferência da pessoa (`useKitPreferences`, `data-density` no `<html>`); a
+ * `density` do `createKit` e o `defaults.global.density` do `KitProvider` da
+ * raiz, que vão só por CSS (`data-kit-density` no `<html>`, sem render).
+ * Um `data-density` num ancestral (`foundations/density.css`) troca a
+ * subárvore, também sem React.
  *
- * `DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`
- * `preset="table"`) têm degraus próprios e seguem só a prop e os padrões do
- * React; sem eles, ficam no padrão do componente.
+ * Sem prop nem `KitDefaults`, a peça lê as variáveis da subárvore: campos com
+ * moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`,
+ * `Alert`, `Pagination`, `ButtonToggle` e o `Skeleton preset="table"`. A
+ * `List` em linhas, sem densidade nenhuma, fica no `comfortable`. Os
+ * `Skeleton` `list` e `card` não seguem a subárvore: ficam no `default`.
  *
  * Nas peças, `density` aceita valor por breakpoint (`{ base: "compact", md:
  * "default" }`, `{ mobile: "compact" }`), resolvido por CSS (`densityClass`).
@@ -359,8 +361,7 @@ export interface DensityClassOptions {
   /**
    * O padrão da peça: vale acima do breakpoint de celular com `{ mobile: v }`
    * e, num objeto sem `base`, abaixo do primeiro breakpoint dado. Padrão: a
-   * densidade da subárvore (`inherit`); na escala `control`, `default` (lá o
-   * `inherit` avisa em dev e vira `default`).
+   * densidade da subárvore (`inherit`).
    */
   fallback?: DensityStep;
   /** A origem do valor nos avisos de dev (`"Card.density"`). */
@@ -372,8 +373,7 @@ export interface DensityClassOptions {
  *
  * `undefined` segue a densidade da subárvore (`data-density` num ancestral;
  * `default` sem nenhum): é o que a peça usa quando nem a prop `density` nem um
- * padrão do React (`KitDefaults`) a definem. A escala `control` não lê a
- * subárvore: sem densidade, vale a `default`.
+ * padrão do React (`KitDefaults`) a definem, em toda escala.
  *
  * Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido
  * por CSS: uma classe por breakpoint, lida de tabelas estáticas (`md:` na tela,
@@ -392,15 +392,7 @@ export function densityClass(
   scale: KitDensityScale,
   options: DensityClassOptions = {},
 ): string {
-  const { scope = "screen" } = options;
-  let { fallback = scale === "control" ? "default" : "inherit" } = options;
-  if (scale === "control" && fallback === "inherit") {
-    warnOnce(
-      "densityClass: a escala `control` não segue a densidade da subárvore; " +
-        "o `fallback` `inherit` virou `default`.",
-    );
-    fallback = "default";
-  }
+  const { scope = "screen", fallback = "inherit" } = options;
   const tables = densityTables[scale];
   if (density === undefined) return tables[scope].base[fallback] ?? "";
   // O mesmo laço do `responsiveClasses`, sem trazer o módulo dele (que lê o

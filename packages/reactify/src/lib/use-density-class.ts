@@ -9,11 +9,12 @@ import {
 } from "../foundations/vocabulary";
 
 /**
- * O padrão das peças que seguem a densidade da subárvore (`Card`, `ListItem`),
- * para o `pieceDefaults` do `useKitDefaults`: no `{ mobile: v }` da instância,
- * é o que vale acima do breakpoint de celular quando o `KitDefaults` não tem
- * valor ali. Só o `densityClass` (escalas `field`, `row`, `block`) e a tabela
- * da variável do Card o entendem; não passe a outra peça.
+ * O padrão das peças que seguem a densidade da subárvore (`Card`, `ListItem`,
+ * `Alert`, `Pagination`, `ButtonToggle`...), para o `pieceDefaults` do
+ * `useKitDefaults`: no `{ mobile: v }` da instância, é o que vale acima do
+ * breakpoint de celular quando o `KitDefaults` não tem valor ali. Só o
+ * `densityClass` e as tabelas com a linha `inherit` o entendem; não passe a
+ * peça cuja tabela não a tem.
  */
 export const SUBTREE_DENSITY = "inherit" as DensityStep as KitDensity;
 

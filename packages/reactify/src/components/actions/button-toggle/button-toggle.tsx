@@ -12,7 +12,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { buttonStyle } from "../button/button";
 import { ReasonItem, reasonItemClass, reasonItemProps } from "../button/button-parts";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
-import { useDensityClass } from "../../../lib/use-density-class";
+import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
@@ -116,7 +116,9 @@ export interface ButtonToggleProps
   rounded?: KitRounded;
   /**
    * Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou
-   * `comfortable`. Aceita valor por breakpoint (`{ base: "compact", md:
+   * `comfortable`. Sem a prop nem padrão (`KitDefaults`), segue a densidade da
+   * subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`;
+   * `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md:
    * "default" }`), resolvido por CSS.
    */
   density?: Responsive<KitDensity>;
@@ -310,14 +312,14 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     variant: variantProp,
     color: colorProp,
     rounded,
-    density = "default",
+    density,
     disabled: disabledProp,
     className,
     classNames,
     ref,
     onScroll,
     ...rest
-  } = useKitDefaults("ButtonToggle", allProps, { density: "default" });
+  } = useKitDefaults("ButtonToggle", allProps, { density: SUBTREE_DENSITY });
   // O trilho é quem rola: a medida do estouro sai dele, e o `ref` de quem usa
   // fica na raiz (a moldura).
   const [track, setTrack] = useState<HTMLDivElement | null>(null);
@@ -327,12 +329,13 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
   const variant = withoutBreakpoints(variantProp, "ButtonToggle.variant", accepted) ?? "outlined";
   const color = withoutBreakpoints(colorProp, "ButtonToggle.color", accepted) ?? "primary";
   const disabled = withoutBreakpoints(disabledProp, "ButtonToggle.disabled", accepted) ?? false;
-  const byBreakpoint = typeof density === "object";
-  // Por breakpoint, a altura de controle da tabela comum da densidade; o valor
-  // simples fica no `size` do botão.
-  const responsiveDensity = useDensityClass(density, "control", "ButtonToggle.density", "default");
-  const densityClassName = byBreakpoint ? responsiveDensity : "";
-  const fixedDensity: KitDensity = byBreakpoint ? "default" : density;
+  // Por breakpoint ou sem densidade, a altura de controle da tabela comum da
+  // densidade (sem ela, as variáveis da subárvore); o valor simples fica no
+  // `size` do botão.
+  const fixed = typeof density === "string";
+  const responsiveDensity = useDensityClass(density, "control", "ButtonToggle.density");
+  const densityClassName = fixed ? "" : responsiveDensity;
+  const fixedDensity: KitDensity = fixed ? density : "default";
   // Só o objeto assina a tela (valor simples não renderiza de novo no breakpoint).
   const iconOnly =
     useResponsiveValue(iconOnlyProp, { fallback: false, label: "ButtonToggle.iconOnly" }) ?? false;

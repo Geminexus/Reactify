@@ -181,3 +181,116 @@ test("a célula da DataTable sem density segue o data-density do ancestral", asy
   expect(pad.explicit).toBe(pad.compact);
   expect(pad.compact).not.toBe(pad.comfortable);
 });
+
+// Pagination, Alert, ButtonToggle e List sem `density` seguem a densidade do
+// `<html>` (`data-kit-density`, que o `KitProvider` da raiz escreve a partir de
+// `defaults.global.density`): a medida real de cada peça, sem e com o atributo,
+// comparada à variável da densidade (resolvida numa sonda no mesmo quadro).
+async function followHtml(
+  page: import("@playwright/test").Page,
+  selector: string,
+  inherit: string,
+  property: "height" | "paddingTop" | "fontSize",
+  variable: string,
+) {
+  const deadline = Date.now() + 15_000;
+  for (;;) {
+    for (const frame of page.frames()) {
+      const result = await frame
+        .evaluate(
+          ({ selector, inherit, property, variable }) => {
+            const source = [...document.querySelectorAll<HTMLElement>(selector)].find((element) =>
+              element.className.split(" ").includes(inherit),
+            );
+            if (!source) return null;
+            const html = document.documentElement;
+            const probe = document.createElement("div");
+            document.body.append(probe);
+            const resolve = (density: string) => {
+              probe.style[property] = `var(${variable.replace("{d}", density)})`;
+              return getComputedStyle(probe)[property];
+            };
+            const read = (density: string | null) => {
+              if (density) html.setAttribute("data-kit-density", density);
+              else html.removeAttribute("data-kit-density");
+              return getComputedStyle(source)[property];
+            };
+            const result = {
+              none: read(null),
+              compact: read("compact"),
+              comfortable: read("comfortable"),
+              varDefault: resolve("default"),
+              varCompact: resolve("compact"),
+              varComfortable: resolve("comfortable"),
+            };
+            html.removeAttribute("data-kit-density");
+            probe.remove();
+            return result;
+          },
+          { selector, inherit, property, variable },
+        )
+        .catch(() => null);
+      if (result) return result;
+    }
+    if (Date.now() > deadline) throw new Error(`sem elemento com ${inherit}`);
+    await page.waitForTimeout(250);
+  }
+}
+
+const followers = [
+  {
+    name: "Pagination",
+    path: "componentes/pagination/",
+    selector: "button",
+    inherit: "sm:size-(--density-pagination-size)",
+    property: "height",
+    variable: "--density-{d}-pagination-size",
+  },
+  {
+    name: "Alert",
+    path: "componentes/alert/",
+    selector: "[role=status], [role=alert]",
+    inherit: "py-(--density-alert-padding-y)",
+    property: "paddingTop",
+    variable: "--density-{d}-alert-padding-y",
+  },
+  {
+    name: "ButtonToggle",
+    path: "componentes/button-toggle/",
+    selector: "[data-slot=button-toggle-item]",
+    inherit: "text-(length:--density-control-font-size)",
+    property: "fontSize",
+    variable: "--density-{d}-control-font-size",
+  },
+  {
+    name: "List",
+    path: "componentes/list/",
+    // Só a `List` em linhas (a grade e o `ListItem` solto ficam no `default`).
+    selector: "[class*=density-list-row-padding-y] [data-slot=list-item]",
+    inherit: "py-(--density-row-padding-y)",
+    property: "paddingTop",
+    variable: "--density-{d}-row-padding-y",
+  },
+] as const;
+
+for (const piece of followers) {
+  test(`${piece.name} sem density segue o data-kit-density do html`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(piece.path);
+    const size = await followHtml(
+      page,
+      piece.selector,
+      piece.inherit,
+      piece.property,
+      piece.variable,
+    );
+    // A medida da caixa arredonda a fração do pixel: compara em px, com folga.
+    const px = (value: string) => Math.round(parseFloat(value) * 10) / 10;
+    // Sem atributo, o padrão de hoje: a `List` em linhas fica no `comfortable`.
+    const none = piece.name === "List" ? size.varComfortable : size.varDefault;
+    expect(px(size.none)).toBeCloseTo(px(none), 0);
+    expect(px(size.compact)).toBeCloseTo(px(size.varCompact), 0);
+    expect(px(size.comfortable)).toBeCloseTo(px(size.varComfortable), 0);
+    expect(px(size.varCompact)).not.toBe(px(size.varComfortable));
+  });
+}

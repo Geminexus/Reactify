@@ -1,7 +1,11 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { ButtonToggle } from "../components/actions/button-toggle/button-toggle";
 import { Card } from "../components/content/card/card";
+import { List } from "../components/data/list/list";
+import { Alert } from "../components/feedback/alert/alert";
+import { Pagination } from "../components/navigation/pagination/pagination";
 import { createKit } from "./kit-config";
 import { useKitConfig, type KitConfigValue } from "./kit-config-state";
 import { KitDefaults } from "./kit-defaults";
@@ -103,6 +107,38 @@ describe("densidade global", () => {
     // Sem prop nem padrão no React, o cartão lê a variável da subárvore.
     expect(card.className).not.toContain("--density-compact-block-padding");
     expect(card.className).toContain("p-(--density-block-padding)");
+  });
+
+  it("Pagination, Alert, ButtonToggle e List leem as variáveis da subárvore", () => {
+    render(
+      <KitProvider defaults={{ global: { density: "compact" } }}>
+        <Pagination page={2} pageCount={12} />
+        <Alert title="Pedido enviado" />
+        <ButtonToggle
+          label="Exibição"
+          items={[
+            { value: "lista", label: "Lista" },
+            { value: "grade", label: "Grade" },
+          ]}
+        />
+        <List
+          label="Clientes"
+          items={[{ id: "cl_1", name: "Padaria Central" }]}
+          render={(row) => ({ id: row.id, title: row.name })}
+        />
+      </KitProvider>,
+    );
+    expect(html).toHaveAttribute("data-kit-density", "compact");
+    // Sem prop nem padrão no React, cada peça segue a densidade do `<html>`.
+    const previous = screen.getByRole("button", { name: "Página anterior" });
+    expect(previous.className).toContain("sm:size-(--density-pagination-size)");
+    const alert = screen.getByText("Pedido enviado").closest("[role=status]")!;
+    expect(alert.className).toContain("px-(--density-alert-padding-x)");
+    const toggle = screen.getByRole("button", { name: "Lista" });
+    expect(toggle.className).toContain("h-(--density-control-height)");
+    const item = screen.getByText("Padaria Central").closest("[data-slot=list-item]")!;
+    expect(item.className).toContain("py-(--density-row-padding-y)");
+    expect(item.className).not.toContain("--density-comfortable-row-padding-y");
   });
 
   it("a density da config vence a de defaults.global", () => {
