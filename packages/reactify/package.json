@@ -1,6 +1,6 @@
 {
   "name": "@geminexus/reactify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kit de UI genérico para React 19: componentes, tema e utilitários sobre Base UI e Tailwind 4.",
   "keywords": [
     "react",
