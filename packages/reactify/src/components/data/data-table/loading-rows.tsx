@@ -6,8 +6,8 @@ import {
   cardMenuColumn,
   cardRowClass,
   cardSelectCellClass,
-  type CellDensity,
 } from "./row-card";
+import type { CellDensity } from "./cell-density";
 import { expandCellClass } from "./row-expansion";
 import { cn } from "../../../lib/utils";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";

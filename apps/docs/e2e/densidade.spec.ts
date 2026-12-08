@@ -65,3 +65,112 @@ test("data-kit-density-md vale a partir do md", async ({ page }) => {
   expect(narrow.compactRow).not.toBe(narrow.defaultRow);
   expect(narrow.row).toBe(narrow.defaultRow);
 });
+
+// Chip e célula da DataTable sem `density` seguem o `data-density` do ancestral;
+// com `density` explícito, vale a pedida. O padding computado de cada um sai da
+// cascata real, comparado ao da variável por densidade (resolvida num sonda).
+// Cobre o Chip (padding-top) e a célula do corpo da DataTable (padding-top).
+async function paddingTops(
+  page: import("@playwright/test").Page,
+  selector: string,
+  inherit: string,
+  explicit: string,
+  variable: string,
+) {
+  // Os exemplos do site moram em iframes: acha o quadro que traz o elemento.
+  const deadline = Date.now() + 15_000;
+  for (;;) {
+    for (const frame of page.frames()) {
+      const result = await measure(frame, selector, inherit, explicit, variable).catch(() => null);
+      if (result) return result;
+    }
+    if (Date.now() > deadline) throw new Error(`sem elemento com ${inherit}`);
+    await page.waitForTimeout(250);
+  }
+}
+
+async function measure(
+  frame: import("@playwright/test").Frame,
+  selector: string,
+  inherit: string,
+  explicit: string,
+  variable: string,
+) {
+  return frame.evaluate(
+    ({ selector, inherit, explicit, variable }) => {
+      const probe = document.createElement("div");
+      document.body.append(probe);
+      const resolve = (density: string) => {
+        probe.style.paddingTop = `var(${variable.replace("{d}", density)})`;
+        return getComputedStyle(probe).paddingTop;
+      };
+      const source = [...document.querySelectorAll<HTMLElement>(selector)].find((element) =>
+        element.className.split(" ").includes(inherit),
+      );
+      if (!source) return null;
+      const make = (density?: string) => {
+        const copy = source.cloneNode(true) as HTMLElement;
+        if (density) {
+          copy.className = copy.className
+            .split(" ")
+            .map((name) => (name === inherit ? explicit.replace("{d}", density) : name))
+            .join(" ");
+        }
+        return copy;
+      };
+      const mount = (parentDensity: string | undefined, copy: HTMLElement) => {
+        const parent = source.parentElement!;
+        const wrapper = document.createElement(parent.tagName === "TR" ? "tr" : "div");
+        if (parentDensity) wrapper.setAttribute("data-density", parentDensity);
+        wrapper.append(copy);
+        parent.append(wrapper);
+        return getComputedStyle(copy).paddingTop;
+      };
+      const result = {
+        none: mount(undefined, make()),
+        inherited: mount("comfortable", make()),
+        explicit: mount("comfortable", make("compact")),
+        comfortable: resolve("comfortable"),
+        compact: resolve("compact"),
+        default: resolve("default"),
+      };
+      probe.remove();
+      return result;
+    },
+    { selector, inherit, explicit, variable },
+  );
+}
+
+test("o chip sem density segue o data-density do ancestral; com density, a pedida", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("componentes/chip/");
+  const pad = await paddingTops(
+    page,
+    "[data-slot=chip]",
+    "py-(--density-chip-padding-y)",
+    "py-(--density-{d}-chip-padding-y)",
+    "--density-{d}-chip-padding-y",
+  );
+  expect(pad.none).toBe(pad.default);
+  expect(pad.inherited).toBe(pad.comfortable);
+  expect(pad.explicit).toBe(pad.compact);
+  expect(pad.compact).not.toBe(pad.comfortable);
+});
+
+test("a célula da DataTable sem density segue o data-density do ancestral", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("componentes/data-table/");
+  const pad = await paddingTops(
+    page,
+    "td",
+    "py-(--density-cell-padding-y)",
+    "py-(--density-{d}-cell-padding-y)",
+    "--density-{d}-cell-padding-y",
+  );
+  expect(pad.none).toBe(pad.default);
+  expect(pad.inherited).toBe(pad.comfortable);
+  expect(pad.explicit).toBe(pad.compact);
+  expect(pad.compact).not.toBe(pad.comfortable);
+});
