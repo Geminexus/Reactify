@@ -42,7 +42,8 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
   decorators: [
     withXLargeSize,
-    // A moldura de página do celular: a tabela não encosta nas bordas da tela.
+    // Moldura de página de propósito apertada (`px-12`): estreita o cartão até o
+    // rótulo do selo estourar, o caso que o `whitespace-normal` do cartão corrige.
     (Story) => (
       <div className="px-12 py-4">
         <Story />

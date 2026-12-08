@@ -5,11 +5,12 @@ import { AppDeExemplo, navegacao } from "../../../examples/bottom-nav/loja";
 import loja from "../../../examples/bottom-nav/loja.tsx?raw";
 import maisNaCasca from "../../../examples/bottom-nav/mais-na-casca.example.tsx?raw";
 
-// O Uso desenha o pé de uma tela de celular; a barra é `fixed`, e o
+// O Uso desenha o pé de uma tela de celular, com a largura do aparelho: a caixa
+// usa o respiro do quadro (`p-8`) como espaço (`-mx-8`). A barra é `fixed`, e o
 // `contain-layout` a prende nesta caixa em vez da janela.
 function BarraDoUso() {
   return (
-    <div className="relative h-40 w-full max-w-[390px] overflow-hidden rounded-lg border border-border bg-background contain-layout">
+    <div className="relative -mx-8 h-40 w-[calc(100%+var(--spacing)*16)] max-w-[390px] overflow-hidden rounded-lg border border-border bg-background contain-layout">
       <AppDeExemplo>{() => <BottomNav nav={navegacao} />}</AppDeExemplo>
     </div>
   );
