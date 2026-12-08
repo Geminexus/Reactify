@@ -51,7 +51,8 @@
  * Densidade global do app (`data-kit-density` no `<html>`, escrito pelo
  * provider). O `:where(:root)` não zera a especificidade do atributo (0,1,0):
  * quem vence é a ordem. Estas regras vêm depois do `:root` padrão e antes das
- * `[data-density]` abaixo, que (preferência da pessoa e subárvore) vencem. Por breakpoint, `data-kit-density-<bp>`.
+ * `[data-density]` abaixo, que (preferência da pessoa e subárvore) vencem.
+ * Por breakpoint, `data-kit-density-<bp>`.
  */
 :where(:root)[data-kit-density="default"] {
   --density-field-height: var(--density-default-field-height);
@@ -149,7 +150,7 @@
   }
 }
 
-/* Depois das regras do `<html>`: um `data-density` (inclusive no próprio `<html>`) vence pela ordem. */
+/* Por último: um `data-density`, inclusive no próprio `<html>`, vence pela ordem. */
 [data-density="default"] {
   --density-field-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
