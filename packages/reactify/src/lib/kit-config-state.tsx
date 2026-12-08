@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 import { warnOnce } from "./dev-warning";
 import { validateKitConfig, type KitConfig } from "./kit-config";
@@ -87,7 +79,8 @@ const outsideProvider: KitConfigValue = {
  * A config do kit em vigor e como trocá-la: `config` (kit, props soltas e
  * trocas), `updateConfig(patch)` e `resetConfig()`. Dentro de um provider
  * aninhado devolve o do provider mais próximo, que só tem as chaves daquele
- * nível; as chaves visuais (`brand`, `radius`…) só valem na raiz. Fora do
+ * nível; a troca de uma chave é descartada quando muda o valor-base efetivo
+ * dela (a prop solta, ou o `kit` quando não há prop); as chaves visuais (`brand`, `radius`…) só valem na raiz. Fora do
  * `KitProvider` devolve uma config vazia e funções que avisam em dev.
  *
  * @example
@@ -104,13 +97,20 @@ function warnVisualOutsideRoot(label: string, key: string): void {
   );
 }
 
-function withoutVisual(config: KitConfig, label: string): KitConfig {
+// Só o provider da raiz aplica as chaves visuais e as preferências.
+function withoutRootOnly(config: KitConfig, label: string): KitConfig {
   const result: Dict = { ...config };
   for (const key of visualKeys) {
     if (key in result) {
       warnVisualOutsideRoot(label, key);
       delete result[key];
     }
+  }
+  if ("preferences" in result) {
+    warnOnce(
+      `${label}: só o provider da raiz guarda as preferências; \`preferences\` num provider aninhado foi ignorado.`,
+    );
+    delete result.preferences;
   }
   return result as KitConfig;
 }
@@ -143,7 +143,9 @@ interface ConfigStateInput {
 /**
  * Estado da config do provider: base (kit e props) mais as trocas do
  * `updateConfig`. Troca é descartada por chave quando o valor-base da chave
- * muda (a mesma regra do tema com a prop `theme`).
+ * muda (a mesma regra do tema com a prop `theme`). O valor-base é o efetivo
+ * (prop solta, ou o do kit sem ela): mudar o `kit` com a prop presente não
+ * descarta nada.
  */
 export function useKitConfigState({ kit, props, onConfigChange, isRoot }: ConfigStateInput) {
   const stableKit = useShallowStable(kit);
@@ -151,12 +153,16 @@ export function useKitConfigState({ kit, props, onConfigChange, isRoot }: Config
   const cleanKit = useMemo(() => {
     if (!stableKit) return {};
     const valid = validateKitConfig(stableKit, "KitProvider");
-    return isRoot ? valid : withoutVisual(valid, "KitProvider");
+    return isRoot ? valid : withoutRootOnly(valid, "KitProvider");
   }, [stableKit, isRoot]);
-  const base = useMemo(() => resolveBase(cleanKit, stableProps), [cleanKit, stableProps]);
+  const base = useMemo(() => {
+    const resolved = resolveBase(cleanKit, stableProps);
+    return isRoot ? resolved : (withoutRootOnly(resolved, "KitProvider") as Dict);
+  }, [cleanKit, stableProps, isRoot]);
 
   const [state, setState] = useState<ConfigState>({ overrides: {}, bases: base });
   let overrides = state.overrides;
+  // Compara o valor-base efetivo (`prop ?? kit`) de cada chave.
   const stale = configKeys.filter((key) => !deepEqual(state.bases[key], base[key]));
   if (stale.length > 0) {
     overrides = { ...state.overrides };
@@ -167,28 +173,33 @@ export function useKitConfigState({ kit, props, onConfigChange, isRoot }: Config
 
   const effective = useShallowStable<KitConfig>({ ...base, ...overrides });
 
-  // Valores mais recentes para as funções estáveis (e duas trocas no mesmo tick).
+  // Valores mais recentes para as funções estáveis (e duas trocas no mesmo
+  // tick). Atribuído no render (idempotente), não num efeito: o efeito de um
+  // filho roda antes do deste provider e veria a base e as trocas antigas.
   const latest = useRef({ base, overrides, onConfigChange, isRoot });
-  useLayoutEffect(() => {
-    latest.current = { base, overrides, onConfigChange, isRoot };
-  });
+  latest.current = { base, overrides, onConfigChange, isRoot };
 
   const updateConfig = useCallback((patch: Partial<KitConfig>) => {
     const current = latest.current;
     let clean = validateKitConfig(patch, "updateConfig");
-    if (!current.isRoot) clean = withoutVisual(clean, "updateConfig");
-    const next: Dict = { ...current.overrides };
-    const changed: Array<keyof KitConfig> = [];
-    for (const key of configKeys) {
-      if (!(key in clean)) continue;
-      changed.push(key);
-      const value = (clean as Dict)[key];
-      if (value === undefined) delete next[key];
-      else next[key] = value;
-    }
+    if (!current.isRoot) clean = withoutRootOnly(clean, "updateConfig");
+    const changed = configKeys.filter((key) => key in clean);
     if (changed.length === 0) return;
+    const apply = (overrides: Dict): Dict => {
+      const next: Dict = { ...overrides };
+      for (const key of changed) {
+        const value = (clean as Dict)[key];
+        if (value === undefined) delete next[key];
+        else next[key] = value;
+      }
+      return next;
+    };
+    const next = apply(current.overrides);
     latest.current = { ...current, overrides: next };
-    setState((previous) => ({ ...previous, overrides: next }));
+    // Compõe sobre o estado mais novo: uma troca descartada no mesmo commit
+    // não ressuscita. O `onConfigChange` fica fora do atualizador (que o
+    // StrictMode chama duas vezes).
+    setState((previous) => ({ ...previous, overrides: apply(previous.overrides) }));
     current.onConfigChange?.({ ...current.base, ...next } as KitConfig, changed);
   }, []);
 

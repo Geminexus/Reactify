@@ -1,9 +1,10 @@
+import { useLayoutEffect } from "react";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createKit } from "./kit-config";
 import { KitProvider, useKit, type KitContextValue } from "./kit-provider";
-import { useKitConfig, type KitConfigValue } from "./kit-config-state";
+import { useKitConfig, useVisualConfig, type KitConfigValue } from "./kit-config-state";
 import { useFormat } from "./use-format";
 
 function Probe({ onRead }: { onRead: (kit: KitContextValue, config: KitConfigValue) => void }) {
@@ -150,6 +151,99 @@ describe("KitProvider com kit", () => {
     expect(error.mock.calls[0]![0]).toContain("`brand`");
     expect(nested!.config.brand).toBeUndefined();
     expect(nested!.config.locale).toBe("en-US");
+  });
+
+  it("o provider aninhado não esconde a config visual da raiz", () => {
+    let visual: unknown;
+    function Grab() {
+      visual = useVisualConfig();
+      return null;
+    }
+    render(
+      <KitProvider kit={{ brand: "#112233" }}>
+        <KitProvider locale="en-US">
+          <Grab />
+        </KitProvider>
+      </KitProvider>,
+    );
+    expect(visual).toEqual({ brand: "#112233" });
+  });
+
+  it("updateConfig com chave visual no aninhado avisa e ignora", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    let nested: KitConfigValue | undefined;
+    function Grab() {
+      nested = useKitConfig();
+      return null;
+    }
+    render(
+      <KitProvider>
+        <KitProvider>
+          <Grab />
+        </KitProvider>
+      </KitProvider>,
+    );
+    const onChange = vi.fn();
+    act(() => nested!.updateConfig({ radius: "lg" }));
+    expect(nested!.config.radius).toBeUndefined();
+    expect(error.mock.calls.some((call) => String(call[0]).startsWith("updateConfig:"))).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("preferences num provider aninhado avisa e não aparece na config", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    let nested: KitConfigValue | undefined;
+    function Grab() {
+      nested = useKitConfig();
+      return null;
+    }
+    render(
+      <KitProvider>
+        <KitProvider preferences={{ storageKey: null }}>
+          <Grab />
+        </KitProvider>
+      </KitProvider>,
+    );
+    expect(nested!.config.preferences).toBeUndefined();
+    expect(error.mock.calls.some((call) => String(call[0]).includes("`preferences`"))).toBe(true);
+  });
+
+  it("resetConfig sem trocas não chama o onConfigChange", () => {
+    const onConfigChange = vi.fn();
+    const { last } = setup({ locale: "pt-BR", onConfigChange });
+    act(() => last().config.resetConfig());
+    expect(onConfigChange).not.toHaveBeenCalled();
+  });
+
+  it("updateConfig de um filho no mesmo commit do descarte não ressuscita a troca", () => {
+    function Child({ locale }: { locale: string }) {
+      const { updateConfig } = useKitConfig();
+      useLayoutEffect(() => {
+        if (locale === "es-ES") updateConfig({ currency: "EUR" });
+      }, [locale, updateConfig]);
+      return null;
+    }
+    const reads: KitContextValue[] = [];
+    function Read() {
+      reads.push(useKit());
+      return null;
+    }
+    let api: KitConfigValue | undefined;
+    function Grab() {
+      api = useKitConfig();
+      return null;
+    }
+    const ui = (locale: string) => (
+      <KitProvider locale={locale}>
+        <Child locale={locale} />
+        <Read />
+        <Grab />
+      </KitProvider>
+    );
+    const view = render(ui("pt-BR"));
+    act(() => api!.updateConfig({ locale: "en-US" }));
+    view.rerender(ui("es-ES"));
+    expect(reads[reads.length - 1]).toMatchObject({ locale: "es-ES", currency: "EUR" });
   });
 
   it("useKitConfig fora do provider avisa e não faz nada", () => {
