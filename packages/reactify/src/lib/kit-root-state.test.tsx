@@ -1,0 +1,144 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { Card } from "../components/content/card/card";
+import { createKit } from "./kit-config";
+import { useKitConfig, type KitConfigValue } from "./kit-config-state";
+import { KitDefaults } from "./kit-defaults";
+import { KitProvider } from "./kit-provider";
+import { useKitPreferences, type KitPreferencesValue } from "./preferences";
+
+const html = document.documentElement;
+
+afterEach(() => {
+  html.removeAttribute("style");
+  for (const name of [...html.getAttributeNames()]) {
+    if (name.startsWith("data-")) html.removeAttribute(name);
+  }
+});
+
+function Controls({
+  onRead,
+}: {
+  onRead: (config: KitConfigValue, prefs: KitPreferencesValue) => void;
+}) {
+  onRead(useKitConfig(), useKitPreferences());
+  return null;
+}
+
+describe("KitProvider escreve a config visual no html", () => {
+  it("marca, raio e escala viram variáveis e atributos", () => {
+    render(
+      <KitProvider kit={createKit({ brand: "#e11d48", radius: "lg", scale: 1.1 })}>x</KitProvider>,
+    );
+    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    expect(html.style.getPropertyValue("--kit-radius-factor")).toBe("1.5");
+    expect(html.style.getPropertyValue("--kit-scale-md")).toBe("1.1");
+    expect(html).toHaveAttribute("data-radius", "lg");
+  });
+
+  it("updateConfig troca e depois remove a troca", () => {
+    let config!: KitConfigValue;
+    render(
+      <KitProvider>
+        <Controls onRead={(value) => (config = value)} />
+      </KitProvider>,
+    );
+    expect(html.style.getPropertyValue("--brand")).toBe("");
+    act(() => config.updateConfig({ brand: "#0ea5e9" }));
+    expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
+    act(() => config.updateConfig({ brand: undefined }));
+    expect(html.style.getPropertyValue("--brand")).toBe("");
+  });
+
+  it("mobileBreakpoint lg sem escala escreve a escala do celular", () => {
+    render(<KitProvider display={{ mobileBreakpoint: "lg" }}>x</KitProvider>);
+    expect(html.style.getPropertyValue("--kit-scale-md")).toBe("1.0667");
+    expect(html.style.getPropertyValue("--kit-scale-lg")).toBe("1");
+  });
+
+  it("desmontar remove o que o provider escreveu", () => {
+    const { unmount } = render(
+      <KitProvider kit={createKit({ brand: "#e11d48", radius: "lg", density: "compact" })}>
+        x
+      </KitProvider>,
+    );
+    expect(html).toHaveAttribute("data-kit-density", "compact");
+    unmount();
+    expect(html.style.getPropertyValue("--brand")).toBe("");
+    expect(html).not.toHaveAttribute("data-radius");
+    expect(html).not.toHaveAttribute("data-kit-density");
+  });
+});
+
+describe("densidade global", () => {
+  it("defaults.global.density do provider da raiz vai ao html, não ao React", () => {
+    render(
+      <KitProvider defaults={{ global: { density: "compact" } }}>
+        <Card title="Pedido 1042" />
+      </KitProvider>,
+    );
+    expect(html).toHaveAttribute("data-kit-density", "compact");
+    const card = screen.getByText("Pedido 1042").closest("[data-slot=card]")!;
+    expect(card.className).not.toContain("--density-compact-block-padding");
+  });
+
+  it("a density da config vence a de defaults.global", () => {
+    render(
+      <KitProvider
+        kit={createKit({ density: "comfortable" })}
+        defaults={{ global: { density: "compact" } }}
+      >
+        x
+      </KitProvider>,
+    );
+    expect(html).toHaveAttribute("data-kit-density", "comfortable");
+  });
+
+  it("density responsiva vira os atributos por breakpoint", () => {
+    render(
+      <KitProvider kit={createKit({ density: { base: "compact", lg: "default" } })}>x</KitProvider>,
+    );
+    expect(html).toHaveAttribute("data-kit-density", "compact");
+    expect(html).toHaveAttribute("data-kit-density-lg", "default");
+  });
+
+  it("KitDefaults dentro da árvore continua chegando como prop", () => {
+    render(
+      <KitProvider defaults={{ global: { density: "comfortable" } }}>
+        <KitDefaults value={{ global: { density: "compact" } }}>
+          <Card title="Pedido 1042" />
+        </KitDefaults>
+      </KitProvider>,
+    );
+    const card = screen.getByText("Pedido 1042").closest("[data-slot=card]")!;
+    expect(card.className).toContain("--density-compact-block-padding");
+  });
+
+  it("chave por componente continua no React", () => {
+    render(
+      <KitProvider defaults={{ Card: { density: "compact" } }}>
+        <Card title="Pedido 1042" />
+      </KitProvider>,
+    );
+    const card = screen.getByText("Pedido 1042").closest("[data-slot=card]")!;
+    expect(card.className).toContain("--density-compact-block-padding");
+  });
+});
+
+describe("preferências no html", () => {
+  it("setPreference grava data-density e data-size", () => {
+    let prefs!: KitPreferencesValue;
+    render(
+      <KitProvider preferences={{ storageKey: null }}>
+        <Controls onRead={(_, value) => (prefs = value)} />
+      </KitProvider>,
+    );
+    act(() => prefs.setPreference("density", "comfortable"));
+    act(() => prefs.setPreference("size", "x-large"));
+    expect(html).toHaveAttribute("data-density", "comfortable");
+    expect(html).toHaveAttribute("data-size", "x-large");
+    act(() => prefs.setPreference("density", undefined));
+    expect(html).not.toHaveAttribute("data-density");
+  });
+});

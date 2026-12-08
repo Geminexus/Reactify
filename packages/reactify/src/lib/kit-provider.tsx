@@ -4,7 +4,9 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useLayoutEffect,
   useMemo,
+  useRef,
   type ComponentProps,
   type ReactElement,
   type ReactNode,
@@ -16,10 +18,18 @@ import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialo
 import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
+import type { KitDensity } from "../foundations/vocabulary";
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
 import type { KitConfig, KitPreferencesConfig } from "./kit-config";
+import {
+  applyRootState,
+  resolveRootState,
+  type KitSize,
+  type KitVisualConfig,
+  type RootState,
+} from "./kit-init";
 import { KitConfigProvider, useKitConfigState, VisualConfigProvider } from "./kit-config-state";
 import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
 import { resolveMessages } from "./resolve-messages";
@@ -362,6 +372,22 @@ export function KitProvider({
   const display = useShallowStable(effective.display);
   const toaster = useShallowStable(effective.toaster ?? noToaster);
   const { locale, dateLocale, currency } = effective;
+  // A densidade global do provider da raiz vai ao `<html>` (CSS), não ao React:
+  // sai do `defaults` e entra na config visual, onde a `density` da config vence.
+  // O aninhado mantém a dele nos padrões do React.
+  const { reactDefaults, rootDensity } = useMemo(() => {
+    const globalDensity = defaults?.global?.density;
+    if (!isRoot || globalDensity === undefined) {
+      return { reactDefaults: defaults, rootDensity: undefined };
+    }
+    const { density: _density, ...global } = defaults?.global ?? {};
+    return { reactDefaults: { ...defaults, global }, rootDensity: globalDensity };
+  }, [defaults, isRoot]);
+  const visual = useShallowStable<KitVisualConfig>(
+    rootDensity === undefined || configState.visual.density !== undefined
+      ? configState.visual
+      : { ...configState.visual, density: rootDensity },
+  );
   const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(() => {
     const resolved = resolveMessages(base, locale, messages);
@@ -397,7 +423,7 @@ export function KitProvider({
     // árvore fica dentro deles e os vence. Sempre montado (vazio sem
     // `defaults`), para a árvore não mudar de forma e remontar o app quando
     // `defaults` aparece ou some.
-    <KitDefaults value={defaults ?? noDefaults}>
+    <KitDefaults value={reactDefaults ?? noDefaults}>
       {/* O host do Toaster vem antes dos filhos: ele assina os toasts num
           efeito, e o efeito do filho (que roda antes do dos irmãos seguintes)
           pode disparar um `toast()` na montagem. */}
@@ -421,9 +447,11 @@ export function KitProvider({
     <KitContext.Provider value={value}>
       <KitConfigProvider value={configState.value}>
         {isRoot ? (
-          <VisualConfigProvider value={configState.visual}>
+          <VisualConfigProvider value={visual}>
             <AppPreferences
               config={effective.preferences ?? noPreferences}
+              visual={visual}
+              mobileBreakpoint={mobileBreakpoint}
               theme={theme}
               themeStorageKey={themeStorageKey}
             >
@@ -442,15 +470,45 @@ export function KitProvider({
 // As preferências da pessoa e o tema (que passa por elas): só na raiz.
 function AppPreferences(props: {
   config: KitPreferencesConfig;
+  visual: KitVisualConfig;
+  mobileBreakpoint: KitBreakpoint | undefined;
   theme: KitTheme | undefined;
   themeStorageKey: string | null | undefined;
   children: ReactNode;
 }) {
   const state = usePreferencesState(props.config, props.theme, props.themeStorageKey);
+  useRootState(props.visual, props.mobileBreakpoint, state.preferences);
   return (
     <PreferencesProvider value={state}>
       <ThemeProvider value={state.themeValue}>{props.children}</ThemeProvider>
     </PreferencesProvider>
+  );
+}
+
+// Escreve a config visual e as preferências no `<html>` (variáveis e atributos)
+// e tira o que saiu. A classe do tema fica com o `ThemeProvider`, que já a
+// escreve antes da pintura: este efeito não passa `theme` ao resolvedor.
+function useRootState(
+  visual: KitVisualConfig,
+  mobileBreakpoint: KitBreakpoint | undefined,
+  preferences: { size?: KitSize; density?: KitDensity },
+) {
+  const previous = useRef<RootState | undefined>(undefined);
+  const { size, density } = preferences;
+  useLayoutEffect(() => {
+    const next = resolveRootState({ config: visual, mobileBreakpoint, size, density });
+    applyRootState(next, previous.current, document.documentElement);
+    previous.current = next;
+  }, [visual, mobileBreakpoint, size, density]);
+  // Ao desmontar, remove tudo o que escreveu.
+  useLayoutEffect(
+    () => () => {
+      if (previous.current) {
+        applyRootState({ vars: {}, attrs: {} }, previous.current, document.documentElement);
+        previous.current = undefined;
+      }
+    },
+    [],
   );
 }
 

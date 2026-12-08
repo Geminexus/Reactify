@@ -82,7 +82,11 @@ describe("useKitDefaults", () => {
   });
 
   it("a chave do componente num nível interno vence a global do provider", () => {
-    const wrapper = tree({ global: { density: "compact" } }, { Card: { density: "comfortable" } });
+    const wrapper = tree(
+      undefined,
+      { global: { density: "compact" } },
+      { Card: { density: "comfortable" } },
+    );
     const { result } = renderHook(() => useKitDefaults("Card", {}), { wrapper });
     expect(result.current).toEqual({ density: "comfortable" });
   });
@@ -137,7 +141,7 @@ describe("useKitDefaults", () => {
   });
 
   it("global.variant fora do subconjunto da peça deixa a peça no próprio padrão", () => {
-    const wrapper = tree({ global: { variant: "text", density: "compact" } });
+    const wrapper = tree(undefined, { global: { variant: "text", density: "compact" } });
     const card = renderHook(() => useKitDefaults("Card", {}), { wrapper });
     // `Card.variant` não aceita `text`: só a densidade comum chega.
     expect(card.result.current).toEqual({ density: "compact" });
@@ -156,6 +160,7 @@ describe("useKitDefaults", () => {
 
   it("a global com objeto por breakpoint alcança a peça quando todo valor está no subconjunto dela", () => {
     const wrapper = tree(
+      undefined,
       responsiveGlobal({
         variant: { base: "tonal", md: "outlined" },
         density: { mobile: "compact" },
@@ -194,6 +199,7 @@ describe("useKitDefaults", () => {
   it("a densidade por breakpoint da global não chega à peça que só aceita valor simples", () => {
     const warn = vi.spyOn(console, "error").mockImplementation(() => {});
     const wrapper = tree(
+      undefined,
       { global: { density: "comfortable" } },
       { global: { density: { base: "compact", md: "default" } } },
     );
@@ -246,7 +252,7 @@ describe("useKitDefaults", () => {
   });
 
   it("preenche só as props de vocabulário do componente", () => {
-    const wrapper = tree({ global: { density: "compact", rounded: "full" } });
+    const wrapper = tree(undefined, { global: { density: "compact", rounded: "full" } });
     const props = { size: "lg" } as const;
     const { result } = renderHook(() => useKitDefaults("Button", props), { wrapper });
     // O Button não tem densidade: a global dele só traz o raio.
@@ -273,10 +279,12 @@ describe("padrões nos componentes", () => {
 
   it("density: global por breakpoint e `{ mobile }` na instância compõem no celular e acima", () => {
     render(
-      <KitProvider defaults={{ global: { density: { base: "compact", lg: "default" } } }}>
-        <Chip density={{ mobile: "comfortable" }}>Pago</Chip>
-        <KitDefaults value={{ global: { density: { lg: "compact" } } }}>
-          <Card title="Pedido 1042" density={{ mobile: "comfortable" }} />
+      <KitProvider>
+        <KitDefaults value={{ global: { density: { base: "compact", lg: "default" } } }}>
+          <Chip density={{ mobile: "comfortable" }}>Pago</Chip>
+          <KitDefaults value={{ global: { density: { lg: "compact" } } }}>
+            <Card title="Pedido 1042" density={{ mobile: "comfortable" }} />
+          </KitDefaults>
         </KitDefaults>
       </KitProvider>,
     );
