@@ -258,8 +258,14 @@ GATE_STEPS := code\:build code\:verify test\:unit code\:lint-workflows test\:scr
 	gate\:changeset docs\:refs test\:stories test\:exports test\:pack test\:types-consumer \
 	test\:playground
 
+#
+# Selo: com a árvore de trabalho limpa no começo e no fim, e o mesmo commit, o
+# gate verde grava a árvore do commit em `.cache/gate-ok`. O `pre-push` o lê
+# (`scripts/gate-mode.sh`) para não rodar o gate de novo na mesma árvore, nem
+# o completo quando só `*.md` de texto mudou depois dele.
 gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push cobra (sem CI)
-	@setsid $(MAKE) --no-print-directory test:docs > .cache/gate-docs.log 2>&1 & docs=$$!; \
+	@tree0=$$(git rev-parse HEAD^{tree}); dirty0=$$(git status --porcelain); rm -f .cache/gate-ok; \
+	setsid $(MAKE) --no-print-directory test:docs > .cache/gate-docs.log 2>&1 & docs=$$!; \
 	trap 'kill -TERM -- -$$docs 2>/dev/null' EXIT; trap 'exit 130' INT TERM; \
 	$(MAKE) --no-print-directory $(GATE_STEPS); steps=$$?; \
 	wait $$docs; site=$$?; trap - EXIT INT TERM; \
@@ -267,7 +273,16 @@ gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push
 	if [ $$site -eq 0 ]; then grep -E "^ +(✓|✘|-)|passed|failed|flaky" .cache/gate-docs.log; \
 	else tail -n 80 .cache/gate-docs.log; fi; \
 	if [ $$steps -ne 0 ] || [ $$site -ne 0 ]; then echo "gate:full: falhou"; exit 1; fi; \
+	if [ -z "$$dirty0" ] && [ -z "$$(git status --porcelain)" ] && [ "$$tree0" = "$$(git rev-parse HEAD^{tree})" ]; then \
+	  echo "$$tree0" > .cache/gate-ok; echo "gate:full: selo gravado (.cache/gate-ok)"; \
+	else echo "gate:full: árvore suja ou mudou durante o gate; sem selo"; fi; \
 	echo "gate:full: ok"
+
+# O gate do push que, desde o último `gate:full` verde, só mudou `*.md` de
+# texto (`scripts/gate-mode.sh` decide): termos, segredos, changeset e as
+# referências dos guias. Nada de código, build ou teste mudou.
+gate\:light: ## Gate do push que só mudou *.md desde o último gate:full verde
+	@$(MAKE) --no-print-directory gate:forbidden gate:secrets gate:changeset docs:refs && echo "gate:light: ok"
 
 # Falha se algum arquivo versionável tiver termo proibido (lista em base64).
 gate\:forbidden: tools-image ## Falha se achar termo proibido no texto público

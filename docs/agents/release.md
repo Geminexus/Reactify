@@ -53,7 +53,10 @@ em [`site-de-docs.md`](site-de-docs.md)).
   (`scripts/lint-files.sh`): o arquivo pela metade de outro agente na mesma
   árvore não reprova o seu commit; o `commit-msg` passa a mensagem pelo gate de
   termos; o `pre-push` roda `make gate:full` (menos no push que só apaga refs ou leva só tags ou a `gh-pages`,
-  do `make docs:publish`), que inclui a varredura de
+  do `make docs:publish`; e menos quando o último `gate:full` verde já passou
+  na mesma árvore, pelo selo `.cache/gate-ok`, ou quando desde ele só mudou
+  `*.md` de texto, caso em que roda o `make gate:light`; `scripts/gate-mode.sh`
+  decide, e `GATE_SKIP="motivo"` é o pulo explícito do dono), que inclui a varredura de
   segredos no histórico (`make gate:secrets`, gitleaks em container com a
   imagem de versão fixa; `SECRETS_SOURCE=<caminho>` aponta outro repositório).
   Falso positivo vai para o `.gitleaks.toml`, com o motivo; achado real não se

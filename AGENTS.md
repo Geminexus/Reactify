@@ -104,7 +104,12 @@ dia:
   do make e caminho citados nos guias existem; `ARGS=--write` regenera as
   listas geradas), `make gate:full` (o gate completo:
   só no fim do PR, antes do push, com a árvore limpa; não há CI, é este que
-  vale). Entre commits, só o afetado (`make test:changed`).
+  vale). Entre commits, só o afetado (`make test:changed`). O `gate:full`
+  verde com a árvore limpa grava o selo `.cache/gate-ok`: o `pre-push` não o
+  roda de novo na mesma árvore e, se desde então só mudou `*.md` de texto
+  (menos o `packages/reactify/AGENTS.md`), roda o `make gate:light` (termos,
+  segredos, changeset e referências). Pulo explícito do dono:
+  `GATE_SKIP="motivo" git push`.
 - `make fmt-file FILE=<caminho>`, `make repo:shell`, `make repo:status`.
 - **Fila e teto de memória.** Os alvos pesados (testes, build, tipos,
   `check:fast`, `docs:shots`, `storybook:tools` com `test`) entram numa fila da
