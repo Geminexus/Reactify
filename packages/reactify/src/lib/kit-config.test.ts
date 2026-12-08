@@ -89,19 +89,37 @@ describe("createKit", () => {
   it("sem CSS.supports, não rejeita a cor", () => {
     const spy = spyError();
     vi.stubGlobal("CSS", undefined);
-    try {
-      expect(createKit({ brandAccent: "qualquer" })).toEqual({ brandAccent: "qualquer" });
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(createKit({ brandAccent: "qualquer" })).toEqual({ brandAccent: "qualquer" });
     expect(spy).not.toHaveBeenCalled();
   });
 
+  // Só tipo: quem confere é o tsc (`@ts-expect-error` falha se o tipo aceitar).
   it("tipos fechados", () => {
     spyError();
     // @ts-expect-error raio fora das opções
     createKit({ radius: "xl" });
     // @ts-expect-error tamanho fora das opções
     createKit({ preferences: { defaults: { size: "huge" } } });
+  });
+
+  it("entrada inválida sai e as válidas ficam", () => {
+    const spy = spyError();
+    expect(createKit({ scale: { base: 1.1, md: 3 } })).toEqual({ scale: { base: 1.1 } });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("`mobile` misturado a outros breakpoints avisa e sai", () => {
+    const spy = spyError();
+    expect(createKit({ scale: { md: 1.2, mobile: 0.9 } })).toEqual({ scale: { md: 1.2 } });
+    expect(spy.mock.calls[0]?.[0]).toContain("só vale sozinho");
+  });
+
+  it("valida `preferences.value` e o tipo do `storageKey`", () => {
+    const spy = spyError();
+    const result = createKit({
+      preferences: { storageKey: 5, value: { size: "huge", theme: "dark" } },
+    } as unknown as KitConfig);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ preferences: { value: { theme: "dark" } } });
   });
 });

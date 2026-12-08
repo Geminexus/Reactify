@@ -5,7 +5,7 @@ import { kitBreakpoints } from "./breakpoints";
 import { warnOnce } from "./dev-warning";
 import type { KitIcons } from "./icons";
 import type { KitDefaults } from "./kit-defaults";
-import type { KitSize, KitVisualConfig } from "./kit-init";
+import type { KitRadius, KitSize, KitVisualConfig } from "./kit-init";
 import type { KitProviderProps } from "./kit-provider";
 import type { KitMessages, KitMessagesByLocale } from "./messages";
 import { kitThemes, type KitTheme } from "./theme";
@@ -20,6 +20,7 @@ export interface KitPreferences {
   density: KitDensity | undefined;
 }
 
+/** Como o kit lê e grava as preferências da pessoa: chave de armazenamento, padrões, forma controlada e aviso de mudança. */
 export interface KitPreferencesConfig {
   /** Chave do `localStorage` (padrão `"kit"`); `null` não grava nada. */
   storageKey?: string | null;
@@ -49,9 +50,21 @@ export interface KitConfig extends KitVisualConfig {
 }
 
 const breakpointKeys: readonly string[] = ["base", ...kitBreakpoints, "mobile"];
-const radiusOptions = ["none", "sm", "md", "lg", "full"];
-const densityOptions = ["default", "comfortable", "compact"];
-const sizeOptions = ["small", "default", "large", "x-large"];
+// `satisfies` mais a checagem de exaustividade abaixo: opção nova no tipo sem a lista quebra a compilação.
+const radiusOptions = ["none", "sm", "md", "lg", "full"] as const satisfies readonly KitRadius[];
+const densityOptions = [
+  "default",
+  "comfortable",
+  "compact",
+] as const satisfies readonly KitDensity[];
+const sizeOptions = ["small", "default", "large", "x-large"] as const satisfies readonly KitSize[];
+type MissingOptions = [
+  Exclude<KitRadius, (typeof radiusOptions)[number]>,
+  Exclude<KitDensity, (typeof densityOptions)[number]>,
+  Exclude<KitSize, (typeof sizeOptions)[number]>,
+];
+const optionsComplete: MissingOptions extends [never, never, never] ? true : never = true;
+void optionsComplete;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -69,32 +82,41 @@ function inList(value: unknown, list: readonly string[]): boolean {
   return typeof value === "string" && list.includes(value);
 }
 
-// Valida um valor por breakpoint ou único; devolve `true` se está tudo certo.
-function checkResponsive(
+// Valida um valor único ou por breakpoint. Devolve o valor limpo (só as
+// entradas válidas) ou `undefined` quando nada se aproveita.
+function cleanResponsive<T>(
   label: string,
   key: string,
   value: unknown,
   isValid: (item: unknown) => boolean,
   rule: string,
-): boolean {
-  if (isValid(value)) return true;
+): T | undefined {
+  if (isValid(value)) return value as T;
   if (!isRecord(value)) {
     warnOnce(`${label}: \`${key}\` inválido (${String(value)}). ${rule}.`);
-    return false;
+    return undefined;
   }
-  let ok = true;
+  const clean: Record<string, unknown> = {};
   for (const [name, item] of Object.entries(value)) {
     if (!breakpointKeys.includes(name)) {
       warnOnce(
         `${label}: \`${key}\` tem a chave \`${name}\`. As chaves aceitas são ${breakpointKeys.join(", ")}.`,
       );
-      ok = false;
-    } else if (item !== undefined && !isValid(item)) {
+    } else if (item === undefined) {
+      continue;
+    } else if (!isValid(item)) {
       warnOnce(`${label}: \`${key}.${name}\` inválido (${String(item)}). ${rule}.`);
-      ok = false;
+    } else {
+      clean[name] = item;
     }
   }
-  return ok;
+  if ("mobile" in clean && Object.keys(clean).length > 1) {
+    warnOnce(
+      `${label}: \`${key}\` mistura \`mobile\` com outros breakpoints. \`mobile\` só vale sozinho e foi ignorado; use só \`mobile\` ou só os breakpoints (base, sm, md, lg, xl).`,
+    );
+    delete clean.mobile;
+  }
+  return Object.keys(clean).length > 0 ? (clean as T) : undefined;
 }
 
 const isScale = (item: unknown) => typeof item === "number" && item >= 0.5 && item <= 2;
@@ -121,24 +143,28 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
     delete result.radius;
   }
 
-  if (
-    result.scale !== undefined &&
-    !checkResponsive(label, "scale", result.scale, isScale, "Use um número entre 0,5 e 2")
-  ) {
-    delete result.scale;
+  if (result.scale !== undefined) {
+    const scale = cleanResponsive<KitConfig["scale"]>(
+      label,
+      "scale",
+      result.scale,
+      isScale,
+      "Use um número entre 0,5 e 2",
+    );
+    if (scale === undefined) delete result.scale;
+    else result.scale = scale;
   }
 
-  if (
-    result.density !== undefined &&
-    !checkResponsive(
+  if (result.density !== undefined) {
+    const density = cleanResponsive<KitConfig["density"]>(
       label,
       "density",
       result.density,
       (item) => inList(item, densityOptions),
       `As opções são ${densityOptions.join(", ")}`,
-    )
-  ) {
-    delete result.density;
+    );
+    if (density === undefined) delete result.density;
+    else result.density = density;
   }
 
   if (result.font !== undefined) {
@@ -157,23 +183,43 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
     }
   }
 
-  const defaults = result.preferences?.defaults;
-  if (result.preferences && isRecord(defaults)) {
-    const clean: Partial<KitPreferences> = { ...defaults };
-    const rules = [
-      ["theme", kitThemes],
-      ["size", sizeOptions],
-      ["density", densityOptions],
-    ] as const;
-    for (const [name, list] of rules) {
-      if (clean[name] !== undefined && !inList(clean[name], list)) {
-        warnOnce(
-          `${label}: \`preferences.defaults.${name}\` inválido ("${String(clean[name])}"). As opções são ${list.join(", ")}.`,
-        );
-        delete clean[name];
+  if (result.preferences !== undefined) {
+    if (!isRecord(result.preferences)) {
+      warnOnce(`${label}: \`preferences\` precisa ser um objeto.`);
+      delete result.preferences;
+    } else {
+      const preferences = { ...result.preferences };
+      const { storageKey } = preferences;
+      if (storageKey !== undefined && storageKey !== null && typeof storageKey !== "string") {
+        warnOnce(`${label}: \`preferences.storageKey\` precisa ser um texto ou \`null\`.`);
+        delete preferences.storageKey;
       }
+      for (const group of ["defaults", "value"] as const) {
+        const input = preferences[group];
+        if (input === undefined) continue;
+        if (!isRecord(input)) {
+          warnOnce(`${label}: \`preferences.${group}\` precisa ser um objeto.`);
+          delete preferences[group];
+          continue;
+        }
+        const clean: Partial<KitPreferences> = { ...input };
+        const rules = [
+          ["theme", kitThemes],
+          ["size", sizeOptions],
+          ["density", densityOptions],
+        ] as const;
+        for (const [name, list] of rules) {
+          if (clean[name] !== undefined && !inList(clean[name], list)) {
+            warnOnce(
+              `${label}: \`preferences.${group}.${name}\` inválido ("${String(clean[name])}"). As opções são ${list.join(", ")}.`,
+            );
+            delete clean[name];
+          }
+        }
+        preferences[group] = clean;
+      }
+      result.preferences = preferences;
     }
-    result.preferences = { ...result.preferences, defaults: clean };
   }
 
   return result;
@@ -183,13 +229,12 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
  * Declara a configuração do kit do app, com tipos e validação em dev.
  * Devolve a própria config (sem as chaves inválidas) para passar ao provider.
  * Uma prop solta do `KitProvider` vence a chave de mesmo nome daqui.
- *
- * @example
- * export const kit = createKit({ brand: "#e11d48" });
- *
  * As chaves: `brand`, `brandAccent`, `radius`, `font`, `scale`, `density`,
  * `locale`, `dateLocale`, `currency`, `messages`, `icons`, `defaults`,
  * `display`, `toaster` e `preferences`.
+ *
+ * @example
+ * export const kit = createKit({ brand: "#e11d48" });
  */
 export function createKit(config: KitConfig): KitConfig {
   return validateKitConfig(config, "createKit");
