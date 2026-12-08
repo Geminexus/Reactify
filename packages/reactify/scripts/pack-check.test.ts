@@ -67,6 +67,7 @@ describe("pacote publicado (pnpm pack --dry-run)", () => {
         "dist/index.js",
         "dist/index.d.ts",
         "dist/styles/theme.css",
+        "dist/kit-init.js",
       ]),
     );
   });

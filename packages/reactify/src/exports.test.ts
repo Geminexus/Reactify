@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -59,7 +60,7 @@ const jsFiles = entries.flatMap(([key, target]) =>
       })),
 );
 const cssFiles = entries.flatMap(([key, target]) =>
-  typeof target === "string" ? expand(key, target) : [],
+  typeof target === "string" && target.endsWith(".css") ? expand(key, target) : [],
 );
 
 // Resolve os subcaminhos com o resolvedor do próprio Node (autorreferência pelo
@@ -286,12 +287,65 @@ describe("fronteira do pacote (dist)", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("`kit-init.js` é um script clássico (IIFE) e aplica a primeira pintura", () => {
+    const target = manifest.exports["./kit-init.js"];
+    expect(target).toBe("./dist/kit-init.js");
+    const file = path.join(distDir, "kit-init.js");
+    expect(resolveWithNode([`${manifest.name}/kit-init.js`])).toEqual([file]);
+    const source = readFileSync(file, "utf8");
+    expect(source).not.toMatch(/^\s*(import|export)\b/m);
+    expect(source).not.toMatch(
+      /\bimport\s*[("'{*]|\bexport\s*[{*]|\bexport\s+(default|const|function)\b/,
+    );
+
+    // Roda num documento mínimo, como o navegador roda uma tag `<script>` clássica.
+    const attrs: Record<string, string> = {
+      "data-default-size": "large",
+      "data-config": JSON.stringify({ brand: "#7c3aed", radius: "lg" }),
+    };
+    const written: Record<string, string> = {};
+    const style = { setProperty: (name: string, value: string) => (written[name] = value) };
+    const classes = new Set<string>();
+    const root = {
+      style,
+      classList: {
+        remove: (...names: string[]) => names.forEach((name) => classes.delete(name)),
+        add: (name: string) => classes.add(name),
+      },
+      setAttribute: (name: string, value: string) => (written[name] = value),
+      removeAttribute: () => {},
+    };
+    const currentScript = {
+      getAttribute: (name: string) => attrs[name] ?? null,
+      hasAttribute: (name: string) => name in attrs,
+    };
+    runInNewContext(source, {
+      document: { currentScript, documentElement: root },
+      localStorage: { getItem: () => null },
+    });
+    expect([...classes]).toEqual(["light"]);
+    expect(written).toMatchObject({
+      "--brand": "#7c3aed",
+      "data-radius": "lg",
+      "data-size": "large",
+    });
+  });
+
+  it("o `kitScript` do dist é autocontido: sem helper injetado e compila solto", async () => {
+    const { kitScript } = await import("@geminexus/reactify/lib/theme");
+    const script = kitScript({ config: { brand: "#7c3aed" }, defaultSize: "large" });
+    expect(script).not.toContain("__name");
+    expect(script).not.toMatch(/\bimport\b/);
+    expect(() => new Function(script)).not.toThrow();
+  });
+
   it("os CSS públicos existem e não importam shadcn nem tw-animate-css", () => {
     expect(relativeToDist(cssFiles)).toEqual([
       "foundations/breakpoints.css",
       "foundations/density.css",
       "foundations/focus.css",
       "foundations/motion.css",
+      "foundations/scale.css",
       "foundations/tokens.css",
       "styles/theme.css",
     ]);

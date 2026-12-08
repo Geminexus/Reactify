@@ -12,6 +12,7 @@ const srcDir = path.resolve(import.meta.dirname, "src");
 // em `apps/storybook`). Mesma lista do `tsconfig.build.json`.
 const excluded = [
   "**/*.test.*",
+  "**/*.entry.ts",
   "**/*-examples.*",
   "**/*.fixture.*",
   "**/*.fixtures.*",

@@ -7,9 +7,13 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type ReactElement,
 } from "react";
 
+import { kitBreakpoints } from "./breakpoints";
 import { warnOnce } from "./dev-warning";
+import { kitDensityOptions, kitSizeOptions, validateKitConfig } from "./kit-config";
+import { applyRootState, kitInit, resolveRootState, type KitInitOptions } from "./kit-init";
 import { cn } from "./utils";
 
 /** Escolha de tema: claro, escuro ou o do sistema (`prefers-color-scheme`). */
@@ -144,12 +148,75 @@ export function useThemeState(initialTheme: KitTheme, storageKey: string | null)
 // U+2028 e U+2029: separadores de linha que terminam um literal de string no JS.
 const LINE_SEPARATORS = new RegExp(`[${String.fromCharCode(0x2028, 0x2029)}]`, "g");
 
+function checkOption<T>(
+  name: string,
+  value: T | undefined,
+  allowed: readonly string[],
+  label: string,
+): T | undefined {
+  if (value === undefined || allowed.includes(value as string)) return value;
+  warnOnce(
+    `${label}: \`${name}\` inválido ("${String(value)}"). As opções são ${allowed.join(", ")}.`,
+  );
+  return undefined;
+}
+
 /**
  * Script da primeira pintura: devolve o JS (uma função que se chama sozinha)
- * que põe `.light` ou `.dark` no `<html>` com a escolha gravada, antes do CSS e
- * do React. Sem ele, a página pinta no claro até o provider montar. Use a mesma
- * chave e o mesmo tema padrão do `KitProvider`. O kit não injeta script: o app
- * o põe no `<head>`.
+ * que aplica ao `<html>`, antes do CSS e do React, o tema, o tamanho e a
+ * densidade gravados (ou os padrões) e a config visual do app (marca, raio,
+ * fonte, escala, densidade). Sem ele, a página pinta no padrão até o
+ * `KitProvider` montar. Use as mesmas opções do provider. O kit não injeta
+ * script: o app o põe no `<head>` (ou use o `KitScript`, ou o arquivo
+ * `@geminexus/reactify/kit-init.js` para uma CSP estrita).
+ *
+ * @example
+ * <head>
+ *   <script dangerouslySetInnerHTML={{ __html: kitScript({ config: kit }) }} />
+ * </head>
+ */
+export function kitScript(options: KitInitOptions = {}): string {
+  const label = "kitScript";
+  const clean: KitInitOptions = {
+    ...options,
+    defaultTheme: checkOption("defaultTheme", options.defaultTheme, kitThemes, label),
+    defaultSize: checkOption("defaultSize", options.defaultSize, kitSizeOptions, label),
+    defaultDensity: checkOption("defaultDensity", options.defaultDensity, kitDensityOptions, label),
+    mobileBreakpoint: checkOption(
+      "mobileBreakpoint",
+      options.mobileBreakpoint,
+      kitBreakpoints,
+      label,
+    ),
+  };
+  if (clean.config !== undefined) clean.config = validateKitConfig(clean.config, label);
+  // O texto entra num `<script>` inline: `<` (de `</script>`) e os separadores de
+  // linha do JS viram escape, que o JS lê como o mesmo caractere.
+  const json = JSON.stringify(clean)
+    .replace(/</g, "\\u003c")
+    .replace(LINE_SEPARATORS, (char) => `\\u${char.charCodeAt(0).toString(16)}`);
+  return `(${kitInit})(${json},${resolveRootState},${applyRootState})`;
+}
+
+export interface KitScriptProps extends KitInitOptions {
+  /** Nonce da CSP, quando o app a usa com `script-src 'nonce-…'`. */
+  nonce?: string;
+}
+
+/**
+ * O `kitScript` como elemento: ponha no `<head>` (ou no topo do `<body>`)
+ * antes de qualquer CSS. Aceita as opções do script e o `nonce` da CSP.
+ *
+ * @example
+ * <head><KitScript nonce={nonce} config={kit} /></head>
+ */
+export function KitScript({ nonce, ...options }: KitScriptProps): ReactElement {
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: kitScript(options) }} />;
+}
+
+/**
+ * Script da primeira pintura só do tema: o `kitScript` com a chave e o tema
+ * padrão do tema. Use a mesma chave e o mesmo tema padrão do `KitProvider`.
  *
  * @example
  * <head>
@@ -166,13 +233,7 @@ export function themeScript(
   } else {
     warnOnce("themeScript: `defaultTheme` deve ser light, dark ou system; usando system.");
   }
-  // O texto entra num `<script>` inline: `<` (de `</script>`) e os separadores de
-  // linha do JS viram escape, que o JS lê como o mesmo caractere.
-  const literal = (value: string) =>
-    JSON.stringify(value)
-      .replace(/</g, "\\u003c")
-      .replace(LINE_SEPARATORS, (char) => `\\u${char.charCodeAt(0).toString(16)}`);
-  return `(function(){var theme;try{theme=localStorage.getItem(${literal(storageKey)})}catch(e){}if(theme!=="light"&&theme!=="dark"&&theme!=="system")theme=${literal(defaultTheme)};if(theme==="system")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var list=document.documentElement.classList;list.remove("light","dark");list.add(theme)})()`;
+  return kitScript({ themeStorageKey: storageKey, defaultTheme });
 }
 
 /** Expõe o tema do app à árvore; o `KitProvider` o monta. */
