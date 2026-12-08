@@ -152,13 +152,36 @@ async function writeRegistry(registry) {
   writeFileSync(registryPath, await format(JSON.stringify(registry), registryPath));
 }
 
+/**
+ * Os nomes que o sync regenera: os dados, ou os `converted` sem nomes. Recusa
+ * `owned` (nosso, fora do sync) e `kit` (sem item no shadcn): marcá-los como
+ * `converted` faria o registro mentir sobre uma camada que não reexporta a cópia.
+ *
+ * @param {{ primitives: Record<string, { status: string }> }} registry
+ * @param {string[]} names
+ * @returns {string[]}
+ */
+export function syncTargets(registry, names) {
+  if (names.length === 0) {
+    return sorted(Object.entries(registry.primitives))
+      .filter(([, entry]) => entry.status === "converted")
+      .map(([name]) => name);
+  }
+  for (const name of names) {
+    const status = registry.primitives[name]?.status;
+    if (status === "owned") {
+      throw new Error(`${name} é owned no registro: nosso, fora do sync (veja o diff com make primitives:check NAME=${name})`);
+    }
+    if (status === "kit") {
+      throw new Error(`${name} é kit no registro: feito pelo kit, sem item no shadcn`);
+    }
+  }
+  return names;
+}
+
 async function sync(names) {
   const registry = readRegistry();
-  const targets = names.length
-    ? names
-    : sorted(Object.entries(registry.primitives))
-        .filter(([, entry]) => entry.status === "converted")
-        .map(([name]) => name);
+  const targets = syncTargets(registry, names);
   if (targets.length === 0) {
     console.log('nenhum primitivo convertido: passe os nomes (make primitives:sync NAMES="card")');
     return;
