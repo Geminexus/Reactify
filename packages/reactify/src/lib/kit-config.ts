@@ -66,6 +66,19 @@ type MissingOptions = [
 const optionsComplete: MissingOptions extends [never, never, never] ? true : never = true;
 void optionsComplete;
 
+// Texto de um valor para a mensagem; nunca lança (objeto sem protótipo, ciclo).
+function show(value: unknown): string {
+  try {
+    return String(value);
+  } catch {
+    try {
+      return JSON.stringify(value) ?? "[objeto]";
+    } catch {
+      return "[objeto]";
+    }
+  }
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -93,7 +106,7 @@ function cleanResponsive<T>(
 ): T | undefined {
   if (isValid(value)) return value as T;
   if (!isRecord(value)) {
-    warnOnce(`${label}: \`${key}\` inválido (${String(value)}). ${rule}.`);
+    warnOnce(`${label}: \`${key}\` inválido (${show(value)}). ${rule}.`);
     return undefined;
   }
   const clean: Record<string, unknown> = {};
@@ -105,7 +118,7 @@ function cleanResponsive<T>(
     } else if (item === undefined) {
       continue;
     } else if (!isValid(item)) {
-      warnOnce(`${label}: \`${key}.${name}\` inválido (${String(item)}). ${rule}.`);
+      warnOnce(`${label}: \`${key}.${name}\` inválido (${show(item)}). ${rule}.`);
     } else {
       clean[name] = item;
     }
@@ -131,14 +144,14 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
 
   for (const key of ["brand", "brandAccent"] as const) {
     if (result[key] !== undefined && !isCssColor(result[key])) {
-      warnOnce(`${label}: \`${key}\` precisa ser uma cor CSS (recebeu "${String(result[key])}").`);
+      warnOnce(`${label}: \`${key}\` precisa ser uma cor CSS (recebeu "${show(result[key])}").`);
       delete result[key];
     }
   }
 
   if (result.radius !== undefined && !inList(result.radius, radiusOptions)) {
     warnOnce(
-      `${label}: \`radius\` inválido ("${String(result.radius)}"). As opções são ${radiusOptions.join(", ")}.`,
+      `${label}: \`radius\` inválido ("${show(result.radius)}"). As opções são ${radiusOptions.join(", ")}.`,
     );
     delete result.radius;
   }
@@ -211,7 +224,7 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
         for (const [name, list] of rules) {
           if (clean[name] !== undefined && !inList(clean[name], list)) {
             warnOnce(
-              `${label}: \`preferences.${group}.${name}\` inválido ("${String(clean[name])}"). As opções são ${list.join(", ")}.`,
+              `${label}: \`preferences.${group}.${name}\` inválido ("${show(clean[name])}"). As opções são ${list.join(", ")}.`,
             );
             delete clean[name];
           }
