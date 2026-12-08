@@ -331,12 +331,52 @@ describe("fronteira do pacote (dist)", () => {
     });
   });
 
+  it("`kit-init.js` descarta opção inválida dos data-* e segue", () => {
+    const attrs: Record<string, string> = {
+      "data-default-size": "huge",
+      "data-mobile-breakpoint": "huge",
+      "data-config": JSON.stringify({ radius: "huge", scale: 9, density: "nope" }),
+    };
+    const written: Record<string, string> = {};
+    const root = {
+      style: { setProperty: (name: string, value: string) => (written[name] = value) },
+      classList: { remove: () => {}, add: () => {} },
+      setAttribute: (name: string, value: string) => (written[name] = value),
+      removeAttribute: () => {},
+    };
+    runInNewContext(readFileSync(path.join(distDir, "kit-init.js"), "utf8"), {
+      document: {
+        currentScript: {
+          getAttribute: (name: string) => attrs[name] ?? null,
+          hasAttribute: (name: string) => name in attrs,
+        },
+        documentElement: root,
+      },
+      localStorage: { getItem: () => null },
+    });
+    expect(written).toEqual({});
+  });
+
   it("o `kitScript` do dist é autocontido: sem helper injetado e compila solto", async () => {
     const { kitScript } = await import("@geminexus/reactify/lib/theme");
     const script = kitScript({ config: { brand: "#7c3aed" }, defaultSize: "large" });
     expect(script).not.toContain("__name");
     expect(script).not.toMatch(/\bimport\b/);
     expect(() => new Function(script)).not.toThrow();
+
+    // E roda de verdade: num documento mínimo, o `<html>` recebe os atributos.
+    const written: Record<string, string> = {};
+    const root = {
+      style: { setProperty: (name: string, value: string) => (written[name] = value) },
+      classList: { remove: () => {}, add: () => {} },
+      setAttribute: (name: string, value: string) => (written[name] = value),
+      removeAttribute: () => {},
+    };
+    runInNewContext(script, {
+      document: { documentElement: root },
+      localStorage: { getItem: () => null },
+    });
+    expect(written).toMatchObject({ "--brand": "#7c3aed", "data-size": "large" });
   });
 
   it("os CSS públicos existem e não importam shadcn nem tw-animate-css", () => {

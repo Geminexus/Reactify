@@ -61,7 +61,10 @@ export function resolveRootState(input: RootStateInput): RootState {
     full: "2.5",
   };
   const config = input.config ?? {};
-  const mobileBreakpoint = input.mobileBreakpoint ?? "md";
+  const mobileBreakpoint =
+    input.mobileBreakpoint !== undefined && order.indexOf(input.mobileBreakpoint) !== -1
+      ? input.mobileBreakpoint
+      : "md";
   const vars: Record<string, string> = {};
   const attrs: Record<string, string> = {};
 

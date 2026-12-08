@@ -10,6 +10,14 @@ describe("resolveRootState", () => {
     expect(resolveRootState({})).toEqual({ vars: {}, attrs: {} });
   });
 
+  it("breakpoint de celular desconhecido cai em `md`", () => {
+    const state = resolveRootState({
+      config: { scale: { mobile: 1.1 } },
+      mobileBreakpoint: "huge" as "lg",
+    });
+    expect(scales(state)).toEqual(["1.1", "1.1", "1", "1", "1"]);
+  });
+
   it("escala única vale em todos os breakpoints", () => {
     expect(scales(resolveRootState({ config: { scale: 1.2 } }))).toEqual(Array(5).fill("1.2"));
   });

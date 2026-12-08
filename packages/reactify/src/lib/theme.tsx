@@ -12,7 +12,13 @@ import {
 
 import { kitBreakpoints } from "./breakpoints";
 import { warnOnce } from "./dev-warning";
-import { kitDensityOptions, kitSizeOptions, validateKitConfig } from "./kit-config";
+import {
+  kitDensityOptions,
+  kitSizeOptions,
+  pickOption,
+  validateKitConfig,
+  type KitConfig,
+} from "./kit-config";
 import { applyRootState, kitInit, resolveRootState, type KitInitOptions } from "./kit-init";
 import { cn } from "./utils";
 
@@ -148,19 +154,6 @@ export function useThemeState(initialTheme: KitTheme, storageKey: string | null)
 // U+2028 e U+2029: separadores de linha que terminam um literal de string no JS.
 const LINE_SEPARATORS = new RegExp(`[${String.fromCharCode(0x2028, 0x2029)}]`, "g");
 
-function checkOption<T>(
-  name: string,
-  value: T | undefined,
-  allowed: readonly string[],
-  label: string,
-): T | undefined {
-  if (value === undefined || allowed.includes(value as string)) return value;
-  warnOnce(
-    `${label}: \`${name}\` inválido ("${String(value)}"). As opções são ${allowed.join(", ")}.`,
-  );
-  return undefined;
-}
-
 /**
  * Script da primeira pintura: devolve o JS (uma função que se chama sozinha)
  * que aplica ao `<html>`, antes do CSS e do React, o tema, o tamanho e a
@@ -175,21 +168,36 @@ function checkOption<T>(
  *   <script dangerouslySetInnerHTML={{ __html: kitScript({ config: kit }) }} />
  * </head>
  */
-export function kitScript(options: KitInitOptions = {}): string {
+export function kitScript(options: KitScriptOptions = {}): string {
   const label = "kitScript";
+  const config =
+    options.config === undefined ? undefined : validateKitConfig(options.config, label);
+  const preferences = config?.preferences;
+  const pick = <T extends string>(name: string, value: T | undefined, list: readonly string[]) =>
+    pickOption(label, name, value, list);
+
+  // A opção explícita vence; sem ela, vale o que a config do kit já diz (a
+  // mesma fonte do `KitProvider`), para `config: kit` bastar.
   const clean: KitInitOptions = {
-    ...options,
-    defaultTheme: checkOption("defaultTheme", options.defaultTheme, kitThemes, label),
-    defaultSize: checkOption("defaultSize", options.defaultSize, kitSizeOptions, label),
-    defaultDensity: checkOption("defaultDensity", options.defaultDensity, kitDensityOptions, label),
-    mobileBreakpoint: checkOption(
-      "mobileBreakpoint",
-      options.mobileBreakpoint,
-      kitBreakpoints,
-      label,
-    ),
+    storageKey: options.storageKey !== undefined ? options.storageKey : preferences?.storageKey,
+    themeStorageKey: options.themeStorageKey,
+    defaultTheme:
+      pick("defaultTheme", options.defaultTheme, kitThemes) ?? preferences?.defaults?.theme,
+    defaultSize:
+      pick("defaultSize", options.defaultSize, kitSizeOptions) ?? preferences?.defaults?.size,
+    defaultDensity:
+      pick("defaultDensity", options.defaultDensity, kitDensityOptions) ??
+      preferences?.defaults?.density,
+    mobileBreakpoint:
+      pick("mobileBreakpoint", options.mobileBreakpoint, kitBreakpoints) ??
+      config?.display?.mobileBreakpoint,
   };
-  if (clean.config !== undefined) clean.config = validateKitConfig(clean.config, label);
+  if (config !== undefined) {
+    // Só a parte visual vai ao script: ícones, mensagens e o resto do provider
+    // não se serializam (e engordariam o HTML).
+    const { brand, brandAccent, radius, font, scale, density } = config;
+    clean.config = { brand, brandAccent, radius, font, scale, density };
+  }
   // O texto entra num `<script>` inline: `<` (de `</script>`) e os separadores de
   // linha do JS viram escape, que o JS lê como o mesmo caractere.
   const json = JSON.stringify(clean)
@@ -198,7 +206,13 @@ export function kitScript(options: KitInitOptions = {}): string {
   return `(${kitInit})(${json},${resolveRootState},${applyRootState})`;
 }
 
-export interface KitScriptProps extends KitInitOptions {
+/** As opções do `kitScript`: as da primeira pintura, com a config inteira do kit em `config`. */
+export interface KitScriptOptions extends Omit<KitInitOptions, "config"> {
+  /** A config do app (`createKit`): o script usa a parte visual, a chave, os padrões e o breakpoint dela. */
+  config?: KitConfig;
+}
+
+export interface KitScriptProps extends KitScriptOptions {
   /** Nonce da CSP, quando o app a usa com `script-src 'nonce-…'`. */
   nonce?: string;
 }
@@ -211,7 +225,16 @@ export interface KitScriptProps extends KitInitOptions {
  * <head><KitScript nonce={nonce} config={kit} /></head>
  */
 export function KitScript({ nonce, ...options }: KitScriptProps): ReactElement {
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: kitScript(options) }} />;
+  // O navegador esconde o `nonce` depois do parse (o atributo lido vira vazio), então
+  // o React veria uma diferença que não é erro: sem o `suppressHydrationWarning`, a
+  // hidratação avisa em todo app que usa CSP com nonce.
+  return (
+    <script
+      nonce={nonce}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: kitScript(options) }}
+    />
+  );
 }
 
 /**

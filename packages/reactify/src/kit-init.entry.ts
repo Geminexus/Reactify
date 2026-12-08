@@ -10,6 +10,58 @@ import type { KitSize, KitVisualConfig } from "./lib/kit-init";
 import type { KitDensity } from "./foundations/vocabulary";
 import type { KitTheme } from "./lib/theme";
 
+// Validação enxuta, sem importar o `kit-config` (que engordaria o arquivo): o que
+// não vale conta como ausente e sai calado, pois a IIFE não tem como avisar o dev
+// com contexto. O `kitScript` (inline) avisa em dev; aqui só se protege a página.
+const breakpoints = ["base", "sm", "md", "lg", "xl"];
+const themes = ["light", "dark", "system"];
+const sizes = ["small", "default", "large", "x-large"];
+const densities = ["default", "comfortable", "compact"];
+const radii = ["none", "sm", "md", "lg", "full"];
+
+const oneOf = (list: string[], value: unknown) =>
+  typeof value === "string" && list.indexOf(value) !== -1;
+const isColor = (value: unknown) =>
+  typeof value === "string" &&
+  value.trim() !== "" &&
+  (typeof CSS === "undefined" ||
+    typeof CSS.supports !== "function" ||
+    CSS.supports("color", value));
+const isScale = (value: unknown) => typeof value === "number" && value >= 0.5 && value <= 2;
+const isDensity = (value: unknown) => oneOf(densities, value);
+
+// Valor único ou objeto por breakpoint (`mobile` incluso): fica só com o que vale.
+function cleanResponsive(value: unknown, isValid: (item: unknown) => boolean): unknown {
+  if (isValid(value)) return value;
+  if (typeof value !== "object" || value === null) return undefined;
+  const result: Record<string, unknown> = {};
+  for (const name of [...breakpoints, "mobile"]) {
+    const item = (value as Record<string, unknown>)[name];
+    if (isValid(item)) result[name] = item;
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function cleanConfig(raw: Record<string, unknown>): KitVisualConfig {
+  const config: Record<string, unknown> = {};
+  if (isColor(raw.brand)) config.brand = raw.brand;
+  if (isColor(raw.brandAccent)) config.brandAccent = raw.brandAccent;
+  if (oneOf(radii, raw.radius)) config.radius = raw.radius;
+  if (typeof raw.font === "object" && raw.font !== null) {
+    const font: Record<string, string> = {};
+    for (const name of ["sans", "mono", "display"]) {
+      const item = (raw.font as Record<string, unknown>)[name];
+      if (typeof item === "string") font[name] = item;
+    }
+    config.font = font;
+  }
+  const scale = cleanResponsive(raw.scale, isScale);
+  if (scale !== undefined) config.scale = scale;
+  const density = cleanResponsive(raw.density, isDensity);
+  if (density !== undefined) config.density = density;
+  return config as KitVisualConfig;
+}
+
 const script = document.currentScript;
 const options: KitInitOptions = {};
 
@@ -24,20 +76,22 @@ if (script) {
   if (themeStorageKey !== undefined) options.themeStorageKey = themeStorageKey;
 
   const defaultTheme = read("default-theme");
-  if (defaultTheme !== undefined) options.defaultTheme = defaultTheme as KitTheme;
+  if (oneOf(themes, defaultTheme)) options.defaultTheme = defaultTheme as KitTheme;
   const defaultSize = read("default-size");
-  if (defaultSize !== undefined) options.defaultSize = defaultSize as KitSize;
+  if (oneOf(sizes, defaultSize)) options.defaultSize = defaultSize as KitSize;
   const defaultDensity = read("default-density");
-  if (defaultDensity !== undefined) options.defaultDensity = defaultDensity as KitDensity;
+  if (oneOf(densities, defaultDensity)) options.defaultDensity = defaultDensity as KitDensity;
   const mobileBreakpoint = read("mobile-breakpoint");
-  if (mobileBreakpoint !== undefined) options.mobileBreakpoint = mobileBreakpoint as KitBreakpoint;
+  if (oneOf(breakpoints, mobileBreakpoint)) {
+    options.mobileBreakpoint = mobileBreakpoint as KitBreakpoint;
+  }
 
   const config = read("config");
   if (config !== undefined) {
     try {
       const parsed: unknown = JSON.parse(config);
       if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
-        options.config = parsed as KitVisualConfig;
+        options.config = cleanConfig(parsed as Record<string, unknown>);
       }
     } catch {
       // JSON inválido: ignora a config e segue com o resto.

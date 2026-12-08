@@ -100,6 +100,22 @@ function inList(value: unknown, list: readonly string[]): boolean {
   return typeof value === "string" && list.includes(value);
 }
 
+/**
+ * Confere um valor opcional contra a lista de opções: devolve o valor se
+ * valer, ou `undefined` (com aviso em dev) se não. Serve a quem valida opções
+ * soltas fora do `validateKitConfig`, como o `kitScript`.
+ */
+export function pickOption<T extends string>(
+  label: string,
+  name: string,
+  value: T | undefined,
+  list: readonly string[],
+): T | undefined {
+  if (value === undefined || inList(value, list)) return value;
+  warnOnce(`${label}: \`${name}\` inválido ("${show(value)}"). As opções são ${list.join(", ")}.`);
+  return undefined;
+}
+
 // Valida um valor único ou por breakpoint. Devolve o valor limpo (só as
 // entradas válidas) ou `undefined` quando nada se aproveita.
 function cleanResponsive<T>(
