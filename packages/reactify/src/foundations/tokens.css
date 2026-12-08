@@ -100,11 +100,11 @@
      contêiner menos o padding, em `calc()` sobre o token. Fica em `static`
      (valor literal, não depende de tema) para as cinco variáveis existirem
      sempre no CSS final, também onde só CSS solto as lê (docs, `calc()`). */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
+  --radius-xs: calc(0.375rem * var(--kit-scale) * var(--kit-radius-factor));
+  --radius-sm: calc(0.625rem * var(--kit-scale) * var(--kit-radius-factor));
+  --radius-md: calc(0.75rem * var(--kit-scale) * var(--kit-radius-factor));
+  --radius-lg: calc(0.875rem * var(--kit-scale) * var(--kit-radius-factor));
+  --radius-xl: calc(1rem * var(--kit-scale) * var(--kit-radius-factor));
 
   /* Uma família sans de trabalho; mono só para código e identificadores.
      `--font-display` é a dos papéis `heading` e `display` (hoje a mesma sans).
@@ -129,28 +129,28 @@
      Tailwind até serem refeitas. A legenda é só para carimbo de estado e
      rótulo de grupo, em caixa alta; texto corrido usa `body` (15px) ou
      `meta` (14px), nunca menos. */
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.125rem;
+  --text-caption: calc(0.8125rem * var(--kit-scale));
+  --text-caption--line-height: calc(1.125rem * var(--kit-scale));
   --text-caption--letter-spacing: 0.04em;
   --text-caption--font-weight: var(--font-weight-semibold);
-  --text-meta: 0.875rem;
-  --text-meta--line-height: 1.25rem;
-  --text-body: 0.9375rem;
-  --text-body--line-height: 1.5rem;
-  --text-ui: 0.875rem;
-  --text-ui--line-height: 1.25rem;
+  --text-meta: calc(0.875rem * var(--kit-scale));
+  --text-meta--line-height: calc(1.25rem * var(--kit-scale));
+  --text-body: calc(0.9375rem * var(--kit-scale));
+  --text-body--line-height: calc(1.5rem * var(--kit-scale));
+  --text-ui: calc(0.875rem * var(--kit-scale));
+  --text-ui--line-height: calc(1.25rem * var(--kit-scale));
   --text-ui--font-weight: var(--font-weight-medium);
-  --text-title: 1rem;
-  --text-title--line-height: 1.5rem;
+  --text-title: calc(1rem * var(--kit-scale));
+  --text-title--line-height: calc(1.5rem * var(--kit-scale));
   --text-title--font-weight: var(--font-weight-semibold);
-  --text-heading: 1.25rem;
-  --text-heading--line-height: 1.75rem;
+  --text-heading: calc(1.25rem * var(--kit-scale));
+  --text-heading--line-height: calc(1.75rem * var(--kit-scale));
   --text-heading--letter-spacing: -0.01em;
   /* Entre o semibold e o bold (650 na fonte variável). Com fonte estática, o
      navegador arredonda para o peso mais forte disponível. */
   --text-heading--font-weight: calc((var(--font-weight-semibold) + var(--font-weight-bold)) / 2);
-  --text-display: 1.75rem;
-  --text-display--line-height: 2.25rem;
+  --text-display: calc(1.75rem * var(--kit-scale));
+  --text-display--line-height: calc(2.25rem * var(--kit-scale));
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: var(--font-weight-bold);
 

@@ -21,7 +21,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
   );
 }
 
-// O `p-[3px]` da lista e o `-3px` do raio do gatilho em `TabsTrigger`
+// O `p-0.75` da lista e o desconto do raio do gatilho (`--spacing` × 0,75) em `TabsTrigger`
 // andam juntos: raio interno = raio da lista (md) menos o padding. O padding
 // também dá espaço ao anel de foco (3px) quando a lista rola.
 //
@@ -29,7 +29,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
 // cartão); `line` é o fio sob a aba ativa; `pill` são abas soltas em pílula,
 // a ativa em papel batido (`accent`) com fio interno.
 const tabsListVariants = cva(
-  "group/tabs-list relative isolate inline-flex w-fit items-center justify-center rounded-md p-[3px] text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list relative isolate inline-flex w-fit items-center justify-center rounded-md p-0.75 text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {
@@ -75,7 +75,7 @@ function TabsIndicator() {
       className={cn(
         "absolute -z-1 transition-[left,top,width,height] duration-(--duration-base) ease-enter motion-reduce:transition-none",
         "group-data-[variant=default]/tabs-list:top-(--active-tab-top) group-data-[variant=default]/tabs-list:left-(--active-tab-left) group-data-[variant=default]/tabs-list:h-(--active-tab-height) group-data-[variant=default]/tabs-list:w-(--active-tab-width)",
-        "group-data-[variant=default]/tabs-list:rounded-[calc(var(--radius-md)-3px)] group-data-[variant=default]/tabs-list:bg-background group-data-[variant=default]/tabs-list:shadow-sm dark:group-data-[variant=default]/tabs-list:border dark:group-data-[variant=default]/tabs-list:border-input dark:group-data-[variant=default]/tabs-list:bg-input/30",
+        "group-data-[variant=default]/tabs-list:rounded-[calc(var(--radius-md)-var(--spacing)*0.75)] group-data-[variant=default]/tabs-list:bg-background group-data-[variant=default]/tabs-list:shadow-sm dark:group-data-[variant=default]/tabs-list:border dark:group-data-[variant=default]/tabs-list:border-input dark:group-data-[variant=default]/tabs-list:bg-input/30",
         "group-data-[variant=pill]/tabs-list:top-(--active-tab-top) group-data-[variant=pill]/tabs-list:left-(--active-tab-left) group-data-[variant=pill]/tabs-list:h-(--active-tab-height) group-data-[variant=pill]/tabs-list:w-(--active-tab-width)",
         "group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:bg-accent group-data-[variant=pill]/tabs-list:ring-1 group-data-[variant=pill]/tabs-list:ring-muted-foreground group-data-[variant=pill]/tabs-list:ring-inset",
         "group-data-[variant=line]/tabs-list:bg-foreground",
@@ -86,7 +86,7 @@ function TabsIndicator() {
   );
 }
 
-// O `-3px` do raio acompanha o `p-[3px]` de `tabsListVariants`. O foco é a
+// O desconto de `--spacing` × 0,75 no raio acompanha o `p-0.75` de `tabsListVariants`. O foco é a
 // borda em `ring` com o anel e o contorno sólido rente (`focus-outline-flush`,
 // ver `foundations/focus.css`), que também aparece no modo de cores forçadas.
 function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
@@ -94,7 +94,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--radius-md)-3px)] border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duration-fast) ease-enter motion-reduce:transition-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush group-data-[variant=pill]/tabs-list:rounded-full disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--radius-md)-var(--spacing)*0.75)] border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duration-fast) ease-enter motion-reduce:transition-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush group-data-[variant=pill]/tabs-list:rounded-full disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "data-active:text-foreground dark:data-active:text-foreground",
         className,
       )}

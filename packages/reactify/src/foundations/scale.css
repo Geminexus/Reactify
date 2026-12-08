@@ -1,0 +1,84 @@
+/*
+ * Escala da UI: um multiplicador (`--kit-scale`) sobre espaçamento, texto e
+ * raios.
+ *
+ * `--kit-scale = <escala do breakpoint> × <degrau de tamanho da pessoa>`.
+ * Sem JS, o padrão é 1,0667 abaixo de `md` (o texto de 15px vira 16px no
+ * celular) e 1 daí em diante. O app e a pessoa trocam as variáveis no
+ * `<html>`: `--kit-scale-base|sm|md|lg|xl` (escala por breakpoint, cada uma
+ * vale a partir do seu breakpoint e herda a anterior) e `data-size`
+ * (`small`, `default`, `large`, `x-large`).
+ *
+ * Não se mexe no `font-size` do `html`: assim a fonte escolhida no navegador
+ * continua valendo e os breakpoints (em rem, relativos à fonte inicial do
+ * navegador) não se movem quando a UI cresce. Também não escalam as larguras
+ * máximas (`--container-*`), as bordas de 1px e o contorno de foco.
+ *
+ * `--kit-radius-factor` multiplica só os raios (ver `tokens.css`).
+ */
+
+:root {
+  --kit-scale-base: 1.0667;
+  --kit-scale-sm: 1.0667;
+  --kit-scale-md: 1;
+  --kit-scale-lg: 1;
+  --kit-scale-xl: 1;
+  --kit-radius-factor: 1;
+  --kit-size: 1;
+
+  --kit-scale-app: var(--kit-scale-base);
+  @variant sm {
+    --kit-scale-app: var(--kit-scale-sm, var(--kit-scale-base));
+  }
+  @variant md {
+    --kit-scale-app: var(--kit-scale-md, var(--kit-scale-sm, var(--kit-scale-base)));
+  }
+  @variant lg {
+    --kit-scale-app: var(
+      --kit-scale-lg,
+      var(--kit-scale-md, var(--kit-scale-sm, var(--kit-scale-base)))
+    );
+  }
+  @variant xl {
+    --kit-scale-app: var(
+      --kit-scale-xl,
+      var(--kit-scale-lg, var(--kit-scale-md, var(--kit-scale-sm, var(--kit-scale-base))))
+    );
+  }
+}
+
+/* Depois do `:root`: um `data-size` no próprio `<html>` vence pela ordem. */
+:root[data-size="small"] {
+  --kit-size: 0.9;
+}
+
+:root[data-size="large"] {
+  --kit-size: 1.125;
+}
+
+:root[data-size="x-large"] {
+  --kit-size: 1.25;
+}
+
+:root {
+  --kit-scale: calc(var(--kit-scale-app) * var(--kit-size));
+}
+
+/* Estático: as variáveis existem sempre no CSS final e o `--spacing` e o texto
+   do Tailwind (`p-4`, `text-sm`) escalam junto, inclusive no código do app. */
+@theme static {
+  --spacing: calc(0.25rem * var(--kit-scale));
+  --text-xs: calc(0.75rem * var(--kit-scale));
+  --text-sm: calc(0.875rem * var(--kit-scale));
+  --text-base: calc(1rem * var(--kit-scale));
+  --text-lg: calc(1.125rem * var(--kit-scale));
+  --text-xl: calc(1.25rem * var(--kit-scale));
+  --text-2xl: calc(1.5rem * var(--kit-scale));
+  --text-3xl: calc(1.875rem * var(--kit-scale));
+  --text-4xl: calc(2.25rem * var(--kit-scale));
+  --text-5xl: calc(3rem * var(--kit-scale));
+  --text-6xl: calc(3.75rem * var(--kit-scale));
+  --text-7xl: calc(4.5rem * var(--kit-scale));
+  --text-8xl: calc(6rem * var(--kit-scale));
+  --text-9xl: calc(8rem * var(--kit-scale));
+}
