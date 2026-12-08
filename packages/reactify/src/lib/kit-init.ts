@@ -65,19 +65,31 @@ export function resolveRootState(input: RootStateInput): RootState {
   const vars: Record<string, string> = {};
   const attrs: Record<string, string> = {};
 
-  // Preenche base…xl andando na ordem e herdando o anterior. `mobile` (sem
-  // `base`) vira a base e volta a `neutral` a partir do `mobileBreakpoint`.
-  const fill = <T>(value: unknown, neutral: T): T[] => {
-    if (typeof value !== "object" || value === null) return order.map(() => value as T);
-    const map = value as Record<string, T | undefined>;
+  // Preenche base…xl andando na ordem e herdando o anterior. `mobile` só vale
+  // quando é a única chave: vira a base e volta a `neutral` a partir do
+  // `mobileBreakpoint`. Forma ou valor inválido conta como ausente (undefined).
+  const fill = <T>(
+    value: unknown,
+    neutral: T,
+    isValid: (item: unknown) => boolean,
+  ): T[] | undefined => {
+    if (isValid(value)) return order.map(() => value as T);
+    if (typeof value !== "object" || value === null) return undefined;
+    const map: Record<string, unknown> = {};
+    for (const name of [...order, "mobile"]) {
+      const item = (value as Record<string, unknown>)[name];
+      if (isValid(item)) map[name] = item;
+    }
+    const keys = Object.keys(map);
+    if (keys.length === 0) return undefined;
     const mobileAt = order.indexOf(mobileBreakpoint);
-    const useMobile = map.base === undefined && map.mobile !== undefined;
+    const onlyMobile = keys.length === 1 && keys[0] === "mobile";
     const result: T[] = [];
     let previous: T = neutral;
     order.forEach((name, index) => {
-      let current = map[name];
-      if (current === undefined && useMobile) {
-        if (index === 0) current = map.mobile;
+      let current = map[name] as T | undefined;
+      if (onlyMobile) {
+        if (index === 0) current = map.mobile as T;
         else if (index === mobileAt) current = neutral;
       }
       previous = current === undefined ? previous : current;
@@ -85,11 +97,16 @@ export function resolveRootState(input: RootStateInput): RootState {
     });
     return result;
   };
+  const isScale = (item: unknown) => typeof item === "number" && Number.isFinite(item);
+  const isDensity = (item: unknown) =>
+    item === "default" || item === "comfortable" || item === "compact";
 
-  let scale: unknown = config.scale;
-  if (scale === undefined && mobileBreakpoint !== "md") scale = { mobile: 1.0667 };
-  if (scale !== undefined) {
-    fill<number>(scale, 1).forEach((value, index) => {
+  let scales = fill<number>(config.scale, 1, isScale);
+  if (scales === undefined && mobileBreakpoint !== "md") {
+    scales = fill<number>({ mobile: 1.0667 }, 1, isScale);
+  }
+  if (scales !== undefined) {
+    scales.forEach((value, index) => {
       vars["--kit-scale-" + order[index]] = String(value);
     });
   }
@@ -99,13 +116,16 @@ export function resolveRootState(input: RootStateInput): RootState {
   if (config.font?.sans !== undefined) vars["--font-sans"] = config.font.sans;
   if (config.font?.mono !== undefined) vars["--font-mono"] = config.font.mono;
   if (config.font?.display !== undefined) vars["--font-display"] = config.font.display;
-  if (config.radius !== undefined && radiusFactors[config.radius] !== undefined) {
+  if (
+    config.radius !== undefined &&
+    Object.prototype.hasOwnProperty.call(radiusFactors, config.radius)
+  ) {
     vars["--kit-radius-factor"] = radiusFactors[config.radius];
     attrs["data-radius"] = config.radius;
   }
 
-  if (config.density !== undefined) {
-    const densities = fill<string>(config.density, "default");
+  const densities = fill<string>(config.density, "default", isDensity);
+  if (densities !== undefined) {
     attrs["data-kit-density"] = densities[0];
     if (typeof config.density === "object") {
       order.slice(1).forEach((name, index) => {
@@ -190,16 +210,22 @@ export function kitInit(
   const densities = ["default", "comfortable", "compact"];
 
   let theme = read(themeKey, themes);
-  if (theme === undefined) theme = options.defaultTheme ?? "system";
+  if (theme === undefined)
+    theme = themes.indexOf(options.defaultTheme as string) !== -1 ? options.defaultTheme : "system";
   if (theme === "system") {
     theme =
       typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light";
   }
-  const size = read(prefix === null ? null : prefix + "-size", sizes) ?? options.defaultSize;
+  const size =
+    read(prefix === null ? null : prefix + "-size", sizes) ??
+    (sizes.indexOf(options.defaultSize as string) !== -1 ? options.defaultSize : undefined);
   const density =
-    read(prefix === null ? null : prefix + "-density", densities) ?? options.defaultDensity;
+    read(prefix === null ? null : prefix + "-density", densities) ??
+    (densities.indexOf(options.defaultDensity as string) !== -1
+      ? options.defaultDensity
+      : undefined);
 
   const state = resolve({
     config: options.config,

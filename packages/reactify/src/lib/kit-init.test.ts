@@ -34,6 +34,36 @@ describe("resolveRootState", () => {
     expect(scales(state)).toEqual(["1", "1", "1", "1.2", "1.2"]);
   });
 
+  it("`mobile` misturado a outras chaves é ignorado (regra do kit)", () => {
+    const state = resolveRootState({
+      config: {
+        scale: { mobile: 1.1, lg: 1.2 },
+        density: { mobile: "compact", lg: "comfortable" },
+      },
+    });
+    expect(scales(state)).toEqual(["1", "1", "1", "1.2", "1.2"]);
+    expect(state.attrs).toMatchObject({
+      "data-kit-density": "default",
+      "data-kit-density-md": "default",
+      "data-kit-density-lg": "comfortable",
+    });
+  });
+
+  it("escala e densidade de forma ou tipo inválido contam como ausentes", () => {
+    const bad = [{}, "x", { foo: 1 }, Number.NaN, { base: "x" }] as never[];
+    for (const value of bad) {
+      expect(resolveRootState({ config: { scale: value } }).vars).toEqual({});
+      expect(resolveRootState({ config: { density: value } }).attrs).toEqual({});
+    }
+    const mixed = resolveRootState({ config: { scale: { base: 1.2, md: Number.NaN } as never } });
+    expect(scales(mixed)).toEqual(Array(5).fill("1.2"));
+  });
+
+  it("raio fora da lista (inclusive chave de protótipo) é ignorado", () => {
+    const state = resolveRootState({ config: { radius: "constructor" as never } });
+    expect(state).toEqual({ vars: {}, attrs: {} });
+  });
+
   it("marca e fontes viram variáveis", () => {
     const state = resolveRootState({
       config: {
@@ -109,6 +139,15 @@ describe("applyRootState", () => {
     expect(html.classList.contains("dark")).toBe(true);
   });
 
+  it("remove atributo que estava no anterior e saiu do novo", () => {
+    const html = document.createElement("html");
+    const previous = resolveRootState({ size: "large", density: "compact" });
+    applyRootState(previous, undefined, html);
+    applyRootState(resolveRootState({ size: "large" }), previous, html);
+    expect(html.getAttribute("data-size")).toBe("large");
+    expect(html.hasAttribute("data-density")).toBe(false);
+  });
+
   it("troca a classe do tema só quando o estado tem tema", () => {
     const html = document.createElement("html");
     html.classList.add("light");
@@ -145,6 +184,32 @@ describe("kitInit", () => {
     localStorage.setItem("kit-size", "huge");
     kitInit({}, resolveRootState, applyRootState);
     expect(html().hasAttribute("data-size")).toBe(false);
+  });
+
+  it("usa defaultSize e defaultDensity com storage vazio ou valor inválido", () => {
+    const options = { defaultSize: "small", defaultDensity: "comfortable" } as const;
+    kitInit(options, resolveRootState, applyRootState);
+    expect(html().getAttribute("data-size")).toBe("small");
+    expect(html().getAttribute("data-density")).toBe("comfortable");
+    html().removeAttribute("data-size");
+    html().removeAttribute("data-density");
+    localStorage.setItem("kit-size", "huge");
+    localStorage.setItem("kit-density", "huge");
+    kitInit(options, resolveRootState, applyRootState);
+    expect(html().getAttribute("data-size")).toBe("small");
+    expect(html().getAttribute("data-density")).toBe("comfortable");
+  });
+
+  it("ignora defaults inválidos", () => {
+    kitInit(
+      { defaultTheme: "blue" as never, defaultSize: "huge" as never, defaultDensity: "x" as never },
+      resolveRootState,
+      applyRootState,
+    );
+    expect(html().classList.contains("blue")).toBe(false);
+    expect(html().classList.contains("light")).toBe(true);
+    expect(html().hasAttribute("data-size")).toBe(false);
+    expect(html().hasAttribute("data-density")).toBe(false);
   });
 
   it("aplica tema, tamanho e densidade gravados", () => {
@@ -185,5 +250,34 @@ describe("kitInit", () => {
       applyRootState,
     );
     expect(html().style.getPropertyValue("--brand")).toBe("#e11d48");
+  });
+});
+
+describe("autocontenção das três funções", () => {
+  const rebuild = <T>(fn: T): T => new Function("return " + String(fn))() as T;
+
+  it("applyRootState serializada funciona", () => {
+    const html = document.createElement("html");
+    const state = resolveRootState({ config: { brand: "#fff" }, theme: "dark" });
+    rebuild(applyRootState)(state, undefined, html);
+    expect(html.style.getPropertyValue("--brand")).toBe("#fff");
+    expect(html.classList.contains("dark")).toBe(true);
+  });
+
+  it("kitInit serializada funciona com as outras duas serializadas", () => {
+    localStorage.setItem("kit-size", "large");
+    rebuild(kitInit)(
+      { defaultTheme: "dark", config: { brand: "#e11d48" } },
+      rebuild(resolveRootState),
+      rebuild(applyRootState),
+    );
+    const html = document.documentElement;
+    expect(html.getAttribute("data-size")).toBe("large");
+    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    expect(html.classList.contains("dark")).toBe(true);
+    localStorage.clear();
+    html.removeAttribute("class");
+    html.removeAttribute("style");
+    html.removeAttribute("data-size");
   });
 });
