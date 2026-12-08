@@ -335,7 +335,12 @@ describe("fronteira do pacote (dist)", () => {
     const attrs: Record<string, string> = {
       "data-default-size": "huge",
       "data-mobile-breakpoint": "huge",
-      "data-config": JSON.stringify({ radius: "huge", scale: 9, density: "nope" }),
+      "data-config": JSON.stringify({
+        radius: "huge",
+        scale: { mobile: 1.1, base: 9 },
+        density: "nope",
+        font: { sans: 1 },
+      }),
     };
     const written: Record<string, string> = {};
     const root = {
@@ -354,7 +359,14 @@ describe("fronteira do pacote (dist)", () => {
       },
       localStorage: { getItem: () => null },
     });
-    expect(written).toEqual({});
+    // O breakpoint inválido cai em `md`: a escala `mobile` vale até o `sm` e volta a 1.
+    expect(written).toEqual({
+      "--kit-scale-base": "1.1",
+      "--kit-scale-sm": "1.1",
+      "--kit-scale-md": "1",
+      "--kit-scale-lg": "1",
+      "--kit-scale-xl": "1",
+    });
   });
 
   it("o `kitScript` do dist é autocontido: sem helper injetado e compila solto", async () => {
