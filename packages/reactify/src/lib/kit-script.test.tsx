@@ -71,6 +71,22 @@ describe("kitScript", () => {
       },
     },
     {
+      name: "densidade global dos padrões vira a densidade visual",
+      storage: {},
+      script: { config: createKit({ defaults: { global: { density: "compact" } } }) },
+      provider: { kit: createKit({ defaults: { global: { density: "compact" } } }) },
+    },
+    {
+      name: "densidade da config vence a global dos padrões",
+      storage: {},
+      script: {
+        config: createKit({ density: "comfortable", defaults: { global: { density: "compact" } } }),
+      },
+      provider: {
+        kit: createKit({ density: "comfortable", defaults: { global: { density: "compact" } } }),
+      },
+    },
+    {
       name: "storageKey null ignora o que está gravado",
       storage: { "kit-theme": "dark", "kit-size": "large" },
       script: { storageKey: null },
