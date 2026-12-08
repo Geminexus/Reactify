@@ -312,9 +312,9 @@ export interface KitProviderProps {
 export function KitProvider({
   messages: messagesProp,
   linkRenderer,
-  locale,
-  dateLocale,
-  currency,
+  locale: localeProp,
+  dateLocale: dateLocaleProp,
+  currency: currencyProp,
   theme,
   themeStorageKey,
   defaults: defaultsProp,
@@ -338,9 +338,9 @@ export function KitProvider({
   const configState = useKitConfigState({
     kit,
     props: {
-      locale,
-      dateLocale,
-      currency,
+      locale: localeProp,
+      dateLocale: dateLocaleProp,
+      currency: currencyProp,
       messages: messagesProp,
       icons: iconsProp,
       defaults: defaultsProp,
@@ -358,9 +358,9 @@ export function KitProvider({
   const defaults = useShallowStable(effective.defaults);
   const display = useShallowStable(effective.display);
   const toaster = useShallowStable(effective.toaster ?? noToaster);
+  const { locale, dateLocale, currency } = effective;
   const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(() => {
-    const { locale, dateLocale, currency } = effective;
     const resolved = resolveMessages(base, locale, messages);
     return {
       messages: resolved.messages,
@@ -380,9 +380,9 @@ export function KitProvider({
     base,
     messages,
     linkRenderer,
-    effective.locale,
-    effective.dateLocale,
-    effective.currency,
+    locale,
+    dateLocale,
+    currency,
     icons,
     currentPath,
     mobileBreakpoint,
