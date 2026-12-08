@@ -53,7 +53,6 @@
       "types": "./dist/lib/kit-defaults.d.ts",
       "default": "./dist/lib/kit-defaults.js"
     },
-    "./kit-init.js": "./dist/kit-init.js",
     "./lib/theme": {
       "types": "./dist/lib/theme.d.ts",
       "default": "./dist/lib/theme.js"
@@ -82,6 +81,7 @@
       "types": "./dist/lib/highlighter.d.ts",
       "default": "./dist/lib/highlighter.js"
     },
+    "./kit-init.js": "./dist/kit-init.js",
     "./foundations/*.css": "./dist/foundations/*.css",
     "./foundations/*": {
       "types": "./dist/foundations/*.d.ts",
