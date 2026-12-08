@@ -59,14 +59,15 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
 // `--kit-size`: `large` e `x-large` não o aumentam, `small` ainda o reduz).
 // Medido em 390px com cinco rótulos: sem o teto, ou com um teto de 1,125 do
 // padrão, `Pedidos` e `Clientes` quebravam no meio da palavra; só o texto no
-// tamanho padrão cabe inteiro. A margem, o respiro e o vão da barra seguem a
-// mesma regra (só `--kit-scale-app`): com um rótulo de duas palavras na barra,
-// `Pedidos` em negrito só cabe sem o respiro extra do degrau. Sem degrau, o
-// visual é o mesmo. O ícone fica no
-// topo (`justify-start`): com um rótulo de duas linhas, os ícones seguem na
-// mesma linha.
+// tamanho padrão cabe inteiro. A margem, o respiro lateral, o vão e a
+// distância do fim da tela seguem a mesma regra (`min` entre o `--spacing` e o
+// valor com só `--kit-scale-app`): não crescem com `large` e `x-large`, e
+// `small` ainda os reduz. Com um rótulo de duas palavras na barra, `Pedidos` em
+// negrito só cabe sem o respiro extra do degrau. Sem degrau, o visual é o
+// mesmo. O ícone fica no topo (`justify-start`): com um rótulo de duas linhas,
+// os ícones seguem na mesma linha.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-start gap-0.5 rounded-full px-[calc(0.25rem*var(--kit-scale-app))] py-1 text-[length:min(var(--text-meta),calc(0.875rem*var(--kit-scale-app)))] leading-[min(var(--text-meta--line-height),calc(1.25rem*var(--kit-scale-app)))] text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-start gap-0.5 rounded-full px-[min(var(--spacing),calc(0.25rem*var(--kit-scale-app)))] py-1 text-[length:min(var(--text-meta),calc(0.875rem*var(--kit-scale-app)))] leading-[min(var(--text-meta--line-height),calc(1.25rem*var(--kit-scale-app)))] text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
@@ -77,7 +78,8 @@ const itemClass = cn(
  * "Mais" abre a drawer. Fixa no fim da tela, respeitando a área segura. O
  * rótulo segue a escala do breakpoint, mas não cresce com o degrau de tamanho
  * da pessoa (`large` e `x-large` não o aumentam; `small` ainda o reduz), e
- * quebra em até duas linhas.
+ * quebra em até duas linhas. O espaçamento da barra (margem, respiro lateral,
+ * vão e distância do fim da tela) segue a mesma regra.
  * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
  * `BottomNav`).
  */
@@ -111,8 +113,8 @@ export function BottomNav(allProps: BottomNavProps) {
       aria-label={label ?? messages.mainNavigation}
       {...rest}
       className={cn(
-        "fixed inset-x-[calc(0.5rem*var(--kit-scale-app))] bottom-[calc(var(--spacing)*2+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-[calc(0.125rem*var(--kit-scale-app))]",
-        "rounded-full border border-border bg-card p-[calc(0.375rem*var(--kit-scale-app))] text-card-foreground shadow-lg",
+        "fixed inset-x-[min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app)))] bottom-[calc(min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app)))+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-[min(calc(var(--spacing)*0.5),calc(0.125rem*var(--kit-scale-app)))]",
+        "rounded-full border border-border bg-card p-[min(calc(var(--spacing)*1.5),calc(0.375rem*var(--kit-scale-app)))] text-card-foreground shadow-lg",
         className,
       )}
     >
