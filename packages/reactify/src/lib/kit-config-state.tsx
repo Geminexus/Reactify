@@ -164,8 +164,10 @@ export function useKitConfigState({ kit, props, onConfigChange, isRoot }: Config
     return isRoot ? valid : withoutRootOnly(valid, "KitProvider");
   }, [stableKit, isRoot]);
   const base = useMemo(() => {
-    const resolved = resolveBase(cleanKit, stableProps);
-    return isRoot ? resolved : (withoutRootOnly(resolved, "KitProvider") as Dict);
+    // As props soltas passam pela mesma validação do `kit` (o que já veio limpo
+    // do `kit` não avisa de novo).
+    const resolved = validateKitConfig(resolveBase(cleanKit, stableProps), "KitProvider");
+    return (isRoot ? resolved : withoutRootOnly(resolved, "KitProvider")) as Dict;
   }, [cleanKit, stableProps, isRoot]);
 
   const [state, setState] = useState<ConfigState>({ overrides: {}, bases: base });

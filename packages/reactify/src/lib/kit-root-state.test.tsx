@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ButtonToggle } from "../components/actions/button-toggle/button-toggle";
 import { Card } from "../components/content/card/card";
@@ -92,6 +92,35 @@ describe("KitProvider escreve a config visual no html", () => {
     expect(html.style.getPropertyValue("--brand")).toBe("");
     expect(html).not.toHaveAttribute("data-radius");
     expect(html).not.toHaveAttribute("data-kit-density");
+  });
+});
+
+describe("o provider assume o html escrito pelo script", () => {
+  it("tira o que o script escreveu e a config do provider não tem", () => {
+    // Como o script da primeira pintura com uma cor que o cliente recusa.
+    html.style.setProperty("--brand", "#zzz");
+    html.setAttribute("data-size", "huge");
+    html.setAttribute("data-kit-density-lg", "compact");
+    render(<KitProvider kit={createKit({ radius: "lg" })}>x</KitProvider>);
+    expect(html.style.getPropertyValue("--brand")).toBe("");
+    expect(html).not.toHaveAttribute("data-size");
+    expect(html).not.toHaveAttribute("data-kit-density-lg");
+    expect(html).toHaveAttribute("data-radius", "lg");
+  });
+});
+
+describe("props soltas do provider", () => {
+  it("preferences inválido avisa e não chega ao html", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<KitProvider preferences={{ defaults: { size: "huge" as "large" } }}>x</KitProvider>);
+      expect(html).not.toHaveAttribute("data-size");
+      expect(error.mock.calls.map(([message]) => String(message))).toContainEqual(
+        expect.stringContaining("KitProvider: `preferences.defaults.size` inválido"),
+      );
+    } finally {
+      error.mockRestore();
+    }
   });
 });
 

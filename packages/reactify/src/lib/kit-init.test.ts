@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { applyRootState, kitInit, resolveRootState, type RootState } from "./kit-init";
+import {
+  applyRootState,
+  kitInit,
+  resolveRootState,
+  rootStateFootprint,
+  type RootState,
+} from "./kit-init";
 
 const scaleKeys = ["base", "sm", "md", "lg", "xl"].map((bp) => `--kit-scale-${bp}`);
 const scales = (state: RootState) => scaleKeys.map((key) => state.vars[key]);
@@ -16,6 +22,26 @@ describe("resolveRootState", () => {
       mobileBreakpoint: "huge" as "lg",
     });
     expect(scales(state)).toEqual(["1.1", "1.1", "1", "1", "1"]);
+  });
+
+  it("`base` não é breakpoint de celular: cai em `md`", () => {
+    const state = resolveRootState({
+      config: { scale: { mobile: 1.1 } },
+      mobileBreakpoint: "base" as "lg",
+    });
+    expect(scales(state)).toEqual(["1.1", "1.1", "1", "1", "1"]);
+  });
+
+  it("cor que o navegador recusa não vira `--brand`", () => {
+    const supports = vi.fn((_property: string, value: string) => value !== "#zzz");
+    vi.stubGlobal("CSS", { supports });
+    try {
+      const state = resolveRootState({ config: { brand: "#zzz", brandAccent: "#0ea5e9" } });
+      expect(state.vars).not.toHaveProperty("--brand");
+      expect(state.vars["--brand-accent"]).toBe("#0ea5e9");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("escala única vale em todos os breakpoints", () => {
@@ -131,6 +157,29 @@ describe("resolveRootState", () => {
       "return " + resolveRootState.toString(),
     )() as typeof resolveRootState;
     expect(rebuilt(input)).toEqual(resolveRootState(input));
+  });
+});
+
+describe("rootStateFootprint", () => {
+  it("cobre tudo o que o resolvedor escreve", () => {
+    const state = resolveRootState({
+      config: {
+        brand: "#e11d48",
+        brandAccent: "#0ea5e9",
+        font: { sans: "A", mono: "B", display: "C" },
+        radius: "lg",
+        scale: { base: 1.1, md: 1 },
+        density: { base: "compact", sm: "default" },
+      },
+      size: "large",
+      density: "compact",
+    });
+    expect(Object.keys(rootStateFootprint.vars)).toEqual(
+      expect.arrayContaining(Object.keys(state.vars)),
+    );
+    expect(Object.keys(rootStateFootprint.attrs)).toEqual(
+      expect.arrayContaining(Object.keys(state.attrs)),
+    );
   });
 });
 

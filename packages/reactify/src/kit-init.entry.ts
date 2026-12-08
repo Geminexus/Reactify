@@ -14,6 +14,8 @@ import type { KitTheme } from "./lib/theme";
 // não vale conta como ausente e sai calado, pois a IIFE não tem como avisar o dev
 // com contexto. O `kitScript` (inline) avisa em dev; aqui só se protege a página.
 const breakpoints = ["base", "sm", "md", "lg", "xl"];
+// O breakpoint de celular é um dos de cima da `base` (`kitBreakpoints`).
+const mobileBreakpoints = ["sm", "md", "lg", "xl"];
 const themes = ["light", "dark", "system"];
 const sizes = ["small", "default", "large", "x-large"];
 const densities = ["default", "comfortable", "compact"];
@@ -82,7 +84,7 @@ if (script) {
   const defaultDensity = read("default-density");
   if (oneOf(densities, defaultDensity)) options.defaultDensity = defaultDensity as KitDensity;
   const mobileBreakpoint = read("mobile-breakpoint");
-  if (oneOf(breakpoints, mobileBreakpoint)) {
+  if (oneOf(mobileBreakpoints, mobileBreakpoint)) {
     options.mobileBreakpoint = mobileBreakpoint as KitBreakpoint;
   }
 
