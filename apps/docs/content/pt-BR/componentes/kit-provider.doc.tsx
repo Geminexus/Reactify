@@ -166,5 +166,5 @@ export default defineComponentDoc({
     ],
   },
   whenToUse:
-    "Monte um `KitProvider` na raiz de todo app que usa o kit.\n\n- Para mudar padrões de props numa área, prefira o **KitDefaults**.\n- Para um quadro em outro idioma ou moeda, aninhe outro `KitProvider` em volta dele.",
+    "Monte um `KitProvider` na raiz de todo app que usa o kit.\n\n- Para a marca, o raio, a fonte, a escala e as preferências da pessoa, crie a config com `createKit` e passe em `kit`; `useKitConfig()` troca a config com o app rodando e `onConfigChange` avisa cada troca (veja [Configuração](/recursos/configuracao)).\n- Para mudar padrões de props numa área, prefira o **KitDefaults**.\n- Para um quadro em outro idioma ou moeda, aninhe outro `KitProvider` em volta dele.",
 });

@@ -1,0 +1,161 @@
+---
+title: Configuração
+description: A marca, o raio, a fonte, a escala e a densidade do app num objeto tipado, a troca ao vivo, as preferências da pessoa e a primeira pintura sem piscar, também sob CSP.
+section: recursos
+order: 3
+---
+
+import { exampleRef } from "../../../app/doc/define";
+import { Details, Summary } from "../../../app/site/details";
+import { DocExample } from "../../../app/site/doc-example";
+import bootstrap from "../../../examples/configuracao/bootstrap.tsx?raw";
+import marcaDoCliente from "../../../examples/configuracao/marca-do-cliente.example.tsx?raw";
+import pedidoCard from "../../../examples/configuracao/pedido-card.tsx?raw";
+import preferencias from "../../../examples/configuracao/preferencias.example.tsx?raw";
+import escala from "../../../examples/configuracao/escala.example.tsx?raw";
+
+A configuração do kit mora num objeto, criado por `createKit` e passado ao `KitProvider`. Ela junta o visual (marca, acento, raio, fonte, escala, densidade) e o que o provider já aceita (idioma, moeda, textos, ícones, padrões). O CSS cru (`:root { --brand }`) continua valendo como porta avançada.
+
+## Criar a configuração
+
+```tsx file=examples/configuracao/bootstrap.tsx#kit
+
+```
+
+`createKit` confere os valores em dev: cor que o navegador recusa, escala fora de 0,5 a 2, raio fora das opções ou breakpoint desconhecido geram `console.error` com a correção, e o valor inválido cai no padrão. A prop solta do `KitProvider` vence a mesma chave do `kit`; `linkRenderer` e `currentPath` seguem props, porque mudam a cada rota.
+
+| Chave         | O que muda                                                           |
+| ------------- | -------------------------------------------------------------------- |
+| `brand`       | A cor da marca; a primária, o contorno e o foco derivam dela.        |
+| `brandAccent` | A cor de acento.                                                     |
+| `radius`      | `none`, `sm`, `md`, `lg` ou `full`: multiplica todos os raios.       |
+| `font`        | `sans`, `mono` e `display`.                                          |
+| `scale`       | O tamanho da UI: um número ou um valor por breakpoint.               |
+| `density`     | `default`, `comfortable` ou `compact`, também por breakpoint.        |
+| `preferences` | Onde gravar as escolhas da pessoa e os padrões de quem não escolheu. |
+
+Só o provider da raiz aplica as chaves visuais; um `KitProvider` aninhado com elas avisa e as ignora.
+
+## Preferências da pessoa
+
+Tema, tamanho da interface e densidade são escolhas da pessoa: ficam gravadas no navegador e valem na primeira pintura. `useKitPreferences()` lê e troca. O tamanho **multiplica** a escala do app, sem apagá-la: `small` 0,9, `default` 1, `large` 1,125 e `x-large` 1,25.
+
+```tsx file=examples/configuracao/preferencias.example.tsx#preferences
+
+```
+
+<DocExample
+  title="Tema, tamanho e densidade"
+  example={exampleRef(
+    "configuracao-preferencias",
+    { "preferencias.tsx": preferencias, "pedido-card.tsx": pedidoCard },
+    { layout: "app", height: "content" },
+  )}
+/>
+
+A escolha fica no `localStorage`, nas chaves `kit-theme`, `kit-size` e `kit-density` (o prefixo é o `storageKey` de `preferences`, padrão `kit`; quem já gravou o tema continua com ele). `storageKey: null` não grava nada. Para guardar no servidor, passe `preferences.value` e `preferences.onChange` com `storageKey: null`. `resetPreferences()` volta aos padrões e apaga as chaves.
+
+<Details>
+<Summary>Quem vence a densidade</Summary>
+
+Da mais forte à mais fraca:
+
+1. a prop `density` escrita na peça;
+2. os `KitDefaults` da subárvore;
+3. a preferência da pessoa;
+4. a `density` do `createKit` e o `defaults.global.density` do provider.
+
+As três últimas chegam às peças só por CSS, pelo `data-density` do `<html>`, e por isso não piscam. `DataTable`, `Chip` e o `Skeleton` de tabela também seguem a densidade da subárvore.
+
+</Details>
+
+## Trocar a configuração com o app rodando
+
+`useKitConfig()` devolve a config em vigor e `updateConfig`, que mescla o patch por chave. A troca vai direto ao `<html>`, sem recarregar e sem `nonce`: a marca de um cliente que chega da API depois do login, por exemplo.
+
+```tsx file=examples/configuracao/marca-do-cliente.example.tsx#tenant
+
+```
+
+<DocExample
+  title="Marca do cliente"
+  example={exampleRef(
+    "configuracao-marca-do-cliente",
+    { "marca-do-cliente.tsx": marcaDoCliente, "pedido-card.tsx": pedidoCard },
+    { layout: "app", height: "content" },
+  )}
+/>
+
+`updateConfig` aceita todas as chaves do `createKit`. Ela vale até a prop correspondente mudar; `resetConfig()` descarta as trocas.
+
+### Guardar a configuração do app
+
+O kit não grava a configuração do app: quem quer lembrar a marca do último cliente grava no próprio armazenamento. No bootstrap, o app lê o que gravou e passa ao `createKit`; o `onConfigChange` avisa cada troca, com a config resultante e as chaves trocadas.
+
+```tsx file=examples/configuracao/bootstrap.tsx#bootstrap
+
+```
+
+Numa SPA isso não pisca: o provider escreve as variáveis antes da primeira pintura do React. Com HTML vindo do servidor, passe os mesmos valores ao script de inicialização (próxima seção).
+
+## Escala
+
+`scale` é um multiplicador, sem mexer no `font-size` do `html`: a fonte escolhida no navegador vale e os breakpoints não se movem. Ele escala `--spacing` (todo `p-*`, `gap-*` e `size-*`, **também no código do app**), os textos, as alturas de densidade e os raios. Não escala breakpoints, larguras máximas, bordas de 1px nem o contorno de foco.
+
+O padrão é `{ mobile: 1.0667 }`: abaixo do breakpoint do celular a UI fica cerca de 6,7% maior (o texto de 15px vira 16px). Para manter o tamanho anterior, `scale: 1`. Troque a escala no exemplo e mude a largura do quadro para ver o efeito.
+
+```tsx file=examples/configuracao/escala.example.tsx#scale
+
+```
+
+<DocExample
+  title="Escala no celular"
+  example={exampleRef(
+    "configuracao-escala",
+    { "escala.tsx": escala, "pedido-card.tsx": pedidoCard },
+    { layout: "app", width: "mobile", height: "content" },
+  )}
+/>
+
+## Primeira pintura sem piscar
+
+O provider aplica tudo quando o React monta; até lá, a página pinta no padrão. Para sair já no tema, no tamanho, na densidade e na marca certos, ponha o script de inicialização no `<head>`, antes do CSS. Ele lê as preferências gravadas e aplica a config visual que receber. Três formas, todas do pacote:
+
+**1. `kitScript(options)`**, uma string para `<script>` inline (o `themeScript()` segue funcionando e vira um caso dele):
+
+```tsx
+import { kitScript } from "@geminexus/reactify";
+
+<script dangerouslySetInnerHTML={{ __html: kitScript({ config: kit }) }} />;
+```
+
+**2. `<KitScript />`**, o mesmo como componente, com o `nonce` da CSP:
+
+```tsx
+import { KitScript } from "@geminexus/reactify";
+
+<head>
+  <KitScript nonce={nonce} config={kit} />
+</head>;
+```
+
+**3. O arquivo `kit-init.js`**, para a CSP `script-src 'self'` sem `nonce`. É um script clássico que lê as opções dos `data-*` da própria tag:
+
+```html
+<script
+  src="/kit-init.js"
+  data-storage-key="kit"
+  data-default-size="default"
+  data-config='{"brand":"#b45309","radius":"md"}'
+></script>
+```
+
+No Vite, importe a URL com `import kitInitUrl from "@geminexus/reactify/kit-init.js?url"`; no Next, copie o arquivo de `node_modules/@geminexus/reactify/dist/kit-init.js` para `public/`. Valor inválido nos `data-*` é descartado em silêncio.
+
+`config` aceita a config do app inteira (`createKit`), mas só a parte visual vai ao script, junto da chave, dos padrões e do breakpoint do celular derivados de `preferences` e `display`; as opções explícitas (`storageKey`, `defaultTheme`, `defaultSize`, `defaultDensity`, `themeStorageKey`, `mobileBreakpoint`) vencem. Marque o `<html>` com `suppressHydrationWarning`: o script muda o elemento antes de o React hidratar.
+
+## Cuidados
+
+- **`--spacing` é redefinido.** O código do app que usa `p-4` ou `gap-2` cresce junto com a UI (é o desejado); layout do app medido em `px` fixo não acompanha.
+- **O estilo inline do `<html>` vence o `:root` do app.** Quem usa `createKit` para a marca não precisa mais do `--brand` no CSS; misturar os dois caminhos faz o `createKit` ganhar.
+- **`x-large` no celular** soma 1,25 à escala do app (cerca de 1,33 com o padrão): confira as peças densas, como tabelas e barras de ação, em 390px.

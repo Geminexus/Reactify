@@ -7,7 +7,7 @@ order: 3
 
 import { RadiusScale, ShadowScale, SpaceScale } from "../../../app/foundations/space-blocks";
 
-O espaço segue a escala do Tailwind, de 4px em 4px (`p-4`, `gap-3`). As peças de layout falam numa escala menor, por nome: é o `SpaceToken`, que o `gap` da `Row` e da `Stack` recebe (`gap="md"`, ou um valor por breakpoint). Cada valor abaixo é medido na tela.
+O espaço segue a escala do Tailwind, de 4px em 4px (`p-4`, `gap-3`). A escala acompanha o tamanho da UI: `--spacing` é `0.25rem` vezes `--kit-scale`, então no celular (cerca de 6,7% maior) e nos degraus de tamanho da pessoa, `p-4` e `gap-3` crescem junto, também no código do app (`scale: 1` mantém o tamanho anterior). Breakpoints, larguras máximas e bordas de 1px não escalam. Veja [Configuração](/recursos/configuracao#escala). As peças de layout falam numa escala menor, por nome: é o `SpaceToken`, que o `gap` da `Row` e da `Stack` recebe (`gap="md"`, ou um valor por breakpoint). Cada valor abaixo é medido na tela.
 
 <SpaceScale />
 

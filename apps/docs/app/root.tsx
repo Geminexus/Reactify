@@ -1,6 +1,6 @@
 import { MDXProvider } from "@mdx-js/react";
 import { KitProvider, type LinkRenderer } from "@geminexus/reactify/lib/kit-provider";
-import { themeScript } from "@geminexus/reactify/lib/theme";
+import { KitScript } from "@geminexus/reactify/lib/theme";
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -61,7 +61,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript({ storageKey: THEME_KEY }) }} />
+        <KitScript themeStorageKey={THEME_KEY} />
         <Meta />
         <Links />
       </head>

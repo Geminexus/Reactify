@@ -22,6 +22,10 @@ O kit tem quatro breakpoints, iguais para a tela e para o contêiner. Abaixo de 
 
 `mobile` é o aparelho: abaixo do `display.mobileBreakpoint` do `KitProvider` (padrão `md`). É ali que a casca troca a navegação lateral pela de baixo e o `Dialog` vira sheet.
 
+## A escala não move os breakpoints
+
+Abaixo do breakpoint do celular a UI fica cerca de 6,7% maior (a `scale` padrão, `{ mobile: 1.0667 }`), e a pessoa escolhe um degrau por cima. Os breakpoints não escalam: são rem lidos em relação à fonte inicial do navegador, não ao `font-size` do `html`, e a escala não mexe nele. Veja [Configuração](/recursos/configuracao#escala).
+
 ## Três portas
 
 Toda condição de largura sai por três portas, para a mesma regra servir à peça do kit, ao elemento do app e ao CSS:
