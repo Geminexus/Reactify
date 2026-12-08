@@ -195,7 +195,10 @@ export function kitScript(options: KitScriptOptions = {}): string {
   if (config !== undefined) {
     // Só a parte visual vai ao script: ícones, mensagens e o resto do provider
     // não se serializam (e engordariam o HTML).
-    const { brand, brandAccent, radius, font, scale, density } = config;
+    // A densidade global dos `defaults` vira a densidade visual, como no
+    // provider da raiz; a `density` da config vence.
+    const { brand, brandAccent, radius, font, scale } = config;
+    const density = config.density ?? config.defaults?.global?.density;
     clean.config = { brand, brandAccent, radius, font, scale, density };
   }
   // O texto entra num `<script>` inline: `<` (de `</script>`) e os separadores de
