@@ -15,8 +15,8 @@ import {
   cardHeadClass,
   cardTableClass,
   hasTotals,
-  type CellDensity,
 } from "./row-card";
+import type { CellDensity } from "./cell-density";
 import {
   CardPageCheckbox,
   ExpandHeader,
