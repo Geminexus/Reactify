@@ -12,6 +12,8 @@ import {
 
 import { kitBreakpoints } from "./breakpoints";
 import { warnOnce } from "./dev-warning";
+// Ciclo com `kit-config.ts` (que importa `kitThemes` daqui): seguro porque os
+// valores dele só são lidos dentro de funções, nunca no topo do módulo.
 import {
   kitDensityOptions,
   kitSizeOptions,

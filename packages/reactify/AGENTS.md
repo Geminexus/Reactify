@@ -100,13 +100,21 @@ useKitConfig()`; `updateConfig({ brand: tenant.color, radius: "lg" })`
   avisa cada troca.
 - **O kit não grava a config do app; o app intercepta.** Receita: no
   bootstrap, leia do armazenamento do app e passe ao `createKit`; grave no
-  `onConfigChange`:
+  `onConfigChange`. Ele recebe a config inteira (com os elementos React de
+  `icons`, `messages` e funções): grave só as chaves visuais.
 
   ```tsx
   const saved = readJson(localStorage.getItem("app-kit")); // do app, não do kit
   const kit = createKit({ ...base, ...saved });
 
-  <KitProvider kit={kit} onConfigChange={(config) => saveVisual(config)}>
+  function saveVisual({ brand, brandAccent, radius, font, scale, density }: KitConfig) {
+    localStorage.setItem(
+      "app-kit",
+      JSON.stringify({ brand, brandAccent, radius, font, scale, density }),
+    );
+  }
+
+  <KitProvider kit={kit} onConfigChange={saveVisual}>
   ```
 
   Numa SPA não pisca: o provider escreve as variáveis antes da primeira

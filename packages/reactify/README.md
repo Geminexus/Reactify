@@ -56,21 +56,26 @@ as classes lendo o `dist`. No CSS de entrada do app, duas linhas do kit:
 
 ## Setup mínimo
 
-Configuração e provider, em dois trechos (o guia completo, com `locale`,
+Configuração, script e provider, em três trechos (o guia completo, com `locale`,
 `messages`, `currentPath`, `display`, a escala, as preferências da pessoa e a
 CSP, está em `AGENTS.md`):
+
+```tsx
+// kit.ts: a mesma config vai ao script e ao provider
+import { createKit } from "@geminexus/reactify";
+
+export const kit = createKit({ brand: "#e11d48", radius: "md" });
+```
 
 ```tsx
 // no <head>: aplica tema, tamanho e marca antes da primeira pintura
 import { KitScript } from "@geminexus/reactify";
 
-<KitScript />;
+<KitScript config={kit} />;
 ```
 
 ```tsx
-import { KitProvider, createKit } from "@geminexus/reactify";
-
-const kit = createKit({ brand: "#e11d48", radius: "md" });
+import { KitProvider } from "@geminexus/reactify";
 
 <KitProvider kit={kit} linkRenderer={linkRenderer} currentPath={pathname}>
   {app}

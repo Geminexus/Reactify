@@ -12,10 +12,6 @@ function readSaved(): Partial<KitConfig> {
   }
 }
 
-function saveVisual({ brand, radius }: KitConfig) {
-  localStorage.setItem("app-kit", JSON.stringify({ brand, radius }));
-}
-
 // #region kit
 // No bootstrap do app, uma vez: o que ele gravou vence o padrão.
 const kit = createKit({
@@ -32,6 +28,15 @@ const kit = createKit({
 // #endregion
 
 // #region bootstrap
+// O `onConfigChange` recebe a config inteira (com `icons`, `messages`, funções):
+// grave só as chaves visuais, que viram JSON sem perda.
+function saveVisual({ brand, brandAccent, radius, font, scale, density }: KitConfig) {
+  localStorage.setItem(
+    "app-kit",
+    JSON.stringify({ brand, brandAccent, radius, font, scale, density }),
+  );
+}
+
 export function Root({ children }: { children: ReactNode }) {
   return (
     <KitProvider kit={kit} onConfigChange={saveVisual}>
