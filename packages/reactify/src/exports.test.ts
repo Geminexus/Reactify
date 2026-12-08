@@ -144,7 +144,11 @@ describe("fronteira do pacote (dist)", () => {
       );
       expect(existsSync(entry.types?.file ?? ""), `${entry.specifier} sem .d.ts`).toBe(true);
     }
-  });
+    // Timeout explícito: o primeiro `import()` (a raiz) carrega o kit inteiro e
+    // leva ~3,4 s no Node puro com a máquina carregada (carga ~12), igual antes
+    // do script de primeira pintura (3,4-3,5 s no `e5ffae08` e hoje; os outros 195
+    // subcaminhos somam ~0,3 s). O padrão de 5 s não deixa folga.
+  }, 30_000);
 
   it("os subcaminhos que o consumidor escreve hoje entregam o módulo do dist", async () => {
     expect(
