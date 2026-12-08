@@ -5,7 +5,7 @@ import { alignClass, columnAlign } from "./column-rules";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
 import { RowRadio } from "./row-radio";
 import { rowIdAttribute, type useRowFocus } from "./use-row-focus";
-import type { KitDensity } from "../../../foundations/vocabulary";
+import type { DensityStep, KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { cn } from "../../../lib/utils";
@@ -154,119 +154,139 @@ export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectPr
  * breakpoint repete o degrau com a variante dele (`md:`, `@kit-md:`): texto
  * inteiro no fonte, para o Tailwind gerar.
  */
-const cellDensityTables: ResponsiveTables<KitDensity> = {
+const cellDensityTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
-      compact: "py-2",
-      default: "py-3",
-      comfortable: "py-4",
+      inherit: "py-(--density-cell-padding-y)",
+      compact: "py-(--density-compact-cell-padding-y)",
+      default: "py-(--density-default-cell-padding-y)",
+      comfortable: "py-(--density-comfortable-cell-padding-y)",
     },
     sm: {
-      compact: "sm:py-2",
-      default: "sm:py-3",
-      comfortable: "sm:py-4",
+      inherit: "sm:py-(--density-cell-padding-y)",
+      compact: "sm:py-(--density-compact-cell-padding-y)",
+      default: "sm:py-(--density-default-cell-padding-y)",
+      comfortable: "sm:py-(--density-comfortable-cell-padding-y)",
     },
     md: {
-      compact: "md:py-2",
-      default: "md:py-3",
-      comfortable: "md:py-4",
+      inherit: "md:py-(--density-cell-padding-y)",
+      compact: "md:py-(--density-compact-cell-padding-y)",
+      default: "md:py-(--density-default-cell-padding-y)",
+      comfortable: "md:py-(--density-comfortable-cell-padding-y)",
     },
     lg: {
-      compact: "lg:py-2",
-      default: "lg:py-3",
-      comfortable: "lg:py-4",
+      inherit: "lg:py-(--density-cell-padding-y)",
+      compact: "lg:py-(--density-compact-cell-padding-y)",
+      default: "lg:py-(--density-default-cell-padding-y)",
+      comfortable: "lg:py-(--density-comfortable-cell-padding-y)",
     },
     xl: {
-      compact: "xl:py-2",
-      default: "xl:py-3",
-      comfortable: "xl:py-4",
+      inherit: "xl:py-(--density-cell-padding-y)",
+      compact: "xl:py-(--density-compact-cell-padding-y)",
+      default: "xl:py-(--density-default-cell-padding-y)",
+      comfortable: "xl:py-(--density-comfortable-cell-padding-y)",
     },
   },
   container: {
     base: {
-      compact: "py-2",
-      default: "py-3",
-      comfortable: "py-4",
+      inherit: "py-(--density-cell-padding-y)",
+      compact: "py-(--density-compact-cell-padding-y)",
+      default: "py-(--density-default-cell-padding-y)",
+      comfortable: "py-(--density-comfortable-cell-padding-y)",
     },
     // O `sm` do contêiner (640px) começa antes do cartão acabar (`@2xl`,
     // 672px): sem o `@2xl:`, o recuo dele venceria o `@max-2xl:p-0` do
     // cartão, que sai antes no CSS.
     sm: {
-      compact: "@kit-sm:@2xl:py-2",
-      default: "@kit-sm:@2xl:py-3",
-      comfortable: "@kit-sm:@2xl:py-4",
+      inherit: "@kit-sm:@2xl:py-(--density-cell-padding-y)",
+      compact: "@kit-sm:@2xl:py-(--density-compact-cell-padding-y)",
+      default: "@kit-sm:@2xl:py-(--density-default-cell-padding-y)",
+      comfortable: "@kit-sm:@2xl:py-(--density-comfortable-cell-padding-y)",
     },
     md: {
-      compact: "@kit-md:py-2",
-      default: "@kit-md:py-3",
-      comfortable: "@kit-md:py-4",
+      inherit: "@kit-md:py-(--density-cell-padding-y)",
+      compact: "@kit-md:py-(--density-compact-cell-padding-y)",
+      default: "@kit-md:py-(--density-default-cell-padding-y)",
+      comfortable: "@kit-md:py-(--density-comfortable-cell-padding-y)",
     },
     lg: {
-      compact: "@kit-lg:py-2",
-      default: "@kit-lg:py-3",
-      comfortable: "@kit-lg:py-4",
+      inherit: "@kit-lg:py-(--density-cell-padding-y)",
+      compact: "@kit-lg:py-(--density-compact-cell-padding-y)",
+      default: "@kit-lg:py-(--density-default-cell-padding-y)",
+      comfortable: "@kit-lg:py-(--density-comfortable-cell-padding-y)",
     },
     xl: {
-      compact: "@kit-xl:py-2",
-      default: "@kit-xl:py-3",
-      comfortable: "@kit-xl:py-4",
+      inherit: "@kit-xl:py-(--density-cell-padding-y)",
+      compact: "@kit-xl:py-(--density-compact-cell-padding-y)",
+      default: "@kit-xl:py-(--density-default-cell-padding-y)",
+      comfortable: "@kit-xl:py-(--density-comfortable-cell-padding-y)",
     },
   },
 };
 
-const actionsCellDensityTables: ResponsiveTables<KitDensity> = {
+const actionsCellDensityTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
-      compact: "py-1",
-      default: "py-2",
-      comfortable: "py-3",
+      inherit: "py-(--density-actions-padding-y)",
+      compact: "py-(--density-compact-actions-padding-y)",
+      default: "py-(--density-default-actions-padding-y)",
+      comfortable: "py-(--density-comfortable-actions-padding-y)",
     },
     sm: {
-      compact: "sm:py-1",
-      default: "sm:py-2",
-      comfortable: "sm:py-3",
+      inherit: "sm:py-(--density-actions-padding-y)",
+      compact: "sm:py-(--density-compact-actions-padding-y)",
+      default: "sm:py-(--density-default-actions-padding-y)",
+      comfortable: "sm:py-(--density-comfortable-actions-padding-y)",
     },
     md: {
-      compact: "md:py-1",
-      default: "md:py-2",
-      comfortable: "md:py-3",
+      inherit: "md:py-(--density-actions-padding-y)",
+      compact: "md:py-(--density-compact-actions-padding-y)",
+      default: "md:py-(--density-default-actions-padding-y)",
+      comfortable: "md:py-(--density-comfortable-actions-padding-y)",
     },
     lg: {
-      compact: "lg:py-1",
-      default: "lg:py-2",
-      comfortable: "lg:py-3",
+      inherit: "lg:py-(--density-actions-padding-y)",
+      compact: "lg:py-(--density-compact-actions-padding-y)",
+      default: "lg:py-(--density-default-actions-padding-y)",
+      comfortable: "lg:py-(--density-comfortable-actions-padding-y)",
     },
     xl: {
-      compact: "xl:py-1",
-      default: "xl:py-2",
-      comfortable: "xl:py-3",
+      inherit: "xl:py-(--density-actions-padding-y)",
+      compact: "xl:py-(--density-compact-actions-padding-y)",
+      default: "xl:py-(--density-default-actions-padding-y)",
+      comfortable: "xl:py-(--density-comfortable-actions-padding-y)",
     },
   },
   container: {
     base: {
-      compact: "py-1",
-      default: "py-2",
-      comfortable: "py-3",
+      inherit: "py-(--density-actions-padding-y)",
+      compact: "py-(--density-compact-actions-padding-y)",
+      default: "py-(--density-default-actions-padding-y)",
+      comfortable: "py-(--density-comfortable-actions-padding-y)",
     },
     sm: {
-      compact: "@kit-sm:@2xl:py-1",
-      default: "@kit-sm:@2xl:py-2",
-      comfortable: "@kit-sm:@2xl:py-3",
+      inherit: "@kit-sm:@2xl:py-(--density-actions-padding-y)",
+      compact: "@kit-sm:@2xl:py-(--density-compact-actions-padding-y)",
+      default: "@kit-sm:@2xl:py-(--density-default-actions-padding-y)",
+      comfortable: "@kit-sm:@2xl:py-(--density-comfortable-actions-padding-y)",
     },
     md: {
-      compact: "@kit-md:py-1",
-      default: "@kit-md:py-2",
-      comfortable: "@kit-md:py-3",
+      inherit: "@kit-md:py-(--density-actions-padding-y)",
+      compact: "@kit-md:py-(--density-compact-actions-padding-y)",
+      default: "@kit-md:py-(--density-default-actions-padding-y)",
+      comfortable: "@kit-md:py-(--density-comfortable-actions-padding-y)",
     },
     lg: {
-      compact: "@kit-lg:py-1",
-      default: "@kit-lg:py-2",
-      comfortable: "@kit-lg:py-3",
+      inherit: "@kit-lg:py-(--density-actions-padding-y)",
+      compact: "@kit-lg:py-(--density-compact-actions-padding-y)",
+      default: "@kit-lg:py-(--density-default-actions-padding-y)",
+      comfortable: "@kit-lg:py-(--density-comfortable-actions-padding-y)",
     },
     xl: {
-      compact: "@kit-xl:py-1",
-      default: "@kit-xl:py-2",
-      comfortable: "@kit-xl:py-3",
+      inherit: "@kit-xl:py-(--density-actions-padding-y)",
+      compact: "@kit-xl:py-(--density-compact-actions-padding-y)",
+      default: "@kit-xl:py-(--density-default-actions-padding-y)",
+      comfortable: "@kit-xl:py-(--density-comfortable-actions-padding-y)",
     },
   },
 };
@@ -282,13 +302,15 @@ export interface CellDensity {
 /**
  * As classes de densidade das células para a `density` da tabela (valor
  * simples ou por breakpoint), pelo escopo e o breakpoint de celular em vigor.
+ * Sem densidade, valem as variáveis da subárvore (`data-density` do ancestral).
  */
-export function useCellDensity(density: Responsive<KitDensity>): CellDensity {
-  const cell = useResponsiveClasses(density, cellDensityTables, "default", "DataTable.density");
+export function useCellDensity(density: Responsive<KitDensity> | undefined): CellDensity {
+  const value = density ?? "inherit";
+  const cell = useResponsiveClasses(value, cellDensityTables, "inherit", "DataTable.density");
   const actions = useResponsiveClasses(
-    density,
+    value,
     actionsCellDensityTables,
-    "default",
+    "inherit",
     "DataTable.density",
   );
   return { cell, actions };

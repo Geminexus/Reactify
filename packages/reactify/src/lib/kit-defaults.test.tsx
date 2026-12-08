@@ -297,7 +297,11 @@ describe("padrões nos componentes", () => {
     // Chip: o `mobile` no celular; do `md` para cima, a global (compact até
     // o `lg`, default dali).
     const chip = screen.getByText("Pago").closest("[data-slot=chip]");
-    expect(chip).toHaveClass("px-3", "md:px-2", "lg:px-2.5");
+    expect(chip).toHaveClass(
+      "px-(--density-comfortable-chip-padding-x)",
+      "md:px-(--density-compact-chip-padding-x)",
+      "lg:px-(--density-default-chip-padding-x)",
+    );
     // Card: a global não tem valor no `md`; ali vale o padrão da peça (a
     // densidade da subárvore), e o `lg` da global segue valendo.
     const card = screen.getByText("Pedido 1042").closest("[data-slot=card]");

@@ -335,3 +335,29 @@ describe("Chip com estado nas classes", () => {
     expect(screen.getByRole("button", { name: "Remover" })).toHaveClass("fechar-ocupado");
   });
 });
+
+describe("Chip: densidade da subárvore", () => {
+  it("sem density, lê as variáveis da subárvore, inclusive o lado do fechar", () => {
+    render(
+      <div data-density="compact">
+        <Chip closable>Pago</Chip>
+      </div>,
+    );
+
+    const chip = screen.getByText("Pago").parentElement;
+    expect(chip).toHaveClass("gap-(--density-chip-gap)", "px-(--density-chip-padding-x)");
+    expect(chip).toHaveClass("py-(--density-chip-padding-y)", "pe-(--density-chip-padding-end)");
+  });
+
+  it("com density, lê as variáveis da densidade pedida", () => {
+    render(
+      <div data-density="compact">
+        <Chip density="comfortable">Pago</Chip>
+      </div>,
+    );
+
+    const chip = screen.getByText("Pago").parentElement;
+    expect(chip).toHaveClass("py-(--density-comfortable-chip-padding-y)");
+    expect(chip).not.toHaveClass("py-(--density-chip-padding-y)");
+  });
+});

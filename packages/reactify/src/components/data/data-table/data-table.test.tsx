@@ -712,3 +712,32 @@ describe("DataTable: classNames", () => {
     expect(input.closest(".custom-filter-field")).not.toBeNull();
   });
 });
+
+describe("DataTable: densidade da subárvore", () => {
+  function bodyCell() {
+    const [, body] = screen.getAllByRole("rowgroup");
+    return within(body).getAllByRole("cell")[0];
+  }
+
+  it("sem density, a célula lê a variável da subárvore (data-density do ancestral)", () => {
+    render(
+      <div data-density="compact">
+        <Harness />
+      </div>,
+    );
+
+    expect(bodyCell()).toHaveClass("py-(--density-cell-padding-y)");
+  });
+
+  it("com density, a célula lê a variável da densidade pedida", () => {
+    render(
+      <div data-density="compact">
+        <Harness density="comfortable" />
+      </div>,
+    );
+
+    const cell = bodyCell();
+    expect(cell).toHaveClass("py-(--density-comfortable-cell-padding-y)");
+    expect(cell).not.toHaveClass("py-(--density-cell-padding-y)");
+  });
+});

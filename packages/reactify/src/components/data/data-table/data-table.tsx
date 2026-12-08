@@ -440,8 +440,9 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * `row-card.tsx`), e o esqueleto também.
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
- * `DataTable`, ou a `global`). Não segue o `data-density` do ancestral: sem
- * prop nem padrão, fica em `default`. Na mesma chave, `className` e
+ * `DataTable`, ou a `global`). Sem prop nem padrão, segue a densidade da subárvore
+ * (`data-density` do ancestral, ou o `data-kit-density` do `<html>`; `default` sem
+ * nenhum). Na mesma chave, `className` e
  * `classNames` somam às da instância.
  *
  * Partes (`dataTableParts`), com a raiz no `className`:
@@ -482,7 +483,7 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * <DataTable items={orders} columns={orderColumns} />
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
-  const props = useKitDefaults("DataTable", allProps, { density: "default" });
+  const props = useKitDefaults("DataTable", allProps);
   const {
     mode = "client",
     items,
@@ -494,7 +495,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     filterFields,
     filterOptions,
     search,
-    density = "default",
+    density,
     pageSizeOptions = defaultPageSizeOptions,
     stickyHeader = false,
     columnVisibility = false,
