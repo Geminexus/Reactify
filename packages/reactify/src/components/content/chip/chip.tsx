@@ -330,9 +330,11 @@ const chipClosableTables: ResponsiveTables<DensityStep> = {
 
 // No celular, o `after` leva a área de toque do chip clicável a 44px de altura
 // e de largura (o chip curto, como "P", também) sem mudar o desenho; a partir
-// de `sm:` volta ao tamanho do chip. O ChipGroup usa o mesmo.
+// de `sm:` volta ao tamanho do chip. O ChipGroup usa o mesmo. O `- 0.5px` de cada
+// lado dá folga ao arredondamento do layout (1/64 px), que com a escala do
+// celular (1,0667) deixava a área em 43,98px: o mínimo de 44px vale em qualquer escala.
 const touchTargetClass =
-  "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2))] after:inset-y-[min(0px,calc((100%_-_44px)/2))] sm:after:hidden";
+  "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2_-_0.5px))] after:inset-y-[min(0px,calc((100%_-_44px)/2_-_0.5px))] sm:after:hidden";
 
 /**
  * As props do Chip que aceitam valor por breakpoint. `variant` e `color`
