@@ -60,14 +60,97 @@ O `theme.css` já traz o `@source` do `dist`: não escreva caminho de
 `node_modules`. As fontes (Inter e JetBrains Mono) ficam fora do tema:
 sem os dois `@import` delas, o texto usa a fonte do sistema.
 
-### Marca e tema escuro
+### Configuração do kit (`createKit`)
 
-O tema padrão é azul (`--brand: #087cf0`) com acento teal, sobre neutros
-frios, em Inter. A marca é uma variável: `:root { --brand: <cor>; }`. O kit deriva dela
-primária, contorno e foco nos dois temas; um `ThemeScope` dentro do app segue
-a mesma marca. Para trocá-la numa subárvore, ponha `--brand` no mesmo
-elemento da classe do tema (`.light`, `.dark` ou o `ThemeScope`). A derivação
-usa cor relativa do CSS: Chrome 119, Firefox 128 ou Safari 16.4 no mínimo.
+O caminho principal: um objeto tipado, criado uma vez e passado ao provider.
+Ele junta o visual (`brand`, `brandAccent`, `radius`, `font`, `scale`,
+`density`) e o que o provider já aceita (`locale`, `currency`, `messages`,
+`icons`, `defaults`, `display`, `toaster`) mais `preferences`.
+
+```tsx
+import { KitProvider, createKit } from "@geminexus/reactify";
+
+const kit = createKit({
+  brand: "#e11d48", // qualquer cor CSS; primária, contorno e foco derivam dela
+  brandAccent: "#0ea5e9",
+  radius: "md", // "none" | "sm" | "md" | "lg" | "full"
+  font: { sans: "'Geist Variable', sans-serif" },
+  scale: { mobile: 1.0667 }, // número ou valor por breakpoint (padrão: este)
+  density: "default", // ou valor por breakpoint
+  preferences: { storageKey: "kit", defaults: { theme: "system", size: "default" } },
+  locale: "pt-BR",
+  currency: "BRL",
+});
+
+<KitProvider kit={kit} linkRenderer={linkRenderer} currentPath={pathname}>
+  {app}
+</KitProvider>;
+```
+
+A prop solta do `KitProvider` vence a mesma chave do `kit`. Valor inválido
+(cor recusada, escala fora de 0,5 a 2, raio ou breakpoint desconhecido) gera
+`console.error` em dev e cai no padrão. As chaves visuais só valem no provider
+da raiz (o aninhado avisa e ignora).
+
+- **Trocar com o app rodando**: `const { config, updateConfig, resetConfig } =
+useKitConfig()`; `updateConfig({ brand: tenant.color, radius: "lg" })`
+  mescla por chave, vale até a prop mudar e vai direto ao `<html>`, sem
+  recarregar e sem `nonce`. `onConfigChange(config, changed)` no provider
+  avisa cada troca.
+- **O kit não grava a config do app; o app intercepta.** Receita: no
+  bootstrap, leia do armazenamento do app e passe ao `createKit`; grave no
+  `onConfigChange`:
+
+  ```tsx
+  const saved = readJson(localStorage.getItem("app-kit")); // do app, não do kit
+  const kit = createKit({ ...base, ...saved });
+
+  <KitProvider kit={kit} onConfigChange={(config) => saveVisual(config)}>
+  ```
+
+  Numa SPA não pisca: o provider escreve as variáveis antes da primeira
+  pintura do React. Com HTML do servidor, passe os mesmos valores ao script
+  de inicialização (`config`, abaixo).
+
+- **Preferências da pessoa** (gravadas no navegador, aplicadas antes da
+  primeira pintura): `const { preferences, setPreference, resetPreferences } =
+useKitPreferences()`; `setPreference("size", "large")` (`"small"`,
+  `"default"`, `"large"`, `"x-large"`: 0,9, 1, 1,125 e 1,25 por cima da escala
+  do app), `setPreference("density", "compact")`, `setPreference("theme",
+"dark")`. Ficam no `localStorage` em `kit-theme`, `kit-size` e
+  `kit-density` (o prefixo é `preferences.storageKey`, padrão `kit`;
+  `themeStorageKey` vence o prefixo só no tema; `storageKey: null` não grava).
+  Guardar em outro lugar: `storageKey: null` com `preferences.value` e
+  `preferences.onChange`. `size` e `density` sem valor seguem o app. Os
+  `data-*` do `<html>` são estáveis: `data-size`, `data-density`.
+- **Escala**: é um multiplicador, sem mexer no `font-size` do `html`
+  (breakpoints não se movem). Escala `--spacing` (todo `p-*`, `gap-*`,
+  `size-*`, **também no código do app**), o texto (papéis e `text-xs`…
+  `text-4xl` do Tailwind), as alturas de densidade e os raios; não escala
+  breakpoints, larguras máximas (`--container-*`), bordas de 1px nem o
+  contorno de foco. O padrão é `{ mobile: 1.0667 }`: abaixo do breakpoint do
+  celular (`display.mobileBreakpoint`) a UI fica cerca de 6,7% maior (o texto
+  de 15px vira 16px). `scale: 1` mantém o tamanho anterior.
+- **Densidade, da mais forte à mais fraca**: a prop `density` escrita no uso;
+  os `KitDefaults` da árvore; a preferência da pessoa; a `density` do
+  `createKit` e o `defaults.global.density` do provider (só por CSS).
+  `DataTable`, `Chip` e o `Skeleton preset="table"` seguem a densidade da
+  subárvore.
+- **Riscos**: redefinir `--spacing` muda o layout do app medido em px fixo
+  (o `p-4` do app cresce junto); o estilo inline que o `createKit` escreve no
+  `<html>` (`--brand` etc.) vence o `:root` do app, então misture os dois
+  caminhos com cuidado; `x-large` no celular (1,25 × 1,0667) pode apertar
+  peças densas, confira em 390px.
+
+### CSS cru, marca e tema escuro (porta avançada)
+
+Sem `createKit`, o CSS continua valendo. O tema padrão é azul (`--brand:
+#087cf0`) com acento teal, sobre neutros frios, em Inter. A marca é uma
+variável: `:root { --brand: <cor>; }`. O kit deriva dela primária, contorno e
+foco nos dois temas; um `ThemeScope` dentro do app segue a mesma marca. Para
+trocá-la numa subárvore, ponha `--brand` no mesmo elemento da classe do tema
+(`.light`, `.dark` ou o `ThemeScope`). A derivação usa cor relativa do CSS:
+Chrome 119, Firefox 128 ou Safari 16.4 no mínimo.
 
 O acento teal da marca é `--brand-accent` (classe `brand-accent`), só para
 marca pequena decorativa, nunca texto, botão ou fundo; texto teal usa
@@ -75,16 +158,40 @@ marca pequena decorativa, nunca texto, botão ou fundo; texto teal usa
 sobre fundo e cartão. Troca-se no `:root`, como `--brand`.
 
 O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro).
-Para sair no tema certo na primeira pintura, ponha `themeScript()` (de
-`@geminexus/reactify/lib/theme`; use a mesma `storageKey` do provider) num
-`<script>` do `<head>`. `useTheme()` (mesmo módulo) devolve `theme`,
+`useTheme()` (de `@geminexus/reactify/lib/theme`) devolve `theme`,
 `resolvedTheme`, `setTheme` e `toggleTheme()`, que alterna claro e escuro.
 
-```tsx
-<script dangerouslySetInnerHTML={{ __html: themeScript() }} />;
+### Primeira pintura e CSP
 
-const { toggleTheme } = useTheme();
+Para a página sair já no tema, no tamanho, na densidade e na marca certos, ponha
+o script de inicialização no `<head>`, antes do CSS. Três formas, todas do
+pacote (`themeScript()` segue funcionando, só com tema):
+
+1. `kitScript(options)`: a string para um `<script>` inline.
+2. `<KitScript nonce={nonce} {...options} />`: o componente, com o `nonce` da
+   CSP (`script-src 'nonce-…'`).
+3. O arquivo `@geminexus/reactify/kit-init.js` (script clássico, IIFE), para a
+   CSP `script-src 'self'` sem `nonce`. No Vite:
+   `import kitInitUrl from "@geminexus/reactify/kit-init.js?url"`; no Next,
+   copie `node_modules/@geminexus/reactify/dist/kit-init.js` para `public/`.
+   Ele lê as opções dos `data-*` da própria tag: `data-storage-key`,
+   `data-no-storage`, `data-theme-storage-key`, `data-default-theme`,
+   `data-default-size`, `data-default-density`, `data-mobile-breakpoint` e
+   `data-config` (JSON da config visual). Valor inválido é descartado em
+   silêncio.
+
+```tsx
+<head>
+  <KitScript nonce={nonce} config={kit} />
+</head>
 ```
+
+`options`: `storageKey`, `themeStorageKey`, `defaultTheme`, `defaultSize`,
+`defaultDensity`, `mobileBreakpoint` e `config`. Do `config` (a config
+inteira do `createKit`) só a parte visual vai ao script; a chave, os padrões e
+o breakpoint saem de `preferences` e `display`, e a opção explícita vence;
+com `preferences.value` controlado o script não lê o armazenamento. Use a
+mesma chave do provider e marque o `<html>` com `suppressHydrationWarning`.
 
 ### `KitProvider`
 
@@ -140,6 +247,8 @@ shell, ponha o `Page` direto no corpo da rota. Props:
   `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name`,
   `smAndUp`…`xlAndUp` e `smAndDown`…`lgAndDown` (ver "Breakpoints", em
   "Helpers");
+- `kit`, `onConfigChange` e `preferences`: a config do app e as preferências
+  da pessoa (seção anterior);
 - `toaster`: config do `Toaster` que o provider monta; `false` não monta, e
   aí o app monta o dele;
 - `defaults`: `KitDefaults` (abaixo); `icons`: ícones por papel (abaixo);
@@ -200,7 +309,10 @@ alternativa.
   (e `TextFieldConfig`, `SelectFieldConfig`…, um por campo), `FieldType`,
   `FieldOption`, `ContentEntry`, `RepeatConfig`, `CustomFieldProps`,
   `FormBuilderProps`, `FormBuilderHandle`, `FileFieldItem`, `ExistingFile`,
-  `DateRangeValue`, `Rule`, `RuleOptions`, `MaskPreset` e `MaskPattern`.
+  `DateRangeValue`, `Rule`, `RuleOptions`, `MaskPreset` e `MaskPattern`;
+  da configuração do kit, `KitConfig`, `KitConfigValue`, `KitPreferences`,
+  `KitPreferencesConfig`, `KitPreferencesValue`, `KitSize`, `KitRadius`,
+  `KitVisualConfig` e `KitFontConfig`.
 - `@geminexus/reactify/components/<seção>/<nome>/<arquivo>`: o mesmo módulo,
   pelo caminho dele dentro de `dist/components/` do pacote
   (`actions/button/button`, `content/chip/chip-group`, `shell/row/row` para
@@ -212,6 +324,8 @@ alternativa.
 - `@geminexus/reactify/lib/<x>`: `kit-provider`, `kit-defaults`, `theme`,
   `messages`, `messages/en-US`, `icons`, `customization`, `data-state`,
   `highlighter`.
+- `@geminexus/reactify/kit-init.js`: o script de inicialização pronto (a
+  forma 3 de "Primeira pintura e CSP"), não um módulo para importar.
 - `@geminexus/reactify/foundations/<x>`, `styles/theme.css`, `storybook/<x>`.
 
 <!-- Gerado do site do kit; não edite à mão (no repositório do kit: `make docs:agent-guide`). -->
