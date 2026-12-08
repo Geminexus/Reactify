@@ -167,23 +167,45 @@ export const CincoItensXLarge = meta.story({
   },
   play: async ({ canvasElement }) => {
     await canvasElement.ownerDocument.fonts.ready;
-    await expect(document.documentElement.getAttribute("data-size")).toBe("x-large");
+    const root = document.documentElement;
+    await expect(root.getAttribute("data-size")).toBe("x-large");
     const bar = canvasElement.querySelector<HTMLElement>("[data-slot=bottom-nav]")!;
     const barBox = bar.getBoundingClientRect();
     await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
     await expect(barBox.right).toBeLessThanOrEqual(window.innerWidth);
+    // O rótulo é o primeiro filho do `grid` do item; o segundo é a cópia em negrito, invisível.
+    const labelOf = (item: HTMLElement) =>
+      item.querySelector<HTMLElement>(":scope > .grid > :first-child")!;
+    const labelSizes = () =>
+      barItems(canvasElement).map((item) => parseFloat(getComputedStyle(labelOf(item)).fontSize));
+    const xLarge = labelSizes();
+    // O degrau da pessoa não cresce o rótulo: o tamanho é o do degrau padrão
+    // (14,93px no celular, o texto de 14px na escala do breakpoint).
+    root.setAttribute("data-size", "default");
+    const standard = labelSizes();
+    root.setAttribute("data-size", "x-large");
+    await expect(xLarge).toEqual(standard);
+    for (const size of standard) await expect(size).toBeCloseTo(14.93, 1);
+    const tops: number[] = [];
     for (const item of barItems(canvasElement)) {
       const itemBox = item.getBoundingClientRect();
       await expect(itemBox.left).toBeGreaterThanOrEqual(barBox.left - 1);
       await expect(itemBox.right).toBeLessThanOrEqual(barBox.right + 1);
       await expect(itemBox.bottom).toBeLessThanOrEqual(barBox.bottom + 1);
-      const label = item.querySelector<HTMLElement>(".line-clamp-2")!;
-      const labelBox = label.getBoundingClientRect();
-      // Sem corte: as linhas cabem no que o rótulo mostra (até duas).
+      const label = labelOf(item);
+      // Sem corte: as linhas que sobram cabem no que o rótulo mostra (até duas).
       await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
-      await expect(labelBox.left).toBeGreaterThanOrEqual(itemBox.left - 1);
-      await expect(labelBox.right).toBeLessThanOrEqual(itemBox.right + 1);
+      await expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(
+        2 * parseFloat(getComputedStyle(label).lineHeight) + 1,
+      );
+      await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(itemBox.right + 1);
+      // Nenhuma palavra quebra no meio: a cópia em negrito (a largura da palavra) cabe no rótulo.
+      const word = item.querySelector<HTMLElement>(":scope > .grid > .invisible")!;
+      await expect(word.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
+      // Com um rótulo de duas linhas na barra, os ícones seguem na mesma linha.
+      tops.push(item.firstElementChild!.getBoundingClientRect().top);
     }
+    await expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
   },
 });
 
