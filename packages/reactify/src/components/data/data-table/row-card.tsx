@@ -128,7 +128,7 @@ export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectPr
           onSortChange({ id: raw.slice(0, cut), desc: raw.slice(cut + 1) === "desc" });
         }}
       >
-        <SelectTrigger aria-labelledby={labelId} className="h-11 min-w-48 flex-1 text-body">
+        <SelectTrigger aria-labelledby={labelId} className="h-11 min-w-0 flex-1 basis-48 text-body">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -452,9 +452,10 @@ export function RowCard<R>({
             className={cn(
               "px-3 align-middle",
               alignClass[columnAlign(column)],
-              // O selo de estado não quebra: na tabela larga a coluna fica com o rótulo
-              // inteiro e a tabela rola; no cartão, sem espaço ao lado do rótulo da
-              // coluna, o selo desce inteiro para a linha de baixo.
+              // O selo de estado não quebra na tabela larga: a coluna fica com o rótulo
+              // inteiro e a tabela rola. No cartão, sem espaço ao lado do rótulo da
+              // coluna, o selo desce para a linha de baixo e, se ainda não couber,
+              // o texto dele quebra (nunca passa da borda do cartão).
               column.type === "status" &&
                 "whitespace-nowrap @max-2xl:flex-wrap @max-2xl:whitespace-normal",
               // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o

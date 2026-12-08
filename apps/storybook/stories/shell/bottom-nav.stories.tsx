@@ -13,6 +13,7 @@ import { BottomNav } from "@geminexus/reactify/components/shell/bottom-nav/botto
 import { AppShellContext } from "@geminexus/reactify/components/shell/app-shell/app-shell-context";
 import type { NavConfig } from "@geminexus/reactify/components/shell/nav/nav";
 import preview from "../../.storybook/preview";
+import { withXLargeSize } from "../x-large-size.fixture";
 
 const nav: NavConfig = [
   {
@@ -131,14 +132,14 @@ export const CincoItens = meta.story({
     await expect(before).toHaveLength(5);
     // Nenhum rótulo cortado em 390px.
     for (const label of canvasElement.querySelectorAll<HTMLElement>(
-      "[data-slot=bottom-nav] .truncate",
+      "[data-slot=bottom-nav] .line-clamp-2",
     )) {
-      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight);
     }
     // Ícones e rótulos na mesma linha, o Mais também: o ícone dele tem o
     // tamanho dos ícones dos links.
     const labelTops = [
-      ...canvasElement.querySelectorAll<HTMLElement>("[data-slot=bottom-nav] .truncate"),
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-slot=bottom-nav] .line-clamp-2"),
     ].map((label) => label.getBoundingClientRect().top);
     await expect(new Set(labelTops).size).toBe(1);
     // O ativo muda e as colunas não pulam.
@@ -148,6 +149,41 @@ export const CincoItens = meta.story({
       "page",
     );
     await expect(widths()).toEqual(before);
+  },
+});
+
+export const CincoItensXLarge = meta.story({
+  name: "Cinco itens no celular com tamanho x-large",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  decorators: [withXLargeSize],
+  args: { nav: fiveItems, activeId: "orders" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Em 390px com o tamanho `x-large`, o rótulo quebra em até duas linhas: nenhum fica cortado e nada passa da borda da barra.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    await expect(document.documentElement.getAttribute("data-size")).toBe("x-large");
+    const bar = canvasElement.querySelector<HTMLElement>("[data-slot=bottom-nav]")!;
+    const barBox = bar.getBoundingClientRect();
+    await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
+    await expect(barBox.right).toBeLessThanOrEqual(window.innerWidth);
+    for (const item of barItems(canvasElement)) {
+      const itemBox = item.getBoundingClientRect();
+      await expect(itemBox.left).toBeGreaterThanOrEqual(barBox.left - 1);
+      await expect(itemBox.right).toBeLessThanOrEqual(barBox.right + 1);
+      await expect(itemBox.bottom).toBeLessThanOrEqual(barBox.bottom + 1);
+      const label = item.querySelector<HTMLElement>(".line-clamp-2")!;
+      const labelBox = label.getBoundingClientRect();
+      // Sem corte: as linhas cabem no que o rótulo mostra (até duas).
+      await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
+      await expect(labelBox.left).toBeGreaterThanOrEqual(itemBox.left - 1);
+      await expect(labelBox.right).toBeLessThanOrEqual(itemBox.right + 1);
+    }
   },
 });
 

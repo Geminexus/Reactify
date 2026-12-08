@@ -53,12 +53,13 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
 // rótulo longo (Entregas) leva mais que o curto (Mais), e cinco itens cabem
 // inteiros mesmo na tela de 360px. A largura do rótulo já reserva o negrito
 // (`BottomNavLabel`), então nada pula ao navegar. Só sem espaço nem para os
-// rótulos o texto corta com reticências; o nome acessível segue inteiro. O
-// texto do rótulo para de crescer em 14px (e a entrelinha em ~21px): nos
-// degraus grandes de tamanho, cinco rótulos escalados não cabem numa tela de
-// 390px, e a barra de atalhos é a peça que mais sofre com o crescimento.
+// rótulos o texto quebra em até duas linhas (e só então corta com reticências);
+// o nome acessível segue inteiro. O rótulo segue a escala do breakpoint, mas
+// não o degrau de tamanho da pessoa (`--kit-scale-app`, sem `--kit-size`):
+// cinco rótulos no degrau `x-large` não cabem lado a lado em 390px, e a barra
+// de atalhos mantém o texto do tamanho padrão. Sem degrau, o visual é o mesmo.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1 text-[length:min(var(--text-meta),0.875rem)] leading-[min(var(--text-meta--line-height),1.3333rem)] text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[length:min(var(--text-meta),calc(0.875rem*var(--kit-scale-app)))] leading-[min(var(--text-meta--line-height),calc(1.25rem*var(--kit-scale-app)))] text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
@@ -156,7 +157,7 @@ function BottomNavLabel({ label, badge }: { label: string; badge: number | undef
       <NavItemLabel
         label={label}
         badge={badge}
-        className="col-start-1 row-start-1 min-w-0 truncate"
+        className="col-start-1 row-start-1 line-clamp-2 min-w-0 text-center wrap-anywhere"
       />
       <span
         aria-hidden
