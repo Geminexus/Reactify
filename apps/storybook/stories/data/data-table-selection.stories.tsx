@@ -335,6 +335,20 @@ export const ServidorFiltroLimpaASelecao = meta.story({
   },
 });
 
+/**
+ * Três passos da escala de espaçamento (`--spacing(3)`) em px, como o navegador
+ * resolve: 12px na escala 1, 12,8px no celular (1,0667). A faixa de lote segue a
+ * escala da interface, então o esperado sai dela, não de um literal.
+ */
+function spacingThree(canvasElement: HTMLElement): number {
+  const probe = document.createElement("div");
+  probe.style.width = "calc(var(--spacing) * 3)";
+  canvasElement.append(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
+
 /** A faixa de lote e o rodapé da tabela. */
 function bottomParts(canvasElement: HTMLElement) {
   const bar = within(canvasElement).getByRole("region", { name: "Ações em lote" });
@@ -372,7 +386,9 @@ export const FaixaPresa = meta.story({
       const footerBox = footer.getBoundingClientRect();
       expect(barBox.top).toBeGreaterThanOrEqual(0);
       expect(footerBox.bottom).toBeLessThanOrEqual(window.innerHeight + 1);
-      expect(Math.round(footerBox.top - barBox.bottom)).toBe(12);
+      expect(Math.round(footerBox.top - barBox.bottom)).toBe(
+        Math.round(spacingThree(canvasElement)),
+      );
     });
   },
 });
@@ -388,11 +404,13 @@ export const FaixaPresaNoCelular = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     await checkMiddleInvoice(canvasElement, (element) => userEvent.click(element));
 
-    // No cartão o rodapé não prende: a faixa prende sozinha, 12px acima da base.
+    // No cartão o rodapé não prende: a faixa prende sozinha, um `--spacing(3)` acima da base (12px na escala 1).
     await waitFor(() => {
       const barBox = bottomParts(canvasElement).bar.getBoundingClientRect();
       expect(barBox.top).toBeGreaterThanOrEqual(0);
-      expect(Math.round(window.innerHeight - barBox.bottom)).toBe(12);
+      expect(Math.round(window.innerHeight - barBox.bottom)).toBe(
+        Math.round(spacingThree(canvasElement)),
+      );
     });
     // Alvo de toque de 44px no "Limpar seleção".
     const clear = within(bottomParts(canvasElement).bar).getByRole("button", {
