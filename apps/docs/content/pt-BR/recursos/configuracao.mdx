@@ -53,7 +53,7 @@ Tema, tamanho da interface e densidade são escolhas da pessoa: ficam gravadas n
   )}
 />
 
-A escolha fica no `localStorage`, nas chaves `kit-theme`, `kit-size` e `kit-density` (o prefixo é o `storageKey` de `preferences`, padrão `kit`; quem já gravou o tema continua com ele). `storageKey: null` não grava nada. Para guardar no servidor, passe `preferences.value` e `preferences.onChange` com `storageKey: null`. `resetPreferences()` volta aos padrões e apaga as chaves.
+Dentro do quadro do exemplo o tema segue o do site e não é gravado; num app, as três escolhas ficam gravadas. A escolha fica no `localStorage`, nas chaves `kit-theme`, `kit-size` e `kit-density` (o prefixo é o `storageKey` de `preferences`, padrão `kit`; quem já gravou o tema continua com ele). `storageKey: null` não grava nada. Para guardar no servidor, passe `preferences.value` e `preferences.onChange` com `storageKey: null`. `resetPreferences()` volta aos padrões e apaga as chaves.
 
 <Details>
 <Summary>Quem vence a densidade</Summary>
@@ -86,7 +86,7 @@ As três últimas chegam às peças só por CSS, pelo `data-density` do `<html>`
   )}
 />
 
-`updateConfig` aceita todas as chaves do `createKit`. Ela vale até a prop correspondente mudar; `resetConfig()` descarta as trocas.
+`updateConfig` aceita todas as chaves do `createKit`. A troca de uma chave vale até o valor-base efetivo dela mudar (a prop solta ou, sem prop, o `kit`); `undefined` no patch remove a troca da chave, e `resetConfig()` descarta todas.
 
 ### Guardar a configuração do app
 

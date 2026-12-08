@@ -14,7 +14,9 @@ export default function Escala() {
   const display = useDisplay();
   const paragraph = useRef<HTMLParagraphElement>(null);
   const [fontSize, setFontSize] = useState<number | null>(null);
-  const mobileScale = typeof config.scale === "object" ? (config.scale.mobile ?? 1) : 1;
+  // Sem `scale` na config, vale o padrão do kit (`{ mobile: 1.0667 }`).
+  const { scale = { mobile: 1.0667 } } = config;
+  const mobileScale = typeof scale === "number" ? scale : (scale.mobile ?? 1);
 
   // Mede o texto depois que o provider escreve a variável no `<html>`.
   useEffect(() => {
