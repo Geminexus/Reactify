@@ -19,18 +19,15 @@ import { anchorLink } from "./anchor-link";
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
+import type { KitConfig, KitPreferencesConfig } from "./kit-config";
+import { KitConfigProvider, useKitConfigState, VisualConfigProvider } from "./kit-config-state";
 import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
 import { resolveMessages } from "./resolve-messages";
 import { ToasterHost, type ToasterProps } from "./toaster-host";
 import { ToasterMountedContext } from "./toaster-mounted";
 import { useShallowStable } from "./use-shallow-stable";
-import {
-  defaultThemeStorageKey,
-  ThemeProvider,
-  useOptionalTheme,
-  useThemeState,
-  type KitTheme,
-} from "./theme";
+import { PreferencesProvider, usePreferencesState } from "./preferences";
+import { ThemeProvider, useOptionalTheme, type KitTheme } from "./theme";
 
 /** O que o kit entrega ao link além do destino: a aparência e o estado. */
 export interface LinkRenderProps extends Omit<ComponentProps<"a">, "href" | "children" | "ref"> {
@@ -122,6 +119,7 @@ const KitContext = createContext<KitContextValue | null>(null);
 // cada render.
 const noDefaults: KitDefaults = {};
 const noToaster: ToasterProps = {};
+const noPreferences: KitPreferencesConfig = {};
 
 // Classe de tamanho do Tailwind (`size-8`, `w-6`, `h-4`, com variante e `!`).
 const sizeClassPattern = /^(?:[\w-]+:)*!?(?:size|w|h)-\S+$/;
@@ -259,6 +257,25 @@ export interface KitProviderProps {
    * console. Ignorada no provider aninhado.
    */
   toaster?: ToasterProps | false;
+  /**
+   * A configuração do app escrita uma vez, de `createKit`. Cada chave dela
+   * vale como a prop solta de mesmo nome, que a vence; a troca feita por
+   * `useKitConfig().updateConfig` vence as duas (e é descartada quando a prop
+   * ou a chave do kit muda de valor). As chaves visuais (`brand`, `radius`…)
+   * só valem no provider da raiz; no aninhado avisam e são ignoradas.
+   */
+  kit?: KitConfig;
+  /**
+   * Chamada a cada `updateConfig` e `resetConfig` com a config em vigor e as
+   * chaves trocadas. Não é chamada quando uma prop muda.
+   */
+  onConfigChange?: (config: KitConfig, changed: ReadonlyArray<keyof KitConfig>) => void;
+  /**
+   * Como o kit lê e grava as preferências da pessoa (tema, tamanho do texto e
+   * densidade): chave de armazenamento, padrões, forma controlada e
+   * `onChange`. Vence `kit.preferences`. Só vale no provider da raiz.
+   */
+  preferences?: KitPreferencesConfig;
   children: ReactNode;
 }
 
@@ -272,7 +289,12 @@ export interface KitProviderProps {
  * O tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e
  * troca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha
  * `themeScript()` (de `lib/theme`, com a mesma `storageKey` do provider) num
- * `<script>` do `<head>`: ele aplica a classe antes do React.
+ * `<script>` do `<head>`: ele aplica a classe antes do React. O `KitScript`,
+ * que chega em seguida, fará o mesmo para a config visual e as preferências.
+ *
+ * `kit` (de `createKit`) traz a config do app numa vez só; `preferences`
+ * guarda as escolhas da pessoa; `useKitConfig()` troca a config em tempo de
+ * execução e `onConfigChange` avisa o app de cada troca.
  *
  * Aninha: um `KitProvider` dentro de outro herda dele cada campo que não
  * passa (mensagens e ícones chave a chave) e vale só na própria subárvore,
@@ -293,25 +315,52 @@ export function KitProvider({
   locale,
   dateLocale,
   currency,
-  theme = "system",
-  themeStorageKey = defaultThemeStorageKey,
+  theme,
+  themeStorageKey,
   defaults: defaultsProp,
   icons: iconsProp,
   currentPath,
   display: displayProp,
-  toaster: toasterProp = noToaster,
+  toaster: toasterProp,
+  kit,
+  onConfigChange,
+  preferences: preferencesProp,
   children,
 }: KitProviderProps) {
   // Aninhado, o ponto de partida é o provider de fora; na raiz, os padrões.
   const base = useContext(KitContext) ?? defaultKit;
+  // O tema é do app: só o provider da raiz guarda a escolha e escreve no
+  // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e
+  // `themeStorageKey`).
+  const parentTheme = useOptionalTheme();
+  const isRoot = !parentTheme;
+  // A config em vigor por chave: troca do `updateConfig` > prop solta > `kit`.
+  const configState = useKitConfigState({
+    kit,
+    props: {
+      locale,
+      dateLocale,
+      currency,
+      messages: messagesProp,
+      icons: iconsProp,
+      defaults: defaultsProp,
+      display: displayProp,
+      toaster: toasterProp,
+      preferences: preferencesProp,
+    },
+    onConfigChange,
+    isRoot,
+  });
+  const effective = configState.config;
   // Objetos passados inline e iguais não recriam o contexto do kit.
-  const messages = useShallowStable(messagesProp);
-  const icons = useShallowStable(iconsProp);
-  const defaults = useShallowStable(defaultsProp);
-  const display = useShallowStable(displayProp);
-  const toaster = useShallowStable(toasterProp);
+  const messages = useShallowStable(effective.messages);
+  const icons = useShallowStable(effective.icons);
+  const defaults = useShallowStable(effective.defaults);
+  const display = useShallowStable(effective.display);
+  const toaster = useShallowStable(effective.toaster ?? noToaster);
   const mobileBreakpoint = display?.mobileBreakpoint;
   const value = useMemo<KitContextValue>(() => {
+    const { locale, dateLocale, currency } = effective;
     const resolved = resolveMessages(base, locale, messages);
     return {
       messages: resolved.messages,
@@ -331,18 +380,13 @@ export function KitProvider({
     base,
     messages,
     linkRenderer,
-    locale,
-    dateLocale,
-    currency,
+    effective.locale,
+    effective.dateLocale,
+    effective.currency,
     icons,
     currentPath,
     mobileBreakpoint,
   ]);
-  // O tema é do app: só o provider da raiz guarda a escolha e escreve no
-  // `<html>`. O aninhado reusa o tema de fora (e ignora `theme` e
-  // `themeStorageKey`).
-  const parentTheme = useOptionalTheme();
-  const isRoot = !parentTheme;
   const mountsToaster = isRoot && toaster !== false;
   const inheritedToaster = useContext(ToasterMountedContext);
   const content = (
@@ -372,20 +416,38 @@ export function KitProvider({
   );
   return (
     <KitContext.Provider value={value}>
-      {isRoot ? (
-        <AppTheme theme={theme} storageKey={themeStorageKey}>
-          {content}
-        </AppTheme>
-      ) : (
-        content
-      )}
+      <KitConfigProvider value={configState.value}>
+        <VisualConfigProvider value={configState.visual}>
+          {isRoot ? (
+            <AppPreferences
+              config={effective.preferences ?? noPreferences}
+              theme={theme}
+              themeStorageKey={themeStorageKey}
+            >
+              {content}
+            </AppPreferences>
+          ) : (
+            content
+          )}
+        </VisualConfigProvider>
+      </KitConfigProvider>
     </KitContext.Provider>
   );
 }
 
-function AppTheme(props: { theme: KitTheme; storageKey: string | null; children: ReactNode }) {
-  const themeValue = useThemeState(props.theme, props.storageKey);
-  return <ThemeProvider value={themeValue}>{props.children}</ThemeProvider>;
+// As preferências da pessoa e o tema (que passa por elas): só na raiz.
+function AppPreferences(props: {
+  config: KitPreferencesConfig;
+  theme: KitTheme | undefined;
+  themeStorageKey: string | null | undefined;
+  children: ReactNode;
+}) {
+  const state = usePreferencesState(props.config, props.theme, props.themeStorageKey);
+  return (
+    <PreferencesProvider value={state}>
+      <ThemeProvider value={state.themeValue}>{props.children}</ThemeProvider>
+    </PreferencesProvider>
+  );
 }
 
 // Mensagens e ícones: chave passada como `undefined` não apaga o padrão; só
