@@ -9,22 +9,34 @@ import {
 } from "react";
 
 import type { KitDensity } from "../foundations/vocabulary";
-import type { KitPreferences, KitPreferencesConfig } from "./kit-config";
+import {
+  kitDensityOptions,
+  kitSizeOptions,
+  type KitPreferences,
+  type KitPreferencesConfig,
+} from "./kit-config";
 import type { KitSize } from "./kit-init";
 import { warnOnce } from "./dev-warning";
-import { useThemeState, type KitTheme } from "./theme";
+import { kitThemes, useThemeState, type KitTheme, type ThemeValue } from "./theme";
 import { useControllableState } from "./use-controllable-state";
 
 export interface KitPreferencesValue {
   preferences: KitPreferences;
   /** Troca uma preferência e a grava (ou avisa o `onChange`, no modo controlado). */
   setPreference: <K extends keyof KitPreferences>(key: K, value: KitPreferences[K]) => void;
-  /** `size` e `density` voltam a seguir o app (`undefined`); o tema volta ao padrão. */
+  /**
+   * Volta aos padrões (`preferences.defaults`, ou o tema padrão e `undefined`
+   * em `size` e `density` sem eles) e apaga as chaves gravadas: o mesmo estado
+   * que um recarregamento dá. Controlado, só avisa o `onChange`.
+   */
   resetPreferences: () => void;
 }
 
-const sizes = ["small", "default", "large", "x-large"] as const satisfies readonly KitSize[];
-const densities = ["default", "comfortable", "compact"] as const satisfies readonly KitDensity[];
+/** O que o `usePreferencesState` devolve: o valor público mais a visão do tema para o `useTheme()`. */
+export interface KitPreferencesState extends KitPreferencesValue {
+  /** O `ThemeValue` do `ThemeProvider`; `setTheme` e `toggleTheme` passam pelo `setPreference`. */
+  themeValue: ThemeValue;
+}
 
 type StorageKeys = { theme: string | null; size: string | null; density: string | null };
 
@@ -32,7 +44,8 @@ type StorageKeys = { theme: string | null; size: string | null; density: string 
  * Chaves do `localStorage` de cada preferência: o prefixo `storageKey` (padrão
  * `kit`) mais `-theme`, `-size` e `-density`. O `themeStorageKey` explícito
  * vence o prefixo só para o tema; `null` não grava. Mesma regra do `kitInit`
- * (o script da primeira pintura), que não pode importar este módulo.
+ * (o script da primeira pintura), que não pode importar este módulo; o teste
+ * confere que os dois leem as mesmas chaves.
  */
 export function preferenceStorageKeys(
   storageKey: string | null | undefined,
@@ -69,63 +82,75 @@ function writeStored(key: string | null, value: string | undefined): void {
   }
 }
 
+function isValidPreference(key: keyof KitPreferences, value: unknown): boolean {
+  if (key === "theme") return kitThemes.some((option) => option === value);
+  if (value === undefined) return true;
+  const list: readonly unknown[] = key === "size" ? kitSizeOptions : kitDensityOptions;
+  return list.includes(value);
+}
+
 /**
  * Estado das preferências da pessoa, só para o provider da raiz. O tema fica
  * no `useThemeState`; tamanho e densidade seguem o mesmo padrão: o primeiro
  * render usa os padrões (igual ao servidor) e o valor gravado entra num
  * `useLayoutEffect`. Não escreve no `<html>`.
  *
- * Com `value` para uma chave, ela é controlada: não lê nem grava storage e
- * cada troca vai ao `onChange` com as preferências inteiras.
+ * Com `config.value` presente, as três preferências são controladas: não lê
+ * nem grava storage, cada troca vai ao `onChange` com as preferências inteiras
+ * e `size: undefined` dentro do `value` quer dizer "segue o app".
  */
 export function usePreferencesState(
   config: KitPreferencesConfig,
   themeProp: KitTheme | undefined,
   themeStorageKey: string | null | undefined,
-): KitPreferencesValue {
+): KitPreferencesState {
   const { defaults, value: controlled, onChange } = config;
+  const isControlled = controlled !== undefined;
   const keys = preferenceStorageKeys(config.storageKey, themeStorageKey);
   const defaultTheme: KitTheme = themeProp ?? defaults?.theme ?? "system";
 
-  const themeControlled = controlled?.theme !== undefined;
   // Tema controlado não lê nem grava storage: o valor do pai manda.
   const themeState = useThemeState(
     controlled?.theme ?? defaultTheme,
-    themeControlled ? null : keys.theme,
+    isControlled ? null : keys.theme,
   );
 
-  const [size, setSizeState] = useControllableState<KitSize | undefined>({
-    value: controlled?.size,
-    defaultValue: defaults?.size,
-    name: "preferences.value.size",
+  // `null` é o "segue o app" do estado controlado: `undefined` no
+  // `useControllableState` quer dizer "não controlado".
+  const [sizeState, setSizeState] = useControllableState<KitSize | null>({
+    value: isControlled ? (controlled.size ?? null) : undefined,
+    defaultValue: defaults?.size ?? null,
+    name: "preferences.value",
   });
-  const [density, setDensityState] = useControllableState<KitDensity | undefined>({
-    value: controlled?.density,
-    defaultValue: defaults?.density,
-    name: "preferences.value.density",
+  const [densityState, setDensityState] = useControllableState<KitDensity | null>({
+    value: isControlled ? (controlled.density ?? null) : undefined,
+    defaultValue: defaults?.density ?? null,
+    name: "preferences.value",
   });
+  const size = sizeState ?? undefined;
+  const density = densityState ?? undefined;
 
-  const sizeControlled = controlled?.size !== undefined;
-  const densityControlled = controlled?.density !== undefined;
   const sizeKey = keys.size;
   const densityKey = keys.density;
+  const themeKey = keys.theme;
 
   // O valor gravado entra depois de montar, antes da pintura.
   useLayoutEffect(() => {
-    if (sizeControlled) return;
-    const stored = readStored(sizeKey, sizes);
+    if (isControlled) return;
+    const stored = readStored(sizeKey, kitSizeOptions);
     if (stored) setSizeState(stored);
-  }, [sizeKey, sizeControlled, setSizeState]);
+  }, [sizeKey, isControlled, setSizeState]);
   useLayoutEffect(() => {
-    if (densityControlled) return;
-    const stored = readStored(densityKey, densities);
+    if (isControlled) return;
+    const stored = readStored(densityKey, kitDensityOptions);
     if (stored) setDensityState(stored);
-  }, [densityKey, densityControlled, setDensityState]);
+  }, [densityKey, isControlled, setDensityState]);
 
   const preferences = useMemo<KitPreferences>(
     () => ({ theme: themeState.theme, size, density }),
     [themeState.theme, size, density],
   );
+  // Atualizado também dentro das trocas: duas chamadas no mesmo tick compõem.
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
   const onChangeRef = useRef(onChange);
@@ -134,53 +159,53 @@ export function usePreferencesState(
   const { setTheme } = themeState;
   const setPreference = useCallback(
     <K extends keyof KitPreferences>(key: K, next: KitPreferences[K]) => {
+      if (!isValidPreference(key, next)) {
+        warnOnce(
+          `setPreference: valor inválido para \`${key}\` ("${String(next)}"); a troca foi ignorada.`,
+        );
+        return;
+      }
       const result: KitPreferences = { ...preferencesRef.current, [key]: next };
-      if (key === "theme") {
-        if (!themeControlled) setTheme(next as KitTheme);
-      } else if (key === "size") {
-        if (!sizeControlled) {
-          setSizeState(next as KitSize | undefined);
+      preferencesRef.current = result;
+      if (!isControlled) {
+        if (key === "theme") setTheme(next as KitTheme);
+        else if (key === "size") {
+          setSizeState((next as KitSize | undefined) ?? null);
           writeStored(sizeKey, next);
+        } else {
+          setDensityState((next as KitDensity | undefined) ?? null);
+          writeStored(densityKey, next);
         }
-      } else if (!densityControlled) {
-        setDensityState(next as KitDensity | undefined);
-        writeStored(densityKey, next);
       }
       onChangeRef.current?.(result);
     },
-    [
-      themeControlled,
-      sizeControlled,
-      densityControlled,
-      setTheme,
-      setSizeState,
-      setDensityState,
-      sizeKey,
-      densityKey,
-    ],
+    [isControlled, setTheme, setSizeState, setDensityState, sizeKey, densityKey],
   );
 
-  const themeKey = keys.theme;
+  const defaultSize = defaults?.size;
+  const defaultDensity = defaults?.density;
   const resetPreferences = useCallback(() => {
-    if (!themeControlled) {
+    const result: KitPreferences = {
+      theme: defaultTheme,
+      size: defaultSize,
+      density: defaultDensity,
+    };
+    preferencesRef.current = result;
+    if (!isControlled) {
       setTheme(defaultTheme);
-      // Sem escolha gravada, vale o padrão (também no próximo carregamento).
+      setSizeState(defaultSize ?? null);
+      setDensityState(defaultDensity ?? null);
+      // Sem escolha gravada, valem os padrões (também no próximo carregamento).
       writeStored(themeKey, undefined);
-    }
-    if (!sizeControlled) {
-      setSizeState(undefined);
       writeStored(sizeKey, undefined);
-    }
-    if (!densityControlled) {
-      setDensityState(undefined);
       writeStored(densityKey, undefined);
     }
-    onChangeRef.current?.({ theme: defaultTheme, size: undefined, density: undefined });
+    onChangeRef.current?.(result);
   }, [
-    themeControlled,
-    sizeControlled,
-    densityControlled,
+    isControlled,
     defaultTheme,
+    defaultSize,
+    defaultDensity,
     setTheme,
     setSizeState,
     setDensityState,
@@ -189,9 +214,22 @@ export function usePreferencesState(
     densityKey,
   ]);
 
+  // `useTheme()` é uma visão da preferência `theme`: trocar por ele passa pelo
+  // `setPreference`, que respeita o modo controlado.
+  const { resolvedTheme } = themeState;
+  const themeValue = useMemo<ThemeValue>(
+    () => ({
+      theme: themeState.theme,
+      resolvedTheme,
+      setTheme: (next) => setPreference("theme", next),
+      toggleTheme: () => setPreference("theme", resolvedTheme === "dark" ? "light" : "dark"),
+    }),
+    [themeState.theme, resolvedTheme, setPreference],
+  );
+
   return useMemo(
-    () => ({ preferences, setPreference, resetPreferences }),
-    [preferences, setPreference, resetPreferences],
+    () => ({ preferences, setPreference, resetPreferences, themeValue }),
+    [preferences, setPreference, resetPreferences, themeValue],
   );
 }
 

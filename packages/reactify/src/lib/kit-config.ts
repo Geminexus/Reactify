@@ -52,16 +52,21 @@ export interface KitConfig extends KitVisualConfig {
 const breakpointKeys: readonly string[] = ["base", ...kitBreakpoints, "mobile"];
 // `satisfies` mais a checagem de exaustividade abaixo: opção nova no tipo sem a lista quebra a compilação.
 const radiusOptions = ["none", "sm", "md", "lg", "full"] as const satisfies readonly KitRadius[];
-const densityOptions = [
+export const kitDensityOptions = [
   "default",
   "comfortable",
   "compact",
 ] as const satisfies readonly KitDensity[];
-const sizeOptions = ["small", "default", "large", "x-large"] as const satisfies readonly KitSize[];
+export const kitSizeOptions = [
+  "small",
+  "default",
+  "large",
+  "x-large",
+] as const satisfies readonly KitSize[];
 type MissingOptions = [
   Exclude<KitRadius, (typeof radiusOptions)[number]>,
-  Exclude<KitDensity, (typeof densityOptions)[number]>,
-  Exclude<KitSize, (typeof sizeOptions)[number]>,
+  Exclude<KitDensity, (typeof kitDensityOptions)[number]>,
+  Exclude<KitSize, (typeof kitSizeOptions)[number]>,
 ];
 const optionsComplete: MissingOptions extends [never, never, never] ? true : never = true;
 void optionsComplete;
@@ -173,8 +178,8 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
       label,
       "density",
       result.density,
-      (item) => inList(item, densityOptions),
-      `As opções são ${densityOptions.join(", ")}`,
+      (item) => inList(item, kitDensityOptions),
+      `As opções são ${kitDensityOptions.join(", ")}`,
     );
     if (density === undefined) delete result.density;
     else result.density = density;
@@ -218,8 +223,8 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
         const clean: Partial<KitPreferences> = { ...input };
         const rules = [
           ["theme", kitThemes],
-          ["size", sizeOptions],
-          ["density", densityOptions],
+          ["size", kitSizeOptions],
+          ["density", kitDensityOptions],
         ] as const;
         for (const [name, list] of rules) {
           if (clean[name] !== undefined && !inList(clean[name], list)) {
