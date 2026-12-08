@@ -40,6 +40,108 @@
   }
 }
 
+/*
+ * Densidade global do app (`data-kit-density` no `<html>`, escrito pelo
+ * provider): `:where` mantém a especificidade zero e a posição, antes das
+ * regras abaixo, faz o `data-density` (preferência da pessoa e subárvore)
+ * vencer pela ordem. Por breakpoint, `data-kit-density-<bp>`.
+ */
+:where(:root)[data-kit-density="default"] {
+  --density-field-height: var(--density-default-field-height);
+  --density-row-padding-y: var(--density-default-row-padding-y);
+  --density-block-padding: var(--density-default-block-padding);
+}
+:where(:root)[data-kit-density="comfortable"] {
+  --density-field-height: var(--density-comfortable-field-height);
+  --density-row-padding-y: var(--density-comfortable-row-padding-y);
+  --density-block-padding: var(--density-comfortable-block-padding);
+}
+:where(:root)[data-kit-density="compact"] {
+  --density-field-height: var(--density-compact-field-height);
+  --density-row-padding-y: var(--density-compact-row-padding-y);
+  --density-block-padding: var(--density-compact-block-padding);
+}
+
+@variant sm {
+  :where(:root)[data-kit-density-sm="default"] {
+    --density-field-height: var(--density-default-field-height);
+    --density-row-padding-y: var(--density-default-row-padding-y);
+    --density-block-padding: var(--density-default-block-padding);
+  }
+
+  :where(:root)[data-kit-density-sm="comfortable"] {
+    --density-field-height: var(--density-comfortable-field-height);
+    --density-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-block-padding: var(--density-comfortable-block-padding);
+  }
+
+  :where(:root)[data-kit-density-sm="compact"] {
+    --density-field-height: var(--density-compact-field-height);
+    --density-row-padding-y: var(--density-compact-row-padding-y);
+    --density-block-padding: var(--density-compact-block-padding);
+  }
+}
+
+@variant md {
+  :where(:root)[data-kit-density-md="default"] {
+    --density-field-height: var(--density-default-field-height);
+    --density-row-padding-y: var(--density-default-row-padding-y);
+    --density-block-padding: var(--density-default-block-padding);
+  }
+
+  :where(:root)[data-kit-density-md="comfortable"] {
+    --density-field-height: var(--density-comfortable-field-height);
+    --density-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-block-padding: var(--density-comfortable-block-padding);
+  }
+
+  :where(:root)[data-kit-density-md="compact"] {
+    --density-field-height: var(--density-compact-field-height);
+    --density-row-padding-y: var(--density-compact-row-padding-y);
+    --density-block-padding: var(--density-compact-block-padding);
+  }
+}
+
+@variant lg {
+  :where(:root)[data-kit-density-lg="default"] {
+    --density-field-height: var(--density-default-field-height);
+    --density-row-padding-y: var(--density-default-row-padding-y);
+    --density-block-padding: var(--density-default-block-padding);
+  }
+
+  :where(:root)[data-kit-density-lg="comfortable"] {
+    --density-field-height: var(--density-comfortable-field-height);
+    --density-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-block-padding: var(--density-comfortable-block-padding);
+  }
+
+  :where(:root)[data-kit-density-lg="compact"] {
+    --density-field-height: var(--density-compact-field-height);
+    --density-row-padding-y: var(--density-compact-row-padding-y);
+    --density-block-padding: var(--density-compact-block-padding);
+  }
+}
+
+@variant xl {
+  :where(:root)[data-kit-density-xl="default"] {
+    --density-field-height: var(--density-default-field-height);
+    --density-row-padding-y: var(--density-default-row-padding-y);
+    --density-block-padding: var(--density-default-block-padding);
+  }
+
+  :where(:root)[data-kit-density-xl="comfortable"] {
+    --density-field-height: var(--density-comfortable-field-height);
+    --density-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-block-padding: var(--density-comfortable-block-padding);
+  }
+
+  :where(:root)[data-kit-density-xl="compact"] {
+    --density-field-height: var(--density-compact-field-height);
+    --density-row-padding-y: var(--density-compact-row-padding-y);
+    --density-block-padding: var(--density-compact-block-padding);
+  }
+}
+
 /* Depois do `:root`: um `data-density` no próprio `<html>` vence pela ordem. */
 :root,
 [data-density="default"] {
