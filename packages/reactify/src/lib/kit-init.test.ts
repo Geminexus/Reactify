@@ -32,6 +32,8 @@ describe("resolveRootState", () => {
   it("escala por breakpoint herda o anterior", () => {
     const state = resolveRootState({ config: { scale: { base: 1, lg: 1.2 } } });
     expect(scales(state)).toEqual(["1", "1", "1", "1.2", "1.2"]);
+    const invalidOther = resolveRootState({ config: { scale: { mobile: 1.1, lg: "x" } as never } });
+    expect(scales(invalidOther)).toEqual(Array(5).fill("1"));
   });
 
   it("`mobile` misturado a outras chaves é ignorado (regra do kit)", () => {
@@ -254,6 +256,14 @@ describe("kitInit", () => {
 });
 
 describe("autocontenção das três funções", () => {
+  afterEach(() => {
+    localStorage.clear();
+    const html = document.documentElement;
+    html.removeAttribute("class");
+    html.removeAttribute("style");
+    html.removeAttribute("data-size");
+  });
+
   const rebuild = <T>(fn: T): T => new Function("return " + String(fn))() as T;
 
   it("applyRootState serializada funciona", () => {
@@ -275,9 +285,5 @@ describe("autocontenção das três funções", () => {
     expect(html.getAttribute("data-size")).toBe("large");
     expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
     expect(html.classList.contains("dark")).toBe(true);
-    localStorage.clear();
-    html.removeAttribute("class");
-    html.removeAttribute("style");
-    html.removeAttribute("data-size");
   });
 });
