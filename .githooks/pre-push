@@ -2,7 +2,7 @@
 # pre-push: o gate completo (`make gate:full`, que inclui a varredura de
 # segredos, `make gate:secrets`), antes de o código sair. Sem CI
 # ligada, é ele que vale.
-# Ativar uma vez por clone: `make setup:hooks`. Escape: `git push --no-verify`.
+# Ativar uma vez por clone: `make setup:hooks`.
 #
 # Exceções: o push que só apaga refs remotas (sha local zerado, sem código
 # novo), o que leva só a branch `gh-pages` (o build do site, publicado
@@ -12,12 +12,28 @@
 # push da main já passou pelo gate. O git entrega as refs no stdin (`<ref
 # local> <sha local> <ref remota> <sha remoto>`); qualquer mistura (uma branch
 # de código junto com a tag, por exemplo) roda o gate.
+#
+# Gate já rodado: o `make gate:full` verde, com a árvore limpa, grava o selo
+# `.cache/gate-ok` (a árvore do commit). Para cada branch do push, o
+# `scripts/gate-mode.sh` compara a árvore do commit com o selo: igual, o gate
+# não roda de novo; só `*.md` de texto mudados desde o selo, roda o
+# `make gate:light` (termos, segredos, changeset e referências dos guias);
+# qualquer outra mudança, o `make gate:full`.
+#
+# Pulo explícito do dono: `GATE_SKIP="motivo" git push`. O motivo aparece no
+# terminal; use só quando o gate completo já passou no que vai sair.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+if [ -n "${GATE_SKIP:-}" ]; then
+  echo "pre-push: gate pulado pelo dono (GATE_SKIP): ${GATE_SKIP}"
+  exit 0
+fi
+
 only_skippable=1
 has_ref=0
+mode=skip
 while read -r _local_ref local_sha remote_ref _remote_sha; do
   has_ref=1
   # Exclusão de branch ou tag remota (sha local zerado): não leva código.
@@ -26,7 +42,14 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
   fi
   case "$remote_ref" in
     refs/heads/gh-pages | refs/tags/*) ;;
-    *) only_skippable=0 ;;
+    *)
+      only_skippable=0
+      ref_mode=$(bash scripts/gate-mode.sh "$local_sha" 2>/dev/null || echo full)
+      case "$ref_mode" in
+        full) mode=full ;;
+        light) [ "$mode" = full ] || mode=light ;;
+      esac
+      ;;
   esac
 done
 
@@ -34,5 +57,19 @@ if [ "$has_ref" = 1 ] && [ "$only_skippable" = 1 ]; then
   echo "pre-push: push só da gh-pages, de tags ou de exclusões, sem o gate."
   exit 0
 fi
+if [ "$has_ref" = 0 ]; then
+  mode=full
+fi
 
-make gate:full
+case "$mode" in
+  skip)
+    echo "pre-push: o gate:full já passou nesta árvore (.cache/gate-ok); sem rodar de novo."
+    ;;
+  light)
+    echo "pre-push: só *.md de texto mudou desde o último gate:full verde; roda o gate:light."
+    make gate:light
+    ;;
+  *)
+    make gate:full
+    ;;
+esac
