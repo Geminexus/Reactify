@@ -134,9 +134,12 @@ useKitPreferences()`; `setPreference("size", "large")` (`"small"`,
   de 15px vira 16px). `scale: 1` mantém o tamanho anterior.
 - **Densidade, da mais forte à mais fraca**: a prop `density` escrita no uso;
   os `KitDefaults` da árvore; a preferência da pessoa; a `density` do
-  `createKit` e o `defaults.global.density` do provider (só por CSS).
-  `DataTable`, `Chip` e o `Skeleton preset="table"` seguem a densidade da
-  subárvore.
+  `createKit` e o `defaults.global.density` do provider (só por CSS, no
+  `data-kit-density` do `<html>`). Sem prop nem `KitDefaults`, seguem a
+  densidade da subárvore os campos com moldura, `Card`, `List` e `ListItem`,
+  `DataTable`, `Chip` e `ChipGroup`, `Alert`, `Pagination`, `ButtonToggle` e o
+  `Skeleton preset="table"`; a `List` em linhas, sem densidade nenhuma, fica
+  no `comfortable`. Só os `Skeleton` `list` e `card` ficam no `default`.
 - **Riscos**: redefinir `--spacing` muda o layout do app medido em px fixo
   (o `p-4` do app cresce junto); o estilo inline que o `createKit` escreve no
   `<html>` (`--brand` etc.) vence o `:root` do app, então misture os dois

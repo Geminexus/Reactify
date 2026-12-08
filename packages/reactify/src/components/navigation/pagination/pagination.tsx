@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
-import type { KitDensity, KitRounded } from "../../../foundations/vocabulary";
+import type { DensityStep, KitDensity, KitRounded } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import {
   renderSlot,
@@ -15,6 +15,7 @@ import { useControllableState } from "../../../lib/use-controllable-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 import { useElementSize, useResponsiveValue } from "../../../lib/use-container-display";
 import {
   Pagination as PaginationRoot,
@@ -48,8 +49,10 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
   /**
    * Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`
    * 36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.
-   * Aceita valor por breakpoint (`{ base: "compact", lg: "default" }`),
-   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
+   * Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore
+   * (`data-density` num ancestral, `data-kit-density` do `<html>`; `default`
+   * sem nenhum). Aceita valor por breakpoint (`{ base: "compact", lg: "default" }`),
+   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore.
    */
   density?: Responsive<KitDensity>;
   /** Raio dos botões, no lugar do raio padrão do botão. */
@@ -162,29 +165,37 @@ export function pageWindow(
 // `size-11` do botão mantém o alvo de toque de 44px (a base segue a tela, no
 // contêiner também: o alvo é do dedo). Na base, o `default` é o tamanho do
 // próprio botão; nos breakpoints, cada densidade escreve a altura de mesa.
-const paginationDensityTables: ResponsiveTables<KitDensity> = {
+// Sem `density` (`inherit`), a altura de mesa lê a variável da subárvore
+// (`--density-pagination-size`, 36px no `default`), que segue o `data-density`
+// do ancestral e o `data-kit-density` do `<html>`.
+const paginationDensityTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
+      inherit: "sm:size-(--density-pagination-size)",
       default: "",
       comfortable: "sm:size-10",
       compact: "sm:size-8",
     },
     sm: {
+      inherit: "sm:size-(--density-pagination-size)",
       default: "sm:size-9",
       comfortable: "sm:size-10",
       compact: "sm:size-8",
     },
     md: {
+      inherit: "md:size-(--density-pagination-size)",
       default: "md:size-9",
       comfortable: "md:size-10",
       compact: "md:size-8",
     },
     lg: {
+      inherit: "lg:size-(--density-pagination-size)",
       default: "lg:size-9",
       comfortable: "lg:size-10",
       compact: "lg:size-8",
     },
     xl: {
+      inherit: "xl:size-(--density-pagination-size)",
       default: "xl:size-9",
       comfortable: "xl:size-10",
       compact: "xl:size-8",
@@ -192,26 +203,31 @@ const paginationDensityTables: ResponsiveTables<KitDensity> = {
   },
   container: {
     base: {
+      inherit: "sm:size-(--density-pagination-size)",
       default: "",
       comfortable: "sm:size-10",
       compact: "sm:size-8",
     },
     sm: {
+      inherit: "@kit-sm:size-(--density-pagination-size)",
       default: "@kit-sm:size-9",
       comfortable: "@kit-sm:size-10",
       compact: "@kit-sm:size-8",
     },
     md: {
+      inherit: "@kit-md:size-(--density-pagination-size)",
       default: "@kit-md:size-9",
       comfortable: "@kit-md:size-10",
       compact: "@kit-md:size-8",
     },
     lg: {
+      inherit: "@kit-lg:size-(--density-pagination-size)",
       default: "@kit-lg:size-9",
       comfortable: "@kit-lg:size-10",
       compact: "@kit-lg:size-8",
     },
     xl: {
+      inherit: "@kit-xl:size-(--density-pagination-size)",
       default: "@kit-xl:size-9",
       comfortable: "@kit-xl:size-10",
       compact: "@kit-xl:size-8",
@@ -293,7 +309,7 @@ export function Pagination(allProps: PaginationProps) {
     pageCount,
     onPageChange,
     disabled: disabledProp,
-    density = "default",
+    density,
     rounded: roundedProp,
     layout: layoutProp,
     showEdges = false,
@@ -303,7 +319,7 @@ export function Pagination(allProps: PaginationProps) {
     classNames,
     slots,
     ...rest
-  } = useKitDefaults("Pagination", allProps, { density: "default", layout: "numbers" });
+  } = useKitDefaults("Pagination", allProps, { density: SUBTREE_DENSITY, layout: "numbers" });
   // As de valor sem breakpoint: objeto avisa em dev e fica no padrão.
   const accepted = paginationResponsiveProps;
   const disabled = withoutBreakpoints(disabledProp, "Pagination.disabled", accepted) ?? false;
@@ -315,9 +331,9 @@ export function Pagination(allProps: PaginationProps) {
       label: "Pagination.layout",
     }) ?? "numbers";
   const sizeClass = useResponsiveClasses(
-    density,
+    density ?? "inherit",
     paginationDensityTables,
-    "default",
+    "inherit",
     "Pagination.density",
   );
   const { messages, icons } = useKit();

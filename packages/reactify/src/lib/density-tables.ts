@@ -220,33 +220,44 @@ const blockDensityTables: ResponsiveTables<DensityStep> = {
 
 // A altura de controle repete a dos tamanhos do Button (`compact` é o `sm`,
 // `default` o `md`, `comfortable` o `lg`; um teste confere): o botão de
-// alternar (`ButtonToggle`) se alinha aos botões. Não lê variável: sem
-// densidade, vale a `default`. Na base, a altura de toque do celular; nos
-// breakpoints acima, a de mesa, com a proporção e o texto reescritos para
-// valer sobre o que veio antes.
+// alternar (`ButtonToggle`) se alinha aos botões. Sem densidade (`inherit`),
+// lê as variáveis da subárvore (`--density-control-*`: altura, respiro e
+// texto), cujo `default` repete o do `md`. Na base, a altura de toque do
+// celular; nos breakpoints acima, a de mesa, com a proporção e o texto
+// reescritos para valer sobre o que veio antes.
 const controlDensityTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
+      inherit:
+        "h-(--density-control-height) px-(--density-control-padding-x) text-(length:--density-control-font-size) leading-(--density-control-line-height) font-(--density-control-font-weight)",
       default: "h-11 sm:h-9 px-4",
       comfortable: "h-12 sm:h-10 px-5 text-title",
       compact: "h-8 px-3",
     },
     sm: {
+      inherit:
+        "sm:h-(--density-control-height) sm:px-(--density-control-padding-x) sm:aspect-auto sm:text-(length:--density-control-font-size) sm:leading-(--density-control-line-height) sm:font-(--density-control-font-weight)",
       default: "sm:h-9 sm:px-4 sm:aspect-auto sm:text-ui",
       comfortable: "sm:h-10 sm:px-5 sm:aspect-auto sm:text-title",
       compact: "sm:h-8 sm:px-3 sm:aspect-auto sm:text-ui",
     },
     md: {
+      inherit:
+        "md:h-(--density-control-height) md:px-(--density-control-padding-x) md:aspect-auto md:text-(length:--density-control-font-size) md:leading-(--density-control-line-height) md:font-(--density-control-font-weight)",
       default: "md:h-9 md:px-4 md:aspect-auto md:text-ui",
       comfortable: "md:h-10 md:px-5 md:aspect-auto md:text-title",
       compact: "md:h-8 md:px-3 md:aspect-auto md:text-ui",
     },
     lg: {
+      inherit:
+        "lg:h-(--density-control-height) lg:px-(--density-control-padding-x) lg:aspect-auto lg:text-(length:--density-control-font-size) lg:leading-(--density-control-line-height) lg:font-(--density-control-font-weight)",
       default: "lg:h-9 lg:px-4 lg:aspect-auto lg:text-ui",
       comfortable: "lg:h-10 lg:px-5 lg:aspect-auto lg:text-title",
       compact: "lg:h-8 lg:px-3 lg:aspect-auto lg:text-ui",
     },
     xl: {
+      inherit:
+        "xl:h-(--density-control-height) xl:px-(--density-control-padding-x) xl:aspect-auto xl:text-(length:--density-control-font-size) xl:leading-(--density-control-line-height) xl:font-(--density-control-font-weight)",
       default: "xl:h-9 xl:px-4 xl:aspect-auto xl:text-ui",
       comfortable: "xl:h-10 xl:px-5 xl:aspect-auto xl:text-title",
       compact: "xl:h-8 xl:px-3 xl:aspect-auto xl:text-ui",
@@ -254,26 +265,36 @@ const controlDensityTables: ResponsiveTables<DensityStep> = {
   },
   container: {
     base: {
+      inherit:
+        "h-(--density-control-height) px-(--density-control-padding-x) text-(length:--density-control-font-size) leading-(--density-control-line-height) font-(--density-control-font-weight)",
       default: "h-11 sm:h-9 px-4",
       comfortable: "h-12 sm:h-10 px-5 text-title",
       compact: "h-8 px-3",
     },
     sm: {
+      inherit:
+        "@kit-sm:h-(--density-control-height) @kit-sm:px-(--density-control-padding-x) @kit-sm:aspect-auto @kit-sm:text-(length:--density-control-font-size) @kit-sm:leading-(--density-control-line-height) @kit-sm:font-(--density-control-font-weight)",
       default: "@kit-sm:h-9 @kit-sm:px-4 @kit-sm:aspect-auto @kit-sm:text-ui",
       comfortable: "@kit-sm:h-10 @kit-sm:px-5 @kit-sm:aspect-auto @kit-sm:text-title",
       compact: "@kit-sm:h-8 @kit-sm:px-3 @kit-sm:aspect-auto @kit-sm:text-ui",
     },
     md: {
+      inherit:
+        "@kit-md:h-(--density-control-height) @kit-md:px-(--density-control-padding-x) @kit-md:aspect-auto @kit-md:text-(length:--density-control-font-size) @kit-md:leading-(--density-control-line-height) @kit-md:font-(--density-control-font-weight)",
       default: "@kit-md:h-9 @kit-md:px-4 @kit-md:aspect-auto @kit-md:text-ui",
       comfortable: "@kit-md:h-10 @kit-md:px-5 @kit-md:aspect-auto @kit-md:text-title",
       compact: "@kit-md:h-8 @kit-md:px-3 @kit-md:aspect-auto @kit-md:text-ui",
     },
     lg: {
+      inherit:
+        "@kit-lg:h-(--density-control-height) @kit-lg:px-(--density-control-padding-x) @kit-lg:aspect-auto @kit-lg:text-(length:--density-control-font-size) @kit-lg:leading-(--density-control-line-height) @kit-lg:font-(--density-control-font-weight)",
       default: "@kit-lg:h-9 @kit-lg:px-4 @kit-lg:aspect-auto @kit-lg:text-ui",
       comfortable: "@kit-lg:h-10 @kit-lg:px-5 @kit-lg:aspect-auto @kit-lg:text-title",
       compact: "@kit-lg:h-8 @kit-lg:px-3 @kit-lg:aspect-auto @kit-lg:text-ui",
     },
     xl: {
+      inherit:
+        "@kit-xl:h-(--density-control-height) @kit-xl:px-(--density-control-padding-x) @kit-xl:aspect-auto @kit-xl:text-(length:--density-control-font-size) @kit-xl:leading-(--density-control-line-height) @kit-xl:font-(--density-control-font-weight)",
       default: "@kit-xl:h-9 @kit-xl:px-4 @kit-xl:aspect-auto @kit-xl:text-ui",
       comfortable: "@kit-xl:h-10 @kit-xl:px-5 @kit-xl:aspect-auto @kit-xl:text-title",
       compact: "@kit-xl:h-8 @kit-xl:px-3 @kit-xl:aspect-auto @kit-xl:text-ui",

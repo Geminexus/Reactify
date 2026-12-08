@@ -1,6 +1,7 @@
 /*
  * Densidade por CSS: altura de campo, respiro de linha, de bloco, de célula de
- * tabela e do chip.
+ * tabela, do chip, do aviso (`Alert`), dos botões da paginação, da altura de
+ * controle (`ButtonToggle`) e das linhas da `List`.
  *
  * Cada densidade tem as próprias variáveis (`--density-<densidade>-*`), e as
  * variáveis sem densidade no nome (`--density-field-height`...) dizem qual
@@ -15,6 +16,10 @@
  * `--density-block-padding`, para a mídia de ponta a ponta seguir o padding
  * dele; dentro do cartão, o bloco segue o cartão, e linha e campo seguem o
  * ancestral.
+ *
+ * A `List` em linhas tem padrão próprio (`--density-list-row-padding-y`):
+ * `comfortable` sem densidade no `<html>` nem num ancestral; com uma, a linha
+ * dela.
  *
  * Os valores saem da escala de espaçamento (`--spacing`). O campo tem altura
  * de toque (44px) no celular e altura de mesa a partir de `md`; o `compact`
@@ -31,6 +36,17 @@
   --density-default-chip-padding-x: calc(var(--spacing) * 2.5);
   --density-default-chip-padding-y: calc(var(--spacing) * 1);
   --density-default-chip-padding-end: calc(var(--spacing) * 1);
+  --density-default-pagination-size: calc(var(--spacing) * 9);
+  --density-default-alert-gap: calc(var(--spacing) * 3);
+  --density-default-alert-padding-x: calc(var(--spacing) * 4);
+  --density-default-alert-padding-y: calc(var(--spacing) * 3);
+  --density-default-alert-close-my: calc(var(--spacing) * 3);
+  --density-default-alert-close-me: calc(var(--spacing) * 3);
+  --density-default-control-height: calc(var(--spacing) * 11);
+  --density-default-control-padding-x: calc(var(--spacing) * 4);
+  --density-default-control-font-size: var(--text-ui);
+  --density-default-control-line-height: var(--text-ui--line-height);
+  --density-default-control-font-weight: var(--text-ui--font-weight);
 
   --density-comfortable-field-height: calc(var(--spacing) * 12);
   --density-comfortable-row-padding-y: calc(var(--spacing) * 3);
@@ -41,6 +57,17 @@
   --density-comfortable-chip-padding-x: calc(var(--spacing) * 3);
   --density-comfortable-chip-padding-y: calc(var(--spacing) * 1.5 - 1px);
   --density-comfortable-chip-padding-end: calc(var(--spacing) * 1.5);
+  --density-comfortable-pagination-size: calc(var(--spacing) * 10);
+  --density-comfortable-alert-gap: calc(var(--spacing) * 4);
+  --density-comfortable-alert-padding-x: calc(var(--spacing) * 5);
+  --density-comfortable-alert-padding-y: calc(var(--spacing) * 4);
+  --density-comfortable-alert-close-my: calc(var(--spacing) * 3);
+  --density-comfortable-alert-close-me: calc(var(--spacing) * 4);
+  --density-comfortable-control-height: calc(var(--spacing) * 12);
+  --density-comfortable-control-padding-x: calc(var(--spacing) * 5);
+  --density-comfortable-control-font-size: var(--text-title);
+  --density-comfortable-control-line-height: var(--text-title--line-height);
+  --density-comfortable-control-font-weight: var(--text-title--font-weight);
 
   --density-compact-field-height: calc(var(--spacing) * 11);
   --density-compact-row-padding-y: calc(var(--spacing) * 1);
@@ -51,6 +78,28 @@
   --density-compact-chip-padding-x: calc(var(--spacing) * 2);
   --density-compact-chip-padding-y: calc(var(--spacing) * 0.5);
   --density-compact-chip-padding-end: calc(var(--spacing) * 0.5);
+  --density-compact-pagination-size: calc(var(--spacing) * 8);
+  --density-compact-alert-gap: calc(var(--spacing) * 2);
+  --density-compact-alert-padding-x: calc(var(--spacing) * 3);
+  --density-compact-alert-padding-y: calc(var(--spacing) * 2);
+  --density-compact-alert-close-my: calc(var(--spacing) * 2);
+  --density-compact-alert-close-me: calc(var(--spacing) * 2);
+  --density-compact-control-height: calc(var(--spacing) * 8);
+  --density-compact-control-padding-x: calc(var(--spacing) * 3);
+  --density-compact-control-font-size: var(--text-ui);
+  --density-compact-control-line-height: var(--text-ui--line-height);
+  --density-compact-control-font-weight: var(--text-ui--font-weight);
+
+  /* O fechar do `Alert` e o botão de alternar: alvo de toque no celular, altura
+     de mesa a partir de `sm`. */
+  @variant sm {
+    --density-default-alert-close-my: calc(var(--spacing) * 2);
+    --density-comfortable-alert-close-my: calc(var(--spacing) * 2);
+    --density-default-alert-close-me: calc(var(--spacing) * 2);
+    --density-comfortable-alert-close-me: calc(var(--spacing) * 3);
+    --density-default-control-height: calc(var(--spacing) * 9);
+    --density-comfortable-control-height: calc(var(--spacing) * 10);
+  }
 
   @variant md {
     --density-default-field-height: calc(var(--spacing) * 9);
@@ -70,6 +119,20 @@
   --density-chip-padding-x: var(--density-default-chip-padding-x);
   --density-chip-padding-y: var(--density-default-chip-padding-y);
   --density-chip-padding-end: var(--density-default-chip-padding-end);
+  --density-pagination-size: var(--density-default-pagination-size);
+  --density-alert-gap: var(--density-default-alert-gap);
+  --density-alert-padding-x: var(--density-default-alert-padding-x);
+  --density-alert-padding-y: var(--density-default-alert-padding-y);
+  --density-alert-close-my: var(--density-default-alert-close-my);
+  --density-alert-close-me: var(--density-default-alert-close-me);
+  --density-control-height: var(--density-default-control-height);
+  --density-control-padding-x: var(--density-default-control-padding-x);
+  --density-control-font-size: var(--density-default-control-font-size);
+  --density-control-line-height: var(--density-default-control-line-height);
+  --density-control-font-weight: var(--density-default-control-font-weight);
+  /* A `List` em linhas pede mais respiro que a linha comum: sem densidade no
+     `<html>` nem num ancestral, vale a `comfortable`. */
+  --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
 }
 
 /*
@@ -89,6 +152,18 @@
   --density-chip-padding-x: var(--density-default-chip-padding-x);
   --density-chip-padding-y: var(--density-default-chip-padding-y);
   --density-chip-padding-end: var(--density-default-chip-padding-end);
+  --density-pagination-size: var(--density-default-pagination-size);
+  --density-alert-gap: var(--density-default-alert-gap);
+  --density-alert-padding-x: var(--density-default-alert-padding-x);
+  --density-alert-padding-y: var(--density-default-alert-padding-y);
+  --density-alert-close-my: var(--density-default-alert-close-my);
+  --density-alert-close-me: var(--density-default-alert-close-me);
+  --density-control-height: var(--density-default-control-height);
+  --density-control-padding-x: var(--density-default-control-padding-x);
+  --density-control-font-size: var(--density-default-control-font-size);
+  --density-control-line-height: var(--density-default-control-line-height);
+  --density-control-font-weight: var(--density-default-control-font-weight);
+  --density-list-row-padding-y: var(--density-default-row-padding-y);
 }
 :where(:root)[data-kit-density="comfortable"] {
   --density-field-height: var(--density-comfortable-field-height);
@@ -100,6 +175,18 @@
   --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
   --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
   --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
+  --density-pagination-size: var(--density-comfortable-pagination-size);
+  --density-alert-gap: var(--density-comfortable-alert-gap);
+  --density-alert-padding-x: var(--density-comfortable-alert-padding-x);
+  --density-alert-padding-y: var(--density-comfortable-alert-padding-y);
+  --density-alert-close-my: var(--density-comfortable-alert-close-my);
+  --density-alert-close-me: var(--density-comfortable-alert-close-me);
+  --density-control-height: var(--density-comfortable-control-height);
+  --density-control-padding-x: var(--density-comfortable-control-padding-x);
+  --density-control-font-size: var(--density-comfortable-control-font-size);
+  --density-control-line-height: var(--density-comfortable-control-line-height);
+  --density-control-font-weight: var(--density-comfortable-control-font-weight);
+  --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
 }
 :where(:root)[data-kit-density="compact"] {
   --density-field-height: var(--density-compact-field-height);
@@ -111,6 +198,18 @@
   --density-chip-padding-x: var(--density-compact-chip-padding-x);
   --density-chip-padding-y: var(--density-compact-chip-padding-y);
   --density-chip-padding-end: var(--density-compact-chip-padding-end);
+  --density-pagination-size: var(--density-compact-pagination-size);
+  --density-alert-gap: var(--density-compact-alert-gap);
+  --density-alert-padding-x: var(--density-compact-alert-padding-x);
+  --density-alert-padding-y: var(--density-compact-alert-padding-y);
+  --density-alert-close-my: var(--density-compact-alert-close-my);
+  --density-alert-close-me: var(--density-compact-alert-close-me);
+  --density-control-height: var(--density-compact-control-height);
+  --density-control-padding-x: var(--density-compact-control-padding-x);
+  --density-control-font-size: var(--density-compact-control-font-size);
+  --density-control-line-height: var(--density-compact-control-line-height);
+  --density-control-font-weight: var(--density-compact-control-font-weight);
+  --density-list-row-padding-y: var(--density-compact-row-padding-y);
 }
 
 @variant sm {
@@ -124,6 +223,18 @@
     --density-chip-padding-x: var(--density-default-chip-padding-x);
     --density-chip-padding-y: var(--density-default-chip-padding-y);
     --density-chip-padding-end: var(--density-default-chip-padding-end);
+    --density-pagination-size: var(--density-default-pagination-size);
+    --density-alert-gap: var(--density-default-alert-gap);
+    --density-alert-padding-x: var(--density-default-alert-padding-x);
+    --density-alert-padding-y: var(--density-default-alert-padding-y);
+    --density-alert-close-my: var(--density-default-alert-close-my);
+    --density-alert-close-me: var(--density-default-alert-close-me);
+    --density-control-height: var(--density-default-control-height);
+    --density-control-padding-x: var(--density-default-control-padding-x);
+    --density-control-font-size: var(--density-default-control-font-size);
+    --density-control-line-height: var(--density-default-control-line-height);
+    --density-control-font-weight: var(--density-default-control-font-weight);
+    --density-list-row-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-sm="comfortable"] {
@@ -136,6 +247,18 @@
     --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
     --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
     --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
+    --density-pagination-size: var(--density-comfortable-pagination-size);
+    --density-alert-gap: var(--density-comfortable-alert-gap);
+    --density-alert-padding-x: var(--density-comfortable-alert-padding-x);
+    --density-alert-padding-y: var(--density-comfortable-alert-padding-y);
+    --density-alert-close-my: var(--density-comfortable-alert-close-my);
+    --density-alert-close-me: var(--density-comfortable-alert-close-me);
+    --density-control-height: var(--density-comfortable-control-height);
+    --density-control-padding-x: var(--density-comfortable-control-padding-x);
+    --density-control-font-size: var(--density-comfortable-control-font-size);
+    --density-control-line-height: var(--density-comfortable-control-line-height);
+    --density-control-font-weight: var(--density-comfortable-control-font-weight);
+    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
   }
 
   :where(:root)[data-kit-density-sm="compact"] {
@@ -148,6 +271,18 @@
     --density-chip-padding-x: var(--density-compact-chip-padding-x);
     --density-chip-padding-y: var(--density-compact-chip-padding-y);
     --density-chip-padding-end: var(--density-compact-chip-padding-end);
+    --density-pagination-size: var(--density-compact-pagination-size);
+    --density-alert-gap: var(--density-compact-alert-gap);
+    --density-alert-padding-x: var(--density-compact-alert-padding-x);
+    --density-alert-padding-y: var(--density-compact-alert-padding-y);
+    --density-alert-close-my: var(--density-compact-alert-close-my);
+    --density-alert-close-me: var(--density-compact-alert-close-me);
+    --density-control-height: var(--density-compact-control-height);
+    --density-control-padding-x: var(--density-compact-control-padding-x);
+    --density-control-font-size: var(--density-compact-control-font-size);
+    --density-control-line-height: var(--density-compact-control-line-height);
+    --density-control-font-weight: var(--density-compact-control-font-weight);
+    --density-list-row-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
@@ -162,6 +297,18 @@
     --density-chip-padding-x: var(--density-default-chip-padding-x);
     --density-chip-padding-y: var(--density-default-chip-padding-y);
     --density-chip-padding-end: var(--density-default-chip-padding-end);
+    --density-pagination-size: var(--density-default-pagination-size);
+    --density-alert-gap: var(--density-default-alert-gap);
+    --density-alert-padding-x: var(--density-default-alert-padding-x);
+    --density-alert-padding-y: var(--density-default-alert-padding-y);
+    --density-alert-close-my: var(--density-default-alert-close-my);
+    --density-alert-close-me: var(--density-default-alert-close-me);
+    --density-control-height: var(--density-default-control-height);
+    --density-control-padding-x: var(--density-default-control-padding-x);
+    --density-control-font-size: var(--density-default-control-font-size);
+    --density-control-line-height: var(--density-default-control-line-height);
+    --density-control-font-weight: var(--density-default-control-font-weight);
+    --density-list-row-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-md="comfortable"] {
@@ -174,6 +321,18 @@
     --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
     --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
     --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
+    --density-pagination-size: var(--density-comfortable-pagination-size);
+    --density-alert-gap: var(--density-comfortable-alert-gap);
+    --density-alert-padding-x: var(--density-comfortable-alert-padding-x);
+    --density-alert-padding-y: var(--density-comfortable-alert-padding-y);
+    --density-alert-close-my: var(--density-comfortable-alert-close-my);
+    --density-alert-close-me: var(--density-comfortable-alert-close-me);
+    --density-control-height: var(--density-comfortable-control-height);
+    --density-control-padding-x: var(--density-comfortable-control-padding-x);
+    --density-control-font-size: var(--density-comfortable-control-font-size);
+    --density-control-line-height: var(--density-comfortable-control-line-height);
+    --density-control-font-weight: var(--density-comfortable-control-font-weight);
+    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
   }
 
   :where(:root)[data-kit-density-md="compact"] {
@@ -186,6 +345,18 @@
     --density-chip-padding-x: var(--density-compact-chip-padding-x);
     --density-chip-padding-y: var(--density-compact-chip-padding-y);
     --density-chip-padding-end: var(--density-compact-chip-padding-end);
+    --density-pagination-size: var(--density-compact-pagination-size);
+    --density-alert-gap: var(--density-compact-alert-gap);
+    --density-alert-padding-x: var(--density-compact-alert-padding-x);
+    --density-alert-padding-y: var(--density-compact-alert-padding-y);
+    --density-alert-close-my: var(--density-compact-alert-close-my);
+    --density-alert-close-me: var(--density-compact-alert-close-me);
+    --density-control-height: var(--density-compact-control-height);
+    --density-control-padding-x: var(--density-compact-control-padding-x);
+    --density-control-font-size: var(--density-compact-control-font-size);
+    --density-control-line-height: var(--density-compact-control-line-height);
+    --density-control-font-weight: var(--density-compact-control-font-weight);
+    --density-list-row-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
@@ -200,6 +371,18 @@
     --density-chip-padding-x: var(--density-default-chip-padding-x);
     --density-chip-padding-y: var(--density-default-chip-padding-y);
     --density-chip-padding-end: var(--density-default-chip-padding-end);
+    --density-pagination-size: var(--density-default-pagination-size);
+    --density-alert-gap: var(--density-default-alert-gap);
+    --density-alert-padding-x: var(--density-default-alert-padding-x);
+    --density-alert-padding-y: var(--density-default-alert-padding-y);
+    --density-alert-close-my: var(--density-default-alert-close-my);
+    --density-alert-close-me: var(--density-default-alert-close-me);
+    --density-control-height: var(--density-default-control-height);
+    --density-control-padding-x: var(--density-default-control-padding-x);
+    --density-control-font-size: var(--density-default-control-font-size);
+    --density-control-line-height: var(--density-default-control-line-height);
+    --density-control-font-weight: var(--density-default-control-font-weight);
+    --density-list-row-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-lg="comfortable"] {
@@ -212,6 +395,18 @@
     --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
     --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
     --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
+    --density-pagination-size: var(--density-comfortable-pagination-size);
+    --density-alert-gap: var(--density-comfortable-alert-gap);
+    --density-alert-padding-x: var(--density-comfortable-alert-padding-x);
+    --density-alert-padding-y: var(--density-comfortable-alert-padding-y);
+    --density-alert-close-my: var(--density-comfortable-alert-close-my);
+    --density-alert-close-me: var(--density-comfortable-alert-close-me);
+    --density-control-height: var(--density-comfortable-control-height);
+    --density-control-padding-x: var(--density-comfortable-control-padding-x);
+    --density-control-font-size: var(--density-comfortable-control-font-size);
+    --density-control-line-height: var(--density-comfortable-control-line-height);
+    --density-control-font-weight: var(--density-comfortable-control-font-weight);
+    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
   }
 
   :where(:root)[data-kit-density-lg="compact"] {
@@ -224,6 +419,18 @@
     --density-chip-padding-x: var(--density-compact-chip-padding-x);
     --density-chip-padding-y: var(--density-compact-chip-padding-y);
     --density-chip-padding-end: var(--density-compact-chip-padding-end);
+    --density-pagination-size: var(--density-compact-pagination-size);
+    --density-alert-gap: var(--density-compact-alert-gap);
+    --density-alert-padding-x: var(--density-compact-alert-padding-x);
+    --density-alert-padding-y: var(--density-compact-alert-padding-y);
+    --density-alert-close-my: var(--density-compact-alert-close-my);
+    --density-alert-close-me: var(--density-compact-alert-close-me);
+    --density-control-height: var(--density-compact-control-height);
+    --density-control-padding-x: var(--density-compact-control-padding-x);
+    --density-control-font-size: var(--density-compact-control-font-size);
+    --density-control-line-height: var(--density-compact-control-line-height);
+    --density-control-font-weight: var(--density-compact-control-font-weight);
+    --density-list-row-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
@@ -238,6 +445,18 @@
     --density-chip-padding-x: var(--density-default-chip-padding-x);
     --density-chip-padding-y: var(--density-default-chip-padding-y);
     --density-chip-padding-end: var(--density-default-chip-padding-end);
+    --density-pagination-size: var(--density-default-pagination-size);
+    --density-alert-gap: var(--density-default-alert-gap);
+    --density-alert-padding-x: var(--density-default-alert-padding-x);
+    --density-alert-padding-y: var(--density-default-alert-padding-y);
+    --density-alert-close-my: var(--density-default-alert-close-my);
+    --density-alert-close-me: var(--density-default-alert-close-me);
+    --density-control-height: var(--density-default-control-height);
+    --density-control-padding-x: var(--density-default-control-padding-x);
+    --density-control-font-size: var(--density-default-control-font-size);
+    --density-control-line-height: var(--density-default-control-line-height);
+    --density-control-font-weight: var(--density-default-control-font-weight);
+    --density-list-row-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-xl="comfortable"] {
@@ -250,6 +469,18 @@
     --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
     --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
     --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
+    --density-pagination-size: var(--density-comfortable-pagination-size);
+    --density-alert-gap: var(--density-comfortable-alert-gap);
+    --density-alert-padding-x: var(--density-comfortable-alert-padding-x);
+    --density-alert-padding-y: var(--density-comfortable-alert-padding-y);
+    --density-alert-close-my: var(--density-comfortable-alert-close-my);
+    --density-alert-close-me: var(--density-comfortable-alert-close-me);
+    --density-control-height: var(--density-comfortable-control-height);
+    --density-control-padding-x: var(--density-comfortable-control-padding-x);
+    --density-control-font-size: var(--density-comfortable-control-font-size);
+    --density-control-line-height: var(--density-comfortable-control-line-height);
+    --density-control-font-weight: var(--density-comfortable-control-font-weight);
+    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
   }
 
   :where(:root)[data-kit-density-xl="compact"] {
@@ -262,6 +493,18 @@
     --density-chip-padding-x: var(--density-compact-chip-padding-x);
     --density-chip-padding-y: var(--density-compact-chip-padding-y);
     --density-chip-padding-end: var(--density-compact-chip-padding-end);
+    --density-pagination-size: var(--density-compact-pagination-size);
+    --density-alert-gap: var(--density-compact-alert-gap);
+    --density-alert-padding-x: var(--density-compact-alert-padding-x);
+    --density-alert-padding-y: var(--density-compact-alert-padding-y);
+    --density-alert-close-my: var(--density-compact-alert-close-my);
+    --density-alert-close-me: var(--density-compact-alert-close-me);
+    --density-control-height: var(--density-compact-control-height);
+    --density-control-padding-x: var(--density-compact-control-padding-x);
+    --density-control-font-size: var(--density-compact-control-font-size);
+    --density-control-line-height: var(--density-compact-control-line-height);
+    --density-control-font-weight: var(--density-compact-control-font-weight);
+    --density-list-row-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
@@ -276,6 +519,18 @@
   --density-chip-padding-x: var(--density-default-chip-padding-x);
   --density-chip-padding-y: var(--density-default-chip-padding-y);
   --density-chip-padding-end: var(--density-default-chip-padding-end);
+  --density-pagination-size: var(--density-default-pagination-size);
+  --density-alert-gap: var(--density-default-alert-gap);
+  --density-alert-padding-x: var(--density-default-alert-padding-x);
+  --density-alert-padding-y: var(--density-default-alert-padding-y);
+  --density-alert-close-my: var(--density-default-alert-close-my);
+  --density-alert-close-me: var(--density-default-alert-close-me);
+  --density-control-height: var(--density-default-control-height);
+  --density-control-padding-x: var(--density-default-control-padding-x);
+  --density-control-font-size: var(--density-default-control-font-size);
+  --density-control-line-height: var(--density-default-control-line-height);
+  --density-control-font-weight: var(--density-default-control-font-weight);
+  --density-list-row-padding-y: var(--density-default-row-padding-y);
 }
 
 [data-density="comfortable"] {
@@ -288,6 +543,18 @@
   --density-chip-padding-x: var(--density-comfortable-chip-padding-x);
   --density-chip-padding-y: var(--density-comfortable-chip-padding-y);
   --density-chip-padding-end: var(--density-comfortable-chip-padding-end);
+  --density-pagination-size: var(--density-comfortable-pagination-size);
+  --density-alert-gap: var(--density-comfortable-alert-gap);
+  --density-alert-padding-x: var(--density-comfortable-alert-padding-x);
+  --density-alert-padding-y: var(--density-comfortable-alert-padding-y);
+  --density-alert-close-my: var(--density-comfortable-alert-close-my);
+  --density-alert-close-me: var(--density-comfortable-alert-close-me);
+  --density-control-height: var(--density-comfortable-control-height);
+  --density-control-padding-x: var(--density-comfortable-control-padding-x);
+  --density-control-font-size: var(--density-comfortable-control-font-size);
+  --density-control-line-height: var(--density-comfortable-control-line-height);
+  --density-control-font-weight: var(--density-comfortable-control-font-weight);
+  --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
 }
 
 [data-density="compact"] {
@@ -300,4 +567,16 @@
   --density-chip-padding-x: var(--density-compact-chip-padding-x);
   --density-chip-padding-y: var(--density-compact-chip-padding-y);
   --density-chip-padding-end: var(--density-compact-chip-padding-end);
+  --density-pagination-size: var(--density-compact-pagination-size);
+  --density-alert-gap: var(--density-compact-alert-gap);
+  --density-alert-padding-x: var(--density-compact-alert-padding-x);
+  --density-alert-padding-y: var(--density-compact-alert-padding-y);
+  --density-alert-close-my: var(--density-compact-alert-close-my);
+  --density-alert-close-me: var(--density-compact-alert-close-me);
+  --density-control-height: var(--density-compact-control-height);
+  --density-control-padding-x: var(--density-compact-control-padding-x);
+  --density-control-font-size: var(--density-compact-control-font-size);
+  --density-control-line-height: var(--density-compact-control-line-height);
+  --density-control-font-weight: var(--density-compact-control-font-weight);
+  --density-list-row-padding-y: var(--density-compact-row-padding-y);
 }

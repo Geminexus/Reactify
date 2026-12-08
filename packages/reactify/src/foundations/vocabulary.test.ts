@@ -79,7 +79,7 @@ describe("densityClass por breakpoint", () => {
       "py-(--density-row-padding-y) lg:py-(--density-compact-row-padding-y)",
     );
     expect(densityClass({ md: "compact" }, "control", { scope: "container" })).toMatch(
-      /^h-11 .*@kit-md:h-8/,
+      /^h-\(--density-control-height\) .*@kit-md:h-8/,
     );
   });
 
@@ -90,16 +90,12 @@ describe("densityClass por breakpoint", () => {
     expect(densityClass({ mobile: "compact" }, "block", { mobileBreakpoint: "lg" })).toBe(
       "p-(--density-compact-block-padding) lg:p-(--density-block-padding)",
     );
-    // A escala `control` não lê a subárvore: `inherit` avisa e vale `default`.
-    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(densityClass({ mobile: "compact" }, "control", { fallback: "inherit" })).toBe(
-      "h-8 px-3 md:h-9 md:px-4 md:aspect-auto md:text-ui",
+    // A escala `control` também lê a subárvore: altura, respiro e texto.
+    expect(densityClass({ mobile: "compact" }, "control")).toBe(
+      "h-8 px-3 md:h-(--density-control-height) md:px-(--density-control-padding-x) " +
+        "md:aspect-auto md:text-(length:--density-control-font-size) " +
+        "md:leading-(--density-control-line-height) md:font-(--density-control-font-weight)",
     );
-    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
-      "densityClass: a escala `control` não segue a densidade da subárvore; " +
-        "o `fallback` `inherit` virou `default`.",
-    ]);
-    warn.mockRestore();
     // No contêiner, `mobile` segue a tela (o aparelho), não o contêiner.
     expect(densityClass({ mobile: "compact" }, "row", { scope: "container" })).toBe(
       "py-(--density-compact-row-padding-y) md:py-(--density-row-padding-y)",

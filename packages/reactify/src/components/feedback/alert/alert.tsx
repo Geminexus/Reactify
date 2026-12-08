@@ -17,6 +17,7 @@ import {
   roundedClass,
   surfaceProps,
   type KitColor,
+  type DensityStep,
   type KitDensity,
   type KitRounded,
 } from "../../../foundations/vocabulary";
@@ -28,6 +29,7 @@ import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
@@ -48,36 +50,47 @@ const variantBorder: Record<AlertVariant, string> = {
 
 // Respiro e vão por densidade, com a margem negativa do X que o encaixa no
 // respiro (alvo de 44px no celular, 36px a partir de `sm`) sem crescer o
-// aviso. Sem `density` vale o `default`: o aviso usa a prop (ou o padrão do
-// `KitDefaults`), não a `data-density` do ancestral.
+// aviso. Sem `density` (nem padrão do `KitDefaults`), o `inherit` lê as variáveis
+// da subárvore (`--density-alert-*`), que seguem o `data-density` do ancestral e
+// o `data-kit-density` do `<html>`; o `default` delas repete o degrau `default`.
 // No compacto o alvo de 44px não cabe no respiro de 8px: o aviso cresce para
 // 44px no celular e o X fica rente à borda, sem passar dela. Cada breakpoint
 // repete a densidade com a variante dele (`md:`, `@kit-md:`), com a margem do
 // X de mesa (a partir de `sm` o alvo é de 36px); a base segue a tela, porque o
 // alvo de toque é do dedo, não da coluna.
-const alertBoxTables: ResponsiveTables<KitDensity> = {
+const alertBoxTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
+      inherit:
+        "gap-(--density-alert-gap) px-(--density-alert-padding-x) py-(--density-alert-padding-y)",
       compact: "gap-2 px-3 py-2",
       default: "gap-3 px-4 py-3",
       comfortable: "gap-4 px-5 py-4",
     },
     sm: {
+      inherit:
+        "sm:gap-(--density-alert-gap) sm:px-(--density-alert-padding-x) sm:py-(--density-alert-padding-y)",
       compact: "sm:gap-2 sm:px-3 sm:py-2",
       default: "sm:gap-3 sm:px-4 sm:py-3",
       comfortable: "sm:gap-4 sm:px-5 sm:py-4",
     },
     md: {
+      inherit:
+        "md:gap-(--density-alert-gap) md:px-(--density-alert-padding-x) md:py-(--density-alert-padding-y)",
       compact: "md:gap-2 md:px-3 md:py-2",
       default: "md:gap-3 md:px-4 md:py-3",
       comfortable: "md:gap-4 md:px-5 md:py-4",
     },
     lg: {
+      inherit:
+        "lg:gap-(--density-alert-gap) lg:px-(--density-alert-padding-x) lg:py-(--density-alert-padding-y)",
       compact: "lg:gap-2 lg:px-3 lg:py-2",
       default: "lg:gap-3 lg:px-4 lg:py-3",
       comfortable: "lg:gap-4 lg:px-5 lg:py-4",
     },
     xl: {
+      inherit:
+        "xl:gap-(--density-alert-gap) xl:px-(--density-alert-padding-x) xl:py-(--density-alert-padding-y)",
       compact: "xl:gap-2 xl:px-3 xl:py-2",
       default: "xl:gap-3 xl:px-4 xl:py-3",
       comfortable: "xl:gap-4 xl:px-5 xl:py-4",
@@ -85,26 +98,36 @@ const alertBoxTables: ResponsiveTables<KitDensity> = {
   },
   container: {
     base: {
+      inherit:
+        "gap-(--density-alert-gap) px-(--density-alert-padding-x) py-(--density-alert-padding-y)",
       compact: "gap-2 px-3 py-2",
       default: "gap-3 px-4 py-3",
       comfortable: "gap-4 px-5 py-4",
     },
     sm: {
+      inherit:
+        "@kit-sm:gap-(--density-alert-gap) @kit-sm:px-(--density-alert-padding-x) @kit-sm:py-(--density-alert-padding-y)",
       compact: "@kit-sm:gap-2 @kit-sm:px-3 @kit-sm:py-2",
       default: "@kit-sm:gap-3 @kit-sm:px-4 @kit-sm:py-3",
       comfortable: "@kit-sm:gap-4 @kit-sm:px-5 @kit-sm:py-4",
     },
     md: {
+      inherit:
+        "@kit-md:gap-(--density-alert-gap) @kit-md:px-(--density-alert-padding-x) @kit-md:py-(--density-alert-padding-y)",
       compact: "@kit-md:gap-2 @kit-md:px-3 @kit-md:py-2",
       default: "@kit-md:gap-3 @kit-md:px-4 @kit-md:py-3",
       comfortable: "@kit-md:gap-4 @kit-md:px-5 @kit-md:py-4",
     },
     lg: {
+      inherit:
+        "@kit-lg:gap-(--density-alert-gap) @kit-lg:px-(--density-alert-padding-x) @kit-lg:py-(--density-alert-padding-y)",
       compact: "@kit-lg:gap-2 @kit-lg:px-3 @kit-lg:py-2",
       default: "@kit-lg:gap-3 @kit-lg:px-4 @kit-lg:py-3",
       comfortable: "@kit-lg:gap-4 @kit-lg:px-5 @kit-lg:py-4",
     },
     xl: {
+      inherit:
+        "@kit-xl:gap-(--density-alert-gap) @kit-xl:px-(--density-alert-padding-x) @kit-xl:py-(--density-alert-padding-y)",
       compact: "@kit-xl:gap-2 @kit-xl:px-3 @kit-xl:py-2",
       default: "@kit-xl:gap-3 @kit-xl:px-4 @kit-xl:py-3",
       comfortable: "@kit-xl:gap-4 @kit-xl:px-5 @kit-xl:py-4",
@@ -112,29 +135,34 @@ const alertBoxTables: ResponsiveTables<KitDensity> = {
   },
 };
 
-const alertCloseTables: ResponsiveTables<KitDensity> = {
+const alertCloseTables: ResponsiveTables<DensityStep> = {
   screen: {
     base: {
+      inherit: "-my-(--density-alert-close-my) -me-(--density-alert-close-me)",
       compact: "-my-2 -me-2",
       default: "-my-3 -me-3 sm:-my-2 sm:-me-2",
       comfortable: "-my-3 -me-4 sm:-my-2 sm:-me-3",
     },
     sm: {
+      inherit: "sm:-my-(--density-alert-close-my) sm:-me-(--density-alert-close-me)",
       compact: "sm:-my-2 sm:-me-2",
       default: "sm:-my-2 sm:-me-2",
       comfortable: "sm:-my-2 sm:-me-3",
     },
     md: {
+      inherit: "md:-my-(--density-alert-close-my) md:-me-(--density-alert-close-me)",
       compact: "md:-my-2 md:-me-2",
       default: "md:-my-2 md:-me-2",
       comfortable: "md:-my-2 md:-me-3",
     },
     lg: {
+      inherit: "lg:-my-(--density-alert-close-my) lg:-me-(--density-alert-close-me)",
       compact: "lg:-my-2 lg:-me-2",
       default: "lg:-my-2 lg:-me-2",
       comfortable: "lg:-my-2 lg:-me-3",
     },
     xl: {
+      inherit: "xl:-my-(--density-alert-close-my) xl:-me-(--density-alert-close-me)",
       compact: "xl:-my-2 xl:-me-2",
       default: "xl:-my-2 xl:-me-2",
       comfortable: "xl:-my-2 xl:-me-3",
@@ -142,26 +170,31 @@ const alertCloseTables: ResponsiveTables<KitDensity> = {
   },
   container: {
     base: {
+      inherit: "-my-(--density-alert-close-my) -me-(--density-alert-close-me)",
       compact: "-my-2 -me-2",
       default: "-my-3 -me-3 sm:-my-2 sm:-me-2",
       comfortable: "-my-3 -me-4 sm:-my-2 sm:-me-3",
     },
     sm: {
+      inherit: "@kit-sm:-my-(--density-alert-close-my) @kit-sm:-me-(--density-alert-close-me)",
       compact: "@kit-sm:-my-2 @kit-sm:-me-2",
       default: "@kit-sm:-my-2 @kit-sm:-me-2",
       comfortable: "@kit-sm:-my-2 @kit-sm:-me-3",
     },
     md: {
+      inherit: "@kit-md:-my-(--density-alert-close-my) @kit-md:-me-(--density-alert-close-me)",
       compact: "@kit-md:-my-2 @kit-md:-me-2",
       default: "@kit-md:-my-2 @kit-md:-me-2",
       comfortable: "@kit-md:-my-2 @kit-md:-me-3",
     },
     lg: {
+      inherit: "@kit-lg:-my-(--density-alert-close-my) @kit-lg:-me-(--density-alert-close-me)",
       compact: "@kit-lg:-my-2 @kit-lg:-me-2",
       default: "@kit-lg:-my-2 @kit-lg:-me-2",
       comfortable: "@kit-lg:-my-2 @kit-lg:-me-3",
     },
     xl: {
+      inherit: "@kit-xl:-my-(--density-alert-close-my) @kit-xl:-me-(--density-alert-close-me)",
       compact: "@kit-xl:-my-2 @kit-xl:-me-2",
       default: "@kit-xl:-my-2 @kit-xl:-me-2",
       comfortable: "@kit-xl:-my-2 @kit-xl:-me-3",
@@ -361,9 +394,11 @@ export interface AlertProps extends KitCommonProps {
    */
   actions?: ReactNode | ((api: { close: () => void }) => ReactNode);
   /**
-   * Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por
-   * breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com
-   * `{ mobile: v }`, acima do celular volta ao padrão.
+   * Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a
+   * densidade da subárvore (`data-density` num ancestral, `data-kit-density` do
+   * `<html>`; `default` sem nenhum). Aceita valor por breakpoint
+   * (`{ base: "compact", md: "default" }`), resolvido por CSS; com
+   * `{ mobile: v }`, acima do celular volta à da subárvore.
    */
   density?: Responsive<KitDensity>;
   /** Raio dos cantos. Padrão: `xl`. */
@@ -430,7 +465,7 @@ export function Alert(allProps: AlertProps) {
     actions,
     className,
     classNames,
-    density = "default",
+    density,
     rounded = "xl",
     border,
     closable = false,
@@ -439,12 +474,22 @@ export function Alert(allProps: AlertProps) {
     onOpenChange,
     onExited,
     dismissLabel,
-  } = useKitDefaults("Alert", allProps, { density: "default" });
+  } = useKitDefaults("Alert", allProps, { density: SUBTREE_DENSITY });
   const accepted = alertResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "Alert.variant", accepted) ?? "tonal";
   const color = withoutBreakpoints(colorProp, "Alert.color", accepted);
-  const boxDensity = useResponsiveClasses(density, alertBoxTables, "default", "Alert.density");
-  const closeDensity = useResponsiveClasses(density, alertCloseTables, "default", "Alert.density");
+  const boxDensity = useResponsiveClasses(
+    density ?? "inherit",
+    alertBoxTables,
+    "inherit",
+    "Alert.density",
+  );
+  const closeDensity = useResponsiveClasses(
+    density ?? "inherit",
+    alertCloseTables,
+    "inherit",
+    "Alert.density",
+  );
   const { messages, icons } = useKit();
   const surface = surfaceProps(variant, color ?? tone, { interactive: false });
   const [open, setOpen] = useControllableState({
