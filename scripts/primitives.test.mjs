@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { checkReport, generateCopies } from "./primitives.mjs";
+import { checkReport, generateCopies, syncTargets } from "./primitives.mjs";
 
 /** A saída de `shadcn add --dry-run --view <path>` para um arquivo. */
 function fakeView(path, content) {
@@ -68,6 +68,30 @@ describe("generateCopies", () => {
       generateCopies(["kbd"], { runCli, format: identity }),
       /kbd: .*src\/components\/ui\/kbd\.tsx/,
     );
+  });
+});
+
+describe("syncTargets", () => {
+  const registry = {
+    primitives: {
+      card: { status: "converted" },
+      select: { status: "legacy" },
+      calendar: { status: "owned" },
+      novo: { status: "kit" },
+    },
+  };
+
+  it("sem nomes, usa os converted", () => {
+    assert.deepEqual(syncTargets(registry, []), ["card"]);
+  });
+
+  it("aceita converted, legacy e nome novo", () => {
+    assert.deepEqual(syncTargets(registry, ["card", "select", "outro"]), ["card", "select", "outro"]);
+  });
+
+  it("recusa owned e kit, dizendo por quê", () => {
+    assert.throws(() => syncTargets(registry, ["calendar"]), /calendar.*owned.*fora do sync/);
+    assert.throws(() => syncTargets(registry, ["novo"]), /novo.*kit.*sem item no shadcn/);
   });
 });
 

@@ -54,6 +54,11 @@ export function registryProblems(input: {
   }
   for (const [name, entry] of Object.entries(registry.primitives)) {
     if (entry.status !== "converted") continue;
+    if (!primitiveNames.includes(name)) {
+      problems.push(
+        `\`${name}\` está \`converted\` no registro, mas falta \`src/primitives/${name}.tsx\`: escreva a camada que reexporta a cópia`,
+      );
+    }
     const copy = vendorFiles[name];
     if (copy === undefined) {
       problems.push(

@@ -68,6 +68,16 @@ describe("registryProblems", () => {
     ]);
   });
 
+  it("acusa converted sem a camada em src/primitives", () => {
+    const registry: PrimitivesRegistry = {
+      shadcn: base,
+      primitives: { kbd: { status: "converted", hash: hashOf("x") } },
+    };
+    expect(registryProblems({ registry, primitiveNames: [], vendorFiles: { kbd: "x" } })).toEqual([
+      "`kbd` está `converted` no registro, mas falta `src/primitives/kbd.tsx`: escreva a camada que reexporta a cópia",
+    ]);
+  });
+
   it("acusa primitivo fora do registro", () => {
     const registry: PrimitivesRegistry = { shadcn: base, primitives: {} };
     expect(registryProblems({ registry, primitiveNames: ["novo"], vendorFiles: {} })).toEqual([
