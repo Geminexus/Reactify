@@ -92,7 +92,7 @@ const itemMediaVariants = cva(
         default: "bg-transparent",
         icon: "[&_svg:not([class*='size-'])]:size-4",
         image:
-          "size-10 overflow-hidden rounded-[calc(var(--radius-xl)-14px)] group-data-[size=sm]/item:size-8 group-data-[size=sm]/item:rounded-[calc(var(--radius-xl)-10px)] group-data-[size=xs]/item:size-6 group-data-[size=xs]/item:rounded-[calc(var(--radius-xl)-8px)] [&_img]:size-full [&_img]:object-cover",
+          "size-10 overflow-hidden rounded-[calc(var(--radius-xl)-var(--spacing)*3.5)] group-data-[size=sm]/item:size-8 group-data-[size=sm]/item:rounded-[calc(var(--radius-xl)-var(--spacing)*2.5)] group-data-[size=xs]/item:size-6 group-data-[size=xs]/item:rounded-[calc(var(--radius-xl)-var(--spacing)*2)] [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {
