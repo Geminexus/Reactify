@@ -125,9 +125,9 @@
   --font-weight-bold: 700;
 
   /* Escala por papel, em rem vezes `--kit-scale` (ver `scale.css`, que também
-     multiplica o `--text-xs`…`--text-9xl` do Tailwind pela mesma escala). A legenda é só para carimbo de estado e
-     rótulo de grupo, em caixa alta; texto corrido usa `body` (15px) ou
-     `meta` (14px), nunca menos. */
+     multiplica o `--text-xs`…`--text-9xl` do Tailwind pela mesma escala). A
+     legenda é só para carimbo de estado e rótulo de grupo, em caixa alta;
+     texto corrido usa `body` (15px) ou `meta` (14px), nunca menos. */
   --text-caption: calc(0.8125rem * var(--kit-scale));
   --text-caption--line-height: calc(1.125rem * var(--kit-scale));
   --text-caption--letter-spacing: 0.04em;
