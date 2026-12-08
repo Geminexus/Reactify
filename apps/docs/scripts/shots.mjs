@@ -315,6 +315,16 @@ async function capture(browser, { base, page, width, theme, fullPage, outDir }) 
     viewport: { width, height: screen },
     colorScheme: theme === "dark" ? "dark" : "light",
   });
+  // Tamanho da interface gravado antes da página abrir (KIT_SIZE=x-large).
+  if (process.env.KIT_SIZE) {
+    await context.addInitScript((size) => {
+      try {
+        localStorage.setItem("kit-size", size);
+      } catch {
+        // Storage bloqueado: a captura segue no tamanho padrão.
+      }
+    }, process.env.KIT_SIZE);
+  }
   try {
     const tab = await context.newPage();
     const errors = [];
