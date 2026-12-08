@@ -115,6 +115,13 @@ describe("createKit", () => {
     expect(spy.mock.calls[0]?.[0]).toContain("só vale sozinho");
   });
 
+  it("`display` que não é objeto avisa e sai", () => {
+    const spy = spyError();
+    const result = createKit({ display: 5 as never });
+    expect(result.display).toBeUndefined();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   it("valida o `display.mobileBreakpoint`", () => {
     const spy = spyError();
     const result = createKit({ display: { mobileBreakpoint: "huge" as "md" } });
