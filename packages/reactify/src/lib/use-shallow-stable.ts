@@ -15,7 +15,7 @@ function sameRecord(a: Record<PropertyKey, unknown>, b: Record<PropertyKey, unkn
 // Igualdade recursiva de dados: objetos planos e arrays chave a chave, elementos
 // React por tipo, key e props (também recursivas). Funções e demais objetos
 // (Date, Map, instâncias) comparam por identidade.
-function deepEqual(a: unknown, b: unknown): boolean {
+export function deepEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (isValidElement(a) && isValidElement(b)) {
     return (
