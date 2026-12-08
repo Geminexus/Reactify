@@ -203,6 +203,8 @@ export interface KitProviderProps {
    * Só vale no provider da raiz: o aninhado ignora `theme` e
    * `themeStorageKey` e segue o tema do app. Para outro tema numa subárvore,
    * use `ThemeScope`.
+   *
+   * @default "system"
    */
   theme?: KitTheme;
   /**
@@ -210,6 +212,8 @@ export interface KitProviderProps {
    * nem lê: a escolha vive só na memória (o app guarda em outro lugar, como o
    * perfil da pessoa, e passa pela prop `theme`). Ignorada no provider
    * aninhado.
+   *
+   * @default "kit-theme"
    */
   themeStorageKey?: string | null;
   /**

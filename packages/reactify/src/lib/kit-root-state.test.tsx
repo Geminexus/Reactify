@@ -51,6 +51,26 @@ describe("KitProvider escreve a config visual no html", () => {
     expect(html.style.getPropertyValue("--brand")).toBe("");
   });
 
+  it("trocar o kit para um sem marca remove a variável", () => {
+    const { rerender } = render(<KitProvider kit={createKit({ brand: "#e11d48" })}>x</KitProvider>);
+    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    rerender(<KitProvider kit={createKit({})}>x</KitProvider>);
+    expect(html.style.getPropertyValue("--brand")).toBe("");
+  });
+
+  it("com marca no kit, a troca vale e removê-la volta à marca do kit", () => {
+    let config!: KitConfigValue;
+    render(
+      <KitProvider kit={createKit({ brand: "#e11d48" })}>
+        <Controls onRead={(value) => (config = value)} />
+      </KitProvider>,
+    );
+    act(() => config.updateConfig({ brand: "#000" }));
+    expect(html.style.getPropertyValue("--brand")).toBe("#000");
+    act(() => config.updateConfig({ brand: undefined }));
+    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+  });
+
   it("mobileBreakpoint lg sem escala escreve a escala do celular", () => {
     render(<KitProvider display={{ mobileBreakpoint: "lg" }}>x</KitProvider>);
     expect(html.style.getPropertyValue("--kit-scale-md")).toBe("1.0667");
@@ -80,7 +100,9 @@ describe("densidade global", () => {
     );
     expect(html).toHaveAttribute("data-kit-density", "compact");
     const card = screen.getByText("Pedido 1042").closest("[data-slot=card]")!;
+    // Sem prop nem padrão no React, o cartão lê a variável da subárvore.
     expect(card.className).not.toContain("--density-compact-block-padding");
+    expect(card.className).toContain("p-(--density-block-padding)");
   });
 
   it("a density da config vence a de defaults.global", () => {

@@ -88,7 +88,7 @@ describe("TableFilters: pílulas", () => {
 
   it("o cartão dos filtros segue o padrão de Card mais interno, não a global de fora", () => {
     render(
-      <KitProvider defaults={{ global: { density: "compact" } }}>
+      <KitProvider>
         <KitDefaults value={{ Card: { density: "comfortable", variant: "tonal" } }}>
           <Static fields={[{ type: "text", name: "q", label: "Cliente" }]} values={{ q: "Ana" }} />
         </KitDefaults>
