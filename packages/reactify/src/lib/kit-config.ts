@@ -217,6 +217,19 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
     }
   }
 
+  if (result.display !== undefined) {
+    const mobileBreakpoint = pickOption(
+      label,
+      "display.mobileBreakpoint",
+      result.display.mobileBreakpoint,
+      kitBreakpoints,
+    );
+    if (mobileBreakpoint === undefined) {
+      const { mobileBreakpoint: _dropped, ...display } = result.display;
+      result.display = display;
+    }
+  }
+
   if (result.preferences !== undefined) {
     if (!isRecord(result.preferences)) {
       warnOnce(`${label}: \`preferences\` precisa ser um objeto.`);

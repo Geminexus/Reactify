@@ -53,7 +53,7 @@ function cleanConfig(raw: Record<string, unknown>): KitVisualConfig {
       const item = (raw.font as Record<string, unknown>)[name];
       if (typeof item === "string") font[name] = item;
     }
-    config.font = font;
+    if (Object.keys(font).length > 0) config.font = font;
   }
   const scale = cleanResponsive(raw.scale, isScale);
   if (scale !== undefined) config.scale = scale;

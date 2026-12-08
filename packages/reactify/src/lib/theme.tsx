@@ -173,21 +173,27 @@ export function kitScript(options: KitScriptOptions = {}): string {
   const config =
     options.config === undefined ? undefined : validateKitConfig(options.config, label);
   const preferences = config?.preferences;
+  // Preferências controladas (`value`): o provider não lê o storage e usa os
+  // valores dela; o script faz o mesmo (sem chave, salvo opção explícita).
+  const controlled = preferences?.value;
+  const fixed = controlled === undefined ? preferences?.defaults : controlled;
   const pick = <T extends string>(name: string, value: T | undefined, list: readonly string[]) =>
     pickOption(label, name, value, list);
 
   // A opção explícita vence; sem ela, vale o que a config do kit já diz (a
   // mesma fonte do `KitProvider`), para `config: kit` bastar.
   const clean: KitInitOptions = {
-    storageKey: options.storageKey !== undefined ? options.storageKey : preferences?.storageKey,
+    storageKey:
+      options.storageKey !== undefined
+        ? options.storageKey
+        : controlled !== undefined
+          ? null
+          : preferences?.storageKey,
     themeStorageKey: options.themeStorageKey,
-    defaultTheme:
-      pick("defaultTheme", options.defaultTheme, kitThemes) ?? preferences?.defaults?.theme,
-    defaultSize:
-      pick("defaultSize", options.defaultSize, kitSizeOptions) ?? preferences?.defaults?.size,
+    defaultTheme: pick("defaultTheme", options.defaultTheme, kitThemes) ?? fixed?.theme,
+    defaultSize: pick("defaultSize", options.defaultSize, kitSizeOptions) ?? fixed?.size,
     defaultDensity:
-      pick("defaultDensity", options.defaultDensity, kitDensityOptions) ??
-      preferences?.defaults?.density,
+      pick("defaultDensity", options.defaultDensity, kitDensityOptions) ?? fixed?.density,
     mobileBreakpoint:
       pick("mobileBreakpoint", options.mobileBreakpoint, kitBreakpoints) ??
       config?.display?.mobileBreakpoint,
@@ -230,7 +236,11 @@ export interface KitScriptProps extends KitScriptOptions {
 export function KitScript({ nonce, ...options }: KitScriptProps): ReactElement {
   // O navegador esconde o `nonce` depois do parse (o atributo lido vira vazio), então
   // o React veria uma diferença que não é erro: sem o `suppressHydrationWarning`, a
-  // hidratação avisa em todo app que usa CSP com nonce.
+  // hidratação avisa em todo app que usa CSP com nonce. Também cobre o corpo do
+  // script diferir entre o bundle do servidor e o do cliente (o `Function.toString`
+  // de bundles transformados diferentes, o `CSS.supports` ausente no servidor): é
+  // esperado e inofensivo, pois o navegador roda o corpo do servidor, o React não
+  // reexecuta o script e o provider assume depois.
   return (
     <script
       nonce={nonce}

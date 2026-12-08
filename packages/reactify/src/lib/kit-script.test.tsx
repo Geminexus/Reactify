@@ -87,6 +87,12 @@ describe("kitScript", () => {
       },
     },
     {
+      name: "preferências controladas (value) ignoram o que está gravado",
+      storage: { "kit-size": "large", "kit-theme": "light" },
+      script: { config: createKit({ preferences: { value: { size: "small", theme: "dark" } } }) },
+      provider: { kit: createKit({ preferences: { value: { size: "small", theme: "dark" } } }) },
+    },
+    {
       name: "storageKey null ignora o que está gravado",
       storage: { "kit-theme": "dark", "kit-size": "large" },
       script: { storageKey: null },

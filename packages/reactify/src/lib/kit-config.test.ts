@@ -115,6 +115,16 @@ describe("createKit", () => {
     expect(spy.mock.calls[0]?.[0]).toContain("só vale sozinho");
   });
 
+  it("valida o `display.mobileBreakpoint`", () => {
+    const spy = spyError();
+    const result = createKit({ display: { mobileBreakpoint: "huge" as "md" } });
+    expect(result.display?.mobileBreakpoint).toBeUndefined();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(createKit({ display: { mobileBreakpoint: "lg" } }).display).toEqual({
+      mobileBreakpoint: "lg",
+    });
+  });
+
   it("valida `preferences.value` e o tipo do `storageKey`", () => {
     const spy = spyError();
     const result = createKit({
