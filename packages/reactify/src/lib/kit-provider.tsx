@@ -39,6 +39,13 @@ import { useShallowStable } from "./use-shallow-stable";
 import { PreferencesProvider, usePreferencesState } from "./preferences";
 import { ThemeProvider, useOptionalTheme, type KitTheme } from "./theme";
 
+// Setup da config do kit: sai pelo mesmo subcaminho do provider (e pela raiz).
+export { createKit } from "./kit-config";
+export type { KitConfig, KitPreferences, KitPreferencesConfig } from "./kit-config";
+export { useKitConfig, type KitConfigValue } from "./kit-config-state";
+export { useKitPreferences, type KitPreferencesValue } from "./preferences";
+export type { KitFontConfig, KitRadius, KitSize, KitVisualConfig } from "./kit-init";
+
 /** O que o kit entrega ao link além do destino: a aparência e o estado. */
 export interface LinkRenderProps extends Omit<ComponentProps<"a">, "href" | "children" | "ref"> {
   /** `-1` quando o link não é parada de Tab (o item da paleta é quem recebe a escolha). */

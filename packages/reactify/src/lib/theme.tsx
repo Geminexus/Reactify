@@ -22,6 +22,9 @@ import {
 import { applyRootState, kitInit, resolveRootState, type KitInitOptions } from "./kit-init";
 import { cn } from "./utils";
 
+// Opções do script de inicialização (o `kitScript` e o `KitScript` as aceitam).
+export type { KitInitOptions } from "./kit-init";
+
 /** Escolha de tema: claro, escuro ou o do sistema (`prefers-color-scheme`). */
 export const kitThemes = ["light", "dark", "system"] as const;
 export type KitTheme = (typeof kitThemes)[number];

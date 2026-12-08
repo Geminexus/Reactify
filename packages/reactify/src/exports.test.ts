@@ -185,6 +185,14 @@ describe("fronteira do pacote (dist)", () => {
     const root = await import("@geminexus/reactify");
     expect(root.Button).toBe(button.Button);
     expect(root.KitProvider).toBe(provider.KitProvider);
+    // A config do kit sai da raiz e do subcaminho do provider, o mesmo módulo.
+    expect(typeof provider.createKit).toBe("function");
+    expect(root.createKit).toBe(provider.createKit);
+    expect(root.useKitConfig).toBe(provider.useKitConfig);
+    expect(root.useKitPreferences).toBe(provider.useKitPreferences);
+    const theme = await import("@geminexus/reactify/lib/theme");
+    expect(root.kitScript).toBe(theme.kitScript);
+    expect(root.KitScript).toBe(theme.KitScript);
     expect(root.applyMask).toBe(helpers.applyMask);
     expect(typeof helpers.useContainerDisplay).toBe("function");
     expect(root.useContainerDisplay).toBe(helpers.useContainerDisplay);
