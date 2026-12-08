@@ -55,11 +55,14 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
 // (`BottomNavLabel`), então nada pula ao navegar. Só sem espaço nem para os
 // rótulos o texto quebra em até duas linhas (e só então corta com reticências);
 // o nome acessível segue inteiro. O rótulo segue a escala do breakpoint, mas
-// não o degrau de tamanho da pessoa (`--kit-scale-app`, sem `--kit-size`):
-// cinco rótulos no degrau `x-large` não cabem lado a lado em 390px, e a barra
-// de atalhos mantém o texto do tamanho padrão. Sem degrau, o visual é o mesmo.
+// não o degrau de tamanho da pessoa (`--kit-scale-app`, sem `--kit-size`; vale
+// para `small`, `large` e `x-large`). Medido em 390px com cinco rótulos: sem o
+// teto, ou com um teto de 1,125 do padrão, `Pedidos` e `Clientes` quebravam no
+// meio da palavra; só o texto no tamanho padrão cabe inteiro. Sem degrau, o
+// visual é o mesmo. O ícone fica no topo (`justify-start`): com um rótulo de
+// duas linhas, os ícones seguem na mesma linha.
 const itemClass = cn(
-  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[length:min(var(--text-meta),calc(0.875rem*var(--kit-scale-app)))] leading-[min(var(--text-meta--line-height),calc(1.25rem*var(--kit-scale-app)))] text-muted-foreground",
+  "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-start gap-0.5 rounded-full px-1 py-1 text-[length:min(var(--text-meta),calc(0.875rem*var(--kit-scale-app)))] leading-[min(var(--text-meta--line-height),calc(1.25rem*var(--kit-scale-app)))] text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
 
@@ -67,7 +70,9 @@ const itemClass = cn(
  * Barra de navegação do celular, uma pílula flutuante com os links
  * `mobile: true` da config. Dentro de um `AppShell` com drawer `start`, e
  * sobrando item navegável sem `mobile` (link ou grupo), o último botão
- * "Mais" abre a drawer. Fixa no fim da tela, respeitando a área segura.
+ * "Mais" abre a drawer. Fixa no fim da tela, respeitando a área segura. O
+ * rótulo segue a escala do breakpoint, mas não o degrau de tamanho da pessoa
+ * (`small`, `large`, `x-large`), e quebra em até duas linhas.
  * `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
  * `BottomNav`).
  */

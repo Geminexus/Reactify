@@ -44,7 +44,7 @@ const meta = preview.meta({
     withXLargeSize,
     // A moldura de página do celular: a tabela não encosta nas bordas da tela.
     (Story) => (
-      <div className="px-8 py-4">
+      <div className="px-12 py-4">
         <Story />
       </div>
     ),
@@ -71,7 +71,7 @@ export const CartaoNoCelular = meta.story({
     docs: {
       description: {
         story:
-          "Em 390px com o tamanho `x-large`, o selo de situação e o seletor de ordem ficam dentro do cartão: o texto do selo quebra e o seletor desce para a linha de baixo, nada passa da borda.",
+          "Em 390px com o tamanho `x-large`, o selo de situação e o seletor de ordem ficam dentro do cartão: o texto do selo quebra (sem cortar) e o seletor desce para a linha de baixo, nada passa da borda.",
       },
     },
   },
@@ -84,6 +84,9 @@ export const CartaoNoCelular = meta.story({
       const cardBox = card.getBoundingClientRect();
       for (const chip of card.querySelectorAll<HTMLElement>("[data-slot=chip]")) {
         await expect(inside(chip.getBoundingClientRect(), cardBox)).toBe(true);
+        // O texto do selo cabe nele: sem `whitespace-normal` no cartão, o rótulo
+        // passa da borda do selo e sai cortado.
+        await expect(chip.scrollWidth).toBeLessThanOrEqual(chip.clientWidth + 1);
       }
     }
     const root = canvasElement.querySelector<HTMLElement>("[data-slot=data-table]")!;

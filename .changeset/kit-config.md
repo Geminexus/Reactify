@@ -12,4 +12,4 @@ Configuração do kit em tempo de execução.
 - Os raios passam a ser em rem e escalam com a interface (`--kit-radius-factor`).
 - `DataTable`, `Chip` e o `Skeleton` de tabela seguem o `data-density` do ancestral.
 - O `defaults.global.density` do provider raiz agora chega por CSS (`data-kit-density`), sem render extra.
-- No celular, no tamanho `x-large`: o selo de situação do cartão da `DataTable` quebra o texto, o seletor de ordem desce para a linha de baixo, e o rótulo da `BottomNav` não cresce com o degrau de tamanho da pessoa (segue só a escala do breakpoint) e quebra em até duas linhas, em vez de ficar cortado.
+- No celular, o selo de situação do cartão da `DataTable` quebra o texto em vez de sair cortado no tamanho `x-large`, e o seletor de ordem desce para a linha de baixo. O rótulo da `BottomNav` segue a escala do breakpoint, mas não o degrau de tamanho da pessoa (`small`, `large` e `x-large` não o mudam), para os cinco caberem inteiros em 390px; ele quebra em até duas linhas e os ícones ficam na mesma linha.
