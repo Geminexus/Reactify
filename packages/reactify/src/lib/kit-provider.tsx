@@ -260,8 +260,8 @@ export interface KitProviderProps {
   /**
    * A configuração do app escrita uma vez, de `createKit`. Cada chave dela
    * vale como a prop solta de mesmo nome, que a vence; a troca feita por
-   * `useKitConfig().updateConfig` vence as duas (e é descartada quando a prop
-   * ou a chave do kit muda de valor). As chaves visuais (`brand`, `radius`…)
+   * `useKitConfig().updateConfig` vence as duas (e é descartada quando muda o
+   * valor-base efetivo da chave: a prop solta, ou o `kit` quando não há prop). As chaves visuais (`brand`, `radius`…)
    * só valem no provider da raiz; no aninhado avisam e são ignoradas.
    */
   kit?: KitConfig;

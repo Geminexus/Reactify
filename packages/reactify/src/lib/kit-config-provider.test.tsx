@@ -176,14 +176,14 @@ describe("KitProvider com kit", () => {
       nested = useKitConfig();
       return null;
     }
+    const onChange = vi.fn();
     render(
       <KitProvider>
-        <KitProvider>
+        <KitProvider onConfigChange={onChange}>
           <Grab />
         </KitProvider>
       </KitProvider>,
     );
-    const onChange = vi.fn();
     act(() => nested!.updateConfig({ radius: "lg" }));
     expect(nested!.config.radius).toBeUndefined();
     expect(error.mock.calls.some((call) => String(call[0]).startsWith("updateConfig:"))).toBe(true);
