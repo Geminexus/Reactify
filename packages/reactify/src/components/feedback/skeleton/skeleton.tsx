@@ -105,7 +105,7 @@ export type SkeletonProps =
       rows?: number;
       /** Círculo de avatar à esquerda de cada item. Padrão: `false`. */
       avatar?: boolean;
-      /** Respiro de cada item, o do `ListItem` real. Padrão: `default`. */
+      /** Respiro de cada item, o do `ListItem` real. Padrão: o da subárvore. */
       density?: KitDensity;
     })
   | (PresetBase & {
@@ -115,7 +115,7 @@ export type SkeletonProps =
       lines?: number;
       /** Círculo de avatar ao lado do título. Padrão: `false`. */
       avatar?: boolean;
-      /** Respiro interno do cartão, o do `Card` real. Padrão: `default`. */
+      /** Respiro interno do cartão, o do `Card` real. Padrão: o da subárvore. */
       density?: KitDensity;
     })
   | (PresetBase & {
@@ -129,9 +129,9 @@ export type SkeletonProps =
  * carregamento com `messages.loading` (ou o `aria-label` recebido).
  *
  * O `density` dos presets `table`, `list` e `card` aceita padrão pelo `KitProvider` e pelo
- * `KitDefaults` (chave `Skeleton`, ou a `global`). Sem prop nem padrão, o preset
- * `table` segue a densidade da subárvore (`data-density` do ancestral ou o
- * `data-kit-density` do `<html>`; `default` sem nenhuma); `list` e `card` ficam em `default`.
+ * `KitDefaults` (chave `Skeleton`, ou a `global`). Sem prop nem padrão, os presets
+ * `table`, `list` e `card` seguem a densidade da subárvore (`data-density` do
+ * ancestral ou o `data-kit-density` do `<html>`; `default` sem nenhuma).
  *
  * Partes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a
  * região; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).
@@ -224,7 +224,7 @@ export function Skeleton(allProps: SkeletonProps) {
       } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
-          <ListShape rows={rows} avatar={avatar} density={density ?? "default"} block={block} />
+          <ListShape rows={rows} avatar={avatar} density={density} block={block} />
         </LoadingRegion>
       );
     }
@@ -241,7 +241,7 @@ export function Skeleton(allProps: SkeletonProps) {
       } = props;
       return (
         <LoadingRegion {...regionProps} className={className}>
-          <CardShape lines={lines} avatar={avatar} density={density ?? "default"} block={block} />
+          <CardShape lines={lines} avatar={avatar} density={density} block={block} />
         </LoadingRegion>
       );
     }
@@ -287,7 +287,7 @@ function ListShape({
 }: {
   rows: number;
   avatar: boolean;
-  density: KitDensity;
+  density: KitDensity | undefined;
   block?: string;
 }) {
   return (
@@ -327,7 +327,7 @@ function CardShape({
 }: {
   lines: number;
   avatar: boolean;
-  density: KitDensity;
+  density: KitDensity | undefined;
   block?: string;
 }) {
   return (
@@ -400,7 +400,7 @@ function TableShape({
       {/* No contêiner estreito a tabela vira cartões: título e duas linhas. */}
       <div className="hidden flex-col gap-2 @max-2xl:flex">
         {Array.from({ length: rows }, (_, row) => (
-          <CardShape key={row} lines={2} avatar={false} density="default" block={block} />
+          <CardShape key={row} lines={2} avatar={false} density={density} block={block} />
         ))}
       </div>
     </div>

@@ -89,9 +89,8 @@ export type KitColor = KitTone | KitCssColor;
  *
  * Sem prop nem `KitDefaults`, a peça lê as variáveis da subárvore: campos com
  * moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`,
- * `Alert`, `Pagination`, `ButtonToggle` e o `Skeleton preset="table"`. A
- * `List` em linhas, sem densidade nenhuma, fica no `comfortable`. Os
- * `Skeleton` `list` e `card` não seguem a subárvore: ficam no `default`.
+ * `Alert`, `Pagination`, `ButtonToggle` e o `Skeleton` (presets `table`, `list`
+ * e `card`). A `List` em linhas, sem densidade nenhuma, fica no `comfortable`.
  *
  * Nas peças, `density` aceita valor por breakpoint (`{ base: "compact", md:
  * "default" }`, `{ mobile: "compact" }`), resolvido por CSS (`densityClass`).
