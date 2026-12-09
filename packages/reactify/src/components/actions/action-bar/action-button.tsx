@@ -1,5 +1,6 @@
 import { Button, type ButtonProps } from "../button/button";
 import { actionIcon, type ActionConfig } from "../action-menu/action-menu";
+import { actionName } from "../action-menu/action-config";
 import { runAction } from "../action-menu/run-action";
 import { useKit } from "../../../lib/kit-provider";
 import { mergeSlotProps, type ItemDomProps } from "../../../lib/customization";
@@ -66,7 +67,12 @@ export function ActionButton({
   );
   // Com `confirm`, pergunta antes; sem ele, roda na hora.
   const dom = mergeItemProps(
-    { onClick: () => void runAction(action), className: look.className },
+    {
+      onClick: () => void runAction(action),
+      className: look.className,
+      // Rótulo em nó com `textValue`: o nome é o texto, sem o selo ao lado.
+      "aria-label": actionName(action),
+    },
     itemProps,
     buttonOwnedKeys,
   );

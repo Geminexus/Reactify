@@ -135,6 +135,72 @@ describe("ActionMenu", () => {
     await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
+  it("rótulo em nó com textValue: o nome acessível é o textValue, sem o selo", async () => {
+    const user = userEvent.setup();
+    render(
+      <ActionMenu
+        actions={[
+          {
+            id: "export",
+            label: (
+              <>
+                Exportar <span>novo</span>
+              </>
+            ),
+            textValue: "Exportar",
+            onSelect: vi.fn(),
+          },
+          {
+            id: "invoice",
+            label: (
+              <>
+                Ver fatura <span>novo</span>
+              </>
+            ),
+            textValue: "Ver fatura",
+            href: "/faturas/42",
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(await screen.findByRole("menuitem", { name: "Exportar" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Ver fatura" })).toBeInTheDocument();
+  });
+
+  it("rótulo em nó sem textValue, com confirm: o botão usa o padrão das mensagens e avisa", async () => {
+    const user = userEvent.setup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <KitProvider>
+        <ActionMenu
+          actions={[
+            {
+              id: "archive",
+              label: (
+                <>
+                  Arquivar <span>pedido</span>
+                </>
+              ),
+              confirm: { title: "Arquivar o pedido #1042?" },
+              onSelect: vi.fn(),
+            },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Arquivar pedido" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Arquivar o pedido #1042?" });
+    expect(within(dialog).getByRole("button", { name: "Sim" })).toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("ActionConfig.confirm: rótulo que não é texto pede `textValue`"),
+    );
+    error.mockRestore();
+  });
+
   it("itemProps põe atributos no item e o clique do app roda depois do onSelect", async () => {
     const user = userEvent.setup();
     const calls: string[] = [];

@@ -22,8 +22,11 @@ interface ActionBase {
   /**
    * O texto do `label` quando ele é nó: o verbo padrão do botão de confirmar
    * (`confirm` sem `confirmLabel`), a medida do recolher na `ActionBar` e a
-   * busca da `CommandPalette`. Sem ele, com `label` em nó, o kit avisa em dev.
-   * Com `label` em texto, não precisa.
+   * busca da `CommandPalette`. Com `label` em nó, é também o nome acessível do
+   * item e do botão: em `<>Exportar <Badge>novo</Badge></>` com `textValue:
+   * "Exportar"`, o leitor de tela diz só "Exportar" (o selo fica fora do
+   * nome). Sem ele, com `label` em nó, o kit avisa em dev onde precisa do
+   * texto e o nome sai do conteúdo. Com `label` em texto, não precisa.
    *
    * @example
    * { id: "export", label: <>Exportar <Badge>novo</Badge></>, textValue: "Exportar", onSelect }
@@ -111,6 +114,16 @@ export function actionText(
   where: string | undefined,
 ): string | undefined {
   return textOf(action.label, action.textValue, where);
+}
+
+/**
+ * O nome acessível próprio da ação: o `textValue` quando o `label` não é
+ * texto (o selo ao lado do verbo fica fora do nome). `undefined` quando o
+ * `label` já é texto, ou quando falta o `textValue` (o nome sai do conteúdo).
+ */
+export function actionName(action: Pick<ActionConfig, "label" | "textValue">): string | undefined {
+  if (textOf(action.label, undefined, undefined) !== undefined) return undefined;
+  return action.textValue;
 }
 
 /** O estado de uma ação que o `itemProps` recebe. */

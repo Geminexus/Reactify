@@ -445,4 +445,24 @@ describe("ActionBar medida sem cópia à vista das consultas", () => {
     await user.click(screen.getByTestId("acao-send"));
     expect(calls).toEqual(["send", "app:send"]);
   });
+
+  it("rótulo em nó com textValue: o nome do botão é o textValue, sem o selo", () => {
+    render(
+      <ActionBar
+        overflowBelow={false}
+        primaryAction={{
+          id: "export",
+          label: (
+            <>
+              Exportar <span>novo</span>
+            </>
+          ),
+          textValue: "Exportar",
+          onSelect: vi.fn(),
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument();
+  });
 });
