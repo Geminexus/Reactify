@@ -41,6 +41,7 @@ export default function ProductsByCode() {
           media: product.sku,
           title: product.name,
           description: product.supplier,
+          meta: product.sku === preloaded ? "pré-carregado" : undefined,
           details: (
             <span className="tabular-nums">
               {product.stock === 0 ? "Esgotado" : `${formatCount(product.stock)} em estoque`}

@@ -408,7 +408,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
 | `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, e os estados de carregando, vazio e erro. | `@geminexus/reactify` |
-| `ListItem` | O desenho de um item (ícone ou mídia, título, descrição, `meta` e ações), sem papel ARIA: a peça que o usa dá a lista e o comportamento. | `@geminexus/reactify` |
+| `ListItem` | Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. | `@geminexus/reactify` |
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
 | `NavIconBadge` | O ícone com o selo da contagem no canto, como no rail e na `BottomNav`. | `@geminexus/reactify` |
@@ -1578,6 +1578,15 @@ abre por um `trigger` (o elemento que abre ao clicar).
 />
 ```
 
+A `NavConfig` (`NavList`, `Drawer`, `BottomNav`, `AppShell`): o `label` é um
+`ReactNode` (fora de texto, passe `textValue`, que dá o nome acessível e a dica
+do rail); o link aceita `onSelect`; a ação (`onSelect`, sem `href`) vale em
+qualquer nível, inclusive dentro de grupo; `mobile` marca ação e grupo para a
+`BottomNav`; todo item aceita `disabled`, e `disabled="motivo"` o mantém
+focável, com a dica e a descrição acessível. `itemProps(item, state)` (na
+`NavList`, na `Drawer` e na `BottomNav`) e `navItemProps` (no `AppShell`, para
+todas) devolvem eventos e `data-*` de cada item.
+
 ## Valor por breakpoint
 
 Toda condição de largura sai por três portas: a prop (ou o `KitDefaults`), um
@@ -1933,6 +1942,8 @@ dele, ou `null` fora de um `AppShell`. Devolve:
   diz qual dos três estados vale agora. Cada modo só lê o próprio estado: a
   troca de breakpoint (`mode={{ base: "rail", xl: "permanent" }}`) não leva o rail
   fixo para a permanente escondida, nem o contrário;
+- `navItemProps`: o `itemProps` da nav que o `AppShell` recebeu (estável; `undefined`
+  sem a prop), que `Drawer` e `BottomNav` aplicam aos itens;
 - `hasEnd` (o shell tem região `end`), `endOpen` e `setEndOpen`: no celular a
   `Drawer` `location="end"` vira temporária e abre por `setEndOpen(true)`; no
   desktop a permanente e o rail ficam no grid e só a de `mode="temporary"`

@@ -65,7 +65,18 @@ export default defineComponentDoc({
       { prop: "loading", kind: "switch" },
     ],
   },
-  api: ["List", "ListItem"],
+  api: [
+    "List",
+    "ListItem",
+    "ListItemPosition",
+    "ListItemMedia",
+    "ListItemTitle",
+    "ListItemDescription",
+    "ListItemDetails",
+    "ListItemMeta",
+    "ListItemStatus",
+    "ListItemActions",
+  ],
   anatomy: {
     // A List é `@container`: com largura fixa, o HTML pré-renderizado já sai
     // na largura certa (sem ela, a peça só ganha largura ao hidratar).
@@ -93,7 +104,7 @@ export default defineComponentDoc({
   members: [
     {
       name: "ListItem",
-      text: "O desenho de um item (ícone ou mídia, título, descrição, `meta` e ações), sem papel ARIA: a peça que o usa dá a lista e o comportamento. É o mesmo da linha da `List`, para montar uma lista própria.",
+      text: 'Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. `href` ou `onClick` o tornam clicável, e `disabled` aceita o motivo (`disabled="Sem estoque"`). Vale na forma por props ou composta, com `ListItemMedia`, `ListItemTitle` e as outras peças. Dentro da `List` é o próprio `li`; sozinho, serve para montar uma lista própria.',
       example: exampleRef("list-list-item", { "list-item.tsx": listItem }, "wide"),
       thumbnail: (
         <ListItem
@@ -166,7 +177,7 @@ export default defineComponentDoc({
       "A lista tem o nome do `label`; cada item é um `li`.",
       "Na `List`, o `ListItem` é o próprio `li`; `ordered` usa `ol`, e a raiz é uma `div` que recebe `className` e as props nativas.",
       'O item atual (`selected`) marca `aria-current="true"`.',
-      "O item desabilitado não abre e o menu dele sai do Tab; diga o motivo na `description`.",
+      'O item desabilitado não abre e o menu dele sai do Tab; passe o motivo em `disabled` (`disabled="Sem estoque"`), mostrado sob a descrição.',
     ],
   },
   related: ["DataTable", "TableFilters"],

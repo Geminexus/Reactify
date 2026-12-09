@@ -12,6 +12,8 @@
 Quebra:
 
 - A raiz da `List` é uma `div`: o `className` vai nela (antes ia no `ul`) e o esqueleto não o recebe mais; classes de coluna (`max-md:grid-cols-2`) passam a `classNames.list`. O `ul` ganha `role="list"` explícito.
+- `ListProps` virou união (`render` ou `renderItem`): quem estendia `ListProps` estende `ListBaseProps` (a parte comum, exportada).
+- `ListItem` na forma por props: a `media` entra num `ListItemMedia` com `overflow-hidden rounded-md`, que corta selo ou anel que antes transbordava. `classNames.actions` da `List` cai na casa `ListItemActions`, não mais no invólucro interno do menu.
 - Dentro da `List`, o `ListItem` é o próprio `li` (um nível a menos); o `status` é montado uma vez (sem segunda cópia no DOM); sai o `data-media` do `li`; a mídia da config passa a ser o `ListItemMedia`; o `render` ganha o segundo argumento (estado).
 - `ListItem`: `title` passa a opcional; sem o `span` interno do título; grade de 6 colunas (antes 3), sem `gap`; sai o `data-slot="list-item-end"`; o clique nativo da raiz não é exposto (`onClick` é o do botão esticado); `listItemParts` ganha `position`, `details`, `status` e `reason`.
 - Tipos alargados: `ListItemContent.title` e `description` de `string` para `ReactNode` (leia o texto por `textValue`), `disabled` do item de `boolean` para `boolean | string`; o `label` de `NavLink`, `NavChildLink`, `NavGroup`, `NavChildGroup`, `NavAction` e `NavSection` de `string` para `ReactNode`.
