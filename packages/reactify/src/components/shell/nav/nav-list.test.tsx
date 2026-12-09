@@ -592,3 +592,32 @@ describe("NavList, terceiro nível", () => {
     expect(prices).toHaveFocus();
   });
 });
+
+describe("NavList: contagem formatada", () => {
+  const withBadge = (badge: number): NavConfig => [
+    {
+      id: "sales",
+      items: [{ id: "orders", label: "Pedidos", href: "/pedidos", badge }],
+    },
+  ];
+
+  it("acima de 99 mostra 99+ e o nome acessível mantém o número exato", () => {
+    render(<NavList nav={withBadge(1284)} />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("link", { name: "Pedidos, 1.284 pendentes" })).toBeInTheDocument();
+    expect(screen.getByText("99+")).toBeInTheDocument();
+    expect(screen.queryByText("1284")).not.toBeInTheDocument();
+  });
+
+  it("até 99 mostra o número", () => {
+    render(<NavList nav={withBadge(42)} />, { wrapper: RouterLinks });
+
+    expect(screen.getByText("42")).toBeInTheDocument();
+  });
+
+  it("recolhido, o selo também tem o teto", () => {
+    render(<NavList nav={withBadge(1284)} collapsed />, { wrapper: RouterLinks });
+
+    expect(screen.getByText("99+")).toBeInTheDocument();
+  });
+});

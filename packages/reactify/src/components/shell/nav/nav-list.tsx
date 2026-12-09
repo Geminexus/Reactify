@@ -23,8 +23,9 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
-import { NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
+import { badgeText, NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
 import {
   disabledReason,
   groupContains,
@@ -631,12 +632,13 @@ function ChildContent({ child }: { child: NavChildLink }) {
 
 // `hidden`: a contagem já está no nome acessível do item (`NavItemLabel`).
 function Count({ value, hidden = false }: { value: number; hidden?: boolean }) {
+  const { formatCount } = useFormat();
   return (
     <span
       aria-hidden={hidden || undefined}
       className="rounded-full bg-muted px-1.5 text-meta tabular-nums text-foreground"
     >
-      {value}
+      {badgeText(value, formatCount)}
     </span>
   );
 }
