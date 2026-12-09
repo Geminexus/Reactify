@@ -115,6 +115,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     slots: false,
   },
   Collection: { where: "useCollection", parts: null, root: false, slots: false },
+  Timing: {
+    where: "useDebouncedValue, useCopy e peças com espera",
+    parts: null,
+    root: false,
+    slots: false,
+  },
   CommandPalette: { where: "CommandPalette", parts: commandPaletteParts, root: true, slots: false },
   Confirmation: {
     where: "confirm() e o Descartar do Dialog",

@@ -1,4 +1,4 @@
-import { resolvePartClass, type ClassNameValue } from "./customization";
+import { mergePartClass, type ClassNameValue } from "./customization";
 import { warnOnce } from "./dev-warning";
 import { cn } from "./utils";
 import type { KitComponentName, KitDefaults } from "./kit-defaults";
@@ -95,14 +95,12 @@ export function resolveClassNames(
   const merged: PartClasses = {};
   for (const part of parts) {
     const values = maps.map((map) => map[part]);
-    const strings = values.filter((value): value is string => typeof value === "string");
-    if (!values.some((value) => typeof value === "function")) {
-      merged[part] = cn(...strings);
-    } else if (classStateComponents.has(component)) {
-      merged[part] = (state) => cn(...values.map((value) => resolvePartClass(value, state)));
+    const hasFunction = values.some((value) => typeof value === "function");
+    if (!hasFunction || classStateComponents.has(component)) {
+      merged[part] = mergePartClass(values);
     } else {
       warnStatelessFunction(component, part);
-      merged[part] = cn(...strings);
+      merged[part] = mergePartClass(values.filter((value) => typeof value !== "function"));
     }
   }
   return merged;

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { cn } from "./utils";
+
 /**
  * A classe de uma parte: uma string ou uma função do estado da peça, que
  * devolve a classe daquele estado (`undefined` não soma nada).
@@ -120,4 +122,110 @@ export function renderSlot<V>(
   if (slot === undefined) return renderDefault();
   if (typeof slot === "function") return slot(vars, renderDefault);
   return slot;
+}
+
+/**
+ * As props que uma peça repassa a cada subpeça do kit que ela desenha, par do
+ * `slots`: `M` mapeia o nome da subpeça às props que a peça deixa trocar (um
+ * `Pick` das props da subpeça). Subpeça ou prop fora do mapa não compila.
+ *
+ * @example
+ * slotProps={{ confirmButton: { variant: "tonal" }, dialog: { size: "md" } }}
+ */
+export type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> };
+
+/**
+ * Soma o valor de uma parte de `classNames` em várias camadas, da mais fraca
+ * para a mais forte: só strings saem string (pelo `cn`); com função em
+ * alguma camada, sai uma função que avalia cada camada com o estado.
+ *
+ * @internal
+ */
+export function mergePartClass(values: readonly unknown[]): ClassNameValue<unknown> {
+  if (!values.some((value) => typeof value === "function")) {
+    return cn(...values.filter((value): value is string => typeof value === "string"));
+  }
+  return (state) =>
+    cn(...values.map((value) => resolvePartClass(value as ClassNameValue<unknown>, state)));
+}
+
+const isHandlerKey = (key: string) => /^on[A-Z]/.test(key);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+// Junta os valores de uma chave nas camadas (da mais fraca para a mais forte)
+// pela regra da chave. `values` vem sem os `undefined`.
+function mergeSlotPropValue(key: string, values: unknown[]): unknown {
+  const strongest = values[values.length - 1];
+  if (key === "className") return cn(...values.filter((v): v is string => typeof v === "string"));
+  if (key === "classNames" || key === "slots") {
+    const maps = values.filter(isRecord);
+    if (maps.length === 0) return strongest;
+    const merged: Record<string, unknown> = {};
+    for (const part of new Set(maps.flatMap((map) => Object.keys(map)))) {
+      const partValues = maps.map((map) => map[part]).filter((v) => v !== undefined);
+      if (partValues.length === 0) continue;
+      merged[part] =
+        key === "slots" ? partValues[partValues.length - 1] : mergePartClass(partValues);
+    }
+    return merged;
+  }
+  if (key === "style") return Object.assign({}, ...values.filter(isRecord));
+  if (key === "ref") {
+    return (element: unknown) => {
+      for (const ref of values) {
+        if (typeof ref === "function") ref(element);
+        else if (isRecord(ref)) ref.current = element;
+      }
+    };
+  }
+  if (isHandlerKey(key) && values.every((value) => typeof value === "function")) {
+    return (...args: unknown[]) => {
+      for (let index = values.length - 1; index >= 0; index--) {
+        (values[index] as (...handlerArgs: unknown[]) => void)(...args);
+      }
+    };
+  }
+  return strongest;
+}
+
+/**
+ * Junta camadas de props de uma subpeça, da mais fraca para a mais forte: o
+ * que a peça passa, os `KitDefaults` (de fora para dentro) e a instância.
+ * Camada `undefined` é ignorada; com uma só camada definida, devolve-a como
+ * veio.
+ *
+ * Regras por chave:
+ * - valor: vence a camada mais forte que o define (`undefined` não conta,
+ *   `null` conta);
+ * - `className`: soma pelo `cn`, a mais forte por último;
+ * - `classNames`: parte a parte pelo `cn`; parte com função em alguma camada
+ *   vira função que avalia cada camada com o estado;
+ * - `slots`: parte a parte, vence a mais forte que define (`null` conta);
+ * - `on…` (função): encadeadas, a mais forte primeiro, todas rodam;
+ * - `style`: raso, por propriedade, vence a mais forte;
+ * - `ref`: composta, todas recebem o elemento (função ou objeto).
+ *
+ * @example
+ * <Pagination {...mergeSlotProps<PaginationProps>({ density: "compact" }, slotProps?.pagination)} page={page} />
+ */
+export function mergeSlotProps<P extends object>(
+  ...layers: ReadonlyArray<Partial<P> | undefined>
+): Partial<P> {
+  const defined = layers.filter((layer): layer is Partial<P> => layer !== undefined);
+  if (defined.length === 0) return {};
+  if (defined.length === 1) return defined[0];
+  const keys = new Set(defined.flatMap((layer) => Object.keys(layer)));
+  const merged: Record<string, unknown> = {};
+  for (const key of keys) {
+    const values = defined
+      .map((layer) => (layer as Record<string, unknown>)[key])
+      .filter((value) => value !== undefined);
+    if (values.length === 0) continue;
+    merged[key] =
+      values.length === 1 && key !== "ref" ? values[0] : mergeSlotPropValue(key, values);
+  }
+  return merged as Partial<P>;
 }

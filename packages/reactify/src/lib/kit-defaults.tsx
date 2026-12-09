@@ -3,7 +3,7 @@ import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { composeMobile, isByBreakpoint, type Responsive } from "./breakpoints";
-import type { ClassNames } from "./customization";
+import { mergeSlotProps, type ClassNames } from "./customization";
 import { warnOnce } from "./dev-warning";
 import {
   instanceClassNames,
@@ -97,10 +97,19 @@ type SkeletonTableProps = Extract<SkeletonProps, { preset: "table" }>;
 
 /**
  * As chaves do formato único de customização: `className` (a raiz),
- * `classNames` (as partes) e `slots` (o conteúdo das partes). Elas não são
+ * `classNames` (as partes), `slots` (o conteúdo das partes) e `slotProps`
+ * (as props de cada subpeça). Elas não são
  * props de valor: as classes somam entre os níveis em vez de substituir.
  */
-export type CustomizationKey = "className" | "classNames" | "slots";
+export type CustomizationKey = "className" | "classNames" | "slots" | "slotProps";
+
+/**
+ * `Pick<P, K>` somado do `slotProps` de `P`, quando `P` tem essa prop: toda
+ * peça com `slotProps` aceita o padrão dele sem listá-lo em cada chave. Sem
+ * a prop, é o próprio `Pick`.
+ */
+type PickDefaults<P, K extends keyof P> = Pick<P, K> &
+  ("slotProps" extends keyof P ? Pick<P, "slotProps" & keyof P> : unknown);
 
 /**
  * As props que cada componente do kit aceita como padrão: as de vocabulário
@@ -114,20 +123,23 @@ export type CustomizationKey = "className" | "classNames" | "slots";
  * (`SelectField`, `FileField` e afins).
  */
 export interface KitComponentDefaults {
-  ActionBar: Pick<ActionBarProps, "variant" | "overflowBelow" | "className" | "classNames">;
-  ActionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
-  Alert: Pick<
+  ActionBar: PickDefaults<ActionBarProps, "variant" | "overflowBelow" | "className" | "classNames">;
+  ActionMenu: PickDefaults<ActionMenuProps, "rounded" | "className" | "classNames">;
+  Alert: PickDefaults<
     AlertProps,
     "variant" | "color" | "density" | "rounded" | "border" | "closable" | "className" | "classNames"
   >;
-  AppBar: Pick<AppBarProps, "variant" | "menuButton" | "className" | "classNames" | "slots">;
-  AppShell: Pick<
+  AppBar: PickDefaults<
+    AppBarProps,
+    "variant" | "menuButton" | "className" | "classNames" | "slots"
+  >;
+  AppShell: PickDefaults<
     AppShellProps,
     "variant" | "layout" | "mobileBreakpoint" | "scroll" | "className" | "classNames"
   >;
   AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
-  Breadcrumbs: Pick<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
-  BottomNav: Pick<BottomNavProps, "className" | "classNames">;
+  Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
+  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames">;
   /**
    * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
    * padrão de tamanho não o alcança. O padrão vale para todo botão de texto
@@ -141,14 +153,14 @@ export interface KitComponentDefaults {
    * vence o padrão inteira; só `{ mobile: v }` compõe: `v` no celular e,
    * acima, este padrão (ver `useKitDefaults`).
    */
-  Button: Pick<
+  Button: PickDefaults<
     ButtonProps,
     "variant" | "color" | "rounded" | "block" | "className" | "classNames"
   > & {
     size?: Responsive<"sm" | "md" | "lg">;
   };
   /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal` e `text`. */
-  ButtonToggle: Pick<
+  ButtonToggle: PickDefaults<
     ButtonToggleProps,
     "variant" | "color" | "rounded" | "density" | "className" | "classNames"
   >;
@@ -158,7 +170,7 @@ export interface KitComponentDefaults {
    * chave. A `global.variant` alcança o Card só com `outlined`, `flat`,
    * `tonal` e `plain`.
    */
-  Card: Pick<
+  Card: PickDefaults<
     CardProps,
     "variant" | "density" | "layout" | "className" | "classNames" | "slots" | "defaults"
   >;
@@ -175,23 +187,23 @@ export interface KitComponentDefaults {
     className?: string;
     classNames?: ChipProps["classNames"];
   };
-  ChipGroup: Pick<
+  ChipGroup: PickDefaults<
     ChipGroupProps,
     "variant" | "color" | "density" | "filter" | "className" | "classNames"
   >;
-  CodeBlock: Pick<CodeBlockProps, "theme" | "className" | "classNames">;
+  CodeBlock: PickDefaults<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
   Collection: { pageSize?: number };
-  CommandPalette: Pick<CommandPaletteProps, "closeOnSelect" | "className" | "classNames">;
+  CommandPalette: PickDefaults<CommandPaletteProps, "closeOnSelect" | "className" | "classNames">;
   /**
    * O `confirm()` e o "Descartar alterações?" do `Dialog`. O host do
    * `confirm()` só é montado pelo `KitProvider` da raiz: para chegar nele, os
    * padrões ficam nesse provider.
    */
-  Confirmation: Pick<ConfirmationProps, "className" | "classNames" | "slots">;
-  ContextMenu: Pick<ContextMenuProps, "className" | "classNames">;
-  Container: Pick<ContainerProps, "width" | "gutters" | "className">;
-  DataTable: Pick<
+  Confirmation: PickDefaults<ConfirmationProps, "className" | "classNames" | "slots">;
+  ContextMenu: PickDefaults<ContextMenuProps, "className" | "classNames">;
+  Container: PickDefaults<ContainerProps, "width" | "gutters" | "className">;
+  DataTable: PickDefaults<
     DataTableProps<never>,
     | "density"
     | "pageSizeOptions"
@@ -203,12 +215,15 @@ export interface KitComponentDefaults {
     | "slots"
   >;
   DateField: { classNames?: ClassNames<DateFieldPart> };
-  Dialog: Pick<
+  Dialog: PickDefaults<
     DialogProps,
     "size" | "mobile" | "fullscreen" | "closable" | "className" | "classNames"
   >;
-  Drawer: Pick<DrawerProps, "mode" | "expandOnHover" | "submenu" | "className" | "classNames">;
-  Field: Pick<FieldBoxStyle, "variant" | "density" | "rounded"> & {
+  Drawer: PickDefaults<
+    DrawerProps,
+    "mode" | "expandOnHover" | "submenu" | "className" | "classNames"
+  >;
+  Field: PickDefaults<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     /**
      * Marca no rótulo: `"required"` põe ` *` (decorativo, `aria-hidden`) nos
      * campos obrigatórios; `"optional"` põe ` (opcional)` no nome acessível dos
@@ -225,27 +240,33 @@ export interface KitComponentDefaults {
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
   /** O `validateOn` (quando o campo valida), além de `className` e `classNames`. */
-  FormBuilder: Pick<FormBuilderProps<z.ZodObject>, "validateOn" | "className" | "classNames">;
+  FormBuilder: PickDefaults<
+    FormBuilderProps<z.ZodObject>,
+    "validateOn" | "className" | "classNames"
+  >;
   /**
    * O `confirmOnClose`, o `size` e o `validateOn` do `FormDialog` (sem o
    * `validateOn`, vale o da chave `FormBuilder`); `className` e `classNames`
    * (as partes do `Dialog`) somam aos da chave `Dialog`.
    */
-  FormDialog: Pick<
+  FormDialog: PickDefaults<
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
-  List: Pick<ListProps<never>, "density" | "columns" | "empty" | "className" | "classNames">;
-  ListItem: Pick<ListItemProps, "density" | "className" | "classNames">;
-  Markdown: Pick<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
-  Metric: Pick<MetricProps, "className" | "classNames">;
+  List: PickDefaults<
+    ListProps<never>,
+    "density" | "columns" | "empty" | "className" | "classNames"
+  >;
+  ListItem: PickDefaults<ListItemProps, "density" | "className" | "classNames">;
+  Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
+  Metric: PickDefaults<MetricProps, "className" | "classNames">;
   /**
    * A navegação por config da `Drawer`. O `submenu` vale quando a `Drawer`
    * não recebe o dela (nem o tem na chave `Drawer`).
    */
-  NavList: Pick<NavListProps, "submenu" | "classNames">;
+  NavList: PickDefaults<NavListProps, "submenu" | "classNames">;
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
-  Page: Pick<
+  Page: PickDefaults<
     PageProps,
     | "headerVariant"
     | "width"
@@ -255,7 +276,7 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  Pagination: Pick<
+  Pagination: PickDefaults<
     PaginationProps,
     | "layout"
     | "siblings"
@@ -267,47 +288,72 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  Popover: Pick<PopoverProps, "offset" | "className" | "classNames">;
-  Progress: Pick<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
-  QueryState: Pick<
+  Popover: PickDefaults<PopoverProps, "offset" | "className" | "classNames">;
+  Progress: PickDefaults<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
+  QueryState: PickDefaults<
     QueryStateProps<never>,
     "empty" | "errorMessage" | "className" | "classNames" | "slots"
   >;
   RadioField: { classNames?: ClassNames<RadioFieldPart> };
-  Row: Pick<RowProps, "gap" | "className">;
-  Col: Pick<ColProps, "className">;
-  SaveBar: Pick<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
+  Row: PickDefaults<RowProps, "gap" | "className">;
+  Col: PickDefaults<ColProps, "className">;
+  SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
   SelectField: { classNames?: ClassNames<SelectFieldPart> };
   // `density` vale nos presets `table`, `list` e `card` (o tipo é o mesmo nos três).
-  Skeleton: Pick<SkeletonTableProps, "density" | "className" | "classNames">;
+  Skeleton: PickDefaults<SkeletonTableProps, "density" | "className" | "classNames">;
   SliderField: { classNames?: ClassNames<SliderFieldPart> };
-  SplitLayout: Pick<
+  SplitLayout: PickDefaults<
     SplitLayoutProps,
     "asideWidth" | "asideSide" | "stackBelow" | "stickyOffset" | "className" | "classNames"
   >;
-  Stack: Pick<StackProps, "gap" | "className">;
-  Stepper: Pick<
+  Stack: PickDefaults<StackProps, "gap" | "className">;
+  Stepper: PickDefaults<
     StepperProps,
     "layout" | "clickable" | "actions" | "keepMounted" | "className" | "classNames" | "slots"
   >;
   SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
-  TableFilters: Pick<
+  TableFilters: PickDefaults<
     TableFiltersProps<FieldValues>,
     "collapse" | "fieldColumns" | "className" | "classNames" | "slots"
   >;
-  Tabs: Pick<
+  Tabs: PickDefaults<
     TabsProps,
     "variant" | "keepMounted" | "direction" | "align" | "className" | "classNames" | "slots"
   >;
-  Toast: Pick<ToastOptions, "className" | "classNames">;
+  Toast: PickDefaults<ToastOptions, "className" | "classNames">;
   /**
    * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
    * (inclusive as dicas do primitivo); o `KitProvider` aninhado monta um
    * grupo próprio para a subárvore, com o `delay` dele.
    */
-  Tooltip: Pick<TooltipProps, "delay" | "align" | "className" | "classNames">;
-  TruncatedText: Pick<TruncatedTextProps, "className" | "classNames">;
+  Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
+  /**
+   * Tempos que a pessoa percebe, em ms. Valem para as peças do kit e para os
+   * hooks públicos. A instância vence (o `delay` do `useDebouncedCallback`, o
+   * `timeout` do `useCopy`); depois vem o `KitDefaults` mais interno.
+   */
+  Timing: {
+    /**
+     * Pausa na digitação antes de buscar ou filtrar: `useDebouncedValue` e
+     * `useDebouncedCallback` sem `delay`, a busca do `AutocompleteField` com
+     * `loadOptions`, o filtro de texto do `TableFilters` e o campo de busca
+     * (E5). Padrão 300.
+     */
+    debounce?: number;
+    /**
+     * Quanto o "feito" fica à vista: o sucesso do `Button` e do envio do
+     * `FormBuilder`, o `copied` do `useCopy` e o "Copiado" do `CodeBlock`.
+     * Padrão 2000.
+     */
+    success?: number;
+  };
+  TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
 }
+
+/** Padrão de `Timing.debounce`, em ms. */
+export const DEFAULT_DEBOUNCE_MS = 300;
+/** Padrão de `Timing.success`, em ms. */
+export const DEFAULT_SUCCESS_MS = 2000;
 
 export type KitComponentName = keyof KitComponentDefaults;
 
@@ -332,7 +378,8 @@ export type KitComponentName = keyof KitComponentDefaults;
  * peça só aceita em parte recebe o objeto só se todo valor dele couber. Os
  * `slots` substituem parte a parte, como as props de valor: vence o nível mais
  * específico que define a parte (`undefined` conta como não passado; `null`
- * é "sem conteúdo" e vence). A `global` não leva classes nem slots.
+ * é "sem conteúdo" e vence). Os `slotProps` somam subpeça a subpeça, pelas
+ * regras do `mergeSlotProps` (a instância por último). A `global` não leva classes nem slots.
  */
 export type KitDefaults = {
   global?: Partial<VocabularyDefaults>;
@@ -401,6 +448,7 @@ type KitComponentWithoutHide =
   | "SelectField"
   | "SliderField"
   | "SwitchField"
+  | "Timing"
   | "Toast"
   | "Tooltip";
 
@@ -537,6 +585,7 @@ const valueKeys: ValueKeys = {
   SwitchField: {},
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false, keepMounted: false, direction: false, align: false },
+  Timing: { debounce: false, success: false },
   Toast: {},
   Tooltip: { delay: false, align: false },
   TruncatedText: {},
@@ -557,7 +606,8 @@ export interface KitDefaultsProps {
  * formulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de
  * fora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele
  * não diz continua vindo de fora. As props de valor e os `slots` do nível
- * interno substituem os de fora; `className` e `classNames` somam às de fora
+ * interno substituem os de fora; os `slotProps` somam subpeça a subpeça, pelas
+ * regras do `mergeSlotProps`; `className` e `classNames` somam às de fora
  * (`Card: { classNames: { title: "…" } }` aqui e no `KitProvider` dão as
  * duas classes ao título), e a instância soma por último.
  */
@@ -586,7 +636,9 @@ export function KitDefaults({ value, children }: KitDefaultsProps) {
  * `className` e cada parte de `classNames` saem da soma pelo `cn` do kit,
  * de fora para dentro e por último a instância; parte `undefined` num nível
  * não apaga as dos outros. Cada parte de `slots` vem da instância ou, sem ela,
- * do nível mais interno que a define (`null` conta como definido).
+ * do nível mais interno que a define (`null` conta como definido). Os
+ * `slotProps` somam subpeça a subpeça, pelas regras do `mergeSlotProps`, de
+ * fora para dentro e por último a instância.
  *
  * Só as props de valor, as classes e os slots do componente são resolvidos; o resto
  * passa como veio. As props precisam aceitar os tipos de
@@ -640,6 +692,8 @@ export function useKitDefaults<
     if (classNames !== undefined) resolved.classNames = classNames;
     const slots = resolveSlots(levels, component, given.slots);
     if (slots !== undefined) resolved.slots = slots;
+    const slotProps = resolveSlotProps(levels, component, given.slotProps);
+    if (slotProps !== undefined) resolved.slotProps = slotProps;
   }
   if (hidden) {
     resolved.className = cn(resolved.className as string | undefined, hidden);
@@ -668,6 +722,27 @@ function resolveSlots(
     for (const [part, slot] of Object.entries(map)) {
       if (slot !== undefined) merged[part] = slot;
     }
+  }
+  return merged;
+}
+
+// Os `slotProps` dos níveis e da instância, subpeça a subpeça, pelas regras do
+// `mergeSlotProps` (de fora para dentro, a instância por último). Sem
+// `slotProps` em nenhum nível, devolve os da instância como vieram.
+function resolveSlotProps(
+  levels: readonly KitDefaults[],
+  component: KitComponentName,
+  given: unknown,
+): Record<string, unknown> | undefined {
+  const maps = [...ownValues(levels, component, "slotProps"), given].filter(
+    (value): value is Record<string, object | undefined> =>
+      typeof value === "object" && value !== null,
+  );
+  if (maps.length === 0) return undefined;
+  if (maps.length === 1 && maps[0] === given) return maps[0];
+  const merged: Record<string, unknown> = {};
+  for (const piece of new Set(maps.flatMap((map) => Object.keys(map)))) {
+    merged[piece] = mergeSlotProps(...maps.map((map) => map[piece]));
   }
   return merged;
 }
