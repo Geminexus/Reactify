@@ -183,6 +183,8 @@ describe("Drawer temporária", () => {
     await user.click(screen.getByRole("button", { name: "Sair" }));
 
     expect(onSelect).not.toHaveBeenCalled();
+    // O fechamento é assíncrono (animação de saída): espera um tempo antes de afirmar.
+    await new Promise((resolve) => setTimeout(resolve, 400));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 

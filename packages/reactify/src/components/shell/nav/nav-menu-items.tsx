@@ -1,7 +1,6 @@
 import { useId, type PointerEventHandler, type ReactElement, type ReactNode } from "react";
 
 import { ReasonTooltip } from "../../actions/button/button-parts";
-import { Tooltip } from "../../overlay/tooltip/tooltip";
 
 import {
   DropdownMenuItem,
@@ -87,18 +86,19 @@ export function ItemTip({
   collapsed?: boolean;
   children: ReactElement;
 }) {
-  if (reason !== undefined) {
-    // No rail o rótulo não aparece: a dica o traz junto do motivo.
-    return (
-      <ReasonTooltip reason={collapsed && railText ? `${railText}: ${reason}` : reason}>
-        {children as ReactElement<ItemTipChild>}
-      </ReasonTooltip>
-    );
-  }
+  // Um invólucro só: a dica liga e desliga sem recriar o elemento (o foco fica).
+  // No rail o rótulo não aparece: a dica o traz junto do motivo.
+  const text =
+    reason !== undefined ? (collapsed && railText ? `${railText}: ${reason}` : reason) : railText;
   return (
-    <Tooltip content={railText} side="right" disabled={!collapsed}>
-      {children}
-    </Tooltip>
+    <ReasonTooltip
+      reason={text ?? ""}
+      side="right"
+      disabled={text === undefined || (reason === undefined && !collapsed)}
+      touch={reason !== undefined}
+    >
+      {children as ReactElement<ItemTipChild>}
+    </ReasonTooltip>
   );
 }
 
