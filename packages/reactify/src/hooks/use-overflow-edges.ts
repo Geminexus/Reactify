@@ -76,12 +76,18 @@ function scrollPaddingPx(value: string): number {
 export function revealInline(scroller: HTMLElement, target: HTMLElement): void {
   if (!overflowsInline(scroller)) return;
   const style = getComputedStyle(scroller);
-  const marginStart = scrollPaddingPx(style.scrollPaddingInlineStart);
-  const marginEnd = scrollPaddingPx(style.scrollPaddingInlineEnd);
+  // Em RTL o início lógico é a direita: troca os lados para a margem física.
+  const rtl = style.direction === "rtl";
+  const marginLeft = scrollPaddingPx(
+    rtl ? style.scrollPaddingInlineEnd : style.scrollPaddingInlineStart,
+  );
+  const marginRight = scrollPaddingPx(
+    rtl ? style.scrollPaddingInlineStart : style.scrollPaddingInlineEnd,
+  );
   const view = scroller.getBoundingClientRect();
   const item = target.getBoundingClientRect();
-  const hiddenBefore = view.left + marginStart - item.left;
-  const hiddenAfter = item.right - (view.right - marginEnd);
+  const hiddenBefore = view.left + marginLeft - item.left;
+  const hiddenAfter = item.right - (view.right - marginRight);
   if (hiddenBefore > 0) scroller.scrollBy({ left: -hiddenBefore });
   else if (hiddenAfter > 0) scroller.scrollBy({ left: hiddenAfter });
 }
