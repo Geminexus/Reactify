@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 
 import { matchActivePath } from "../../../lib/active-path";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -227,7 +227,7 @@ export function Tabs(allProps: TabsProps) {
   // Na montagem e a cada troca (clique, teclado ou `value` de fora), a aba
   // ativa entra na vista rolando só a lista: o `scrollIntoView` rolaria a
   // página e deixaria a aba sob a `AppBar`.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!list) return;
     const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (active) revealInline(list, active);

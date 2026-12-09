@@ -134,10 +134,46 @@ describe("Tabs", () => {
     await user.click(screen.getByRole("tab", { name: "Histórico" }));
 
     expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: 600 - 390 });
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 210 });
     expect(scrollBy.mock.contexts.at(-1)).toBe(
       screen.getByRole("tablist", { name: "Seções do pedido" }),
     );
+  });
+
+  it("a margem vem do scroll-padding-inline-end computado da lista", () => {
+    stubListMetrics({ clientWidth: 390, scrollWidth: 800 });
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    const real = window.getComputedStyle;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+      const style = real(element, pseudo);
+      return new Proxy(style, {
+        get: (target, key) =>
+          key === "scrollPaddingInlineEnd" ? "24px" : Reflect.get(target, key),
+      });
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      const selected = this.getAttribute("aria-selected") === "true";
+      const [left, right] =
+        this.getAttribute("role") === "tablist" ? [0, 390] : selected ? [500, 600] : [0, 100];
+      return {
+        left,
+        right,
+        top: 0,
+        bottom: 0,
+        width: right - left,
+        height: 0,
+        x: left,
+        y: 0,
+        toJSON() {},
+      };
+    });
+
+    render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
+
+    expect(scrollBy).toHaveBeenCalledWith({ left: 234 });
   });
 
   it("revela a aba ativa na montagem, sem scrollIntoView", () => {
