@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KitProvider } from "../../../lib/kit-provider";
 import { Toaster as ToasterPrimitive } from "../../../primitives/sonner";
+import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
+import { toasterOffset } from "../../../lib/toaster-host";
 import { toast, Toaster } from "./toast";
 
 // A checagem de "sem host" espera um tick depois da chamada; o teste a espera.
@@ -20,6 +22,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   act(() => {
     toast.dismiss();
   });
@@ -70,5 +73,67 @@ describe("toast e o host montado", () => {
     expect(spy.mock.calls[0]?.[0]).toMatch(/KitProvider já monta o Toaster/);
     // Um só host de toasts na árvore (o do provider).
     expect(document.querySelectorAll("section[aria-label^='Notificações']")).toHaveLength(1);
+  });
+});
+
+describe("toasterOffset", () => {
+  const shell = (side: string, safe: string, value: string) =>
+    `calc(var(--shell-${side}, env(safe-area-inset-${safe}, 0px)) + ${value})`;
+
+  it("sem valor usa o padrão nos quatro lados, somado à casca", () => {
+    expect(toasterOffset(undefined, 24)).toEqual({
+      top: shell("top", "top", "24px"),
+      right: shell("right", "right", "24px"),
+      bottom: shell("bottom", "bottom", "24px"),
+      left: shell("left", "left", "24px"),
+    });
+  });
+
+  it("número vira px e texto passa como está", () => {
+    expect(toasterOffset(8, 24).bottom).toBe(shell("bottom", "bottom", "8px"));
+    expect(toasterOffset("2rem", 24).top).toBe(shell("top", "top", "2rem"));
+  });
+
+  it("objeto parcial completa os lados ausentes com o padrão", () => {
+    const result = toasterOffset({ bottom: 40 }, 16);
+    expect(result.bottom).toBe(shell("bottom", "bottom", "40px"));
+    expect(result.top).toBe(shell("top", "top", "16px"));
+  });
+});
+
+describe("Toaster position por breakpoint", () => {
+  const setWidth = (width: number) => stubMatchMedia((query) => matchesWidth(query, width));
+
+  it("resolve o lado pela largura da tela", async () => {
+    setWidth(1400);
+    const { container } = render(
+      <KitProvider toaster={false}>
+        <Toaster position={{ base: "bottom-center", md: "top-center" }} />
+      </KitProvider>,
+    );
+    act(() => {
+      toast("Pedido arquivado");
+    });
+    await settle();
+    expect(document.querySelector("ol[data-sonner-toaster]")?.getAttribute("data-y-position")).toBe(
+      "top",
+    );
+    container.remove();
+  });
+
+  it("abaixo do breakpoint vale o base", async () => {
+    setWidth(400);
+    render(
+      <KitProvider toaster={false}>
+        <Toaster position={{ base: "bottom-center", md: "top-center" }} />
+      </KitProvider>,
+    );
+    act(() => {
+      toast("Pedido arquivado");
+    });
+    await settle();
+    expect(document.querySelector("ol[data-sonner-toaster]")?.getAttribute("data-y-position")).toBe(
+      "bottom",
+    );
   });
 });
