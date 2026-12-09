@@ -196,8 +196,6 @@ describe("Skeleton presets list e card: densidade da subárvore", () => {
       </div>,
     );
 
-    expect(document.querySelector("tbody + * > div, .hidden > div")).toHaveClass(
-      "p-(--density-block-padding)",
-    );
+    expect(document.querySelector(".hidden > div")).toHaveClass("p-(--density-block-padding)");
   });
 });

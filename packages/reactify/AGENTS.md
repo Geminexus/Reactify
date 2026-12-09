@@ -146,8 +146,8 @@ useKitPreferences()`; `setPreference("size", "large")` (`"small"`,
   `data-kit-density` do `<html>`). Sem prop nem `KitDefaults`, seguem a
   densidade da subárvore os campos com moldura, `Card`, `List` e `ListItem`,
   `DataTable`, `Chip` e `ChipGroup`, `Alert`, `Pagination`, `ButtonToggle` e o
-  `Skeleton preset="table"`; a `List` em linhas, sem densidade nenhuma, fica
-  no `comfortable`. Só os `Skeleton` `list` e `card` ficam no `default`.
+  `Skeleton` (`table`, `list` e `card`); a `List` em linhas, sem densidade
+  nenhuma, fica no `comfortable`.
 - **Riscos**: redefinir `--spacing` muda o layout do app medido em px fixo
   (o `p-4` do app cresce junto); o estilo inline que o `createKit` escreve no
   `<html>` (`--brand` etc.) vence o `:root` do app, então misture os dois
@@ -204,6 +204,28 @@ inteira do `createKit`) só a parte visual vai ao script; a chave, os padrões e
 o breakpoint saem de `preferences` e `display`, e a opção explícita vence;
 com `preferences.value` controlado o script não lê o armazenamento. Use a
 mesma chave do provider e marque o `<html>` com `suppressHydrationWarning`.
+
+**CSP estrita.** O kit roda com `script-src 'self'` e `style-src 'self'`.
+
+- O CSS de terceiros (sonner e Base UI) já vem no `theme.css`. O sonner
+  ainda tenta injetar um `<style>` ao carregar. A CSP o barra com um erro no
+  console (e um relatório, se houver `report-to`), sem efeito na tela.
+- Passe o `nonce` da requisição ao provider (`<KitProvider nonce={nonce}>`):
+  ele chega aos scripts do Base UI e ao `KitScript` de dentro do provider. Não
+  monte um `CSPProvider` do Base UI por fora: o do kit o substitui. O `nonce`
+  dos scripts do próprio React vai no `renderToReadableStream` do app.
+- SPA (render só no cliente): nada mais.
+- SSR ou pré-render: o HTML traz `style="…"` (inputs escondidos do Base UI,
+  variáveis do kit, cores do realce), que a hidratação não reaplica. Libere só
+  os atributos: `style-src-attr 'unsafe-inline'`. `<style>` e scripts seguem
+  barrados.
+- Zod sem `unsafe-eval`: `z.config({ jitless: true })` no bootstrap evita o
+  teste de `new Function` que gera o relatório.
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-…';
+  style-src 'self'; style-src-attr 'unsafe-inline'
+```
 
 ### `KitProvider`
 
@@ -263,6 +285,8 @@ shell, ponha o `Page` direto no corpo da rota. Props:
   da pessoa (seção anterior);
 - `toaster`: config do `Toaster` que o provider monta; `false` não monta, e
   aí o app monta o dele;
+- `nonce`: o `nonce` da CSP da requisição, para os scripts do Base UI e o
+  `KitScript` de dentro (só o da raiz vale; ver "CSP estrita");
 - `defaults`: `KitDefaults` (abaixo); `icons`: ícones por papel (abaixo);
   `theme` e `themeStorageKey`: o tema inicial e a chave gravada.
 
