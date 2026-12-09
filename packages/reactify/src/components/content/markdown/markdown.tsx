@@ -132,8 +132,8 @@ export interface MarkdownProps extends KitCommonProps {
   /**
    * Classes por elemento (`MarkdownPart`), somadas às do padrão. Em
    * `codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na
-   * `<table>`, e em `tableFrame`, na moldura com rolagem que a envolve; a imagem de fora, que vira
-   * link, recebe as de `a`.
+   * `<table>`, e em `tableFrame`, na moldura com rolagem que a envolve; a
+   * imagem de fora, que vira link, recebe as de `a`.
    */
   classNames?: ClassNames<MarkdownPart>;
   /**
