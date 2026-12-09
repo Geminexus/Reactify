@@ -1694,9 +1694,20 @@ celular, passe
   `["cpf", "cnpj", "phone", "cep"]`, os mesmos nomes do `mask` do campo;
 - formatadores: `formatNumber`, `formatDate`, `formatBytes`, `formatCount`,
   `formatMoney`, `compareText`; `useFormat` (já ligado ao `locale` e à
-  `currency` do provider). `toLocalDate(valor)` aceita `Date`, timestamp ou
+  `currency` do provider). `formatPlural(contagem, formas, locale)` (e
+  `useFormat().formatPlural`) escolhe a forma de `PluralForms` (`one`,
+  `other`, `#` vira a contagem); em português o `Intl` põe o 0 em `one`
+  ("0 pedido"), então passe a chave `0` quando pode ser zero. `toLocalDate(valor)` aceita `Date`, timestamp ou
   texto ISO 8601: `yyyy-MM-dd` vira a meia-noite local (não UTC), e outro
   texto dá `undefined`;
+- espera da digitação: `useDebouncedValue(valor, delay?)` e
+  `useDebouncedCallback(fn, delay?)` (com `cancel` e `flush`); sem `delay`,
+  vale `Timing.debounce` do `KitDefaults`;
+- `useAnnounce()`: devolve `announce(texto, politeness?)`, que fala ao leitor
+  de tela pela região viva única que o `KitProvider` monta;
+- `slotProps` e `mergeSlotProps(...camadas)` (de `lib/customization`): as
+  props de cada subpeça; as camadas se somam (`className`, `on…` e `ref`
+  compõem, o resto vence a mais forte);
 - dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
   `dateInputFormat`, `formatDateInput`, `parseDateInput`;
 - breakpoints de tela e de contêiner: `useDisplay`, `useBreakpoint`,
@@ -1753,7 +1764,8 @@ celular, passe
   (na `DataTable`, ao contrário, a chave sem coluna é ignorada).
   `manual: true` só guarda o estado (página do servidor, com `total`), sem
   corrigir a página. Declare `fields` e as opções fora do render. O tamanho padrão vem do
-  `KitDefaults` (`Collection: { pageSize }`, padrão 10). Sem React, as
+  `KitDefaults` (`Collection: { pageSize }`, padrão 10; `Timing: { debounce }`,
+  padrão 300 ms, para os hooks de espera). Sem React, as
   funções puras `filterItems`, `searchItems`, `sortItems`, `paginateItems` e
   `queryItems` recebem o `locale`;
 

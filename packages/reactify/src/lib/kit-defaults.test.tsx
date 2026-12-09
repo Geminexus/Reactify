@@ -748,6 +748,18 @@ describe("slotProps nos padrões", () => {
     expect(resolveSlotProps(given, tree({ Card: { variant: "flat" } }))).toBe(given);
   });
 
+  it("mantém a referência de slotProps resolvida entre renders", () => {
+    const wrapper = tree({ Card: { slotProps: { pagination: { className: "p-2" } } } } as never);
+    const given = { pagination: { className: "mb-2" } };
+    const { result, rerender } = renderHook(
+      () => useKitDefaults("Card", { slotProps: given } as Record<string, unknown>),
+      { wrapper },
+    );
+    const first = result.current.slotProps;
+    rerender();
+    expect(result.current.slotProps).toBe(first);
+  });
+
   it("lê a chave Timing como padrão", () => {
     const wrapper = tree({ Timing: { debounce: 500 } }, { Timing: { success: 1000 } });
     const resolved = renderHook(() => useKitDefaults("Timing", {}), { wrapper }).result.current;
