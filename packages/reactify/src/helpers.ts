@@ -4,7 +4,8 @@
  * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
  * máscaras, regras de validação, mapa de erros do Zod, formatação, breakpoints de
  * tela e de contêiner, animação de lista e o motor de dados (filtro, busca,
- * ordem e página), anúncio ao leitor de tela, espera da digitação e plural.
+ * ordem e página), anúncio ao leitor de tela, espera da digitação, plural e a
+ * geometria da casca.
  * Todo o resto de `lib/` e `hooks/` é interno ao kit e pode mudar sem aviso,
  * exceto os `lib/…` de setup. Exceção deste ponto único: as funções do
  * formato de customização (`renderSlot`, `resolvePartClass`,
@@ -74,6 +75,8 @@ export {
 } from "./lib/use-container-display";
 export type { ContainerDisplay, ElementSize, ElementTarget } from "./lib/use-container-display";
 export { listItemPresence } from "./lib/presence";
+export { useShellGeometry } from "./lib/shell-geometry";
+export type { ShellGeometry, ShellInsets, ShellScrollMode } from "./lib/shell-geometry";
 export { findActiveNavId } from "./components/shell/nav/nav";
 export { errorStatus, errorDetail } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";

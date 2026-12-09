@@ -418,6 +418,7 @@ describe("fronteira do pacote (dist)", () => {
       "foundations/focus.css",
       "foundations/motion.css",
       "foundations/scale.css",
+      "foundations/shell.css",
       "foundations/tokens.css",
       "styles/theme.css",
     ]);
@@ -432,6 +433,7 @@ describe("fronteira do pacote (dist)", () => {
     expect(theme).toContain("@custom-variant data-open");
     expect(theme).toContain("@property --tw-animation-delay");
     expect(theme).toContain('@import "../foundations/tokens.css";');
+    expect(theme).toContain('@import "../foundations/shell.css";');
     // O `@source` do `dist` inteiro vem do próprio arquivo: o app não escreve caminho.
     expect(theme).toContain('@source "../";');
   });

@@ -11,16 +11,21 @@ import {
 
 import {
   AppShellContext,
+  useAppShell,
   type AppShellScroll,
   type AppShellState,
   type AppShellVariant,
 } from "./app-shell-context";
-import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { useShellMain } from "./use-shell-main";
 import type { KitBreakpoint } from "../../../lib/breakpoints";
 import { observeResize, useElementMeasure } from "../../../lib/resize-store";
+import {
+  BOTTOM_NAV_INSET,
+  ShellRegionContext,
+  usePublishShellGeometry,
+} from "../../../lib/shell-geometry";
 import { useBreakpoint } from "../../../lib/use-display";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -234,9 +239,18 @@ const layoutClass: Record<AppShellLayout, string> = {
  * `mobileNav`. A raiz expõe `--shell-sticky-top` (altura da app bar presa) e
  * `--shell-sticky-bottom` (a folga da `mobileNav`), `0px` quando o `main`
  * rola: o cabeçalho preso da `Page`, a `SaveBar`, o rodapé da `DataTable` e o
- * `SplitLayout` os somam ao próprio `sticky`. `layout`, `mobileBreakpoint`,
- * `scroll`, `className` e `classNames` aceitam padrão pelo `KitDefaults`
- * (chave `AppShell`).
+ * `SplitLayout` os somam ao próprio `sticky`.
+ *
+ * A casca publica a geometria da página no `<html>`: `--shell-top` (a faixa
+ * da região `appBar`) e `--shell-bottom` (o rodapé preso, só com o `main`
+ * rolando, mais a folga da `mobileNav` à vista), cada uma no mínimo a área
+ * segura do aparelho, que portais e o `Toaster` herdam; o `useShellGeometry()`
+ * dá os mesmos números, quem rola e o `scrollToTop`. Uma casca dentro de
+ * outra não publica; entre cascas irmãs vale a última montada, e desmontá-la
+ * devolve a anterior.
+ *
+ * `layout`, `mobileBreakpoint`, `scroll`, `className` e `classNames` aceitam
+ * padrão pelo `KitDefaults` (chave `AppShell`).
  */
 export function AppShell(allProps: AppShellProps) {
   const {
@@ -260,6 +274,9 @@ export function AppShell(allProps: AppShellProps) {
     ...rest
   } = useKitDefaults("AppShell", allProps);
   const { messages, currentPath, display } = useKit();
+  // Casca dentro de outra (há contexto de casca em volta): é uma prévia, e a
+  // geometria dela não é a da tela. Só a de fora publica.
+  const nested = useAppShell() !== null;
   // A prop vence o `KitDefaults`, que vence o breakpoint do `KitProvider`.
   const mobileBreakpoint = ownBreakpoint ?? display.mobileBreakpoint;
   // Os próprios `nav` e `activeId` da casca: o `useNavActive` não lê o shell
@@ -286,6 +303,7 @@ export function AppShell(allProps: AppShellProps) {
     documentScroll,
   );
   const [appBarElement, setAppBarElement] = useState<HTMLElement | null>(null);
+  const [footerElement, setFooterElement] = useState<HTMLElement | null>(null);
   useMainHeight(mainElement, documentScroll);
   const appBarHeight = useElementHeight(appBarElement, documentScroll);
   const [open, setOpen] = useState(false);
@@ -350,6 +368,14 @@ export function AppShell(allProps: AppShellProps) {
   );
   const showMobileNav = isMobile && hasContent(mobileNav);
   const bottomInset = showMobileNav ? BOTTOM_NAV_INSET : "0px";
+  usePublishShellGeometry({
+    enabled: !nested,
+    scrollMode,
+    main: mainElement,
+    appBar: appBarElement,
+    footer: footerElement,
+    mobileNavVisible: showMobileNav,
+  });
   const rootStyle = {
     ...style,
     [INSET_VAR]: bottomInset,
@@ -403,7 +429,7 @@ export function AppShell(allProps: AppShellProps) {
               classNames?.appBar,
             )}
           >
-            {appBar}
+            <ShellRegionContext.Provider value="appBar">{appBar}</ShellRegionContext.Provider>
           </div>
         )}
         {/* `empty:p-0`: a região sem nada no grid (a permanente escondida, a
@@ -447,13 +473,14 @@ export function AppShell(allProps: AppShellProps) {
         )}
         {hasContent(footer) && (
           <div
+            ref={setFooterElement}
             className={cn(
               "min-w-0 [grid-area:footer]",
               inset && "p-1 text-meta text-muted-foreground",
               classNames?.footer,
             )}
           >
-            {footer}
+            <ShellRegionContext.Provider value="footer">{footer}</ShellRegionContext.Provider>
           </div>
         )}
         {showMobileNav && (
@@ -462,7 +489,7 @@ export function AppShell(allProps: AppShellProps) {
           // fixa; a caixa segue fixa para valer com uma `mobileNav` qualquer e
           // para `classNames.mobileNav` mover a posição e o `z-index`.
           <div className={cn("fixed inset-x-0 bottom-0 z-30", classNames?.mobileNav)}>
-            {mobileNav}
+            <ShellRegionContext.Provider value="mobileNav">{mobileNav}</ShellRegionContext.Provider>
           </div>
         )}
       </div>

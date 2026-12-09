@@ -79,9 +79,9 @@ export interface AppShellState {
   scroll: AppShellScroll;
   /**
    * O `<main>` da casca (`null` antes de montar), sempre o elemento, para
-   * medir o conteúdo. Com `scroll === "document"` ele não rola: para rolar ou
-   * observar, use a janela (`window.scrollTo`, `IntersectionObserver` com
-   * `root: null`).
+   * medir o conteúdo. Com `scroll === "document"` ele não rola. Para rolar ou
+   * observar, use o `scroller` do `useShellGeometry()` (o `main` quando é ele
+   * que rola, `null` quando é a tela) e o `scrollToTop` dele.
    */
   mainRef: RefObject<HTMLElement | null>;
 }
