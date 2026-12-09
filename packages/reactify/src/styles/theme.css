@@ -21,6 +21,9 @@
 @import "../foundations/density.css";
 /* Utilitários de movimento por tipo de peça (`motion-pop`, `motion-dialog`...). */
 @import "../foundations/motion.css";
+/* Geometria da casca no `:root` (`--shell-top`, `--shell-bottom`...) e a sonda
+   do `useShellGeometry()`. */
+@import "../foundations/shell.css";
 /* Foco visível do kit (`focus-outline`, `-inset`, `-flush`). */
 @import "../foundations/focus.css";
 /* Onde o Tailwind do app procura as classes do kit: a pasta acima de `styles`,

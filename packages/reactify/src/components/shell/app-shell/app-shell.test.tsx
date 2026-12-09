@@ -8,10 +8,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppShell, type AppShellProps } from "./app-shell";
 import { useAppShell } from "./app-shell-context";
 import { AppBar } from "../app-bar/app-bar";
-import { BOTTOM_NAV_INSET, BottomNav } from "../bottom-nav/bottom-nav";
+import { BottomNav } from "../bottom-nav/bottom-nav";
 import { Drawer } from "../drawer/drawer";
 import type { NavConfig } from "../nav/nav";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
+import { BOTTOM_NAV_INSET } from "../../../lib/shell-geometry";
 import { stubMatchMedia } from "../../../test/match-media";
 
 const nav: NavConfig = [

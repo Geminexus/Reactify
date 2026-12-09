@@ -61,12 +61,6 @@ export const bottomNavStates = [
   { part: "item", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
 ] as const satisfies readonly StateAttribute<BottomNavPart>[];
 
-/**
- * Folga que a barra inferior ocupa (altura da pílula, margem e a área segura
- * do aparelho). O `AppShell` a reserva no fim do conteúdo.
- */
-export const BOTTOM_NAV_INSET = "calc(var(--spacing) * 20 + env(safe-area-inset-bottom))";
-
 export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">, KitCommonProps {
   /**
    * A mesma config da Drawer: entram os links com `mobile: true`. Sem ela, a

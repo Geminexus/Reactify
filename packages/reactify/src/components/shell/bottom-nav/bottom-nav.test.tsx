@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { FileTextIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 
-import { BOTTOM_NAV_INSET, BottomNav } from "./bottom-nav";
+import { BottomNav } from "./bottom-nav";
 import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
@@ -340,9 +340,5 @@ describe("BottomNav", () => {
     unmount();
     setup(<BottomNav itemProps={own} />, state);
     expect(screen.getAllByTestId("da-peca")).toHaveLength(2);
-  });
-
-  it("exporta a folga que o shell reserva", () => {
-    expect(BOTTOM_NAV_INSET).toBe("calc(var(--spacing) * 20 + env(safe-area-inset-bottom))");
   });
 });

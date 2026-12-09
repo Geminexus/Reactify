@@ -1,0 +1,37 @@
+/*
+ * Geometria da casca no `:root`: o que cobre cada borda da tela, para o que é
+ * `fixed` ou vai para portal (toast, popover, menu).
+ *
+ * - `--shell-top`: a app bar da casca (com a margem do `inset`) ou a área
+ *   segura do topo, o que for maior.
+ * - `--shell-bottom`: o rodapé preso e a folga da `mobileNav`, ou a área
+ *   segura de baixo, o que for maior.
+ * - `--shell-left` e `--shell-right`: a área segura das laterais.
+ *
+ * Os valores abaixo são os padrões sem casca (só a área segura), com
+ * especificidade zero. O `AppShell` dono escreve `--shell-top` e
+ * `--shell-bottom` inline no `<html>` ao montar (nunca no servidor). Para JS,
+ * os mesmos números saem do `useShellGeometry()`.
+ */
+:where(:root) {
+  --shell-top: env(safe-area-inset-top, 0px);
+  --shell-bottom: env(safe-area-inset-bottom, 0px);
+  --shell-left: env(safe-area-inset-left, 0px);
+  --shell-right: env(safe-area-inset-right, 0px);
+  /* Com o documento rolando, âncora, `scrollIntoView` e foco por Tab param
+     abaixo da app bar presa e acima da `BottomNav`. Com o `main` rolando, o
+     `<html>` não rola e a regra não tem efeito. */
+  scroll-padding-top: var(--shell-top);
+  scroll-padding-bottom: var(--shell-bottom);
+}
+
+/* A sonda do `useShellGeometry()`: a área livre da tela, com as quatro
+   `--shell-*` no `padding`. O store a cria no `body` e lê o `padding`
+   computado; CSS e JS leem a mesma fonte. */
+.kit-viewport-probe {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: var(--shell-top) var(--shell-right) var(--shell-bottom) var(--shell-left);
+}
