@@ -1,6 +1,6 @@
 import { createContext, useContext, type RefObject } from "react";
 
-import type { NavConfig } from "../nav/nav";
+import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
@@ -67,6 +67,11 @@ export interface AppShellState {
    * da `nav` cujo `href` casa o `currentPath` do `KitProvider`.
    */
   activeId: string | undefined;
+  /**
+   * O `itemProps` da `nav` do shell (`AppShell.navItemProps`): a `Drawer` e a
+   * `BottomNav` sem `nav` própria o leem. Opcional para quem monta o estado à mão.
+   */
+  navItemProps?: NavItemPropsFn | undefined;
   /**
    * Quem rola a página agora, com o mesmo valor do `data-scroll` da raiz:
    * `"document"` só no celular com `scroll="document"`; senão, `"main"`.

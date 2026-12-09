@@ -2,20 +2,26 @@ import { useMemo } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import { useKit } from "../../../lib/kit-provider";
-import { findActiveNavId, type NavConfig } from "./nav";
+import { findActiveNavId, type NavConfig, type NavItemPropsFn } from "./nav";
 
 /**
  * Resolve a `nav` e o item ativo de uma peça de navegação (Drawer, BottomNav).
  * A `nav` é a própria ou a do `AppShell`. O `activeId` é o próprio; senão, o
  * do `AppShell` (só quando a peça usa a `nav` dele); senão o item cujo `href`
- * casa o `currentPath` do `KitProvider`. Com `useShellNav: false`, a peça
- * nunca lê a `nav` nem o `activeId` do shell.
+ * casa o `currentPath` do `KitProvider`. O `itemProps` é o próprio; senão, o
+ * `navItemProps` do `AppShell` (só quando a peça usa a `nav` dele). Com
+ * `useShellNav: false`, a peça nunca lê a `nav`, o `activeId` nem o
+ * `navItemProps` do shell.
  */
 export function useNavActive(
   nav?: NavConfig,
   activeId?: string,
-  { useShellNav = true }: { useShellNav?: boolean } = {},
-): { nav: NavConfig | undefined; activeId: string | undefined } {
+  { useShellNav = true, itemProps }: { useShellNav?: boolean; itemProps?: NavItemPropsFn } = {},
+): {
+  nav: NavConfig | undefined;
+  activeId: string | undefined;
+  itemProps: NavItemPropsFn | undefined;
+} {
   const shell = useAppShell();
   const { currentPath } = useKit();
   const fromShell = nav === undefined && useShellNav && shell !== null;
@@ -28,5 +34,9 @@ export function useNavActive(
         : undefined,
     [resolvedNav, currentPath],
   );
-  return { nav: resolvedNav, activeId: activeId ?? shellActiveId ?? byPath };
+  return {
+    nav: resolvedNav,
+    activeId: activeId ?? shellActiveId ?? byPath,
+    itemProps: itemProps ?? (fromShell ? shell.navItemProps : undefined),
+  };
 }
