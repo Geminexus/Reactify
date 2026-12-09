@@ -442,7 +442,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Tooltip` | Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
-| `useShellGeometry` | A casca restaura a rolagem do `main` no voltar e no avançar (`restoreScroll`, padrão `true`); `useShellGeometry()` dá `scrollToTop()` e as bordas cobertas, e o CSS fixo do app usa `var(--shell-top)` e `var(--shell-bottom)` para não cobrir a barra. | `@geminexus/reactify` |
+| `useShellGeometry` | Devolve `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave; instantâneo com movimento reduzido). Serve a quem rola ou posiciona algo por conta própria: rolar ao topo, medir o que a casca cobre. | `@geminexus/reactify` |
 
 ### Exemplo mínimo por peça
 
@@ -1847,7 +1847,9 @@ celular, passe
   />;
   ```
 
-- `listItemPresence`.
+- `listItemPresence`;
+- `useInView(alvo, { rootMargin, threshold, once, enabled, onChange })`: se o elemento está na área visível do rolador da casca (o `main`, ou a tela fora dela). Renderiza só quando vira, e alvos com as mesmas opções dividem um observer. É a base da rolagem infinita da `List`;
+- `useShellGeometry()`: `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave, instantâneo com movimento reduzido). Os mesmos números estão no CSS como `--shell-top`, `--shell-bottom`, `--shell-left` e `--shell-right`.
 
 O resto do pacote que não está nos subcaminhos acima é interno.
 
@@ -1971,10 +1973,22 @@ com drawer `start`, ele avisa no console em desenvolvimento). O
 
 ### Rolagem e variáveis CSS do `AppShell`
 
-Ao trocar de página, o conteúdo volta ao topo: a chave é o `scrollKey`
-(padrão: o `currentPath` sem `?query` nem `#hash`, então paginar ou filtrar
-não rola). Passe um `scrollKey` próprio para rolar por query; `null` desliga.
+Ao trocar de página, a chave é o `scrollKey` (padrão: o `currentPath` sem
+`?query` nem `#hash`, então paginar ou filtrar não rola). Passe um `scrollKey`
+próprio para rolar por query; `null` desliga. Com `restoreScroll` (padrão
+`true`), voltar e avançar no histórico restauram a posição do `main` guardada
+por `scrollKey`, e a navegação nova vai ao topo; a troca é instantânea. As
+posições vivem enquanto o `AppShell` vive: remontá-lo por página as perde.
+Com o documento rolando no celular, voltar e avançar ficam com o navegador, e
+só a navegação nova vai ao topo. `restoreScroll={false}` volta ao antigo (toda
+troca de `scrollKey` vai ao topo).
 A raiz expõe quem rola no `data-scroll` (`main` ou `document`, o `appShellStates`).
+
+A casca também publica a geometria no `:root`: `--shell-top`, `--shell-bottom`,
+`--shell-left` e `--shell-right` (o que ela cobre, em px, já com a área segura),
+para CSS `fixed` ou em portal não cobrir a barra, e define o `scroll-padding`
+do `:root` para âncoras. Para a área segura, o app declara `viewport-fit=cover`
+no `viewport`. Em JS, `useShellGeometry()` dá os mesmos números.
 
 Por padrão (`scroll="main"`) a raiz fica na altura da tela e só o `main` rola.
 Com `scroll="document"`, abaixo do `mobileBreakpoint` quem rola é o

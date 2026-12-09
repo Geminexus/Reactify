@@ -160,7 +160,7 @@ export default defineComponentDoc({
       },
       {
         title: "Rolagem infinita",
-        text: "`hasMore` e `onEndReached` carregam o resto conforme a pessoa rola: o kit chama `onEndReached` quando o fim chega a meia altura do rolador (o `main` da casca; fora dela, a tela), no máximo uma vez por estado. `loadingMore` desenha o esqueleto no fim, e `loadMoreError` troca o esqueleto pelo aviso com **Tentar de novo**, que chama `onEndReached`. Sem mais itens, `endLabel` (padrão: `messages.listEnd`; `false` some) fecha a lista. Aqui cada parte leva 1,2 s e a 2ª falha uma vez.",
+        text: "`hasMore` e `onEndReached` carregam o resto conforme a pessoa rola: o kit chama `onEndReached` quando o fim chega a meia altura do rolador (o `main` da casca; fora dela, a tela), no máximo uma vez por estado. Num rolador próprio (painel com rolagem, `Dialog`), a lista carrega quando o fim aparece, sem antecipar. `loadingMore` desenha o esqueleto no fim, e `loadMoreError` troca o esqueleto pelo aviso com **Tentar de novo**, que chama `onEndReached`. Sem mais itens, `endLabel` (padrão: `messages.listEnd`; `false` some) fecha a lista. Aqui cada parte leva 1,2 s e a 2ª falha uma vez.",
         example: exampleRef(
           "list-rolagem-infinita",
           { "rolagem-infinita.tsx": rolagemInfinita },

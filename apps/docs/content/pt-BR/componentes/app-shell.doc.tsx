@@ -113,7 +113,7 @@ export default defineComponentDoc({
     extras: [
       {
         name: "useShellGeometry",
-        text: "A casca restaura a rolagem do `main` no voltar e no avançar (`restoreScroll`, padrão `true`); `useShellGeometry()` dá `scrollToTop()` e as bordas cobertas, e o CSS fixo do app usa `var(--shell-top)` e `var(--shell-bottom)` para não cobrir a barra.",
+        text: "Devolve `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave; instantâneo com movimento reduzido). Serve a quem rola ou posiciona algo por conta própria: rolar ao topo, medir o que a casca cobre.",
         usage: "const { scrollToTop } = useShellGeometry();",
       },
     ],

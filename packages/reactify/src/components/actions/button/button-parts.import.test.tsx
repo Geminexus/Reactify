@@ -20,5 +20,6 @@ describe("button-parts carregado sozinho", () => {
     );
     expect(screen.getByRole("button", { name: "Reservar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
-  });
+    // Import a frio do kit inteiro; o teto protege da carga da máquina.
+  }, 30_000);
 });
