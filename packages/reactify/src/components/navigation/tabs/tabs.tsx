@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { matchActivePath } from "../../../lib/active-path";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -20,7 +20,7 @@ import {
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { isByBreakpoint, resolveResponsive, type Responsive } from "../../../lib/breakpoints";
 import { useContainerDisplay, useResponsiveValue } from "../../../lib/use-container-display";
-import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { revealInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { useVisited } from "../../../hooks/use-visited";
 
 export interface TabConfig {
@@ -224,16 +224,13 @@ export function Tabs(allProps: TabsProps) {
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(list, tabs);
 
-  // Na montagem a aba ativa fica onde está: rolar ali puxaria a página até as
-  // abas. Depois, cada troca (clique, teclado ou `value` de fora) a traz para
-  // a vista; `nearest` não rola nada que já esteja visível.
-  const previousValue = useRef(activeValue);
+  // Na montagem e a cada troca (clique, teclado ou `value` de fora), a aba
+  // ativa entra na vista rolando só a lista: o `scrollIntoView` rolaria a
+  // página e deixaria a aba sob a `AppBar`.
   useEffect(() => {
-    if (previousValue.current === activeValue) return;
-    previousValue.current = activeValue;
-    list
-      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-      ?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    if (!list) return;
+    const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (active) revealInline(list, active);
   }, [activeValue, list]);
 
   const { listState, tabState, scrollButtonClass } = classStates(vertical, activeValue, classNames);
