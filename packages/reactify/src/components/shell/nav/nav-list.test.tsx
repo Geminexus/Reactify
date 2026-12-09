@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileTextIcon, PackageIcon, ShoppingCartIcon } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
@@ -877,5 +877,62 @@ describe("NavList, itemProps e props nativas", () => {
     expect(root).toHaveAttribute("id", "menu");
     await user.hover(root);
     expect(onPointerEnter).toHaveBeenCalled();
+  });
+});
+
+describe("NavList, revisão do contrato", () => {
+  it("itemProps não marca aria-current nem data-active num item inativo", () => {
+    const config: NavConfig = [
+      { id: "s", items: [{ id: "a", label: "Faturas", href: "/faturas" }] },
+    ];
+    render(
+      <NavList
+        nav={config}
+        itemProps={() => ({ "aria-current": "page", "data-active": "", "data-disabled": "" })}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    const link = screen.getByRole("link", { name: "Faturas" });
+    expect(link).not.toHaveAttribute("aria-current");
+    expect(link).not.toHaveAttribute("data-active");
+    expect(link).not.toHaveAttribute("data-disabled");
+  });
+
+  it("o motivo do desabilitado abre no toque", async () => {
+    const config: NavConfig = [
+      { id: "s", items: [{ id: "a", label: "Faturas", href: "/faturas", disabled: "Sem acesso" }] },
+    ];
+    render(<NavList nav={config} />, { wrapper: RouterLinks });
+
+    fireEvent.pointerUp(screen.getByRole("link", { name: "Faturas" }), { pointerType: "touch" });
+
+    // O motivo existe oculto na descrição; aberto, ele aparece também na dica.
+    await waitFor(() => expect(screen.getAllByText("Sem acesso")).toHaveLength(2));
+  });
+
+  it("o onPointerEnter do itemProps não apaga o cancelamento do fechar do flyout", async () => {
+    const user = userEvent.setup();
+    const config: NavConfig = [
+      {
+        id: "s",
+        items: [{ id: "g", label: "Grupo", children: [{ id: "c", label: "Filho", href: "/c" }] }],
+      },
+    ];
+    render(
+      <NavList nav={config} submenu="flyout" itemProps={() => ({ onPointerEnter: () => {} })} />,
+      {
+        wrapper: RouterLinks,
+      },
+    );
+
+    const group = screen.getByRole("button", { name: "Grupo" });
+    await user.hover(group);
+    const menu = await screen.findByRole("menu");
+    fireEvent.pointerLeave(menu);
+    fireEvent.pointerEnter(group);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(screen.queryByRole("menu")).toBeInTheDocument();
   });
 });

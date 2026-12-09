@@ -7,7 +7,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { Tooltip } from "../../overlay/tooltip/tooltip";
 import {
   Collapsible,
   CollapsibleContent,
@@ -46,10 +45,12 @@ import {
 import {
   ChildContent,
   Count,
+  ItemTip,
   FlyoutChild,
   itemText,
   labelClass,
   stateMarks,
+  testId,
   type MenuItemProps,
 } from "./nav-menu-items";
 import { renderNavLink, withItemProps } from "./render-nav-link";
@@ -256,7 +257,7 @@ function NavLinkEntry({
         ...(collapsed && text !== undefined
           ? { "aria-label": navItemName(text, item.badge, messages) }
           : {}),
-        ...(item["data-testid"] ? { "data-testid": item["data-testid"] } : {}),
+        ...testId(item),
       },
       itemProps,
       item,
@@ -267,30 +268,9 @@ function NavLinkEntry({
   // recriaria o link e tiraria o foco dele quando o rail expande. Com motivo,
   // a dica liga também aberta: no rail traz o rótulo e o motivo.
   return (
-    <Tooltip
-      content={collapsed ? <TipWithReason label={text} reason={reason} /> : reason}
-      side="right"
-      disabled={!collapsed && reason === undefined}
-    >
+    <ItemTip reason={reason} railText={text} collapsed={collapsed}>
       {link}
-    </Tooltip>
-  );
-}
-
-// A dica do rail: o texto do rótulo e, num item desabilitado, o motivo embaixo.
-function TipWithReason({
-  label,
-  reason,
-}: {
-  label: string | undefined;
-  reason: string | undefined;
-}) {
-  if (reason === undefined) return label;
-  return (
-    <span className="flex flex-col">
-      <span>{label}</span>
-      <span>{reason}</span>
-    </span>
+    </ItemTip>
   );
 }
 
@@ -323,18 +303,14 @@ function ActionEntry({
       ...(rail && text !== undefined
         ? { "aria-label": navItemName(text, item.badge, messages) }
         : {}),
-      ...(item["data-testid"] ? { "data-testid": item["data-testid"] } : {}),
+      ...testId(item),
     },
     itemProps,
     item,
     { ...state, level },
   );
   return (
-    <Tooltip
-      content={rail ? <TipWithReason label={text} reason={reason} /> : reason}
-      side="right"
-      disabled={!rail && reason === undefined}
-    >
+    <ItemTip reason={reason} railText={text} collapsed={rail}>
       <ActionButton
         {...props}
         action={item}
@@ -353,7 +329,7 @@ function ActionEntry({
           )
         }
       />
-    </Tooltip>
+    </ItemTip>
   );
 }
 
@@ -377,7 +353,7 @@ function ActionButton({
     <button
       type="button"
       {...rest}
-      data-slot="nav-list-action"
+      data-slot={disabled ? undefined : "nav-list-action"}
       aria-disabled={disabled || undefined}
       aria-describedby={disabled && reason ? reasonId : undefined}
       onClick={(event) => {
@@ -426,7 +402,7 @@ function AccordionGroup({
     {
       "data-nav-id": group.id,
       ...stateMarks(state),
-      "data-testid": group["data-testid"],
+      ...testId(group),
       ...(disabled ? { "aria-disabled": "true" as const } : {}),
       ...(disabled && reason ? { "aria-describedby": reasonId } : {}),
       className: cn(
@@ -443,7 +419,7 @@ function AccordionGroup({
   );
   return (
     <Collapsible open={open && !disabled} onOpenChange={(next) => !disabled && setOpen(next)}>
-      <Tooltip content={reason} side="right" disabled={reason === undefined}>
+      <ItemTip reason={reason}>
         <CollapsibleTrigger {...props}>
           <ItemContent
             icon={"icon" in group ? group.icon : undefined}
@@ -462,7 +438,7 @@ function AccordionGroup({
             </span>
           )}
         </CollapsibleTrigger>
-      </Tooltip>
+      </ItemTip>
       <CollapsibleContent className={resolvePartClass(classNames?.submenu, state)}>
         {/* O primeiro nível recua até o rótulo do grupo (depois do ícone); o
             terceiro, um passo a mais, com um fio que liga os netos ao grupo. */}
@@ -531,18 +507,14 @@ function ChildLink({
         ),
         ...stateMarks(state),
         ...(active ? { "aria-current": "page" as const } : {}),
-        ...(child["data-testid"] ? { "data-testid": child["data-testid"] } : {}),
+        ...testId(child),
       },
       itemProps,
       child,
       { ...state, level },
     ),
   );
-  return (
-    <Tooltip content={reason} side="right" disabled={reason === undefined}>
-      {link}
-    </Tooltip>
-  );
+  return <ItemTip reason={reason}>{link}</ItemTip>;
 }
 
 function FlyoutGroup({
@@ -574,7 +546,9 @@ function FlyoutGroup({
     {
       "data-nav-id": group.id,
       ...stateMarks(state),
-      "data-testid": group["data-testid"],
+      ...testId(group),
+      // No kit (e não no JSX): o `onPointerEnter` do `itemProps` encadeia depois.
+      onPointerEnter: hover.cancel,
       ...(disabled ? { "aria-disabled": "true" as const } : {}),
       ...(disabled && reason ? { "aria-describedby": reasonId } : {}),
       ...(collapsed && text !== undefined
@@ -604,15 +578,10 @@ function FlyoutGroup({
     >
       {/* Recolhido, o grupo ganha a dica com o rótulo, como os links; ela
           fica sempre na árvore para o botão (e o foco) não ser recriado. */}
-      <Tooltip
-        content={collapsed ? <TipWithReason label={text} reason={reason} /> : reason}
-        side="right"
-        disabled={!collapsed && reason === undefined}
-      >
+      <ItemTip reason={reason} railText={text} collapsed={collapsed}>
         <DropdownMenuTrigger
           // Hover abre como o clique e o Enter: nunca o único caminho.
           openOnHover
-          onPointerEnter={hover.cancel}
           {...props}
         >
           <ItemContent
@@ -629,7 +598,7 @@ function FlyoutGroup({
             </span>
           )}
         </DropdownMenuTrigger>
-      </Tooltip>
+      </ItemTip>
       <DropdownMenuContent
         side="right"
         align="start"
