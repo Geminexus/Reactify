@@ -322,6 +322,24 @@ describe("KitProvider nonce e CSP do Base UI", () => {
       </KitProvider>,
     );
     expect(document.querySelector('style[data-href="base-ui-disable-scrollbar"]')).toBeNull();
+    const styles = [...document.querySelectorAll("style")];
+    expect(styles.some((style) => style.textContent?.includes(".base-ui-disable-scrollbar"))).toBe(
+      false,
+    );
     expect(container.querySelector(".base-ui-disable-scrollbar")).not.toBeNull();
+  });
+});
+
+describe("KitProvider nonce aninhado", () => {
+  it("avisa em dev que só o nonce da raiz vale", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <KitProvider>
+        <KitProvider nonce="n9">x</KitProvider>
+      </KitProvider>,
+    );
+    const messages = [...error.mock.calls, ...warn.mock.calls].flat().join(" ");
+    expect(messages).toContain("`nonce` só vale no provider da raiz");
   });
 });
