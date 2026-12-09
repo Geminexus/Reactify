@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { DEFAULT_DEBOUNCE_MS, useKitDefaults } from "./kit-defaults";
 
@@ -17,9 +17,9 @@ function useDebounceDelay(delay: number | undefined): number {
  */
 export function useDebouncedValue<T>(value: T, delay?: number): T {
   const wait = useDebounceDelay(delay);
-  const [debounced, setDebounced] = useState(value);
+  const [debounced, setDebounced] = useState(() => value);
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), wait);
+    const timer = setTimeout(() => setDebounced(() => value), wait);
     return () => clearTimeout(timer);
   }, [value, wait]);
   return debounced;
@@ -36,7 +36,9 @@ export interface DebouncedFunction<A extends unknown[]> {
 /**
  * A função atrasada. Cada chamada reinicia a espera, e só a última roda, com
  * a versão mais recente de `callback`. A identidade é estável, e a espera é
- * desarmada ao desmontar. Padrão do `delay`: `Timing.debounce`.
+ * desarmada ao desmontar (chamada tardia, depois de desmontar, é ignorada).
+ * Mudar o `delay` vale para as próximas chamadas: a pendente mantém o `delay` com
+ * que foi armada. Padrão do `delay`: `Timing.debounce`.
  *
  * @example
  * const saveDraft = useDebouncedCallback((text: string) => api.saveDraft(text));
@@ -51,34 +53,46 @@ export function useDebouncedCallback<A extends unknown[]>(
   const waitRef = useRef(wait);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingRef = useRef<A | undefined>(undefined);
+  const mountedRef = useRef(false);
 
-  // Refs atualizadas após o commit, para a função estável ler o mais recente.
-  useEffect(() => {
+  // Refs atualizadas antes de qualquer efeito ou evento, para a função estável
+  // ler sempre o mais recente.
+  useLayoutEffect(() => {
     callbackRef.current = callback;
     waitRef.current = wait;
   });
 
-  const cancel = useCallback(() => {
-    clearTimeout(timerRef.current);
-    timerRef.current = undefined;
-    pendingRef.current = undefined;
+  // A flag volta a `true` na remontagem (StrictMode); ao desmontar, desarma.
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+      pendingRef.current = undefined;
+    };
   }, []);
 
-  const flush = useCallback(() => {
-    const args = pendingRef.current;
-    if (!args) return;
-    cancel();
-    callbackRef.current(...args);
-  }, [cancel]);
-
-  useEffect(() => cancel, [cancel]);
-
-  return useMemo(() => {
-    const debounced = (...args: A) => {
+  // Criada uma vez: a identidade nunca muda.
+  const [debounced] = useState(() => {
+    const cancel = () => {
+      clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+      pendingRef.current = undefined;
+    };
+    const flush = () => {
+      const args = pendingRef.current;
+      if (!args) return;
+      cancel();
+      callbackRef.current(...args);
+    };
+    const call = (...args: A) => {
+      if (!mountedRef.current) return;
       clearTimeout(timerRef.current);
       pendingRef.current = args;
       timerRef.current = setTimeout(flush, waitRef.current);
     };
-    return Object.assign(debounced, { cancel, flush });
-  }, [cancel, flush]);
+    return Object.assign(call, { cancel, flush });
+  });
+  return debounced;
 }

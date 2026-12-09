@@ -120,4 +120,40 @@ describe("useDebouncedCallback", () => {
     act(() => vi.advanceTimersByTime(1));
     expect(cb).toHaveBeenCalledWith("a");
   });
+
+  it("chamada depois de desmontar é ignorada", () => {
+    const cb = vi.fn();
+    const { result, unmount } = renderHook(() => useDebouncedCallback(cb, 100));
+    unmount();
+    act(() => result.current("a"));
+    act(() => vi.advanceTimersByTime(500));
+    expect(cb).not.toHaveBeenCalled();
+  });
+
+  it("mudar o delay vale para as próximas chamadas; a pendente mantém o antigo", () => {
+    const cb = vi.fn();
+    const { result, rerender } = renderHook(({ delay }) => useDebouncedCallback(cb, delay), {
+      initialProps: { delay: 100 },
+    });
+    act(() => result.current("old"));
+    rerender({ delay: 300 });
+    act(() => vi.advanceTimersByTime(100));
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(cb).toHaveBeenLastCalledWith("old");
+    act(() => result.current("new"));
+    act(() => vi.advanceTimersByTime(299));
+    expect(cb).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(1));
+    expect(cb).toHaveBeenLastCalledWith("new");
+  });
+
+  it("o valor função é guardado como valor, não como atualizador", () => {
+    const fn = () => "x";
+    const { result, rerender } = renderHook(({ v }) => useDebouncedValue(v, 100), {
+      initialProps: { v: (() => "y") as () => string },
+    });
+    rerender({ v: fn });
+    act(() => vi.advanceTimersByTime(100));
+    expect(result.current).toBe(fn);
+  });
 });
