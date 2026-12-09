@@ -151,8 +151,9 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, 
    * topo, como antes. `scrollKey={null}` segue desligando tudo. A troca é
    * sempre instantânea (ignora o `scroll-behavior: smooth` do app) e feita uma
    * vez: se o conteúdo chega depois e é mais curto naquele instante, a posição
-   * fica limitada ao fim dele. Aceita padrão pelo `KitDefaults` (chave
-   * `AppShell`).
+   * fica limitada ao fim dele. As posições vivem enquanto a casca vive: um
+   * `AppShell` remontado a cada página perde a restauração. Aceita padrão pelo
+   * `KitDefaults` (chave `AppShell`).
    *
    * @default true
    */
@@ -265,8 +266,8 @@ const layoutClass: Record<AppShellLayout, string> = {
  * outra não publica; entre cascas irmãs vale a última montada, e desmontá-la
  * devolve a anterior.
  *
- * `layout`, `mobileBreakpoint`, `scroll`, `restoreScroll`, `className` e `classNames` aceitam
- * padrão pelo `KitDefaults` (chave `AppShell`).
+ * `layout`, `mobileBreakpoint`, `scroll`, `restoreScroll`, `className` e
+ * `classNames` aceitam padrão pelo `KitDefaults` (chave `AppShell`).
  */
 export function AppShell(allProps: AppShellProps) {
   const {
