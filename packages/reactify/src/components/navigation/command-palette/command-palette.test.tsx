@@ -561,7 +561,7 @@ describe("CommandPalette classNames", () => {
     expect(screen.getByRole("option", { name: "Enviar pedido" })).toHaveClass("custom-item");
     expect(screen.getByRole("listbox")).toHaveClass("custom-list-defaults");
     expect(screen.getByRole("dialog")).toHaveClass("custom-popup");
-    expect(screen.getByText("Pedidos").closest("[data-slot=command-group]")).toHaveClass(
+    expect(screen.getByText("Pedidos").closest("[data-slot=command-palette-group]")).toHaveClass(
       "custom-group",
     );
   });
@@ -580,5 +580,106 @@ describe("CommandPalette classNames", () => {
     await userEvent.type(screen.getByRole("combobox"), "zzzz");
 
     expect(screen.getByText("Nenhuma ação encontrada.")).toHaveClass("custom-empty");
+  });
+
+  it("o comando destrutivo vai para o fim do grupo e dos recentes, com o ícone de alerta", () => {
+    const groups: CommandGroupConfig[] = [
+      {
+        id: "orders",
+        label: "Pedidos",
+        items: [
+          { id: "delete", label: "Excluir pedido", destructive: true, onSelect: vi.fn() },
+          { id: "send", label: "Enviar pedido", onSelect: vi.fn() },
+          { id: "new", label: "Criar pedido", onSelect: vi.fn() },
+        ],
+      },
+    ];
+    render(
+      <CommandPalette open onOpenChange={vi.fn()} groups={groups} recent={["delete", "send"]} />,
+    );
+
+    const names = screen.getAllByRole("option").map((option) => option.textContent);
+    expect(names.map((name) => name?.slice(0, 6))).toEqual(["Enviar", "Exclui", "Criar "]);
+    expect(screen.getByRole("option", { name: /Excluir pedido/ })).toHaveAttribute(
+      "data-variant",
+      "destructive",
+    );
+    expect(
+      screen.getByRole("option", { name: /Excluir pedido/ }).querySelector("svg"),
+    ).not.toBeNull();
+  });
+
+  it("acha pelo textValue quando o rótulo é nó, nomeia pelo textValue e aceita grupo em nó", async () => {
+    const groups: CommandGroupConfig[] = [
+      {
+        id: "orders",
+        label: <em>Pedidos</em>,
+        items: [
+          {
+            id: "send",
+            label: (
+              <>
+                Enviar <b>12</b>
+              </>
+            ),
+            textValue: "Enviar pedido",
+            onSelect: vi.fn(),
+          },
+          { id: "new", label: "Criar pedido", onSelect: vi.fn() },
+        ],
+      },
+    ];
+    render(<CommandPalette open onOpenChange={vi.fn()} groups={groups} />);
+    await userEvent.type(screen.getByRole("combobox"), "enviar ped");
+
+    expect(screen.getByRole("option", { name: "Enviar pedido" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Criar pedido" })).not.toBeInTheDocument();
+    expect(screen.getByText("Pedidos").tagName).toBe("EM");
+  });
+
+  it("rótulo em nó sem textValue avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={[
+          { id: "g", label: "G", items: [{ id: "x", label: <b>Sem texto</b>, onSelect: vi.fn() }] },
+        ]}
+      />,
+    );
+    expect(error.mock.calls.flat().join(" ")).toContain("textValue");
+    error.mockRestore();
+  });
+
+  it("itemProps chega na opção e a ref e os eventos, no quadro", async () => {
+    const onPointerEnter = vi.fn();
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={orderGroups()}
+        data-testid="paleta"
+        onPointerEnter={onPointerEnter}
+        itemProps={(action) => ({ "data-testid": `cmd-${action.id}`, className: "do-app" })}
+      />,
+    );
+    const option = screen.getByTestId("cmd-send");
+    expect(option).toHaveAttribute("role", "option");
+    expect(option).toHaveClass("do-app");
+    fireEvent.pointerEnter(screen.getByTestId("paleta"));
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+  });
+
+  it("slotProps.listItem troca a classe das partes do conteúdo", () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={orderGroups()}
+        slotProps={{ listItem: { classNames: { title: "titulo-do-app" } } }}
+      />,
+    );
+    expect(screen.getByText("Enviar pedido")).toHaveClass("titulo-do-app");
   });
 });
