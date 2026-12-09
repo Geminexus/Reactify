@@ -374,7 +374,8 @@ function MarkdownCode({ node }: ElementProps) {
 }
 
 // A moldura com rolagem fica em volta da tabela; `classNames.table` vai na
-// `<table>`. Para trocar a moldura, use o slot (e `renderDefault()` dentro).
+// `<table>`. Estilize a moldura por `classNames.tableFrame`; para trocá-la,
+// use o slot `table` (e `renderDefault()` dentro).
 function MarkdownTable({ children }: ElementProps) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
   return renderSlot(slots?.table, { children }, () => (

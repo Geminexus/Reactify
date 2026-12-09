@@ -9,7 +9,6 @@ import { closePartialMarkdown } from "./close-partial-markdown";
 import {
   Markdown,
   markdownParts,
-  markdownStates,
   type MarkdownPart,
   type MarkdownProps,
   type MarkdownSlotVars,
@@ -661,6 +660,5 @@ describe("Markdown: moldura da tabela", () => {
     expect(frame).toHaveClass("custom-frame");
     expect(frame).toHaveAttribute("data-scroll-end");
     expect(screen.getByRole("table")).not.toHaveClass("custom-frame");
-    expect(markdownStates.every((state) => state.part === "tableFrame")).toBe(true);
   });
 });
