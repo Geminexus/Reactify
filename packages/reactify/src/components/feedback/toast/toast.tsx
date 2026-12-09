@@ -379,7 +379,8 @@ export type { ToastPosition, ToasterProps } from "../../../lib/toaster-host";
  * raiz (configure-o por `toaster`); monte este só com `toaster={false}` no
  * provider, ou fora dele. Dentro de um provider que já monta o dele, não
  * desenha nada e avisa no console. Segue o tema do `KitProvider`
- * (`useTheme`); a prop `theme` fixa outro.
+ * (`useTheme`); a prop `theme` fixa outro. `position` aceita valor por
+ * breakpoint e `offset` conta a partir da borda livre, já acima da casca.
  */
 export function Toaster(props: ToasterProps) {
   // O primitivo cala e avisa quando o provider já monta o host.
