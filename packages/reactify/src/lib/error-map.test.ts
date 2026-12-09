@@ -55,4 +55,15 @@ describe("createKitErrorMap", () => {
     const result = z.string().min(3).safeParse("ab", { error: pt });
     expect(result.error?.issues[0]?.message).toBe("Use ao menos 3 caracteres.");
   });
+
+  it("o limite de 1 usa o singular", () => {
+    const text = (schema: z.ZodType, value: unknown, map = pt) =>
+      schema.safeParse(value, { error: map }).error?.issues[0]?.message;
+
+    expect(text(z.string().max(1), "ab")).toBe("Use no máximo 1 caractere.");
+    expect(text(z.array(z.string()).max(1), ["a", "b"])).toBe("Escolha no máximo 1 opção.");
+    expect(text(z.string().max(1), "ab", en)).toBe("Use at most 1 character.");
+    expect(text(z.array(z.string()).max(1), ["a", "b"], en)).toBe("Choose at most 1 option.");
+    expect(text(z.string().max(2), "abc")).toBe("Use no máximo 2 caracteres.");
+  });
 });

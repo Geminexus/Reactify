@@ -1,4 +1,4 @@
-import { formatCount } from "../format";
+import { formatCount, formatPlural } from "../format";
 import type { KitMessages } from "../messages";
 import { builtInZodFallback } from "../zod-fallback";
 
@@ -61,12 +61,32 @@ export const enUSMessages: KitMessages = {
   chooseAtLeastOne: "Choose at least one option.",
   mustCheck: "Check this to continue.",
   chooseOneOption: "Choose one of the options.",
-  minLength: (min) => `Use at least ${min} characters.`,
-  minItems: (min) => `Choose at least ${min} options.`,
+  minLength: (min, count) =>
+    formatPlural(
+      count,
+      { one: `Use at least ${min} character.`, other: `Use at least ${min} characters.` },
+      "en-US",
+    ),
+  minItems: (min, count) =>
+    formatPlural(
+      count,
+      { one: `Choose at least ${min} option.`, other: `Choose at least ${min} options.` },
+      "en-US",
+    ),
   minValue: (min) => `Use a value of ${min} or more.`,
   greaterThan: (min) => `Use a value greater than ${min}.`,
-  maxLength: (max) => `Use at most ${max} characters.`,
-  maxItems: (max) => `Choose at most ${max} options.`,
+  maxLength: (max, count) =>
+    formatPlural(
+      count,
+      { one: `Use at most ${max} character.`, other: `Use at most ${max} characters.` },
+      "en-US",
+    ),
+  maxItems: (max, count) =>
+    formatPlural(
+      count,
+      { one: `Choose at most ${max} option.`, other: `Choose at most ${max} options.` },
+      "en-US",
+    ),
   maxValue: (max) => `Use a value of ${max} or less.`,
   lessThan: (max) => `Use a value less than ${max}.`,
 
@@ -98,11 +118,24 @@ export const enUSMessages: KitMessages = {
   createOption: (text) => `Create “${text}”`,
   removeOption: (label) => `Remove ${label}`,
   moreChosen: (count) => `+${count}, show more choices`,
-  searchTooShort: (count) => `Type at least ${count} characters to search.`,
+  searchTooShort: (count, rawCount) =>
+    formatPlural(
+      rawCount,
+      {
+        one: `Type at least ${count} character to search.`,
+        other: `Type at least ${count} characters to search.`,
+      },
+      "en-US",
+    ),
   clearInput: "Clear",
   optionalMark: "optional",
   characterCount: (count, max) => (max === undefined ? enUS(count) : `${enUS(count)}/${enUS(max)}`),
-  counterOver: (max) => `Over the limit of ${enUS(max)} characters`,
+  counterOver: (max) =>
+    formatPlural(
+      max,
+      { one: "Over the limit of # character", other: "Over the limit of # characters" },
+      "en-US",
+    ),
   openOptions: "Open options",
   decrease: "Decrease",
   increase: "Increase",

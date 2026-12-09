@@ -21,6 +21,7 @@ import { Spinner } from "../../primitives/spinner";
 import { Breadcrumb } from "../../primitives/breadcrumb";
 import { Command, CommandDialog, CommandList } from "../../primitives/command";
 import { KitProvider } from "../kit-provider";
+import { defaultMessages } from "../messages";
 import { enUSMessages } from "./en-US";
 
 describe("enUSMessages", () => {
@@ -100,5 +101,21 @@ describe("enUSMessages", () => {
     );
     const dialog = await screen.findByRole("dialog", { name: "Command palette" });
     expect(dialog).toHaveAccessibleDescription("Search for an action and press Enter to run it.");
+  });
+
+  it("contagens 1 usam o singular", () => {
+    expect(enUSMessages.searchTooShort("1", 1)).toBe("Type at least 1 character to search.");
+    expect(enUSMessages.searchTooShort("3", 3)).toBe("Type at least 3 characters to search.");
+    expect(enUSMessages.counterOver(1)).toBe("Over the limit of 1 character");
+    expect(enUSMessages.counterOver(10)).toBe("Over the limit of 10 characters");
+    expect(enUSMessages.minLength("1", 1)).toBe("Use at least 1 character.");
+    expect(enUSMessages.minItems("1", 1)).toBe("Choose at least 1 option.");
+  });
+
+  it("o catálogo pt-BR usa o singular", () => {
+    expect(defaultMessages.searchTooShort("1", 1)).toBe("Digite ao menos 1 letra para buscar.");
+    expect(defaultMessages.counterOver(1)).toBe("Acima do limite de 1 caractere");
+    expect(defaultMessages.minLength("1", 1)).toBe("Use ao menos 1 caractere.");
+    expect(defaultMessages.minItems("1", 1)).toBe("Escolha ao menos 1 opção.");
   });
 });
