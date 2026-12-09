@@ -17,7 +17,10 @@ import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import type { ClassNames, ItemDomProps, StateAttribute } from "../../../lib/customization";
+import { mergeItemProps } from "../../../lib/item-props";
+import { textOf } from "../../../lib/item-text";
+import { actionName } from "../action-menu/action-config";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -35,8 +38,13 @@ import {
 export interface ButtonToggleItem {
   /** Valor que entra na lista do grupo quando o item está marcado. Único no grupo. */
   value: string;
-  /** Rótulo do item. Com `iconOnly`, vira o nome acessível e a dica. */
-  label: string;
+  /**
+   * Rótulo do item: texto ou nó (um selo ao lado do nome). Com `iconOnly`,
+   * o texto vira o nome acessível e a dica; com nó, passe o `textValue`.
+   */
+  label: ReactNode;
+  /** O texto do `label` quando ele é um nó: o nome acessível e a dica do só ícone. */
+  textValue?: string;
   /** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */
   icon?: ReactNode;
   /**
@@ -58,6 +66,17 @@ export type ButtonTogglePart = (typeof buttonToggleParts)[number];
 
 /** Os atributos `data-*` estáveis do ButtonToggle (`StateAttribute`), do Base UI. */
 export const buttonToggleStates = [
+  {
+    part: "root",
+    attr: "data-variant",
+    values: ["outlined", "tonal", "text"],
+    when: "O estilo do grupo em vigor (`variant`).",
+  },
+  {
+    part: "root",
+    attr: "data-color",
+    when: "O papel em vigor (`color`): o tom do item escolhido.",
+  },
   { part: "item", attr: "data-pressed", when: "Item escolhido." },
   { part: "item", attr: "data-disabled", when: "Item bloqueado (`disabled` do item ou do grupo)." },
   {
@@ -74,6 +93,14 @@ export const buttonToggleStates = [
 
 /** Estilo do grupo: fio em volta, fundo tonal ou só os botões. */
 export type ButtonToggleVariant = "outlined" | "tonal" | "text";
+
+/** O estado de um item que o `itemProps` recebe. */
+export interface ButtonToggleItemState {
+  /** Escolhido (marcado). */
+  pressed: boolean;
+  /** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */
+  disabled: boolean;
+}
 
 export interface ButtonToggleProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
@@ -124,6 +151,16 @@ export interface ButtonToggleProps
   density?: Responsive<KitDensity>;
   /** Bloqueia o grupo todo. */
   disabled?: boolean;
+  /**
+   * Props do botão de cada item: marcar para teste, medir, pré-carregar. O
+   * kit vence nos atributos que ele põe (`aria-pressed`, `aria-describedby`,
+   * `data-*` dos `States`); `className` e `style` somam; os eventos
+   * encadeiam, o do kit primeiro.
+   *
+   * @example
+   * itemProps={(item) => ({ "data-testid": `periodo-${item.value}` })}
+   */
+  itemProps?: (item: ButtonToggleItem, state: ButtonToggleItemState) => ItemDomProps | undefined;
   /** Classes do grupo (a raiz). */
   className?: string;
   /** Classes por parte (`buttonToggleParts`): `item` (cada botão) e `icon` (a casa do ícone). */
@@ -209,7 +246,23 @@ interface ButtonToggleButtonProps {
   /** As classes da `density` por breakpoint; `""` na densidade fixa. */
   sizeClassName: string;
   classNames: ClassNames<ButtonTogglePart> | undefined;
+  itemProps: ButtonToggleProps["itemProps"];
 }
+
+// Os atributos de estado do item são do kit: o `itemProps` não os troca.
+const itemOwnedKeys = [
+  "role",
+  "type",
+  "tabIndex",
+  "aria-pressed",
+  "aria-disabled",
+  "aria-describedby",
+  "data-variant",
+  "data-color",
+  "data-pressed",
+  "data-disabled",
+  "data-slot",
+] as const;
 
 // Um item: o botão desenhado pelo `buttonStyle`, com o motivo (tooltip e
 // descrição, pelas peças do `Button`) ou, só ícone, a dica com o rótulo.
@@ -224,6 +277,7 @@ function ButtonToggleButton({
   size,
   sizeClassName,
   classNames,
+  itemProps,
 }: ButtonToggleButtonProps) {
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
@@ -235,31 +289,43 @@ function ButtonToggleButton({
     sizeClassName,
     rounded: variant === "text" ? rounded : undefined,
   });
+  // O texto do rótulo: o nome e a dica do só ícone. Rótulo em nó sem
+  // `textValue` avisa em dev e cai no `value`.
+  const text = textOf(item.label, item.textValue, `ButtonToggle (item "${item.value}")`);
+  // Só ícone, ou rótulo em nó com `textValue`: o nome é o texto, sem o selo.
+  const name = iconOnly ? (text ?? item.value) : actionName(item);
+  const appProps = itemProps?.(item, {
+    pressed,
+    disabled: groupDisabled || item.disabled === true || reason !== undefined,
+  });
+  const kit = {
+    "aria-label": name,
+    ...reasonProps,
+    "data-slot": "button-toggle-item",
+    style: look.style,
+    className: cn(
+      look.className,
+      "focus-visible:focus-outline-inset",
+      itemClasses[variant],
+      variant === "tonal" && tonalItemRadius[rounded ?? "md"],
+      // Com a densidade por breakpoint, o respiro e a proporção de cada
+      // breakpoint viriam depois: o quadrado do só-ícone precisa vencê-los.
+      iconOnly && (sizeClassName ? "aspect-square! px-0!" : "aspect-square px-0"),
+      reason !== undefined && reasonItemClass(pressed),
+      pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+      classNames?.item,
+    ),
+  };
   const toggle = (
     <TogglePrimitive
       value={item.value}
       // Com motivo, o item fica fora do `disabled` nativo para seguir
       // focável pelas setas; a mudança é recusada no `onPressedChange`.
       disabled={item.disabled === true}
-      aria-label={iconOnly ? item.label : undefined}
-      {...reasonProps}
       onPressedChange={(_next, details) => {
         if (reason !== undefined) details.cancel();
       }}
-      data-slot="button-toggle-item"
-      className={cn(
-        look.className,
-        "focus-visible:focus-outline-inset",
-        itemClasses[variant],
-        variant === "tonal" && tonalItemRadius[rounded ?? "md"],
-        // Com a densidade por breakpoint, o respiro e a proporção de cada
-        // breakpoint viriam depois: o quadrado do só-ícone precisa vencê-los.
-        iconOnly && (sizeClassName ? "aspect-square! px-0!" : "aspect-square px-0"),
-        reason !== undefined && reasonItemClass(pressed),
-        pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
-        classNames?.item,
-      )}
-      style={look.style}
+      {...mergeItemProps(kit, appProps, itemOwnedKeys)}
     >
       {item.icon ? <IconSlot className={classNames?.icon}>{item.icon}</IconSlot> : null}
       {iconOnly ? null : item.label}
@@ -272,7 +338,7 @@ function ButtonToggleButton({
       </ReasonItem>
     );
   }
-  return iconOnly ? <Tooltip content={item.label}>{toggle}</Tooltip> : toggle;
+  return iconOnly ? <Tooltip content={text ?? item.value}>{toggle}</Tooltip> : toggle;
 }
 
 /**
@@ -314,6 +380,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     rounded,
     density,
     disabled: disabledProp,
+    itemProps,
     className,
     classNames,
     ref,
@@ -375,6 +442,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
       onValueChange={(next) => setSelected(next)}
       data-slot="button-toggle"
       data-variant={variant}
+      data-color={color}
       className={cn(
         "inline-flex max-w-full items-center",
         frameClasses[variant],
@@ -404,6 +472,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
             size={sizeByDensity[fixedDensity]}
             sizeClassName={densityClassName}
             classNames={classNames}
+            itemProps={itemProps}
           />
         ))}
       </div>

@@ -321,4 +321,50 @@ describe("ButtonToggle por breakpoint", () => {
       }
     }
   });
+
+  it("iconOnly com rótulo em nó usa o textValue como nome", () => {
+    render(
+      <ButtonToggle
+        label="Exibição"
+        iconOnly
+        items={[{ value: "lista", label: <b>Lista</b>, textValue: "Lista", icon: <svg /> }]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Lista" })).toBeInTheDocument();
+  });
+
+  it("rótulo em nó sem textValue no iconOnly avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ButtonToggle
+        label="Exibição"
+        iconOnly
+        items={[{ value: "sem-texto", label: <b>Lista</b>, icon: <svg /> }]}
+      />,
+    );
+    expect(error.mock.calls.map(([message]) => String(message))).toEqual([
+      expect.stringContaining("rótulo que não é texto pede `textValue`"),
+    ]);
+    error.mockRestore();
+  });
+
+  it("itemProps chega ao botão; o kit vence no estado", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <ButtonToggle
+        label="Exibição"
+        items={[{ value: "lista", label: "Lista" }]}
+        itemProps={(item) => ({
+          "data-testid": `item-${item.value}`,
+          "aria-pressed": "true",
+          onClick,
+        })}
+      />,
+    );
+    const item = screen.getByTestId("item-lista");
+    expect(item).toHaveAttribute("aria-pressed", "false");
+    await user.click(item);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

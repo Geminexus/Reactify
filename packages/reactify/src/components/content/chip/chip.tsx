@@ -1,4 +1,4 @@
-import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode, Ref } from "react";
 
 import { cn } from "../../../lib/utils";
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
@@ -33,6 +33,8 @@ export interface ChipAppearance {
 
 interface ChipBaseProps
   extends Omit<ComponentProps<"span">, "children" | "color" | "onClick" | "ref">, KitCommonProps {
+  /** Ref da raiz (o `<span>`, o `<button>` do clicável ou o elemento do link). */
+  ref?: Ref<HTMLElement>;
   /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */
   color?: KitColor;
   /**
@@ -139,6 +141,17 @@ export type ChipPart = (typeof chipParts)[number];
  * `data-loading` que vier nas props.
  */
 export const chipStates = [
+  {
+    part: "root",
+    attr: "data-variant",
+    values: ["flat", "tonal", "outlined", "text", "plain", "stamp"],
+    when: "O estilo da superfície em vigor (`variant`).",
+  },
+  {
+    part: "root",
+    attr: "data-color",
+    when: "O papel em vigor (`color`): um tom do kit ou a cor livre dada.",
+  },
   { part: "root", attr: "data-selected", when: "Marcado: o filtro ligado (`selected`)." },
   { part: "root", attr: "data-disabled", when: "Bloqueado (`disabled`)." },
   { part: "root", attr: "data-loading", when: "Em andamento (`loading`)." },
@@ -493,6 +506,7 @@ export function Chip(allProps: ChipProps) {
         type="button"
         aria-pressed={selected}
         {...common}
+        ref={common.ref as Ref<HTMLButtonElement> | undefined}
         {...marks}
         disabled={disabled}
         onClick={onClick}
