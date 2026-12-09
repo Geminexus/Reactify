@@ -118,12 +118,12 @@ export const enUSMessages: KitMessages = {
   createOption: (text) => `Create “${text}”`,
   removeOption: (label) => `Remove ${label}`,
   moreChosen: (count) => `+${count}, show more choices`,
-  searchTooShort: (count, rawCount) =>
+  searchTooShort: (min, count) =>
     formatPlural(
-      rawCount,
+      count,
       {
-        one: `Type at least ${count} character to search.`,
-        other: `Type at least ${count} characters to search.`,
+        one: `Type at least ${min} character to search.`,
+        other: `Type at least ${min} characters to search.`,
       },
       "en-US",
     ),

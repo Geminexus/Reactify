@@ -65,6 +65,7 @@ export interface KitMessages {
   chooseAtLeastOne: string;
   mustCheck: string;
   chooseOneOption: string;
+  /** Nas mensagens com contagem, o primeiro argumento é o número formatado e o segundo a contagem crua (para o `formatPlural`). */
   minLength: (min: string, count: number) => string;
   minItems: (min: string, count: number) => string;
   minValue: (min: string) => string;
@@ -111,8 +112,11 @@ export interface KitMessages {
   removeOption: (label: string) => string;
   /** Botão "+N" do autocomplete com `maxChips`: abre a lista com as escolhas que não cabem. */
   moreChosen: (count: string) => string;
-  /** Lista do autocomplete com `minQueryLength`, enquanto o texto é curto demais para buscar. */
-  searchTooShort: (count: string, rawCount: number) => string;
+  /**
+   * Lista do autocomplete com `minQueryLength`, enquanto o texto é curto demais
+   * para buscar. `min` é o número formatado; `count`, a contagem crua (para o `formatPlural`).
+   */
+  searchTooShort: (min: string, count: number) => string;
   clearInput: string;
   /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
   optionalMark: string;
@@ -459,12 +463,12 @@ export const defaultMessages: KitMessages = {
   createOption: (text) => `Criar “${text}”`,
   removeOption: (label) => `Remover ${label}`,
   moreChosen: (count) => `+${count}, mostrar mais escolhas`,
-  searchTooShort: (count, rawCount) =>
+  searchTooShort: (min, count) =>
     formatPlural(
-      rawCount,
+      count,
       {
-        one: `Digite ao menos ${count} letra para buscar.`,
-        other: `Digite ao menos ${count} letras para buscar.`,
+        one: `Digite ao menos ${min} letra para buscar.`,
+        other: `Digite ao menos ${min} letras para buscar.`,
       },
       "pt-BR",
     ),

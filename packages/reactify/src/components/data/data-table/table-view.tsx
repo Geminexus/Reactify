@@ -37,7 +37,7 @@ import {
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 import { Progress } from "../../feedback/progress/progress";
-import { useAnnounce } from "../../../lib/announcer";
+import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { useKit } from "../../../lib/kit-provider";
 import { tableHeaderBottomClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
@@ -215,13 +215,8 @@ export function TableView<R extends RowData>({
   classNames,
 }: TableViewProps<R>) {
   const { messages } = useKit();
-  // "Atualizando" sai pela região viva única do kit, só na subida de `refreshing`.
-  const announce = useAnnounce();
-  const wasRefreshing = useRef(refreshing);
-  useEffect(() => {
-    if (refreshing && !wasRefreshing.current) announce(messages.refreshing);
-    wasRefreshing.current = refreshing;
-  }, [refreshing, messages.refreshing, announce]);
+  // "Atualizando" sai pela região viva única do kit, só se a recarga passar de 400 ms.
+  useAnnounceWhenSlow(refreshing, messages.refreshing);
   // Linha expandida é estado de tela, local: não vai para o `TableState` (nem
   // para a URL), porque não muda o dado buscado.
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());

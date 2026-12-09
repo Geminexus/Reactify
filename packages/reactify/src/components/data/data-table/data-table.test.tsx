@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps, type TableState } from "./data-table";
@@ -680,13 +680,7 @@ describe("DataTable: carregamento", () => {
     expect(screen.getByRole("progressbar", { name: "Atualizando" })).toBeInTheDocument();
   });
 
-  it("ao passar a recarregar, anuncia Atualizando pela região única do kit", () => {
-    const query = (isFetching: boolean): DataTableProps<InvoiceRow>["query"] => ({
-      status: "success",
-      error: null,
-      isFetching,
-      refetch: vi.fn(),
-    });
+  describe("anúncio de Atualizando", () => {
     const table = (isFetching: boolean) => (
       <DataTable<InvoiceRow>
         mode="client"
@@ -695,14 +689,29 @@ describe("DataTable: carregamento", () => {
         state={initialState}
         onStateChange={() => {}}
         getItemId={(row) => row.id}
-        query={query(isFetching)}
+        query={{ status: "success", error: null, isFetching, refetch: vi.fn() }}
       />
     );
-    const { rerender } = render(table(false));
-    expect(announced()).toBe("");
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
 
-    rerender(table(true));
-    expect(announced()).toBe("Atualizando");
+    it("recarga de 300 ms não anuncia", () => {
+      const { rerender } = render(table(false));
+      rerender(table(true));
+      act(() => void vi.advanceTimersByTime(300));
+      rerender(table(false));
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(announced()).toBe("");
+    });
+
+    it("recarga de 500 ms anuncia uma vez pela região única do kit", () => {
+      const { rerender } = render(table(false));
+      expect(announced()).toBe("");
+      rerender(table(true));
+      act(() => void vi.advanceTimersByTime(500));
+      expect(announced()).toBe("Atualizando");
+      expect(document.querySelectorAll('[data-kit-announcer="polite"] > div')).toHaveLength(1);
+    });
   });
 
   it("sem recarga não há barra de progresso", () => {
