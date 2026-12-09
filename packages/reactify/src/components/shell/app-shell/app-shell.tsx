@@ -7,7 +7,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { AppShellContext, type AppShellState, type AppShellVariant } from "./app-shell-context";
+import {
+  AppShellContext,
+  type AppShellScroll,
+  type AppShellState,
+  type AppShellVariant,
+} from "./app-shell-context";
 import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
 import type { NavConfig } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
@@ -15,7 +20,7 @@ import { useShellMain } from "./use-shell-main";
 import type { KitBreakpoint } from "../../../lib/breakpoints";
 import { observeResize, useElementMeasure } from "../../../lib/resize-store";
 import { useBreakpoint } from "../../../lib/use-display";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { normalizePath } from "../../../lib/active-path";
 import { useKit } from "../../../lib/kit-provider";
@@ -37,19 +42,24 @@ export const appShellParts = [
 ] as const;
 export type AppShellPart = (typeof appShellParts)[number];
 
+/** Os atributos `data-*` estáveis do AppShell (`StateAttribute`), na raiz. */
+export const appShellStates = [
+  {
+    part: "root",
+    attr: "data-scroll",
+    values: ["main", "document"],
+    when: 'Quem rola agora: `document` só no celular com `scroll="document"`.',
+  },
+] as const satisfies readonly StateAttribute<AppShellPart>[];
+
+export type { AppShellScroll };
+
 /**
  * Ordem das regiões: `appBarFirst` põe a app bar e o footer na largura toda,
  * com as drawers entre eles; `drawerFirst` põe as drawers na altura toda, com
  * a app bar, o `main` e o footer na coluna do meio.
  */
 export type AppShellLayout = "appBarFirst" | "drawerFirst";
-
-/**
- * Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela)
- * ou `document` (a página inteira, para a barra de endereço do navegador
- * recolher). No desktop só o `main` rola nos dois.
- */
-export type AppShellScroll = "main" | "document";
 
 export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, KitCommonProps {
   /** A barra do topo (a `AppBar`). */
@@ -246,6 +256,7 @@ export function AppShell(allProps: AppShellProps) {
   const isMobile = !useBreakpoint(mobileBreakpoint);
   // O documento só rola no celular: no desktop, o `main` segue o scroller.
   const documentScroll = isMobile && scroll === "document";
+  const scrollMode: AppShellScroll = documentScroll ? "document" : "main";
   const { mainRef, mainElement, setMain } = useShellMain(
     scrollKey === undefined && currentPath !== undefined ? normalizePath(currentPath) : scrollKey,
     documentScroll,
@@ -292,11 +303,11 @@ export function AppShell(allProps: AppShellProps) {
       setEndOpen,
       nav,
       activeId,
-      scroll: documentScroll ? "document" : "main",
+      scroll: scrollMode,
       mainRef,
     }),
     [
-      documentScroll,
+      scrollMode,
       mainRef,
       isMobile,
       open,
@@ -326,7 +337,7 @@ export function AppShell(allProps: AppShellProps) {
         data-slot="app-shell"
         data-layout={layout}
         data-variant={variant}
-        data-scroll={documentScroll ? "document" : "main"}
+        data-scroll={scrollMode}
         {...rest}
         style={rootStyle}
         className={cn(
